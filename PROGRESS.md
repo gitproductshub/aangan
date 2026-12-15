@@ -22,8 +22,9 @@ Part % = done lines / total lines of that part. Overall % = sum(part % x weight)
 
 ## Abhi kya chal raha hai
 Phase 1.1, 1.2, 1.3: owner OK. Phase 1.4 (Messaging / OTP Service + SMTP email adapter, OTP niyam, Captcha Service:
-Turnstile ON + reCAPTCHA backup OFF) ban gaya, saare tests aur GitHub checks hare. Owner ko Render me SMTP +
-Turnstile keys daalni hain (steps chat me), phir test, phir "OK".
+Turnstile ON + reCAPTCHA backup OFF) ban gaya, saare tests aur GitHub checks hare. Owner rule 15 Dec: staging email
+Brevo SMTP (port 2525) se, "Email provider" switch (backend bana). Owner ko Render me Brevo + Turnstile keys daalni
+hain (steps chat me), phir test, phir "OK".
 Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.4.pdf`. Test box: https://aangan-snowy.vercel.app/design (neeche "Email OTP test").
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
@@ -67,7 +68,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 12. Font bada-chhota karne ka option, bade button, saaf contrast (Common p4) (1.3: owner OK)
 
 **Login aur registration**
-- [ ] 13. Messaging / OTP Service (adapter wala): Email OTP abhi (owner ka apna SMTP server, V5-25); SMS / WhatsApp adapter ka sirf dhaancha, koi provider connect nahi (V5-20) (1.4: bana, tests pass, owner OK baaki)
+- [ ] 13. Messaging / OTP Service (adapter wala): Email OTP abhi (staging: Brevo SMTP port 2525; live: apna domain; owner rule 15 Dec); SMS / WhatsApp adapter ka sirf dhaancha, koi provider connect nahi (V5-20) (1.4: bana, tests pass, owner OK baaki)
 - [ ] 14. OTP niyam: 6 ank, 5 min expiry, 30 sec baad dobara, ghante me 5 tak, 5 galat par 15 min rok, OTP hashed save (V5-20, V4-10, V5-24) (1.4: bana, tests pass, owner OK baaki)
 - [ ] 15. Login screen (locked): Google + Email OTP, "Remember me" (lamba session), "By continuing you agree..." line, koi password nahi (V3-2, V4-10)
 - [ ] 16. Registration 2 step (locked): role + Terms aur Privacy ke 2 alag checkbox; Step 2: naam, phone +91, email + code verify, shehar; Cancel / Back (V3-2, Common p3)
@@ -362,7 +363,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 10: Super Admin (rest) + notifications - 0 / 31
+## Part 10: Super Admin (rest) + notifications - 0 / 32
 
 **Listing, complaint, content**
 - [ ] 1. Fake / duplicate listing pehchaan (phone + photo se) (P1 Listing)
@@ -393,6 +394,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 24. Account delete requests ki list aur action (V3-2)
 - [ ] 25. Settings > Login aur OTP: Phone OTP ON/OFF, provider, keys (encrypted), DLT ID, "Test OTP bhejo" (V5-20)
 - [ ] 25a. Master Control > Security > "Captcha provider" (Turnstile / Google reCAPTCHA / Off) screen, 2FA confirm + change log, sirf locked components (V5-25) (1.4: backend switch + change log + database niyam bane; screen Super Admin login + 2FA (1.10) ke baad)
+- [ ] 25b. Settings > Login aur OTP > "Email provider" (Brevo / apna domain SMTP) switch, 2FA confirm + change log, keys sirf Environment Variables me (owner rule 15 Dec) (1.4: backend switch + change log bane; screen 1.10 ke baad)
 
 **Notifications**
 - [ ] 26. Web Push (installed PWA, app band ho tab bhi), user ki language, deep link (V4-11)
@@ -434,7 +436,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 8. Test / live keys alag; har 90 din keys badalna (V5-24 "Teen duniya")
 - [ ] 9. Super Admin panel alag address, chahein to IP allowlist (V5-24 "Login")
 - [ ] 10. Owner accounts par 2FA (GitHub, Google, Vercel, Render, Supabase, domain, email) - step by step guide (V5-24 "Owner")
-- [ ] 11. Domain lock; SPF / DKIM / DMARC (V5-24 "Owner")
+- [ ] 11. Domain lock; SPF / DKIM / DMARC (V5-24 "Owner"); live par email apne domain se (no-reply@...), owner ko DNS steps dena (owner rule 15 Dec)
 - [ ] 12. Hack hone par plan (emergency switch, rollback, users ko suchna); data leak par 72 ghante me suchna (V5-24 "Process", "Data")
 - [ ] 13. "Security problem batao" page (V5-24 "Process")
 - [ ] 14. Staff ke jaate hi access band (process + button) (V5-24 "Process")
@@ -454,7 +456,7 @@ Jahan key / ID chahiye, wahan owner ko exact steps diye jaayenge (key sirf hosti
 | 1.1 | Project ka dhaancha: frontend + backend + database setup, Docker, `/api/v1` + API docs, health check, CI (tests, lint, knip), Dependabot, CodeQL, secret scanning | 1, 2, 3, 6, 7 | Kuch nahi (GitHub settings ke steps baad me) |
 | 1.2 | Real database (Supabase) + pehli tables (user, role, session, device, consent, audit log) + row-level security; free test link (Vercel + Render) staging + live alag | 4, 5, 22 (base) | Supabase, Vercel, Render free account (steps dunga) |
 | 1.3 | Design tokens (locked file se) + basic components + 3 bhasha + Light / Dark / Auto + font size; ek component dekhne wala page; 390 / 360 / 1280 screenshot compare | 8, 9, 10, 11, 12 | Kuch nahi |
-| 1.4 | Messaging / OTP Service + SMTP email adapter (owner ka SMTP server), OTP niyam, Captcha Service (Turnstile ON, reCAPTCHA backup OFF) | 13, 14, 21 | SMTP details + Cloudflare Turnstile keys Render me (steps diye) |
+| 1.4 | Messaging / OTP Service + SMTP email adapter (staging Brevo, live apna domain) + Email provider switch, OTP niyam, Captcha Service (Turnstile ON, reCAPTCHA backup OFF) | 13, 14, 21 | Brevo SMTP key + Cloudflare Turnstile keys Render me (steps diye) |
 | 1.5 | Login screen (locked) + Email OTP login + Remember me + logout | 15 | Kuch nahi |
 | 1.6 | Google login (real) | 15 | Google Cloud me OAuth Client ID / Secret (steps dunga) |
 | 1.7 | Registration 2 step (locked) + sahmati record + phone +91 unique + Gmail normalise + temp email band + device pehchaan; ek account ek role | 16, 17, 18, 19, 20 | Kuch nahi |

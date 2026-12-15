@@ -14,7 +14,7 @@ describe('loadConfig', () => {
       trustProxyHops: 1,
       database: { url: DB.DATABASE_URL, ssl: 'verify', poolMax: 5 },
       hashSecret: 'development-only-hash-secret-0123456789',
-      smtp: null,
+      email: { smtp: null, brevo: null },
       captcha: { turnstile: null, recaptcha: null },
     });
   });
@@ -27,17 +27,32 @@ describe('loadConfig', () => {
 
   it('reads the SMTP server (TLS from the port) and refuses half a setup', () => {
     const smtp = { SMTP_HOST: 'mail.example.com', SMTP_PORT: '465', SMTP_USER: 'otp', SMTP_PASSWORD: 'pw', SMTP_FROM: 'Aangan <no-reply@example.com>' };
-    expect(loadConfig({ ...DB, ...smtp }).smtp).toEqual({
+    expect(loadConfig({ ...DB, ...smtp }).email.smtp).toEqual({
       host: 'mail.example.com', port: 465, user: 'otp', password: 'pw', from: 'Aangan <no-reply@example.com>', tls: 'implicit',
     });
-    expect(loadConfig({ ...DB, ...smtp, SMTP_PORT: '587' }).smtp?.tls).toBe('starttls');
+    expect(loadConfig({ ...DB, ...smtp, SMTP_PORT: '587' }).email.smtp?.tls).toBe('starttls');
     // Render free blocks 25 / 465 / 587: the owner's server can use 2525, with TLS chosen if needed.
-    expect(loadConfig({ ...DB, ...smtp, SMTP_PORT: '2525' }).smtp?.tls).toBe('starttls');
-    expect(loadConfig({ ...DB, ...smtp, SMTP_PORT: '2525', SMTP_TLS: 'implicit' }).smtp?.tls).toBe('implicit');
+    expect(loadConfig({ ...DB, ...smtp, SMTP_PORT: '2525' }).email.smtp?.tls).toBe('starttls');
+    expect(loadConfig({ ...DB, ...smtp, SMTP_PORT: '2525', SMTP_TLS: 'implicit' }).email.smtp?.tls).toBe('implicit');
     expect(() => loadConfig({ ...DB, ...smtp, SMTP_TLS: 'maybe' })).toThrow('SMTP_TLS');
     expect(() => loadConfig({ ...DB, SMTP_HOST: 'mail.example.com' })).toThrow('SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM');
     expect(() => loadConfig({ ...DB, ...smtp, SMTP_FROM: 'Aangan' })).toThrow('SMTP_FROM');
     expect(() => loadConfig({ ...DB, ...smtp, SMTP_TLS: 'off', APP_ENV: 'staging', HASH_SECRET: 'x'.repeat(40) })).toThrow('SMTP_TLS');
+  });
+
+  it('reads Brevo (login + SMTP key + sender; port 2525 because Render free blocks 587 / 465)', () => {
+    const brevo = { BREVO_SMTP_LOGIN: '9a1b2c001@smtp-brevo.com', BREVO_SMTP_KEY: 'test-smtp-key', BREVO_FROM: 'Aangan <no-reply@example.com>' };
+    expect(loadConfig({ ...DB, ...brevo }).email).toEqual({
+      smtp: null,
+      brevo: {
+        host: 'smtp-relay.brevo.com', port: 2525, user: brevo.BREVO_SMTP_LOGIN, password: 'test-smtp-key',
+        from: 'Aangan <no-reply@example.com>', tls: 'starttls',
+      },
+    });
+    expect(loadConfig({ ...DB, ...brevo, BREVO_SMTP_PORT: '465' }).email.brevo?.tls).toBe('implicit');
+    expect(() => loadConfig({ ...DB, ...brevo, BREVO_SMTP_PORT: '25' })).toThrow('BREVO_SMTP_PORT');
+    expect(() => loadConfig({ ...DB, BREVO_SMTP_KEY: 'k' })).toThrow('BREVO_SMTP_LOGIN, BREVO_FROM');
+    expect(() => loadConfig({ ...DB, ...brevo, BREVO_FROM: 'someone' })).toThrow('BREVO_FROM');
   });
 
   it('reads captcha keys in pairs', () => {

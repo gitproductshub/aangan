@@ -3,6 +3,10 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-15 | 1.4 (fix) | Email provider switch built (backend): Brevo SMTP adapter (smtp-relay.brevo.com, port 2525, STARTTLS) + own domain SMTP adapter; provider chosen in platform_settings `login.email_provider` (Super Admin only, fresh 2FA, change log); captcha and email share one provider-switch helper; staging env vars now BREVO_SMTP_LOGIN / BREVO_SMTP_KEY / BREVO_FROM (render.yaml); tests | see git log
+
+2026-12-15 | Owner rule | Email: staging sends through Brevo SMTP on port 2525 (not Gmail; Render free blocks 587 / 465). Email provider is a switch like Captcha / Payment: Super Admin > Settings > Login aur OTP > "Email provider", with 2FA confirm + change log; keys only in Environment Variables. Live (Hostinger): email from the own domain (no-reply@...) with SPF / DKIM / DMARC, steps in Part 12. Owner gets exact Brevo account + SMTP key steps | see git log
+
 2026-12-15 | 1.4 | Messaging / OTP Service: SMTP email adapter (owner's server), SMS / WhatsApp adapter shape only, OTP email en / hi / gu; OTP rules (6 digits, 5 min, 30 s, 5 per hour, 5 wrong = 15 min lock, hashes only, one-time proof); Captcha Service (Turnstile ON, reCAPTCHA backup OFF, provider in platform_settings, Super Admin switch with 2FA + change log, fails closed); tables otp_challenges + platform_settings with row-level security; /design "Email OTP test" box; tests; Testing PDF | see git log
 
 2026-12-15 | Owner rule | Dev PDF replaced once with the version that has point 25; from now on the PDF is the fixed base and new changes come in chat and are logged here | see git log

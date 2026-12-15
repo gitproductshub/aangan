@@ -1,13 +1,18 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import type { SmtpConfig } from '../config.js';
-import type { EmailAdapter, EmailMessage } from './messaging.types.js';
+import type { EmailAdapter, EmailMessage, EmailProviderId } from './messaging.types.js';
 
-/** Sends email through the owner's own SMTP server (V5-25). TLS certificates are always checked. */
+/**
+ * Sends email over SMTP: the owner's own domain server ("smtp") or Brevo's relay ("brevo").
+ * TLS certificates are always checked.
+ */
 export class SmtpEmailAdapter implements EmailAdapter {
-  readonly name = 'smtp';
   private readonly transport: Transporter;
 
-  constructor(private readonly config: SmtpConfig) {
+  constructor(
+    readonly id: EmailProviderId,
+    private readonly config: SmtpConfig,
+  ) {
     this.transport = nodemailer.createTransport({
       host: config.host,
       port: config.port,
