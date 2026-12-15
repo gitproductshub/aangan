@@ -1,5 +1,5 @@
 import type { CaptchaKeys } from '../config.js';
-import type { CaptchaAdapter } from './captcha.types.js';
+import type { CaptchaAdapter, CaptchaCheck } from './captcha.types.js';
 import type { KeyCheck } from '../common/key-check.js';
 import { checkSecret, siteVerify } from './siteverify.js';
 
@@ -14,13 +14,14 @@ export class RecaptchaAdapter implements CaptchaAdapter {
     this.siteKey = keys.siteKey;
   }
 
-  async verify(token: string, ip: string | undefined): Promise<boolean> {
+  // The visitor's IP is not sent (it is optional): behind Vercel + Render the IP the API sees can differ from the one
+  // that solved the check (mobile data, IPv4 / IPv6), and a mismatch must never block a real person (16 Dec staging).
+  async verify(token: string): Promise<CaptchaCheck> {
     const answer = await siteVerify(VERIFY_URL, {
       secret: this.keys.secretKey,
       response: token,
-      remoteip: ip,
     });
-    return answer.success;
+    return { human: answer.success, reasons: answer.errorCodes };
   }
 
   checkKeys(): Promise<KeyCheck> {

@@ -45,6 +45,10 @@ export default defineConfig({
         SMTP_PASSWORD: 'e2e-only',
         SMTP_FROM: 'Aangan <no-reply@example.com>',
         SMTP_TLS: 'off',
+        // Cloudflare Turnstile TESTING keys (public, documented by Cloudflare: always pass, visible widget).
+        // https://developers.cloudflare.com/turnstile/troubleshooting/testing/ . Real keys only on staging / live.
+        TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+        TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
       },
       reuseExistingServer: !CI,
       timeout: 60_000,

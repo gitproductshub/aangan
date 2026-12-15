@@ -31,6 +31,11 @@ class LoginOptionsResponse {
   phone!: boolean;
 }
 
+class SessionResponse {
+  /** The logged-in member, or null when nobody is logged in on this browser. */
+  member!: MemberResponse | null;
+}
+
 class MemberResponse {
   id!: string;
   fullName!: string;
@@ -69,7 +74,19 @@ export class AuthController {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly auth: AuthService,
     private readonly loginMethod: LoginMethodService,
+    private readonly sessions: SessionGuard,
   ) {}
+
+  /**
+   * Who is logged in on this browser, for screens that work both ways (always 200, so a logged-out visit shows no
+   * error in the browser console; owner rule 16 Dec). Protected routes still answer 401 NOT_LOGGED_IN.
+   */
+  @Get('session')
+  @ApiOkResponse({ type: SessionResponse })
+  async session(@Req() req: HttpRequest, @Res({ passthrough: true }) res: HttpResponse): Promise<SessionResponse> {
+    const member = await this.sessions.resolve(req, res);
+    return { member: member ? toResponse(member) : null };
+  }
 
   /** Which login ways the login screen shows (Super Admin "Login method", V5-27). Public. */
   @Get('login-options')

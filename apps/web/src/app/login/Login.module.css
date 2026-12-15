@@ -367,6 +367,13 @@
 .register:hover {
   color: var(--primary);
 }
+.soon {
+  margin: 0;
+  text-align: right;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--primary);
+}
 .rule {
   height: 1px;
   background: var(--glassLine);

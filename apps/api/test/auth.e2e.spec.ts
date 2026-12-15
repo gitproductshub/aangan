@@ -209,6 +209,11 @@ describe('Login with Email OTP and the login session (e2e)', () => {
     const out = await http().post('/api/v1/auth/logout').set('Cookie', sid).expect(204);
     expect(cookie(out, 'aangan_sid')).toContain('Max-Age=0');
     await http().get('/api/v1/auth/me').set('Cookie', sid).expect(401);
+    // The always-200 check says "nobody" and removes the dead cookie (no console error on a logged-out visit).
+    const after = await http().get('/api/v1/auth/session').set('Cookie', sid).expect(200);
+    expect(after.body).toEqual({ member: null });
+    expect(cookie(after, 'aangan_sid')).toContain('Max-Age=0');
+    expect((await http().get('/api/v1/auth/session').expect(200)).body).toEqual({ member: null });
     const [session] = await sessionOf(m.id);
     expect(session.revoke_reason).toBe('logout');
     await http().post('/api/v1/auth/logout').expect(401);
@@ -221,6 +226,8 @@ describe('Login with Email OTP and the login session (e2e)', () => {
     const second = await login(m.email, false, 200, both);
     await http().get('/api/v1/auth/me').set('Cookie', cookiePair(first, 'aangan_sid')).expect(401);
     await http().get('/api/v1/auth/me').set('Cookie', cookiePair(second, 'aangan_sid')).expect(200);
+    const live = await http().get('/api/v1/auth/session').set('Cookie', cookiePair(second, 'aangan_sid')).expect(200);
+    expect(live.body.member.id).toBe(m.id);
     const devices = await admin.query('SELECT * FROM devices WHERE user_id = $1', [m.id]);
     expect(devices.rows).toHaveLength(1);
     expect(devices.rows[0].label).toBe('Chrome on Android');

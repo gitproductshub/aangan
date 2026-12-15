@@ -1,9 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
 import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
 import {
   CAPTCHA_ADAPTERS,
   type CaptchaAdapter,
+  type CaptchaCheck,
   type CaptchaProviderId,
   CaptchaUnavailableError,
   CAPTCHA_PROVIDERS,
@@ -23,6 +24,7 @@ export interface CaptchaPublicConfig {
  */
 @Injectable()
 export class CaptchaService {
+  private readonly logger = new Logger(CaptchaService.name);
   private readonly setting: ProviderSetting<CaptchaProviderId>;
 
   constructor(
@@ -51,12 +53,15 @@ export class CaptchaService {
   }
 
   /** true = request may go on. Fails closed: a provider without keys, or not reachable, throws CaptchaUnavailableError. */
-  async verify(token: string | undefined, ip: string | undefined): Promise<boolean> {
+  async verify(token: string | undefined): Promise<CaptchaCheck> {
     const provider = await this.provider();
-    if (provider === 'off') return true;
+    if (provider === 'off') return { human: true, reasons: [] };
     const adapter = this.adapter(provider);
-    if (!token || token.length > 4096) return false;
-    return adapter.verify(token, ip);
+    if (!token || token.length > 4096) return { human: false, reasons: ['missing-input-response'] };
+    const check = await adapter.verify(token);
+    // The provider's reason (never the token) helps find why a solved check was refused.
+    if (!check.human) this.logger.warn(`${provider} refused a token: ${check.reasons.join(', ') || 'no reason given'}`);
+    return check;
   }
 
   /** Every configured captcha adapter, for the startup key check. */

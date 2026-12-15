@@ -93,7 +93,9 @@ test('login is one card; Remember me ticks only from its 44px box', { tag: '@pr'
   await page.goto('/login');
   const card = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Welcome back' }) });
   for (const name of ['Continue with Google', 'Send OTP']) await expect(card.getByRole('button', { name })).toBeVisible();
-  await expect(card.getByRole('link', { name: 'Create account' })).toBeVisible();
+  // Registration comes in Phase 1.7: no dead link, "Coming soon" (owner rule 16 Dec).
+  await card.getByRole('button', { name: 'Create account' }).click();
+  await expect(card.getByRole('status').filter({ hasText: 'Coming soon' })).toBeVisible();
 
   const box = page.getByRole('checkbox', { name: 'Remember me' });
   const size = await box.boundingBox();

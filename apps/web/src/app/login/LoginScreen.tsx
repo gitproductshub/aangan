@@ -55,6 +55,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   const closePolicy = useCallback(() => setPolicyOpen(null), []);
   // Super Admin "Login method" (V5-27): Google + email show unless login is phone only.
   const [emailLogin, setEmailLogin] = useState(true);
+  const [registerSoon, setRegisterSoon] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -265,10 +266,16 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             <div className={styles.newPanel}>
               <div className={styles.newRow}>
                 <span className={styles.newText}>{t.newAcc}</span>
-                <Link href="/register" className={styles.register}>
+                {/* Registration is built in Phase 1.7: until then no dead link (owner rule 16 Dec), "Coming soon". */}
+                <button type="button" className={styles.register} onClick={() => setRegisterSoon(true)}>
                   {t.register}
-                </Link>
+                </button>
               </div>
+              {registerSoon ? (
+                <p role="status" className={styles.soon}>
+                  {messages.common.comingSoon}
+                </p>
+              ) : null}
               <p className={styles.terms}>
                 <span className={styles.termsPre}>{t.lgPre}</span>
                 <span className={styles.nowrap}>

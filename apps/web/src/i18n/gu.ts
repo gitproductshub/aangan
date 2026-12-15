@@ -18,6 +18,7 @@ export const gu: Messages = {
     cancel: 'રદ કરો',
     ok: 'બરાબર',
     loading: 'લોડ થઈ રહ્યું છે',
+    comingSoon: 'જલ્દી આવી રહ્યું છે',
   },
   pagination: {
     label: 'પેજ',

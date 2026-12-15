@@ -1,9 +1,9 @@
-import { Body, Controller, HttpCode, HttpStatus, Ip, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import { CaptchaService } from '../captcha/captcha.service.js';
-import { CaptchaUnavailableError } from '../captcha/captcha.types.js';
+import { type CaptchaCheck, CaptchaUnavailableError } from '../captcha/captcha.types.js';
 import { LOCALES, type Locale } from '../common/locale.js';
 import type { OtpPurpose } from '../generated/prisma/client.js';
 import { OtpError } from './otp.errors.js';
@@ -69,15 +69,15 @@ export class OtpController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @ApiOkResponse({ type: SendResponse })
-  async send(@Body() body: SendEmailOtpBody, @Ip() ip: string): Promise<SendResponse> {
-    let human: boolean;
+  async send(@Body() body: SendEmailOtpBody): Promise<SendResponse> {
+    let check: CaptchaCheck;
     try {
-      human = await this.captcha.verify(body.captchaToken, ip);
+      check = await this.captcha.verify(body.captchaToken);
     } catch (e) {
       if (e instanceof CaptchaUnavailableError) throw new OtpError('SERVICE_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE);
       throw e;
     }
-    if (!human) throw new OtpError('CAPTCHA_FAILED', HttpStatus.BAD_REQUEST);
+    if (!check.human) throw new OtpError('CAPTCHA_FAILED', HttpStatus.BAD_REQUEST, { reasons: check.reasons });
     return this.otp.sendEmail({ email: body.email, purpose: PURPOSES[body.purpose], locale: body.locale ?? 'en' });
   }
 

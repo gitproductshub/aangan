@@ -23,7 +23,8 @@ interface Member {
 
 /**
  * Asks the server who is logged in. The call goes from the browser, so a "Remember me" session renews its cookie
- * (owner rule 15 Dec, V5 point 26). Not logged in -> back to the login screen.
+ * (owner rule 15 Dec, V5 point 26). Not logged in -> back to the login screen. `/auth/session` answers 200 either way,
+ * so a logged-out visit leaves no error in the browser console (Done checklist, owner rule 16 Dec).
  */
 export function MemberHome() {
   const { messages } = usePreferences();
@@ -35,9 +36,9 @@ export function MemberHome() {
 
   useEffect(() => {
     let active = true;
-    void api<Member>('/auth/me').then((res) => {
+    void api<{ member: Member | null }>('/auth/session').then((res) => {
       if (!active) return;
-      if (res.ok) setMember(res.data);
+      if (res.ok && res.data.member) setMember(res.data.member);
       else router.replace('/login');
     });
     return () => {

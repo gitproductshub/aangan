@@ -6,7 +6,7 @@ export interface SiteVerifyAnswer {
 }
 
 /**
- * Both Turnstile and reCAPTCHA check a token with the same kind of call: POST form (secret, response, remoteip)
+ * Both Turnstile and reCAPTCHA check a token with the same kind of call: POST form (secret, response)
  * to a "siteverify" address, answer { success, error-codes }.
  */
 export async function siteVerify(url: string, fields: Record<string, string | undefined>): Promise<SiteVerifyAnswer> {

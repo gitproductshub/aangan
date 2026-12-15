@@ -33,7 +33,14 @@ export class SessionGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const http = context.switchToHttp();
     const req = http.getRequest<HttpRequest>();
-    const res = http.getResponse<HttpResponse>();
+    const member = await this.resolve(req, http.getResponse<HttpResponse>());
+    if (!member) throw new AuthError('NOT_LOGGED_IN', HttpStatus.UNAUTHORIZED);
+    req.authMember = member;
+    return true;
+  }
+
+  /** The member of this request's session, or null. Renews a sliding session's cookie; removes a dead cookie. */
+  async resolve(req: HttpRequest, res: HttpResponse): Promise<AuthMember | null> {
     const names = cookieNames(this.config);
     const cookie = req.headers.cookie;
     const token = readCookie(typeof cookie === 'string' ? cookie : undefined, names.session);
@@ -41,13 +48,12 @@ export class SessionGuard implements CanActivate {
     if (!found || !token) {
       // An old or broken cookie is removed, so the browser stops sending it.
       if (token) res.append('Set-Cookie', buildCookie(this.config, names.session, '', 0));
-      throw new AuthError('NOT_LOGGED_IN', HttpStatus.UNAUTHORIZED);
+      return null;
     }
     if (found.renewedMaxAge !== undefined) {
       res.append('Set-Cookie', buildCookie(this.config, names.session, token, found.renewedMaxAge));
     }
-    req.authMember = found.member;
-    return true;
+    return found.member;
   }
 }
 

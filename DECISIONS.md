@@ -81,6 +81,9 @@ Format: date, decision, who approved.
 - 2026-12-15 Owner rule (login screen): one card; security check box always visible (Email > box > Remember me) with
   self-reset and "Check again"; Remember me ticks only from the box (44px tap area); autofill keeps field colours.
 
+- 2026-12-16 Owner rule: "Done ki checklist" before every "ho gaya" (CLAUDE.md section 18). Credits: cheap model / low
+  effort for easy work. Every Phase in a new chat.
+
 ## Not now (Phase 2 / later, do not build)
 - WhatsApp-bot property listing.
 - Connecting MSG91 or any SMS/WhatsApp OTP provider (only the adapter architecture now).
@@ -292,5 +295,28 @@ Format: date, decision, who approved.
 - 2026-12-15 Autofill: browsers' own autofill colours cannot be overridden by CSS, so global.css delays their
   background change for ever (transition 600000s) and sets -webkit-text-fill-color to --ink on every [data-field]
   input (:-webkit-autofill and :autofill in separate rules, so an unknown pseudo-class never drops the other).
+
+- 2026-12-16 Deploy order: Render deploys the API only after the GitHub checks pass (~10 min), Vercel built the website
+  at once, so for a few minutes the new website called an API that did not have the new route (login-options 404).
+  Vercel's "Ignored Build Step" (apps/web/vercel.json) now runs scripts/wait-for-api.mjs for production deploys: it
+  waits until /api/v1/health/ready shows this commit, or git shows the commit does not touch the API paths (same list
+  as the Render buildFilter), max 20 minutes, then builds. It never skips a deploy. Previews build at once.
+- 2026-12-16 Captcha: the server no longer sends the visitor's IP (remoteip, optional) to Cloudflare / Google. Behind
+  Vercel + Render the IP the API sees can differ from the one that solved the box (mobile data, IPv4 / IPv6), and a
+  mismatch must never block a real person. The token stays single-use and short-lived. When the provider refuses a
+  token, its error codes (never the token) are logged and returned as `reasons` with CAPTCHA_FAILED.
+- 2026-12-16 E2E captcha: the test database uses Turnstile with Cloudflare's public testing keys (site
+  1x00000000000000000000AA, secret 1x0000000000000000000000000000000AA: always pass, documented by Cloudflare), so the
+  real widget, the real token and the real server check run in every E2E; real keys only on staging / live.
+  Locally, Node needs NODE_USE_ENV_PROXY=1 behind a proxy; CI has direct internet.
+- 2026-12-16 Staging check: `e2e/staging.config.ts` + `e2e/staging/staging.spec.ts` (phone 360 + desktop): health +
+  version, favicon, every page's links (no 404), all API answers 2xx (401 on /auth/me when logged out is right),
+  console errors only from our origin, login buttons. A robot cannot solve the real captcha, so code login is
+  covered by the testing-key E2E. Run after every deploy, before telling the owner.
+- 2026-12-16 "Create account" shows "Coming soon" (common.comingSoon, en / hi / gu) until Registration (Phase 1.7)
+  instead of a link to a page that does not exist. Favicon: app/favicon.ico + app/icon.svg from the brand mark.
+- 2026-12-16 GET /api/v1/auth/session answers 200 always ({ member } or { member: null }), renews a sliding cookie and
+  removes a dead one (same code as SessionGuard). Screens that work logged in or out use it, so a logged-out visit has
+  no 401 in the browser console (Done checklist point 2). Protected routes (/auth/me etc.) still answer 401.
 
 ## Suggestions (not approved, do not build)

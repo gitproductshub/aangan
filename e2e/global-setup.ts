@@ -8,8 +8,9 @@ import { SMTPServer } from 'smtp-server';
 export const E2E_SMTP_PORT = 2526;
 
 /**
- * Before the E2E tests: a local mail catcher (so the login tests can read the real email code), and the captcha
- * switched off in the TEST database (the browser cannot solve a real captcha). Nothing here touches staging / live.
+ * Before the E2E tests: a local mail catcher (so the login tests can read the real email code), and Cloudflare
+ * Turnstile switched on in the TEST database. The API runs with Cloudflare's official TESTING keys (playwright.config.ts),
+ * so the real widget and the real server check run, and always pass (owner rule 16 Dec). Nothing here touches staging / live.
  */
 export default async function globalSetup(): Promise<() => Promise<void>> {
   const dir = mkdtempSync(path.join(tmpdir(), 'aangan-e2e-mails-'));
@@ -33,8 +34,8 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
   await db.query(
-    `INSERT INTO platform_settings (key, value, updated_at) VALUES ('security.captcha_provider', '"off"', now())
-     ON CONFLICT (key) DO UPDATE SET value = '"off"'`,
+    `INSERT INTO platform_settings (key, value, updated_at) VALUES ('security.captcha_provider', '"turnstile"', now())
+     ON CONFLICT (key) DO UPDATE SET value = '"turnstile"'`,
   );
   await db.end();
 

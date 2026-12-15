@@ -18,8 +18,8 @@ describe('MemberHome (after login)', () => {
     const urls: string[] = [];
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
       urls.push(String(url));
-      if (String(url).endsWith('/auth/me')) {
-        return new Response(JSON.stringify({ id: '1', fullName: 'Ramesh Patel', sessionKind: 'browser' }));
+      if (String(url).endsWith('/auth/session')) {
+        return new Response(JSON.stringify({ member: { id: '1', fullName: 'Ramesh Patel', sessionKind: 'browser' } }));
       }
       return new Response(null, { status: 204 });
     });
@@ -28,11 +28,11 @@ describe('MemberHome (after login)', () => {
     screen.getByText(MESSAGES.hi.session.browser);
     fireEvent.click(screen.getByRole('button', { name: 'लॉग आउट' }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login'));
-    expect(urls).toEqual(['/api/v1/auth/me', '/api/v1/auth/logout']);
+    expect(urls).toEqual(['/api/v1/auth/session', '/api/v1/auth/logout']);
   });
 
   it('not logged in -> login screen', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ code: 'NOT_LOGGED_IN' }), { status: 401 }));
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ member: null })));
     renderWithPrefs(<MemberHome />);
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login'));
   });
