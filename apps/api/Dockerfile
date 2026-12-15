@@ -1,5 +1,5 @@
 # Aangan API. Build from the repo root: docker build -f apps/api/Dockerfile .
-FROM node:22-alpine AS base
+FROM node:25-alpine AS base
 RUN corepack enable
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
@@ -15,7 +15,7 @@ RUN pnpm --filter @aangan/api build
 FROM base AS deps
 RUN pnpm install --frozen-lockfile --prod --filter @aangan/api
 
-FROM node:22-alpine AS run
+FROM node:25-alpine AS run
 ENV NODE_ENV=production PORT=4000
 WORKDIR /repo
 COPY --from=deps --chown=node:node /repo/node_modules ./node_modules
