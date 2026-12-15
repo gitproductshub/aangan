@@ -51,6 +51,7 @@ export const en = {
     captcha: 'Please complete the security check again.',
     captchaLoading: 'Loading security check…',
     captchaError: 'The security check did not load. Check your internet and open the page again.',
+    captchaRetry: 'Check again',
     unavailable: 'We could not send the email right now. Please try again in a few minutes.',
     network: 'No internet connection. Please try again.',
     emailInvalid: 'Enter a correct email address, e.g. ramesh@gmail.com.',
@@ -82,6 +83,7 @@ export const en = {
     noAccount: 'No account uses this email. Create an account first.',
     closed: 'This account is closed. Please contact Aangan.',
     twoFactor: 'This account needs an authenticator code (2FA). 2FA login is not ready yet.',
+    methodOff: 'Login with email is off. Please log in with your phone number.',
   },
   session: {
     hello: 'Hello, {name}',

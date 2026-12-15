@@ -34,7 +34,7 @@ function GoogleMark() {
 }
 
 /**
- * Login (V3-2, V4-10; locked screen). Email -> captcha (shown only when needed) -> "Send OTP" -> 6-digit code ->
+ * Login (V3-2, V4-10; locked screen, one card: owner rule 15 Dec). Email -> security check -> "Send OTP" -> code ->
  * logged in. "Remember me" = stays logged in on this device (owner rule 15 Dec, V5 point 26); the server decides
  * how long. Google login comes in Phase 1.6.
  */
@@ -53,6 +53,18 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   const [error, setError] = useState<string | null>(null);
   const [policyOpen, setPolicyOpen] = useState<'terms' | 'privacy' | null>(null);
   const closePolicy = useCallback(() => setPolicyOpen(null), []);
+  // Super Admin "Login method" (V5-27): Google + email show unless login is phone only.
+  const [emailLogin, setEmailLogin] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    void api<{ email: boolean }>('/auth/login-options').then((res) => {
+      if (!cancelled && res.ok) setEmailLogin(res.data.email !== false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const sendCode = useCallback(
     async (captchaToken: string) => {
@@ -64,7 +76,8 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
         body: { email: to, purpose: 'login', locale, captchaToken },
       });
       setBusy(false);
-      setCaptchaKey((k) => k + 1); // a captcha token works only once
+      setToken(null);
+      setCaptchaKey((k) => k + 1); // a token works only once: every try gets a fresh check
       if (!res.ok) return setError(loginErrorText(messages, res));
       setSentTo(to);
       setCode('');
@@ -148,17 +161,20 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             <Icon path={BACK} size={18} />
             {t.backSite}
           </Link>
-          <div className={`${styles.glass} ${styles.intro}`}>
-            <h1 className={styles.title}>{t.welcome}</h1>
-            <p className={styles.sub}>{t.loginSub}</p>
-          </div>
-
           <form className={`${styles.glass} ${styles.form}`} onSubmit={onSubmit} noValidate>
-            <button type="button" className={styles.google}>
-              <GoogleMark />
-              {t.google}
-            </button>
-            <div className={styles.or}>{t.orEmail}</div>
+            <div className={styles.intro}>
+              <h1 className={styles.title}>{t.welcome}</h1>
+              <p className={styles.sub}>{t.loginSub}</p>
+            </div>
+            {emailLogin ? (
+              <>
+                <button type="button" className={styles.google}>
+                  <GoogleMark />
+                  {t.google}
+                </button>
+                <div className={styles.or}>{t.orEmail}</div>
+              </>
+            ) : null}
             <div>
               <label htmlFor="email" className={styles.label}>
                 {t.email}
@@ -212,26 +228,30 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                   <p className={styles.codeNote}>{messages.otp.codeSentTo}</p>
                 </div>
               ) : null}
-              <Captcha onToken={setToken} resetKey={captchaKey} quiet />
             </div>
+            <Captcha onToken={setToken} resetKey={captchaKey} />
             {error ? (
               <p role="alert" className={styles.error}>
                 {error}
               </p>
             ) : null}
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={remember}
-              title={t.rememberSub}
-              className={styles.remember}
-              onClick={() => setRemember((v) => !v)}
-            >
-              <span className={styles.box}>
-                <Icon path={CHECK} size={12} strokeWidth={3.4} />
-              </span>
-              {t.remember}
-            </button>
+            <div className={styles.remember}>
+              {/* Only the box ticks (owner rule 15 Dec); its tap area is 44px. */}
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={remember}
+                aria-labelledby="remember-text"
+                title={t.rememberSub}
+                className={styles.boxTap}
+                onClick={() => setRemember((v) => !v)}
+              >
+                <span className={styles.box}>
+                  <Icon path={CHECK} size={12} strokeWidth={3.4} />
+                </span>
+              </button>
+              <span id="remember-text">{t.remember}</span>
+            </div>
             <button
               type={sentTo ? 'button' : 'submit'}
               className={styles.send}
@@ -241,6 +261,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             >
               {sentTo ? messages.otp.resend : t.sendOtp}
             </button>
+            <div className={styles.rule} />
             <div className={styles.newPanel}>
               <div className={styles.newRow}>
                 <span className={styles.newText}>{t.newAcc}</span>
@@ -248,7 +269,6 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                   {t.register}
                 </Link>
               </div>
-              <div className={styles.rule} />
               <p className={styles.terms}>
                 <span className={styles.termsPre}>{t.lgPre}</span>
                 <span className={styles.nowrap}>

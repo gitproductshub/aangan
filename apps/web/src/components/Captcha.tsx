@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
+import { Button } from './Button';
 import { usePreferences } from './PreferencesProvider';
 
 // The security check (V5-24, V5-25). Which provider shows is decided by Super Admin on the server
@@ -47,28 +48,22 @@ function loadScript(src: string): Promise<void> {
 /**
  * Shows the provider's widget and reports the token: a string = solved ("" when Super Admin has switched captcha
  * off), null = not solved yet / expired. Change `resetKey` to ask for a fresh check (a token works only once).
- * `quiet`: on locked screens (login) the Turnstile box appears only when Cloudflare needs the person to tap it,
- * and no "loading" line is shown, so the locked layout stays the same.
+ * The box is always visible (owner rule 15 Dec). An expired token resets the box by itself; when the check fails or
+ * does not load, a "Check again" button starts a new check (V5-28 small fix).
  */
-export function Captcha({
-  onToken,
-  resetKey = 0,
-  quiet = false,
-}: {
-  onToken: (token: string | null) => void;
-  resetKey?: number;
-  quiet?: boolean;
-}) {
+export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | null) => void; resetKey?: number }) {
   const { locale, shownTheme, messages } = usePreferences();
   const box = useRef<HTMLDivElement>(null);
   const report = useRef(onToken);
   report.current = onToken;
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [state, setState] = useState<'loading' | 'ready' | 'failed' | 'error'>('loading');
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     let widget: { api: WidgetApi; id: string | number } | null = null;
     report.current(null);
+    setState('loading');
 
     (async () => {
       const config = await api<{ provider: Provider; siteKey: string | null }>('/captcha/config');
@@ -83,16 +78,26 @@ export function Captcha({
       const options = {
         sitekey: siteKey,
         theme: shownTheme,
-        callback: (token: string) => report.current(token),
-        'expired-callback': () => report.current(null),
-        'error-callback': () => report.current(null),
+        callback: (token: string) => {
+          setState('ready');
+          report.current(token);
+        },
+        // Token too old: start a fresh check in the same box.
+        'expired-callback': () => {
+          report.current(null);
+          if (widget) widget.api.reset(widget.id);
+        },
+        'error-callback': () => {
+          report.current(null);
+          setState('failed');
+        },
       };
       const render = (widgetApi: WidgetApi | undefined, extra: Record<string, unknown>) => {
         if (cancelled || !widgetApi || !box.current) return;
         widget = { api: widgetApi, id: widgetApi.render(box.current, { ...options, ...extra }) };
         setState('ready');
       };
-      if (provider === 'turnstile') render(window.turnstile, { size: 'flexible', language: 'auto', ...(quiet ? { appearance: 'interaction-only' } : {}) });
+      if (provider === 'turnstile') render(window.turnstile, { size: 'flexible', language: 'auto', 'refresh-expired': 'auto' });
       else window.grecaptcha?.ready(() => render(window.grecaptcha, {}));
     })().catch(() => !cancelled && setState('error'));
 
@@ -105,20 +110,26 @@ export function Captcha({
       }
       if (box.current) box.current.innerHTML = '';
     };
-  }, [locale, shownTheme, resetKey, quiet]);
+  }, [locale, shownTheme, resetKey, retry]);
 
+  const line = { margin: 0, fontSize: 'var(--text-12-5)' } as const;
   return (
-    <div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       <div ref={box} />
-      {state === 'loading' && !quiet ? (
-        <p role="status" style={{ margin: 0, fontSize: 'var(--text-12-5)', color: 'var(--muted)' }}>
+      {state === 'loading' ? (
+        <p role="status" style={{ ...line, color: 'var(--muted)' }}>
           {messages.otp.captchaLoading}
         </p>
       ) : null}
       {state === 'error' ? (
-        <p role="alert" style={{ margin: 0, fontSize: 'var(--text-12-5)', fontWeight: 700, color: 'var(--errorInk)' }}>
+        <p role="alert" style={{ ...line, fontWeight: 700, color: 'var(--errorInk)' }}>
           {messages.otp.captchaError}
         </p>
+      ) : null}
+      {state === 'failed' || state === 'error' ? (
+        <Button variant="outline" size="sm" onClick={() => setRetry((n) => n + 1)}>
+          {messages.otp.captchaRetry}
+        </Button>
       ) : null}
     </div>
   );

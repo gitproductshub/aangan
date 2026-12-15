@@ -87,3 +87,20 @@ test('Without Remember me the login ends with the browser', { tag: '@pr' }, asyn
   const sid = (await context.cookies()).find((c) => c.name === 'aangan_sid');
   expect(sid?.expires).toBe(-1);
 });
+
+// Owner rules 15 Dec: one card for the whole login; "Remember me" ticks only from its box, with a 44px tap area.
+test('login is one card; Remember me ticks only from its 44px box', { tag: '@pr' }, async ({ page }) => {
+  await page.goto('/login');
+  const card = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Welcome back' }) });
+  for (const name of ['Continue with Google', 'Send OTP']) await expect(card.getByRole('button', { name })).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Create account' })).toBeVisible();
+
+  const box = page.getByRole('checkbox', { name: 'Remember me' });
+  const size = await box.boundingBox();
+  expect(size?.width).toBeGreaterThanOrEqual(44);
+  expect(size?.height).toBeGreaterThanOrEqual(44);
+  await page.getByText('Remember me', { exact: true }).click();
+  await expect(box).toHaveAttribute('aria-checked', 'false');
+  await box.click();
+  await expect(box).toHaveAttribute('aria-checked', 'true');
+});

@@ -4,7 +4,7 @@ import { MessagingService } from '../messaging/messaging.service.js';
 import { type SuperAdminChange, SuperAdminSetting } from '../settings/provider-setting.js';
 
 /** Super Admin > Settings > Login aur OTP > "Login method" (owner rule 15 Dec, V5 point 27). Default: email. */
-export const LOGIN_METHODS = ['email', 'phone', 'both'] as const;
+const LOGIN_METHODS = ['email', 'phone', 'both'] as const;
 export type LoginMethod = (typeof LOGIN_METHODS)[number];
 
 /** What the login screen shows. Super Admin and staff can always log in, whatever the method (V5-27). */
@@ -20,7 +20,7 @@ function parseLoginMethod(stored: unknown): LoginMethod | null {
   return LOGIN_METHODS.includes(stored as LoginMethod) ? (stored as LoginMethod) : null;
 }
 
-export function loginOptions(method: LoginMethod): LoginOptions {
+function loginOptions(method: LoginMethod): LoginOptions {
   return { method, email: method !== 'phone', phone: method !== 'email' };
 }
 

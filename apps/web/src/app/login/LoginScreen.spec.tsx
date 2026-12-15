@@ -37,6 +37,7 @@ describe('loginErrorText', () => {
     expect(loginErrorText(en, fail('ACCOUNT_NOT_FOUND'))).toBe(en.login.noAccount);
     expect(loginErrorText(en, fail('ACCOUNT_CLOSED'))).toBe(en.login.closed);
     expect(loginErrorText(en, fail('TWO_FACTOR_REQUIRED'))).toBe(en.login.twoFactor);
+    expect(loginErrorText(en, fail('LOGIN_METHOD_OFF'))).toBe(en.login.methodOff);
     expect(loginErrorText(MESSAGES.hi, { ok: false, status: 400, error: { code: 'OTP_WRONG', attemptsLeft: 2 } })).toContain('2');
   });
 });
@@ -52,13 +53,36 @@ describe('LoginScreen', () => {
     cleanup();
     vi.restoreAllMocks();
   });
-  const server = (login: () => Response) =>
+  const server = (login: () => Response, options = { method: 'email', email: true, phone: false }) =>
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       calls.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (String(url).endsWith('/captcha/config')) return json({ provider: 'off', siteKey: null });
+      if (String(url).endsWith('/auth/login-options')) return json(options);
       if (String(url).endsWith('/otp/email/send')) return json({ resendAfterSeconds: 30, expiresInSeconds: 300 });
       return login();
     });
+
+  it('one card; Remember me ticks only from its box (not the text)', async () => {
+    server(() => json({}));
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    const card = screen.getByRole('heading', { level: 1 }).closest('form');
+    expect(card).not.toBeNull();
+    for (const text of ['Continue with Google', 'Send OTP', 'Create account']) {
+      expect(card?.textContent).toContain(text);
+    }
+    const remember = screen.getByRole('checkbox', { name: 'Remember me' });
+    fireEvent.click(screen.getByText('Remember me', { selector: 'span' }));
+    expect(remember.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(remember);
+    expect(remember.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('login method "phone only" (V5-27): Google is hidden', async () => {
+    server(() => json({}), { method: 'phone', email: false, phone: true });
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    await waitFor(() => expect(screen.queryByText('Continue with Google')).toBeNull());
+    expect(calls.some((c) => c.url.endsWith('/auth/login-options'))).toBe(true);
+  });
 
   it('email -> Send OTP -> code -> logged in with Remember me -> /app', async () => {
     server(() => json({ id: '1', fullName: 'Ramesh Patel', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered' }));
