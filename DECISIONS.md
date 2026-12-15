@@ -22,6 +22,9 @@ Format: date, decision, who approved.
 - 2026-12-15 Demo expired: login -> plan + payment screen, data kept (V5 point 22). Owner.
 - 2026-12-15 Device lock: 1 phone + 1 computer for business roles, auto logout old device, 2FA ON/OFF per role by Super Admin, always ON for admin/staff (V5 point 23). Owner.
 - 2026-12-15 Advance security table, applied in every phase (V5 point 24). Owner.
+- 2026-12-15 Owner's way of working (CLAUDE.md section 12): Claude Code self-checks each phase against PDF +
+  DECISIONS.md; only one-line business questions; model change asked only when really needed; end of phase = test
+  link + 3-5 steps, next phase after "OK"; Claude Code does branch + merge to main itself; stop only for accounts/keys. Owner.
 - 2026-12-15 Super Admin Payment Settings screen approved: design-reference/SuperAdmin-Payment-Settings.html. Owner.
 
 ## Not now (Phase 2 / later, do not build)
@@ -30,5 +33,14 @@ Format: date, decision, who approved.
 - Demo invite-code-only mode as default (owner said no).
 
 ## Technical decisions (Claude Code writes here, with reason)
+- 2026-12-15 One repo with 2 apps (frontend `apps/web` Next.js, backend `apps/api` NestJS) + shared packages,
+  managed with pnpm workspaces. Reason: one place for code, tests and CI; frontend and backend still fully separate (V4-13).
+- 2026-12-15 Base work order: setup -> database -> design tokens/components -> OTP service -> login -> Google -> registration
+  -> dashboard shell -> settings -> device lock + 2FA -> PWA -> security pass (see PROGRESS.md, Part 1 plan).
+  Reason: each step needs the one before it; keys are asked only when that step starts (CLAUDE.md section 11).
+- 2026-12-15 Agreement (samjhauta) engine is built inside Part 5 (Broker), the first panel where two members share;
+  Customer "Broker se becho" and "Mere liye listing daalo" use it and are ticked after it exists. Reason: build order (CLAUDE.md section 6).
+- 2026-12-15 Push notification system is counted in Part 10 (as per V5-15 weights); user-side "Madad / Problem batao"
+  is counted in Part 9 (needs the support inbox). Reason: fixed weights in V5-15.
 
 ## Suggestions (not approved, do not build)

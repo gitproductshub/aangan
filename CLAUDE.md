@@ -21,13 +21,13 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Phase 2 (do NOT build now): WhatsApp-bot property listing. MSG91 / SMS / WhatsApp OTP: build only the
   adapter architecture (PDF point 20); do not connect any provider until the owner says so.
 
-## 2. Model and effort (ask before every task)
-Before starting each task, write one line:
-"Is kaam ke liye <model> + <effort> sahi rahega. Switch karke 'ready' likho."
+## 2. Model and effort (ask only when a change is really needed; owner rule 15 Dec 2026, see section 12)
 - Opus + High: architecture, database design, security, payments, agreement system, big refactors, hard bugs.
 - Sonnet + Medium: normal screens, APIs, forms, tests, most daily work.
 - Haiku + Low: tiny text/colour fixes, renaming, updating PROGRESS.md.
-Then WAIT until the owner types "ready". Do not start before that.
+- If the current model/effort is fine for the next phase, do NOT ask; just continue.
+- Only when a different model is really needed, write one line:
+  "Is kaam ke liye <model> + <effort> sahi rahega. Switch karke 'ready' likho." and wait for "ready".
 
 ## 3. UI is LOCKED (0.1% change not allowed)
 - `design-reference/Panel-UI-LOCKED.dc.html` = all panel screens (login, register, dashboard shell, settings,
@@ -86,13 +86,15 @@ Each panel is built in small phases (a few screens at a time), never all at once
 
 ## 7. How every session works
 1. Read CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md.
-2. Tell the owner in 2-3 lines: what is done, what you will do now. Ask model/effort (section 2), wait for "ready".
+2. Tell the owner in 2-3 lines: what is done, what you will do now. Ask model/effort only if a change is
+   really needed (section 2).
 3. Work in a small phase. Write tests. Run them. Commit to git after every working step
    (clear message), so we can always go one step back.
 4. If an error is not fixed in 2 tries: stop, go back to the last working commit, make the task smaller,
    and tell the owner in one line.
 5. Deploy to the free test link (Vercel/Render) and check on a phone width.
-6. End of phase: update PROGRESS.md (section 8), make the Testing PDF (section 9), log in CHANGES.md.
+6. End of phase: self-check against the PDF + DECISIONS.md, update PROGRESS.md (section 8), make the Testing PDF
+   (section 9), log in CHANGES.md, merge to main (section 12), then send the owner only the link + 3-5 test steps.
 
 ## 8. PROGRESS.md (V5 point 15)
 - First line: `Overall: NN% done` with date. 12 parts with fixed weights (total 100%):
@@ -107,7 +109,9 @@ Create `testing/Testing-Guide-YYYY-MM-DD-<phase>.pdf` in simple Hinglish (Roman)
 2. Kaise test karein (link, which role/demo account, what to tap, what should appear), step by step
 3. Demo accounts  4. Screenshots (390px + desktop)  5. Kya abhi baaki hai  6. Known problems
 7. "PDF ke bahar kuch kiya?" -> must be "Nahi", or list suggestions waiting for approval.
-The owner reviews this PDF with Claude chat. Failed points come back to you.
+Before making the PDF, Claude Code itself checks every feature of the phase against the PDF and DECISIONS.md
+(the owner does not review each phase with Claude chat). Anything outside them: remove it, or move it to
+"Suggestions (not approved)". If the owner reports a failed point, fix it before the next phase.
 
 ## 10. Change requests from the owner
 - The owner first discusses every new rule/change in Claude chat, then brings it here.
@@ -131,3 +135,18 @@ The owner reviews this PDF with Claude chat. Failed points come back to you.
   together at the end on this real build, plus the Testing PDF after every phase.
 - Exceptions (owner said not now): MSG91 / SMS / WhatsApp OTP provider, WhatsApp bot. Build only what
   DECISIONS.md allows.
+
+## 12. Owner ka kaam karne ka tareeka (owner rule, 15 Dec 2026; wins over older lines above)
+1. Self-check: at the end of every phase Claude Code itself matches the work with the PDF and DECISIONS.md and makes
+   sure the Testing PDF says "PDF ke bahar kuch kiya? Nahi". The owner will not check every phase in Claude chat.
+2. Ask the owner only business questions, in one line, with your recommendation first. Take all technical decisions
+   yourself (write the reason in DECISIONS.md).
+3. Ask to change the model only when it is really needed. If the next phase can run on the current model, continue
+   without asking.
+4. At the end of a phase give the owner only: the test link + 3-5 simple test steps (Testing PDF is still made and
+   committed in `testing/`). When he writes "OK", start the next phase.
+5. Git: Claude Code does the branch work and the merge to `main` itself (pull request, wait for tests/CI to pass,
+   then merge; never a direct push to main). If the owner must press any button (for example in GitHub, Vercel,
+   Render settings), tell him exactly which page and which button.
+6. Stop and ask the owner only when an account or key is needed, with full step-by-step instructions
+   (section 11: keys only in the hosting Environment Variables page, never in chat).
