@@ -2,28 +2,456 @@
 
 Overall: 0% done (15 December 2026)
 
-| # | Part | Weight | Done | Status |
-|---|------|--------|------|--------|
-| 1 | Base: login, roles, design system | 8% | 0% | Next |
-| 2 | Super Admin (basic) | 8% | 0% | |
-| 3 | Customer panel | 14% | 0% | |
-| 4 | Public Website | 12% | 0% | |
-| 5 | Broker panel | 14% | 0% | |
-| 6 | Builder panel | 10% | 0% | |
-| 7 | Developer panel | 6% | 0% | |
-| 8 | Vendor panel | 6% | 0% | |
-| 9 | Support / Staff panel | 6% | 0% | |
-| 10 | Super Admin (rest) + notifications | 8% | 0% | |
-| 11 | Payment system | 4% | 0% | |
-| 12 | Launch prep: security, speed, live server | 4% | 0% | |
+| # | Part | Weight | Done | Progress | Status |
+|---|------|--------|------|----------|--------|
+| 1 | Base: login, roles, design system | 8% | 0% | `[----------]` | Next |
+| 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
+| 3 | Customer panel | 14% | 0% | `[----------]` | |
+| 4 | Public Website | 12% | 0% | `[----------]` | |
+| 5 | Broker panel | 14% | 0% | `[----------]` | |
+| 6 | Builder panel | 10% | 0% | `[----------]` | |
+| 7 | Developer panel | 6% | 0% | `[----------]` | |
+| 8 | Vendor panel | 6% | 0% | `[----------]` | |
+| 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
+| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
+| 11 | Payment system | 4% | 0% | `[----------]` | |
+| 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
 
 Rule: a feature counts as done only when tests pass AND the owner tested it and said OK.
+Part % = done lines / total lines of that part. Overall % = sum(part % x weight).
 
 ## Abhi kya chal raha hai
-Kuch nahi. Pehla kaam: Part 1 ki checklist PDF se banana.
+Checklist ban gayi aur Part 1 (Base) ka plan ready hai. Owner ke "ready" ka intezaar.
 
 ## Agla kya hai
-Part 1: Base.
+Part 1, Phase 1.1: project ka dhaancha (repo setup, Docker, test aur safety checks).
 
-## Checklists
-(Claude Code: in the first session, fill one checklist per part from the PDF, each line with its PDF section number.)
+---
+
+## PDF section numbers (legend)
+Sab references `docs/Aangan-Panels-aur-Functionality-v5.pdf` ke hain.
+- **Web** = Public Website (page 2)
+- **Common** = Sabhi Panels me Common Functionality (page 3-4)
+- **P1** Super Admin (p5-6), **P2** Builder (p7), **P3** Developer (p7-8), **P4** Broker (p9),
+  **P5** Customer (p10-11), **P6** Vendor (p11), **P7** Support / Staff (p12-13)
+- **V3-n** = Version 3 niyam n (p14-16), **V4-n** = Version 4 point n (p17-19), **V5-n** = Version 5 point n (15-24)
+- **Client-n** = `docs/Aangan-Client-Samajh-Hindi.pdf` section n (sirf wording / clarity ke liye)
+
+Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai woh Part 12 me hai.
+
+---
+
+## Part 1: Base (login, roles, design system) - 0 / 30
+
+**Dhaancha**
+- [ ] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12)
+- [ ] 2. Saari API `/api/v1/...` par + apne aap banne wala API documentation (OpenAPI/Swagger) (V4-12)
+- [ ] 3. Backend aur frontend alag; frontend me koi business rule nahi; har panel/feature alag module, stateless API (V4-13, V4-10)
+- [ ] 4. Free test link: Vercel (website) + Render (API) + Supabase (database + storage); dev / staging / live alag (V4-10, V5-24 "Teen duniya")
+- [ ] 5. Bina downtime deploy: health check, ek click rollback, pehle staging phir live (V5-19)
+- [ ] 6. Code ki safety: GitHub Dependabot, secret scanning, CodeQL, main branch protection, tests pass ke bina merge nahi (V5-24 "Code")
+- [ ] 7. Dead code check: ESLint no-unused + knip, CI me fail ho to merge nahi (V4-10)
+
+**Design system**
+- [ ] 8. Design tokens ek file me (rang, font Plus Jakarta Sans + Noto Devanagari/Gujarati, size, spacing, radius, shadow) locked design se (V4-13, CLAUDE 3)
+- [ ] 9. Component library: button, card, form field, table, chip, toast, skeleton, empty screen, pagination, back-to-top (V4-13, Common p4)
+- [ ] 10. 3 bhasha: English (default), Hindi, Gujarati; saara text language files me; switch karte hi poora product (Common p4)
+- [ ] 11. Light / Dark theme, default Light, header toggle + Auto option (Common p4)
+- [ ] 12. Font bada-chhota karne ka option, bade button, saaf contrast (Common p4)
+
+**Login aur registration**
+- [ ] 13. Messaging / OTP Service (adapter wala): Email OTP abhi; SMS / WhatsApp adapter ka sirf dhaancha, koi provider connect nahi (V5-20)
+- [ ] 14. OTP niyam: 6 ank, 5 min expiry, 30 sec baad dobara, ghante me 5 tak, 5 galat par 15 min rok, OTP hashed save (V5-20, V4-10, V5-24)
+- [ ] 15. Login screen (locked): Google + Email OTP, "Remember me" (lamba session), "By continuing you agree..." line, koi password nahi (V3-2, V4-10)
+- [ ] 16. Registration 2 step (locked): role + Terms aur Privacy ke 2 alag checkbox; Step 2: naam, phone +91, email + code verify, shehar; Cancel / Back (V3-2, Common p3)
+- [ ] 17. Ek account = ek role hamesha; registration par 5 role (Customer, Broker, Builder, Developer, Vendor); Super Admin / Staff account sirf andar se banta hai (Common p3, Client-11)
+- [ ] 18. Sahmati (consent) ka record database me: kisne, kab, kaunsa version; policy badle tab dobara sahmati (V3-2)
+- [ ] 19. Phone +91 format me save, ek number sirf ek account par (V5-20)
+- [ ] 20. Ek insaan ek demo ki pehchaan: Gmail dot/plus normalise, temporary email domain band, device ki pehchaan save (V5-21)
+- [ ] 21. Cloudflare Turnstile captcha login aur registration par (V5-24 "Bot aur scraping")
+
+**Account aur suraksha**
+- [ ] 22. Roles aur permission ka base: har request par server check (no IDOR) + database row-level security (P1 RBAC, V5-24 "Doosre ka data")
+- [ ] 23. 2FA (authenticator code): Super Admin aur staff ke liye hamesha ON; member ke liye Settings se khud ON (V4-10, V5-23)
+- [ ] 24. Device lock: business roles 1 phone + 1 computer, customer 2 device, admin/staff 1+1; naye phone par purana auto logout + "Aap nahi the?" lock link + Super Admin alert (V5-23)
+- [ ] 25. Account state screens: "Demo: X din baaki" banner, Pending screen (Call + WhatsApp), Block screen; demo khatam par seedha plan screen ka raasta (Common p3, V5-22)
+- [ ] 26. Har role ka apna dashboard shell (locked): side menu, neeche max 5 tab, Back / Home, logout laal patti (Common p3-4, Client-11)
+- [ ] 27. Settings (locked): profile edit, language, theme, "kaun se device par logged in" + sab jagah se logout, apna data download request, account delete (phone + email + 6 ank code, request Super Admin ko, account turant band) (Common p3, V3-2, V5-24)
+- [ ] 28. Terms aur Privacy Policy page (locked text, 3 bhasha, DPDP 2023, "Aangan zimmedar nahi" clause) (V3-2, V4-7, Web p2)
+- [ ] 29. PWA: install (Add to Home Screen), app-shell cache, silent auto-update, "Naya update tayyar", min-version check, kharab version band switch (Common p4, V5-19)
+- [ ] 30. Error / 404 / offline page, "Kuch galat ho gaya" screen, toast, form validation insaani bhasha me; security headers (CSP, HSTS), CORS, rate limit, Sentry alert, audit log ka base, logs me personal data nahi (Common p4, V5-24)
+
+---
+
+## Part 2: Super Admin (basic) - 0 / 22
+
+- [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard)
+- [ ] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard)
+- [ ] 3. Global search: naam, phone, listing, kuch bhi (P1 Dashboard)
+- [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members)
+- [ ] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members)
+- [ ] 6. RERA badge: member RERA number daale, admin check karke de (P1 Members)
+- [ ] 7. Member ko active / suspend / block (P1 Members)
+- [ ] 8. Bulk actions: kai members ya listing ek saath approve / reject / block (P1 Members)
+- [ ] 9. Force logout, session reset, saare device logout; duplicate account merge; listing ka owner badalna (P1 Members, V5-23)
+- [ ] 10. Demo Mode ON / OFF poore platform ke liye; default din 3/7/10/15/30/custom (P1 Demo)
+- [ ] 11. Role-wise demo din; ek member ke liye alag din (do, badhao, kam karo, band karo, Active karo); priority member > role > global (P1 Demo)
+- [ ] 12. Demo kab shuru (registration / approval), full ya limited access; khatam par lock ya read-only; default badle to sirf naye par, Bulk apply preview + confirm (P1 Demo)
+- [ ] 13. Demo Invite Link / Code: role, din, kitni baar, expiry (P1 Demo)
+- [ ] 14. Demo Manager: chalu, 3 din me khatam, expired, pending; demo se paid conversion (P1 Demo)
+- [ ] 15. Demo OFF ho to naya member Pending + approval queue (P1 Demo)
+- [ ] 16. Shak wala account (ek demo niyam): approval list me laal nishaan + kaaran, faisla Super Admin ka (V5-21)
+- [ ] 17. Listing approval queue (manjoor / namanjoor); naye member ki listing approval ke baad live (P1 Listing)
+- [ ] 18. Master data: category, shehar, vistar, vendor category add / hataana bina code badle (Junagadh pehla shehar) (P1 Master data, V3-1)
+- [ ] 19. Staff roles (Admin/Manager, Verification Officer, Support Agent, Content/Marketing, Finance, Analyst) + staff users ki list aur management (P1 RBAC)
+- [ ] 20. Naye role khud banana, har role ko permission, data scope apna / company / sab (P1 RBAC)
+- [ ] 21. Security settings: 2FA role-wise ON/OFF switch, role-wise device limit (V5-23)
+- [ ] 22. Activity / Audit log page: kisne kya badla (P1 Security, V5-24)
+
+---
+
+## Part 3: Customer panel - 0 / 40
+
+**Mode aur onboarding**
+- [ ] 1. Upar BUY / SELL / RENT switch; ek login, ek dashboard (P5 Mode switch)
+- [ ] 2. Onboarding: aap kaun ho, shehar, phone; pehli baar guided start "Step 2 / 4" + Skip (P5, Common p4)
+
+**Property daalna (common listing tools)**
+- [ ] 3. Step-by-step Add Property wizard, draft autosave, edit, duplicate (Common p3)
+- [ ] 4. Photo / video upload (camera se seedha), Google Maps location, price (Common p3-4)
+- [ ] 5. Photo reorder, cover photo, logo watermark, photo + video compress (video 1 min), GPS location hatana (Common p3, V5-24)
+- [ ] 6. File niyam: sirf photo / video / PDF, size limit, virus scan, private files ke expiring signed link (V5-24 "Files")
+- [ ] 7. Indian details: area units (sq ft, sq yard, sq m, vigha, guntha, acre), BHK, floor, lift, parking, maintenance (Common p3)
+- [ ] 8. Carpet / Built-up / Super built-up; disha + vastu; possession; ownership; gated society, suvidhayein, najdik school / hospital (Common p3)
+- [ ] 9. Description me phone number / link par rok ya admin review (Common p3)
+- [ ] 10. Listing validity (60 din), renew reminder, auto-expire (Common p3, V3-7)
+- [ ] 11. Har 15 din "Kya ye property abhi bhi available hai?" (Haan / Bik gayi); jawab na aaye to hide; "Last confirm: X din pehle" (V3-7)
+- [ ] 12. Sold / Rented mark: search se turant hatna; 30 din "Sold" page + "Isi jaisi property" (V3-6)
+- [ ] 13. Free listing ek tay limit tak; limit puri hone par paid plan upgrade (P5 Bechna)
+- [ ] 14. Seller: khud price, address + location, status Available / Offer under negotiation / Sold (P5 Bechna)
+
+**Kharidna aur Kiraya lena**
+- [ ] 15. Buy: ghar, flat, bungalow, dukan, office, kheti jameen, plot, industrial jameen, godown (P5 Kharidna)
+- [ ] 16. Search: budget, shehar, vistar (+ filters, sort) (P5 Kharidna, Common p4)
+- [ ] 17. Rent search: budget, Furnished / Semi / Unfurnished, Family / Bachelor filter (P5 Rent)
+- [ ] 18. Photo, video, location dekhna (P5 Kharidna)
+- [ ] 19. Call / WhatsApp: pehle login, phir inquiry -> daalne wale ke panel me Lead, phir number khulta hai (call masking) (V3-4, Common p3)
+- [ ] 20. Site visit booking (P5 Kharidna, P5 Rent dena)
+- [ ] 21. Favorites, recently viewed (P5 Kharidna, Common p4)
+- [ ] 22. Apni requirement post karna + My Requirements (P5 Kharidna, Common p3)
+- [ ] 23. Loan ki suvidha: sirf jaankari / sampark + Aangan line (P5 Kharidna, V4-7)
+- [ ] 24. Fake listing report (naya kaaran "Ye property bik chuki hai"); rating aur review (Common p3, V3-7)
+
+**Bechna / Kiraye pe dena**
+- [ ] 25. Kharidar / kirayedar ki poochhtaachh dekhna + seedha sampark; status New / Contacted / Closed, notes, auto-reply, spam limit (P5 Bechna, Common p3)
+- [ ] 26. Khud becho: approve ke baad Public, lead seedha malik ko (V3-5)
+- [ ] 27. "Broker se becho / kiraye do": sirf city + area ke broker, 10 per page, rotation, top 2 Featured, hide niyam, naam se search (V3-5, V4-8)
+- [ ] 28. Malik -> Broker samjhauta (brokerage, validity, exclusive, shartein) (V4-2)
+- [ ] 29. Rent dena: deposit + rent, kise dena (family / bachelor / company), status Available / Rent pe di (P5 Rent dena)
+- [ ] 30. Rent agreement + e-stamp madad, tenant police verification form, Aangan line (P5 Rent dena, V4-7)
+- [ ] 31. Broker ke through rent deal (P5 Rent dena)
+
+**Kisan Mode aur Industry**
+- [ ] 32. Kisan Mode: kheti jameen kharid-vechan, survey number + 7/12 PDF, paani ka source, road access, vigha/guntha/acre, sabse kam fields bada button (P5 Farmer)
+- [ ] 33. Industry: factory / godown / jameen, plot / shed size, built-up, bijli load, paani, NA / GIDC / zone, bechna ya kiraya, truck access (P5 Industry)
+
+**Baaki**
+- [ ] 34. "Mere liye listing daalo" (broker / parivaar) + malik ki pushti samjhauta (P5 Extra, V4-2)
+- [ ] 35. "Mere samjhaute": Intezaar / Bheje hue / Chaalu / Purane (V4-6)
+- [ ] 36. Referral reward points (Common p3)
+- [ ] 37. Profile aur Settings, Plan upgrade, Help (P5 Extra)
+- [ ] 38. PWA: offline me pehle dekhi aur save ki property, "Meri najdik" search, WhatsApp share, Lite mode (Common p4)
+- [ ] 39. Rozana limit: listing aur inquiry (V5-24)
+- [ ] 40. Delete se pehle confirmation + Undo; khaali screen par bada button (Common p4)
+- (Baad ke phase me, abhi nahi: Saved search alert, property comparison (P5); in-app chat (Common))
+
+---
+
+## Part 4: Public Website - 0 / 24
+
+- [ ] 1. Home: ek line me platform; bade picture-button (kharidna / bechna / kiraya / broker / builder / dukan-service) (Web Home)
+- [ ] 2. Home: 3 kaaran icon (listing free, verified log, seedha Call / WhatsApp) (Web Home)
+- [ ] 3. Home: Super Admin control wale banner, events, featured listing (Web Home)
+- [ ] 4. Bada search box + filters: Kharidna / Kiraya, shehar, budget, type; "Aur filter" (Web Search)
+- [ ] 5. Search by budget, shehar, vistar, pincode, rajya, jilla, taluka, gaam (Web Search)
+- [ ] 6. List view + Map view (lazy load), sort (newest, price, verified pehle), pagination (Web Search)
+- [ ] 7. Sirf Public + approved + expire nahi hui listing dikhe (V3-3)
+- [ ] 8. Property detail: gallery (swipe, zoom), video, location, price, details, Call + WhatsApp, share, similar, price history (Web Search)
+- [ ] 9. Detail page par Aangan line (keemat, token, booking, kiraya, deposit buyer-seller ke beech) (V4-7)
+- [ ] 10. Number aur poora pata seedha nahi (call masking); Call / WhatsApp par login phir lead (V3-3, V3-4)
+- [ ] 11. Sold listing: 30 din "Sold" tag + "Isi jaisi property", phir page band; "Last confirm: X din pehle" (V3-6, V3-7)
+- [ ] 12. Purani listing chhodne wale ki listing search me neeche (V3-7)
+- [ ] 13. Project detail page (builder) (Web Search)
+- [ ] 14. Land / Township listing (Web Search)
+- [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6)
+- [ ] 16. Vendor directory: category + shehar (Web Profiles)
+- [ ] 17. Events / Expo / seminar list (Web Profiles)
+- [ ] 18. How it works (3 step, pictures) (Web Baaki)
+- [ ] 19. About aur Contact (Web Baaki)
+- [ ] 20. Privacy Policy, Terms, Cookie consent (Web Baaki, Common p4)
+- [ ] 21. 404 aur Offline page (Web Baaki)
+- [ ] 22. Global search, favorites, recently viewed (Common p4)
+- [ ] 23. Anti-scraping: phone sirf login ke baad aur din ki limit, "sab download" kahin nahi, demo me din ki limit (V5-24, V3-11)
+- [ ] 24. Speed: pehli baar 1-2 sec (4G), har screen 0.5 sec se kam; WebP/AVIF, CDN, cache (V4-10)
+
+---
+
+## Part 5: Broker panel - 0 / 33
+
+**Profile aur listing**
+- [ ] 1. Broker profile: photo, naam, office, experience (P4 Profile)
+- [ ] 2. Property upload: ghar, flat, plot, jameen (common listing tools) (P4 Profile)
+- [ ] 3. Kharid / vechan / rent deals (P4 Profile)
+
+**Lead aur deal**
+- [ ] 4. Customer lead + follow-up reminder (P4 Lead)
+- [ ] 5. Malik se sampark, WhatsApp seedha sampark (P4 Lead)
+- [ ] 6. Site visit booking (P4 Lead)
+- [ ] 7. Deal pipeline (deal kis stage me) (P4 Lead)
+- [ ] 8. Inquiry status, notes, auto-reply template (P4 Lead)
+
+**Commission aur referral**
+- [ ] 9. Commission tracker: apna %, apna hisaab (sirf record) (P4 Commission, V4-7)
+- [ ] 10. Brokerage / commission calculator (P4 Commission)
+- [ ] 11. Referral system (dusre dalal ko) (P4 Commission)
+- [ ] 12. Rent deal brokerage (1 mahine ka rent) + Aangan line (P4 Baaki, V4-7)
+
+**Mera Private Data**
+- [ ] 13. Private Contacts (P4 Private)
+- [ ] 14. Private Property Notes / Listing (search me nahi) (P4 Private)
+- [ ] 15. Private Notes aur Reminders (P4 Private)
+- [ ] 16. Private Files (P4 Private)
+- [ ] 17. Ek click me private -> Public ya Broker Network (P4 Private)
+- [ ] 18. Contacts import (phone / Excel) + apna data Excel download (P4 Private)
+- [ ] 19. Private data encrypted; sirf broker ko; Support / dusre broker ko kabhi nahi (server + database dono jagah) (P4 Private, V3-10)
+
+**Samjhauta (Agreement) system - engine**
+- [ ] 20. Samjhauta engine: card, preview, 2 checkbox, Aangan fixed line, Bhejo / Waapas lo (V4-1, V4-3)
+- [ ] 21. Receiver window: jhalak, shartein, 2 checkbox, Sweekaar / Badlaav maango / Asweekaar, confirm popup (V4-4)
+- [ ] 22. Status machine: Pending, Counter, Chaalu, Rejected, Expired, Withdrawn, Ended; roz ka expiry job (V4-5, V4-6)
+- [ ] 23. Append-only record, har version, har click ka samay; dono ko PDF copy; Super Admin record me entry (V4-6)
+- [ ] 24. Share access backend par sirf "Chaalu" + same version par; band karte hi access hate (V4-6)
+- [ ] 25. "Mere samjhaute": Intezaar / Bheje hue / Chaalu / Purane + badge count (V4-4, V4-6)
+
+**Broker Network**
+- [ ] 26. Broker -> Broker share / transfer (naam / ID se) samjhaute ke saath (P4 Network, V4-2)
+- [ ] 27. Broker Network me property: shartein pehle se, Interested -> accept -> owner approve / auto-approve; access option: sabke liye / har request manjoor / max 5 (V3-9, V4-2)
+- [ ] 28. Grahak requirement dusre broker ko (samjhauta) (P4 Network, V4-2)
+- [ ] 29. Grahak registration: pehle register karne wale ka grahak; "Ye grahak pehle se X ne register kiya hai" (V3-9)
+- [ ] 30. Private property share par malik ka number aage nahi jaata; poori history record (P4 Network, V3-9)
+- [ ] 31. WhatsApp share link: login ke baad product me khulta hai, poori details WhatsApp me nahi (P4 Network)
+- [ ] 32. Demo me Broker Network sirf jhalak (count + 10-15 property bina pata / contact) (V3-11)
+- [ ] 33. Reports + Plan aur billing (P4 Baaki)
+- (Baad ke phase me, abhi nahi: Bulk upload Excel / CSV (P4 Baaki))
+
+---
+
+## Part 6: Builder panel - 0 / 22
+
+- [ ] 1. Company profile, logo, banner (P2 Company)
+- [ ] 2. RERA number + Verified badge (admin check) (P2 Company)
+- [ ] 3. Team users: Owner / Manager / Sales (sirf apni lead); har member ka apna account (P2 Company, V5-23)
+- [ ] 4. Plan aur billing (P2 Company)
+- [ ] 5. Create / Edit project wizard (P2 Project)
+- [ ] 6. Flat, bungalow, dukan, office ki listing (P2 Project)
+- [ ] 7. Brochure PDF upload (P2 Project)
+- [ ] 8. Project photo aur video (P2 Project)
+- [ ] 9. Floor plan aur 3D design (P2 Project)
+- [ ] 10. Units inventory: Available / Booked / Sold (P2 Project)
+- [ ] 11. Price aur payment plan (sirf jaankari + Aangan line) (P2 Project, V4-7)
+- [ ] 12. Builder -> Broker samjhauta (project / units, har unit commission) (P2 Share, V4-2)
+- [ ] 13. Sab brokers ko project; broker "Interested" -> builder approve (P2 Share, V4-2)
+- [ ] 14. Kis broker ne kitni lead / deal; commission record (P2 Share)
+- [ ] 15. WhatsApp share link (login ke baad product me) (P2 Share)
+- [ ] 16. Customer inquiry dashboard (P2 Lead)
+- [ ] 17. Lead assignment salesperson ko (P2 Lead)
+- [ ] 18. Site visit booking + calendar (P2 Lead)
+- [ ] 19. Project advertisement / promotion (P2 Lead)
+- [ ] 20. Sales report aur customer lead (P2 Lead)
+- [ ] 21. Builder -> Vendor samjhauta; project ke liye vendor chunna (V4-2, P6 Jodne ke feature)
+- [ ] 22. Demo me brokers list sirf jhalak; share sirf 1-2 broker; "Mere samjhaute" (V3-11, V4-6)
+
+---
+
+## Part 7: Developer panel - 0 / 16
+
+- [ ] 1. Company profile; RERA number + Verified badge (P3 Company)
+- [ ] 2. Land bank: jameen ki details (P3 Company)
+- [ ] 3. Survey number aur area (P3 Company)
+- [ ] 4. NA / TP / RERA jaankari (P3 Company)
+- [ ] 5. Development permission status (P3 Company)
+- [ ] 6. Township / plotting; commercial / residential project (P3 Project)
+- [ ] 7. Master plan upload (P3 Project)
+- [ ] 8. Plot-wise availability map (number, size, status) (P3 Project)
+- [ ] 9. Project progress update (P3 Project)
+- [ ] 10. Project financial overview (P3 Project)
+- [ ] 11. Investor inquiry + investor ke liye project summary PDF (P3 Investor)
+- [ ] 12. Land owner partnership inquiry + Aangan line (P3 Investor, V4-7)
+- [ ] 13. Jameen kharid / vechan listing (P3 Investor)
+- [ ] 14. Document locker (7/12, NA order, TP nakso): sirf admin-verified ko; encrypted, signed link (P3 Investor, V5-24)
+- [ ] 15. Reports; plan aur billing (P3 Investor)
+- [ ] 16. "Mere samjhaute" (jahan laagu) (V4-6)
+
+---
+
+## Part 8: Vendor panel - 0 / 17
+
+- [ ] 1. Categories Super Admin se (local advertiser, architect, interior, surveyor, plywood, electric, painter, appliances, furniture, tiles, paint, kheti machinery, solar) (P6 Categories)
+- [ ] 2. Business profile: dukan ka naam, photo, address, samay (P6)
+- [ ] 3. Category aur service area chunna (P6)
+- [ ] 4. Product / service photo + rate list (P6)
+- [ ] 5. Portfolio upload (photo, video) (P6)
+- [ ] 6. Customer inquiry dashboard + Aangan line (vendor ka daam vendor-grahak ke beech) (P6, V4-7)
+- [ ] 7. Call aur WhatsApp button (P6)
+- [ ] 8. Google Maps location (P6)
+- [ ] 9. Rating aur review (P6)
+- [ ] 10. Verified badge (admin manjoor) (P6)
+- [ ] 11. Paid listing aur featured promotion (P6)
+- [ ] 12. Plan aur billing (P6)
+- [ ] 13. Property dekhte waqt "aapki najdiki service" (P6 Jodne ke feature)
+- [ ] 14. "Home Setup Package" (interior + furniture + electric + paint) (P6 Jodne ke feature)
+- [ ] 15. Builder ki request (samjhauta) accept / reject (V4-2)
+- [ ] 16. Demo: profile + inquiries poore, featured / najdiki me upar sirf jhalak (V3-11)
+- [ ] 17. "Mere samjhaute" (V4-6)
+
+---
+
+## Part 9: Support / Staff panel - 0 / 30
+
+**User side madad (sab panels me)**
+- [ ] 1. Har screen par "Madad": FAQ + 30 sec video (3 bhasha), phir "Problem batao" (Common p4)
+- [ ] 2. "Problem batao": likho + screenshot; app apne aap screen, error code, phone details bheje (Common p4)
+- [ ] 3. Error screen se ek tap "Support ko bhejo" + ticket number (Common p4)
+- [ ] 4. Mere tickets: status + jawab; Seedha WhatsApp / Call (support samay, samay ke baad "kal subah"); rating (Common p4)
+
+**Staff panel**
+- [ ] 5. Dashboard: "Aaj kya karna hai", mere tickets, SLA timer, team workload (Team Lead) (P7 Dashboard)
+- [ ] 6. Ek inbox: Problem batao, WhatsApp, call record, email (P7 Tickets)
+- [ ] 7. Categories, priority, assign, status New / Open / Waiting / Solved / Closed (P7 Tickets)
+- [ ] 8. Ticket me apne aap details (user, panel, screen, browser, app version, error, screenshot) (P7 Tickets)
+- [ ] 9. Ready replies (3 bhasha), internal notes, attachments (P7 Tickets)
+- [ ] 10. History, search, duplicate merge, dobara kholna (P7 Tickets)
+- [ ] 11. Solve par notification + "Madad mili?" rating; escalate to Super Admin / developer (P7 Tickets)
+- [ ] 12. Member search: naam, phone, email, listing, ticket number (P7 Member)
+- [ ] 13. Member detail (zyadatar sirf dekhna): profile, plan/demo, listing, inquiries, tickets (P7 Member)
+- [ ] 14. Login madad: session reset, force logout, Google link dikkat (P7 Member)
+- [ ] 15. Pending ko Active; demo badhana (tay limit tak); temporary suspend (P7 Member)
+- [ ] 16. View as user (sirf dekhna, audit log, permission) (P7 Member)
+- [ ] 17. Member notes; call / WhatsApp + call ka result (P7 Member)
+- [ ] 18. Listing approval queue + reject kaaran list; bulk approve / hide (P7 Listing)
+- [ ] 19. Member ke kehne par listing sudhaar (audit log); member ke liye listing daalna + owner banana (P7 Listing, V4-2)
+- [ ] 20. Sold / Rented mark, renew / expire, hide / unhide; complaint par turant hide (P7 Listing)
+- [ ] 21. Fake / duplicate jaanch + merge; photo / video quality check (P7 Listing)
+- [ ] 22. Featured request Finance / Super Admin tak (P7 Listing)
+- [ ] 23. Verification: email / phone status, OTP dobara bhejna; RERA aur vendor badge; document locker (permission ke saath) (P7 Verification)
+- [ ] 24. Complaint queue: warning, hide, temp suspend, escalate; record + complaint karne wale ko jawab (P7 Complaint)
+- [ ] 25. Outreach: follow-up list, ready templates (3 bhasha), call result, onboarding madad (P7 Outreach)
+- [ ] 26. Help content: FAQ / articles / video list edit; known problem notice (P7 Help)
+- [ ] 27. Reports: mera kaam, top problems, daily / weekly (P7 Quality)
+- [ ] 28. Staff roles menu: Support Agent, Team Lead, Verification Officer, Finance Manager, Analyst (P7 Staff roles)
+- [ ] 29. Staff "nahi kar sakta" list server par lock; Broker private data kabhi nahi; samjhauta record sirf dispute me permission se (P7, V3-10, V4-6)
+- [ ] 30. Staff ka har kaam audit log; 2FA; admin 30 min khaali to logout (P7, V5-24)
+- (Baad ke phase me, abhi nahi: in-app chat (Common p4))
+
+---
+
+## Part 10: Super Admin (rest) + notifications - 0 / 30
+
+**Listing, complaint, content**
+- [ ] 1. Fake / duplicate listing pehchaan (phone + photo se) (P1 Listing)
+- [ ] 2. Complaint aur report management (P1 Listing)
+- [ ] 3. Spam / banned words list, reviews moderation, support tickets inbox (P1 Listing)
+- [ ] 4. Featured / premium listing aur advertisement management (P1 Plan)
+- [ ] 5. Banner management: local advertiser banner, seminar events (P1 Plan)
+- [ ] 6. Event / expo management (Akshay Tritiya, Dhanteras, Diwali) (P1 Plan)
+- [ ] 7. Home page aur website content control (P1 Content)
+- [ ] 8. Translations edit (en / hi / gu) (P1 Content)
+- [ ] 9. Notification, email, WhatsApp templates (language-wise) (P1 Content)
+- [ ] 10. Data export (Excel / PDF) (P1 Content)
+- [ ] 11. Branding: naam, tagline, logo light/dark, favicon, app icon, colors, footer, support contact, social, SEO; preview, publish, rollback (P1 Branding)
+
+**Master Control**
+- [ ] 12. Feature Control Center: Platform > Panel > Feature ON / OFF; poora panel band (P1 Master Control)
+- [ ] 13. Kiske liye: sab / role / plan / member (priority member > plan > role > sab); OFF par chhupa / "Jald aa raha" / lock + Upgrade (P1 Master Control)
+- [ ] 14. Schedule, history + rollback, settings export / import (P1 Master Control)
+- [ ] 15. Emergency: maintenance, read-only, signup band, listing band, Google login band; Phone OTP ON/OFF (P1 Master Control)
+- [ ] 16. View as user (banner); kisi bhi member / listing edit, approve, hide; soft delete + 30 din restore (P1 Master Control)
+- [ ] 17. Khatarnak kaam par confirm + wajah + dobara 2FA (P1 Master Control, V5-24)
+- [ ] 18. "Broker Private Data dekhna" switch (shuru se OFF; broker chunna; kaaran + 2FA + audit) (V3-10)
+- [ ] 19. Samjhauta record page (search, filter, timeline, PDF), settings (jawab ki avadhi, Aangan line 3 bhasha), har type ON/OFF (V4-6)
+- [ ] 20. Aangan ki apni property: Saved (draft), publish / network / ek broker, bulk, unpublish (V4-9)
+- [ ] 21. Support settings: categories, priority, SLA, samay, numbers, ready replies, staff limits, escalation (P1 Support settings)
+- [ ] 22. Rate limit settings + blocked IP (P1 Security)
+- [ ] 23. API Usage Monitor (P1 Security)
+- [ ] 24. Account delete requests ki list aur action (V3-2)
+- [ ] 25. Settings > Login aur OTP: Phone OTP ON/OFF, provider, keys (encrypted), DLT ID, "Test OTP bhejo" (V5-20)
+
+**Notifications**
+- [ ] 26. Web Push (installed PWA, app band ho tab bhi), user ki language, deep link (V4-11)
+- [ ] 27. Sab events wire: listing, expiry, 15 din check, lead, reminders, agreement, demo 2 din + 1 din, plan expiry, ticket, complaint (role-wise list) (V4-11)
+- [ ] 28. Notification Center (history) + user preferences (account / agreement band nahi) (Common p3, V4-11)
+- [ ] 29. Master Control se har notification type ON / OFF; background queue (V4-11)
+- [ ] 30. Alerts: ek IP se zyada login try, achanak zyada download -> Super Admin ko turant (V5-24 "Nigrani")
+
+---
+
+## Part 11: Payment system - 0 / 14
+
+- [ ] 1. Subscription plans + limits (Builder / Broker / Developer alag; listing, user, lead) (P1 Plan)
+- [ ] 2. Ek Payment Service + adapters UPI (QR), Razorpay, Cashfree (teeno pehle din se) (V5-17)
+- [ ] 3. Super Admin > Settings > Payment (locked screen): tareeka, provider, keys, Test / Live, "Rs 1 test", Save (V5-17, design-reference)
+- [ ] 4. Keys encrypted, **** dikhen; sirf Super Admin + 2FA; har badlav record (V5-17)
+- [ ] 5. Har payment ek format me: member, plan, amount, invoice no, provider, transaction ID, status (V5-17)
+- [ ] 6. UPI QR: amount + invoice pehle se bhara; "UPI app se pay karo" (GPay / PhonePe / Paytm) (V5-18)
+- [ ] 7. UTR (12 ank) + optional screenshot -> "Verification pending" -> 24 ghante provisional plan (V5-18)
+- [ ] 8. Super Admin / Finance: "Payment mila" (plan pakka + invoice) / "Nahi mila" (kaaran + notification); 24 ghante me verify nahi to band (V5-18)
+- [ ] 9. Ek UTR ek baar; 2 se zyada provisional reject par provisional band; pending ka roz reminder (V5-18)
+- [ ] 10. Gateway: signature check, idempotency, replay rok (V5-24 "Payment")
+- [ ] 11. Invoices + payments list (Super Admin, Finance Manager menu) (P1 Plan, P7 Staff roles)
+- [ ] 12. Demo khatam: login -> plan + payment screen + Help; data safe; listing payment tak hidden, phir wapas (V5-22)
+- [ ] 13. Payment sirf Aangan ki services (subscription, featured, promotion, banner, event) (V5-17, V4-1)
+- [ ] 14. Plan expiry / upgrade flow sab panels me (P1 Plan, P5 Extra)
+
+---
+
+## Part 12: Launch prep (security, speed, live server) - 0 / 16
+
+- [ ] 1. Hostinger KVM 2 (Mumbai) par Docker: app + API + Postgres + Redis, Docker non-root, bina code badle (V4-10, V3-12)
+- [ ] 2. Cloudflare aage: firewall, DDoS, CDN, Brotli / HTTP2 (V4-10, V5-24)
+- [ ] 3. Server: sirf zaroori port, SSH key-only, root login band, auto security update, galat login IP band (V5-24 "Server")
+- [ ] 4. Roz encrypted backup, alag jagah, 30 din; restore test har mahine (V5-24 "Backup")
+- [ ] 5. Redis cache, DB indexes, read replica jab zaroorat (V4-10)
+- [ ] 6. Load test (10,000 users), speed check 1-2 sec / 0.5 sec (V4-10, V5-19)
+- [ ] 7. OWASP ZAP scan testing link par; penetration-test checklist (V5-24 "Code")
+- [ ] 8. Test / live keys alag; har 90 din keys badalna (V5-24 "Teen duniya")
+- [ ] 9. Super Admin panel alag address, chahein to IP allowlist (V5-24 "Login")
+- [ ] 10. Owner accounts par 2FA (GitHub, Google, Vercel, Render, Supabase, domain, email) - step by step guide (V5-24 "Owner")
+- [ ] 11. Domain lock; SPF / DKIM / DMARC (V5-24 "Owner")
+- [ ] 12. Hack hone par plan (emergency switch, rollback, users ko suchna); data leak par 72 ghante me suchna (V5-24 "Process", "Data")
+- [ ] 13. "Security problem batao" page (V5-24 "Process")
+- [ ] 14. Staff ke jaate hi access band (process + button) (V5-24 "Process")
+- [ ] 15. DPDP: data download aur delete ki samay-seema; Terms / Privacy lawyer se final (V5-24, V3-2)
+- [ ] 16. Final knip + saare tests + live deploy + rollback test (V4-10, V5-19)
+- (Suggestion, baad me: saal me ek baar bahar ki company se pen-test (V5-24))
+
+---
+
+## Part 1 (Base) ka plan: chhote phases
+
+Har phase ke end me: tests, commit, free test link par phone check, Testing PDF, yahan update.
+Jahan key / ID chahiye, wahan owner ko exact steps diye jaayenge (key sirf hosting ke Environment Variables me).
+
+| Phase | Kya banega | Checklist lines | Owner se kya chahiye |
+|-------|------------|-----------------|----------------------|
+| 1.1 | Project ka dhaancha: frontend + backend + database setup, Docker, `/api/v1` + API docs, health check, CI (tests, lint, knip), Dependabot, CodeQL, secret scanning | 1, 2, 3, 6, 7 | Kuch nahi (GitHub settings ke steps baad me) |
+| 1.2 | Real database (Supabase) + pehli tables (user, role, session, device, consent, audit log) + row-level security; free test link (Vercel + Render) staging + live alag | 4, 5, 22 (base) | Supabase, Vercel, Render free account (steps dunga) |
+| 1.3 | Design tokens (locked file se) + basic components + 3 bhasha + Light / Dark / Auto + font size; ek component dekhne wala page; 390 / 360 / 1280 screenshot compare | 8, 9, 10, 11, 12 | Kuch nahi |
+| 1.4 | Messaging / OTP Service + Email adapter (real email), OTP niyam, Turnstile captcha | 13, 14, 21 | Email service ka free account + key; Cloudflare Turnstile key (steps dunga) |
+| 1.5 | Login screen (locked) + Email OTP login + Remember me + logout | 15 | Kuch nahi |
+| 1.6 | Google login (real) | 15 | Google Cloud me OAuth Client ID / Secret (steps dunga) |
+| 1.7 | Registration 2 step (locked) + sahmati record + phone +91 unique + Gmail normalise + temp email band + device pehchaan; ek account ek role | 16, 17, 18, 19, 20 | Kuch nahi |
+| 1.8 | Dashboard shell har role ka (locked) + account state screens (demo banner, pending, block, demo khatam ka raasta) | 25, 26 | Kuch nahi |
+| 1.9 | Settings (locked): profile, bhasha, theme, devices list + sab jagah logout, data download request, account delete; Terms + Privacy pages | 27, 28 | Kuch nahi |
+| 1.10 | Device lock + "Aap nahi the?" link + 2FA (authenticator) Super Admin / staff ke liye; pehla Super Admin account (owner ka) | 23, 24 | Owner ka Super Admin email (ek business sawal, us waqt) |
+| 1.11 | PWA: install, app-shell, silent auto-update, min-version check, error / 404 / offline page | 29, 30 (part) | Kuch nahi |
+| 1.12 | Security pass (headers, CORS, rate limit, Sentry, logs me personal data nahi) + poore Base ka test + Base Testing PDF | 30 | Sentry free account (steps dunga) |

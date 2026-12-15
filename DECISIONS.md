@@ -30,5 +30,14 @@ Format: date, decision, who approved.
 - Demo invite-code-only mode as default (owner said no).
 
 ## Technical decisions (Claude Code writes here, with reason)
+- 2026-12-15 One repo with 2 apps (frontend `apps/web` Next.js, backend `apps/api` NestJS) + shared packages,
+  managed with pnpm workspaces. Reason: one place for code, tests and CI; frontend and backend still fully separate (V4-13).
+- 2026-12-15 Base work order: setup -> database -> design tokens/components -> OTP service -> login -> Google -> registration
+  -> dashboard shell -> settings -> device lock + 2FA -> PWA -> security pass (see PROGRESS.md, Part 1 plan).
+  Reason: each step needs the one before it; keys are asked only when that step starts (CLAUDE.md section 11).
+- 2026-12-15 Agreement (samjhauta) engine is built inside Part 5 (Broker), the first panel where two members share;
+  Customer "Broker se becho" and "Mere liye listing daalo" use it and are ticked after it exists. Reason: build order (CLAUDE.md section 6).
+- 2026-12-15 Push notification system is counted in Part 10 (as per V5-15 weights); user-side "Madad / Problem batao"
+  is counted in Part 9 (needs the support inbox). Reason: fixed weights in V5-15.
 
 ## Suggestions (not approved, do not build)
