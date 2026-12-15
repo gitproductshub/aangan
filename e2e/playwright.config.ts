@@ -1,0 +1,49 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const CI = Boolean(process.env.CI);
+// Optional local browser path (CI installs its own Chromium).
+const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
+
+/**
+ * E2E rules (CLAUDE.md section 13):
+ * - PR runs only tests tagged @pr (the 10-15 most important flows), phone size + desktop.
+ * - Nightly / before release runs everything, including @quarantine.
+ * - Android = phone-size browser, never an emulator.
+ * - 1 retry on CI; a test that still fails is tagged @quarantine and logged in DECISIONS.md.
+ */
+export default defineConfig({
+  testDir: './tests',
+  timeout: 30_000,
+  retries: CI ? 1 : 0,
+  forbidOnly: CI,
+  workers: CI ? 2 : undefined,
+  reporter: CI ? [['github'], ['list']] : 'list',
+  use: {
+    baseURL: 'http://localhost:3000',
+    trace: 'off',
+    screenshot: 'only-on-failure',
+    launchOptions: { executablePath },
+  },
+  projects: [
+    { name: 'phone', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
+  ],
+  webServer: [
+    {
+      command: 'pnpm --filter @aangan/api start',
+      cwd: '..',
+      url: 'http://localhost:4000/api/v1/health',
+      env: { PORT: '4000', CORS_ORIGINS: 'http://localhost:3000' },
+      reuseExistingServer: !CI,
+      timeout: 60_000,
+    },
+    {
+      command: 'pnpm --filter @aangan/web start',
+      cwd: '..',
+      url: 'http://localhost:3000',
+      env: { PORT: '3000' },
+      reuseExistingServer: !CI,
+      timeout: 60_000,
+    },
+  ],
+});

@@ -150,3 +150,16 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
    Render settings), tell him exactly which page and which button.
 6. Stop and ask the owner only when an account or key is needed, with full step-by-step instructions
    (section 11: keys only in the hosting Environment Variables page, never in chat).
+
+## 13. CI ke niyam (owner rule, 15 Dec 2026)
+1. Every push/PR runs only fast checks: lint (+ knip), typecheck, unit tests, build. Parallel jobs + caches;
+   total under 8 minutes (`.github/workflows/ci.yml`). Security scans (gitleaks, Semgrep, audit) run in parallel.
+2. On a PR: only the 10-15 most important E2E flows (Playwright tests tagged `@pr`), phone size (390px) + desktop
+   (1280px). Full E2E runs nightly and before a release (`nightly.yml`, "Run workflow" button); it never blocks a merge.
+3. Never an Android emulator in CI. The PWA's Android test = phone-size browser.
+4. Every CI job has `timeout-minutes: 15`. If a job gets slower, making it faster is Claude Code's job.
+5. Only docs/md changed (`**/*.md`, `docs/`, `testing/`, `design-reference/`): tests are skipped (paths filter).
+6. Flaky test: 1 automatic retry on CI. Still failing: quarantine it (Playwright tag `@quarantine`; unit test file
+   renamed `*.quarantine.spec.ts`), write it in DECISIONS.md with date and reason, keep working. Quarantined tests
+   still run nightly; fix them soon. Never quarantine a test that fails because the product is broken: fix the bug.
+7. After a phase's branch is merged into main, delete that branch. Only one work branch at a time.

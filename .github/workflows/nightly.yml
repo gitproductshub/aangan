@@ -1,0 +1,41 @@
+name: Nightly
+
+# Full E2E (including quarantined tests) + Docker images, every night and on demand before a release.
+# Does not block merges (CLAUDE.md section 13).
+on:
+  schedule:
+    - cron: "37 21 * * *" # 03:07 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  e2e-full:
+    name: Full E2E + quarantined unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @aangan/e2e exec playwright install --with-deps chromium
+      - run: RUN_QUARANTINE=1 pnpm test
+      - run: pnpm build
+      - run: pnpm e2e:full
+
+  docker:
+    name: Docker images build + health check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -f apps/api/Dockerfile -t aangan-api .
+      - run: docker build -f apps/web/Dockerfile -t aangan-web .
+      - name: API container answers the health check
+        run: |
+          docker run -d --name api -p 4000:4000 aangan-api
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4000/api/v1/health && exit 0; sleep 1; done
+          docker logs api; exit 1

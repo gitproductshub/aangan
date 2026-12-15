@@ -1,0 +1,14 @@
+{
+  "name": "@aangan/e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "e2e:pr": "playwright test --grep @pr --grep-invert @quarantine",
+    "e2e:full": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "^22.20.7"
+  }
+}

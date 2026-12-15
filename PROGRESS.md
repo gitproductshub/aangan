@@ -4,7 +4,7 @@ Overall: 0% done (15 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 0% | `[----------]` | Next |
+| 1 | Base: login, roles, design system | 8% | 0% | `[----------]` | Chal raha hai (Phase 1.1 bana, OK baaki) |
 | 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -21,10 +21,11 @@ Rule: a feature counts as done only when tests pass AND the owner tested it and 
 Part % = done lines / total lines of that part. Overall % = sum(part % x weight).
 
 ## Abhi kya chal raha hai
-Checklist ban gayi aur Part 1 (Base) ka plan ready hai. Owner ke "ready" ka intezaar.
+Phase 1.1 (project ka dhaancha) ban gaya, saare tests aur GitHub checks hare. Owner ke "OK" ka intezaar.
+Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.1.pdf`.
 
 ## Agla kya hai
-Part 1, Phase 1.1: project ka dhaancha (repo setup, Docker, test aur safety checks).
+Phase 1.2: asli database (Supabase) + pehli tables + free test link (Vercel + Render).
 
 ---
 
@@ -44,13 +45,13 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 ## Part 1: Base (login, roles, design system) - 0 / 30
 
 **Dhaancha**
-- [ ] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12)
-- [ ] 2. Saari API `/api/v1/...` par + apne aap banne wala API documentation (OpenAPI/Swagger) (V4-12)
-- [ ] 3. Backend aur frontend alag; frontend me koi business rule nahi; har panel/feature alag module, stateless API (V4-13, V4-10)
+- [ ] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1: frontend + backend + Docker bane; database Phase 1.2 me)
+- [ ] 2. Saari API `/api/v1/...` par + apne aap banne wala API documentation (OpenAPI/Swagger) (V4-12) (1.1: tests pass, owner OK baaki)
+- [ ] 3. Backend aur frontend alag; frontend me koi business rule nahi; har panel/feature alag module, stateless API (V4-13, V4-10) (1.1: tests pass, owner OK baaki)
 - [ ] 4. Free test link: Vercel (website) + Render (API) + Supabase (database + storage); dev / staging / live alag (V4-10, V5-24 "Teen duniya")
 - [ ] 5. Bina downtime deploy: health check, ek click rollback, pehle staging phir live (V5-19)
-- [ ] 6. Code ki safety: GitHub Dependabot, secret scanning, CodeQL, main branch protection, tests pass ke bina merge nahi (V5-24 "Code")
-- [ ] 7. Dead code check: ESLint no-unused + knip, CI me fail ho to merge nahi (V4-10)
+- [ ] 6. Code ki safety: GitHub Dependabot, secret scanning, CodeQL, main branch protection, tests pass ke bina merge nahi (V5-24 "Code") (1.1: Dependabot + gitleaks + Semgrep + CI bane; branch protection ke liye GitHub Pro chahiye)
+- [ ] 7. Dead code check: ESLint no-unused + knip, CI me fail ho to merge nahi (V4-10) (1.1: tests pass, owner OK baaki)
 
 **Design system**
 - [ ] 8. Design tokens ek file me (rang, font Plus Jakarta Sans + Noto Devanagari/Gujarati, size, spacing, radius, shadow) locked design se (V4-13, CLAUDE 3)
