@@ -1,5 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { PreferencesProvider } from '../components/PreferencesProvider';
+import { ToastProvider } from '../components/Toast';
+import '../design/tokens.css';
+import '../design/global.css';
+import { MESSAGES } from '../i18n/messages';
+import { getPreferences } from '../lib/preferences.server';
+import { devanagari, gujarati, jakarta } from './fonts';
 
 export const metadata: Metadata = {
   title: 'Aangan',
@@ -8,12 +15,26 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#0E1114' },
+  ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const prefs = await getPreferences();
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html
+      lang={prefs.locale}
+      data-theme={prefs.theme}
+      data-text={prefs.textSize}
+      className={`${jakarta.variable} ${devanagari.variable} ${gujarati.variable}`}
+    >
+      <body>
+        <PreferencesProvider initial={prefs} messages={MESSAGES[prefs.locale]}>
+          <ToastProvider>{children}</ToastProvider>
+        </PreferencesProvider>
+      </body>
     </html>
   );
 }

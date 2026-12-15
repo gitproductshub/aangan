@@ -1,0 +1,59 @@
+/* Form field from the locked UI (registration step 2): label, 50px input, help line, +91 box. */
+.field {
+  display: block;
+}
+.label {
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+}
+.row {
+  margin-top: var(--space-6);
+  display: flex;
+  gap: var(--space-8);
+}
+.prefix {
+  height: var(--h-50);
+  padding: 0 var(--space-12);
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  background: var(--chip);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  font-size: var(--text-16);
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+}
+.input {
+  flex-grow: 1;
+  height: var(--h-50);
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-14);
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 0 var(--space-14);
+  font-family: inherit;
+  font-size: var(--text-16);
+  color: var(--ink);
+  outline: none;
+}
+.input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.input[aria-invalid='true'] {
+  border-color: var(--badLine);
+}
+.help {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.error {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-12-5);
+  font-weight: var(--weight-bold);
+  color: var(--errorInk);
+}

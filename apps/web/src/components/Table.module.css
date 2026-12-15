@@ -1,0 +1,65 @@
+/* Table from the locked Super Admin Payment Settings screen; on a phone (<= 600px) each row becomes a card. */
+.wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-18);
+  background: var(--card);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-14);
+  color: var(--ink);
+}
+.caption {
+  padding: var(--space-12) var(--space-14) 0;
+  text-align: left;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.table th {
+  text-align: left;
+  padding: var(--space-12) var(--space-14);
+  font-size: var(--text-12-5);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.table td {
+  padding: var(--space-12) var(--space-14);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.table tr:last-child td {
+  border-bottom: 0;
+}
+@media (max-width: 600px) {
+  .table thead {
+    display: none;
+  }
+  .table tr {
+    display: grid;
+    padding: var(--space-12) var(--space-14);
+    gap: var(--space-6);
+    border-bottom: 1px solid var(--line);
+  }
+  .table tr:last-child {
+    border-bottom: 0;
+  }
+  .table td {
+    border: 0;
+    padding: 0;
+    display: flex;
+    gap: var(--space-10);
+    align-items: flex-start;
+  }
+  .table td::before {
+    content: attr(data-l);
+    width: 5.5em;
+    flex: none;
+    color: var(--muted);
+    font-size: var(--text-12-5);
+    font-weight: var(--weight-bold);
+    padding-top: 2px;
+  }
+}

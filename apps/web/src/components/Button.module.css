@@ -1,0 +1,58 @@
+/* Button styles from the locked UI (Send OTP, Create account, Close, Log out, disabled Send code). */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  font-weight: var(--weight-heavy);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.full {
+  width: 100%;
+}
+.lg {
+  height: var(--h-52);
+  padding: 0 var(--space-22);
+  border-radius: var(--radius-14);
+  font-size: var(--text-16);
+}
+.md {
+  height: var(--h-44);
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-12);
+  font-size: var(--text-14);
+}
+.sm {
+  height: var(--h-34);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-10);
+  font-size: var(--text-13);
+}
+.primary {
+  border: 0;
+  background: var(--brand);
+  color: var(--onBrand);
+}
+.secondary {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.outline {
+  border: 1px solid var(--brand);
+  background: var(--card);
+  color: var(--primary);
+}
+.danger {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--badLine);
+}
+.button:disabled,
+.button[aria-disabled='true'] {
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--muted);
+  cursor: not-allowed;
+}

@@ -102,5 +102,31 @@ Format: date, decision, who approved.
   Render free sleeps after 15 minutes idle (first request ~1 minute); fine for testing, live is Hostinger (Part 12).
 - 2026-12-15 Claude Code cloud environment "aangan" (personal): allows only the two staging hosts above so Claude can
   check staging after a deploy; setup script runs `pnpm install --frozen-lockfile` in a fresh session.
+- 2026-12-15 Design system (Phase 1.3): one tokens file `apps/web/src/design/tokens.css` with the SAME variable names
+  as the locked files (`--bg`, `--card`, `--ink`, `--brand` ...), so screens copy locked styles 1:1. The effective
+  locked values are used (the locked file overrides its first `--shadow` / `--shadowLg` / glass values at the end).
+  Text sizes are in rem (1rem = 16px, same pixels as the locked file), spacing / radius / heights in px. Reason: V4-13.
+- 2026-12-15 Styling with CSS Modules (built into Next.js), one small CSS file per component; no CSS framework.
+  Reason: exact copy of the locked CSS, nothing extra shipped to the phone (speed), easy to replace (V4-13).
+- 2026-12-15 Fonts (Plus Jakarta Sans, Noto Sans Devanagari, Noto Sans Gujarati) self-hosted with next/font: downloaded
+  at build time and served from our own site. Reason: faster first load, no request from the user's phone to Google.
+- 2026-12-15 Language, theme and text size are kept in 3 cookies (not secret). The server draws the page in the right
+  language and theme from the first byte (no flash), so pages render on request. After login they are also saved to
+  the profile (Phase 1.9). Unknown cookie values fall back to the defaults (English, Light, Normal).
+- 2026-12-15 Language files: `apps/web/src/i18n/en.ts`, `hi.ts`, `gu.ts` (typed; a test checks all 3 have the same keys
+  and no empty text). The server sends only the current language's texts. Switching = cookie + the server redraws the
+  page. Texts that exist in the locked files are copied word for word. Super Admin text editing (P1 "Languages") later
+  moves these texts to the database (Part 10).
+- 2026-12-15 Theme: Light (default), Dark, Auto (follows the phone / computer setting). The header button switches
+  Light <-> Dark as in the locked UI; Auto is chosen in Settings (1.9). Text size: Normal 100%, Large 112.5%,
+  Extra large 125% of the browser size.
+- 2026-12-15 Parts not in the locked files, built from the same tokens: loading skeleton; form mistake text colour
+  `--errorInk` (locked red #B42318 in light, a lighter red in dark because #B42318 is hard to read on dark);
+  Pagination with more than 5 pages shows 1 ... 5 6 7 ... 20 (neighbours hidden on phone so it fits 360px);
+  Previous / Next on the first / last page are disabled with the locked disabled look (opacity .35, year picker).
+  Table and toast are copied from the approved SuperAdmin-Payment-Settings.html.
+- 2026-12-15 Component page `/design` (planned in the Part 1 plan, Phase 1.3) shows every component with sample text,
+  in all languages / themes / text sizes, for testing. Not indexed by search engines; switched off on live
+  (`APP_ENV=live`, Part 12 checklist).
 
 ## Suggestions (not approved, do not build)
