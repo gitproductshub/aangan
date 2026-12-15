@@ -1,0 +1,92 @@
+import { Body, Controller, HttpCode, HttpStatus, Ip, Post } from '@nestjs/common';
+import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { CaptchaService } from '../captcha/captcha.service.js';
+import { CaptchaUnavailableError } from '../captcha/captcha.types.js';
+import { LOCALES, type Locale } from '../common/locale.js';
+import type { OtpPurpose } from '../generated/prisma/client.js';
+import { OtpError } from './otp.errors.js';
+import { OtpService } from './otp.service.js';
+
+const PURPOSES = { login: 'LOGIN', register: 'REGISTER', account_delete: 'ACCOUNT_DELETE' } as const satisfies Record<
+  string,
+  OtpPurpose
+>;
+type PurposeName = keyof typeof PURPOSES;
+
+class SendEmailOtpBody {
+  @IsEmail({}, { message: 'email' })
+  @MaxLength(254)
+  email!: string;
+
+  @IsIn(Object.keys(PURPOSES))
+  purpose!: PurposeName;
+
+  @IsOptional()
+  @IsIn(LOCALES)
+  locale?: Locale;
+
+  /** Token from the captcha widget (empty when Super Admin has switched captcha off). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(4096)
+  captchaToken?: string;
+}
+
+class VerifyEmailOtpBody {
+  @IsEmail({}, { message: 'email' })
+  @MaxLength(254)
+  email!: string;
+
+  @IsIn(Object.keys(PURPOSES))
+  purpose!: PurposeName;
+
+  @Matches(/^\d{6}$/)
+  code!: string;
+}
+
+class SendResponse {
+  resendAfterSeconds!: number;
+  expiresInSeconds!: number;
+}
+
+class VerifyResponse {
+  /** One-time proof for the next step (login / registration), valid 10 minutes. */
+  proof!: string;
+}
+
+@ApiTags('otp')
+@Controller('otp/email')
+export class OtpController {
+  constructor(
+    private readonly otp: OtpService,
+    private readonly captcha: CaptchaService,
+  ) {}
+
+  /** Sends a 6-digit code to the email (after the captcha). Limits: 30 s between codes, 5 per hour. */
+  @Post('send')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  @ApiOkResponse({ type: SendResponse })
+  async send(@Body() body: SendEmailOtpBody, @Ip() ip: string): Promise<SendResponse> {
+    let human: boolean;
+    try {
+      human = await this.captcha.verify(body.captchaToken, ip);
+    } catch (e) {
+      if (e instanceof CaptchaUnavailableError) throw new OtpError('SERVICE_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE);
+      throw e;
+    }
+    if (!human) throw new OtpError('CAPTCHA_FAILED', HttpStatus.BAD_REQUEST);
+    return this.otp.sendEmail({ email: body.email, purpose: PURPOSES[body.purpose], locale: body.locale ?? 'en' });
+  }
+
+  /** Checks the code. 5 wrong codes lock this email for 15 minutes. */
+  @Post('verify')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { ttl: 60_000, limit: 20 } })
+  @ApiOkResponse({ type: VerifyResponse })
+  verify(@Body() body: VerifyEmailOtpBody): Promise<VerifyResponse> {
+    return this.otp.verifyEmail({ email: body.email, purpose: PURPOSES[body.purpose], code: body.code });
+  }
+}

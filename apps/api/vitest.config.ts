@@ -11,5 +11,7 @@ export default defineConfig({
       ? configDefaults.exclude
       : [...configDefaults.exclude, '**/*.quarantine.spec.*'],
     include: ['src/**/*.spec.ts', 'test/**/*.spec.ts'],
+    // Test files share one database (platform settings such as the captcha provider): run them one after another.
+    fileParallelism: false,
   },
 });

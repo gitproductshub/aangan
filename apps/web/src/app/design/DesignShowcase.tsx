@@ -18,6 +18,7 @@ import { ThemeToggle } from '../../components/ThemeToggle';
 import { useToast } from '../../components/Toast';
 import type { TextSize, Theme } from '../../lib/preferences';
 import styles from './DesignShowcase.module.css';
+import { OtpTester } from './OtpTester';
 
 const COLOURS = ['--brand', '--primary', '--onBrand', '--ink', '--muted', '--line', '--soft', '--chip', '--card', '--bg', '--good', '--bad'];
 
@@ -249,6 +250,16 @@ export function DesignShowcase() {
                 </Button>
               }
             />
+          </section>
+
+          <section className={styles.section} aria-labelledby="s-otp">
+            <h2 id="s-otp" className={styles.h2}>
+              {m.otp.title}
+            </h2>
+            <p className={styles.small}>{m.otp.help}</p>
+            <Card>
+              <OtpTester />
+            </Card>
           </section>
 
           <section className={styles.section} aria-labelledby="s-top">
