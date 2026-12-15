@@ -2,6 +2,12 @@ packages:
   - "apps/*"
   - "packages/*"
 
+# Supply-chain safety (V5-24): wait 7 days before using a newly published version,
+# never take dependencies from git/URL sources, never accept a package that lost its trust signals.
+minimumReleaseAge: 10080
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+
 # Install scripts are off by default; only packages listed here may run them.
 onlyBuiltDependencies:
   - "@swc/core"
