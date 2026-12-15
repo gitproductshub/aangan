@@ -144,6 +144,7 @@ Format: date, decision, who approved.
 - 2026-12-15 The website forwards `/api/v1/*` to the API (Next.js rewrite; on the own server a reverse proxy does the
   same). Reason: one address for the browser, so login cookies are first-party and no cross-site requests are needed.
 - 2026-12-15 Render deploys staging only after all GitHub checks are green (`autoDeployTrigger: checksPass`).
+  Replaced 16 Dec by `autoDeployTrigger: commit`, see the deploy-order entries of 16 Dec.
 - 2026-12-15 Staging addresses: website https://aangan-snowy.vercel.app (Vercel, region sin1), API
   https://aangan-api-staging.onrender.com (Render free, Singapore), database Supabase (Singapore, session pooler).
   Render free sleeps after 15 minutes idle (first request ~1 minute); fine for testing, live is Hostinger (Part 12).
@@ -301,6 +302,14 @@ Format: date, decision, who approved.
   Vercel's "Ignored Build Step" (apps/web/vercel.json) now runs scripts/wait-for-api.mjs for production deploys: it
   waits until /api/v1/health/ready shows this commit, or git shows the commit does not touch the API paths (same list
   as the Render buildFilter), max 20 minutes, then builds. It never skips a deploy. Previews build at once.
+- 2026-12-16 Deploy order, fix (owner rule 16 Dec, after a 10+ minute hang on a3ab4f4): Render's `checksPass` also
+  waits for Vercel's commit status, which stayed "pending" while Vercel waited for the API: a deadlock until a manual
+  deploy. Now Render deploys on every main commit (`autoDeployTrigger: commit`; main only gets pull requests with all
+  checks green, and the health check still gates traffic). The script runs in the Vercel build command
+  (`node scripts/wait-for-api.mjs && pnpm run build`), not the Ignored Build Step, so it can fail a build: it waits
+  only when the commit changes the API paths (diff with its parent: main has one squash commit per pull request; if
+  git cannot tell, it waits), max 10 minutes, then exits 1 with what to do (Render Events / Manual Deploy, then
+  Vercel Redeploy).
 - 2026-12-16 Captcha: the server no longer sends the visitor's IP (remoteip, optional) to Cloudflare / Google. Behind
   Vercel + Render the IP the API sees can differ from the one that solved the box (mobile data, IPv4 / IPv6), and a
   mismatch must never block a real person. The token stays single-use and short-lived. When the provider refuses a

@@ -246,6 +246,11 @@ The same code must run on Supabase (staging now) and on plain PostgreSQL in Dock
 Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of these pass:
 1. The new version is Live on Render AND Vercel, API first, then web (Vercel waits for the API by itself:
    `apps/web/scripts/wait-for-api.mjs`). `/api/v1/health/ready` = ok with the new version.
+   Stuck deploy (owner rule 16 Dec): the Vercel build waits ONLY when the commit changes the API code (Render
+   buildFilter paths); otherwise it builds at once. It waits max 10 minutes, then the build FAILS with a clear message
+   (never hangs). Render deploys on every main commit (`autoDeployTrigger: commit`), never on "checks pass" (that also
+   waited for Vercel's own status: both waited for each other). If the web build stopped or Render did not deploy,
+   Claude Code finds out why (Render Events / Vercel log), fixes it, redeploys, and checks point 1 again.
 2. Real browser test on the staging URL: `pnpm --filter @aangan/e2e e2e:staging` (Playwright, phone 360px + desktop):
    every button / flow of the phase, all API calls 2xx (only answers that are right, like 401 when logged out, are
    listed as exceptions), not one console error from our code (Cloudflare's own iframe messages are not ours).
