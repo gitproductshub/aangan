@@ -112,7 +112,8 @@ Each panel is built in small phases (a few screens at a time), never all at once
 4. If an error is not fixed in 2 tries: stop, go back to the last working commit, make the task smaller,
    and tell the owner in one line.
 5. Deploy to the free test link (Vercel/Render) and check on a phone width.
-6. End of phase: self-check against the PDF + DECISIONS.md, update PROGRESS.md (section 8), make the Testing PDF
+6. End of phase: self-check against the PDF + DECISIONS.md, update PROGRESS.md (section 8) and OWNER-STATUS.md
+   (section 17), make the Testing PDF
    (section 9), log in CHANGES.md, merge to main (section 12), then send the owner only the link + 3-5 test steps.
 
 ## 8. PROGRESS.md (V5 point 15)
@@ -182,6 +183,8 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
    renamed `*.quarantine.spec.ts`), write it in DECISIONS.md with date and reason, keep working. Quarantined tests
    still run nightly; fix them soon. Never quarantine a test that fails because the product is broken: fix the bug.
 7. After a phase's branch is merged into main, delete that branch. Only one work branch at a time.
+   Owner rule 15 Dec: when a chat / session ends (everything merged into main), its claude/... branch is deleted from
+   GitHub too. At any time only the branch of the work in progress exists.
 
 ## 14. Kharcha, merge, Dependabot aur nayi chat (owner rule, 15 Dec 2026; follow in EVERY chat)
 1. No paid plan or paid feature (GitHub Pro etc.) until Part 12 (launch prep), and do not even ask the owner about
@@ -194,7 +197,7 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
 4. Ask the owner only business questions, or when a free account or key has to be made (with full steps).
 5. New chat: when a Part is finished, or the chat is so long that old messages are being compacted, or you are
    getting slow. NEVER in the middle of a phase, always after a phase ends. Before telling the owner: update
-   PROGRESS.md, CHANGES.md and DECISIONS.md, commit everything, merge to main after green CI, so the new chat finds
+   PROGRESS.md, OWNER-STATUS.md, CHANGES.md and DECISIONS.md, commit everything, merge to main after green CI, so the new chat finds
    everything in the files. Then stop and write exactly:
    "Nayi chat ka samay. 1) Bayein taraf '+ New' dabao, repo aangan hi rehne do. 2) Model: <model> + <effort> chuno.
    3) Yeh message bhejo: <exact message>"
@@ -220,3 +223,12 @@ The same code must run on Supabase (staging now) and on plain PostgreSQL in Dock
 2. New changes come from the owner in chat. Claude Code writes each one in CHANGES.md with the date (phase
    "Owner rule"), and adds the rule to DECISIONS.md and, if it is a standing rule, to CLAUDE.md.
 3. A CHANGES.md owner rule wins over the PDF.
+
+## 17. Owner ka progress page (owner rule, 15 Dec 2026)
+- `OWNER-STATUS.md` in the repo root, linked at the very top of README.md (seen as soon as the GitHub repo opens).
+  Simple Hinglish (Roman), no technical words: the owner must understand it at a glance.
+- Contents, in this order: "Overall: XX% complete" + a progress bar (like `██████░░░░`) + last update date; table of
+  the 12 Parts (name, %, status ✅ ho gaya / 🔄 chal raha / ⏳ baaki); "Abhi kya chal raha hai" (1-2 lines);
+  "Kya ban chuka hai" (plain list, each item with its test link); "Aage kya banega" (next 3-5 jobs); "Aapko kya karna
+  hai" (any job / key needed from the owner, else "Kuch nahi"); "Testing PDF" (link to every phase's PDF).
+- The numbers always equal PROGRESS.md. Update it at the end of every phase and commit it together with PROGRESS.md.

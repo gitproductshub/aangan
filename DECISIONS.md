@@ -64,6 +64,12 @@ Format: date, decision, who approved.
   the field in brand colour (--brand); no inner square / browser outline on the inner input; keyboard users always see
   it; one place in tokens / components, every input on every panel and the website uses it.
 
+- 2026-12-15 Owner rule: branch of a chat / session is deleted from GitHub when the session ends (after everything
+  is merged into main); only the branch of the work in progress exists at a time.
+- 2026-12-15 Owner rule: owner progress page OWNER-STATUS.md (root, linked at the top of README.md, simple Hinglish):
+  overall % + bar + date, 12 Parts table, now, built (with test links), next 3-5, owner jobs, Testing PDF links;
+  updated with PROGRESS.md at every phase end (CLAUDE.md section 17).
+
 ## Not now (Phase 2 / later, do not build)
 - WhatsApp-bot property listing.
 - Connecting MSG91 or any SMS/WhatsApp OTP provider (only the adapter architecture now).
