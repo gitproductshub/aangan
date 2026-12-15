@@ -59,6 +59,14 @@ jobs:
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      # A separate, empty server for the Supabase-like check (like a real Supabase project).
+      supabase_like:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://postgres:ci-only-password@localhost:5432/aangan
       DATABASE_SSL: "off"
@@ -71,12 +79,12 @@ jobs:
         env:
           PGPASSWORD: ci-only-password
         run: |
-          psql -h localhost -U postgres -v ON_ERROR_STOP=1 \
+          psql -h localhost -p 5433 -U postgres -v ON_ERROR_STOP=1 \
             -c "CREATE ROLE anon NOLOGIN" -c "CREATE ROLE authenticated NOLOGIN" \
             -c "CREATE ROLE supa_owner LOGIN PASSWORD 'ci-only-password' CREATEROLE BYPASSRLS" \
             -c "CREATE DATABASE supa_like OWNER supa_owner"
-          DATABASE_URL=postgresql://supa_owner:ci-only-password@localhost:5432/supa_like pnpm --filter @aangan/api db:migrate
-          grants=$(psql -h localhost -U postgres -d supa_like -tAc "SELECT count(*) FROM information_schema.role_table_grants WHERE grantee IN ('anon','authenticated') AND table_schema='public'")
+          DATABASE_URL=postgresql://supa_owner:ci-only-password@localhost:5433/supa_like pnpm --filter @aangan/api db:migrate
+          grants=$(psql -h localhost -p 5433 -U postgres -d supa_like -tAc "SELECT count(*) FROM information_schema.role_table_grants WHERE grantee IN ('anon','authenticated') AND table_schema='public'")
           test "$grants" = "0" || { echo "Supabase public API still has access to $grants table grants"; exit 1; }
       - run: pnpm test
 

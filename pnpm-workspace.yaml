@@ -13,6 +13,14 @@ trustPolicy: no-downgrade
 trustPolicyExclude:
   - "undici-types@6.21.0"
 
+# Security fixes for packages inside the Prisma CLI (pnpm audit, 15 Dec 2026). Remove once Prisma ships them.
+overrides:
+  find-my-way: ^9.10.2
+  deepmerge-ts: ^8.0.2
+  mysql2: ^3.26.1
+  effect: ^3.22.6
+  valibot: ^1.6.0
+
 # Install scripts are off by default; only packages listed here may run them.
 onlyBuiltDependencies:
   - "@prisma/engines"

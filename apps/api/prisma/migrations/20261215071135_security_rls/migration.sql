@@ -16,8 +16,14 @@ BEGIN
 END
 $$;
 
--- The connection user may switch into aangan_app (SET LOCAL ROLE) but aangan_app cannot switch back.
-GRANT aangan_app TO CURRENT_USER;
+-- The connection user must be able to switch into aangan_app (SET LOCAL ROLE). Superusers already can.
+DO $$
+BEGIN
+  IF NOT pg_has_role(current_user, 'aangan_app', 'MEMBER') THEN
+    EXECUTE format('GRANT aangan_app TO %I', current_user);
+  END IF;
+END
+$$;
 GRANT USAGE ON SCHEMA public TO aangan_app;
 GRANT USAGE ON TYPE account_role, account_status, device_kind, consent_document TO aangan_app;
 
