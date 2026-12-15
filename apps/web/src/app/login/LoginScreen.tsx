@@ -1,0 +1,277 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { Brand } from '../../components/Brand';
+import { Captcha } from '../../components/Captcha';
+import { Icon } from '../../components/icons';
+import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { PolicyDialog } from '../../components/PolicyDialog';
+import { usePreferences } from '../../components/PreferencesProvider';
+import { ThemeToggle } from '../../components/ThemeToggle';
+import type { PolicyTexts } from '../../i18n/policy';
+import { api } from '../../lib/api';
+import { loginErrorText } from '../../lib/login-errors';
+import styles from './Login.module.css';
+
+const HOUSE = 'M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6';
+const CHECK = 'M5 12l5 5l10-10';
+const BACK = 'M5 12h14M5 12l6 6M5 12l6-6';
+const MAIL = 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 7l9 6l9-6';
+const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+function GoogleMark() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0C14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3c-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  );
+}
+
+/**
+ * Login (V3-2, V4-10; locked screen). Email -> captcha (shown only when needed) -> "Send OTP" -> 6-digit code ->
+ * logged in. "Remember me" = stays logged in on this device (owner rule 15 Dec, V5 point 26); the server decides
+ * how long. Google login comes in Phase 1.6.
+ */
+export function LoginScreen({ policy }: { policy: PolicyTexts }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.login;
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [remember, setRemember] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const [waitingCaptcha, setWaitingCaptcha] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [policyOpen, setPolicyOpen] = useState<'terms' | 'privacy' | null>(null);
+  const closePolicy = useCallback(() => setPolicyOpen(null), []);
+
+  const sendCode = useCallback(
+    async (captchaToken: string) => {
+      const to = email.trim();
+      setBusy(true);
+      setError(null);
+      const res = await api('/otp/email/send', {
+        method: 'POST',
+        body: { email: to, purpose: 'login', locale, captchaToken },
+      });
+      setBusy(false);
+      setCaptchaKey((k) => k + 1); // a captcha token works only once
+      if (!res.ok) return setError(loginErrorText(messages, res));
+      setSentTo(to);
+      setCode('');
+    },
+    [email, locale, messages],
+  );
+
+  // "Send OTP" pressed before the security check finished: send as soon as it is done.
+  useEffect(() => {
+    if (waitingCaptcha && token !== null) {
+      setWaitingCaptcha(false);
+      void sendCode(token);
+    }
+  }, [waitingCaptcha, token, sendCode]);
+
+  const onSend = () => {
+    if (!EMAIL_OK.test(email.trim())) return setError(messages.otp.emailInvalid);
+    if (token === null) {
+      setError(null);
+      return setWaitingCaptcha(true);
+    }
+    void sendCode(token);
+  };
+
+  const onVerify = async () => {
+    if (!sentTo || code.length !== 6) return;
+    setBusy(true);
+    setError(null);
+    const res = await api('/auth/login/email', {
+      method: 'POST',
+      body: { email: sentTo, code, rememberMe: remember },
+    });
+    if (!res.ok) {
+      setBusy(false);
+      return setError(loginErrorText(messages, res));
+    }
+    router.replace('/app');
+  };
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (sentTo && code.length === 6) void onVerify();
+    else onSend();
+  };
+
+  const sending = busy || waitingCaptcha;
+
+  return (
+    <div className={styles.root} data-surface="panel">
+      <header className={styles.header}>
+        <Brand />
+        <div className={styles.headerRight}>
+          <LanguageSwitch />
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main className={styles.main}>
+        <div className={styles.web}>
+          <div className={styles.brandPanel}>
+            <span className={styles.brandIcon}>
+              <Icon path={HOUSE} size={30} />
+            </span>
+            <h2 className={styles.brandTitle}>{t.brandTitle}</h2>
+            <p className={styles.brandSub}>{t.brandSub}</p>
+            <ul className={styles.features}>
+              {t.features.map((f) => (
+                <li key={f} className={styles.feature}>
+                  <span className={styles.tick}>
+                    <Icon path={CHECK} size={16} strokeWidth={2.6} />
+                  </span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className={styles.right}>
+          <Link href="/" className={styles.back}>
+            <Icon path={BACK} size={18} />
+            {t.backSite}
+          </Link>
+          <div className={`${styles.glass} ${styles.intro}`}>
+            <h1 className={styles.title}>{t.welcome}</h1>
+            <p className={styles.sub}>{t.loginSub}</p>
+          </div>
+
+          <form className={`${styles.glass} ${styles.form}`} onSubmit={onSubmit} noValidate>
+            <button type="button" className={styles.google}>
+              <GoogleMark />
+              {t.google}
+            </button>
+            <div className={styles.or}>{t.orEmail}</div>
+            <div>
+              <label htmlFor="email" className={styles.label}>
+                {t.email}
+              </label>
+              <div className={styles.emailBox}>
+                <Icon path={MAIL} size={20} strokeWidth={1.8} />
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  placeholder="ramesh@gmail.com"
+                  className={styles.emailInput}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setError(null);
+                    if (sentTo) setSentTo(null);
+                  }}
+                />
+              </div>
+              {sentTo ? (
+                <div className={styles.codeBox}>
+                  <label htmlFor="code" className={styles.codeLabel}>
+                    {messages.otp.enterCode}
+                  </label>
+                  <div className={styles.codeRow}>
+                    <input
+                      id="code"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      placeholder="••••••"
+                      className={styles.codeInput}
+                      value={code}
+                      onChange={(e) => {
+                        setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+                        setError(null);
+                      }}
+                    />
+                    <button
+                      type="submit"
+                      className={`${styles.verify} ${code.length === 6 ? styles.verifyReady : ''}`}
+                      disabled={busy || code.length !== 6}
+                    >
+                      {messages.otp.verify}
+                    </button>
+                  </div>
+                  <p className={styles.codeNote}>{messages.otp.codeSentTo}</p>
+                </div>
+              ) : null}
+              <Captcha onToken={setToken} resetKey={captchaKey} quiet />
+            </div>
+            {error ? (
+              <p role="alert" className={styles.error}>
+                {error}
+              </p>
+            ) : null}
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={remember}
+              title={t.rememberSub}
+              className={styles.remember}
+              onClick={() => setRemember((v) => !v)}
+            >
+              <span className={styles.box}>
+                <Icon path={CHECK} size={12} strokeWidth={3.4} />
+              </span>
+              {t.remember}
+            </button>
+            <button
+              type={sentTo ? 'button' : 'submit'}
+              className={styles.send}
+              disabled={sending}
+              aria-busy={sending}
+              onClick={sentTo ? onSend : undefined}
+            >
+              {sentTo ? messages.otp.resend : t.sendOtp}
+            </button>
+            <div className={styles.newPanel}>
+              <div className={styles.newRow}>
+                <span className={styles.newText}>{t.newAcc}</span>
+                <Link href="/register" className={styles.register}>
+                  {t.register}
+                </Link>
+              </div>
+              <div className={styles.rule} />
+              <p className={styles.terms}>
+                <span className={styles.termsPre}>{t.lgPre}</span>
+                <span className={styles.nowrap}>
+                  <button type="button" className={styles.link} onClick={() => setPolicyOpen('terms')}>
+                    {t.cTerms}
+                  </button>
+                  {t.lgAnd}
+                  <button type="button" className={styles.link} onClick={() => setPolicyOpen('privacy')}>
+                    {t.cPriv}
+                  </button>
+                </span>
+                {t.lgPost}
+              </p>
+            </div>
+          </form>
+        </div>
+      </main>
+
+      {policyOpen ? (
+        <PolicyDialog
+          title={policyOpen === 'terms' ? t.termsTitle : t.privTitle}
+          sections={policyOpen === 'terms' ? policy.terms : policy.privacy}
+          onClose={closePolicy}
+        />
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,70 @@
+import { randomUUID } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { expect, type Page, test } from '@playwright/test';
+import pg from 'pg';
+
+// Login with Email OTP (V3-2, V4-10) + login session (owner rule 15 Dec, V5 point 26), on phone and desktop.
+
+async function newMember(): Promise<string> {
+  const email = `e2e-${randomUUID()}@example.com`;
+  const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  await db.query(
+    `INSERT INTO users (id, role, status, full_name, email, email_normalized, updated_at)
+     VALUES ($1, 'BROKER', 'ACTIVE', 'Ramesh Patel', $2, $2, now())`,
+    [randomUUID(), email],
+  );
+  await db.end();
+  return email;
+}
+
+/** The code from the email the API really sent (to the test mail catcher). */
+async function codeFor(email: string): Promise<string> {
+  const dir = process.env.E2E_MAIL_DIR as string;
+  let code: string | undefined;
+  await expect
+    .poll(() => {
+      const file = readdirSync(dir).filter((f) => f.endsWith(`-${email}.eml`)).sort().pop();
+      code = file ? /code is: (\d{6})/.exec(readFileSync(path.join(dir, file), 'utf8'))?.[1] : undefined;
+      return code;
+    })
+    .toBeTruthy();
+  return code as string;
+}
+
+async function login(page: Page, email: string, remember: boolean): Promise<void> {
+  await page.goto('/login');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back');
+  await page.getByLabel('Email').fill(email);
+  if (remember) await page.getByRole('checkbox', { name: 'Remember me' }).click();
+  await page.getByRole('button', { name: 'Send OTP' }).click();
+  await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
+  await page.getByRole('button', { name: 'Verify' }).click();
+  await expect(page).toHaveURL(/\/app$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Ramesh Patel');
+}
+
+test('Email OTP login with Remember me (7 days), then Log out', { tag: '@pr' }, async ({ page, context }) => {
+  const email = await newMember();
+  await login(page, email, true);
+  await expect(page.getByText('Remember me is on: you stay logged in on this device.')).toBeVisible();
+  const sid = (await context.cookies()).find((c) => c.name === 'aangan_sid');
+  expect(sid?.httpOnly).toBe(true);
+  const days = ((sid?.expires ?? 0) - Date.now() / 1000) / 86400;
+  expect(days).toBeGreaterThan(6.9);
+  expect(days).toBeLessThanOrEqual(7);
+
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto('/app');
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('Without Remember me the login ends with the browser', { tag: '@pr' }, async ({ page, context }) => {
+  const email = await newMember();
+  await login(page, email, false);
+  await expect(page.getByText('You will be logged out when you close the browser (at most 1 day).')).toBeVisible();
+  const sid = (await context.cookies()).find((c) => c.name === 'aangan_sid');
+  expect(sid?.expires).toBe(-1);
+});

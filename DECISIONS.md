@@ -53,6 +53,12 @@ Format: date, decision, who approved.
   PostgreSQL AND on a Supabase-like database (roles + row-level security); both must pass (CLAUDE.md section 15). Owner.
 - 2026-12-15 Startup check (owner rule, CHANGES.md): on server start every required Environment Variable is checked;
   missing or wrong = the deploy fails and the log names the setting (never its value). Owner.
+- 2026-12-15 Login session (owner rule, V5 point 26, CHANGES.md): "Remember me" ticked = 7 days sliding (every time
+  the app is used, 7 days again), 7 days unused = logged out; not ticked = logged out when the browser / app closes
+  (max 1 day); Super Admin / staff always 30 minutes idle logout (V5-24), Remember me has no effect. The number of days
+  is not hard-coded: Super Admin > Master Control > Security > "Login session" (7 / 15 / 30 or any), 2FA confirm +
+  change log; the new rule applies from the next login / refresh. Device lock (V5-23) stays as before. Built in
+  Phase 1.5: backend setting now, the Super Admin screen after Super Admin login + 2FA (like Captcha). Owner.
 
 ## Not now (Phase 2 / later, do not build)
 - WhatsApp-bot property listing.
@@ -203,5 +209,41 @@ Format: date, decision, who approved.
   under 10 seconds.
 - 2026-12-15 Phase 1.4 test box "Email OTP test" on the `/design` page (development / staging only), so the owner
   can test real email OTP before the login screen (1.5) exists.
+- 2026-12-15 Login (Phase 1.5, V3-2, V4-10): the website asks for a code (POST /otp/email/send, purpose login, behind
+  the captcha), then POST /auth/login/email with email + code + Remember me. The server checks the code (all OTP limits
+  apply), and only THEN looks for the account, so nobody can test which emails have an account. No account = "Create
+  an account first" (registration comes in 1.7). Account CLOSED = no login. Every other state (pending, demo, demo
+  expired, suspended, blocked) gets a session; the right state screen comes with the dashboard shell (1.8, Common p3,
+  V5-22). Super Admin, staff and members with 2FA switched on get NO session until the 2FA step exists (1.10).
+- 2026-12-15 Session (owner rule point 26): random 256-bit token in an httpOnly, SameSite=Lax cookie (Secure and the
+  "__Host-" name prefix on staging / live); the database keeps only its keyed hash. "Remember me": cookie and server
+  end both slide by the Super Admin number of days (`security.login_session`, default 7, 1 to 365), renewed at most
+  once an hour of use; not ticked: cookie without an end date (ends with the browser) and a server end 1 day after
+  login, never extended; Super Admin / staff: 30 minutes idle, renewed every minute of use. The days are read at
+  every login and every renewal, so a change applies from the next login / refresh. A login on a browser that
+  already has a session ends the old one. Logout ends the session on the server and removes the cookie. Every login
+  and logout goes to the audit log (no email or other personal data in it). Reason: point 26 + V5-24.
+- 2026-12-15 Device id (base for device lock 1.10 and one-demo check 1.7): a random id in its own httpOnly cookie
+  (400 days, the browser maximum); the database keeps its keyed hash, "phone" or "computer" (from the browser's own
+  mobile hint) and a short label like "Chrome on Android". Device limits themselves come in 1.10 (V5-23).
+- 2026-12-15 The SuperAdminSetting helper (`apps/api/src/settings/provider-setting.ts`) now stores any Master Control
+  value (not only "which provider"): Super Admin only, 2FA within 5 minutes, change log. Captcha, email and login
+  session use it; payment will too.
+- 2026-12-15 Audit rows written by a member use createMany (INSERT without RETURNING): row-level security lets a
+  member add an audit row but not read it back (only Super Admin reads the audit log).
+- 2026-12-15 Login screen (locked): copied 1:1 and checked by rendering the locked file itself next to our screen at
+  390 / 360 / 1280 px in en / hi / gu (pixel difference: only 2 anti-aliasing pixels). The locked email box is 50px
+  plus its border (the locked file has no box-sizing there), so ours uses the same 52px. Parts not in the locked login:
+  (1) after "Send OTP" the locked registration code box appears under the email (label, code + Verify, "We sent a
+  6-digit code"), and "Send OTP" becomes "Resend"; (2) mistakes show in the locked consent-error box style;
+  (3) the captcha: Turnstile in "interaction-only" mode, so normally nothing is shown and the locked layout stays the
+  same; Cloudflare shows its box only when it needs a tap; (4) "Terms & Conditions" / "Privacy Policy" open the locked
+  policy dialog with the locked texts (only the page language is sent; [placeholders] are filled in 1.9).
+  "Continue with Google" is in place and starts working in 1.6; "Create account" opens /register, built in 1.7.
+- 2026-12-15 After login the member lands on /app: a small page from the same tokens (name, how long the login lasts,
+  the locked "Log out" button) until the locked dashboard shell arrives in 1.8. It asks "who is logged in" from the
+  browser (not from the website server), so a sliding "Remember me" cookie is renewed in the browser too.
+- 2026-12-15 E2E login tests read the real email code: Playwright starts a local test mail catcher and the API in E2E
+  sends to it; captcha is switched off only in the E2E test database. Nothing in the product is faked.
 
 ## Suggestions (not approved, do not build)

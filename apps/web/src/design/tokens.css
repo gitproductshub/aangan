@@ -53,6 +53,11 @@
   --bad: #b42318;
   --badLine: #d23b3f;
   --badSoft: rgba(210, 59, 63, 0.05);
+  /* Alert box and logout button (locked: consent error, "Log out"): rgba(210,59,63,.08) / .35 */
+  --alertBg: rgba(210, 59, 63, 0.08);
+  --alertLine: rgba(210, 59, 63, 0.35);
+  /* Policy dialog backdrop (locked) */
+  --backdrop: rgba(0, 25, 30, 0.45);
   /* Form mistake text (not in the locked files; readable on both themes) */
   --errorInk: #b42318;
   --badBorder: rgba(210, 59, 63, 0.3);

@@ -1,0 +1,115 @@
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LOCALES } from '../../i18n/config';
+import { MESSAGES } from '../../i18n/messages';
+import { POLICY } from '../../i18n/policy';
+import { loginErrorText } from '../../lib/login-errors';
+import { renderWithPrefs, replace } from '../../test-utils';
+import { LoginScreen } from './LoginScreen';
+
+const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status });
+
+describe('login texts are the locked texts (Panel-UI-LOCKED.dc.html)', () => {
+  const html = readFileSync(path.join(__dirname, '../../../../../design-reference/Panel-UI-LOCKED.dc.html'), 'utf8');
+  const lines = html.split('\n');
+  const start = lines.findIndex((l) => l.startsWith('const T = {'));
+  const end = lines.indexOf('};', start);
+  const T = new Function(`return ${lines.slice(start, end + 1).join('\n').replace('const T = ', '').replace(/;\s*$/, '')}`)();
+  const lockedKeys = ['backSite', 'welcome', 'loginSub', 'google', 'orEmail', 'email', 'remember', 'rememberSub', 'sendOtp',
+    'newAcc', 'register', 'lgPre', 'cTerms', 'lgAnd', 'cPriv', 'lgPost', 'brandTitle', 'brandSub', 'features',
+    'termsTitle', 'privTitle', 'pVer', 'pClose'] as const;
+
+  it.each(LOCALES)('%s', (locale) => {
+    for (const key of lockedKeys) expect(MESSAGES[locale].login[key]).toEqual(T[locale][key]);
+    expect(MESSAGES[locale].otp.enterCode).toBe(T[locale].enterCode);
+    expect(MESSAGES[locale].otp.verify).toBe(T[locale].verify);
+    expect(MESSAGES[locale].otp.codeSentTo).toBe(T[locale].codeSentTo);
+    expect(MESSAGES[locale].session.logout).toBe(T[locale].logout);
+  });
+});
+
+describe('loginErrorText', () => {
+  const fail = (code: string) => ({ ok: false as const, status: 403, error: { code } });
+  it('explains account answers, and falls back to the OTP answers', () => {
+    const en = MESSAGES.en;
+    expect(loginErrorText(en, fail('ACCOUNT_NOT_FOUND'))).toBe(en.login.noAccount);
+    expect(loginErrorText(en, fail('ACCOUNT_CLOSED'))).toBe(en.login.closed);
+    expect(loginErrorText(en, fail('TWO_FACTOR_REQUIRED'))).toBe(en.login.twoFactor);
+    expect(loginErrorText(MESSAGES.hi, { ok: false, status: 400, error: { code: 'OTP_WRONG', attemptsLeft: 2 } })).toContain('2');
+  });
+});
+
+describe('LoginScreen', () => {
+  let calls: { url: string; body?: unknown }[];
+  beforeEach(() => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    calls = [];
+    replace.mockClear();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+  const server = (login: () => Response) =>
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      calls.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      if (String(url).endsWith('/captcha/config')) return json({ provider: 'off', siteKey: null });
+      if (String(url).endsWith('/otp/email/send')) return json({ resendAfterSeconds: 30, expiresInSeconds: 300 });
+      return login();
+    });
+
+  it('email -> Send OTP -> code -> logged in with Remember me -> /app', async () => {
+    server(() => json({ id: '1', fullName: 'Ramesh Patel', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered' }));
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome back');
+    const remember = screen.getByRole('checkbox', { name: 'Remember me' });
+    expect(remember.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(remember);
+    expect(remember.getAttribute('aria-checked')).toBe('true');
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: ' ramesh@example.com ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+    const code = await screen.findByLabelText('Enter the 6-digit code');
+    fireEvent.change(code, { target: { value: '12a3456' } });
+    expect((code as HTMLInputElement).value).toBe('123456');
+    fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
+
+    const send = calls.find((c) => c.url.endsWith('/otp/email/send'));
+    expect(send?.body).toEqual({ email: 'ramesh@example.com', purpose: 'login', locale: 'en', captchaToken: '' });
+    const login = calls.find((c) => c.url.endsWith('/auth/login/email'));
+    expect(login?.body).toEqual({ email: 'ramesh@example.com', code: '123456', rememberMe: true });
+  });
+
+  it('no account: says so in simple words and stays on the login screen', async () => {
+    server(() => json({ statusCode: 404, code: 'ACCOUNT_NOT_FOUND' }, 404));
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'new@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+    fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(MESSAGES.en.login.noAccount);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('wrong email is explained without calling the server', () => {
+    server(() => json({}));
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+    expect(screen.getByRole('alert').textContent).toBe(MESSAGES.en.otp.emailInvalid);
+    expect(calls.some((c) => c.url.endsWith('/otp/email/send'))).toBe(false);
+  });
+
+  it('opens and closes the Terms and Privacy text (locked dialog)', () => {
+    server(() => json({}));
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />, { locale: 'en' });
+    fireEvent.click(screen.getByRole('button', { name: 'Privacy Policy' }));
+    const dialog = screen.getByRole('dialog', { name: 'Privacy Policy' });
+    expect(dialog.textContent).toContain('1. Who we are');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});

@@ -158,6 +158,15 @@ importers:
       '@types/node':
         specifier: ^22.20.7
         version: 22.20.7
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+      smtp-server:
+        specifier: ^3.21.9
+        version: 3.21.9
 
 packages:
 

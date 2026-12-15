@@ -9,6 +9,9 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
-    "@types/node": "^22.20.7"
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "smtp-server": "^3.21.9"
   }
 }
