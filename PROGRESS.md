@@ -1,10 +1,10 @@
 # PROGRESS
 
-Overall: 0% done (15 December 2026)
+Overall: 1% done (15 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 0% | `[----------]` | Chal raha hai (Phase 1.1 bana, OK baaki) |
+| 1 | Base: login, roles, design system | 8% | 7% | `[#---------]` | Chal raha hai (1.1 OK; 1.2 bana, OK baaki) |
 | 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -21,11 +21,14 @@ Rule: a feature counts as done only when tests pass AND the owner tested it and 
 Part % = done lines / total lines of that part. Overall % = sum(part % x weight).
 
 ## Abhi kya chal raha hai
-Phase 1.1 (project ka dhaancha) ban gaya, saare tests aur GitHub checks hare. Owner ke "OK" ka intezaar.
-Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.1.pdf`.
+Phase 1.1: owner OK. Phase 1.2 (database + row-level security + free test link) ban gaya, saare tests aur
+GitHub checks hare. Owner ke "OK" ka intezaar. Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.2.pdf`.
+
+Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
+(health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Phase 1.2: asli database (Supabase) + pehli tables + free test link (Vercel + Render).
+Phase 1.3: design tokens, components, 3 bhasha (en/hi/gu), light/dark theme (locked UI se).
 
 ---
 
@@ -42,16 +45,16 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 1: Base (login, roles, design system) - 0 / 30
+## Part 1: Base (login, roles, design system) - 2 / 30
 
 **Dhaancha**
-- [ ] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1: frontend + backend + Docker bane; database Phase 1.2 me)
-- [ ] 2. Saari API `/api/v1/...` par + apne aap banne wala API documentation (OpenAPI/Swagger) (V4-12) (1.1: tests pass, owner OK baaki)
-- [ ] 3. Backend aur frontend alag; frontend me koi business rule nahi; har panel/feature alag module, stateless API (V4-13, V4-10) (1.1: tests pass, owner OK baaki)
-- [ ] 4. Free test link: Vercel (website) + Render (API) + Supabase (database + storage); dev / staging / live alag (V4-10, V5-24 "Teen duniya")
-- [ ] 5. Bina downtime deploy: health check, ek click rollback, pehle staging phir live (V5-19)
-- [ ] 6. Code ki safety: GitHub Dependabot, secret scanning, CodeQL, main branch protection, tests pass ke bina merge nahi (V5-24 "Code") (1.1: Dependabot + gitleaks + Semgrep + CI bane; branch protection ke liye GitHub Pro chahiye)
-- [ ] 7. Dead code check: ESLint no-unused + knip, CI me fail ho to merge nahi (V4-10) (1.1: tests pass, owner OK baaki)
+- [ ] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1 OK; 1.2: database + Prisma bana, tests pass, owner OK baaki)
+- [x] 2. Saari API `/api/v1/...` par + apne aap banne wala API documentation (OpenAPI/Swagger) (V4-12) (1.1: owner OK)
+- [ ] 3. Backend aur frontend alag; frontend me koi business rule nahi; har panel/feature alag module, stateless API (V4-13, V4-10) (1.1 OK; har naye panel/module ke saath chalta rahega)
+- [ ] 4. Free test link: Vercel (website) + Render (API) + Supabase (database + storage); dev / staging / live alag (V4-10, V5-24 "Teen duniya") (1.2: dev + staging bane, tests pass, owner OK baaki; live = Hostinger, Part 12)
+- [ ] 5. Bina downtime deploy: health check, ek click rollback, pehle staging phir live (V5-19) (1.2: health check + sirf hare checks par deploy + migration apne aap; rollback = Render Deploys > Rollback; live Part 12)
+- [ ] 6. Code ki safety: GitHub Dependabot, secret scanning, CodeQL, main branch protection, tests pass ke bina merge nahi (V5-24 "Code") (1.1: Dependabot + gitleaks + Semgrep + CI bane; branch protection ki jagah: sirf PR + saare checks hare par merge; DECISIONS.md)
+- [x] 7. Dead code check: ESLint no-unused + knip, CI me fail ho to merge nahi (V4-10) (1.1: owner OK)
 
 **Design system**
 - [ ] 8. Design tokens ek file me (rang, font Plus Jakarta Sans + Noto Devanagari/Gujarati, size, spacing, radius, shadow) locked design se (V4-13, CLAUDE 3)
@@ -72,7 +75,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 21. Cloudflare Turnstile captcha login aur registration par (V5-24 "Bot aur scraping")
 
 **Account aur suraksha**
-- [ ] 22. Roles aur permission ka base: har request par server check (no IDOR) + database row-level security (P1 RBAC, V5-24 "Doosre ka data")
+- [ ] 22. Roles aur permission ka base: har request par server check (no IDOR) + database row-level security (P1 RBAC, V5-24 "Doosre ka data") (1.2: database row-level security bani, 10 tests pass; server check login ke saath 1.5 me)
 - [ ] 23. 2FA (authenticator code): Super Admin aur staff ke liye hamesha ON; member ke liye Settings se khud ON (V4-10, V5-23)
 - [ ] 24. Device lock: business roles 1 phone + 1 computer, customer 2 device, admin/staff 1+1; naye phone par purana auto logout + "Aap nahi the?" lock link + Super Admin alert (V5-23)
 - [ ] 25. Account state screens: "Demo: X din baaki" banner, Pending screen (Call + WhatsApp), Block screen; demo khatam par seedha plan screen ka raasta (Common p3, V5-22)
