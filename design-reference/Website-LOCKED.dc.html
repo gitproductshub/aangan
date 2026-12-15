@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aangan – Public website</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Noto+Sans+Devanagari:wght@400;600;800&amp;family=Noto+Sans+Gujarati:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}input,select,textarea{font-family:inherit}
+.mainpad{padding-bottom:160px}.phead{display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}.pabout{border:1.5px solid #00BCD4}.phead h1{font-size:23px!important}.homecol{display:flex;flex-direction:column}.hx{display:none!important}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.adgrid{display:grid;grid-template-columns:minmax(0,1fr)}.addiv{height:1px;background:var(--line);margin:14px 6px 0}.sgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}.sgrid label{gap:8px!important}.sgrid input,.sgrid select{height:52px!important}.whygrid{display:grid;grid-template-columns:minmax(0,1fr)}.marq{overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}.marqtrack{display:flex;width:max-content;will-change:transform}.hs{scrollbar-width:none}.hs::-webkit-scrollbar{display:none}.webflex{display:none}.mobflex{display:flex}.mobgrid{display:grid}.brandw{display:none}@media(min-width:480px){.brandw{display:inline}}.wrap{max-width:1180px;margin:0 auto;padding:0 16px;box-sizing:border-box}.webonly{display:none}.topnav{display:none}.wide{display:none}
+.g3{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}.g4{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.g3x{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sbox{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.split{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}.foot{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.foot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){.hdr{transition:transform .25s ease}.hdrhide{transform:translateY(-100%)}.wrap{max-width:1680px;padding:0 64px}.webonly{display:block}.mobonly{display:none!important}.topnav{display:flex}.bnav{display:none!important}.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.g3x{gap:16px}.sbox{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) auto}.split{grid-template-columns:minmax(0,1fr) 360px;gap:28px}.foot{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr)}.webflex{display:flex!important}.mobflex{display:none!important}.o2,.o3,.o4,.o5,.o6,.o7{order:0!important}.shead{display:flex;align-items:center;justify-content:space-between;gap:20px}.shead h1{margin:0!important}.shead>div{flex:0 0 440px}.wpcards{display:grid!important}.ftapp{display:flex!important}.mobgrid{display:none!important}.phead{display:block!important;background:none!important;border:0!important;padding:0!important;border-radius:0!important}.phead h1{font-size:26px!important}.toprail{background:transparent!important;border-top:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0 12px 24px!important;pointer-events:none}.toprail button{pointer-events:auto;width:40px!important;height:40px!important;border-radius:12px!important}.hdrrow{height:68px!important}.herot{font-size:28px!important}.adgrid{grid-template-columns:minmax(0,1.2fr) 1px minmax(0,1fr);gap:18px}.addiv{height:auto;width:1px;margin:6px 0}.adtitle{font-size:28px!important}.sgrid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px}.sgrid label{gap:6px!important}.sgrid input,.sgrid select{height:48px!important}.herot{white-space:normal!important}.whygrid{grid-template-columns:340px minmax(0,1fr)}.wantrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.wantrows>button{border-bottom:0!important;border-right:1px solid var(--line)!important}.wantrows>button:last-child{border-right:0!important}.progrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.projoin{max-width:340px}.howcard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.howline{display:none!important}.mainpad{padding-bottom:40px}}
+@media(min-width:1180px){.wide{display:inline-flex}}
+</style>
+</helmet>
+<div style="{{ vars }} min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif">
+
+<header class="{{ hdrClass }}" style="position: sticky; top: 0; z-index: 30; background: var(--card); border-bottom: 1px solid var(--line)">
+<div class="wrap hdrrow" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px">
+<button type="button" onClick="{{ goHome }}" aria-label="Aangan home" style="display: flex; align-items: center; gap: 9px; background: none; border: 0; padding: 0; color: var(--ink)"><span style="width: 38px; height: 38px; border-radius: 12px; background: #00BCD4; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#002B36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l-2 0l9-9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></svg></span><span style="font-size: 20px; font-weight: 800; letter-spacing: -0.4px">Aangan</span></button>
+<nav class="topnav" aria-label="Main" style="gap: 4px; align-items: center">
+<sc-for list="{{ topLinks }}" as="n" hint-placeholder-count="5"><button type="button" onClick="{{ n.go }}" aria-current="{{ n.current }}" style="{{ n.style }}">{{ n.label }}</button></sc-for>
+</nav>
+<div style="display: flex; align-items: center; gap: 6px; position: relative">
+<button type="button" onClick="{{ toggleLang }}" aria-label="{{ L.language }}" aria-expanded="{{ langOpenStr }}" style="height: 38px; padding: 0 9px; border-radius: 19px; background: var(--card); border: 1px solid var(--line); color: var(--ink); display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></svg>{{ langShort }}</button>
+<button type="button" onClick="{{ toggleTheme }}" aria-label="{{ themeAria }}" aria-expanded="{{ themeOpenStr }}" style="width: 38px; height: 38px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); color: var(--ink); display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ themeIcon }}"/></svg></button>
+<a class="webflex" href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="height: 40px; padding: 0 14px; border-radius: 12px; background: var(--soft); border: 1px solid #00BCD4; color: var(--primary); align-items: center; font-size: 14px; font-weight: 800; white-space: nowrap; flex-shrink: 0">{{ L.register }}</a>
+<a class="wide" href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="height: 40px; padding: 0 14px; border-radius: 12px; background: var(--soft); border: 1px solid #00BCD4; color: var(--primary); align-items: center; font-size: 14px; font-weight: 800; white-space: nowrap; flex-shrink: 0; gap: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{ L.listFree }}</a>
+<a class="webflex" href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="height: 40px; padding: 0 14px; border-radius: 12px; background: var(--soft); border: 1px solid #00BCD4; color: var(--primary); align-items: center; font-size: 14px; font-weight: 800; white-space: nowrap; flex-shrink: 0">{{ L.login }}</a>
+
+<sc-if value="{{ themeOpen }}" hint-placeholder-val="{{ false }}">
+<div role="menu" aria-label="{{ L.themeTitle }}" style="position: absolute; top: 50px; right: 0; z-index: 40; width: 200px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.10); padding: 6px">
+<p style="margin: 6px 10px 6px; font-size: 12px; font-weight: 800; color: var(--muted)">{{ L.themeTitle }}</p>
+<sc-for list="{{ themes }}" as="m" hint-placeholder-count="3"><button type="button" role="menuitemradio" aria-checked="{{ m.checked }}" onClick="{{ m.pick }}" style="{{ m.style }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--primary); flex-shrink: 0"><path d="{{ m.icon }}"/></svg><span style="flex-grow: 1">{{ m.label }}</span><span style="color: var(--primary); font-weight: 800">{{ m.mark }}</span></button></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ langOpen }}" hint-placeholder-val="{{ false }}">
+<div role="menu" style="position: absolute; top: 50px; right: 0; z-index: 40; width: 190px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.10); padding: 6px">
+<sc-for list="{{ langs }}" as="l" hint-placeholder-count="3"><button type="button" role="menuitemradio" aria-checked="{{ l.checked }}" onClick="{{ l.pick }}" style="{{ l.style }}">{{ l.label }}<span style="color: var(--primary); font-weight: 800">{{ l.mark }}</span></button></sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+<div class="wrap mobflex" style="gap: 8px; padding-bottom: 10px">
+<a href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="flex: 1 1 auto; min-height: 42px; box-sizing: border-box; padding: 8px 12px; border-radius: 11px; background: var(--soft); border: 1px solid #00BCD4; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; white-space: nowrap">{{ L.register }}</a>
+<a href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="flex: 1 1 auto; min-height: 42px; box-sizing: border-box; padding: 8px 12px; border-radius: 11px; background: var(--soft); border: 1px solid #00BCD4; color: var(--primary); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 800; white-space: nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{ L.listFree }}</a>
+<a href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="flex: 1 1 auto; min-height: 42px; box-sizing: border-box; padding: 8px 12px; border-radius: 11px; background: var(--soft); border: 1px solid #00BCD4; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; white-space: nowrap">{{ L.login }}</a>
+</div>
+</header>
+
+<main class="mainpad">
+
+<sc-if value="{{ pHome }}" hint-placeholder-val="{{ true }}">
+<div class="wrap homecol" style="padding-top: 16px">
+
+<section class="webonly" aria-label="{{ L.adLabel }}" style="border-radius: 28px; background: var(--card); border: 1px solid var(--line); overflow: hidden">
+<div style="display: grid">
+<sc-for list="{{ adSlides }}" as="ad" hint-placeholder-count="4"><div style="{{ ad.slot }}">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); flex-grow: 1">
+<div style="{{ ad.wHero }}"><svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ad.icon }}"/></svg></div>
+<div style="padding: 30px 36px 28px; display: flex; flex-direction: column; min-width: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="{{ ad.tagPill }}">{{ L.adLabel }} · {{ ad.tag }}</span><span style="font-size: 13px; font-weight: 800; color: var(--muted)">{{ ad.count }}</span></div>
+<h2 style="margin: 20px 0 0; font-size: 34px; line-height: 1.2; font-weight: 800; letter-spacing: -0.8px">{{ ad.title }}</h2>
+<p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: var(--chipInk)">{{ ad.sub }}</p>
+<div style="margin-top: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); display: flex; align-items: center; gap: 10px; min-width: 0"><span style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px; background: var(--soft); color: var(--primary); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5"/></svg></span><span style="font-size: 15px; font-weight: 700; color: var(--ink)">{{ ad.place }}</span></div>
+<div style="padding: 12px 14px; border-radius: 14px; background: #00BCD4; color: #002B36; display: flex; align-items: center; gap: 10px; min-width: 0"><span style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px; background: #FFFFFF; color: #00838F; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12M6 9h12M14 20L7 13h2a4 4 0 0 0 0-9"/></svg></span><span style="font-size: 19px; font-weight: 800">{{ ad.price }}</span></div>
+</div>
+<div style="margin-top: auto; padding-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<span style="display: inline-flex; align-items: center; gap: 10px; min-width: 0"><span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800">{{ ad.init }}</span><span style="font-size: 15px; font-weight: 800; color: var(--ink)">{{ ad.by }}</span><span style="width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; background: #00838F; color: #FFFFFF; display: flex; align-items: center; justify-content: center" aria-label="{{ L.verified }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10-10"/></svg></span></span>
+<button type="button" onClick="{{ ad.go }}" style="height: 50px; padding: 0 24px; border-radius: 14px; border: 0; background: #00BCD4; color: #002B36; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 4px; white-space: nowrap">{{ ad.cta }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button>
+</div>
+</div>
+</div>
+</div></sc-for>
+</div>
+<div style="padding: 16px 24px; border-top: 1px solid var(--line); display: flex; justify-content: center">
+<div style="width: min(560px, 60%); display: flex; gap: 6px"><sc-for list="{{ adDots }}" as="d" hint-placeholder-count="4"><button type="button" onClick="{{ d.pick }}" aria-label="{{ d.aria }}" aria-pressed="{{ d.pressed }}" style="flex: 1; height: 14px; padding: 0; border: 0; background: transparent; display: flex; align-items: center"><span style="{{ d.style }}"></span></button></sc-for></div>
+</div>
+</section>
+<section class="mobonly" aria-label="{{ L.adLabel }}" onTouchStart="{{ adTouchStart }}" onTouchEnd="{{ adTouchEnd }}" style="box-sizing: border-box; border-radius: 24px; background: var(--card); border: 1px solid var(--line); padding: 12px 14px 14px; display: flex; flex-direction: column; touch-action: pan-y">
+<div style="display: flex; gap: 5px">
+<sc-for list="{{ adDots }}" as="d" hint-placeholder-count="4"><button type="button" onClick="{{ d.pick }}" aria-label="{{ d.aria }}" aria-pressed="{{ d.pressed }}" style="flex: 1; height: 14px; padding: 0; border: 0; background: transparent; display: flex; align-items: center"><span style="{{ d.style }}"></span></button></sc-for>
+</div>
+<div style="display: grid">
+<sc-for list="{{ adSlides }}" as="ad" hint-placeholder-count="4"><div style="{{ ad.slot }}">
+<div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center"><span style="{{ ad.tagPill }}">{{ L.adLabel }} · {{ ad.tag }}</span><span style="font-size: 12px; font-weight: 700; color: var(--muted)">{{ ad.count }}</span></div>
+<div style="{{ ad.mVisual }}"><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ad.icon }}"/></svg></div>
+<div style="margin-top: 10px; min-height: 38px; box-sizing: border-box; border-radius: 10px; border: 1px solid var(--line); background: var(--chip); display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; gap: 10px; color: var(--ink)"><span style="display: flex; align-items: center; gap: 6px; min-width: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5"/></svg><span style="font-size: 13px; font-weight: 700">{{ ad.place }}</span></span><span style="font-size: 13px; font-weight: 800; color: #002B36; background: #00BCD4; padding: 4px 10px; border-radius: 8px; white-space: nowrap; flex-shrink: 0">{{ ad.price }}</span></div>
+<div style="height: 1px; background: var(--line); margin: 12px 0"></div>
+<div style="display: flex"><span style="display: inline-flex; align-items: center; gap: 8px; max-width: 100%; box-sizing: border-box; padding: 4px 12px 4px 4px; border-radius: 20px; background: var(--card); border: 1px solid #00BCD4"><span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800">{{ ad.init }}</span><span style="font-size: 13px; font-weight: 800; color: var(--ink)">{{ ad.by }}</span><span style="width: 16px; height: 16px; flex-shrink: 0; border-radius: 50%; background: #00838F; color: #FFFFFF; display: flex; align-items: center; justify-content: center" aria-label="{{ L.verified }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10-10"/></svg></span></span></div>
+<p style="margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--soft); font-size: 18px; line-height: 24px; font-weight: 800; letter-spacing: -0.3px; color: var(--ink)">{{ ad.title }}</p>
+<p style="margin: 10px 2px 14px; font-size: 14px; line-height: 21px; color: var(--chipInk)">{{ ad.sub }}</p>
+<button type="button" onClick="{{ ad.go }}" style="margin-top: auto; height: 46px; border-radius: 12px; border: 0; background: #00BCD4; color: #002B36; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 4px">{{ ad.cta }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button>
+</div></sc-for>
+</div>
+</section>
+
+<div class="o2" style="margin-top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px 18px">
+<div class="shead">
+<h1 class="herot" style="margin: 0 0 16px; font-size: min(3.9vw, 22px); line-height: 1.3; font-weight: 800; letter-spacing: -0.3px; overflow-wrap: anywhere">{{ L.heroTitle }}</h1>
+<div role="group" aria-label="{{ L.buy }} / {{ L.rent }}" style="max-width: 440px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line)">
+<sc-for list="{{ modes }}" as="m" hint-placeholder-count="2"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="{{ m.style }}">{{ m.label }}</button></sc-for>
+<button type="button" onClick="{{ findNear }}" aria-label="{{ L.nearAria }}" style="{{ nearStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5"/></svg>{{ L.near }}</button>
+</div>
+</div>
+<sc-if value="{{ locMsg }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 2px 0; font-size: 12px; font-weight: 700; color: var(--primary)">{{ locMsg }}</p></sc-if>
+<div class="sgrid" style="margin-top: 18px">
+<label class="span2" style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; min-width: 0">{{ L.where }}<input type="text" placeholder="{{ L.wherePh }}" style="height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 14px; font-size: 15px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; min-width: 0">{{ L.type }}<select style="height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 10px; font-size: 14px"><sc-for list="{{ L.types }}" as="t" hint-placeholder-count="6"><option>{{ t }}</option></sc-for></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; min-width: 0">{{ L.budget }}<select style="height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 10px; font-size: 14px"><sc-for list="{{ L.budgets }}" as="b" hint-placeholder-count="4"><option>{{ b }}</option></sc-for></select></label>
+<button type="button" class="span2" onClick="{{ goSearch }}" style="align-self: end; height: 48px; padding: 0 24px; border-radius: 12px; border: 0; background: #00BCD4; color: #002B36; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM21 21l-6-6"/></svg>{{ L.search }}</button>
+</div>
+</div>
+
+<section aria-label="{{ L.whyTitle }}" class="whygrid o4 hx" style="margin-top: 20px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); overflow: hidden">
+<div style="padding: 18px; background: #002B36; color: #FFFFFF; display: flex; flex-direction: column">
+<span style="width: 48px; height: 48px; border-radius: 14px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9c-4-1.5-7-4.5-7-9V6zM9 12l2 2l4-4"/></svg></span>
+<p style="margin: 14px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -0.4px">{{ L.whyTitle }}</p>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: #B2EBF2">{{ L.whySub }}</p>
+<div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ L.whyTags }}" as="t" hint-placeholder-count="2"><span style="font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 20px; background: rgba(0,188,212,.18); color: #80DEEA; border: 1px solid rgba(0,188,212,.45)">{{ t }}</span></sc-for></div>
+</div>
+<div style="padding: 6px 18px">
+<sc-for list="{{ why }}" as="w" hint-placeholder-count="3"><div style="{{ w.row }}"><span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 13px; background: var(--soft); color: var(--primary); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"/></svg></span><div style="min-width: 0; flex-grow: 1"><p style="margin: 0; font-size: 16px; font-weight: 800">{{ w.label }}</p><p style="margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted)">{{ w.sub }}</p></div><span style="width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10-10"/></svg></span></div></sc-for>
+</div>
+</section>
+
+<div class="o5 hx">
+<h2 style="margin: 26px 0 12px; font-size: 20px; font-weight: 800">{{ L.wantTitle }}</h2>
+<div class="wantrows" style="border-radius: 22px; background: var(--card); border: 1px solid var(--line); overflow: hidden">
+<sc-for list="{{ wants }}" as="w" hint-placeholder-count="3"><button type="button" onClick="{{ w.go }}" style="{{ w.row }}"><span style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"/></svg></span><span style="flex-grow: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 800">{{ w.label }}</span><span style="display: block; margin-top: 2px; font-size: 13px; color: var(--muted)">{{ w.sub }}</span></span><span style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; background: var(--chip); color: var(--ink); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></span></button></sc-for>
+</div>
+
+</div>
+<div class="o6 hx" style="margin-top: 26px; border-radius: 24px; background: #002B36; color: #FFFFFF; padding: 18px">
+<p style="margin: 0; font-size: 20px; font-weight: 800">{{ L.proTitle }}</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #80DEEA">{{ L.proSub }}</p>
+<div class="progrid" style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ pros }}" as="w" hint-placeholder-count="4"><a href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="padding: 12px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: #FFFFFF"><span style="width: 38px; height: 38px; border-radius: 11px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"/></svg></span><span style="display: block; margin-top: 10px; font-size: 14px; font-weight: 800; line-height: 1.25">{{ w.label }}</span><span style="display: block; margin-top: 2px; font-size: 11px; line-height: 1.35; color: #B2EBF2">{{ w.sub }}</span></a></sc-for>
+</div>
+<a class="projoin" href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="margin-top: 14px; height: 48px; border-radius: 12px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 800">{{ L.joinPro }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></a>
+</div>
+
+<div class="o3">
+<div style="margin-top: 28px; display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 22px; font-weight: 800">{{ L.featured }}</h2><button type="button" onClick="{{ goSearch }}" style="background: none; border: 0; padding: 0; color: var(--primary); font-size: 14px; font-weight: 800">{{ L.seeAll }}</button></div>
+<div class="g3" style="margin-top: 14px">
+<sc-for list="{{ featured }}" as="c" hint-placeholder-count="6">
+<button type="button" onClick="{{ c.open }}" style="text-align: left; padding: 0; border-radius: 20px; overflow: hidden; background: var(--card); border: 1px solid var(--line); color: var(--ink)">
+<span style="position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; background: var(--soft); color: var(--primary)"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ c.icon }}"/></svg><span style="position: absolute; top: 12px; left: 12px; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 20px; background: var(--card); color: var(--primary)">{{ c.badge }}</span><span style="position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 20px; background: #002B36; color: #FFFFFF">{{ c.modeLabel }}</span></span>
+<span style="display: block; padding: 14px 16px 16px"><span style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline"><span style="font-size: 16px; font-weight: 800">{{ c.title }}</span><span style="font-size: 16px; font-weight: 800; color: var(--primary); white-space: nowrap">{{ c.price }}</span></span><span style="display: block; margin-top: 4px; font-size: 13px; color: var(--muted)">{{ c.loc }}</span><span style="display: block; height: 1px; background: var(--line); margin: 12px 0 10px"></span><span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--chipInk)"><span>{{ c.size }}</span><span style="{{ c.byStyle }}">{{ c.byPill }}</span></span><span style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--soft); border: 1px solid #B2EBF2; color: var(--primary); font-size: 13px; font-weight: 800"><span style="display: flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7s10 7 10 7s-3.5 7-10 7s-10-7-10-7zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6"/></svg>{{ viewDetails }}</span><span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></span></span></span>
+</button>
+</sc-for>
+</div>
+<button type="button" class="mobflex" onClick="{{ goProps }}" style="margin-top: 16px; width: 100%; height: 50px; border-radius: 14px; border: 1.5px solid #00BCD4; background: var(--soft); color: var(--primary); font-size: 15px; font-weight: 800; align-items: center; justify-content: center; gap: 6px">{{ L.viewMore }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button>
+
+
+</div>
+<div class="o7 hx">
+<h2 style="margin: 30px 0 12px; font-size: 20px; font-weight: 800">{{ L.howTitle }}</h2>
+<div class="howcard" style="border-radius: 22px; background: var(--card); border: 1px solid var(--line); padding: 16px 16px 4px">
+<sc-for list="{{ how }}" as="w" hint-placeholder-count="3"><div style="display: flex; gap: 14px"><div style="display: flex; flex-direction: column; align-items: center; flex-shrink: 0"><span style="width: 38px; height: 38px; border-radius: 50%; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">{{ w.n }}</span><span class="howline" style="{{ w.lineStyle }}"></span></div><div style="padding: 7px 0 18px"><p style="margin: 0; font-size: 16px; font-weight: 800">{{ w.label }}</p><p style="margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted)">{{ w.sub }}</p></div></div></sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ pSearch }}" hint-placeholder-val="{{ false }}">
+<div class="wrap" style="padding-top: 20px">
+<div class="webonly">
+<div class="wpcards" style="display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px">
+<div style="background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="min-width: 48px; height: 48px; padding: 0 12px; box-sizing: border-box; border-radius: 14px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800">{{ resultsCount }}</span><div><h1 style="margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800">{{ resultsLabel }}</h1><sc-if value="{{ locMsg }}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--primary)">{{ locMsg }}</p></sc-if></div></div>
+<div style="height: 1px; background: var(--line); margin: 14px 0"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div role="group" aria-label="{{ L.buy }} / {{ L.rent }}" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line)"><sc-for list="{{ modes }}" as="m" hint-placeholder-count="2"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="{{ m.style }}">{{ m.label }}</button></sc-for></div>
+<div role="group" aria-label="{{ L.list }} / {{ L.map }}" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line)"><sc-for list="{{ views }}" as="m" hint-placeholder-count="2"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="{{ m.style }}">{{ m.label }}</button></sc-for></div>
+</div>
+</div>
+<div style="background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px">
+<label style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; color: var(--ink)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--primary); flex-shrink: 0"><path d="M4 6h16M7 12h10M10 18h4"/></svg>{{ L.sort }}<select style="flex-grow: 1; min-width: 0; max-width: 320px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 12px; font-size: 14px; font-weight: 700"><sc-for list="{{ L.sorts }}" as="o" hint-placeholder-count="3"><option>{{ o }}</option></sc-for></select></label>
+<div style="height: 1px; background: var(--line); margin: 14px 0"></div>
+<div role="group" aria-label="{{ L.type }}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ typeChips }}" as="c" hint-placeholder-count="7"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="{{ c.style }}">{{ c.label }}</button></sc-for></div>
+</div>
+</div>
+</div>
+<div class="mobonly">
+<div style="background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="min-width: 44px; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 13px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800">{{ resultsCount }}</span><h1 style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 800">{{ resultsLabel }}</h1></div>
+<sc-if value="{{ locMsg }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; font-size: 13px; font-weight: 700; color: var(--primary)">{{ locMsg }}</p></sc-if>
+<div style="height: 1px; background: var(--line); margin: 14px 0"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div role="group" aria-label="{{ L.buy }} / {{ L.rent }}" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line)"><sc-for list="{{ modes }}" as="m" hint-placeholder-count="2"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="{{ m.style }}">{{ m.label }}</button></sc-for></div>
+<div role="group" aria-label="{{ L.list }} / {{ L.map }}" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line)"><sc-for list="{{ views }}" as="m" hint-placeholder-count="2"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="{{ m.style }}">{{ m.label }}</button></sc-for></div>
+</div>
+</div>
+<div style="margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px">
+<label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; color: var(--ink)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--primary); flex-shrink: 0"><path d="M4 6h16M7 12h10M10 18h4"/></svg>{{ L.sort }}<select style="flex-grow: 1; min-width: 0; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 12px; font-size: 14px; font-weight: 700"><sc-for list="{{ L.sorts }}" as="o" hint-placeholder-count="3"><option>{{ o }}</option></sc-for></select></label>
+<div style="height: 1px; background: var(--line); margin: 14px 0 12px"></div>
+<div role="group" aria-label="{{ L.type }}" class="marq" onPointerDown="{{ marqDown }}" onPointerMove="{{ marqMove }}" onPointerUp="{{ marqUp }}" onPointerCancel="{{ marqUp }}" onPointerLeave="{{ marqUp }}" onWheel="{{ marqWheel }}"><div class="marqtrack"><sc-for list="{{ typeChips }}" as="c" hint-placeholder-count="7"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="{{ c.mstyle }}">{{ c.label }}</button></sc-for><sc-for list="{{ typeChips }}" as="c" hint-placeholder-count="7"><button type="button" tabIndex="-1" aria-hidden="true" onClick="{{ c.pick }}" style="{{ c.mstyle }}">{{ c.label }}</button></sc-for></div></div>
+</div>
+</div>
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+<div class="g3" style="margin-top: 16px">
+<sc-for list="{{ results }}" as="c" hint-placeholder-count="6">
+<button type="button" onClick="{{ c.open }}" style="text-align: left; padding: 0; border-radius: 20px; overflow: hidden; background: var(--card); border: 1px solid var(--line); color: var(--ink)">
+<span style="position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; background: var(--soft); color: var(--primary)"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ c.icon }}"/></svg><span style="position: absolute; top: 12px; left: 12px; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 20px; background: var(--card); color: var(--primary)">{{ c.badge }}</span><span style="position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 20px; background: #002B36; color: #FFFFFF">{{ c.modeLabel }}</span></span>
+<span style="display: block; padding: 14px 16px 16px"><span style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline"><span style="font-size: 16px; font-weight: 800">{{ c.title }}</span><span style="font-size: 16px; font-weight: 800; color: var(--primary); white-space: nowrap">{{ c.price }}</span></span><span style="display: block; margin-top: 4px; font-size: 13px; color: var(--muted)">{{ c.loc }}</span><span style="display: block; height: 1px; background: var(--line); margin: 12px 0 10px"></span><span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--chipInk)"><span>{{ c.size }}</span><span style="{{ c.byStyle }}">{{ c.byPill }}</span></span><span style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--soft); border: 1px solid #B2EBF2; color: var(--primary); font-size: 13px; font-weight: 800"><span style="display: flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7s10 7 10 7s-3.5 7-10 7s-10-7-10-7zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6"/></svg>{{ viewDetails }}</span><span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></span></span></span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 16px; padding: 32px 20px; text-align: center; border-radius: 20px; border: 1px dashed var(--line); background: var(--card)"><p style="margin: 0; font-size: 17px; font-weight: 800">{{ L.noneTitle }}</p><p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">{{ L.noneSub }}</p></div>
+</sc-if>
+<nav aria-label="{{ L.pagesAria }}" style="margin: 20px auto 0; max-width: 520px; display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 16px; background: var(--card); border: 1px solid var(--line)">
+<button type="button" onClick="{{ prevPage }}" disabled="{{ prevDis }}" style="{{ prevStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg>{{ L.prev }}</button>
+<div style="flex-grow: 1; min-width: 0; text-align: center"><p style="margin: 0; font-size: 14px; font-weight: 800; color: var(--ink); white-space: nowrap">{{ pageLabel }}</p><div style="margin: 6px auto 0; max-width: 140px; height: 4px; border-radius: 4px; background: var(--chip)"><div style="{{ pageBar }}"></div></div></div>
+<button type="button" onClick="{{ nextPage }}" disabled="{{ nextDis }}" style="{{ nextStyle }}">{{ L.next }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button>
+</nav>
+</sc-if>
+<sc-if value="{{ isMap }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 16px; position: relative; height: 460px; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); background: var(--mapBg)">
+<div style="position: absolute; left: 0; right: 0; top: 38%; height: 14px; background: var(--road)"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 30%; width: 12px; background: var(--road)"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 72%; width: 10px; background: var(--road)"></div>
+<div style="position: absolute; left: 0; right: 0; top: 74%; height: 10px; background: var(--road)"></div>
+<sc-for list="{{ pins }}" as="p" hint-placeholder-count="6"><button type="button" onClick="{{ p.open }}" aria-label="{{ p.title }}" style="{{ p.style }}">{{ p.price }}</button></sc-for>
+<span style="position: absolute; left: 14px; bottom: 14px; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 10px; background: var(--card); color: var(--muted); border: 1px solid var(--line)">{{ L.mapNote }}</span>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ pDetail }}" hint-placeholder-val="{{ false }}">
+<div class="wrap" style="padding-top: 16px">
+<button type="button" onClick="{{ goSearch }}" style="display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 6px 0; color: var(--primary); font-size: 14px; font-weight: 800"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg>{{ L.back }}</button>
+<div class="split" style="margin-top: 10px">
+<div style="min-width: 0">
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; border-radius: 22px; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--primary)">Property photo</div>
+<div style="margin-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div data-picture-slot style="aspect-ratio: 4 / 3; border-radius: 14px; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--primary)">Photo 2</div>
+<div data-picture-slot style="aspect-ratio: 4 / 3; border-radius: 14px; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--primary)">Photo 3</div>
+<div data-picture-slot style="aspect-ratio: 4 / 3; border-radius: 14px; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--primary)">Video</div>
+</div>
+<section style="margin-top: 18px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); overflow: hidden">
+<div style="padding: 16px 18px 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 20px; background: var(--soft); color: var(--primary); border: 1px solid #00BCD4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10-10"/></svg>{{ cur.badge }}</span><span style="font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 20px; background: #002B36; color: #FFFFFF">{{ cur.modeLabel }}</span><span style="font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 20px; background: var(--chip); color: var(--chipInk); border: 1px solid var(--line)">{{ cur.typeLabel }}</span></div>
+<h1 style="margin: 12px 0 0; font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -0.5px">{{ cur.title }}</h1>
+<p style="margin: 8px 0 0; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--chipInk)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; color: var(--primary)"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5"/></svg>{{ cur.loc }}</p>
+</div>
+<div style="padding: 14px 18px; background: var(--soft); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<div><p style="margin: 0; font-size: 12px; font-weight: 700; color: var(--muted)">{{ L.priceLabel }}</p><p style="margin: 2px 0 0; font-size: 28px; line-height: 1.15; font-weight: 800; color: var(--primary)">{{ cur.price }}</p></div>
+<span style="font-size: 13px; display: inline-flex"><span style="{{ cur.byStyle }}">{{ cur.byPill }}</span></span>
+</div>
+</section>
+<h2 style="margin: 26px 0 12px; font-size: 18px; font-weight: 800">{{ L.details }}</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ specs }}" as="s" hint-placeholder-count="6"><div style="padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line)"><p style="margin: 0; font-size: 12px; font-weight: 700; color: var(--muted)">{{ s.label }}</p><p style="margin: 3px 0 0; font-size: 15px; font-weight: 800">{{ s.value }}</p></div></sc-for>
+</div>
+<section style="margin-top: 22px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); overflow: hidden">
+<div style="padding: 14px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line)"><span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h4"/></svg></span><h2 style="margin: 0; font-size: 17px; font-weight: 800">{{ L.aboutProp }}</h2></div>
+<p style="margin: 0; padding: 14px 16px 16px; font-size: 15px; line-height: 1.7; color: var(--chipInk)">{{ L.aboutPropText }}</p>
+</section>
+<section style="margin-top: 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); overflow: hidden">
+<div style="padding: 14px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line)"><span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3l5.9.9l-4.3 4.1l1 5.8L12 16.4l-5.2 2.7l1-5.8L3.5 9.2l5.9-.9z"/></svg></span><h2 style="margin: 0; font-size: 17px; font-weight: 800">{{ L.amen }}</h2></div>
+<div style="padding: 14px 16px 16px; display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ L.amenList }}" as="a" hint-placeholder-count="6"><span style="font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 12px; background: var(--soft); color: var(--primary); border: 1px solid #B2EBF2; display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10-10"/></svg>{{ a }}</span></sc-for></div>
+</section>
+</div>
+<div>
+<div style="position: sticky; top: 88px; padding: 18px; border-radius: 22px; background: var(--card); border: 1px solid var(--line)">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 50%; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">{{ cur.init }}</span><div><p style="margin: 0; font-size: 13px; color: var(--muted)">{{ L.by }}</p><p style="margin: 2px 0 0; font-size: 16px; font-weight: 800">{{ cur.owner }}</p><span style="display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 20px; background: var(--soft); color: var(--primary)">{{ cur.byLabel }} · {{ L.verified }}</span></div></div>
+<div style="height: 1px; background: var(--line); margin: 16px 0"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button type="button" style="height: 48px; border-radius: 12px; border: 0; background: #00BCD4; color: #002B36; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5-2.5l5 2v4a2 2 0 0 1-2 2a16 16 0 0 1-15-15a2 2 0 0 1 2-2"/></svg>{{ L.call }}</button>
+<button type="button" style="height: 48px; border-radius: 12px; border: 1px solid #00BCD4; background: var(--card); color: var(--primary); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9l-5.05.9"/></svg>{{ L.whatsapp }}</button>
+</div>
+<p style="margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted)">{{ L.maskNote }}</p>
+<button type="button" style="margin-top: 12px; width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 14px; font-weight: 800">{{ L.enquire }}</button>
+<div style="margin-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button type="button" style="height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 700">♡ {{ L.save }}</button>
+<button type="button" style="height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 700">{{ L.share }}</button>
+</div>
+<button type="button" style="margin-top: 14px; background: none; border: 0; padding: 0; color: #D23B3F; font-size: 12px; font-weight: 700">{{ L.report }}</button>
+</div>
+</div>
+</div>
+<div style="margin-top: 36px; display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; font-weight: 800">{{ L.similar }}</h2></div>
+<div class="g3" style="margin-top: 14px">
+<sc-for list="{{ similar }}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{ c.open }}" style="text-align: left; padding: 0; border-radius: 20px; overflow: hidden; background: var(--card); border: 1px solid var(--line); color: var(--ink)">
+<span style="position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; background: var(--soft); color: var(--primary)"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ c.icon }}"/></svg><span style="position: absolute; top: 12px; left: 12px; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 20px; background: var(--card); color: var(--primary)">{{ c.badge }}</span></span>
+<span style="display: block; padding: 14px 16px 16px"><span style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline"><span style="font-size: 16px; font-weight: 800">{{ c.title }}</span><span style="font-size: 16px; font-weight: 800; color: var(--primary); white-space: nowrap">{{ c.price }}</span></span><span style="display: block; margin-top: 4px; font-size: 13px; color: var(--muted)">{{ c.loc }}</span><span style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--soft); border: 1px solid #B2EBF2; color: var(--primary); font-size: 13px; font-weight: 800"><span style="display: flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7s10 7 10 7s-3.5 7-10 7s-10-7-10-7zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6"/></svg>{{ viewDetails }}</span><span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></span></span></span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ pDir }}" hint-placeholder-val="{{ false }}">
+<div class="wrap" style="padding-top: 20px">
+<div class="webonly">
+<section aria-label="{{ L.dirTitle }}" style="border-radius: 24px; background: var(--card); border: 1px solid var(--line); overflow: hidden">
+<div style="padding: 24px 28px; background: var(--soft); display: flex; align-items: center; justify-content: space-between; gap: 28px">
+<div style="display: flex; align-items: center; gap: 18px; min-width: 0">
+<span style="width: 60px; height: 60px; flex-shrink: 0; border-radius: 17px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01"/></svg></span>
+<div style="min-width: 0"><h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.6px">{{ L.dirTitle }}</h1><p style="margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--chipInk)">{{ L.dirSub }}</p></div>
+</div>
+<div role="group" aria-label="{{ L.dirTitle }}" style="flex: 0 0 460px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line)"><sc-for list="{{ dirTabs }}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="{{ m.style }}">{{ m.label }}</button></sc-for></div>
+</div>
+<sc-if value="{{ isVendors }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 28px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 16px">
+<span style="display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: 14px; font-weight: 800; color: var(--ink)"><span style="color: var(--primary); display: flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span>{{ L.catLabel }}</span>
+<span style="width: 1px; height: 28px; background: var(--line); flex-shrink: 0"></span>
+<div role="group" aria-label="{{ L.catLabel }}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ vcats }}" as="c" hint-placeholder-count="5"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="{{ c.style }}">{{ c.label }}</button></sc-for></div>
+</div>
+</sc-if>
+</section>
+</div>
+<div class="mobonly" style="border-radius: 24px; background: var(--card); border: 1px solid var(--line); overflow: hidden">
+<div style="padding: 18px; background: var(--soft); display: flex; gap: 14px; align-items: center">
+<span style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 15px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01"/></svg></span>
+<div style="min-width: 0"><h1 style="margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.4px">{{ L.dirTitle }}</h1><p style="margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--chipInk)">{{ L.dirSub }}</p></div>
+</div>
+<div style="padding: 12px">
+<div role="group" aria-label="{{ L.dirTitle }}" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line)"><sc-for list="{{ dirTabs }}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="{{ m.style }}">{{ m.label }}</button></sc-for></div>
+</div>
+</div>
+<sc-if value="{{ isVendors }}" hint-placeholder-val="{{ false }}">
+<div class="mobonly" style="margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px"><div role="group" aria-label="{{ L.dirTitle }}" class="marq" onPointerDown="{{ marqDown }}" onPointerMove="{{ marqMove }}" onPointerUp="{{ marqUp }}" onPointerCancel="{{ marqUp }}" onPointerLeave="{{ marqUp }}" onWheel="{{ marqWheel }}"><div class="marqtrack"><sc-for list="{{ vcats }}" as="c" hint-placeholder-count="5"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="{{ c.mstyle }}">{{ c.label }}</button></sc-for><sc-for list="{{ vcats }}" as="c" hint-placeholder-count="5"><button type="button" tabIndex="-1" aria-hidden="true" onClick="{{ c.pick }}" style="{{ c.mstyle }}">{{ c.label }}</button></sc-for><sc-for list="{{ vcats }}" as="c" hint-placeholder-count="5"><button type="button" tabIndex="-1" aria-hidden="true" onClick="{{ c.pick }}" style="{{ c.mstyle }}">{{ c.label }}</button></sc-for><sc-for list="{{ vcats }}" as="c" hint-placeholder-count="5"><button type="button" tabIndex="-1" aria-hidden="true" onClick="{{ c.pick }}" style="{{ c.mstyle }}">{{ c.label }}</button></sc-for></div></div></div>
+</sc-if>
+<div class="g3" style="margin-top: 16px">
+<sc-for list="{{ people }}" as="p" hint-placeholder-count="6">
+<div style="padding: 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line)">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; background: var(--soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">{{ p.init }}</span><div style="min-width: 0"><p style="margin: 0; font-size: 16px; font-weight: 800">{{ p.name }}</p><p style="margin: 2px 0 0; font-size: 13px; color: var(--muted)">{{ p.sub }}</p></div></div>
+<div style="height: 1px; background: var(--line); margin: 14px 0 12px"></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><span style="font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 20px; background: var(--soft); color: var(--primary)">{{ L.verified }}</span><button type="button" style="height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid #00BCD4; background: var(--card); color: var(--primary); font-size: 13px; font-weight: 800">{{ L.viewProfile }}</button></div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ pExplore }}" hint-placeholder-val="{{ false }}">
+<div class="wrap" style="padding-top: 20px">
+<div class="webonly">
+<section aria-label="{{ L.whyTitle }}" style="border-radius: 28px; background: var(--soft); border: 1.5px solid #00BCD4; padding: 32px 36px; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.7fr); gap: 36px; align-items: center">
+<div style="min-width: 0">
+<span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; background: #00BCD4; color: #002B36; font-size: 12px; font-weight: 800; letter-spacing: 0.4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9c-4-1.5-7-4.5-7-9V6zM9 12l2 2l4-4"/></svg>{{ L.explore }}</span>
+<h1 style="margin: 16px 0 0; font-size: 38px; line-height: 1.15; font-weight: 800; letter-spacing: -0.8px">{{ L.whyTitle }}</h1>
+<p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: var(--chipInk)">{{ L.whySub }}</p>
+<div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ L.whyTags }}" as="t" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; padding: 7px 12px; border-radius: 20px; background: var(--card); color: var(--primary); border: 1px solid #00BCD4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10-10"/></svg>{{ t }}</span></sc-for></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ why }}" as="w" hint-placeholder-count="3"><div style="background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px 20px; display: flex; flex-direction: column; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: flex-start"><span style="width: 52px; height: 52px; border-radius: 15px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"/></svg></span><span style="width: 24px; height: 24px; border-radius: 50%; background: var(--soft); color: var(--primary); display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10-10"/></svg></span></div>
+<p style="margin: 18px 0 0; font-size: 18px; font-weight: 800">{{ w.label }}</p>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted)">{{ w.sub }}</p>
+</div></sc-for>
+</div>
+</section>
+<h2 style="margin: 40px 0 16px; font-size: 26px; font-weight: 800; letter-spacing: -0.4px">{{ L.wantTitle }}</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+<sc-for list="{{ wants }}" as="w" hint-placeholder-count="3"><button type="button" onClick="{{ w.go }}" style="text-align: left; padding: 0; border-radius: 22px; border: 1px solid var(--line); background: var(--card); overflow: hidden; display: flex; flex-direction: column; color: var(--ink)">
+<span style="display: block; height: 6px; background: #00BCD4"></span>
+<span style="padding: 24px; display: flex; flex-direction: column; flex-grow: 1; width: 100%; box-sizing: border-box">
+<span style="width: 58px; height: 58px; border-radius: 16px; background: var(--soft); color: var(--primary); display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"/></svg></span>
+<span style="display: block; margin-top: 18px; font-size: 21px; font-weight: 800">{{ w.label }}</span>
+<span style="display: block; margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--muted)">{{ w.sub }}</span>
+<span style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; color: var(--primary); font-size: 14px; font-weight: 800">{{ L.start }}<span style="width: 36px; height: 36px; border-radius: 50%; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></span></span>
+</span>
+</button></sc-for>
+</div>
+<section aria-label="{{ L.proTitle }}" style="margin-top: 40px; border-radius: 28px; border: 1px solid var(--line); background: var(--card); overflow: hidden; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.7fr)">
+<div style="background: #00BCD4; color: #002B36; padding: 32px; display: flex; flex-direction: column">
+<span style="width: 54px; height: 54px; border-radius: 15px; background: #FFFFFF; color: #00838F; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg></span>
+<p style="margin: 18px 0 0; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -0.6px">{{ L.proTitle }}</p>
+<p style="margin: 8px 0 24px; font-size: 16px; line-height: 1.5; font-weight: 600; color: #00434B">{{ L.proSub }}</p>
+<a href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="margin-top: auto; align-self: flex-start; height: 50px; padding: 0 22px; border-radius: 14px; background: #FFFFFF; color: #00838F; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800">{{ L.joinPro }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></a>
+</div>
+<div style="padding: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ pros }}" as="w" hint-placeholder-count="4"><a href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 20px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-width: 0"><span style="width: 54px; height: 54px; flex-shrink: 0; border-radius: 15px; background: var(--soft); color: var(--primary); display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"/></svg></span><span style="flex-grow: 1; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 800">{{ w.label }}</span><span style="display: block; margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--muted)">{{ w.sub }}</span></span><span style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; background: var(--chip); color: var(--ink); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></span></a></sc-for>
+</div>
+</section>
+</div>
+<div class="mobonly">
+<section aria-label="{{ L.whyTitle }}" class="whygrid" style="border-radius: 24px; background: var(--card); border: 1.5px solid #00BCD4; overflow: hidden">
+<div style="padding: 18px; background: #00BCD4; color: #002B36; display: flex; flex-direction: column">
+<span style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; color: #00838F; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9c-4-1.5-7-4.5-7-9V6zM9 12l2 2l4-4"/></svg></span>
+<p style="margin: 14px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -0.4px">{{ L.whyTitle }}</p>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.5; font-weight: 600; color: #00434B">{{ L.whySub }}</p>
+<div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ L.whyTags }}" as="t" hint-placeholder-count="2"><span style="font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 20px; background: #FFFFFF; color: #00838F; border: 1px solid #FFFFFF">{{ t }}</span></sc-for></div>
+</div>
+<div style="padding: 6px 18px">
+<sc-for list="{{ why }}" as="w" hint-placeholder-count="3"><div style="{{ w.row }}"><span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 13px; background: var(--soft); color: var(--primary); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"/></svg></span><div style="min-width: 0; flex-grow: 1"><p style="margin: 0; font-size: 16px; font-weight: 800">{{ w.label }}</p><p style="margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted)">{{ w.sub }}</p></div><span style="width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10-10"/></svg></span></div></sc-for>
+</div>
+</section>
+<div>
+<h2 style="margin: 26px 0 12px; font-size: 20px; font-weight: 800">{{ L.wantTitle }}</h2>
+<div class="wantrows" style="border-radius: 22px; background: var(--card); border: 1px solid var(--line); overflow: hidden">
+<sc-for list="{{ wants }}" as="w" hint-placeholder-count="3"><button type="button" onClick="{{ w.go }}" style="{{ w.row }}"><span style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"/></svg></span><span style="flex-grow: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 800">{{ w.label }}</span><span style="display: block; margin-top: 2px; font-size: 13px; color: var(--muted)">{{ w.sub }}</span></span><span style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; background: var(--chip); color: var(--ink); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></span></button></sc-for>
+</div>
+
+</div>
+<div style="margin-top: 26px; border-radius: 24px; background: var(--soft); border: 1.5px solid #00BCD4; color: var(--ink); padding: 18px">
+<p style="margin: 0; font-size: 20px; font-weight: 800">{{ L.proTitle }}</p>
+<p style="margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--primary)">{{ L.proSub }}</p>
+<div class="progrid" style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ pros }}" as="w" hint-placeholder-count="4"><a href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="padding: 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); color: var(--ink)"><span style="width: 38px; height: 38px; border-radius: 11px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"/></svg></span><span style="display: block; margin-top: 10px; font-size: 14px; font-weight: 800; line-height: 1.25">{{ w.label }}</span><span style="display: block; margin-top: 2px; font-size: 11px; line-height: 1.35; color: var(--muted)">{{ w.sub }}</span></a></sc-for>
+</div>
+<a class="projoin" href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="margin-top: 14px; height: 48px; border-radius: 12px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 800">{{ L.joinPro }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></a>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ pAbout }}" hint-placeholder-val="{{ false }}">
+<div class="wrap" style="padding-top: 20px">
+<div class="split">
+<div>
+<div class="webonly">
+<section aria-label="{{ L.aboutTitle }}" style="border-radius: 24px; border: 1px solid var(--line); background: var(--card); overflow: hidden">
+<div style="padding: 22px 28px; background: #00BCD4; color: #002B36; display: flex; align-items: center; gap: 16px">
+<span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 16px; background: #FFFFFF; color: #00838F; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></svg></span>
+<h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.6px">{{ L.aboutTitle }}</h1>
+</div>
+<div style="padding: 24px 28px 26px">
+<p style="margin: 0; font-size: 17px; line-height: 1.8; color: var(--chipInk)">{{ L.aboutText }}</p>
+</div>
+</section>
+<section aria-label="{{ L.howTitle }}" style="margin-top: 24px; border-radius: 24px; border: 1px solid var(--line); background: var(--card); padding: 24px 28px 28px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 13px; background: var(--soft); color: var(--primary); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/></svg></span><h2 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.4px">{{ L.howTitle }}</h2></div>
+<div style="margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ how }}" as="w" hint-placeholder-count="3"><div style="padding: 22px 20px; border-radius: 20px; background: var(--soft); border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0"><span style="width: 48px; height: 48px; border-radius: 50%; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800">{{ w.n }}</span><p style="margin: 16px 0 0; font-size: 18px; font-weight: 800">{{ w.label }}</p><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted)">{{ w.sub }}</p></div></sc-for>
+</div>
+</section>
+</div>
+<div class="mobonly" style="border-radius: 24px; overflow: hidden; border: 1px solid var(--line); background: var(--card)">
+<div style="background: #00BCD4; color: #002B36; padding: 18px; display: flex; align-items: center; gap: 12px">
+<span style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00838F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l-2 0l9-9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></svg></span>
+<h1 style="margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.4px">{{ L.aboutTitle }}</h1>
+</div>
+<p style="margin: 0; padding: 16px 18px 18px; font-size: 15px; line-height: 1.7; color: var(--chipInk)">{{ L.aboutText }}</p>
+</div>
+<div class="mobonly">
+<h2 style="margin: 28px 0 12px; font-size: 20px; font-weight: 800">{{ L.howTitle }}</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ how }}" as="w" hint-placeholder-count="3"><div style="display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line)"><span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; border: 2px solid #00BCD4; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">{{ w.n }}</span><div><p style="margin: 0; font-size: 15px; font-weight: 800">{{ w.label }}</p><p style="margin: 2px 0 0; font-size: 13px; color: var(--muted)">{{ w.sub }}</p></div></div></sc-for>
+</div>
+</div>
+</div>
+<div style="padding: 18px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); align-self: start">
+<h2 style="margin: 0; font-size: 20px; font-weight: 800">{{ L.contactTitle }}</h2>
+<p class="webonly" style="margin: 4px 0 0; font-size: 13px; color: var(--muted)">{{ L.supportTime }}</p>
+<span class="mobflex" style="margin-top: 10px; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; background: var(--soft); border: 1px solid #00BCD4; color: var(--primary); font-size: 12px; line-height: 1.4; font-weight: 800; white-space: nowrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 3"/></svg>{{ L.supportShort }}</span>
+<div style="margin-top: 14px; display: flex; flex-direction: column; gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">{{ L.name }}<input type="text" style="height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 14px; font-size: 15px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">{{ L.phone }}<input type="tel" inputmode="numeric" style="height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 14px; font-size: 15px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">{{ L.msg }}<textarea rows="4" style="border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 12px 14px; font-size: 15px; resize: vertical"></textarea></label>
+<button type="button" style="height: 48px; border-radius: 12px; border: 0; background: #00BCD4; color: #002B36; font-size: 15px; font-weight: 800">{{ L.send }}</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><button type="button" style="height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 14px; font-weight: 800">{{ L.call }}</button><button type="button" style="height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 14px; font-weight: 800">{{ L.whatsapp }}</button></div>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+</main>
+
+<footer class="webonly" style="border-top: 1px solid var(--line); background: var(--card); padding: 28px 0 18px">
+<div class="wrap foot">
+<div><div style="display: flex; align-items: center; gap: 9px"><span style="width: 34px; height: 34px; border-radius: 10px; background: #00BCD4; display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#002B36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l-2 0l9-9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span><span style="font-size: 18px; font-weight: 800">Aangan</span></div><p style="margin: 10px 0 0; max-width: 340px; font-size: 14px; line-height: 1.6; color: var(--muted)">{{ L.footerLine }}</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0 0 4px; font-size: 13px; font-weight: 800">{{ L.explore }}</p><sc-for list="{{ topLinks }}" as="n" hint-placeholder-count="5"><button type="button" onClick="{{ n.go }}" aria-current="{{ n.current }}" style="{{ n.fstyle }}">{{ n.label }}</button></sc-for></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0 0 4px; font-size: 13px; font-weight: 800">{{ L.company }}</p><button type="button" onClick="{{ goAbout }}" aria-current="{{ footAboutCur }}" style="{{ footAboutStyle }}">{{ L.aboutTitle }}</button><button type="button" onClick="{{ goAbout }}" style="text-align: left; background: none; border: 0; padding: 0; color: var(--muted); font-size: 14px">{{ L.contactTitle }}</button><span style="color: var(--muted); font-size: 14px">{{ L.privacy }}</span><span style="color: var(--muted); font-size: 14px">{{ L.terms }}</span><button type="button" class="ftapp" style="display: none; align-items: center; gap: 6px; text-align: left; background: none; border: 0; padding: 0; color: var(--primary); font-size: 14px; font-weight: 800"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM12 17v.01"/></svg>{{ L.installApp }}</button></div>
+<div style="padding: 18px; border-radius: 18px; background: var(--soft); border: 1px solid #00BCD4; display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-size: 13px; font-weight: 800">{{ L.contactTitle }}</p><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--chipInk)"><span style="color: var(--primary); display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18"/></svg></span>{{ L.supportShort }}</span><a href="https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ" style="margin-top: 4px; height: 44px; border-radius: 12px; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 14px; font-weight: 800">{{ L.listFree }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></a></div>
+</div>
+<div class="wrap"><p style="margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 700; color: var(--ink); text-align: center">© 2026 Aangan. {{ L.rights }}</p></div>
+</footer>
+
+<div style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 25">
+<sc-if value="{{ showTop }}" hint-placeholder-val="{{ false }}">
+<div class="toprail" style="display: flex; justify-content: flex-end; padding: 8px 16px; background: var(--railBg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line)"><button type="button" onClick="{{ toTop }}" aria-label="{{ L.backTop }}" style="width: 46px; height: 46px; border-radius: 16px; border: 0; background: #00BCD4; color: #002B36; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M18 11l-6-6M6 11l6-6"/></svg></button></div>
+</sc-if>
+<nav class="bnav" aria-label="Bottom menu" style="background: var(--card); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 2px 16px">
+<sc-for list="{{ bottomLinks }}" as="n" hint-placeholder-count="5"><button type="button" onClick="{{ n.go }}" aria-current="{{ n.current }}" style="background: transparent; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: {{ n.color }}"><span style="{{ n.pill }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.icon }}"/></svg></span>{{ n.label }}</button></sc-for>
+</nav>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2600}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { page: 'home', mode: 'buy', view: 'list', type: 0, pg: 1, sel: 0, dirTab: 0, vcat: 0, lang: 'en', dark: false, theme: 'light', themeOpen: false, langOpen: false, showTop: false, hdrHide: false, ad: 0, near: false, locMsg: '' };
+}
+componentDidMount() {
+try { const saved = window.localStorage.getItem('aangan-theme'); if (saved === 'light' || saved === 'dark' || saved === 'system') this.setState({ theme: saved }); } catch (e) {}
+this._mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+this._onMq = () => { if (this.state.theme === 'system') this.forceUpdate(); };
+if (this._mq) { try { this._mq.addEventListener('change', this._onMq); } catch (e) { try { this._mq.addListener(this._onMq); } catch (e2) {} } }
+this._onScroll = () => { const y = window.scrollY || 0; const web = window.innerWidth >= 900; const st = y > (web ? 120 : 400); const ly = this._ly || 0; this._ly = y;
+let hh = this.state.hdrHide; if (!web || y < 80) hh = false; else if (y > ly + 4) hh = true; else if (y < ly - 4) hh = false;
+if (st !== this.state.showTop || hh !== this.state.hdrHide || this.state.langOpen || this.state.themeOpen) this.setState({ showTop: st, hdrHide: hh, langOpen: false, themeOpen: false }); };
+window.addEventListener('scroll', this._onScroll, { passive: true });
+this._onResize = () => this.forceUpdate(); window.addEventListener('resize', this._onResize);
+this._mh = 0;
+this._mOff = 0; this._mLast = 0; this._drag = null;
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tick = (t) => { const dt = this._mLast ? Math.min(50, t - this._mLast) : 16; this._mLast = t;
+document.querySelectorAll('.marq').forEach((box) => { const tr = box.firstElementChild; if (!tr || !box.clientWidth) return;
+const n = tr.querySelectorAll('button:not([aria-hidden])').length; const total = tr.children.length; const reps = n ? Math.round(total / n) : 2; const unit = tr.scrollWidth / reps;
+if (!unit) return; let off = box.__off || 0;
+if (!(this._drag && this._drag.box === box) && !reduce && Date.now() >= this._mh) off -= 0.04 * dt;
+while (off <= -unit) off += unit; while (off > 0) off -= unit; box.__off = off;
+tr.style.transform = 'translate3d(' + off.toFixed(2) + 'px, 0, 0)'; });
+this._raf = requestAnimationFrame(tick); };
+this._raf = requestAnimationFrame(tick);
+this._adTimer = setInterval(() => { if (this.state.page === 'home') this.setState({ ad: (this.state.ad + 1) % 4 }); }, 5000);
+}
+componentWillUnmount() { window.removeEventListener('scroll', this._onScroll); clearInterval(this._adTimer); cancelAnimationFrame(this._raf); window.removeEventListener('resize', this._onResize); }
+renderVals() {
+const S = this.state;
+const T = {
+en: { language: 'Language', login: 'Log in', register: 'Register', props: 'Properties', viewMore: 'View more properties', resLabel: 'properties for {m}', nearLabel: 'properties near you for {m}', aboutTags: ['English, हिंदी, ગુજરાતી', 'Free to search', 'Verified people'], explore: 'Explore', exploreTitle: 'Explore Aangan', exploreSub: 'Why people choose us, what you can do here, and how professionals grow with Aangan.', listFree: 'List property free', nav: ['Home', 'Buy', 'Rent', 'Directory', 'About'], bnav: ['Home', 'Search', 'Directory', 'About'],
+heroTitle: 'Find your home, plot, land or shop', heroSub: 'Buy, sell or rent across Gujarat. Talk to the owner or broker directly on Call or WhatsApp.',
+buy: 'Buy', rent: 'Rent', where: 'City or area', wherePh: 'Ahmedabad, Satellite, 380015…', type: 'Property type', budget: 'Budget', search: 'Search',
+types: ['All', 'Flat', 'House', 'Plot', 'Land', 'Shop', 'Office'], budgets: ['Any budget', 'Under ₹50 L', '₹50 L – ₹1 Cr', 'Above ₹1 Cr'],
+wantTitle: 'What do you want to do?', wants: [['I want to buy', 'Home, plot, land or shop'], ['I want to sell', 'List your property free'], ['Rent', 'Take or give on rent']],
+proTitle: 'For professionals', pros: [['I am a broker', 'Listings, leads, deals'], ['I am a builder', 'Projects and units'], ['I am a developer', 'Land, plotting, township'], ['Shop or service', 'Architect, interior, hardware']],
+featured: 'Featured properties', seeAll: 'See all', whyTitle: 'Why Aangan', why: [['Free listing', 'Post your property at no cost.'], ['Verified people', 'Brokers and builders are checked by our team.'], ['Direct contact', 'Call or WhatsApp in one tap.']],
+howTitle: 'How it works', how: [['Search', 'Pick city, type and budget.'], ['See details', 'Photos, video, map and price.'], ['Talk directly', 'Call or WhatsApp the owner or broker.']],
+results: '{n} properties for {m}', sort: 'Sort', sorts: ['Newest', 'Price: low to high', 'Verified first'], list: 'List', map: 'Map', prev: 'Previous', next: 'Next', page: 'Page {a} of {b}',
+noneTitle: 'Nothing found', noneSub: 'Try another type or switch Buy / Rent.', mapNote: 'Map preview. The real app shows Google Maps.',
+verified: 'Verified', by: 'Listed by', owner: 'Owner', broker: 'Broker', builder: 'Builder', forSale: 'For sale', forRent: 'For rent',
+call: 'Call', whatsapp: 'WhatsApp', save: 'Save', share: 'Share', enquire: 'Send enquiry', report: 'Report this listing', maskNote: 'The number is shown after you send an enquiry.',
+back: 'Back to results', details: 'Details', specLabels: ['Size', 'Area', 'Floor', 'Facing', 'Possession', 'Ownership'], specVals: ['7 of 12', 'East', 'Ready to move', 'Freehold'],
+aboutProp: 'About this property', aboutPropText: 'Well-kept home in a gated society, close to school, hospital and the main road. Photos and price are shared by the seller.',
+amen: 'Amenities', amenList: ['Lift', 'Parking', 'Security', 'Garden', 'Power backup', 'Gym'], history: 'Price history', histWhen: ['Listed', '2 months ago', 'Today'], similar: 'Similar properties', lower: '{p}% lower than today',
+dirTitle: 'Directory', dirSub: 'Find verified builders, brokers and shops near you.', dirTabs: ['Builders', 'Brokers', 'Vendors'], vcats: ['All', 'Architect', 'Interior', 'Electrical', 'Hardware'], viewProfile: 'View profile', projects: 'projects', listings: 'listings',
+aboutTitle: 'About Aangan', aboutText: 'Aangan brings buyers, sellers, brokers, builders and shops together in one place, in English, Hindi and Gujarati. Search for free and talk directly, with no middle step.',
+contactTitle: 'Contact us', supportTime: 'Support: 10 am – 7 pm, Monday to Saturday', supportShort: 'Support: 10 am – 7 pm, Mon – Sat', name: 'Your name', phone: 'Phone number', msg: 'Message', send: 'Send',
+footerLine: 'Homes, plots, land and shops across Gujarat. Free to search, free to list.', explore: 'Explore', company: 'Company', privacy: 'Privacy Policy', terms: 'Terms', backTop: 'Back to top', light: 'Light mode', dark: 'Dark mode', adLabel: 'Ad', adTags: ['Builder', 'Broker', 'Owner', 'Aangan'], adCtas: ['View project', 'See listings', 'View shop', 'Book this spot'], adOwnTitle: 'Advertise your property here', adOwnSub: 'Builders, brokers and owners can book this spot.', near: 'Near me', nearAria: 'Find properties near my location', finding: 'Finding your location…', locOff: 'Location is off, so we are showing Ahmedabad.', nearResults: '{n} properties near you for {m}', proSub: 'Grow your business with Aangan', joinPro: 'Join as a professional', whyShort: ['Free to post', 'Checked by our team', 'Call or WhatsApp'], byAangan: 'Listed by Aangan', pagesAria: 'Pages', themeTitle: 'Theme', tLight: 'Light', tDark: 'Dark', tSystem: 'System', priceLabel: 'Price', viewDetails: 'Tap to view full details', viewDetailsWeb: 'Click to view full details', installApp: 'Install Aangan app', rights: 'All rights reserved.', catLabel: 'Category', start: 'Get started', listedBy: ['Listed by Customer', 'Listed by Broker', 'Listed by Builder', 'Listed by Aangan'], whySub: 'Three promises we keep for every buyer, seller and renter.', whyTags: ['Free to search', 'Free to list'], prevAd: 'Previous ad', nextAd: 'Next ad', adAll: 'All Gujarat', adPaid: 'Paid spot' },
+hi: { language: 'भाषा', login: 'लॉगिन', register: 'रजिस्टर', props: 'प्रॉपर्टी', viewMore: 'और प्रॉपर्टी देखें', resLabel: '{m} के लिए प्रॉपर्टी', nearLabel: 'आपके पास, {m} के लिए प्रॉपर्टी', aboutTags: ['English, हिंदी, ગુજરાતી', 'खोजना मुफ़्त', 'वेरिफ़ाइड लोग'], explore: 'जानें', exploreTitle: 'आंगन को जानें', exploreSub: 'लोग हमें क्यों चुनते हैं, यहाँ आप क्या कर सकते हैं, और प्रोफ़ेशनल आंगन के साथ कैसे बढ़ते हैं।', listFree: 'प्रॉपर्टी मुफ़्त डालें', nav: ['होम', 'खरीदें', 'किराया', 'डायरेक्टरी', 'हमारे बारे में'], bnav: ['होम', 'खोजें', 'डायरेक्टरी', 'हमारे बारे में'],
+heroTitle: 'अपना घर, प्लॉट, ज़मीन या दुकान ढूंढें', heroSub: 'पूरे गुजरात में खरीदें, बेचें या किराये पर लें। मालिक या ब्रोकर से सीधे कॉल या WhatsApp पर बात करें।',
+buy: 'खरीदें', rent: 'किराया', where: 'शहर या इलाका', wherePh: 'अहमदाबाद, सैटेलाइट, 380015…', type: 'प्रॉपर्टी का प्रकार', budget: 'बजट', search: 'खोजें',
+types: ['सभी', 'फ्लैट', 'घर', 'प्लॉट', 'ज़मीन', 'दुकान', 'ऑफ़िस'], budgets: ['कोई भी बजट', '₹50 लाख से कम', '₹50 लाख – ₹1 करोड़', '₹1 करोड़ से ज़्यादा'],
+wantTitle: 'आप क्या करना चाहते हैं?', wants: [['मुझे खरीदना है', 'घर, प्लॉट, ज़मीन या दुकान'], ['मुझे बेचना है', 'प्रॉपर्टी मुफ़्त डालें'], ['किराया', 'किराये पर लें या दें']],
+proTitle: 'प्रोफ़ेशनल के लिए', pros: [['मैं ब्रोकर हूँ', 'लिस्टिंग, लीड, डील'], ['मैं बिल्डर हूँ', 'प्रोजेक्ट और यूनिट'], ['मैं डेवलपर हूँ', 'ज़मीन, प्लॉटिंग, टाउनशिप'], ['दुकान या सर्विस', 'आर्किटेक्ट, इंटीरियर, हार्डवेयर']],
+featured: 'ख़ास प्रॉपर्टी', seeAll: 'सब देखें', whyTitle: 'आंगन क्यों', why: [['मुफ़्त लिस्टिंग', 'अपनी प्रॉपर्टी बिना पैसे डालें।'], ['वेरिफ़ाइड लोग', 'ब्रोकर और बिल्डर हमारी टीम जाँचती है।'], ['सीधी बात', 'एक टैप में कॉल या WhatsApp।']],
+howTitle: 'यह कैसे काम करता है', how: [['खोजें', 'शहर, प्रकार और बजट चुनें।'], ['जानकारी देखें', 'फ़ोटो, वीडियो, नक्शा और कीमत।'], ['सीधे बात करें', 'मालिक या ब्रोकर को कॉल या WhatsApp करें।']],
+results: '{m} के लिए {n} प्रॉपर्टी', sort: 'क्रम', sorts: ['सबसे नई', 'कीमत: कम से ज़्यादा', 'वेरिफ़ाइड पहले'], list: 'सूची', map: 'नक्शा', prev: 'पिछला', next: 'अगला', page: 'पेज {a} / {b}',
+noneTitle: 'कुछ नहीं मिला', noneSub: 'दूसरा प्रकार चुनें या खरीदें / किराया बदलें।', mapNote: 'नक्शे की झलक। असली ऐप में Google Maps दिखेगा।',
+verified: 'वेरिफ़ाइड', by: 'डालने वाले', owner: 'मालिक', broker: 'ब्रोकर', builder: 'बिल्डर', forSale: 'बिक्री', forRent: 'किराया',
+call: 'कॉल', whatsapp: 'WhatsApp', save: 'सेव', share: 'शेयर', enquire: 'पूछताछ भेजें', report: 'इस लिस्टिंग की शिकायत करें', maskNote: 'पूछताछ भेजने के बाद नंबर दिखेगा।',
+back: 'नतीजों पर वापस', details: 'जानकारी', specLabels: ['साइज़', 'एरिया', 'मंज़िल', 'दिशा', 'पज़ेशन', 'मालिकाना'], specVals: ['12 में से 7', 'पूर्व', 'तैयार', 'फ़्रीहोल्ड'],
+aboutProp: 'इस प्रॉपर्टी के बारे में', aboutPropText: 'गेटेड सोसाइटी में अच्छा घर, स्कूल, अस्पताल और मेन रोड के पास। फ़ोटो और कीमत बेचने वाले ने दी है।',
+amen: 'सुविधाएँ', amenList: ['लिफ़्ट', 'पार्किंग', 'सिक्योरिटी', 'गार्डन', 'पावर बैकअप', 'जिम'], history: 'कीमत का इतिहास', histWhen: ['लिस्ट हुई', '2 महीने पहले', 'आज'], similar: 'मिलती-जुलती प्रॉपर्टी', lower: 'आज से {p}% कम',
+dirTitle: 'डायरेक्टरी', dirSub: 'अपने पास के वेरिफ़ाइड बिल्डर, ब्रोकर और दुकानें ढूंढें।', dirTabs: ['बिल्डर', 'ब्रोकर', 'वेंडर'], vcats: ['सभी', 'आर्किटेक्ट', 'इंटीरियर', 'इलेक्ट्रिकल', 'हार्डवेयर'], viewProfile: 'प्रोफ़ाइल देखें', projects: 'प्रोजेक्ट', listings: 'लिस्टिंग',
+aboutTitle: 'आंगन के बारे में', aboutText: 'आंगन खरीदार, विक्रेता, ब्रोकर, बिल्डर और दुकानों को एक जगह जोड़ता है, अंग्रेज़ी, हिंदी और गुजराती में। मुफ़्त खोजें और सीधे बात करें।',
+contactTitle: 'संपर्क करें', supportTime: 'सपोर्ट: सुबह 10 – शाम 7, सोमवार से शनिवार', supportShort: 'सपोर्ट: सुबह 10 – शाम 7, सोम – शनि', name: 'आपका नाम', phone: 'फ़ोन नंबर', msg: 'संदेश', send: 'भेजें',
+footerLine: 'पूरे गुजरात में घर, प्लॉट, ज़मीन और दुकानें। खोजना मुफ़्त, डालना मुफ़्त।', explore: 'देखें', company: 'कंपनी', privacy: 'प्राइवेसी पॉलिसी', terms: 'शर्तें', backTop: 'ऊपर जाएँ', light: 'लाइट मोड', dark: 'डार्क मोड', adLabel: 'विज्ञापन', adTags: ['बिल्डर', 'ब्रोकर', 'मालिक', 'आंगन'], adCtas: ['प्रोजेक्ट देखें', 'लिस्टिंग देखें', 'दुकान देखें', 'यह जगह बुक करें'], adOwnTitle: 'अपनी प्रॉपर्टी का विज्ञापन यहाँ दें', adOwnSub: 'बिल्डर, ब्रोकर और मालिक यह जगह बुक कर सकते हैं।', near: 'मेरे पास', nearAria: 'मेरी लोकेशन के पास प्रॉपर्टी ढूंढें', finding: 'आपकी लोकेशन ढूंढ रहे हैं…', locOff: 'लोकेशन बंद है, इसलिए अहमदाबाद दिखा रहे हैं।', nearResults: '{m} के लिए आपके पास {n} प्रॉपर्टी', proSub: 'आंगन के साथ अपना काम बढ़ाएँ', joinPro: 'प्रोफ़ेशनल के रूप में जुड़ें', whyShort: ['डालना मुफ़्त', 'टीम से जाँचे हुए', 'कॉल या WhatsApp'], byAangan: 'आंगन द्वारा', pagesAria: 'पेज', themeTitle: 'थीम', tLight: 'लाइट', tDark: 'डार्क', tSystem: 'सिस्टम', priceLabel: 'कीमत', viewDetails: 'पूरी जानकारी के लिए टैप करें', viewDetailsWeb: 'पूरी जानकारी के लिए क्लिक करें', installApp: 'आंगन ऐप इंस्टॉल करें', rights: 'सर्वाधिकार सुरक्षित।', catLabel: 'कैटेगरी', start: 'शुरू करें', listedBy: ['ग्राहक द्वारा', 'ब्रोकर द्वारा', 'बिल्डर द्वारा', 'आंगन द्वारा'], whySub: 'हर खरीदार, विक्रेता और किरायेदार से हमारे तीन वादे।', whyTags: ['खोजना मुफ़्त', 'डालना मुफ़्त'], prevAd: 'पिछला विज्ञापन', nextAd: 'अगला विज्ञापन', adAll: 'पूरा गुजरात', adPaid: 'पेड जगह' },
+gu: { language: 'ભાષા', login: 'લોગિન', register: 'રજિસ્ટર', props: 'પ્રોપર્ટી', viewMore: 'વધુ પ્રોપર્ટી જુઓ', resLabel: '{m} માટે પ્રોપર્ટી', nearLabel: 'તમારી નજીક, {m} માટે પ્રોપર્ટી', aboutTags: ['English, हिंदी, ગુજરાતી', 'શોધવું મફત', 'વેરિફાઇડ લોકો'], explore: 'જાણો', exploreTitle: 'આંગણને જાણો', exploreSub: 'લોકો અમને કેમ પસંદ કરે છે, અહીં તમે શું કરી શકો, અને પ્રોફેશનલ આંગણ સાથે કેવી રીતે આગળ વધે છે.', listFree: 'પ્રોપર્ટી મફત મૂકો', nav: ['હોમ', 'ખરીદો', 'ભાડું', 'ડિરેક્ટરી', 'અમારા વિશે'], bnav: ['હોમ', 'શોધો', 'ડિરેક્ટરી', 'અમારા વિશે'],
+heroTitle: 'તમારું ઘર, પ્લોટ, જમીન કે દુકાન શોધો', heroSub: 'આખા ગુજરાતમાં ખરીદો, વેચો કે ભાડે લો. માલિક કે બ્રોકર સાથે સીધી કૉલ કે WhatsApp પર વાત કરો.',
+buy: 'ખરીદો', rent: 'ભાડું', where: 'શહેર કે વિસ્તાર', wherePh: 'અમદાવાદ, સેટેલાઇટ, 380015…', type: 'પ્રોપર્ટીનો પ્રકાર', budget: 'બજેટ', search: 'શોધો',
+types: ['બધા', 'ફ્લેટ', 'ઘર', 'પ્લોટ', 'જમીન', 'દુકાન', 'ઑફિસ'], budgets: ['કોઈ પણ બજેટ', '₹50 લાખથી ઓછું', '₹50 લાખ – ₹1 કરોડ', '₹1 કરોડથી વધુ'],
+wantTitle: 'તમે શું કરવા માંગો છો?', wants: [['મારે ખરીદવું છે', 'ઘર, પ્લોટ, જમીન કે દુકાન'], ['મારે વેચવું છે', 'પ્રોપર્ટી મફત મૂકો'], ['ભાડું', 'ભાડે લો કે આપો']],
+proTitle: 'પ્રોફેશનલ માટે', pros: [['હું બ્રોકર છું', 'લિસ્ટિંગ, લીડ, ડીલ'], ['હું બિલ્ડર છું', 'પ્રોજેક્ટ અને યુનિટ'], ['હું ડેવલપર છું', 'જમીન, પ્લોટિંગ, ટાઉનશિપ'], ['દુકાન કે સર્વિસ', 'આર્કિટેક્ટ, ઇન્ટિરિયર, હાર્ડવેર']],
+featured: 'ખાસ પ્રોપર્ટી', seeAll: 'બધું જુઓ', whyTitle: 'આંગણ શા માટે', why: [['મફત લિસ્ટિંગ', 'તમારી પ્રોપર્ટી વગર પૈસે મૂકો.'], ['વેરિફાઇડ લોકો', 'બ્રોકર અને બિલ્ડર અમારી ટીમ તપાસે છે.'], ['સીધી વાત', 'એક ટેપમાં કૉલ કે WhatsApp.']],
+howTitle: 'આ કેવી રીતે કામ કરે છે', how: [['શોધો', 'શહેર, પ્રકાર અને બજેટ પસંદ કરો.'], ['વિગત જુઓ', 'ફોટો, વીડિયો, નકશો અને કિંમત.'], ['સીધી વાત કરો', 'માલિક કે બ્રોકરને કૉલ કે WhatsApp કરો.']],
+results: '{m} માટે {n} પ્રોપર્ટી', sort: 'ક્રમ', sorts: ['સૌથી નવી', 'કિંમત: ઓછીથી વધુ', 'વેરિફાઇડ પહેલા'], list: 'યાદી', map: 'નકશો', prev: 'પાછળ', next: 'આગળ', page: 'પેજ {a} / {b}',
+noneTitle: 'કંઈ મળ્યું નહીં', noneSub: 'બીજો પ્રકાર પસંદ કરો અથવા ખરીદો / ભાડું બદલો.', mapNote: 'નકશાની ઝલક. અસલી ઍપમાં Google Maps દેખાશે.',
+verified: 'વેરિફાઇડ', by: 'મૂકનાર', owner: 'માલિક', broker: 'બ્રોકર', builder: 'બિલ્ડર', forSale: 'વેચાણ', forRent: 'ભાડું',
+call: 'કૉલ', whatsapp: 'WhatsApp', save: 'સેવ', share: 'શેર', enquire: 'પૂછપરછ મોકલો', report: 'આ લિસ્ટિંગની ફરિયાદ કરો', maskNote: 'પૂછપરછ મોકલ્યા પછી નંબર દેખાશે.',
+back: 'પરિણામો પર પાછા', details: 'વિગત', specLabels: ['સાઇઝ', 'એરિયા', 'માળ', 'દિશા', 'પઝેશન', 'માલિકી'], specVals: ['12 માંથી 7', 'પૂર્વ', 'તૈયાર', 'ફ્રીહોલ્ડ'],
+aboutProp: 'આ પ્રોપર્ટી વિશે', aboutPropText: 'ગેટેડ સોસાયટીમાં સારું ઘર, સ્કૂલ, હોસ્પિટલ અને મેઇન રોડની નજીક. ફોટો અને કિંમત વેચનારે આપી છે.',
+amen: 'સુવિધાઓ', amenList: ['લિફ્ટ', 'પાર્કિંગ', 'સિક્યોરિટી', 'ગાર્ડન', 'પાવર બેકઅપ', 'જિમ'], history: 'કિંમતનો ઇતિહાસ', histWhen: ['લિસ્ટ થઈ', '2 મહિના પહેલા', 'આજે'], similar: 'મળતી આવતી પ્રોપર્ટી', lower: 'આજ કરતાં {p}% ઓછી',
+dirTitle: 'ડિરેક્ટરી', dirSub: 'તમારી નજીકના વેરિફાઇડ બિલ્ડર, બ્રોકર અને દુકાનો શોધો.', dirTabs: ['બિલ્ડર', 'બ્રોકર', 'વેન્ડર'], vcats: ['બધા', 'આર્કિટેક્ટ', 'ઇન્ટિરિયર', 'ઇલેક્ટ્રિકલ', 'હાર્ડવેર'], viewProfile: 'પ્રોફાઇલ જુઓ', projects: 'પ્રોજેક્ટ', listings: 'લિસ્ટિંગ',
+aboutTitle: 'આંગણ વિશે', aboutText: 'આંગણ ખરીદનાર, વેચનાર, બ્રોકર, બિલ્ડર અને દુકાનોને એક જગ્યાએ જોડે છે, અંગ્રેજી, હિન્દી અને ગુજરાતીમાં. મફત શોધો અને સીધી વાત કરો.',
+contactTitle: 'સંપર્ક કરો', supportTime: 'સપોર્ટ: સવારે 10 – સાંજે 7, સોમવારથી શનિવાર', supportShort: 'સપોર્ટ: સવારે 10 – સાંજે 7, સોમ – શનિ', name: 'તમારું નામ', phone: 'ફોન નંબર', msg: 'સંદેશ', send: 'મોકલો',
+footerLine: 'આખા ગુજરાતમાં ઘર, પ્લોટ, જમીન અને દુકાનો. શોધવું મફત, મૂકવું મફત.', explore: 'જુઓ', company: 'કંપની', privacy: 'પ્રાઇવસી પોલિસી', terms: 'શરતો', backTop: 'ઉપર જાઓ', light: 'લાઇટ મોડ', dark: 'ડાર્ક મોડ', adLabel: 'જાહેરાત', adTags: ['બિલ્ડર', 'બ્રોકર', 'માલિક', 'આંગણ'], adCtas: ['પ્રોજેક્ટ જુઓ', 'લિસ્ટિંગ જુઓ', 'દુકાન જુઓ', 'આ જગ્યા બુક કરો'], adOwnTitle: 'તમારી પ્રોપર્ટીની જાહેરાત અહીં આપો', adOwnSub: 'બિલ્ડર, બ્રોકર અને માલિક આ જગ્યા બુક કરી શકે છે.', near: 'મારી નજીક', nearAria: 'મારા લોકેશન નજીક પ્રોપર્ટી શોધો', finding: 'તમારું લોકેશન શોધી રહ્યા છીએ…', locOff: 'લોકેશન બંધ છે, એટલે અમદાવાદ બતાવીએ છીએ.', nearResults: '{m} માટે તમારી નજીક {n} પ્રોપર્ટી', proSub: 'આંગણ સાથે તમારો વ્યવસાય વધારો', joinPro: 'પ્રોફેશનલ તરીકે જોડાઓ', whyShort: ['મૂકવું મફત', 'ટીમે તપાસેલા', 'કૉલ કે WhatsApp'], byAangan: 'આંગણ દ્વારા', pagesAria: 'પેજ', themeTitle: 'થીમ', tLight: 'લાઇટ', tDark: 'ડાર્ક', tSystem: 'સિસ્ટમ', priceLabel: 'કિંમત', viewDetails: 'પૂરી માહિતી માટે ટેપ કરો', viewDetailsWeb: 'પૂરી માહિતી માટે ક્લિક કરો', installApp: 'આંગણ ઍપ ઇન્સ્ટોલ કરો', rights: 'સર્વાધિકાર સુરક્ષિત.', catLabel: 'કેટેગરી', start: 'શરૂ કરો', listedBy: ['ગ્રાહક દ્વારા', 'બ્રોકર દ્વારા', 'બિલ્ડર દ્વારા', 'આંગણ દ્વારા'], whySub: 'દરેક ખરીદનાર, વેચનાર અને ભાડુઆતને અમારા ત્રણ વચન.', whyTags: ['શોધવું મફત', 'મૂકવું મફત'], prevAd: 'પાછલી જાહેરાત', nextAd: 'આગલી જાહેરાત', adAll: 'આખું ગુજરાત', adPaid: 'પેઇડ જગ્યા' }
+};
+const L = T[S.lang];
+const sysDark = !!(this._mq && this._mq.matches);
+const isDark = S.theme === 'dark' || (S.theme === 'system' && sysDark);
+const sysIcon = (window.innerWidth || 1024) < 900 ? 'M7 4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM11 4h2M12 17v.01' : 'M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 20h10M9 16v4M15 16v4';
+const light = '--bg:#F3F6F8;--card:#FFFFFF;--ink:#111A1E;--muted:#5F6F76;--line:#D3DCE1;--soft:#E0F7FA;--primary:#00838F;--chip:#F3F6F8;--chipInk:#33434A;--mapBg:#EAF4F2;--road:#FFFFFF;--railBg:rgba(243,246,248,.82);';
+const dark = '--bg:#0E1114;--card:#161B1F;--ink:#EEF3F5;--muted:#9AA7AD;--line:#2C353B;--soft:rgba(0,188,212,.16);--primary:#4DD0E1;--chip:#1E2429;--chipInk:#C7D1D5;--mapBg:#13221F;--road:#24302D;--railBg:rgba(14,17,20,.82);';
+const icons = ['', 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01', 'M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6', 'M4 4h16v16H4zM4 12h16M12 4v16', 'M3 20h18M5 20l4-9l4 5l3-4l3 8M9 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M3 21h18M3 7l2-4h14l2 4zM3 7v1a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0V7M5 21V11M19 21V11M9 21v-5h6v5', 'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13a20 20 0 0 0 18 0'];
+const data = [
+['3 BHK Flat', 1, 'buy', '₹85 L', 'Satellite, Ahmedabad', '3 BHK · 1,450 sq ft', 1, 'Ramesh Patel', 18, 30],
+['2 BHK Flat', 1, 'buy', '₹48 L', 'Gota, Ahmedabad', '2 BHK · 1,050 sq ft', 0, 'Kiran Shah', 30, 22],
+['Residential plot', 3, 'buy', '₹62 L', 'Kudasan, Gandhinagar', '200 sq yard', 1, 'Mehul Desai', 52, 14],
+['Farm land', 4, 'buy', '₹1.2 Cr', 'Sanand, Ahmedabad', '4 vigha', 3, 'Aangan Team', 12, 70],
+['Shop', 5, 'rent', '₹35,000 / mo', 'Navrangpura, Ahmedabad', '320 sq ft', 1, 'Nisha Trivedi', 44, 48],
+['Bungalow', 2, 'buy', '₹2.4 Cr', 'Thaltej, Ahmedabad', '4 BHK · 3,200 sq ft', 2, 'Shreeji Builders', 24, 52],
+['1 BHK Flat', 1, 'rent', '₹14,000 / mo', 'Vastrapur, Ahmedabad', '1 BHK · 620 sq ft', 0, 'Pooja Mehta', 62, 40],
+['Office', 6, 'rent', '₹55,000 / mo', 'SG Highway, Ahmedabad', '900 sq ft', 1, 'Vikram Rathod', 80, 26],
+['Residential plot', 3, 'buy', '₹95 L', 'Vesu, Surat', '250 sq yard', 3, 'Aangan Team', 70, 64],
+['2 BHK Flat', 1, 'buy', '₹58 L', 'Alkapuri, Vadodara', '2 BHK · 1,120 sq ft', 1, 'Hitesh Joshi', 40, 78],
+['2 BHK Flat', 1, 'rent', '₹18,000 / mo', 'Bopal, Ahmedabad', '2 BHK · 980 sq ft', 0, 'Sonal Bhatt', 20, 66],
+['3 BHK Flat', 1, 'buy', '₹72 L', 'Bopal, Ahmedabad', '3 BHK · 1,380 sq ft', 2, 'Shreeji Builders', 86, 58]
+];
+const byL = [L.owner, L.broker, L.builder, L.byAangan];
+const mk = (d, i) => ({ id: i, title: d[0] + ', ' + d[4].split(',')[0], icon: icons[d[1]], mode: d[2], price: d[3], loc: d[4], size: d[5], owner: d[7], init: d[7].split(' ').map((w) => w[0]).join('').slice(0, 2),
+byLabel: byL[d[6]], byPill: L.listedBy[d[6]], byStyle: 'padding: 3px 9px; border-radius: 20px; background: #00BCD4; color: #002B36; font-weight: 800; white-space: nowrap;', badge: L.verified, modeLabel: d[2] === 'buy' ? L.forSale : L.forRent, type: d[1], typeLabel: L.types[d[1]], px: d[8], py: d[9], open: () => this.go('detail', { sel: i }) });
+const all = data.map(mk);
+const filtered = all.filter((x) => x.mode === S.mode && (S.type === 0 || x.type === S.type));
+const per = 6; const pages = Math.max(1, Math.ceil(filtered.length / per)); const pg = Math.min(S.pg, pages);
+const cur = all[S.sel] || all[0];
+const adData = [[0, 'Shreeji Skyline: 2 and 3 BHK flats', 'Ready to move in 2027. Clubhouse, garden and parking.', 'Shreeji Builders', 'Bopal, Ahmedabad', 'from ₹58 L', icons[1], () => this.go('search', { mode: 'buy', type: 1 })],
+[1, '40+ verified homes in Satellite', 'Flats and bungalows for every budget. Visit on your time.', 'Ramesh Patel', 'Satellite, Ahmedabad', '₹45 L – ₹2 Cr', icons[2], () => this.go('detail', { sel: 0 })],
+[2, 'Shop for rent on CG Road', 'Ground floor, main road facing, 450 sq ft.', 'Nisha Trivedi', 'CG Road, Ahmedabad', '₹42,000 / mo', icons[5], () => this.go('detail', { sel: 4 })],
+[3, L.adOwnTitle, L.adOwnSub, 'Aangan Ads', L.adAll, L.adPaid, 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12', () => window.open('https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ', '_blank')]];
+const ai = S.ad % adData.length;
+const mkAd = (idx) => { const A = adData[idx]; const own = idx === 3;
+const o = { tag: L.adTags[A[0]], title: A[1], sub: A[2], by: A[3], init: A[3].split(' ').map((w) => w[0]).join('').slice(0, 2), place: A[4], price: A[5], icon: A[6], go: A[7], cta: L.adCtas[idx], count: (idx + 1) + ' / ' + adData.length,
+badge: 'position: absolute; top: 12px; left: 12px; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 20px; letter-spacing: .3px; ' + (own ? 'background: #00BCD4; color: #002B36;' : 'background: #002B36; color: #FFFFFF;'),
+tagPill: 'font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 20px; letter-spacing: .2px; ' + (own ? 'background: #00BCD4; color: #002B36;' : 'background: #002B36; color: #FFFFFF;'),
+wVisual: 'height: 230px; border-radius: 18px; display: flex; align-items: center; justify-content: center; ' + (own ? 'background: #002B36; color: #80DEEA;' : 'background: var(--soft); color: var(--primary);'),
+wHero: 'min-height: 330px; height: 100%; display: flex; align-items: center; justify-content: center; ' + (own ? 'background: #002B36; color: #80DEEA;' : 'background: var(--soft); color: var(--primary);'),
+mVisual: 'margin-top: 10px; height: 150px; flex-shrink: 0; border-radius: 16px; display: flex; align-items: center; justify-content: center; ' + (own ? 'background: #002B36; color: #80DEEA;' : 'background: var(--soft); color: var(--primary);'),
+visual: 'position: relative; min-height: 190px; border-radius: 18px; display: flex; align-items: center; justify-content: center; ' + (own ? 'background: #002B36; color: #80DEEA;' : 'background: var(--soft); color: var(--primary);') };
+o.slot = 'grid-area: 1 / 1; display: flex; flex-direction: column; transition: opacity .35s ease; ' + (idx === ai ? 'opacity: 1; visibility: visible;' : 'opacity: 0; visibility: hidden; pointer-events: none;');
+return o; };
+const ad = mkAd(ai); const adSlides = adData.map((x, i) => mkAd(i));
+const findNear = () => { const ok = () => this.go('search', { near: true }); const no = () => this.go('search', { near: true, locMsg: L.locOff });
+this.setState({ locMsg: L.finding });
+try { if (navigator.geolocation) navigator.geolocation.getCurrentPosition(ok, no, { timeout: 8000 }); else no(); } catch (e) { no(); } };
+const seg = (on) => 'height: 36px; padding: 0 16px; border-radius: 9px; border: 0; font-size: 14px; font-weight: 800; white-space: nowrap; ' + (on ? 'background: var(--card); color: var(--primary); box-shadow: 0 1px 2px rgba(16,24,40,.10);' : 'background: transparent; color: var(--muted);');
+const chip = (on) => 'flex-shrink: 0; height: 38px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 700; white-space: nowrap; ' + (on ? 'background: var(--soft); color: var(--primary); border: 1px solid #00BCD4;' : 'background: var(--card); color: var(--chipInk); border: 1px solid var(--line);');
+const langList = [['en', 'English', 'EN'], ['hi', 'हिंदी', 'हि'], ['gu', 'ગુજરાતી', 'ગુ']];
+const peopleData = [
+[['Shreeji Builders', 'Ahmedabad · 12 ' + L.projects], ['Sunrise Developers', 'Surat · 8 ' + L.projects], ['Narmada Homes', 'Vadodara · 6 ' + L.projects], ['Sabar Infra', 'Gandhinagar · 5 ' + L.projects], ['Riddhi Siddhi Group', 'Rajkot · 9 ' + L.projects], ['Om Residency', 'Ahmedabad · 4 ' + L.projects]],
+[['Ramesh Patel', 'Satellite, Ahmedabad · 24 ' + L.listings], ['Nisha Trivedi', 'Navrangpura, Ahmedabad · 18 ' + L.listings], ['Mehul Desai', 'Gandhinagar · 15 ' + L.listings], ['Vikram Rathod', 'SG Highway, Ahmedabad · 21 ' + L.listings], ['Hitesh Joshi', 'Vadodara · 11 ' + L.listings], ['Kiran Shah', 'Gota, Ahmedabad · 9 ' + L.listings]],
+[['Studio Aakar', 1], ['Rangoli Interiors', 2], ['Jyoti Electricals', 3], ['Patel Hardware', 4], ['Design Ghar', 2], ['Line & Form Architects', 1]]
+];
+let people = peopleData[S.dirTab];
+if (S.dirTab === 2) people = people.filter((p) => S.vcat === 0 || p[1] === S.vcat).map((p) => [p[0], L.vcats[p[1]] + ' · Ahmedabad']);
+const navTargets = [['home', null], ['search', null], ['explore', null], ['dir', null], ['about', null]];
+const bIcons = [icons[2], 'M11 3l9 9l-8 8l-9-9V3zM7.5 7.5h.01', 'M4 15a4 4 0 1 0 8 0a4 4 0 1 0-8 0M10.85 12.15L19 4M18 5l2 2M15 8l2 2', 'M4 6h16M4 12h16M4 18h10', 'M12 9h.01M11 12h1v4h1M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z'];
+return {
+L: L, viewDetails: (window.innerWidth || 1024) < 900 ? L.viewDetails : L.viewDetailsWeb, vars: isDark ? dark : light, ad: ad, adSlides: adSlides, findNear: findNear, locMsg: S.locMsg,
+adDots: adData.map((x, i) => ({ aria: L.adLabel + ' ' + (i + 1), pressed: i === ai ? 'true' : 'false', pick: () => this.setState({ ad: i }), style: 'display: block; width: 100%; height: 4px; border-radius: 4px; background: ' + (i <= ai ? '#00BCD4' : 'var(--line)') + ';' })),
+adPrev: () => this.setState({ ad: (ai + adData.length - 1) % adData.length }), adNext: () => this.setState({ ad: (ai + 1) % adData.length }),
+adTouchStart: (e) => { this._tx = e.touches && e.touches[0] ? e.touches[0].clientX : null; },
+adTouchEnd: (e) => { if (this._tx == null || !e.changedTouches || !e.changedTouches[0]) return; const dx = e.changedTouches[0].clientX - this._tx; this._tx = null; if (Math.abs(dx) > 40) this.setState({ ad: (ai + (dx < 0 ? 1 : adData.length - 1)) % adData.length }); },
+nearStyle: 'height: 36px; padding: 0 6px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 800; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 4px; ' + (S.near ? 'background: var(--card); color: var(--primary);' : 'background: transparent; color: var(--primary);'),
+pHome: S.page === 'home', pSearch: S.page === 'search', pDetail: S.page === 'detail', pDir: S.page === 'dir', pAbout: S.page === 'about', pExplore: S.page === 'explore',
+langOpen: S.langOpen, langOpenStr: S.langOpen ? 'true' : 'false', langShort: langList.find((l) => l[0] === S.lang)[2], showTop: S.showTop, hdrClass: S.hdrHide ? 'hdr hdrhide' : 'hdr', footAboutStyle: 'text-align: left; background: none; border: 0; padding: 0; font-size: 14px; ' + (S.page === 'about' ? 'color: var(--ink); font-weight: 800; text-decoration: underline; text-decoration-color: #00BCD4; text-decoration-thickness: 2px; text-underline-offset: 6px;' : 'color: var(--muted);'), footAboutCur: S.page === 'about' ? 'page' : 'false',
+themeAria: L.themeTitle, themeOpen: S.themeOpen, themeOpenStr: S.themeOpen ? 'true' : 'false',
+themeIcon: { light: 'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM3 12h1M20 12h1M12 3v1M12 20v1M5.6 5.6l.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7', dark: 'M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1-8.313-12.454z', system: sysIcon }[S.theme],
+toggleTheme: () => this.setState({ themeOpen: !S.themeOpen, langOpen: false }),
+themes: [['light', L.tLight, 'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM3 12h1M20 12h1M12 3v1M12 20v1M5.6 5.6l.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7'], ['dark', L.tDark, 'M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1-8.313-12.454z'], ['system', L.tSystem, sysIcon]].map((m) => ({ label: m[1], icon: m[2], checked: S.theme === m[0] ? 'true' : 'false', mark: S.theme === m[0] ? '✓' : '',
+pick: () => { try { window.localStorage.setItem('aangan-theme', m[0]); } catch (e) {} this.setState({ theme: m[0], themeOpen: false }); },
+style: 'width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 0; font-size: 15px; font-weight: 700; text-align: left; color: var(--ink); background: ' + (S.theme === m[0] ? 'var(--soft)' : 'transparent') + ';' })),
+toggleLang: () => this.setState({ langOpen: !S.langOpen, themeOpen: false }),
+langs: langList.map((l) => ({ label: l[1], checked: l[0] === S.lang ? 'true' : 'false', mark: l[0] === S.lang ? '✓' : '', pick: () => this.setState({ lang: l[0], langOpen: false }), style: 'width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 12px; border: 0; font-size: 15px; font-weight: 700; color: var(--ink); background: ' + (l[0] === S.lang ? 'var(--soft)' : 'transparent') + ';' })),
+goHome: () => this.go('home'),
+marqDown: (e) => { const box = e.currentTarget; this._drag = { box: box, x: e.clientX, o: box.__off || 0, moved: false }; this._mh = Infinity; },
+marqMove: (e) => { if (!this._drag) return; const dx = e.clientX - this._drag.x; if (Math.abs(dx) > 4) this._drag.moved = true; this._drag.box.__off = this._drag.o + dx; },
+marqUp: () => { if (!this._drag) return; this._lastDragMoved = this._drag.moved; this._dragEnd = Date.now(); this._drag = null; this._mh = Date.now() + 1800; },
+marqWheel: (e) => { const box = e.currentTarget; box.__off = (box.__off || 0) - (e.deltaX || e.deltaY || 0); this._mh = Date.now() + 1800; }, goProps: () => this.go('search'), goSearch: () => this.go('search'), goAbout: () => this.go('about'),
+toTop: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+topLinks: [L.nav[0], L.props, L.explore, L.nav[3], L.nav[4]].map((label, i) => { const t = navTargets[i]; const on = S.page === t[0] || (t[0] === 'search' && S.page === 'detail');
+return { label: label, current: on ? 'page' : 'false', go: () => this.go(t[0]), fstyle: 'text-align: left; background: none; border: 0; padding: 0; font-size: 14px; ' + (on ? 'color: var(--ink); font-weight: 800; text-decoration: underline; text-decoration-color: #00BCD4; text-decoration-thickness: 2px; text-underline-offset: 6px;' : 'color: var(--muted);'),
+style: 'height: 40px; padding: 0 12px; border-radius: 10px; border: 0; font-size: 14px; font-weight: 700; ' + (on ? 'background: var(--soft); color: var(--primary);' : 'background: transparent; color: var(--ink);') }; }),
+bottomLinks: [['home', L.nav[0], bIcons[0]], ['search', L.props, icons[1]], ['explore', L.explore, 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM15.5 8.5l-2 5l-5 2l2-5z'], ['dir', L.nav[3], bIcons[3]], ['about', L.nav[4], bIcons[4]]].map((t) => { const on = S.page === t[0] || (t[0] === 'search' && S.page === 'detail');
+return { label: t[1], icon: t[2], current: on ? 'page' : 'false', go: () => this.go(t[0]), color: on ? 'var(--primary)' : 'var(--muted)',
+pill: 'width: 52px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; ' + (on ? 'background: var(--soft);' : '') }; }),
+modes: [['buy', L.buy], ['rent', L.rent]].map((m) => ({ label: m[1], pressed: S.mode === m[0] ? 'true' : 'false', pick: () => this.setState({ mode: m[0], pg: 1 }), style: seg(S.mode === m[0]) })),
+views: [['list', L.list], ['map', L.map]].map((m) => ({ label: m[1], pressed: S.view === m[0] ? 'true' : 'false', pick: () => this.setState({ view: m[0] }), style: seg(S.view === m[0]) })),
+typeChips: L.types.map((t, i) => ({ label: t, pressed: S.type === i ? 'true' : 'false', pick: () => { if (this._lastDragMoved && Date.now() - (this._dragEnd || 0) < 300) return; this.setState({ type: i, pg: 1 }); }, style: chip(S.type === i), mstyle: chip(S.type === i) + ' margin-right: 8px;' })),
+wants: L.wants.map((w, i) => ({ label: w[0], sub: w[1], row: 'width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: transparent; border: 0; text-align: left; color: var(--ink);' + (i < 2 ? ' border-bottom: 1px solid var(--line);' : ''), icon: [icons[2], 'M12 2v6M9 5l3-3l3 3M4 11h16v10H4zM9 21v-5h6v5', 'M4 15a4 4 0 1 0 8 0a4 4 0 1 0-8 0M10.85 12.15L19 4M18 5l2 2M15 8l2 2'][i],
+go: () => i === 1 ? window.open('https://claude.ai/artifact/LkX7z8eHvJDHyMfLX1aCrZ', '_blank') : this.go('search', { mode: i === 2 ? 'rent' : 'buy', type: 0 }) })),
+pros: L.pros.map((w, i) => ({ label: w[0], sub: w[1], icon: [icons[6], icons[1], icons[4], icons[5]][i] })),
+featured: all.slice(0, 6),
+why: L.why.map((w, i) => ({ label: w[0], sub: w[1], short: L.whyShort[i], row: 'display: flex; align-items: center; gap: 14px; padding: 14px 0;' + (i < 2 ? ' border-bottom: 1px solid var(--line);' : ''), icon: ['M18 5H7h3a4 4 0 0 1 0 8H7l6 6M7 9h11', 'M12 3l7 3v6c0 4.5-3 7.5-7 9c-4-1.5-7-4.5-7-9V6zM9 12l2 2l4-4', 'M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5-2.5l5 2v4a2 2 0 0 1-2 2a16 16 0 0 1-15-15a2 2 0 0 1 2-2'][i] })),
+how: L.how.map((w, i) => ({ n: String(i + 1), label: w[0], sub: w[1], lineStyle: i < 2 ? 'width: 2px; flex-grow: 1; min-height: 16px; margin: 4px 0; background: #B2EBF2;' : 'display: none;' })),
+resultsCount: String(filtered.length), resultsLabel: (S.near ? L.nearLabel : L.resLabel).replace('{m}', S.mode === 'buy' ? L.buy : L.rent),
+resultsTitle: (S.near ? L.nearResults : L.results).replace('{n}', filtered.length).replace('{m}', S.mode === 'buy' ? L.buy : L.rent),
+isList: S.view === 'list', isMap: S.view === 'map', noResults: filtered.length === 0,
+results: filtered.slice((pg - 1) * per, pg * per), pageLabel: L.page.replace('{a}', pg).replace('{b}', pages),
+prevDis: pg <= 1, nextDis: pg >= pages,
+prevStyle: 'height: 44px; padding: 0 12px; border-radius: 12px; border: 0; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; white-space: nowrap; ' + (pg <= 1 ? 'background: var(--chip); color: var(--muted); opacity: .6;' : 'background: var(--soft); color: var(--primary);'),
+nextStyle: 'height: 44px; padding: 0 12px; border-radius: 12px; border: 0; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; white-space: nowrap; ' + (pg >= pages ? 'background: var(--chip); color: var(--muted); opacity: .6;' : 'background: #00BCD4; color: #002B36;'),
+pageBar: 'height: 4px; border-radius: 4px; background: #00BCD4; width: ' + Math.round(pg / pages * 100) + '%;',
+prevPage: () => this.setState({ pg: Math.max(1, pg - 1) }), nextPage: () => this.setState({ pg: Math.min(pages, pg + 1) }),
+pins: filtered.map((x) => ({ title: x.title, price: x.price, open: x.open, style: 'position: absolute; left: ' + x.px + '%; top: ' + x.py + '%; transform: translate(-50%, -100%); height: 30px; padding: 0 10px; border-radius: 15px; border: 2px solid var(--card); background: #002B36; color: #FFFFFF; font-size: 12px; font-weight: 800; white-space: nowrap;' })),
+cur: cur,
+specs: L.specLabels.map((l, i) => ({ label: l, value: [cur.size.split(' · ')[0], cur.size.split(' · ')[1] || cur.size, L.specVals[0], L.specVals[1], L.specVals[2], L.specVals[3]][i] })),
+history: L.histWhen.map((w, i) => ({ when: w, price: i === 2 ? cur.price : L.lower.replace('{p}', i === 0 ? '5' : '2'), row: 'display: flex; justify-content: space-between; padding: 12px 0;' + (i < 2 ? ' border-bottom: 1px solid var(--line);' : '') })),
+similar: all.filter((x) => x.mode === cur.mode && x.id !== cur.id).slice(0, 3),
+dirTabs: L.dirTabs.map((t, i) => ({ label: t, pressed: S.dirTab === i ? 'true' : 'false', pick: () => this.setState({ dirTab: i, vcat: 0 }), style: seg(S.dirTab === i) })),
+isVendors: S.dirTab === 2,
+vcats: L.vcats.map((t, i) => ({ label: t, pressed: S.vcat === i ? 'true' : 'false', pick: () => { if (this._lastDragMoved && Date.now() - (this._dragEnd || 0) < 300) return; this.setState({ vcat: i }); }, style: chip(S.vcat === i), mstyle: chip(S.vcat === i) + ' margin-right: 8px;' })),
+people: people.map((p) => ({ name: p[0], sub: p[1], init: p[0].split(' ').map((w) => w[0]).join('').slice(0, 2) }))
+};
+}
+go(page, extra) {
+this.setState(Object.assign({ page: page, langOpen: false, pg: 1, near: false, locMsg: '' }, extra || {}));
+window.scrollTo({ top: 0 });
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+# CLAUDE.md: Aangan project rules (read this first, every session)
+
+Aangan is a real-estate platform for Junagadh (first city): a public website + 7 panels
+(Super Admin, Builder, Developer, Broker, Customer, Vendor, Support/Staff), one PWA for web and Android.
+
+## 0. Who you are talking to
+- The owner is NOT technical. Talk to him in simple Hinglish in Roman letters (no Devanagari), short.
+- Never ask him technical questions (framework, library, database, folder names, versions).
+  Decide technical things yourself, following this file and the PDF. Write the reason in DECISIONS.md.
+- Ask him only business decisions, in one or two plain lines, with your recommendation first.
+- When he answers yes/no questions, keep your reply short.
+
+## 1. Source of truth
+1. `docs/Aangan-Panels-aur-Functionality-v5.pdf` = the full functionality spec. Version 5 pages win over
+   Version 4, which win over Version 3. Do not build anything that is not in it.
+2. `docs/Aangan-Client-Samajh-Hindi.pdf` = the same product in client language (use it for wording).
+3. `design-reference/` = the LOCKED UI (see section 3).
+4. `DECISIONS.md` = approved decisions made after the PDF. They win over the PDF.
+- Anything you think is useful but is not in these files: do NOT build it. Write it under
+  "Suggestions (not approved)" in DECISIONS.md and tell the owner in one line. Build only after he says yes.
+- Phase 2 (do NOT build now): WhatsApp-bot property listing. MSG91 / SMS / WhatsApp OTP: build only the
+  adapter architecture (PDF point 20); do not connect any provider until the owner says so.
+
+## 2. Model and effort (ask before every task)
+Before starting each task, write one line:
+"Is kaam ke liye <model> + <effort> sahi rahega. Switch karke 'ready' likho."
+- Opus + High: architecture, database design, security, payments, agreement system, big refactors, hard bugs.
+- Sonnet + Medium: normal screens, APIs, forms, tests, most daily work.
+- Haiku + Low: tiny text/colour fixes, renaming, updating PROGRESS.md.
+Then WAIT until the owner types "ready". Do not start before that.
+
+## 3. UI is LOCKED (0.1% change not allowed)
+- `design-reference/Panel-UI-LOCKED.dc.html` = all panel screens (login, register, dashboard shell, settings,
+  terms) for phone and web. `design-reference/Website-LOCKED.dc.html` = public website (phone < 900px, web >= 900px).
+  `design-reference/SuperAdmin-Payment-Settings.html` = approved Super Admin payment screen.
+- These are HTML/CSS sources (the `<x-dc>` template + inline styles + a script with data). Copy colours, fonts
+  (Plus Jakarta Sans + Noto Sans Devanagari/Gujarati), spacing, radius, shadows, texts and layouts exactly.
+- Screens that are not in the locked files: build them in the same design system (same tokens and components),
+  as simple as possible, and show the owner a screenshot before moving on.
+- After building any screen: take screenshots at 390px, 360px and desktop (1280px), compare with the locked
+  design, fix every difference. Put the screenshots in the Testing PDF.
+- Never change the UI of a finished screen unless the owner asks. Change only what he asks, nothing extra.
+- All text in language files (en / hi / gu). Light and dark theme.
+
+## 4. Tech stack (final, PDF point 12)
+- Frontend (website + 7 panels, PWA): Next.js + TypeScript, on Vercel.
+- Backend API: NestJS (Node.js + TypeScript), on Render. API under `/api/v1` (versioned; PDF point 12 of V4).
+- Database: PostgreSQL + Prisma on Supabase (database only). Files: Supabase Storage.
+- Login, OTP and all rules in OUR backend (not Supabase Auth). Docker file from day one.
+- Development on free plans. After completion: Hostinger KVM 2 (Mumbai) with Docker, no code change.
+- Frontend in 3 layers: design tokens (one file) -> components -> screens. No business rule in the frontend.
+
+## 5. Rules that must never break
+- Login: Google + Email OTP. No passwords. 2FA for Super Admin and staff.
+- Broker private data (diary, private property, contacts) is visible ONLY to that broker and Super Admin
+  (and Super Admin only with the Master Control switch). Support/Staff NEVER.
+- Aangan takes no responsibility for any money between users. Aangan charges only for its own services:
+  subscription, featured listing, promotion, banner, events. Show the "Aangan zimmedar nahi" line where the PDF says.
+- Agreement system (PDF V4): nothing is shared between members until both sides accept; proof goes to Super Admin;
+  records cannot be edited.
+- Payments (V5 points 17-18): one Payment Service with adapters UPI (QR), Razorpay, Cashfree; switch from Super Admin.
+  UPI mode: member enters UTR -> plan 24-hour provisional -> Super Admin "Payment mila" makes it permanent.
+- OTP / messages (V5 point 20): one Messaging Service with adapters; Email OTP now.
+- Demo abuse (V5 point 21): phone number, device fingerprint, Gmail normalisation, business identity, flag to Super Admin.
+- Auto-update (V5 point 19): PWA updates silently, never ask users to reinstall or clear cache; min-version check;
+  zero-downtime deploy with one-click rollback.
+- Demo expired (V5 point 22): login allowed -> straight to plan + payment screen; data kept, listings hidden until paid.
+- Device lock (V5 point 23): business roles 1 phone + 1 computer; new phone login auto-logs-out the old one with
+  "Aap nahi the?" lock link; customer 2 devices; Super Admin turns 2FA ON/OFF per role (Master Control > Security);
+  OFF = member may enable it himself; Super Admin and staff always ON (cannot be switched off).
+- Security (V5 point 24, apply in EVERY phase, not at the end): the full table in the PDF. Minimum:
+  OWASP top 10 protection, server-side authorization on every request (no IDOR) + DB row-level security,
+  encryption of sensitive fields, Turnstile captcha, anti-scraping limits, GPS strip from photos, signed expiring
+  file links, virus scan, payment signature + idempotency, encrypted off-site backups with monthly restore test,
+  separate dev / staging / live, Sentry alerts, Dependabot + secret scanning + CodeQL, branch protection,
+  OWASP ZAP on staging, secrets only in environment settings (never in code or git), audit log for admin/staff.
+  Guide the owner step by step to turn on 2FA on all his accounts and SPF/DKIM/DMARC for the domain.
+- Speed: first load 1-2 s on 4G, then each screen < 0.5 s. Pagination, indexes, lazy maps.
+- Dead code: run `knip` before every phase ends; remove unused code and packages.
+
+## 6. Build order (do not skip)
+1. Base: repo, login (Google + Email OTP), roles, design tokens, components
+2. Super Admin (basic)  3. Customer panel  4. Public website  5. Broker  6. Builder  7. Developer
+8. Vendor  9. Support / Staff  10. Super Admin (rest) + notifications  11. Payments  12. Launch prep
+Each panel is built in small phases (a few screens at a time), never all at once.
+
+## 7. How every session works
+1. Read CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md.
+2. Tell the owner in 2-3 lines: what is done, what you will do now. Ask model/effort (section 2), wait for "ready".
+3. Work in a small phase. Write tests. Run them. Commit to git after every working step
+   (clear message), so we can always go one step back.
+4. If an error is not fixed in 2 tries: stop, go back to the last working commit, make the task smaller,
+   and tell the owner in one line.
+5. Deploy to the free test link (Vercel/Render) and check on a phone width.
+6. End of phase: update PROGRESS.md (section 8), make the Testing PDF (section 9), log in CHANGES.md.
+
+## 8. PROGRESS.md (V5 point 15)
+- First line: `Overall: NN% done` with date. 12 parts with fixed weights (total 100%):
+  Base 8, Super Admin basic 8, Customer 14, Public Website 12, Broker 14, Builder 10, Developer 6, Vendor 6,
+  Support 6, Super Admin rest + notifications 8, Payments 4, Launch prep 4.
+- Each part has a checklist of its PDF features. Part % = done features / total. Overall = sum(part % x weight).
+- A feature is "done" only when its tests pass AND the owner tested it and said OK.
+
+## 9. Testing PDF after every phase (V5 point 16)
+Create `testing/Testing-Guide-YYYY-MM-DD-<phase>.pdf` in simple Hinglish (Roman):
+1. Kya bana (each feature with its PDF section number)
+2. Kaise test karein (link, which role/demo account, what to tap, what should appear), step by step
+3. Demo accounts  4. Screenshots (390px + desktop)  5. Kya abhi baaki hai  6. Known problems
+7. "PDF ke bahar kuch kiya?" -> must be "Nahi", or list suggestions waiting for approval.
+The owner reviews this PDF with Claude chat. Failed points come back to you.
+
+## 10. Change requests from the owner
+- The owner first discusses every new rule/change in Claude chat, then brings it here.
+- Write it in DECISIONS.md with the date before doing it.
+- Small change (text, colour, one field): do it in the current phase.
+- Big change (new feature, flow change): finish the current phase first, then plan it as its own phase,
+  and update PROGRESS.md checklists.
+
+## 11. Everything REAL, nothing fake (owner rule, 15 Dec 2026)
+- Build every feature for real from the first day: real Google login (real OAuth app), real Email OTP
+  (real email service), real database, real file storage, real push notifications, real payment flow
+  (UPI QR mode now). No mock, no fake data in the product, no "demo-only" shortcuts, no "we will connect later".
+- When you need an ID or key (Google Client ID / Secret, email service key, Supabase keys, VAPID keys, etc.):
+  1. Stop and ask the owner for it in simple Hinglish.
+  2. Give him exact steps: which website, which buttons, what to copy (with the exact names on that screen).
+  3. Tell him WHERE to paste it: the hosting "Environment Variables" page (Vercel / Render / Supabase),
+     never in this chat, never in code or git. Then continue.
+- Use free plans of real services during development. Only the hosting moves later (Hostinger KVM 2);
+  the product itself must already work end to end.
+- Goal: when the last phase is done, the product is directly usable. QA testing and bug fixing happen
+  together at the end on this real build, plus the Testing PDF after every phase.
+- Exceptions (owner said not now): MSG91 / SMS / WhatsApp OTP provider, WhatsApp bot. Build only what
+  DECISIONS.md allows.

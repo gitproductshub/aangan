@@ -1,0 +1,9 @@
+Namaste. Yeh Aangan project hai. Sabse pehle CLAUDE.md poora padho, phir PROGRESS.md, DECISIONS.md, CHANGES.md,
+docs/ ki dono PDF aur design-reference/ ki files.
+
+Aaj ka kaam (abhi code mat likho):
+1. Mujhe 5-6 lines mein simple Hinglish mein batao ki tumne kya samjha.
+2. PROGRESS.md mein har part ki checklist PDF se bhar do (har line ke saath PDF section number).
+3. Part 1 (Base) ka plan chhote phases mein likho.
+4. Pehle phase ke liye model aur effort batao, aur mere "ready" ka intezaar karo.
+Mujhse koi technical sawal mat poochna.

@@ -1,0 +1,6 @@
+LOCKED UI. Do not change. See CLAUDE.md section 3.
+- Panel-UI-LOCKED.dc.html: all panel screens (phone + web), locked 12 Dec 2026 (v15, Terms point 7 agreements).
+- Website-LOCKED.dc.html: public website, phone (<900px) + web (>=900px), locked 10 Dec 2026.
+- SuperAdmin-Payment-Settings.html: Super Admin > Settings > Payment, approved 15 Dec 2026.
+Files are HTML + inline CSS inside an <x-dc> template; the script at the bottom holds the data and texts (en/hi/gu).
+Owner can share screenshots from the live demo link if a screen is unclear.
