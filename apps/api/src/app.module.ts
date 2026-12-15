@@ -4,6 +4,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_CONFIG, type AppConfig } from './config.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
+import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
 
 @Module({})
@@ -19,6 +20,7 @@ export class AppModule {
         ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
         DatabaseModule,
         OtpModule,
+        AuthModule,
       ],
       controllers: [HealthController],
       providers: [
