@@ -1,10 +1,10 @@
 # PROGRESS
 
-Overall: 2% done (15 December 2026)
+Overall: 3% done (15 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 27% | `[###-------]` | Chal raha hai (1.1-1.3 OK; 1.4 bana, OK baaki) |
+| 1 | Base: login, roles, design system | 8% | 33% | `[###-------]` | Chal raha hai (1.1-1.4 OK; agla 1.5) |
 | 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -21,17 +21,17 @@ Rule: a feature counts as done only when tests pass AND the owner tested it and 
 Part % = done lines / total lines of that part. Overall % = sum(part % x weight).
 
 ## Abhi kya chal raha hai
-Phase 1.1, 1.2, 1.3: owner OK. Phase 1.4 (Messaging / OTP Service + SMTP email adapter, OTP niyam, Captcha Service:
-Turnstile ON + reCAPTCHA backup OFF) ban gaya, saare tests aur GitHub checks hare. Owner rule 15 Dec: staging email
-Brevo SMTP (port 2525) se, "Email provider" switch (backend bana). Owner ko Render me Brevo + Turnstile keys daalni
-hain (steps chat me), phir test, phir "OK".
+Phase 1.1, 1.2, 1.3, 1.4: owner OK (1.4 staging par asli email OTP + Turnstile ke saath test hua, 15 Dec).
+Staging Render par: HASH_SECRET, BREVO_SMTP_LOGIN / BREVO_SMTP_KEY / BREVO_FROM, TURNSTILE_SITE_KEY / SECRET_KEY set.
+Server start check chalu: koi setting missing / galat ho to deploy fail, Render Logs me naam.
+CI: har PR par tests plain PostgreSQL + Supabase jaise database, dono par.
 Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.4.pdf`. Test box: https://aangan-snowy.vercel.app/design (neeche "Email OTP test").
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Phase 1.5: Login screen (locked) + Email OTP login + Remember me + logout.
+Phase 1.5: Login screen (locked) + Email OTP login + Remember me + logout (nayi chat me).
 Phase 1.9 me owner se ek sawal: locked Settings me "Auto" theme aur "Font size" ki 2 chhoti line jodna (PDF Common p4).
 
 ---
@@ -49,7 +49,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 1: Base (login, roles, design system) - 8 / 30
+## Part 1: Base (login, roles, design system) - 10 / 30
 
 **Dhaancha**
 - [x] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1 + 1.2: owner OK)
@@ -68,15 +68,15 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 12. Font bada-chhota karne ka option, bade button, saaf contrast (Common p4) (1.3: owner OK)
 
 **Login aur registration**
-- [ ] 13. Messaging / OTP Service (adapter wala): Email OTP abhi (staging: Brevo SMTP port 2525; live: apna domain; owner rule 15 Dec); SMS / WhatsApp adapter ka sirf dhaancha, koi provider connect nahi (V5-20) (1.4: bana, tests pass, owner OK baaki)
-- [ ] 14. OTP niyam: 6 ank, 5 min expiry, 30 sec baad dobara, ghante me 5 tak, 5 galat par 15 min rok, OTP hashed save (V5-20, V4-10, V5-24) (1.4: bana, tests pass, owner OK baaki)
+- [x] 13. Messaging / OTP Service (adapter wala): Email OTP abhi (staging: Brevo SMTP port 2525; live: apna domain; owner rule 15 Dec); SMS / WhatsApp adapter ka sirf dhaancha, koi provider connect nahi (V5-20) (1.4: bana, tests pass, owner OK 15 Dec)
+- [x] 14. OTP niyam: 6 ank, 5 min expiry, 30 sec baad dobara, ghante me 5 tak, 5 galat par 15 min rok, OTP hashed save (V5-20, V4-10, V5-24) (1.4: bana, tests pass, owner OK 15 Dec)
 - [ ] 15. Login screen (locked): Google + Email OTP, "Remember me" (lamba session), "By continuing you agree..." line, koi password nahi (V3-2, V4-10)
 - [ ] 16. Registration 2 step (locked): role + Terms aur Privacy ke 2 alag checkbox; Step 2: naam, phone +91, email + code verify, shehar; Cancel / Back (V3-2, Common p3)
 - [ ] 17. Ek account = ek role hamesha; registration par 5 role (Customer, Broker, Builder, Developer, Vendor); Super Admin / Staff account sirf andar se banta hai (Common p3, Client-11)
 - [ ] 18. Sahmati (consent) ka record database me: kisne, kab, kaunsa version; policy badle tab dobara sahmati (V3-2)
 - [ ] 19. Phone +91 format me save, ek number sirf ek account par (V5-20)
 - [ ] 20. Ek insaan ek demo ki pehchaan: Gmail dot/plus normalise, temporary email domain band, device ki pehchaan save (V5-21)
-- [ ] 21. Captcha Service (adapter wala): Cloudflare Turnstile ON, Google reCAPTCHA adapter backup (band); login, registration, inquiry par (V5-24 "Bot aur scraping", V5-25) (1.4: service + OTP par laga, tests pass, owner OK baaki; login 1.5, registration 1.7, inquiry Part 4/3 me)
+- [ ] 21. Captcha Service (adapter wala): Cloudflare Turnstile ON, Google reCAPTCHA adapter backup (band); login, registration, inquiry par (V5-24 "Bot aur scraping", V5-25) (1.4: service + OTP par laga, owner OK 15 Dec; line tab tick jab login 1.5, registration 1.7, inquiry Part 4/3 me)
 
 **Account aur suraksha**
 - [ ] 22. Roles aur permission ka base: har request par server check (no IDOR) + database row-level security (P1 RBAC, V5-24 "Doosre ka data") (1.2: database row-level security bani, 10 tests pass; server check login ke saath 1.5 me)
