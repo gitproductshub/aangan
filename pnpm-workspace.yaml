@@ -1,12 +1,17 @@
 packages:
   - "apps/*"
   - "packages/*"
+  - "e2e"
 
 # Supply-chain safety (V5-24): wait 7 days before using a newly published version,
 # never take dependencies from git/URL sources, never accept a package that lost its trust signals.
 minimumReleaseAge: 10080
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
+# Checked 2026-12-15: legitimate Node.js undici release (maintainers matteo.collina, ethan_arrowood) published
+# without provenance on the 6.x line; pulled in by @types/node 22. See DECISIONS.md.
+trustPolicyExclude:
+  - "undici-types@6.21.0"
 
 # Install scripts are off by default; only packages listed here may run them.
 onlyBuiltDependencies:

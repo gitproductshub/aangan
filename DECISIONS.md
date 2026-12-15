@@ -25,6 +25,9 @@ Format: date, decision, who approved.
 - 2026-12-15 Owner's way of working (CLAUDE.md section 12): Claude Code self-checks each phase against PDF +
   DECISIONS.md; only one-line business questions; model change asked only when really needed; end of phase = test
   link + 3-5 steps, next phase after "OK"; Claude Code does branch + merge to main itself; stop only for accounts/keys. Owner.
+- 2026-12-15 CI rules (CLAUDE.md section 13): fast checks under 8 min, PR E2E only @pr flows (phone + desktop), full
+  E2E nightly / before release (non-blocking), no Android emulator, 15 min job timeout, docs-only changes skip tests,
+  flaky = 1 retry then quarantine + note here, delete branch after merge, one work branch at a time. Owner.
 - 2026-12-15 Super Admin Payment Settings screen approved: design-reference/SuperAdmin-Payment-Settings.html. Owner.
 
 ## Not now (Phase 2 / later, do not build)
@@ -54,5 +57,13 @@ Format: date, decision, who approved.
   only pull request -> all CI checks green -> merge (CLAUDE.md section 12). Owner asked on 15 Dec 2026 whether to buy GitHub Pro.
 - 2026-12-15 Docker: API and web each have a Dockerfile (non-root user, health check); `docker-compose.yml` runs both.
   GitHub Actions pinned to exact versions (commit SHA), updated by Dependabot. Reason: V3-12, V5-24.
+- 2026-12-15 CI layout: `ci.yml` (lint+knip, typecheck, unit tests, build, and on PRs the @pr E2E; all parallel),
+  `security.yml` (gitleaks, Semgrep, pnpm audit; parallel, so it does not slow CI), `nightly.yml` (full E2E +
+  quarantined unit tests + Docker image builds with health check). Docker builds moved to nightly because they are
+  not in the "fast checks" list. E2E with Playwright 1.65 in `e2e/` (Chromium only; phone = Pixel 7 at 390px).
+- 2026-12-15 Supply chain: pnpm `minimumReleaseAge` 7 days, `blockExoticSubdeps`, `trustPolicy: no-downgrade` (Semgrep
+  findings). Lockfile re-made under these rules, so a few packages moved to the newest version older than 7 days
+  (helmet 8.3 instead of 9.0, eslint 10.16, knip 6.53, typescript-eslint 8.75). `undici-types@6.21.0` excluded from
+  the trust check: checked by hand, a real Node.js undici release (pulled in by @types/node 22) without provenance.
 
 ## Suggestions (not approved, do not build)

@@ -1,9 +1,20 @@
 name: CI
 
+# Fast checks on every push and PR (CLAUDE.md section 13): parallel jobs, under 8 minutes in total.
 on:
   push:
     branches: [main, "claude/**"]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - "testing/**"
+      - "design-reference/**"
   pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - "testing/**"
+      - "design-reference/**"
 
 permissions:
   contents: read
@@ -12,37 +23,64 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-jobs:
-  check:
-    name: Lint, types, tests, dead code, build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm knip
-      - run: pnpm build
-        env:
-          NEXT_TELEMETRY_DISABLED: "1"
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
 
-  docker:
-    name: Docker images build
+jobs:
+  lint:
+    name: Lint + dead code
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: docker build -f apps/api/Dockerfile -t aangan-api .
-      - run: docker build -f apps/web/Dockerfile -t aangan-web .
-      - name: API container answers the health check
-        run: |
-          docker run -d --name api -p 4000:4000 aangan-api
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4000/api/v1/health && exit 0; sleep 1; done
-          docker logs api; exit 1
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+      - run: pnpm knip
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm test
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/web/.next/cache
+          key: next-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/web/src/**') }}
+          restore-keys: next-${{ hashFiles('pnpm-lock.yaml') }}-
+      - run: pnpm build
+
+  e2e:
+    name: E2E (PR flows, phone + desktop)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm --filter @aangan/e2e exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm e2e:pr
