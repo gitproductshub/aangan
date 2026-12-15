@@ -44,6 +44,11 @@ Format: date, decision, who approved.
   account. SMTP host / port / user / password only in Render Environment Variables (Claude Code gives the steps). Owner.
 - 2026-12-15 Dev PDF is the fixed base from now on (replaced once with the point 25 version); new changes come in chat
   and are logged in CHANGES.md with the date; a CHANGES.md owner rule wins over the PDF (CLAUDE.md section 16). Owner.
+- 2026-12-15 Email provider (owner rule, CHANGES.md): staging sends email through Brevo SMTP on port 2525 (not Gmail,
+  because Render free blocks 587 / 465). The email provider is a switch like Captcha / Payment: Super Admin > Settings >
+  Login aur OTP > "Email provider", with 2FA confirm + change log; keys only in Environment Variables. Live (Hostinger):
+  email goes from the own domain (no-reply@...) with SPF / DKIM / DMARC; the steps are given in Part 12. This replaces
+  the "owner's own SMTP server on staging" line above (the own-server adapter stays, for live). Owner.
 
 ## Not now (Phase 2 / later, do not build)
 - WhatsApp-bot property listing.
@@ -143,6 +148,7 @@ Format: date, decision, who approved.
 - 2026-12-15 Render's FREE plan blocks outgoing SMTP on ports 25, 465 and 587 (Render changelog, Sept 2025). Free
   alternative chosen: the owner's SMTP server also listens on port 2525 (or another open port); paid Render is not
   allowed before Part 12. On the own server (Hostinger) the normal port 465 / 587 can be used again.
+  Update (owner rule 15 Dec): staging now uses Brevo's relay on port 2525 instead of the owner's server.
 - 2026-12-15 OTP Service (V5-20, V4-10, V5-24): table `otp_challenges` keeps only keyed hashes (HMAC-SHA256 with
   `HASH_SECRET`) of the address (Gmail dots / plus removed) and of the code. 6 digits from the crypto random source,
   5 minutes valid, new code after 30 seconds, max 5 codes per hour, 5 wrong codes = 15 minutes locked; a new code
@@ -160,6 +166,18 @@ Format: date, decision, who approved.
   "let it through". The website asks `GET /api/v1/captcha/config` which widget to show, so a switch needs no new
   website version. Turnstile widget language "auto" (Gujarati is not sure to be supported); reCAPTCHA gets `hl`.
   The Super Admin screen comes with Super Admin login + 2FA (after Phase 1.10, PROGRESS Part 10 line 25a).
+- 2026-12-15 Email provider switch (owner rule 15 Dec): two adapters on the same SMTP code: "brevo" (Brevo's relay
+  `smtp-relay.brevo.com`, port 2525 by default, STARTTLS required, certificate checked; env BREVO_SMTP_LOGIN,
+  BREVO_SMTP_KEY, BREVO_FROM, optional BREVO_SMTP_PORT 2525 / 587 / 465) and "smtp" (own domain server for live; env
+  SMTP_HOST / PORT / USER / PASSWORD / FROM). A provider is in the list only when its keys are in the env. Choice
+  stored in `platform_settings` key `login.email_provider`; when nobody chose: own domain first, else Brevo. No "Off"
+  option, because members log in with email OTP. If the chosen provider's keys are removed, email goes out through
+  the other provider (and a warning is logged) so logins keep working. Captcha and email use one shared helper
+  (`apps/api/src/settings/provider-setting.ts`: Super Admin only, 2FA within 5 minutes, audit log), Payment will too.
+  The Super Admin screen comes after Phase 1.10 (PROGRESS Part 10 line 25b).
+- 2026-12-15 Brevo sender: on staging the "From" address must be a sender verified in Brevo (Brevo sends a 6-digit
+  code to it). A free Gmail / Yahoo address as sender lands in spam or is refused (their DMARC rules), so the sender
+  should be an address on the owner's domain; authenticating that domain in Brevo (DNS records) is recommended.
 - 2026-12-15 API test files share one database, so they run one after another (`fileParallelism: false`), still
   under 10 seconds.
 - 2026-12-15 Phase 1.4 test box "Email OTP test" on the `/design` page (development / staging only), so the owner

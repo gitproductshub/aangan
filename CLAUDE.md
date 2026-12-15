@@ -61,9 +61,11 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   records cannot be edited.
 - Payments (V5 points 17-18): one Payment Service with adapters UPI (QR), Razorpay, Cashfree; switch from Super Admin.
   UPI mode: member enters UTR -> plan 24-hour provisional -> Super Admin "Payment mila" makes it permanent.
-- OTP / messages (V5 point 20): one Messaging Service with adapters; Email OTP now, sent through the owner's own SMTP
-  server (SMTP adapter, V5 point 25). No separate email-service account. SMTP host / port / user / password only in
-  the hosting Environment Variables.
+- OTP / messages (V5 point 20): one Messaging Service with adapters; Email OTP now over SMTP (V5 point 25).
+  Email provider (owner rule 15 Dec, CHANGES.md): staging = Brevo SMTP on port 2525 (not Gmail; Render free blocks
+  587 / 465); live (Hostinger) = own domain (no-reply@...) with SPF / DKIM / DMARC (steps in Part 12). Super Admin >
+  Settings > Login aur OTP > "Email provider" switch, like Captcha / Payment, with 2FA confirm + change log.
+  Logins / keys / passwords only in the hosting Environment Variables.
 - Captcha (V5 point 25): one Captcha Service with adapters, like Payment and OTP. Cloudflare Turnstile ON now
   (login, registration, inquiry); Google reCAPTCHA adapter built and kept OFF as backup. Super Admin > Master Control >
   Security > "Captcha provider" (Turnstile / Google reCAPTCHA / Off) with 2FA confirm + change log, built only from

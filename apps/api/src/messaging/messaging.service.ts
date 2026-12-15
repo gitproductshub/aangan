@@ -1,7 +1,16 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Locale } from '../common/locale.js';
+import { DatabaseService } from '../database/database.service.js';
+import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
 import { otpEmail } from './templates.js';
-import { EMAIL_ADAPTER, type EmailAdapter, PHONE_ADAPTERS, type PhoneMessageAdapter } from './messaging.types.js';
+import {
+  EMAIL_ADAPTERS,
+  EMAIL_PROVIDERS,
+  type EmailAdapter,
+  type EmailProviderId,
+  PHONE_ADAPTERS,
+  type PhoneMessageAdapter,
+} from './messaging.types.js';
 
 export class ChannelNotConnectedError extends Error {
   constructor(readonly channel: string) {
@@ -11,21 +20,53 @@ export class ChannelNotConnectedError extends Error {
 
 /**
  * The one Messaging Service (V5-20). The rest of the app asks it to "send an OTP" and never knows which provider
- * does it: email goes through the SMTP adapter now; SMS / WhatsApp adapters can be added later without other changes.
+ * does it. Email: Super Admin picks the provider (Settings > Login aur OTP > Email provider; owner rule 15 Dec).
+ * SMS / WhatsApp adapters can be added later without other changes.
  */
 @Injectable()
 export class MessagingService {
+  private readonly logger = new Logger(MessagingService.name);
+  private readonly emailSetting: ProviderSetting<EmailProviderId>;
+
   constructor(
-    @Optional() @Inject(EMAIL_ADAPTER) private readonly email: EmailAdapter | null,
+    database: DatabaseService,
+    @Inject(EMAIL_ADAPTERS) private readonly email: EmailAdapter[],
     @Inject(PHONE_ADAPTERS) private readonly phone: PhoneMessageAdapter[],
-  ) {}
+  ) {
+    this.emailSetting = new ProviderSetting(database, 'login.email_provider', EMAIL_PROVIDERS, {
+      action: 'login.email_provider.change',
+      keysMissing: 'EMAIL_KEYS_MISSING',
+    });
+  }
 
   canSend(channel: 'EMAIL' | 'SMS' | 'WHATSAPP'): boolean {
-    return channel === 'EMAIL' ? Boolean(this.email) : this.phone.some((a) => a.channel === channel);
+    return channel === 'EMAIL' ? this.email.length > 0 : this.phone.some((a) => a.channel === channel);
+  }
+
+  /** Email providers Super Admin can pick now: only those whose keys are in the env. No "Off": login needs email. */
+  emailProviders(): EmailProviderId[] {
+    return EMAIL_PROVIDERS.filter((p) => this.email.some((a) => a.id === p));
+  }
+
+  /** The provider that sends now: Super Admin's choice, or the first one with keys (null = none set up). */
+  async emailProvider(): Promise<EmailProviderId | null> {
+    const chosen = await this.emailSetting.read();
+    const available = this.emailProviders();
+    if (chosen && available.includes(chosen)) return chosen;
+    // Keys of the chosen provider were removed: keep logins working with another provider, and say so in the logs.
+    if (chosen) this.logger.warn(`Email provider "${chosen}" has no keys; using ${available[0] ?? 'none'}`);
+    return available[0] ?? null;
   }
 
   async sendEmailOtp(to: string, code: string, locale: Locale): Promise<void> {
-    if (!this.email) throw new ChannelNotConnectedError('EMAIL');
-    await this.email.send(otpEmail(to, code, locale));
+    const id = await this.emailProvider();
+    const adapter = this.email.find((a) => a.id === id);
+    if (!adapter) throw new ChannelNotConnectedError('EMAIL');
+    await adapter.send(otpEmail(to, code, locale));
+  }
+
+  /** Super Admin switch with 2FA confirm and change log (audit_logs, append-only). */
+  async changeEmailProvider(by: SuperAdminChange, next: EmailProviderId): Promise<void> {
+    await this.emailSetting.change(by, next, this.emailProviders(), await this.emailProvider());
   }
 }

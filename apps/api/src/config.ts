@@ -21,8 +21,14 @@ export interface AppConfig {
   };
   /** Key for keyed hashes (OTP codes, addresses, later phone numbers). Never stored anywhere but the env. */
   hashSecret: string;
-  /** Owner's own SMTP server (V5-25). null = not set up yet: sending email answers "service unavailable". */
-  smtp: SmtpConfig | null;
+  /**
+   * Email providers (V5-25, owner rule 15 Dec): Brevo SMTP relay (staging) and the owner's own domain server (live).
+   * null = no keys in the env. Which one sends is Super Admin's switch; with none, email answers "service unavailable".
+   */
+  email: {
+    smtp: SmtpConfig | null;
+    brevo: SmtpConfig | null;
+  };
   /** Captcha keys per provider (V5-25). A provider without keys cannot be switched on. */
   captcha: {
     turnstile: CaptchaKeys | null;
@@ -40,6 +46,10 @@ export interface SmtpConfig {
   /** implicit = TLS from the first byte (port 465); starttls = must upgrade to TLS; off = development only. */
   tls: 'implicit' | 'starttls' | 'off';
 }
+
+/** Brevo's SMTP relay. Render free blocks 25 / 465 / 587, so staging uses 2525 (Brevo supports it with STARTTLS). */
+const BREVO_HOST = 'smtp-relay.brevo.com';
+const BREVO_DEFAULT_PORT = 2525;
 
 export interface CaptchaKeys {
   siteKey: string;
@@ -112,7 +122,10 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     trustProxyHops,
     database: { url: databaseUrl, ssl, poolMax },
     hashSecret,
-    smtp: loadSmtp(env, environment),
+    email: {
+      smtp: loadSmtp(env, environment),
+      brevo: loadBrevo(env),
+    },
     captcha: {
       turnstile: loadKeys(env, 'TURNSTILE'),
       recaptcha: loadKeys(env, 'RECAPTCHA'),
@@ -137,18 +150,42 @@ function loadSmtp(env: NodeJS.ProcessEnv, environment: AppEnvironment): SmtpConf
   const tls: SmtpConfig['tls'] = tlsSetting;
   // Codes must never travel unencrypted, except to a local test mail server on a developer machine.
   if (tls === 'off' && environment !== 'development') throw new Error('SMTP_TLS=off is only allowed in development');
-  const from = env.SMTP_FROM as string;
-  if (!/^[^<>]*<?[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+>?$/.test(from)) {
-    throw new Error('SMTP_FROM must be an email address, e.g. Aangan <no-reply@example.com>');
-  }
   return {
     host: env.SMTP_HOST as string,
     port,
     user: env.SMTP_USER as string,
     password: env.SMTP_PASSWORD as string,
-    from,
+    from: sender(env, 'SMTP_FROM'),
     tls,
   };
+}
+
+/** Brevo: only the SMTP login, the SMTP key and the sender are needed; the server is always Brevo's relay. */
+function loadBrevo(env: NodeJS.ProcessEnv): SmtpConfig | null {
+  const names = ['BREVO_SMTP_LOGIN', 'BREVO_SMTP_KEY', 'BREVO_FROM'] as const;
+  const given = names.filter((n) => env[n]);
+  if (given.length === 0) return null;
+  const missing = names.filter((n) => !env[n]);
+  if (missing.length > 0) throw new Error(`Brevo is half set up: also set ${missing.join(', ')}`);
+  const port = Number(env.BREVO_SMTP_PORT ?? BREVO_DEFAULT_PORT);
+  if (![2525, 587, 465].includes(port)) throw new Error('BREVO_SMTP_PORT must be 2525, 587 or 465');
+  return {
+    host: BREVO_HOST,
+    port,
+    user: env.BREVO_SMTP_LOGIN as string,
+    password: env.BREVO_SMTP_KEY as string,
+    from: sender(env, 'BREVO_FROM'),
+    // Codes always travel encrypted: TLS from the first byte on 465, a required STARTTLS upgrade otherwise.
+    tls: port === 465 ? 'implicit' : 'starttls',
+  };
+}
+
+function sender(env: NodeJS.ProcessEnv, name: 'SMTP_FROM' | 'BREVO_FROM'): string {
+  const from = env[name] as string;
+  if (!/^[^<>]*<?[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+>?$/.test(from)) {
+    throw new Error(`${name} must be an email address, e.g. Aangan <no-reply@example.com>`);
+  }
+  return from;
 }
 
 function loadKeys(env: NodeJS.ProcessEnv, prefix: 'TURNSTILE' | 'RECAPTCHA'): CaptchaKeys | null {

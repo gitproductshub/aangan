@@ -7,9 +7,16 @@ export interface EmailMessage {
   html: string;
 }
 
-/** One way of sending email (V5-20). Now: the owner's own SMTP server (V5-25). */
+/**
+ * Email providers (V5-20, V5-25, owner rule 15 Dec). The order is the default when Super Admin has not chosen:
+ * the own domain server first (live), then Brevo (staging). A new provider later = one new adapter + one id here.
+ */
+export const EMAIL_PROVIDERS = ['smtp', 'brevo'] as const;
+export type EmailProviderId = (typeof EMAIL_PROVIDERS)[number];
+
+/** One way of sending email. */
 export interface EmailAdapter {
-  readonly name: string;
+  readonly id: EmailProviderId;
   send(message: EmailMessage): Promise<void>;
 }
 
@@ -23,5 +30,5 @@ export interface PhoneMessageAdapter {
   sendOtp(phone: string, code: string, locale: Locale): Promise<void>;
 }
 
-export const EMAIL_ADAPTER = Symbol('EMAIL_ADAPTER');
+export const EMAIL_ADAPTERS = Symbol('EMAIL_ADAPTERS');
 export const PHONE_ADAPTERS = Symbol('PHONE_ADAPTERS');
