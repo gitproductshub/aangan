@@ -9,8 +9,9 @@ services:
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
     branch: main
-    # Deploy only after all GitHub checks on the commit are green.
-    autoDeployTrigger: checksPass
+    # Deploy as soon as a commit lands on main. main only gets pull requests whose checks are ALL green, and
+    # "checksPass" waited for Vercel's own status too, while Vercel waits for this API: both waited forever (16 Dec).
+    autoDeployTrigger: commit
     # A new version gets traffic only after it answers this (database reachable).
     healthCheckPath: /api/v1/health/ready
     buildFilter:

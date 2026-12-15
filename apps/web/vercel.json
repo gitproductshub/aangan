@@ -3,5 +3,5 @@
   "regions": [
     "sin1"
   ],
-  "ignoreCommand": "node scripts/wait-for-api.mjs"
+  "buildCommand": "node scripts/wait-for-api.mjs && pnpm run build"
 }
