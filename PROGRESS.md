@@ -23,7 +23,7 @@ Part % = done lines / total lines of that part. Overall % = sum(part % x weight)
 ## Abhi kya chal raha hai
 Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method point 27): bane, tests pass, owner test baaki.
 1.5c (16 Dec): staging test ke fail theek (Send OTP 400, login-options 404, /register 404, favicon, /app console 401) + Done ki checklist.
-Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`. Test link: https://aangan-snowy.vercel.app/login
+Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`. Test link: https://aangan-snowy.vercel.app/login
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
