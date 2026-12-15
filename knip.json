@@ -8,6 +8,9 @@
       "project": [
         "src/**/*.ts",
         "test/**/*.ts"
+      ],
+      "ignore": [
+        "src/generated/**"
       ]
     },
     "apps/web": {

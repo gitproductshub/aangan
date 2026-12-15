@@ -1,17 +1,15 @@
 import 'reflect-metadata';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/bootstrap.js';
-import { loadConfig } from '../src/config.js';
+import { testConfig } from './test-config.js';
 
 describe('API (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    app = await createApp(
-      loadConfig({ CORS_ORIGINS: 'http://localhost:3000', APP_VERSION: 'test-1' }),
-    );
+    app = await createApp(testConfig({ CORS_ORIGINS: 'http://localhost:3000', APP_VERSION: 'test-1' }));
     await app.init();
   });
 
@@ -23,6 +21,11 @@ describe('API (e2e)', () => {
     const res = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
     expect(res.body).toMatchObject({ status: 'ok', version: 'test-1', environment: 'development' });
     expect(Number.isNaN(Date.parse(res.body.time))).toBe(false);
+  });
+
+  it('GET /api/v1/health/ready confirms the database connection', async () => {
+    const res = await request(app.getHttpServer()).get('/api/v1/health/ready').expect(200);
+    expect(res.body).toEqual({ status: 'ok', database: 'ok', version: 'test-1' });
   });
 
   it('has no routes outside /api/v1', async () => {
@@ -53,6 +56,20 @@ describe('API (e2e)', () => {
   it('publishes the OpenAPI document', async () => {
     const res = await request(app.getHttpServer()).get('/api/v1/docs-json').expect(200);
     expect(res.body.info.title).toBe('Aangan API');
-    expect(Object.keys(res.body.paths)).toContain('/api/v1/health');
+    expect(Object.keys(res.body.paths)).toEqual(
+      expect.arrayContaining(['/api/v1/health', '/api/v1/health/ready']),
+    );
+  });
+});
+
+describe('API readiness without a database', () => {
+  it('answers 503 when the database cannot be reached', async () => {
+    const app = await createApp(
+      testConfig({ DATABASE_URL: 'postgresql://nobody:x@127.0.0.1:1/none', APP_VERSION: 'test-2' }),
+    );
+    await app.init();
+    const res = await request(app.getHttpServer()).get('/api/v1/health/ready').expect(503);
+    expect(res.body).toEqual({ status: 'error', database: 'down', version: 'test-2' });
+    await app.close();
   });
 });

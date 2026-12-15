@@ -15,7 +15,9 @@ trustPolicyExclude:
 
 # Install scripts are off by default; only packages listed here may run them.
 onlyBuiltDependencies:
+  - "@prisma/engines"
   - "@swc/core"
+  - prisma
 ignoredBuiltDependencies:
   - "@parcel/watcher"
   - "@scarf/scarf"

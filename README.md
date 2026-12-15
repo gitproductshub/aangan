@@ -9,7 +9,9 @@ Real-estate platform (public website + 7 panels, one PWA). Rules: `CLAUDE.md`. P
 
 ## Commands (Node 22, pnpm 10)
 - `pnpm install`
+- `docker compose up -d postgres` then `DATABASE_URL=postgresql://postgres:devpass@localhost:5432/aangan DATABASE_SSL=off pnpm --filter @aangan/api db:migrate` (local database)
 - `pnpm dev:api` / `pnpm dev:web`
 - `pnpm check`: lint + types + tests + dead-code check (knip)
 - `pnpm build`
-- `docker compose up --build`: run everything with Docker
+- `docker compose up --build`: run everything with Docker (database, API, website on http://localhost:3000)
+- `pnpm e2e:pr` / `pnpm e2e:full`: Playwright E2E (needs the database and `pnpm build`)

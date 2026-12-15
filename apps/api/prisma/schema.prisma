@@ -1,0 +1,158 @@
+// Aangan database schema. Table and column names are snake_case in PostgreSQL.
+// Security rules (row-level security, append-only tables, fixed role) live in the SQL migrations.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Account type, chosen once at registration and never changed (Common p3).
+/// SUPER_ADMIN and STAFF accounts are only created from inside, never by self-registration.
+enum AccountRole {
+  CUSTOMER
+  BROKER
+  BUILDER
+  DEVELOPER
+  VENDOR
+  SUPER_ADMIN
+  STAFF
+
+  @@map("account_role")
+}
+
+/// Account state (Common p3, V5-22): PENDING = waiting for admin approval (demo OFF),
+/// DEMO_EXPIRED = can log in, goes to plan + payment screen, CLOSED = delete requested (account closed at once).
+enum AccountStatus {
+  PENDING
+  DEMO
+  ACTIVE
+  DEMO_EXPIRED
+  SUSPENDED
+  BLOCKED
+  CLOSED
+
+  @@map("account_status")
+}
+
+enum DeviceKind {
+  PHONE
+  COMPUTER
+
+  @@map("device_kind")
+}
+
+enum ConsentDocument {
+  TERMS
+  PRIVACY
+
+  @@map("consent_document")
+}
+
+model User {
+  id                       String        @id @default(uuid(7)) @db.Uuid
+  role                     AccountRole
+  status                   AccountStatus @default(PENDING)
+  fullName                 String        @map("full_name")
+  /// Email as entered, lower-cased.
+  email                    String        @unique
+  /// Gmail dots / plus removed, so variants count as one person (V5-21).
+  emailNormalized          String        @unique @map("email_normalized")
+  emailVerifiedAt          DateTime?     @map("email_verified_at") @db.Timestamptz(3)
+  /// Keyed hash of the +91 number: one number = one account (V5-20), lookup without decrypting.
+  phoneHash                String?       @unique @map("phone_hash")
+  /// Encrypted +91 number (V5-24).
+  phoneEncrypted           String?       @map("phone_encrypted")
+  phoneVerifiedAt          DateTime?     @map("phone_verified_at") @db.Timestamptz(3)
+  /// Encrypted authenticator secret (2FA, V5-23).
+  twoFactorSecretEncrypted String?       @map("two_factor_secret_encrypted")
+  twoFactorEnabledAt       DateTime?     @map("two_factor_enabled_at") @db.Timestamptz(3)
+  createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  devices  Device[]
+  sessions Session[]
+  consents Consent[]
+
+  @@index([role, status])
+  @@map("users")
+}
+
+/// A phone or computer a member uses (device lock, V5-23; one-demo check, V5-21).
+model Device {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  userId          String     @map("user_id") @db.Uuid
+  kind            DeviceKind
+  /// Keyed hash of the device id kept by the app; never the raw id.
+  fingerprintHash String     @map("fingerprint_hash")
+  /// Short label such as "Chrome on Android" (no personal data).
+  label           String?
+  firstSeenAt     DateTime   @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt      DateTime   @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  revokedAt       DateTime?  @map("revoked_at") @db.Timestamptz(3)
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@unique([userId, fingerprintHash])
+  @@index([fingerprintHash])
+  @@map("devices")
+}
+
+/// A login on one device. Only a hash of the session token is stored.
+model Session {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  deviceId     String    @map("device_id") @db.Uuid
+  tokenHash    String    @unique @map("token_hash")
+  rememberMe   Boolean   @default(false) @map("remember_me")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt   DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokeReason String?   @map("revoke_reason")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([deviceId])
+  @@map("sessions")
+}
+
+/// When a member agreed to Terms / Privacy, and which version (V3-2). Append-only.
+model Consent {
+  id         String          @id @default(uuid(7)) @db.Uuid
+  userId     String          @map("user_id") @db.Uuid
+  document   ConsentDocument
+  version    String
+  acceptedAt DateTime        @default(now()) @map("accepted_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, document])
+  @@map("consents")
+}
+
+/// Who changed what (P1 Security, V5-24). Append-only; no personal data in `details`.
+/// No foreign key on purpose: the record must stay even if the account is removed.
+model AuditLog {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  actorUserId String?      @map("actor_user_id") @db.Uuid
+  actorRole   AccountRole? @map("actor_role")
+  action      String
+  entityType  String?      @map("entity_type")
+  entityId    String?      @map("entity_id")
+  details     Json?
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

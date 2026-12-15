@@ -33,7 +33,11 @@ export default defineConfig({
       command: 'pnpm --filter @aangan/api start',
       cwd: '..',
       url: 'http://localhost:4000/api/v1/health',
-      env: { PORT: '4000', CORS_ORIGINS: 'http://localhost:3000' },
+      env: {
+        PORT: '4000',
+        DATABASE_URL: process.env.DATABASE_URL ?? '',
+        DATABASE_SSL: process.env.DATABASE_SSL ?? 'off',
+      },
       reuseExistingServer: !CI,
       timeout: 60_000,
     },

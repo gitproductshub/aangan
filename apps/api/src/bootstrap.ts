@@ -12,7 +12,8 @@ export async function createApp(config: AppConfig): Promise<NestExpressApplicati
     logger: config.environment === 'development' ? ['log', 'warn', 'error'] : ['warn', 'error'],
   });
 
-  app.set('trust proxy', 1);
+  // Real client IP for rate limits: trust exactly the proxies in front of us, never more.
+  app.set('trust proxy', config.trustProxyHops);
   app.disable('x-powered-by');
   app.use(helmet());
   app.enableCors({
