@@ -32,3 +32,22 @@ services:
         value: "5"
       - key: DATABASE_URL
         sync: false
+      # Key for keyed hashes (OTP codes, addresses). Render makes a random value ("Generate").
+      - key: HASH_SECRET
+        generateValue: true
+      # Owner's own SMTP server (V5-25). Render free blocks ports 25 / 465 / 587, so use 2525 (or another open port).
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      # Captcha (V5-25): Cloudflare Turnstile now. reCAPTCHA keys (backup) only when the owner wants the backup ready.
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false

@@ -156,3 +156,56 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_logs")
 }
+
+/// What an OTP is for. Each purpose has its own limits, so one flow cannot be used to unlock another.
+enum OtpPurpose {
+  LOGIN
+  REGISTER
+  ACCOUNT_DELETE
+
+  @@map("otp_purpose")
+}
+
+/// Where the code is sent (V5-20). Only EMAIL is connected now; SMS / WhatsApp are adapter skeletons.
+enum OtpChannel {
+  EMAIL
+  SMS
+  WHATSAPP
+
+  @@map("otp_channel")
+}
+
+/// One OTP sent to one address (V5-20, V4-10, V5-24). Only keyed hashes are stored: never the code or the address.
+/// After a correct code, a one-time "proof" (hash only) lets the next step (login, registration) use the result.
+model OtpChallenge {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  purpose        OtpPurpose
+  channel        OtpChannel
+  /// Keyed hash of the normalised address (Gmail dots / plus removed), for limits per person.
+  targetHash     String     @map("target_hash")
+  codeHash       String     @map("code_hash")
+  expiresAt      DateTime   @map("expires_at") @db.Timestamptz(3)
+  attempts       Int        @default(0)
+  /// Set after 5 wrong codes: no new code and no check for this address + purpose until then.
+  lockedUntil    DateTime?  @map("locked_until") @db.Timestamptz(3)
+  verifiedAt     DateTime?  @map("verified_at") @db.Timestamptz(3)
+  proofHash      String?    @unique @map("proof_hash")
+  proofExpiresAt DateTime?  @map("proof_expires_at") @db.Timestamptz(3)
+  proofUsedAt    DateTime?  @map("proof_used_at") @db.Timestamptz(3)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([targetHash, purpose, createdAt])
+  @@index([createdAt])
+  @@map("otp_challenges")
+}
+
+/// Platform switches changed by Super Admin (Master Control), e.g. the captcha provider (V5-25).
+/// Every change is also written to audit_logs (change log). Keys never live here, only in Environment Variables.
+model PlatformSetting {
+  key         String   @id
+  value       Json
+  updatedBy   String?  @map("updated_by") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("platform_settings")
+}

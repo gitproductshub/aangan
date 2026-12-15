@@ -13,12 +13,42 @@ describe('loadConfig', () => {
       version: 'dev',
       trustProxyHops: 1,
       database: { url: DB.DATABASE_URL, ssl: 'verify', poolMax: 5 },
+      hashSecret: 'development-only-hash-secret-0123456789',
+      smtp: null,
+      captcha: { turnstile: null, recaptcha: null },
     });
   });
 
+  it('needs a real HASH_SECRET outside development', () => {
+    expect(() => loadConfig({ ...DB, APP_ENV: 'staging' })).toThrow('HASH_SECRET');
+    expect(() => loadConfig({ ...DB, APP_ENV: 'staging', HASH_SECRET: 'short' })).toThrow('HASH_SECRET');
+    expect(loadConfig({ ...DB, APP_ENV: 'staging', HASH_SECRET: 'x'.repeat(40) }).hashSecret).toBe('x'.repeat(40));
+  });
+
+  it('reads the SMTP server (TLS from the port) and refuses half a setup', () => {
+    const smtp = { SMTP_HOST: 'mail.example.com', SMTP_PORT: '465', SMTP_USER: 'otp', SMTP_PASSWORD: 'pw', SMTP_FROM: 'Aangan <no-reply@example.com>' };
+    expect(loadConfig({ ...DB, ...smtp }).smtp).toEqual({
+      host: 'mail.example.com', port: 465, user: 'otp', password: 'pw', from: 'Aangan <no-reply@example.com>', tls: 'implicit',
+    });
+    expect(loadConfig({ ...DB, ...smtp, SMTP_PORT: '587' }).smtp?.tls).toBe('starttls');
+    // Render free blocks 25 / 465 / 587: the owner's server can use 2525, with TLS chosen if needed.
+    expect(loadConfig({ ...DB, ...smtp, SMTP_PORT: '2525' }).smtp?.tls).toBe('starttls');
+    expect(loadConfig({ ...DB, ...smtp, SMTP_PORT: '2525', SMTP_TLS: 'implicit' }).smtp?.tls).toBe('implicit');
+    expect(() => loadConfig({ ...DB, ...smtp, SMTP_TLS: 'maybe' })).toThrow('SMTP_TLS');
+    expect(() => loadConfig({ ...DB, SMTP_HOST: 'mail.example.com' })).toThrow('SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM');
+    expect(() => loadConfig({ ...DB, ...smtp, SMTP_FROM: 'Aangan' })).toThrow('SMTP_FROM');
+    expect(() => loadConfig({ ...DB, ...smtp, SMTP_TLS: 'off', APP_ENV: 'staging', HASH_SECRET: 'x'.repeat(40) })).toThrow('SMTP_TLS');
+  });
+
+  it('reads captcha keys in pairs', () => {
+    const c = loadConfig({ ...DB, TURNSTILE_SITE_KEY: 'site', TURNSTILE_SECRET_KEY: 'secret' }).captcha;
+    expect(c).toEqual({ turnstile: { siteKey: 'site', secretKey: 'secret' }, recaptcha: null });
+    expect(() => loadConfig({ ...DB, RECAPTCHA_SITE_KEY: 'site' })).toThrow('RECAPTCHA_SECRET_KEY');
+  });
+
   it('turns API docs off in production unless switched on', () => {
-    expect(loadConfig({ ...DB, APP_ENV: 'production' }).apiDocs).toBe(false);
-    expect(loadConfig({ ...DB, APP_ENV: 'production', API_DOCS: 'true' }).apiDocs).toBe(true);
+    expect(loadConfig({ ...DB, APP_ENV: 'production', HASH_SECRET: 'x'.repeat(40) }).apiDocs).toBe(false);
+    expect(loadConfig({ ...DB, APP_ENV: 'production', API_DOCS: 'true', HASH_SECRET: 'x'.repeat(40) }).apiDocs).toBe(true);
   });
 
   it('reads the version from the hosting commit', () => {

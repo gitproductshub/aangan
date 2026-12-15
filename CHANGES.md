@@ -1,6 +1,13 @@
 # CHANGES (log of what changed, newest first)
 
 Format: date | phase | what changed | commit
+Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
+
+2026-12-15 | 1.4 | Messaging / OTP Service: SMTP email adapter (owner's server), SMS / WhatsApp adapter shape only, OTP email en / hi / gu; OTP rules (6 digits, 5 min, 30 s, 5 per hour, 5 wrong = 15 min lock, hashes only, one-time proof); Captcha Service (Turnstile ON, reCAPTCHA backup OFF, provider in platform_settings, Super Admin switch with 2FA + change log, fails closed); tables otp_challenges + platform_settings with row-level security; /design "Email OTP test" box; tests; Testing PDF | see git log
+
+2026-12-15 | Owner rule | Dev PDF replaced once with the version that has point 25; from now on the PDF is the fixed base and new changes come in chat and are logged here | see git log
+
+2026-12-15 | Owner rule | Point 25: Captcha Service adapter (Turnstile ON, Google reCAPTCHA backup OFF), Super Admin "Captcha provider" (Turnstile / reCAPTCHA / Off) with 2FA + change log, keys only in Environment Variables; Email OTP through owner's own SMTP server (SMTP adapter) | see git log
 
 2026-12-15 | 1.3 | Design system: tokens file from the locked UI, fonts self-hosted, components (button, icon button, card, form field, table, chip / tag / badge, toast, skeleton, empty screen, pagination, back-to-top, language button + menu, theme button, option chooser, logo), language files en / hi / gu, Light / Dark / Auto, text size; `/design` page; unit + E2E tests; Testing PDF | see git log
 

@@ -19,6 +19,31 @@ export interface AppConfig {
     ssl: DatabaseSsl;
     poolMax: number;
   };
+  /** Key for keyed hashes (OTP codes, addresses, later phone numbers). Never stored anywhere but the env. */
+  hashSecret: string;
+  /** Owner's own SMTP server (V5-25). null = not set up yet: sending email answers "service unavailable". */
+  smtp: SmtpConfig | null;
+  /** Captcha keys per provider (V5-25). A provider without keys cannot be switched on. */
+  captcha: {
+    turnstile: CaptchaKeys | null;
+    recaptcha: CaptchaKeys | null;
+  };
+}
+
+export interface SmtpConfig {
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+  /** Sender shown to the member, e.g. "Aangan <no-reply@example.com>". */
+  from: string;
+  /** implicit = TLS from the first byte (port 465); starttls = must upgrade to TLS; off = development only. */
+  tls: 'implicit' | 'starttls' | 'off';
+}
+
+export interface CaptchaKeys {
+  siteKey: string;
+  secretKey: string;
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -74,6 +99,10 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     throw new Error('DATABASE_POOL_MAX must be a number from 1 to 50');
   }
 
+  // Development falls back to a fixed key so a fresh checkout runs; everywhere else a real secret is required.
+  const hashSecret = env.HASH_SECRET ?? (environment === 'development' ? 'development-only-hash-secret-0123456789' : '');
+  if (hashSecret.length < 32) throw new Error('HASH_SECRET must be set (at least 32 characters)');
+
   return {
     environment,
     port,
@@ -82,5 +111,50 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     version,
     trustProxyHops,
     database: { url: databaseUrl, ssl, poolMax },
+    hashSecret,
+    smtp: loadSmtp(env, environment),
+    captcha: {
+      turnstile: loadKeys(env, 'TURNSTILE'),
+      recaptcha: loadKeys(env, 'RECAPTCHA'),
+    },
   };
+}
+
+function loadSmtp(env: NodeJS.ProcessEnv, environment: AppEnvironment): SmtpConfig | null {
+  const names = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_FROM'] as const;
+  const given = names.filter((n) => env[n]);
+  if (given.length === 0) return null;
+  const missing = names.filter((n) => !env[n]);
+  if (missing.length > 0) throw new Error(`SMTP is half set up: also set ${missing.join(', ')}`);
+
+  const port = Number(env.SMTP_PORT);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('SMTP_PORT must be a valid port number');
+  // TLS from the port (465 = implicit, others = STARTTLS required); SMTP_TLS can set it for unusual servers (e.g. 2525).
+  const tlsSetting = env.SMTP_TLS ?? (port === 465 ? 'implicit' : 'starttls');
+  if (tlsSetting !== 'implicit' && tlsSetting !== 'starttls' && tlsSetting !== 'off') {
+    throw new Error('SMTP_TLS must be implicit, starttls or off');
+  }
+  const tls: SmtpConfig['tls'] = tlsSetting;
+  // Codes must never travel unencrypted, except to a local test mail server on a developer machine.
+  if (tls === 'off' && environment !== 'development') throw new Error('SMTP_TLS=off is only allowed in development');
+  const from = env.SMTP_FROM as string;
+  if (!/^[^<>]*<?[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+>?$/.test(from)) {
+    throw new Error('SMTP_FROM must be an email address, e.g. Aangan <no-reply@example.com>');
+  }
+  return {
+    host: env.SMTP_HOST as string,
+    port,
+    user: env.SMTP_USER as string,
+    password: env.SMTP_PASSWORD as string,
+    from,
+    tls,
+  };
+}
+
+function loadKeys(env: NodeJS.ProcessEnv, prefix: 'TURNSTILE' | 'RECAPTCHA'): CaptchaKeys | null {
+  const siteKey = env[`${prefix}_SITE_KEY`];
+  const secretKey = env[`${prefix}_SECRET_KEY`];
+  if (!siteKey && !secretKey) return null;
+  if (!siteKey || !secretKey) throw new Error(`Set both ${prefix}_SITE_KEY and ${prefix}_SECRET_KEY`);
+  return { siteKey, secretKey };
 }

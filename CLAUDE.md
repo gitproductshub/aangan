@@ -16,6 +16,7 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 2. `docs/Aangan-Client-Samajh-Hindi.pdf` = the same product in client language (use it for wording).
 3. `design-reference/` = the LOCKED UI (see section 3).
 4. `DECISIONS.md` = approved decisions made after the PDF. They win over the PDF.
+5. `CHANGES.md` owner-rule entries (dated, "Owner rule") also win over the PDF (owner rule 15 Dec 2026, section 16).
 - Anything you think is useful but is not in these files: do NOT build it. Write it under
   "Suggestions (not approved)" in DECISIONS.md and tell the owner in one line. Build only after he says yes.
 - Phase 2 (do NOT build now): WhatsApp-bot property listing. MSG91 / SMS / WhatsApp OTP: build only the
@@ -60,7 +61,13 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   records cannot be edited.
 - Payments (V5 points 17-18): one Payment Service with adapters UPI (QR), Razorpay, Cashfree; switch from Super Admin.
   UPI mode: member enters UTR -> plan 24-hour provisional -> Super Admin "Payment mila" makes it permanent.
-- OTP / messages (V5 point 20): one Messaging Service with adapters; Email OTP now.
+- OTP / messages (V5 point 20): one Messaging Service with adapters; Email OTP now, sent through the owner's own SMTP
+  server (SMTP adapter, V5 point 25). No separate email-service account. SMTP host / port / user / password only in
+  the hosting Environment Variables.
+- Captcha (V5 point 25): one Captcha Service with adapters, like Payment and OTP. Cloudflare Turnstile ON now
+  (login, registration, inquiry); Google reCAPTCHA adapter built and kept OFF as backup. Super Admin > Master Control >
+  Security > "Captcha provider" (Turnstile / Google reCAPTCHA / Off) with 2FA confirm + change log, built only from
+  locked components. Keys only in Environment Variables. A new provider later = only a new adapter.
 - Demo abuse (V5 point 21): phone number, device fingerprint, Gmail normalisation, business identity, flag to Super Admin.
 - Auto-update (V5 point 19): PWA updates silently, never ask users to reinstall or clear cache; min-version check;
   zero-downtime deploy with one-click rollback.
@@ -191,3 +198,10 @@ The same code must run on Supabase (staging now) and on plain PostgreSQL in Dock
 3. File storage only through an S3-compatible adapter (Supabase Storage now; any S3-like storage later, no code change).
 4. No Supabase-specific feature in app code (no Supabase Auth, no Supabase client / REST API, no Realtime, no Edge
    Functions). Everything goes through our own backend; Supabase is only "a PostgreSQL database + S3 storage".
+
+## 16. Dev PDF base hai, naye badlav CHANGES.md me (owner rule, 15 Dec 2026)
+1. `docs/Aangan-Panels-aur-Functionality-v5.pdf` (with point 25, 15 Dec 2026) is now the fixed base. It is not
+   replaced again.
+2. New changes come from the owner in chat. Claude Code writes each one in CHANGES.md with the date (phase
+   "Owner rule"), and adds the rule to DECISIONS.md and, if it is a standing rule, to CLAUDE.md.
+3. A CHANGES.md owner rule wins over the PDF.

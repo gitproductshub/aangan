@@ -36,6 +36,14 @@ Format: date, decision, who approved.
   if the role exists; CI tests on plain PostgreSQL; storage via S3-compatible adapter; no Supabase-specific feature in
   app code (CLAUDE.md section 15). Owner.
 - 2026-12-15 Super Admin Payment Settings screen approved: design-reference/SuperAdmin-Payment-Settings.html. Owner.
+- 2026-12-15 Captcha (V5 point 25): Captcha Service with adapters (like Payment / OTP). Cloudflare Turnstile ON now;
+  Google reCAPTCHA adapter built and kept OFF as backup. Super Admin > Master Control > Security > "Captcha provider"
+  (Turnstile / Google reCAPTCHA / Off) with 2FA confirm + change log, screen only from locked components. Keys only
+  in Environment Variables. A new provider later = only a new adapter. Owner.
+- 2026-12-15 Email OTP (V5 point 25): owner's own SMTP server through the SMTP email adapter; no separate free email
+  account. SMTP host / port / user / password only in Render Environment Variables (Claude Code gives the steps). Owner.
+- 2026-12-15 Dev PDF is the fixed base from now on (replaced once with the point 25 version); new changes come in chat
+  and are logged in CHANGES.md with the date; a CHANGES.md owner rule wins over the PDF (CLAUDE.md section 16). Owner.
 
 ## Not now (Phase 2 / later, do not build)
 - WhatsApp-bot property listing.
@@ -127,6 +135,34 @@ Format: date, decision, who approved.
   Table and toast are copied from the approved SuperAdmin-Payment-Settings.html.
 - 2026-12-15 Component page `/design` (planned in the Part 1 plan, Phase 1.3) shows every component with sample text,
   in all languages / themes / text sizes, for testing. Not indexed by search engines; switched off on live
-  (`APP_ENV=live`, Part 12 checklist).
+  (`APP_ENV=production`, Part 12 checklist; same name the API uses).
+- 2026-12-15 Messaging Service (Phase 1.4, V5-20 / V5-25): `apps/api/src/messaging`. Email adapter = SMTP (nodemailer,
+  TLS certificate always checked, TLS 1.2+; port 465 = TLS from the start, other ports = STARTTLS required; `SMTP_TLS`
+  can set it; `off` only in development). SMS / WhatsApp: only the adapter interface, nothing connected. OTP email
+  in the member's language (en / hi / gu). Settings: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM.
+- 2026-12-15 Render's FREE plan blocks outgoing SMTP on ports 25, 465 and 587 (Render changelog, Sept 2025). Free
+  alternative chosen: the owner's SMTP server also listens on port 2525 (or another open port); paid Render is not
+  allowed before Part 12. On the own server (Hostinger) the normal port 465 / 587 can be used again.
+- 2026-12-15 OTP Service (V5-20, V4-10, V5-24): table `otp_challenges` keeps only keyed hashes (HMAC-SHA256 with
+  `HASH_SECRET`) of the address (Gmail dots / plus removed) and of the code. 6 digits from the crypto random source,
+  5 minutes valid, new code after 30 seconds, max 5 codes per hour, 5 wrong codes = 15 minutes locked; a new code
+  replaces the old one; codes for one address run one after another (database advisory lock), so limits cannot be
+  raced. A correct code gives a one-time "proof" (10 minutes) that login / registration use next. Purposes: login,
+  register, account delete. Extra per-IP limits: send 10 / minute, verify 20 / minute. If the email cannot be sent,
+  that code is cancelled at once.
+- 2026-12-15 `HASH_SECRET` (min 32 characters) is required outside development; on Render it is made with the
+  "Generate" button (render.yaml `generateValue`). Changing it makes all open OTP codes invalid (nothing else yet).
+- 2026-12-15 Captcha Service (V5-25): `apps/api/src/captcha`. Adapters: Cloudflare Turnstile and Google reCAPTCHA v2
+  ("I'm not a robot", closest to Turnstile). A provider is available only when both its keys are in the Environment
+  Variables. Provider choice is stored in `platform_settings` (default Turnstile); only Super Admin may change it
+  (database row-level security), only within 5 minutes of a 2FA check, and every change goes to the append-only
+  audit log (from, to, reason). Fails closed: provider without keys or not reachable = "service unavailable", never
+  "let it through". The website asks `GET /api/v1/captcha/config` which widget to show, so a switch needs no new
+  website version. Turnstile widget language "auto" (Gujarati is not sure to be supported); reCAPTCHA gets `hl`.
+  The Super Admin screen comes with Super Admin login + 2FA (after Phase 1.10, PROGRESS Part 10 line 25a).
+- 2026-12-15 API test files share one database, so they run one after another (`fileParallelism: false`), still
+  under 10 seconds.
+- 2026-12-15 Phase 1.4 test box "Email OTP test" on the `/design` page (development / staging only), so the owner
+  can test real email OTP before the login screen (1.5) exists.
 
 ## Suggestions (not approved, do not build)
