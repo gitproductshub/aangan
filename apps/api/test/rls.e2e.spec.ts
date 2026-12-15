@@ -1,0 +1,137 @@
+import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { type Db, DatabaseService, type DbActor } from '../src/database/database.service.js';
+import type { AccountRole } from '../src/generated/prisma/client.js';
+import { testConfig } from './test-config.js';
+
+// Second wall (V5-24): even if a server check is missed, the database blocks other members' rows.
+describe('database row-level security', () => {
+  const database = new DatabaseService(testConfig());
+  const system: DbActor = { kind: 'system', reason: 'test setup' };
+  let alice: { id: string; role: AccountRole };
+  let bob: { id: string; role: AccountRole };
+
+  const member = (u: { id: string; role: AccountRole }): DbActor => ({
+    kind: 'member',
+    userId: u.id,
+    role: u.role,
+  });
+
+  const createUser = (db: Db, role: AccountRole) => {
+    const email = `t-${randomUUID()}@example.com`;
+    return db.user.create({
+      data: { role, fullName: 'Test', email, emailNormalized: email },
+      select: { id: true, role: true },
+    });
+  };
+
+  beforeAll(async () => {
+    [alice, bob] = await database.run(system, async (db) => [
+      await createUser(db, 'BROKER'),
+      await createUser(db, 'CUSTOMER'),
+    ]);
+  });
+
+  afterAll(async () => {
+    await database.onModuleDestroy();
+  });
+
+  it('a member sees only their own account', async () => {
+    const rows = await database.run(member(alice), (db) =>
+      db.user.findMany({ where: { id: { in: [alice.id, bob.id] } }, select: { id: true } }),
+    );
+    expect(rows).toEqual([{ id: alice.id }]);
+  });
+
+  it("changing the id in a request does not open another member's data (no IDOR)", async () => {
+    const other = await database.run(member(alice), (db) =>
+      db.user.findUnique({ where: { id: bob.id } }),
+    );
+    expect(other).toBeNull();
+
+    const changed = await database.run(member(alice), (db) =>
+      db.user.updateMany({ where: { id: bob.id }, data: { fullName: 'Hacked' } }),
+    );
+    expect(changed.count).toBe(0);
+  });
+
+  it('a member cannot create rows for someone else', async () => {
+    await expect(
+      database.run(member(alice), (db) =>
+        db.consent.create({ data: { userId: bob.id, document: 'TERMS', version: '1' } }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it('with no actor nothing is visible', async () => {
+    const rows = await database.run({ kind: 'member', userId: randomUUID(), role: 'CUSTOMER' }, (db) =>
+      db.user.findMany({ where: { id: { in: [alice.id, bob.id] } } }),
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it('Super Admin can see members', async () => {
+    const admin = await database.run(system, (db) => createUser(db, 'SUPER_ADMIN'));
+    const rows = await database.run(member(admin), (db) =>
+      db.user.count({ where: { id: { in: [alice.id, bob.id] } } }),
+    );
+    expect(rows).toBe(2);
+  });
+
+  it('staff get no member access until their rules are added', async () => {
+    const staff = await database.run(system, (db) => createUser(db, 'STAFF'));
+    const rows = await database.run(member(staff), (db) =>
+      db.user.count({ where: { id: { in: [alice.id, bob.id] } } }),
+    );
+    expect(rows).toBe(0);
+  });
+
+  it('the account role can never change (one account = one role)', async () => {
+    await expect(
+      database.run(system, (db) => db.user.update({ where: { id: alice.id }, data: { role: 'CUSTOMER' } })),
+    ).rejects.toThrow(/role cannot be changed/);
+  });
+
+  it('consent records cannot be edited or deleted', async () => {
+    const consent = await database.run(member(alice), (db) =>
+      db.consent.create({ data: { userId: alice.id, document: 'PRIVACY', version: '2026-12-15' } }),
+    );
+    await expect(
+      database.run(system, (db) =>
+        db.consent.update({ where: { id: consent.id }, data: { version: 'changed' } }),
+      ),
+    ).rejects.toThrow();
+    await expect(
+      database.run(system, (db) => db.consent.delete({ where: { id: consent.id } })),
+    ).rejects.toThrow();
+  });
+
+  it('audit log: anyone can add, only Super Admin can read, nobody can change', async () => {
+    const id = randomUUID();
+    // createMany = insert without reading the row back (a member may write but not read audit entries).
+    await database.run(member(alice), (db) =>
+      db.auditLog.createMany({
+        data: [{ id, actorUserId: alice.id, actorRole: alice.role, action: 'test.event' }],
+      }),
+    );
+    const seenByMember = await database.run(member(alice), (db) =>
+      db.auditLog.findUnique({ where: { id } }),
+    );
+    expect(seenByMember).toBeNull();
+
+    const seenBySystem = await database.run(system, (db) => db.auditLog.findUnique({ where: { id } }));
+    expect(seenBySystem?.action).toBe('test.event');
+
+    await expect(
+      database.run(system, (db) => db.auditLog.delete({ where: { id } })),
+    ).rejects.toThrow();
+  });
+
+  it('every request runs as the restricted app role', async () => {
+    const [row] = await database.run(member(alice), (db) =>
+      db.$queryRaw<{ current_user: string }[]>`SELECT current_user`,
+    );
+    expect(row?.current_user).toBe('aangan_app');
+  });
+});

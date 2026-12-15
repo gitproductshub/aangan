@@ -1,3 +1,5 @@
+import type { DatabaseSsl } from './database/pool-config.js';
+
 /**
  * App configuration, read once from environment variables.
  * Secrets never live in code or git: they are set in the hosting "Environment Variables" page.
@@ -10,6 +12,13 @@ export interface AppConfig {
   corsOrigins: string[];
   apiDocs: boolean;
   version: string;
+  /** How many proxies sit in front of the API (Render = 1, Vercel rewrite + Render = 2). Used to find the real IP. */
+  trustProxyHops: number;
+  database: {
+    url: string;
+    ssl: DatabaseSsl;
+    poolMax: number;
+  };
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -43,5 +52,35 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
 
   const version = env.APP_VERSION ?? env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev';
 
-  return { environment, port, corsOrigins, apiDocs, version };
+  const trustProxyHops = Number(env.TRUST_PROXY_HOPS ?? 1);
+  if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0 || trustProxyHops > 5) {
+    throw new Error('TRUST_PROXY_HOPS must be a number from 0 to 5');
+  }
+
+  const databaseUrl = env.DATABASE_URL;
+  if (!databaseUrl) throw new Error('DATABASE_URL is required');
+  const protocol = new URL(databaseUrl).protocol;
+  if (protocol !== 'postgresql:' && protocol !== 'postgres:') {
+    throw new Error('DATABASE_URL must be a postgresql:// URL');
+  }
+  const ssl = (env.DATABASE_SSL ?? 'verify') as DatabaseSsl;
+  if (ssl !== 'verify' && ssl !== 'off') throw new Error('DATABASE_SSL must be verify or off');
+  // An unencrypted database connection is only allowed on a developer machine / CI.
+  if (ssl === 'off' && environment !== 'development') {
+    throw new Error('DATABASE_SSL=off is only allowed in development');
+  }
+  const poolMax = Number(env.DATABASE_POOL_MAX ?? 5);
+  if (!Number.isInteger(poolMax) || poolMax < 1 || poolMax > 50) {
+    throw new Error('DATABASE_POOL_MAX must be a number from 1 to 50');
+  }
+
+  return {
+    environment,
+    port,
+    corsOrigins,
+    apiDocs,
+    version,
+    trustProxyHops,
+    database: { url: databaseUrl, ssl, poolMax },
+  };
 }

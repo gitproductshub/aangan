@@ -181,3 +181,13 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
    3) Yeh message bhejo: <exact message>"
    The exact message is always:
    "CLAUDE.md, PROGRESS.md, DECISIONS.md aur CHANGES.md padho. Agla kaam: <phase number aur naam>. Seedha wahin se shuru karo."
+
+## 15. Supabase aur apna server, dono par bina badle (owner rule, 15 Dec 2026)
+The same code must run on Supabase (staging now) and on plain PostgreSQL in Docker (own server, Hostinger) with no change.
+1. Every migration runs on plain PostgreSQL too. Supabase-only parts (anon / authenticated roles etc.) run only if
+   that role exists (`IF EXISTS` check), otherwise they are skipped.
+2. CI runs migrations and tests on plain PostgreSQL (Docker), and also checks the migrations on a Supabase-like
+   database (non-superuser owner + anon roles).
+3. File storage only through an S3-compatible adapter (Supabase Storage now; any S3-like storage later, no code change).
+4. No Supabase-specific feature in app code (no Supabase Auth, no Supabase client / REST API, no Realtime, no Edge
+   Functions). Everything goes through our own backend; Supabase is only "a PostgreSQL database + S3 storage".

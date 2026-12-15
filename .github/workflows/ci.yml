@@ -47,12 +47,45 @@ jobs:
       - run: pnpm typecheck
 
   test:
-    name: Unit tests
+    name: Unit + database tests (plain PostgreSQL)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: aangan
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      # A separate, empty server for the Supabase-like check (like a real Supabase project).
+      supabase_like:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:ci-only-password@localhost:5432/aangan
+      DATABASE_SSL: "off"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      - name: Migrations on plain PostgreSQL (like the own server)
+        run: pnpm --filter @aangan/api db:migrate
+      - name: Migrations on a Supabase-like database (non-superuser owner, anon roles present)
+        env:
+          PGPASSWORD: ci-only-password
+        run: |
+          psql -h localhost -p 5433 -U postgres -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE anon NOLOGIN" -c "CREATE ROLE authenticated NOLOGIN" \
+            -c "CREATE ROLE supa_owner LOGIN PASSWORD 'ci-only-password' CREATEROLE BYPASSRLS" \
+            -c "CREATE DATABASE supa_like OWNER supa_owner"
+          DATABASE_URL=postgresql://supa_owner:ci-only-password@localhost:5433/supa_like pnpm --filter @aangan/api db:migrate
+          grants=$(psql -h localhost -p 5433 -U postgres -d supa_like -tAc "SELECT count(*) FROM information_schema.role_table_grants WHERE grantee IN ('anon','authenticated') AND table_schema='public'")
+          test "$grants" = "0" || { echo "Supabase public API still has access to $grants table grants"; exit 1; }
       - run: pnpm test
 
   build:
@@ -74,6 +107,18 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: aangan
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:ci-only-password@localhost:5432/aangan
+      DATABASE_SSL: "off"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -82,5 +127,6 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm --filter @aangan/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @aangan/api db:migrate
       - run: pnpm build
       - run: pnpm e2e:pr

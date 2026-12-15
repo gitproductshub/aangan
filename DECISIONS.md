@@ -32,6 +32,9 @@ Format: date, decision, who approved.
   Claude Code. Merge to main only with all CI checks green. Dependabot: only Node LTS, weekly, one grouped PR,
   majors and non-LTS ignored, handled by Claude Code. New-chat rule with fixed message (CLAUDE.md section 14). Owner.
 - 2026-12-15 GitHub Pro: not now (owner). Branch protection stays replaced by the PR + green-CI rule.
+- 2026-12-15 Portability: same code on Supabase and on plain PostgreSQL in Docker; Supabase-only migration parts only
+  if the role exists; CI tests on plain PostgreSQL; storage via S3-compatible adapter; no Supabase-specific feature in
+  app code (CLAUDE.md section 15). Owner.
 - 2026-12-15 Super Admin Payment Settings screen approved: design-reference/SuperAdmin-Payment-Settings.html. Owner.
 
 ## Not now (Phase 2 / later, do not build)
@@ -69,5 +72,30 @@ Format: date, decision, who approved.
   findings). Lockfile re-made under these rules, so a few packages moved to the newest version older than 7 days
   (helmet 8.3 instead of 9.0, eslint 10.16, knip 6.53, typescript-eslint 8.75). `undici-types@6.21.0` excluded from
   the trust check: checked by hand, a real Node.js undici release (pulled in by @types/node 22) without provenance.
+- 2026-12-15 Environments now: development (own computer / CI, Docker PostgreSQL) and staging (Vercel + Render +
+  Supabase, free). Live = the own server (Hostinger, Docker) in Part 12, so no separate free "live" copy now.
+  Reason: free plans allow it, and live must end on the own server anyway (V4-10).
+- 2026-12-15 Staging region: Render Singapore + Supabase Singapore (ap-southeast-1), Vercel functions sin1.
+  Reason: Render has no India region; API and database in the same region keep each query fast. Live moves to Mumbai.
+- 2026-12-15 Database: Prisma 7.9 (7.10 CLI is published without provenance, blocked by our supply-chain rule) with
+  the node-postgres adapter. IDs are UUID v7. Snake_case tables. Phone stored as keyed hash (unique) + encrypted value.
+- 2026-12-15 Row-level security (V5-24 second wall): every request runs in a transaction as the NOLOGIN role
+  `aangan_app` (no RLS bypass) with the member's id/role in transaction settings; policies allow own rows, Super Admin,
+  or an explicit "system" context (login lookup, jobs). Staff get rules panel by panel later. Works with Supabase's
+  transaction/session pooler because everything is transaction-local. Limit: it protects against missed checks in our
+  code (IDOR), not against arbitrary SQL; SQL injection is blocked separately (Prisma parameters only, lint rule bans
+  `$queryRawUnsafe` / `$executeRawUnsafe`).
+- 2026-12-15 Append-only and fixed rules in the database itself: consents and audit_logs cannot be updated, deleted or
+  truncated (trigger), the account role can never change (trigger). Supabase's public REST API gets no access to any
+  table (grants revoked, default privileges revoked).
+- 2026-12-15 Database TLS: always verified (public CAs + Supabase root CA, fingerprint checked from Supabase's own
+  download); `DATABASE_SSL=off` only allowed in development. Health: `/api/v1/health` (process up) and
+  `/api/v1/health/ready` (database reachable, used by the hosting health check).
+- 2026-12-15 Migrations run automatically when the API container starts (`prisma migrate deploy`), so the same image
+  works on Render and on the own server. Every migration must be backward-compatible (old version keeps working while
+  the new one starts, V5-19).
+- 2026-12-15 The website forwards `/api/v1/*` to the API (Next.js rewrite; on the own server a reverse proxy does the
+  same). Reason: one address for the browser, so login cookies are first-party and no cross-site requests are needed.
+- 2026-12-15 Render deploys staging only after all GitHub checks are green (`autoDeployTrigger: checksPass`).
 
 ## Suggestions (not approved, do not build)

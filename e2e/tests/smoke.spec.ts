@@ -10,3 +10,9 @@ test('API health answers on /api/v1', { tag: '@pr' }, async ({ request }) => {
   expect(res.ok()).toBe(true);
   expect(await res.json()).toMatchObject({ status: 'ok' });
 });
+
+test('website forwards /api/v1 to the API, and the database is reachable', { tag: '@pr' }, async ({ page }) => {
+  const res = await page.request.get('/api/v1/health/ready');
+  expect(res.status()).toBe(200);
+  expect(await res.json()).toMatchObject({ status: 'ok', database: 'ok' });
+});

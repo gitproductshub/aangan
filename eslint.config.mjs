@@ -5,7 +5,14 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/dist/**', '**/.next/**', '**/coverage/**', '**/next-env.d.ts'],
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/.next/**',
+      '**/coverage/**',
+      '**/next-env.d.ts',
+      '**/src/generated/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -15,6 +22,12 @@ export default tseslint.config(
       // Dead code: unused variables and imports fail the check (V4-10).
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       'no-console': 'error',
+      // SQL injection guard (V5-24): only tagged-template raw SQL, whose values are always parameters.
+      'no-restricted-properties': [
+        'error',
+        { property: '$queryRawUnsafe', message: 'Use $queryRaw`...` (parameterised) instead.' },
+        { property: '$executeRawUnsafe', message: 'Use $executeRaw`...` (parameterised) instead.' },
+      ],
     },
   },
   {

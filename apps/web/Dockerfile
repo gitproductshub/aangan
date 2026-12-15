@@ -5,6 +5,9 @@ WORKDIR /repo
 
 FROM base AS build
 ENV NEXT_TELEMETRY_DISABLED=1
+# Where /api/v1/* is forwarded (fixed at build time). Default: the api service in docker-compose.
+ARG API_ORIGIN=http://api:4000
+ENV API_ORIGIN=$API_ORIGIN
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile --filter @aangan/web
