@@ -2,20 +2,27 @@
 FROM node:22-alpine AS base
 RUN corepack enable
 WORKDIR /repo
-
-FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/api/package.json apps/api/
+
+# Compile TypeScript with all dependencies.
+FROM base AS build
 RUN pnpm install --frozen-lockfile --filter @aangan/api
 COPY apps/api apps/api
-RUN pnpm --filter @aangan/api build \
-  && pnpm --filter @aangan/api deploy --legacy --prod /out \
-  && cp -r apps/api/dist /out/dist
+RUN pnpm --filter @aangan/api build
+
+# Only production dependencies, exactly as in the lockfile.
+FROM base AS deps
+RUN pnpm install --frozen-lockfile --prod --filter @aangan/api
 
 FROM node:22-alpine AS run
 ENV NODE_ENV=production PORT=4000
-WORKDIR /app
-COPY --from=build --chown=node:node /out ./
+WORKDIR /repo
+COPY --from=deps --chown=node:node /repo/node_modules ./node_modules
+COPY --from=deps --chown=node:node /repo/apps/api/node_modules ./apps/api/node_modules
+COPY --chown=node:node apps/api/package.json ./apps/api/
+COPY --from=build --chown=node:node /repo/apps/api/dist ./apps/api/dist
+WORKDIR /repo/apps/api
 # Never run as root inside the container (V5-24).
 USER node
 EXPOSE 4000
