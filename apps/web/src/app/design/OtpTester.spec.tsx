@@ -2,7 +2,8 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MESSAGES } from '../../i18n/messages';
 import { renderWithPrefs } from '../../test-utils';
-import { OtpTester, otpErrorText } from './OtpTester';
+import { otpErrorText } from '../../lib/otp-errors';
+import { OtpTester } from './OtpTester';
 
 const fail = (status: number, error: object) => ({ ok: false as const, status, error });
 

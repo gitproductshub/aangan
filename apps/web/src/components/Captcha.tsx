@@ -47,8 +47,18 @@ function loadScript(src: string): Promise<void> {
 /**
  * Shows the provider's widget and reports the token: a string = solved ("" when Super Admin has switched captcha
  * off), null = not solved yet / expired. Change `resetKey` to ask for a fresh check (a token works only once).
+ * `quiet`: on locked screens (login) the Turnstile box appears only when Cloudflare needs the person to tap it,
+ * and no "loading" line is shown, so the locked layout stays the same.
  */
-export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | null) => void; resetKey?: number }) {
+export function Captcha({
+  onToken,
+  resetKey = 0,
+  quiet = false,
+}: {
+  onToken: (token: string | null) => void;
+  resetKey?: number;
+  quiet?: boolean;
+}) {
   const { locale, shownTheme, messages } = usePreferences();
   const box = useRef<HTMLDivElement>(null);
   const report = useRef(onToken);
@@ -82,7 +92,7 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
         widget = { api: widgetApi, id: widgetApi.render(box.current, { ...options, ...extra }) };
         setState('ready');
       };
-      if (provider === 'turnstile') render(window.turnstile, { size: 'flexible', language: 'auto' });
+      if (provider === 'turnstile') render(window.turnstile, { size: 'flexible', language: 'auto', ...(quiet ? { appearance: 'interaction-only' } : {}) });
       else window.grecaptcha?.ready(() => render(window.grecaptcha, {}));
     })().catch(() => !cancelled && setState('error'));
 
@@ -95,12 +105,12 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
       }
       if (box.current) box.current.innerHTML = '';
     };
-  }, [locale, shownTheme, resetKey]);
+  }, [locale, shownTheme, resetKey, quiet]);
 
   return (
     <div>
       <div ref={box} />
-      {state === 'loading' ? (
+      {state === 'loading' && !quiet ? (
         <p role="status" style={{ margin: 0, fontSize: 'var(--text-12-5)', color: 'var(--muted)' }}>
           {messages.otp.captchaLoading}
         </p>
