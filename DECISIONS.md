@@ -22,6 +22,9 @@ Format: date, decision, who approved.
 - 2026-12-15 Demo expired: login -> plan + payment screen, data kept (V5 point 22). Owner.
 - 2026-12-15 Device lock: 1 phone + 1 computer for business roles, auto logout old device, 2FA ON/OFF per role by Super Admin, always ON for admin/staff (V5 point 23). Owner.
 - 2026-12-15 Advance security table, applied in every phase (V5 point 24). Owner.
+- 2026-12-15 Owner's way of working (CLAUDE.md section 12): Claude Code self-checks each phase against PDF +
+  DECISIONS.md; only one-line business questions; model change asked only when really needed; end of phase = test
+  link + 3-5 steps, next phase after "OK"; Claude Code does branch + merge to main itself; stop only for accounts/keys. Owner.
 - 2026-12-15 Super Admin Payment Settings screen approved: design-reference/SuperAdmin-Payment-Settings.html. Owner.
 
 ## Not now (Phase 2 / later, do not build)
