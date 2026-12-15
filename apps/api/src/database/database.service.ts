@@ -40,10 +40,13 @@ export class DatabaseService implements OnModuleDestroy {
     });
   }
 
-  /** Readiness check: can we reach the database at all? */
+  /**
+   * Readiness check: can we reach the database AND work as aangan_app (the role every request uses)?
+   * A plain "SELECT 1" passed on staging while every real request failed (15 Dec), so check the real path.
+   */
   async ping(): Promise<boolean> {
     try {
-      await this.client.$queryRaw`SELECT 1`;
+      await this.run({ kind: 'system', reason: 'readiness check' }, (db) => db.$queryRaw`SELECT 1`);
       return true;
     } catch {
       return false;

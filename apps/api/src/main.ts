@@ -1,10 +1,31 @@
 import 'reflect-metadata';
+import { Logger } from '@nestjs/common';
 import { createApp } from './bootstrap.js';
-import { loadConfig } from './config.js';
+import { type AppConfig, loadConfig } from './config.js';
+import { checkStartupOf } from './startup/startup-checks.js';
+
+const logger = new Logger('Startup');
+
+/** Stops the start with a clear list of settings to fix (names only, never values). The deploy then fails. */
+function stop(problems: string[]): never {
+  logger.error(`STARTUP CHECK FAILED. Fix these in the hosting Environment Variables:\n- ${problems.join('\n- ')}`);
+  process.exit(1);
+}
 
 async function main(): Promise<void> {
-  const config = loadConfig(process.env);
+  let config: AppConfig;
+  try {
+    config = loadConfig(process.env);
+  } catch (error) {
+    stop([(error as Error).message]);
+  }
   const app = await createApp(config);
+  const report = await checkStartupOf(app);
+  for (const warning of report.warnings) logger.warn(`Startup warning: ${warning}`);
+  if (report.failures.length > 0) {
+    await app.close();
+    stop(report.failures);
+  }
   await app.listen(config.port, '0.0.0.0');
 }
 

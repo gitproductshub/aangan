@@ -59,6 +59,11 @@ export class CaptchaService {
     return adapter.verify(token, ip);
   }
 
+  /** Every configured captcha adapter, for the startup key check. */
+  configuredAdapters(): readonly CaptchaAdapter[] {
+    return this.adapters;
+  }
+
   /** Super Admin switch with 2FA confirm and change log (audit_logs, append-only). */
   async changeProvider(by: SuperAdminChange, next: CaptchaProviderId): Promise<void> {
     await this.setting.change(by, next, this.available(), await this.provider());

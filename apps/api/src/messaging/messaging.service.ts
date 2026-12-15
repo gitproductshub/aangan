@@ -65,6 +65,11 @@ export class MessagingService {
     await adapter.send(otpEmail(to, code, locale));
   }
 
+  /** Every configured email adapter, for the startup key check. */
+  emailAdapters(): readonly EmailAdapter[] {
+    return this.email;
+  }
+
   /** Super Admin switch with 2FA confirm and change log (audit_logs, append-only). */
   async changeEmailProvider(by: SuperAdminChange, next: EmailProviderId): Promise<void> {
     await this.emailSetting.change(by, next, this.emailProviders(), await this.emailProvider());

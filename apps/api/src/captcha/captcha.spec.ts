@@ -35,6 +35,17 @@ describe('captcha adapters', () => {
     expect(fetch.mock.calls[0]?.[0]).toBe('https://www.google.com/recaptcha/api/siteverify');
   });
 
+  it('startup key check: only "invalid secret" means a wrong key', async () => {
+    answer({ success: false, 'error-codes': ['invalid-input-secret'] });
+    expect(await new TurnstileAdapter(keys).checkKeys()).toBe('wrong-keys');
+    vi.restoreAllMocks();
+    answer({ success: false, 'error-codes': ['invalid-input-response'] });
+    expect(await new RecaptchaAdapter(keys).checkKeys()).toBe('ok');
+    vi.restoreAllMocks();
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('network'));
+    expect(await new TurnstileAdapter(keys).checkKeys()).toBe('unreachable');
+  });
+
   it('provider down = "unavailable" (never silently let a bot through)', async () => {
     answer({}, 500);
     await expect(new TurnstileAdapter(keys).verify('t', undefined)).rejects.toBeInstanceOf(CaptchaUnavailableError);
@@ -45,7 +56,12 @@ describe('captcha adapters', () => {
 
 describe('CaptchaService (switch with 2FA + change log)', () => {
   const database = new DatabaseService(testConfig());
-  const fake = (id: 'turnstile' | 'recaptcha', ok: boolean): CaptchaAdapter => ({ id, siteKey: `${id}-site`, verify: async () => ok });
+  const fake = (id: 'turnstile' | 'recaptcha', ok: boolean): CaptchaAdapter => ({
+    id,
+    siteKey: `${id}-site`,
+    verify: async () => ok,
+    checkKeys: async () => 'ok',
+  });
   const admin = () => ({ userId: randomUUID(), twoFactorVerifiedAt: new Date() });
 
   afterAll(async () => {

@@ -71,12 +71,15 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     throw new Error('PORT must be a valid port number');
   }
 
+  // Staging / live must have every required setting; one error lists all missing names (never a value).
+  if (environment !== 'development') requireForDeploy(env);
+
   const corsOrigins = (env.CORS_ORIGINS ?? '')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
   for (const origin of corsOrigins) {
-    const url = new URL(origin);
+    const url = parseUrl(origin, 'CORS_ORIGINS');
     if (environment !== 'development' && url.protocol !== 'https:') {
       throw new Error('CORS_ORIGINS must use https outside development');
     }
@@ -94,7 +97,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
 
   const databaseUrl = env.DATABASE_URL;
   if (!databaseUrl) throw new Error('DATABASE_URL is required');
-  const protocol = new URL(databaseUrl).protocol;
+  const protocol = parseUrl(databaseUrl, 'DATABASE_URL').protocol;
   if (protocol !== 'postgresql:' && protocol !== 'postgres:') {
     throw new Error('DATABASE_URL must be a postgresql:// URL');
   }
@@ -131,6 +134,32 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
       recaptcha: loadKeys(env, 'RECAPTCHA'),
     },
   };
+}
+
+/**
+ * Settings staging / live cannot run without (owner rule 15 Dec: missing = the deploy fails with the names).
+ * Email: Brevo or the own domain server, at least one complete set. Captcha: Turnstile (V5-25, ON now).
+ */
+function requireForDeploy(env: NodeJS.ProcessEnv): void {
+  const has = (names: readonly string[]) => names.every((n) => env[n]);
+  const missing = ['DATABASE_URL', 'HASH_SECRET', 'TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'].filter((n) => !env[n]);
+  const brevo = ['BREVO_SMTP_LOGIN', 'BREVO_SMTP_KEY', 'BREVO_FROM'];
+  const ownSmtp = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_FROM'];
+  if (!has(brevo) && !has(ownSmtp)) {
+    // Point at the set that was started; with neither started, at Brevo (staging).
+    const started = ownSmtp.some((n) => env[n]) ? ownSmtp : brevo;
+    missing.push(...started.filter((n) => !env[n]));
+  }
+  if (missing.length > 0) throw new Error(`Missing settings: ${missing.join(', ')}`);
+}
+
+/** URL check whose error names the setting but never shows its value (a database URL holds a password). */
+function parseUrl(value: string, name: string): URL {
+  try {
+    return new URL(value);
+  } catch {
+    throw new Error(`${name} is not a valid URL`);
+  }
 }
 
 function loadSmtp(env: NodeJS.ProcessEnv, environment: AppEnvironment): SmtpConfig | null {

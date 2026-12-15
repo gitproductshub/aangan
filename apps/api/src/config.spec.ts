@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from './config.js';
 
 const DB = { DATABASE_URL: 'postgresql://u:p@db.example.com:5432/aangan' };
+/** Everything staging / live must have (owner rule 15 Dec: checked at start). Test-only values. */
+const DEPLOY = {
+  ...DB,
+  HASH_SECRET: 'x'.repeat(40),
+  TURNSTILE_SITE_KEY: 'site',
+  TURNSTILE_SECRET_KEY: 'secret',
+  BREVO_SMTP_LOGIN: 'login@smtp-brevo.com',
+  BREVO_SMTP_KEY: 'test-smtp-key',
+  BREVO_FROM: 'Aangan <no-reply@example.com>',
+};
 
 describe('loadConfig', () => {
   it('uses safe defaults for development', () => {
@@ -20,9 +30,36 @@ describe('loadConfig', () => {
   });
 
   it('needs a real HASH_SECRET outside development', () => {
-    expect(() => loadConfig({ ...DB, APP_ENV: 'staging' })).toThrow('HASH_SECRET');
-    expect(() => loadConfig({ ...DB, APP_ENV: 'staging', HASH_SECRET: 'short' })).toThrow('HASH_SECRET');
-    expect(loadConfig({ ...DB, APP_ENV: 'staging', HASH_SECRET: 'x'.repeat(40) }).hashSecret).toBe('x'.repeat(40));
+    expect(() => loadConfig({ ...DEPLOY, APP_ENV: 'staging', HASH_SECRET: '' })).toThrow('HASH_SECRET');
+    expect(() => loadConfig({ ...DEPLOY, APP_ENV: 'staging', HASH_SECRET: 'short' })).toThrow('HASH_SECRET');
+    expect(loadConfig({ ...DEPLOY, APP_ENV: 'staging' }).hashSecret).toBe('x'.repeat(40));
+  });
+
+  it('staging / live: lists every missing setting by name, never a value', () => {
+    const run = (env: NodeJS.ProcessEnv) => {
+      try {
+        loadConfig(env);
+        return 'started';
+      } catch (e) {
+        return (e as Error).message;
+      }
+    };
+    expect(run({ DATABASE_URL: DB.DATABASE_URL, APP_ENV: 'staging' })).toBe(
+      'Missing settings: HASH_SECRET, TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY, BREVO_SMTP_LOGIN, BREVO_SMTP_KEY, BREVO_FROM',
+    );
+    expect(run({ ...DEPLOY, APP_ENV: 'production', BREVO_SMTP_KEY: '' })).toBe('Missing settings: BREVO_SMTP_KEY');
+    // The own domain server instead of Brevo (live) is enough; a half own-server set names its missing parts.
+    const own = { SMTP_HOST: 'mail.example.com', SMTP_PORT: '587', SMTP_USER: 'u', SMTP_PASSWORD: 'p', SMTP_FROM: 'a@example.com' };
+    const noBrevo = { ...DEPLOY, BREVO_SMTP_LOGIN: '', BREVO_SMTP_KEY: '', BREVO_FROM: '' };
+    expect(run({ ...noBrevo, ...own, APP_ENV: 'production' })).toBe('started');
+    expect(run({ ...noBrevo, SMTP_HOST: 'mail.example.com', APP_ENV: 'production' })).toBe(
+      'Missing settings: SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM',
+    );
+    // A broken database URL is named, but its password never appears.
+    const bad = run({ ...DEPLOY, APP_ENV: 'staging', DATABASE_URL: 'postgresql://u:SECRET-PW@[bad' });
+    expect(bad).toBe('DATABASE_URL is not a valid URL');
+    expect(bad).not.toContain('SECRET-PW');
+    expect(run({ ...DEPLOY, APP_ENV: 'staging', BREVO_SMTP_KEY: 'SECRET-KEY', BREVO_FROM: 'x' })).not.toContain('SECRET-KEY');
   });
 
   it('reads the SMTP server (TLS from the port) and refuses half a setup', () => {
@@ -37,7 +74,7 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...DB, ...smtp, SMTP_TLS: 'maybe' })).toThrow('SMTP_TLS');
     expect(() => loadConfig({ ...DB, SMTP_HOST: 'mail.example.com' })).toThrow('SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM');
     expect(() => loadConfig({ ...DB, ...smtp, SMTP_FROM: 'Aangan' })).toThrow('SMTP_FROM');
-    expect(() => loadConfig({ ...DB, ...smtp, SMTP_TLS: 'off', APP_ENV: 'staging', HASH_SECRET: 'x'.repeat(40) })).toThrow('SMTP_TLS');
+    expect(() => loadConfig({ ...DEPLOY, ...smtp, SMTP_TLS: 'off', APP_ENV: 'staging' })).toThrow('SMTP_TLS');
   });
 
   it('reads Brevo (login + SMTP key + sender; port 2525 because Render free blocks 587 / 465)', () => {
@@ -62,8 +99,8 @@ describe('loadConfig', () => {
   });
 
   it('turns API docs off in production unless switched on', () => {
-    expect(loadConfig({ ...DB, APP_ENV: 'production', HASH_SECRET: 'x'.repeat(40) }).apiDocs).toBe(false);
-    expect(loadConfig({ ...DB, APP_ENV: 'production', API_DOCS: 'true', HASH_SECRET: 'x'.repeat(40) }).apiDocs).toBe(true);
+    expect(loadConfig({ ...DEPLOY, APP_ENV: 'production' }).apiDocs).toBe(false);
+    expect(loadConfig({ ...DEPLOY, APP_ENV: 'production', API_DOCS: 'true' }).apiDocs).toBe(true);
   });
 
   it('reads the version from the hosting commit', () => {
@@ -84,7 +121,7 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...DB, PORT: 'abc' })).toThrow('PORT');
     expect(() => loadConfig({ ...DB, CORS_ORIGINS: 'not a url' })).toThrow();
     expect(() =>
-      loadConfig({ ...DB, APP_ENV: 'staging', CORS_ORIGINS: 'http://example.com' }),
+      loadConfig({ ...DEPLOY, APP_ENV: 'staging', CORS_ORIGINS: 'http://example.com' }),
     ).toThrow('https');
     expect(() => loadConfig({ ...DB, TRUST_PROXY_HOPS: '9' })).toThrow('TRUST_PROXY_HOPS');
   });
@@ -97,7 +134,7 @@ describe('loadConfig', () => {
 
   it('allows an unencrypted database connection only in development', () => {
     expect(loadConfig({ ...DB, DATABASE_SSL: 'off' }).database.ssl).toBe('off');
-    expect(() => loadConfig({ ...DB, DATABASE_SSL: 'off', APP_ENV: 'staging' })).toThrow(
+    expect(() => loadConfig({ ...DEPLOY, DATABASE_SSL: 'off', APP_ENV: 'staging' })).toThrow(
       'only allowed in development',
     );
     expect(() => loadConfig({ ...DB, DATABASE_SSL: 'maybe' })).toThrow('verify or off');

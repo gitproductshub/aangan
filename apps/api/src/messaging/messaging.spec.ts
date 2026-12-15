@@ -1,10 +1,13 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
+import type { AddressInfo } from 'node:net';
+import { SMTPServer } from 'smtp-server';
 import { afterAll, describe, expect, it } from 'vitest';
 import { DatabaseService } from '../database/database.service.js';
 import { testConfig } from '../../test/test-config.js';
 import { ChannelNotConnectedError, MessagingService } from './messaging.service.js';
 import type { EmailAdapter, EmailProviderId } from './messaging.types.js';
+import { SmtpEmailAdapter } from './smtp.adapter.js';
 import { otpEmail } from './templates.js';
 
 describe('OTP email', () => {
@@ -21,7 +24,11 @@ describe('OTP email', () => {
 describe('MessagingService (email provider switch with 2FA + change log)', () => {
   const database = new DatabaseService(testConfig());
   const sent: string[] = [];
-  const fake = (id: EmailProviderId): EmailAdapter => ({ id, send: async (m) => void sent.push(`${id}:${m.subject}`) });
+  const fake = (id: EmailProviderId): EmailAdapter => ({
+    id,
+    send: async (m) => void sent.push(`${id}:${m.subject}`),
+    checkKeys: async () => 'ok',
+  });
   const admin = () => ({ userId: randomUUID(), twoFactorVerifiedAt: new Date() });
   const both = () => new MessagingService(database, [fake('smtp'), fake('brevo')], []);
 
@@ -88,5 +95,26 @@ describe('MessagingService (email provider switch with 2FA + change log)', () =>
         }),
       ),
     ).rejects.toThrow();
+  });
+});
+
+describe('SMTP startup key check (logs in, sends nothing)', () => {
+  it('right password = ok, wrong password = wrong-keys, no server = unreachable', async () => {
+    const server = new SMTPServer({
+      disabledCommands: ['STARTTLS'],
+      allowInsecureAuth: true,
+      onAuth: (auth, _s, cb) => (auth.password === 'right' ? cb(null, { user: 'otp' }) : cb(new Error('535 no'))),
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = (server.server.address() as AddressInfo).port;
+    const adapter = (password: string, p = port) =>
+      new SmtpEmailAdapter('brevo', { host: '127.0.0.1', port: p, user: 'otp', password, from: 'a@example.com', tls: 'off' });
+    try {
+      expect(await adapter('right').checkKeys()).toBe('ok');
+      expect(await adapter('wrong').checkKeys()).toBe('wrong-keys');
+      expect(await adapter('right', 1).checkKeys()).toBe('unreachable');
+    } finally {
+      await new Promise<void>((resolve) => server.close(resolve));
+    }
   });
 });

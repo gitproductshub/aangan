@@ -70,6 +70,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   (login, registration, inquiry); Google reCAPTCHA adapter built and kept OFF as backup. Super Admin > Master Control >
   Security > "Captcha provider" (Turnstile / Google reCAPTCHA / Off) with 2FA confirm + change log, built only from
   locked components. Keys only in Environment Variables. A new provider later = only a new adapter.
+- Startup check (owner rule 15 Dec): the server checks every required Environment Variable on start (missing, and
+  wrong where the provider can tell); missing / wrong = the deploy fails and the log names the setting, never its value.
 - Demo abuse (V5 point 21): phone number, device fingerprint, Gmail normalisation, business identity, flag to Super Admin.
 - Auto-update (V5 point 19): PWA updates silently, never ask users to reinstall or clear cache; min-version check;
   zero-downtime deploy with one-click rollback.

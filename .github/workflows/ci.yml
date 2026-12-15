@@ -86,6 +86,10 @@ jobs:
           DATABASE_URL=postgresql://supa_owner:ci-only-password@localhost:5433/supa_like pnpm --filter @aangan/api db:migrate
           grants=$(psql -h localhost -p 5433 -U postgres -d supa_like -tAc "SELECT count(*) FROM information_schema.role_table_grants WHERE grantee IN ('anon','authenticated') AND table_schema='public'")
           test "$grants" = "0" || { echo "Supabase public API still has access to $grants table grants"; exit 1; }
+          # The connection user must be able to work as aangan_app (every request does). On PostgreSQL 16+ a
+          # non-superuser owner is not allowed to by default; this broke staging on 15 Dec.
+          psql "postgresql://supa_owner:ci-only-password@localhost:5433/supa_like" -v ON_ERROR_STOP=1 \
+            -c "BEGIN; SET LOCAL ROLE aangan_app; SELECT set_config('app.system', 'on', true); SELECT count(*) FROM platform_settings; COMMIT;"
       - run: pnpm test
 
   build:
