@@ -305,8 +305,8 @@ Format: date, decision, who approved.
   Vercel + Render the IP the API sees can differ from the one that solved the box (mobile data, IPv4 / IPv6), and a
   mismatch must never block a real person. The token stays single-use and short-lived. When the provider refuses a
   token, its error codes (never the token) are logged and returned as `reasons` with CAPTCHA_FAILED.
-- 2026-12-16 E2E captcha: the test database uses Turnstile with Cloudflare's public testing keys (site
-  1x00000000000000000000AA, secret 1x0000000000000000000000000000000AA: always pass, documented by Cloudflare), so the
+- 2026-12-16 E2E captcha: the test database uses Turnstile with Cloudflare's public testing keys ("always
+  passes" pair from developers.cloudflare.com/turnstile/troubleshooting/testing, set in e2e/playwright.config.ts), so the
   real widget, the real token and the real server check run in every E2E; real keys only on staging / live.
   Locally, Node needs NODE_USE_ENV_PROXY=1 behind a proxy; CI has direct internet.
 - 2026-12-16 Staging check: `e2e/staging.config.ts` + `e2e/staging/staging.spec.ts` (phone 360 + desktop): health +
