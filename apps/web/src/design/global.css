@@ -39,6 +39,18 @@ textarea::placeholder {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+/* Input fields (owner rule 15 Dec, CHANGES.md): the ONE place for input focus, for every panel and the website.
+   The element with data-field is the field's visible rounded shape (FieldBox, TextField, or the input itself).
+   On focus (tap, click or Tab) that whole shape gets the brand border; the browser's square outline on the inner
+   input is switched off, so focus never disappears and never shows a square inside the field. */
+[data-field]:focus-within {
+  border-color: var(--fieldFocusLine);
+  box-shadow: var(--fieldFocusRing);
+}
+[data-field]:is(input, textarea, select):focus,
+[data-field] :is(input, textarea, select):focus {
+  outline: none;
+}
 .visually-hidden {
   position: absolute !important;
   width: 1px;

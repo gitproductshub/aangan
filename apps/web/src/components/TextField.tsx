@@ -31,6 +31,7 @@ export function TextField({ label, help, error, prefix, id, className, ...rest }
         ) : null}
         <input
           id={inputId}
+          data-field
           className={styles.input}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}

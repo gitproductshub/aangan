@@ -39,10 +39,6 @@
   color: var(--ink);
   outline: none;
 }
-.input:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
 .input[aria-invalid='true'] {
   border-color: var(--badLine);
 }

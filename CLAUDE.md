@@ -42,6 +42,9 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   design, fix every difference. Put the screenshots in the Testing PDF.
 - Never change the UI of a finished screen unless the owner asks. Change only what he asks, nothing extra.
 - All text in language files (en / hi / gu). Light and dark theme.
+- Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or
+  `data-field`, so on focus (tap, click, Tab) the whole rounded outer border turns --brand, never an inner square;
+  the style lives only in design tokens + global.css (test `design/field-focus.spec.ts` enforces it).
 
 ## 4. Tech stack (final, PDF point 12)
 - Frontend (website + 7 panels, PWA): Next.js + TypeScript, on Vercel.

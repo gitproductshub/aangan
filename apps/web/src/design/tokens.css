@@ -146,6 +146,10 @@
   --verifiedInk: #00838f;
   --shadowBrand: 0 8px 18px rgba(6, 182, 212, 0.3);
   --focus: #00bcd4;
+  /* Input focus (owner rule 15 Dec, CHANGES.md): the field's own rounded border turns brand colour, a little thicker
+     (ring inside the shape, no layout shift). Same for mouse, touch and keyboard. Used only by global.css [data-field]. */
+  --fieldFocusLine: var(--brand);
+  --fieldFocusRing: 0 0 0 1px var(--brand);
 
   /* Fonts (self-hosted by next/font; the --font-* names are set in app/fonts.ts) */
   --font: var(--font-jakarta), var(--font-deva), var(--font-guj), sans-serif;

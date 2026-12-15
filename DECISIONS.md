@@ -60,6 +60,10 @@ Format: date, decision, who approved.
   change log; the new rule applies from the next login / refresh. Device lock (V5-23) stays as before. Built in
   Phase 1.5: backend setting now, the Super Admin screen after Super Admin login + 2FA (like Captcha). Owner.
 
+- 2026-12-15 Owner rule (UI): input focus style. Focus (tap, click or Tab) highlights the whole rounded outer border of
+  the field in brand colour (--brand); no inner square / browser outline on the inner input; keyboard users always see
+  it; one place in tokens / components, every input on every panel and the website uses it.
+
 ## Not now (Phase 2 / later, do not build)
 - WhatsApp-bot property listing.
 - Connecting MSG91 or any SMS/WhatsApp OTP provider (only the adapter architecture now).
@@ -245,5 +249,14 @@ Format: date, decision, who approved.
   browser (not from the website server), so a sliding "Remember me" cookie is renewed in the browser too.
 - 2026-12-15 E2E login tests read the real email code: Playwright starts a local test mail catcher and the API in E2E
   sends to it; captcha is switched off only in the E2E test database. Nothing in the product is faked.
+
+- 2026-12-15 Input focus style lives in one place: tokens `--fieldFocusLine` (= --brand) and `--fieldFocusRing`
+  (1px brand ring, so the line looks 2px thick without moving the layout), and one rule in `design/global.css`:
+  `[data-field]:focus-within` paints the border, and the inner input / textarea / select gets `outline: none`. A
+  field is marked by `TextField` (already has it), the new `FieldBox` wrapper (for boxes like the locked email box
+  with an icon), or `data-field` on a bare input. Reason: CSS `:focus-within` works for mouse, touch and keyboard
+  alike, so focus can never vanish, and the locked screens keep their own shapes. The unit test
+  `design/field-focus.spec.ts` scans every screen file and fails if an input is built without it, so future
+  inputs cannot miss the rule. The global `:focus-visible` outline stays for buttons and links.
 
 ## Suggestions (not approved, do not build)
