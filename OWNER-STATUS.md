@@ -24,8 +24,8 @@ Aakhri update: 15 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Aapke login test me jo galtiyan mili (Send OTP par 400, "Create account" par 404, favicon) woh theek ho rahi hain.
-Ab har baar "ho gaya" se pehle test website par asli browser se poora test hota hai. Uske baad: Google se login.
+Aapke login test me jo galtiyan mili (Send OTP par 400, "Create account" par 404, favicon) theek ho gayi, test
+website par chalu hain. Aapke dobara test ka intezaar hai. Uske baad: Google se login.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -45,7 +45,7 @@ Ab har baar "ho gaya" se pehle test website par asli browser se poora test hota 
 5. Device lock + 2FA (Super Admin aur staff ke liye) + aapka Super Admin account
 
 ## Aapko kya karna hai
-1. Login screen test karke "OK" likho (link: https://aangan-snowy.vercel.app/login , steps Testing PDF 1.5b me).
+1. Login dobara test karke "OK" likho (link: https://aangan-snowy.vercel.app/login , steps Testing PDF 1.5c me).
 2. GitHub par purani 4 branches delete karo: repo > "main" button > "View all branches" > in 4 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
@@ -58,3 +58,4 @@ Ab har baar "ho gaya" se pehle test website par asli browser se poora test hota 
 - [Phase 1.5: Login + Remember me](testing/Testing-Guide-2026-12-15-phase-1.5.pdf)
 - [Phase 1.5a: Input focus style](testing/Testing-Guide-2026-12-15-phase-1.5a-focus.pdf)
 - [Phase 1.5b: Login screen sudhar + Login method](testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf)
+- [Phase 1.5c: Login test ke fail theek](testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf)

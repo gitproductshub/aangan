@@ -87,9 +87,10 @@ test('login: every button works; security check box shows', async ({ page, baseU
   expect(w.errors).toEqual([]);
 });
 
-test('screenshots for the Testing PDF (Light and Dark)', async ({ page }, info) => {
+test('screenshots for the Testing PDF (Light and Dark)', async ({ page, context, baseURL }, info) => {
   for (const theme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme: theme });
+    // Light is the default theme (Common p4); the chosen theme lives in the aangan_theme cookie.
+    await context.addCookies([{ name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
     await page.goto('/login');
     await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => undefined);
     await page.waitForTimeout(3000);
