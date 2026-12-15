@@ -49,6 +49,8 @@ Format: date, decision, who approved.
   Login aur OTP > "Email provider", with 2FA confirm + change log; keys only in Environment Variables. Live (Hostinger):
   email goes from the own domain (no-reply@...) with SPF / DKIM / DMARC; the steps are given in Part 12. This replaces
   the "owner's own SMTP server on staging" line above (the own-server adapter stays, for live). Owner.
+- 2026-12-15 CI on two databases (owner rule, CHANGES.md): every PR runs migrations and all database tests on plain
+  PostgreSQL AND on a Supabase-like database (roles + row-level security); both must pass (CLAUDE.md section 15). Owner.
 - 2026-12-15 Startup check (owner rule, CHANGES.md): on server start every required Environment Variable is checked;
   missing or wrong = the deploy fails and the log names the setting (never its value). Owner.
 
@@ -183,8 +185,11 @@ Format: date, decision, who approved.
 - 2026-12-15 Staging 500 fix: on PostgreSQL 16+ a non-superuser that creates a role (Supabase "postgres") is its admin
   but may not SET ROLE into it; the security_rls check ("MEMBER") counted admin membership as enough. Migration
   `20261215120000_app_role_set_option` grants the SET option (INHERIT stays off). The readiness check
-  (`/health/ready`) now runs a query as aangan_app instead of a bare "SELECT 1", and CI's Supabase-like job runs
-  SET ROLE aangan_app as the non-superuser owner, so this cannot pass unnoticed again.
+  (`/health/ready`) now runs a query as aangan_app instead of a bare "SELECT 1". CI job "Database tests
+  (Supabase-like PostgreSQL)" (parallel to the plain one, so CI stays fast): postgres:17, app user `supa_owner`
+  (non-superuser, CREATEROLE, BYPASSRLS like Supabase's "postgres"), roles anon / authenticated / service_role;
+  migrations as that user, no anon grants, SET ROLE aangan_app works, then all API + database tests. Checked: with
+  the SET option removed, 9 of these tests fail, so the 15 Dec bug would have been caught.
 - 2026-12-15 Startup check (owner rule 15 Dec), `apps/api/src/main.ts` + `src/startup`: (1) staging / live need
   DATABASE_URL, HASH_SECRET, TURNSTILE_SITE_KEY + TURNSTILE_SECRET_KEY and one full email set (Brevo, or the own
   server's SMTP_*); all missing names in one message. (2) Database reachable and usable as aangan_app. (3) Every key
