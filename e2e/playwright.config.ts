@@ -13,6 +13,7 @@ const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
  */
 export default defineConfig({
   testDir: './tests',
+  globalSetup: './global-setup.ts',
   timeout: 30_000,
   retries: CI ? 1 : 0,
   forbidOnly: CI,
@@ -37,6 +38,13 @@ export default defineConfig({
         PORT: '4000',
         DATABASE_URL: process.env.DATABASE_URL ?? '',
         DATABASE_SSL: process.env.DATABASE_SSL ?? 'off',
+        // Emails go to the local test mail catcher (global-setup.ts), never to a real inbox.
+        SMTP_HOST: '127.0.0.1',
+        SMTP_PORT: '2526',
+        SMTP_USER: 'e2e',
+        SMTP_PASSWORD: 'e2e-only',
+        SMTP_FROM: 'Aangan <no-reply@example.com>',
+        SMTP_TLS: 'off',
       },
       reuseExistingServer: !CI,
       timeout: 60_000,
