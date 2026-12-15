@@ -28,6 +28,10 @@ Format: date, decision, who approved.
 - 2026-12-15 CI rules (CLAUDE.md section 13): fast checks under 8 min, PR E2E only @pr flows (phone + desktop), full
   E2E nightly / before release (non-blocking), no Android emulator, 15 min job timeout, docs-only changes skip tests,
   flaky = 1 retry then quarantine + note here, delete branch after merge, one work branch at a time. Owner.
+- 2026-12-15 No paid plans/features until Part 12, no cost questions before then; free alternatives chosen by
+  Claude Code. Merge to main only with all CI checks green. Dependabot: only Node LTS, weekly, one grouped PR,
+  majors and non-LTS ignored, handled by Claude Code. New-chat rule with fixed message (CLAUDE.md section 14). Owner.
+- 2026-12-15 GitHub Pro: not now (owner). Branch protection stays replaced by the PR + green-CI rule.
 - 2026-12-15 Super Admin Payment Settings screen approved: design-reference/SuperAdmin-Payment-Settings.html. Owner.
 
 ## Not now (Phase 2 / later, do not build)

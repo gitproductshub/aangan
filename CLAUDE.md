@@ -163,3 +163,21 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
    renamed `*.quarantine.spec.ts`), write it in DECISIONS.md with date and reason, keep working. Quarantined tests
    still run nightly; fix them soon. Never quarantine a test that fails because the product is broken: fix the bug.
 7. After a phase's branch is merged into main, delete that branch. Only one work branch at a time.
+
+## 14. Kharcha, merge, Dependabot aur nayi chat (owner rule, 15 Dec 2026; follow in EVERY chat)
+1. No paid plan or paid feature (GitHub Pro etc.) until Part 12 (launch prep), and do not even ask the owner about
+   such costs before then. If the free plan lacks something, pick a free alternative yourself and only write it in
+   DECISIONS.md.
+2. Merge into `main` only when ALL CI checks of that PR are green. Never merge with a red or still-running check.
+3. Dependabot: only Node LTS. Weekly, all updates in one grouped PR, major and non-LTS updates ignored
+   (`.github/dependabot.yml`). Claude Code handles Dependabot PRs itself (merge only after green CI; the
+   `dependabot-merge.yml` workflow does this automatically). Tell the owner only if there is a problem.
+4. Ask the owner only business questions, or when a free account or key has to be made (with full steps).
+5. New chat: when a Part is finished, or the chat is so long that old messages are being compacted, or you are
+   getting slow. NEVER in the middle of a phase, always after a phase ends. Before telling the owner: update
+   PROGRESS.md, CHANGES.md and DECISIONS.md, commit everything, merge to main after green CI, so the new chat finds
+   everything in the files. Then stop and write exactly:
+   "Nayi chat ka samay. 1) Bayein taraf '+ New' dabao, repo aangan hi rehne do. 2) Model: <model> + <effort> chuno.
+   3) Yeh message bhejo: <exact message>"
+   The exact message is always:
+   "CLAUDE.md, PROGRESS.md, DECISIONS.md aur CHANGES.md padho. Agla kaam: <phase number aur naam>. Seedha wahin se shuru karo."

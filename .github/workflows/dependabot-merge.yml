@@ -1,0 +1,41 @@
+name: Dependabot merge
+
+# Merges a Dependabot PR only when every other check on it is green (CLAUDE.md section 14).
+on:
+  workflow_run:
+    workflows: [CI, Security]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Merge when all checks are green
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.state=="open" and .user.login=="dependabot[bot]")][0].number // empty')
+          [ -n "$pr" ] || { echo "No open Dependabot PR for $SHA"; exit 0; }
+          # Every check run on this commit must be finished and green (skipped is fine), except this workflow.
+          bad=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+            --jq '[.check_runs[] | select(.name != "merge") | select(.status != "completed" or (.conclusion | IN("success","skipped","neutral") | not))] | length')
+          total=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[] | select(.name != "merge")] | length')
+          echo "PR #$pr: $total checks, $bad not green yet"
+          if [ "$bad" != "0" ] || [ "$total" -lt 8 ]; then
+            echo "Not all checks are green yet; the next finished workflow will try again."
+            exit 0
+          fi
+          gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=squash -f sha="$SHA"
