@@ -1,0 +1,35 @@
+/* Loading skeleton (Common p4). Not in the locked files: built from the same tokens (chip colour, card radius). */
+.box {
+  display: block;
+  background: var(--chip);
+  border-radius: var(--radius-10);
+  position: relative;
+  overflow: hidden;
+}
+.box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+.round {
+  border-radius: 50%;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+}
+.lines {
+  flex-grow: 1;
+  display: grid;
+  gap: var(--space-6);
+}

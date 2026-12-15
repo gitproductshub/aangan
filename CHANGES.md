@@ -2,6 +2,8 @@
 
 Format: date | phase | what changed | commit
 
+2026-12-15 | 1.3 | Design system: tokens file from the locked UI, fonts self-hosted, components (button, icon button, card, form field, table, chip / tag / badge, toast, skeleton, empty screen, pagination, back-to-top, language button + menu, theme button, option chooser, logo), language files en / hi / gu, Light / Dark / Auto, text size; `/design` page; unit + E2E tests; Testing PDF | see git log
+
 2026-12-15 | 1.2 | Database (PostgreSQL + Prisma 7): members, devices, sessions, consents, audit log; row-level security (own rows, Super Admin, system; staff none yet), append-only consents/audit, fixed role; verified TLS; migrations on start; health/ready check; CI on plain PostgreSQL + Supabase-like check; staging live: Vercel + Render + Supabase; Testing PDF | see git log
 
 2026-12-15 | 1.2 | CLAUDE.md section 14 (no paid plans till Part 12, green-CI merge only, Dependabot rules, new-chat rule); Dependabot: weekly single grouped PR, majors/non-LTS ignored, auto-merge after all checks green; closed Node 25 PRs #3, #4 | see git log

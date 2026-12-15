@@ -1,0 +1,22 @@
+/* Aangan logo + name from the locked login header. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  color: var(--ink);
+}
+.mark {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-14);
+  background: var(--deep);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.word {
+  font-size: var(--text-21);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.5px;
+}

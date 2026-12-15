@@ -1,0 +1,24 @@
+/* "Nothing found" box from the locked website (dashed border, centred). */
+.empty {
+  padding: var(--space-32) var(--space-20);
+  text-align: center;
+  border-radius: var(--radius-20);
+  border: 1px dashed var(--line);
+  background: var(--card);
+}
+.title {
+  margin: 0;
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+  color: var(--ink);
+}
+.sub {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.action {
+  margin-top: var(--space-16);
+  display: flex;
+  justify-content: center;
+}

@@ -1,0 +1,26 @@
+/* Back-to-top rail from the locked UI: sticky at the bottom, blurred bar, 46px brand button. */
+.holder {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-rail);
+}
+.rail {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-8) var(--space-16);
+  background: var(--railBg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+}
+.button {
+  width: var(--h-46);
+  height: var(--h-46);
+  border-radius: var(--radius-16);
+  border: 0;
+  background: var(--brand);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,0 +1,25 @@
+/* Round header buttons (theme, notifications) and square back / close buttons from the locked UI. */
+.icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.round {
+  border-radius: 50%;
+}
+.square {
+  border-radius: var(--radius-12);
+}
+.s44 {
+  width: var(--h-44);
+  height: var(--h-44);
+}
+.s40 {
+  width: var(--h-40);
+  height: var(--h-40);
+}

@@ -1,0 +1,245 @@
+/*
+ * Aangan design tokens: the ONE file for colours, fonts, text sizes, spacing, radius and shadows (V4-13).
+ * Every value is copied from the locked UI (design-reference/Panel-UI-LOCKED.dc.html; the website surface from
+ * Website-LOCKED.dc.html). Token names are the same as in those files, so screens can copy their styles 1:1.
+ * A small change (colour, font) is made here only. Do not put colours or sizes directly in components.
+ */
+
+/* ---------- Light (default) ---------- */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --card: #ffffff;
+  --ink: #111a1e;
+  --muted: #5f6f76;
+  --line: #e3eaee;
+  --soft: #e0f7fa;
+  --primary: #00838f;
+  --brand: #00bcd4;
+  --onBrand: #002b36;
+  --onPrimary: #002b36;
+  --accent: #00bcd4;
+  --deep: #00bcd4;
+  --hero: #00bcd4;
+  --heroLine: #00bcd4;
+  --heroInk: #002b36;
+  --heroMuted: #00434b;
+  --heroA: #26c6da;
+  --heroB: #00b0c7;
+  --trendBg: #ffffff;
+  --trendInk: #00838f;
+  --chip: #f3f6f8;
+  --chipInk: #33434a;
+  --nav: #ffffff;
+  --pill: #b2ebf2;
+  --railBg: rgba(255, 255, 255, 0.55);
+  --side: #ffffff;
+  --sideLine: #c3cfd5;
+  --wbg: #f3f6f8;
+  --wline: #d3dce1;
+  --glassLine: rgba(0, 188, 212, 0.6);
+  --good: #0f7a55;
+  --placeholder: #8a9da2;
+  --link: #00838f;
+  --linkHover: #006064;
+  /* Status badges (New / Visit / Talked, ok / warn / bad): [background, text] */
+  --warnBg: #fff1dc;
+  --warnInk: #8a4b00;
+  --infoBg: #e0f7fa;
+  --infoInk: #006064;
+  --okBg: #e6f5ee;
+  --okInk: #0f6b4a;
+  --bad: #b42318;
+  --badLine: #d23b3f;
+  --badSoft: rgba(210, 59, 63, 0.05);
+  /* Form mistake text (not in the locked files; readable on both themes) */
+  --errorInk: #b42318;
+  --badBorder: rgba(210, 59, 63, 0.3);
+  /* Website extras */
+  --mapBg: #eaf4f2;
+  --road: #ffffff;
+}
+
+/* ---------- Dark ---------- */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e1114;
+  --card: #161b1f;
+  --ink: #eef3f5;
+  --muted: #9aa7ad;
+  --line: #262e34;
+  --soft: rgba(0, 188, 212, 0.16);
+  --primary: #4dd0e1;
+  --chip: #1e2429;
+  --chipInk: #c7d1d5;
+  --nav: #12161a;
+  --pill: rgba(0, 188, 212, 0.22);
+  --railBg: rgba(14, 17, 20, 0.55);
+  --side: #12171b;
+  --sideLine: #323c42;
+  --wbg: #0e1114;
+  --wline: #2c353b;
+  --good: #5fd3a2;
+  --link: #4dd0e1;
+  --linkHover: #80deea;
+  --warnBg: #3a2a10;
+  --warnInk: #f5c77e;
+  --infoBg: rgba(0, 188, 212, 0.18);
+  --infoInk: #80deea;
+  --okBg: #123326;
+  --okInk: #7fddb4;
+  --errorInk: #ff8a80;
+  --mapBg: #13221f;
+  --road: #24302d;
+}
+
+/* ---------- Auto: follows the phone / computer setting (same values as Dark above) ---------- */
+@media (prefers-color-scheme: dark) {
+  [data-theme='auto'] {
+    color-scheme: dark;
+    --bg: #0e1114;
+    --card: #161b1f;
+    --ink: #eef3f5;
+    --muted: #9aa7ad;
+    --line: #262e34;
+    --soft: rgba(0, 188, 212, 0.16);
+    --primary: #4dd0e1;
+    --chip: #1e2429;
+    --chipInk: #c7d1d5;
+    --nav: #12161a;
+    --pill: rgba(0, 188, 212, 0.22);
+    --railBg: rgba(14, 17, 20, 0.55);
+    --side: #12171b;
+    --sideLine: #323c42;
+    --wbg: #0e1114;
+    --wline: #2c353b;
+    --good: #5fd3a2;
+    --link: #4dd0e1;
+    --linkHover: #80deea;
+    --warnBg: #3a2a10;
+    --warnInk: #f5c77e;
+    --infoBg: rgba(0, 188, 212, 0.18);
+    --infoInk: #80deea;
+    --okBg: #123326;
+    --okInk: #7fddb4;
+    --errorInk: #ff8a80;
+    --mapBg: #13221f;
+    --road: #24302d;
+  }
+}
+
+/* ---------- Same in both themes ---------- */
+:root {
+  /* Locked final values (the file overrides its first shadow / glass values with these). */
+  --glassBg: var(--card);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadowLg: 0 8px 24px rgba(0, 0, 0, 0.1);
+  --shadowTip: 0 6px 16px rgba(16, 24, 40, 0.1);
+  /* "Verified" label on a photo: same in both themes */
+  --verifiedBg: #ffffff;
+  --verifiedInk: #00838f;
+  --shadowBrand: 0 8px 18px rgba(6, 182, 212, 0.3);
+  --focus: #00bcd4;
+
+  /* Fonts (self-hosted by next/font; the --font-* names are set in app/fonts.ts) */
+  --font: var(--font-jakarta), var(--font-deva), var(--font-guj), sans-serif;
+
+  /* Text sizes in rem, so "font size" (data-text) scales all text. 1rem = 16px at normal size. */
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-12: 0.75rem;
+  --text-12-5: 0.78125rem;
+  --text-13: 0.8125rem;
+  --text-14: 0.875rem;
+  --text-15: 0.9375rem;
+  --text-16: 1rem;
+  --text-17: 1.0625rem;
+  --text-18: 1.125rem;
+  --text-21: 1.3125rem;
+  --text-26: 1.625rem;
+  --weight-regular: 400;
+  --weight-medium: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  --leading-tight: 1.3;
+  --leading: 1.45;
+  --leading-loose: 1.6;
+
+  /* Spacing (px, as in the locked file) */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-22: 22px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-36: 36px;
+
+  /* Radius */
+  --radius-9: 9px;
+  --radius-10: 10px;
+  --radius-11: 11px;
+  --radius-12: 12px;
+  --radius-14: 14px;
+  --radius-16: 16px;
+  --radius-18: 18px;
+  --radius-20: 20px;
+  --radius-22: 22px;
+  --radius-24: 24px;
+  --radius-pill: 999px;
+
+  /* Control heights (touch targets are at least 44px) */
+  --h-34: 34px;
+  --h-40: 40px;
+  --h-42: 42px;
+  --h-44: 44px;
+  --h-46: 46px;
+  --h-48: 48px;
+  --h-50: 50px;
+  --h-52: 52px;
+
+  /* Layout */
+  --bp-web: 900px; /* phone layout below, web layout from here (CSS media queries use the number directly) */
+  --z-rail: 20;
+  --z-menu: 30;
+  --z-toast: 40;
+}
+
+/* ---------- Font size option (Common p4: "font size badhane ka option") ---------- */
+html[data-text='large'] {
+  font-size: 112.5%;
+}
+html[data-text='xlarge'] {
+  font-size: 125%;
+}
+
+/* ---------- Panel and website surfaces ---------- */
+@media (min-width: 900px) {
+  /* Panels on a computer: light grey page with darker lines (locked: .root{--bg:var(--wbg);--line:var(--wline)}) */
+  [data-surface='panel'] {
+    --bg: var(--wbg);
+    --line: var(--wline);
+  }
+}
+/* Public website (Website-LOCKED.dc.html) */
+[data-surface='site'] {
+  --bg: var(--wbg);
+  --line: var(--wline);
+  --railBg: rgba(243, 246, 248, 0.82);
+}
+[data-theme='dark'] [data-surface='site'] {
+  --railBg: rgba(14, 17, 20, 0.82);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme='auto'] [data-surface='site'] {
+    --railBg: rgba(14, 17, 20, 0.82);
+  }
+}

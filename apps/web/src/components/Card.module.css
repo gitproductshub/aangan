@@ -1,0 +1,13 @@
+/* Card from the locked UI (.ringcard: card background, 1px ring in the line colour, radius 22). */
+.card {
+  background: var(--card);
+  border-radius: var(--radius-22);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+.pad {
+  padding: var(--space-18);
+}
+.flush {
+  overflow: hidden;
+}

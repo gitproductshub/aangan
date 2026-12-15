@@ -1,0 +1,139 @@
+/* Layout of the design system page only (not a product screen). Built from the same tokens. */
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-14) var(--space-20) var(--space-8);
+}
+.controls {
+  display: flex;
+  gap: var(--space-8);
+}
+.main {
+  flex-grow: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-20) var(--space-36);
+  display: grid;
+  gap: var(--space-24);
+}
+.title {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-26);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.5px;
+}
+.lead {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-14);
+  color: var(--muted);
+  line-height: var(--leading);
+}
+.grid {
+  display: grid;
+  gap: var(--space-24);
+}
+.section {
+  display: grid;
+  gap: var(--space-12);
+  align-content: start;
+}
+.h2 {
+  margin: 0;
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+  line-height: 1.5;
+}
+.label {
+  margin: 0 0 var(--space-10);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.stack {
+  display: grid;
+  gap: var(--space-12);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+  align-items: center;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-10);
+}
+.swatch {
+  display: grid;
+  gap: var(--space-6);
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.chipBox {
+  height: 44px;
+  border-radius: var(--radius-12);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-10);
+}
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+}
+.cardSub {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.price {
+  margin: 0;
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+  color: var(--primary);
+  white-space: nowrap;
+}
+.heading {
+  margin: 0;
+  font-size: var(--text-26);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.5px;
+  line-height: var(--leading-tight);
+}
+.body {
+  margin: 0;
+  font-size: var(--text-15);
+  line-height: var(--leading-loose);
+  color: var(--chipInk);
+}
+.small {
+  margin: 0;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.spacer {
+  height: 40vh;
+}
+@media (min-width: 900px) {
+  .header {
+    padding: var(--space-14) var(--space-36);
+  }
+  .main {
+    padding: var(--space-24) var(--space-32) var(--space-36);
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

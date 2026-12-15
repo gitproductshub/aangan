@@ -4,7 +4,7 @@ Overall: 1% done (15 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 7% | `[#---------]` | Chal raha hai (1.1 OK; 1.2 bana, OK baaki) |
+| 1 | Base: login, roles, design system | 8% | 10% | `[#---------]` | Chal raha hai (1.1, 1.2 OK; 1.3 bana, OK baaki) |
 | 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -21,14 +21,17 @@ Rule: a feature counts as done only when tests pass AND the owner tested it and 
 Part % = done lines / total lines of that part. Overall % = sum(part % x weight).
 
 ## Abhi kya chal raha hai
-Phase 1.1: owner OK. Phase 1.2 (database + row-level security + free test link) ban gaya, saare tests aur
-GitHub checks hare. Owner ke "OK" ka intezaar. Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.2.pdf`.
+Phase 1.1 aur 1.2: owner OK. Phase 1.3 (design tokens, components, 3 bhasha, Light / Dark / Auto, font size)
+ban gaya, saare tests aur GitHub checks hare. Owner ke "OK" ka intezaar.
+Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.3.pdf`. Dekhne ka page: https://aangan-snowy.vercel.app/design
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Phase 1.3: design tokens, components, 3 bhasha (en/hi/gu), light/dark theme (locked UI se).
+Phase 1.4: Messaging / OTP Service + Email adapter (real email), OTP niyam, Turnstile captcha
+(owner se email service aur Cloudflare Turnstile ki free key chahiye; steps us waqt).
+Phase 1.9 me owner se ek sawal: locked Settings me "Auto" theme aur "Font size" ki 2 chhoti line jodna (PDF Common p4).
 
 ---
 
@@ -45,23 +48,23 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 1: Base (login, roles, design system) - 2 / 30
+## Part 1: Base (login, roles, design system) - 3 / 30
 
 **Dhaancha**
-- [ ] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1 OK; 1.2: database + Prisma bana, tests pass, owner OK baaki)
+- [x] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1 + 1.2: owner OK)
 - [x] 2. Saari API `/api/v1/...` par + apne aap banne wala API documentation (OpenAPI/Swagger) (V4-12) (1.1: owner OK)
 - [ ] 3. Backend aur frontend alag; frontend me koi business rule nahi; har panel/feature alag module, stateless API (V4-13, V4-10) (1.1 OK; har naye panel/module ke saath chalta rahega)
-- [ ] 4. Free test link: Vercel (website) + Render (API) + Supabase (database + storage); dev / staging / live alag (V4-10, V5-24 "Teen duniya") (1.2: dev + staging bane, tests pass, owner OK baaki; live = Hostinger, Part 12)
-- [ ] 5. Bina downtime deploy: health check, ek click rollback, pehle staging phir live (V5-19) (1.2: health check + sirf hare checks par deploy + migration apne aap; rollback = Render Deploys > Rollback; live Part 12)
+- [ ] 4. Free test link: Vercel (website) + Render (API) + Supabase (database + storage); dev / staging / live alag (V4-10, V5-24 "Teen duniya") (1.2: dev + staging bane, owner OK; live = Hostinger, Part 12)
+- [ ] 5. Bina downtime deploy: health check, ek click rollback, pehle staging phir live (V5-19) (1.2: health check + sirf hare checks par deploy + migration apne aap, owner OK; rollback = Render Deploys > Rollback; live Part 12)
 - [ ] 6. Code ki safety: GitHub Dependabot, secret scanning, CodeQL, main branch protection, tests pass ke bina merge nahi (V5-24 "Code") (1.1: Dependabot + gitleaks + Semgrep + CI bane; branch protection ki jagah: sirf PR + saare checks hare par merge; DECISIONS.md)
 - [x] 7. Dead code check: ESLint no-unused + knip, CI me fail ho to merge nahi (V4-10) (1.1: owner OK)
 
 **Design system**
-- [ ] 8. Design tokens ek file me (rang, font Plus Jakarta Sans + Noto Devanagari/Gujarati, size, spacing, radius, shadow) locked design se (V4-13, CLAUDE 3)
-- [ ] 9. Component library: button, card, form field, table, chip, toast, skeleton, empty screen, pagination, back-to-top (V4-13, Common p4)
-- [ ] 10. 3 bhasha: English (default), Hindi, Gujarati; saara text language files me; switch karte hi poora product (Common p4)
-- [ ] 11. Light / Dark theme, default Light, header toggle + Auto option (Common p4)
-- [ ] 12. Font bada-chhota karne ka option, bade button, saaf contrast (Common p4)
+- [ ] 8. Design tokens ek file me (rang, font Plus Jakarta Sans + Noto Devanagari/Gujarati, size, spacing, radius, shadow) locked design se (V4-13, CLAUDE 3) (1.3: `apps/web/src/design/tokens.css` bana, tests pass, owner OK baaki)
+- [ ] 9. Component library: button, card, form field, table, chip, toast, skeleton, empty screen, pagination, back-to-top (V4-13, Common p4) (1.3: sab bane + bhasha button, theme button, option chooser; tests pass, owner OK baaki)
+- [ ] 10. 3 bhasha: English (default), Hindi, Gujarati; saara text language files me; switch karte hi poora product (Common p4) (1.3: language files + switch bana, tests pass, owner OK baaki; har naye screen ke saath chalta rahega)
+- [ ] 11. Light / Dark theme, default Light, header toggle + Auto option (Common p4) (1.3: Light / Dark / Auto + header button bana, tests pass, owner OK baaki; Settings me chunna 1.9 me)
+- [ ] 12. Font bada-chhota karne ka option, bade button, saaf contrast (Common p4) (1.3: 3 size (Normal / Bada / Bahut bada) bana, tests pass, owner OK baaki; Settings me 1.9 me)
 
 **Login aur registration**
 - [ ] 13. Messaging / OTP Service (adapter wala): Email OTP abhi; SMS / WhatsApp adapter ka sirf dhaancha, koi provider connect nahi (V5-20)
@@ -435,7 +438,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 13. "Security problem batao" page (V5-24 "Process")
 - [ ] 14. Staff ke jaate hi access band (process + button) (V5-24 "Process")
 - [ ] 15. DPDP: data download aur delete ki samay-seema; Terms / Privacy lawyer se final (V5-24, V3-2)
-- [ ] 16. Final knip + saare tests + live deploy + rollback test (V4-10, V5-19)
+- [ ] 16. Final knip + saare tests + live deploy + rollback test (V4-10, V5-19); live server par `APP_ENV=live` (isse /design page band hota hai)
 - (Suggestion, baad me: saal me ek baar bahar ki company se pen-test (V5-24))
 
 ---

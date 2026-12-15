@@ -1,0 +1,58 @@
+/* Filter chip (website type chips), small tag (listing "8 enquiries") and status badges (New / Visit / Talked,
+   Verified) from the locked UI. */
+.chip {
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-12);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  background: var(--card);
+  color: var(--chipInk);
+  border: 1px solid var(--line);
+}
+.chip[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--primary);
+  border: 1px solid var(--brand);
+}
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.tag {
+  display: inline-block;
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+  padding: var(--space-6) var(--space-10);
+  border-radius: var(--radius-10);
+  background: var(--chip);
+  color: var(--chipInk);
+}
+.badge {
+  display: inline-block;
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+  padding: 5px var(--space-10);
+  border-radius: var(--radius-20);
+  white-space: nowrap;
+}
+.warn {
+  background: var(--warnBg);
+  color: var(--warnInk);
+}
+.info {
+  background: var(--infoBg);
+  color: var(--infoInk);
+}
+.ok {
+  background: var(--okBg);
+  color: var(--okInk);
+}
+.verified {
+  padding: var(--space-6) var(--space-12);
+  background: var(--verifiedBg);
+  color: var(--verifiedInk);
+}

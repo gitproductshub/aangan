@@ -1,0 +1,60 @@
+/* Language button + menu and theme button from the locked UI headers.
+   s44 = login / register header, s40 = panel header. */
+.wrap {
+  position: relative;
+}
+.lang {
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.lang.s44 {
+  height: var(--h-44);
+  padding: 0 var(--space-14);
+  border-radius: 22px;
+  gap: var(--space-8);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.lang.s40 {
+  height: var(--h-40);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-20);
+  gap: var(--space-6);
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: var(--z-menu);
+  width: 190px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-18);
+  box-shadow: var(--shadowLg);
+  padding: var(--space-6);
+}
+.item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-12);
+  border: 0;
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+  background: transparent;
+}
+.item[aria-checked='true'] {
+  background: var(--soft);
+}
+.mark {
+  color: var(--primary);
+  font-weight: var(--weight-heavy);
+}

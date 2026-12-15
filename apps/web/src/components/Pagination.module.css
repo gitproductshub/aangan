@@ -1,0 +1,64 @@
+/* Pagination from the locked UI (customers list): Previous / page numbers / Next, 44px buttons. */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.step {
+  height: var(--h-44);
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.step:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.stepLabel {
+  display: none;
+}
+.pages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.page {
+  width: var(--h-44);
+  height: var(--h-44);
+  border-radius: var(--radius-14);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.page[aria-current='page'] {
+  background: var(--brand);
+  color: var(--onBrand);
+  border: 0;
+}
+.gap {
+  min-width: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-weight: var(--weight-heavy);
+}
+.near {
+  display: none;
+}
+@media (min-width: 640px) {
+  .stepLabel {
+    display: inline;
+  }
+  .near {
+    display: inline-block;
+  }
+}

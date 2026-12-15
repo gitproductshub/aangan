@@ -1,0 +1,25 @@
+/* Segmented choice from the locked Settings screen (Theme: Light / Dark). */
+.group {
+  display: flex;
+  gap: var(--space-8);
+  background: var(--chip);
+  padding: var(--space-4);
+  border-radius: var(--radius-14);
+}
+.option {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--h-44);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-11);
+  border: 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  background: transparent;
+  color: var(--muted);
+}
+.option[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
