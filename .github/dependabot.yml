@@ -1,24 +1,43 @@
+# Owner rule (CLAUDE.md section 14): weekly, ALL updates in ONE grouped PR, only Node LTS,
+# major updates ignored (a major upgrade, e.g. the next Node LTS, is done by hand as its own task).
 version: 2
+
+multi-ecosystem-groups:
+  weekly-updates:
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:30"
+      timezone: Asia/Kolkata
+
 updates:
   - package-ecosystem: npm
     directory: "/"
-    schedule:
-      interval: weekly
+    patterns: ["*"]
+    multi-ecosystem-group: weekly-updates
     cooldown:
       default-days: 7
-    open-pull-requests-limit: 5
-    groups:
-      minor-and-patch:
-        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: github-actions
     directory: "/"
-    schedule:
-      interval: weekly
+    patterns: ["*"]
+    multi-ecosystem-group: weekly-updates
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: docker
     directories: ["/apps/api", "/apps/web"]
-    schedule:
-      interval: weekly
+    patterns: ["*"]
+    multi-ecosystem-group: weekly-updates
     cooldown:
       default-days: 7
+    ignore:
+      # Node image stays on the current LTS line (22); odd (non-LTS) and newer majors are never proposed.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
