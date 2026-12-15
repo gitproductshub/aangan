@@ -5,6 +5,7 @@ import { IsBoolean, IsEmail, Matches, MaxLength } from 'class-validator';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { type AuthMember, AuthService } from './auth.service.js';
+import { type LoginMethod, LoginMethodService } from './login-method.service.js';
 import { buildCookie, cookieNames, DEVICE_COOKIE_SECONDS, readCookie } from './cookies.js';
 import { deviceKind, deviceLabel } from './device.js';
 import { CurrentMember, SessionGuard } from './session.guard.js';
@@ -20,6 +21,14 @@ class EmailLoginBody {
 
   @IsBoolean()
   rememberMe!: boolean;
+}
+
+class LoginOptionsResponse {
+  method!: LoginMethod;
+  /** Show "Continue with Google" + email login. */
+  email!: boolean;
+  /** Show +91 phone login. */
+  phone!: boolean;
 }
 
 class MemberResponse {
@@ -59,7 +68,15 @@ export class AuthController {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly auth: AuthService,
+    private readonly loginMethod: LoginMethodService,
   ) {}
+
+  /** Which login ways the login screen shows (Super Admin "Login method", V5-27). Public. */
+  @Get('login-options')
+  @ApiOkResponse({ type: LoginOptionsResponse })
+  loginOptions(): Promise<LoginOptionsResponse> {
+    return this.loginMethod.options();
+  }
 
   /** Login with the email code (V3-2, V4-10). Sets the httpOnly session cookie. No passwords anywhere. */
   @Post('login/email')

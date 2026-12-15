@@ -6,6 +6,7 @@ import { DatabaseService, type DbActor } from '../database/database.service.js';
 import type { AccountRole, AccountStatus, DeviceKind } from '../generated/prisma/client.js';
 import { OtpService } from '../otp/otp.service.js';
 import { AuthError } from './auth.errors.js';
+import { LoginMethodService } from './login-method.service.js';
 import { LoginSessionSettingService } from './login-session.service.js';
 import { sessionEnd, sessionKind, shouldTouch, type SessionKind } from './session.rules.js';
 
@@ -47,6 +48,7 @@ export class AuthService {
     private readonly database: DatabaseService,
     private readonly otp: OtpService,
     private readonly sessionSetting: LoginSessionSettingService,
+    private readonly loginMethod: LoginMethodService,
   ) {}
 
   async loginWithEmail(input: {
@@ -72,9 +74,14 @@ export class AuthService {
     );
     if (!user) throw new AuthError('ACCOUNT_NOT_FOUND', HttpStatus.NOT_FOUND);
     if (user.status === 'CLOSED') throw new AuthError('ACCOUNT_CLOSED', HttpStatus.FORBIDDEN);
+    // "Login method" = phone only (V5-27): members use the phone; Super Admin and staff can always log in.
+    const staff = user.role === 'SUPER_ADMIN' || user.role === 'STAFF';
+    if (!staff && !(await this.loginMethod.options()).email) {
+      throw new AuthError('LOGIN_METHOD_OFF', HttpStatus.FORBIDDEN);
+    }
     // Super Admin and staff always need 2FA, members who switched it on too (V4-10, V5-23). The 2FA step comes
     // in Phase 1.10; until then such an account cannot get a session at all.
-    if (user.role === 'SUPER_ADMIN' || user.role === 'STAFF' || user.twoFactorEnabledAt) {
+    if (staff || user.twoFactorEnabledAt) {
       throw new AuthError('TWO_FACTOR_REQUIRED', HttpStatus.FORBIDDEN);
     }
 
