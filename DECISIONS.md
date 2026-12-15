@@ -36,6 +36,14 @@ Format: date, decision, who approved.
   if the role exists; CI tests on plain PostgreSQL; storage via S3-compatible adapter; no Supabase-specific feature in
   app code (CLAUDE.md section 15). Owner.
 - 2026-12-15 Super Admin Payment Settings screen approved: design-reference/SuperAdmin-Payment-Settings.html. Owner.
+- 2026-12-15 Captcha (V5 point 25): Captcha Service with adapters (like Payment / OTP). Cloudflare Turnstile ON now;
+  Google reCAPTCHA adapter built and kept OFF as backup. Super Admin > Master Control > Security > "Captcha provider"
+  (Turnstile / Google reCAPTCHA / Off) with 2FA confirm + change log, screen only from locked components. Keys only
+  in Environment Variables. A new provider later = only a new adapter. Owner.
+- 2026-12-15 Email OTP (V5 point 25): owner's own SMTP server through the SMTP email adapter; no separate free email
+  account. SMTP host / port / user / password only in Render Environment Variables (Claude Code gives the steps). Owner.
+- 2026-12-15 Dev PDF is the fixed base from now on (replaced once with the point 25 version); new changes come in chat
+  and are logged in CHANGES.md with the date; a CHANGES.md owner rule wins over the PDF (CLAUDE.md section 16). Owner.
 
 ## Not now (Phase 2 / later, do not build)
 - WhatsApp-bot property listing.
