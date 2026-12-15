@@ -61,6 +61,25 @@ test('Email OTP login with Remember me (7 days), then Log out', { tag: '@pr' }, 
   await expect(page).toHaveURL(/\/login$/);
 });
 
+// Owner rule 15 Dec (CHANGES.md): on focus the whole rounded field gets the brand border; no square inside.
+test('input focus: brand border on the rounded field, no inner square (tap and Tab)', { tag: '@pr' }, async ({ page }) => {
+  await page.goto('/login');
+  const input = page.getByLabel('Email');
+  const shape = page.locator('[data-field]').filter({ has: input });
+  const look = () =>
+    Promise.all([
+      shape.evaluate((el) => getComputedStyle(el).borderTopColor),
+      input.evaluate((el) => getComputedStyle(el).outlineStyle),
+    ]);
+  expect((await look())[0]).not.toBe('rgb(0, 188, 212)');
+  await input.click();
+  expect(await look()).toEqual(['rgb(0, 188, 212)', 'none']);
+  await page.getByRole('button', { name: 'Continue with Google' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+  expect(await look()).toEqual(['rgb(0, 188, 212)', 'none']);
+});
+
 test('Without Remember me the login ends with the browser', { tag: '@pr' }, async ({ page, context }) => {
   const email = await newMember();
   await login(page, email, false);

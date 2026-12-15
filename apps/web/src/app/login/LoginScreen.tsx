@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Brand } from '../../components/Brand';
 import { Captcha } from '../../components/Captcha';
+import { FieldBox } from '../../components/FieldBox';
 import { Icon } from '../../components/icons';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { PolicyDialog } from '../../components/PolicyDialog';
@@ -162,7 +163,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
               <label htmlFor="email" className={styles.label}>
                 {t.email}
               </label>
-              <div className={styles.emailBox}>
+              <FieldBox className={styles.emailBox}>
                 <Icon path={MAIL} size={20} strokeWidth={1.8} />
                 <input
                   id="email"
@@ -178,7 +179,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                     if (sentTo) setSentTo(null);
                   }}
                 />
-              </div>
+              </FieldBox>
               {sentTo ? (
                 <div className={styles.codeBox}>
                   <label htmlFor="code" className={styles.codeLabel}>
@@ -190,6 +191,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                       type="text"
                       inputMode="numeric"
                       autoComplete="one-time-code"
+                      data-field
                       maxLength={6}
                       placeholder="••••••"
                       className={styles.codeInput}
