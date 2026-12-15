@@ -97,5 +97,10 @@ Format: date, decision, who approved.
 - 2026-12-15 The website forwards `/api/v1/*` to the API (Next.js rewrite; on the own server a reverse proxy does the
   same). Reason: one address for the browser, so login cookies are first-party and no cross-site requests are needed.
 - 2026-12-15 Render deploys staging only after all GitHub checks are green (`autoDeployTrigger: checksPass`).
+- 2026-12-15 Staging addresses: website https://aangan-snowy.vercel.app (Vercel, region sin1), API
+  https://aangan-api-staging.onrender.com (Render free, Singapore), database Supabase (Singapore, session pooler).
+  Render free sleeps after 15 minutes idle (first request ~1 minute); fine for testing, live is Hostinger (Part 12).
+- 2026-12-15 Claude Code cloud environment "aangan" (personal): allows only the two staging hosts above so Claude can
+  check staging after a deploy; setup script runs `pnpm install --frozen-lockfile` in a fresh session.
 
 ## Suggestions (not approved, do not build)
