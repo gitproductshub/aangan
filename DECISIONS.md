@@ -42,5 +42,17 @@ Format: date, decision, who approved.
   Customer "Broker se becho" and "Mere liye listing daalo" use it and are ticked after it exists. Reason: build order (CLAUDE.md section 6).
 - 2026-12-15 Push notification system is counted in Part 10 (as per V5-15 weights); user-side "Madad / Problem batao"
   is counted in Part 9 (needs the support inbox). Reason: fixed weights in V5-15.
+- 2026-12-15 Backend: NestJS 12 (ESM modules), tests with Vitest (+ SWC so NestJS decorators work), build with tsc.
+  Frontend: Next.js 16 (App Router, `output: standalone` for Docker), React 19, tests with Vitest + Testing Library.
+  TypeScript 6.0 (TypeScript 7 is not yet supported by the lint tools). Node 22 LTS, pnpm 10. Reason: current stable versions.
+- 2026-12-15 API docs (OpenAPI/Swagger) at `/api/v1/docs`: on in development and staging, off on live unless switched on.
+  Reason: V4-12 wants docs; hiding them on live gives attackers less information (V5-24).
+- 2026-12-15 GitHub "secret scanning" and "CodeQL" need a paid GitHub plan on a private repo. Replaced with free tools
+  that do the same job in CI: gitleaks (secrets, full git history) and Semgrep (code security scan), plus `pnpm audit`.
+  Dependabot (free) is on. Reason: V5-24 "Code" row, free plans during development.
+- 2026-12-15 Branch protection on a private repo needs GitHub Pro. Until then Claude Code never pushes to main directly:
+  only pull request -> all CI checks green -> merge (CLAUDE.md section 12). Owner asked on 15 Dec 2026 whether to buy GitHub Pro.
+- 2026-12-15 Docker: API and web each have a Dockerfile (non-root user, health check); `docker-compose.yml` runs both.
+  GitHub Actions pinned to exact versions (commit SHA), updated by Dependabot. Reason: V3-12, V5-24.
 
 ## Suggestions (not approved, do not build)

@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Install scripts are off by default; only packages listed here may run them.
+onlyBuiltDependencies:
+  - "@swc/core"
+ignoredBuiltDependencies:
+  - "@parcel/watcher"
+  - "@scarf/scarf"

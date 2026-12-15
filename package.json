@@ -1,0 +1,27 @@
+{
+  "name": "aangan",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @aangan/api dev",
+    "dev:web": "pnpm --filter @aangan/web dev",
+    "build": "pnpm -r build",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "knip": "knip",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm knip"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "^16.5.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "knip": "^6.56.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
