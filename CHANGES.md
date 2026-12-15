@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-15 | 1.4 | Owner tested Phase 1.4 on staging (real email OTP via Brevo, Turnstile, 15-minute lock) and said OK; PROGRESS Part 1 lines 13, 14 done (Overall 3%) | see git log
+
 2026-12-15 | 1.4 (fix) | Staging bug: every database request failed with 500 ("permission denied to set role aangan_app") because on PostgreSQL 16+ (Supabase) the database user could not switch to the app role; new migration gives that right; readiness check tests the real path; CI job "Database tests (Supabase-like PostgreSQL)" runs all API + database tests as a non-superuser owner. Startup check: missing settings listed by name, database role, Brevo / SMTP login and Turnstile / reCAPTCHA secret checked at start; wrong = start stops (deploy fails, old version stays), provider not reachable = warning; values never logged | see git log
 
 2026-12-15 | Owner rule | CI runs migrations and all database tests on a Supabase-like database (roles + row-level security, non-superuser owner) as well as plain PostgreSQL; both must pass on every PR (CLAUDE.md section 15) | see git log
