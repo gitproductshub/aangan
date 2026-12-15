@@ -72,6 +72,11 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   locked components. Keys only in Environment Variables. A new provider later = only a new adapter.
 - Startup check (owner rule 15 Dec): the server checks every required Environment Variable on start (missing, and
   wrong where the provider can tell); missing / wrong = the deploy fails and the log names the setting, never its value.
+- Login session (owner rule 15 Dec, V5 point 26): "Remember me" ticked = stays logged in, sliding (every use gives the
+  full period again), N days without use = logged out (N default 7). Not ticked = logged out when the browser / app
+  closes (max 1 day). Super Admin and staff: always 30 minutes idle logout (V5-24), Remember me has no effect.
+  N is never hard-coded: Super Admin > Master Control > Security > "Login session" (7 / 15 / 30 or any number), with
+  2FA confirm + change log; the new value applies from the next login / refresh. Device lock (V5-23) stays as it is.
 - Demo abuse (V5 point 21): phone number, device fingerprint, Gmail normalisation, business identity, flag to Super Admin.
 - Auto-update (V5 point 19): PWA updates silently, never ask users to reinstall or clear cache; min-version check;
   zero-downtime deploy with one-click rollback.
