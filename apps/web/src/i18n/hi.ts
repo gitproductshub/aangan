@@ -18,6 +18,7 @@ export const hi: Messages = {
     cancel: 'रद्द करें',
     ok: 'ठीक है',
     loading: 'लोड हो रहा है',
+    comingSoon: 'जल्द आ रहा है',
   },
   pagination: {
     label: 'पेज',

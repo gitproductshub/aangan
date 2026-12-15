@@ -70,6 +70,8 @@ describe('LoginScreen', () => {
     for (const text of ['Continue with Google', 'Send OTP', 'Create account']) {
       expect(card?.textContent).toContain(text);
     }
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(screen.getByText('Coming soon').getAttribute('role')).toBe('status');
     const remember = screen.getByRole('checkbox', { name: 'Remember me' });
     fireEvent.click(screen.getByText('Remember me', { selector: 'span' }));
     expect(remember.getAttribute('aria-checked')).toBe('false');

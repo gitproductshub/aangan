@@ -17,6 +17,7 @@ export const en = {
     cancel: 'Cancel',
     ok: 'OK',
     loading: 'Loading',
+    comingSoon: 'Coming soon',
   },
   pagination: {
     label: 'Pagination',

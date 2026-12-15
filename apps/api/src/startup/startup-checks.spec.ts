@@ -13,7 +13,7 @@ const email = (id: 'brevo' | 'smtp', result: KeyCheck): EmailAdapter => ({
 const captcha = (result: KeyCheck): CaptchaAdapter => ({
   id: 'turnstile',
   siteKey: 'site',
-  verify: async () => true,
+  verify: async () => ({ human: true, reasons: [] }),
   checkKeys: async () => result,
 });
 const db = (ok: boolean) => ({ ping: async () => ok });

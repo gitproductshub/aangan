@@ -27,6 +27,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Sonnet + Medium: normal screens, APIs, forms, tests, most daily work.
 - Haiku + Low: tiny text/colour fixes, renaming, updating PROGRESS.md.
 - If the current model/effort is fine for the next phase, do NOT ask; just continue.
+- Credits (owner rule 16 Dec): easy work (docs, small fixes) on low effort / the cheaper model; high effort and the
+  bigger model only for hard work. When recommending the model for the next chat, pick the cheapest that fits.
 - Only when a different model is really needed, write one line:
   "Is kaam ke liye <model> + <effort> sahi rahega. Switch karke 'ready' likho." and wait for "ready".
 
@@ -118,7 +120,7 @@ Each panel is built in small phases (a few screens at a time), never all at once
    (clear message), so we can always go one step back.
 4. If an error is not fixed in 2 tries: stop, go back to the last working commit, make the task smaller,
    and tell the owner in one line.
-5. Deploy to the free test link (Vercel/Render) and check on a phone width.
+5. Deploy to the free test link (Vercel/Render) and run the Done ki checklist (section 18).
 6. End of phase: self-check against the PDF + DECISIONS.md, update PROGRESS.md (section 8) and OWNER-STATUS.md
    (section 17), make the Testing PDF
    (section 9), log in CHANGES.md, merge to main (section 12), then send the owner only the link + 3-5 test steps.
@@ -202,8 +204,8 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
    (`.github/dependabot.yml`). Claude Code handles Dependabot PRs itself (merge only after green CI; the
    `dependabot-merge.yml` workflow does this automatically). Tell the owner only if there is a problem.
 4. Ask the owner only business questions, or when a free account or key has to be made (with full steps).
-5. New chat: when a Part is finished, or the chat is so long that old messages are being compacted, or you are
-   getting slow. NEVER in the middle of a phase, always after a phase ends. Before telling the owner: update
+5. New chat: every Phase in a new chat (owner rule 16 Dec); also when the chat is so long that old messages are
+   being compacted, or you are getting slow. NEVER in the middle of a phase, always after a phase ends. Before telling the owner: update
    PROGRESS.md, OWNER-STATUS.md, CHANGES.md and DECISIONS.md, commit everything, merge to main after green CI, so the new chat finds
    everything in the files. Then stop and write exactly:
    "Nayi chat ka samay. 1) Bayein taraf '+ New' dabao, repo aangan hi rehne do. 2) Model: <model> + <effort> chuno.
@@ -239,3 +241,18 @@ The same code must run on Supabase (staging now) and on plain PostgreSQL in Dock
   "Kya ban chuka hai" (plain list, each item with its test link); "Aage kya banega" (next 3-5 jobs); "Aapko kya karna
   hai" (any job / key needed from the owner, else "Kuch nahi"); "Testing PDF" (link to every phase's PDF).
 - The numbers always equal PROGRESS.md. Update it at the end of every phase and commit it together with PROGRESS.md.
+
+## 18. Done ki checklist (owner rule, 16 Dec 2026): before EVERY "ho gaya"
+Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of these pass:
+1. The new version is Live on Render AND Vercel, API first, then web (Vercel waits for the API by itself:
+   `apps/web/scripts/wait-for-api.mjs`). `/api/v1/health/ready` = ok with the new version.
+2. Real browser test on the staging URL: `pnpm --filter @aangan/e2e e2e:staging` (Playwright, phone 360px + desktop):
+   every button / flow of the phase, all API calls 2xx (only answers that are right, like 401 when logged out, are
+   listed as exceptions), not one console error from our code (Cloudflare's own iframe messages are not ours).
+   Add every new page and flow of the phase to `e2e/staging/staging.spec.ts`.
+3. No 404 anywhere: a page that is not built yet has its link switched off or shows "Jald aa raha hai" (Coming soon).
+   Favicon present.
+4. Turnstile: E2E uses Cloudflare's official testing keys (the real widget + the real server check, always pass);
+   staging uses the real keys.
+5. Screenshots phone (360px) and desktop, Light and Dark, in the Testing PDF.
+6. Only after 1-5 pass: tell the owner "ho gaya" with the link + 3-5 steps and the Testing PDF.

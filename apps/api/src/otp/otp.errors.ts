@@ -14,7 +14,7 @@ export class OtpError extends HttpException {
   constructor(
     readonly code: OtpErrorCode,
     status: HttpStatus,
-    extra: { retryAfterSeconds?: number; attemptsLeft?: number } = {},
+    extra: { retryAfterSeconds?: number; attemptsLeft?: number; reasons?: string[] } = {},
   ) {
     super({ statusCode: status, code, ...extra }, status);
   }

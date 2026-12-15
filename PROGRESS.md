@@ -22,6 +22,7 @@ Part % = done lines / total lines of that part. Overall % = sum(part % x weight)
 
 ## Abhi kya chal raha hai
 Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method point 27): bane, tests pass, owner test baaki.
+1.5c (16 Dec): staging test ke fail theek (Send OTP 400, login-options 404, /register 404, favicon, /app console 401) + Done ki checklist.
 Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`. Test link: https://aangan-snowy.vercel.app/login
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
@@ -461,6 +462,7 @@ Jahan key / ID chahiye, wahan owner ko exact steps diye jaayenge (key sirf hosti
 | 1.5 | Login screen (locked) + Email OTP login + Remember me session (point 26) + logout | 15, 15a | Kuch nahi |
 | 1.5a | Owner rule: input focus style (gol border brand rang me, andar chaukor nahi; har input) | 9 | Kuch nahi |
 | 1.5b | Owner rules: login ek card, security check hamesha dikhe + "Check again", Remember me sirf box se, autofill rang; Login method (point 27) | 15, 15b | Kuch nahi |
+| 1.5c | Owner staging test ke fail theek + "Done ki checklist" (CLAUDE.md section 18): API pehle Live phir web, staging par browser test, koi 404 nahi, favicon | 15 | Kuch nahi |
 | 1.6 | Google login (real) | 15 | Google Cloud me OAuth Client ID / Secret (steps dunga) |
 | 1.7 | Registration 2 step (locked) + sahmati record + phone +91 unique + Gmail normalise + temp email band + device pehchaan; ek account ek role | 16, 17, 18, 19, 20 | Kuch nahi |
 | 1.8 | Dashboard shell har role ka (locked) + account state screens (demo banner, pending, block, demo khatam ka raasta) | 25, 26 | Kuch nahi |

@@ -5,7 +5,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "e2e:pr": "playwright test --grep @pr --grep-invert @quarantine",
-    "e2e:full": "playwright test"
+    "e2e:full": "playwright test",
+    "e2e:staging": "playwright test --config staging.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

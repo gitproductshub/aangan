@@ -19,19 +19,19 @@ describe('captcha adapters', () => {
 
   it('Turnstile sends secret, token and IP to Cloudflare', async () => {
     const fetch = answer({ success: true });
-    expect(await new TurnstileAdapter(keys).verify('token-1', '1.2.3.4')).toBe(true);
+    expect(await new TurnstileAdapter(keys).verify('token-1')).toEqual({ human: true, reasons: [] });
     const [url, init] = fetch.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://challenges.cloudflare.com/turnstile/v0/siteverify');
     const form = init.body as URLSearchParams;
     expect(form.get('secret')).toBe('secret-key');
     expect(form.get('response')).toBe('token-1');
-    expect(form.get('remoteip')).toBe('1.2.3.4');
+    expect(form.get('remoteip')).toBeNull();
     expect(form.get('idempotency_key')).toMatch(/^[0-9a-f-]{36}$/);
   });
 
   it('reCAPTCHA uses Google', async () => {
     const fetch = answer({ success: false, 'error-codes': ['invalid-input-response'] });
-    expect(await new RecaptchaAdapter(keys).verify('bad', undefined)).toBe(false);
+    expect((await new RecaptchaAdapter(keys).verify('bad')).human).toBe(false);
     expect(fetch.mock.calls[0]?.[0]).toBe('https://www.google.com/recaptcha/api/siteverify');
   });
 
@@ -48,9 +48,9 @@ describe('captcha adapters', () => {
 
   it('provider down = "unavailable" (never silently let a bot through)', async () => {
     answer({}, 500);
-    await expect(new TurnstileAdapter(keys).verify('t', undefined)).rejects.toBeInstanceOf(CaptchaUnavailableError);
+    await expect(new TurnstileAdapter(keys).verify('t')).rejects.toBeInstanceOf(CaptchaUnavailableError);
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('network'));
-    await expect(new RecaptchaAdapter(keys).verify('t', undefined)).rejects.toBeInstanceOf(CaptchaUnavailableError);
+    await expect(new RecaptchaAdapter(keys).verify('t')).rejects.toBeInstanceOf(CaptchaUnavailableError);
   });
 });
 
@@ -59,7 +59,7 @@ describe('CaptchaService (switch with 2FA + change log)', () => {
   const fake = (id: 'turnstile' | 'recaptcha', ok: boolean): CaptchaAdapter => ({
     id,
     siteKey: `${id}-site`,
-    verify: async () => ok,
+    verify: async () => ({ human: ok, reasons: ok ? [] : ['invalid-input-response'] }),
     checkKeys: async () => 'ok',
   });
   const admin = () => ({ userId: randomUUID(), twoFactorVerifiedAt: new Date() });
@@ -75,7 +75,7 @@ describe('CaptchaService (switch with 2FA + change log)', () => {
     const by = admin();
     await service.changeProvider({ ...by, reason: 'Cloudflare problem' }, 'recaptcha');
     expect(await service.publicConfig()).toEqual({ provider: 'recaptcha', siteKey: 'recaptcha-site' });
-    expect(await service.verify('token', undefined)).toBe(false);
+    expect((await service.verify('token')).human).toBe(false);
 
     const log = await database.run({ kind: 'system', reason: 'test' }, (db) =>
       db.auditLog.findFirst({ where: { actorUserId: by.userId } }),
@@ -87,8 +87,8 @@ describe('CaptchaService (switch with 2FA + change log)', () => {
     });
 
     await service.changeProvider(admin(), 'turnstile');
-    expect(await service.verify('token', undefined)).toBe(true);
-    expect(await service.verify('', undefined)).toBe(false);
+    expect((await service.verify('token')).human).toBe(true);
+    expect(await service.verify('')).toEqual({ human: false, reasons: ['missing-input-response'] });
   });
 
   it('needs a fresh 2FA check and keys for the chosen provider', async () => {
@@ -103,7 +103,7 @@ describe('CaptchaService (switch with 2FA + change log)', () => {
   it('fails closed when the chosen provider has no keys', async () => {
     await new CaptchaService(database, [fake('turnstile', true)]).changeProvider(admin(), 'turnstile');
     const noKeys = new CaptchaService(database, []);
-    await expect(noKeys.verify('token', undefined)).rejects.toBeInstanceOf(CaptchaUnavailableError);
+    await expect(noKeys.verify('token')).rejects.toBeInstanceOf(CaptchaUnavailableError);
     await expect(noKeys.publicConfig()).rejects.toBeInstanceOf(CaptchaUnavailableError);
   });
 

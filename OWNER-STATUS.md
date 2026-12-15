@@ -24,8 +24,8 @@ Aakhri update: 15 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Login screen ke sudhar (ek card, security check hamesha dikhe, Remember me sirf box se, autofill rang) aur
-"Login method" setting ban gaye hain, aapke test ka intezaar hai. Uske baad: Google se login.
+Aapke login test me jo galtiyan mili (Send OTP par 400, "Create account" par 404, favicon) woh theek ho rahi hain.
+Ab har baar "ho gaya" se pehle test website par asli browser se poora test hota hai. Uske baad: Google se login.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
