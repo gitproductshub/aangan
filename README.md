@@ -1,5 +1,7 @@
 # Aangan
 
+**Owner ke liye: [kaam kahan tak pahuncha (OWNER-STATUS.md)](OWNER-STATUS.md)**
+
 Real-estate platform (public website + 7 panels, one PWA). Rules: `CLAUDE.md`. Progress: `PROGRESS.md`.
 
 ## Layout
