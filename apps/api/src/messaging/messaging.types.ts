@@ -1,3 +1,4 @@
+import type { KeyCheck } from '../common/key-check.js';
 import type { Locale } from '../common/locale.js';
 
 export interface EmailMessage {
@@ -18,6 +19,8 @@ export type EmailProviderId = (typeof EMAIL_PROVIDERS)[number];
 export interface EmailAdapter {
   readonly id: EmailProviderId;
   send(message: EmailMessage): Promise<void>;
+  /** Startup check: does the provider accept the login / key? (sends nothing) */
+  checkKeys(): Promise<KeyCheck>;
 }
 
 /**

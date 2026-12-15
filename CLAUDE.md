@@ -70,6 +70,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   (login, registration, inquiry); Google reCAPTCHA adapter built and kept OFF as backup. Super Admin > Master Control >
   Security > "Captcha provider" (Turnstile / Google reCAPTCHA / Off) with 2FA confirm + change log, built only from
   locked components. Keys only in Environment Variables. A new provider later = only a new adapter.
+- Startup check (owner rule 15 Dec): the server checks every required Environment Variable on start (missing, and
+  wrong where the provider can tell); missing / wrong = the deploy fails and the log names the setting, never its value.
 - Demo abuse (V5 point 21): phone number, device fingerprint, Gmail normalisation, business identity, flag to Super Admin.
 - Auto-update (V5 point 19): PWA updates silently, never ask users to reinstall or clear cache; min-version check;
   zero-downtime deploy with one-click rollback.
@@ -195,8 +197,11 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
 The same code must run on Supabase (staging now) and on plain PostgreSQL in Docker (own server, Hostinger) with no change.
 1. Every migration runs on plain PostgreSQL too. Supabase-only parts (anon / authenticated roles etc.) run only if
    that role exists (`IF EXISTS` check), otherwise they are skipped.
-2. CI runs migrations and tests on plain PostgreSQL (Docker), and also checks the migrations on a Supabase-like
-   database (non-superuser owner + anon roles).
+2. CI runs migrations and ALL database tests on BOTH databases on every PR, and both must pass (owner rule 15 Dec,
+   after the staging 500): plain PostgreSQL (like the own server) and a Supabase-like database (the app connects as a
+   non-superuser owner with CREATEROLE + BYPASSRLS; anon / authenticated / service_role roles present; row-level
+   security on). Never only plain PostgreSQL. Before telling the owner a database change works, also run the tests
+   locally on a Supabase-like database.
 3. File storage only through an S3-compatible adapter (Supabase Storage now; any S3-like storage later, no code change).
 4. No Supabase-specific feature in app code (no Supabase Auth, no Supabase client / REST API, no Realtime, no Edge
    Functions). Everything goes through our own backend; Supabase is only "a PostgreSQL database + S3 storage".

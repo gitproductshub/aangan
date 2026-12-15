@@ -3,6 +3,12 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-15 | 1.4 (fix) | Staging bug: every database request failed with 500 ("permission denied to set role aangan_app") because on PostgreSQL 16+ (Supabase) the database user could not switch to the app role; new migration gives that right; readiness check tests the real path; CI job "Database tests (Supabase-like PostgreSQL)" runs all API + database tests as a non-superuser owner. Startup check: missing settings listed by name, database role, Brevo / SMTP login and Turnstile / reCAPTCHA secret checked at start; wrong = start stops (deploy fails, old version stays), provider not reachable = warning; values never logged | see git log
+
+2026-12-15 | Owner rule | CI runs migrations and all database tests on a Supabase-like database (roles + row-level security, non-superuser owner) as well as plain PostgreSQL; both must pass on every PR (CLAUDE.md section 15) | see git log
+
+2026-12-15 | Owner rule | On server start check every required Environment Variable; if one is missing or wrong the deploy fails and the log shows its clear name (never the value) | see git log
+
 2026-12-15 | 1.4 (fix) | Email provider switch built (backend): Brevo SMTP adapter (smtp-relay.brevo.com, port 2525, STARTTLS) + own domain SMTP adapter; provider chosen in platform_settings `login.email_provider` (Super Admin only, fresh 2FA, change log); captcha and email share one provider-switch helper; staging env vars now BREVO_SMTP_LOGIN / BREVO_SMTP_KEY / BREVO_FROM (render.yaml); tests | see git log
 
 2026-12-15 | Owner rule | Email: staging sends through Brevo SMTP on port 2525 (not Gmail; Render free blocks 587 / 465). Email provider is a switch like Captcha / Payment: Super Admin > Settings > Login aur OTP > "Email provider", with 2FA confirm + change log; keys only in Environment Variables. Live (Hostinger): email from the own domain (no-reply@...) with SPF / DKIM / DMARC, steps in Part 12. Owner gets exact Brevo account + SMTP key steps | see git log

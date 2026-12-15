@@ -1,4 +1,5 @@
 import nodemailer, { type Transporter } from 'nodemailer';
+import type { KeyCheck } from '../common/key-check.js';
 import type { SmtpConfig } from '../config.js';
 import type { EmailAdapter, EmailMessage, EmailProviderId } from './messaging.types.js';
 
@@ -35,5 +36,16 @@ export class SmtpEmailAdapter implements EmailAdapter {
       text: message.text,
       html: message.html,
     });
+  }
+
+  /** Logs in to the server without sending anything. Only a refused login counts as "wrong keys". */
+  async checkKeys(): Promise<KeyCheck> {
+    try {
+      await this.transport.verify();
+      return 'ok';
+    } catch (error) {
+      const e = error as { code?: string; responseCode?: number };
+      return e.code === 'EAUTH' || e.responseCode === 535 ? 'wrong-keys' : 'unreachable';
+    }
   }
 }
