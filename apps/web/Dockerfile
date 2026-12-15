@@ -1,5 +1,5 @@
 # Aangan website + panels (PWA). Build from the repo root: docker build -f apps/web/Dockerfile .
-FROM node:22-alpine AS base
+FROM node:25-alpine AS base
 RUN corepack enable
 WORKDIR /repo
 
@@ -11,7 +11,7 @@ RUN pnpm install --frozen-lockfile --filter @aangan/web
 COPY apps/web apps/web
 RUN pnpm --filter @aangan/web build
 
-FROM node:22-alpine AS run
+FROM node:25-alpine AS run
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./
