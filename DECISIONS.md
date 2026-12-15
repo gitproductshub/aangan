@@ -70,6 +70,17 @@ Format: date, decision, who approved.
   overall % + bar + date, 12 Parts table, now, built (with test links), next 3-5, owner jobs, Testing PDF links;
   updated with PROGRESS.md at every phase end (CLAUDE.md section 17).
 
+- 2026-12-15 Owner rule (V5 point 27): "Login method" Email / Phone / Dono (Super Admin > Settings > Login aur OTP),
+  default Email, 2FA confirm + change log; Phone = only +91 phone + SMS OTP (Google and email off); Phone only when an
+  SMS provider is set and its Test OTP passes; Super Admin / staff login never blocked by it; registration keeps both
+  email and phone.
+- 2026-12-15 Owner rule (V5 point 28): Claude Code adds common small necessary UI fixes itself (focus highlight,
+  captcha "Check again", loading state, clear errors, way to fix wrong input, right tap size on mobile) with locked
+  colours / fonts / layout / components, and lists them under "Chhote sudhar" in the Testing PDF. A new feature, page
+  or flow is asked first.
+- 2026-12-15 Owner rule (login screen): one card; security check box always visible (Email > box > Remember me) with
+  self-reset and "Check again"; Remember me ticks only from the box (44px tap area); autofill keeps field colours.
+
 ## Not now (Phase 2 / later, do not build)
 - WhatsApp-bot property listing.
 - Connecting MSG91 or any SMS/WhatsApp OTP provider (only the adapter architecture now).
@@ -264,5 +275,22 @@ Format: date, decision, who approved.
   alike, so focus can never vanish, and the locked screens keep their own shapes. The unit test
   `design/field-focus.spec.ts` scans every screen file and fails if an input is built without it, so future
   inputs cannot miss the rule. The global `:focus-visible` outline stays for buttons and links.
+
+- 2026-12-15 Login method (V5-27) is built as a Super Admin setting `login.method` (same helper as Login session:
+  2FA within 5 min + change log). "Phone" and "Dono" need SMS login, so both are refused with SMS_NOT_READY while no
+  SMS adapter is connected (owner: no SMS provider now); once one is connected its "Test OTP" result will be part of
+  this check. If a phone method is stored and the SMS provider later disappears, login falls back to email (logged),
+  so nobody is locked out. GET /auth/login-options tells the login screen what to show. In phone mode member email
+  login answers LOGIN_METHOD_OFF; Super Admin / staff are checked first and never blocked. The phone field, SMS OTP
+  endpoints and the Email / Phone tabs are built together with the SMS provider (they cannot be used before); until
+  then the login screen hides Google in phone mode and keeps the email field for Super Admin / staff.
+- 2026-12-15 Security check on login: the Captcha component no longer has a "quiet" mode; the box is always shown
+  (owner rule). Turnstile `refresh-expired: auto` + reset on expiry; on error / config failure a locked outline Button
+  "Check again" re-renders the widget. Every Send OTP try clears the token and renders a fresh check.
+- 2026-12-15 Remember me: only the 18px box is the checkbox button (role checkbox, labelled by the text); its button is
+  44 x 44 with negative margins so the box stays where the locked design puts it.
+- 2026-12-15 Autofill: browsers' own autofill colours cannot be overridden by CSS, so global.css delays their
+  background change for ever (transition 600000s) and sets -webkit-text-fill-color to --ink on every [data-field]
+  input (:-webkit-autofill and :autofill in separate rules, so an unknown pseudo-class never drops the other).
 
 ## Suggestions (not approved, do not build)

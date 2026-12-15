@@ -44,7 +44,11 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - All text in language files (en / hi / gu). Light and dark theme.
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or
   `data-field`, so on focus (tap, click, Tab) the whole rounded outer border turns --brand, never an inner square;
-  the style lives only in design tokens + global.css (test `design/field-focus.spec.ts` enforces it).
+  the style lives only in design tokens + global.css (test `design/field-focus.spec.ts` enforces it). Autofill keeps the
+  field colours (Light / Dark), also from global.css.
+- Small fixes (owner rule 15 Dec, V5 point 28): add common small necessary UI fixes yourself (focus highlight, captcha
+  "Check again", loading state, clear errors, a way to fix wrong input, 44px tap areas on mobile) with locked colours,
+  fonts, layout and components; list them under "Chhote sudhar" in the Testing PDF. New feature / page / flow: ask first.
 
 ## 4. Tech stack (final, PDF point 12)
 - Frontend (website + 7 panels, PWA): Next.js + TypeScript, on Vercel.
@@ -80,6 +84,9 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   closes (max 1 day). Super Admin and staff: always 30 minutes idle logout (V5-24), Remember me has no effect.
   N is never hard-coded: Super Admin > Master Control > Security > "Login session" (7 / 15 / 30 or any number), with
   2FA confirm + change log; the new value applies from the next login / refresh. Device lock (V5-23) stays as it is.
+- Login method (owner rule 15 Dec, V5 point 27): Super Admin > Settings > Login aur OTP > "Login method" Email / Phone /
+  Dono, default Email, 2FA confirm + change log. Phone = only +91 + SMS OTP (Google and email off), selectable only when
+  an SMS provider is set and its Test OTP passes. Super Admin / staff login is never blocked by it.
 - Demo abuse (V5 point 21): phone number, device fingerprint, Gmail normalisation, business identity, flag to Super Admin.
 - Auto-update (V5 point 19): PWA updates silently, never ask users to reinstall or clear cache; min-version check;
   zero-downtime deploy with one-click rollback.
@@ -218,7 +225,7 @@ The same code must run on Supabase (staging now) and on plain PostgreSQL in Dock
    Functions). Everything goes through our own backend; Supabase is only "a PostgreSQL database + S3 storage".
 
 ## 16. Dev PDF base hai, naye badlav CHANGES.md me (owner rule, 15 Dec 2026)
-1. `docs/Aangan-Panels-aur-Functionality-v5.pdf` (with point 25, 15 Dec 2026) is now the fixed base. It is not
+1. `docs/Aangan-Panels-aur-Functionality-v5.pdf` (with points 25-28, 15 Dec 2026) is now the fixed base. It is not
    replaced again.
 2. New changes come from the owner in chat. Claude Code writes each one in CHANGES.md with the date (phase
    "Owner rule"), and adds the rule to DECISIONS.md and, if it is a standing rule, to CLAUDE.md.

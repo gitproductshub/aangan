@@ -4,7 +4,7 @@ Overall: 3% done (15 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 35% | `[####------]` | Chal raha hai (1.1-1.5 OK; agla 1.6 Google login) |
+| 1 | Base: login, roles, design system | 8% | 34% | `[###-------]` | Chal raha hai (1.1-1.5 OK; 1.5a-b owner test baaki) |
 | 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -21,9 +21,9 @@ Rule: a feature counts as done only when tests pass AND the owner tested it and 
 Part % = done lines / total lines of that part. Overall % = sum(part % x weight).
 
 ## Abhi kya chal raha hai
-Phase 1.1-1.5: owner OK. Owner rule (15 Dec) input focus style: bana (1.5a), tests pass, owner test baaki.
-Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.5a-focus.pdf`. Test link: https://aangan-snowy.vercel.app/login
-Naya dev PDF (point 25 update + point 26) chat me nahi pahuncha: owner GitHub par docs/ me upload kare (steps diye).
+Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method point 27): bane, tests pass, owner test baaki.
+Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`. Test link: https://aangan-snowy.vercel.app/login
+Naya dev PDF (points 25-28) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
@@ -47,7 +47,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 1: Base (login, roles, design system) - 11 / 31
+## Part 1: Base (login, roles, design system) - 11 / 32
 
 **Dhaancha**
 - [x] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1 + 1.2: owner OK)
@@ -70,6 +70,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 14. OTP niyam: 6 ank, 5 min expiry, 30 sec baad dobara, ghante me 5 tak, 5 galat par 15 min rok, OTP hashed save (V5-20, V4-10, V5-24) (1.4: bana, tests pass, owner OK 15 Dec)
 - [ ] 15. Login screen (locked): Google + Email OTP, "Remember me" (lamba session), "By continuing you agree..." line, koi password nahi (V3-2, V4-10)
 - [x] 15a. Login session (owner rule 15 Dec, V5 point 26): Remember me = 7 din sliding, tick nahi = browser band par logout (max 1 din), Admin / Staff 30 min idle; din Super Admin setting se (1.5: owner OK. Email OTP login + session + logout. Google 1.6 me, poora login 1.7 registration ke baad apne account se)
+- [ ] 15b. Login method (owner rule 15 Dec, V5 point 27): Email / Phone / Dono, default Email, Super Admin setting (2FA + change log), Phone sirf SMS provider ke saath (1.5b: backend + login screen bane, tests pass; owner test baaki. Super Admin screen 1.10 ke baad; phone field SMS provider ke saath)
 - [ ] 16. Registration 2 step (locked): role + Terms aur Privacy ke 2 alag checkbox; Step 2: naam, phone +91, email + code verify, shehar; Cancel / Back (V3-2, Common p3)
 - [ ] 17. Ek account = ek role hamesha; registration par 5 role (Customer, Broker, Builder, Developer, Vendor); Super Admin / Staff account sirf andar se banta hai (Common p3, Client-11)
 - [ ] 18. Sahmati (consent) ka record database me: kisne, kab, kaunsa version; policy badle tab dobara sahmati (V3-2)
@@ -459,6 +460,7 @@ Jahan key / ID chahiye, wahan owner ko exact steps diye jaayenge (key sirf hosti
 | 1.4 | Messaging / OTP Service + SMTP email adapter (staging Brevo, live apna domain) + Email provider switch, OTP niyam, Captcha Service (Turnstile ON, reCAPTCHA backup OFF) | 13, 14, 21 | Brevo SMTP key + Cloudflare Turnstile keys Render me (steps diye) |
 | 1.5 | Login screen (locked) + Email OTP login + Remember me session (point 26) + logout | 15, 15a | Kuch nahi |
 | 1.5a | Owner rule: input focus style (gol border brand rang me, andar chaukor nahi; har input) | 9 | Kuch nahi |
+| 1.5b | Owner rules: login ek card, security check hamesha dikhe + "Check again", Remember me sirf box se, autofill rang; Login method (point 27) | 15, 15b | Kuch nahi |
 | 1.6 | Google login (real) | 15 | Google Cloud me OAuth Client ID / Secret (steps dunga) |
 | 1.7 | Registration 2 step (locked) + sahmati record + phone +91 unique + Gmail normalise + temp email band + device pehchaan; ek account ek role | 16, 17, 18, 19, 20 | Kuch nahi |
 | 1.8 | Dashboard shell har role ka (locked) + account state screens (demo banner, pending, block, demo khatam ka raasta) | 25, 26 | Kuch nahi |

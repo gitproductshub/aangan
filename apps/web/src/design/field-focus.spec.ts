@@ -21,6 +21,14 @@ describe('input focus (owner rule 15 Dec)', () => {
     expect(readFileSync(path.join(__dirname, 'tokens.css'), 'utf8')).toContain('--fieldFocusLine: var(--brand);');
   });
 
+  it('browser autofill keeps the field colours (no coloured block behind the text, Light and Dark)', () => {
+    const css = readFileSync(path.join(__dirname, 'global.css'), 'utf8');
+    for (const pseudo of [':-webkit-autofill', ':autofill']) {
+      expect(css).toContain(`[data-field] :is(input, textarea, select)${pseudo}`);
+    }
+    expect(css.match(/-webkit-text-fill-color: var\(--ink\);\n {2}caret-color: var\(--ink\);\n {2}transition: background-color 0s 600000s/g)).toHaveLength(2);
+  });
+
   it('every input, textarea and select is a [data-field] itself or sits inside a FieldBox', () => {
     const offenders: string[] = [];
     for (const file of sources(root)) {

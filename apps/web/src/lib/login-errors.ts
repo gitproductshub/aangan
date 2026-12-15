@@ -11,6 +11,8 @@ export function loginErrorText(m: Messages, result: Extract<ApiResult<unknown>, 
       return m.login.closed;
     case 'TWO_FACTOR_REQUIRED':
       return m.login.twoFactor;
+    case 'LOGIN_METHOD_OFF':
+      return m.login.methodOff;
     default:
       return otpErrorText(m.otp, result);
   }

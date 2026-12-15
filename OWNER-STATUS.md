@@ -10,7 +10,7 @@ Aakhri update: 15 December 2026
 
 | # | Part | % | Status |
 |---|------|---|--------|
-| 1 | Base: login, design, bhasha | 35% | 🔄 chal raha |
+| 1 | Base: login, design, bhasha | 34% | 🔄 chal raha |
 | 2 | Super Admin (shuru ka) | 0% | ⏳ baaki |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
@@ -24,8 +24,8 @@ Aakhri update: 15 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Input field ka naya focus style (tap karne par gol border brand rang me) ban gaya hai, aapke test ka intezaar hai.
-Uske baad: Google se login.
+Login screen ke sudhar (ek card, security check hamesha dikhe, Remember me sirf box se, autofill rang) aur
+"Login method" setting ban gaye hain, aapke test ka intezaar hai. Uske baad: Google se login.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -34,6 +34,8 @@ Uske baad: Google se login.
 - ✅ Email par 6 ank ka code (OTP), galat code ki ginti aur 15 minute rok; robot se bachav (captcha). Test: https://aangan-snowy.vercel.app/design
 - ✅ Login screen (locked design jaisi) + email code se login + "Remember me" (7 din) + Log out. Test: https://aangan-snowy.vercel.app/login
 - 🔄 Input field focus style: tap / Tab par poore gol field ka border brand rang me, andar chaukor nahi (aapka test baaki). Test: https://aangan-snowy.vercel.app/login
+- 🔄 Login screen sudhar: sab ek card me, security check ka box hamesha dikhe ("Check again" ke saath), Remember me sirf box par tap se, autofill ka rang field jaisa (aapka test baaki). Test: https://aangan-snowy.vercel.app/login
+- 🔄 "Login method" (Email / Phone / Dono), abhi Email: andar ka niyam bana; Super Admin ki screen 2FA ke baad, Phone wala tareeka SMS provider ke saath (aapka test baaki).
 
 ## Aage kya banega
 1. Google se login
@@ -43,9 +45,10 @@ Uske baad: Google se login.
 5. Device lock + 2FA (Super Admin aur staff ke liye) + aapka Super Admin account
 
 ## Aapko kya karna hai
-1. Focus style test karke "OK" likho (link: https://aangan-snowy.vercel.app/login , email field par tap karo).
-2. Naya dev PDF (point 25 update + point 26) GitHub par upload karo: repo kholo > `docs` folder > "Add file" > "Upload files" >
-   PDF ka naam `Aangan-Panels-aur-Functionality-v5.pdf` rakh kar daalo > "Commit changes".
+1. Login screen test karke "OK" likho (link: https://aangan-snowy.vercel.app/login , steps Testing PDF 1.5b me).
+2. GitHub par purani 4 branches delete karo: repo > "main" button > "View all branches" > in 4 ke saamne 🗑️:
+   `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `dependabot/docker/apps/api/node-25-alpine`,
+   `dependabot/docker/apps/web/node-25-alpine`.
 
 ## Testing PDF
 - [Phase 1.1: Project ka dhaancha](testing/Testing-Guide-2026-12-15-phase-1.1.pdf)
@@ -54,3 +57,4 @@ Uske baad: Google se login.
 - [Phase 1.4: Email OTP + captcha](testing/Testing-Guide-2026-12-15-phase-1.4.pdf)
 - [Phase 1.5: Login + Remember me](testing/Testing-Guide-2026-12-15-phase-1.5.pdf)
 - [Phase 1.5a: Input focus style](testing/Testing-Guide-2026-12-15-phase-1.5a-focus.pdf)
+- [Phase 1.5b: Login screen sudhar + Login method](testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf)

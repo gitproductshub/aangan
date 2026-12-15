@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import pg from 'pg';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { LoginMethodService } from '../src/auth/login-method.service.js';
 import { LoginSessionSettingService } from '../src/auth/login-session.service.js';
 import { createApp } from '../src/bootstrap.js';
 import { keyedHash } from '../src/common/crypto.js';
@@ -158,6 +159,46 @@ describe('Login with Email OTP and the login session (e2e)', () => {
       expect(log.rows[0].details).toMatchObject({ to: { rememberDays: 15 }, reason: 'test' });
     } finally {
       await setting.change({ userId: superAdmin, twoFactorVerifiedAt: new Date() }, 7);
+    }
+  });
+
+  it('Login method (V5-27): email by default; phone needs an SMS provider; phone mode stops member email login only', async () => {
+    const options = await http().get('/api/v1/auth/login-options').expect(200);
+    expect(options.body).toEqual({ method: 'email', email: true, phone: false });
+
+    const method = app.get(LoginMethodService);
+    const fresh = { userId: superAdmin, twoFactorVerifiedAt: new Date() };
+    // No SMS provider is connected: phone and both cannot be chosen.
+    await expect(method.change(fresh, 'phone')).rejects.toMatchObject({ response: { code: 'SMS_NOT_READY' } });
+    await expect(method.change(fresh, 'both')).rejects.toMatchObject({ response: { code: 'SMS_NOT_READY' } });
+    await expect(
+      method.change({ userId: superAdmin, twoFactorVerifiedAt: new Date(Date.now() - 10 * 60_000) }, 'email'),
+    ).rejects.toMatchObject({ response: { code: 'TWO_FACTOR_REQUIRED' } });
+
+    // With a working SMS provider (simulated here only), Super Admin picks "phone".
+    const ready = vi.spyOn(method, 'phoneReady').mockReturnValue(true);
+    try {
+      await method.change({ ...fresh, reason: 'test' }, 'phone');
+      const phoneOnly = await http().get('/api/v1/auth/login-options').expect(200);
+      expect(phoneOnly.body).toEqual({ method: 'phone', email: false, phone: true });
+      const m = await member();
+      const res = await login(m.email, true, 403);
+      expect(res.body.code).toBe('LOGIN_METHOD_OFF');
+      expect(await sessionOf(m.id)).toHaveLength(0);
+      const log = await admin.query(
+        `SELECT details FROM audit_logs WHERE actor_user_id = $1 AND action = 'login.method.change' ORDER BY created_at DESC LIMIT 1`,
+        [superAdmin],
+      );
+      expect(log.rows[0].details).toMatchObject({ to: 'phone', reason: 'test' });
+
+      // The SMS provider goes away: login falls back to email, nobody is locked out.
+      ready.mockReturnValue(false);
+      const fallback = await http().get('/api/v1/auth/login-options').expect(200);
+      expect(fallback.body).toEqual({ method: 'email', email: true, phone: false });
+      await login(m.email, true, 200);
+    } finally {
+      ready.mockRestore();
+      await method.change(fresh, 'email');
     }
   });
 

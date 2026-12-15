@@ -51,6 +51,20 @@ textarea::placeholder {
 [data-field] :is(input, textarea, select):focus {
   outline: none;
 }
+/* Browser autofill (owner rule 15 Dec): no coloured block behind the text, in Light and Dark. The browser's own
+   autofill colours cannot be overridden, so their change is delayed for ever; the text keeps the field colour. */
+[data-field]:is(input, textarea, select):-webkit-autofill,
+[data-field] :is(input, textarea, select):-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  transition: background-color 0s 600000s, color 0s 600000s;
+}
+[data-field]:is(input, textarea, select):autofill,
+[data-field] :is(input, textarea, select):autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  transition: background-color 0s 600000s, color 0s 600000s;
+}
 .visually-hidden {
   position: absolute !important;
   width: 1px;
