@@ -52,6 +52,14 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   "Check again", loading state, clear errors, a way to fix wrong input, 44px tap areas on mobile) with locked colours,
   fonts, layout and components; list them under "Chhote sudhar" in the Testing PDF. New feature / page / flow: ask first.
 
+- Validation (owner rule 16 Dec, V5-28, whole app): one schema `packages/validation` used by the frontend AND the
+  backend (the backend never trusts the frontend). Every form: Submit disabled until required fields are filled and
+  right; a short hint under each wrong field after leaving it (en / hi / gu), no big red box (that is only for server
+  answers); spaces trimmed; max lengths; OTP only 6 digits. Email: any real email (not only Gmail), disposable domains
+  refused (V5-21), Gmail dot / plus normalised. Phone: +91 then exactly 10 digits, first digit 6-9, only digits can be
+  typed (an 11th digit cannot be entered). Build fields with `EmailField` / `PhoneField` / `TextField`; new rules go into
+  the shared schema, never only into one screen.
+
 ## 4. Tech stack (final, PDF point 12)
 - Frontend (website + 7 panels, PWA): Next.js + TypeScript, on Vercel.
 - Backend API: NestJS (Node.js + TypeScript), on Render. API under `/api/v1` (versioned; PDF point 12 of V4).
@@ -247,7 +255,7 @@ Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of 
 1. The new version is Live on Render AND Vercel, API first, then web (Vercel waits for the API by itself:
    `apps/web/scripts/wait-for-api.mjs`). `/api/v1/health/ready` = ok with the new version.
    Stuck deploy (owner rule 16 Dec): the Vercel build waits ONLY when the commit changes the API code (Render
-   buildFilter paths); otherwise it builds at once. It waits max 10 minutes, then the build FAILS with a clear message
+   buildFilter paths); otherwise it builds at once. It waits max 30 minutes (owner rule 16 Dec), then the build FAILS with a clear message
    (never hangs). Render deploys on every main commit (`autoDeployTrigger: commit`), never on "checks pass" (that also
    waited for Vercel's own status: both waited for each other). If the web build stopped or Render did not deploy,
    Claude Code finds out why (Render Events / Vercel log), fixes it, redeploys, and checks point 1 again.

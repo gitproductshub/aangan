@@ -3,6 +3,12 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-16 | Owner rule (V5-28, V5-21) + 1.5e | Validation rule for the whole app: one shared schema `packages/validation` (@aangan/validation) used by the website and the API (the API never trusts the page). Email: any real email (not only Gmail), trimmed, max 254, strict format; temporary / disposable domains refused by the server (EMAIL_DISPOSABLE, list of 11,752 domains in apps/api/data, CC0); Gmail dots / +tag normalised (already, now from the shared schema). Phone: +91, only digits can be typed, never more than 10, first digit 6-9 (`PhoneField`). OTP: only 6 digits. Every form: Submit off until required fields are filled and right, a short hint under each wrong field after leaving it (en / hi / gu); components `EmailField`, `PhoneField` + TextField. Login now: Send OTP off until the email is right, the big red box for a wrong format is gone (small hint under the email field after leaving it; the red box stays only for server answers) | see git log
+
+2026-12-16 | Owner rule (V5-24) | Rate limits for India's shared IPs (CGNAT: thousands of Jio / Airtel / VI / BSNL users on one IP): per-IP limits made very loose (any route 3000 / min, login 600, Send OTP 300, Verify OTP 600); the real limits stay per account (240 / min from any IP) and per email (30 s, 5 per hour, 5 wrong = 15 min lock). Behind Cloudflare the real visitor IP is read from CF-Connecting-IP (env TRUST_CF_CONNECTING_IP=true; off on staging because Vercel + Render are in front, on for Hostinger behind Cloudflare). Staging load test (small version) result in the Testing PDF | see git log
+
+2026-12-16 | Owner rule | Vercel build waits for the API max 30 minutes (was 10); after 30 minutes the build fails with a clear message and the owner is told; otherwise nothing is reported | see git log
+
 2026-12-16 | 1.5d (fix) | Small fix (V5-28): on a 360px phone the Cloudflare box (its "flexible" size is at least 300px wide) went past the card; when the space is narrower than 300px the compact box is used | see git log
 
 2026-12-16 | 1.5d (fix) | "Create account" next to the no-account message: 44px tap area (V5-28). Deploy of #21: Render took about 14 minutes, the Vercel build stopped after its 10-minute wait as designed (no hang); this commit (web change) builds the website again | see git log

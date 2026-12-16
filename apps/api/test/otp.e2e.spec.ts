@@ -78,6 +78,17 @@ describe('Email OTP (e2e)', () => {
     await new Promise<void>((resolve) => smtp.close(resolve));
   });
 
+  it('shared rules (V5-21, V5-28): spaces trimmed, wrong format 400, temporary email EMAIL_DISPOSABLE, no mail sent', async () => {
+    const to = email();
+    expect((await send(`  ${to}  `)).status).toBe(200);
+    expect(codeFor(to)).toMatch(/^\d{6}$/);
+    expect((await send('ramesh@gmail')).status).toBe(400);
+    const temp = await send(`x-${randomUUID()}@mailinator.com`);
+    expect(temp.status).toBe(400);
+    expect(temp.body.code).toBe('EMAIL_DISPOSABLE');
+    expect(mails.some((m) => m.to.endsWith('@mailinator.com'))).toBe(false);
+  });
+
   it('sends a 6-digit code by email and stores only hashes', async () => {
     const to = email();
     const res = await send(to).expect(200);
@@ -181,7 +192,8 @@ describe('Email OTP (e2e)', () => {
 describe('Email OTP input checks and rate limit', () => {
   let app: INestApplication;
   beforeAll(async () => {
-    app = await createApp(testConfig());
+    // A small Send OTP limit (env RATE_LIMIT_OTP_SEND) so the test reaches it quickly; live default is 300 per IP.
+    app = await createApp(testConfig({ RATE_LIMIT_OTP_SEND: '10' }));
     await app.init();
   });
   afterAll(async () => {

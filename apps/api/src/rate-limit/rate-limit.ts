@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isIP } from 'node:net';
 import {
   type ExecutionContext,
   HttpException,
@@ -40,7 +41,16 @@ export function throttlers(config: AppConfig): ThrottlerModuleOptions {
   const sessionOf = (req: Record<string, unknown>) =>
     readCookie((req.headers as Record<string, string | undefined>).cookie, session);
   return [
-    { name: 'ip', ttl: MINUTE, limit: config.rateLimits.perIpPerMinute },
+    {
+      name: 'ip',
+      ttl: MINUTE,
+      limit: config.rateLimits.perIpPerMinute,
+      // Behind Cloudflare (live) the visitor IP is CF-Connecting-IP; otherwise the IP Express found (trust proxy).
+      getTracker: (req) => {
+        const cf = (req.headers as Record<string, string | undefined>)['cf-connecting-ip'];
+        return config.trustCloudflareIp && cf && isIP(cf) ? cf : String(req.ip ?? '');
+      },
+    },
     {
       name: 'account',
       ttl: MINUTE,

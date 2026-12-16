@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { IsBoolean, IsEmail, Matches, MaxLength } from 'class-validator';
+import { IsBoolean } from 'class-validator';
+import { IsAanganEmail, IsOtpCode, Trim } from '../common/validators.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
@@ -11,12 +12,12 @@ import { deviceKind, deviceLabel } from './device.js';
 import { CurrentMember, SessionGuard } from './session.guard.js';
 
 class EmailLoginBody {
-  @IsEmail({}, { message: 'email' })
-  @MaxLength(254)
+  @Trim()
+  @IsAanganEmail()
   email!: string;
 
   /** The 6-digit code from POST /otp/email/send with purpose "login". */
-  @Matches(/^\d{6}$/)
+  @IsOtpCode()
   code!: string;
 
   @IsBoolean()

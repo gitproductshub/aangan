@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import {
+  cleanEmail,
+  cleanOtpInput,
+  cleanPhoneInput,
+  emailDomain,
+  isEmail,
+  isIndianMobile,
+  isOtp,
+  LIMITS,
+  normalizeEmail,
+} from '@aangan/validation';
+
+// The one validation schema (packages/validation) used by the web and the API (validation rule, V5-28).
+describe('shared validation schema', () => {
+  it('accepts any real email, not only Gmail, and trims spaces', () => {
+    for (const ok of ['ramesh@gmail.com', ' meena.shah@yahoo.co.in ', 'a+b@company.com', 'x@sub.domain.org'])
+      expect(isEmail(ok)).toBe(true);
+    for (const bad of ['', 'ramesh', 'ramesh@gmail', 'a@b.c', 'a b@gmail.com', 'a@@gmail.com', '@gmail.com', 'a@gmail..com'])
+      expect(isEmail(bad)).toBe(false);
+    expect(isEmail(`${'a'.repeat(65)}@gmail.com`)).toBe(false);
+    expect(isEmail(`a@${'b'.repeat(250)}.com`)).toBe(false);
+    expect(cleanEmail('  Ramesh@Gmail.COM ')).toBe('ramesh@gmail.com');
+    expect(emailDomain('a@Mail.Example.in')).toBe('mail.example.in');
+  });
+
+  it('Gmail dots and +tags count as one account (V5-21)', () => {
+    expect(normalizeEmail('R.a.mesh+demo@gmail.com')).toBe('ramesh@gmail.com');
+    expect(normalizeEmail('ramesh+x@googlemail.com')).toBe('ramesh@gmail.com');
+    expect(normalizeEmail('r.amesh+x@company.com')).toBe('r.amesh+x@company.com');
+  });
+
+  it('phone: +91, exactly 10 digits, first digit 6-9, digits only', () => {
+    expect(cleanPhoneInput('98765abc43210')).toBe('9876543210');
+    expect(cleanPhoneInput('+91 98765 43210')).toBe('9876543210');
+    expect(cleanPhoneInput('098765 43210')).toBe('9876543210');
+    expect(cleanPhoneInput('987654321099')).toHaveLength(LIMITS.phone);
+    expect(isIndianMobile('9876543210')).toBe(true);
+    expect(isIndianMobile('6000000000')).toBe(true);
+    for (const bad of ['5876543210', '987654321', '98765432100', '0987654321', '98765 4321'])
+      expect(isIndianMobile(bad)).toBe(false);
+  });
+
+  it('OTP: only 6 digits', () => {
+    expect(cleanOtpInput('Code: 123 456 789')).toBe('123456');
+    expect(isOtp('123456')).toBe(true);
+    expect(isOtp('12345')).toBe(false);
+    expect(isOtp('12345a')).toBe(false);
+  });
+});

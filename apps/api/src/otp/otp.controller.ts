@@ -1,6 +1,8 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { isDisposableEmail } from '../common/email.js';
+import { IsAanganEmail, IsOtpCode, Trim } from '../common/validators.js';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import { type CaptchaCheck, CaptchaUnavailableError } from '../captcha/captcha.types.js';
 import { LOCALES, type Locale } from '../common/locale.js';
@@ -16,8 +18,8 @@ const PURPOSES = { login: 'LOGIN', register: 'REGISTER', account_delete: 'ACCOUN
 type PurposeName = keyof typeof PURPOSES;
 
 class SendEmailOtpBody {
-  @IsEmail({}, { message: 'email' })
-  @MaxLength(254)
+  @Trim()
+  @IsAanganEmail()
   email!: string;
 
   @IsIn(Object.keys(PURPOSES))
@@ -35,14 +37,14 @@ class SendEmailOtpBody {
 }
 
 class VerifyEmailOtpBody {
-  @IsEmail({}, { message: 'email' })
-  @MaxLength(254)
+  @Trim()
+  @IsAanganEmail()
   email!: string;
 
   @IsIn(Object.keys(PURPOSES))
   purpose!: PurposeName;
 
-  @Matches(/^\d{6}$/)
+  @IsOtpCode()
   code!: string;
 }
 
@@ -78,6 +80,8 @@ export class OtpController {
       throw e;
     }
     if (!check.human) throw new OtpError('CAPTCHA_FAILED', HttpStatus.BAD_REQUEST, { reasons: check.reasons });
+    // Temporary / disposable addresses never get a code (V5-21 demo abuse), whatever the purpose.
+    if (isDisposableEmail(body.email)) throw new OtpError('EMAIL_DISPOSABLE', HttpStatus.BAD_REQUEST);
     return this.otp.sendEmail({ email: body.email, purpose: PURPOSES[body.purpose], locale: body.locale ?? 'en' });
   }
 

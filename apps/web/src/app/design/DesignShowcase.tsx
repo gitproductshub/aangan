@@ -6,10 +6,12 @@ import { Brand } from '../../components/Brand';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Badge, Chip, ChipGroup, Tag } from '../../components/Chip';
+import { EmailField } from '../../components/EmailField';
 import { EmptyState } from '../../components/EmptyState';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { OptionGroup } from '../../components/OptionGroup';
 import { Pagination } from '../../components/Pagination';
+import { PhoneField } from '../../components/PhoneField';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { SkeletonList } from '../../components/Skeleton';
 import { Table } from '../../components/Table';
@@ -30,6 +32,7 @@ export function DesignShowcase() {
   const [page, setPage] = useState(1);
   const [bigPage, setBigPage] = useState(6);
   const [phone, setPhone] = useState('98765');
+  const [email, setEmail] = useState('');
 
   const rows = [
     { id: '1', name: 'Ramesh Patel', tone: 'warn' as const, status: m.status.new },
@@ -139,19 +142,8 @@ export function DesignShowcase() {
             </h2>
             <div className={styles.stack}>
               <TextField label={d.fullName} placeholder={d.phName} autoComplete="name" />
-              <TextField
-                label={d.phone}
-                prefix="+91"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel-national"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
-                placeholder="98765 43210"
-                help={d.phoneHelp}
-                error={phone.length > 0 && phone.length < 10 ? d.phoneError : undefined}
-              />
-              <TextField label={d.email} type="email" autoComplete="email" placeholder="ramesh@gmail.com" />
+              <PhoneField label={d.phone} value={phone} onChange={setPhone} help={d.phoneHelp} />
+              <EmailField label={d.email} value={email} onChange={setEmail} />
             </div>
           </section>
 

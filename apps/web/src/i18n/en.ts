@@ -59,6 +59,11 @@ export const en = {
     unavailable: 'We could not send the email right now. Please try again in a few minutes.',
     network: 'No internet connection. Please try again.',
     emailInvalid: 'Enter a correct email address, e.g. ramesh@gmail.com.',
+    disposable: 'Temporary email addresses are not allowed. Please use your own email.',
+  },
+  form: {
+    phone: 'Mobile number',
+    phoneInvalid: 'Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9.',
   },
   login: {
     backSite: 'Back to website',
@@ -126,7 +131,6 @@ export const en = {
     phName: 'e.g. Ramesh Patel',
     phone: 'Phone number',
     phoneHelp: 'For calls and WhatsApp',
-    phoneError: 'Enter your 10-digit mobile number.',
     email: 'Email',
     cardTitle: '3 BHK Flat',
     cardSub: 'Junagadh · 1,450 sq ft',

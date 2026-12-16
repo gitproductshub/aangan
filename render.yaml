@@ -17,6 +17,7 @@ services:
     buildFilter:
       paths:
         - apps/api/**
+        - packages/validation/**
         - package.json
         - pnpm-lock.yaml
         - pnpm-workspace.yaml
@@ -44,8 +45,9 @@ services:
         sync: false
       - key: BREVO_FROM
         sync: false
-      # Rate limits per minute (owner rule 16 Dec), optional: defaults RATE_LIMIT_PER_IP 120, RATE_LIMIT_PER_ACCOUNT 240,
-      # RATE_LIMIT_LOGIN 20, RATE_LIMIT_OTP_SEND 10, RATE_LIMIT_OTP_VERIFY 20. Add one here only to change it.
+      # Rate limits per minute (owner rule 16 Dec, loose per IP for CGNAT), optional: defaults RATE_LIMIT_PER_IP 3000,
+      # RATE_LIMIT_PER_ACCOUNT 240, RATE_LIMIT_LOGIN 600, RATE_LIMIT_OTP_SEND 300, RATE_LIMIT_OTP_VERIFY 600. Add one here only
+      # to change it. TRUST_CF_CONNECTING_IP stays off here (no Cloudflare proxy of our own in front); true on Hostinger.
       # Captcha (V5-25): Cloudflare Turnstile now. reCAPTCHA keys (backup) only when the owner wants the backup ready.
       - key: TURNSTILE_SITE_KEY
         sync: false

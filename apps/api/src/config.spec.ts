@@ -22,10 +22,11 @@ describe('loadConfig', () => {
       apiDocs: true,
       version: 'dev',
       trustProxyHops: 1,
+      trustCloudflareIp: false,
       database: { url: DB.DATABASE_URL, ssl: 'verify', poolMax: 5 },
       hashSecret: 'development-only-hash-secret-0123456789',
       email: { smtp: null, brevo: null },
-      rateLimits: { perIpPerMinute: 120, perAccountPerMinute: 240, login: 20, otpSend: 10, otpVerify: 20 },
+      rateLimits: { perIpPerMinute: 3000, perAccountPerMinute: 240, login: 600, otpSend: 300, otpVerify: 600 },
       captcha: { turnstile: null, recaptcha: null },
     });
   });

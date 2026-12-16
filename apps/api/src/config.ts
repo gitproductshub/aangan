@@ -14,6 +14,11 @@ export interface AppConfig {
   version: string;
   /** How many proxies sit in front of the API (Render = 1, Vercel rewrite + Render = 2). Used to find the real IP. */
   trustProxyHops: number;
+  /**
+   * Behind Cloudflare (live, Part 12): take the visitor IP from CF-Connecting-IP. Only switch on when the server accepts
+   * traffic from Cloudflare alone, else anyone could fake the header. Env TRUST_CF_CONNECTING_IP=true.
+   */
+  trustCloudflareIp: boolean;
   database: {
     url: string;
     ssl: DatabaseSsl;
@@ -39,7 +44,10 @@ export interface AppConfig {
 }
 
 interface RateLimits {
-  /** Any route, per IP. */
+  /**
+   * Any route, per IP. Kept very loose (owner rule 16 Dec): in India thousands of Jio / Airtel / VI / BSNL users share
+   * one IP (CGNAT); the real limits are per account and per email (OTP rules).
+   */
   perIpPerMinute: number;
   /** Any route, per logged-in session (from any IP). */
   perAccountPerMinute: number;
@@ -52,11 +60,11 @@ interface RateLimits {
 }
 
 const RATE_LIMIT_ENV: Record<keyof RateLimits, [string, number]> = {
-  perIpPerMinute: ['RATE_LIMIT_PER_IP', 120],
+  perIpPerMinute: ['RATE_LIMIT_PER_IP', 3000],
   perAccountPerMinute: ['RATE_LIMIT_PER_ACCOUNT', 240],
-  login: ['RATE_LIMIT_LOGIN', 20],
-  otpSend: ['RATE_LIMIT_OTP_SEND', 10],
-  otpVerify: ['RATE_LIMIT_OTP_VERIFY', 20],
+  login: ['RATE_LIMIT_LOGIN', 600],
+  otpSend: ['RATE_LIMIT_OTP_SEND', 300],
+  otpVerify: ['RATE_LIMIT_OTP_VERIFY', 600],
 };
 
 function loadRateLimits(env: NodeJS.ProcessEnv): RateLimits {
@@ -156,6 +164,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     apiDocs,
     version,
     trustProxyHops,
+    trustCloudflareIp: env.TRUST_CF_CONNECTING_IP === 'true',
     database: { url: databaseUrl, ssl, poolMax },
     hashSecret,
     email: {

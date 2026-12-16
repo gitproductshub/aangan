@@ -6,6 +6,8 @@ RUN corepack enable
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/api/package.json apps/api/
+# The shared validation schema (@aangan/validation, also used by the website).
+COPY packages/validation packages/validation
 
 # Compile TypeScript (and generate the database client) with all dependencies.
 FROM base AS build
@@ -24,6 +26,8 @@ COPY --from=deps --chown=node:node /repo/node_modules ./node_modules
 COPY --from=deps --chown=node:node /repo/apps/api/node_modules ./apps/api/node_modules
 COPY --chown=node:node apps/api/package.json apps/api/prisma.config.ts ./apps/api/
 COPY --chown=node:node apps/api/prisma ./apps/api/prisma
+COPY --chown=node:node apps/api/data ./apps/api/data
+COPY --from=deps --chown=node:node /repo/packages/validation ./packages/validation
 COPY --from=build --chown=node:node /repo/apps/api/dist ./apps/api/dist
 WORKDIR /repo/apps/api
 # Never run as root inside the container (V5-24).

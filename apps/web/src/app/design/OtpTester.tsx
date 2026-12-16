@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { cleanOtpInput, isEmail } from '@aangan/validation';
 import { Button } from '../../components/Button';
 import { Captcha } from '../../components/Captcha';
+import { EmailField } from '../../components/EmailField';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { TextField } from '../../components/TextField';
 import { useToast } from '../../components/Toast';
@@ -24,7 +26,7 @@ export function OtpTester() {
   const [verified, setVerified] = useState(false);
 
   const send = async () => {
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setError(t.emailInvalid);
+    if (!isEmail(email)) return setError(t.emailInvalid);
     setBusy(true);
     setError(undefined);
     const res = await api('/otp/email/send', {
@@ -52,20 +54,16 @@ export function OtpTester() {
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
-      <TextField
-        label={messages.design.email}
-        type="email"
-        autoComplete="email"
-        placeholder="ramesh@gmail.com"
+      <EmailField
         value={email}
-        onChange={(e) => {
-          setEmail(e.target.value);
+        onChange={(value) => {
+          setEmail(value);
           setSent(false);
         }}
         error={!sent ? error : undefined}
       />
       <Captcha onToken={setToken} resetKey={resetKey} />
-      <Button fullWidth disabled={busy || token === null} onClick={send}>
+      <Button fullWidth disabled={busy || token === null || !isEmail(email)} onClick={send}>
         {sent ? t.resend : t.sendOtp}
       </Button>
       {sent ? (
@@ -77,7 +75,7 @@ export function OtpTester() {
             maxLength={6}
             placeholder="••••••"
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+            onChange={(e) => setCode(cleanOtpInput(e.target.value))}
             help={verified ? t.verified : t.codeSentTo}
             error={error}
           />

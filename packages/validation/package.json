@@ -1,0 +1,14 @@
+{
+  "name": "@aangan/validation",
+  "version": "0.0.0",
+  "private": true,
+  "description": "One validation schema for the website and the API (owner rule 16 Dec, V5-21, V5-28).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  }
+}

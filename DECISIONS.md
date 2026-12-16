@@ -360,4 +360,21 @@ Format: date, decision, who approved.
   (REDIS_URL) so several servers count together. Per-feature download limits (contacts, listings) come with those
   features.
 
+- 2026-12-16 Validation (owner rule, V5-28): one plain-JavaScript workspace package `packages/validation` (no build
+  step, ESM + .d.ts) holds every format rule and limit: LIMITS, isEmail / cleanEmail / normalizeEmail, isIndianMobile /
+  cleanPhoneInput, isOtp / cleanOtpInput. The web imports it in components (EmailField, PhoneField, login), the API in
+  class-validator decorators (apps/api/src/common/validators.ts: Trim, IsAanganEmail, IsOtpCode), so both sides check
+  the same thing and the API checks again. Disposable domains: a CC0 list (github.com/disposable-email-domains) in
+  apps/api/data/disposable-email-domains.txt, checked on the server only (the list is too big for the page; parent
+  domains match too); refresh with `curl -fsSL https://raw.githubusercontent.com/disposable-email-domains/disposable-email-domains/main/disposable_email_blocklist.conf -o apps/api/data/disposable-email-domains.txt`.
+  Hints appear after the person leaves a field (not while typing), Submit stays off until all is right; the old red
+  alert box under the login form is only for server answers now.
+- 2026-12-16 Rate limits for CGNAT (owner rule): per-IP defaults raised to 3000 / 600 / 300 / 600 per minute (any route
+  / login / Send OTP / Verify OTP), per account 240 / min; per-email OTP rules unchanged. The IP counter uses
+  CF-Connecting-IP only when TRUST_CF_CONNECTING_IP=true, because any client can send that header when the API is not
+  behind Cloudflare. Staging: false (Render's own edge would put the Vercel server's IP there). Hostinger behind the
+  Cloudflare proxy: true, with the server firewall allowing only Cloudflare's IP ranges (Part 12).
+- 2026-12-16 Deploy wait 30 minutes (owner rule): apps/web/scripts/wait-for-api.mjs WAIT_MS 30 min; Render free builds
+  sometimes take about 14 minutes.
+
 ## Suggestions (not approved, do not build)

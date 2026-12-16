@@ -56,13 +56,19 @@ describe('OtpTester', () => {
     expect(calls[3]?.body).toEqual({ email: 'ramesh@example.com', purpose: 'login', code: '123456' });
   });
 
-  it('shows a wrong email in simple words without calling the server', () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ provider: 'off', siteKey: null })));
+  it('keeps Send OTP off for a wrong email and explains it under the field (V5-28)', async () => {
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(JSON.stringify({ provider: 'off', siteKey: null })));
     renderWithPrefs(<OtpTester />);
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh' } });
-    return waitFor(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
-      expect(screen.getByRole('alert').textContent).toBe(MESSAGES.en.otp.emailInvalid);
-    });
+    const input = screen.getByLabelText('Email');
+    fireEvent.change(input, { target: { value: 'ramesh' } });
+    fireEvent.blur(input);
+    expect(screen.getByRole('alert').textContent).toBe(MESSAGES.en.otp.emailInvalid);
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    const send = screen.getByRole('button', { name: 'Send OTP' }) as HTMLButtonElement;
+    expect(send.disabled).toBe(true);
+    fireEvent.change(input, { target: { value: 'ramesh@example.com' } });
+    await waitFor(() => expect(send.disabled).toBe(false));
   });
 });
