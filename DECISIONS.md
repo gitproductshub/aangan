@@ -328,4 +328,19 @@ Format: date, decision, who approved.
   removes a dead one (same code as SessionGuard). Screens that work logged in or out use it, so a logged-out visit has
   no 401 in the browser console (Done checklist point 2). Protected routes (/auth/me etc.) still answer 401.
 
+- 2026-12-16 Login small fixes (owner rule): "Resend" waits for the server's resendAfterSeconds (or retryAfterSeconds of
+  OTP_TOO_SOON) with a countdown; an expired code (OTP_EXPIRED) empties the code box. Account existence is told only
+  after a correct code (ACCOUNT_NOT_FOUND from POST /auth/login/email; send OTP never looks up accounts, V5-24). Then
+  "Create account" next to the message shows "Coming soon"; in Phase 1.7 it opens Registration with the email filled
+  and already verified (a server proof valid 15 minutes, made together with Registration so no unused code now).
+- 2026-12-16 Staging Send OTP 400: Cloudflare answered invalid-input-secret for real tokens on /login and /design (the
+  Render secret existed but did not belong to the served site key). Fixed by the owner on Render; the startup check
+  cannot see this (a dummy token gives invalid-input-response for any existing secret).
+
+- 2026-12-16 Monitoring (owner rule): ProviderHealthService checks the active captcha and email provider with the same
+  key check as the startup check, once after start and every hour (setInterval in the API process, unref; no extra
+  service or cron on the free plan). /health/ready shows the last result but readiness still depends only on the
+  database, so a provider outage never blocks a deploy. Fail = error log "SUPER ADMIN ALERT"; Part 10 turns it into a
+  real notification. Limit: Cloudflare cannot tell from a dummy token whether a secret belongs to the site key.
+
 ## Suggestions (not approved, do not build)

@@ -25,7 +25,7 @@ describe('API (e2e)', () => {
 
   it('GET /api/v1/health/ready confirms the database connection', async () => {
     const res = await request(app.getHttpServer()).get('/api/v1/health/ready').expect(200);
-    expect(res.body).toEqual({ status: 'ok', database: 'ok', version: 'test-1' });
+    expect(res.body).toEqual({ status: 'ok', database: 'ok', version: 'test-1', captcha: 'pending', email: 'pending' });
   });
 
   it('has no routes outside /api/v1', async () => {
@@ -69,7 +69,7 @@ describe('API readiness without a database', () => {
     );
     await app.init();
     const res = await request(app.getHttpServer()).get('/api/v1/health/ready').expect(503);
-    expect(res.body).toEqual({ status: 'error', database: 'down', version: 'test-2' });
+    expect(res.body).toEqual({ status: 'error', database: 'down', version: 'test-2', captcha: 'pending', email: 'pending' });
     await app.close();
   });
 });

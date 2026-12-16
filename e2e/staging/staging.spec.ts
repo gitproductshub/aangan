@@ -37,8 +37,9 @@ function watch(page: Page, origin: string): Watch {
 test('API and website are Live with the same version, health ok', async ({ request, baseURL }) => {
   const ready = await request.get(`${baseURL}/api/v1/health/ready`);
   expect(ready.status()).toBe(200);
-  const body = (await ready.json()) as { status: string; database: string; version: string };
-  expect(body).toMatchObject({ status: 'ok', database: 'ok' });
+  const body = (await ready.json()) as { status: string; database: string; version: string; captcha: string; email: string };
+  // Hourly provider check (owner rule 16 Dec): the live Turnstile and Brevo keys work.
+  expect(body).toMatchObject({ status: 'ok', database: 'ok', captcha: 'ok', email: 'ok' });
   if (process.env.EXPECT_VERSION) expect(process.env.EXPECT_VERSION.startsWith(body.version)).toBe(true);
   expect((await request.get(`${baseURL}/favicon.ico`)).status()).toBe(200);
 });

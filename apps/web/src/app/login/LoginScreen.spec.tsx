@@ -53,12 +53,12 @@ describe('LoginScreen', () => {
     cleanup();
     vi.restoreAllMocks();
   });
-  const server = (login: () => Response, options = { method: 'email', email: true, phone: false }) =>
+  const server = (login: () => Response, options = { method: 'email', email: true, phone: false }, resendAfterSeconds = 30) =>
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       calls.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (String(url).endsWith('/captcha/config')) return json({ provider: 'off', siteKey: null });
       if (String(url).endsWith('/auth/login-options')) return json(options);
-      if (String(url).endsWith('/otp/email/send')) return json({ resendAfterSeconds: 30, expiresInSeconds: 300 });
+      if (String(url).endsWith('/otp/email/send')) return json({ resendAfterSeconds, expiresInSeconds: 300 });
       return login();
     });
 
@@ -118,6 +118,28 @@ describe('LoginScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
     expect((await screen.findByRole('alert')).textContent).toBe(MESSAGES.en.login.noAccount);
     expect(replace).not.toHaveBeenCalled();
+    // "Create account" next to the message: Registration comes in Phase 1.7, until then "Coming soon".
+    const nextToMessage = screen.getAllByRole('button', { name: 'Create account' })[0] as HTMLElement;
+    fireEvent.click(nextToMessage);
+    expect(screen.getByText('Coming soon').getAttribute('role')).toBe('status');
+  });
+
+  it('expired code: the box is emptied and "Resend" works after the wait', async () => {
+    server(() => json({ statusCode: 400, code: 'OTP_EXPIRED' }, 400), undefined, 1);
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+    const code = await screen.findByLabelText('Enter the 6-digit code');
+    const waiting = screen.getByRole('button', { name: 'Resend in 1s' }) as HTMLButtonElement;
+    expect(waiting.disabled).toBe(true);
+    fireEvent.change(code, { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(MESSAGES.en.otp.expired);
+    expect((code as HTMLInputElement).value).toBe('');
+    const resend = (await screen.findByRole('button', { name: 'Resend' }, { timeout: 3000 })) as HTMLButtonElement;
+    expect(resend.disabled).toBe(false);
+    fireEvent.click(resend);
+    await waitFor(() => expect(calls.filter((c) => c.url.endsWith('/otp/email/send'))).toHaveLength(2));
   });
 
   it('wrong email is explained without calling the server', () => {
