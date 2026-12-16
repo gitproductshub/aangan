@@ -3,6 +3,7 @@ import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/s
 import { SkipThrottle } from '@nestjs/throttler';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService } from '../database/database.service.js';
+import { type ProviderState, ProviderHealthService } from './provider-health.service.js';
 
 class HealthResponse {
   status!: 'ok';
@@ -15,6 +16,10 @@ class ReadyResponse {
   status!: 'ok' | 'error';
   database!: 'ok' | 'down';
   version!: string;
+  /** Last hourly check of the active captcha provider (not part of readiness: a provider outage never stops deploys). */
+  captcha!: ProviderState;
+  /** Last hourly check of the active email provider. */
+  email!: ProviderState;
 }
 
 @ApiTags('health')
@@ -24,6 +29,7 @@ export class HealthController {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
+    private readonly providers: ProviderHealthService,
   ) {}
 
   /** Liveness: the server process is up. */
@@ -39,17 +45,18 @@ export class HealthController {
   }
 
   /**
-   * Readiness: the server can reach the database. The hosting health check uses this before traffic
+   * Readiness: the server can reach the database. Also shows the last captcha / email provider check (hourly). The hosting health check uses this before traffic
    * is switched to a new version (V5-19 zero-downtime deploy).
    */
   @Get('ready')
   @ApiOkResponse({ type: ReadyResponse })
   @ApiServiceUnavailableResponse({ type: ReadyResponse })
   async ready(): Promise<ReadyResponse> {
+    const providers = this.providers.status();
     if (!(await this.database.ping())) {
-      const down: ReadyResponse = { status: 'error', database: 'down', version: this.config.version };
+      const down: ReadyResponse = { status: 'error', database: 'down', version: this.config.version, ...providers };
       throw new ServiceUnavailableException(down);
     }
-    return { status: 'ok', database: 'ok', version: this.config.version };
+    return { status: 'ok', database: 'ok', version: this.config.version, ...providers };
   }
 }

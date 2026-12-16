@@ -337,4 +337,10 @@ Format: date, decision, who approved.
   Render secret existed but did not belong to the served site key). Fixed by the owner on Render; the startup check
   cannot see this (a dummy token gives invalid-input-response for any existing secret).
 
+- 2026-12-16 Monitoring (owner rule): ProviderHealthService checks the active captcha and email provider with the same
+  key check as the startup check, once after start and every hour (setInterval in the API process, unref; no extra
+  service or cron on the free plan). /health/ready shows the last result but readiness still depends only on the
+  database, so a provider outage never blocks a deploy. Fail = error log "SUPER ADMIN ALERT"; Part 10 turns it into a
+  real notification. Limit: Cloudflare cannot tell from a dummy token whether a secret belongs to the site key.
+
 ## Suggestions (not approved, do not build)

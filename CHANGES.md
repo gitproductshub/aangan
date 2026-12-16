@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-16 | Owner rule | Monitoring: GET /api/v1/health/ready shows `captcha` and `email` (ok / fail / off / pending) from a check of the active providers' keys at start and every hour; fail = "SUPER ADMIN ALERT" in the log (real alert in Part 10, notifications); OWNER-STATUS.md "Yaad rakhne wali tareekhein" (Brevo SMTP key expiry 15 Dec 2027, 90 days without email also stops it; Turnstile key change: Render first, then Cloudflare) | see git log
+
 2026-12-16 | Owner rule + 1.5d | Login small fixes (owner, Phase 1.5): expired code empties the code box, "Resend" shows a countdown ("Resend in 25s", en / hi / gu) and works after the server's 30 s wait; no account: still no check before the code (V5-24, no account enumeration), after a correct code "No account uses this email." + "Create account" button ("Coming soon" until Registration, Phase 1.7, which opens with this email already verified, valid 15 min); Turnstile expiry auto-refresh + "Check again" were already built (1.5b), no change. Staging Send OTP 400 (16 Dec) was the Render TURNSTILE_SECRET_KEY not matching the site key (Cloudflare: invalid-input-secret), owner replaced it; no code change | see git log
 
 2026-12-16 | Owner rule | Deploy hang fix: the Vercel build waits for the API only when the commit changes the API code, max 10 minutes, then fails with a clear message; Render deploys on every main commit (its "checks pass" mode waited for Vercel, Vercel waited for it); case added to CLAUDE.md section 18 point 1 | see git log

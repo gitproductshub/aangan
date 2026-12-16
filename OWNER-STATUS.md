@@ -50,6 +50,13 @@ website par chalu hain. Aapke dobara test ka intezaar hai. Uske baad: Google se 
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
 
+## Yaad rakhne wali tareekhein
+| Kab | Kya karna hai |
+|-----|---------------|
+| 15 Dec 2027 se pehle | Brevo SMTP key ki muddat khatam. Brevo mein nayi SMTP key banao, Render ke Environment Variables mein `BREVO_SMTP_KEY` badlo. Dhyan: 90 din tak ek bhi email na jaaye to bhi key band ho jaati hai. |
+| Jab bhi Turnstile key badalni ho | Pehle Render (Environment Variables mein `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`), phir Cloudflare. Dono key hamesha ek hi Turnstile widget ki honi chahiye. |
+| Har ghante (apne aap) | Server captcha aur email check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
+
 ## Testing PDF
 - [Phase 1.1: Project ka dhaancha](testing/Testing-Guide-2026-12-15-phase-1.1.pdf)
 - [Phase 1.2: Database + test link](testing/Testing-Guide-2026-12-15-phase-1.2.pdf)

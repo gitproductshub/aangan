@@ -4,6 +4,9 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_CONFIG, type AppConfig } from './config.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
+import { ProviderHealthService } from './health/provider-health.service.js';
+import { CaptchaModule } from './captcha/captcha.module.js';
+import { MessagingModule } from './messaging/messaging.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
 
@@ -21,11 +24,14 @@ export class AppModule {
         DatabaseModule,
         OtpModule,
         AuthModule,
+        CaptchaModule,
+        MessagingModule,
       ],
       controllers: [HealthController],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: APP_GUARD, useClass: ThrottlerGuard },
+        ProviderHealthService,
       ],
     };
   }
