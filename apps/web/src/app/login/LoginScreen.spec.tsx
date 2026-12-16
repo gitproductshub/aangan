@@ -40,6 +40,12 @@ describe('loginErrorText', () => {
     expect(loginErrorText(en, fail('LOGIN_METHOD_OFF'))).toBe(en.login.methodOff);
     expect(loginErrorText(MESSAGES.hi, { ok: false, status: 400, error: { code: 'OTP_WRONG', attemptsLeft: 2 } })).toContain('2');
   });
+
+  it('rate limit (429): clear words with the wait, in all three languages', () => {
+    const limited = { ok: false as const, status: 429, error: { code: 'TOO_MANY_REQUESTS', retryAfterSeconds: 42 } };
+    expect(loginErrorText(MESSAGES.en, limited)).toBe('Too many tries. Please wait 42 seconds, then try again.');
+    for (const locale of LOCALES) expect(loginErrorText(MESSAGES[locale], limited)).toContain('42');
+  });
 });
 
 describe('LoginScreen', () => {
@@ -98,10 +104,14 @@ describe('LoginScreen', () => {
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: ' ramesh@example.com ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
     const code = await screen.findByLabelText('Enter the 6-digit code');
+    // The 6th digit verifies by itself (V5-28): no Verify tap, and Enter afterwards sends nothing more.
     fireEvent.change(code, { target: { value: '12a3456' } });
     expect((code as HTMLInputElement).value).toBe('123456');
-    fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+    expect(screen.getByRole('button', { name: 'Verify' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByText('Verifying…')).toBeTruthy();
+    fireEvent.submit(code.closest('form') as HTMLFormElement);
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
+    expect(calls.filter((c) => c.url.endsWith('/auth/login/email'))).toHaveLength(1);
 
     const send = calls.find((c) => c.url.endsWith('/otp/email/send'));
     expect(send?.body).toEqual({ email: 'ramesh@example.com', purpose: 'login', locale: 'en', captchaToken: '' });
@@ -115,13 +125,33 @@ describe('LoginScreen', () => {
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'new@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
     fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
     expect((await screen.findByRole('alert')).textContent).toBe(MESSAGES.en.login.noAccount);
     expect(replace).not.toHaveBeenCalled();
     // "Create account" next to the message: Registration comes in Phase 1.7, until then "Coming soon".
     const nextToMessage = screen.getAllByRole('button', { name: 'Create account' })[0] as HTMLElement;
     fireEvent.click(nextToMessage);
     expect(screen.getByText('Coming soon').getAttribute('role')).toBe('status');
+  });
+
+  it('wrong code: message, box emptied, cursor back, Verify off until a new code; a pasted code verifies', async () => {
+    let tries = 0;
+    server(() => (++tries === 1 ? json({ statusCode: 400, code: 'OTP_WRONG', attemptsLeft: 4 }, 400) : json({})));
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+    const code = (await screen.findByLabelText('Enter the 6-digit code')) as HTMLInputElement;
+    expect(code.autocomplete).toBe('one-time-code');
+    expect(code.inputMode).toBe('numeric');
+    expect((screen.getByRole('button', { name: 'Verify' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(code, { target: { value: '111111' } });
+    expect((await screen.findByRole('alert')).textContent).toBe('Wrong code. 4 tries left.');
+    expect(code.value).toBe('');
+    expect(document.activeElement).toBe(code);
+    expect((screen.getByRole('button', { name: 'Verify' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(code, { target: { value: 'Code: 123 456' } });
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
+    const sent = calls.filter((c) => c.url.endsWith('/auth/login/email')).map((c) => (c.body as { code: string }).code);
+    expect(sent).toEqual(['111111', '123456']);
   });
 
   it('expired code: the box is emptied and "Resend" works after the wait', async () => {
@@ -133,7 +163,6 @@ describe('LoginScreen', () => {
     const waiting = screen.getByRole('button', { name: 'Resend in 1s' }) as HTMLButtonElement;
     expect(waiting.disabled).toBe(true);
     fireEvent.change(code, { target: { value: '123456' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
     expect((await screen.findByRole('alert')).textContent).toBe(MESSAGES.en.otp.expired);
     expect((code as HTMLInputElement).value).toBe('');
     const resend = (await screen.findByRole('button', { name: 'Resend' }, { timeout: 3000 })) as HTMLButtonElement;

@@ -39,8 +39,8 @@ async function login(page: Page, email: string, remember: boolean): Promise<void
   await page.getByLabel('Email').fill(email);
   if (remember) await page.getByRole('checkbox', { name: 'Remember me' }).click();
   await page.getByRole('button', { name: 'Send OTP' }).click();
+  // The 6th digit verifies by itself (V5-28).
   await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
-  await page.getByRole('button', { name: 'Verify' }).click();
   await expect(page).toHaveURL(/\/app$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Ramesh Patel');
 }
@@ -58,6 +58,29 @@ test('Email OTP login with Remember me (7 days), then Log out', { tag: '@pr' }, 
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto('/app');
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+// Owner rule 16 Dec: no account is told only after a correct code (V5-24), with "Create account" (Coming soon until
+// Registration); "Resend" waits 30 s with a countdown.
+test('wrong code resets the box; no account: told only after the code, Create account = Coming soon; Resend counts down', { tag: '@pr' }, async ({ page }) => {
+  const email = `e2e-new-${randomUUID()}@example.com`;
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Send OTP' }).click();
+  await expect(page.getByRole('button', { name: /^Resend in \d+s$/ })).toBeDisabled();
+  const code = await codeFor(email);
+  const box = page.getByLabel('Enter the 6-digit code');
+  // Wrong code (V5-28): message, box emptied, cursor back in it, Verify off.
+  await box.fill(code === '000000' ? '111111' : '000000');
+  await expect(page.getByRole('alert').filter({ hasText: 'Wrong code' })).toHaveText('Wrong code. 4 tries left.');
+  await expect(box).toHaveValue('');
+  await expect(box).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Verify' })).toBeDisabled();
+  await box.fill(code);
+  await expect(page.getByRole('alert').filter({ hasText: 'No account' })).toHaveText('No account uses this email.');
+  await page.getByRole('button', { name: 'Create account' }).first().click();
+  await expect(page.getByText('Coming soon')).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
 });
 

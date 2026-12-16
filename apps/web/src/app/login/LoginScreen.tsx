@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Brand } from '../../components/Brand';
 import { Captcha } from '../../components/Captcha';
 import { FieldBox } from '../../components/FieldBox';
@@ -51,6 +51,10 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  // One verify request at a time: the 6th digit (or a paste) verifies by itself, Enter / the button cannot send it twice.
+  const [verifying, setVerifying] = useState(false);
+  const verifyingNow = useRef(false);
+  const codeInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [policyOpen, setPolicyOpen] = useState<'terms' | 'privacy' | null>(null);
   const closePolicy = useCallback(() => setPolicyOpen(null), []);
@@ -119,27 +123,32 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
     void sendCode(token);
   };
 
-  const onVerify = async () => {
-    if (!sentTo || code.length !== 6) return;
+  const onVerify = async (value: string) => {
+    if (!sentTo || value.length !== 6 || verifyingNow.current) return;
+    verifyingNow.current = true;
+    setVerifying(true);
     setBusy(true);
     setError(null);
     const res = await api('/auth/login/email', {
       method: 'POST',
-      body: { email: sentTo, code, rememberMe: remember },
+      body: { email: sentTo, code: value, rememberMe: remember },
     });
-    if (!res.ok) {
-      setBusy(false);
-      if (res.error.code === 'ACCOUNT_NOT_FOUND') return setNoAccount(true);
-      // Expired code: empty the box, "Resend" is the next step.
-      if (res.error.code === 'OTP_EXPIRED') setCode('');
-      return setError(loginErrorText(messages, res));
+    if (res.ok) return router.replace('/app');
+    verifyingNow.current = false;
+    setVerifying(false);
+    setBusy(false);
+    if (res.error.code === 'ACCOUNT_NOT_FOUND') return setNoAccount(true);
+    // Wrong / expired code (V5-28 small fix): empty box, cursor back in it, Verify waits for a new code.
+    if (['OTP_WRONG', 'OTP_EXPIRED', 'OTP_LOCKED'].includes(res.error.code ?? '')) {
+      setCode('');
+      codeInput.current?.focus();
     }
-    router.replace('/app');
+    setError(loginErrorText(messages, res));
   };
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (sentTo && code.length === 6) void onVerify();
+    if (sentTo && code.length === 6) void onVerify(code);
     else onSend();
   };
 
@@ -229,25 +238,32 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                       inputMode="numeric"
                       autoComplete="one-time-code"
                       data-field
-                      maxLength={6}
+                      ref={codeInput}
                       placeholder="••••••"
                       className={styles.codeInput}
                       value={code}
                       onChange={(e) => {
-                        setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+                        // Digits only; a pasted "123 456" or "Code: 123456" works too (no maxLength cutting it).
+                        const next = e.target.value.replace(/\D/g, '').slice(0, 6);
+                        setCode(next);
                         setError(null);
                         setNoAccount(false);
+                        if (next.length === 6) void onVerify(next);
                       }}
                     />
                     <button
                       type="submit"
                       className={`${styles.verify} ${code.length === 6 ? styles.verifyReady : ''}`}
                       disabled={busy || code.length !== 6}
+                      aria-busy={verifying}
                     >
                       {messages.otp.verify}
                     </button>
                   </div>
-                  <p className={styles.codeNote}>{messages.otp.codeSentTo}</p>
+                  {/* "Verifying…" goes in the note line, so the button keeps its size and all 6 digits stay visible. */}
+                  <p className={styles.codeNote} role={verifying ? 'status' : undefined}>
+                    {verifying ? messages.otp.verifying : messages.otp.codeSentTo}
+                  </p>
                 </div>
               ) : null}
             </div>

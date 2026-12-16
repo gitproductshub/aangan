@@ -44,6 +44,19 @@ test('API and website are Live with the same version, health ok', async ({ reque
   expect((await request.get(`${baseURL}/favicon.ico`)).status()).toBe(200);
 });
 
+// Rate limit (V5-24, owner rule 16 Dec): Send OTP more than the limit from one IP = 429 with a clear code and wait.
+// An empty body is enough (the limit is counted first), so no email is sent. Both projects share the IP and route.
+test('rate limit: too many Send OTP from one IP = 429 TOO_MANY_REQUESTS', async ({ request, baseURL }) => {
+  let blocked: { status: number; body: { code?: string; retryAfterSeconds?: number } } | undefined;
+  for (let i = 0; i < 25 && !blocked; i++) {
+    const res = await request.post(`${baseURL}/api/v1/otp/email/send`, { data: {} });
+    if (res.status() === 429) blocked = { status: 429, body: await res.json() };
+    else expect(res.status()).toBe(400);
+  }
+  expect(blocked?.body.code).toBe('TOO_MANY_REQUESTS');
+  expect(blocked?.body.retryAfterSeconds).toBeGreaterThan(0);
+});
+
 for (const path of PAGES) {
   test(`${path}: loads, no 404 links, no failed API call, no console error`, async ({ page, request, baseURL }) => {
     const origin = baseURL ?? '';

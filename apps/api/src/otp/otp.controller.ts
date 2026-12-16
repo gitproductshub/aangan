@@ -1,11 +1,11 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import { type CaptchaCheck, CaptchaUnavailableError } from '../captcha/captcha.types.js';
 import { LOCALES, type Locale } from '../common/locale.js';
 import type { OtpPurpose } from '../generated/prisma/client.js';
+import { RateLimit } from '../rate-limit/rate-limit.js';
 import { OtpError } from './otp.errors.js';
 import { OtpService } from './otp.service.js';
 
@@ -67,7 +67,7 @@ export class OtpController {
   /** Sends a 6-digit code to the email (after the captcha). Limits: 30 s between codes, 5 per hour. */
   @Post('send')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  @RateLimit('otpSend')
   @ApiOkResponse({ type: SendResponse })
   async send(@Body() body: SendEmailOtpBody): Promise<SendResponse> {
     let check: CaptchaCheck;
@@ -84,7 +84,7 @@ export class OtpController {
   /** Checks the code. 5 wrong codes lock this email for 15 minutes. */
   @Post('verify')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { ttl: 60_000, limit: 20 } })
+  @RateLimit('otpVerify')
   @ApiOkResponse({ type: VerifyResponse })
   verify(@Body() body: VerifyEmailOtpBody): Promise<VerifyResponse> {
     return this.otp.verifyEmail({ email: body.email, purpose: PURPOSES[body.purpose], code: body.code });

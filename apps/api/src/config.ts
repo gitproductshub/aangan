@@ -29,11 +29,44 @@ export interface AppConfig {
     smtp: SmtpConfig | null;
     brevo: SmtpConfig | null;
   };
+  /** Requests per minute (V5-24, owner rule 16 Dec); env RATE_LIMIT_*, never hard-coded in routes. */
+  rateLimits: RateLimits;
   /** Captcha keys per provider (V5-25). A provider without keys cannot be switched on. */
   captcha: {
     turnstile: CaptchaKeys | null;
     recaptcha: CaptchaKeys | null;
   };
+}
+
+interface RateLimits {
+  /** Any route, per IP. */
+  perIpPerMinute: number;
+  /** Any route, per logged-in session (from any IP). */
+  perAccountPerMinute: number;
+  /** POST /auth/login/email, per IP. */
+  login: number;
+  /** POST /otp/email/send, per IP (plus the per-email OTP rules: 30 s, 5 per hour). */
+  otpSend: number;
+  /** POST /otp/email/verify, per IP (plus 5 wrong codes = 15 minutes locked). */
+  otpVerify: number;
+}
+
+const RATE_LIMIT_ENV: Record<keyof RateLimits, [string, number]> = {
+  perIpPerMinute: ['RATE_LIMIT_PER_IP', 120],
+  perAccountPerMinute: ['RATE_LIMIT_PER_ACCOUNT', 240],
+  login: ['RATE_LIMIT_LOGIN', 20],
+  otpSend: ['RATE_LIMIT_OTP_SEND', 10],
+  otpVerify: ['RATE_LIMIT_OTP_VERIFY', 20],
+};
+
+function loadRateLimits(env: NodeJS.ProcessEnv): RateLimits {
+  const out = {} as RateLimits;
+  for (const [key, [name, fallback]] of Object.entries(RATE_LIMIT_ENV) as [keyof RateLimits, [string, number]][]) {
+    const value = Number(env[name] ?? fallback);
+    if (!Number.isInteger(value) || value < 1 || value > 100_000) throw new Error(`${name} must be a number from 1 to 100000`);
+    out[key] = value;
+  }
+  return out;
 }
 
 export interface SmtpConfig {
@@ -129,6 +162,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
       smtp: loadSmtp(env, environment),
       brevo: loadBrevo(env),
     },
+    rateLimits: loadRateLimits(env),
     captcha: {
       turnstile: loadKeys(env, 'TURNSTILE'),
       recaptcha: loadKeys(env, 'RECAPTCHA'),

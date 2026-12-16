@@ -25,8 +25,18 @@ describe('loadConfig', () => {
       database: { url: DB.DATABASE_URL, ssl: 'verify', poolMax: 5 },
       hashSecret: 'development-only-hash-secret-0123456789',
       email: { smtp: null, brevo: null },
+      rateLimits: { perIpPerMinute: 120, perAccountPerMinute: 240, login: 20, otpSend: 10, otpVerify: 20 },
       captcha: { turnstile: null, recaptcha: null },
     });
+  });
+
+  it('rate limits come from the env (owner rule 16 Dec), never below 1', () => {
+    expect(loadConfig({ ...DB, RATE_LIMIT_LOGIN: '7', RATE_LIMIT_PER_IP: '300' }).rateLimits).toMatchObject({
+      login: 7,
+      perIpPerMinute: 300,
+    });
+    expect(() => loadConfig({ ...DB, RATE_LIMIT_OTP_SEND: '0' })).toThrow('RATE_LIMIT_OTP_SEND must be a number');
+    expect(() => loadConfig({ ...DB, RATE_LIMIT_PER_ACCOUNT: 'many' })).toThrow('RATE_LIMIT_PER_ACCOUNT');
   });
 
   it('needs a real HASH_SECRET outside development', () => {
