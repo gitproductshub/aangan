@@ -24,8 +24,8 @@ Aakhri update: 16 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Form ka niyam (sahi bharne tak button band, galat field ke neeche saaf line, phone sirf +91 ke 10 ank, temporary email
-band) aur India ke shared IP ke liye dheeli IP limit test website par chalu hain. Agla kaam: Google se login.
+Google se login test website par chalu hai (aapka test baaki). Captcha ek baar tick ho jaaye to bhasha ya Light / Dark
+badalne par dobara tick nahi karna padta. Agla kaam: Registration (naya account banana).
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -39,18 +39,18 @@ band) aur India ke shared IP ke liye dheeli IP limit test website par chalu hain
 
 - 🔄 Login ke chhote sudhar: 6 ank daalte hi apne aap verify, galat code par box khaali + cursor wapas, Resend par 30 second timer, "is email se account nahi" sirf sahi code ke baad + "Create account" (abhi Jald aa raha hai), 360px phone par chhota captcha box. Test: https://aangan-snowy.vercel.app/login
 - 🔄 Rate limit: har IP aur har account ki had, login / OTP par sakht; had paar = "Too many tries, N second ruko" (3 bhasha); zyada koshish par Super Admin alert (abhi log mein); har ghante captcha / email ki jaanch. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
+- 🔄 Google se login: "Continue with Google" -> account chuno -> seedha andar; Remember me yaad rehta hai; Cancel ya account na ho to saaf line (3 bhasha); captcha tick bhasha / theme badalne par bana rehta hai (aapka test baaki). Test: https://aangan-snowy.vercel.app/login
 - 🔄 Form ka niyam (poori app): email sahi hone tak "Send OTP" band, galat email par field ke neeche chhoti line (bada laal dabba hata), temporary email band, phone +91 ke baad sirf 10 ank (pehla 6-9); IP limit dheeli (Jio / Airtel shared IP), asli rok account / email par; load test: 5,000 request, koi galat block nahi. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Google se login
-2. Registration (2 step, locked design) + sahmati ka record + phone +91
-3. Har role ka dashboard (locked design) + demo / pending / block screens
-4. Settings (profile, bhasha, theme, devices, account delete) + Terms / Privacy page
-5. Device lock + 2FA (Super Admin aur staff ke liye) + aapka Super Admin account
-6. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
+1. Registration (2 step, locked design) + sahmati ka record + phone +91
+2. Har role ka dashboard (locked design) + demo / pending / block screens
+3. Settings (profile, bhasha, theme, devices, account delete) + Terms / Privacy page
+4. Device lock + 2FA (Super Admin aur staff ke liye) + aapka Super Admin account
+5. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Jab samay mile, login test karo (link: https://aangan-snowy.vercel.app/login , steps Testing PDF 1.5d aur 1.5e me). Galti ho to batao.
+1. Jab samay mile, Google login test karo (link: https://aangan-snowy.vercel.app/login , steps Testing PDF 1.6 me). Galti ho to batao.
 2. GitHub par purani 4 branches delete karo: repo > "main" button > "View all branches" > in 4 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
@@ -60,7 +60,8 @@ band) aur India ke shared IP ke liye dheeli IP limit test website par chalu hain
 |-----|---------------|
 | 15 Dec 2027 se pehle | Brevo SMTP key ki muddat khatam. Brevo mein nayi SMTP key banao, Render ke Environment Variables mein `BREVO_SMTP_KEY` badlo. Dhyan: 90 din tak ek bhi email na jaaye to bhi key band ho jaati hai. |
 | Jab bhi Turnstile key badalni ho | Pehle Render (Environment Variables mein `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`), phir Cloudflare. Dono key hamesha ek hi Turnstile widget ki honi chahiye. |
-| Har ghante (apne aap) | Server captcha aur email check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
+| Jab bhi Google secret badalna ho | Google Cloud > Clients > Aangan staging mein naya secret banao, Render mein `GOOGLE_CLIENT_SECRET` badlo, phir purana secret Google Cloud mein band karo. |
+| Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
 - [Phase 1.1: Project ka dhaancha](testing/Testing-Guide-2026-12-15-phase-1.1.pdf)
@@ -73,3 +74,4 @@ band) aur India ke shared IP ke liye dheeli IP limit test website par chalu hain
 - [Phase 1.5c: Login test ke fail theek](testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf)
 - [Phase 1.5d: Login sudhar, OTP box, rate limit, captcha / email ki jaanch](testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf)
 - [Phase 1.5e: Form ka niyam (validation), shared IP rate limit, load test](testing/Testing-Guide-2026-12-16-phase-1.5e-validation.pdf)
+- [Phase 1.6: Google se login + captcha tick bana rahe](testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf)

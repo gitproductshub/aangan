@@ -25,14 +25,15 @@ Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method 
 1.5c (16 Dec): staging test ke fail theek (Send OTP 400, login-options 404, /register 404, favicon, /app console 401) + Done ki checklist.
 1.5d (16 Dec): login sudhar (OTP auto-verify, galat code par box khaali, Resend timer, account nahi sirf code ke baad, 360px compact captcha), rate limit (per IP + per account, config se, 429 + 3 bhasha, Super Admin alert log), har ghante captcha / email check; Send OTP 400 = Render par galat Turnstile secret (owner ne badla).
 1.5e (16 Dec): validation ka ek schema (packages/validation) website + server, login Send OTP sahi email tak band + field ke neeche hint, disposable email band, PhoneField (+91, 10 ank, 6-9), IP limit dheeli (CGNAT) + CF-Connecting-IP setting, staging load test 5,000 request 0 block, Vercel wait 30 minute.
-Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf`. Test link: https://aangan-snowy.vercel.app/login
+1.6 (16 Dec): Google login asli (apna server, PKCE + state + nonce), Remember me Google ke baad bhi, account Google id / email se; captcha tick bhasha / theme badalne par bana rehta hai. Staging Live (e1d9bf9), google: ok, owner test baaki.
+Testing PDF: `testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf`, `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf`. Test link: https://aangan-snowy.vercel.app/login
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Phase 1.6: Google login (real) (owner se Google Cloud OAuth Client ID / Secret, steps dunga).
+Phase 1.7: Registration 2 step (locked) + sahmati record + phone +91 + Google / email se aaye verified email ke saath.
 Phase 1.9 me owner se ek sawal: locked Settings me "Auto" theme aur "Font size" ki 2 chhoti line jodna (PDF Common p4).
 
 ---
@@ -71,7 +72,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 **Login aur registration**
 - [x] 13. Messaging / OTP Service (adapter wala): Email OTP abhi (staging: Brevo SMTP port 2525; live: apna domain; owner rule 15 Dec); SMS / WhatsApp adapter ka sirf dhaancha, koi provider connect nahi (V5-20) (1.4: bana, tests pass, owner OK 15 Dec)
 - [x] 14. OTP niyam: 6 ank, 5 min expiry, 30 sec baad dobara, ghante me 5 tak, 5 galat par 15 min rok, OTP hashed save (V5-20, V4-10, V5-24) (1.4: bana, tests pass, owner OK 15 Dec)
-- [ ] 15. Login screen (locked): Google + Email OTP, "Remember me" (lamba session), "By continuing you agree..." line, koi password nahi (V3-2, V4-10)
+- [ ] 15. Login screen (locked): Google + Email OTP, "Remember me" (lamba session), "By continuing you agree..." line, koi password nahi (V3-2, V4-10) (1.5 email OTP: owner OK; 1.6 Google login: bana, tests pass, staging Live, owner test baaki)
 - [x] 15a. Login session (owner rule 15 Dec, V5 point 26): Remember me = 7 din sliding, tick nahi = browser band par logout (max 1 din), Admin / Staff 30 min idle; din Super Admin setting se (1.5: owner OK. Email OTP login + session + logout. Google 1.6 me, poora login 1.7 registration ke baad apne account se)
 - [ ] 15b. Login method (owner rule 15 Dec, V5 point 27): Email / Phone / Dono, default Email, Super Admin setting (2FA + change log), Phone sirf SMS provider ke saath (1.5b: backend + login screen bane, tests pass; owner test baaki. Super Admin screen 1.10 ke baad; phone field SMS provider ke saath)
 - [ ] 16. Registration 2 step (locked): role + Terms aur Privacy ke 2 alag checkbox; Step 2: naam, phone +91, email + code verify, shehar; Cancel / Back (V3-2, Common p3)
@@ -466,7 +467,7 @@ Jahan key / ID chahiye, wahan owner ko exact steps diye jaayenge (key sirf hosti
 | 1.5a | Owner rule: input focus style (gol border brand rang me, andar chaukor nahi; har input) | 9 | Kuch nahi |
 | 1.5b | Owner rules: login ek card, security check hamesha dikhe + "Check again", Remember me sirf box se, autofill rang; Login method (point 27) | 15, 15b | Kuch nahi |
 | 1.5c | Owner staging test ke fail theek + "Done ki checklist" (CLAUDE.md section 18): API pehle Live phir web, staging par browser test, koi 404 nahi, favicon | 15 | Kuch nahi |
-| 1.6 | Google login (real) | 15 | Google Cloud me OAuth Client ID / Secret (steps dunga) |
+| 1.6 | Google login (real) + captcha tick bhasha / theme par bana rahe | 15 | Google Cloud OAuth Client ID / Secret Render me (ho gaya 16 Dec) |
 | 1.7 | Registration 2 step (locked) + sahmati record + phone +91 unique + Gmail normalise + temp email band + device pehchaan; ek account ek role | 16, 17, 18, 19, 20 | Kuch nahi |
 | 1.8 | Dashboard shell har role ka (locked) + account state screens (demo banner, pending, block, demo khatam ka raasta) | 25, 26 | Kuch nahi |
 | 1.9 | Settings (locked): profile, bhasha, theme, devices list + sab jagah logout, data download request, account delete; Terms + Privacy pages | 27, 28 | Kuch nahi |
