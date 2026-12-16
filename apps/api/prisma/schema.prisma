@@ -64,6 +64,8 @@ model User {
   /// Gmail dots / plus removed, so variants count as one person (V5-21).
   emailNormalized          String        @unique @map("email_normalized")
   emailVerifiedAt          DateTime?     @map("email_verified_at") @db.Timestamptz(3)
+  /// Keyed hash of the Google account id ("sub"), set on the first Google login (Phase 1.6).
+  googleSubjectHash        String?       @unique @map("google_subject_hash")
   /// Keyed hash of the +91 number: one number = one account (V5-20), lookup without decrypting.
   phoneHash                String?       @unique @map("phone_hash")
   /// Encrypted +91 number (V5-24).

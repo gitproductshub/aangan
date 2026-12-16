@@ -129,3 +129,56 @@ test('login is one card; Remember me ticks only from its 44px box', { tag: '@pr'
   await box.click();
   await expect(box).toHaveAttribute('aria-checked', 'true');
 });
+
+// Phase 1.6: "Continue with Google" (V3-2, V4-10). Real app flow (security check, start, Google, callback, session);
+// Google's own screen is the test stand-in (fake-google.ts), the real Turnstile widget runs with testing keys.
+test('Continue with Google: account chooser -> logged in with Remember me; Cancel and no account come back with a message', { tag: '@pr' }, async ({ page, context }) => {
+  const email = await newMember();
+  await page.goto('/login');
+  await page.getByRole('checkbox', { name: 'Remember me' }).click();
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await expect(page.getByRole('heading', { name: 'Choose an account' })).toBeVisible();
+  await page.getByLabel('Google email').fill(email.toUpperCase());
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/app$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Ramesh Patel');
+  await expect(page.getByText('Remember me is on: you stay logged in on this device.')).toBeVisible();
+  const cookies = await context.cookies();
+  expect(cookies.find((c) => c.name === 'aangan_sid')?.httpOnly).toBe(true);
+  expect(cookies.find((c) => c.name === 'aangan_gflow')).toBeUndefined();
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  // Cancel on Google's screen.
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole('alert').filter({ hasText: 'Google' })).toHaveText('Google login was cancelled.');
+
+  // A Google account with no Aangan account: told after Google proved the email, with "Create account".
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await page.getByLabel('Google email').fill(`e2e-new-${randomUUID()}@gmail.com`);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole('alert').filter({ hasText: 'No account' })).toHaveText('No account uses this email.');
+});
+
+// V5-28 small fix (owner 16 Dec): switching language or theme after the security check does not ask for it again.
+test('captcha: after the check, language and theme switches keep it (no second tick)', { tag: '@pr' }, async ({ page }) => {
+  await page.goto('/login');
+  // Cloudflare's testing widget passes by itself; wait for its token in the widget's hidden field.
+  const token = page.locator('input[name="cf-turnstile-response"]');
+  await expect.poll(() => token.inputValue().catch(() => ''), { timeout: 20_000 }).not.toBe('');
+  const first = await token.inputValue();
+  // Mark this widget: a box drawn again would be a new element.
+  await token.evaluate((el) => ((window as unknown as { solvedBox: Element }).solvedBox = el));
+  await page.getByRole('button', { name: 'Dark' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Language' }).click();
+  await page.getByRole('menuitemradio', { name: /हिंदी/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Welcome back');
+  // The same box and the same token: nothing to tick again.
+  await expect(token).toHaveCount(1);
+  expect(await token.evaluate((el) => el === (window as unknown as { solvedBox: Element }).solvedBox)).toBe(true);
+  expect(await token.inputValue()).toBe(first);
+});

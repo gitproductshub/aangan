@@ -11,6 +11,9 @@ const DEPLOY = {
   BREVO_SMTP_LOGIN: 'login@smtp-brevo.com',
   BREVO_SMTP_KEY: 'test-smtp-key',
   BREVO_FROM: 'Aangan <no-reply@example.com>',
+  GOOGLE_CLIENT_ID: '123-abc.apps.googleusercontent.com',
+  GOOGLE_CLIENT_SECRET: 'test-google-secret',
+  GOOGLE_REDIRECT_URI: 'https://aangan.example/api/v1/auth/google/callback',
 };
 
 describe('loadConfig', () => {
@@ -28,6 +31,7 @@ describe('loadConfig', () => {
       email: { smtp: null, brevo: null },
       rateLimits: { perIpPerMinute: 3000, perAccountPerMinute: 240, login: 600, otpSend: 300, otpVerify: 600 },
       captcha: { turnstile: null, recaptcha: null },
+      google: null,
     });
   });
 
@@ -56,7 +60,7 @@ describe('loadConfig', () => {
       }
     };
     expect(run({ DATABASE_URL: DB.DATABASE_URL, APP_ENV: 'staging' })).toBe(
-      'Missing settings: HASH_SECRET, TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY, BREVO_SMTP_LOGIN, BREVO_SMTP_KEY, BREVO_FROM',
+      'Missing settings: HASH_SECRET, TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI, BREVO_SMTP_LOGIN, BREVO_SMTP_KEY, BREVO_FROM',
     );
     expect(run({ ...DEPLOY, APP_ENV: 'production', BREVO_SMTP_KEY: '' })).toBe('Missing settings: BREVO_SMTP_KEY');
     // The own domain server instead of Brevo (live) is enough; a half own-server set names its missing parts.

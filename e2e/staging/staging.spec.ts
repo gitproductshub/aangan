@@ -56,6 +56,18 @@ test('rate limit: one shared IP (CGNAT) is not blocked by 40 quick Send OTP trie
 });
 
 // Validation rule (V5-28): the server never trusts the page; a wrong email is refused with 400 before anything else.
+// Phase 1.6: the Google keys work (hourly check) and the callback route answers through the website (Vercel rewrite).
+// A robot cannot pass the real captcha or log in to Google, so the full flow is covered by the E2E with the test stand-in.
+test('Google login: keys accepted by Google; a callback without this browser\'s flow goes back to /login with a message', async ({ page, request, baseURL }) => {
+  const ready = (await (await request.get(`${baseURL}/api/v1/health/ready`)).json()) as { google?: string };
+  expect(ready.google).toBe('ok');
+  await page.goto(`${baseURL}/api/v1/auth/google/callback?state=x&code=y`);
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole('alert').filter({ hasText: 'Google' })).toHaveText(
+    'Google login did not work. Please try again or use the email code.',
+  );
+});
+
 test('validation: the API refuses a wrong email', async ({ request, baseURL }) => {
   const res = await request.post(`${baseURL}/api/v1/otp/email/send`, {
     data: { email: 'ramesh@gmail', purpose: 'login', locale: 'en', captchaToken: 'x' },

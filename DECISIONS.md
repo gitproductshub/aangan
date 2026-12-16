@@ -377,4 +377,28 @@ Format: date, decision, who approved.
 - 2026-12-16 Deploy wait 30 minutes (owner rule): apps/web/scripts/wait-for-api.mjs WAIT_MS 30 min; Render free builds
   sometimes take about 14 minutes.
 
+- 2026-12-16 Google login (Phase 1.6, V3-2 / V4-10): our own server runs the OpenID Connect "authorization code" flow
+  (no Google script in the page, no Supabase Auth, no new library). POST /auth/google/start checks the captcha (login
+  needs it, V5-25) and answers with Google's address; the browser opens it; Google comes back to
+  GET /api/v1/auth/google/callback on the website's own address (Vercel rewrite, so the session cookie stays first-party),
+  which sets the session and sends the browser to /app, or to /login?google=<CODE> with the reason (en / hi / gu).
+  Protection: state (login CSRF), nonce, PKCE S256, prompt=select_account (shared phones), a 10-minute httpOnly flow
+  cookie `__Host-aangan_gflow` holding a random seed + Remember me + start time; state / nonce / verifier are keyed
+  hashes of it, so nothing is stored in the database for an unfinished login. The ID token comes straight from Google's
+  token endpoint over TLS, so (OpenID Connect Core 3.1.3.7) the TLS check replaces the signature check; issuer,
+  audience, expiry, nonce and email_verified are checked. Account: found by Google's stable id ("sub", stored only as a
+  keyed hash in users.google_subject_hash), else by the normalised email (Gmail dots / plus, V5-21); the first Google
+  login links the id. An account already linked to another Google account is refused (GOOGLE_ACCOUNT_MISMATCH: email
+  code instead). No account = the same "no account" answer as after an email code (Registration with the Google email
+  comes in 1.7). Same account rules as email login (closed, phone-only Login method, 2FA for Super Admin / staff).
+  Env: GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / GOOGLE_REDIRECT_URI, required on staging / live (startup check: a
+  made-up code makes Google say invalid_client only for wrong keys); also in the hourly provider check (/health/ready
+  "google"). Only development may point GOOGLE_AUTH_URL / GOOGLE_TOKEN_URL at a local stand-in: the E2E uses a
+  test-only Google account chooser (e2e/fake-google.ts) like the test mail catcher; the product always talks to Google.
+- 2026-12-16 Captcha and language / theme (V5-28 small fix, owner 16 Dec): Turnstile / reCAPTCHA cannot change the look
+  of a drawn box. Before the check is solved, a switch draws the box again (nothing lost). After it is solved the box
+  and its token stay (Cloudflare: a token is valid 5 minutes and used once), so the member never ticks twice; the next
+  fresh check (after the token is used or expires) is drawn in the new look. Allowed by Cloudflare's rules: the token is
+  not stored or reused, only kept until its one use.
+
 ## Suggestions (not approved, do not build)

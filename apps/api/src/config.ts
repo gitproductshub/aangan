@@ -41,7 +41,22 @@ export interface AppConfig {
     turnstile: CaptchaKeys | null;
     recaptcha: CaptchaKeys | null;
   };
+  /** Google login (Phase 1.6; required on staging / live). null only on a developer machine without keys. */
+  google: GoogleConfig | null;
 }
+
+export interface GoogleConfig {
+  clientId: string;
+  clientSecret: string;
+  /** Exactly as typed in Google Cloud ("Authorized redirect URIs"): <website>/api/v1/auth/google/callback. */
+  redirectUri: string;
+  /** Google's addresses; a local test stand-in may replace them only in development (E2E). */
+  authUrl: string;
+  tokenUrl: string;
+}
+
+const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
+const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
 interface RateLimits {
   /**
@@ -176,16 +191,23 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
       turnstile: loadKeys(env, 'TURNSTILE'),
       recaptcha: loadKeys(env, 'RECAPTCHA'),
     },
+    google: loadGoogle(env, environment),
   };
 }
 
 /**
  * Settings staging / live cannot run without (owner rule 15 Dec: missing = the deploy fails with the names).
- * Email: Brevo or the own domain server, at least one complete set. Captcha: Turnstile (V5-25, ON now).
+ * Email: Brevo or the own domain server, at least one complete set. Captcha: Turnstile (V5-25, ON now). Google login.
  */
 function requireForDeploy(env: NodeJS.ProcessEnv): void {
   const has = (names: readonly string[]) => names.every((n) => env[n]);
-  const missing = ['DATABASE_URL', 'HASH_SECRET', 'TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'].filter((n) => !env[n]);
+  const missing = [
+    'DATABASE_URL',
+    'HASH_SECRET',
+    'TURNSTILE_SITE_KEY',
+    'TURNSTILE_SECRET_KEY',
+    ...GOOGLE_NAMES,
+  ].filter((n) => !env[n]);
   const brevo = ['BREVO_SMTP_LOGIN', 'BREVO_SMTP_KEY', 'BREVO_FROM'];
   const ownSmtp = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_FROM'];
   if (!has(brevo) && !has(ownSmtp)) {
@@ -266,4 +288,34 @@ function loadKeys(env: NodeJS.ProcessEnv, prefix: 'TURNSTILE' | 'RECAPTCHA'): Ca
   if (!siteKey && !secretKey) return null;
   if (!siteKey || !secretKey) throw new Error(`Set both ${prefix}_SITE_KEY and ${prefix}_SECRET_KEY`);
   return { siteKey, secretKey };
+}
+
+const GOOGLE_NAMES = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI'] as const;
+
+function loadGoogle(env: NodeJS.ProcessEnv, environment: AppEnvironment): GoogleConfig | null {
+  const given = GOOGLE_NAMES.filter((n) => env[n]);
+  if (given.length === 0) return null;
+  const missing = GOOGLE_NAMES.filter((n) => !env[n]);
+  if (missing.length > 0) throw new Error(`Google login is half set up: also set ${missing.join(', ')}`);
+  const clientId = (env.GOOGLE_CLIENT_ID as string).trim();
+  // A Google "Web application" client id always ends like this; catches a pasted secret or project id early.
+  if (environment !== 'development' && !clientId.endsWith('.apps.googleusercontent.com')) {
+    throw new Error('GOOGLE_CLIENT_ID must be the Client ID ending in .apps.googleusercontent.com');
+  }
+  const redirect = parseUrl(env.GOOGLE_REDIRECT_URI as string, 'GOOGLE_REDIRECT_URI');
+  if (!redirect.pathname.endsWith('/api/v1/auth/google/callback')) {
+    throw new Error('GOOGLE_REDIRECT_URI must end with /api/v1/auth/google/callback');
+  }
+  if (environment !== 'development' && redirect.protocol !== 'https:') {
+    throw new Error('GOOGLE_REDIRECT_URI must use https outside development');
+  }
+  // Only a developer machine / E2E may point at a local stand-in for Google's addresses.
+  const overrides = environment === 'development';
+  return {
+    clientId,
+    clientSecret: (env.GOOGLE_CLIENT_SECRET as string).trim(),
+    redirectUri: redirect.toString(),
+    authUrl: (overrides && env.GOOGLE_AUTH_URL) || GOOGLE_AUTH_URL,
+    tokenUrl: (overrides && env.GOOGLE_TOKEN_URL) || GOOGLE_TOKEN_URL,
+  };
 }

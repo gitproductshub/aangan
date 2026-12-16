@@ -37,7 +37,8 @@ function GoogleMark() {
 /**
  * Login (V3-2, V4-10; locked screen, one card: owner rule 15 Dec). Email -> security check -> "Send OTP" -> code ->
  * logged in. "Remember me" = stays logged in on this device (owner rule 15 Dec, V5 point 26); the server decides
- * how long. Google login comes in Phase 1.6.
+ * how long. "Continue with Google" (Phase 1.6): same security check, then Google's account chooser; the server sends
+ * the browser back to /app, or to /login?google=<CODE> with the reason.
  */
 export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   const { messages, locale } = usePreferences();
@@ -48,6 +49,9 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   const [token, setToken] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
   const [waitingCaptcha, setWaitingCaptcha] = useState(false);
+  // "Continue with Google" pressed: waits for the security check, then opens Google (the page leaves).
+  const [googleWaiting, setGoogleWaiting] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -85,6 +89,60 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
       cancelled = true;
     };
   }, []);
+
+  // Back from Google without a login: say why (the code is in the address once; removed so a reload does not repeat it).
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get('google');
+    if (!code) return;
+    url.searchParams.delete('google');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    if (code === 'ACCOUNT_NOT_FOUND') setNoAccount(true);
+    else setError(loginErrorText(messages, { ok: false, status: 0, error: { code } }));
+  }, []); // only once, on arrival
+
+  // Back button on Google's screen: the browser may show this page from its memory, so the button works again.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setGoogleBusy(false);
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
+
+  const startGoogle = useCallback(
+    async (captchaToken: string) => {
+      setGoogleBusy(true);
+      setError(null);
+      setNoAccount(false);
+      const res = await api<{ url: string }>('/auth/google/start', {
+        method: 'POST',
+        body: { captchaToken, rememberMe: remember, locale },
+      });
+      setToken(null);
+      setCaptchaKey((k) => k + 1); // a token works only once
+      if (res.ok) return window.location.assign(res.data.url);
+      setGoogleBusy(false);
+      setError(loginErrorText(messages, res));
+    },
+    [remember, locale, messages],
+  );
+
+  useEffect(() => {
+    if (googleWaiting && token !== null) {
+      setGoogleWaiting(false);
+      void startGoogle(token);
+    }
+  }, [googleWaiting, token, startGoogle]);
+
+  const onGoogle = () => {
+    if (googleBusy || googleWaiting) return;
+    if (token === null) {
+      setError(null);
+      return setGoogleWaiting(true);
+    }
+    void startGoogle(token);
+  };
 
   const sendCode = useCallback(
     async (captchaToken: string) => {
@@ -202,7 +260,13 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             </div>
             {emailLogin ? (
               <>
-                <button type="button" className={styles.google}>
+                <button
+                  type="button"
+                  className={styles.google}
+                  onClick={onGoogle}
+                  disabled={googleBusy}
+                  aria-busy={googleBusy || googleWaiting}
+                >
                   <GoogleMark />
                   {t.google}
                 </button>

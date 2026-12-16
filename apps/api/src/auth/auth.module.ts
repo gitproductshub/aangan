@@ -1,16 +1,30 @@
-import { MessagingModule } from '../messaging/messaging.module.js';
-import { LoginMethodService } from './login-method.service.js';
 import { Module } from '@nestjs/common';
+import { CaptchaModule } from '../captcha/captcha.module.js';
+import { APP_CONFIG, type AppConfig } from '../config.js';
+import { MessagingModule } from '../messaging/messaging.module.js';
 import { OtpModule } from '../otp/otp.module.js';
-import { AuthController } from './auth.controller.js';
+import { AuthController, GOOGLE_OAUTH } from './auth.controller.js';
+import { GoogleOAuth } from './google-oauth.js';
+import { LoginMethodService } from './login-method.service.js';
 import { AuthService } from './auth.service.js';
 import { LoginSessionSettingService } from './login-session.service.js';
 import { SessionGuard } from './session.guard.js';
 
 @Module({
-  imports: [OtpModule, MessagingModule],
+  imports: [OtpModule, MessagingModule, CaptchaModule],
   controllers: [AuthController],
-  providers: [AuthService, LoginSessionSettingService, LoginMethodService, SessionGuard],
-  exports: [AuthService, LoginSessionSettingService, LoginMethodService, SessionGuard],
+  providers: [
+    AuthService,
+    LoginSessionSettingService,
+    LoginMethodService,
+    SessionGuard,
+    {
+      provide: GOOGLE_OAUTH,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig): GoogleOAuth | null =>
+        config.google ? new GoogleOAuth(config.google, config.hashSecret) : null,
+    },
+  ],
+  exports: [AuthService, LoginSessionSettingService, LoginMethodService, SessionGuard, GOOGLE_OAUTH],
 })
 export class AuthModule {}

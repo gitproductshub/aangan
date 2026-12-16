@@ -93,6 +93,10 @@ export const en = {
     closed: 'This account is closed. Please contact Aangan.',
     twoFactor: 'This account needs an authenticator code (2FA). 2FA login is not ready yet.',
     methodOff: 'Login with email is off. Please log in with your phone number.',
+    googleCancelled: 'Google login was cancelled.',
+    googleFailed: 'Google login did not work. Please try again or use the email code.',
+    googleNotVerified: 'Your Google email is not verified. Please use the email code.',
+    googleMismatch: 'This email is linked to a different Google account. Please log in with the email code.',
   },
   session: {
     hello: 'Hello, {name}',

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import pg from 'pg';
 import { SMTPServer } from 'smtp-server';
+import { startFakeGoogle } from './fake-google';
 
 /** Port of the test mail catcher; the API in playwright.config.ts sends its emails here. */
 export const E2E_SMTP_PORT = 2526;
@@ -31,6 +32,9 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   });
   await new Promise<void>((resolve) => smtp.listen(E2E_SMTP_PORT, '127.0.0.1', resolve));
 
+  // Test-only stand-in for Google's account chooser (fake-google.ts): the real Google login flow of our app runs.
+  const google = await startFakeGoogle();
+
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
   await db.query(
@@ -39,5 +43,8 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   );
   await db.end();
 
-  return () => new Promise<void>((resolve) => smtp.close(() => resolve()));
+  return async () => {
+    await new Promise<void>((resolve) => smtp.close(() => resolve()));
+    await new Promise<void>((resolve) => google.close(() => resolve()));
+  };
 }

@@ -20,6 +20,8 @@ class ReadyResponse {
   captcha!: ProviderState;
   /** Last hourly check of the active email provider. */
   email!: ProviderState;
+  /** Last hourly check of the Google login keys. */
+  google!: ProviderState;
 }
 
 @ApiTags('health')

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { E2E_GOOGLE_CLIENT, E2E_GOOGLE_PORT, E2E_GOOGLE_SECRET } from './fake-google';
 
 const CI = Boolean(process.env.CI);
 // Optional local browser path (CI installs its own Chromium).
@@ -49,6 +50,12 @@ export default defineConfig({
         // https://developers.cloudflare.com/turnstile/troubleshooting/testing/ . Real keys only on staging / live.
         TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
         TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+        // Google login against the local test stand-in (fake-google.ts); only development allows other addresses.
+        GOOGLE_CLIENT_ID: E2E_GOOGLE_CLIENT,
+        GOOGLE_CLIENT_SECRET: E2E_GOOGLE_SECRET,
+        GOOGLE_REDIRECT_URI: 'http://localhost:3000/api/v1/auth/google/callback',
+        GOOGLE_AUTH_URL: `http://127.0.0.1:${E2E_GOOGLE_PORT}/auth`,
+        GOOGLE_TOKEN_URL: `http://127.0.0.1:${E2E_GOOGLE_PORT}/token`,
       },
       reuseExistingServer: !CI,
       timeout: 60_000,

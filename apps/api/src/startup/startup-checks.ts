@@ -2,6 +2,8 @@ import type { INestApplicationContext } from '@nestjs/common';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import type { CaptchaAdapter } from '../captcha/captcha.types.js';
 import type { KeyCheck } from '../common/key-check.js';
+import { GOOGLE_OAUTH } from '../auth/auth.controller.js';
+import type { GoogleOAuth } from '../auth/google-oauth.js';
 import { DatabaseService } from '../database/database.service.js';
 import { MessagingService } from '../messaging/messaging.service.js';
 import type { EmailAdapter } from '../messaging/messaging.types.js';
@@ -24,6 +26,7 @@ const NAMES: Record<string, { keys: string; who: string }> = {
   smtp: { keys: 'SMTP_HOST / SMTP_USER / SMTP_PASSWORD', who: 'the own mail server' },
   turnstile: { keys: 'TURNSTILE_SECRET_KEY', who: 'Cloudflare Turnstile' },
   recaptcha: { keys: 'RECAPTCHA_SECRET_KEY', who: 'Google reCAPTCHA' },
+  google: { keys: 'GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET', who: 'Google login' },
 };
 
 /**
@@ -34,9 +37,10 @@ export async function checkStartup(deps: {
   database: Pick<DatabaseService, 'ping'>;
   email: readonly EmailAdapter[];
   captcha: readonly CaptchaAdapter[];
+  google?: Checked | null;
 }): Promise<StartupReport> {
   const report: StartupReport = { failures: [], warnings: [] };
-  const providers: Checked[] = [...deps.email, ...deps.captcha];
+  const providers: Checked[] = [...deps.email, ...deps.captcha, ...(deps.google ? [deps.google] : [])];
   const [databaseOk, ...results] = await Promise.all([
     deps.database.ping(),
     ...providers.map((p) => p.checkKeys().catch((): KeyCheck => 'unreachable')),
@@ -57,5 +61,6 @@ export function checkStartupOf(app: INestApplicationContext): Promise<StartupRep
     database: app.get(DatabaseService),
     email: app.get(MessagingService).emailAdapters(),
     captcha: app.get(CaptchaService).configuredAdapters(),
+    google: app.get<GoogleOAuth | null>(GOOGLE_OAUTH),
   });
 }
