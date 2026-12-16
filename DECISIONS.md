@@ -401,11 +401,39 @@ Format: date, decision, who approved.
   fresh check (after the token is used or expires) is drawn in the new look. Allowed by Cloudflare's rules: the token is
   not stored or reused, only kept until its one use.
 
-- 2026-12-16 Owner rule (error messages): the disposable-email answer is neutral ("Please use another email address."), never naming temporary mail (the server code EMAIL_DISPOSABLE is unchanged). Every error line is one line
+- 2026-12-16 Owner rule (error messages): the disposable-email answer is neutral ("Use another email address."; shortened from "Please use..." in 1.7 so it fits the narrower registration box on a 360px phone), never naming temporary mail (the server code EMAIL_DISPOSABLE is unchanged). Every error line is one line
   on phone and web: texts are kept short (each must fit at normal size with 8% room to spare in a 360px phone box, en / hi / gu; E2E
   "every red-box message fits on one line"), shown with `components/OneLine` (white-space nowrap; if a text is still too
   wide, e.g. large text size, it shrinks in 0.5px steps down to 10px instead of wrapping). The red-box fallback for a 400
   answer is its own short text (otp.checkEmail); the field hint keeps otp.emailInvalid. New error texts must pass the
   same E2E check.
+
+- 2026-12-16 Phase 1.7 (registration), technical decisions:
+  - No role is pre-selected on step 1 (the locked file shows Broker picked only as a sample). The role can never change
+    later (Common p3), so the member must pick it himself. Continue stays off until a role and both boxes are ticked;
+    tapping it anyway says what is missing in one line (V5-28 small fix, "clear errors").
+  - detNeed is shortened to "Fill all details, verify email." (en; hi / gu the same) so it stays on one line at 360px
+    (owner rule 16 Dec, error lines). All other locked texts are word for word.
+  - Demo after registration (V5-22, P1 Demo): stored in the Super Admin setting `demo.config`, default ON with Broker 7,
+    Builder 10, Developer 10, Vendor 7 days. Customer has no demo and starts active. Demo OFF = account starts pending
+    (Super Admin activates it). The Super Admin screen for it comes in Part 2.
+  - One person, one demo (V5-21): an append-only table `demo_grants` keeps keyed hashes of phone, normalised email and
+    device for every demo given. If a new registration matches any of them, the account starts pending (no second
+    demo) and gets review flags (PHONE_USED_DEMO / EMAIL_USED_DEMO / DEVICE_USED_DEMO) for Super Admin. A device id is
+    always set at registration (a new one is made if the browser has none).
+  - Phone (V5-20, V5-24 encryption): saved as +91XXXXXXXXXX, a keyed hash for "one number = one account" and the
+    number itself encrypted (AES-256-GCM). The key is derived from HASH_SECRET (one key per purpose), so HASH_SECRET
+    must never change once there are real accounts; key rotation is planned in Part 12.
+  - Consent record (V3-2): two rows (Terms and Privacy) with the policy version (`POLICY_VERSION` in the shared
+    validation package) and the time. If the page sent an older version the server answers "Terms changed. Tick again."
+    The screen that asks existing members to agree again after a policy change comes with the Terms / Privacy pages in
+    1.9 (PROGRESS Part 1 line 18 stays open until then).
+  - Email in registration must be proved: either the 6-digit code on step 2 (Send code needs the captcha, V5-25), or a
+    login that just proved it (email code or Google) but found no account. Then the server sets a 15-minute encrypted
+    httpOnly cookie, and /register opens with that email already verified; with Google it also links the Google
+    account. The server checks the proof before it says "email / number already has an account", so nobody can probe
+    which numbers are registered.
+  - After registration the member is logged in on this browser only (like login without Remember me); the locked
+    registration screen has no Remember me box.
 
 ## Suggestions (not approved, do not build)
