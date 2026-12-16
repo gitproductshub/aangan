@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -53,7 +53,7 @@ describe('loginErrorText', () => {
 });
 
 describe('LoginScreen', () => {
-  let calls: { url: string; body?: unknown }[];
+  let calls: { url: string; body?: unknown; headers?: unknown }[];
   beforeEach(() => {
     window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
     calls = [];
@@ -65,7 +65,7 @@ describe('LoginScreen', () => {
   });
   const server = (login: () => Response, options = { method: 'email', email: true, phone: false }, resendAfterSeconds = 30) =>
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
-      calls.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      calls.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : undefined, headers: init?.headers });
       if (String(url).endsWith('/captcha/config')) return json({ provider: 'off', siteKey: null });
       if (String(url).endsWith('/auth/login-options')) return json(options);
       if (String(url).endsWith('/otp/email/send')) return json({ resendAfterSeconds, expiresInSeconds: 300 });
@@ -123,7 +123,8 @@ describe('LoginScreen', () => {
   });
 
   it('no account: says so in simple words and stays on the login screen', async () => {
-    server(() => json({ statusCode: 404, code: 'ACCOUNT_NOT_FOUND' }, 404));
+    // The website's answer style (owner 16 Dec): a normal refusal comes as 200 + refused (no red console line).
+    server(() => json({ statusCode: 404, code: 'ACCOUNT_NOT_FOUND', refused: true }));
     renderWithPrefs(<LoginScreen policy={POLICY.en} />);
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'new@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
@@ -131,8 +132,24 @@ describe('LoginScreen', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(MESSAGES.en.login.noAccount);
     expect(replace).not.toHaveBeenCalled();
     // "Create account" next to the message opens Registration (the email comes verified from the server's ticket).
-    const nextToMessage = screen.getAllByRole('link', { name: 'Create account' })[0] as HTMLElement;
-    expect(nextToMessage.getAttribute('href')).toBe('/register');
+    // Shown once (owner 16 Dec): the card's own "New to Aangan? Create account" row hides meanwhile.
+    expect(screen.getAllByRole('link', { name: 'Create account' })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Create account' }).getAttribute('href')).toBe('/register');
+    expect(calls.find((c) => c.url.endsWith('/auth/login/email'))?.headers).toMatchObject({ 'X-Aangan-Answer': 'soft' });
+  });
+
+  it('a card left with an email is cleared after 2 minutes without a tap or key (owner 16 Dec)', () => {
+    server(() => json({}));
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+      const email = screen.getByLabelText('Email') as HTMLInputElement;
+      fireEvent.change(email, { target: { value: 'ramesh@example.com' } });
+      act(() => vi.advanceTimersByTime(125_000));
+      expect(email.value).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('wrong code: message, box emptied, cursor back, Verify off until a new code; a pasted code verifies', async () => {

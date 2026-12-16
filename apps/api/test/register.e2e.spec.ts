@@ -256,6 +256,42 @@ describe('Registration (e2e)', () => {
     expect((await register(body({ email: a }), ticket).expect(400)).body.code).toBe('EMAIL_DISPOSABLE');
   });
 
+  it('early check (owner 16 Dec): taken email / number told right after the email is verified, proof not used up', async () => {
+    const first = email();
+    const firstPhone = phone();
+    await register(body({ email: first, phone: firstPhone, emailProof: await proofFor(first) })).expect(201);
+    // Not proven: refused, so nobody can test which emails / numbers have an account.
+    await http().post('/api/v1/auth/register/check').send({ email: email(), phone: firstPhone }).expect(400);
+    const fresh = email();
+    const proof = await proofFor(fresh);
+    const taken = await http().post('/api/v1/auth/register/check').send({ email: fresh, emailProof: proof, phone: firstPhone }).expect(200);
+    expect(taken.body).toEqual({ emailTaken: false, phoneTaken: true });
+    const free = await http().post('/api/v1/auth/register/check').send({ email: fresh, emailProof: proof }).expect(200);
+    expect(free.body).toEqual({ emailTaken: false, phoneTaken: false });
+    // The proof still works for the registration itself.
+    await register(body({ email: fresh, emailProof: proof })).expect(201);
+    const again = await proofFor(first);
+    const emailTaken = await http().post('/api/v1/auth/register/check').send({ email: first, emailProof: again }).expect(200);
+    expect(emailTaken.body).toEqual({ emailTaken: true, phoneTaken: false });
+  });
+
+  it('website answers (owner 16 Dec): a normal refusal comes as 200 + refused, so no red console line; others keep 4xx', async () => {
+    const soft = await http()
+      .post('/api/v1/auth/register/check')
+      .set('X-Aangan-Answer', 'soft')
+      .send({ email: email() })
+      .expect(200);
+    expect(soft.body).toEqual({ statusCode: 400, code: 'EMAIL_NOT_VERIFIED', refused: true });
+    const invalid = await http().post('/api/v1/auth/register/check').set('X-Aangan-Answer', 'soft').send({ email: 'x' }).expect(200);
+    expect(invalid.body).toMatchObject({ statusCode: 400, refused: true });
+    await http().post('/api/v1/auth/register/check').send({ email: email() }).expect(400);
+  });
+
+  it('forget: Cancel / a cleared card removes the login ticket from this browser', async () => {
+    const res = await http().post('/api/v1/auth/register/forget').expect(204);
+    expect(setCookies(res).some((c) => /aangan_reg=;/.test(c) && /Max-Age=0/i.test(c))).toBe(true);
+  });
+
   it('demo_grants: members and staff cannot read it, nobody can change it (database itself)', async () => {
     const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
     await client.connect();

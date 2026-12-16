@@ -73,6 +73,13 @@ test('validation: the API refuses a wrong email', async ({ request, baseURL }) =
     data: { email: 'ramesh@gmail', purpose: 'login', locale: 'en', captchaToken: 'x' },
   });
   expect(res.status()).toBe(400);
+  // The website's own requests get a normal refusal as 200 + refused (no red console line, owner 16 Dec).
+  const soft = await request.post(`${baseURL}/api/v1/auth/register/check`, {
+    headers: { 'X-Aangan-Answer': 'soft' },
+    data: { email: 'ramesh@gmail.com' },
+  });
+  expect(soft.status()).toBe(200);
+  expect(await soft.json()).toMatchObject({ statusCode: 400, code: 'EMAIL_NOT_VERIFIED', refused: true });
 });
 
 for (const path of PAGES) {
@@ -149,7 +156,7 @@ test('register: step 1 and step 2 buttons, consent, field rules, security check 
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.getByRole('checkbox', { name })).toHaveAttribute('aria-checked', 'true');
   }
-  await next.click();
+  // Role + both boxes: goes on by itself (owner, 16 Dec).
   await expect(page.getByText('Step 2 of 2')).toBeVisible();
   await expect(page.getByText('Fixed')).toBeVisible();
   // Field rules (V5-28): a short hint after leaving a wrong field; the phone takes only 10 digits.
@@ -191,7 +198,6 @@ test('screenshots for the Testing PDF (Light and Dark)', async ({ page, context,
     await page.screenshot({ path: info.outputPath(`register1-${info.project.name}-${theme}.png`), fullPage: true });
     await page.getByRole('checkbox', { name: 'Terms & Conditions' }).click();
     await page.getByRole('checkbox', { name: 'Privacy Policy' }).click();
-    await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await page.waitForTimeout(3000);
     await page.mouse.move(0, 0);
     await page.screenshot({ path: info.outputPath(`register2-${info.project.name}-${theme}.png`), fullPage: true });

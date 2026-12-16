@@ -53,6 +53,26 @@ export class RegistrationService {
     private readonly demo: DemoSettingService,
   ) {}
 
+  /**
+   * Early check on the registration screen (owner, 16 Dec): right after the email is verified (and when the phone is
+   * typed), say at once if the email or the number already has an account, instead of after "Continue". Only for a
+   * proven email (fresh code proof, not used up, or the login ticket), so nobody can test strangers' emails / numbers.
+   */
+  async check(input: Pick<RegisterInput, 'email' | 'emailProof' | 'ticket'> & { phone?: string }): Promise<{
+    emailTaken: boolean;
+    phoneTaken: boolean;
+  }> {
+    const proof = { proof: input.emailProof ?? '', email: input.email, purpose: 'REGISTER' as const };
+    const proven = ticketMatches(input.ticket, input.email) || (input.emailProof !== undefined && (await this.otp.proofIsValid(proof)));
+    if (!proven) throw new AuthError('EMAIL_NOT_VERIFIED', HttpStatus.BAD_REQUEST);
+    const emailNormalized = normalizeEmail(cleanEmail(input.email));
+    const phoneHash = input.phone ? keyedHash(this.config.hashSecret, 'phone', `+91${input.phone}`) : null;
+    return this.database.run(SYSTEM, async (db) => ({
+      emailTaken: (await db.user.findUnique({ where: { emailNormalized }, select: { id: true } })) !== null,
+      phoneTaken: phoneHash !== null && (await db.user.findUnique({ where: { phoneHash }, select: { id: true } })) !== null,
+    }));
+  }
+
   async register(input: RegisterInput): Promise<LoginResult> {
     if (input.policyVersion !== POLICY_VERSION) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
     // Temporary / disposable domains never get an account (V5-21); same neutral answer as Send code.

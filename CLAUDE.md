@@ -56,6 +56,14 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   (360px) and web, in en / hi / gu: keep texts short, show them with `OneLine`, add new texts to the E2E one-line check.
   Never tell users that temporary / disposable email is blocked; say only "use another email".
 
+- Forms (owner rule 16 Dec):
+  - A half-filled login / registration form clears itself after 2 minutes idle. Not while a code is on its way: it
+    waits at least 5 minutes after Send code.
+  - A step that is complete goes on by itself (buttons still work), never while the member is still typing.
+  - Normal refusals (no account, wrong code, wait) never print a red console line: the website's `api()` asks for soft
+    answers (200 + `refused: true`).
+  - Never tell whether an email / phone has an account before that email is verified (no enumeration).
+
 - Validation (owner rule 16 Dec, V5-28, whole app): one schema `packages/validation` used by the frontend AND the
   backend (the backend never trusts the frontend). Every form: Submit disabled until required fields are filled and
   right; a short hint under each wrong field after leaving it (en / hi / gu), no big red box (that is only for server

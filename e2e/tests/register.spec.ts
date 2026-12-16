@@ -47,7 +47,7 @@ async function stepOne(page: Page, role: string) {
   await page.getByRole('radio', { name: new RegExp(role) }).click();
   await page.getByRole('checkbox', { name: 'Terms & Conditions' }).click();
   await page.getByRole('checkbox', { name: 'Privacy Policy' }).click();
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  // Goes on by itself once the role and both boxes are done (owner, 16 Dec).
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your details');
 }
 
@@ -80,10 +80,7 @@ test('register as broker with the email code: 2 steps -> dashboard, consent reco
   // Security check (Cloudflare testing keys) then the code, which verifies by itself on the 6th digit.
   await page.getByRole('button', { name: 'Send code' }).click();
   await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
-  await expect(page.getByText('Email verified')).toBeVisible();
-  await expect(finish).toHaveAttribute('aria-disabled', 'false');
-  await finish.click();
-
+  // Everything filled and the email verified: the account is made by itself (owner, 16 Dec).
   await expect(page).toHaveURL(/\/app$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Ramesh Patel');
   const { row, consents } = await account(email);
@@ -135,12 +132,12 @@ test('one number = one account: a used number is told after the email is verifie
     await page.getByLabel('Email').fill(email);
     await page.getByRole('button', { name: 'Send code' }).click();
     await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
-    await page.getByRole('button', { name: 'Continue to dashboard' }).click();
+    // Told right after the email is verified (owner, 16 Dec), with a way to Log in.
     if (ok) await expect(page).toHaveURL(/\/app$/);
     else await expect(page.getByRole('alert').filter({ hasText: 'Number' })).toHaveText(en.register.phoneTaken);
   }
+  await expect(page.getByRole('link', { name: en.register.goLogin })).toHaveAttribute('href', '/login');
   await page.getByLabel('Phone number').fill(phone());
-  await page.getByRole('button', { name: 'Continue to dashboard' }).click();
   await expect(page).toHaveURL(/\/app$/);
 });
 
@@ -152,7 +149,7 @@ test('policy dialog: "I agree" ticks the box; back arrow keeps step 1; Cancel go
   await expect(page.getByRole('checkbox', { name: 'Terms & Conditions' })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('checkbox', { name: 'Privacy Policy' }).click();
   await page.getByRole('radio', { name: /Builder/ }).click();
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByText('Step 2 of 2')).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page.getByRole('radio', { name: /Builder/ })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
@@ -192,7 +189,6 @@ test('every registration red-box message fits on one line at 360px and desktop (
     const step1 = await tooWideIn(box1, [m.register.whoSub, m.register.cNeed]);
     await page.getByRole('radio').first().click();
     for (const box of await page.getByRole('checkbox').all()) await box.click();
-    await page.getByRole('button', { name: m.register.next, exact: true }).click();
     await page.getByRole('button', { name: m.register.finish }).click({ force: true });
     const box2 = page.getByRole('alert').filter({ hasText: m.register.detNeed });
     await expect(box2).toHaveText(m.register.detNeed);

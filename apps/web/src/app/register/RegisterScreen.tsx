@@ -30,6 +30,7 @@ import type { Messages } from '../../i18n/messages';
 import type { PolicyTexts } from '../../i18n/policy';
 import { api, type ApiResult } from '../../lib/api';
 import { otpErrorText } from '../../lib/otp-errors';
+import { useIdleClear } from '../../lib/useIdleClear';
 import auth from '../login/Login.module.css';
 import styles from './Register.module.css';
 
@@ -67,6 +68,11 @@ function registerErrorText(m: Messages, res: Failure): string {
   }
 }
 
+/** Forget the email proven at login in this browser (Cancel / card cleared). */
+function forgetTicket() {
+  return api('/auth/register/forget', { method: 'POST' });
+}
+
 /**
  * Registration in 2 steps (V3-2, Common p3; locked screen). Step 1: role (one account = one role, for ever) + Terms
  * and Privacy, 2 separate boxes, never pre-ticked. Step 2: role (fixed), full name, +91 phone, email + code (behind
@@ -101,6 +107,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
   const [captchaKey, setCaptchaKey] = useState(0);
   const [waitingCaptcha, setWaitingCaptcha] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sentAt, setSentAt] = useState<number | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -110,13 +117,43 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
   const [detErr, setDetErr] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const creatingNow = useRef(false);
 
   const emailOk = proof !== null || (emailFromLogin !== null && normalizeEmail(email) === normalizeEmail(emailFromLogin));
   const nameOk = isFullName(name);
   const phoneOk = isIndianMobile(phone);
   const cityOk = isCity(city);
-  const step2Ok = nameOk && phoneOk && emailOk && cityOk;
   const emailFormatOk = isEmail(email);
+
+  // Early check (owner, 16 Dec): as soon as the email is verified (and the number typed), say if either already has an
+  // account, instead of after "Continue". Never before the email is verified: strangers' data cannot be tested.
+  const checkKey = emailOk ? `${normalizeEmail(email)}|${phoneOk ? phone : ''}` : null;
+  const [checked, setChecked] = useState<{ key: string; emailTaken: boolean; phoneTaken: boolean } | null>(null);
+  const check = checked !== null && checked.key === checkKey ? checked : null;
+  const checkPending = checkKey !== null && check === null;
+  const takenText = check?.emailTaken ? t.emailTaken : check?.phoneTaken ? t.phoneTaken : null;
+  useEffect(() => {
+    if (checkKey === null) return;
+    let cancelled = false;
+    void api<{ emailTaken: boolean; phoneTaken: boolean }>('/auth/register/check', {
+      method: 'POST',
+      body: { email: email.trim(), ...(phoneOk ? { phone } : {}), ...(proof ? { emailProof: proof } : {}) },
+    }).then((res) => {
+      if (cancelled) return;
+      if (res.ok) return setChecked({ key: checkKey, ...res.data });
+      // Not counted as taken; the final Continue checks again. The proof ran out: verify again.
+      setChecked({ key: checkKey, emailTaken: false, phoneTaken: false });
+      if (res.error.code === 'EMAIL_NOT_VERIFIED') {
+        setProof(null);
+        setEmailFromLogin(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [checkKey]); // the key holds email, phone and the verified state
+
+  const step2Ok = nameOk && phoneOk && emailOk && cityOk && takenText === null;
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -137,12 +174,23 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
     };
   }, []);
 
-  const toStep2 = () => {
+  const toStep2 = useCallback(() => {
     if (!step1Ok) return setConsentErr(true);
     setConsentErr(false);
     setStep(2);
     window.scrollTo(0, 0);
-  };
+  }, [step1Ok]);
+
+  // Step 1 goes on by itself the moment the role and both boxes are done (owner, 16 Dec); Continue still works.
+  // Only when the last of them is just done: after Back, step 1 stays until the member presses Continue.
+  const wasStep1Ok = useRef(step1Ok);
+  useEffect(() => {
+    const justDone = step1Ok && !wasStep1Ok.current;
+    wasStep1Ok.current = step1Ok;
+    if (!justDone || step !== 1 || policyOpen !== null) return;
+    const id = window.setTimeout(toStep2, 450); // the tick is seen first
+    return () => window.clearTimeout(id);
+  }, [step1Ok, step, policyOpen, toStep2]);
 
   const sendCode = useCallback(
     async (captchaToken: string) => {
@@ -161,6 +209,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
         return setError(otpErrorText(messages.otp, res));
       }
       setSentTo(to);
+      setSentAt(Date.now());
       setCode('');
       setResendIn(res.data.resendAfterSeconds);
       requestAnimationFrame(() => codeInput.current?.focus());
@@ -198,7 +247,9 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
     if (res.ok) {
       setProof(res.data.proof);
       setSentTo(null);
+      setSentAt(null);
       setDetErr(false);
+      setArm((n) => n + 1);
       return;
     }
     if (['OTP_WRONG', 'OTP_EXPIRED', 'OTP_LOCKED'].includes(res.error.code ?? '')) {
@@ -208,12 +259,34 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
     setError(otpErrorText(messages.otp, res));
   };
 
+  // Step 2 ends by itself (owner, 16 Dec): when the email gets verified, the number is complete, or the member leaves a
+  // field, and everything is right and free, the account is made without pressing Continue. Typing alone never sends
+  // it (a city "Ah" on the way to "Ahmedabad" is valid already); the button still works.
+  // Anything typed after that moment (e.g. while the check is on its way) cancels it.
+  const [arm, setArm] = useState(0);
+  const autoReady = step2Ok && check !== null && !creating;
+  const formKey = [name, phone, email, city, proof ?? '', emailFromLogin ?? ''].join('|');
+  const armed = useRef({ n: 0, key: '', off: true });
+  useEffect(() => {
+    // A new arm (a counter, so arming twice is still a fresh start) remembers the form as it is right now.
+    if (armed.current.n !== arm) armed.current = { n: arm, key: formKey, off: false };
+    const now = armed.current;
+    if (now.off) return;
+    if (now.key !== formKey) now.off = true;
+    else if (autoReady) {
+      now.off = true;
+      void finish();
+    } else if (!checkPending) now.off = true;
+  }, [arm, autoReady, checkPending, formKey]); // finish reads the latest state
+
   const finish = async () => {
+    if (takenText !== null || creatingNow.current) return;
     if (!step2Ok) {
       setTouched({ name: true, email: true, city: true });
       return setDetErr(true);
     }
-    if (creating) return;
+    // One request only, even when leaving a field (auto) and the button press come together.
+    creatingNow.current = true;
     setCreating(true);
     setError(null);
     const res = await api('/auth/register', {
@@ -231,6 +304,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
       },
     });
     if (res.ok) return router.replace('/app');
+    creatingNow.current = false;
     setCreating(false);
     // The code proof was used or ran out: verify the email again.
     if (res.error.code === 'EMAIL_NOT_VERIFIED') {
@@ -250,6 +324,35 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
     if (sentTo && code.length === 6) void onVerify(code);
     else void finish();
   };
+
+  // Left half-filled (owner, 16 Dec): after a while with no tap or key everything is cleared, back to step 1, and the
+  // email proven at login is forgotten too.
+  const filled = step === 2 || role !== null || agreeT || agreeP || name !== '' || phone !== '' || email !== '' || city !== '';
+  useIdleClear(filled && !creating && !verifying, sentAt, () => {
+    void forgetTicket();
+    setStep(1);
+    setRole(null);
+    setAgreeT(false);
+    setAgreeP(false);
+    wasStep1Ok.current = false;
+    setConsentErr(false);
+    setPolicyOpen(null);
+    setName('');
+    setPhone('');
+    setEmail('');
+    setCity('');
+    setTouched({ name: false, email: false, city: false });
+    setProof(null);
+    setEmailFromLogin(null);
+    setSentTo(null);
+    setSentAt(null);
+    setCode('');
+    setWaitingCaptcha(false);
+    setDetErr(false);
+    setError(null);
+    armed.current.off = true;
+    window.scrollTo(0, 0);
+  });
 
   const roleIndex = role ? REGISTER_ROLES.indexOf(role) : 0;
   const roleText = (i: number): readonly [string, string] => [t.roles[i]?.[0] ?? '', t.roles[i]?.[1] ?? ''];
@@ -313,7 +416,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                 <button type="button" className={styles.backBtn} aria-label={t.back} onClick={() => setStep(1)}>
                   <Icon path={BACK} size={20} />
                 </button>
-                <Link href="/" className={styles.cancel}>
+                <Link href="/" className={styles.cancel} onClick={() => void forgetTicket()}>
                   <Icon path="M6 6l12 12M18 6L6 18" size={16} strokeWidth={2.4} />
                   {t.cancelReg}
                 </Link>
@@ -470,7 +573,10 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                     setName(e.target.value);
                     setDetErr(false);
                   }}
-                  onBlur={() => setTouched((v) => ({ ...v, name: true }))}
+                  onBlur={() => {
+                    setTouched((v) => ({ ...v, name: true }));
+                    setArm((n) => n + 1);
+                  }}
                   error={nameHint ? t.nameInvalid : undefined}
                 />
 
@@ -483,6 +589,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                     setPhone(digits);
                     setDetErr(false);
                     if (error === t.phoneTaken) setError(null);
+                    if (isIndianMobile(digits)) setArm((n) => n + 1);
                   }}
                 />
 
@@ -593,11 +700,22 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                     setCity(e.target.value);
                     setDetErr(false);
                   }}
-                  onBlur={() => setTouched((v) => ({ ...v, city: true }))}
+                  onBlur={() => {
+                    setTouched((v) => ({ ...v, city: true }));
+                    setArm((n) => n + 1);
+                  }}
                   error={cityHint ? t.cityInvalid : undefined}
                 />
 
-                {detErr && !step2Ok ? <OneLine className={auth.error}>{t.detNeed}</OneLine> : null}
+                {detErr && !step2Ok && takenText === null ? <OneLine className={auth.error}>{t.detNeed}</OneLine> : null}
+                {takenText !== null ? (
+                  <div className={auth.noAccount}>
+                    <OneLine className={auth.error}>{takenText}</OneLine>
+                    <Link href="/login" className={auth.register}>
+                      {t.goLogin}
+                    </Link>
+                  </div>
+                ) : null}
                 {error ? <OneLine className={auth.error}>{error}</OneLine> : null}
               </div>
               <button
