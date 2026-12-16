@@ -73,12 +73,12 @@ test('wrong code resets the box; no account: told only after the code, Create ac
   const box = page.getByLabel('Enter the 6-digit code');
   // Wrong code (V5-28): message, box emptied, cursor back in it, Verify off.
   await box.fill(code === '000000' ? '111111' : '000000');
-  await expect(page.getByRole('alert')).toHaveText('Wrong code. 4 tries left.');
+  await expect(page.getByRole('alert').filter({ hasText: 'Wrong code' })).toHaveText('Wrong code. 4 tries left.');
   await expect(box).toHaveValue('');
   await expect(box).toBeFocused();
   await expect(page.getByRole('button', { name: 'Verify' })).toBeDisabled();
   await box.fill(code);
-  await expect(page.getByRole('alert')).toHaveText('No account uses this email.');
+  await expect(page.getByRole('alert').filter({ hasText: 'No account' })).toHaveText('No account uses this email.');
   await page.getByRole('button', { name: 'Create account' }).first().click();
   await expect(page.getByText('Coming soon')).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
