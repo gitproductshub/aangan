@@ -57,7 +57,7 @@ export const gu: Messages = {
     captchaLoading: 'સુરક્ષા તપાસ લોડ થઈ રહી છે…',
     captchaError: 'સુરક્ષા તપાસ ખુલી નહીં. ફરી પ્રયત્ન કરો.',
     captchaRetry: 'ફરી તપાસો',
-    unavailable: 'ઇમેઇલ મોકલી શક્યા નહીં. થોડી વાર પછી પ્રયત્ન કરો.',
+    unavailable: 'ઇમેઇલ ન ગયો. ફરી પ્રયત્ન કરો.',
     network: 'ઇન્ટરનેટ નથી. ફરી પ્રયત્ન કરો.',
     emailInvalid: 'સાચો ઇમેઇલ નાખો, દા.ત. ramesh@gmail.com',
     checkEmail: 'કૃપા કરી ઈમેલ તપાસો અને ફરી પ્રયત્ન કરો.',

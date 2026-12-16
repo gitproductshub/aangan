@@ -57,7 +57,7 @@ export const hi: Messages = {
     captchaLoading: 'सुरक्षा जांच लोड हो रही है…',
     captchaError: 'सुरक्षा जांच नहीं खुली। फिर कोशिश करें।',
     captchaRetry: 'फिर से जांचें',
-    unavailable: 'ईमेल नहीं भेज पाए। थोड़ी देर बाद कोशिश करें।',
+    unavailable: 'ईमेल नहीं गया। थोड़ी देर बाद कोशिश करें।',
     network: 'इंटरनेट नहीं है। फिर कोशिश करें।',
     emailInvalid: 'सही ईमेल डालें, जैसे ramesh@gmail.com',
     checkEmail: 'कृपया ईमेल जांचें और फिर कोशिश करें।',

@@ -189,7 +189,8 @@ test('captcha: after the check, language and theme switches keep it (no second t
 });
 
 // Owner rule (16 Dec): every message in the red box is ONE line, on a 360px phone and on the web, in all 3 languages.
-// Each text must fit at its normal size; the OneLine component only shrinks it as a last safety net.
+// Each text must fit at its normal size with at least 8% room to spare (fonts render a little wider on some machines);
+// the OneLine component only shrinks a text as a last safety net.
 test('every red-box message fits on one line at 360px and desktop (en / hi / gu)', { tag: '@pr' }, async ({ page, context, baseURL }, info) => {
   if (info.project.name === 'phone') await page.setViewportSize({ width: 360, height: 800 });
   const keys = {
@@ -209,10 +210,15 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
     ].map((t) => t.replace('{n}', '4').replace('{s}', '59').replace('{m}', '15'));
     const tooWide = await box.evaluate((el, all) => {
       const out: string[] = [];
+      const cs = getComputedStyle(el);
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       for (const text of all) {
         (el as HTMLElement).style.fontSize = '';
         el.textContent = text;
-        if (el.scrollWidth > el.clientWidth) out.push(text);
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const used = range.getBoundingClientRect().width / room;
+        if (used > 0.92) out.push(`${used.toFixed(2)} ${text}`);
       }
       return out;
     }, texts);
