@@ -433,7 +433,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 2. Cloudflare aage: firewall, DDoS, CDN, Brotli / HTTP2 (V4-10, V5-24)
 - [ ] 3. Server: sirf zaroori port, SSH key-only, root login band, auto security update, galat login IP band (V5-24 "Server")
 - [ ] 4. Roz encrypted backup, alag jagah, 30 din; restore test har mahine (V5-24 "Backup")
-- [ ] 5. Redis cache, DB indexes, read replica jab zaroorat (V4-10)
+- [ ] 5. Redis cache, DB indexes, read replica jab zaroorat (V4-10); rate limit ki ginti Redis me (`REDIS_URL`), taaki kai server par bhi sahi gine (owner rule 16 Dec)
 - [ ] 6. Load test (10,000 users), speed check 1-2 sec / 0.5 sec (V4-10, V5-19)
 - [ ] 7. OWASP ZAP scan testing link par; penetration-test checklist (V5-24 "Code")
 - [ ] 8. Test / live keys alag; har 90 din keys badalna (V5-24 "Teen duniya")

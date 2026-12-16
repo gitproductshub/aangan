@@ -24,7 +24,7 @@ class ReadyResponse {
 
 @ApiTags('health')
 @Controller('health')
-@SkipThrottle()
+@SkipThrottle({ ip: true, account: true })
 export class HealthController {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,

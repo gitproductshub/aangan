@@ -51,6 +51,7 @@ export const en = {
     tooSoon: 'Please wait {s} seconds, then ask for a new code.',
     hourly: 'Too many codes asked. Try again after {m} minutes.',
     locked: 'Too many wrong codes. Try again after {m} minutes.',
+    tooMany: 'Too many tries. Please wait {s} seconds, then try again.',
     captcha: 'Please complete the security check again.',
     captchaLoading: 'Loading security check…',
     captchaError: 'The security check did not load. Check your internet and open the page again.',

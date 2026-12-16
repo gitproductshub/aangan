@@ -350,4 +350,14 @@ Format: date, decision, who approved.
   Brevo, Super Admin switch with a "Test email bhejo" button; built at the Hostinger launch (Render free blocks SMTP
   ports). The Messaging Service already has the smtp adapter slot, so it is a new switch option, not a new service.
 
+- 2026-12-16 Rate limits (owner rule, V5-24): @nestjs/throttler with two named counters, "ip" (every route, per real
+  client IP; TRUST_PROXY_HOPS=2 behind Vercel + Render) and "account" (every route, per hash of the session cookie, so
+  one account is limited from any IP; skipped when logged out). Login / OTP routes carry @RateLimit(route), which sets
+  a stricter "ip" limit from config.rateLimits (env RATE_LIMIT_PER_IP / _PER_ACCOUNT / _LOGIN / _OTP_SEND /
+  _OTP_VERIFY, defaults 120 / 240 / 20 / 10 / 20 per minute). 429 body { code: TOO_MANY_REQUESTS, retryAfterSeconds }.
+  Alerts: error log "SUPER ADMIN ALERT" once per 15 minutes per IP / session (real notification in Part 10); the
+  session is named only by a short hash. Counters are in memory (one API process now); Part 12 adds Redis storage
+  (REDIS_URL) so several servers count together. Per-feature download limits (contacts, listings) come with those
+  features.
+
 ## Suggestions (not approved, do not build)

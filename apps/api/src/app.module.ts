@@ -1,6 +1,6 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_CONFIG, type AppConfig } from './config.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
@@ -9,6 +9,7 @@ import { CaptchaModule } from './captcha/captcha.module.js';
 import { MessagingModule } from './messaging/messaging.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
+import { RateLimitGuard, throttlers } from './rate-limit/rate-limit.js';
 
 @Module({})
 export class AppModule {
@@ -19,8 +20,8 @@ export class AppModule {
       global: true,
       exports: [APP_CONFIG],
       imports: [
-        // Basic per-IP limit for every route; stricter limits are added per feature (login, OTP, inquiry).
-        ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+        // Per IP + per logged-in session for every route; stricter per-IP limits on login / OTP (@RateLimit).
+        ThrottlerModule.forRoot(throttlers(config)),
         DatabaseModule,
         OtpModule,
         AuthModule,
@@ -30,7 +31,7 @@ export class AppModule {
       controllers: [HealthController],
       providers: [
         { provide: APP_CONFIG, useValue: config },
-        { provide: APP_GUARD, useClass: ThrottlerGuard },
+        { provide: APP_GUARD, useClass: RateLimitGuard },
         ProviderHealthService,
       ],
     };

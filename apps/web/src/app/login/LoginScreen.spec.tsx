@@ -40,6 +40,12 @@ describe('loginErrorText', () => {
     expect(loginErrorText(en, fail('LOGIN_METHOD_OFF'))).toBe(en.login.methodOff);
     expect(loginErrorText(MESSAGES.hi, { ok: false, status: 400, error: { code: 'OTP_WRONG', attemptsLeft: 2 } })).toContain('2');
   });
+
+  it('rate limit (429): clear words with the wait, in all three languages', () => {
+    const limited = { ok: false as const, status: 429, error: { code: 'TOO_MANY_REQUESTS', retryAfterSeconds: 42 } };
+    expect(loginErrorText(MESSAGES.en, limited)).toBe('Too many tries. Please wait 42 seconds, then try again.');
+    for (const locale of LOCALES) expect(loginErrorText(MESSAGES[locale], limited)).toContain('42');
+  });
 });
 
 describe('LoginScreen', () => {

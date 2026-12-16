@@ -44,6 +44,8 @@ services:
         sync: false
       - key: BREVO_FROM
         sync: false
+      # Rate limits per minute (owner rule 16 Dec), optional: defaults RATE_LIMIT_PER_IP 120, RATE_LIMIT_PER_ACCOUNT 240,
+      # RATE_LIMIT_LOGIN 20, RATE_LIMIT_OTP_SEND 10, RATE_LIMIT_OTP_VERIFY 20. Add one here only to change it.
       # Captcha (V5-25): Cloudflare Turnstile now. reCAPTCHA keys (backup) only when the owner wants the backup ready.
       - key: TURNSTILE_SITE_KEY
         sync: false

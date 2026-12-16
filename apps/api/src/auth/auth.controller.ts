@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import { IsBoolean, IsEmail, Matches, MaxLength } from 'class-validator';
 import { APP_CONFIG, type AppConfig } from '../config.js';
+import { RateLimit } from '../rate-limit/rate-limit.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { type AuthMember, AuthService } from './auth.service.js';
 import { type LoginMethod, LoginMethodService } from './login-method.service.js';
@@ -98,7 +98,7 @@ export class AuthController {
   /** Login with the email code (V3-2, V4-10). Sets the httpOnly session cookie. No passwords anywhere. */
   @Post('login/email')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { ttl: 60_000, limit: 20 } })
+  @RateLimit('login')
   @ApiOkResponse({ type: MemberResponse })
   async loginWithEmail(
     @Body() body: EmailLoginBody,
