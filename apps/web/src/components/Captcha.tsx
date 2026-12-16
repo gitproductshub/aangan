@@ -97,7 +97,9 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
         widget = { api: widgetApi, id: widgetApi.render(box.current, { ...options, ...extra }) };
         setState('ready');
       };
-      if (provider === 'turnstile') render(window.turnstile, { size: 'flexible', language: 'auto', 'refresh-expired': 'auto' });
+      // Turnstile's "flexible" box is at least 300px wide: on a narrow phone (360px screen) use its "compact" box.
+      const size = (box.current?.clientWidth ?? 300) < 300 ? 'compact' : 'flexible';
+      if (provider === 'turnstile') render(window.turnstile, { size, language: 'auto', 'refresh-expired': 'auto' });
       else window.grecaptcha?.ready(() => render(window.grecaptcha, {}));
     })().catch(() => !cancelled && setState('error'));
 
