@@ -58,7 +58,7 @@ export const en = {
     captchaRetry: 'Check again',
     unavailable: 'We could not send the email right now. Please try again in a few minutes.',
     network: 'No internet connection. Please try again.',
-    emailInvalid: 'Enter a correct email address, e.g. ramesh@gmail.com.',
+    emailInvalid: 'Enter a correct email, e.g. ramesh@gmail.com',
     disposable: 'Temporary email addresses are not allowed. Please use your own email.',
   },
   form: {

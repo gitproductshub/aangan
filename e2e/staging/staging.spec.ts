@@ -91,7 +91,7 @@ test('login: every button works; security check box shows', async ({ page, baseU
   await expect(send).toBeDisabled();
   await email.fill('ramesh@gmail');
   await email.blur();
-  await expect(card.locator('#email-hint')).toHaveText('Enter a correct email address, e.g. ramesh@gmail.com.');
+  await expect(card.locator('#email-hint')).toHaveText('Enter a correct email, e.g. ramesh@gmail.com');
   await expect(send).toBeDisabled();
   await email.fill('ramesh@gmail.com');
   await expect(card.locator('#email-hint')).toHaveCount(0);
