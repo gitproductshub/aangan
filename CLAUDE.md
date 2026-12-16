@@ -261,3 +261,10 @@ Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of 
    staging uses the real keys.
 5. Screenshots phone (360px) and desktop, Light and Dark, in the Testing PDF.
 6. Only after 1-5 pass: tell the owner "ho gaya" with the link + 3-5 steps and the Testing PDF.
+
+## 19. Poora kaam khud, owner ko ek hi message (owner rule, 16 Dec 2026; wins over older lines above)
+- Never ask the owner for permission or "OK" in the middle. Do every job end to end yourself: code -> wait for green CI
+  -> merge -> Render + Vercel deploy -> Playwright test on staging -> Testing PDF + OWNER-STATUS / PROGRESS update ->
+  then ONE message to the owner (link + 3-5 test steps). The next phase starts without waiting for his "OK".
+- Ask him only when: (1) he must make a key / account, (2) a new feature or decision that is not in the PDF,
+  (3) anything that deletes, costs money or touches live data.

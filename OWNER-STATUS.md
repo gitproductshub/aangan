@@ -4,7 +4,7 @@
 
 `█░░░░░░░░░░░░░░░░░░░` 3%
 
-Aakhri update: 15 December 2026
+Aakhri update: 16 December 2026
 
 ## 12 Parts
 
@@ -24,8 +24,8 @@ Aakhri update: 15 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Aapke login test me jo galtiyan mili (Send OTP par 400, "Create account" par 404, favicon) theek ho gayi, test
-website par chalu hain. Aapke dobara test ka intezaar hai. Uske baad: Google se login.
+Login ke chhote sudhar (Resend ka 30 second timer, expire code, "account nahi" ka message) aur har ghante captcha /
+email ki jaanch test website par chalu hain. Agla kaam: Google se login.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -37,15 +37,18 @@ website par chalu hain. Aapke dobara test ka intezaar hai. Uske baad: Google se 
 - 🔄 Login screen sudhar: sab ek card me, security check ka box hamesha dikhe ("Check again" ke saath), Remember me sirf box par tap se, autofill ka rang field jaisa (aapka test baaki). Test: https://aangan-snowy.vercel.app/login
 - 🔄 "Login method" (Email / Phone / Dono), abhi Email: andar ka niyam bana; Super Admin ki screen 2FA ke baad, Phone wala tareeka SMS provider ke saath (aapka test baaki).
 
+- 🔄 Login ke chhote sudhar: Resend par 30 second timer, purana code khaali, "is email se account nahi" sirf sahi code ke baad + "Create account" (abhi Jald aa raha hai); har ghante captcha / email ki jaanch (health page). Test: https://aangan-snowy.vercel.app/login
+
 ## Aage kya banega
 1. Google se login
 2. Registration (2 step, locked design) + sahmati ka record + phone +91
 3. Har role ka dashboard (locked design) + demo / pending / block screens
 4. Settings (profile, bhasha, theme, devices, account delete) + Terms / Privacy page
 5. Device lock + 2FA (Super Admin aur staff ke liye) + aapka Super Admin account
+6. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Login dobara test karke "OK" likho (link: https://aangan-snowy.vercel.app/login , steps Testing PDF 1.5c me).
+1. Jab samay mile, login test karo (link: https://aangan-snowy.vercel.app/login , steps Testing PDF 1.5d me). Galti ho to batao.
 2. GitHub par purani 4 branches delete karo: repo > "main" button > "View all branches" > in 4 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
@@ -66,3 +69,4 @@ website par chalu hain. Aapke dobara test ka intezaar hai. Uske baad: Google se 
 - [Phase 1.5a: Input focus style](testing/Testing-Guide-2026-12-15-phase-1.5a-focus.pdf)
 - [Phase 1.5b: Login screen sudhar + Login method](testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf)
 - [Phase 1.5c: Login test ke fail theek](testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf)
+- [Phase 1.5d: Login sudhar + captcha / email ki jaanch](testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf)

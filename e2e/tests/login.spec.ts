@@ -61,6 +61,22 @@ test('Email OTP login with Remember me (7 days), then Log out', { tag: '@pr' }, 
   await expect(page).toHaveURL(/\/login$/);
 });
 
+// Owner rule 16 Dec: no account is told only after a correct code (V5-24), with "Create account" (Coming soon until
+// Registration); "Resend" waits 30 s with a countdown.
+test('no account: told only after the code, Create account = Coming soon; Resend counts down', { tag: '@pr' }, async ({ page }) => {
+  const email = `e2e-new-${randomUUID()}@example.com`;
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Send OTP' }).click();
+  await expect(page.getByRole('button', { name: /^Resend in \d+s$/ })).toBeDisabled();
+  await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
+  await page.getByRole('button', { name: 'Verify' }).click();
+  await expect(page.getByRole('alert')).toHaveText('No account uses this email.');
+  await page.getByRole('button', { name: 'Create account' }).first().click();
+  await expect(page.getByText('Coming soon')).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
 // Owner rule 15 Dec (CHANGES.md): on focus the whole rounded field gets the brand border; no square inside.
 test('input focus: brand border on the rounded field, no inner square (tap and Tab)', { tag: '@pr' }, async ({ page }) => {
   await page.goto('/login');

@@ -1,6 +1,6 @@
 # PROGRESS
 
-Overall: 3% done (15 December 2026)
+Overall: 3% done (16 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
@@ -23,7 +23,8 @@ Part % = done lines / total lines of that part. Overall % = sum(part % x weight)
 ## Abhi kya chal raha hai
 Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method point 27): bane, tests pass, owner test baaki.
 1.5c (16 Dec): staging test ke fail theek (Send OTP 400, login-options 404, /register 404, favicon, /app console 401) + Done ki checklist.
-Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`. Test link: https://aangan-snowy.vercel.app/login
+1.5d (16 Dec): login sudhar (Resend timer, expire code, account nahi sirf code ke baad), har ghante captcha / email check; Send OTP 400 = Render par galat Turnstile secret (owner ne badla).
+Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf`. Test link: https://aangan-snowy.vercel.app/login
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
@@ -426,7 +427,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 12: Launch prep (security, speed, live server) - 0 / 16
+## Part 12: Launch prep (security, speed, live server) - 0 / 17
 
 - [ ] 1. Hostinger KVM 2 (Mumbai) par Docker: app + API + Postgres + Redis, Docker non-root, bina code badle (V4-10, V3-12)
 - [ ] 2. Cloudflare aage: firewall, DDoS, CDN, Brotli / HTTP2 (V4-10, V5-24)
@@ -444,6 +445,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 14. Staff ke jaate hi access band (process + button) (V5-24 "Process")
 - [ ] 15. DPDP: data download aur delete ki samay-seema; Terms / Privacy lawyer se final (V5-24, V3-2)
 - [ ] 16. Final knip + saare tests + live deploy + rollback test (V4-10, V5-19); live server par `APP_ENV=production` (isse /design page band hota hai)
+- [ ] 17. "Apna SMTP" email provider (Gmail App Password / apne domain ka mail) + Super Admin switch Brevo / Apna SMTP, "Test email bhejo" button ke saath (owner rule 16 Dec; Render free par SMTP ports band, isliye Hostinger par)
 - (Suggestion, baad me: saal me ek baar bahar ki company se pen-test (V5-24))
 
 ---

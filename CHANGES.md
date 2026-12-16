@@ -3,6 +3,10 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-16 | Owner rule | Work end to end without asking for permission or "OK" in between (code, green CI, merge, deploy, staging Playwright, Testing PDF + OWNER-STATUS, then one message); ask only for a key / account, a decision not in the PDF, or delete / money / live data (CLAUDE.md section 19) | see git log
+
+2026-12-16 | Owner rule | Note, not built now: "Apna SMTP" email provider (Gmail App Password / own domain mail) + Super Admin switch Brevo / Apna SMTP with a "Test email bhejo" button, in Part 12 (Hostinger launch) because Render free blocks SMTP ports; PROGRESS Part 12 item 17, OWNER-STATUS "Aage kya banega" | see git log
+
 2026-12-16 | Owner rule | Monitoring: GET /api/v1/health/ready shows `captcha` and `email` (ok / fail / off / pending) from a check of the active providers' keys at start and every hour; fail = "SUPER ADMIN ALERT" in the log (real alert in Part 10, notifications); OWNER-STATUS.md "Yaad rakhne wali tareekhein" (Brevo SMTP key expiry 15 Dec 2027, 90 days without email also stops it; Turnstile key change: Render first, then Cloudflare) | see git log
 
 2026-12-16 | Owner rule + 1.5d | Login small fixes (owner, Phase 1.5): expired code empties the code box, "Resend" shows a countdown ("Resend in 25s", en / hi / gu) and works after the server's 30 s wait; no account: still no check before the code (V5-24, no account enumeration), after a correct code "No account uses this email." + "Create account" button ("Coming soon" until Registration, Phase 1.7, which opens with this email already verified, valid 15 min); Turnstile expiry auto-refresh + "Check again" were already built (1.5b), no change. Staging Send OTP 400 (16 Dec) was the Render TURNSTILE_SECRET_KEY not matching the site key (Cloudflare: invalid-input-secret), owner replaced it; no code change | see git log

@@ -343,4 +343,11 @@ Format: date, decision, who approved.
   database, so a provider outage never blocks a deploy. Fail = error log "SUPER ADMIN ALERT"; Part 10 turns it into a
   real notification. Limit: Cloudflare cannot tell from a dummy token whether a secret belongs to the site key.
 
+- 2026-12-16 Owner rule: no permission / "OK" questions in the middle; each job runs end to end and ends with one
+  message (CLAUDE.md section 19). Questions only for a key / account, a decision outside the PDF, or delete / money /
+  live data.
+- 2026-12-16 Owner rule (Part 12, not now): "Apna SMTP" provider (Gmail App Password or own-domain mail) next to
+  Brevo, Super Admin switch with a "Test email bhejo" button; built at the Hostinger launch (Render free blocks SMTP
+  ports). The Messaging Service already has the smtp adapter slot, so it is a new switch option, not a new service.
+
 ## Suggestions (not approved, do not build)
