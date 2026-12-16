@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/design', '/app'];
+const PAGES = ['/', '/login', '/register', '/design', '/app'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -129,6 +129,52 @@ test('login: every button works; security check box shows', async ({ page, baseU
   expect(w.errors).toEqual([]);
 });
 
+test('register: step 1 and step 2 buttons, consent, field rules, security check box', async ({ page, baseURL }) => {
+  const w = watch(page, baseURL ?? '');
+  const ready = page.waitForResponse(/register\/prefill/);
+  await page.goto('/register');
+  await ready;
+  await expect(page.getByRole('link', { name: 'Have an account?' })).toHaveAttribute('href', '/login');
+  // Nothing is chosen at first: Continue explains what is missing (one line, red box).
+  const next = page.getByRole('button', { name: 'Continue', exact: true });
+  await next.click({ force: true });
+  await expect(page.getByRole('alert').filter({ hasText: 'Pick the one role' })).toBeVisible();
+  await page.getByRole('radio', { name: /Broker/ }).click();
+  await next.click({ force: true });
+  await expect(page.getByRole('alert').filter({ hasText: 'Tick both boxes' })).toBeVisible();
+  for (const name of ['Terms & Conditions', 'Privacy Policy']) {
+    await page.getByRole('button', { name }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'I agree' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('checkbox', { name })).toHaveAttribute('aria-checked', 'true');
+  }
+  await next.click();
+  await expect(page.getByText('Step 2 of 2')).toBeVisible();
+  await expect(page.getByText('Fixed')).toBeVisible();
+  // Field rules (V5-28): a short hint after leaving a wrong field; the phone takes only 10 digits.
+  const name = page.getByLabel('Full name');
+  await name.fill('R2');
+  await name.blur();
+  await expect(page.getByText('Enter your full name (letters only).')).toBeVisible();
+  await name.fill('Ramesh Patel');
+  const phone = page.getByLabel('Phone number');
+  await phone.pressSequentially('98765432109');
+  await expect(phone).toHaveValue(/^98765\s?43210$/);
+  const send = page.getByRole('button', { name: 'Send code' });
+  await expect(send).toBeDisabled();
+  await page.getByLabel('Email').fill('ramesh@gmail.com');
+  await expect(page.locator('input[name="cf-turnstile-response"], button:has-text("Check again")').first()).toBeAttached({
+    timeout: 20_000,
+  });
+  await expect(page.getByRole('button', { name: 'Continue to dashboard' })).toHaveAttribute('aria-disabled', 'true');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByText('Step 1 of 2')).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Broker/ })).toBeChecked();
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 test('screenshots for the Testing PDF (Light and Dark)', async ({ page, context, baseURL }, info) => {
   for (const theme of ['light', 'dark'] as const) {
     // Light is the default theme (Common p4); the chosen theme lives in the aangan_theme cookie.
@@ -137,5 +183,17 @@ test('screenshots for the Testing PDF (Light and Dark)', async ({ page, context,
     await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => undefined);
     await page.waitForTimeout(3000);
     await page.screenshot({ path: info.outputPath(`login-${info.project.name}-${theme}.png`), fullPage: true });
+    const ready = page.waitForResponse(/register\/prefill/);
+    await page.goto('/register');
+    await ready;
+    await page.getByRole('radio', { name: /Broker/ }).click();
+    await page.mouse.move(0, 0);
+    await page.screenshot({ path: info.outputPath(`register1-${info.project.name}-${theme}.png`), fullPage: true });
+    await page.getByRole('checkbox', { name: 'Terms & Conditions' }).click();
+    await page.getByRole('checkbox', { name: 'Privacy Policy' }).click();
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await page.waitForTimeout(3000);
+    await page.mouse.move(0, 0);
+    await page.screenshot({ path: info.outputPath(`register2-${info.project.name}-${theme}.png`), fullPage: true });
   }
 });
