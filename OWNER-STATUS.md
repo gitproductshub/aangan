@@ -24,9 +24,8 @@ Aakhri update: 16 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Login ke sudhar (OTP apne aap verify, galat code par box khaali, Resend timer, "account nahi" sirf code ke baad),
-rate limit (zyada koshish par saaf message) aur har ghante captcha / email ki jaanch test website par chalu hain.
-Agla kaam: Google se login.
+Form ka niyam (sahi bharne tak button band, galat field ke neeche saaf line, phone sirf +91 ke 10 ank, temporary email
+band) aur India ke shared IP ke liye dheeli IP limit test website par chalu hain. Agla kaam: Google se login.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -40,6 +39,7 @@ Agla kaam: Google se login.
 
 - 🔄 Login ke chhote sudhar: 6 ank daalte hi apne aap verify, galat code par box khaali + cursor wapas, Resend par 30 second timer, "is email se account nahi" sirf sahi code ke baad + "Create account" (abhi Jald aa raha hai), 360px phone par chhota captcha box. Test: https://aangan-snowy.vercel.app/login
 - 🔄 Rate limit: har IP aur har account ki had, login / OTP par sakht; had paar = "Too many tries, N second ruko" (3 bhasha); zyada koshish par Super Admin alert (abhi log mein); har ghante captcha / email ki jaanch. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
+- 🔄 Form ka niyam (poori app): email sahi hone tak "Send OTP" band, galat email par field ke neeche chhoti line (bada laal dabba hata), temporary email band, phone +91 ke baad sirf 10 ank (pehla 6-9); IP limit dheeli (Jio / Airtel shared IP), asli rok account / email par; load test: 5,000 request, koi galat block nahi. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
 1. Google se login
@@ -50,7 +50,7 @@ Agla kaam: Google se login.
 6. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Jab samay mile, login test karo (link: https://aangan-snowy.vercel.app/login , steps Testing PDF 1.5d me). Galti ho to batao.
+1. Jab samay mile, login test karo (link: https://aangan-snowy.vercel.app/login , steps Testing PDF 1.5d aur 1.5e me). Galti ho to batao.
 2. GitHub par purani 4 branches delete karo: repo > "main" button > "View all branches" > in 4 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
@@ -72,3 +72,4 @@ Agla kaam: Google se login.
 - [Phase 1.5b: Login screen sudhar + Login method](testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf)
 - [Phase 1.5c: Login test ke fail theek](testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf)
 - [Phase 1.5d: Login sudhar, OTP box, rate limit, captcha / email ki jaanch](testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf)
+- [Phase 1.5e: Form ka niyam (validation), shared IP rate limit, load test](testing/Testing-Guide-2026-12-16-phase-1.5e-validation.pdf)
