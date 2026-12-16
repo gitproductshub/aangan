@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-16 | 1.5d (fix) | "Create account" next to the no-account message: 44px tap area (V5-28). Deploy of #21: Render took about 14 minutes, the Vercel build stopped after its 10-minute wait as designed (no hang); this commit (web change) builds the website again | see git log
+
 2026-12-16 | Owner rule (V5-24) | Rate limits: every route per IP (120 / min) and per logged-in session from any IP (240 / min); stricter per IP on login (20), Send OTP (10), Verify OTP (20), on top of the per-email OTP rules (30 s, 5 per hour, 5 wrong = 15 min lock); all from env RATE_LIMIT_* (defaults in config, none in routes); over the limit = 429 TOO_MANY_REQUESTS + retryAfterSeconds, website says "Too many tries. Please wait N seconds" (en / hi / gu); Super Admin alert in the log (many login / OTP tries from an IP; too many requests = possible scraping / bulk download), once per 15 min per IP / session; health check never limited; Redis counters for several servers in Part 12 item 5 | see git log
 
 2026-12-16 | Owner rule (V5-28) | OTP box: the 6th digit or a pasted code verifies by itself, only one request at a time (Enter / button cannot send it twice); Verify stays visible, off until 6 digits; "Verifying…" (en / hi / gu) in the note line under the box while it runs (the button keeps its size so all 6 digits stay visible in Gujarati / Hindi); wrong / expired / locked code empties the box, cursor goes back, Verify off until a new code; one-time-code + numeric keyboard (already there); maxLength removed so a pasted "123 456" works | see git log

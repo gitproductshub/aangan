@@ -380,6 +380,15 @@
   align-items: flex-start;
   gap: var(--space-8);
 }
+/* 44px tap area for the button under the message (V5-28 small fix); it looks like the locked "Create account". */
+.noAccount .register {
+  position: relative;
+}
+.noAccount .register::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
 .rule {
   height: 1px;
   background: var(--glassLine);
