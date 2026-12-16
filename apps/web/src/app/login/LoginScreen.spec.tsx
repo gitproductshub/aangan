@@ -171,13 +171,25 @@ describe('LoginScreen', () => {
     await waitFor(() => expect(calls.filter((c) => c.url.endsWith('/otp/email/send'))).toHaveLength(2));
   });
 
-  it('wrong email is explained without calling the server', () => {
+  it('Send OTP stays off until the email is right; a wrong email gets a hint under the field (V5-28)', () => {
     server(() => json({}));
     renderWithPrefs(<LoginScreen policy={POLICY.en} />);
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
-    expect(screen.getByRole('alert').textContent).toBe(MESSAGES.en.otp.emailInvalid);
+    const input = screen.getByLabelText('Email');
+    const send = screen.getByRole('button', { name: 'Send OTP' }) as HTMLButtonElement;
+    expect(send.disabled).toBe(true);
+    fireEvent.change(input, { target: { value: 'ramesh@gmail' } });
+    expect(send.disabled).toBe(true);
+    // No hint while still typing, only after leaving the field; never the big red box.
+    expect(screen.queryByText(MESSAGES.en.otp.emailInvalid)).toBeNull();
+    fireEvent.blur(input);
+    expect(screen.getByText(MESSAGES.en.otp.emailInvalid).id).toBe('email-hint');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    fireEvent.click(send);
     expect(calls.some((c) => c.url.endsWith('/otp/email/send'))).toBe(false);
+    fireEvent.change(input, { target: { value: '  Ramesh@Example.in ' } });
+    expect(send.disabled).toBe(false);
+    expect(screen.queryByText(MESSAGES.en.otp.emailInvalid)).toBeNull();
+    expect((input as HTMLInputElement).maxLength).toBe(254);
   });
 
   it('opens and closes the Terms and Privacy text (locked dialog)', () => {

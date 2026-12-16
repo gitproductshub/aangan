@@ -13,6 +13,7 @@ import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { fill } from '../../i18n/config';
 import type { PolicyTexts } from '../../i18n/policy';
+import { cleanOtpInput, isEmail, LIMITS } from '@aangan/validation';
 import { api } from '../../lib/api';
 import { loginErrorText } from '../../lib/login-errors';
 import styles from './Login.module.css';
@@ -21,7 +22,6 @@ const HOUSE = 'M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M
 const CHECK = 'M5 12l5 5l10-10';
 const BACK = 'M5 12h14M5 12l6 6M5 12l6-6';
 const MAIL = 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 7l9 6l9-6';
-const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 function GoogleMark() {
   return (
@@ -61,6 +61,10 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   // Super Admin "Login method" (V5-27): Google + email show unless login is phone only.
   const [emailLogin, setEmailLogin] = useState(true);
   const [registerSoon, setRegisterSoon] = useState(false);
+  // Validation (owner rule 16 Dec, V5-28): the hint under the field shows once the member left it with a wrong email.
+  const [emailTouched, setEmailTouched] = useState(false);
+  const emailOk = isEmail(email);
+  const emailHint = emailTouched && email.trim() !== '' && !emailOk;
   // Correct code but no account with this email (told only after the code: no account enumeration, V5-24).
   const [noAccount, setNoAccount] = useState(false);
   const [noAccountSoon, setNoAccountSoon] = useState(false);
@@ -115,7 +119,8 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   }, [waitingCaptcha, token, sendCode]);
 
   const onSend = () => {
-    if (!EMAIL_OK.test(email.trim())) return setError(messages.otp.emailInvalid);
+    // The button is off until the email is right (V5-28); Enter in the field must not send a wrong one either.
+    if (!isEmail(email)) return setEmailTouched(true);
     if (token === null) {
       setError(null);
       return setWaitingCaptcha(true);
@@ -217,7 +222,11 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                   inputMode="email"
                   placeholder="ramesh@gmail.com"
                   className={styles.emailInput}
+                  maxLength={LIMITS.email}
+                  aria-invalid={emailHint || undefined}
+                  aria-describedby={emailHint ? 'email-hint' : undefined}
                   value={email}
+                  onBlur={() => setEmailTouched(true)}
                   onChange={(e) => {
                     setEmail(e.target.value);
                     setError(null);
@@ -226,6 +235,11 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                   }}
                 />
               </FieldBox>
+              {emailHint ? (
+                <p id="email-hint" className={styles.fieldHint} aria-live="polite">
+                  {messages.otp.emailInvalid}
+                </p>
+              ) : null}
               {sentTo ? (
                 <div className={styles.codeBox}>
                   <label htmlFor="code" className={styles.codeLabel}>
@@ -244,7 +258,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                       value={code}
                       onChange={(e) => {
                         // Digits only; a pasted "123 456" or "Code: 123456" works too (no maxLength cutting it).
-                        const next = e.target.value.replace(/\D/g, '').slice(0, 6);
+                        const next = cleanOtpInput(e.target.value);
                         setCode(next);
                         setError(null);
                         setNoAccount(false);
@@ -309,7 +323,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             <button
               type={sentTo ? 'button' : 'submit'}
               className={styles.send}
-              disabled={sending || (sentTo !== null && resendIn > 0)}
+              disabled={sending || !emailOk || (sentTo !== null && resendIn > 0)}
               aria-busy={sending}
               onClick={sentTo ? onSend : undefined}
             >

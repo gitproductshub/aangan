@@ -8,6 +8,8 @@ export type OtpErrorCode =
   | 'OTP_WRONG'
   | 'OTP_EXPIRED'
   | 'CAPTCHA_FAILED'
+  /** Temporary / disposable email domain (V5-21). */
+  | 'EMAIL_DISPOSABLE'
   | 'SERVICE_UNAVAILABLE';
 
 export class OtpError extends HttpException {

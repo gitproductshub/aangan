@@ -56,3 +56,31 @@ describe('rate limits', () => {
     expect((await session('10.0.0.4')).status).toBe(429);
   });
 });
+
+// Owner rule 16 Dec: many Indian users share one IP (CGNAT), so the IP limit is loose; behind Cloudflare the visitor
+// IP comes from CF-Connecting-IP, but only when the server is set to trust it.
+describe('rate limits: whose IP', () => {
+  const hit = (app: INestApplication, cf: string) =>
+    request(app.getHttpServer()).get('/api/v1/auth/login-options').set('CF-Connecting-IP', cf);
+
+  it('TRUST_CF_CONNECTING_IP=true: each visitor IP counts on its own', async () => {
+    const app = await createApp(testConfig({ RATE_LIMIT_PER_IP: '2', TRUST_CF_CONNECTING_IP: 'true' }));
+    await app.init();
+    for (const ip of ['1.1.1.1', '1.1.1.1', '2.2.2.2', '2.2.2.2']) expect((await hit(app, ip)).status).toBe(200);
+    expect((await hit(app, '1.1.1.1')).status).toBe(429);
+    await app.close();
+  });
+
+  it('not behind Cloudflare: a faked CF-Connecting-IP header changes nothing', async () => {
+    const app = await createApp(testConfig({ RATE_LIMIT_PER_IP: '2' }));
+    await app.init();
+    expect((await hit(app, '1.1.1.1')).status).toBe(200);
+    expect((await hit(app, '2.2.2.2')).status).toBe(200);
+    expect((await hit(app, '3.3.3.3')).status).toBe(429);
+    await app.close();
+  });
+
+  it('defaults are loose for shared IPs: 300 Send OTP / 3000 requests per minute per IP', () => {
+    expect(testConfig().rateLimits).toMatchObject({ perIpPerMinute: 3000, otpSend: 300, perAccountPerMinute: 240 });
+  });
+});

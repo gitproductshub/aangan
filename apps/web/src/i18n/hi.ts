@@ -60,6 +60,11 @@ export const hi: Messages = {
     unavailable: 'अभी ईमेल नहीं भेज पाए। कुछ मिनट बाद फिर कोशिश करें।',
     network: 'इंटरनेट नहीं है। फिर कोशिश करें।',
     emailInvalid: 'सही ईमेल डालें, जैसे ramesh@gmail.com',
+    disposable: 'अस्थायी (temporary) ईमेल नहीं चलेगा। अपना असली ईमेल लिखें।',
+  },
+  form: {
+    phone: 'मोबाइल नंबर',
+    phoneInvalid: '6, 7, 8 या 9 से शुरू होने वाला 10 अंकों का भारतीय मोबाइल नंबर लिखें।',
   },
   login: {
     backSite: 'वेबसाइट पर वापस जाएँ',
@@ -127,7 +132,6 @@ export const hi: Messages = {
     phName: 'जैसे: रमेश पटेल',
     phone: 'फ़ोन नंबर',
     phoneHelp: 'कॉल और WhatsApp के लिए',
-    phoneError: 'अपना 10 अंकों का मोबाइल नंबर डालें।',
     email: 'ईमेल',
     cardTitle: '3 BHK फ़्लैट',
     cardSub: 'जूनागढ़ · 1,450 sq ft',

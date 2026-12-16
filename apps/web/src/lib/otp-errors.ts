@@ -20,6 +20,8 @@ export function otpErrorText(t: Messages['otp'], result: Extract<ApiResult<unkno
     // Rate limit (V5-24, owner rule 16 Dec): any route, in simple words with the wait.
     case 'TOO_MANY_REQUESTS':
       return fill(t.tooMany, { s: e.retryAfterSeconds ?? 60 });
+    case 'EMAIL_DISPOSABLE':
+      return t.disposable;
     case 'CAPTCHA_FAILED':
       return t.captcha;
     case 'NETWORK':

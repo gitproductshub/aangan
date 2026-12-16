@@ -1,14 +1,14 @@
 /* eslint-disable no-console -- a build-step script: its messages are the Vercel build log */
 // Runs before `next build` on Vercel (vercel.json buildCommand). Owner rule 16 Dec: the API goes Live first, then
 // the website. Only a production deploy whose commit changes the API code waits, until the staging API answers with
-// this commit; any other deploy goes on at once. After 10 minutes the build FAILS with a clear message (never hangs).
+// this commit; any other deploy goes on at once. After 30 minutes the build FAILS with a clear message (never hangs).
 // Exit 0 = build now, exit 1 = fail the build.
 import { execFileSync } from 'node:child_process';
 
-const WAIT_MS = 10 * 60_000;
+const WAIT_MS = 30 * 60_000;
 const EVERY_MS = 15_000;
 // The same paths as the Render buildFilter (render.yaml): only these change the API.
-const API_PATHS = ['apps/api', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.base.json'];
+const API_PATHS = ['apps/api', 'packages/validation', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.base.json'];
 
 const sha = process.env.VERCEL_GIT_COMMIT_SHA ?? '';
 const origin = (process.env.API_ORIGIN ?? '').replace(/\/+$/, '');
@@ -60,7 +60,7 @@ while (Date.now() - start < WAIT_MS) {
 }
 console.error(
   [
-    `BUILD STOPPED: the API is still not Live with ${short} after 10 minutes (Live now: ${version ?? 'not answering'}).`,
+    `BUILD STOPPED: the API is still not Live with ${short} after 30 minutes (Live now: ${version ?? 'not answering'}).`,
     'The website is not deployed, so it never runs against an older API.',
     'Fix: Render > aangan-api-staging > Events: see why the deploy did not start or failed',
     '(or "Manual Deploy" > "Deploy latest commit"). When it is Live, Vercel > Deployments > this one > "Redeploy".',

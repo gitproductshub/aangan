@@ -1,20 +1,23 @@
-/** Lower-case and trim an email address as typed. */
-export function cleanEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
+import { readFileSync } from 'node:fs';
+import { emailDomain } from '@aangan/validation';
 
-const GMAIL = new Set(['gmail.com', 'googlemail.com']);
+// The email rules are shared with the website (@aangan/validation): one schema, checked again here.
+export { cleanEmail, isEmail, normalizeEmail } from '@aangan/validation';
 
 /**
- * One person = one address (V5-21): Gmail ignores dots and anything after "+", so r.a.mesh+x@gmail.com is
- * ramesh@gmail.com. Other providers are only lower-cased.
+ * Temporary / disposable email domains (V5-21 demo abuse). List: github.com/disposable-email-domains (CC0), kept in
+ * apps/api/data; refresh it with the command in DECISIONS.md. Only the server checks it (the website stays small).
  */
-export function normalizeEmail(email: string): string {
-  const clean = cleanEmail(email);
-  const at = clean.lastIndexOf('@');
-  if (at < 1) return clean;
-  const domain = clean.slice(at + 1);
-  if (!GMAIL.has(domain)) return clean;
-  const local = clean.slice(0, at).split('+')[0]?.replaceAll('.', '') ?? '';
-  return `${local}@gmail.com`;
+const DISPOSABLE = new Set(
+  readFileSync(new URL('../../data/disposable-email-domains.txt', import.meta.url), 'utf8')
+    .split('\n')
+    .map((line) => line.trim().toLowerCase())
+    .filter((line) => line && !line.startsWith('#')),
+);
+
+/** true for a disposable domain or any sub-domain of one (x.mailinator.com). */
+export function isDisposableEmail(email: string): boolean {
+  const parts = emailDomain(email).split('.');
+  for (let i = 0; i < parts.length - 1; i++) if (DISPOSABLE.has(parts.slice(i).join('.'))) return true;
+  return false;
 }

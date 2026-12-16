@@ -374,6 +374,13 @@
   font-weight: var(--weight-bold);
   color: var(--primary);
 }
+/* Hint under a field with a wrong value (owner rule 16 Dec, V5-28): small, in the error colour. */
+.fieldHint {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-12-5);
+  font-weight: var(--weight-bold);
+  color: var(--errorInk);
+}
 .noAccount {
   display: flex;
   flex-direction: column;

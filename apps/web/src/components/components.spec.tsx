@@ -1,14 +1,18 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { MESSAGES } from '../i18n/messages';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refresh, renderWithPrefs } from '../test-utils';
 import { BackToTop } from './BackToTop';
 import { Button } from './Button';
 import { Chip } from './Chip';
+import { EmailField } from './EmailField';
 import { EmptyState } from './EmptyState';
 import { LanguageSwitch } from './LanguageSwitch';
 import { OptionGroup } from './OptionGroup';
 import { pageItems } from './pages';
 import { Pagination } from './Pagination';
+import { PhoneField } from './PhoneField';
 import { SkeletonList } from './Skeleton';
 import { Table } from './Table';
 import { TextField } from './TextField';
@@ -119,6 +123,44 @@ describe('OptionGroup', () => {
     expect(screen.getByRole('button', { name: 'Normal' }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Large' }));
     expect(onChange).toHaveBeenCalledWith('large');
+  });
+});
+
+describe('PhoneField and EmailField (validation rule, V5-28)', () => {
+  function Phone() {
+    const [v, setV] = useState('');
+    return <PhoneField value={v} onChange={setV} />;
+  }
+  function Email() {
+    const [v, setV] = useState('');
+    return <EmailField value={v} onChange={setV} />;
+  }
+
+  it('phone keeps only 10 digits after +91; a wrong number gets a hint after leaving the field', () => {
+    renderWithPrefs(<Phone />, { locale: 'en' });
+    const input = screen.getByLabelText('Mobile number') as HTMLInputElement;
+    expect(input.inputMode).toBe('numeric');
+    expect(input.maxLength).toBe(10);
+    fireEvent.change(input, { target: { value: '98a765432101' } });
+    expect(input.value).toBe('9876543210');
+    fireEvent.change(input, { target: { value: '5876543210' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.blur(input);
+    expect(screen.getByRole('alert').textContent).toBe(MESSAGES.en.form.phoneInvalid);
+    fireEvent.change(input, { target: { value: '+91 98765 43210' } });
+    expect(input.value).toBe('9876543210');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('email: hint only after leaving the field, any real domain is fine', () => {
+    renderWithPrefs(<Email />, { locale: 'hi' });
+    const input = screen.getByRole('textbox') as HTMLInputElement;
+    expect(input.maxLength).toBe(254);
+    fireEvent.change(input, { target: { value: 'meena@shop' } });
+    fireEvent.blur(input);
+    expect(screen.getByRole('alert').textContent).toBe(MESSAGES.hi.otp.emailInvalid);
+    fireEvent.change(input, { target: { value: 'meena@shop.co.in' } });
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
 

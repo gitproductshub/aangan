@@ -60,6 +60,11 @@ export const gu: Messages = {
     unavailable: 'હમણાં ઇમેઇલ મોકલી શક્યા નહીં. થોડી મિનિટ પછી ફરી પ્રયત્ન કરો.',
     network: 'ઇન્ટરનેટ નથી. ફરી પ્રયત્ન કરો.',
     emailInvalid: 'સાચો ઇમેઇલ નાખો, દા.ત. ramesh@gmail.com',
+    disposable: 'કામચલાઉ (temporary) ઈમેલ નહીં ચાલે. તમારો સાચો ઈમેલ લખો.',
+  },
+  form: {
+    phone: 'મોબાઇલ નંબર',
+    phoneInvalid: '6, 7, 8 અથવા 9 થી શરૂ થતો 10 અંકનો ભારતીય મોબાઇલ નંબર લખો.',
   },
   login: {
     backSite: 'વેબસાઇટ પર પાછા જાઓ',
@@ -127,7 +132,6 @@ export const gu: Messages = {
     phName: 'દા.ત. રમેશ પટેલ',
     phone: 'ફોન નંબર',
     phoneHelp: 'કૉલ અને WhatsApp માટે',
-    phoneError: 'તમારો 10 અંકનો મોબાઇલ નંબર નાખો.',
     email: 'ઈમેલ',
     cardTitle: '3 BHK ફ્લેટ',
     cardSub: 'જૂનાગઢ · 1,450 sq ft',

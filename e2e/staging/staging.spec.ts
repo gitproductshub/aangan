@@ -44,17 +44,23 @@ test('API and website are Live with the same version, health ok', async ({ reque
   expect((await request.get(`${baseURL}/favicon.ico`)).status()).toBe(200);
 });
 
-// Rate limit (V5-24, owner rule 16 Dec): Send OTP more than the limit from one IP = 429 with a clear code and wait.
-// An empty body is enough (the limit is counted first), so no email is sent. Both projects share the IP and route.
-test('rate limit: too many Send OTP from one IP = 429 TOO_MANY_REQUESTS', async ({ request, baseURL }) => {
-  let blocked: { status: number; body: { code?: string; retryAfterSeconds?: number } } | undefined;
-  for (let i = 0; i < 25 && !blocked; i++) {
-    const res = await request.post(`${baseURL}/api/v1/otp/email/send`, { data: {} });
-    if (res.status() === 429) blocked = { status: 429, body: await res.json() };
-    else expect(res.status()).toBe(400);
-  }
-  expect(blocked?.body.code).toBe('TOO_MANY_REQUESTS');
-  expect(blocked?.body.retryAfterSeconds).toBeGreaterThan(0);
+// Rate limit (V5-24, owner rule 16 Dec, CGNAT update): in India thousands of Jio / Airtel / VI / BSNL users share one IP,
+// so the per-IP limit is very loose and the real limit is per account / email. 40 quick Send OTP tries from one IP are
+// therefore never blocked (an empty body is enough: 400, no email is sent). The 429 itself is tested in the API tests.
+test('rate limit: one shared IP (CGNAT) is not blocked by 40 quick Send OTP tries', async ({ request, baseURL }) => {
+  const codes = await Promise.all(
+    Array.from({ length: 40 }, () => request.post(`${baseURL}/api/v1/otp/email/send`, { data: {} }).then((r) => r.status())),
+  );
+  expect(codes.filter((c) => c === 429)).toEqual([]);
+  expect(new Set(codes)).toEqual(new Set([400]));
+});
+
+// Validation rule (V5-28): the server never trusts the page; a wrong email is refused with 400 before anything else.
+test('validation: the API refuses a wrong email', async ({ request, baseURL }) => {
+  const res = await request.post(`${baseURL}/api/v1/otp/email/send`, {
+    data: { email: 'ramesh@gmail', purpose: 'login', locale: 'en', captchaToken: 'x' },
+  });
+  expect(res.status()).toBe(400);
 });
 
 for (const path of PAGES) {
@@ -79,6 +85,17 @@ test('login: every button works; security check box shows', async ({ page, baseU
   await expect(card.locator('input[name="cf-turnstile-response"], button:has-text("Check again")').first()).toBeAttached({
     timeout: 20_000,
   });
+  // Validation rule (V5-28): Send OTP stays off until the email is right; the hint shows under the field after leaving it.
+  const email = card.getByLabel('Email');
+  const send = card.getByRole('button', { name: 'Send OTP' });
+  await expect(send).toBeDisabled();
+  await email.fill('ramesh@gmail');
+  await email.blur();
+  await expect(card.locator('#email-hint')).toHaveText('Enter a correct email address, e.g. ramesh@gmail.com.');
+  await expect(send).toBeDisabled();
+  await email.fill('ramesh@gmail.com');
+  await expect(card.locator('#email-hint')).toHaveCount(0);
+  await email.fill('');
   await card.getByRole('button', { name: 'Create account' }).click();
   await expect(card.getByText('Coming soon')).toBeVisible();
   const remember = page.getByRole('checkbox', { name: 'Remember me' });
