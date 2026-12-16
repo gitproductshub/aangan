@@ -33,10 +33,12 @@ describe('Captcha (owner rule 15 Dec: always visible, "Check again")', () => {
       new Response(JSON.stringify({ provider: 'turnstile', siteKey: 'site-key' }), { status: 200 }),
     );
     let options: Record<string, (token?: string) => void> = {};
+    let size: unknown;
     const reset = vi.fn();
     window.turnstile = {
       render: (_el, o) => {
         options = o as typeof options;
+        size = o.size;
         return 'w1';
       },
       reset,
@@ -52,6 +54,8 @@ describe('Captcha (owner rule 15 Dec: always visible, "Check again")', () => {
     const onToken = vi.fn();
     renderWithPrefs(<Captcha onToken={onToken} />);
     await waitFor(() => expect(options.callback).toBeTypeOf('function'));
+    // The test box has no width (narrower than Turnstile's 300px "flexible" box): the compact box is used.
+    expect(size).toBe('compact');
     options.callback?.('token-1');
     expect(onToken).toHaveBeenLastCalledWith('token-1');
     options['expired-callback']?.();
