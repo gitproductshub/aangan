@@ -23,7 +23,7 @@ Part % = done lines / total lines of that part. Overall % = sum(part % x weight)
 ## Abhi kya chal raha hai
 Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method point 27): bane, tests pass, owner test baaki.
 1.5c (16 Dec): staging test ke fail theek (Send OTP 400, login-options 404, /register 404, favicon, /app console 401) + Done ki checklist.
-1.5d (16 Dec): login sudhar (Resend timer, expire code, account nahi sirf code ke baad), har ghante captcha / email check; Send OTP 400 = Render par galat Turnstile secret (owner ne badla).
+1.5d (16 Dec): login sudhar (OTP auto-verify, galat code par box khaali, Resend timer, account nahi sirf code ke baad, 360px compact captcha), rate limit (per IP + per account, config se, 429 + 3 bhasha, Super Admin alert log), har ghante captcha / email check; Send OTP 400 = Render par galat Turnstile secret (owner ne badla).
 Testing PDF: `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf`. Test link: https://aangan-snowy.vercel.app/login
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 

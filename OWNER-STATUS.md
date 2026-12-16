@@ -24,8 +24,9 @@ Aakhri update: 16 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Login ke chhote sudhar (Resend ka 30 second timer, expire code, "account nahi" ka message) aur har ghante captcha /
-email ki jaanch test website par chalu hain. Agla kaam: Google se login.
+Login ke sudhar (OTP apne aap verify, galat code par box khaali, Resend timer, "account nahi" sirf code ke baad),
+rate limit (zyada koshish par saaf message) aur har ghante captcha / email ki jaanch test website par chalu hain.
+Agla kaam: Google se login.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -37,7 +38,8 @@ email ki jaanch test website par chalu hain. Agla kaam: Google se login.
 - 🔄 Login screen sudhar: sab ek card me, security check ka box hamesha dikhe ("Check again" ke saath), Remember me sirf box par tap se, autofill ka rang field jaisa (aapka test baaki). Test: https://aangan-snowy.vercel.app/login
 - 🔄 "Login method" (Email / Phone / Dono), abhi Email: andar ka niyam bana; Super Admin ki screen 2FA ke baad, Phone wala tareeka SMS provider ke saath (aapka test baaki).
 
-- 🔄 Login ke chhote sudhar: Resend par 30 second timer, purana code khaali, "is email se account nahi" sirf sahi code ke baad + "Create account" (abhi Jald aa raha hai); har ghante captcha / email ki jaanch (health page). Test: https://aangan-snowy.vercel.app/login
+- 🔄 Login ke chhote sudhar: 6 ank daalte hi apne aap verify, galat code par box khaali + cursor wapas, Resend par 30 second timer, "is email se account nahi" sirf sahi code ke baad + "Create account" (abhi Jald aa raha hai), 360px phone par chhota captcha box. Test: https://aangan-snowy.vercel.app/login
+- 🔄 Rate limit: har IP aur har account ki had, login / OTP par sakht; had paar = "Too many tries, N second ruko" (3 bhasha); zyada koshish par Super Admin alert (abhi log mein); har ghante captcha / email ki jaanch. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
 
 ## Aage kya banega
 1. Google se login
@@ -69,4 +71,4 @@ email ki jaanch test website par chalu hain. Agla kaam: Google se login.
 - [Phase 1.5a: Input focus style](testing/Testing-Guide-2026-12-15-phase-1.5a-focus.pdf)
 - [Phase 1.5b: Login screen sudhar + Login method](testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf)
 - [Phase 1.5c: Login test ke fail theek](testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf)
-- [Phase 1.5d: Login sudhar + captcha / email ki jaanch](testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf)
+- [Phase 1.5d: Login sudhar, OTP box, rate limit, captcha / email ki jaanch](testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf)
