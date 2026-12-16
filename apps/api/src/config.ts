@@ -38,7 +38,7 @@ export interface AppConfig {
   };
 }
 
-export interface RateLimits {
+interface RateLimits {
   /** Any route, per IP. */
   perIpPerMinute: number;
   /** Any route, per logged-in session (from any IP). */
