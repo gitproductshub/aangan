@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 3% complete**
+**Overall: 4% complete**
 
-`█░░░░░░░░░░░░░░░░░░░` 3%
+`█░░░░░░░░░░░░░░░░░░░` 4%
 
 Aakhri update: 16 December 2026
 
@@ -10,7 +10,7 @@ Aakhri update: 16 December 2026
 
 | # | Part | % | Status |
 |---|------|---|--------|
-| 1 | Base: login, design, bhasha | 38% | 🔄 chal raha |
+| 1 | Base: login, design, bhasha | 50% | 🔄 chal raha |
 | 2 | Super Admin (shuru ka) | 0% | ⏳ baaki |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
@@ -24,8 +24,8 @@ Aakhri update: 16 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Registration (naya account banana) ban gaya: 2 step, locked design jaisa. Aapka test baaki. Agla kaam: har role ka
-dashboard + demo / pending / block screens.
+Registration (naya account) aur uske sudhar ho gaye (aapne test karke OK kiya). Agla kaam: har role ka dashboard +
+demo / pending / block screens.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -41,13 +41,13 @@ dashboard + demo / pending / block screens.
 - 🔄 Rate limit: har IP aur har account ki had, login / OTP par sakht; had paar = "Too many tries, N second ruko" (3 bhasha); zyada koshish par Super Admin alert (abhi log mein); har ghante captcha / email ki jaanch. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
 - ✅ Google se login: "Continue with Google" -> account chuno -> seedha andar; Remember me yaad rehta hai; Cancel ya account na ho to saaf line (3 bhasha); captcha tick bhasha / theme badalne par bana rehta hai. Test: https://aangan-snowy.vercel.app/login
 - ✅ Error messages: har laal box ka message phone aur web par sirf ek line me (3 bhasha); temp email par seedha "Use another email address." Test: https://aangan-snowy.vercel.app/login
-- 🔄 Registration (naya account): Step 1 role + Terms / Privacy ke 2 box, Step 2 naam, phone +91, email code, shehar;
+- ✅ Registration (naya account): Step 1 role + Terms / Privacy ke 2 box, Step 2 naam, phone +91, email code, shehar;
   ek account ek role; sahmati ka record; ek phone / email sirf ek account; ek insaan ek demo (wahi phone / email / device
   dobara = Pending + Super Admin ko nishaan); Customer seedha chalu, baaki role demo ke saath; login me account na ho to
-  "Create account" se email pehle se verified (aapka test baaki). Test: https://aangan-snowy.vercel.app/register
-- 🔄 Login / Registration sudhar (aapke kehne par): console me laal line nahi, "Create account" ek hi baar, role + dono
+  "Create account" se email pehle se verified. Test: https://aangan-snowy.vercel.app/register
+- ✅ Login / Registration sudhar (aapke kehne par): console me laal line nahi, "Create account" ek hi baar, role + dono
   tick par apne aap aage, sab sahi hote hi apne aap dashboard, email verify hote hi "account pehle se hai" + Log in
-  button, 2 minute kuch na karo to card khaali (aapka test baaki). Test: https://aangan-snowy.vercel.app/register
+  button, 2 minute kuch na karo to card khaali. Test: https://aangan-snowy.vercel.app/register
 - 🔄 Form ka niyam (poori app): email sahi hone tak "Send OTP" band, galat email par field ke neeche chhoti line (bada laal dabba hata), temporary email band, phone +91 ke baad sirf 10 ank (pehla 6-9); IP limit dheeli (Jio / Airtel shared IP), asli rok account / email par; load test: 5,000 request, koi galat block nahi. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
@@ -57,7 +57,7 @@ dashboard + demo / pending / block screens.
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. https://aangan-snowy.vercel.app/register par apne email se naya account banao aur batao OK hai ya kuch badalna hai.
+1. Nayi chat kholo aur Phase 1.8 (har role ka dashboard) shuru karwao.
 2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
