@@ -8,6 +8,7 @@ import { Captcha } from '../../components/Captcha';
 import { FieldBox } from '../../components/FieldBox';
 import { Icon } from '../../components/icons';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { OneLine } from '../../components/OneLine';
 import { PolicyDialog } from '../../components/PolicyDialog';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
@@ -347,15 +348,11 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             </div>
             <Captcha onToken={setToken} resetKey={captchaKey} />
             {error ? (
-              <p role="alert" className={styles.error}>
-                {error}
-              </p>
+              <OneLine className={styles.error}>{error}</OneLine>
             ) : null}
             {noAccount ? (
               <div className={styles.noAccount}>
-                <p role="alert" className={styles.error}>
-                  {t.noAccount}
-                </p>
+                <OneLine className={styles.error}>{t.noAccount}</OneLine>
                 {/* Opens Registration with this verified email in Phase 1.7; until then "Coming soon" (owner rule 16 Dec). */}
                 <button type="button" className={styles.register} onClick={() => setNoAccountSoon(true)}>
                   {t.register}

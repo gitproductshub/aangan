@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { Button } from './Button';
+import { OneLine } from './OneLine';
 import { usePreferences } from './PreferencesProvider';
 
 // The security check (V5-24, V5-25). Which provider shows is decided by Super Admin on the server
@@ -152,9 +153,7 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
         </p>
       ) : null}
       {state === 'error' ? (
-        <p role="alert" style={{ ...line, fontWeight: 700, color: 'var(--errorInk)' }}>
-          {messages.otp.captchaError}
-        </p>
+        <OneLine style={{ ...line, fontWeight: 700, color: 'var(--errorInk)' }}>{messages.otp.captchaError}</OneLine>
       ) : null}
       {state === 'failed' || state === 'error' ? (
         <Button variant="outline" size="sm" onClick={() => setRetry((n) => n + 1)}>

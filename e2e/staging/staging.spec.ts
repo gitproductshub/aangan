@@ -64,7 +64,7 @@ test('Google login: keys accepted by Google; a callback without this browser\'s 
   await page.goto(`${baseURL}/api/v1/auth/google/callback?state=x&code=y`);
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole('alert').filter({ hasText: 'Google' })).toHaveText(
-    'Google login did not work. Please try again or use the email code.',
+    'Google login failed. Try again.',
   );
 });
 

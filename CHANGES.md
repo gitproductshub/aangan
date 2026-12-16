@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-16 | Owner rule | Error messages: (1) the temporary-email answer no longer says "temporary" (neutral: "Please use another email address.", en / hi / gu), so users do not see that throwaway mail is targeted; (2) every error line (red box, captcha error) is ONE line on phone (360px) and web in all 3 languages: all texts shortened, new OneLine component (no wrap; shrinks a little only as a last safety net), E2E checks every message at 360px + 1280px | see git log
+
 2026-12-16 | 1.6 (owner OK) | Owner tested Google login, cancel, no-account message and captcha kept on language / theme switch on staging and said OK; PROGRESS Part 1 line 15 done (Part 1 38%, Overall 3%) | see git log
 
 2026-12-16 | 1.6 (staging) | Merged (#28), Render e1d9bf9 Live with google: ok, Vercel Live, staging browser check 20 / 20, Testing PDF 1.6, PROGRESS + OWNER-STATUS | see git log

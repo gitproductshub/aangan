@@ -52,6 +52,10 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   "Check again", loading state, clear errors, a way to fix wrong input, 44px tap areas on mobile) with locked colours,
   fonts, layout and components; list them under "Chhote sudhar" in the Testing PDF. New feature / page / flow: ask first.
 
+- Error lines (owner rule 16 Dec): every error message (red box, captcha error, any alert line) is ONE line on phone
+  (360px) and web, in en / hi / gu: keep texts short, show them with `OneLine`, add new texts to the E2E one-line check.
+  Never tell users that temporary / disposable email is blocked; say only "use another email".
+
 - Validation (owner rule 16 Dec, V5-28, whole app): one schema `packages/validation` used by the frontend AND the
   backend (the backend never trusts the frontend). Every form: Submit disabled until required fields are filled and
   right; a short hint under each wrong field after leaving it (en / hi / gu), no big red box (that is only for server

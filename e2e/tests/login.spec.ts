@@ -3,6 +3,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import pg from 'pg';
+import { en } from '../../apps/web/src/i18n/en';
+import { gu } from '../../apps/web/src/i18n/gu';
+import { hi } from '../../apps/web/src/i18n/hi';
+
+const MESSAGES = { en, hi, gu };
 
 // Login with Email OTP (V3-2, V4-10) + login session (owner rule 15 Dec, V5 point 26), on phone and desktop.
 
@@ -153,7 +158,7 @@ test('Continue with Google: account chooser -> logged in with Remember me; Cance
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole('alert').filter({ hasText: 'Google' })).toHaveText('Google login was cancelled.');
+  await expect(page.getByRole('alert').filter({ hasText: 'Google' })).toHaveText(en.login.googleCancelled);
 
   // A Google account with no Aangan account: told after Google proved the email, with "Create account".
   await page.getByRole('button', { name: 'Continue with Google' }).click();
@@ -181,4 +186,42 @@ test('captcha: after the check, language and theme switches keep it (no second t
   await expect(token).toHaveCount(1);
   expect(await token.evaluate((el) => el === (window as unknown as { solvedBox: Element }).solvedBox)).toBe(true);
   expect(await token.inputValue()).toBe(first);
+});
+
+// Owner rule (16 Dec): every message in the red box is ONE line, on a 360px phone and on the web, in all 3 languages.
+// Each text must fit at its normal size with at least 8% room to spare (fonts render a little wider on some machines);
+// the OneLine component only shrinks a text as a last safety net.
+test('every red-box message fits on one line at 360px and desktop (en / hi / gu)', { tag: '@pr' }, async ({ page, context, baseURL }, info) => {
+  if (info.project.name === 'phone') await page.setViewportSize({ width: 360, height: 800 });
+  const keys = {
+    login: ['noAccount', 'closed', 'twoFactor', 'methodOff', 'googleCancelled', 'googleFailed', 'googleNotVerified', 'googleMismatch'],
+    otp: ['wrong', 'expired', 'tooSoon', 'hourly', 'locked', 'tooMany', 'captcha', 'unavailable', 'network', 'checkEmail', 'disposable'],
+  } as const;
+  for (const [locale, m] of Object.entries(MESSAGES)) {
+    await context.addCookies([{ name: 'aangan_lang', value: locale, url: baseURL as string }]);
+    // A real red box: Google sent the browser back without a login.
+    await page.goto('/login?google=GOOGLE_FAILED');
+    const box = page.getByRole('alert').filter({ hasText: 'Google' });
+    await expect(box).toHaveText(m.login.googleFailed);
+    expect(await box.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe('nowrap');
+    const texts = [
+      ...keys.login.map((k) => m.login[k]),
+      ...keys.otp.map((k) => m.otp[k]),
+    ].map((t) => t.replace('{n}', '4').replace('{s}', '59').replace('{m}', '15'));
+    const tooWide = await box.evaluate((el, all) => {
+      const out: string[] = [];
+      const cs = getComputedStyle(el);
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      for (const text of all) {
+        (el as HTMLElement).style.fontSize = '';
+        el.textContent = text;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const used = range.getBoundingClientRect().width / room;
+        if (used > 0.92) out.push(`${used.toFixed(2)} ${text}`);
+      }
+      return out;
+    }, texts);
+    expect(tooWide, `${locale}: these do not fit on one line`).toEqual([]);
+  }
 });
