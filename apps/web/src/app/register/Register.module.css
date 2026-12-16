@@ -69,6 +69,8 @@
   gap: var(--space-14);
 }
 .dot {
+  /* The locked dot is 36px plus its border (content-box) */
+  box-sizing: content-box;
   width: 36px;
   height: 36px;
   border-radius: 50%;
