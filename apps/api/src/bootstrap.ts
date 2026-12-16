@@ -1,9 +1,10 @@
 import { ValidationPipe, VersioningType } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
+import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
+import { SoftAnswerFilter } from './common/soft-answer.filter.js';
 import type { AppConfig } from './config.js';
 
 /** Builds the API app. Shared by main.ts and the tests so both run the same setup. */
@@ -29,6 +30,9 @@ export async function createApp(config: AppConfig): Promise<NestExpressApplicati
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
   );
+
+  // The website's normal refusals come as 200 + refused: true (no red console line); see SoftAnswerFilter.
+  app.useGlobalFilters(new SoftAnswerFilter(app.get(HttpAdapterHost).httpAdapter));
 
   if (config.apiDocs) {
     const document = SwaggerModule.createDocument(

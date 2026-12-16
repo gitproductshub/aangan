@@ -39,7 +39,14 @@ describe('RegisterScreen', () => {
     cleanup();
     vi.restoreAllMocks();
   });
-  const server = (opts: { prefill?: string | null; register?: () => Response } = {}) =>
+  const server = (
+    opts: {
+      prefill?: string | null;
+      register?: () => Response;
+      check?: { emailTaken: boolean; phoneTaken: boolean };
+      checkDelay?: number;
+    } = {},
+  ) =>
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       const u = String(url);
       calls.push({ url: u, body: init?.body ? JSON.parse(String(init.body)) : undefined });
@@ -47,6 +54,10 @@ describe('RegisterScreen', () => {
       if (u.endsWith('/auth/register/prefill')) return json({ email: opts.prefill ?? null });
       if (u.endsWith('/otp/email/send')) return json({ resendAfterSeconds: 30, expiresInSeconds: 300 });
       if (u.endsWith('/otp/email/verify')) return json({ proof: 'proof-123' });
+      if (u.endsWith('/auth/register/check')) {
+        if (opts.checkDelay) await new Promise((r) => setTimeout(r, opts.checkDelay));
+        return json(opts.check ?? { emailTaken: false, phoneTaken: false });
+      }
       if (u.endsWith('/auth/register')) return (opts.register ?? (() => json({ id: 'u1' }, 201)))();
       return json({}, 404);
     });
@@ -171,5 +182,78 @@ describe('RegisterScreen', () => {
       fireEvent.blur(city);
       expect(screen.getByText('Enter your city (letters only).')).toBeTruthy();
     });
+  });
+  it('step 1 goes on by itself once the role and both boxes are done (owner 16 Dec); after Back it waits', async () => {
+    server();
+    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Terms & Conditions' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Privacy Policy' }));
+    expect(screen.getByText('Step 1 of 2')).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: /Developer/ }));
+    expect(await screen.findByText('Step 2 of 2')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await new Promise((r) => setTimeout(r, 700));
+    expect(screen.getByText('Step 1 of 2')).toBeTruthy();
+  });
+
+  it('step 2 ends by itself: the code verified with everything filled -> account made -> dashboard', async () => {
+    server();
+    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    await step1('Broker');
+    fillDetails();
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
+    expect(calls.filter((c) => c.url.endsWith('/auth/register'))).toHaveLength(1);
+    expect(calls.find((c) => c.url.endsWith('/auth/register/check'))?.body).toEqual({
+      email: 'ramesh@example.com',
+      phone: '9876543210',
+      emailProof: 'proof-123',
+    });
+  });
+
+  it('early check: right after the email is verified, a number that has an account is told at once, with Log in', async () => {
+    server({ prefill: 'meena@gmail.com', check: { emailTaken: false, phoneTaken: true } });
+    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    await step1('Builder');
+    await screen.findByText('Email verified');
+    fillDetails();
+    expect((await screen.findByRole('alert')).textContent).toBe('Number has an account. Log in.');
+    expect(screen.getByRole('link', { name: 'Go to Log in' }).getAttribute('href')).toBe('/login');
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to dashboard' }));
+    expect(calls.some((c) => c.url.endsWith('/auth/register'))).toBe(false);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('a card left half-filled is cleared after 2 minutes without a tap or key (owner 16 Dec)', async () => {
+    server();
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+      fireEvent.click(screen.getByRole('radio', { name: /Vendor/ }));
+      act(() => vi.advanceTimersByTime(60_000));
+      expect(screen.getByRole('radio', { name: /Vendor/ }).getAttribute('aria-checked')).toBe('true');
+      act(() => vi.advanceTimersByTime(65_000));
+      expect(screen.getByRole('radio', { name: /Vendor/ }).getAttribute('aria-checked')).toBe('false');
+      expect(calls.some((c) => c.url.endsWith('/auth/register/forget'))).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('typing after the moment that would send it cancels the automatic send (a slow check, then a half city)', async () => {
+    server({ prefill: 'meena@gmail.com', checkDelay: 300 });
+    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    await step1('Customer');
+    await screen.findByText('Email verified');
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Meena Shah' } });
+    fireEvent.change(screen.getByLabelText('Phone number'), { target: { value: '98765 43210' } });
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Ah' } });
+    await new Promise((r) => setTimeout(r, 600));
+    expect(calls.some((c) => c.url.endsWith('/auth/register'))).toBe(false);
+    // Leaving the finished city field sends it.
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Ahmedabad' } });
+    fireEvent.blur(screen.getByLabelText('City'));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
   });
 });

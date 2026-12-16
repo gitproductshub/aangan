@@ -146,6 +146,7 @@ export const hi: Messages = {
     detNeed: 'सब भरें, ईमेल वेरिफ़ाई करें।',
     emailTaken: 'इस ईमेल का खाता है। लॉग इन करें।',
     phoneTaken: 'इस नंबर का खाता है। लॉग इन करें।',
+    goLogin: 'लॉग इन पर जाएँ',
     notVerified: 'ईमेल फिर से वेरिफ़ाई करें।',
     policyChanged: 'शर्तें बदलीं। फिर टिक करें।',
     nameInvalid: 'पूरा नाम लिखें (सिर्फ़ अक्षर)।',

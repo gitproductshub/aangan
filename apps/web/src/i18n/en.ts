@@ -145,6 +145,7 @@ export const en = {
     detNeed: 'Fill all details, verify email.',
     emailTaken: 'Email has an account. Log in.',
     phoneTaken: 'Number has an account. Log in.',
+    goLogin: 'Go to Log in',
     notVerified: 'Verify your email again.',
     policyChanged: 'Terms changed. Tick again.',
     nameInvalid: 'Enter your full name (letters only).',

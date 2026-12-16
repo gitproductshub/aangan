@@ -146,6 +146,7 @@ export const gu: Messages = {
     detNeed: 'બધું ભરો, ઇમેઇલ વેરિફાય કરો.',
     emailTaken: 'આ ઇમેઇલનું એકાઉન્ટ છે. લૉગ ઇન કરો.',
     phoneTaken: 'આ નંબરનું એકાઉન્ટ છે. લૉગ ઇન કરો.',
+    goLogin: 'લૉગ ઇન પર જાઓ',
     notVerified: 'ઇમેઇલ ફરી વેરિફાય કરો.',
     policyChanged: 'શરતો બદલાઈ. ફરી ટિક કરો.',
     nameInvalid: 'પૂરું નામ લખો (ફક્ત અક્ષર).',

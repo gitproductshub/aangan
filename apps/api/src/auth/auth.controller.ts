@@ -91,6 +91,28 @@ class RegisterBody {
   emailProof?: string;
 }
 
+class RegisterCheckBody {
+  @Trim()
+  @IsAanganEmail()
+  email!: string;
+
+  /** 10 digits after +91, when typed already. */
+  @IsOptional()
+  @IsIndianMobile()
+  phone?: string;
+
+  /** From POST /otp/email/verify (purpose "register"); not needed when the email came verified from login. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  emailProof?: string;
+}
+
+class RegisterCheckResponse {
+  emailTaken!: boolean;
+  phoneTaken!: boolean;
+}
+
 class RegisterPrefillResponse {
   /** Email already verified at login (code or Google) for the next 15 minutes, or null. */
   email!: string | null;
@@ -333,6 +355,28 @@ export class AuthController {
   registerPrefill(@Req() req: HttpRequest): RegisterPrefillResponse {
     const ticket = this.ticket(req);
     return { email: ticket?.email ?? null };
+  }
+
+  /**
+   * Registration left or cleared (Cancel, or the card cleared after a while, owner 16 Dec): the email proven at login
+   * is forgotten in this browser. Always 204.
+   */
+  @Post('register/forget')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  registerForget(@Res({ passthrough: true }) res: HttpResponse): void {
+    res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).registration, '', 0));
+  }
+
+  /**
+   * Registration screen, early check (owner, 16 Dec): once the email is verified, does this email or number already
+   * have an account? Only for a proven email (code proof or login ticket), so strangers' data cannot be tested.
+   */
+  @Post('register/check')
+  @HttpCode(HttpStatus.OK)
+  @RateLimit('login')
+  @ApiOkResponse({ type: RegisterCheckResponse })
+  registerCheck(@Body() body: RegisterCheckBody, @Req() req: HttpRequest): Promise<RegisterCheckResponse> {
+    return this.registration.check({ email: body.email, phone: body.phone, emailProof: body.emailProof, ticket: this.ticket(req) });
   }
 
   /**

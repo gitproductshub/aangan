@@ -436,4 +436,27 @@ Format: date, decision, who approved.
   - After registration the member is logged in on this browser only (like login without Remember me); the locked
     registration screen has no Remember me box.
 
+- 2026-12-16 Owner rules after testing 1.7 (login + registration):
+  - No red console line for a normal answer: "no account" (404), "wrong code" (400) and "wait" (429) are answers, not
+    errors. The website sends `X-Aangan-Answer: soft`. The API then sends any 4xx as 200 with the same body plus
+    `refused: true`, and the website reads it as the same refusal. Other clients (apps, API docs, tests) keep the normal
+    4xx, and 5xx are never changed. Reason: a browser prints every 4xx as a red console line, and the owner's rule is no
+    console error from our code.
+  - Login: while "No account with this email" and its Create account button show, the card's own "New to Aangan?
+    Create account" row hides, so the button appears once.
+  - Registration step 1 goes on by itself the moment the role and both boxes are done (after 0.45 s, so the tick is
+    seen). Continue still works. After Back, step 1 waits for Continue.
+  - Registration step 2 ends by itself when everything is right: at the moment the email gets verified, the number
+    gets its 10th digit, or the member leaves the name / city field. Typing alone never sends it (a city "Ah" on the way
+    to "Ahmedabad" is valid already), and anything typed after that moment cancels it. The button still works.
+  - "Account already exists" is said early, but never before the email is verified (owner asked; Claude decided).
+    Right after the email code (or the login ticket), the page asks POST /auth/register/check and shows "Email / Number
+    has an account" with a "Go to Log in" button. Not before the code: then anybody could type any number or email and
+    learn who is on Aangan (privacy, DPDP 2023, lists of brokers' numbers for spam / scams, V5-24 no account
+    enumeration). The check needs a proven email and is rate limited like login.
+  - A half-filled login / registration card is cleared after 2 minutes without a tap, key or scroll. The owner asked
+    for "kuch second"; 2 minutes, so a member reading the screen is not interrupted. After "Send code" it waits at least
+    the code's life (5 minutes), because the member may be in the mail app. Registration goes back to step 1, and the
+    email proven at login (15-minute ticket) is forgotten too (POST /auth/register/forget, also on Cancel registration).
+
 ## Suggestions (not approved, do not build)

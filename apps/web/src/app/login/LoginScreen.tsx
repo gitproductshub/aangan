@@ -16,6 +16,7 @@ import { fill } from '../../i18n/config';
 import type { PolicyTexts } from '../../i18n/policy';
 import { cleanOtpInput, isEmail, LIMITS } from '@aangan/validation';
 import { api } from '../../lib/api';
+import { useIdleClear } from '../../lib/useIdleClear';
 import { loginErrorText } from '../../lib/login-errors';
 import styles from './Login.module.css';
 
@@ -54,6 +55,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   const [googleWaiting, setGoogleWaiting] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sentAt, setSentAt] = useState<number | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   // One verify request at a time: the 6th digit (or a paste) verifies by itself, Enter / the button cannot send it twice.
@@ -160,6 +162,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
         return setError(loginErrorText(messages, res));
       }
       setSentTo(to);
+      setSentAt(Date.now());
       setCode('');
       setNoAccount(false);
       setResendIn(res.data.resendAfterSeconds);
@@ -215,6 +218,21 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   };
 
   const sending = busy || waitingCaptcha;
+
+  // Left half-filled (owner, 16 Dec): after a while with no tap or key the card is empty again (not during a login).
+  useIdleClear((email !== '' || sentTo !== null || noAccount) && !verifying && !googleBusy, sentAt, () => {
+    // The email proven here for Registration is forgotten too.
+    if (noAccount) void api('/auth/register/forget', { method: 'POST' });
+    setEmail('');
+    setEmailTouched(false);
+    setSentTo(null);
+    setSentAt(null);
+    setCode('');
+    setError(null);
+    setNoAccount(false);
+    setWaitingCaptcha(false);
+    setGoogleWaiting(false);
+  });
 
   return (
     <div className={styles.root} data-surface="panel">
@@ -385,12 +403,15 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             </button>
             <div className={styles.rule} />
             <div className={styles.newPanel}>
-              <div className={styles.newRow}>
-                <span className={styles.newText}>{t.newAcc}</span>
-                <Link href="/register" className={styles.register}>
-                  {t.register}
-                </Link>
-              </div>
+              {/* With "no account" above, its own Create account is the one to press: shown once (owner, 16 Dec). */}
+              {noAccount ? null : (
+                <div className={styles.newRow}>
+                  <span className={styles.newText}>{t.newAcc}</span>
+                  <Link href="/register" className={styles.register}>
+                    {t.register}
+                  </Link>
+                </div>
+              )}
               <p className={styles.terms}>
                 <span className={styles.termsPre}>{t.lgPre}</span>
                 <span className={styles.nowrap}>
