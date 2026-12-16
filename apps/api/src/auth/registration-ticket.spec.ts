@@ -14,6 +14,10 @@ describe('field encryption (V5-24)', () => {
     expect(decryptText(`${SECRET}x`, 'phone', sealed)).toBeNull();
     expect(decryptText(SECRET, 'phone', sealed.slice(0, -2) + (sealed.endsWith('A') ? 'BB' : 'AA'))).toBeNull();
     expect(decryptText(SECRET, 'phone', 'garbage')).toBeNull();
+    // A shortened authentication tag is refused (no forging with a short tag).
+    const [v, iv, tag = '', data] = sealed.split('.');
+    const short = Buffer.from(tag, 'base64url').subarray(0, 4).toString('base64url');
+    expect(decryptText(SECRET, 'phone', [v, iv, short, data].join('.'))).toBeNull();
   });
 });
 

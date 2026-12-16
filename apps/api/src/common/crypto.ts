@@ -22,6 +22,8 @@ export function randomToken(): string {
   return randomBytes(32).toString('base64url');
 }
 
+const TAG_BYTES = 16;
+
 /**
  * Encryption of sensitive fields (V5-24), e.g. the phone number, and of short-lived cookie values. AES-256-GCM (the
  * stored value cannot be read or changed without the key); the key is derived from HASH_SECRET for each `purpose`, so
@@ -29,7 +31,7 @@ export function randomToken(): string {
  */
 export function encryptText(secret: string, purpose: string, plain: string): string {
   const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', fieldKey(secret, purpose), iv);
+  const cipher = createCipheriv('aes-256-gcm', fieldKey(secret, purpose), iv, { authTagLength: TAG_BYTES });
   const data = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
   return ['v1', iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), data.toString('base64url')].join('.');
 }
@@ -38,9 +40,14 @@ export function encryptText(secret: string, purpose: string, plain: string): str
 export function decryptText(secret: string, purpose: string, sealed: string): string | null {
   const [version, iv, tag, data] = sealed.split('.');
   if (version !== 'v1' || !iv || !tag || data === undefined) return null;
+  const authTag = Buffer.from(tag, 'base64url');
+  // Only a full 16-byte tag is accepted (a short tag would make forging easier).
+  if (authTag.length !== TAG_BYTES) return null;
   try {
-    const decipher = createDecipheriv('aes-256-gcm', fieldKey(secret, purpose), Buffer.from(iv, 'base64url'));
-    decipher.setAuthTag(Buffer.from(tag, 'base64url'));
+    const decipher = createDecipheriv('aes-256-gcm', fieldKey(secret, purpose), Buffer.from(iv, 'base64url'), {
+      authTagLength: TAG_BYTES,
+    });
+    decipher.setAuthTag(authTag);
     return Buffer.concat([decipher.update(Buffer.from(data, 'base64url')), decipher.final()]).toString('utf8');
   } catch {
     return null;

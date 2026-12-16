@@ -52,7 +52,7 @@ describe('RegisterScreen', () => {
     });
 
   const step1 = async (role = 'Broker') => {
-    fireEvent.click(screen.getByRole('radio', { name: new RegExp(role) }));
+    fireEvent.click(screen.getByRole('radio', { name: (n) => n.includes(role) }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Terms & Conditions' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Privacy Policy' }));
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
