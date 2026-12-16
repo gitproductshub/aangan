@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { fill, LOCALES } from './config';
 import { MESSAGES } from './messages';
 
-type Tree = { [key: string]: string | string[] | Tree };
+type Value = string | Value[] | Tree;
+type Tree = { [key: string]: Value };
 
 function shape(tree: Tree, prefix = ''): string[] {
   return Object.entries(tree).flatMap(([key, value]) => {
@@ -13,8 +14,11 @@ function shape(tree: Tree, prefix = ''): string[] {
   });
 }
 
-function texts(tree: Tree): string[] {
-  return Object.values(tree).flatMap((v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v : texts(v)));
+/** Every text with its key. Texts around a link (keys ending in Pre / Post) may be empty in some languages. */
+function texts(value: Value, key = ''): [string, string][] {
+  if (typeof value === 'string') return [[key, value]];
+  if (Array.isArray(value)) return value.flatMap((v) => texts(v, key));
+  return Object.entries(value).flatMap(([k, v]) => texts(v, k));
 }
 
 describe('language files (en / hi / gu)', () => {
@@ -25,7 +29,9 @@ describe('language files (en / hi / gu)', () => {
   });
 
   it.each(LOCALES)('%s has no empty text', (locale) => {
-    for (const text of texts(MESSAGES[locale] as unknown as Tree)) expect(text.trim()).not.toBe('');
+    for (const [key, text] of texts(MESSAGES[locale] as unknown as Tree)) {
+      if (!/(Pre|Post)$/.test(key)) expect(text.trim(), key).not.toBe('');
+    }
   });
 
   it('Hindi and Gujarati are really translated (not English copies)', () => {

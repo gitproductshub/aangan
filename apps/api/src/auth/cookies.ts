@@ -10,23 +10,32 @@ export interface CookieNames {
   device: string;
   /** One Google login flow, 10 minutes (Phase 1.6). */
   googleFlow: string;
+  /** Registration ticket: an email proven at login (code or Google) but without an account, 15 minutes (Phase 1.7). */
+  registration: string;
 }
 
 export function cookieNames(config: AppConfig): CookieNames {
   const prefix = config.environment === 'development' ? '' : '__Host-';
-  return { session: `${prefix}aangan_sid`, device: `${prefix}aangan_did`, googleFlow: `${prefix}aangan_gflow` };
+  return {
+    session: `${prefix}aangan_sid`,
+    device: `${prefix}aangan_did`,
+    googleFlow: `${prefix}aangan_gflow`,
+    registration: `${prefix}aangan_reg`,
+  };
 }
 
-/** Reads one cookie from the Cookie header (no library needed for this). */
-export function readCookie(header: string | undefined, name: string): string | undefined {
+/**
+ * Reads one cookie from the Cookie header (no library needed for this). Our values are base64url (tokens up to 100
+ * characters; sealed values with dots up to `max`): anything else is not ours.
+ */
+export function readCookie(header: string | undefined, name: string, max = 100): string | undefined {
   if (!header) return undefined;
   for (const part of header.split(';')) {
     const eq = part.indexOf('=');
     if (eq < 0) continue;
     if (part.slice(0, eq).trim() === name) {
       const value = part.slice(eq + 1).trim();
-      // Our tokens are base64url: anything else is not ours.
-      return /^[A-Za-z0-9_-]{20,100}$/.test(value) ? value : undefined;
+      return value.length >= 20 && value.length <= max && /^[A-Za-z0-9_.-]+$/.test(value) ? value : undefined;
     }
   }
   return undefined;

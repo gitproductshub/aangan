@@ -1,0 +1,175 @@
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { POLICY_VERSION } from '@aangan/validation';
+import { LOCALES } from '../../i18n/config';
+import { MESSAGES } from '../../i18n/messages';
+import { POLICY } from '../../i18n/policy';
+import { renderWithPrefs, replace } from '../../test-utils';
+import { RegisterScreen } from './RegisterScreen';
+
+const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status });
+
+describe('registration texts are the locked texts (Panel-UI-LOCKED.dc.html)', () => {
+  const html = readFileSync(path.join(__dirname, '../../../../../design-reference/Panel-UI-LOCKED.dc.html'), 'utf8');
+  const lines = html.split('\n');
+  const start = lines.findIndex((l) => l.startsWith('const T = {'));
+  const end = lines.indexOf('};', start);
+  const T = new Function(`return ${lines.slice(start, end + 1).join('\n').replace('const T = ', '').replace(/;\s*$/, '')}`)();
+  const lockedKeys = ['regTitle', 'regSub', 'haveAcc', 'backSite', 'cancelReg', 'stepN', 'rSteps', 'stHere', 'stDone', 'who',
+    'whoSub', 'roles', 'cTitle', 'cSub', 'cTermsPre', 'cTerms', 'cTermsPost', 'cTermsSub', 'cPrivPre', 'cPriv', 'cPrivPost',
+    'cPrivSub', 'cNeed', 'next', 'pAgree', 'detTitle', 'detSub', 'fRole', 'roleFixed', 'roleNote', 'fName', 'phName',
+    'fPhone', 'phoneHelp', 'email', 'sendCode', 'fCity', 'phCity', 'mailOk', 'finish'] as const;
+
+  it.each(LOCALES)('%s', (locale) => {
+    for (const key of lockedKeys) expect(MESSAGES[locale].register[key], key).toEqual(T[locale][key]);
+  });
+});
+
+describe('RegisterScreen', () => {
+  let calls: { url: string; body?: Record<string, unknown> }[];
+  beforeEach(() => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    window.scrollTo = vi.fn();
+    calls = [];
+    replace.mockClear();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+  const server = (opts: { prefill?: string | null; register?: () => Response } = {}) =>
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      const u = String(url);
+      calls.push({ url: u, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      if (u.endsWith('/captcha/config')) return json({ provider: 'off', siteKey: null });
+      if (u.endsWith('/auth/register/prefill')) return json({ email: opts.prefill ?? null });
+      if (u.endsWith('/otp/email/send')) return json({ resendAfterSeconds: 30, expiresInSeconds: 300 });
+      if (u.endsWith('/otp/email/verify')) return json({ proof: 'proof-123' });
+      if (u.endsWith('/auth/register')) return (opts.register ?? (() => json({ id: 'u1' }, 201)))();
+      return json({}, 404);
+    });
+
+  const step1 = async (role = 'Broker') => {
+    fireEvent.click(screen.getByRole('radio', { name: (n) => n.includes(role) }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Terms & Conditions' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Privacy Policy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await screen.findByRole('heading', { name: 'Your details' });
+  };
+  const fillDetails = () => {
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Ramesh Patel' } });
+    fireEvent.change(screen.getByLabelText('Phone number'), { target: { value: '+91 98765 43210' } });
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Junagadh' } });
+  };
+
+  it('step 1: nothing pre-chosen; Continue tells what is missing until a role and BOTH boxes are ticked', async () => {
+    server();
+    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    expect(screen.getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')).toBe(true);
+    for (const box of screen.getAllByRole('checkbox')) expect(box.getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByRole('link', { name: 'Have an account?' }).getAttribute('href')).toBe('/login');
+    expect(screen.getByRole('link', { name: 'Back to website' }).getAttribute('href')).toBe('/');
+    expect(screen.getByText('Step 1 of 2')).toBeTruthy();
+
+    const next = screen.getByRole('button', { name: 'Continue' });
+    fireEvent.click(next);
+    expect(screen.getByRole('alert').textContent).toBe('Pick the one role that fits you.');
+    fireEvent.click(screen.getByRole('radio', { name: /Vendor/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Terms & Conditions' }));
+    fireEvent.click(next);
+    expect(screen.getByRole('alert').textContent).toBe('Tick both boxes to continue.');
+    expect(next.getAttribute('aria-disabled')).toBe('true');
+    // "I agree" inside the Privacy Policy ticks that box (locked dialog from registration).
+    fireEvent.click(screen.getByRole('button', { name: 'Privacy Policy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'I agree' }));
+    expect(screen.getByRole('checkbox', { name: 'Privacy Policy' }).getAttribute('aria-checked')).toBe('true');
+    expect(next.getAttribute('aria-disabled')).toBe('false');
+    fireEvent.click(next);
+    expect(await screen.findByText('Step 2 of 2')).toBeTruthy();
+    // Role is fixed in step 2; back arrow and Cancel registration.
+    expect(screen.getByText('Fixed')).toBeTruthy();
+    expect(screen.getAllByText('Vendor').length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: 'Cancel registration' }).getAttribute('href')).toBe('/');
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('radio', { name: /Vendor/ }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('step 2: email code -> verified; full form -> account made -> dashboard', async () => {
+    server();
+    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    await step1('Broker');
+    fillDetails();
+    const finish = screen.getByRole('button', { name: 'Continue to dashboard' });
+    fireEvent.click(finish);
+    expect(screen.getByRole('alert').textContent).toBe(MESSAGES.en.register.detNeed);
+    expect(replace).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
+    expect(await screen.findByText('Email verified')).toBeTruthy();
+    expect(calls.find((c) => c.url.endsWith('/otp/email/send'))?.body).toMatchObject({ purpose: 'register', email: 'ramesh@example.com' });
+
+    expect(finish.getAttribute('aria-disabled')).toBe('false');
+    fireEvent.click(finish);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
+    expect(calls.find((c) => c.url.endsWith('/auth/register'))?.body).toEqual({
+      role: 'broker',
+      acceptTerms: true,
+      acceptPrivacy: true,
+      policyVersion: POLICY_VERSION,
+      fullName: 'Ramesh Patel',
+      phone: '9876543210',
+      email: 'ramesh@example.com',
+      city: 'Junagadh',
+      emailProof: 'proof-123',
+    });
+  });
+
+  it('email proven at login comes filled and verified (no code, no security check)', async () => {
+    server({ prefill: 'meena@gmail.com' });
+    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    await step1('Customer');
+    await waitFor(() => expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('meena@gmail.com'));
+    expect(screen.getByText('Email verified')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Send code' })).toBeNull();
+    fillDetails();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to dashboard' }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
+    expect(calls.find((c) => c.url.endsWith('/auth/register'))?.body).not.toHaveProperty('emailProof');
+    // Changing the email means it must be verified again.
+  });
+
+  it('server answers in simple words: number already used stays on the form', async () => {
+    server({ prefill: 'meena@gmail.com', register: () => json({ code: 'PHONE_TAKEN' }, 409) });
+    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    await step1('Builder');
+    await screen.findByText('Email verified');
+    fillDetails();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to dashboard' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Number has an account. Log in.');
+    expect(replace).not.toHaveBeenCalled();
+    act(() => {
+      fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'other@gmail.com' } });
+    });
+    expect(screen.queryByText('Email verified')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Send code' })).toBeTruthy();
+  });
+
+  it('wrong name / city show a short hint after leaving the field', () => {
+    server();
+    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    return step1().then(() => {
+      const name = screen.getByLabelText('Full name');
+      fireEvent.change(name, { target: { value: 'Ramesh 123' } });
+      fireEvent.blur(name);
+      expect(screen.getByText('Enter your full name (letters only).')).toBeTruthy();
+      const city = screen.getByLabelText('City');
+      fireEvent.change(city, { target: { value: '12' } });
+      fireEvent.blur(city);
+      expect(screen.getByText('Enter your city (letters only).')).toBeTruthy();
+    });
+  });
+});

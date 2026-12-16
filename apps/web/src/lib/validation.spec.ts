@@ -6,9 +6,13 @@ import {
   emailDomain,
   isEmail,
   isIndianMobile,
+  isCity,
+  isFullName,
   isOtp,
+  isRegisterRole,
   LIMITS,
   normalizeEmail,
+  cleanText,
 } from '@aangan/validation';
 
 // The one validation schema (packages/validation) used by the web and the API (validation rule, V5-28).
@@ -46,5 +50,18 @@ describe('shared validation schema', () => {
     expect(isOtp('123456')).toBe(true);
     expect(isOtp('12345')).toBe(false);
     expect(isOtp('12345a')).toBe(false);
+  });
+
+  it('full name and city: letters of any language, trimmed, 2 to max length', () => {
+    for (const ok of ['Ramesh Patel', 'R. K. Shah', "D'Souza", 'रमेश पटेल', 'રમેશ પટેલ', 'Junagadh', 'Navi Mumbai'])
+      expect(isFullName(ok) && isCity(ok)).toBe(true);
+    for (const bad of ['', ' ', 'A', 'Ramesh1', 'ramesh@x', '.Ramesh', 'a'.repeat(LIMITS.fullName + 1)]) expect(isFullName(bad)).toBe(false);
+    expect(isCity('a'.repeat(LIMITS.city + 1))).toBe(false);
+    expect(cleanText('  Ramesh   Patel ')).toBe('Ramesh Patel');
+  });
+
+  it('only the 5 member roles can register (Common p3)', () => {
+    for (const ok of ['customer', 'broker', 'builder', 'developer', 'vendor']) expect(isRegisterRole(ok)).toBe(true);
+    for (const bad of ['super_admin', 'staff', 'SUPER_ADMIN', '', undefined]) expect(isRegisterRole(bad)).toBe(false);
   });
 });

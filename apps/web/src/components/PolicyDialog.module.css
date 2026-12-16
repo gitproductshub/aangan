@@ -124,3 +124,13 @@
   font-size: var(--text-15);
   font-weight: var(--weight-heavy);
 }
+.agree {
+  height: var(--h-48);
+  padding: 0 26px;
+  border-radius: var(--radius-14);
+  border: 0;
+  background: var(--brand);
+  color: var(--onBrand);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}

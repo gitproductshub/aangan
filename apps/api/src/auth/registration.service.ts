@@ -1,0 +1,179 @@
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { POLICY_VERSION } from '@aangan/validation';
+import { encryptText, keyedHash, randomToken } from '../common/crypto.js';
+import { cleanEmail, isDisposableEmail, normalizeEmail } from '../common/email.js';
+import { APP_CONFIG, type AppConfig } from '../config.js';
+import { DatabaseService, type Db } from '../database/database.service.js';
+import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
+import { OtpError } from '../otp/otp.errors.js';
+import { OtpService } from '../otp/otp.service.js';
+import { AuthError } from './auth.errors.js';
+import { AuthService, type DeviceInfo, LOGIN_USER, type LoginResult } from './auth.service.js';
+import { DemoSettingService } from './demo-setting.service.js';
+import { type RegistrationTicket, ticketMatches } from './registration-ticket.js';
+
+export interface RegisterInput {
+  role: Exclude<AccountRole, 'SUPER_ADMIN' | 'STAFF'>;
+  /** The Terms / Privacy version the person ticked (both boxes are required by the request rules). */
+  policyVersion: string;
+  fullName: string;
+  /** 10 digits after +91. */
+  phone: string;
+  email: string;
+  city: string;
+  /** Proof from POST /otp/email/verify with purpose "register" (the email code on the registration screen). */
+  emailProof?: string;
+  /** Ticket from a login that proved this email but found no account (cookie). */
+  ticket: RegistrationTicket | null;
+  device: DeviceInfo;
+  previousSessionToken: string | undefined;
+}
+
+/** Why a business member's demo did not start by itself (V5-21 "shak wala account"); shown to Super Admin. */
+type ReviewFlag = 'PHONE_USED_DEMO' | 'EMAIL_USED_DEMO' | 'DEVICE_USED_DEMO';
+
+const SYSTEM = { kind: 'system', reason: 'registration' } as const;
+
+/**
+ * Registration (V3-2, Common p3, V5-20, V5-21; Phase 1.7). Two steps on the website; one request here:
+ * role (one account = one role, for ever) + consent to Terms and Privacy (recorded with the version) + name, +91 phone
+ * (one number = one account), verified email (Gmail dots / plus = same person), city. Then the member is logged in.
+ *
+ * Account state: customer = Active (no demo). Broker / builder / developer / vendor: Demo Mode ON = demo for the
+ * role's days, unless the phone, email or this device already had a demo (V5-21) -> Pending with the reason for
+ * Super Admin; Demo Mode OFF = Pending (approval queue, P1 Demo).
+ */
+@Injectable()
+export class RegistrationService {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly database: DatabaseService,
+    private readonly otp: OtpService,
+    private readonly auth: AuthService,
+    private readonly demo: DemoSettingService,
+  ) {}
+
+  async register(input: RegisterInput): Promise<LoginResult> {
+    if (input.policyVersion !== POLICY_VERSION) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
+    // Temporary / disposable domains never get an account (V5-21); same neutral answer as Send code.
+    if (isDisposableEmail(input.email)) throw new OtpError('EMAIL_DISPOSABLE', HttpStatus.BAD_REQUEST);
+
+    const email = cleanEmail(input.email);
+    const emailNormalized = normalizeEmail(email);
+    const phone = `+91${input.phone}`;
+    const phoneHash = keyedHash(this.config.hashSecret, 'phone', phone);
+    // 1. The email must be proven: a ticket from login (code / Google), else a fresh "register" code proof. Asked
+    //    first, so nobody can test which emails / numbers have an account without owning the email (V5-24).
+    const fromTicket = ticketMatches(input.ticket, input.email);
+    const proof = { proof: input.emailProof ?? '', email: input.email, purpose: 'REGISTER' as const };
+    if (!fromTicket && !(input.emailProof && (await this.otp.proofIsValid(proof)))) {
+      throw new AuthError('EMAIL_NOT_VERIFIED', HttpStatus.BAD_REQUEST);
+    }
+    // 2. Email or number already used: said before the one-time proof is used, so the person can fix the phone and
+    //    send again without a new code (checked again under a lock in step 3).
+    await this.database.run(SYSTEM, (db) => assertFree(db, emailNormalized, phoneHash));
+    if (!fromTicket && !(await this.otp.useProof(proof))) throw new AuthError('EMAIL_NOT_VERIFIED', HttpStatus.BAD_REQUEST);
+
+    const emailHash = keyedHash(this.config.hashSecret, 'demo-email', emailNormalized);
+    // The device id is made now if this browser has none, so the one-demo record knows this device (V5-21).
+    const device: DeviceInfo = { ...input.device, token: input.device.token ?? randomToken() };
+    const deviceHash = keyedHash(this.config.hashSecret, 'device', device.token as string);
+    const demo = await this.demo.current();
+    const demoDays = DemoSettingService.daysFor(demo, input.role);
+    const now = new Date();
+
+    // 3. The account, as the trusted registration flow (row-level security: system).
+    const user = await this.database.run(SYSTEM, async (db) => {
+      // Two registrations with the same email or phone run one after the other, so the checks below cannot be raced.
+      await lock(db, `register-email:${emailNormalized}`);
+      await lock(db, `register-phone:${phoneHash}`);
+      await assertFree(db, emailNormalized, phoneHash);
+
+      // Google id from the login ticket: linked only if no account has it yet (else that account logs in with Google).
+      const googleSubjectHash = fromTicket ? input.ticket?.googleSubjectHash : undefined;
+      const linkGoogle =
+        googleSubjectHash !== undefined &&
+        !(await db.user.findUnique({ where: { googleSubjectHash }, select: { id: true } }));
+
+      let status: AccountStatus = 'ACTIVE';
+      let demoEndsAt: Date | null = null;
+      const flags: ReviewFlag[] = [];
+      if (demoDays !== null) {
+        status = 'PENDING';
+        if (demo.enabled) {
+          const used = await db.demoGrant.findMany({
+            where: { OR: [{ phoneHash }, { emailHash }, { deviceHash }] },
+            select: { phoneHash: true, emailHash: true, deviceHash: true },
+            take: 20,
+          });
+          if (used.some((g) => g.phoneHash === phoneHash)) flags.push('PHONE_USED_DEMO');
+          if (used.some((g) => g.emailHash === emailHash)) flags.push('EMAIL_USED_DEMO');
+          if (used.some((g) => g.deviceHash === deviceHash)) flags.push('DEVICE_USED_DEMO');
+          if (flags.length === 0) {
+            status = 'DEMO';
+            demoEndsAt = new Date(now.getTime() + demoDays * 24 * 60 * 60_000);
+          }
+        }
+      }
+
+      const created = await db.user.create({
+        data: {
+          role: input.role,
+          status,
+          fullName: input.fullName,
+          email,
+          emailNormalized,
+          emailVerifiedAt: now,
+          ...(linkGoogle ? { googleSubjectHash } : {}),
+          phoneHash,
+          phoneEncrypted: encryptText(this.config.hashSecret, 'phone', phone),
+          city: input.city,
+          demoEndsAt,
+          reviewFlags: flags,
+        },
+        select: LOGIN_USER,
+      });
+      // Consent record (V3-2): who, when, which version; append-only in the database.
+      await db.consent.createMany({
+        data: [
+          { userId: created.id, document: 'TERMS', version: input.policyVersion, acceptedAt: now },
+          { userId: created.id, document: 'PRIVACY', version: input.policyVersion, acceptedAt: now },
+        ],
+      });
+      if (status === 'DEMO') await db.demoGrant.create({ data: { userId: created.id, phoneHash, emailHash, deviceHash } });
+      await db.auditLog.createMany({
+        data: {
+          actorUserId: created.id,
+          actorRole: created.role,
+          action: 'auth.register',
+          entityType: 'user',
+          entityId: created.id,
+          // No personal data here: only what Super Admin needs to see at a glance.
+          details: { status, emailVia: fromTicket ? input.ticket?.via ?? 'email' : 'email_code', reviewFlags: flags },
+        },
+      });
+      return created;
+    });
+
+    // 4. Logged in straight away (V3-2: dashboard after registration). No "Remember me" box on registration:
+    //    the session ends with the browser (owner rule 15 Dec, V5 point 26).
+    return this.auth.startSession(user, 'register', {
+      rememberMe: false,
+      device,
+      previousSessionToken: input.previousSessionToken,
+    });
+  }
+}
+
+async function assertFree(db: Db, emailNormalized: string, phoneHash: string): Promise<void> {
+  if (await db.user.findUnique({ where: { emailNormalized }, select: { id: true } })) {
+    throw new AuthError('EMAIL_TAKEN', HttpStatus.CONFLICT);
+  }
+  if (await db.user.findUnique({ where: { phoneHash }, select: { id: true } })) {
+    throw new AuthError('PHONE_TAKEN', HttpStatus.CONFLICT);
+  }
+}
+
+async function lock(db: Db, key: string): Promise<void> {
+  await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
+}

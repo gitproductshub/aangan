@@ -1,0 +1,632 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  cleanOtpInput,
+  isCity,
+  isEmail,
+  isFullName,
+  isIndianMobile,
+  LIMITS,
+  normalizeEmail,
+  POLICY_VERSION,
+  REGISTER_ROLES,
+  type RegisterRole,
+} from '@aangan/validation';
+import { Brand } from '../../components/Brand';
+import { Captcha } from '../../components/Captcha';
+import { Icon } from '../../components/icons';
+import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { OneLine } from '../../components/OneLine';
+import { PhoneField } from '../../components/PhoneField';
+import { PolicyDialog } from '../../components/PolicyDialog';
+import { usePreferences } from '../../components/PreferencesProvider';
+import { TextField } from '../../components/TextField';
+import { ThemeToggle } from '../../components/ThemeToggle';
+import { fill } from '../../i18n/config';
+import type { Messages } from '../../i18n/messages';
+import type { PolicyTexts } from '../../i18n/policy';
+import { api, type ApiResult } from '../../lib/api';
+import { otpErrorText } from '../../lib/otp-errors';
+import auth from '../login/Login.module.css';
+import styles from './Register.module.css';
+
+const HOUSE = 'M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6';
+const BACK = 'M5 12h14M5 12l6 6M5 12l6-6';
+const SITE = 'M3 12l9-8l9 8M5 10v10h14V10';
+const CHECK = 'M5 12l5 5l10-10';
+const SHIELD = 'M12 3l7 3v6c0 4.5-3 7.5-7 9c-4-1.5-7-4.5-7-9V6zM9 12l2 2l4-4';
+const LOCK = 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4';
+/** Role icons, in REGISTER_ROLES order (locked roleIcons). */
+const ROLE_ICONS: Record<RegisterRole, string> = {
+  customer: HOUSE,
+  broker: 'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13a20 20 0 0 0 18 0',
+  builder: 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01',
+  developer: 'M3 20h18M5 20l4-9l4 5l3-4l3 8M9 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  vendor:
+    'M3 21h18M3 7l2-4h14l2 4zM3 7v1a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0V7M5 21V11M19 21V11M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4',
+};
+
+type Failure = Extract<ApiResult<unknown>, { ok: false }>;
+
+/** Registration answers in simple words, one line (owner rule 16 Dec). */
+function registerErrorText(m: Messages, res: Failure): string {
+  switch (res.error.code) {
+    case 'EMAIL_TAKEN':
+      return m.register.emailTaken;
+    case 'PHONE_TAKEN':
+      return m.register.phoneTaken;
+    case 'EMAIL_NOT_VERIFIED':
+      return m.register.notVerified;
+    case 'POLICY_CHANGED':
+      return m.register.policyChanged;
+    default:
+      return otpErrorText(m.otp, res);
+  }
+}
+
+/**
+ * Registration in 2 steps (V3-2, Common p3; locked screen). Step 1: role (one account = one role, for ever) + Terms
+ * and Privacy, 2 separate boxes, never pre-ticked. Step 2: role (fixed), full name, +91 phone, email + code (behind
+ * the security check), city; then the account is made and the member goes to the dashboard. Coming from a login
+ * that proved the email (code or Google) but found no account, the email arrives already verified (15 minutes).
+ */
+export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.register;
+  const router = useRouter();
+  const [step, setStep] = useState<1 | 2>(1);
+
+  // Step 1
+  const [role, setRole] = useState<RegisterRole | null>(null);
+  const [agreeT, setAgreeT] = useState(false);
+  const [agreeP, setAgreeP] = useState(false);
+  const [consentErr, setConsentErr] = useState(false);
+  const [policyOpen, setPolicyOpen] = useState<'terms' | 'privacy' | null>(null);
+  const closePolicy = useCallback(() => setPolicyOpen(null), []);
+  const step1Ok = role !== null && agreeT && agreeP;
+
+  // Step 2
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [city, setCity] = useState('');
+  const [touched, setTouched] = useState({ name: false, email: false, city: false });
+  // Email verified: by a code here (proof), or already at login (ticket cookie, emailFromLogin).
+  const [proof, setProof] = useState<string | null>(null);
+  const [emailFromLogin, setEmailFromLogin] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const [waitingCaptcha, setWaitingCaptcha] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const verifyingNow = useRef(false);
+  const codeInput = useRef<HTMLInputElement>(null);
+  const [resendIn, setResendIn] = useState(0);
+  const [detErr, setDetErr] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  const emailOk = proof !== null || (emailFromLogin !== null && normalizeEmail(email) === normalizeEmail(emailFromLogin));
+  const nameOk = isFullName(name);
+  const phoneOk = isIndianMobile(phone);
+  const cityOk = isCity(city);
+  const step2Ok = nameOk && phoneOk && emailOk && cityOk;
+  const emailFormatOk = isEmail(email);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const id = setTimeout(() => setResendIn((s) => s - 1), 1000);
+    return () => clearTimeout(id);
+  }, [resendIn]);
+
+  // Email already proven at login (no account yet): filled in and verified.
+  useEffect(() => {
+    let cancelled = false;
+    void api<{ email: string | null }>('/auth/register/prefill').then((res) => {
+      if (cancelled || !res.ok || !res.data.email) return;
+      setEmailFromLogin(res.data.email);
+      setEmail(res.data.email);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const toStep2 = () => {
+    if (!step1Ok) return setConsentErr(true);
+    setConsentErr(false);
+    setStep(2);
+    window.scrollTo(0, 0);
+  };
+
+  const sendCode = useCallback(
+    async (captchaToken: string) => {
+      const to = email.trim();
+      setBusy(true);
+      setError(null);
+      const res = await api<{ resendAfterSeconds: number }>('/otp/email/send', {
+        method: 'POST',
+        body: { email: to, purpose: 'register', locale, captchaToken },
+      });
+      setBusy(false);
+      setToken(null);
+      setCaptchaKey((k) => k + 1); // a token works only once
+      if (!res.ok) {
+        if (res.error.code === 'OTP_TOO_SOON') setResendIn(res.error.retryAfterSeconds ?? 30);
+        return setError(otpErrorText(messages.otp, res));
+      }
+      setSentTo(to);
+      setCode('');
+      setResendIn(res.data.resendAfterSeconds);
+      requestAnimationFrame(() => codeInput.current?.focus());
+    },
+    [email, locale, messages],
+  );
+
+  useEffect(() => {
+    if (waitingCaptcha && token !== null) {
+      setWaitingCaptcha(false);
+      void sendCode(token);
+    }
+  }, [waitingCaptcha, token, sendCode]);
+
+  const onSend = () => {
+    if (!emailFormatOk) return setTouched((v) => ({ ...v, email: true }));
+    if (token === null) {
+      setError(null);
+      return setWaitingCaptcha(true);
+    }
+    void sendCode(token);
+  };
+
+  const onVerify = async (value: string) => {
+    if (!sentTo || value.length !== 6 || verifyingNow.current) return;
+    verifyingNow.current = true;
+    setVerifying(true);
+    setError(null);
+    const res = await api<{ proof: string }>('/otp/email/verify', {
+      method: 'POST',
+      body: { email: sentTo, purpose: 'register', code: value },
+    });
+    verifyingNow.current = false;
+    setVerifying(false);
+    if (res.ok) {
+      setProof(res.data.proof);
+      setSentTo(null);
+      setDetErr(false);
+      return;
+    }
+    if (['OTP_WRONG', 'OTP_EXPIRED', 'OTP_LOCKED'].includes(res.error.code ?? '')) {
+      setCode('');
+      codeInput.current?.focus();
+    }
+    setError(otpErrorText(messages.otp, res));
+  };
+
+  const finish = async () => {
+    if (!step2Ok) {
+      setTouched({ name: true, email: true, city: true });
+      return setDetErr(true);
+    }
+    if (creating) return;
+    setCreating(true);
+    setError(null);
+    const res = await api('/auth/register', {
+      method: 'POST',
+      body: {
+        role,
+        acceptTerms: agreeT,
+        acceptPrivacy: agreeP,
+        policyVersion: POLICY_VERSION,
+        fullName: name,
+        phone,
+        email: email.trim(),
+        city,
+        ...(proof ? { emailProof: proof } : {}),
+      },
+    });
+    if (res.ok) return router.replace('/app');
+    setCreating(false);
+    // The code proof was used or ran out: verify the email again.
+    if (res.error.code === 'EMAIL_NOT_VERIFIED') {
+      setProof(null);
+      setEmailFromLogin(null);
+    }
+    if (res.error.code === 'POLICY_CHANGED') {
+      setAgreeT(false);
+      setAgreeP(false);
+      setStep(1);
+    }
+    setError(registerErrorText(messages, res));
+  };
+
+  const onDetailsSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (sentTo && code.length === 6) void onVerify(code);
+    else void finish();
+  };
+
+  const roleIndex = role ? REGISTER_ROLES.indexOf(role) : 0;
+  const roleText = (i: number): readonly [string, string] => [t.roles[i]?.[0] ?? '', t.roles[i]?.[1] ?? ''];
+  const nameHint = touched.name && name.trim() !== '' && !nameOk;
+  const cityHint = touched.city && city.trim() !== '' && !cityOk;
+  const emailHint = touched.email && email.trim() !== '' && !emailFormatOk;
+
+  return (
+    <div className={auth.root} data-surface="panel">
+      <header className={auth.header}>
+        <Brand />
+        <div className={auth.headerRight}>
+          <LanguageSwitch />
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main className={styles.main}>
+        <div className={styles.web}>
+          <div className={styles.brandPanel}>
+            <span className={styles.brandIcon}>
+              <Icon path={HOUSE} size={30} />
+            </span>
+            <h2 className={styles.brandTitle}>{t.regTitle}</h2>
+            <p className={styles.brandSub}>{t.regSub}</p>
+            <ol className={styles.steps}>
+              {t.rSteps.map(([title, sub], i) => {
+                const done = i < step - 1;
+                const now = i === step - 1;
+                return (
+                  <li key={title} className={styles.stepItem} aria-current={now ? 'step' : undefined}>
+                    <span className={`${styles.dot} ${done ? styles.dotDone : now ? styles.dotNow : ''}`}>
+                      {done ? '✓' : String(i + 1)}
+                    </span>
+                    <div>
+                      <p className={styles.stepTitle}>{title}</p>
+                      <p className={styles.stepState}>{now ? t.stHere : done ? t.stDone : sub}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </div>
+
+        <div className={styles.right}>
+          <div className={styles.top}>
+            {step === 1 ? (
+              <div className={styles.topLinks}>
+                <Link href="/login" className={styles.topLink}>
+                  <Icon path={BACK} size={13} strokeWidth={2.4} />
+                  {t.haveAcc}
+                </Link>
+                <Link href="/" className={styles.topLink}>
+                  <Icon path={SITE} size={14} />
+                  {t.backSite}
+                </Link>
+              </div>
+            ) : (
+              <div className={styles.topBack}>
+                <button type="button" className={styles.backBtn} aria-label={t.back} onClick={() => setStep(1)}>
+                  <Icon path={BACK} size={20} />
+                </button>
+                <Link href="/" className={styles.cancel}>
+                  <Icon path="M6 6l12 12M18 6L6 18" size={16} strokeWidth={2.4} />
+                  {t.cancelReg}
+                </Link>
+              </div>
+            )}
+            <div className={styles.progress}>
+              <div className={styles.bar}>
+                <div className={styles.fill} style={{ width: step === 2 ? '100%' : '50%' }} />
+              </div>
+              <span className={styles.stepLabel}>{fill(t.stepN, { n: step })}</span>
+            </div>
+          </div>
+
+          {step === 1 ? (
+            <>
+              <div className={styles.head}>
+                <h1 className={styles.title}>{t.who}</h1>
+                <p className={styles.sub}>{t.whoSub}</p>
+              </div>
+              <div className={styles.roles} role="radiogroup" aria-label={t.who}>
+                {REGISTER_ROLES.map((id, i) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={role === id}
+                    className={styles.role}
+                    onClick={() => {
+                      setRole(id);
+                      setConsentErr(false);
+                    }}
+                  >
+                    <span className={styles.roleIcon}>
+                      <Icon path={ROLE_ICONS[id]} size={24} strokeWidth={1.8} />
+                    </span>
+                    <span className={styles.roleLine} />
+                    <span className={styles.roleName}>{roleText(i)[0]}</span>
+                    <span className={styles.roleSub}>{roleText(i)[1]}</span>
+                  </button>
+                ))}
+              </div>
+              <section aria-label={t.cTitle} className={styles.consent}>
+                <div className={styles.consentHead}>
+                  <span className={styles.shield}>
+                    <Icon path={SHIELD} size={22} />
+                  </span>
+                  <div>
+                    <p className={styles.consentTitle}>{t.cTitle}</p>
+                    <p className={styles.consentSub}>{t.cSub}</p>
+                  </div>
+                </div>
+                <div className={styles.rule} />
+                <div className={styles.agreeRow}>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={agreeT}
+                    aria-label={messages.login.termsTitle}
+                    className={styles.boxTap}
+                    onClick={() => {
+                      setAgreeT((v) => !v);
+                      setConsentErr(false);
+                    }}
+                  >
+                    <span className={styles.box}>
+                      <Icon path={CHECK} size={14} strokeWidth={3.2} />
+                    </span>
+                  </button>
+                  <div className={styles.agreeText}>
+                    <p className={styles.agreeLine}>
+                      {t.cTermsPre}
+                      <button type="button" className={auth.link} onClick={() => setPolicyOpen('terms')}>
+                        {t.cTerms}
+                      </button>
+                      {t.cTermsPost}
+                    </p>
+                    <p className={styles.agreeSub}>{t.cTermsSub}</p>
+                  </div>
+                </div>
+                <div className={styles.agreeRow}>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={agreeP}
+                    aria-label={messages.login.privTitle}
+                    className={styles.boxTap}
+                    onClick={() => {
+                      setAgreeP((v) => !v);
+                      setConsentErr(false);
+                    }}
+                  >
+                    <span className={styles.box}>
+                      <Icon path={CHECK} size={14} strokeWidth={3.2} />
+                    </span>
+                  </button>
+                  <div className={styles.agreeText}>
+                    <p className={styles.agreeLine}>
+                      {t.cPrivPre}
+                      <button type="button" className={auth.link} onClick={() => setPolicyOpen('privacy')}>
+                        {t.cPriv}
+                      </button>
+                      {t.cPrivPost}
+                    </p>
+                    <p className={styles.agreeSub}>{t.cPrivSub}</p>
+                  </div>
+                </div>
+                {consentErr && !step1Ok ? (
+                  <OneLine className={`${auth.error} ${styles.consentError}`}>{role ? t.cNeed : t.whoSub}</OneLine>
+                ) : null}
+                {error && step === 1 ? <OneLine className={`${auth.error} ${styles.consentError}`}>{error}</OneLine> : null}
+              </section>
+              <button
+                type="button"
+                className={`${styles.next} ${step1Ok ? styles.nextReady : ''}`}
+                aria-disabled={!step1Ok}
+                onClick={toStep2}
+              >
+                {t.next}
+              </button>
+            </>
+          ) : (
+            <form onSubmit={onDetailsSubmit} noValidate className={styles.right}>
+              <div className={styles.head}>
+                <h1 className={styles.title}>{t.detTitle}</h1>
+                <p className={styles.sub}>{t.detSub}</p>
+              </div>
+              <div className={styles.form}>
+                <div>
+                  <p className={styles.fieldLabel}>{t.fRole}</p>
+                  <div className={styles.fixed}>
+                    <span className={styles.fixedIcon}>
+                      <Icon path={ROLE_ICONS[role ?? 'customer']} size={20} strokeWidth={1.9} />
+                    </span>
+                    <span className={styles.fixedText}>
+                      <span className={styles.fixedName}>{roleText(roleIndex)[0]}</span>
+                      <span className={styles.fixedSub}>{roleText(roleIndex)[1]}</span>
+                    </span>
+                    <span className={styles.lock}>
+                      <Icon path={LOCK} size={14} strokeWidth={2.2} />
+                      {t.roleFixed}
+                    </span>
+                  </div>
+                  <p className={styles.note}>{t.roleNote}</p>
+                </div>
+
+                <TextField
+                  id="fname"
+                  label={t.fName}
+                  autoComplete="name"
+                  placeholder={t.phName}
+                  maxLength={LIMITS.fullName}
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setDetErr(false);
+                  }}
+                  onBlur={() => setTouched((v) => ({ ...v, name: true }))}
+                  error={nameHint ? t.nameInvalid : undefined}
+                />
+
+                <PhoneField
+                  id="fphone"
+                  label={t.fPhone}
+                  help={t.phoneHelp}
+                  value={phone}
+                  onChange={(digits) => {
+                    setPhone(digits);
+                    setDetErr(false);
+                    if (error === t.phoneTaken) setError(null);
+                  }}
+                />
+
+                <div>
+                  <label htmlFor="femail" className={styles.fieldLabel}>
+                    {t.email}
+                  </label>
+                  <div className={styles.emailRow}>
+                    <input
+                      id="femail"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      data-field
+                      placeholder="ramesh@gmail.com"
+                      className={styles.input}
+                      maxLength={LIMITS.email}
+                      aria-invalid={emailHint || undefined}
+                      aria-describedby={emailHint ? 'femail-hint' : undefined}
+                      value={email}
+                      onBlur={() => setTouched((v) => ({ ...v, email: true }))}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        setProof(null);
+                        setSentTo(null);
+                        setCode('');
+                        setDetErr(false);
+                        setError(null);
+                      }}
+                    />
+                    {!emailOk ? (
+                      <button
+                        type="button"
+                        className={`${styles.sendCode} ${emailFormatOk ? styles.sendReady : ''}`}
+                        disabled={busy || waitingCaptcha || !emailFormatOk || (sentTo !== null && resendIn > 0)}
+                        aria-busy={busy || waitingCaptcha}
+                        onClick={onSend}
+                      >
+                        {sentTo ? (resendIn > 0 ? fill(messages.otp.resendIn, { s: resendIn }) : messages.otp.resend) : t.sendCode}
+                      </button>
+                    ) : null}
+                  </div>
+                  {emailHint ? (
+                    <p id="femail-hint" className={auth.fieldHint} aria-live="polite">
+                      {messages.otp.emailInvalid}
+                    </p>
+                  ) : null}
+                  {!emailOk ? (
+                    <div className={styles.captcha}>
+                      <Captcha onToken={setToken} resetKey={captchaKey} />
+                    </div>
+                  ) : null}
+                  {sentTo && !emailOk ? (
+                    <div className={auth.codeBox}>
+                      <label htmlFor="fcode" className={auth.codeLabel}>
+                        {messages.otp.enterCode}
+                      </label>
+                      <div className={auth.codeRow}>
+                        <input
+                          id="fcode"
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          data-field
+                          ref={codeInput}
+                          placeholder="••••••"
+                          className={auth.codeInput}
+                          value={code}
+                          onChange={(e) => {
+                            const next = cleanOtpInput(e.target.value);
+                            setCode(next);
+                            setError(null);
+                            if (next.length === 6) void onVerify(next);
+                          }}
+                        />
+                        <button
+                          type="submit"
+                          className={`${auth.verify} ${code.length === 6 ? auth.verifyReady : ''}`}
+                          disabled={verifying || code.length !== 6}
+                          aria-busy={verifying}
+                        >
+                          {messages.otp.verify}
+                        </button>
+                      </div>
+                      <p className={auth.codeNote} role={verifying ? 'status' : undefined}>
+                        {verifying ? messages.otp.verifying : messages.otp.codeSentTo}
+                      </p>
+                    </div>
+                  ) : null}
+                  {emailOk ? (
+                    <p className={styles.mailOk} role="status">
+                      <span className={styles.mailOkDot}>
+                        <Icon path={CHECK} size={14} strokeWidth={3} />
+                      </span>
+                      {t.mailOk}
+                    </p>
+                  ) : null}
+                </div>
+
+                <TextField
+                  id="fcity"
+                  label={t.fCity}
+                  autoComplete="address-level2"
+                  placeholder={t.phCity}
+                  maxLength={LIMITS.city}
+                  value={city}
+                  onChange={(e) => {
+                    setCity(e.target.value);
+                    setDetErr(false);
+                  }}
+                  onBlur={() => setTouched((v) => ({ ...v, city: true }))}
+                  error={cityHint ? t.cityInvalid : undefined}
+                />
+
+                {detErr && !step2Ok ? <OneLine className={auth.error}>{t.detNeed}</OneLine> : null}
+                {error ? <OneLine className={auth.error}>{error}</OneLine> : null}
+              </div>
+              <button
+                type="button"
+                className={`${styles.next} ${step2Ok ? styles.nextReady : ''}`}
+                aria-disabled={!step2Ok}
+                aria-busy={creating}
+                onClick={() => void finish()}
+              >
+                {creating ? t.creating : t.finish}
+              </button>
+            </form>
+          )}
+        </div>
+      </main>
+
+      {policyOpen ? (
+        <PolicyDialog
+          title={policyOpen === 'terms' ? messages.login.termsTitle : messages.login.privTitle}
+          sections={policyOpen === 'terms' ? policy.terms : policy.privacy}
+          onClose={closePolicy}
+          onAgree={() => {
+            if (policyOpen === 'terms') setAgreeT(true);
+            else setAgreeP(true);
+            setConsentErr(false);
+            setPolicyOpen(null);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}

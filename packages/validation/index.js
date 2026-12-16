@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, phone: 10 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, phone: 10, fullName: 80, city: 60 });
 
 const EMAIL =
   /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
@@ -66,3 +66,37 @@ export function cleanOtpInput(value) {
 export function isOtp(value) {
   return /^\d{6}$/.test(String(value ?? ''));
 }
+
+/** Spaces around removed, runs of spaces made one (names and places as typed). */
+export function cleanText(value) {
+  return String(value ?? '').trim().replace(/\s+/g, ' ');
+}
+
+// Letters of any script (English, Hindi, Gujarati ...) with their signs, plus space . ' - (no digits, no symbols).
+const NAME = /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u;
+
+/** A person's full name: 2 to 80 characters, letters (any language), spaces and . ' - only. */
+export function isFullName(value) {
+  const name = cleanText(value);
+  return name.length >= 2 && name.length <= LIMITS.fullName && NAME.test(name);
+}
+
+/** A city / town / village name: 2 to 60 characters, same letters as a name. */
+export function isCity(value) {
+  const city = cleanText(value);
+  return city.length >= 2 && city.length <= LIMITS.city && NAME.test(city);
+}
+
+/** The 5 roles a person can choose at registration (Common p3). Super Admin / staff accounts are made only inside. */
+export const REGISTER_ROLES = Object.freeze(['customer', 'broker', 'builder', 'developer', 'vendor']);
+
+/** true for one of REGISTER_ROLES. */
+export function isRegisterRole(value) {
+  return REGISTER_ROLES.includes(value);
+}
+
+/**
+ * Version of the Terms & Conditions and Privacy Policy shown now (locked text "Version 2 · 12 December 2026").
+ * The consent record keeps it (V3-2); when a text changes, this changes and members agree again.
+ */
+export const POLICY_VERSION = '2026-12-12';

@@ -65,14 +65,12 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   const closePolicy = useCallback(() => setPolicyOpen(null), []);
   // Super Admin "Login method" (V5-27): Google + email show unless login is phone only.
   const [emailLogin, setEmailLogin] = useState(true);
-  const [registerSoon, setRegisterSoon] = useState(false);
   // Validation (owner rule 16 Dec, V5-28): the hint under the field shows once the member left it with a wrong email.
   const [emailTouched, setEmailTouched] = useState(false);
   const emailOk = isEmail(email);
   const emailHint = emailTouched && email.trim() !== '' && !emailOk;
   // Correct code but no account with this email (told only after the code: no account enumeration, V5-24).
   const [noAccount, setNoAccount] = useState(false);
-  const [noAccountSoon, setNoAccountSoon] = useState(false);
   // "Resend" waits as long as the server says (30 s between codes); counts down every second.
   const [resendIn, setResendIn] = useState(0);
   useEffect(() => {
@@ -353,15 +351,10 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             {noAccount ? (
               <div className={styles.noAccount}>
                 <OneLine className={styles.error}>{t.noAccount}</OneLine>
-                {/* Opens Registration with this verified email in Phase 1.7; until then "Coming soon" (owner rule 16 Dec). */}
-                <button type="button" className={styles.register} onClick={() => setNoAccountSoon(true)}>
+                {/* Registration opens with this email already verified (the server gave a 15-minute ticket). */}
+                <Link href="/register" className={styles.register}>
                   {t.register}
-                </button>
-                {noAccountSoon ? (
-                  <p role="status" className={styles.soon}>
-                    {messages.common.comingSoon}
-                  </p>
-                ) : null}
+                </Link>
               </div>
             ) : null}
             <div className={styles.remember}>
@@ -394,16 +387,10 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             <div className={styles.newPanel}>
               <div className={styles.newRow}>
                 <span className={styles.newText}>{t.newAcc}</span>
-                {/* Registration is built in Phase 1.7: until then no dead link (owner rule 16 Dec), "Coming soon". */}
-                <button type="button" className={styles.register} onClick={() => setRegisterSoon(true)}>
+                <Link href="/register" className={styles.register}>
                   {t.register}
-                </button>
+                </Link>
               </div>
-              {registerSoon ? (
-                <p role="status" className={styles.soon}>
-                  {messages.common.comingSoon}
-                </p>
-              ) : null}
               <p className={styles.terms}>
                 <span className={styles.termsPre}>{t.lgPre}</span>
                 <span className={styles.nowrap}>

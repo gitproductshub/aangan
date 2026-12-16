@@ -37,7 +37,7 @@ export interface DeviceInfo {
 
 const SYSTEM = (reason: string): DbActor => ({ kind: 'system', reason });
 
-const LOGIN_USER = {
+export const LOGIN_USER = {
   id: true,
   role: true,
   status: true,
@@ -46,7 +46,7 @@ const LOGIN_USER = {
   twoFactorEnabledAt: true,
   googleSubjectHash: true,
 } as const;
-interface LoginUser {
+export interface LoginUser {
   id: string;
   role: AccountRole;
   status: AccountStatus;
@@ -118,10 +118,10 @@ export class AuthService {
     return this.startSession(user, 'google', { ...input, linkGoogle: user.googleSubjectHash ? undefined : subjectHash });
   }
 
-  /** Account checks, then device + session (same rules for every login way). */
-  private async startSession(
+  /** Account checks, then device + session (same rules for every login way, and right after registration). */
+  async startSession(
     user: LoginUser,
-    method: 'email_otp' | 'google',
+    method: 'email_otp' | 'google' | 'register',
     input: { rememberMe: boolean; device: DeviceInfo; previousSessionToken: string | undefined; linkGoogle?: string },
   ): Promise<LoginResult> {
     if (user.status === 'CLOSED') throw new AuthError('ACCOUNT_CLOSED', HttpStatus.FORBIDDEN);

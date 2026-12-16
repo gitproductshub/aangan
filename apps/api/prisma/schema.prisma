@@ -71,6 +71,12 @@ model User {
   /// Encrypted +91 number (V5-24).
   phoneEncrypted           String?       @map("phone_encrypted")
   phoneVerifiedAt          DateTime?     @map("phone_verified_at") @db.Timestamptz(3)
+  /// City as typed at registration (Master data cities come with Super Admin, Part 2).
+  city                     String?
+  /// End of the free demo (V5-21, P1 Demo); null = no demo (customer, pending, paid).
+  demoEndsAt               DateTime?     @map("demo_ends_at") @db.Timestamptz(3)
+  /// Why the demo did not start by itself (V5-21 "shak wala account"), e.g. DEVICE_USED; Super Admin decides.
+  reviewFlags              String[]      @default([]) @map("review_flags")
   /// Encrypted authenticator secret (2FA, V5-23).
   twoFactorSecretEncrypted String?       @map("two_factor_secret_encrypted")
   twoFactorEnabledAt       DateTime?     @map("two_factor_enabled_at") @db.Timestamptz(3)
@@ -139,6 +145,25 @@ model Consent {
 
   @@index([userId, document])
   @@map("consents")
+}
+
+/// One demo per person (V5-21): who already got a demo, kept even when the account is closed. Only keyed hashes.
+/// Append-only. A new registration that matches any of these does not get a demo by itself.
+model DemoGrant {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  /// Keyed hash of the +91 number.
+  phoneHash   String   @map("phone_hash")
+  /// Keyed hash of the normalised email (Gmail dots / plus removed).
+  emailHash   String   @map("email_hash")
+  /// Keyed hash of the device id of the browser / app that registered (null if it had none).
+  deviceHash  String?  @map("device_hash")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([phoneHash])
+  @@index([emailHash])
+  @@index([deviceHash])
+  @@map("demo_grants")
 }
 
 /// Who changed what (P1 Security, V5-24). Append-only; no personal data in `details`.

@@ -1,4 +1,11 @@
-export declare const LIMITS: Readonly<{ email: number; emailLocal: number; otp: number; phone: number }>;
+export declare const LIMITS: Readonly<{
+  email: number;
+  emailLocal: number;
+  otp: number;
+  phone: number;
+  fullName: number;
+  city: number;
+}>;
 export declare function cleanEmail(value: unknown): string;
 export declare function isEmail(value: unknown): boolean;
 export declare function emailDomain(value: unknown): string;
@@ -7,3 +14,10 @@ export declare function cleanPhoneInput(value: unknown): string;
 export declare function isIndianMobile(value: unknown): boolean;
 export declare function cleanOtpInput(value: unknown): string;
 export declare function isOtp(value: unknown): boolean;
+export declare function cleanText(value: unknown): string;
+export declare function isFullName(value: unknown): boolean;
+export declare function isCity(value: unknown): boolean;
+export type RegisterRole = 'customer' | 'broker' | 'builder' | 'developer' | 'vendor';
+export declare const REGISTER_ROLES: readonly RegisterRole[];
+export declare function isRegisterRole(value: unknown): value is RegisterRole;
+export declare const POLICY_VERSION: string;

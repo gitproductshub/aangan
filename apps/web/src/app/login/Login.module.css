@@ -367,13 +367,6 @@
 .register:hover {
   color: var(--primary);
 }
-.soon {
-  margin: 0;
-  text-align: right;
-  font-size: var(--text-13);
-  font-weight: var(--weight-bold);
-  color: var(--primary);
-}
 /* Hint under a field with a wrong value (owner rule 16 Dec, V5-28): small, in the error colour. */
 .fieldHint {
   margin: var(--space-6) 0 0;

@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { isEmail, isOtp } from '@aangan/validation';
+import { cleanText, isCity, isEmail, isFullName, isIndianMobile, isOtp } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -15,3 +15,18 @@ export const IsAanganEmail = (options?: ValidationOptions) =>
 /** Exactly 6 digits. */
 export const IsOtpCode = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isOtpCode', validator: { validate: (v) => isOtp(v), defaultMessage: () => 'code' } }, options);
+
+/** Spaces around removed and runs of spaces made one (names, places). */
+export const CleanText = () => Transform(({ value }) => (typeof value === 'string' ? cleanText(value) : value));
+
+/** A person's full name (letters of any language, 2 to 80). */
+export const IsFullName = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isFullName', validator: { validate: (v) => isFullName(v), defaultMessage: () => 'fullName' } }, options);
+
+/** A city / town / village (letters of any language, 2 to 60). */
+export const IsCity = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isCity', validator: { validate: (v) => isCity(v), defaultMessage: () => 'city' } }, options);
+
+/** The 10 digits after +91, first digit 6-9. */
+export const IsIndianMobile = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isIndianMobile', validator: { validate: (v) => isIndianMobile(v), defaultMessage: () => 'phone' } }, options);
