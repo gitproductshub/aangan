@@ -40,6 +40,7 @@ dashboard + demo / pending / block screens.
 - 🔄 Login ke chhote sudhar: 6 ank daalte hi apne aap verify, galat code par box khaali + cursor wapas, Resend par 30 second timer, "is email se account nahi" sirf sahi code ke baad + "Create account" (ab Registration kholta hai), 360px phone par chhota captcha box. Test: https://aangan-snowy.vercel.app/login
 - 🔄 Rate limit: har IP aur har account ki had, login / OTP par sakht; had paar = "Too many tries, N second ruko" (3 bhasha); zyada koshish par Super Admin alert (abhi log mein); har ghante captcha / email ki jaanch. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
 - ✅ Google se login: "Continue with Google" -> account chuno -> seedha andar; Remember me yaad rehta hai; Cancel ya account na ho to saaf line (3 bhasha); captcha tick bhasha / theme badalne par bana rehta hai. Test: https://aangan-snowy.vercel.app/login
+- ✅ Error messages: har laal box ka message phone aur web par sirf ek line me (3 bhasha); temp email par seedha "Use another email address." Test: https://aangan-snowy.vercel.app/login
 - 🔄 Registration (naya account): Step 1 role + Terms / Privacy ke 2 box, Step 2 naam, phone +91, email code, shehar;
   ek account ek role; sahmati ka record; ek phone / email sirf ek account; ek insaan ek demo (wahi phone / email / device
   dobara = Pending + Super Admin ko nishaan); Customer seedha chalu, baaki role demo ke saath; login me account na ho to
@@ -54,8 +55,8 @@ dashboard + demo / pending / block screens.
 
 ## Aapko kya karna hai
 1. https://aangan-snowy.vercel.app/register par apne email se naya account banao aur batao OK hai ya kuch badalna hai.
-2. GitHub par purani 4 branches delete karo: repo > "main" button > "View all branches" > in 4 ke saamne 🗑️:
-   `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `dependabot/docker/apps/api/node-25-alpine`,
+2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
+   `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
 
 ## Yaad rakhne wali tareekhein
