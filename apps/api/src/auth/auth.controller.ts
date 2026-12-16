@@ -1,11 +1,13 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Logger, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiExcludeEndpoint, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Equals, IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { REGISTER_ROLES, type RegisterRole } from '@aangan/validation';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import { CaptchaUnavailableError } from '../captcha/captcha.types.js';
 import { LOCALES, type Locale } from '../common/locale.js';
 import { OtpError } from '../otp/otp.errors.js';
-import { IsAanganEmail, IsOtpCode, Trim } from '../common/validators.js';
+import { CleanText, IsAanganEmail, IsCity, IsFullName, IsIndianMobile, IsOtpCode, Trim } from '../common/validators.js';
+import { keyedHash } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
@@ -16,6 +18,14 @@ import { deviceKind, deviceLabel } from './device.js';
 import { CurrentMember, SessionGuard } from './session.guard.js';
 import { AuthError } from './auth.errors.js';
 import { GOOGLE_FLOW_SECONDS, GoogleLoginError, GoogleOAuth } from './google-oauth.js';
+import {
+  openTicket,
+  REGISTRATION_TICKET_MAX,
+  REGISTRATION_TICKET_SECONDS,
+  type RegistrationTicket,
+  sealTicket,
+} from './registration-ticket.js';
+import { RegistrationService } from './registration.service.js';
 
 /** The Google login helper; null when the env has no Google keys (only possible on a developer machine). */
 export const GOOGLE_OAUTH = Symbol('GOOGLE_OAUTH');
@@ -31,6 +41,59 @@ class EmailLoginBody {
 
   @IsBoolean()
   rememberMe!: boolean;
+}
+
+const ROLE_OF: Record<RegisterRole, 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR'> = {
+  customer: 'CUSTOMER',
+  broker: 'BROKER',
+  builder: 'BUILDER',
+  developer: 'DEVELOPER',
+  vendor: 'VENDOR',
+};
+
+class RegisterBody {
+  /** One of the 5 member roles (Common p3); Super Admin / staff accounts are never made here. */
+  @IsIn(REGISTER_ROLES)
+  role!: RegisterRole;
+
+  /** Both boxes ticked (V3-2): required, never pre-ticked. */
+  @Equals(true)
+  acceptTerms!: boolean;
+
+  @Equals(true)
+  acceptPrivacy!: boolean;
+
+  /** The Terms / Privacy version shown to the person (recorded with the consent). */
+  @IsString()
+  @MaxLength(20)
+  policyVersion!: string;
+
+  @CleanText()
+  @IsFullName()
+  fullName!: string;
+
+  /** 10 digits after +91. */
+  @IsIndianMobile()
+  phone!: string;
+
+  @Trim()
+  @IsAanganEmail()
+  email!: string;
+
+  @CleanText()
+  @IsCity()
+  city!: string;
+
+  /** From POST /otp/email/verify (purpose "register"); not needed when the email came verified from login. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  emailProof?: string;
+}
+
+class RegisterPrefillResponse {
+  /** Email already verified at login (code or Google) for the next 15 minutes, or null. */
+  email!: string | null;
 }
 
 class GoogleStartBody {
@@ -119,6 +182,7 @@ export class AuthController {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly auth: AuthService,
+    private readonly registration: RegistrationService,
     private readonly loginMethod: LoginMethodService,
     private readonly sessions: SessionGuard,
     private readonly captcha: CaptchaService,
@@ -156,17 +220,24 @@ export class AuthController {
     const names = cookieNames(this.config);
     const cookies = header(req, 'cookie');
     const userAgent = header(req, 'user-agent');
-    const result = await this.auth.loginWithEmail({
-      email: body.email,
-      code: body.code,
-      rememberMe: body.rememberMe,
-      previousSessionToken: readCookie(cookies, names.session),
-      device: {
-        token: readCookie(cookies, names.device),
-        kind: deviceKind(userAgent, header(req, 'sec-ch-ua-mobile')),
-        label: deviceLabel(userAgent),
-      },
-    });
+    let result;
+    try {
+      result = await this.auth.loginWithEmail({
+        email: body.email,
+        code: body.code,
+        rememberMe: body.rememberMe,
+        previousSessionToken: readCookie(cookies, names.session),
+        device: {
+          token: readCookie(cookies, names.device),
+          kind: deviceKind(userAgent, header(req, 'sec-ch-ua-mobile')),
+          label: deviceLabel(userAgent),
+        },
+      });
+    } catch (e) {
+      // The code was right but no account uses this email: "Create account" opens Registration with it verified.
+      if (e instanceof AuthError && e.code === 'ACCOUNT_NOT_FOUND') this.giveTicket(res, { email: body.email, via: 'email' });
+      throw e;
+    }
     res.append('Set-Cookie', buildCookie(this.config, names.device, result.deviceToken, DEVICE_COOKIE_SECONDS));
     res.append('Set-Cookie', buildCookie(this.config, names.session, result.sessionToken, result.cookieMaxAge));
     return toResponse(result.member);
@@ -212,8 +283,9 @@ export class AuthController {
     // The flow cookie works once: removed whatever happens.
     res.append('Set-Cookie', buildCookie(this.config, names.googleFlow, '', 0));
     if (!this.google) return res.redirect(HttpStatus.SEE_OTHER, '/login?google=GOOGLE_FAILED');
+    let identity: { subject: string; email: string } | undefined;
     try {
-      const identity = await this.google.finish({
+      identity = await this.google.finish({
         cookie: flowCookie,
         code: queryValue(req, 'code', 2048),
         state: queryValue(req, 'state', 200),
@@ -236,6 +308,13 @@ export class AuthController {
       return res.redirect(HttpStatus.SEE_OTHER, '/app');
     } catch (e) {
       const code = e instanceof GoogleLoginError || e instanceof AuthError ? e.code : 'GOOGLE_FAILED';
+      if (code === 'ACCOUNT_NOT_FOUND' && identity) {
+        this.giveTicket(res, {
+          email: identity.email,
+          via: 'google',
+          googleSubjectHash: keyedHash(this.config.hashSecret, 'google-sub', identity.subject),
+        });
+      }
       // The reason only (never a code, token or email) so a broken setting can be found in the Render log.
       if (e instanceof GoogleLoginError && code === 'GOOGLE_FAILED') this.logger.warn(`Google login failed: ${e.message}`);
       else if (!(e instanceof GoogleLoginError || e instanceof AuthError)) {
@@ -243,6 +322,55 @@ export class AuthController {
       }
       return res.redirect(HttpStatus.SEE_OTHER, `/login?google=${code}`);
     }
+  }
+
+  /**
+   * Registration screen start: the email a login just proved without an account (15 minutes), so the screen shows it
+   * already verified (owner rule 16 Dec). Always 200; { email: null } when there is none.
+   */
+  @Get('register/prefill')
+  @ApiOkResponse({ type: RegisterPrefillResponse })
+  registerPrefill(@Req() req: HttpRequest): RegisterPrefillResponse {
+    const ticket = this.ticket(req);
+    return { email: ticket?.email ?? null };
+  }
+
+  /**
+   * Registration (V3-2, Common p3, V5-20, V5-21; Phase 1.7): role + consent + details + verified email in one request.
+   * Makes the account and logs in (session cookie). The security check ran before the email code (or the login).
+   */
+  @Post('register')
+  @HttpCode(HttpStatus.CREATED)
+  @RateLimit('login')
+  @ApiOkResponse({ type: MemberResponse })
+  async register(
+    @Body() body: RegisterBody,
+    @Req() req: HttpRequest,
+    @Res({ passthrough: true }) res: HttpResponse,
+  ): Promise<MemberResponse> {
+    const names = cookieNames(this.config);
+    const cookies = header(req, 'cookie');
+    const userAgent = header(req, 'user-agent');
+    const result = await this.registration.register({
+      role: ROLE_OF[body.role],
+      policyVersion: body.policyVersion,
+      fullName: body.fullName,
+      phone: body.phone,
+      email: body.email,
+      city: body.city,
+      emailProof: body.emailProof,
+      ticket: this.ticket(req),
+      previousSessionToken: readCookie(cookies, names.session),
+      device: {
+        token: readCookie(cookies, names.device),
+        kind: deviceKind(userAgent, header(req, 'sec-ch-ua-mobile')),
+        label: deviceLabel(userAgent),
+      },
+    });
+    res.append('Set-Cookie', buildCookie(this.config, names.registration, '', 0));
+    res.append('Set-Cookie', buildCookie(this.config, names.device, result.deviceToken, DEVICE_COOKIE_SECONDS));
+    res.append('Set-Cookie', buildCookie(this.config, names.session, result.sessionToken, result.cookieMaxAge));
+    return toResponse(result.member);
   }
 
   /** Who is logged in (401 NOT_LOGGED_IN when nobody). */
@@ -260,5 +388,15 @@ export class AuthController {
   async logout(@CurrentMember() member: AuthMember, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
     await this.auth.logout(member);
     res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).session, '', 0));
+  }
+
+  private ticket(req: HttpRequest): RegistrationTicket | null {
+    const sealed = readCookie(header(req, 'cookie'), cookieNames(this.config).registration, REGISTRATION_TICKET_MAX);
+    return openTicket(this.config.hashSecret, sealed);
+  }
+
+  private giveTicket(res: HttpResponse, ticket: RegistrationTicket): void {
+    const sealed = sealTicket(this.config.hashSecret, ticket);
+    res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).registration, sealed, REGISTRATION_TICKET_SECONDS));
   }
 }

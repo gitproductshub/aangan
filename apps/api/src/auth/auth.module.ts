@@ -9,12 +9,16 @@ import { LoginMethodService } from './login-method.service.js';
 import { AuthService } from './auth.service.js';
 import { LoginSessionSettingService } from './login-session.service.js';
 import { SessionGuard } from './session.guard.js';
+import { DemoSettingService } from './demo-setting.service.js';
+import { RegistrationService } from './registration.service.js';
 
 @Module({
   imports: [OtpModule, MessagingModule, CaptchaModule],
   controllers: [AuthController],
   providers: [
     AuthService,
+    RegistrationService,
+    DemoSettingService,
     LoginSessionSettingService,
     LoginMethodService,
     SessionGuard,
