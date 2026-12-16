@@ -15,7 +15,8 @@
     "knip": "knip",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm knip",
     "e2e:pr": "pnpm --filter @aangan/e2e e2e:pr",
-    "e2e:full": "pnpm --filter @aangan/e2e e2e:full"
+    "e2e:full": "pnpm --filter @aangan/e2e e2e:full",
+    "load:staging": "node tools/load-test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
