@@ -45,6 +45,9 @@ dashboard + demo / pending / block screens.
   ek account ek role; sahmati ka record; ek phone / email sirf ek account; ek insaan ek demo (wahi phone / email / device
   dobara = Pending + Super Admin ko nishaan); Customer seedha chalu, baaki role demo ke saath; login me account na ho to
   "Create account" se email pehle se verified (aapka test baaki). Test: https://aangan-snowy.vercel.app/register
+- 🔄 Login / Registration sudhar (aapke kehne par): console me laal line nahi, "Create account" ek hi baar, role + dono
+  tick par apne aap aage, sab sahi hote hi apne aap dashboard, email verify hote hi "account pehle se hai" + Log in
+  button, 2 minute kuch na karo to card khaali (aapka test baaki). Test: https://aangan-snowy.vercel.app/register
 - 🔄 Form ka niyam (poori app): email sahi hone tak "Send OTP" band, galat email par field ke neeche chhoti line (bada laal dabba hata), temporary email band, phone +91 ke baad sirf 10 ank (pehla 6-9); IP limit dheeli (Jio / Airtel shared IP), asli rok account / email par; load test: 5,000 request, koi galat block nahi. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
@@ -80,3 +83,4 @@ dashboard + demo / pending / block screens.
 - [Phase 1.5e: Form ka niyam (validation), shared IP rate limit, load test](testing/Testing-Guide-2026-12-16-phase-1.5e-validation.pdf)
 - [Phase 1.6: Google se login + captcha tick bana rahe](testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf)
 - [Phase 1.7: Registration (naya account)](testing/Testing-Guide-2026-12-16-phase-1.7-registration.pdf)
+- [Phase 1.7a: Login + Registration sudhar](testing/Testing-Guide-2026-12-16-phase-1.7a-login-register-fixes.pdf)
