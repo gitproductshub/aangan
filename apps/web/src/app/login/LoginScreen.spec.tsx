@@ -80,8 +80,7 @@ describe('LoginScreen', () => {
     for (const text of ['Continue with Google', 'Send OTP', 'Create account']) {
       expect(card?.textContent).toContain(text);
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
-    expect(screen.getByText('Coming soon').getAttribute('role')).toBe('status');
+    expect(screen.getByRole('link', { name: 'Create account' }).getAttribute('href')).toBe('/register');
     const remember = screen.getByRole('checkbox', { name: 'Remember me' });
     fireEvent.click(screen.getByText('Remember me', { selector: 'span' }));
     expect(remember.getAttribute('aria-checked')).toBe('false');
@@ -131,10 +130,9 @@ describe('LoginScreen', () => {
     fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
     expect((await screen.findByRole('alert')).textContent).toBe(MESSAGES.en.login.noAccount);
     expect(replace).not.toHaveBeenCalled();
-    // "Create account" next to the message: Registration comes in Phase 1.7, until then "Coming soon".
-    const nextToMessage = screen.getAllByRole('button', { name: 'Create account' })[0] as HTMLElement;
-    fireEvent.click(nextToMessage);
-    expect(screen.getByText('Coming soon').getAttribute('role')).toBe('status');
+    // "Create account" next to the message opens Registration (the email comes verified from the server's ticket).
+    const nextToMessage = screen.getAllByRole('link', { name: 'Create account' })[0] as HTMLElement;
+    expect(nextToMessage.getAttribute('href')).toBe('/register');
   });
 
   it('wrong code: message, box emptied, cursor back, Verify off until a new code; a pasted code verifies', async () => {

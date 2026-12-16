@@ -66,9 +66,9 @@ test('Email OTP login with Remember me (7 days), then Log out', { tag: '@pr' }, 
   await expect(page).toHaveURL(/\/login$/);
 });
 
-// Owner rule 16 Dec: no account is told only after a correct code (V5-24), with "Create account" (Coming soon until
-// Registration); "Resend" waits 30 s with a countdown.
-test('wrong code resets the box; no account: told only after the code, Create account = Coming soon; Resend counts down', { tag: '@pr' }, async ({ page }) => {
+// Owner rule 16 Dec: no account is told only after a correct code (V5-24), with "Create account", which opens
+// Registration with this email already verified (Phase 1.7); "Resend" waits 30 s with a countdown.
+test('wrong code resets the box; no account: told only after the code, Create account opens Registration with the email verified; Resend counts down', { tag: '@pr' }, async ({ page }) => {
   const email = `e2e-new-${randomUUID()}@example.com`;
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
@@ -84,9 +84,15 @@ test('wrong code resets the box; no account: told only after the code, Create ac
   await expect(page.getByRole('button', { name: 'Verify' })).toBeDisabled();
   await box.fill(code);
   await expect(page.getByRole('alert').filter({ hasText: 'No account' })).toHaveText('No account uses this email.');
-  await page.getByRole('button', { name: 'Create account' }).first().click();
-  await expect(page.getByText('Coming soon')).toBeVisible();
-  await expect(page).toHaveURL(/\/login$/);
+  await page.getByRole('link', { name: 'Create account' }).first().click();
+  await expect(page).toHaveURL(/\/register$/);
+  await page.getByRole('radio', { name: /Customer/ }).click();
+  await page.getByRole('checkbox', { name: 'Terms & Conditions' }).click();
+  await page.getByRole('checkbox', { name: 'Privacy Policy' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByLabel('Email')).toHaveValue(email);
+  await expect(page.getByText('Email verified')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send code' })).toHaveCount(0);
 });
 
 // Owner rule 15 Dec (CHANGES.md): on focus the whole rounded field gets the brand border; no square inside.
@@ -121,9 +127,7 @@ test('login is one card; Remember me ticks only from its 44px box', { tag: '@pr'
   await page.goto('/login');
   const card = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Welcome back' }) });
   for (const name of ['Continue with Google', 'Send OTP']) await expect(card.getByRole('button', { name })).toBeVisible();
-  // Registration comes in Phase 1.7: no dead link, "Coming soon" (owner rule 16 Dec).
-  await card.getByRole('button', { name: 'Create account' }).click();
-  await expect(card.getByRole('status').filter({ hasText: 'Coming soon' })).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Create account' })).toHaveAttribute('href', '/register');
 
   const box = page.getByRole('checkbox', { name: 'Remember me' });
   const size = await box.boundingBox();

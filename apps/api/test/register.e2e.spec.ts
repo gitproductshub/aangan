@@ -163,8 +163,13 @@ describe('Registration (e2e)', () => {
     const data = body({ email: a, emailProof: await proofFor(a) });
     await register(data).expect(201);
     const b = email();
-    const samePhone = await register(body({ phone: data.phone, email: b, emailProof: await proofFor(b) })).expect(409);
+    const proofB = await proofFor(b);
+    const samePhone = await register(body({ phone: data.phone, email: b, emailProof: proofB })).expect(409);
     expect(samePhone.body.code).toBe('PHONE_TAKEN');
+    // The proof was not used up: another number works without a new code.
+    await register(body({ email: b, emailProof: proofB })).expect(201);
+    // Without a proof of the email nobody learns that a number is taken (no account enumeration, V5-24).
+    expect((await register(body({ phone: data.phone, email: email() })).expect(400)).body.code).toBe('EMAIL_NOT_VERIFIED');
 
     const gmail = `ramesh.${randomUUID().slice(0, 8)}@gmail.com`;
     await register(body({ email: gmail, emailProof: await proofFor(gmail) })).expect(201);

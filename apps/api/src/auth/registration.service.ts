@@ -58,19 +58,22 @@ export class RegistrationService {
     // Temporary / disposable domains never get an account (V5-21); same neutral answer as Send code.
     if (isDisposableEmail(input.email)) throw new OtpError('EMAIL_DISPOSABLE', HttpStatus.BAD_REQUEST);
 
-    // 1. The email must be proven: a ticket from login (code / Google), else a fresh "register" code proof (used once).
-    const fromTicket = ticketMatches(input.ticket, input.email);
-    if (!fromTicket) {
-      const proven =
-        input.emailProof !== undefined &&
-        (await this.otp.useProof({ proof: input.emailProof, email: input.email, purpose: 'REGISTER' }));
-      if (!proven) throw new AuthError('EMAIL_NOT_VERIFIED', HttpStatus.BAD_REQUEST);
-    }
-
     const email = cleanEmail(input.email);
     const emailNormalized = normalizeEmail(email);
     const phone = `+91${input.phone}`;
     const phoneHash = keyedHash(this.config.hashSecret, 'phone', phone);
+    // 1. The email must be proven: a ticket from login (code / Google), else a fresh "register" code proof. Asked
+    //    first, so nobody can test which emails / numbers have an account without owning the email (V5-24).
+    const fromTicket = ticketMatches(input.ticket, input.email);
+    const proof = { proof: input.emailProof ?? '', email: input.email, purpose: 'REGISTER' as const };
+    if (!fromTicket && !(input.emailProof && (await this.otp.proofIsValid(proof)))) {
+      throw new AuthError('EMAIL_NOT_VERIFIED', HttpStatus.BAD_REQUEST);
+    }
+    // 2. Email or number already used: said before the one-time proof is used, so the person can fix the phone and
+    //    send again without a new code (checked again under a lock in step 3).
+    await this.database.run(SYSTEM, (db) => assertFree(db, emailNormalized, phoneHash));
+    if (!fromTicket && !(await this.otp.useProof(proof))) throw new AuthError('EMAIL_NOT_VERIFIED', HttpStatus.BAD_REQUEST);
+
     const emailHash = keyedHash(this.config.hashSecret, 'demo-email', emailNormalized);
     // The device id is made now if this browser has none, so the one-demo record knows this device (V5-21).
     const device: DeviceInfo = { ...input.device, token: input.device.token ?? randomToken() };
@@ -79,17 +82,12 @@ export class RegistrationService {
     const demoDays = DemoSettingService.daysFor(demo, input.role);
     const now = new Date();
 
-    // 2. The account, as the trusted registration flow (row-level security: system).
+    // 3. The account, as the trusted registration flow (row-level security: system).
     const user = await this.database.run(SYSTEM, async (db) => {
       // Two registrations with the same email or phone run one after the other, so the checks below cannot be raced.
       await lock(db, `register-email:${emailNormalized}`);
       await lock(db, `register-phone:${phoneHash}`);
-      if (await db.user.findUnique({ where: { emailNormalized }, select: { id: true } })) {
-        throw new AuthError('EMAIL_TAKEN', HttpStatus.CONFLICT);
-      }
-      if (await db.user.findUnique({ where: { phoneHash }, select: { id: true } })) {
-        throw new AuthError('PHONE_TAKEN', HttpStatus.CONFLICT);
-      }
+      await assertFree(db, emailNormalized, phoneHash);
 
       // Google id from the login ticket: linked only if no account has it yet (else that account logs in with Google).
       const googleSubjectHash = fromTicket ? input.ticket?.googleSubjectHash : undefined;
@@ -157,13 +155,22 @@ export class RegistrationService {
       return created;
     });
 
-    // 3. Logged in straight away (V3-2: dashboard after registration). No "Remember me" box on registration:
+    // 4. Logged in straight away (V3-2: dashboard after registration). No "Remember me" box on registration:
     //    the session ends with the browser (owner rule 15 Dec, V5 point 26).
     return this.auth.startSession(user, 'register', {
       rememberMe: false,
       device,
       previousSessionToken: input.previousSessionToken,
     });
+  }
+}
+
+async function assertFree(db: Db, emailNormalized: string, phoneHash: string): Promise<void> {
+  if (await db.user.findUnique({ where: { emailNormalized }, select: { id: true } })) {
+    throw new AuthError('EMAIL_TAKEN', HttpStatus.CONFLICT);
+  }
+  if (await db.user.findUnique({ where: { phoneHash }, select: { id: true } })) {
+    throw new AuthError('PHONE_TAKEN', HttpStatus.CONFLICT);
   }
 }
 

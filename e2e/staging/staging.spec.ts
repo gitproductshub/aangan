@@ -108,8 +108,7 @@ test('login: every button works; security check box shows', async ({ page, baseU
   await email.fill('ramesh@gmail.com');
   await expect(card.locator('#email-hint')).toHaveCount(0);
   await email.fill('');
-  await card.getByRole('button', { name: 'Create account' }).click();
-  await expect(card.getByText('Coming soon')).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Create account' })).toHaveAttribute('href', '/register');
   const remember = page.getByRole('checkbox', { name: 'Remember me' });
   await page.getByText('Remember me', { exact: true }).click();
   await expect(remember).toHaveAttribute('aria-checked', 'false');

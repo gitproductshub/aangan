@@ -134,19 +134,25 @@ export class OtpService {
    * false for anything else (unknown, expired, already used, other email, other purpose).
    */
   async useProof(input: { proof: string; email: string; purpose: OtpPurpose }): Promise<boolean> {
+    return this.proofCheck(input, true);
+  }
+
+  /** Same check as useProof, without using the proof up (registration asks first, uses it at the end). */
+  async proofIsValid(input: { proof: string; email: string; purpose: OtpPurpose }): Promise<boolean> {
+    return this.proofCheck(input, false);
+  }
+
+  private async proofCheck(input: { proof: string; email: string; purpose: OtpPurpose }, use: boolean): Promise<boolean> {
     const now = new Date();
-    const used = await this.database.run(SYSTEM, (db) =>
-      db.otpChallenge.updateMany({
-        where: {
-          proofHash: this.proofHash(input.proof),
-          targetHash: this.target(input.email),
-          purpose: input.purpose,
-          proofUsedAt: null,
-          proofExpiresAt: { gt: now },
-        },
-        data: { proofUsedAt: now },
-      }),
-    );
+    const where = {
+      proofHash: this.proofHash(input.proof),
+      targetHash: this.target(input.email),
+      purpose: input.purpose,
+      proofUsedAt: null,
+      proofExpiresAt: { gt: now },
+    };
+    if (!use) return (await this.database.run(SYSTEM, (db) => db.otpChallenge.count({ where }))) === 1;
+    const used = await this.database.run(SYSTEM, (db) => db.otpChallenge.updateMany({ where, data: { proofUsedAt: now } }));
     return used.count === 1;
   }
 

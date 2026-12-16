@@ -8,15 +8,20 @@ import styles from './PolicyDialog.module.css';
 
 const DOC = 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6';
 
-/** Terms & Conditions / Privacy Policy reader (locked dialog). Escape or "Close" closes it. */
+/**
+ * Terms & Conditions / Privacy Policy reader (locked dialog). Escape or "Close" closes it. Opened from registration it
+ * also has the locked "I agree" button, which ticks that box (`onAgree`).
+ */
 export function PolicyDialog({
   title,
   sections,
   onClose,
+  onAgree,
 }: {
   title: string;
   sections: readonly PolicySection[];
   onClose: () => void;
+  onAgree?: () => void;
 }) {
   const { messages } = usePreferences();
   const t = messages.login;
@@ -67,6 +72,11 @@ export function PolicyDialog({
           <button type="button" className={styles.close} onClick={onClose}>
             {t.pClose}
           </button>
+          {onAgree ? (
+            <button type="button" className={styles.agree} onClick={onAgree}>
+              {messages.register.pAgree}
+            </button>
+          ) : null}
         </div>
       </section>
     </div>
