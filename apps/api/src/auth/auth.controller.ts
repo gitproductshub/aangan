@@ -1,6 +1,10 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { IsBoolean } from 'class-validator';
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Logger, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { ApiExcludeEndpoint, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { CaptchaService } from '../captcha/captcha.service.js';
+import { CaptchaUnavailableError } from '../captcha/captcha.types.js';
+import { LOCALES, type Locale } from '../common/locale.js';
+import { OtpError } from '../otp/otp.errors.js';
 import { IsAanganEmail, IsOtpCode, Trim } from '../common/validators.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
@@ -10,6 +14,11 @@ import { type LoginMethod, LoginMethodService } from './login-method.service.js'
 import { buildCookie, cookieNames, DEVICE_COOKIE_SECONDS, readCookie } from './cookies.js';
 import { deviceKind, deviceLabel } from './device.js';
 import { CurrentMember, SessionGuard } from './session.guard.js';
+import { AuthError } from './auth.errors.js';
+import { GOOGLE_FLOW_SECONDS, GoogleLoginError, GoogleOAuth } from './google-oauth.js';
+
+/** The Google login helper; null when the env has no Google keys (only possible on a developer machine). */
+export const GOOGLE_OAUTH = Symbol('GOOGLE_OAUTH');
 
 class EmailLoginBody {
   @Trim()
@@ -22,6 +31,27 @@ class EmailLoginBody {
 
   @IsBoolean()
   rememberMe!: boolean;
+}
+
+class GoogleStartBody {
+  /** Token from the captcha widget (empty when Super Admin has switched captcha off). Login needs it (V5-25). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(4096)
+  captchaToken?: string;
+
+  @IsBoolean()
+  rememberMe!: boolean;
+
+  /** Language of Google's own screen. */
+  @IsOptional()
+  @IsIn(LOCALES)
+  locale?: Locale;
+}
+
+class GoogleStartResponse {
+  /** Google's account chooser: the browser opens it. */
+  url!: string;
 }
 
 class LoginOptionsResponse {
@@ -48,14 +78,27 @@ class MemberResponse {
 
 interface HttpRequest {
   headers: Record<string, string | string[] | undefined>;
+  query?: Record<string, unknown>;
 }
 interface HttpResponse {
   append(name: string, value: string): void;
+}
+interface RedirectResponse extends HttpResponse {
+  redirect(status: number, url: string): void;
 }
 
 function header(req: HttpRequest, name: string): string | undefined {
   const value = req.headers[name];
   return typeof value === 'string' ? value : undefined;
+}
+
+/**
+ * One query value of Google's redirect, or undefined. Read by hand (no DTO): Google adds its own extra values
+ * (scope, authuser, prompt, ...) that the strict body rules would refuse, and a browser must never land on raw JSON.
+ */
+function queryValue(req: HttpRequest, name: string, max: number): string | undefined {
+  const value = req.query?.[name];
+  return typeof value === 'string' && value.length > 0 && value.length <= max ? value : undefined;
 }
 
 function toResponse(member: AuthMember): MemberResponse {
@@ -71,11 +114,15 @@ function toResponse(member: AuthMember): MemberResponse {
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger('GoogleLogin');
+
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly auth: AuthService,
     private readonly loginMethod: LoginMethodService,
     private readonly sessions: SessionGuard,
+    private readonly captcha: CaptchaService,
+    @Inject(GOOGLE_OAUTH) private readonly google: GoogleOAuth | null,
   ) {}
 
   /**
@@ -123,6 +170,79 @@ export class AuthController {
     res.append('Set-Cookie', buildCookie(this.config, names.device, result.deviceToken, DEVICE_COOKIE_SECONDS));
     res.append('Set-Cookie', buildCookie(this.config, names.session, result.sessionToken, result.cookieMaxAge));
     return toResponse(result.member);
+  }
+
+  /**
+   * Google login, step 1 (V3-2, V4-10; Phase 1.6). After the security check (login needs it, V5-25) the server makes
+   * a 10-minute flow cookie and answers with Google's address; the browser opens it.
+   */
+  @Post('google/start')
+  @HttpCode(HttpStatus.OK)
+  @RateLimit('login')
+  @ApiOkResponse({ type: GoogleStartResponse })
+  async googleStart(@Body() body: GoogleStartBody, @Res({ passthrough: true }) res: HttpResponse): Promise<GoogleStartResponse> {
+    if (!this.google) throw new OtpError('SERVICE_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE);
+    // "Login method" = phone only (V5-27): the login screen hides Google; a direct call is refused too.
+    if (!(await this.loginMethod.options()).email) throw new AuthError('LOGIN_METHOD_OFF', HttpStatus.FORBIDDEN);
+    let human: boolean;
+    let reasons: string[];
+    try {
+      ({ human, reasons } = await this.captcha.verify(body.captchaToken));
+    } catch (e) {
+      if (e instanceof CaptchaUnavailableError) throw new OtpError('SERVICE_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE);
+      throw e;
+    }
+    if (!human) throw new OtpError('CAPTCHA_FAILED', HttpStatus.BAD_REQUEST, { reasons });
+    const flow = this.google.start(body.rememberMe, body.locale ?? 'en');
+    res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).googleFlow, flow.cookie, GOOGLE_FLOW_SECONDS));
+    return { url: flow.url };
+  }
+
+  /**
+   * Google login, step 2: Google sends the browser back here (the "Authorized redirect URI"). Logged in = to /app;
+   * anything else = back to /login?google=<CODE>, and the login screen says what happened in the member's language.
+   */
+  @Get('google/callback')
+  @RateLimit('login')
+  @ApiExcludeEndpoint()
+  async googleCallback(@Req() req: HttpRequest, @Res() res: RedirectResponse): Promise<void> {
+    const names = cookieNames(this.config);
+    const cookies = header(req, 'cookie');
+    const flowCookie = readCookie(cookies, names.googleFlow);
+    // The flow cookie works once: removed whatever happens.
+    res.append('Set-Cookie', buildCookie(this.config, names.googleFlow, '', 0));
+    if (!this.google) return res.redirect(HttpStatus.SEE_OTHER, '/login?google=GOOGLE_FAILED');
+    try {
+      const identity = await this.google.finish({
+        cookie: flowCookie,
+        code: queryValue(req, 'code', 2048),
+        state: queryValue(req, 'state', 200),
+        error: queryValue(req, 'error', 200),
+      });
+      const userAgent = header(req, 'user-agent');
+      const result = await this.auth.loginWithGoogle({
+        subject: identity.subject,
+        email: identity.email,
+        rememberMe: this.google.rememberMe(flowCookie) ?? false,
+        previousSessionToken: readCookie(cookies, names.session),
+        device: {
+          token: readCookie(cookies, names.device),
+          kind: deviceKind(userAgent, header(req, 'sec-ch-ua-mobile')),
+          label: deviceLabel(userAgent),
+        },
+      });
+      res.append('Set-Cookie', buildCookie(this.config, names.device, result.deviceToken, DEVICE_COOKIE_SECONDS));
+      res.append('Set-Cookie', buildCookie(this.config, names.session, result.sessionToken, result.cookieMaxAge));
+      return res.redirect(HttpStatus.SEE_OTHER, '/app');
+    } catch (e) {
+      const code = e instanceof GoogleLoginError || e instanceof AuthError ? e.code : 'GOOGLE_FAILED';
+      // The reason only (never a code, token or email) so a broken setting can be found in the Render log.
+      if (e instanceof GoogleLoginError && code === 'GOOGLE_FAILED') this.logger.warn(`Google login failed: ${e.message}`);
+      else if (!(e instanceof GoogleLoginError || e instanceof AuthError)) {
+        this.logger.error(`Google login error: ${e instanceof Error ? e.name : 'unknown'}`);
+      }
+      return res.redirect(HttpStatus.SEE_OTHER, `/login?google=${code}`);
+    }
   }
 
   /** Who is logged in (401 NOT_LOGGED_IN when nobody). */

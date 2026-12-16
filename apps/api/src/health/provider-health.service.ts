@@ -1,4 +1,6 @@
-import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { GOOGLE_OAUTH } from '../auth/auth.controller.js';
+import type { GoogleOAuth } from '../auth/google-oauth.js';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import type { KeyCheck } from '../common/key-check.js';
 import { MessagingService } from '../messaging/messaging.service.js';
@@ -9,23 +11,26 @@ export type ProviderState = 'ok' | 'fail' | 'off' | 'pending';
 export interface ProviderHealth {
   captcha: ProviderState;
   email: ProviderState;
+  /** Google login keys (Phase 1.6). */
+  google: ProviderState;
 }
 
 const HOUR = 60 * 60 * 1000;
 
 /**
- * Owner rule (16 Dec): every hour the server checks the active captcha and email provider with our keys (the same
+ * Owner rule (16 Dec): every hour the server checks the active captcha and email provider (and Google login) with our keys (the same
  * check as at start). A failure is an alert for Super Admin: in the log now, a real notification in Part 10.
  */
 @Injectable()
 export class ProviderHealthService implements OnModuleDestroy {
   private readonly logger = new Logger('ProviderHealth');
-  private last: ProviderHealth = { captcha: 'pending', email: 'pending' };
+  private last: ProviderHealth = { captcha: 'pending', email: 'pending', google: 'pending' };
   private timer: NodeJS.Timeout | undefined;
 
   constructor(
     private readonly captcha: CaptchaService,
     private readonly messaging: MessagingService,
+    @Inject(GOOGLE_OAUTH) private readonly google: GoogleOAuth | null,
   ) {}
 
   /** Last result, for GET /health/ready (never asks the providers itself, so the health check stays fast). */
@@ -45,8 +50,12 @@ export class ProviderHealthService implements OnModuleDestroy {
   }
 
   async check(): Promise<ProviderHealth> {
-    const [captcha, email] = await Promise.all([this.checkCaptcha(), this.checkEmail()]);
-    this.last = { captcha, email };
+    const [captcha, email, google] = await Promise.all([
+      this.checkCaptcha(),
+      this.checkEmail(),
+      this.google ? toState(this.google.checkKeys()) : Promise.resolve<ProviderState>('off'),
+    ]);
+    this.last = { captcha, email, google };
     for (const [name, state] of Object.entries(this.last)) {
       if (state === 'fail') this.logger.error(`SUPER ADMIN ALERT: ${name} provider check failed (key refused or not reachable)`);
     }

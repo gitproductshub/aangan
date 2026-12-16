@@ -13,6 +13,14 @@ export function loginErrorText(m: Messages, result: Extract<ApiResult<unknown>, 
       return m.login.twoFactor;
     case 'LOGIN_METHOD_OFF':
       return m.login.methodOff;
+    case 'GOOGLE_CANCELLED':
+      return m.login.googleCancelled;
+    case 'GOOGLE_FAILED':
+      return m.login.googleFailed;
+    case 'GOOGLE_EMAIL_NOT_VERIFIED':
+      return m.login.googleNotVerified;
+    case 'GOOGLE_ACCOUNT_MISMATCH':
+      return m.login.googleMismatch;
     default:
       return otpErrorText(m.otp, result);
   }

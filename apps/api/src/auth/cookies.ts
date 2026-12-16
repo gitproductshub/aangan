@@ -8,11 +8,13 @@ import type { AppConfig } from '../config.js';
 export interface CookieNames {
   session: string;
   device: string;
+  /** One Google login flow, 10 minutes (Phase 1.6). */
+  googleFlow: string;
 }
 
 export function cookieNames(config: AppConfig): CookieNames {
   const prefix = config.environment === 'development' ? '' : '__Host-';
-  return { session: `${prefix}aangan_sid`, device: `${prefix}aangan_did` };
+  return { session: `${prefix}aangan_sid`, device: `${prefix}aangan_did`, googleFlow: `${prefix}aangan_gflow` };
 }
 
 /** Reads one cookie from the Cookie header (no library needed for this). */

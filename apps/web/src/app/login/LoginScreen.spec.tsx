@@ -38,6 +38,10 @@ describe('loginErrorText', () => {
     expect(loginErrorText(en, fail('ACCOUNT_CLOSED'))).toBe(en.login.closed);
     expect(loginErrorText(en, fail('TWO_FACTOR_REQUIRED'))).toBe(en.login.twoFactor);
     expect(loginErrorText(en, fail('LOGIN_METHOD_OFF'))).toBe(en.login.methodOff);
+    expect(loginErrorText(en, fail('GOOGLE_CANCELLED'))).toBe(en.login.googleCancelled);
+    expect(loginErrorText(en, fail('GOOGLE_FAILED'))).toBe(en.login.googleFailed);
+    expect(loginErrorText(en, fail('GOOGLE_EMAIL_NOT_VERIFIED'))).toBe(en.login.googleNotVerified);
+    expect(loginErrorText(en, fail('GOOGLE_ACCOUNT_MISMATCH'))).toBe(en.login.googleMismatch);
     expect(loginErrorText(MESSAGES.hi, { ok: false, status: 400, error: { code: 'OTP_WRONG', attemptsLeft: 2 } })).toContain('2');
   });
 
@@ -190,6 +194,31 @@ describe('LoginScreen', () => {
     expect(send.disabled).toBe(false);
     expect(screen.queryByText(MESSAGES.en.otp.emailInvalid)).toBeNull();
     expect((input as HTMLInputElement).maxLength).toBe(254);
+  });
+
+  it('Continue with Google (Phase 1.6): security check + Remember me + language go to the server, then Google opens', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, href: 'http://localhost/login', assign });
+    server(() => json({ url: 'https://accounts.google.com/o/oauth2/v2/auth?x=1' }));
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />, { locale: 'gu' });
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: MESSAGES.gu.login.google }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('https://accounts.google.com/o/oauth2/v2/auth?x=1'));
+    expect(calls.find((c) => c.url.endsWith('/auth/google/start'))?.body).toEqual({ captchaToken: '', rememberMe: true, locale: 'gu' });
+    vi.unstubAllGlobals();
+  });
+
+  it('back from Google without login: the reason is shown once and removed from the address', async () => {
+    window.history.replaceState(null, '', '/login?google=GOOGLE_CANCELLED');
+    server(() => json({}));
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    expect((await screen.findByRole('alert')).textContent).toBe(MESSAGES.en.login.googleCancelled);
+    expect(window.location.search).toBe('');
+    cleanup();
+    window.history.replaceState(null, '', '/login?google=ACCOUNT_NOT_FOUND');
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    expect(await screen.findByText(MESSAGES.en.login.noAccount)).toBeTruthy();
+    window.history.replaceState(null, '', '/login');
   });
 
   it('opens and closes the Terms and Privacy text (locked dialog)', () => {

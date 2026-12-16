@@ -50,6 +50,11 @@ function loadScript(src: string): Promise<void> {
  * off), null = not solved yet / expired. Change `resetKey` to ask for a fresh check (a token works only once).
  * The box is always visible (owner rule 15 Dec). An expired token resets the box by itself; when the check fails or
  * does not load, a "Check again" button starts a new check (V5-28 small fix).
+ *
+ * Language / theme switch (V5-28 small fix, 16 Dec): a provider's box cannot change its look after it is drawn. Before
+ * the check is solved the box is drawn again in the new look (nothing is lost). Once solved, the box and its token are
+ * kept (Cloudflare: a token stays valid for 5 minutes, used once), so the member never ticks twice; the box takes the
+ * new look at its next fresh check (after the token is used or expires).
  */
 export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | null) => void; resetKey?: number }) {
   const { locale, shownTheme, messages } = usePreferences();
@@ -58,10 +63,29 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
   report.current = onToken;
   const [state, setState] = useState<'loading' | 'ready' | 'failed' | 'error'>('loading');
   const [retry, setRetry] = useState(0);
+  // Look of the next box drawn; read when drawing, so a language / theme switch alone never throws away a solved check.
+  const look = useRef({ locale, shownTheme });
+  look.current = { locale, shownTheme };
+  const solved = useRef(false);
+  const staleLook = useRef(false);
+  const [redraw, setRedraw] = useState(0);
+  const firstLook = useRef(true);
+
+  useEffect(() => {
+    if (firstLook.current) {
+      firstLook.current = false;
+      return;
+    }
+    if (solved.current) staleLook.current = true;
+    else setRedraw((n) => n + 1);
+  }, [locale, shownTheme]);
 
   useEffect(() => {
     let cancelled = false;
     let widget: { api: WidgetApi; id: string | number } | null = null;
+    const { locale: lang, shownTheme: theme } = look.current;
+    solved.current = false;
+    staleLook.current = false;
     report.current(null);
     setState('loading');
 
@@ -74,20 +98,24 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
         setState('ready');
         return report.current('');
       }
-      await loadScript(SCRIPTS[provider](locale));
+      await loadScript(SCRIPTS[provider](lang));
       const options = {
         sitekey: siteKey,
-        theme: shownTheme,
+        theme,
         callback: (token: string) => {
+          solved.current = true;
           setState('ready');
           report.current(token);
         },
-        // Token too old: start a fresh check in the same box.
+        // Token too old: start a fresh check (in the new look if the language / theme changed meanwhile).
         'expired-callback': () => {
+          solved.current = false;
           report.current(null);
-          if (widget) widget.api.reset(widget.id);
+          if (staleLook.current) setRedraw((n) => n + 1);
+          else if (widget) widget.api.reset(widget.id);
         },
         'error-callback': () => {
+          solved.current = false;
           report.current(null);
           setState('failed');
         },
@@ -112,7 +140,7 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
       }
       if (box.current) box.current.innerHTML = '';
     };
-  }, [locale, shownTheme, resetKey, retry]);
+  }, [resetKey, retry, redraw]);
 
   const line = { margin: 0, fontSize: 'var(--text-12-5)' } as const;
   return (

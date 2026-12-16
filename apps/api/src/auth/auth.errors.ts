@@ -8,7 +8,9 @@ export type AuthErrorCode =
   | 'TWO_FACTOR_REQUIRED'
   | 'OTP_EXPIRED'
   /** Super Admin has switched login to phone only (V5-27); members log in with the phone. */
-  | 'LOGIN_METHOD_OFF';
+  | 'LOGIN_METHOD_OFF'
+  /** This email's account is linked to a different Google account: log in with the email code. */
+  | 'GOOGLE_ACCOUNT_MISMATCH';
 
 export class AuthError extends HttpException {
   constructor(

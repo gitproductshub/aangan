@@ -37,8 +37,27 @@ export interface DeviceInfo {
 
 const SYSTEM = (reason: string): DbActor => ({ kind: 'system', reason });
 
+const LOGIN_USER = {
+  id: true,
+  role: true,
+  status: true,
+  fullName: true,
+  emailVerifiedAt: true,
+  twoFactorEnabledAt: true,
+  googleSubjectHash: true,
+} as const;
+interface LoginUser {
+  id: string;
+  role: AccountRole;
+  status: AccountStatus;
+  fullName: string;
+  emailVerifiedAt: Date | null;
+  twoFactorEnabledAt: Date | null;
+  googleSubjectHash: string | null;
+}
+
 /**
- * Login with Email OTP (V3-2, V4-10) and the login session (owner rule 15 Dec, V5 point 26).
+ * Login with Email OTP or Google (V3-2, V4-10) and the login session (owner rule 15 Dec, V5 point 26).
  * No passwords. Only keyed hashes of the session and device tokens are stored; the tokens live in httpOnly cookies.
  */
 @Injectable()
@@ -67,12 +86,44 @@ export class AuthService {
 
     // 2. The account. Asked only after the email is proven, so nobody can test which emails have an account.
     const user = await this.database.run(SYSTEM('login lookup'), (db) =>
-      db.user.findUnique({
-        where: { emailNormalized: normalizeEmail(input.email) },
-        select: { id: true, role: true, status: true, fullName: true, emailVerifiedAt: true, twoFactorEnabledAt: true },
-      }),
+      db.user.findUnique({ where: { emailNormalized: normalizeEmail(input.email) }, select: LOGIN_USER }),
     );
     if (!user) throw new AuthError('ACCOUNT_NOT_FOUND', HttpStatus.NOT_FOUND);
+    return this.startSession(user, 'email_otp', input);
+  }
+
+  /**
+   * Login with Google (V3-2, V4-10; Phase 1.6). The Google answer was already checked (GoogleOAuthService): a verified
+   * email and Google's stable account id ("sub"). The account is found by that id first (a member whose Gmail address
+   * changed still gets in), else by the email; the first Google login links the id to the account.
+   */
+  async loginWithGoogle(input: {
+    subject: string;
+    email: string;
+    rememberMe: boolean;
+    device: DeviceInfo;
+    previousSessionToken: string | undefined;
+  }): Promise<LoginResult> {
+    const subjectHash = keyedHash(this.config.hashSecret, 'google-sub', input.subject);
+    const user = await this.database.run(SYSTEM('google login lookup'), async (db) => {
+      const bySubject = await db.user.findUnique({ where: { googleSubjectHash: subjectHash }, select: LOGIN_USER });
+      return bySubject ?? db.user.findUnique({ where: { emailNormalized: normalizeEmail(input.email) }, select: LOGIN_USER });
+    });
+    if (!user) throw new AuthError('ACCOUNT_NOT_FOUND', HttpStatus.NOT_FOUND);
+    // The email's account is already linked to ANOTHER Google account (e.g. that Google account was deleted and made
+    // again): never switch it silently; the member logs in with the email code.
+    if (user.googleSubjectHash && user.googleSubjectHash !== subjectHash) {
+      throw new AuthError('GOOGLE_ACCOUNT_MISMATCH', HttpStatus.FORBIDDEN);
+    }
+    return this.startSession(user, 'google', { ...input, linkGoogle: user.googleSubjectHash ? undefined : subjectHash });
+  }
+
+  /** Account checks, then device + session (same rules for every login way). */
+  private async startSession(
+    user: LoginUser,
+    method: 'email_otp' | 'google',
+    input: { rememberMe: boolean; device: DeviceInfo; previousSessionToken: string | undefined; linkGoogle?: string },
+  ): Promise<LoginResult> {
     if (user.status === 'CLOSED') throw new AuthError('ACCOUNT_CLOSED', HttpStatus.FORBIDDEN);
     // "Login method" = phone only (V5-27): members use the phone; Super Admin and staff can always log in.
     const staff = user.role === 'SUPER_ADMIN' || user.role === 'STAFF';
@@ -123,8 +174,16 @@ export class AuthService {
         },
         select: { id: true },
       });
-      // The member just proved this email with a code.
-      if (!user.emailVerifiedAt) await db.user.update({ where: { id: user.id }, data: { emailVerifiedAt: now } });
+      // The member just proved this email (code, or Google's verified email); the first Google login links the id.
+      if (!user.emailVerifiedAt || input.linkGoogle) {
+        await db.user.update({
+          where: { id: user.id },
+          data: {
+            ...(user.emailVerifiedAt ? {} : { emailVerifiedAt: now }),
+            ...(input.linkGoogle ? { googleSubjectHash: input.linkGoogle } : {}),
+          },
+        });
+      }
       // createMany: no RETURNING, so a member may add an audit row it is not allowed to read back.
       await db.auditLog.createMany({
         data: {
@@ -133,7 +192,7 @@ export class AuthService {
           action: 'auth.login',
           entityType: 'session',
           entityId: session.id,
-          details: { method: 'email_otp', sessionKind: kind, deviceKind: device.kind },
+          details: { method, sessionKind: kind, deviceKind: device.kind, ...(input.linkGoogle ? { googleLinked: true } : {}) },
         },
       });
       return session.id;
