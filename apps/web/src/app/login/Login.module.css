@@ -374,6 +374,12 @@
   font-weight: var(--weight-bold);
   color: var(--primary);
 }
+.noAccount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
 .rule {
   height: 1px;
   background: var(--glassLine);

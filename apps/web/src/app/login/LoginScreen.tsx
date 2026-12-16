@@ -11,6 +11,7 @@ import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { PolicyDialog } from '../../components/PolicyDialog';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
+import { fill } from '../../i18n/config';
 import type { PolicyTexts } from '../../i18n/policy';
 import { api } from '../../lib/api';
 import { loginErrorText } from '../../lib/login-errors';
@@ -56,6 +57,16 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   // Super Admin "Login method" (V5-27): Google + email show unless login is phone only.
   const [emailLogin, setEmailLogin] = useState(true);
   const [registerSoon, setRegisterSoon] = useState(false);
+  // Correct code but no account with this email (told only after the code: no account enumeration, V5-24).
+  const [noAccount, setNoAccount] = useState(false);
+  const [noAccountSoon, setNoAccountSoon] = useState(false);
+  // "Resend" waits as long as the server says (30 s between codes); counts down every second.
+  const [resendIn, setResendIn] = useState(0);
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const id = setTimeout(() => setResendIn((s) => s - 1), 1000);
+    return () => clearTimeout(id);
+  }, [resendIn]);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,16 +83,21 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
       const to = email.trim();
       setBusy(true);
       setError(null);
-      const res = await api('/otp/email/send', {
+      const res = await api<{ resendAfterSeconds: number }>('/otp/email/send', {
         method: 'POST',
         body: { email: to, purpose: 'login', locale, captchaToken },
       });
       setBusy(false);
       setToken(null);
       setCaptchaKey((k) => k + 1); // a token works only once: every try gets a fresh check
-      if (!res.ok) return setError(loginErrorText(messages, res));
+      if (!res.ok) {
+        if (res.error.code === 'OTP_TOO_SOON') setResendIn(res.error.retryAfterSeconds ?? 30);
+        return setError(loginErrorText(messages, res));
+      }
       setSentTo(to);
       setCode('');
+      setNoAccount(false);
+      setResendIn(res.data.resendAfterSeconds);
     },
     [email, locale, messages],
   );
@@ -113,6 +129,9 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
     });
     if (!res.ok) {
       setBusy(false);
+      if (res.error.code === 'ACCOUNT_NOT_FOUND') return setNoAccount(true);
+      // Expired code: empty the box, "Resend" is the next step.
+      if (res.error.code === 'OTP_EXPIRED') setCode('');
       return setError(loginErrorText(messages, res));
     }
     router.replace('/app');
@@ -193,6 +212,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                   onChange={(e) => {
                     setEmail(e.target.value);
                     setError(null);
+                    setNoAccount(false);
                     if (sentTo) setSentTo(null);
                   }}
                 />
@@ -216,6 +236,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                       onChange={(e) => {
                         setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
                         setError(null);
+                        setNoAccount(false);
                       }}
                     />
                     <button
@@ -235,6 +256,22 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
               <p role="alert" className={styles.error}>
                 {error}
               </p>
+            ) : null}
+            {noAccount ? (
+              <div className={styles.noAccount}>
+                <p role="alert" className={styles.error}>
+                  {t.noAccount}
+                </p>
+                {/* Opens Registration with this verified email in Phase 1.7; until then "Coming soon" (owner rule 16 Dec). */}
+                <button type="button" className={styles.register} onClick={() => setNoAccountSoon(true)}>
+                  {t.register}
+                </button>
+                {noAccountSoon ? (
+                  <p role="status" className={styles.soon}>
+                    {messages.common.comingSoon}
+                  </p>
+                ) : null}
+              </div>
             ) : null}
             <div className={styles.remember}>
               {/* Only the box ticks (owner rule 15 Dec); its tap area is 44px. */}
@@ -256,11 +293,11 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             <button
               type={sentTo ? 'button' : 'submit'}
               className={styles.send}
-              disabled={sending}
+              disabled={sending || (sentTo !== null && resendIn > 0)}
               aria-busy={sending}
               onClick={sentTo ? onSend : undefined}
             >
-              {sentTo ? messages.otp.resend : t.sendOtp}
+              {sentTo ? (resendIn > 0 ? fill(messages.otp.resendIn, { s: resendIn }) : messages.otp.resend) : t.sendOtp}
             </button>
             <div className={styles.rule} />
             <div className={styles.newPanel}>
