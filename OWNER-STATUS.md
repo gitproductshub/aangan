@@ -10,7 +10,7 @@ Aakhri update: 16 December 2026
 
 | # | Part | % | Status |
 |---|------|---|--------|
-| 1 | Base: login, design, bhasha | 34% | 🔄 chal raha |
+| 1 | Base: login, design, bhasha | 38% | 🔄 chal raha |
 | 2 | Super Admin (shuru ka) | 0% | ⏳ baaki |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
@@ -24,7 +24,7 @@ Aakhri update: 16 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Google se login test website par chalu hai (aapka test baaki). Captcha ek baar tick ho jaaye to bhasha ya Light / Dark
+Google se login ho gaya (aapne test karke OK kiya). Captcha ek baar tick ho jaaye to bhasha ya Light / Dark
 badalne par dobara tick nahi karna padta. Agla kaam: Registration (naya account banana).
 
 ## Kya ban chuka hai
@@ -39,7 +39,7 @@ badalne par dobara tick nahi karna padta. Agla kaam: Registration (naya account 
 
 - 🔄 Login ke chhote sudhar: 6 ank daalte hi apne aap verify, galat code par box khaali + cursor wapas, Resend par 30 second timer, "is email se account nahi" sirf sahi code ke baad + "Create account" (abhi Jald aa raha hai), 360px phone par chhota captcha box. Test: https://aangan-snowy.vercel.app/login
 - 🔄 Rate limit: har IP aur har account ki had, login / OTP par sakht; had paar = "Too many tries, N second ruko" (3 bhasha); zyada koshish par Super Admin alert (abhi log mein); har ghante captcha / email ki jaanch. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
-- 🔄 Google se login: "Continue with Google" -> account chuno -> seedha andar; Remember me yaad rehta hai; Cancel ya account na ho to saaf line (3 bhasha); captcha tick bhasha / theme badalne par bana rehta hai (aapka test baaki). Test: https://aangan-snowy.vercel.app/login
+- ✅ Google se login: "Continue with Google" -> account chuno -> seedha andar; Remember me yaad rehta hai; Cancel ya account na ho to saaf line (3 bhasha); captcha tick bhasha / theme badalne par bana rehta hai. Test: https://aangan-snowy.vercel.app/login
 - 🔄 Form ka niyam (poori app): email sahi hone tak "Send OTP" band, galat email par field ke neeche chhoti line (bada laal dabba hata), temporary email band, phone +91 ke baad sirf 10 ank (pehla 6-9); IP limit dheeli (Jio / Airtel shared IP), asli rok account / email par; load test: 5,000 request, koi galat block nahi. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
@@ -50,7 +50,7 @@ badalne par dobara tick nahi karna padta. Agla kaam: Registration (naya account 
 5. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Jab samay mile, Google login test karo (link: https://aangan-snowy.vercel.app/login , steps Testing PDF 1.6 me). Galti ho to batao.
+1. Nayi chat kholo aur Phase 1.7 (Registration) shuru karwao.
 2. GitHub par purani 4 branches delete karo: repo > "main" button > "View all branches" > in 4 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.

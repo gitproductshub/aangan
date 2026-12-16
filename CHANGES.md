@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-16 | 1.6 (owner OK) | Owner tested Google login, cancel, no-account message and captcha kept on language / theme switch on staging and said OK; PROGRESS Part 1 line 15 done (Part 1 38%, Overall 3%) | see git log
+
 2026-12-16 | 1.6 (staging) | Merged (#28), Render e1d9bf9 Live with google: ok, Vercel Live, staging browser check 20 / 20, Testing PDF 1.6, PROGRESS + OWNER-STATUS | see git log
 
 2026-12-16 | 1.6 | Google login (real, own server, OpenID Connect code flow + PKCE + state + nonce): "Continue with Google" on the locked login screen (captcha first, Remember me kept through Google, Google screen in the page language), callback on the website address -> /app or back to /login with the reason (en / hi / gu); account by Google id (keyed hash, new column users.google_subject_hash) or normalised email, first login links it; GOOGLE_CLIENT_ID / _SECRET / _REDIRECT_URI required on staging / live, startup + hourly key check. Small fix (owner): a solved captcha is kept when language or theme changes (no second tick). API, unit and E2E tests (test-only Google stand-in) | see git log
