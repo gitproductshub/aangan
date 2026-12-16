@@ -24,8 +24,8 @@ Aakhri update: 16 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Google se login ho gaya (aapne test karke OK kiya). Captcha ek baar tick ho jaaye to bhasha ya Light / Dark
-badalne par dobara tick nahi karna padta. Agla kaam: Registration (naya account banana).
+Registration (naya account banana) ban gaya: 2 step, locked design jaisa. Aapka test baaki. Agla kaam: har role ka
+dashboard + demo / pending / block screens.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -37,20 +37,23 @@ badalne par dobara tick nahi karna padta. Agla kaam: Registration (naya account 
 - 🔄 Login screen sudhar: sab ek card me, security check ka box hamesha dikhe ("Check again" ke saath), Remember me sirf box par tap se, autofill ka rang field jaisa (aapka test baaki). Test: https://aangan-snowy.vercel.app/login
 - 🔄 "Login method" (Email / Phone / Dono), abhi Email: andar ka niyam bana; Super Admin ki screen 2FA ke baad, Phone wala tareeka SMS provider ke saath (aapka test baaki).
 
-- 🔄 Login ke chhote sudhar: 6 ank daalte hi apne aap verify, galat code par box khaali + cursor wapas, Resend par 30 second timer, "is email se account nahi" sirf sahi code ke baad + "Create account" (abhi Jald aa raha hai), 360px phone par chhota captcha box. Test: https://aangan-snowy.vercel.app/login
+- 🔄 Login ke chhote sudhar: 6 ank daalte hi apne aap verify, galat code par box khaali + cursor wapas, Resend par 30 second timer, "is email se account nahi" sirf sahi code ke baad + "Create account" (ab Registration kholta hai), 360px phone par chhota captcha box. Test: https://aangan-snowy.vercel.app/login
 - 🔄 Rate limit: har IP aur har account ki had, login / OTP par sakht; had paar = "Too many tries, N second ruko" (3 bhasha); zyada koshish par Super Admin alert (abhi log mein); har ghante captcha / email ki jaanch. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
 - ✅ Google se login: "Continue with Google" -> account chuno -> seedha andar; Remember me yaad rehta hai; Cancel ya account na ho to saaf line (3 bhasha); captcha tick bhasha / theme badalne par bana rehta hai. Test: https://aangan-snowy.vercel.app/login
+- 🔄 Registration (naya account): Step 1 role + Terms / Privacy ke 2 box, Step 2 naam, phone +91, email code, shehar;
+  ek account ek role; sahmati ka record; ek phone / email sirf ek account; ek insaan ek demo (wahi phone / email / device
+  dobara = Pending + Super Admin ko nishaan); Customer seedha chalu, baaki role demo ke saath; login me account na ho to
+  "Create account" se email pehle se verified (aapka test baaki). Test: https://aangan-snowy.vercel.app/register
 - 🔄 Form ka niyam (poori app): email sahi hone tak "Send OTP" band, galat email par field ke neeche chhoti line (bada laal dabba hata), temporary email band, phone +91 ke baad sirf 10 ank (pehla 6-9); IP limit dheeli (Jio / Airtel shared IP), asli rok account / email par; load test: 5,000 request, koi galat block nahi. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Registration (2 step, locked design) + sahmati ka record + phone +91
-2. Har role ka dashboard (locked design) + demo / pending / block screens
-3. Settings (profile, bhasha, theme, devices, account delete) + Terms / Privacy page
-4. Device lock + 2FA (Super Admin aur staff ke liye) + aapka Super Admin account
-5. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
+1. Har role ka dashboard (locked design) + demo / pending / block screens
+2. Settings (profile, bhasha, theme, devices, account delete) + Terms / Privacy page
+3. Device lock + 2FA (Super Admin aur staff ke liye) + aapka Super Admin account
+4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Nayi chat kholo aur Phase 1.7 (Registration) shuru karwao.
+1. https://aangan-snowy.vercel.app/register par apne email se naya account banao aur batao OK hai ya kuch badalna hai.
 2. GitHub par purani 4 branches delete karo: repo > "main" button > "View all branches" > in 4 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
@@ -75,3 +78,4 @@ badalne par dobara tick nahi karna padta. Agla kaam: Registration (naya account 
 - [Phase 1.5d: Login sudhar, OTP box, rate limit, captcha / email ki jaanch](testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf)
 - [Phase 1.5e: Form ka niyam (validation), shared IP rate limit, load test](testing/Testing-Guide-2026-12-16-phase-1.5e-validation.pdf)
 - [Phase 1.6: Google se login + captcha tick bana rahe](testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf)
+- [Phase 1.7: Registration (naya account)](testing/Testing-Guide-2026-12-16-phase-1.7-registration.pdf)

@@ -25,15 +25,16 @@ Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method 
 1.5c (16 Dec): staging test ke fail theek (Send OTP 400, login-options 404, /register 404, favicon, /app console 401) + Done ki checklist.
 1.5d (16 Dec): login sudhar (OTP auto-verify, galat code par box khaali, Resend timer, account nahi sirf code ke baad, 360px compact captcha), rate limit (per IP + per account, config se, 429 + 3 bhasha, Super Admin alert log), har ghante captcha / email check; Send OTP 400 = Render par galat Turnstile secret (owner ne badla).
 1.5e (16 Dec): validation ka ek schema (packages/validation) website + server, login Send OTP sahi email tak band + field ke neeche hint, disposable email band, PhoneField (+91, 10 ank, 6-9), IP limit dheeli (CGNAT) + CF-Connecting-IP setting, staging load test 5,000 request 0 block, Vercel wait 30 minute.
+1.7 (16 Dec): Registration 2 step (locked) bana, tests pass, owner test baaki: role + 2 alag sahmati box, naam / phone +91 / email code / shehar, sahmati record (version ke saath), phone unique + encrypted, ek insaan ek demo (phone / email / device, Pending + nishaan), demo din Super Admin setting se (default ON), login me account na ho to email verified ke saath registration. Line 18 ka "policy badle to dobara sahmati" screen 1.9 me.
 1.6 (16 Dec): Google login asli (apna server, PKCE + state + nonce), Remember me Google ke baad bhi, account Google id / email se; captcha tick bhasha / theme badalne par bana rehta hai. Staging Live (e1d9bf9), google: ok, owner OK 16 Dec.
-Testing PDF: `testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf`, `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf`. Test link: https://aangan-snowy.vercel.app/login
+Testing PDF: `testing/Testing-Guide-2026-12-16-phase-1.7-registration.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf`, `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf`. Test link: https://aangan-snowy.vercel.app/login
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Phase 1.7: Registration 2 step (locked) + sahmati record + phone +91 + Google / email se aaye verified email ke saath.
+Phase 1.8: Dashboard shell har role ka (locked) + account state screens (demo banner, pending, block, demo khatam ka raasta).
 Phase 1.9 me owner se ek sawal: locked Settings me "Auto" theme aur "Font size" ki 2 chhoti line jodna (PDF Common p4).
 
 ---
@@ -75,11 +76,11 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 15. Login screen (locked): Google + Email OTP, "Remember me" (lamba session), "By continuing you agree..." line, koi password nahi (V3-2, V4-10) (1.5 email OTP: owner OK; 1.6 Google login: owner OK 16 Dec)
 - [x] 15a. Login session (owner rule 15 Dec, V5 point 26): Remember me = 7 din sliding, tick nahi = browser band par logout (max 1 din), Admin / Staff 30 min idle; din Super Admin setting se (1.5: owner OK. Email OTP login + session + logout. Google 1.6 me, poora login 1.7 registration ke baad apne account se)
 - [ ] 15b. Login method (owner rule 15 Dec, V5 point 27): Email / Phone / Dono, default Email, Super Admin setting (2FA + change log), Phone sirf SMS provider ke saath (1.5b: backend + login screen bane, tests pass; owner test baaki. Super Admin screen 1.10 ke baad; phone field SMS provider ke saath)
-- [ ] 16. Registration 2 step (locked): role + Terms aur Privacy ke 2 alag checkbox; Step 2: naam, phone +91, email + code verify, shehar; Cancel / Back (V3-2, Common p3)
-- [ ] 17. Ek account = ek role hamesha; registration par 5 role (Customer, Broker, Builder, Developer, Vendor); Super Admin / Staff account sirf andar se banta hai (Common p3, Client-11)
-- [ ] 18. Sahmati (consent) ka record database me: kisne, kab, kaunsa version; policy badle tab dobara sahmati (V3-2)
-- [ ] 19. Phone +91 format me save, ek number sirf ek account par (V5-20)
-- [ ] 20. Ek insaan ek demo ki pehchaan: Gmail dot/plus normalise, temporary email domain band, device ki pehchaan save (V5-21)
+- [ ] 16. Registration 2 step (locked): role + Terms aur Privacy ke 2 alag checkbox; Step 2: naam, phone +91, email + code verify, shehar; Cancel / Back (V3-2, Common p3) (1.7: bana, tests pass, owner test baaki)
+- [ ] 17. Ek account = ek role hamesha; registration par 5 role (Customer, Broker, Builder, Developer, Vendor); Super Admin / Staff account sirf andar se banta hai (Common p3, Client-11) (1.7: bana, tests pass, owner test baaki)
+- [ ] 18. Sahmati (consent) ka record database me: kisne, kab, kaunsa version; policy badle tab dobara sahmati (V3-2) (1.7: record bana; dobara sahmati ki screen 1.9 me)
+- [ ] 19. Phone +91 format me save, ek number sirf ek account par (V5-20) (1.7: bana, number encrypted, tests pass, owner test baaki)
+- [ ] 20. Ek insaan ek demo ki pehchaan: Gmail dot/plus normalise, temporary email domain band, device ki pehchaan save (V5-21) (1.7: bana + ek demo ki jaanch, tests pass, owner test baaki)
 - [ ] 21. Captcha Service (adapter wala): Cloudflare Turnstile ON, Google reCAPTCHA adapter backup (band); login, registration, inquiry par (V5-24 "Bot aur scraping", V5-25) (1.4: service + OTP par laga, owner OK 15 Dec; line tab tick jab login 1.5, registration 1.7, inquiry Part 4/3 me)
 
 **Account aur suraksha**
