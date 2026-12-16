@@ -377,7 +377,9 @@
 /* Hint under a field with a wrong value (owner rule 16 Dec, V5-28): small, in the error colour. */
 .fieldHint {
   margin: var(--space-6) 0 0;
-  font-size: var(--text-12-5);
+  /* Owner (16 Dec): always one line, also on small phones; the text gets a little smaller only below ~370px. */
+  white-space: nowrap;
+  font-size: min(var(--text-12-5), 3.3vw);
   font-weight: var(--weight-bold);
   color: var(--errorInk);
 }
