@@ -12,10 +12,10 @@ describe('otpErrorText (simple words, member language)', () => {
   it('explains every server answer', () => {
     expect(otpErrorText(en, fail(400, { code: 'OTP_WRONG', attemptsLeft: 3 }))).toBe('Wrong code. 3 tries left.');
     expect(otpErrorText(en, fail(429, { code: 'OTP_TOO_SOON', retryAfterSeconds: 12 }))).toBe(
-      'Please wait 12 seconds, then ask for a new code.',
+      'Wait 12 seconds for a new code.',
     );
     expect(otpErrorText(en, fail(429, { code: 'OTP_LOCKED', retryAfterSeconds: 900 }))).toBe(
-      'Too many wrong codes. Try again after 15 minutes.',
+      'Too many wrong codes. Wait 15 minutes.',
     );
     expect(otpErrorText(en, fail(429, { code: 'OTP_HOURLY_LIMIT', retryAfterSeconds: 61 }))).toContain('2 minutes');
     expect(otpErrorText(en, fail(400, { code: 'CAPTCHA_FAILED' }))).toBe(en.captcha);

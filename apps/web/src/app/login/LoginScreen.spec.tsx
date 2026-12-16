@@ -47,7 +47,7 @@ describe('loginErrorText', () => {
 
   it('rate limit (429): clear words with the wait, in all three languages', () => {
     const limited = { ok: false as const, status: 429, error: { code: 'TOO_MANY_REQUESTS', retryAfterSeconds: 42 } };
-    expect(loginErrorText(MESSAGES.en, limited)).toBe('Too many tries. Please wait 42 seconds, then try again.');
+    expect(loginErrorText(MESSAGES.en, limited)).toBe('Too many tries. Wait 42 seconds.');
     for (const locale of LOCALES) expect(loginErrorText(MESSAGES[locale], limited)).toContain('42');
   });
 });

@@ -447,3 +447,7 @@
     justify-content: flex-start;
   }
 }
+/* The message box under the "no account" answer spans the card, so its one line has the full width (owner 16 Dec). */
+.noAccount .error {
+  align-self: stretch;
+}

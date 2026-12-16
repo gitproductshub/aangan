@@ -27,6 +27,6 @@ export function otpErrorText(t: Messages['otp'], result: Extract<ApiResult<unkno
     case 'NETWORK':
       return t.network;
     default:
-      return result.status === 400 ? t.emailInvalid : t.unavailable;
+      return result.status === 400 ? t.checkEmail : t.unavailable;
   }
 }

@@ -401,4 +401,12 @@ Format: date, decision, who approved.
   fresh check (after the token is used or expires) is drawn in the new look. Allowed by Cloudflare's rules: the token is
   not stored or reused, only kept until its one use.
 
+- 2026-12-16 Owner rule (error messages): the disposable-email answer is neutral ("Please use a different email
+  address."), never naming temporary mail (the server code EMAIL_DISPOSABLE is unchanged). Every error line is one line
+  on phone and web: texts are kept short (each must fit at normal size in a 360px phone box, en / hi / gu; E2E
+  "every red-box message fits on one line"), shown with `components/OneLine` (white-space nowrap; if a text is still too
+  wide, e.g. large text size, it shrinks in 0.5px steps down to 10px instead of wrapping). The red-box fallback for a 400
+  answer is its own short text (otp.checkEmail); the field hint keeps otp.emailInvalid. New error texts must pass the
+  same E2E check.
+
 ## Suggestions (not approved, do not build)
