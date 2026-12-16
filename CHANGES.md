@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-16 | Owner rule (V5-28) | OTP box: the 6th digit or a pasted code verifies by itself, only one request at a time (Enter / button cannot send it twice); Verify stays visible, off until 6 digits; "Verifying…" (en / hi / gu) in the note line under the box while it runs (the button keeps its size so all 6 digits stay visible in Gujarati / Hindi); wrong / expired / locked code empties the box, cursor goes back, Verify off until a new code; one-time-code + numeric keyboard (already there); maxLength removed so a pasted "123 456" works | see git log
+
 2026-12-16 | Owner rule | Work end to end without asking for permission or "OK" in between (code, green CI, merge, deploy, staging Playwright, Testing PDF + OWNER-STATUS, then one message); ask only for a key / account, a decision not in the PDF, or delete / money / live data (CLAUDE.md section 19) | see git log
 
 2026-12-16 | Owner rule | Note, not built now: "Apna SMTP" email provider (Gmail App Password / own domain mail) + Super Admin switch Brevo / Apna SMTP with a "Test email bhejo" button, in Part 12 (Hostinger launch) because Render free blocks SMTP ports; PROGRESS Part 12 item 17, OWNER-STATUS "Aage kya banega" | see git log

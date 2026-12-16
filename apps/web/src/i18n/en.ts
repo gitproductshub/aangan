@@ -44,6 +44,7 @@ export const en = {
     enterCode: 'Enter the 6-digit code',
     codeSentTo: 'We sent a 6-digit code to your email.',
     verify: 'Verify',
+    verifying: 'Verifying…',
     verified: 'Email verified',
     wrong: 'Wrong code. {n} tries left.',
     expired: 'This code has expired. Ask for a new code.',
