@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import pg from 'pg';
 import { en } from '../../apps/web/src/i18n/en';
 import { gu } from '../../apps/web/src/i18n/gu';
@@ -166,21 +166,13 @@ test('policy dialog: "I agree" ticks the box; back arrow keeps step 1; Cancel go
 // Owner rule (16 Dec): every message in a red box is ONE line on a 360px phone and on the web, in all 3 languages.
 test('every registration red-box message fits on one line at 360px and desktop (en / hi / gu)', { tag: '@pr' }, async ({ page, context, baseURL }, info) => {
   if (info.project.name === 'phone') await page.setViewportSize({ width: 360, height: 800 });
-  const keys = ['cNeed', 'whoSub', 'detNeed', 'emailTaken', 'phoneTaken', 'notVerified', 'policyChanged'] as const;
-  for (const [locale, m] of Object.entries(MESSAGES)) {
-    await context.addCookies([{ name: 'aangan_lang', value: locale, url: baseURL as string }]);
-    await openRegister(page);
-    await page.getByRole('button', { name: m.register.next, exact: true }).click({ force: true });
-    const box = page.getByRole('alert').filter({ hasText: m.register.whoSub });
-    await expect(box).toHaveText(m.register.whoSub);
-    const texts = [...keys.map((k) => m.register[k]), ...(['wrong', 'expired', 'tooSoon', 'disposable', 'unavailable'] as const).map((k) => m.otp[k])].map(
-      (t) => t.replace('{n}', '4').replace('{s}', '59').replace('{m}', '15'),
-    );
-    const tooWide = await box.evaluate((el, all) => {
+  // Each text is measured in the box where it shows: step 1 texts in the consent card, the rest in the details card.
+  const tooWideIn = (box: Locator, all: string[]) =>
+    box.evaluate((el, list) => {
       const out: string[] = [];
       const cs = getComputedStyle(el);
       const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      for (const text of all) {
+      for (const text of list) {
         (el as HTMLElement).style.fontSize = '';
         el.textContent = text;
         const range = document.createRange();
@@ -189,7 +181,26 @@ test('every registration red-box message fits on one line at 360px and desktop (
         if (used > 0.92) out.push(`${used.toFixed(2)} ${text}`);
       }
       return out;
-    }, texts);
+    }, all);
+  for (const [locale, m] of Object.entries(MESSAGES)) {
+    await context.addCookies([{ name: 'aangan_lang', value: locale, url: baseURL as string }]);
+    await openRegister(page);
+    await page.getByRole('button', { name: m.register.next, exact: true }).click({ force: true });
+    const box1 = page.getByRole('alert').filter({ hasText: m.register.whoSub });
+    await expect(box1).toHaveText(m.register.whoSub);
+    await page.evaluate(() => document.fonts.ready);
+    const step1 = await tooWideIn(box1, [m.register.whoSub, m.register.cNeed]);
+    await page.getByRole('radio').first().click();
+    for (const box of await page.getByRole('checkbox').all()) await box.click();
+    await page.getByRole('button', { name: m.register.next, exact: true }).click();
+    await page.getByRole('button', { name: m.register.finish }).click({ force: true });
+    const box2 = page.getByRole('alert').filter({ hasText: m.register.detNeed });
+    await expect(box2).toHaveText(m.register.detNeed);
+    const keys = ['detNeed', 'emailTaken', 'phoneTaken', 'notVerified', 'policyChanged'] as const;
+    const texts = [...keys.map((k) => m.register[k]), ...(['wrong', 'expired', 'tooSoon', 'disposable', 'unavailable'] as const).map((k) => m.otp[k])].map(
+      (t) => t.replace('{n}', '4').replace('{s}', '59').replace('{m}', '15'),
+    );
+    const tooWide = [...step1, ...(await tooWideIn(box2, texts))];
     expect(tooWide, `${locale}: these do not fit on one line`).toEqual([]);
   }
 });
