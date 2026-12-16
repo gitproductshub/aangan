@@ -15,7 +15,7 @@ describe('otpErrorText (simple words, member language)', () => {
       'Wait 12 seconds for a new code.',
     );
     expect(otpErrorText(en, fail(429, { code: 'OTP_LOCKED', retryAfterSeconds: 900 }))).toBe(
-      'Wrong code 5 times. Wait 15 minutes.',
+      'Wrong code 5 times. Wait 15 min.',
     );
     expect(otpErrorText(en, fail(429, { code: 'OTP_HOURLY_LIMIT', retryAfterSeconds: 61 }))).toContain('2 minutes');
     expect(otpErrorText(en, fail(400, { code: 'CAPTCHA_FAILED' }))).toBe(en.captcha);
