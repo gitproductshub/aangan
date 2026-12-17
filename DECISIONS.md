@@ -550,4 +550,8 @@ Format: date, decision, who approved.
 - Known gap: rate limit counters are in API memory (rate-limit.ts), fine for one server; moves to Redis in Part 12.
 - Cost numbers in SCALE-PLAN are estimates, to be re-checked at Part 12.
 
+## 2026-12-17 Merge only by script (owner rule)
+- `tools/merge-when-green.sh <PR>` merges only when all checks (incl. Semgrep, gitleaks) are complete and green on 3 polls in
+  a row, and the merge is tied to that commit sha. Reason: PR #50 was merged by hand while Semgrep was still running.
+
 ## Suggestions (not approved, do not build)
