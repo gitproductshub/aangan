@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 4.8% complete**
+**Overall: 5.5% complete**
 
-`█░░░░░░░░░░░░░░░░░░░` 4.7%
+`█░░░░░░░░░░░░░░░░░░░` 5.5%
 
 Aakhri update: 17 December 2026
 
@@ -10,7 +10,7 @@ Aakhri update: 17 December 2026
 
 | # | Part | % | Status |
 |---|------|---|--------|
-| 1 | Base: login, design, bhasha | 60% | 🔄 chal raha |
+| 1 | Base: login, design, bhasha | 69% | 🔄 chal raha |
 | 2 | Super Admin (shuru ka) | 0% | ⏳ baaki |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
@@ -24,7 +24,7 @@ Aakhri update: 17 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya, staging par Live aur test pass. Ab aapka test baaki.
+Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device lock, 2FA) khud test karke OK kiya. Aapke test ke baad ke sudhar bhi Live: OTP had dheeli (sahi daala code ginti me nahi), 2-step check par Back dabane par popup. Agla kaam: PWA (nayi chat me).
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -36,8 +36,8 @@ Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya, sta
 - ✅ Login screen sudhar: sab ek card me, security check ka box hamesha dikhe ("Check again" ke saath), Remember me sirf box par tap se, autofill ka rang field jaisa. Test: https://aangan-snowy.vercel.app/login
 - ✅ "Login method" (Email / Phone / Dono), abhi Email: andar ka niyam bana; Super Admin ki screen 2FA ke baad, Phone wala tareeka SMS provider ke saath.
 
-- 🔄 Login ke chhote sudhar: 6 ank daalte hi apne aap verify, galat code par box khaali + cursor wapas, Resend par 30 second timer, "is email se account nahi" sirf sahi code ke baad + "Create account" (ab Registration kholta hai). Test: https://aangan-snowy.vercel.app/login
-- 🔄 Rate limit: har IP aur har account ki had, login / OTP par sakht; had paar = "Too many tries, N second ruko" (3 bhasha); zyada koshish par Super Admin alert (abhi log mein); har ghante captcha / email ki jaanch. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
+- ✅ Login ke chhote sudhar: 6 ank daalte hi apne aap verify, galat code par box khaali + cursor wapas, Resend par 30 second timer, "is email se account nahi" sirf sahi code ke baad + "Create account" (ab Registration kholta hai). Test: https://aangan-snowy.vercel.app/login
+- ✅ Rate limit: har IP aur har account ki had, login / OTP par sakht; had paar = "Too many tries, N second ruko" (3 bhasha); zyada koshish par Super Admin alert (abhi log mein); har ghante captcha / email ki jaanch. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
 - ✅ Google se login: "Continue with Google" -> account chuno -> seedha andar; Remember me yaad rehta hai; Cancel ya account na ho to saaf line (3 bhasha); captcha tick bhasha / theme badalne par bana rehta hai. Test: https://aangan-snowy.vercel.app/login
 - ✅ Error messages: har laal box ka message phone aur web par sirf ek line me (3 bhasha); temp email par seedha "Use another email address." Test: https://aangan-snowy.vercel.app/login
 - ✅ Registration (naya account): Step 1 role + Terms / Privacy ke 2 box, Step 2 naam, phone +91, email code, shehar;
@@ -47,12 +47,14 @@ Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya, sta
 - ✅ Login / Registration sudhar (aapke kehne par): console me laal line nahi, "Create account" ek hi baar, role + dono
   tick par apne aap aage, sab sahi hote hi apne aap dashboard, email verify hote hi "account pehle se hai" + Log in
   button, 2 minute kuch na karo to card khaali. Test: https://aangan-snowy.vercel.app/register
-- 🔄 Form ka niyam (poori app): email sahi hone tak "Send OTP" band, galat email par field ke neeche chhoti line (bada laal dabba hata), temporary email band, phone +91 ke baad sirf 10 ank (pehla 6-9); IP limit dheeli (Jio / Airtel shared IP), asli rok account / email par; load test: 5,000 request, koi galat block nahi. Test: https://aangan-snowy.vercel.app/login
+- ✅ Form ka niyam (poori app): email sahi hone tak "Send OTP" band, galat email par field ke neeche chhoti line (bada laal dabba hata), temporary email band, phone +91 ke baad sirf 10 ank (pehla 6-9); IP limit dheeli (Jio / Airtel shared IP), asli rok account / email par; load test: 5,000 request, koi galat block nahi. Test: https://aangan-snowy.vercel.app/login
 - ✅ Login sudhar (17 Dec): Cloudflare ka box har phone par card ki poori chaudai mein (aadha nahi); "Send OTP" aur
   "Continue with Google" Success aane tak halke / band, Success par chalu, muddat khatam par phir band; box load na ho
   to saaf message + "Check again". Registration ka "Send code" bhi aisa hi. Test: https://aangan-snowy.vercel.app/login
 
-- 🔄 Device lock (1 phone + 1 computer), "Aap nahi the?" email + lock page, 2FA authenticator code (Super Admin / staff hamesha, baaki Settings se), Super Admin account. Test: https://aangan-snowy.vercel.app/app/settings
+- ✅ Device lock (1 phone + 1 computer), "Aap nahi the?" email + lock page, 2FA authenticator code (Super Admin / staff hamesha, baaki Settings se), Super Admin account. Test: https://aangan-snowy.vercel.app/app/settings
+- ✅ Aapke test ke baad (17 Dec): "Code expired" me "Tap Resend"; email ka lock link sahi address par; code ki had: email 10 / SMS 5 ghante me, aur jo code sahi daal kar login ho gaya wo ginti me nahi; 2-step check par Back ya Cancel = "Login beech me chhodna hai?" popup (Nahi = wahi raho). Test: https://aangan-snowy.vercel.app/login
+- ✅ GitHub suraksha: repo public, CodeQL, secret scanning + push protection, main par seedha push band (sab checks hare zaroori).
 - ✅ Settings (profile, Light / Dark / Auto, text size, bhasha, devices + sab jagah logout, data request, account delete) + /terms /privacy pages + policy badle to dobara sahmati. Test: https://aangan-snowy.vercel.app/login
 - ✅ Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
 
@@ -61,18 +63,10 @@ Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya, sta
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Apna Super Admin email Render me daalo (secret nahi hai): Render > aangan-api-staging > Environment > Add Environment Variable > Key `SUPER_ADMIN_EMAIL` , Value = aapka email > Save. Phir phone me Google Authenticator (ya Microsoft Authenticator) app install karo.
-2. Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
-3. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
+1. Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
+2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
-4. GitHub security chalu karo (repo public hone se free): repo > Settings > bayein "Advanced Security" (ya "Code security") >
-   "Dependabot alerts" Enable, "Secret Protection" Enable, phir "Push protection" Enable. "CodeQL analysis" ka "Default setup"
-   mat dabana (CodeQL hamare apne test me pehle se chalta hai; dono saath nahi chal sakte).
-5. main ko bachao: repo > Settings > Branches > "Add classic branch protection rule" > Branch name pattern `main` >
-   tick "Require a pull request before merging" (andar "Require approvals" ka tick hata do) > tick "Require status checks to
-   pass before merging" > search box me ek-ek karke add karo: `CI passed`, `Secret scan (gitleaks)`, `Code scan (Semgrep)`,
-   `Known vulnerable packages`, `CodeQL` > tick "Do not allow bypassing the above settings" > neeche "Create".
 
 ## Yaad rakhne wali tareekhein
 | Kab | Kya karna hai |
@@ -83,6 +77,7 @@ Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya, sta
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 1.10b Aapke test ke baad ke sudhar: testing/Testing-Guide-2026-12-17-phase-1.10b-otp-limit-back-popup.pdf
 - Phase 1.10 Device lock + 2FA: testing/Testing-Guide-2026-12-17-phase-1.10-device-lock-2fa.pdf
 - [Phase 1.1: Project ka dhaancha](testing/Testing-Guide-2026-12-15-phase-1.1.pdf)
 - [Phase 1.2: Database + test link](testing/Testing-Guide-2026-12-15-phase-1.2.pdf)

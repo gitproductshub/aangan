@@ -1,10 +1,10 @@
 # PROGRESS
 
-Overall: 4.8% done (17 December 2026)
+Overall: 5.5% done (17 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 60% | `[######----]` | Chal raha hai (1.1-1.9 OK, 1.5a-b bhi OK; 1.10 owner test baaki) |
+| 1 | Base: login, roles, design system | 8% | 69% | `[#######---]` | Chal raha hai (1.1-1.10 sab owner OK 17 Dec) |
 | 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -30,9 +30,11 @@ Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method 
 1.7b (17 Dec, owner rule): captcha box har screen par "flexible", card ki poori chaudai (320-412px aur desktop); Send OTP + Continue with Google (aur registration Send code) Success tak band, token khatam par phir band; load fail par message + Check again. Staging 3bec24b, 28 / 28 pass. Owner OK 17 Dec.
 1.6 (16 Dec): Google login asli (apna server, PKCE + state + nonce), Remember me Google ke baad bhi, account Google id / email se; captcha tick bhasha / theme badalne par bana rehta hai. Staging Live (e1d9bf9), google: ok, owner OK 16 Dec.
 1.8 (17 Dec): har role ka dashboard shell (locked: side menu, header, neeche 5 tab, Add sheet, drawer, profile menu), demo banner + trial card, Pending / Demo khatam (plan screen) / Block screen, Call + WhatsApp (support number env se), Coming soon pages, 3 bhasha, Light / Dark. Tests pass (unit 99, API, E2E phone + desktop), PR #42 merge, Render + Vercel Live (b985988), staging browser test 34 / 34 pass, owner OK 17 Dec (support number Render me set).
-1.9 (17 Dec): Settings (profile edit, theme Light / Dark / Auto, text size, bhasha, devices list + sab device se logout, data request, account delete phone + email + code), Terms / Privacy ke public page (/terms, /privacy), policy badle to dobara sahmati ki screen. Tests pass (unit 106, API 8 naye, E2E phone + desktop). Staging 6991b16 Live (API + web), browser test 42 / 42 pass; owner OK baaki.
-Testing PDF: `testing/Testing-Guide-2026-12-17-phase-1.10-device-lock-2fa.pdf`, `testing/Testing-Guide-2026-12-17-phase-1.9-settings-terms.pdf`, `testing/Testing-Guide-2026-12-17-phase-1.8-dashboard-states.pdf`, `testing/Testing-Guide-2026-12-17-phase-1.7b-login-captcha-buttons.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.7a-login-register-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.7-registration.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf`, `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf`. Test link: https://aangan-snowy.vercel.app/login
-1.10 (17 Dec): Device lock (business 1 phone + 1 computer, customer 2, admin / staff 1 + 1; naye device par purana auto logout + email "Aap nahi the?" -> account lock + Super Admin ko nishaan), authenticator 2FA (Super Admin / staff hamesha; member Settings se; role-wise switch ka niyam; 5 galat code = 15 min ruko; ek code ek baar), pehla Super Admin account (SUPER_ADMIN_EMAIL se). Tests pass (unit web 112, API 152, E2E phone + desktop); staging aur owner test baaki.
+1.9 (17 Dec): Settings (profile edit, theme Light / Dark / Auto, text size, bhasha, devices list + sab device se logout, data request, account delete phone + email + code), Terms / Privacy ke public page (/terms, /privacy), policy badle to dobara sahmati ki screen. Tests pass (unit 106, API 8 naye, E2E phone + desktop). Staging 6991b16 Live (API + web), browser test 42 / 42 pass; owner OK 17 Dec.
+Testing PDF: `testing/Testing-Guide-2026-12-17-phase-1.10b-otp-limit-back-popup.pdf`, `testing/Testing-Guide-2026-12-17-phase-1.10-device-lock-2fa.pdf`, `testing/Testing-Guide-2026-12-17-phase-1.9-settings-terms.pdf`, `testing/Testing-Guide-2026-12-17-phase-1.8-dashboard-states.pdf`, `testing/Testing-Guide-2026-12-17-phase-1.7b-login-captcha-buttons.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.7a-login-register-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.7-registration.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf`, `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf`. Test link: https://aangan-snowy.vercel.app/login
+1.10 (17 Dec): Device lock (business 1 phone + 1 computer, customer 2, admin / staff 1 + 1; naye device par purana auto logout + email "Aap nahi the?" -> account lock + Super Admin ko nishaan), authenticator 2FA (Super Admin / staff hamesha; member Settings se; role-wise switch ka niyam; 5 galat code = 15 min ruko; ek code ek baar), pehla Super Admin account (SUPER_ADMIN_EMAIL se). Tests pass (unit web 112, API 155, E2E phone + desktop); staging 46 / 46; owner OK 17 Dec (khud haath se test kiya).
+1.10b (17 Dec, owner test ke baad): "Code expired" me Resend button ka naam; email ke lock link ka address theek (localhost nahi); OTP had: email 10 / SMS 5 ghante me, sahi daala code ginti me nahi (owner rule); 2-step check par Back / Cancel dabane par "Login beech me chhodna hai?" popup (Nahi = wahi raho). GitHub: repo public, CodeQL + secret scanning + branch protection.
+Owner ne 17 Dec tak ka saara kaam (1.1-1.10b) khud haath se test karke OK kiya.
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
@@ -56,7 +58,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 1: Base (login, roles, design system) - 21 / 35
+## Part 1: Base (login, roles, design system) - 24 / 35
 
 **Dhaancha**
 - [x] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1 + 1.2: owner OK)
@@ -64,7 +66,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 3. Backend aur frontend alag; frontend me koi business rule nahi; har panel/feature alag module, stateless API (V4-13, V4-10) (1.1 OK; har naye panel/module ke saath chalta rahega)
 - [ ] 4. Free test link: Vercel (website) + Render (API) + Supabase (database + storage); dev / staging / live alag (V4-10, V5-24 "Teen duniya") (1.2: dev + staging bane, owner OK; live = Hostinger, Part 12)
 - [ ] 5. Bina downtime deploy: health check, ek click rollback, pehle staging phir live (V5-19) (1.2: health check + sirf hare checks par deploy + migration apne aap, owner OK; rollback = Render Deploys > Rollback; live Part 12)
-- [ ] 6. Code ki safety: GitHub Dependabot, secret scanning, CodeQL, main branch protection, tests pass ke bina merge nahi (V5-24 "Code") (1.1: Dependabot + gitleaks + Semgrep + CI bane; branch protection ki jagah: sirf PR + saare checks hare par merge; DECISIONS.md)
+- [x] 6. Code ki safety: GitHub Dependabot, secret scanning, CodeQL, main branch protection, tests pass ke bina merge nahi (V5-24 "Code") (17 Dec: repo public; CodeQL CI me, secret scanning + push protection + Dependabot alerts ON, main protection: PR zaroori, 5 checks zaroori (CI passed, gitleaks, Semgrep, CodeQL, packages), bypass band; owner ne khud lagaya, OK)
 - [x] 7. Dead code check: ESLint no-unused + knip, CI me fail ho to merge nahi (V4-10) (1.1: owner OK)
 
 **Design system**
@@ -76,7 +78,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 **Login aur registration**
 - [x] 13. Messaging / OTP Service (adapter wala): Email OTP abhi (staging: Brevo SMTP port 2525; live: apna domain; owner rule 15 Dec); SMS / WhatsApp adapter ka sirf dhaancha, koi provider connect nahi (V5-20) (1.4: bana, tests pass, owner OK 15 Dec)
-- [x] 14. OTP niyam: 6 ank, 5 min expiry, 30 sec baad dobara, ghante me 5 tak, 5 galat par 15 min rok, OTP hashed save (V5-20, V4-10, V5-24) (1.4: bana, tests pass, owner OK 15 Dec)
+- [x] 14. OTP niyam: 6 ank, 5 min expiry, 30 sec baad dobara, ghante me 5 tak, 5 galat par 15 min rok, OTP hashed save (V5-20, V4-10, V5-24) (1.4: bana, tests pass, owner OK 15 Dec. Owner rule 17 Dec: ghante me email 10 / SMS 5, sirf bina use kiye code gine jaate hain)
 - [x] 15. Login screen (locked): Google + Email OTP, "Remember me" (lamba session), "By continuing you agree..." line, koi password nahi (V3-2, V4-10) (1.5 email OTP: owner OK; 1.6 Google login: owner OK 16 Dec)
 - [x] 15a. Login session (owner rule 15 Dec, V5 point 26): Remember me = 7 din sliding, tick nahi = browser band par logout (max 1 din), Admin / Staff 30 min idle; din Super Admin setting se (1.5: owner OK. Email OTP login + session + logout. Google 1.6 me, poora login 1.7 registration ke baad apne account se)
 - [x] 15b. Login method (owner rule 15 Dec, V5 point 27): Email / Phone / Dono, default Email, Super Admin setting (2FA + change log), Phone sirf SMS provider ke saath (1.5b: backend + login screen bane, tests pass; owner OK 17 Dec. Super Admin screen 1.10 ke baad; phone field SMS provider ke saath)
@@ -89,8 +91,8 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 **Account aur suraksha**
 - [ ] 22. Roles aur permission ka base: har request par server check (no IDOR) + database row-level security (P1 RBAC, V5-24 "Doosre ka data") (1.2: database row-level security bani, 10 tests pass; server check login ke saath 1.5 me)
-- [ ] 23. 2FA (authenticator code): Super Admin aur staff ke liye hamesha ON; member ke liye Settings se khud ON (V4-10, V5-23) (1.10: bana + role-wise ON ka andar ka niyam, tests pass; owner test baaki. Role-wise switch ki screen Part 10 line 21)
-- [ ] 24. Device lock: business roles 1 phone + 1 computer, customer 2 device, admin/staff 1+1; naye phone par purana auto logout + "Aap nahi the?" lock link + Super Admin alert (V5-23) (1.10: bana, tests pass; owner test baaki. Super Admin ko alert abhi audit log me, screen Part 10)
+- [x] 23. 2FA (authenticator code): Super Admin aur staff ke liye hamesha ON; member ke liye Settings se khud ON (V4-10, V5-23) (1.10: bana + role-wise ON ka andar ka niyam, tests pass, owner OK 17 Dec. Role-wise switch ki screen Part 10 line 21)
+- [x] 24. Device lock: business roles 1 phone + 1 computer, customer 2 device, admin/staff 1+1; naye phone par purana auto logout + "Aap nahi the?" lock link + Super Admin alert (V5-23) (1.10: bana, tests pass, owner OK 17 Dec: Google + authenticator se doosre browser me login, pehla turant logout. Super Admin ko alert abhi audit log me, screen Part 10)
 - [x] 25. Account state screens: "Demo: X din baaki" banner, Pending screen (Call + WhatsApp), Block screen; demo khatam par seedha plan screen ka raasta (Common p3, V5-22) (1.8: bana, tests pass, owner OK 17 Dec; plan + payment Part 11; support number Render me set)
 - [x] 26. Har role ka apna dashboard shell (locked): side menu, neeche max 5 tab, Back / Home, logout laal patti (Common p3-4, Client-11) (1.8: bana, tests pass, owner OK 17 Dec)
 - [x] 27. Settings (locked): profile edit, language, theme, "kaun se device par logged in" + sab jagah se logout, apna data download request, account delete (phone + email + 6 ank code, request Super Admin ko, account turant band) (Common p3, V3-2, V5-24) (1.9: bana, tests pass, owner OK 17 Dec)

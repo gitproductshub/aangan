@@ -36,7 +36,13 @@ test('Cancel on the authenticator card goes back to login; no session was made',
   const email = await seedMember('SUPER_ADMIN', 'ACTIVE');
   await emailLogin(page, email);
   await expect(page.getByRole('heading', { name: 'Set up two-step login' })).toBeVisible();
+  // Owner rule 17 Dec: Back first asks; "No, stay" keeps the card, nothing to do again.
+  await page.goBack();
+  await expect(page.getByRole('alertdialog', { name: 'Stop logging in?' })).toBeVisible();
+  await page.getByRole('button', { name: 'No, stay' }).click();
+  await expect(page.getByRole('heading', { name: 'Set up two-step login' })).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Yes, stop' }).click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await page.goto('/app');
   await expect(page).toHaveURL(/\/login/);

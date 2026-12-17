@@ -1,0 +1,41 @@
+/* Small yes / no question, in the locked dialog style (PolicyDialog: backdrop, card, radius, glass line). */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16);
+}
+.dialog {
+  width: 100%;
+  max-width: 440px;
+  border-radius: var(--radius-24);
+  background: var(--card);
+  border: 1.5px solid var(--glassLine);
+  padding: var(--space-22) var(--space-18) var(--space-18);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  color: var(--ink);
+}
+.title {
+  margin: 0;
+  font-size: var(--text-18);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-heavy);
+}
+.sub {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.actions {
+  margin-top: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}

@@ -3,6 +3,14 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-17 | Owner rule (OTP had) | Codes per address per hour: email 10, SMS 5 (V5-20 said 5 for all). Only codes never typed in correctly count; a code used for a working login / registration does not. 30 s gap, 5 min expiry, 5 wrong = 15 min stop stay | see git log
+
+2026-12-17 | Owner rule (2-step Back) | On the two-step check card, browser / Android Back and Cancel first ask "Stop logging in?" (No, stay = card stays, nothing to redo; Yes, stop = login cancelled), en / hi / gu, locked dialog style | see git log
+
+2026-12-17 | 1.1-1.10 (owner OK) | Owner tested everything built so far by hand (login, registration, dashboard, Settings, device lock with Google + authenticator, 2FA) and said OK; PROGRESS Part 1 lines 6, 23, 24 done (24 / 35) | see git log
+
+2026-12-17 | GitHub | Repo public: CodeQL job in security.yml, owner turned on secret scanning + push protection + Dependabot alerts and main branch protection (PR needed, 5 required checks, no bypass); CI: push only on main, docs-only PRs skip jobs, one gate check "CI passed" | see git log
+
 2026-12-17 | 1.10 (owner test fixes) | Owner test: (1) "Code expired" now names the button to tap ("Tap Resend" / "फिर भेजें" दबाएं / "ફરી મોકલો" દબાવો), en / hi / gu. (2) Bug: the "Aap nahi the?" email lock link used CORS_ORIGINS (empty on staging) and fell back to localhost; it now takes the website address from GOOGLE_REDIRECT_URI. API test checks the link address. Phone + computer both logged in = right (1 phone + 1 computer allowed) | see git log
 
 2026-12-17 | 1.5a-b (owner OK) | Owner tested input focus, login screen fixes and Login method and said OK; PROGRESS line 15b done | see git log
