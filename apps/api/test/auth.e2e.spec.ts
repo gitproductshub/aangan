@@ -32,13 +32,19 @@ describe('Login with Email OTP and the login session (e2e)', () => {
     );
     return code;
   };
-  const member = async (extra: { role?: string; status?: string } = {}): Promise<{ id: string; email: string }> => {
+  const member = async (extra: { role?: string; status?: string; demoEndsInDays?: number } = {}): Promise<{ id: string; email: string }> => {
     const id = randomUUID();
     const email = `login-${id}@example.com`;
     await admin.query(
-      `INSERT INTO users (id, role, status, full_name, email, email_normalized, updated_at)
-       VALUES ($1, $2, $3, 'Ramesh Patel', $4, $4, now())`,
-      [id, extra.role ?? 'BROKER', extra.status ?? 'ACTIVE', email],
+      `INSERT INTO users (id, role, status, full_name, email, email_normalized, demo_ends_at, created_at, updated_at)
+       VALUES ($1, $2, $3, 'Ramesh Patel', $4, $4, $5, now() - interval '3 days', now())`,
+      [
+        id,
+        extra.role ?? 'BROKER',
+        extra.status ?? 'ACTIVE',
+        email,
+        extra.demoEndsInDays === undefined ? null : new Date(Date.now() + extra.demoEndsInDays * 86_400_000 - 3_600_000),
+      ],
     );
     return { id, email };
   };
@@ -73,7 +79,15 @@ describe('Login with Email OTP and the login session (e2e)', () => {
   it('Remember me: 7-day cookie, session slides 7 days, /me answers, audit log written', async () => {
     const m = await member();
     const res = await login(m.email, true, 200);
-    expect(res.body).toEqual({ id: m.id, fullName: 'Ramesh Patel', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered' });
+    expect(res.body).toEqual({
+      id: m.id,
+      fullName: 'Ramesh Patel',
+      email: m.email,
+      role: 'BROKER',
+      status: 'ACTIVE',
+      sessionKind: 'remembered',
+      demo: null,
+    });
 
     const sid = cookie(res, 'aangan_sid') ?? '';
     expect(sid).toContain('HttpOnly');
@@ -231,6 +245,29 @@ describe('Login with Email OTP and the login session (e2e)', () => {
     const devices = await admin.query('SELECT * FROM devices WHERE user_id = $1', [m.id]);
     expect(devices.rows).toHaveLength(1);
     expect(devices.rows[0].label).toBe('Chrome on Android');
+  });
+
+  it('account state (V5-22): a running demo shows its days; an ended demo is DEMO_EXPIRED at once; pending / blocked can log in', async () => {
+    const running = await member({ status: 'DEMO', demoEndsInDays: 4 });
+    const res = await login(running.email, false, 200);
+    expect(res.body).toMatchObject({ status: 'DEMO', demo: { daysLeft: 4, totalDays: 7 } });
+    const me = await http().get('/api/v1/auth/me').set('Cookie', cookiePair(res, 'aangan_sid')).expect(200);
+    expect(me.body).toMatchObject({ status: 'DEMO', demo: { daysLeft: 4, totalDays: 7 } });
+
+    // Demo end passed, though no job has written EXPIRED yet: the screens still see DEMO_EXPIRED (login allowed).
+    const ended = await member({ status: 'DEMO', demoEndsInDays: -1 });
+    const gone = await login(ended.email, false, 200);
+    expect(gone.body).toMatchObject({ status: 'DEMO_EXPIRED', demo: null });
+
+    for (const status of ['PENDING', 'SUSPENDED', 'BLOCKED']) {
+      const m = await member({ status });
+      expect((await login(m.email, false, 200)).body).toMatchObject({ status, demo: null });
+    }
+  });
+
+  it('support contact is public and answers the numbers from the settings (null when not set)', async () => {
+    const res = await http().get('/api/v1/support/contact').expect(200);
+    expect(res.body).toEqual({ phone: null, whatsapp: null });
   });
 
   it('unknown email, closed account, Super Admin / 2FA accounts and wrong codes get no session', async () => {

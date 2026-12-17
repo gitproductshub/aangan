@@ -155,10 +155,13 @@ class SessionResponse {
 class MemberResponse {
   id!: string;
   fullName!: string;
+  email!: string;
   role!: AccountRole;
   status!: AccountStatus;
   /** remembered = "Remember me"; browser = ends when the browser closes (max 1 day); admin = 30 min idle. */
   sessionKind!: 'remembered' | 'browser' | 'admin';
+  /** Running demo: days left and total days (V5-22), or null. */
+  demo!: { daysLeft: number; totalDays: number } | null;
 }
 
 interface HttpRequest {
@@ -190,9 +193,11 @@ function toResponse(member: AuthMember): MemberResponse {
   return {
     id: member.userId,
     fullName: member.fullName,
+    email: member.email,
     role: member.role,
     status: member.status,
     sessionKind: member.sessionKind,
+    demo: member.demo,
   };
 }
 

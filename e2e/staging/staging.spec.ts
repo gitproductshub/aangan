@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -80,6 +80,14 @@ test('validation: the API refuses a wrong email', async ({ request, baseURL }) =
   });
   expect(soft.status()).toBe(200);
   expect(await soft.json()).toMatchObject({ statusCode: 400, code: 'EMAIL_NOT_VERIFIED', refused: true });
+});
+
+// Phase 1.8: the pending / demo-ended / blocked screens ask for Aangan's support number (public, may be empty).
+test('support contact: answers 200 with phone and whatsapp (a number or null)', async ({ request, baseURL }) => {
+  const res = await request.get(`${baseURL}/api/v1/support/contact`);
+  expect(res.status()).toBe(200);
+  const body = (await res.json()) as { phone: string | null; whatsapp: string | null };
+  for (const value of [body.phone, body.whatsapp]) expect(value === null || /^\+91[6-9]\d{9}$/.test(value)).toBe(true);
 });
 
 for (const path of PAGES) {

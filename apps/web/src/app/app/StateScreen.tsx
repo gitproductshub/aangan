@@ -1,0 +1,142 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Brand } from '../../components/Brand';
+import { Icon } from '../../components/icons';
+import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { usePreferences } from '../../components/PreferencesProvider';
+import { ThemeToggle } from '../../components/ThemeToggle';
+import { useToast } from '../../components/Toast';
+import { api } from '../../lib/api';
+import styles from './StateScreen.module.css';
+
+const LOGOUT = 'M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2M9 12h12l-3-3M18 15l3-3';
+const PHONE = 'M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5-2.5l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2';
+const CHAT = 'M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1';
+const CLOCK = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 3';
+const LOCK = 'M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM8 11V7a4 4 0 1 1 8 0v4M12 15v2';
+const HOURGLASS = 'M6.5 7h11M6.5 17h11M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM6 4v2a6 6 0 1 0 12 0V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z';
+
+interface Contact {
+  phone: string | null;
+  whatsapp: string | null;
+}
+
+/** Aangan's own Call / WhatsApp buttons (Common p3). No number set yet = a short note instead of the buttons. */
+function ContactActions({ label }: { label?: string }) {
+  const t = usePreferences().messages.panel;
+  const [contact, setContact] = useState<Contact | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void api<Contact>('/support/contact').then((res) => {
+      if (active) setContact(res.ok ? res.data : { phone: null, whatsapp: null });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (!contact) return null;
+  if (!contact.phone && !contact.whatsapp) return <p className={styles.note}>{t.noContact}</p>;
+  return (
+    <div className={styles.actions}>
+      {contact.phone ? (
+        <a className={`${styles.action} ${styles.call}`} href={`tel:${contact.phone}`}>
+          <Icon path={PHONE} size={20} strokeWidth={1.9} />
+          {label ?? t.call}
+        </a>
+      ) : null}
+      {contact.whatsapp ? (
+        <a className={`${styles.action} ${styles.whatsapp}`} href={`https://wa.me/${contact.whatsapp.replace('+', '')}`} target="_blank" rel="noopener noreferrer">
+          <Icon path={CHAT} size={20} strokeWidth={1.9} />
+          {t.whatsapp}
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+/** Frame of the screens that replace the panel: header with language + theme, one card, Log out. */
+function StateFrame({ icon, bad = false, title, sub, children }: { icon: string; bad?: boolean; title: string; sub: string; children: ReactNode }) {
+  const { messages } = usePreferences();
+  const router = useRouter();
+  const toast = useToast();
+  const [leaving, setLeaving] = useState(false);
+  const logout = async () => {
+    setLeaving(true);
+    await api('/auth/logout', { method: 'POST' });
+    toast(messages.session.loggedOut);
+    router.replace('/login');
+  };
+  return (
+    <div className={styles.root} data-surface="panel">
+      <header className={styles.header}>
+        <Brand />
+        <div className={styles.headerRight}>
+          <LanguageSwitch />
+          <ThemeToggle />
+        </div>
+      </header>
+      <main className={styles.main}>
+        <div className={styles.card}>
+          <span className={`${styles.icon} ${bad ? styles.iconBad : ''}`}>
+            <Icon path={icon} size={28} strokeWidth={1.9} />
+          </span>
+          <h1 className={styles.title}>{title}</h1>
+          <p className={styles.sub}>{sub}</p>
+          {children}
+          <button type="button" className={styles.logout} onClick={logout} disabled={leaving}>
+            <Icon path={LOGOUT} size={20} strokeWidth={1.9} />
+            {messages.session.logout}
+          </button>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+/** Demo OFF: registration done, waits for Aangan (P1 Demo, Common p3). */
+export function PendingScreen() {
+  const t = usePreferences().messages.panel;
+  return (
+    <StateFrame icon={CLOCK} title={t.pendingTitle} sub={t.pendingSub}>
+      <ContactActions />
+    </StateFrame>
+  );
+}
+
+/** Suspended or blocked account (Common p3). */
+export function BlockedScreen() {
+  const t = usePreferences().messages.panel;
+  return (
+    <StateFrame icon={LOCK} bad title={t.blockedTitle} sub={t.blockedSub}>
+      <ContactActions />
+    </StateFrame>
+  );
+}
+
+/** Plan screen after the demo (V5-22). Plans + payment come with Payments (Part 11): now "coming soon" + Help / Contact. */
+export function PlanContent() {
+  const t = usePreferences().messages.panel;
+  return (
+    <div className={styles.card}>
+      <h2 className={styles.title}>{t.plansSoonTitle}</h2>
+      <p className={styles.sub}>{t.plansSoonSub}</p>
+      <ContactActions label={t.help} />
+    </div>
+  );
+}
+
+/** Demo ended: login works, straight to the plan screen; data is kept (V5-22). */
+export function ExpiredScreen() {
+  const t = usePreferences().messages.panel;
+  return (
+    <StateFrame icon={HOURGLASS} title={t.expiredTitle} sub={t.expiredSub}>
+      <h2 className={`${styles.title} ${styles.plansSoon}`}>{t.plansSoonTitle}</h2>
+      <p className={styles.sub}>{t.plansSoonSub}</p>
+      <ContactActions label={t.help} />
+    </StateFrame>
+  );
+}

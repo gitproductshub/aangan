@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.js';
+import { accountView } from './account-state.js';
 import { buildCookie, cookieNames, readCookie } from './cookies.js';
 import { deviceKind, deviceLabel } from './device.js';
 import { parseLoginSessionSetting, sessionEnd, sessionKind, shouldTouch } from './session.rules.js';
@@ -65,5 +66,28 @@ describe('login cookies and device', () => {
     expect(deviceLabel(android)).toBe('Chrome on Android');
     expect(deviceLabel(windows)).toBe('Chrome on Windows');
     expect(deviceLabel(undefined)).toBe('Browser on device');
+  });
+});
+
+describe('account state (V5-22, Common p3)', () => {
+  const now = new Date('2026-12-17T10:00:00Z');
+  const created = new Date('2026-12-10T10:00:00Z');
+
+  it('a running demo shows days left of the total; the last part of a day counts as 1', () => {
+    const end = new Date(now.getTime() + 2.5 * DAY);
+    expect(accountView('DEMO', end, created, now)).toEqual({ status: 'DEMO', demo: { daysLeft: 3, totalDays: 10 } });
+    expect(accountView('DEMO', new Date(now.getTime() + 60_000), created, now).demo?.daysLeft).toBe(1);
+  });
+
+  it('a demo whose end has passed is DEMO_EXPIRED at once (login allowed, plan screen)', () => {
+    expect(accountView('DEMO', now, created, now)).toEqual({ status: 'DEMO_EXPIRED', demo: null });
+    expect(accountView('DEMO', new Date(now.getTime() - 1), created, now).status).toBe('DEMO_EXPIRED');
+  });
+
+  it('other states are kept as stored, with no demo', () => {
+    for (const s of ['PENDING', 'ACTIVE', 'DEMO_EXPIRED', 'SUSPENDED', 'BLOCKED'] as const) {
+      expect(accountView(s, null, created, now)).toEqual({ status: s, demo: null });
+    }
+    expect(accountView('ACTIVE', new Date(now.getTime() + DAY), created, now).demo).toBeNull();
   });
 });

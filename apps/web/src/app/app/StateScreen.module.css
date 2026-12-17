@@ -1,0 +1,117 @@
+/* Account state screens (pending, demo ended, blocked): same header and card look as the login screen (locked). */
+.root {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-14) var(--space-20) var(--space-8);
+}
+.headerRight {
+  display: flex;
+  gap: var(--space-8);
+}
+.main {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-20) var(--space-28);
+  flex-grow: 1;
+}
+.card {
+  background: var(--glassBg);
+  border: 1.5px solid var(--glassLine);
+  border-radius: var(--radius-24);
+  padding: var(--space-20) var(--space-18) var(--space-18);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.iconBad {
+  background: var(--alertBg);
+  color: var(--badLine);
+}
+.title {
+  margin: var(--space-4) 0 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.5px;
+}
+.sub {
+  margin: 0;
+  font-size: var(--text-15);
+  line-height: 1.55;
+  color: var(--muted);
+}
+.actions {
+  margin-top: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+.action {
+  height: var(--h-50);
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-10);
+  border-radius: var(--radius-14);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+  text-decoration: none;
+}
+.call {
+  background: var(--brand);
+  color: var(--onBrand);
+  border: 0;
+}
+.whatsapp {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.note {
+  margin: 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.logout {
+  margin-top: var(--space-4);
+  width: 100%;
+  height: var(--h-48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-10);
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-14);
+  border: 1px solid var(--alertLine);
+  background: var(--alertBg);
+  color: var(--badLine);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.logout:disabled {
+  opacity: 0.6;
+}
+.plansSoon {
+  margin-top: var(--space-6);
+}

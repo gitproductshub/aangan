@@ -1,0 +1,342 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { BackToTop } from '../../components/BackToTop';
+import { IconButton } from '../../components/IconButton';
+import { Icon, ICON } from '../../components/icons';
+import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { usePreferences } from '../../components/PreferencesProvider';
+import { ThemeToggle } from '../../components/ThemeToggle';
+import { useToast } from '../../components/Toast';
+import { fill } from '../../i18n/config';
+import { api } from '../../lib/api';
+import { ADD_ICON, initials, PANELS, SECTION_ICON, sectionPath, type SectionId } from '../../lib/panel-nav';
+import { useMember } from './member-context';
+import styles from './Shell.module.css';
+
+const HOUSE = ['M5 12l-2 0l9-9l9 9l-2 0', 'M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7'];
+const LOGOUT = 'M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2M9 12h12l-3-3M18 15l3-3';
+const BELL = 'M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1';
+const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
+const MENU_LINES = 'M4 6h16M4 12h16M4 18h16';
+const PLUS = 'M12 5v14M5 12h14';
+
+function Logo({ size = 20 }: { size?: number }) {
+  return (
+    <span className={styles.logo}>
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {HOUSE.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </svg>
+    </span>
+  );
+}
+
+function hourGreeting(): 'morning' | 'afternoon' | 'evening' {
+  const h = new Date().getHours();
+  return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+}
+
+/**
+ * The panel of every role (Common p3-4): side menu on a computer, header + 5-tab bottom bar + drawer on a phone, with
+ * the locked colours, sizes and menus. Demo members see "Free trial: N days left" (V5-22).
+ */
+export function Shell({ children }: { children: ReactNode }) {
+  const member = useMember();
+  const { messages } = usePreferences();
+  const t = messages.panel;
+  const router = useRouter();
+  const pathname = usePathname();
+  const toast = useToast();
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [greeting, setGreeting] = useState<'morning' | 'afternoon' | 'evening'>('morning');
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  const def = PANELS[member.role];
+  const current: SectionId = (def.nav.find((id) => id !== 'home' && pathname.startsWith(sectionPath(id))) ?? 'home') as SectionId;
+  const onPlan = pathname === '/app/plan';
+  const title = onPlan ? t.title.plan : t.title[current];
+  const sub = onPlan ? t.sub.plan : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const roleLabel = t.role[member.role];
+
+  useEffect(() => setGreeting(hourGreeting()), []);
+  useEffect(() => {
+    setProfileOpen(false);
+    setAddOpen(false);
+    setDrawerOpen(false);
+  }, [pathname]);
+
+  // Profile menu: closes on an outside tap, Escape and scroll (as in the locked UI).
+  useEffect(() => {
+    if (!profileOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!profileRef.current?.contains(e.target as Node)) setProfileOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setProfileOpen(false);
+    const onScroll = () => setProfileOpen(false);
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [profileOpen]);
+
+  // Add sheet / drawer: page behind does not scroll; Escape closes.
+  useEffect(() => {
+    if (!addOpen && !drawerOpen) return;
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAddOpen(false);
+        setDrawerOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.documentElement.style.overflow = prev;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [addOpen, drawerOpen]);
+
+  const logout = async () => {
+    setLeaving(true);
+    await api('/auth/logout', { method: 'POST' });
+    toast(messages.session.loggedOut);
+    router.replace('/login');
+  };
+  const soon = () => {
+    setAddOpen(false);
+    toast(messages.common.comingSoon);
+  };
+
+  const label = (id: SectionId) => (id === 'home' ? t.homeLabel : t.title[id]);
+  const demo = member.status === 'DEMO' ? member.demo : null;
+
+  const who = (compact: boolean, chip: boolean) => (
+    <div className={`${styles.who} ${compact ? styles.whoCompact : ''}`}>
+      <div className={styles.avatarBig}>{initials(member.fullName)}</div>
+      <div className={styles.whoText}>
+        <p className={styles.whoName}>{member.fullName}</p>
+        <p className={styles.whoEmail}>{member.email}</p>
+        {chip ? <span className={styles.roleChip}>{roleLabel}</span> : null}
+      </div>
+    </div>
+  );
+
+  const menuLink = (id: SectionId) => (
+    <Link key={id} href={sectionPath(id)} className={styles.menuItem} aria-current={current === id && !onPlan ? 'page' : undefined}>
+      <span className={styles.menuIcon}>
+        <Icon path={SECTION_ICON[id]} size={19} strokeWidth={1.9} />
+      </span>
+      <span className={styles.menuLabel}>{label(id)}</span>
+      <Icon path={ICON.chevronRight} size={16} className={styles.chev} />
+    </Link>
+  );
+
+  const trialCard = demo ? (
+    <div className={styles.trial}>
+      <div className={styles.trialTop}>
+        <p className={styles.trialText}>{fill(t.trial, { n: demo.daysLeft })}</p>
+        <span className={styles.trialCount}>
+          {demo.daysLeft}/{demo.totalDays}
+        </span>
+      </div>
+      <div className={styles.trialBar}>
+        <div className={styles.trialFill} style={{ width: `${Math.round((demo.daysLeft / demo.totalDays) * 100)}%` }} />
+      </div>
+      <Link href="/app/plan" className={styles.plansButton}>
+        {t.plans}
+      </Link>
+    </div>
+  ) : null;
+
+  const logoutButton = (
+    <button type="button" className={styles.logout} onClick={logout} disabled={leaving}>
+      <Icon path={LOGOUT} size={20} strokeWidth={1.9} />
+      {messages.session.logout}
+    </button>
+  );
+
+  const bottomTab = (id: SectionId) => (
+    <Link key={id} href={sectionPath(id)} className={styles.tab} aria-current={current === id && !onPlan ? 'page' : undefined}>
+      <span className={styles.pill}>
+        <Icon path={SECTION_ICON[id]} size={22} strokeWidth={1.9} />
+      </span>
+      {label(id)}
+    </Link>
+  );
+
+  return (
+    <div className={styles.root} data-surface="panel">
+      <aside className={styles.side}>
+        <div className={styles.sideBrand}>
+          <Logo />
+          <span className={styles.logoWord}>Aangan</span>
+        </div>
+        {who(false, false)}
+        <nav className={styles.menu} aria-label={t.sideMenu}>
+          {def.nav.slice(0, 3).map(menuLink)}
+        </nav>
+        {trialCard}
+        <div className={styles.sideSpacer} />
+        {logoutButton}
+      </aside>
+
+      <div className={styles.column}>
+        <header className={styles.header}>
+          <div className={styles.hdrLeft}>
+            <div>
+              <p className={styles.hdrSub}>{sub}</p>
+              <h1 className={styles.hdrTitle}>{title}</h1>
+            </div>
+            <span className={styles.divider} />
+            <span className={styles.panelChip}>{roleLabel}</span>
+            {demo ? (
+              <Link href="/app/plan" className={styles.trialChip}>
+                {fill(t.trial, { n: demo.daysLeft })}
+              </Link>
+            ) : null}
+          </div>
+          <div className={styles.hdrBrand}>
+            <Logo />
+            <span className={styles.brandWord}>Aangan</span>
+          </div>
+          <div className={styles.hdrRight} ref={profileRef}>
+            <LanguageSwitch size={40} />
+            <ThemeToggle size={40} />
+            <IconButton size={40} icon={BELL} label={t.notif} onClick={() => toast(messages.common.comingSoon)} />
+            <button type="button" className={styles.profileButton} aria-label={t.profile} aria-haspopup="menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((v) => !v)}>
+              <Icon path={PERSON} size={19} />
+            </button>
+            {profileOpen ? (
+              <div role="menu" className={styles.profileMenu}>
+                {who(true, true)}
+                <Link href="/app/settings" role="menuitem" className={styles.profileItem}>
+                  <span className={styles.profileIcon}>
+                    <Icon path={SECTION_ICON.settings} size={18} strokeWidth={1.9} />
+                  </span>
+                  <span className={styles.menuLabel}>{t.title.settings}</span>
+                  <Icon path={ICON.chevronRight} size={16} className={styles.chev} />
+                </Link>
+                <div className={styles.hr} />
+                <Link href="/app/settings" role="menuitem" className={styles.profileItem}>
+                  <span className={styles.profileIcon}>
+                    <Icon path={PERSON} size={18} strokeWidth={1.9} />
+                  </span>
+                  <span className={styles.menuLabel}>{t.manage}</span>
+                  <Icon path={ICON.chevronRight} size={16} className={styles.chev} />
+                </Link>
+                <div className={styles.hr} />
+                <button type="button" role="menuitem" className={`${styles.profileItem} ${styles.profileLogout}`} onClick={logout} disabled={leaving}>
+                  <span className={styles.profileIcon}>
+                    <Icon path={LOGOUT} size={18} strokeWidth={1.9} />
+                  </span>
+                  {messages.session.logout}
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </header>
+
+        <main className={styles.main}>
+          <div className={styles.mobOnly}>
+            <h1 className={styles.mobTitle}>{title}</h1>
+            <p className={styles.mobSub}>{sub}</p>
+            {demo ? (
+              <Link href="/app/plan" className={styles.banner}>
+                <span>{fill(t.trialBanner, { n: demo.daysLeft })}</span>
+                <span className={styles.bannerCount}>
+                  {demo.daysLeft}/{demo.totalDays}
+                </span>
+              </Link>
+            ) : null}
+          </div>
+          <div className={styles.content}>{children}</div>
+        </main>
+
+        <div className={styles.bottom}>
+          <BackToTop />
+          <nav className={`${styles.bnav} ${styles.bottomNav}`} aria-label={t.bottomMenu}>
+            {def.nav.slice(0, 2).map(bottomTab)}
+            <button type="button" className={`${styles.tab} ${styles.tabAdd}`} aria-label={t.addNew} onClick={() => setAddOpen(true)}>
+              <span className={styles.diamond}>
+                <Icon path={PLUS} size={24} strokeWidth={2.8} />
+              </span>
+              {t.add}
+            </button>
+            {def.nav.slice(2, 3).map(bottomTab)}
+            <button type="button" className={styles.tab} onClick={() => setDrawerOpen(true)}>
+              <span className={styles.pill}>
+                <Icon path={MENU_LINES} size={22} />
+              </span>
+              {t.menu}
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      {addOpen ? (
+        <div className={`${styles.sheetWrap} ${styles.mobOnly}`}>
+          <button type="button" className={styles.scrim} aria-label={messages.common.close} onClick={() => setAddOpen(false)} />
+          <div role="dialog" aria-modal="true" aria-label={t.addNew} className={styles.sheet}>
+            <div className={styles.grip} />
+            <div className={styles.sheetHead}>
+              <div>
+                <p className={styles.sheetTitle}>{t.addNew}</p>
+                <p className={styles.sheetSub}>{t.addSub}</p>
+              </div>
+              <button type="button" className={styles.closeRound} aria-label={messages.common.close} onClick={() => setAddOpen(false)}>
+                <Icon path={ICON.close} size={18} strokeWidth={2.2} />
+              </button>
+            </div>
+            <div className={styles.addGrid}>
+              {def.add.map((id) => (
+                <button key={id} type="button" className={styles.addItem} onClick={soon}>
+                  <span className={styles.addIcon}>
+                    <Icon path={ADD_ICON[id]} size={20} strokeWidth={1.9} />
+                  </span>
+                  <span className={styles.addName}>{t.items[id][0]}</span>
+                  <span className={styles.addHint}>{t.items[id][1]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {drawerOpen ? (
+        <div className={`${styles.drawerWrap} ${styles.mobOnly}`}>
+          <div role="dialog" aria-modal="true" aria-label={t.menu} className={styles.drawer}>
+            <div className={styles.drawerHead}>
+              <div className={styles.sideBrand} style={{ padding: 0 }}>
+                <Logo />
+                <span className={styles.logoWord}>Aangan</span>
+              </div>
+              <button type="button" className={styles.closeRound} aria-label={messages.common.close} onClick={() => setDrawerOpen(false)}>
+                <Icon path={ICON.close} size={18} />
+              </button>
+            </div>
+            {who(false, false)}
+            <nav className={styles.menu} aria-label={t.sideMenu}>
+              {def.nav.map(menuLink)}
+            </nav>
+            {trialCard}
+            <div className={styles.sideSpacer} />
+            {logoutButton}
+          </div>
+          <button type="button" className={styles.drawerScrim} aria-label={messages.common.close} onClick={() => setDrawerOpen(false)} />
+        </div>
+      ) : null}
+    </div>
+  );
+}

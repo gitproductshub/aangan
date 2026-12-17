@@ -43,6 +43,12 @@ export interface AppConfig {
   };
   /** Google login (Phase 1.6; required on staging / live). null only on a developer machine without keys. */
   google: GoogleConfig | null;
+  /**
+   * Aangan support number for the "contact us" buttons of the pending / demo-expired / blocked screens (Common p3).
+   * Public, not a secret. null = not set yet: the screens then show no Call / WhatsApp button. Super Admin's
+   * Support settings (Part 10) will replace it later.
+   */
+  support: { phone: string | null; whatsapp: string | null };
 }
 
 export interface GoogleConfig {
@@ -192,6 +198,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
       recaptcha: loadKeys(env, 'RECAPTCHA'),
     },
     google: loadGoogle(env, environment),
+    support: loadSupport(env),
   };
 }
 
@@ -318,4 +325,18 @@ function loadGoogle(env: NodeJS.ProcessEnv, environment: AppEnvironment): Google
     authUrl: (overrides && env.GOOGLE_AUTH_URL) || GOOGLE_AUTH_URL,
     tokenUrl: (overrides && env.GOOGLE_TOKEN_URL) || GOOGLE_TOKEN_URL,
   };
+}
+
+const SUPPORT_NUMBER = /^\+91[6-9]\d{9}$/;
+
+/** SUPPORT_PHONE (and SUPPORT_WHATSAPP, default the same) as +91 and 10 digits. Optional; a wrong value stops the start. */
+function loadSupport(env: NodeJS.ProcessEnv): AppConfig['support'] {
+  const read = (name: string): string | null => {
+    const value = env[name]?.trim().replace(/[\s-]/g, '');
+    if (!value) return null;
+    if (!SUPPORT_NUMBER.test(value)) throw new Error(`${name} must look like +919876543210`);
+    return value;
+  };
+  const phone = read('SUPPORT_PHONE');
+  return { phone, whatsapp: read('SUPPORT_WHATSAPP') ?? phone };
 }

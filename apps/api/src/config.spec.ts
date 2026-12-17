@@ -32,7 +32,19 @@ describe('loadConfig', () => {
       rateLimits: { perIpPerMinute: 3000, perAccountPerMinute: 240, login: 600, otpSend: 300, otpVerify: 600 },
       captcha: { turnstile: null, recaptcha: null },
       google: null,
+      support: { phone: null, whatsapp: null },
     });
+  });
+
+  it('support number: +91 and 10 digits, WhatsApp defaults to the same, a wrong one stops the start', () => {
+    expect(loadConfig({ ...DB, SUPPORT_PHONE: '+91 98765-43210' }).support).toEqual({
+      phone: '+919876543210',
+      whatsapp: '+919876543210',
+    });
+    expect(loadConfig({ ...DB, SUPPORT_PHONE: '+919876543210', SUPPORT_WHATSAPP: '+919000000001' }).support.whatsapp).toBe(
+      '+919000000001',
+    );
+    expect(() => loadConfig({ ...DB, SUPPORT_PHONE: '12345' })).toThrow('SUPPORT_PHONE');
   });
 
   it('rate limits come from the env (owner rule 16 Dec), never below 1', () => {

@@ -10,7 +10,9 @@ export const refresh = vi.fn();
 export const replace = vi.fn();
 // Same object every render, like the real Next.js router.
 const router = { refresh, replace };
-vi.mock('next/navigation', () => ({ useRouter: () => router }));
+/** The page address the test pretends to be on (usePathname). */
+export const location = { pathname: '/app' };
+vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => location.pathname }));
 
 /** Renders a component the way the app does: with language / theme preferences and toasts. */
 export function renderWithPrefs(ui: ReactElement, prefs: Partial<Preferences> = {}) {

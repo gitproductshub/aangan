@@ -8,6 +8,7 @@ import { OtpService } from '../otp/otp.service.js';
 import { AuthError } from './auth.errors.js';
 import { LoginMethodService } from './login-method.service.js';
 import { LoginSessionSettingService } from './login-session.service.js';
+import { accountView, type DemoInfo } from './account-state.js';
 import { sessionEnd, sessionKind, shouldTouch, type SessionKind } from './session.rules.js';
 
 /** The logged-in member, as every protected route sees it. */
@@ -17,7 +18,11 @@ export interface AuthMember {
   role: AccountRole;
   status: AccountStatus;
   fullName: string;
+  /** The member's own email, shown in the profile menu. */
+  email: string;
   sessionKind: SessionKind;
+  /** Running demo (days left of total), or null. `status` is already DEMO_EXPIRED when the demo end has passed. */
+  demo: DemoInfo | null;
 }
 
 export interface LoginResult {
@@ -42,6 +47,9 @@ export const LOGIN_USER = {
   role: true,
   status: true,
   fullName: true,
+  email: true,
+  demoEndsAt: true,
+  createdAt: true,
   emailVerifiedAt: true,
   twoFactorEnabledAt: true,
   googleSubjectHash: true,
@@ -51,6 +59,9 @@ export interface LoginUser {
   role: AccountRole;
   status: AccountStatus;
   fullName: string;
+  email: string;
+  demoEndsAt: Date | null;
+  createdAt: Date;
   emailVerifiedAt: Date | null;
   twoFactorEnabledAt: Date | null;
   googleSubjectHash: string | null;
@@ -199,7 +210,15 @@ export class AuthService {
     });
 
     return {
-      member: { sessionId, userId: user.id, role: user.role, status: user.status, fullName: user.fullName, sessionKind: kind },
+      member: {
+        sessionId,
+        userId: user.id,
+        role: user.role,
+        ...accountView(user.status, user.demoEndsAt, user.createdAt),
+        fullName: user.fullName,
+        email: user.email,
+        sessionKind: kind,
+      },
       sessionToken,
       deviceToken,
       cookieMaxAge: kind === 'remembered' ? rememberDays * 24 * 60 * 60 : undefined,
@@ -223,7 +242,7 @@ export class AuthService {
           lastSeenAt: true,
           expiresAt: true,
           revokedAt: true,
-          user: { select: { id: true, role: true, status: true, fullName: true } },
+          user: { select: { id: true, role: true, status: true, fullName: true, email: true, demoEndsAt: true, createdAt: true } },
         },
       }),
     );
@@ -235,8 +254,9 @@ export class AuthService {
       sessionId: session.id,
       userId: user.id,
       role: user.role,
-      status: user.status,
+      ...accountView(user.status, user.demoEndsAt, user.createdAt),
       fullName: user.fullName,
+      email: user.email,
       sessionKind: kind,
     };
     if (!shouldTouch(kind, session.lastSeenAt, now)) return { member };
