@@ -24,8 +24,7 @@ Aakhri update: 17 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Login ke naye sudhar (captcha box poori chaudai, Success tak buttons band) ho gaye (aapne test karke OK kiya). Agla kaam: har role ka dashboard + demo / pending / block screens. Agla kaam: har role ka dashboard +
-demo / pending / block screens.
+Har role ka dashboard + demo / pending / block screens ban gaye (aapka test baaki). Agla kaam: Settings page + Terms / Privacy.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -53,14 +52,15 @@ demo / pending / block screens.
   "Continue with Google" Success aane tak halke / band, Success par chalu, muddat khatam par phir band; box load na ho
   to saaf message + "Check again". Registration ka "Send code" bhi aisa hi. Test: https://aangan-snowy.vercel.app/login
 
+- 🔄 Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
+
 ## Aage kya banega
-1. Har role ka dashboard (locked design) + demo / pending / block screens
-2. Settings (profile, bhasha, theme, devices, account delete) + Terms / Privacy page
+1. Settings (profile, bhasha, theme, devices, account delete) + Terms / Privacy page
 3. Device lock + 2FA (Super Admin aur staff ke liye) + aapka Super Admin account
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Nayi chat kholo aur Phase 1.8 (har role ka dashboard) shuru karwao.
+1. Support ka phone number batao (jisse Pending / Demo khatam / Block screen par Call + WhatsApp button aaye). Render > aangan-api-staging > Environment me `SUPPORT_PHONE` naam se daalo (jaise +919876543210); WhatsApp alag ho to `SUPPORT_WHATSAPP`. Number mujhe chat me bhi bhej sakte ho, wo secret nahi hai.
 2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
@@ -87,4 +87,5 @@ demo / pending / block screens.
 - [Phase 1.6: Google se login + captcha tick bana rahe](testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf)
 - [Phase 1.7: Registration (naya account)](testing/Testing-Guide-2026-12-16-phase-1.7-registration.pdf)
 - [Phase 1.7a: Login + Registration sudhar](testing/Testing-Guide-2026-12-16-phase-1.7a-login-register-fixes.pdf)
+- [Phase 1.8: Har role ka dashboard + demo / pending / block screens](testing/Testing-Guide-2026-12-17-phase-1.8-dashboard-states.pdf)
 - [Phase 1.7b: Captcha box poori chaudai + Success tak buttons band](testing/Testing-Guide-2026-12-17-phase-1.7b-login-captcha-buttons.pdf)

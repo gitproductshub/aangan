@@ -471,4 +471,35 @@ Format: date, decision, who approved.
   so a disabled button is the honest state. Tests: unit (Turnstile mock: off -> on -> off on expiry), E2E width at
   320 / 360 / 375 / 390 / 412px + load-fail, staging width + button state at 320 / 360px. Claude Code.
 
+- 2026-12-17 Phase 1.8 (dashboard shell + account state screens, Common p3-4, V5-22, Client-11):
+  - Everything after login lives under `/app` behind one gate (`AppGate`): it asks `/auth/session` from the browser
+    (so a Remember me cookie renews) and picks the screen by account state: Active / Demo = the panel; Pending = wait
+    screen; Demo ended = plan screen; Suspended / Blocked = "Account is closed"; not logged in = /login. The server
+    still checks the session on every request; the gate only chooses what to draw.
+  - Panel shell copied from the locked file (isApp): 280px side menu + wide header on a computer; header, 5-tab bottom
+    bar (Home, 2 role pages, Add, Menu), Add sheet, drawer and profile menu on a phone; same colours, sizes, radius.
+    The Aangan word hides under 380px (locked). Three colours of the locked shell that had no token yet (Add diamond
+    gradient, the two dark backdrops) were added to tokens.css.
+  - The locked file only has the Broker menu (Home, Customers, Listings, Settings) and a Broker / Customer demo screen.
+    Menus of the other roles are my choice, in the same pattern (Home, 2 role pages, Settings), from the PDF panel
+    names: Customer = Enquiries + Listings; Builder / Developer = Projects + Enquiries; Vendor = Services + Enquiries;
+    Super Admin = Members + Approvals; Staff = Tickets + Members. Add sheet items per role likewise. Every page except
+    Home shows "Coming soon" until its part is built (never a 404); a page not in the role's menu goes Home.
+  - The locked dashboard home (earnings chart, leads) is Broker sample data, so it is NOT copied: no fake data
+    (CLAUDE.md section 11). Home shows a clear "Your dashboard is ready" box until the real screens of Parts 2-10 land.
+  - Demo (V5-22): the API sends `demo: { daysLeft, totalDays }` (days counted up; total from account creation to the
+    demo end). A DEMO account whose end has passed is DEMO_EXPIRED at once (no waiting for a job), login allowed.
+    "Free trial: N days left" shows in the side card, header chip (computer) and a banner (phone), all linking to the
+    plan screen. Plans + payment come with Part 11: the plan screen now says so and has Help / Contact.
+  - Pending / Demo ended / Blocked use the login screen's header and card (not in the locked files, same tokens).
+    Call + WhatsApp buttons read Aangan's support number from `GET /api/v1/support/contact` (public). The number is
+    the Environment Variables `SUPPORT_PHONE` / `SUPPORT_WHATSAPP` (+91 and 10 digits, optional; WhatsApp defaults to
+    the phone); Super Admin's Support settings (Part 10, PDF "Support ka phone aur WhatsApp number") replaces this
+    later. Without a number the screen shows one line "Support number will be added soon." and no dead buttons.
+    The owner gives the number (business info), it goes only to the Render Environment Variables.
+  - Not built here (later phases, by PROGRESS): Settings page (1.9), notifications bell (Part 10: tap shows Coming
+    soon, no red dot), Add sheet actions (each item's own part), reminder 2 / 1 day before demo end (Part 10).
+  - The old `/app` test page (`MemberHome`) and its 5 sentences about the login length are removed; E2E tests now log
+    out through Profile > Log out (works on phone and computer).
+
 ## Suggestions (not approved, do not build)
