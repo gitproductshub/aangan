@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { OneLine } from '../../components/OneLine';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { TwoFactorCode, TwoFactorKey } from '../../components/TwoFactor';
@@ -29,6 +30,8 @@ export function TwoFactorCard({ first, onBack }: { first: 'verify' | 'setup'; on
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sending = useRef(false);
+  // Owner rule 17 Dec: Back (browser, Android gesture) or Cancel first asks "Stop logging in?"; No keeps this card.
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -57,7 +60,20 @@ export function TwoFactorCard({ first, onBack }: { first: 'verify' | 'setup'; on
     setError(loginErrorText(messages, res));
   };
 
+  // One extra history entry while this card shows: Back lands on it and asks instead of leaving the half-done login.
+  useEffect(() => {
+    window.history.pushState({ aanganTwoFactor: true }, '');
+    const onPop = () => {
+      window.history.pushState({ aanganTwoFactor: true }, '');
+      setAsking(true);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const stay = useCallback(() => setAsking(false), []);
   const cancel = async () => {
+    setAsking(false);
     await api('/auth/2fa/cancel', { method: 'POST' });
     onBack();
   };
@@ -72,9 +88,12 @@ export function TwoFactorCard({ first, onBack }: { first: 'verify' | 'setup'; on
       {setup && screen.secret && screen.qrSvg ? <TwoFactorKey secret={screen.secret} qrSvg={screen.qrSvg} /> : null}
       <TwoFactorCode value={code} onChange={(v) => { setCode(v); setError(null); }} onSubmit={(v) => void submit(v)} busy={busy} button={t.verify} />
       {error ? <OneLine className={styles.error}>{error}</OneLine> : null}
-      <button type="button" className={styles.link} onClick={() => void cancel()}>
+      <button type="button" className={styles.link} onClick={() => setAsking(true)}>
         {t.cancel}
       </button>
+      {asking ? (
+        <ConfirmDialog title={t.leaveTitle} sub={t.leaveSub} stay={t.leaveStay} leave={t.leaveYes} onStay={stay} onLeave={() => void cancel()} />
+      ) : null}
     </div>
   );
 }

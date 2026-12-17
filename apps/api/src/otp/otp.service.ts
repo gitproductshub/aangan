@@ -39,14 +39,16 @@ export class OtpService {
       const recent = await db.otpChallenge.findMany({
         where: { targetHash: target, purpose: input.purpose, createdAt: { gt: new Date(now - 60 * 60_000) } },
         orderBy: { createdAt: 'asc' },
-        select: { createdAt: true },
+        select: { createdAt: true, verifiedAt: true },
       });
       const last = recent.at(-1);
       if (last && now - last.createdAt.getTime() < R.resendAfterMs) {
         throw OtpError.wait('OTP_TOO_SOON', R.resendAfterMs - (now - last.createdAt.getTime()));
       }
-      const first = recent[0];
-      if (first && recent.length >= R.perHour) {
+      // Only codes that were never typed in correctly count (owner rule 17 Dec).
+      const unused = recent.filter((c) => c.verifiedAt === null);
+      const first = unused[0];
+      if (first && unused.length >= R.perHour.EMAIL) {
         throw OtpError.wait('OTP_HOURLY_LIMIT', first.createdAt.getTime() + 60 * 60_000 - now);
       }
 

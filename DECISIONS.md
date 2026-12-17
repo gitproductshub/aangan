@@ -612,5 +612,18 @@ Format: date, decision, who approved.
   skip every job in seconds, and one gate job "CI passed" (green when all jobs passed or were skipped) is the single CI
   check to require. Required: CI passed, Secret scan (gitleaks), Code scan (Semgrep), Known vulnerable packages, CodeQL.
 
+## 2026-12-17 Owner rules after his 1.10 test (win over V5-20)
+- OTP had: email 10 codes / hour, SMS 5 / hour per address and purpose. Only codes never typed in correctly count
+  (verified_at empty); a correct code proves the inbox is his, so normal members never meet the limit, while a spammer
+  who only sends is still stopped. 30 s gap, 5 min expiry and 5 wrong = 15 min stop unchanged. Rules in
+  `apps/api/src/otp/otp.rules.ts` (perHour per channel); SMS uses its number when the SMS adapter is connected.
+- Two-step check card: Back (browser, Android gesture) and Cancel open a yes / no dialog ("Stop logging in?"), the safe
+  answer "No, stay" is the main button and has the focus, Escape = stay. Built as one `ConfirmDialog` component
+  (locked dialog look: backdrop, card, radius 24, glass line, Button primary + outline) so later screens reuse it. Back is
+  caught with one extra history entry while the card shows (works the same in the Android PWA). No "leave page" browser
+  prompt on reload / close: its text cannot be ours.
+- Lock link in the new-device email: the website address comes from CORS_ORIGINS, else from GOOGLE_REDIRECT_URI's
+  origin (required on staging / live), so no new setting is needed.
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.

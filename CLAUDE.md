@@ -63,6 +63,10 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   - Normal refusals (no account, wrong code, wait) never print a red console line: the website's `api()` asks for soft
     answers (200 + `refused: true`).
   - Never tell whether an email / phone has an account before that email is verified (no enumeration).
+  - OTP had (owner rule 17 Dec, wins over V5-20): per address per hour email 10, SMS 5; only codes never typed in
+    correctly count (a code used for a working login does not).
+  - Back / Cancel in the middle of a login step (two-step check) asks first ("Stop logging in?", No = stay) with
+    `ConfirmDialog`; never lose a half-done login to one wrong tap.
 
 - Validation (owner rule 16 Dec, V5-28, whole app): one schema `packages/validation` used by the frontend AND the
   backend (the backend never trusts the frontend). Every form: Submit disabled until required fields are filled and

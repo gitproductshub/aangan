@@ -57,11 +57,19 @@ describe('Authenticator step of login (Phase 1.10)', () => {
     await waitFor(() => expect(box.value).toBe(''));
   });
 
-  it('Cancel forgets the half-done login and goes back; an old login also goes back', async () => {
+  it('Cancel and browser Back ask first ("No, stay" keeps the card); "Yes, stop" forgets the half-done login', async () => {
     const back = vi.fn();
     const calls = serve({ '/auth/2fa': () => json({ step: 'verify' }) });
     renderWithPrefs(<TwoFactorCard first="verify" onBack={back} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('alertdialog', { name: 'Stop logging in?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'No, stay' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(back).not.toHaveBeenCalled();
+    expect(calls.some((c) => c.url.endsWith('/auth/2fa/cancel'))).toBe(false);
+    // browser / Android Back
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Yes, stop' }));
     await waitFor(() => expect(back).toHaveBeenCalled());
     expect(calls.some((c) => c.url.endsWith('/auth/2fa/cancel'))).toBe(true);
     cleanup();

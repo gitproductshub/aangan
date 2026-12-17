@@ -147,19 +147,24 @@ describe('Email OTP (e2e)', () => {
     expect((await send(to).expect(429)).body.code).toBe('OTP_LOCKED');
   });
 
-  it('at most 5 codes per hour', async () => {
+  it('at most 10 unused email codes per hour; codes typed in correctly do not count (owner rule 17 Dec)', async () => {
     const to = email();
-    for (let i = 0; i < 5; i++) {
-      await admin.query(
-        `INSERT INTO otp_challenges (id, purpose, channel, target_hash, code_hash, expires_at, created_at)
-         VALUES ($1, 'LOGIN', 'EMAIL', $2, 'x', now(), now() - make_interval(mins => $3))`,
-        [randomUUID(), target(to), 50 - i * 10],
+    const insert = (minsAgo: number, verified: boolean) =>
+      admin.query(
+        `INSERT INTO otp_challenges (id, purpose, channel, target_hash, code_hash, expires_at, created_at, verified_at)
+         VALUES ($1, 'LOGIN', 'EMAIL', $2, 'x', now(), now() - make_interval(mins => $3), CASE WHEN $4 THEN now() END)`,
+        [randomUUID(), target(to), minsAgo, verified],
       );
-    }
+    // 9 unused + 5 used (logins that worked): still allowed
+    for (let i = 0; i < 9; i++) await insert(55 - i * 5, false);
+    for (let i = 0; i < 5; i++) await insert(52 - i * 5, true);
+    await send(to).expect(200);
+    // the 10th unused one (just sent): the next is refused until the oldest unused one is an hour old
+    await age(to, 31);
     const res = await send(to).expect(429);
     expect(res.body.code).toBe('OTP_HOURLY_LIMIT');
-    expect(res.body.retryAfterSeconds).toBeGreaterThan(9 * 60);
-    expect(res.body.retryAfterSeconds).toBeLessThanOrEqual(10 * 60);
+    expect(res.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(res.body.retryAfterSeconds).toBeLessThanOrEqual(5 * 60);
   });
 
   it('a new code replaces the old one; Gmail dot / plus variants count as the same person', async () => {
