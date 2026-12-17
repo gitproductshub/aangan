@@ -47,7 +47,7 @@ export const en = {
     verifying: 'Verifying…',
     verified: 'Email verified',
     wrong: 'Wrong code. {n} tries left.',
-    expired: 'Code expired. Ask for a new one.',
+    expired: 'Code expired. Tap Resend.',
     tooSoon: 'Wait {s} seconds for a new code.',
     hourly: 'Too many codes. Wait {m} minutes.',
     locked: 'Wrong code 5 times. Wait {m} min.',
