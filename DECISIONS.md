@@ -502,4 +502,33 @@ Format: date, decision, who approved.
   - The old `/app` test page (`MemberHome`) and its 5 sentences about the login length are removed; E2E tests now log
     out through Profile > Log out (works on phone and computer).
 
+- 2026-12-17 Phase 1.9 (Settings + Terms / Privacy):
+  - Settings = `/app/settings` (the locked Settings screen: Theme, Language, Log out, Delete account block + dialog, texts
+    word for word). Added with the same card / row / button look (V5-28 small fixes, no new feature): "Auto" theme and
+    "Text size" (both are in PDF Common p4: "Light / Dark ... saath me Auto option", "font size badhane ka option"; the
+    preference code already supported them), profile edit (name + city; PDF Common p3 "Profile edit"; email and phone are
+    shown, phone only as +91 98xxxx3210), "Your devices" list + "Log out from all devices" and "Request my data" (PDF
+    Common p3). Email / phone change and verify of a new number stay for later (phone OTP is not connected).
+  - API `/api/v1/account/*` (own module, every route behind the session check; database row-level security on):
+    profile (GET / POST), devices (GET), logout-all, data-request, consent (GET / POST), delete. New table
+    `account_requests` (kind DATA_EXPORT / ACCOUNT_DELETE, status OPEN / DONE): a member sees and adds only their own
+    rows; only Super Admin (or the system) closes them. Super Admin's screen to handle them comes with Part 10.
+  - Delete account (Common p3): phone + email + 6-digit email code (OTP purpose ACCOUNT_DELETE; Send code needs the
+    security check like every code). One answer for any mismatch ("Phone or email does not match"). Then the account
+    turns CLOSED at once (login refused), all logins end, an open ACCOUNT_DELETE request goes to Super Admin, audit row
+    written. Super Admin and staff cannot delete themselves here. Data is not deleted by the server: Aangan's team does
+    it after the request (as the locked text says), so a wrong request can still be looked at.
+  - Agree again (V3-2): `GET /account/consent` says whether the member agreed to the live `POLICY_VERSION`. If not, the
+    panel shows "Our terms have changed" with two boxes (never pre-ticked) before anything else; the old consent rows
+    stay (append-only), two new rows are added. Closed / blocked accounts do not see it.
+  - `/terms` and `/privacy`: public pages with the locked policy texts in the page language. The [placeholders] are
+    filled from `apps/web/src/i18n/legal.ts`: only [CITY] = Junagadh is known; company name, address, website link,
+    grievance officer (name / email / phone) and refund link stay as [PLACEHOLDER] until the owner gives them (business
+    info, asked in the owner message). Nothing is invented.
+  - Reason for the Testing / E2E helper change: `seedMember` and the login test now also write the two consent rows
+    (every real member has them after registration).
+  - Plain-PostgreSQL tests run locally; the Supabase-like run (CLAUDE.md section 15.2) could not be reproduced locally
+    (the local PostgreSQL 16 refuses `GRANT aangan_app` in the old 1.2 migration for a non-superuser owner; CI uses
+    PostgreSQL 17 where it works). The new migration uses the same patterns as `demo_grants`; CI runs it on both.
+
 ## Suggestions (not approved, do not build)

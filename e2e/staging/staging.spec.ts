@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/terms', '/privacy'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -103,6 +103,24 @@ for (const path of PAGES) {
     expect(w.errors).toEqual([]);
   });
 }
+
+// Phase 1.9: Terms / Privacy are public pages with the real texts; the Settings API needs a login (a robot cannot pass the
+// real captcha, so the logged-in Settings flows are covered by the E2E with the Turnstile test keys).
+test('terms + privacy pages open without login; Settings API answers 401 when logged out', async ({ page, request, baseURL }) => {
+  const w = watch(page, baseURL as string);
+  await page.goto('/terms');
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms & Conditions' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+  await page.goto('/privacy');
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
+  await page.goto('/app/settings');
+  await expect(page).toHaveURL(/\/login$/);
+  for (const path of ['profile', 'devices', 'consent']) {
+    expect((await request.get(`${baseURL}/api/v1/account/${path}`)).status()).toBe(401);
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
 
 test('login: every button works; security check box shows', async ({ page, baseURL }) => {
   const w = watch(page, baseURL ?? '');
