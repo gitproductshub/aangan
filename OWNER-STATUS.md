@@ -52,6 +52,7 @@ Har role ka dashboard + demo / pending / block screens ban gaye (aapne test kark
   "Continue with Google" Success aane tak halke / band, Success par chalu, muddat khatam par phir band; box load na ho
   to saaf message + "Check again". Registration ka "Send code" bhi aisa hi. Test: https://aangan-snowy.vercel.app/login
 
+- 🔄 Settings (profile, Light / Dark / Auto, text size, bhasha, devices + sab jagah logout, data request, account delete) + /terms /privacy pages + policy badle to dobara sahmati. Test: https://aangan-snowy.vercel.app/login
 - ✅ Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
@@ -59,7 +60,7 @@ Har role ka dashboard + demo / pending / block screens ban gaye (aapne test kark
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Kuch nahi.
+1. Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
@@ -87,4 +88,5 @@ Har role ka dashboard + demo / pending / block screens ban gaye (aapne test kark
 - [Phase 1.7: Registration (naya account)](testing/Testing-Guide-2026-12-16-phase-1.7-registration.pdf)
 - [Phase 1.7a: Login + Registration sudhar](testing/Testing-Guide-2026-12-16-phase-1.7a-login-register-fixes.pdf)
 - [Phase 1.8: Har role ka dashboard + demo / pending / block screens](testing/Testing-Guide-2026-12-17-phase-1.8-dashboard-states.pdf)
+- [Phase 1.9: Settings + Terms / Privacy](testing/Testing-Guide-2026-12-17-phase-1.9-settings-terms.pdf)
 - [Phase 1.7b: Captcha box poori chaudai + Success tak buttons band](testing/Testing-Guide-2026-12-17-phase-1.7b-login-captcha-buttons.pdf)
