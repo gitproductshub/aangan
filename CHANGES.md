@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-17 | 1.10 (owner test fixes) | Owner test: (1) "Code expired" now names the button to tap ("Tap Resend" / "फिर भेजें" दबाएं / "ફરી મોકલો" દબાવો), en / hi / gu. (2) Bug: the "Aap nahi the?" email lock link used CORS_ORIGINS (empty on staging) and fell back to localhost; it now takes the website address from GOOGLE_REDIRECT_URI. API test checks the link address. Phone + computer both logged in = right (1 phone + 1 computer allowed) | see git log
+
 2026-12-17 | 1.5a-b (owner OK) | Owner tested input focus, login screen fixes and Login method and said OK; PROGRESS line 15b done | see git log
 
 2026-12-17 | 1.8 (owner OK) | Owner set SUPPORT_PHONE on Render (Call + WhatsApp work), tested by hand, said OK | see git log

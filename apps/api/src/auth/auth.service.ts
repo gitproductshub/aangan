@@ -350,7 +350,10 @@ export class AuthService {
    * The member's own address gets the notice (the old device's person sees it). A failing email never stops the login.
    */
   private async sendNewDeviceNotice(user: LoginUser, kind: DeviceKind, label: string): Promise<void> {
-    const origin = this.config.corsOrigins[0] ?? 'http://localhost:3000';
+    // The website's address. CORS_ORIGINS is normally empty (the website forwards /api/v1 on its own address), so the
+    // Google redirect address (<website>/api/v1/auth/google/callback, required on staging / live) names it.
+    const google = this.config.google?.redirectUri;
+    const origin = this.config.corsOrigins[0] ?? (google ? new URL(google).origin : 'http://localhost:3000');
     const url = `${origin}/lock?t=${sealLockLink(this.config.hashSecret, user.id)}`;
     try {
       await this.messaging.sendNewDeviceNotice(user.email, kind, label, url);

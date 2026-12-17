@@ -65,7 +65,12 @@ describe('2FA and device lock (e2e)', () => {
   };
 
   beforeAll(async () => {
-    config = testConfig();
+    // Like staging: CORS_ORIGINS empty, the website's address comes from the Google redirect address (lock link).
+    config = testConfig({
+      GOOGLE_CLIENT_ID: 'test.apps.googleusercontent.com',
+      GOOGLE_CLIENT_SECRET: 'test-google-secret',
+      GOOGLE_REDIRECT_URI: 'https://aangan.example/api/v1/auth/google/callback',
+    });
     app = await createApp(config);
     await app.init();
     admin = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -195,7 +200,7 @@ describe('2FA and device lock (e2e)', () => {
       await http().get('/api/v1/auth/me').set('Cookie', pair(computer, 'aangan_sid')).expect(200);
       expect(notice).toHaveBeenCalledTimes(1);
       expect(notice.mock.calls[0]![0]).toBe(m.email);
-      expect(notice.mock.calls[0]![3]).toMatch(/\/lock\?t=[A-Za-z0-9_.-]+$/);
+      expect(notice.mock.calls[0]![3]).toMatch(/^https:\/\/aangan\.example\/lock\?t=[A-Za-z0-9_.-]+$/);
       const reason = await admin.query(`SELECT revoke_reason FROM sessions WHERE user_id = $1 AND revoked_at IS NOT NULL`, [m.id]);
       expect(reason.rows.map((r) => r.revoke_reason)).toContain('new_device');
     } finally {
