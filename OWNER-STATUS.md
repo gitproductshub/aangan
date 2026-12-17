@@ -24,7 +24,7 @@ Aakhri update: 17 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya hai; staging par test ke baad aapko link milega.
+Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya, staging par Live aur test pass. Ab aapka test baaki.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -76,6 +76,7 @@ Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya hai;
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 1.10 Device lock + 2FA: testing/Testing-Guide-2026-12-17-phase-1.10-device-lock-2fa.pdf
 - [Phase 1.1: Project ka dhaancha](testing/Testing-Guide-2026-12-15-phase-1.1.pdf)
 - [Phase 1.2: Database + test link](testing/Testing-Guide-2026-12-15-phase-1.2.pdf)
 - [Phase 1.3: Design system](testing/Testing-Guide-2026-12-15-phase-1.3.pdf)

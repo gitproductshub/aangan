@@ -583,5 +583,11 @@ Format: date, decision, who approved.
 - Live sync (CLAUDE.md section 20): the device that was logged out finds out on its next 30 s check / when the tab is looked
   at again (existing AppGate pattern); real push with Part 12.
 
+## 2026-12-17 Start check tries the database 4 times
+- The first 1.10 deploy stopped at the start check (DATABASE_URL check failed once, ~20 s after the migration; the old
+  version stayed live). The check now tries 4 times, 5 s apart, and logs each failed try's reason (error name, code, first
+  line; never address, user or password). /health/ready still tries once (it must answer fast). After this the deploy went
+  Live (2fe14ad).
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.
