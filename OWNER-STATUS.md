@@ -24,7 +24,7 @@ Aakhri update: 17 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya hai; staging par test ke baad aapko link milega.
+Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya, staging par Live aur test pass. Ab aapka test baaki.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -66,6 +66,13 @@ Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya hai;
 3. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
+4. GitHub security chalu karo (repo public hone se free): repo > Settings > bayein "Advanced Security" (ya "Code security") >
+   "Dependabot alerts" Enable, "Secret Protection" Enable, phir "Push protection" Enable. "CodeQL analysis" ka "Default setup"
+   mat dabana (CodeQL hamare apne test me pehle se chalta hai; dono saath nahi chal sakte).
+5. main ko bachao: repo > Settings > Branches > "Add classic branch protection rule" > Branch name pattern `main` >
+   tick "Require a pull request before merging" (andar "Require approvals" ka tick hata do) > tick "Require status checks to
+   pass before merging" > search box me ek-ek karke add karo: `CI passed`, `Secret scan (gitleaks)`, `Code scan (Semgrep)`,
+   `Known vulnerable packages`, `CodeQL` > tick "Do not allow bypassing the above settings" > neeche "Create".
 
 ## Yaad rakhne wali tareekhein
 | Kab | Kya karna hai |
@@ -76,6 +83,7 @@ Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya hai;
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 1.10 Device lock + 2FA: testing/Testing-Guide-2026-12-17-phase-1.10-device-lock-2fa.pdf
 - [Phase 1.1: Project ka dhaancha](testing/Testing-Guide-2026-12-15-phase-1.1.pdf)
 - [Phase 1.2: Database + test link](testing/Testing-Guide-2026-12-15-phase-1.2.pdf)
 - [Phase 1.3: Design system](testing/Testing-Guide-2026-12-15-phase-1.3.pdf)

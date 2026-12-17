@@ -583,5 +583,34 @@ Format: date, decision, who approved.
 - Live sync (CLAUDE.md section 20): the device that was logged out finds out on its next 30 s check / when the tab is looked
   at again (existing AppGate pattern); real push with Part 12.
 
+## 2026-12-17 Start check tries the database 4 times
+- The first 1.10 deploy stopped at the start check (DATABASE_URL check failed once, ~20 s after the migration; the old
+  version stayed live). The check now tries 4 times, 5 s apart, and logs each failed try's reason (error name, code, first
+  line; never address, user or password). /health/ready still tries once (it must answer fast). After this the deploy went
+  Live (2fe14ad).
+
+## 2026-12-17 GitHub Actions minutes (free plan) used up
+- 17 Dec: GitHub stopped starting jobs ("recent account payments have failed or your spending limit needs to be
+  increased"): the private repo's free monthly Actions minutes are used up. No paid plan (CLAUDE.md section 14), so:
+  every PR commit ran each workflow TWICE (push on claude/** + pull_request). Now push runs only on main; PRs run once;
+  Security also cancels an older run of the same PR. Roughly half the minutes. Merges still only by
+  tools/merge-when-green.sh: while GitHub runs nothing, nothing is merged (PR #54, docs only, waits).
+
+## 2026-12-17 Repo public: free GitHub security on
+- Owner made the repo public (17 Dec): Actions minutes are now unlimited, and GitHub's own secret scanning, push
+  protection and CodeQL are free. Before that, a full check (gitleaks over all 141 commits incl. PR refs, every PDF's
+  text, emails / phones / service values) found nothing secret.
+- CodeQL runs as a job in security.yml (javascript-typescript + actions, no build, pinned action, same concurrency
+  cancel), not GitHub's "Default setup": the two cannot run together, and the file keeps it versioned and on the
+  merge script's list. gitleaks + Semgrep stay (they also gate the merge).
+- Secret scanning + push protection and branch protection are repository settings the session cannot write (the
+  GitHub proxy refuses settings writes): the owner turns them on by hand (steps in OWNER-STATUS).
+- CI stays light: one phase = one branch = one PR; push runs only on main; every workflow cancels an older run of the
+  same PR (concurrency).
+- Branch protection needs checks that report on EVERY PR, but CI used to skip docs-only PRs entirely (paths-ignore), which
+  would leave a required check missing forever. Now CI always starts on a PR; a "Code changed?" job lets a docs-only PR
+  skip every job in seconds, and one gate job "CI passed" (green when all jobs passed or were skipped) is the single CI
+  check to require. Required: CI passed, Secret scan (gitleaks), Code scan (Semgrep), Known vulnerable packages, CodeQL.
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.
