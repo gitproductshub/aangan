@@ -7,7 +7,7 @@ export const TWO_FACTOR_TICKET_MAX = 1200;
 const PURPOSE = 'two-factor-ticket';
 /** Setting 2FA up from Settings: the new secret waits this long for its first code. */
 const PENDING_PURPOSE = 'two-factor-pending';
-export const TWO_FACTOR_PENDING_SECONDS = 10 * 60;
+const TWO_FACTOR_PENDING_SECONDS = 10 * 60;
 
 /** Everything the finished login needs, kept (encrypted) in an httpOnly cookie, never in the page. */
 export interface TwoFactorTicket {

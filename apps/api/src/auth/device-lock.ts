@@ -4,14 +4,14 @@ import type { AccountRole, DeviceKind } from '../generated/prisma/client.js';
  * Device lock (V5-23). Business roles and Super Admin / staff: 1 phone + 1 computer at a time. Customer: 2 devices of
  * any kind. Super Admin can change the numbers later (Part 10, role-wise device limit); until then these defaults.
  */
-export interface DeviceLimits {
+interface DeviceLimits {
   /** Most devices of one kind at a time (business roles, admin, staff). */
   perKind: number | null;
   /** Most devices in all (customer). */
   total: number | null;
 }
 
-export function deviceLimits(role: AccountRole): DeviceLimits {
+function deviceLimits(role: AccountRole): DeviceLimits {
   return role === 'CUSTOMER' ? { perKind: null, total: 2 } : { perKind: 1, total: null };
 }
 
