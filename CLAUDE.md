@@ -317,3 +317,22 @@ Advance security:
 8. The server never fetches a URL a user gave (no SSRF); outside webhooks only with a signature.
 9. Abuse: daily limits for listing / lead / contact (V5-24), guess-proof IDs (UUID), alert on bulk scraping.
 Big security changes are listed to the owner first; small fixes are done directly and listed in the Testing PDF.
+
+## 21. Scale: users badhne par sirf server jode jaayen (owner rule, 17 Dec 2026; in EVERY phase's Done checklist; plan in `docs/SCALE-PLAN.md`)
+1. API stateless: session, rate limit, cache in Redis (or DB), never in process memory; the queue worker (V5-10) is the same
+   code as a separate process that can run on another server. Redis address etc. only via Environment Variables.
+2. Database: connection pooling (PgBouncer), cursor pagination on every list (no offset), indexes in the same migration,
+   heavy read-only queries marked so they can go to a read replica, partition plan for big tables (leads, logs,
+   notifications, audit).
+3. Search only behind one `SearchService` (now PostgreSQL full-text + PostGIS); a search engine (Meilisearch / OpenSearch)
+   later = a new adapter, no panel change.
+4. Public pages cached on Cloudflare (ISR, tag-based clean-up); images on S3-compatible storage + CDN, WebP / AVIF.
+5. Dashboard feels instant: optimistic update, server confirms, rollback on error; caches are cleared exactly when data changes.
+6. Every write API takes an idempotency key (no double work); every outside call has timeout + retry; if an outside service
+   is down the rest of the app works (graceful degradation) with a plain message.
+7. Speed budget in CI (from Phase 1.12): Lighthouse phone score, page size limit, API p95 test; a fail blocks the merge.
+8. Load test: a small one on staging at the end of every Part; Part 12 on Hostinger = 50,000 users; bigger steps as in the
+   Scale Plan, each before the move.
+Part 1 does now: this rule + SCALE-PLAN.md + timeouts / retry on outside calls + idempotency on write APIs + the CI speed
+budget (Phase 1.12). Everything else is added Part by Part.
+

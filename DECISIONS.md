@@ -542,4 +542,12 @@ Format: date, decision, who approved.
     deny-by-default route test (a new open API fails CI), catch-all error filter with error ID (no stack / SQL / path).
     Big items are listed to the owner, not changed.
 
+## 2026-12-17 Scale rules (owner rule, CLAUDE.md section 21, docs/SCALE-PLAN.md)
+- Rules and the plan are written now; code for them is added Part by Part. Part 1 gets only what fits: timeouts + retry on
+  outside calls (email, captcha, Google), idempotency on write APIs, CI speed budget (all in Phase 1.12).
+- Why not Redis / PgBouncer / worker code now: one server and no queue job exists yet; adding them early is unused code
+  (knip) and cost. The code stays stateless (sessions in DB), so adding them later needs no rewrite.
+- Known gap: rate limit counters are in API memory (rate-limit.ts), fine for one server; moves to Redis in Part 12.
+- Cost numbers in SCALE-PLAN are estimates, to be re-checked at Part 12.
+
 ## Suggestions (not approved, do not build)
