@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { OneLine } from '../../components/OneLine';
 import { usePreferences } from '../../components/PreferencesProvider';
+import { useToast } from '../../components/Toast';
 import { TwoFactorCode, TwoFactorKey } from '../../components/TwoFactor';
 import { api } from '../../lib/api';
 import { loginErrorText } from '../../lib/login-errors';
@@ -16,6 +17,9 @@ interface Screen {
   qrSvg?: string;
 }
 
+/** The server keeps a half-done login for 10 minutes (TWO_FACTOR_TICKET_SECONDS); then this card goes back to login by itself. */
+const TIME_LIMIT_MS = 10 * 60_000;
+
 /**
  * The authenticator step of a login (V4-10, V5-23): after the email code or Google, Super Admin / staff (and members
  * whose 2FA is on) type the 6-digit code; the first time they scan a QR code to make one. The half-done login lives in
@@ -25,6 +29,7 @@ export function TwoFactorCard({ first, onBack }: { first: 'verify' | 'setup'; on
   const { messages } = usePreferences();
   const t = messages.twoFactor;
   const router = useRouter();
+  const toast = useToast();
   const [screen, setScreen] = useState<Screen>({ step: first });
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -70,6 +75,30 @@ export function TwoFactorCard({ first, onBack }: { first: 'verify' | 'setup'; on
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+
+  // Ten minutes after this card opened: the half-done login is over, back to the login screen (owner, 17 Dec).
+  useEffect(() => {
+    const deadline = Date.now() + TIME_LIMIT_MS;
+    let done = false;
+    const expire = () => {
+      if (done || Date.now() < deadline) return;
+      done = true;
+      void api('/auth/2fa/cancel', { method: 'POST' });
+      toast(messages.system.timeUp);
+      onBack();
+    };
+    const timer = window.setTimeout(expire, TIME_LIMIT_MS + 50);
+    // A phone that slept: the timer may be late, so also check when the person comes back.
+    const back = () => document.visibilityState !== 'hidden' && expire();
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
+    return () => {
+      done = true;
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', back);
+      window.removeEventListener('focus', back);
+    };
+  }, [onBack, toast, messages.system.timeUp]);
 
   const stay = useCallback(() => setAsking(false), []);
   const cancel = async () => {

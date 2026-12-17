@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { watchInstall } from '../lib/install';
 import { compareVersion, OWN_VERSION, type AppVersion, type VersionPolicy } from '../lib/app-version';
 import { usePreferences } from './PreferencesProvider';
 import { useToast } from './Toast';
@@ -51,6 +52,8 @@ export function AppUpdater() {
       if (pending.current) window.location.reload();
     }
   }, [pathname]);
+
+  useEffect(() => watchInstall(), []);
 
   useEffect(() => {
     if (OWN_VERSION.version === 'dev') return;

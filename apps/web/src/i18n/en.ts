@@ -342,6 +342,10 @@ export const en = {
     offlineTitle: 'No internet',
     offlineSub: 'Check your connection and try again.',
     offlineRetry: 'Try again',
+    installTitle: 'Install Aangan app',
+    installSub: 'Opens full screen from your home screen, like an app.',
+    installButton: 'Install app',
+    timeUp: 'Time is over. Please log in again.',
     updateReady: 'New update ready',
   },
   design: {

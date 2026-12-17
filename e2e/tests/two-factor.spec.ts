@@ -16,6 +16,8 @@ test('staff: first login makes the authenticator (QR + key), later logins ask a 
   await emailLogin(page, email);
   await expect(page.getByRole('heading', { name: 'Set up two-step login' })).toBeVisible();
   await expect(page.getByAltText('QR code for your authenticator app')).toBeVisible();
+  // No "Back to website" link on this screen (owner 17 Dec).
+  await expect(page.getByRole('link', { name: 'Back to website' })).toHaveCount(0);
   // No panel before the code: /app sends back to login.
   const key = (await page.getByText(/^[A-Z2-7]{4}( [A-Z2-7]{4}){7}$/).textContent()) as string;
   const code = authenticatorCode(key);

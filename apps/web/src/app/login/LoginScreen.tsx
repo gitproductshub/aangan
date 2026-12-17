@@ -283,10 +283,12 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
         </div>
 
         <div className={styles.right}>
-          <Link href="/" className={styles.back}>
-            <Icon path={BACK} size={18} />
-            {t.backSite}
-          </Link>
+          {twoFactor ? null : (
+            <Link href="/" className={styles.back}>
+              <Icon path={BACK} size={18} />
+              {t.backSite}
+            </Link>
+          )}
           {twoFactor ? (
             <TwoFactorCard first={twoFactor} onBack={backToLogin} />
           ) : (

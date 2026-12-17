@@ -138,3 +138,5 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 2026-12-17 | 1.10 fix | Render deploy stopped at the start check (database check failed once right after the deploy): the start check now tries the database 4 times, 5 s apart, and logs the reason of each failed try (no address / password) | PR
 
 2026-12-17 | 1.11 | PWA: manifest + icons, service worker (offline page, per-version cache), silent auto-update (waits while typing), minimum version check (APP_MIN_BUILD / APP_BLOCKED_VERSIONS), 404 / error (Error ID) / offline pages in en / hi / gu | PR #57
+
+2026-12-17 | Owner rule | Install app button (Settings) approved; authenticator screen: "Back to website" removed, back to login after 10 minutes. Written in DECISIONS.md | see git log

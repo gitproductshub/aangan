@@ -343,6 +343,10 @@ export const gu: Messages = {
     offlineTitle: 'ઇન્ટરનેટ નથી',
     offlineSub: 'કનેક્શન તપાસો અને ફરી પ્રયત્ન કરો.',
     offlineRetry: 'ફરી પ્રયત્ન કરો',
+    installTitle: 'આંગણ એપ ઇન્સ્ટોલ કરો',
+    installSub: 'હોમ સ્ક્રીન પરથી એપની જેમ ફુલ સ્ક્રીનમાં ખુલશે.',
+    installButton: 'એપ ઇન્સ્ટોલ કરો',
+    timeUp: 'સમય પૂરો થયો. કૃપા કરીને ફરી લૉગિન કરો.',
     updateReady: 'નવું અપડેટ તૈયાર',
   },
   design: {

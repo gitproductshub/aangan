@@ -643,6 +643,14 @@ Format: date, decision, who approved.
   `global-error` is the last safety net with its own minimal styles.
 - start_url `/app`, theme colour = brand. Icons made from the locked `icon.svg` (192, 512, maskable 512).
 
+## Phase 1.11b owner answers (17 Dec 2026)
+- Own "Install app" button: APPROVED by the owner. Built as a card in Settings ("Install Aangan app" + one big button), shown
+  only while the browser offers the install (`beforeinstallprompt`) and hidden once installed; iPhone Safari has no such
+  offer, so no button there. The offer is captured app-wide (`lib/install.ts`) because the browser fires it early.
+- Authenticator step of login: the "Back to website" link is removed on that screen (owner). The normal login card keeps it.
+- Authenticator step: 10 minutes after the card opens (same as the server's half-done-login time) it goes back to the login
+  card by itself, forgets the half-done login (`/auth/2fa/cancel`) and shows "Time is over. Please log in again." (3 languages).
+  Also checked when the phone comes back to the front (a sleeping phone may run the timer late).
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.
-- Own "Install app" button inside the website (now the browser's own install option is used). Waiting for approval.

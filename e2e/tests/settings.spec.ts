@@ -109,3 +109,23 @@ test('Logged out elsewhere: this screen goes to login when the person comes back
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page).toHaveURL(/\/login$/);
 });
+
+// Owner OK 17 Dec: Aangan's own "Install app" button in Settings, only when the browser offers the install.
+test('Settings: Install app button shows only when the browser offers the install, and asks the browser', { tag: '@pr' }, async ({ page }) => {
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE', undefined, randomPhone()));
+  await page.goto('/app/settings');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+  await expect(page.getByRole('button', { name: 'Install app' })).toHaveCount(0);
+  await page.evaluate(() => {
+    const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: async () => {
+        (window as unknown as { __installAsked: boolean }).__installAsked = true;
+      },
+      userChoice: Promise.resolve({ outcome: 'accepted' }),
+    });
+    window.dispatchEvent(offer);
+  });
+  await page.getByRole('button', { name: 'Install app' }).click();
+  await expect(page.getByRole('button', { name: 'Install app' })).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { __installAsked?: boolean }).__installAsked)).toBe(true);
+});
