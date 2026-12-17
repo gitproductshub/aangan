@@ -625,5 +625,24 @@ Format: date, decision, who approved.
 - Lock link in the new-device email: the website address comes from CORS_ORIGINS, else from GOOGLE_REDIRECT_URI's
   origin (required on staging / live), so no new setting is needed.
 
+## Phase 1.11 PWA (17 Dec 2026)
+- Version of a build: `APP_BUILD` = YYYYMMDDHHmm (UTC, so newer = bigger number) and `APP_VERSION` = short commit id, set once
+  by `apps/web/scripts/build.mjs` and written into the code at build time (`generateBuildId` = the version). Plain run of
+  `next build` still works (dev version never refreshes itself). Reason: one number for "too old" checks, one name for people.
+- Service worker is served by a route (`/sw.js`) so its text carries the version; `no-store`, so a phone sees a new worker at
+  once. It keeps ONLY hashed `/_next/static` files, `/icons`, and `/offline.html` (cache name has the version; a new version
+  deletes the old caches). Pages and API answers are never kept (private data, always fresh from the server: V5-19).
+- Offline page is a plain `public/offline.html` with its own 3-language texts (cookie `aangan_lang`) and the locked tokens:
+  it must work with no JS bundle, so it cannot use the site's language files. Same card look as EmptyState.
+- Auto-update: `AppUpdater` compares with `/app-version` (live web) and `/api/v1/app/version-policy` on open, on focus and every
+  5 minutes. Newer live version: reload now if nobody is typing, else toast "New update ready" and reload when the screen
+  changes. At most one automatic reload a minute (no loop). Too old / switched off: refresh at once, caches cleared.
+- Min-version switch now = env `APP_MIN_BUILD` and `APP_BLOCKED_VERSIONS` on Render (checked at start; wrong value stops the
+  start). The Super Admin screen (2FA confirm + change log) is built in Part 10 and will write the same values.
+- Error / 404: `SystemScreen` (locked EmptyState card + header), shows the error digest as "Error ID" (CLAUDE.md section 20.2).
+  `global-error` is the last safety net with its own minimal styles.
+- start_url `/app`, theme colour = brand. Icons made from the locked `icon.svg` (192, 512, maskable 512).
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.
+- Own "Install app" button inside the website (now the browser's own install option is used). Waiting for approval.
