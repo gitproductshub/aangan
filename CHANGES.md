@@ -120,3 +120,5 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 2026-12-17 | Owner rule | Live sync web + Android (PWA) events; scale rules (N+1, error handler, logs); advance security rules 4-9; security audit 1. Written in CLAUDE.md section 20, DECISIONS.md, PROGRESS Part 1 lines 31-33. Done: deny-by-default route test + error-ID filter | see git log
 
 2026-12-17 | Owner rule | Scale rules (stateless API, Redis, worker, pooling, cursor pagination, SearchService, Cloudflare cache, idempotency, speed budget in CI, load tests) in CLAUDE.md section 21 + docs/SCALE-PLAN.md | PR
+
+2026-12-17 | Owner rule | Merge only with tools/merge-when-green.sh (all checks complete + green); added to CLAUDE.md section 18 point 6 | PR

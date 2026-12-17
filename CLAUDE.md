@@ -222,7 +222,7 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
 1. No paid plan or paid feature (GitHub Pro etc.) until Part 12 (launch prep), and do not even ask the owner about
    such costs before then. If the free plan lacks something, pick a free alternative yourself and only write it in
    DECISIONS.md.
-2. Merge into `main` only when ALL CI checks of that PR are green. Never merge with a red or still-running check.
+2. Merge into `main` only when ALL CI checks of that PR are green. Never merge with a red or still-running check; merge only through `tools/merge-when-green.sh` (section 18 point 6).
 3. Dependabot: only Node LTS. Weekly, all updates in one grouped PR, major and non-LTS updates ignored
    (`.github/dependabot.yml`). Claude Code handles Dependabot PRs itself (merge only after green CI; the
    `dependabot-merge.yml` workflow does this automatically). Tell the owner only if there is a problem.
@@ -283,7 +283,10 @@ Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of 
 4. Turnstile: E2E uses Cloudflare's official testing keys (the real widget + the real server check, always pass);
    staging uses the real keys.
 5. Screenshots phone (360px) and desktop, Light and Dark, in the Testing PDF.
-6. Only after 1-5 pass: tell the owner "ho gaya" with the link + 3-5 steps and the Testing PDF.
+6. Merge (owner rule 17 Dec): ONLY with `tools/merge-when-green.sh <PR number>`. It waits until EVERY GitHub check
+   (Semgrep, gitleaks and all others) is complete and green, on 3 polls in a row; any pending / failed / missing check =
+   no merge. Never merge by hand or with a raw API call, also not for docs-only PRs (their scans still must be green).
+7. Only after 1-6 pass: tell the owner "ho gaya" with the link + 3-5 steps and the Testing PDF.
 
 ## 19. Poora kaam khud, owner ko ek hi message (owner rule, 16 Dec 2026; wins over older lines above)
 - Never ask the owner for permission or "OK" in the middle. Do every job end to end yourself: code -> wait for green CI
