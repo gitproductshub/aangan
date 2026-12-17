@@ -124,3 +124,5 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 2026-12-17 | Owner rule | Merge only with tools/merge-when-green.sh (all checks complete + green); added to CLAUDE.md section 18 point 6 | PR
 
 2026-12-17 | 1.10 | Device lock (1 phone + 1 computer; customer 2), new-device email with "Aap nahi the?" lock page, authenticator 2FA (login step with QR, Settings on / off, once-only codes, lockout), first Super Admin from SUPER_ADMIN_EMAIL | PR
+
+2026-12-17 | 1.10 fix | Render deploy stopped at the start check (database check failed once right after the deploy): the start check now tries the database 4 times, 5 s apart, and logs the reason of each failed try (no address / password) | PR
