@@ -115,3 +115,59 @@
 .plansSoon {
   margin-top: var(--space-6);
 }
+
+/* Agree again after a policy change: two rows with a native tick box, same card. */
+.consentList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  margin: var(--space-16) 0;
+  text-align: left;
+}
+.consentRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--h-48);
+  padding: var(--space-10) var(--space-14);
+  border-radius: var(--radius-14);
+  border: 1px solid var(--line);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.boxTap {
+  width: 44px;
+  height: 44px;
+  margin: -10px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.box {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border: 2px solid var(--sideLine);
+  color: transparent;
+}
+.boxTap[aria-checked="true"] .box {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--onBrand);
+}
+.consentRow span {
+  flex: 1;
+  min-width: 0;
+}
+.consentRow a {
+  color: var(--primary);
+  font-weight: var(--weight-heavy);
+}

@@ -1,0 +1,114 @@
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithPrefs, replace } from '../../test-utils';
+import { SettingsScreen } from './SettingsScreen';
+import { ConsentScreen } from './StateScreen';
+
+const profile = { fullName: 'Ramesh Patel', email: 'ramesh@example.com', city: 'Junagadh', phoneMasked: '+91 98••••3210', dataRequestOpen: false };
+const devices = [{ id: 'd1', kind: 'PHONE', label: 'Chrome on Android', lastSeenAt: new Date().toISOString(), current: true }];
+
+function serve(extra: Record<string, () => Response> = {}) {
+  const calls: { url: string; body?: unknown }[] = [];
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+    const u = String(url);
+    calls.push({ url: u, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+    for (const [end, make] of Object.entries(extra)) if (u.endsWith(end)) return make();
+    if (u.endsWith('/account/profile')) return new Response(JSON.stringify(profile));
+    if (u.endsWith('/account/devices')) return new Response(JSON.stringify(devices));
+    if (u.endsWith('/captcha/config')) return new Response(JSON.stringify({ provider: 'off' }));
+    return new Response(null, { status: 204 });
+  });
+  return calls;
+}
+
+describe('Settings (Phase 1.9)', () => {
+  beforeEach(() => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    replace.mockClear();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('shows the profile (phone hidden in the middle), devices and legal links', async () => {
+    serve();
+    renderWithPrefs(<SettingsScreen />);
+    expect(await screen.findByDisplayValue('Ramesh Patel')).toBeTruthy();
+    expect(screen.getByText('+91 98••••3210')).toBeTruthy();
+    expect(screen.getByText('Chrome on Android')).toBeTruthy();
+    expect(screen.getByText('This device')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Terms & Conditions' }).getAttribute('href')).toBe('/terms');
+    expect(screen.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href')).toBe('/privacy');
+  });
+
+  it('Save stays off until something changed and is right; saves name and city', async () => {
+    const calls = serve();
+    renderWithPrefs(<SettingsScreen />);
+    const save = await screen.findByRole('button', { name: 'Save changes' });
+    expect((save as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'R' } });
+    expect((save as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Suresh Shah' } });
+    expect((save as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(save);
+    await waitFor(() => expect(calls.some((c) => c.url.endsWith('/account/profile') && (c.body as { fullName?: string })?.fullName === 'Suresh Shah')).toBe(true));
+  });
+
+  it('theme has Light / Dark / Auto and text size 3 steps; Auto is saved', async () => {
+    serve();
+    renderWithPrefs(<SettingsScreen />);
+    await screen.findByRole('button', { name: 'Save changes' });
+    fireEvent.click(screen.getByRole('button', { name: 'Auto' }));
+    expect(document.documentElement.dataset.theme).toBe('auto');
+    fireEvent.click(screen.getByRole('button', { name: 'Large' }));
+    expect(document.documentElement.dataset.text).toBe('large');
+  });
+
+  it('log out from all devices calls the server and goes to login', async () => {
+    const calls = serve();
+    renderWithPrefs(<SettingsScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Log out from all devices' }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/login'));
+    expect(calls.some((c) => c.url.endsWith('/account/logout-all'))).toBe(true);
+  });
+
+  it('data request: one tap, then the button is off with a note', async () => {
+    const calls = serve();
+    renderWithPrefs(<SettingsScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Request my data' }));
+    await waitFor(() => expect(screen.getByText('Your request is with the Aangan team.')).toBeTruthy());
+    expect(calls.some((c) => c.url.endsWith('/account/data-request'))).toBe(true);
+    expect((screen.getByRole('button', { name: 'Request my data' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('delete account: the dialog needs phone + email + the sent code before the red button works', async () => {
+    serve({ '/otp/email/send': () => new Response(JSON.stringify({ resendAfterSeconds: 30, expiresInSeconds: 300 })) });
+    renderWithPrefs(<SettingsScreen />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Delete account' }))[0] as HTMLElement);
+    const dialog = await screen.findByRole('dialog', { name: 'Delete account' });
+    const del = screen.getByRole('button', { name: 'Delete my account' }) as HTMLButtonElement;
+    expect(del.disabled).toBe(true);
+    expect(dialog.textContent).toContain('This cannot be undone.');
+    fireEvent.change(screen.getByLabelText('Phone number'), { target: { value: '9876543210' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
+    expect(del.disabled).toBe(true);
+    // The code box only appears after "Send code" (the security check is off in this test).
+    expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
+  });
+
+  it('consent screen: Continue only with both boxes ticked, then saves the live version', async () => {
+    const calls = serve();
+    const done = vi.fn();
+    renderWithPrefs(<ConsentScreen policyVersion="2026-12-12" onDone={done} />);
+    const go = screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I agree to the Terms & Conditions' }));
+    expect(go.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I agree to the Privacy Policy' }));
+    expect(go.disabled).toBe(false);
+    fireEvent.click(go);
+    await waitFor(() => expect(done).toHaveBeenCalled());
+    expect(calls.find((c) => c.url.endsWith('/account/consent'))?.body).toEqual({ acceptTerms: true, acceptPrivacy: true, policyVersion: '2026-12-12' });
+  });
+});

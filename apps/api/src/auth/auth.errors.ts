@@ -18,7 +18,11 @@ export type AuthErrorCode =
   /** Registration: an account already uses this +91 number (one number = one account, V5-20). */
   | 'PHONE_TAKEN'
   /** Registration: Terms / Privacy changed while the page was open; agree to the new version. */
-  | 'POLICY_CHANGED';
+  | 'POLICY_CHANGED'
+  /** Delete account: phone or email did not match this account. */
+  | 'DELETE_DETAILS_WRONG'
+  /** Super Admin and staff accounts are not closed from Settings. */
+  | 'DELETE_NOT_ALLOWED';
 
 export class AuthError extends HttpException {
   constructor(
