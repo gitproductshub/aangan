@@ -136,6 +136,33 @@ test('login: every button works; security check box shows', async ({ page, baseU
   expect(w.errors).toEqual([]);
 });
 
+// Owner rule (17 Dec): the security check box fills the card on small phones, and Send OTP + Google stay off until
+// Cloudflare says Success. (A robot may never get Success from the real key; then both must simply stay off.)
+for (const width of [320, 360]) {
+  test(`login at ${width}px: security check box as wide as the card; buttons off until Success`, async ({ page, baseURL }) => {
+    const w = watch(page, baseURL ?? '');
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/login');
+    await page.getByLabel('Email').fill('ramesh@gmail.com');
+    const token = page.locator('input[name="cf-turnstile-response"]');
+    await expect(token).toBeAttached({ timeout: 20_000 });
+    const [box, field] = await Promise.all([
+      token.evaluate((el) => el.parentElement!.getBoundingClientRect().toJSON() as DOMRect),
+      page.locator('[data-field]').filter({ has: page.getByLabel('Email') }).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect),
+    ]);
+    expect(Math.abs(box.left - field.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.right - field.right)).toBeLessThanOrEqual(1);
+    const solved = (await token.inputValue()) !== '';
+    for (const name of ['Send OTP', 'Continue with Google']) {
+      const button = page.getByRole('button', { name });
+      if (solved) await expect(button).toBeEnabled();
+      else await expect(button).toBeDisabled();
+    }
+    expect(w.api).toEqual([]);
+    expect(w.errors).toEqual([]);
+  });
+}
+
 test('register: step 1 and step 2 buttons, consent, field rules, security check box', async ({ page, baseURL }) => {
   const w = watch(page, baseURL ?? '');
   const ready = page.waitForResponse(/register\/prefill/);

@@ -27,6 +27,9 @@ const SCRIPTS: Record<Exclude<Provider, 'off'>, (locale: string) => string> = {
   recaptcha: (locale) => `https://www.google.com/recaptcha/api.js?render=explicit&hl=${locale}`,
 };
 
+/** Narrowest box each provider can draw: Turnstile "flexible" is at least 300px, Google's box 304px. */
+const MIN_WIDTH: Record<Exclude<Provider, 'off'>, number> = { turnstile: 300, recaptcha: 304 };
+
 const loading = new Map<string, Promise<void>>();
 function loadScript(src: string): Promise<void> {
   const known = loading.get(src);
@@ -59,7 +62,27 @@ function loadScript(src: string): Promise<void> {
  */
 export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | null) => void; resetKey?: number }) {
   const { locale, shownTheme, messages } = usePreferences();
+  const outer = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  // Full card width on every screen (owner, 17 Dec): the box is always Turnstile's "flexible" one. Where the card is
+  // narrower than the provider's smallest box (phones of 320-360px), the whole box is drawn at that size and scaled
+  // down to the card's width, never the half-width "compact" box.
+  const [minWidth, setMinWidth] = useState(0);
+  const [fit, setFit] = useState({ scale: 1, height: 0 });
+  useEffect(() => {
+    const o = outer.current;
+    const inner = box.current;
+    if (!o || !inner || typeof ResizeObserver === 'undefined') return;
+    const update = () => {
+      const scale = minWidth > 0 ? Math.min(1, o.clientWidth / minWidth) : 1;
+      setFit({ scale, height: Math.ceil(inner.offsetHeight * scale) });
+    };
+    const watch = new ResizeObserver(update);
+    watch.observe(o);
+    watch.observe(inner);
+    update();
+    return () => watch.disconnect();
+  }, [minWidth]);
   const report = useRef(onToken);
   report.current = onToken;
   const [state, setState] = useState<'loading' | 'ready' | 'failed' | 'error'>('loading');
@@ -99,6 +122,7 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
         setState('ready');
         return report.current('');
       }
+      setMinWidth(MIN_WIDTH[provider]);
       await loadScript(SCRIPTS[provider](lang));
       const options = {
         sitekey: siteKey,
@@ -126,9 +150,7 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
         widget = { api: widgetApi, id: widgetApi.render(box.current, { ...options, ...extra }) };
         setState('ready');
       };
-      // Turnstile's "flexible" box is at least 300px wide: on a narrow phone (360px screen) use its "compact" box.
-      const size = (box.current?.clientWidth ?? 300) < 300 ? 'compact' : 'flexible';
-      if (provider === 'turnstile') render(window.turnstile, { size, language: 'auto', 'refresh-expired': 'auto' });
+      if (provider === 'turnstile') render(window.turnstile, { size: 'flexible', language: 'auto', 'refresh-expired': 'auto' });
       else window.grecaptcha?.ready(() => render(window.grecaptcha, {}));
     })().catch(() => !cancelled && setState('error'));
 
@@ -146,7 +168,12 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
   const line = { margin: 0, fontSize: 'var(--text-12-5)' } as const;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      <div ref={box} />
+      <div ref={outer} style={fit.scale < 1 ? { height: fit.height } : undefined}>
+        <div
+          ref={box}
+          style={fit.scale < 1 ? { width: minWidth, transform: `scale(${fit.scale})`, transformOrigin: 'left top' } : undefined}
+        />
+      </div>
       {state === 'loading' ? (
         <p role="status" style={{ ...line, color: 'var(--muted)' }}>
           {messages.otp.captchaLoading}

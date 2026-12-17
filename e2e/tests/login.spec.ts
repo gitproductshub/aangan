@@ -108,7 +108,10 @@ test('input focus: brand border on the rounded field, no inner square (tap and T
   expect((await look())[0]).not.toBe('rgb(0, 188, 212)');
   await input.click();
   expect(await look()).toEqual(['rgb(0, 188, 212)', 'none']);
-  await page.getByRole('button', { name: 'Continue with Google' }).focus();
+  // Google is switched on only after the captcha says Success (owner rule 17 Dec), so wait for it first.
+  const google = page.getByRole('button', { name: 'Continue with Google' });
+  await expect(google).toBeEnabled({ timeout: 20_000 });
+  await google.focus();
   await page.keyboard.press('Tab');
   await expect(input).toBeFocused();
   expect(await look()).toEqual(['rgb(0, 188, 212)', 'none']);
@@ -190,6 +193,36 @@ test('captcha: after the check, language and theme switches keep it (no second t
   await expect(token).toHaveCount(1);
   expect(await token.evaluate((el) => el === (window as unknown as { solvedBox: Element }).solvedBox)).toBe(true);
   expect(await token.inputValue()).toBe(first);
+});
+
+// Owner rule (17 Dec): the security check box is "flexible" and as wide as the card on every phone (never a half-width
+// compact box), and Send OTP + Continue with Google stay off until Cloudflare says Success.
+for (const width of [320, 360, 375, 390, 412]) {
+  test(`captcha box fills the card at ${width}px; buttons turn on only after Success`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/login');
+    await page.getByLabel('Email').fill('ramesh@gmail.com');
+    const token = page.locator('input[name="cf-turnstile-response"]');
+    await expect.poll(() => token.inputValue().catch(() => ''), { timeout: 20_000 }).not.toBe('');
+    await expect(page.getByRole('button', { name: 'Send OTP' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
+    const [box, field] = await Promise.all([
+      token.evaluate((el) => el.parentElement!.getBoundingClientRect().toJSON() as DOMRect),
+      page.locator('[data-field]').filter({ has: page.getByLabel('Email') }).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect),
+    ]);
+    expect(Math.abs(box.left - field.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.right - field.right)).toBeLessThanOrEqual(1);
+  });
+}
+
+test('captcha does not load: clear message + Check again, and both buttons stay off', { tag: '@pr' }, async ({ page }) => {
+  await page.route('https://challenges.cloudflare.com/**', (route) => route.abort());
+  await page.goto('/login');
+  await page.getByLabel('Email').fill('ramesh@gmail.com');
+  await expect(page.getByText('Security check did not load. Try again.')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Check again' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send OTP' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeDisabled();
 });
 
 // Owner rule (16 Dec): every message in the red box is ONE line, on a 360px phone and on the web, in all 3 languages.
