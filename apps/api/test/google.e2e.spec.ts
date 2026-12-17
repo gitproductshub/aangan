@@ -174,7 +174,7 @@ describe('Login with Google (e2e)', () => {
     expect((await loginWith({ sub: randomUUID(), email: closed })).headers.location).toBe('/login?google=ACCOUNT_CLOSED');
     const staff = `s-${randomUUID()}@example.com`;
     await member(staff, { role: 'STAFF' });
-    expect((await loginWith({ sub: randomUUID(), email: staff })).headers.location).toBe('/login?google=TWO_FACTOR_REQUIRED');
+    expect((await loginWith({ sub: randomUUID(), email: staff })).headers.location).toBe('/login?step=2fa');
     const unverified = `u-${randomUUID()}@example.com`;
     await member(unverified);
     expect((await loginWith({ sub: randomUUID(), email: unverified, verified: false })).headers.location).toBe(

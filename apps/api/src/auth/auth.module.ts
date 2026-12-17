@@ -10,6 +10,8 @@ import { AuthService } from './auth.service.js';
 import { LoginSessionSettingService } from './login-session.service.js';
 import { SessionGuard } from './session.guard.js';
 import { DemoSettingService } from './demo-setting.service.js';
+import { SuperAdminBootstrap } from './super-admin-bootstrap.js';
+import { TwoFactorService } from './two-factor.service.js';
 import { RegistrationService } from './registration.service.js';
 
 @Module({
@@ -21,6 +23,8 @@ import { RegistrationService } from './registration.service.js';
     DemoSettingService,
     LoginSessionSettingService,
     LoginMethodService,
+    TwoFactorService,
+    SuperAdminBootstrap,
     SessionGuard,
     {
       provide: GOOGLE_OAUTH,
@@ -29,6 +33,6 @@ import { RegistrationService } from './registration.service.js';
         config.google ? new GoogleOAuth(config.google, config.hashSecret) : null,
     },
   ],
-  exports: [AuthService, LoginSessionSettingService, LoginMethodService, SessionGuard, GOOGLE_OAUTH],
+  exports: [AuthService, LoginSessionSettingService, LoginMethodService, TwoFactorService, SessionGuard, GOOGLE_OAUTH],
 })
 export class AuthModule {}

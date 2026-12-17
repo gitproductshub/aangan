@@ -33,6 +33,7 @@ describe('loadConfig', () => {
       captcha: { turnstile: null, recaptcha: null },
       google: null,
       support: { phone: null, whatsapp: null },
+      superAdminEmail: null,
     });
   });
 
@@ -165,5 +166,12 @@ describe('loadConfig', () => {
       'only allowed in development',
     );
     expect(() => loadConfig({ ...DB, DATABASE_SSL: 'maybe' })).toThrow('verify or off');
+  });
+});
+
+describe('SUPER_ADMIN_EMAIL', () => {
+  it('is read lower-case, and a wrong value stops the start', () => {
+    expect(loadConfig({ DATABASE_URL: 'postgresql://a:b@localhost/c', SUPER_ADMIN_EMAIL: ' Owner@Example.com ' }).superAdminEmail).toBe('owner@example.com');
+    expect(() => loadConfig({ DATABASE_URL: 'postgresql://a:b@localhost/c', SUPER_ADMIN_EMAIL: 'not-an-email' })).toThrow('SUPER_ADMIN_EMAIL');
   });
 });

@@ -12,6 +12,8 @@ export interface CookieNames {
   googleFlow: string;
   /** Registration ticket: an email proven at login (code or Google) but without an account, 15 minutes (Phase 1.7). */
   registration: string;
+  /** Half-done login waiting for the authenticator code, 10 minutes (Phase 1.10). */
+  twoFactor: string;
 }
 
 export function cookieNames(config: AppConfig): CookieNames {
@@ -21,6 +23,7 @@ export function cookieNames(config: AppConfig): CookieNames {
     device: `${prefix}aangan_did`,
     googleFlow: `${prefix}aangan_gflow`,
     registration: `${prefix}aangan_reg`,
+    twoFactor: `${prefix}aangan_2fa`,
   };
 }
 

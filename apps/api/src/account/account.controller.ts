@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Res, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Equals, IsString, MaxLength } from 'class-validator';
+import { IsOtpCode } from '../common/validators.js';
 import { POLICY_VERSION } from '@aangan/validation';
 import { buildCookie, cookieNames } from '../auth/cookies.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -48,12 +49,34 @@ class DeleteBody {
   proof!: string;
 }
 
+class TwoFactorEnableBody {
+  /** From POST /account/2fa/start. */
+  @IsString()
+  @MaxLength(600)
+  pending!: string;
+
+  @IsOtpCode()
+  code!: string;
+}
+
+class TwoFactorCodeBody {
+  @IsOtpCode()
+  code!: string;
+}
+
+class TwoFactorStartResponse {
+  secret!: string;
+  qrSvg!: string;
+  pending!: string;
+}
+
 class ProfileResponse implements ProfileView {
   fullName!: string;
   email!: string;
   city!: string | null;
   phoneMasked!: string | null;
   dataRequestOpen!: boolean;
+  twoFactor!: { enabled: boolean; forced: boolean };
 }
 
 class DeviceResponse implements DeviceView {
@@ -112,6 +135,28 @@ export class AccountController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async dataRequest(@CurrentMember() member: AuthMember): Promise<void> {
     await this.account.requestDataExport(member);
+  }
+
+  @Post('2fa/start')
+  @HttpCode(HttpStatus.OK)
+  @RateLimit('login')
+  @ApiOkResponse({ type: TwoFactorStartResponse })
+  twoFactorStart(@CurrentMember() member: AuthMember): Promise<TwoFactorStartResponse> {
+    return this.account.twoFactorStart(member);
+  }
+
+  @Post('2fa/enable')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RateLimit('login')
+  async twoFactorEnable(@CurrentMember() member: AuthMember, @Body() body: TwoFactorEnableBody): Promise<void> {
+    await this.account.twoFactorEnable(member, body.pending, body.code);
+  }
+
+  @Post('2fa/disable')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RateLimit('login')
+  async twoFactorDisable(@CurrentMember() member: AuthMember, @Body() body: TwoFactorCodeBody): Promise<void> {
+    await this.account.twoFactorDisable(member, body.code);
   }
 
   @Get('consent')

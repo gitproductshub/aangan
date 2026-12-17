@@ -6,6 +6,17 @@ export type AuthErrorCode =
   | 'ACCOUNT_NOT_FOUND'
   | 'ACCOUNT_CLOSED'
   | 'TWO_FACTOR_REQUIRED'
+  /** Authenticator code wrong (this one only), or the half-done login ran out of time. */
+  | 'TWO_FACTOR_WRONG'
+  | 'TWO_FACTOR_EXPIRED'
+  /** 5 wrong codes: wait 15 minutes. */
+  | 'TWO_FACTOR_LOCKED'
+  /** Settings: 2FA is required for this account / role and cannot be switched off. */
+  | 'TWO_FACTOR_FORCED'
+  /** Settings: 2FA is already on. */
+  | 'TWO_FACTOR_ALREADY_ON'
+  /** "Aap nahi the?" link is wrong or older than 7 days. */
+  | 'LOCK_LINK_INVALID'
   | 'OTP_EXPIRED'
   /** Super Admin has switched login to phone only (V5-27); members log in with the phone. */
   | 'LOGIN_METHOD_OFF'
