@@ -589,5 +589,12 @@ Format: date, decision, who approved.
   line; never address, user or password). /health/ready still tries once (it must answer fast). After this the deploy went
   Live (2fe14ad).
 
+## 2026-12-17 GitHub Actions minutes (free plan) used up
+- 17 Dec: GitHub stopped starting jobs ("recent account payments have failed or your spending limit needs to be
+  increased"): the private repo's free monthly Actions minutes are used up. No paid plan (CLAUDE.md section 14), so:
+  every PR commit ran each workflow TWICE (push on claude/** + pull_request). Now push runs only on main; PRs run once;
+  Security also cancels an older run of the same PR. Roughly half the minutes. Merges still only by
+  tools/merge-when-green.sh: while GitHub runs nothing, nothing is merged (PR #54, docs only, waits).
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.

@@ -4,13 +4,17 @@ name: Security
 # Free replacements for GitHub secret scanning + CodeQL, which need a paid plan on private repos.
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
   pull_request:
   schedule:
     - cron: "17 2 * * 1"
 
 permissions:
   contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   secrets:

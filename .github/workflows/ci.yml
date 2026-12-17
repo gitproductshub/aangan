@@ -3,7 +3,7 @@ name: CI
 # Fast checks on every push and PR (CLAUDE.md section 13): parallel jobs, under 8 minutes in total.
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
     paths-ignore:
       - "**/*.md"
       - "docs/**"
