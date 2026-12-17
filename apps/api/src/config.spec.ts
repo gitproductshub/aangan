@@ -33,8 +33,18 @@ describe('loadConfig', () => {
       captcha: { turnstile: null, recaptcha: null },
       google: null,
       support: { phone: null, whatsapp: null },
+      versionPolicy: { minBuild: 0, blocked: [] },
       superAdminEmail: null,
     });
+  });
+
+  it('version policy: optional minimum build + switched-off versions, a wrong value stops the start', () => {
+    expect(loadConfig({ ...DB, APP_MIN_BUILD: '202612171530', APP_BLOCKED_VERSIONS: 'abc1234, def5678' }).versionPolicy).toEqual({
+      minBuild: 202612171530,
+      blocked: ['abc1234', 'def5678'],
+    });
+    expect(() => loadConfig({ ...DB, APP_MIN_BUILD: 'old' })).toThrow('APP_MIN_BUILD');
+    expect(() => loadConfig({ ...DB, APP_BLOCKED_VERSIONS: 'a b' })).toThrow('APP_BLOCKED_VERSIONS');
   });
 
   it('support number: +91 and 10 digits, WhatsApp defaults to the same, a wrong one stops the start', () => {

@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test';
+
+// Phase 1.11: installable app files, the 404 page and the offline page (Common p4, V5-19).
+test('404 page: plain words, one button back home, in the chosen language', { tag: '@pr' }, async ({ page }) => {
+  const res = await page.goto('/this-page-does-not-exist');
+  expect(res?.status()).toBe(404);
+  await expect(page.getByText('Page not found')).toBeVisible();
+  await page.getByRole('link', { name: 'Go to home' }).click();
+  await expect(page).toHaveURL('/');
+});
+
+test('installable app: manifest, icons and offline page are served', { tag: '@pr' }, async ({ request }) => {
+  const manifest = await request.get('/manifest.webmanifest');
+  expect(manifest.status()).toBe(200);
+  const body = (await manifest.json()) as { name: string; display: string; start_url: string; icons: { src: string }[] };
+  expect(body).toMatchObject({ name: 'Aangan', display: 'standalone', start_url: '/app' });
+  for (const icon of body.icons) expect((await request.get(icon.src)).status()).toBe(200);
+  const offline = await request.get('/offline.html');
+  expect(offline.status()).toBe(200);
+  expect(await offline.text()).toContain('No internet');
+});
+
+test('offline page: shows the saved language and a Try again button', { tag: '@pr' }, async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'aangan_lang', value: 'hi', url: baseURL ?? 'http://localhost:3000' }]);
+  await page.goto('/offline.html');
+  await expect(page.getByRole('heading', { name: 'इंटरनेट नहीं है' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'फिर कोशिश करें' })).toBeVisible();
+});
+
+test('service worker + version answers', { tag: '@pr' }, async ({ request }) => {
+  const sw = await request.get('/sw.js');
+  expect(sw.status()).toBe(200);
+  expect(sw.headers()['cache-control']).toContain('no-store');
+  expect(sw.headers()['content-type']).toContain('javascript');
+  const version = await request.get('/app-version');
+  expect(version.headers()['cache-control']).toContain('no-store');
+  const policy = await request.get('/api/v1/app/version-policy');
+  expect(policy.status()).toBe(200);
+  expect(await policy.json()).toMatchObject({ minBuild: 0, blocked: [] });
+});

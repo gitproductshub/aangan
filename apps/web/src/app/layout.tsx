@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { AppUpdater } from '../components/AppUpdater';
 import { PreferencesProvider } from '../components/PreferencesProvider';
 import { ToastProvider } from '../components/Toast';
 import '../design/tokens.css';
@@ -10,6 +11,9 @@ import { devanagari, gujarati, jakarta } from './fonts';
 
 export const metadata: Metadata = {
   title: 'Aangan',
+  applicationName: 'Aangan',
+  appleWebApp: { capable: true, title: 'Aangan', statusBarStyle: 'default' },
+  icons: { apple: '/icons/icon-192.png' },
 };
 
 export const viewport: Viewport = {
@@ -32,7 +36,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <body>
         <PreferencesProvider initial={prefs} messages={MESSAGES[prefs.locale]}>
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            <AppUpdater />
+            {children}
+          </ToastProvider>
         </PreferencesProvider>
       </body>
     </html>

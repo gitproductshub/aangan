@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_CONFIG, type AppConfig } from './config.js';
 import { DatabaseModule } from './database/database.module.js';
+import { AppController } from './app/app.controller.js';
 import { HealthController } from './health/health.controller.js';
 import { ProviderHealthService } from './health/provider-health.service.js';
 import { CaptchaModule } from './captcha/captcha.module.js';
@@ -31,7 +32,7 @@ export class AppModule {
         CaptchaModule,
         MessagingModule,
       ],
-      controllers: [HealthController, SupportController],
+      controllers: [HealthController, SupportController, AppController],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: APP_GUARD, useClass: RateLimitGuard },

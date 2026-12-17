@@ -1,0 +1,36 @@
+/* 404 and "something went wrong" screens: header like the other screens, one centred empty-state card, one big button. */
+.root {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-14) var(--space-20) var(--space-8);
+}
+.headerRight {
+  display: flex;
+  gap: var(--space-8);
+}
+.main {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--space-20);
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.id {
+  margin: var(--space-12) 0 0;
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+.link {
+  text-decoration: none;
+}

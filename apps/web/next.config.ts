@@ -21,13 +21,25 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(self), geolocation=(self), microphone=()' },
 ];
 
+// This build's version (set by scripts/build.mjs), written into the code at build time (V5-19).
+const appVersion = process.env.APP_VERSION ?? 'dev';
+const appBuild = process.env.APP_BUILD ?? '0';
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_APP_VERSION: appVersion, NEXT_PUBLIC_APP_BUILD: appBuild },
+  generateBuildId: () => appVersion,
   output: 'standalone',
   outputFileTracingRoot: root,
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Pages are always fresh from the server (V5-19); only the hashed files under /_next/static live long.
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }] },
+      { source: '/app-version', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+      { source: '/offline.html', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+    ];
   },
   async rewrites() {
     return [{ source: '/api/v1/:path*', destination: `${apiOrigin}/api/v1/:path*` }];

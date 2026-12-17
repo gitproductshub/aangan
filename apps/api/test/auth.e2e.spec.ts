@@ -265,6 +265,11 @@ describe('Login with Email OTP and the login session (e2e)', () => {
     }
   });
 
+  it('version policy is public and answers the minimum build + switched-off versions', async () => {
+    const res = await http().get('/api/v1/app/version-policy').expect(200);
+    expect(res.body).toEqual({ minBuild: 0, blocked: [] });
+  });
+
   it('support contact is public and answers the numbers from the settings (null when not set)', async () => {
     const res = await http().get('/api/v1/support/contact').expect(200);
     expect(res.body).toEqual({ phone: null, whatsapp: null });

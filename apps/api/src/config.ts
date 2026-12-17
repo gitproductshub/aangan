@@ -50,6 +50,12 @@ export interface AppConfig {
    */
   support: { phone: string | null; whatsapp: string | null };
   /**
+   * Minimum version check (V5-19): the oldest website build allowed to keep running, and website versions switched
+   * off at once (a bad release). Open copies read this and refresh themselves. Env APP_MIN_BUILD (a YYYYMMDDHHmm
+   * number) and APP_BLOCKED_VERSIONS (comma-separated version ids). Super Admin's screen for it comes in Part 10.
+   */
+  versionPolicy: { minBuild: number; blocked: string[] };
+  /**
    * Email of the first Super Admin (owner), made once at start when no Super Admin exists (Phase 1.10). Not a secret.
    * null = not set (nothing is made).
    */
@@ -204,6 +210,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     },
     google: loadGoogle(env, environment),
     support: loadSupport(env),
+    versionPolicy: loadVersionPolicy(env),
     superAdminEmail: loadSuperAdminEmail(env),
   };
 }
@@ -345,6 +352,18 @@ function loadSupport(env: NodeJS.ProcessEnv): AppConfig['support'] {
   };
   const phone = read('SUPPORT_PHONE');
   return { phone, whatsapp: read('SUPPORT_WHATSAPP') ?? phone };
+}
+
+/** APP_MIN_BUILD / APP_BLOCKED_VERSIONS (both optional). A wrong value stops the start, never silently ignored. */
+function loadVersionPolicy(env: NodeJS.ProcessEnv): AppConfig['versionPolicy'] {
+  const min = env.APP_MIN_BUILD?.trim();
+  if (min && !/^\d{1,14}$/.test(min)) throw new Error('APP_MIN_BUILD must be a number like 202612171530');
+  const blocked = (env.APP_BLOCKED_VERSIONS ?? '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean);
+  if (blocked.some((v) => !/^[A-Za-z0-9._-]{1,40}$/.test(v))) throw new Error('APP_BLOCKED_VERSIONS must be version ids separated by commas');
+  return { minBuild: min ? Number(min) : 0, blocked };
 }
 
 /** SUPER_ADMIN_EMAIL: the owner's email for the first Super Admin account. Optional; a wrong value stops the start. */
