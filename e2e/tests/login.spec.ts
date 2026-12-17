@@ -7,6 +7,7 @@ import { en } from '../../apps/web/src/i18n/en';
 import { gu } from '../../apps/web/src/i18n/gu';
 import { hi } from '../../apps/web/src/i18n/hi';
 
+import { POLICY_VERSION } from '../../packages/validation/index.js';
 import { logOut } from './panel-helpers';
 
 const MESSAGES = { en, hi, gu };
@@ -17,10 +18,16 @@ async function newMember(): Promise<string> {
   const email = `e2e-${randomUUID()}@example.com`;
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
+  const id = randomUUID();
   await db.query(
     `INSERT INTO users (id, role, status, full_name, email, email_normalized, updated_at)
      VALUES ($1, 'BROKER', 'ACTIVE', 'Ramesh Patel', $2, $2, now())`,
-    [randomUUID(), email],
+    [id, email],
+  );
+  // Agreed to the live Terms / Privacy (V3-2), as every registered member has.
+  await db.query(
+    `INSERT INTO consents (id, user_id, document, version) VALUES ($1, $3, 'TERMS', $2), ($4, $3, 'PRIVACY', $2)`,
+    [randomUUID(), POLICY_VERSION, id, randomUUID()],
   );
   await db.end();
   return email;

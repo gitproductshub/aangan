@@ -24,7 +24,7 @@ Aakhri update: 17 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Har role ka dashboard + demo / pending / block screens ban gaye (aapne test karke OK kiya). Agla kaam: Settings page + Terms / Privacy.
+Har role ka dashboard + demo / pending / block screens ban gaye (aapne test karke OK kiya). Settings page + Terms / Privacy page bana diye; staging par test ke baad aapko link milega.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -55,8 +55,7 @@ Har role ka dashboard + demo / pending / block screens ban gaye (aapne test kark
 - ✅ Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Settings (profile, bhasha, theme, devices, account delete) + Terms / Privacy page
-3. Device lock + 2FA (Super Admin aur staff ke liye) + aapka Super Admin account
+1. Device lock + 2FA (Super Admin aur staff ke liye) + aapka Super Admin account
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai

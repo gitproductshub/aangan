@@ -7,6 +7,7 @@ import { HealthController } from './health/health.controller.js';
 import { ProviderHealthService } from './health/provider-health.service.js';
 import { CaptchaModule } from './captcha/captcha.module.js';
 import { MessagingModule } from './messaging/messaging.module.js';
+import { AccountModule } from './account/account.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
 import { SupportController } from './support/support.controller.js';
@@ -26,6 +27,7 @@ export class AppModule {
         DatabaseModule,
         OtpModule,
         AuthModule,
+        AccountModule,
         CaptchaModule,
         MessagingModule,
       ],

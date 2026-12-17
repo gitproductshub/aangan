@@ -86,6 +86,7 @@ model User {
   devices  Device[]
   sessions Session[]
   consents Consent[]
+  requests AccountRequest[]
 
   @@index([role, status])
   @@map("users")
@@ -235,4 +236,35 @@ model PlatformSetting {
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("platform_settings")
+}
+
+/// What a member asks Super Admin for from Settings (Common p3): a copy of their data, or closing the account.
+enum AccountRequestKind {
+  DATA_EXPORT
+  ACCOUNT_DELETE
+
+  @@map("account_request_kind")
+}
+
+enum AccountRequestStatus {
+  OPEN
+  DONE
+
+  @@map("account_request_status")
+}
+
+model AccountRequest {
+  id        String               @id @default(uuid(7)) @db.Uuid
+  userId    String               @map("user_id") @db.Uuid
+  kind      AccountRequestKind
+  status    AccountRequestStatus @default(OPEN)
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  handledAt DateTime?            @map("handled_at") @db.Timestamptz(3)
+  handledBy String?              @map("handled_by") @db.Uuid
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, kind, status])
+  @@index([status, createdAt])
+  @@map("account_requests")
 }

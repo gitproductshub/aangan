@@ -1,0 +1,101 @@
+import { expect, test } from '@playwright/test';
+import { codeFor, loginAs, randomPhone, seedMember } from './panel-helpers';
+
+// Phase 1.9: Settings (Common p3-4, V5-27/28) and the public Terms / Privacy pages (V3-2), phone + desktop.
+
+test('Settings: profile, Auto theme, text size, language, devices, data request', { tag: '@pr' }, async ({ page }) => {
+  const phone = randomPhone();
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE', undefined, phone));
+  await page.goto('/app/settings');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+  await expect(page.getByLabel('Full name')).toHaveValue('Ramesh Patel');
+
+  // Edit the name: Save is off until a right change, then the header shows the new name.
+  const save = page.getByRole('button', { name: 'Save changes' });
+  await expect(save).toBeDisabled();
+  await page.getByLabel('Full name').fill('Suresh Shah');
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(page.getByText('Saved')).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Full name')).toHaveValue('Suresh Shah');
+
+  const look = page.getByRole('region', { name: 'Theme' });
+  // Theme: Dark, then Auto; text size Large; language Hindi (whole page redraws).
+  await look.getByRole('button', { name: 'Dark', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await look.getByRole('button', { name: 'Auto' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'auto');
+  await look.getByRole('button', { name: 'Large', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-text', 'large');
+  await look.getByRole('button', { name: 'हिंदी' }).click();
+  await expect(page.getByRole('button', { name: 'मेरा डेटा माँगें' })).toBeVisible();
+
+  // Devices: this one is listed.
+  await expect(page.getByText('यह डिवाइस')).toBeVisible();
+
+  // Data request: one tap, then it waits with the Aangan team.
+  await page.getByRole('button', { name: 'मेरा डेटा माँगें' }).click();
+  await expect(page.getByText('आपका अनुरोध आंगन टीम के पास है।')).toBeVisible();
+});
+
+test('Settings: log out from all devices', { tag: '@pr' }, async ({ page }) => {
+  await loginAs(page, await seedMember('CUSTOMER', 'ACTIVE'));
+  await page.goto('/app/settings');
+  await page.getByRole('button', { name: 'Log out from all devices' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto('/app');
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('Delete account: phone + email + email code, then the account is closed', { tag: '@pr' }, async ({ page }) => {
+  const phone = randomPhone();
+  const email = await seedMember('BROKER', 'ACTIVE', undefined, phone);
+  await loginAs(page, email);
+  await page.goto('/app/settings');
+  await page.getByRole('button', { name: 'Delete account' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Delete account' });
+  const del = dialog.getByRole('button', { name: 'Delete my account' });
+  await expect(del).toBeDisabled();
+  await dialog.getByLabel('Phone number').fill(phone);
+  await dialog.getByLabel('Email').fill(email);
+  await expect(dialog.getByRole('button', { name: 'Send code' })).toBeEnabled({ timeout: 20_000 });
+  await dialog.getByRole('button', { name: 'Send code' }).click();
+  await dialog.getByLabel('Enter the 6-digit code').fill(await codeFor(email, 2));
+  await expect(del).toBeEnabled();
+  await del.click();
+  await expect(dialog.getByText('Delete request sent')).toBeVisible();
+  await dialog.getByRole('button', { name: 'OK' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto('/app');
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('Terms and Privacy pages open without login, in the chosen language', { tag: '@pr' }, async ({ page }) => {
+  await page.goto('/terms');
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms & Conditions' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+  // The city placeholder is filled with the owner's city; details the owner has not given yet stay as [PLACEHOLDER].
+  await expect(page.getByText('Courts in Junagadh, Gujarat')).toBeVisible();
+  await page.goto('/privacy');
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
+});
+
+test('Terms changed: the member must agree again before the panel', { tag: '@pr' }, async ({ page }) => {
+  const email = await seedMember('BROKER', 'ACTIVE');
+  const pg = await import('pg');
+  const db = new pg.default.Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  await db.query('ALTER TABLE consents DISABLE TRIGGER USER');
+  await db.query(`UPDATE consents SET version = '2020-01-01' WHERE user_id = (SELECT id FROM users WHERE email = $1)`, [email]);
+  await db.query('ALTER TABLE consents ENABLE TRIGGER USER');
+  await db.end();
+  await loginAs(page, email);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Our terms have changed');
+  const go = page.getByRole('button', { name: 'Continue' });
+  await expect(go).toBeDisabled();
+  await page.getByRole('checkbox', { name: 'I agree to the Terms & Conditions' }).click();
+  await page.getByRole('checkbox', { name: 'I agree to the Privacy Policy' }).click();
+  await go.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
+});

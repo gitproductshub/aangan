@@ -7,7 +7,7 @@ import { SkeletonList } from '../../components/Skeleton';
 import { api } from '../../lib/api';
 import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
-import { BlockedScreen, ExpiredScreen, PendingScreen } from './StateScreen';
+import { BlockedScreen, ConsentScreen, ExpiredScreen, PendingScreen } from './StateScreen';
 import styles from './StateScreen.module.css';
 
 /**
@@ -21,17 +21,28 @@ export function AppGate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [member, setMember] = useState<Member | null>(null);
   const [checked, setChecked] = useState(false);
+  // Terms / Privacy agreed to at the live version (V3-2); a changed policy asks again before the panel.
+  const [consent, setConsent] = useState<{ current: boolean; policyVersion: string } | null>(null);
 
   useEffect(() => {
     let active = true;
-    void api<{ member: Member | null }>('/auth/session').then((res) => {
-      if (!active) return;
-      if (res.ok && res.data.member) setMember(res.data.member);
-      else router.replace('/login');
-      setChecked(true);
-    });
+    const check = () =>
+      void api<{ member: Member | null }>('/auth/session').then((res) => {
+        if (!active) return;
+        if (res.ok && res.data.member) {
+          setMember(res.data.member);
+          void api<{ current: boolean; policyVersion: string }>('/account/consent').then((c) => {
+            if (active && c.ok && typeof c.data.current === 'boolean') setConsent(c.data);
+          });
+        } else router.replace('/login');
+        setChecked(true);
+      });
+    check();
+    // Settings changed the name: show the new one in the header and menu.
+    window.addEventListener('aangan:profile', check);
     return () => {
       active = false;
+      window.removeEventListener('aangan:profile', check);
     };
   }, [router]);
 
@@ -43,6 +54,10 @@ export function AppGate({ children }: { children: ReactNode }) {
         </main>
       </div>
     );
+  }
+
+  if (consent && !consent.current && !['SUSPENDED', 'BLOCKED', 'CLOSED'].includes(member.status)) {
+    return <ConsentScreen policyVersion={consent.policyVersion} onDone={() => setConsent({ ...consent, current: true })} />;
   }
 
   switch (member.status) {

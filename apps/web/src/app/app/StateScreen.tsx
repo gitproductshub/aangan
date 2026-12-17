@@ -7,6 +7,8 @@ import { Icon } from '../../components/icons';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
+import { Button } from '../../components/Button';
+import { OneLine } from '../../components/OneLine';
 import { useToast } from '../../components/Toast';
 import { api } from '../../lib/api';
 import styles from './StateScreen.module.css';
@@ -137,6 +139,54 @@ export function ExpiredScreen() {
       <h2 className={`${styles.title} ${styles.plansSoon}`}>{t.plansSoonTitle}</h2>
       <p className={styles.sub}>{t.plansSoonSub}</p>
       <ContactActions label={t.help} />
+    </StateFrame>
+  );
+}
+
+const CHECK = 'M5 12l5 5l10-10';
+const DOC = 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6';
+
+/** After the Terms / Privacy changed (V3-2): the member agrees again (two boxes, never pre-ticked) before the panel. */
+export function ConsentScreen({ policyVersion, onDone }: { policyVersion: string; onDone: () => void }) {
+  const t = usePreferences().messages.consent;
+  const [terms, setTerms] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const go = async () => {
+    setBusy(true);
+    setError(null);
+    const res = await api('/account/consent', { method: 'POST', body: { acceptTerms: true, acceptPrivacy: true, policyVersion } });
+    setBusy(false);
+    if (res.ok) return onDone();
+    setError(t.fail);
+  };
+  return (
+    <StateFrame icon={DOC} title={t.title} sub={t.sub}>
+      <div className={styles.consentList}>
+        {(
+          [
+            [terms, setTerms, t.terms, '/terms'],
+            [privacy, setPrivacy, t.privacy, '/privacy'],
+          ] as const
+        ).map(([on, set, label, href]) => (
+          <div key={href} className={styles.consentRow}>
+            <button type="button" role="checkbox" aria-checked={on} aria-label={label} className={styles.boxTap} onClick={() => set(!on)}>
+              <span className={styles.box}>
+                <Icon path={CHECK} size={14} strokeWidth={3.2} />
+              </span>
+            </button>
+            <span>{label}</span>
+            <a href={href} target="_blank" rel="noopener">
+              {t.read}
+            </a>
+          </div>
+        ))}
+      </div>
+      {error ? <OneLine>{error}</OneLine> : null}
+      <Button fullWidth disabled={!terms || !privacy || busy} aria-busy={busy} onClick={() => void go()}>
+        {t.go}
+      </Button>
     </StateFrame>
   );
 }
