@@ -99,3 +99,13 @@ test('Terms changed: the member must agree again before the panel', { tag: '@pr'
   await go.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
 });
+
+test('Logged out elsewhere: this screen goes to login when the person comes back, no refresh needed', { tag: '@pr' }, async ({ page }) => {
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
+  // Another device's "Log out from all devices" ends this session on the server; the screen is not told yet.
+  expect((await page.request.post('/api/v1/account/logout-all')).status()).toBe(204);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page).toHaveURL(/\/login$/);
+});

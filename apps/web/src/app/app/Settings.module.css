@@ -1,10 +1,27 @@
 /* Settings, from the locked UI (Panel-UI-LOCKED.dc.html, tabSettings + delete dialog). Same tokens, no new colours.
    Parts the locked file does not have (profile, devices, data, Auto theme, text size) use the same card, rows and buttons. */
 .wrap {
-  max-width: 560px;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
+}
+/* Computer: two columns, so the right side is not empty (owner, 17 Dec). Phone: one column. */
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .wrap {
+    flex-direction: row;
+    align-items: flex-start;
+    max-width: 1160px;
+  }
+  .col {
+    flex: 1 1 0;
+    max-width: 560px;
+  }
 }
 .card {
   background: var(--card);
@@ -117,18 +134,7 @@
   font-size: var(--text-15);
   font-weight: var(--weight-heavy);
 }
-.legal {
-  display: flex;
-  gap: var(--space-16);
-  flex-wrap: wrap;
-}
-.legal a {
-  min-height: var(--h-44);
-  display: inline-flex;
-  align-items: center;
-  color: var(--primary);
-  font-size: var(--text-14);
-  font-weight: var(--weight-heavy);
+.link {
   text-decoration: none;
 }
 .error {

@@ -27,6 +27,7 @@ import styles from "./Settings.module.css";
 
 const TRASH =
   "M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3";
+const CHEVRON = "M9 6l6 6l-6 6";
 const CHECK = "M5 12l5 5l10-10";
 
 interface Profile {
@@ -142,173 +143,189 @@ export function SettingsScreen() {
 
   return (
     <div className={styles.wrap}>
-      <section className={styles.card} aria-label={t.profile}>
-        <p className={styles.heading}>{t.profile}</p>
-        <div className={styles.fields}>
-          <TextField
-            label={t.name}
-            value={name}
-            maxLength={LIMITS.fullName}
-            autoComplete="name"
-            onChange={(e) => setName(e.target.value)}
-            onBlur={() => setTouched((v) => ({ ...v, name: true }))}
-            error={touched.name && !nameOk ? t.nameHint : undefined}
-          />
-          <TextField
-            label={t.city}
-            value={city}
-            maxLength={LIMITS.city}
-            autoComplete="address-level2"
-            onChange={(e) => setCity(e.target.value)}
-            onBlur={() => setTouched((v) => ({ ...v, city: true }))}
-            error={touched.city && !cityOk ? t.cityHint : undefined}
-          />
-          <p className={styles.fixed}>
-            {t.email}
-            <strong>{profile.email}</strong>
-          </p>
-          {profile.phoneMasked ? (
+      <div className={styles.col}>
+        <section className={styles.card} aria-label={t.profile}>
+          <p className={styles.heading}>{t.profile}</p>
+          <div className={styles.fields}>
+            <TextField
+              label={t.name}
+              value={name}
+              maxLength={LIMITS.fullName}
+              autoComplete="name"
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => setTouched((v) => ({ ...v, name: true }))}
+              error={touched.name && !nameOk ? t.nameHint : undefined}
+            />
+            <TextField
+              label={t.city}
+              value={city}
+              maxLength={LIMITS.city}
+              autoComplete="address-level2"
+              onChange={(e) => setCity(e.target.value)}
+              onBlur={() => setTouched((v) => ({ ...v, city: true }))}
+              error={touched.city && !cityOk ? t.cityHint : undefined}
+            />
             <p className={styles.fixed}>
-              {t.phone}
-              <strong>{profile.phoneMasked}</strong>
+              {t.email}
+              <strong>{profile.email}</strong>
             </p>
-          ) : null}
-          <Button
-            fullWidth
-            disabled={!changed || !nameOk || !cityOk || saving}
-            aria-busy={saving}
-            onClick={() => void save()}
-          >
-            {t.save}
-          </Button>
-        </div>
-      </section>
-
-      <section className={styles.card} aria-label={c.theme}>
-        <p className={styles.heading}>{c.theme}</p>
-        <OptionGroup
-          label={c.theme}
-          value={theme}
-          onChange={setTheme}
-          options={[
-            { value: "light", label: c.light },
-            { value: "dark", label: c.dark },
-            { value: "auto", label: c.auto },
-          ]}
-        />
-        <p className={styles.heading}>{c.textSize}</p>
-        <OptionGroup
-          label={c.textSize}
-          value={textSize}
-          onChange={setTextSize}
-          options={[
-            { value: "normal", label: c.textNormal },
-            { value: "large", label: c.textLarge },
-            { value: "xlarge", label: c.textXLarge },
-          ]}
-        />
-        <p className={styles.heading}>{c.language}</p>
-        <div className={styles.rows}>
-          {LOCALES.map((l) => (
-            <button
-              key={l}
-              type="button"
-              className={styles.row}
-              aria-pressed={l === locale}
-              onClick={() => setLocale(l)}
+            {profile.phoneMasked ? (
+              <p className={styles.fixed}>
+                {t.phone}
+                <strong>{profile.phoneMasked}</strong>
+              </p>
+            ) : null}
+            <Button
+              fullWidth
+              disabled={!changed || !nameOk || !cityOk || saving}
+              aria-busy={saving}
+              onClick={() => void save()}
             >
-              {LOCALE_NAMES[l].label}
-              <span className={styles.mark}>{l === locale ? "✓" : ""}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className={styles.card} aria-label={t.devices}>
-        <p className={styles.heading}>{t.devices}</p>
-        <p className={styles.sub}>{t.devicesSub}</p>
-        <div className={styles.rows}>
-          {devices.map((d) => (
-            <div key={d.id} className={styles.device}>
-              <div className={styles.deviceText}>
-                <p className={styles.deviceName}>
-                  {d.label ||
-                    (d.kind === "PHONE" ? t.kindPhone : t.kindComputer)}
-                </p>
-                <p className={styles.deviceSub}>
-                  {d.kind === "PHONE" ? t.kindPhone : t.kindComputer} ·{" "}
-                  {fill(t.lastUsed, {
-                    t: ago(d.lastSeenAt, locale) || t.justNow,
-                  })}
-                </p>
-              </div>
-              {d.current ? (
-                <span className={styles.badge}>{t.thisDevice}</span>
-              ) : null}
-            </div>
-          ))}
-        </div>
-        <Button
-          variant="outline"
-          size="md"
-          fullWidth
-          className={styles.gap}
-          disabled={busy}
-          onClick={() => void logout("/account/logout-all")}
-        >
-          {t.logoutAll}
-        </Button>
-        <p className={styles.sub} style={{ margin: "8px 0 0" }}>
-          {t.logoutAllSub}
-        </p>
-      </section>
-
-      <section className={styles.card} aria-label={t.data}>
-        <p className={styles.heading}>{t.data}</p>
-        <p className={styles.sub}>
-          {profile.dataRequestOpen ? t.dataPending : t.dataSub}
-        </p>
-        <Button
-          variant="outline"
-          size="md"
-          fullWidth
-          disabled={busy || profile.dataRequestOpen}
-          onClick={() => void requestData()}
-        >
-          {t.dataBtn}
-        </Button>
-        <p className={styles.heading}>{t.legal}</p>
-        <div className={styles.legal}>
-          <Link href="/terms">{t.terms}</Link>
-          <Link href="/privacy">{t.privacy}</Link>
-        </div>
-      </section>
-
-      <section className={styles.card}>
-        <button
-          type="button"
-          className={styles.logout}
-          disabled={busy}
-          onClick={() => void logout("/auth/logout")}
-        >
-          {messages.session.logout}
-        </button>
-        <div className={`${styles.danger} ${styles.gap}`}>
-          <div className={styles.dangerText}>
-            <p className={styles.dangerTitle}>{t.delAcc}</p>
-            <p className={styles.dangerSub}>{t.delSub}</p>
+              {t.save}
+            </Button>
           </div>
+        </section>
+
+        <section className={styles.card} aria-label={c.theme}>
+          <p className={styles.heading}>{c.theme}</p>
+          <OptionGroup
+            label={c.theme}
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: "light", label: c.light },
+              { value: "dark", label: c.dark },
+              { value: "auto", label: c.auto },
+            ]}
+          />
+          <p className={styles.heading}>{c.textSize}</p>
+          <OptionGroup
+            label={c.textSize}
+            value={textSize}
+            onChange={setTextSize}
+            options={[
+              { value: "normal", label: c.textNormal },
+              { value: "large", label: c.textLarge },
+              { value: "xlarge", label: c.textXLarge },
+            ]}
+          />
+          <p className={styles.heading}>{c.language}</p>
+          <div className={styles.rows}>
+            {LOCALES.map((l) => (
+              <button
+                key={l}
+                type="button"
+                className={styles.row}
+                aria-pressed={l === locale}
+                onClick={() => setLocale(l)}
+              >
+                {LOCALE_NAMES[l].label}
+                <span className={styles.mark}>{l === locale ? "✓" : ""}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+      <div className={styles.col}>
+        <section className={styles.card} aria-label={t.devices}>
+          <p className={styles.heading}>{t.devices}</p>
+          <p className={styles.sub}>{t.devicesSub}</p>
+          <div className={styles.rows}>
+            {devices.map((d) => (
+              <div key={d.id} className={styles.device}>
+                <div className={styles.deviceText}>
+                  <p className={styles.deviceName}>
+                    {d.label ||
+                      (d.kind === "PHONE" ? t.kindPhone : t.kindComputer)}
+                  </p>
+                  <p className={styles.deviceSub}>
+                    {d.kind === "PHONE" ? t.kindPhone : t.kindComputer} ·{" "}
+                    {fill(t.lastUsed, {
+                      t: ago(d.lastSeenAt, locale) || t.justNow,
+                    })}
+                  </p>
+                </div>
+                {d.current ? (
+                  <span className={styles.badge}>{t.thisDevice}</span>
+                ) : null}
+              </div>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            size="md"
+            fullWidth
+            className={styles.gap}
+            disabled={busy}
+            onClick={() => void logout("/account/logout-all")}
+          >
+            {t.logoutAll}
+          </Button>
+          <p className={styles.sub} style={{ margin: "8px 0 0" }}>
+            {t.logoutAllSub}
+          </p>
+        </section>
+
+        <section className={styles.card} aria-label={t.data}>
+          <p className={styles.heading}>{t.data}</p>
+          <p className={styles.sub}>
+            {profile.dataRequestOpen ? t.dataPending : t.dataSub}
+          </p>
+          <Button
+            variant="outline"
+            size="md"
+            fullWidth
+            disabled={busy || profile.dataRequestOpen}
+            onClick={() => void requestData()}
+          >
+            {t.dataBtn}
+          </Button>
+          <p className={styles.heading}>{t.legal}</p>
+          <div className={styles.rows}>
+            {(
+              [
+                ["/terms", t.terms],
+                ["/privacy", t.privacy],
+              ] as const
+            ).map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                className={`${styles.row} ${styles.link}`}
+              >
+                {label}
+                <Icon path={CHEVRON} size={16} />
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.card}>
           <button
             type="button"
-            className={styles.dangerBtn}
-            onClick={() => setDelOpen(true)}
+            className={styles.logout}
+            disabled={busy}
+            onClick={() => void logout("/auth/logout")}
           >
-            <Icon path={TRASH} size={20} />
-            {t.delAcc}
+            {messages.session.logout}
           </button>
-        </div>
-        {error ? <OneLine className={styles.error}>{error}</OneLine> : null}
-      </section>
+          <div className={`${styles.danger} ${styles.gap}`}>
+            <div className={styles.dangerText}>
+              <p className={styles.dangerTitle}>{t.delAcc}</p>
+              <p className={styles.dangerSub}>{t.delSub}</p>
+            </div>
+            <button
+              type="button"
+              className={styles.dangerBtn}
+              onClick={() => setDelOpen(true)}
+            >
+              <Icon path={TRASH} size={20} />
+              {t.delAcc}
+            </button>
+          </div>
+          {error ? <OneLine className={styles.error}>{error}</OneLine> : null}
+        </section>
+      </div>
 
       {delOpen ? <DeleteDialog onClose={() => setDelOpen(false)} /> : null}
     </div>

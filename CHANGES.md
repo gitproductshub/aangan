@@ -114,3 +114,5 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 2026-12-15 | Planning | PROGRESS.md: checklists for all 12 parts from PDF v5 (with section numbers) + Part 1 (Base) plan in 12 small phases; DECISIONS.md: first technical decisions | see git log
 
 2026-12-17 | 1.9 | Settings page (profile, theme + Auto, text size, language, devices, log out everywhere, data request, delete account), /terms + /privacy pages, agree-again screen after a policy change, account_requests table | see git log
+
+2026-12-17 | 1.9 fixes (owner test) | Captcha token older than 4.5 min switches the buttons off again (also after a sleeping tab); Back-to-top button no longer covers the Add button; Settings in two columns on computer; Legal links as rows; logout on another device is noticed within 30 s / on coming back | see git log
