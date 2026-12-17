@@ -4,7 +4,7 @@ Overall: 4% done (17 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 50% | `[#####-----]` | Chal raha hai (1.1-1.7a OK; 1.7b, 1.5a-b owner test baaki) |
+| 1 | Base: login, roles, design system | 8% | 50% | `[#####-----]` | Chal raha hai (1.1-1.7b OK; 1.5a-b owner test baaki) |
 | 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -27,7 +27,7 @@ Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method 
 1.5e (16 Dec): validation ka ek schema (packages/validation) website + server, login Send OTP sahi email tak band + field ke neeche hint, disposable email band, PhoneField (+91, 10 ank, 6-9), IP limit dheeli (CGNAT) + CF-Connecting-IP setting, staging load test 5,000 request 0 block, Vercel wait 30 minute.
 1.7 (16 Dec): Registration 2 step (locked) bana, tests pass, owner test baaki: role + 2 alag sahmati box, naam / phone +91 / email code / shehar, sahmati record (version ke saath), phone unique + encrypted, ek insaan ek demo (phone / email / device, Pending + nishaan), demo din Super Admin setting se (default ON), login me account na ho to email verified ke saath registration. Line 18 ka "policy badle to dobara sahmati" screen 1.9 me.
 1.7a (16 Dec, owner ke test ke baad): console me laal line nahi (normal jawab 200 + refused), login "Create account" ek baar, registration ke dono step apne aap aage, email verify hote hi "account pehle se hai", 2 minute idle par card khaali. Staging 67ab93f, 24 / 24 pass. Owner OK 16 Dec (1.7 + 1.7a).
-1.7b (17 Dec, owner rule): captcha box har screen par "flexible", card ki poori chaudai (320-412px aur desktop); Send OTP + Continue with Google (aur registration Send code) Success tak band, token khatam par phir band; load fail par message + Check again. Staging 3bec24b, 28 / 28 pass. Owner test baaki.
+1.7b (17 Dec, owner rule): captcha box har screen par "flexible", card ki poori chaudai (320-412px aur desktop); Send OTP + Continue with Google (aur registration Send code) Success tak band, token khatam par phir band; load fail par message + Check again. Staging 3bec24b, 28 / 28 pass. Owner OK 17 Dec.
 1.6 (16 Dec): Google login asli (apna server, PKCE + state + nonce), Remember me Google ke baad bhi, account Google id / email se; captcha tick bhasha / theme badalne par bana rehta hai. Staging Live (e1d9bf9), google: ok, owner OK 16 Dec.
 Testing PDF: `testing/Testing-Guide-2026-12-17-phase-1.7b-login-captcha-buttons.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.7a-login-register-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.7-registration.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf`, `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf`. Test link: https://aangan-snowy.vercel.app/login
 Naya dev PDF (points 25-28) docs/ me aa gaya.
