@@ -9,6 +9,13 @@ import { loginErrorText } from '../../lib/login-errors';
 import { renderWithPrefs, replace } from '../../test-utils';
 import { LoginScreen } from './LoginScreen';
 
+/** The button once the security check said Success (Send OTP / Google stay off until then, owner 17 Dec). */
+async function enabled(name: string): Promise<HTMLButtonElement> {
+  const button = screen.getByRole('button', { name }) as HTMLButtonElement;
+  await waitFor(() => expect(button.disabled).toBe(false));
+  return button;
+}
+
 const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status });
 
 describe('login texts are the locked texts (Panel-UI-LOCKED.dc.html)', () => {
@@ -63,10 +70,15 @@ describe('LoginScreen', () => {
     cleanup();
     vi.restoreAllMocks();
   });
-  const server = (login: () => Response, options = { method: 'email', email: true, phone: false }, resendAfterSeconds = 30) =>
+  const server = (
+    login: () => Response,
+    options = { method: 'email', email: true, phone: false },
+    resendAfterSeconds = 30,
+    captcha: { provider: string; siteKey: string | null } = { provider: 'off', siteKey: null },
+  ) =>
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       calls.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : undefined, headers: init?.headers });
-      if (String(url).endsWith('/captcha/config')) return json({ provider: 'off', siteKey: null });
+      if (String(url).endsWith('/captcha/config')) return json(captcha);
       if (String(url).endsWith('/auth/login-options')) return json(options);
       if (String(url).endsWith('/otp/email/send')) return json({ resendAfterSeconds, expiresInSeconds: 300 });
       return login();
@@ -105,7 +117,7 @@ describe('LoginScreen', () => {
     expect(remember.getAttribute('aria-checked')).toBe('true');
 
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: ' ramesh@example.com ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+    fireEvent.click(await enabled('Send OTP'));
     const code = await screen.findByLabelText('Enter the 6-digit code');
     // The 6th digit verifies by itself (V5-28): no Verify tap, and Enter afterwards sends nothing more.
     fireEvent.change(code, { target: { value: '12a3456' } });
@@ -127,7 +139,7 @@ describe('LoginScreen', () => {
     server(() => json({ statusCode: 404, code: 'ACCOUNT_NOT_FOUND', refused: true }));
     renderWithPrefs(<LoginScreen policy={POLICY.en} />);
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'new@example.com' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+    fireEvent.click(await enabled('Send OTP'));
     fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
     expect((await screen.findByRole('alert')).textContent).toBe(MESSAGES.en.login.noAccount);
     expect(replace).not.toHaveBeenCalled();
@@ -157,7 +169,7 @@ describe('LoginScreen', () => {
     server(() => (++tries === 1 ? json({ statusCode: 400, code: 'OTP_WRONG', attemptsLeft: 4 }, 400) : json({})));
     renderWithPrefs(<LoginScreen policy={POLICY.en} />);
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+    fireEvent.click(await enabled('Send OTP'));
     const code = (await screen.findByLabelText('Enter the 6-digit code')) as HTMLInputElement;
     expect(code.autocomplete).toBe('one-time-code');
     expect(code.inputMode).toBe('numeric');
@@ -177,7 +189,7 @@ describe('LoginScreen', () => {
     server(() => json({ statusCode: 400, code: 'OTP_EXPIRED' }, 400), undefined, 1);
     renderWithPrefs(<LoginScreen policy={POLICY.en} />);
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send OTP' }));
+    fireEvent.click(await enabled('Send OTP'));
     const code = await screen.findByLabelText('Enter the 6-digit code');
     const waiting = screen.getByRole('button', { name: 'Resend in 1s' }) as HTMLButtonElement;
     expect(waiting.disabled).toBe(true);
@@ -190,7 +202,40 @@ describe('LoginScreen', () => {
     await waitFor(() => expect(calls.filter((c) => c.url.endsWith('/otp/email/send'))).toHaveLength(2));
   });
 
-  it('Send OTP stays off until the email is right; a wrong email gets a hint under the field (V5-28)', () => {
+  it('Send OTP and Google stay off (light) until the security check says Success, and again after it expires', async () => {
+    let options: Record<string, (token?: string) => void> = {};
+    window.turnstile = {
+      render: (_el, o) => {
+        options = o as typeof options;
+        return 'w1';
+      },
+      reset: vi.fn(),
+      remove: vi.fn(),
+    };
+    const append = document.head.appendChild.bind(document.head);
+    vi.spyOn(document.head, 'appendChild').mockImplementation((node) => {
+      const out = append(node);
+      queueMicrotask(() => (node as HTMLScriptElement).onload?.(new Event('load')));
+      return out;
+    });
+    server(() => json({}), undefined, 30, { provider: 'turnstile', siteKey: 'site-key' });
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
+    const send = screen.getByRole('button', { name: 'Send OTP' }) as HTMLButtonElement;
+    const google = screen.getByRole('button', { name: 'Continue with Google' }) as HTMLButtonElement;
+    await waitFor(() => expect(options.callback).toBeTypeOf('function'));
+    expect(send.disabled).toBe(true);
+    expect(google.disabled).toBe(true);
+    act(() => options.callback?.('token-1'));
+    expect(send.disabled).toBe(false);
+    expect(google.disabled).toBe(false);
+    act(() => options['expired-callback']?.());
+    expect(send.disabled).toBe(true);
+    expect(google.disabled).toBe(true);
+    delete window.turnstile;
+  });
+
+  it('Send OTP stays off until the email is right; a wrong email gets a hint under the field (V5-28)', async () => {
     server(() => json({}));
     renderWithPrefs(<LoginScreen policy={POLICY.en} />);
     const input = screen.getByLabelText('Email');
@@ -206,7 +251,7 @@ describe('LoginScreen', () => {
     fireEvent.click(send);
     expect(calls.some((c) => c.url.endsWith('/otp/email/send'))).toBe(false);
     fireEvent.change(input, { target: { value: '  Ramesh@Example.in ' } });
-    expect(send.disabled).toBe(false);
+    await waitFor(() => expect(send.disabled).toBe(false));
     expect(screen.queryByText(MESSAGES.en.otp.emailInvalid)).toBeNull();
     expect((input as HTMLInputElement).maxLength).toBe(254);
   });
@@ -217,7 +262,7 @@ describe('LoginScreen', () => {
     server(() => json({ url: 'https://accounts.google.com/o/oauth2/v2/auth?x=1' }));
     renderWithPrefs(<LoginScreen policy={POLICY.en} />, { locale: 'gu' });
     fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(screen.getByRole('button', { name: MESSAGES.gu.login.google }));
+    fireEvent.click(await enabled(MESSAGES.gu.login.google));
     await waitFor(() => expect(assign).toHaveBeenCalledWith('https://accounts.google.com/o/oauth2/v2/auth?x=1'));
     expect(calls.find((c) => c.url.endsWith('/auth/google/start'))?.body).toEqual({ captchaToken: '', rememberMe: true, locale: 'gu' });
     vi.unstubAllGlobals();

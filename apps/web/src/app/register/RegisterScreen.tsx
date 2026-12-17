@@ -623,8 +623,9 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                     {!emailOk ? (
                       <button
                         type="button"
-                        className={`${styles.sendCode} ${emailFormatOk ? styles.sendReady : ''}`}
-                        disabled={busy || waitingCaptcha || !emailFormatOk || (sentTo !== null && resendIn > 0)}
+                        className={`${styles.sendCode} ${emailFormatOk && token !== null ? styles.sendReady : ''}`}
+                        // Like login: off until the security check says Success (owner, 17 Dec).
+                        disabled={busy || waitingCaptcha || !emailFormatOk || token === null || (sentTo !== null && resendIn > 0)}
                         aria-busy={busy || waitingCaptcha}
                         onClick={onSend}
                       >

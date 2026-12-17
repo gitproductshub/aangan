@@ -281,7 +281,8 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                   type="button"
                   className={styles.google}
                   onClick={onGoogle}
-                  disabled={googleBusy}
+                  // Off (light) until the security check says Success; again after the check expires (owner, 17 Dec).
+                  disabled={googleBusy || token === null}
                   aria-busy={googleBusy || googleWaiting}
                 >
                   <GoogleMark />
@@ -395,7 +396,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             <button
               type={sentTo ? 'button' : 'submit'}
               className={styles.send}
-              disabled={sending || !emailOk || (sentTo !== null && resendIn > 0)}
+              disabled={sending || !emailOk || token === null || (sentTo !== null && resendIn > 0)}
               aria-busy={sending}
               onClick={sentTo ? onSend : undefined}
             >

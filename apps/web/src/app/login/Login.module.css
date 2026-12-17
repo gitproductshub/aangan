@@ -170,6 +170,10 @@
   font-size: var(--text-16);
   font-weight: var(--weight-bold);
 }
+.google:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
 .or {
   display: flex;
   align-items: center;

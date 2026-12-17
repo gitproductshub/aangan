@@ -92,8 +92,8 @@ describe('Captcha (owner rule 15 Dec: always visible, "Check again")', () => {
     const onToken = vi.fn();
     renderWithPrefs(<Captcha onToken={onToken} />);
     await waitFor(() => expect(options.callback).toBeTypeOf('function'));
-    // The test box has no width (narrower than Turnstile's 300px "flexible" box): the compact box is used.
-    expect(size).toBe('compact');
+    // Always Turnstile's full-width "flexible" box (owner, 17 Dec), scaled down on narrow phones, never "compact".
+    expect(size).toBe('flexible');
     options.callback?.('token-1');
     expect(onToken).toHaveBeenLastCalledWith('token-1');
     options['expired-callback']?.();
