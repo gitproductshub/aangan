@@ -8,7 +8,7 @@ import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { OtpError } from '../otp/otp.errors.js';
 import { OtpService } from '../otp/otp.service.js';
 import { AuthError } from './auth.errors.js';
-import { AuthService, type DeviceInfo, LOGIN_USER, type LoginResult } from './auth.service.js';
+import { AuthService, type DeviceInfo, LOGIN_USER, type LoginResult, type TwoFactorPending } from './auth.service.js';
 import { DemoSettingService } from './demo-setting.service.js';
 import { type RegistrationTicket, ticketMatches } from './registration-ticket.js';
 
@@ -73,7 +73,7 @@ export class RegistrationService {
     }));
   }
 
-  async register(input: RegisterInput): Promise<LoginResult> {
+  async register(input: RegisterInput): Promise<LoginResult | TwoFactorPending> {
     if (input.policyVersion !== POLICY_VERSION) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
     // Temporary / disposable domains never get an account (V5-21); same neutral answer as Send code.
     if (isDisposableEmail(input.email)) throw new OtpError('EMAIL_DISPOSABLE', HttpStatus.BAD_REQUEST);

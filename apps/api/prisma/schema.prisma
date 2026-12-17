@@ -80,6 +80,11 @@ model User {
   /// Encrypted authenticator secret (2FA, V5-23).
   twoFactorSecretEncrypted String?       @map("two_factor_secret_encrypted")
   twoFactorEnabledAt       DateTime?     @map("two_factor_enabled_at") @db.Timestamptz(3)
+  /// Time step (30 s) of the last accepted authenticator code: the same code cannot be used twice.
+  twoFactorLastStep        Int?          @map("two_factor_last_step")
+  /// Wrong authenticator codes in a row; 5 = locked for 15 minutes (twoFactorLockedUntil).
+  twoFactorFailures        Int           @default(0) @map("two_factor_failures")
+  twoFactorLockedUntil     DateTime?     @map("two_factor_locked_until") @db.Timestamptz(3)
   createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -125,6 +130,8 @@ model Session {
   expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
   revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
   revokeReason String?   @map("revoke_reason")
+  /// Last time this session passed an authenticator check (2FA login; big Master Control changes need it fresh).
+  twoFactorVerifiedAt DateTime? @map("two_factor_verified_at") @db.Timestamptz(3)
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)

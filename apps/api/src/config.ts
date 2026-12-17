@@ -49,6 +49,11 @@ export interface AppConfig {
    * Support settings (Part 10) will replace it later.
    */
   support: { phone: string | null; whatsapp: string | null };
+  /**
+   * Email of the first Super Admin (owner), made once at start when no Super Admin exists (Phase 1.10). Not a secret.
+   * null = not set (nothing is made).
+   */
+  superAdminEmail: string | null;
 }
 
 export interface GoogleConfig {
@@ -199,6 +204,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     },
     google: loadGoogle(env, environment),
     support: loadSupport(env),
+    superAdminEmail: loadSuperAdminEmail(env),
   };
 }
 
@@ -339,4 +345,12 @@ function loadSupport(env: NodeJS.ProcessEnv): AppConfig['support'] {
   };
   const phone = read('SUPPORT_PHONE');
   return { phone, whatsapp: read('SUPPORT_WHATSAPP') ?? phone };
+}
+
+/** SUPER_ADMIN_EMAIL: the owner's email for the first Super Admin account. Optional; a wrong value stops the start. */
+function loadSuperAdminEmail(env: NodeJS.ProcessEnv): string | null {
+  const value = env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+  if (!value) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || value.length > 254) throw new Error('SUPER_ADMIN_EMAIL must be an email address');
+  return value;
 }

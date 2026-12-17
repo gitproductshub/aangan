@@ -7,6 +7,9 @@ import { cleanEmail } from '../common/email.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
 import { OtpService } from '../otp/otp.service.js';
+import { openPendingSecret, sealPendingSecret } from '../auth/two-factor-ticket.js';
+import { TwoFactorService } from '../auth/two-factor.service.js';
+import { newTotpSecret } from '../auth/totp.js';
 
 export interface ProfileView {
   fullName: string;
@@ -15,6 +18,8 @@ export interface ProfileView {
   /** The +91 number with the middle hidden, e.g. "+91 98••••3210" (V5-24: never the full number on screen). */
   phoneMasked: string | null;
   dataRequestOpen: boolean;
+  /** Two-step login (authenticator): on / off, and whether the member can switch it off (V5-23). */
+  twoFactor: { enabled: boolean; forced: boolean };
 }
 
 export interface DeviceView {
@@ -39,13 +44,14 @@ export class AccountService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly otp: OtpService,
+    private readonly twoFactor: TwoFactorService,
   ) {}
 
   async profile(member: AuthMember): Promise<ProfileView> {
     return this.database.run(actorOf(member), async (db) => {
       const user = await db.user.findUniqueOrThrow({
         where: { id: member.userId },
-        select: { fullName: true, email: true, city: true, phoneEncrypted: true },
+        select: { fullName: true, email: true, city: true, phoneEncrypted: true, twoFactorEnabledAt: true },
       });
       const open = await db.accountRequest.count({
         where: { userId: member.userId, kind: 'DATA_EXPORT', status: 'OPEN' },
@@ -57,8 +63,36 @@ export class AccountService {
         city: user.city,
         phoneMasked: phone ? maskPhone(phone) : null,
         dataRequestOpen: open > 0,
+        twoFactor: { enabled: user.twoFactorEnabledAt !== null, forced: await this.twoFactor.forced(member.role) },
       };
     });
+  }
+
+  /** Two-step login from Settings, step 1: a new key + QR to scan; `pending` comes back with the first code. */
+  async twoFactorStart(member: AuthMember): Promise<{ secret: string; qrSvg: string; pending: string }> {
+    const on = await this.database.run(actorOf(member), (db) =>
+      db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { twoFactorEnabledAt: true } }),
+    );
+    if (on.twoFactorEnabledAt) throw new AuthError('TWO_FACTOR_ALREADY_ON', HttpStatus.CONFLICT);
+    const secret = newTotpSecret();
+    const { qrSvg } = await this.twoFactor.newSecret(member.email, secret);
+    return { secret, qrSvg, pending: sealPendingSecret(this.config.hashSecret, member.userId, secret) };
+  }
+
+  /** Step 2: the first code from the app switches 2FA on. */
+  async twoFactorEnable(member: AuthMember, pending: string, code: string): Promise<void> {
+    const secret = openPendingSecret(this.config.hashSecret, pending, member.userId);
+    if (!secret) throw new AuthError('TWO_FACTOR_EXPIRED', HttpStatus.BAD_REQUEST);
+    await this.twoFactor.check(member.userId, code, secret);
+    await this.database.run(actorOf(member), (db) => this.audit(db, member, 'account.two_factor_on', 'user', member.userId));
+  }
+
+  /** Switches 2FA off, with a right code. Not possible for Super Admin, staff, or a role Super Admin forces it on. */
+  async twoFactorDisable(member: AuthMember, code: string): Promise<void> {
+    if (await this.twoFactor.forced(member.role)) throw new AuthError('TWO_FACTOR_FORCED', HttpStatus.FORBIDDEN);
+    await this.twoFactor.check(member.userId, code);
+    await this.twoFactor.disable(member.userId);
+    await this.database.run(actorOf(member), (db) => this.audit(db, member, 'account.two_factor_off', 'user', member.userId));
   }
 
   async updateProfile(member: AuthMember, input: { fullName: string; city: string }): Promise<void> {

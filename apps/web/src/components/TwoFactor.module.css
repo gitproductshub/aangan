@@ -1,0 +1,80 @@
+/* Authenticator pieces (Phase 1.10): QR + key, and the 6-digit code row. Same tokens as the login card. */
+.keyBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  border: 1px solid var(--glassLine);
+  padding: var(--space-12);
+}
+.qr {
+  width: 192px;
+  height: 192px;
+  border-radius: var(--radius-12);
+  background: #fff; /* a QR code must stay black on white, also in Dark theme */
+}
+.keyLabel {
+  margin: 0;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.key {
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  letter-spacing: 1px;
+  color: var(--ink);
+  word-break: break-all;
+  text-align: center;
+  user-select: all;
+}
+.codeRow {
+  display: flex;
+  gap: var(--space-8);
+}
+.codeInput {
+  flex-grow: 1;
+  letter-spacing: 6px;
+  font-weight: var(--weight-heavy);
+  height: var(--h-50);
+  width: 100%;
+  border-radius: var(--radius-14);
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 0 var(--space-14);
+  font-size: var(--text-16);
+  color: var(--ink);
+  outline: none;
+  min-width: 0;
+}
+.go {
+  height: var(--h-50);
+  padding: 0 var(--space-16);
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--muted);
+  min-height: 44px;
+}
+.go:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.goReady {
+  border: 0;
+  background: var(--brand);
+  color: var(--onBrand);
+}
+.label {
+  display: block;
+  margin-bottom: var(--space-6);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+}

@@ -23,6 +23,7 @@ import { useToast } from "../../components/Toast";
 import { fill, LOCALE_NAMES, LOCALES } from "../../i18n/config";
 import { api } from "../../lib/api";
 import { otpErrorText } from "../../lib/otp-errors";
+import { TwoFactorSettings } from "./TwoFactorSettings";
 import styles from "./Settings.module.css";
 
 const TRASH =
@@ -36,6 +37,7 @@ interface Profile {
   city: string | null;
   phoneMasked: string | null;
   dataRequestOpen: boolean;
+  twoFactor?: { enabled: boolean; forced: boolean };
 }
 interface Device {
   id: string;
@@ -265,6 +267,14 @@ export function SettingsScreen() {
             {t.logoutAllSub}
           </p>
         </section>
+
+        {profile.twoFactor ? (
+          <TwoFactorSettings
+            enabled={profile.twoFactor.enabled}
+            forced={profile.twoFactor.forced}
+            onChanged={() => void load()}
+          />
+        ) : null}
 
         <section className={styles.card} aria-label={t.data}>
           <p className={styles.heading}>{t.data}</p>

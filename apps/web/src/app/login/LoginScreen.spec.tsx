@@ -43,7 +43,7 @@ describe('loginErrorText', () => {
     const en = MESSAGES.en;
     expect(loginErrorText(en, fail('ACCOUNT_NOT_FOUND'))).toBe(en.login.noAccount);
     expect(loginErrorText(en, fail('ACCOUNT_CLOSED'))).toBe(en.login.closed);
-    expect(loginErrorText(en, fail('TWO_FACTOR_REQUIRED'))).toBe(en.login.twoFactor);
+    expect(loginErrorText(en, fail('TWO_FACTOR_WRONG'))).toBe(en.twoFactor.wrong);
     expect(loginErrorText(en, fail('LOGIN_METHOD_OFF'))).toBe(en.login.methodOff);
     expect(loginErrorText(en, fail('GOOGLE_CANCELLED'))).toBe(en.login.googleCancelled);
     expect(loginErrorText(en, fail('GOOGLE_FAILED'))).toBe(en.login.googleFailed);

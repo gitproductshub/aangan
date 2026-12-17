@@ -237,7 +237,9 @@ test('captcha does not load: clear message + Check again, and both buttons stay 
 test('every red-box message fits on one line at 360px and desktop (en / hi / gu)', { tag: '@pr' }, async ({ page, context, baseURL }, info) => {
   if (info.project.name === 'phone') await page.setViewportSize({ width: 360, height: 800 });
   const keys = {
-    login: ['noAccount', 'closed', 'twoFactor', 'methodOff', 'googleCancelled', 'googleFailed', 'googleNotVerified', 'googleMismatch'],
+    login: ['noAccount', 'closed', 'methodOff', 'googleCancelled', 'googleFailed', 'googleNotVerified', 'googleMismatch'],
+    twoFactor: ['wrong', 'locked', 'expired'],
+    lock: ['invalid'],
     otp: ['wrong', 'expired', 'tooSoon', 'hourly', 'locked', 'tooMany', 'captcha', 'unavailable', 'network', 'checkEmail', 'disposable'],
   } as const;
   for (const [locale, m] of Object.entries(MESSAGES)) {
@@ -249,6 +251,8 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
     expect(await box.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe('nowrap');
     const texts = [
       ...keys.login.map((k) => m.login[k]),
+      ...keys.twoFactor.map((k) => m.twoFactor[k]),
+      ...keys.lock.map((k) => m.lock[k]),
       ...keys.otp.map((k) => m.otp[k]),
     ].map((t) => t.replace('{n}', '4').replace('{s}', '59').replace('{m}', '15'));
     const tooWide = await box.evaluate((el, all) => {

@@ -16,7 +16,12 @@ while :; do
   total=$(jq length <<<"$all")
   pending=$(jq '[.[]|select(.s!="completed")]|length' <<<"$all")
   bad=$(jq '[.[]|select(.s=="completed" and (.c|IN("success","skipped","neutral")|not))]|length' <<<"$all")
-  if [ "$bad" -gt 0 ]; then echo "FAILED checks, NOT merging:"; jq -r '.[]|select(.s=="completed" and (.c|IN("success","skipped","neutral")|not))|"  \(.n): \(.c)"' <<<"$all"; exit 1; fi
+  if [ "$bad" -gt 0 ]; then
+    # A push a moment ago: GitHub may still show the OLD commit. Look again before giving up on this commit.
+    sleep 20
+    now=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha) || exit 1
+    [ "$now" != "$sha" ] && { stable=0; last=""; continue; }
+    echo "FAILED checks, NOT merging:"; jq -r '.[]|select(.s=="completed" and (.c|IN("success","skipped","neutral")|not))|"  \(.n): \(.c)"' <<<"$all"; exit 1; fi
   if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then
     sig="$sha:$total"
     if [ "$sig" = "$last" ]; then stable=$((stable+1)); else stable=1; last="$sig"; fi

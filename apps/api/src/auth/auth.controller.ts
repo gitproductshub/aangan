@@ -11,7 +11,7 @@ import { keyedHash } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
-import { type AuthMember, AuthService } from './auth.service.js';
+import { type AuthMember, AuthService, isTwoFactorPending, type LoginResult, type TwoFactorPending } from './auth.service.js';
 import { type LoginMethod, LoginMethodService } from './login-method.service.js';
 import { buildCookie, cookieNames, DEVICE_COOKIE_SECONDS, readCookie } from './cookies.js';
 import { deviceKind, deviceLabel } from './device.js';
@@ -25,6 +25,7 @@ import {
   type RegistrationTicket,
   sealTicket,
 } from './registration-ticket.js';
+import { TWO_FACTOR_TICKET_MAX, TWO_FACTOR_TICKET_SECONDS } from './two-factor-ticket.js';
 import { RegistrationService } from './registration.service.js';
 
 /** The Google login helper; null when the env has no Google keys (only possible on a developer machine). */
@@ -41,6 +42,31 @@ class EmailLoginBody {
 
   @IsBoolean()
   rememberMe!: boolean;
+}
+
+class TwoFactorBody {
+  /** The 6-digit authenticator code. */
+  @IsOtpCode()
+  code!: string;
+}
+
+class LockBody {
+  /** The token of the "Aap nahi the?" link in the email. */
+  @IsString()
+  @MaxLength(400)
+  token!: string;
+}
+
+class TwoFactorScreenResponse {
+  /** null = no login is waiting for a code on this browser. */
+  step!: 'verify' | 'setup' | null;
+  /** Setup only: the key to type into the authenticator app, and the same as a QR code (SVG text). */
+  secret?: string;
+  qrSvg?: string;
+}
+
+class TwoFactorNeededResponse {
+  twoFactor!: 'verify' | 'setup';
 }
 
 const ROLE_OF: Record<RegisterRole, 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR'> = {
@@ -189,6 +215,9 @@ function queryValue(req: HttpRequest, name: string, max: number): string | undef
   return typeof value === 'string' && value.length > 0 && value.length <= max ? value : undefined;
 }
 
+/** The authenticator step of a half-done login is shown to the browser as { twoFactor: "verify" | "setup" }. */
+type LoginResponse = MemberResponse | TwoFactorNeededResponse;
+
 function toResponse(member: AuthMember): MemberResponse {
   return {
     id: member.userId,
@@ -243,7 +272,7 @@ export class AuthController {
     @Body() body: EmailLoginBody,
     @Req() req: HttpRequest,
     @Res({ passthrough: true }) res: HttpResponse,
-  ): Promise<MemberResponse> {
+  ): Promise<LoginResponse> {
     const names = cookieNames(this.config);
     const cookies = header(req, 'cookie');
     const userAgent = header(req, 'user-agent');
@@ -265,9 +294,7 @@ export class AuthController {
       if (e instanceof AuthError && e.code === 'ACCOUNT_NOT_FOUND') this.giveTicket(res, { email: body.email, via: 'email' });
       throw e;
     }
-    res.append('Set-Cookie', buildCookie(this.config, names.device, result.deviceToken, DEVICE_COOKIE_SECONDS));
-    res.append('Set-Cookie', buildCookie(this.config, names.session, result.sessionToken, result.cookieMaxAge));
-    return toResponse(result.member);
+    return this.finishLogin(res, result);
   }
 
   /**
@@ -330,9 +357,9 @@ export class AuthController {
           label: deviceLabel(userAgent),
         },
       });
-      res.append('Set-Cookie', buildCookie(this.config, names.device, result.deviceToken, DEVICE_COOKIE_SECONDS));
-      res.append('Set-Cookie', buildCookie(this.config, names.session, result.sessionToken, result.cookieMaxAge));
-      return res.redirect(HttpStatus.SEE_OTHER, '/app');
+      this.finishLogin(res, result);
+      // Half done (authenticator step): the login screen asks for the code.
+      return res.redirect(HttpStatus.SEE_OTHER, isTwoFactorPending(result) ? '/login?step=2fa' : '/app');
     } catch (e) {
       const code = e instanceof GoogleLoginError || e instanceof AuthError ? e.code : 'GOOGLE_FAILED';
       if (code === 'ACCOUNT_NOT_FOUND' && identity) {
@@ -396,7 +423,7 @@ export class AuthController {
     @Body() body: RegisterBody,
     @Req() req: HttpRequest,
     @Res({ passthrough: true }) res: HttpResponse,
-  ): Promise<MemberResponse> {
+  ): Promise<LoginResponse> {
     const names = cookieNames(this.config);
     const cookies = header(req, 'cookie');
     const userAgent = header(req, 'user-agent');
@@ -417,9 +444,43 @@ export class AuthController {
       },
     });
     res.append('Set-Cookie', buildCookie(this.config, names.registration, '', 0));
-    res.append('Set-Cookie', buildCookie(this.config, names.device, result.deviceToken, DEVICE_COOKIE_SECONDS));
-    res.append('Set-Cookie', buildCookie(this.config, names.session, result.sessionToken, result.cookieMaxAge));
-    return toResponse(result.member);
+    return this.finishLogin(res, result);
+  }
+
+  /** Authenticator step of a login (Phase 1.10): what to show. Always 200; step null = nothing is waiting. */
+  @Get('2fa')
+  @ApiOkResponse({ type: TwoFactorScreenResponse })
+  async twoFactorScreen(@Req() req: HttpRequest): Promise<TwoFactorScreenResponse> {
+    const screen = await this.auth.twoFactorScreen(this.twoFactorCookie(req));
+    return screen ?? { step: null };
+  }
+
+  /** Authenticator step of a login: the 6-digit code. Right = logged in (session cookie). */
+  @Post('2fa/complete')
+  @HttpCode(HttpStatus.OK)
+  @RateLimit('login')
+  @ApiOkResponse({ type: MemberResponse })
+  async twoFactorComplete(
+    @Body() body: TwoFactorBody,
+    @Req() req: HttpRequest,
+    @Res({ passthrough: true }) res: HttpResponse,
+  ): Promise<LoginResponse> {
+    return this.finishLogin(res, await this.auth.completeTwoFactor(this.twoFactorCookie(req), body.code));
+  }
+
+  /** The member leaves the authenticator step (Cancel): the half-done login is forgotten. Always 204. */
+  @Post('2fa/cancel')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  twoFactorCancel(@Res({ passthrough: true }) res: HttpResponse): void {
+    res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).twoFactor, '', 0));
+  }
+
+  /** "Aap nahi the?" link of the new-device email (V5-23): locks the account at once. Token only, no login needed. */
+  @Post('lock')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RateLimit('login')
+  async lock(@Body() body: LockBody): Promise<void> {
+    await this.auth.lockAccount(body.token);
   }
 
   /** Who is logged in (401 NOT_LOGGED_IN when nobody). */
@@ -437,6 +498,23 @@ export class AuthController {
   async logout(@CurrentMember() member: AuthMember, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
     await this.auth.logout(member);
     res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).session, '', 0));
+  }
+
+  /** Cookies of a finished login, or the half-done login cookie when the authenticator step is next. */
+  private finishLogin(res: HttpResponse, result: LoginResult | TwoFactorPending): LoginResponse {
+    const names = cookieNames(this.config);
+    if (isTwoFactorPending(result)) {
+      res.append('Set-Cookie', buildCookie(this.config, names.twoFactor, result.twoFactor.ticket, TWO_FACTOR_TICKET_SECONDS));
+      return { twoFactor: result.twoFactor.step };
+    }
+    res.append('Set-Cookie', buildCookie(this.config, names.twoFactor, '', 0));
+    res.append('Set-Cookie', buildCookie(this.config, names.device, result.deviceToken, DEVICE_COOKIE_SECONDS));
+    res.append('Set-Cookie', buildCookie(this.config, names.session, result.sessionToken, result.cookieMaxAge));
+    return toResponse(result.member);
+  }
+
+  private twoFactorCookie(req: HttpRequest): string | undefined {
+    return readCookie(header(req, 'cookie'), cookieNames(this.config).twoFactor, TWO_FACTOR_TICKET_MAX);
   }
 
   private ticket(req: HttpRequest): RegistrationTicket | null {

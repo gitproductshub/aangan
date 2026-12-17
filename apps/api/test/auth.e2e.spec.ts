@@ -278,10 +278,12 @@ describe('Login with Email OTP and the login session (e2e)', () => {
     const closed = await member({ status: 'CLOSED' });
     expect((await login(closed.email, true, 403)).body.code).toBe('ACCOUNT_CLOSED');
 
-    // Super Admin / staff always need 2FA (Phase 1.10); until then no session at all.
+    // Super Admin / staff always need 2FA (Phase 1.10): no session until the authenticator step is done.
     for (const role of ['SUPER_ADMIN', 'STAFF']) {
       const a = await member({ role });
-      expect((await login(a.email, true, 403)).body.code).toBe('TWO_FACTOR_REQUIRED');
+      const half = await login(a.email, true, 200);
+      expect(half.body).toEqual({ twoFactor: 'setup' });
+      expect(cookie(half, 'aangan_sid')).toBeUndefined();
       expect(await sessionOf(a.id)).toHaveLength(0);
     }
 

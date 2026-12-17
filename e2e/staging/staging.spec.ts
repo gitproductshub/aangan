@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/terms', '/privacy'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/terms', '/privacy', '/lock'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -119,6 +119,25 @@ test('terms + privacy pages open without login; Settings API answers 401 when lo
     expect((await request.get(`${baseURL}/api/v1/account/${path}`)).status()).toBe(401);
   }
   expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 1.10: the "Aap nahi the?" page is public (the email link opens it); a login that is not half done has nothing to
+// complete; a wrong lock link or a wrong 2FA step is refused in plain words, and the 2FA routes of Settings need a login.
+test('lock page + authenticator routes: public ones answer plainly, member ones 401', async ({ page, request, baseURL }) => {
+  const w = watch(page, baseURL as string);
+  await page.goto('/lock');
+  await expect(page.getByRole('heading', { level: 1, name: 'Lock your account?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Yes, lock my account' })).toBeDisabled();
+  expect(((await (await request.get(`${baseURL}/api/v1/auth/2fa`)).json()) as { step: null }).step).toBeNull();
+  const soft = { 'X-Aangan-Answer': 'soft', 'Content-Type': 'application/json' };
+  const lock = await request.post(`${baseURL}/api/v1/auth/lock`, { headers: soft, data: { token: 'x'.repeat(60) } });
+  expect(await lock.json()).toMatchObject({ refused: true, code: 'LOCK_LINK_INVALID' });
+  const done = await request.post(`${baseURL}/api/v1/auth/2fa/complete`, { headers: soft, data: { code: '123456' } });
+  expect(await done.json()).toMatchObject({ refused: true, code: 'TWO_FACTOR_EXPIRED' });
+  for (const path of ['start', 'enable', 'disable']) {
+    expect((await request.post(`${baseURL}/api/v1/account/2fa/${path}`, { data: {} })).status()).toBe(401);
+  }
   expect(w.errors).toEqual([]);
 });
 

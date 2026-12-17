@@ -18,6 +18,7 @@ import { cleanOtpInput, isEmail, LIMITS } from '@aangan/validation';
 import { api } from '../../lib/api';
 import { useIdleClear } from '../../lib/useIdleClear';
 import { loginErrorText } from '../../lib/login-errors';
+import { TwoFactorCard } from './TwoFactorCard';
 import styles from './Login.module.css';
 
 const HOUSE = 'M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6';
@@ -73,6 +74,9 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   const emailHint = emailTouched && email.trim() !== '' && !emailOk;
   // Correct code but no account with this email (told only after the code: no account enumeration, V5-24).
   const [noAccount, setNoAccount] = useState(false);
+  // Authenticator step (Phase 1.10): after the code / Google, the card asks for the 6-digit app code.
+  const [twoFactor, setTwoFactor] = useState<'verify' | 'setup' | null>(null);
+  const backToLogin = useCallback(() => setTwoFactor(null), []);
   // "Resend" waits as long as the server says (30 s between codes); counts down every second.
   const [resendIn, setResendIn] = useState(0);
   useEffect(() => {
@@ -94,6 +98,13 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   // Back from Google without a login: say why (the code is in the address once; removed so a reload does not repeat it).
   useEffect(() => {
     const url = new URL(window.location.href);
+    // Back from Google (or from registration) with a half-done login: the authenticator card opens.
+    if (url.searchParams.get('step') === '2fa') {
+      url.searchParams.delete('step');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      setTwoFactor('verify');
+      return;
+    }
     const code = url.searchParams.get('google');
     if (!code) return;
     url.searchParams.delete('google');
@@ -194,10 +205,16 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
     setVerifying(true);
     setBusy(true);
     setError(null);
-    const res = await api('/auth/login/email', {
+    const res = await api<{ twoFactor?: 'verify' | 'setup' }>('/auth/login/email', {
       method: 'POST',
       body: { email: sentTo, code: value, rememberMe: remember },
     });
+    if (res.ok && res.data.twoFactor) {
+      verifyingNow.current = false;
+      setVerifying(false);
+      setBusy(false);
+      return setTwoFactor(res.data.twoFactor);
+    }
     if (res.ok) return router.replace('/app');
     verifyingNow.current = false;
     setVerifying(false);
@@ -270,6 +287,9 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             <Icon path={BACK} size={18} />
             {t.backSite}
           </Link>
+          {twoFactor ? (
+            <TwoFactorCard first={twoFactor} onBack={backToLogin} />
+          ) : (
           <form className={`${styles.glass} ${styles.form}`} onSubmit={onSubmit} noValidate>
             <div className={styles.intro}>
               <h1 className={styles.title}>{t.welcome}</h1>
@@ -428,6 +448,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
               </p>
             </div>
           </form>
+          )}
         </div>
       </main>
 

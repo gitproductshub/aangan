@@ -289,7 +289,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
     creatingNow.current = true;
     setCreating(true);
     setError(null);
-    const res = await api('/auth/register', {
+    const res = await api<{ twoFactor?: 'verify' | 'setup' }>('/auth/register', {
       method: 'POST',
       body: {
         role,
@@ -303,7 +303,8 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
         ...(proof ? { emailProof: proof } : {}),
       },
     });
-    if (res.ok) return router.replace('/app');
+    // A role whose 2FA Super Admin switched on: the account is made, the login asks for the authenticator code.
+    if (res.ok) return router.replace(res.data.twoFactor ? '/login?step=2fa' : '/app');
     creatingNow.current = false;
     setCreating(false);
     // The code proof was used or ran out: verify the email again.
