@@ -1,4 +1,4 @@
-import { Inject, Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { type AccountRole, PrismaClient, type Prisma } from '../generated/prisma/client.js';
@@ -12,6 +12,17 @@ export type DbActor =
   /** Trusted server flows before a member is known (login lookup, background jobs). Give a reason. */
   | { kind: 'system'; reason: string };
 
+const PING_WAIT_MS = 5000;
+
+/** Error name + code + the first line of the message, with any address / user / password removed. */
+function describe(error: unknown): string {
+  if (!(error instanceof Error)) return 'unknown error';
+  const code = (error as { code?: unknown }).code;
+  const line = error.message.split('\n').find((l) => l.trim() !== '') ?? '';
+  const clean = line.replace(/\b\w+:\/\/\S+/g, '<url>').replace(/@[\w.-]+/g, '@<host>').slice(0, 160);
+  return `${error.name}${typeof code === 'string' ? ` ${code}` : ''}: ${clean}`;
+}
+
 /**
  * The only way the app reaches the database. Every call runs in a transaction as the restricted role
  * `aangan_app` with the actor set, so the database itself blocks access to other members' rows (no IDOR).
@@ -19,6 +30,7 @@ export type DbActor =
 @Injectable()
 export class DatabaseService implements OnModuleDestroy {
   private readonly client: PrismaClient;
+  private readonly logger = new Logger(DatabaseService.name);
 
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
     const adapter = new PrismaPg(
@@ -44,13 +56,19 @@ export class DatabaseService implements OnModuleDestroy {
    * Readiness check: can we reach the database AND work as aangan_app (the role every request uses)?
    * A plain "SELECT 1" passed on staging while every real request failed (15 Dec), so check the real path.
    */
-  async ping(): Promise<boolean> {
-    try {
-      await this.run({ kind: 'system', reason: 'readiness check' }, (db) => db.$queryRaw`SELECT 1`);
-      return true;
-    } catch {
-      return false;
+  async ping(tries = 1): Promise<boolean> {
+    // At start a few tries (`tries`): right after a deploy the database pooler may still hold the old server's connections (17 Dec: the
+    // new version stopped at start for this). Every failed try says why in the log (no address, user or password).
+    for (let attempt = 1; attempt <= tries; attempt++) {
+      try {
+        await this.run({ kind: 'system', reason: 'readiness check' }, (db) => db.$queryRaw`SELECT 1`);
+        return true;
+      } catch (error) {
+        this.logger.warn(`Database check ${attempt}/${tries} failed: ${describe(error)}`);
+        if (attempt < tries) await new Promise((resolve) => setTimeout(resolve, PING_WAIT_MS));
+      }
     }
+    return false;
   }
 
   async onModuleDestroy(): Promise<void> {

@@ -15,6 +15,8 @@ export interface StartupReport {
   warnings: string[];
 }
 
+const STARTUP_DB_TRIES = 4;
+
 interface Checked {
   readonly id: string;
   checkKeys(): Promise<KeyCheck>;
@@ -42,7 +44,8 @@ export async function checkStartup(deps: {
   const report: StartupReport = { failures: [], warnings: [] };
   const providers: Checked[] = [...deps.email, ...deps.captcha, ...(deps.google ? [deps.google] : [])];
   const [databaseOk, ...results] = await Promise.all([
-    deps.database.ping(),
+    // Several tries: the old server may still hold the pooler's connections for a moment after a deploy.
+    deps.database.ping(STARTUP_DB_TRIES),
     ...providers.map((p) => p.checkKeys().catch((): KeyCheck => 'unreachable')),
   ]);
   if (!databaseOk) {
