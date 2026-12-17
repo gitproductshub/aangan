@@ -24,7 +24,7 @@ Aakhri update: 17 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Login ke naye sudhar (captcha box poori chaudai, Success tak buttons band) staging par Live, aapka test baaki. Agla kaam: har role ka dashboard +
+Login ke naye sudhar (captcha box poori chaudai, Success tak buttons band) ho gaye (aapne test karke OK kiya). Agla kaam: har role ka dashboard + demo / pending / block screens. Agla kaam: har role ka dashboard +
 demo / pending / block screens.
 
 ## Kya ban chuka hai
@@ -49,9 +49,9 @@ demo / pending / block screens.
   tick par apne aap aage, sab sahi hote hi apne aap dashboard, email verify hote hi "account pehle se hai" + Log in
   button, 2 minute kuch na karo to card khaali. Test: https://aangan-snowy.vercel.app/register
 - 🔄 Form ka niyam (poori app): email sahi hone tak "Send OTP" band, galat email par field ke neeche chhoti line (bada laal dabba hata), temporary email band, phone +91 ke baad sirf 10 ank (pehla 6-9); IP limit dheeli (Jio / Airtel shared IP), asli rok account / email par; load test: 5,000 request, koi galat block nahi. Test: https://aangan-snowy.vercel.app/login
-- 🔄 Login sudhar (17 Dec): Cloudflare ka box har phone par card ki poori chaudai mein (aadha nahi); "Send OTP" aur
+- ✅ Login sudhar (17 Dec): Cloudflare ka box har phone par card ki poori chaudai mein (aadha nahi); "Send OTP" aur
   "Continue with Google" Success aane tak halke / band, Success par chalu, muddat khatam par phir band; box load na ho
-  to saaf message + "Check again". Registration ka "Send code" bhi aisa hi (aapka test baaki). Test: https://aangan-snowy.vercel.app/login
+  to saaf message + "Check again". Registration ka "Send code" bhi aisa hi. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
 1. Har role ka dashboard (locked design) + demo / pending / block screens
@@ -60,7 +60,7 @@ demo / pending / block screens.
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Login par naye sudhar test karo (phone + computer), phir nayi chat mein Phase 1.8 (har role ka dashboard) shuru karwao.
+1. Nayi chat kholo aur Phase 1.8 (har role ka dashboard) shuru karwao.
 2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.

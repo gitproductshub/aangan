@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-17 | 1.7b (owner OK) | Owner tested the captcha width and button fixes on staging and said OK | see git log
+
 2026-12-17 | 1.7b (staging) | Merged (#39), Vercel Live 3bec24b (API unchanged, 67ab93f, health ok), staging browser check 28 / 28 (captcha width + buttons at 320 / 360px added), Testing PDF 1.7b, PROGRESS + OWNER-STATUS | see git log
 
 2026-12-17 | Owner rule (Login fixes) | The security check box is size "flexible" on every screen, as wide as the card (never the half-width compact box). "Send OTP" and "Continue with Google" stay disabled (light) until the captcha says Success, and turn off again when the token expires until a new Success; on load failure the clear message + "Check again" stay as before. "Ho gaya" only together with the staging Done checklist. Registration "Send code" follows the same rule (small fix, V5-28) | see git log
