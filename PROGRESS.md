@@ -1,10 +1,10 @@
 # PROGRESS
 
-Overall: 4% done (17 December 2026)
+Overall: 4.5% done (17 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 50% | `[#####-----]` | Chal raha hai (1.1-1.7b OK; 1.5a-b aur 1.8 owner test baaki) |
+| 1 | Base: login, roles, design system | 8% | 56% | `[######----]` | Chal raha hai (1.1-1.8 OK; 1.5a-b owner test baaki) |
 | 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -29,7 +29,7 @@ Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method 
 1.7a (16 Dec, owner ke test ke baad): console me laal line nahi (normal jawab 200 + refused), login "Create account" ek baar, registration ke dono step apne aap aage, email verify hote hi "account pehle se hai", 2 minute idle par card khaali. Staging 67ab93f, 24 / 24 pass. Owner OK 16 Dec (1.7 + 1.7a).
 1.7b (17 Dec, owner rule): captcha box har screen par "flexible", card ki poori chaudai (320-412px aur desktop); Send OTP + Continue with Google (aur registration Send code) Success tak band, token khatam par phir band; load fail par message + Check again. Staging 3bec24b, 28 / 28 pass. Owner OK 17 Dec.
 1.6 (16 Dec): Google login asli (apna server, PKCE + state + nonce), Remember me Google ke baad bhi, account Google id / email se; captcha tick bhasha / theme badalne par bana rehta hai. Staging Live (e1d9bf9), google: ok, owner OK 16 Dec.
-1.8 (17 Dec): har role ka dashboard shell (locked: side menu, header, neeche 5 tab, Add sheet, drawer, profile menu), demo banner + trial card, Pending / Demo khatam (plan screen) / Block screen, Call + WhatsApp (support number env se), Coming soon pages, 3 bhasha, Light / Dark. Tests pass (unit 99, API, E2E phone + desktop), PR #42 merge, Render + Vercel Live (b985988), staging browser test 34 / 34 pass, owner test baaki.
+1.8 (17 Dec): har role ka dashboard shell (locked: side menu, header, neeche 5 tab, Add sheet, drawer, profile menu), demo banner + trial card, Pending / Demo khatam (plan screen) / Block screen, Call + WhatsApp (support number env se), Coming soon pages, 3 bhasha, Light / Dark. Tests pass (unit 99, API, E2E phone + desktop), PR #42 merge, Render + Vercel Live (b985988), staging browser test 34 / 34 pass, owner OK 17 Dec (support number Render me set).
 Testing PDF: `testing/Testing-Guide-2026-12-17-phase-1.8-dashboard-states.pdf`, `testing/Testing-Guide-2026-12-17-phase-1.7b-login-captcha-buttons.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.7a-login-register-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.7-registration.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf`, `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf`. Test link: https://aangan-snowy.vercel.app/login
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
@@ -55,7 +55,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 1: Base (login, roles, design system) - 16 / 32
+## Part 1: Base (login, roles, design system) - 18 / 32
 
 **Dhaancha**
 - [x] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1 + 1.2: owner OK)
@@ -90,8 +90,8 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 22. Roles aur permission ka base: har request par server check (no IDOR) + database row-level security (P1 RBAC, V5-24 "Doosre ka data") (1.2: database row-level security bani, 10 tests pass; server check login ke saath 1.5 me)
 - [ ] 23. 2FA (authenticator code): Super Admin aur staff ke liye hamesha ON; member ke liye Settings se khud ON (V4-10, V5-23)
 - [ ] 24. Device lock: business roles 1 phone + 1 computer, customer 2 device, admin/staff 1+1; naye phone par purana auto logout + "Aap nahi the?" lock link + Super Admin alert (V5-23)
-- [ ] 25. Account state screens: "Demo: X din baaki" banner, Pending screen (Call + WhatsApp), Block screen; demo khatam par seedha plan screen ka raasta (Common p3, V5-22) (1.8: bana, tests pass, owner test baaki; plan + payment Part 11; support number owner se)
-- [ ] 26. Har role ka apna dashboard shell (locked): side menu, neeche max 5 tab, Back / Home, logout laal patti (Common p3-4, Client-11) (1.8: bana, tests pass, owner test baaki)
+- [x] 25. Account state screens: "Demo: X din baaki" banner, Pending screen (Call + WhatsApp), Block screen; demo khatam par seedha plan screen ka raasta (Common p3, V5-22) (1.8: bana, tests pass, owner OK 17 Dec; plan + payment Part 11; support number Render me set)
+- [x] 26. Har role ka apna dashboard shell (locked): side menu, neeche max 5 tab, Back / Home, logout laal patti (Common p3-4, Client-11) (1.8: bana, tests pass, owner OK 17 Dec)
 - [ ] 27. Settings (locked): profile edit, language, theme, "kaun se device par logged in" + sab jagah se logout, apna data download request, account delete (phone + email + 6 ank code, request Super Admin ko, account turant band) (Common p3, V3-2, V5-24)
 - [ ] 28. Terms aur Privacy Policy page (locked text, 3 bhasha, DPDP 2023, "Aangan zimmedar nahi" clause) (V3-2, V4-7, Web p2)
 - [ ] 29. PWA: install (Add to Home Screen), app-shell cache, silent auto-update, "Naya update tayyar", min-version check, kharab version band switch (Common p4, V5-19)
