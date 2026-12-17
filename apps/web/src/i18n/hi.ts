@@ -343,6 +343,10 @@ export const hi: Messages = {
     offlineTitle: 'इंटरनेट नहीं है',
     offlineSub: 'कनेक्शन देखें और फिर कोशिश करें।',
     offlineRetry: 'फिर कोशिश करें',
+    installTitle: 'आँगन ऐप इंस्टॉल करें',
+    installSub: 'होम स्क्रीन से ऐप की तरह फुल स्क्रीन में खुलेगा।',
+    installButton: 'ऐप इंस्टॉल करें',
+    timeUp: 'समय खत्म हो गया। कृपया फिर से लॉगिन करें।',
     updateReady: 'नया अपडेट तैयार',
   },
   design: {

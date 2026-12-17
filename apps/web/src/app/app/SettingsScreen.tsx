@@ -22,6 +22,7 @@ import { TextField } from "../../components/TextField";
 import { useToast } from "../../components/Toast";
 import { fill, LOCALE_NAMES, LOCALES } from "../../i18n/config";
 import { api } from "../../lib/api";
+import { installApp, useCanInstall } from "../../lib/install";
 import { otpErrorText } from "../../lib/otp-errors";
 import { TwoFactorSettings } from "./TwoFactorSettings";
 import styles from "./Settings.module.css";
@@ -66,6 +67,7 @@ function ago(iso: string, locale: string): string {
  * email code). Locked look from Panel-UI-LOCKED (tabSettings); the extra parts use the same card, rows and buttons.
  */
 export function SettingsScreen() {
+  const canInstall = useCanInstall();
   const {
     messages,
     theme,
@@ -229,6 +231,15 @@ export function SettingsScreen() {
         </section>
       </div>
       <div className={styles.col}>
+        {canInstall ? (
+          <section className={styles.card} aria-label={messages.system.installTitle}>
+            <p className={styles.heading}>{messages.system.installTitle}</p>
+            <p className={styles.sub}>{messages.system.installSub}</p>
+            <Button fullWidth onClick={() => void installApp()}>
+              {messages.system.installButton}
+            </Button>
+          </section>
+        ) : null}
         <section className={styles.card} aria-label={t.devices}>
           <p className={styles.heading}>{t.devices}</p>
           <p className={styles.sub}>{t.devicesSub}</p>

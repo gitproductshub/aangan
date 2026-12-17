@@ -24,7 +24,7 @@ Aakhri update: 17 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device lock, 2FA) khud test karke OK kiya. Aapke test ke baad ke sudhar bhi Live: OTP had dheeli (sahi daala code ginti me nahi), 2-step check par Back dabane par popup. PWA (Phase 1.11) bhi Live hai, aapka test baaki.
+Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device lock, 2FA) khud test karke OK kiya. Aapke test ke baad ke sudhar bhi Live: OTP had dheeli (sahi daala code ginti me nahi), 2-step check par Back dabane par popup. PWA (Phase 1.11) Live hai, aapne 4 test OK kiye. Uske baad: Settings me "Install app" button, authenticator screen se "Back to website" hata, aur 10 minute baad apne aap login screen.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -57,7 +57,7 @@ Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device
 - ✅ GitHub suraksha: repo public, CodeQL, secret scanning + push protection, main par seedha push band (sab checks hare zaroori).
 - ✅ Settings (profile, Light / Dark / Auto, text size, bhasha, devices + sab jagah logout, data request, account delete) + /terms /privacy pages + policy badle to dobara sahmati. Test: https://aangan-snowy.vercel.app/login
 - ✅ Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
-- ✅ PWA: phone par install (apna icon, full-screen), internet na ho to "No internet" page, galat link par 404 page, kuch toote to "Something went wrong" + Error ID (3 bhasha, Light / Dark); naya version chupchaap lag jaata hai (type karte waqt nahi, "New update ready"), purana / kharab version apne aap refresh. Test: https://aangan-snowy.vercel.app/koi-page
+- ✅ PWA: phone par install (apna icon, full-screen), internet na ho to "No internet" page, galat link par 404 page, kuch toote to "Something went wrong" + Error ID (3 bhasha, Light / Dark); Settings me apna "Install app" button; authenticator screen par 10 minute baad apne aap login par wapsi; naya version chupchaap lag jaata hai (type karte waqt nahi, "New update ready"), purana / kharab version apne aap refresh. Test: https://aangan-snowy.vercel.app/koi-page
 
 ## Aage kya banega
 1. Phase 1.12: suraksha ka pass (CSP, Sentry) + live sync ka base

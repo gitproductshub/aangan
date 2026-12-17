@@ -57,6 +57,23 @@ describe('Authenticator step of login (Phase 1.10)', () => {
     await waitFor(() => expect(box.value).toBe(''));
   });
 
+  it('after 10 minutes the card goes back to login by itself and forgets the half-done login (owner 17 Dec)', async () => {
+    const calls = serve({ '/auth/2fa': () => json({ step: 'verify' }) });
+    const onBack = vi.fn();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'], shouldAdvanceTime: true });
+    try {
+      renderWithPrefs(<TwoFactorCard first="verify" onBack={onBack} />);
+      await screen.findByLabelText('6-digit code');
+      vi.advanceTimersByTime(9 * 60_000);
+      expect(onBack).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(61_000);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(calls.some((c) => c.url.endsWith('/auth/2fa/cancel'))).toBe(true);
+  });
+
   it('Cancel and browser Back ask first ("No, stay" keeps the card); "Yes, stop" forgets the half-done login', async () => {
     const back = vi.fn();
     const calls = serve({ '/auth/2fa': () => json({ step: 'verify' }) });
