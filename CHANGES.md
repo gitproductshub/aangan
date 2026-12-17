@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-17 | 1.8 (owner OK) | Owner set SUPPORT_PHONE on Render (Call + WhatsApp work), tested by hand, said OK | see git log
+
 2026-12-17 | 1.8 (staging) | Merged (#42), Render + Vercel Live b985988 (health ok), staging browser check 34 / 34 (/app/customers, /app/plan, support contact added), Testing PDF 1.8, PROGRESS + OWNER-STATUS + DECISIONS | see git log
 
 2026-12-17 | 1.8 | Panel shell for every role (locked layout: side menu, header, bottom bar with Add + Menu, drawer, profile menu), account state screens (demo days left banner / trial card, Pending, Blocked, Demo ended -> plan screen) with Call + WhatsApp from the support number (env SUPPORT_PHONE / SUPPORT_WHATSAPP), API demo info + DEMO_EXPIRED at once + GET /support/contact + member email, Coming soon pages, en / hi / gu, Light / Dark, unit + API + E2E tests | see git log

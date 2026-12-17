@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 4% complete**
+**Overall: 4.5% complete**
 
-`█░░░░░░░░░░░░░░░░░░░` 4%
+`█░░░░░░░░░░░░░░░░░░░` 4.5%
 
 Aakhri update: 17 December 2026
 
@@ -10,7 +10,7 @@ Aakhri update: 17 December 2026
 
 | # | Part | % | Status |
 |---|------|---|--------|
-| 1 | Base: login, design, bhasha | 50% | 🔄 chal raha |
+| 1 | Base: login, design, bhasha | 56% | 🔄 chal raha |
 | 2 | Super Admin (shuru ka) | 0% | ⏳ baaki |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
@@ -24,7 +24,7 @@ Aakhri update: 17 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Har role ka dashboard + demo / pending / block screens ban gaye (aapka test baaki). Agla kaam: Settings page + Terms / Privacy.
+Har role ka dashboard + demo / pending / block screens ban gaye (aapne test karke OK kiya). Agla kaam: Settings page + Terms / Privacy.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -52,7 +52,7 @@ Har role ka dashboard + demo / pending / block screens ban gaye (aapka test baak
   "Continue with Google" Success aane tak halke / band, Success par chalu, muddat khatam par phir band; box load na ho
   to saaf message + "Check again". Registration ka "Send code" bhi aisa hi. Test: https://aangan-snowy.vercel.app/login
 
-- 🔄 Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
+- ✅ Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
 1. Settings (profile, bhasha, theme, devices, account delete) + Terms / Privacy page
@@ -60,7 +60,7 @@ Har role ka dashboard + demo / pending / block screens ban gaye (aapka test baak
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Support ka phone number batao (jisse Pending / Demo khatam / Block screen par Call + WhatsApp button aaye). Render > aangan-api-staging > Environment me `SUPPORT_PHONE` naam se daalo (jaise +919876543210); WhatsApp alag ho to `SUPPORT_WHATSAPP`. Number mujhe chat me bhi bhej sakte ho, wo secret nahi hai.
+1. Kuch nahi.
 2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
