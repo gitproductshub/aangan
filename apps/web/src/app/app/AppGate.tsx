@@ -40,9 +40,18 @@ export function AppGate({ children }: { children: ReactNode }) {
     check();
     // Settings changed the name: show the new one in the header and menu.
     window.addEventListener('aangan:profile', check);
+    // Logged out on another device ("Log out from all devices"): this screen finds out within half a minute, and at
+    // once when the person comes back to it, instead of only after a refresh (owner, 17 Dec).
+    const recheck = () => document.visibilityState !== 'hidden' && check();
+    const timer = window.setInterval(recheck, 30_000);
+    window.addEventListener('focus', recheck);
+    document.addEventListener('visibilitychange', recheck);
     return () => {
       active = false;
       window.removeEventListener('aangan:profile', check);
+      window.clearInterval(timer);
+      window.removeEventListener('focus', recheck);
+      document.removeEventListener('visibilitychange', recheck);
     };
   }, [router]);
 

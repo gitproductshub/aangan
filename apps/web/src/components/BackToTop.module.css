@@ -1,8 +1,8 @@
 /* Back-to-top rail from the locked UI: sticky at the bottom, blurred bar, 46px brand button. */
 .holder {
-  position: sticky;
-  bottom: 0;
-  z-index: var(--z-rail);
+  /* Inside the sticky bottom bar: stays under the raised Add button (owner, 17 Dec). */
+  position: relative;
+  z-index: 1;
 }
 .rail {
   display: flex;

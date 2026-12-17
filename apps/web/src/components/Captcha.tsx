@@ -30,6 +30,9 @@ const SCRIPTS: Record<Exclude<Provider, 'off'>, (locale: string) => string> = {
 /** Narrowest box each provider can draw: Turnstile "flexible" is at least 300px, Google's box 304px. */
 const MIN_WIDTH: Record<Exclude<Provider, 'off'>, number> = { turnstile: 300, recaptcha: 304 };
 
+/** A token is used within this time (Cloudflare: valid 5 minutes); after it the check starts again. */
+const TOKEN_MS = 4.5 * 60_000;
+
 const loading = new Map<string, Promise<void>>();
 function loadScript(src: string): Promise<void> {
   const known = loading.get(src);
@@ -91,6 +94,10 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
   const look = useRef({ locale, shownTheme });
   look.current = { locale, shownTheme };
   const solved = useRef(false);
+  // When the token was given: a token is good for 5 minutes. Timers sleep in a background tab, so the age is checked
+  // again when the person comes back (owner, 17 Dec: the buttons must not stay on with a dead token).
+  const solvedAt = useRef(0);
+  const widgetRef = useRef<{ api: WidgetApi; id: string | number } | null>(null);
   const staleLook = useRef(false);
   const [redraw, setRedraw] = useState(0);
   const firstLook = useRef(true);
@@ -103,6 +110,24 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
     if (solved.current) staleLook.current = true;
     else setRedraw((n) => n + 1);
   }, [locale, shownTheme]);
+
+  useEffect(() => {
+    const expire = () => {
+      const w = widgetRef.current;
+      if (!solved.current || !w || Date.now() - solvedAt.current < TOKEN_MS) return;
+      solved.current = false;
+      report.current(null);
+      w.api.reset(w.id);
+    };
+    const timer = window.setInterval(expire, 10_000);
+    document.addEventListener('visibilitychange', expire);
+    window.addEventListener('focus', expire);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', expire);
+      window.removeEventListener('focus', expire);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -129,6 +154,7 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
         theme,
         callback: (token: string) => {
           solved.current = true;
+          solvedAt.current = Date.now();
           setState('ready');
           report.current(token);
         },
@@ -148,6 +174,7 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
       const render = (widgetApi: WidgetApi | undefined, extra: Record<string, unknown>) => {
         if (cancelled || !widgetApi || !box.current) return;
         widget = { api: widgetApi, id: widgetApi.render(box.current, { ...options, ...extra }) };
+        widgetRef.current = widget;
         setState('ready');
       };
       if (provider === 'turnstile') render(window.turnstile, { size: 'flexible', language: 'auto', 'refresh-expired': 'auto' });
