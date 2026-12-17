@@ -607,6 +607,10 @@ Format: date, decision, who approved.
   GitHub proxy refuses settings writes): the owner turns them on by hand (steps in OWNER-STATUS).
 - CI stays light: one phase = one branch = one PR; push runs only on main; every workflow cancels an older run of the
   same PR (concurrency).
+- Branch protection needs checks that report on EVERY PR, but CI used to skip docs-only PRs entirely (paths-ignore), which
+  would leave a required check missing forever. Now CI always starts on a PR; a "Code changed?" job lets a docs-only PR
+  skip every job in seconds, and one gate job "CI passed" (green when all jobs passed or were skipped) is the single CI
+  check to require. Required: CI passed, Secret scan (gitleaks), Code scan (Semgrep), Known vulnerable packages, CodeQL.
 
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.

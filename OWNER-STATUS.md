@@ -66,6 +66,13 @@ Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya, sta
 3. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
+4. GitHub security chalu karo (repo public hone se free): repo > Settings > bayein "Advanced Security" (ya "Code security") >
+   "Dependabot alerts" Enable, "Secret Protection" Enable, phir "Push protection" Enable. "CodeQL analysis" ka "Default setup"
+   mat dabana (CodeQL hamare apne test me pehle se chalta hai; dono saath nahi chal sakte).
+5. main ko bachao: repo > Settings > Branches > "Add classic branch protection rule" > Branch name pattern `main` >
+   tick "Require a pull request before merging" (andar "Require approvals" ka tick hata do) > tick "Require status checks to
+   pass before merging" > search box me ek-ek karke add karo: `CI passed`, `Secret scan (gitleaks)`, `Code scan (Semgrep)`,
+   `Known vulnerable packages`, `CodeQL` > tick "Do not allow bypassing the above settings" > neeche "Create".
 
 ## Yaad rakhne wali tareekhein
 | Kab | Kya karna hai |
