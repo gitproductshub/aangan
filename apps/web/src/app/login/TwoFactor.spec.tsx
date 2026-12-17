@@ -16,6 +16,8 @@ function serve(answers: Record<string, () => Response>) {
   });
   return calls;
 }
+/** A made-up authenticator key for the screens (not a real secret). */
+const KEY = 'ABCD'.repeat(8);
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status });
 
 describe('Authenticator step of login (Phase 1.10)', () => {
@@ -30,12 +32,12 @@ describe('Authenticator step of login (Phase 1.10)', () => {
 
   it('setup: shows the QR and the key; the 6th digit sends the code and opens the panel', async () => {
     const calls = serve({
-      '/auth/2fa': () => json({ step: 'setup', secret: 'ABCDEFGHIJKLMNOPABCDEFGHIJKLMNOP', qrSvg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' }),
+      '/auth/2fa': () => json({ step: 'setup', secret: KEY, qrSvg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' }),
       '/auth/2fa/complete': () => json({ id: 'u1' }),
     });
     renderWithPrefs(<TwoFactorCard first="setup" onBack={vi.fn()} />);
     expect(await screen.findByAltText('QR code for your authenticator app')).toBeTruthy();
-    expect(screen.getByText('ABCD EFGH IJKL MNOP ABCD EFGH IJKL MNOP')).toBeTruthy();
+    expect(screen.getByText(Array(8).fill('ABCD').join(' '))).toBeTruthy();
     // Only digits can be typed.
     fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: '12ab34 56' } });
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
@@ -79,7 +81,7 @@ describe('Settings > Two-step login', () => {
 
   it('turn on: QR + first code; turn off: needs a code; forced = no button', async () => {
     const calls = serve({
-      '/account/2fa/start': () => json({ secret: 'ABCDEFGHIJKLMNOPABCDEFGHIJKLMNOP', qrSvg: '<svg></svg>', pending: 'pend' }),
+      '/account/2fa/start': () => json({ secret: KEY, qrSvg: '<svg></svg>', pending: 'pend' }),
     });
     const changed = vi.fn();
     renderWithPrefs(<TwoFactorSettings enabled={false} forced={false} onChanged={changed} />);
