@@ -1,6 +1,6 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 4.7% complete**
+**Overall: 4.8% complete**
 
 `█░░░░░░░░░░░░░░░░░░░` 4.7%
 
@@ -10,7 +10,7 @@ Aakhri update: 17 December 2026
 
 | # | Part | % | Status |
 |---|------|---|--------|
-| 1 | Base: login, design, bhasha | 59% | 🔄 chal raha |
+| 1 | Base: login, design, bhasha | 60% | 🔄 chal raha |
 | 2 | Super Admin (shuru ka) | 0% | ⏳ baaki |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
@@ -52,7 +52,7 @@ Har role ka dashboard + demo / pending / block screens ban gaye (aapne test kark
   "Continue with Google" Success aane tak halke / band, Success par chalu, muddat khatam par phir band; box load na ho
   to saaf message + "Check again". Registration ka "Send code" bhi aisa hi. Test: https://aangan-snowy.vercel.app/login
 
-- 🔄 Settings (profile, Light / Dark / Auto, text size, bhasha, devices + sab jagah logout, data request, account delete) + /terms /privacy pages + policy badle to dobara sahmati. Test: https://aangan-snowy.vercel.app/login
+- ✅ Settings (profile, Light / Dark / Auto, text size, bhasha, devices + sab jagah logout, data request, account delete) + /terms /privacy pages + policy badle to dobara sahmati. Test: https://aangan-snowy.vercel.app/login
 - ✅ Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
@@ -88,5 +88,6 @@ Har role ka dashboard + demo / pending / block screens ban gaye (aapne test kark
 - [Phase 1.7: Registration (naya account)](testing/Testing-Guide-2026-12-16-phase-1.7-registration.pdf)
 - [Phase 1.7a: Login + Registration sudhar](testing/Testing-Guide-2026-12-16-phase-1.7a-login-register-fixes.pdf)
 - [Phase 1.8: Har role ka dashboard + demo / pending / block screens](testing/Testing-Guide-2026-12-17-phase-1.8-dashboard-states.pdf)
+- [Security audit 1](testing/Testing-Guide-2026-12-17-security-audit-1.pdf)
 - [Phase 1.9: Settings + Terms / Privacy](testing/Testing-Guide-2026-12-17-phase-1.9-settings-terms.pdf)
 - [Phase 1.7b: Captcha box poori chaudai + Success tak buttons band](testing/Testing-Guide-2026-12-17-phase-1.7b-login-captcha-buttons.pdf)

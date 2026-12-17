@@ -4,6 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
+import { AllErrorsFilter } from './common/all-errors.filter.js';
 import { SoftAnswerFilter } from './common/soft-answer.filter.js';
 import type { AppConfig } from './config.js';
 
@@ -32,7 +33,9 @@ export async function createApp(config: AppConfig): Promise<NestExpressApplicati
   );
 
   // The website's normal refusals come as 200 + refused: true (no red console line); see SoftAnswerFilter.
-  app.useGlobalFilters(new SoftAnswerFilter(app.get(HttpAdapterHost).httpAdapter));
+  // Order matters: the last filter is tried first for its own type; the catch-all must come first in the list.
+  const adapter = app.get(HttpAdapterHost).httpAdapter;
+  app.useGlobalFilters(new AllErrorsFilter(adapter), new SoftAnswerFilter(adapter));
 
   if (config.apiDocs) {
     const document = SwaggerModule.createDocument(

@@ -1,0 +1,75 @@
+import 'reflect-metadata';
+import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import type { INestApplication } from '@nestjs/common';
+import { ModulesContainer } from '@nestjs/core';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AllErrorsFilter } from '../src/common/all-errors.filter.js';
+import { createApp } from '../src/bootstrap.js';
+import { SessionGuard } from '../src/auth/session.guard.js';
+import { testConfig } from './test-config.js';
+
+// Security audit 17 Dec (owner rules 4 + 10): deny by default. Every route needs the login check unless it is on this
+// short list of public routes, each with its reason. A new route without the check fails here until someone decides.
+const PUBLIC: Record<string, string> = {
+  'GET health': 'health check for the host',
+  'GET health/ready': 'readiness for the deploy',
+  'GET support/contact': "Aangan's own support number",
+  'GET captcha/config': 'public site key for the captcha box',
+  'POST otp/email/send': 'before login; captcha + rate limit',
+  'POST otp/email/verify': 'before login; attempt lock + rate limit',
+  'GET auth/session': 'answers who is logged in (or nobody)',
+  'GET auth/login-options': 'which login buttons to show',
+  'POST auth/login/email': 'login with a code',
+  'POST auth/google/start': 'login with Google; captcha',
+  'GET auth/google/callback': 'Google redirect; state + nonce',
+  'GET auth/register/prefill': 'registration ticket cookie',
+  'POST auth/register/forget': 'registration ticket cookie',
+  'POST auth/register/check': 'after the email is proven',
+  'POST auth/register': 'registration; email proof',
+};
+const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];
+
+describe('Deny by default (security audit)', () => {
+  let app: INestApplication;
+  beforeAll(async () => {
+    app = await createApp(testConfig());
+    await app.init();
+  });
+  afterAll(() => app.close());
+
+  it('every route has the login check or is on the reviewed public list', () => {
+    const open: string[] = [];
+    for (const module of app.get(ModulesContainer).values()) {
+      for (const { metatype } of module.controllers.values()) {
+        if (!metatype) continue;
+        const base = String(Reflect.getMetadata(PATH_METADATA, metatype) ?? '');
+        const classGuards: unknown[] = Reflect.getMetadata(GUARDS_METADATA, metatype) ?? [];
+        for (const name of Object.getOwnPropertyNames(metatype.prototype)) {
+          const handler = metatype.prototype[name] as object;
+          const method = Reflect.getMetadata(METHOD_METADATA, handler) as number | undefined;
+          if (method === undefined) continue;
+          const guards: unknown[] = [...classGuards, ...(Reflect.getMetadata(GUARDS_METADATA, handler) ?? [])];
+          if (guards.includes(SessionGuard)) continue;
+          const sub = String(Reflect.getMetadata(PATH_METADATA, handler) ?? '');
+          open.push(`${METHODS[method] ?? method} ${[base, sub].filter((x) => x && x !== '/').join('/')}`);
+        }
+      }
+    }
+    expect(open.filter((r) => !(r in PUBLIC))).toEqual([]);
+    // The list itself stays honest: no entry for a route that no longer exists.
+    expect(Object.keys(PUBLIC).filter((r) => !open.includes(r))).toEqual([]);
+  });
+
+  it('an unplanned error answers with an error ID and no stack, path or SQL', () => {
+    let sent: { code: number; body: Record<string, unknown> } | undefined;
+    const host = {
+      getType: () => 'http',
+      switchToHttp: () => ({ getResponse: () => ({ status: (code: number) => ({ json: (body: Record<string, unknown>) => (sent = { code, body }) }) }) }),
+    };
+    new AllErrorsFilter({} as never).catch(new Error('relation "users" does not exist at /home/app/db.ts:1'), host as never);
+    expect(sent?.code).toBe(500);
+    expect(sent?.body).toMatchObject({ statusCode: 500, code: 'INTERNAL_ERROR' });
+    expect(String(sent?.body.errorId)).toMatch(/^[0-9a-f]{10}$/);
+    expect(JSON.stringify(sent?.body)).not.toMatch(/relation|home|users/);
+  });
+});
