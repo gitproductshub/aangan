@@ -1,10 +1,10 @@
 # PROGRESS
 
-Overall: 4.7% done (17 December 2026)
+Overall: 4.8% done (17 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 59% | `[######----]` | Chal raha hai (1.1-1.8 OK, 1.5a-b bhi OK) |
+| 1 | Base: login, roles, design system | 8% | 60% | `[######----]` | Chal raha hai (1.1-1.9 OK, 1.5a-b bhi OK) |
 | 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -55,7 +55,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 1: Base (login, roles, design system) - 19 / 32
+## Part 1: Base (login, roles, design system) - 21 / 35
 
 **Dhaancha**
 - [x] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1 + 1.2: owner OK)
@@ -81,7 +81,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 15b. Login method (owner rule 15 Dec, V5 point 27): Email / Phone / Dono, default Email, Super Admin setting (2FA + change log), Phone sirf SMS provider ke saath (1.5b: backend + login screen bane, tests pass; owner OK 17 Dec. Super Admin screen 1.10 ke baad; phone field SMS provider ke saath)
 - [x] 16. Registration 2 step (locked): role + Terms aur Privacy ke 2 alag checkbox; Step 2: naam, phone +91, email + code verify, shehar; Cancel / Back (V3-2, Common p3) (1.7: bana, tests pass, owner OK 16 Dec)
 - [x] 17. Ek account = ek role hamesha; registration par 5 role (Customer, Broker, Builder, Developer, Vendor); Super Admin / Staff account sirf andar se banta hai (Common p3, Client-11) (1.7: bana, tests pass, owner OK 16 Dec)
-- [ ] 18. Sahmati (consent) ka record database me: kisne, kab, kaunsa version; policy badle tab dobara sahmati (V3-2) (1.7: record bana; 1.9: dobara sahmati ki screen bani, tests pass, owner test baaki)
+- [x] 18. Sahmati (consent) ka record database me: kisne, kab, kaunsa version; policy badle tab dobara sahmati (V3-2) (1.7: record bana; 1.9: dobara sahmati ki screen bani, tests pass, owner OK 17 Dec)
 - [x] 19. Phone +91 format me save, ek number sirf ek account par (V5-20) (1.7: bana, number encrypted, tests pass, owner OK 16 Dec)
 - [x] 20. Ek insaan ek demo ki pehchaan: Gmail dot/plus normalise, temporary email domain band, device ki pehchaan save (V5-21) (1.7: bana + ek demo ki jaanch, tests pass, owner OK 16 Dec)
 - [ ] 21. Captcha Service (adapter wala): Cloudflare Turnstile ON, Google reCAPTCHA adapter backup (band); login, registration, inquiry par (V5-24 "Bot aur scraping", V5-25) (1.4: service + OTP par laga, owner OK 15 Dec; line tab tick jab login 1.5, registration 1.7, inquiry Part 4/3 me)
@@ -92,10 +92,13 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 24. Device lock: business roles 1 phone + 1 computer, customer 2 device, admin/staff 1+1; naye phone par purana auto logout + "Aap nahi the?" lock link + Super Admin alert (V5-23)
 - [x] 25. Account state screens: "Demo: X din baaki" banner, Pending screen (Call + WhatsApp), Block screen; demo khatam par seedha plan screen ka raasta (Common p3, V5-22) (1.8: bana, tests pass, owner OK 17 Dec; plan + payment Part 11; support number Render me set)
 - [x] 26. Har role ka apna dashboard shell (locked): side menu, neeche max 5 tab, Back / Home, logout laal patti (Common p3-4, Client-11) (1.8: bana, tests pass, owner OK 17 Dec)
-- [ ] 27. Settings (locked): profile edit, language, theme, "kaun se device par logged in" + sab jagah se logout, apna data download request, account delete (phone + email + 6 ank code, request Super Admin ko, account turant band) (Common p3, V3-2, V5-24) (1.9: bana, tests pass, owner test baaki)
-- [ ] 28. Terms aur Privacy Policy page (locked text, 3 bhasha, DPDP 2023, "Aangan zimmedar nahi" clause) (V3-2, V4-7, Web p2) (1.9: /terms + /privacy page bane, tests pass; company ka naam / address / contact owner se chahiye; owner test baaki)
+- [x] 27. Settings (locked): profile edit, language, theme, "kaun se device par logged in" + sab jagah se logout, apna data download request, account delete (phone + email + 6 ank code, request Super Admin ko, account turant band) (Common p3, V3-2, V5-24) (1.9: bana, tests pass, owner OK 17 Dec)
+- [ ] 28. Terms aur Privacy Policy page (locked text, 3 bhasha, DPDP 2023, "Aangan zimmedar nahi" clause) (V3-2, V4-7, Web p2) (1.9: /terms + /privacy page bane, tests pass; company ka naam / address / contact owner se chahiye; owner ne page dekhe; company details aane par done)
 - [ ] 29. PWA: install (Add to Home Screen), app-shell cache, silent auto-update, "Naya update tayyar", min-version check, kharab version band switch (Common p4, V5-19)
 - [ ] 30. Error / 404 / offline page, "Kuch galat ho gaya" screen, toast, form validation insaani bhasha me; security headers (CSP, HSTS), CORS, rate limit, Sentry alert, audit log ka base, logs me personal data nahi (Common p4, V5-24)
+- [ ] 31. Live sync (owner rule 17 Dec, CLAUDE.md section 20): zaroori events (logout / logout all, account lock, device lock, plan expiry, role badalna) turant sab khule devices par bina refresh; kuch second me (badge, lead count, listing approve / reject, agreement status); baaki tab dobara active hone par refresh. Ek hi tareeka (SSE / WebSocket + Redis pub/sub) background queue ke saath, Hostinger par. Abhi login / logout ka pattern bana (30 second + focus par check); asli push tareeka Part 12 / pehle panel ke saath, har panel ke events us panel ke Part me (V5-10/11)
+- [ ] 32. Scale + advance security niyam (CLAUDE.md section 20, har phase ki Done checklist me): N+1 query-count test, central error handler + error ID, structured logs 30 din, deny-by-default + authz matrix test, response whitelist, strict CSP + headers, SSRF band, abuse limit (V5-24). Abhi bana: deny-by-default route test + error ID wala catch-all; baaki har naye module ke saath
+- [ ] 33. Security audit 1 (17 Dec): OWASP Top 10, IDOR, auth / role, CORS, headers, secrets, npm audit; report Testing PDF me; bade fix ki list owner ko (Testing-Guide-2026-12-17-security-audit-1.pdf)
 
 ---
 

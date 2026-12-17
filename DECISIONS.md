@@ -531,4 +531,15 @@ Format: date, decision, who approved.
     (the local PostgreSQL 16 refuses `GRANT aangan_app` in the old 1.2 migration for a non-superuser owner; CI uses
     PostgreSQL 17 where it works). The new migration uses the same patterns as `demo_grants`; CI runs it on both.
 
+- 2026-12-17 Owner rule: live sync + scale + advance security (CHANGES.md "Owner rule", CLAUDE.md section 20):
+  - Rules and structure only; each panel's events are built in that panel's Part. PROGRESS Part 1 lines 31-33 added.
+  - Live sync way (my technical choice): Server-Sent Events (one-way, works through Vercel / Hostinger proxies and on
+    Android PWA, needs no extra browser library) with Redis pub/sub between server copies, built with the background
+    queue (V5-10/11) when the first panel needs a "within seconds" event. Reason: all events go server -> screen; the
+    screen's actions are normal API calls; WebSocket is not needed. Until then: 30 s + focus check (built, 17 Dec, after
+    the owner found a device staying logged in after "log out from all devices").
+  - Security audit 1 (17 Dec) result is in `testing/Testing-Guide-2026-12-17-security-audit-1.pdf`. Small fixes made:
+    deny-by-default route test (a new open API fails CI), catch-all error filter with error ID (no stack / SQL / path).
+    Big items are listed to the owner, not changed.
+
 ## Suggestions (not approved, do not build)

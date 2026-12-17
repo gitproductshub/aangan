@@ -291,3 +291,29 @@ Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of 
   then ONE message to the owner (link + 3-5 test steps). The next phase starts without waiting for his "OK".
 - Ask him only when: (1) he must make a key / account, (2) a new feature or decision that is not in the PDF,
   (3) anything that deletes, costs money or touches live data.
+
+## 20. Live sync, scale aur advance security (owner rule, 17 Dec 2026; applies in EVERY phase, in each phase's Done checklist)
+Live sync (web + Android PWA, V5-28 suggestion approved):
+- Zaroori events reach every open device at once, without refresh: logout / logout all devices, account lock, device lock
+  (V5-23), plan expiry, role / permission change. A few seconds: notification badge, new lead count, listing approve /
+  reject, agreement status. All other data: refreshed when the app / tab becomes active again.
+- One way only (SSE or WebSocket + Redis pub/sub on Hostinger, with the background queue, V5-10/11). Until it is built the
+  pattern is: the screen asks the server every 30 s and when it comes back to focus (`AppGate`). Each panel adds its own
+  events in its own Part; this file only holds the rule and the structure.
+Scale:
+1. No N+1: every list API gets a query-count test; an N+1 fails CI. Needed indexes go in the same migration.
+2. One central error handler: the user sees only a plain message (3 languages) + an error ID; never a stack trace, SQL
+   or file path (`AllErrorsFilter` is the safety net now).
+3. Logs: structured (request ID, user ID, time), never personal data / keys / OTP, kept 30 days; audit log separate.
+Advance security:
+4. Deny by default: every API needs login + role + "this data is his" check; an API without it fails CI (test
+   `security.e2e.spec.ts`: a new open route must be added to its reviewed public list with a reason). Every role x every
+   API permission test (authz matrix) grows with each panel.
+5. Response whitelist: only needed fields, never another person's phone / email / hash / internal ID; requests accept only
+   allowed fields (mass assignment off; the validation pipe already rejects unknown fields).
+6. Cookies httpOnly + Secure + SameSite; a new session ID on every login (no session fixation); OTP / token compare is
+   timing-safe.
+7. Strict CSP + security headers; outside scripts only the needed ones (Cloudflare, Google).
+8. The server never fetches a URL a user gave (no SSRF); outside webhooks only with a signature.
+9. Abuse: daily limits for listing / lead / contact (V5-24), guess-proof IDs (UUID), alert on bulk scraping.
+Big security changes are listed to the owner first; small fixes are done directly and listed in the Testing PDF.
