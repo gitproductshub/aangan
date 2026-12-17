@@ -7,6 +7,8 @@ import { en } from '../../apps/web/src/i18n/en';
 import { gu } from '../../apps/web/src/i18n/gu';
 import { hi } from '../../apps/web/src/i18n/hi';
 
+import { logOut } from './panel-helpers';
+
 const MESSAGES = { en, hi, gu };
 
 // Registration in 2 steps (Phase 1.7: V3-2, Common p3, V5-20, V5-21), on phone and desktop.
@@ -82,7 +84,7 @@ test('register as broker with the email code: 2 steps -> dashboard, consent reco
   await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
   // Everything filled and the email verified: the account is made by itself (owner, 16 Dec).
   await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Ramesh Patel');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
   const { row, consents } = await account(email);
   expect(row).toMatchObject({ role: 'BROKER', status: 'DEMO', city: 'Junagadh' });
   expect(consents.map((c) => c.document).sort()).toEqual(['PRIVACY', 'TERMS']);
@@ -110,7 +112,7 @@ test('Google without an account -> Create account: email comes verified, account
   expect(row.google_subject_hash).not.toBeNull();
 
   // Next time Google logs straight in.
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await logOut(page);
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   await page.getByLabel('Google email').fill(email);
   await page.getByRole('button', { name: 'Continue' }).click();

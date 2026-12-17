@@ -9,6 +9,7 @@ import { CaptchaModule } from './captcha/captcha.module.js';
 import { MessagingModule } from './messaging/messaging.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
+import { SupportController } from './support/support.controller.js';
 import { RateLimitGuard, throttlers } from './rate-limit/rate-limit.js';
 
 @Module({})
@@ -28,7 +29,7 @@ export class AppModule {
         CaptchaModule,
         MessagingModule,
       ],
-      controllers: [HealthController],
+      controllers: [HealthController, SupportController],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: APP_GUARD, useClass: RateLimitGuard },

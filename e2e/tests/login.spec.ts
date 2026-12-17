@@ -7,6 +7,8 @@ import { en } from '../../apps/web/src/i18n/en';
 import { gu } from '../../apps/web/src/i18n/gu';
 import { hi } from '../../apps/web/src/i18n/hi';
 
+import { logOut } from './panel-helpers';
+
 const MESSAGES = { en, hi, gu };
 
 // Login with Email OTP (V3-2, V4-10) + login session (owner rule 15 Dec, V5 point 26), on phone and desktop.
@@ -47,20 +49,19 @@ async function login(page: Page, email: string, remember: boolean): Promise<void
   // The 6th digit verifies by itself (V5-28).
   await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
   await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Ramesh Patel');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
 }
 
 test('Email OTP login with Remember me (7 days), then Log out', { tag: '@pr' }, async ({ page, context }) => {
   const email = await newMember();
   await login(page, email, true);
-  await expect(page.getByText('Remember me is on: you stay logged in on this device.')).toBeVisible();
   const sid = (await context.cookies()).find((c) => c.name === 'aangan_sid');
   expect(sid?.httpOnly).toBe(true);
   const days = ((sid?.expires ?? 0) - Date.now() / 1000) / 86400;
   expect(days).toBeGreaterThan(6.9);
   expect(days).toBeLessThanOrEqual(7);
 
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await logOut(page);
   await expect(page).toHaveURL(/\/login$/);
   await page.goto('/app');
   await expect(page).toHaveURL(/\/login$/);
@@ -120,7 +121,6 @@ test('input focus: brand border on the rounded field, no inner square (tap and T
 test('Without Remember me the login ends with the browser', { tag: '@pr' }, async ({ page, context }) => {
   const email = await newMember();
   await login(page, email, false);
-  await expect(page.getByText('You will be logged out when you close the browser (at most 1 day).')).toBeVisible();
   const sid = (await context.cookies()).find((c) => c.name === 'aangan_sid');
   expect(sid?.expires).toBe(-1);
 });
@@ -153,12 +153,11 @@ test('Continue with Google: account chooser -> logged in with Remember me; Cance
   await page.getByLabel('Google email').fill(email.toUpperCase());
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Ramesh Patel');
-  await expect(page.getByText('Remember me is on: you stay logged in on this device.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
   const cookies = await context.cookies();
   expect(cookies.find((c) => c.name === 'aangan_sid')?.httpOnly).toBe(true);
   expect(cookies.find((c) => c.name === 'aangan_gflow')).toBeUndefined();
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await logOut(page);
   await expect(page).toHaveURL(/\/login$/);
 
   // Cancel on Google's screen.

@@ -61,6 +61,11 @@
   /* Form mistake text (not in the locked files; readable on both themes) */
   --errorInk: #b42318;
   --badBorder: rgba(210, 59, 63, 0.3);
+  /* Panel: centre "Add" diamond and the dark shades behind the Add sheet / side drawer (locked) */
+  --addA: #26c6da;
+  --addB: #00acc1;
+  --sheetBackdrop: rgba(0, 0, 0, 0.45);
+  --drawerBackdrop: rgba(8, 28, 33, 0.38);
   /* Website extras */
   --mapBg: #eaf4f2;
   --road: #ffffff;

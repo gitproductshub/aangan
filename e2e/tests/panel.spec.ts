@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test';
+import { loginAs, logOut, seedMember } from './panel-helpers';
+
+// Phase 1.8: the panel of every role (Common p3-4) and the account state screens (Common p3, V5-22), phone + desktop.
+
+test('Broker: panel opens with the locked menu; unbuilt pages say Coming soon; Log out', { tag: '@pr' }, async ({ page }, info) => {
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
+  await expect(page.locator('p:visible', { hasText: /Good (morning|afternoon|evening), Ramesh Patel/ }).first()).toBeVisible();
+  const phone = info.project.name === 'phone';
+  // Bottom bar on a phone, side menu on a computer; never both.
+  await expect(page.getByRole('navigation', { name: 'Bottom menu' })).toBeVisible({ visible: phone });
+  await expect(page.getByRole('navigation', { name: 'Menu', exact: true })).toBeVisible({ visible: !phone });
+  if (phone) await page.getByRole('navigation', { name: 'Bottom menu' }).getByRole('link', { name: 'Customers' }).click();
+  else await page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link', { name: 'Customers' }).click();
+  await expect(page).toHaveURL(/\/app\/customers$/);
+  await expect(page.getByText('Coming soon').first()).toBeVisible();
+  await logOut(page);
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('Demo: "N days left" shows, and View plans opens the plan screen', { tag: '@pr' }, async ({ page }, info) => {
+  await loginAs(page, await seedMember('BUILDER', 'DEMO', 5));
+  const phone = info.project.name === 'phone';
+  await expect(page.getByText('Demo: 5 days left')).toBeVisible({ visible: phone });
+  if (!phone) await expect(page.getByRole('link', { name: 'Free trial · 5 days left' }).first()).toBeVisible();
+  await page.goto('/app/plan');
+  await expect(page.getByText('Plans and payment').first()).toBeVisible();
+  await expect(page.getByRole('navigation', { name: phone ? 'Bottom menu' : 'Menu', exact: true })).toBeVisible();
+});
+
+test('Pending: wait screen, no panel', { tag: '@pr' }, async ({ page }) => {
+  await loginAs(page, await seedMember('VENDOR', 'PENDING'));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your registration is done');
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  // No support number in the test server: a note, not dead buttons.
+  await expect(page.getByText('Support number will be added soon.')).toBeVisible();
+});
+
+test('Blocked and demo ended screens', async ({ page }) => {
+  await loginAs(page, await seedMember('BROKER', 'BLOCKED'));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Account is closed');
+  await logOut2(page);
+  await loginAs(page, await seedMember('BROKER', 'DEMO', -1));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your demo has ended');
+  await expect(page.getByRole('heading', { name: 'Plans and payment' })).toBeVisible();
+});
+
+async function logOut2(page: import('@playwright/test').Page) {
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+}
+
+test('Every role gets its own menu', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'menus are the same on the phone drawer; checked once on desktop');
+  const menus: Record<string, string[]> = {
+    CUSTOMER: ['Home', 'Enquiries', 'Listings'],
+    DEVELOPER: ['Home', 'Projects', 'Enquiries'],
+    VENDOR: ['Home', 'Services', 'Enquiries'],
+  };
+  for (const [role, labels] of Object.entries(menus)) {
+    await loginAs(page, await seedMember(role, 'ACTIVE'));
+    const links = page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link');
+    await expect(links).toHaveText(labels);
+    await logOut(page);
+    await expect(page).toHaveURL(/\/login$/);
+  }
+});
+
+test('Hindi: panel texts and the language button', async ({ page }) => {
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
+  await page.context().addCookies([{ name: 'aangan_lang', value: 'hi', url: 'http://localhost:3000' }]);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('डैशबोर्ड');
+});

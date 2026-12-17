@@ -1,0 +1,24 @@
+'use client';
+
+import { createContext, useContext } from 'react';
+import type { AccountRole, AccountStatus } from '../../lib/panel-nav';
+
+export interface Member {
+  id: string;
+  fullName: string;
+  email: string;
+  role: AccountRole;
+  status: AccountStatus;
+  sessionKind: 'remembered' | 'browser' | 'admin';
+  demo: { daysLeft: number; totalDays: number } | null;
+}
+
+const Ctx = createContext<Member | null>(null);
+export const MemberProvider = Ctx.Provider;
+
+/** The logged-in member (only inside the panel gate, which sends logged-out visitors to the login screen). */
+export function useMember(): Member {
+  const member = useContext(Ctx);
+  if (!member) throw new Error('useMember outside the panel');
+  return member;
+}

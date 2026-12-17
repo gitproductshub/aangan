@@ -53,6 +53,12 @@ services:
         sync: false
       - key: TURNSTILE_SECRET_KEY
         sync: false
+      # Support number for the Call / WhatsApp buttons of the pending / demo-expired / blocked screens (Phase 1.8). Public,
+      # optional: +91 and 10 digits. Without it those screens show no Call / WhatsApp button.
+      - key: SUPPORT_PHONE
+        sync: false
+      - key: SUPPORT_WHATSAPP
+        sync: false
       # Google login (Phase 1.6): from Google Cloud > Google Auth Platform > Clients (Web application). Redirect URI =
       # https://aangan-snowy.vercel.app/api/v1/auth/google/callback (exactly as in Google Cloud "Authorized redirect URIs").
       - key: GOOGLE_CLIENT_ID
