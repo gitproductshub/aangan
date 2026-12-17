@@ -71,7 +71,7 @@ export function TwoFactorSettings({ enabled, forced, onChanged }: { enabled: boo
     <section className={styles.card} aria-label={t.settingsTitle}>
       <p className={styles.heading}>{t.settingsTitle}</p>
       <p className={styles.sub}>
-        <span className={styles.badge}>{enabled ? t.on : t.off}</span> {mode === 'off' ? t.enterToOff : enabled ? t.onSub : t.offSub}
+        <span className={`${styles.badge} ${enabled ? '' : styles.badgeOff}`}>{enabled ? t.on : t.off}</span> {mode === 'off' ? t.enterToOff : enabled ? t.onSub : t.offSub}
       </p>
       {mode !== 'idle' ? (
         <div className={styles.twoFactorBody}>

@@ -381,3 +381,9 @@
   flex-direction: column;
   gap: var(--space-12);
 }
+/* "Off" is a quiet chip, "On" the brand chip (two-step login). */
+.badgeOff {
+  color: var(--muted);
+  background: var(--chip);
+  border: 1px solid var(--line);
+}
