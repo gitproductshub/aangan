@@ -13,6 +13,7 @@ import { testConfig } from './test-config.js';
 const PUBLIC: Record<string, string> = {
   'GET health': 'health check for the host',
   'GET health/ready': 'readiness for the deploy',
+  'GET app/version-policy': 'minimum website version for the auto-refresh (V5-19); no personal data',
   'GET support/contact': "Aangan's own support number",
   'GET captcha/config': 'public site key for the captcha box',
   'POST otp/email/send': 'before login; captcha + rate limit',

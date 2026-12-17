@@ -106,6 +106,38 @@ for (const path of PAGES) {
 
 // Phase 1.9: Terms / Privacy are public pages with the real texts; the Settings API needs a login (a robot cannot pass the
 // real captcha, so the logged-in Settings flows are covered by the E2E with the Turnstile test keys).
+test('PWA: manifest + icons, service worker active, offline page, 404 page, version answers (Phase 1.11)', async ({ page, request, baseURL }) => {
+  const w = watch(page, baseURL ?? '');
+  const manifest = await request.get(`${baseURL}/manifest.webmanifest`);
+  expect(manifest.status()).toBe(200);
+  const body = (await manifest.json()) as { icons: { src: string }[]; display: string };
+  expect(body.display).toBe('standalone');
+  for (const icon of body.icons) expect((await request.get(`${baseURL}${icon.src}`)).status()).toBe(200);
+  expect((await request.get(`${baseURL}/offline.html`)).status()).toBe(200);
+  const live = (await (await request.get(`${baseURL}/app-version`)).json()) as { version: string; build: number };
+  expect(live.version).not.toBe('dev');
+  const policy = await request.get(`${baseURL}/api/v1/app/version-policy`);
+  expect(policy.status()).toBe(200);
+  expect(await policy.json()).toMatchObject({ minBuild: expect.any(Number), blocked: expect.any(Array) });
+
+  // The service worker takes over, and with no internet a page shows the offline page instead of the browser's own error.
+  await page.goto(`${baseURL}/login`);
+  await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.state);
+  await page.reload();
+  await page.context().setOffline(true);
+  await page.goto(`${baseURL}/login`).catch(() => undefined);
+  await expect(page.getByRole('heading', { name: 'No internet' })).toBeVisible();
+  await page.context().setOffline(false);
+
+  // 404 page: our own screen with a way back.
+  const missing = await page.goto(`${baseURL}/no-such-page`);
+  expect(missing?.status()).toBe(404);
+  await expect(page.getByText('Page not found')).toBeVisible();
+  await page.getByRole('link', { name: 'Go to home' }).click();
+  await expect(page).toHaveURL(`${baseURL}/`);
+  expect(w.api).toEqual([]);
+});
+
 test('terms + privacy pages open without login; Settings API answers 401 when logged out', async ({ page, request, baseURL }) => {
   const w = watch(page, baseURL as string);
   await page.goto('/terms');
