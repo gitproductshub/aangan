@@ -1,10 +1,10 @@
 # PROGRESS
 
-Overall: 4.5% done (17 December 2026)
+Overall: 4.7% done (17 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 56% | `[######----]` | Chal raha hai (1.1-1.8 OK; 1.5a-b owner test baaki) |
+| 1 | Base: login, roles, design system | 8% | 59% | `[######----]` | Chal raha hai (1.1-1.8 OK, 1.5a-b bhi OK) |
 | 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -21,7 +21,7 @@ Rule: a feature counts as done only when tests pass AND the owner tested it and 
 Part % = done lines / total lines of that part. Overall % = sum(part % x weight).
 
 ## Abhi kya chal raha hai
-Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method point 27): bane, tests pass, owner test baaki.
+Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method point 27): bane, tests pass, owner OK 17 Dec.
 1.5c (16 Dec): staging test ke fail theek (Send OTP 400, login-options 404, /register 404, favicon, /app console 401) + Done ki checklist.
 1.5d (16 Dec): login sudhar (OTP auto-verify, galat code par box khaali, Resend timer, account nahi sirf code ke baad, 360px compact captcha), rate limit (per IP + per account, config se, 429 + 3 bhasha, Super Admin alert log), har ghante captcha / email check; Send OTP 400 = Render par galat Turnstile secret (owner ne badla).
 1.5e (16 Dec): validation ka ek schema (packages/validation) website + server, login Send OTP sahi email tak band + field ke neeche hint, disposable email band, PhoneField (+91, 10 ank, 6-9), IP limit dheeli (CGNAT) + CF-Connecting-IP setting, staging load test 5,000 request 0 block, Vercel wait 30 minute.
@@ -55,7 +55,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 1: Base (login, roles, design system) - 18 / 32
+## Part 1: Base (login, roles, design system) - 19 / 32
 
 **Dhaancha**
 - [x] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1 + 1.2: owner OK)
@@ -78,7 +78,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 14. OTP niyam: 6 ank, 5 min expiry, 30 sec baad dobara, ghante me 5 tak, 5 galat par 15 min rok, OTP hashed save (V5-20, V4-10, V5-24) (1.4: bana, tests pass, owner OK 15 Dec)
 - [x] 15. Login screen (locked): Google + Email OTP, "Remember me" (lamba session), "By continuing you agree..." line, koi password nahi (V3-2, V4-10) (1.5 email OTP: owner OK; 1.6 Google login: owner OK 16 Dec)
 - [x] 15a. Login session (owner rule 15 Dec, V5 point 26): Remember me = 7 din sliding, tick nahi = browser band par logout (max 1 din), Admin / Staff 30 min idle; din Super Admin setting se (1.5: owner OK. Email OTP login + session + logout. Google 1.6 me, poora login 1.7 registration ke baad apne account se)
-- [ ] 15b. Login method (owner rule 15 Dec, V5 point 27): Email / Phone / Dono, default Email, Super Admin setting (2FA + change log), Phone sirf SMS provider ke saath (1.5b: backend + login screen bane, tests pass; owner test baaki. Super Admin screen 1.10 ke baad; phone field SMS provider ke saath)
+- [x] 15b. Login method (owner rule 15 Dec, V5 point 27): Email / Phone / Dono, default Email, Super Admin setting (2FA + change log), Phone sirf SMS provider ke saath (1.5b: backend + login screen bane, tests pass; owner OK 17 Dec. Super Admin screen 1.10 ke baad; phone field SMS provider ke saath)
 - [x] 16. Registration 2 step (locked): role + Terms aur Privacy ke 2 alag checkbox; Step 2: naam, phone +91, email + code verify, shehar; Cancel / Back (V3-2, Common p3) (1.7: bana, tests pass, owner OK 16 Dec)
 - [x] 17. Ek account = ek role hamesha; registration par 5 role (Customer, Broker, Builder, Developer, Vendor); Super Admin / Staff account sirf andar se banta hai (Common p3, Client-11) (1.7: bana, tests pass, owner OK 16 Dec)
 - [ ] 18. Sahmati (consent) ka record database me: kisne, kab, kaunsa version; policy badle tab dobara sahmati (V3-2) (1.7: record bana; dobara sahmati ki screen 1.9 me)

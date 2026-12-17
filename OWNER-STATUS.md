@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 4.5% complete**
+**Overall: 4.7% complete**
 
-`█░░░░░░░░░░░░░░░░░░░` 4.5%
+`█░░░░░░░░░░░░░░░░░░░` 4.7%
 
 Aakhri update: 17 December 2026
 
@@ -10,7 +10,7 @@ Aakhri update: 17 December 2026
 
 | # | Part | % | Status |
 |---|------|---|--------|
-| 1 | Base: login, design, bhasha | 56% | 🔄 chal raha |
+| 1 | Base: login, design, bhasha | 59% | 🔄 chal raha |
 | 2 | Super Admin (shuru ka) | 0% | ⏳ baaki |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
@@ -32,9 +32,9 @@ Har role ka dashboard + demo / pending / block screens ban gaye (aapne test kark
 - ✅ Design system: rang, font, button, card, form wagairah; 3 bhasha (English, Hindi, Gujarati); Light / Dark; text chhota-bada. Test: https://aangan-snowy.vercel.app/design
 - ✅ Email par 6 ank ka code (OTP), galat code ki ginti aur 15 minute rok; robot se bachav (captcha). Test: https://aangan-snowy.vercel.app/design
 - ✅ Login screen (locked design jaisi) + email code se login + "Remember me" (7 din) + Log out. Test: https://aangan-snowy.vercel.app/login
-- 🔄 Input field focus style: tap / Tab par poore gol field ka border brand rang me, andar chaukor nahi (aapka test baaki). Test: https://aangan-snowy.vercel.app/login
-- 🔄 Login screen sudhar: sab ek card me, security check ka box hamesha dikhe ("Check again" ke saath), Remember me sirf box par tap se, autofill ka rang field jaisa (aapka test baaki). Test: https://aangan-snowy.vercel.app/login
-- 🔄 "Login method" (Email / Phone / Dono), abhi Email: andar ka niyam bana; Super Admin ki screen 2FA ke baad, Phone wala tareeka SMS provider ke saath (aapka test baaki).
+- ✅ Input field focus style: tap / Tab par poore gol field ka border brand rang me, andar chaukor nahi. Test: https://aangan-snowy.vercel.app/login
+- ✅ Login screen sudhar: sab ek card me, security check ka box hamesha dikhe ("Check again" ke saath), Remember me sirf box par tap se, autofill ka rang field jaisa. Test: https://aangan-snowy.vercel.app/login
+- ✅ "Login method" (Email / Phone / Dono), abhi Email: andar ka niyam bana; Super Admin ki screen 2FA ke baad, Phone wala tareeka SMS provider ke saath.
 
 - 🔄 Login ke chhote sudhar: 6 ank daalte hi apne aap verify, galat code par box khaali + cursor wapas, Resend par 30 second timer, "is email se account nahi" sirf sahi code ke baad + "Create account" (ab Registration kholta hai). Test: https://aangan-snowy.vercel.app/login
 - 🔄 Rate limit: har IP aur har account ki had, login / OTP par sakht; had paar = "Too many tries, N second ruko" (3 bhasha); zyada koshish par Super Admin alert (abhi log mein); har ghante captcha / email ki jaanch. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
