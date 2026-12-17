@@ -24,7 +24,7 @@ Aakhri update: 17 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Har role ka dashboard + demo / pending / block screens ban gaye (aapne test karke OK kiya). Settings page + Terms / Privacy page bana diye; staging par test ke baad aapko link milega.
+Device lock + 2FA (authenticator code) + aapka Super Admin account ban gaya hai; staging par test ke baad aapko link milega.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -52,16 +52,18 @@ Har role ka dashboard + demo / pending / block screens ban gaye (aapne test kark
   "Continue with Google" Success aane tak halke / band, Success par chalu, muddat khatam par phir band; box load na ho
   to saaf message + "Check again". Registration ka "Send code" bhi aisa hi. Test: https://aangan-snowy.vercel.app/login
 
+- 🔄 Device lock (1 phone + 1 computer), "Aap nahi the?" email + lock page, 2FA authenticator code (Super Admin / staff hamesha, baaki Settings se), Super Admin account. Test: https://aangan-snowy.vercel.app/app/settings
 - ✅ Settings (profile, Light / Dark / Auto, text size, bhasha, devices + sab jagah logout, data request, account delete) + /terms /privacy pages + policy badle to dobara sahmati. Test: https://aangan-snowy.vercel.app/login
 - ✅ Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Device lock + 2FA (Super Admin aur staff ke liye) + aapka Super Admin account
+1. PWA (phone par install, apne aap update, offline page)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
-2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
+1. Apna Super Admin email Render me daalo (secret nahi hai): Render > aangan-api-staging > Environment > Add Environment Variable > Key `SUPER_ADMIN_EMAIL` , Value = aapka email > Save. Phir phone me Google Authenticator (ya Microsoft Authenticator) app install karo.
+2. Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
+3. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
 

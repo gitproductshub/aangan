@@ -4,7 +4,7 @@ Overall: 4.8% done (17 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 60% | `[######----]` | Chal raha hai (1.1-1.9 OK, 1.5a-b bhi OK) |
+| 1 | Base: login, roles, design system | 8% | 60% | `[######----]` | Chal raha hai (1.1-1.9 OK, 1.5a-b bhi OK; 1.10 owner test baaki) |
 | 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -32,13 +32,14 @@ Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method 
 1.8 (17 Dec): har role ka dashboard shell (locked: side menu, header, neeche 5 tab, Add sheet, drawer, profile menu), demo banner + trial card, Pending / Demo khatam (plan screen) / Block screen, Call + WhatsApp (support number env se), Coming soon pages, 3 bhasha, Light / Dark. Tests pass (unit 99, API, E2E phone + desktop), PR #42 merge, Render + Vercel Live (b985988), staging browser test 34 / 34 pass, owner OK 17 Dec (support number Render me set).
 1.9 (17 Dec): Settings (profile edit, theme Light / Dark / Auto, text size, bhasha, devices list + sab device se logout, data request, account delete phone + email + code), Terms / Privacy ke public page (/terms, /privacy), policy badle to dobara sahmati ki screen. Tests pass (unit 106, API 8 naye, E2E phone + desktop). Staging 6991b16 Live (API + web), browser test 42 / 42 pass; owner OK baaki.
 Testing PDF: `testing/Testing-Guide-2026-12-17-phase-1.9-settings-terms.pdf`, `testing/Testing-Guide-2026-12-17-phase-1.8-dashboard-states.pdf`, `testing/Testing-Guide-2026-12-17-phase-1.7b-login-captcha-buttons.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.7a-login-register-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.7-registration.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.6-google-login.pdf`, `testing/Testing-Guide-2026-12-15-phase-1.5b-login-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5c-fixes.pdf`, `testing/Testing-Guide-2026-12-16-phase-1.5d-login-monitoring.pdf`. Test link: https://aangan-snowy.vercel.app/login
+1.10 (17 Dec): Device lock (business 1 phone + 1 computer, customer 2, admin / staff 1 + 1; naye device par purana auto logout + email "Aap nahi the?" -> account lock + Super Admin ko nishaan), authenticator 2FA (Super Admin / staff hamesha; member Settings se; role-wise switch ka niyam; 5 galat code = 15 min ruko; ek code ek baar), pehla Super Admin account (SUPER_ADMIN_EMAIL se). Tests pass (unit web 112, API 152, E2E phone + desktop); staging aur owner test baaki.
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Phase 1.10: Device lock + 2FA + pehla Super Admin account.
+Phase 1.11: PWA (install, app-shell, silent auto-update, min-version check, error / 404 / offline page).
 
 ---
 
@@ -88,8 +89,8 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 **Account aur suraksha**
 - [ ] 22. Roles aur permission ka base: har request par server check (no IDOR) + database row-level security (P1 RBAC, V5-24 "Doosre ka data") (1.2: database row-level security bani, 10 tests pass; server check login ke saath 1.5 me)
-- [ ] 23. 2FA (authenticator code): Super Admin aur staff ke liye hamesha ON; member ke liye Settings se khud ON (V4-10, V5-23)
-- [ ] 24. Device lock: business roles 1 phone + 1 computer, customer 2 device, admin/staff 1+1; naye phone par purana auto logout + "Aap nahi the?" lock link + Super Admin alert (V5-23)
+- [ ] 23. 2FA (authenticator code): Super Admin aur staff ke liye hamesha ON; member ke liye Settings se khud ON (V4-10, V5-23) (1.10: bana + role-wise ON ka andar ka niyam, tests pass; owner test baaki. Role-wise switch ki screen Part 10 line 21)
+- [ ] 24. Device lock: business roles 1 phone + 1 computer, customer 2 device, admin/staff 1+1; naye phone par purana auto logout + "Aap nahi the?" lock link + Super Admin alert (V5-23) (1.10: bana, tests pass; owner test baaki. Super Admin ko alert abhi audit log me, screen Part 10)
 - [x] 25. Account state screens: "Demo: X din baaki" banner, Pending screen (Call + WhatsApp), Block screen; demo khatam par seedha plan screen ka raasta (Common p3, V5-22) (1.8: bana, tests pass, owner OK 17 Dec; plan + payment Part 11; support number Render me set)
 - [x] 26. Har role ka apna dashboard shell (locked): side menu, neeche max 5 tab, Back / Home, logout laal patti (Common p3-4, Client-11) (1.8: bana, tests pass, owner OK 17 Dec)
 - [x] 27. Settings (locked): profile edit, language, theme, "kaun se device par logged in" + sab jagah se logout, apna data download request, account delete (phone + email + 6 ank code, request Super Admin ko, account turant band) (Common p3, V3-2, V5-24) (1.9: bana, tests pass, owner OK 17 Dec)

@@ -9,8 +9,14 @@ export function loginErrorText(m: Messages, result: Extract<ApiResult<unknown>, 
       return m.login.noAccount;
     case 'ACCOUNT_CLOSED':
       return m.login.closed;
-    case 'TWO_FACTOR_REQUIRED':
-      return m.login.twoFactor;
+    case 'TWO_FACTOR_WRONG':
+      return m.twoFactor.wrong;
+    case 'TWO_FACTOR_LOCKED':
+      return m.twoFactor.locked;
+    case 'TWO_FACTOR_EXPIRED':
+      return m.twoFactor.expired;
+    case 'LOCK_LINK_INVALID':
+      return m.lock.invalid;
     case 'LOGIN_METHOD_OFF':
       return m.login.methodOff;
     case 'GOOGLE_CANCELLED':

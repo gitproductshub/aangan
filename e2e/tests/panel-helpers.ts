@@ -60,3 +60,33 @@ export async function loginAs(page: Page, email: string): Promise<void> {
 export function randomPhone(): string {
   return `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
 }
+
+/** The 6-digit authenticator code of the current 30-second step, as the member's phone app would show it. */
+export function authenticatorCode(secret: string, stepOffset = 0): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = 0;
+  let value = 0;
+  const bytes: number[] = [];
+  for (const ch of secret.replace(/\s/g, '')) {
+    value = (value << 5) | alphabet.indexOf(ch);
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + stepOffset));
+  const hmac = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
+  const offset = hmac[hmac.length - 1]! & 15;
+  return String((hmac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+
+/** Lets a second code be asked at once: this address's earlier codes are made 2 minutes older (the 30-second wait). */
+export async function skipResendWait(email: string): Promise<void> {
+  const target = createHmac('sha256', 'development-only-hash-secret-0123456789').update(`otp-target-email\u0000${email}`).digest('base64url');
+  const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  await db.query(`UPDATE otp_challenges SET created_at = created_at - interval '2 minutes' WHERE target_hash = $1`, [target]);
+  await db.end();
+}

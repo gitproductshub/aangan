@@ -554,4 +554,34 @@ Format: date, decision, who approved.
 - `tools/merge-when-green.sh <PR>` merges only when all checks (incl. Semgrep, gitleaks) are complete and green on 3 polls in
   a row, and the merge is tied to that commit sha. Reason: PR #50 was merged by hand while Semgrep was still running.
 
+## 2026-12-17 Phase 1.10: device lock, authenticator 2FA, first Super Admin
+- Authenticator code (TOTP, RFC 6238, SHA-1, 6 digits, 30 s, +-1 step) written with Node crypto (`auth/totp.ts`, checked
+  against the RFC test vectors): no extra login library. Only the QR image uses a small package (`qrcode`, SVG made by
+  the API). Reason: fewer dependencies in the login path.
+- The secret is stored AES-GCM encrypted (`two_factor_secret_encrypted`). A code works once (`two_factor_last_step`, claimed
+  with a guarded update, so two requests with one code cannot both pass); 5 wrong codes in a row lock the step 15 minutes
+  (also for the right code). The failure count is saved before the error is thrown (an error inside the transaction
+  would undo it: found by a test).
+- A login that needs 2FA is half done: the API puts an encrypted 10-minute ticket in an httpOnly cookie (`aangan_2fa`:
+  who, how, device, "verify" or "setup" + the new secret). No session until the code is right. Google login and
+  registration use the same ticket (redirect to /login?step=2fa). A "setup" ticket never overwrites an authenticator that
+  exists by now.
+- Who needs 2FA: Super Admin + staff always; a member when he turned it on in Settings, or Super Admin switched his role on
+  (`platform_settings` key `security.two_factor_roles`; read now, written by the Master Control screen in Part 10 line 21).
+  A forced role cannot switch it off. Settings > Two-step login: turn on (QR + first code) / off (a code).
+- `sessions.two_factor_verified_at` is set at a 2FA login (the "fresh 2FA" for Master Control changes, Part 10).
+- Device lock (V5-23): business roles + Super Admin + staff 1 phone + 1 computer, customer 2 devices. A new login logs out
+  the device(s) over the limit (longest unused first), reason `new_device`, and the member's email gets a notice in en +
+  hi + gu in one mail (his language is not stored) with an "Aap nahi the?" button. A failing email never stops the login.
+  The numbers are defaults in `device-lock.ts`; Super Admin's role-wise limit setting is Part 10 line 21.
+- "Aap nahi the?" link = encrypted 7-day token -> web page /lock with a button (a mail scanner opening the link cannot
+  lock the account) -> POST /auth/lock: status SUSPENDED, flag LOCKED_BY_MEMBER, all sessions ended, audit entry
+  `security.account_locked` with alert super_admin. Unlocking = Super Admin (Part 2). The notification list for Super Admin
+  comes with Part 10; until then the alert is the audit entry + review flag.
+- First Super Admin: made once at start from `SUPER_ADMIN_EMAIL` (not a secret; Render env var) when no Super Admin exists;
+  never a second one silently; no password, he logs in with the email code and makes his authenticator on the first login.
+- Live sync (CLAUDE.md section 20): the device that was logged out finds out on its next 30 s check / when the tab is looked
+  at again (existing AppGate pattern); real push with Part 12.
+
 ## Suggestions (not approved, do not build)
+- 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.
