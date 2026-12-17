@@ -99,6 +99,9 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   (login, registration, inquiry); Google reCAPTCHA adapter built and kept OFF as backup. Super Admin > Master Control >
   Security > "Captcha provider" (Turnstile / Google reCAPTCHA / Off) with 2FA confirm + change log, built only from
   locked components. Keys only in Environment Variables. A new provider later = only a new adapter.
+  Box and buttons (owner rule 17 Dec): the captcha box is size "flexible", as wide as the card on every screen (never
+  half-width compact); every button that needs the captcha (Send OTP, Continue with Google, Send code) stays disabled
+  until it says Success, and off again when the token expires; load failure = clear message + "Check again".
 - Startup check (owner rule 15 Dec): the server checks every required Environment Variable on start (missing, and
   wrong where the provider can tell); missing / wrong = the deploy fails and the log names the setting, never its value.
 - Login session (owner rule 15 Dec, V5 point 26): "Remember me" ticked = stays logged in, sliding (every use gives the

@@ -459,4 +459,16 @@ Format: date, decision, who approved.
     the code's life (5 minutes), because the member may be in the mail app. Registration goes back to step 1, and the
     email proven at login (15-minute ticket) is forgotten too (POST /auth/register/forget, also on Cancel registration).
 
+- 2026-12-17 Captcha box width and buttons (owner rule 17 Dec, Login fixes): Turnstile is always rendered with
+  `size: 'flexible'` (the 360px compact switch is removed). Cloudflare's flexible widget is never narrower than 300px
+  (reCAPTCHA 304px), but the card's field is 246px at 320px and 286px at 360px; so when the card is narrower the
+  widget keeps its minimum width inside and is scaled down (CSS transform, a ResizeObserver keeps it in step) to the
+  exact card width, with the outer height reduced to match. No layout or token changes. Every action that needs the
+  captcha (login Send OTP, Continue with Google, registration Send code) is disabled until the captcha gives a token;
+  `expired-callback` / `error-callback` clear the token, so the buttons switch off again until the next Success. The
+  Google button got a disabled look (opacity 0.6, like the locked disabled buttons). Load failure keeps the one-line
+  message + "Check again". Reason: a click before Success always failed on the server anyway (fail-closed captcha),
+  so a disabled button is the honest state. Tests: unit (Turnstile mock: off -> on -> off on expiry), E2E width at
+  320 / 360 / 375 / 390 / 412px + load-fail, staging width + button state at 320 / 360px. Claude Code.
+
 ## Suggestions (not approved, do not build)
