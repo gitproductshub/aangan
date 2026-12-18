@@ -142,3 +142,5 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 2026-12-17 | Owner rule | Install app button (Settings) approved; authenticator screen: "Back to website" removed, back to login after 10 minutes. Written in DECISIONS.md | see git log
 
 2026-12-18 | Owner rule | Own email template per job (login / registration / delete / new device) with colour + code box; phone Home greeting card (locked UI); install strip on public pages; no install button inside the installed app. Written in DECISIONS.md | PR
+
+2026-12-18 | Owner rule | Install strip: "Later" = back after exactly 4 minutes; no header icon; footer link comes with the public website (Part 4). Written in DECISIONS.md | PR

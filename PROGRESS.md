@@ -36,6 +36,7 @@ Testing PDF: `testing/Testing-Guide-2026-12-17-phase-1.10b-otp-limit-back-popup.
 1.10b (17 Dec, owner test ke baad): "Code expired" me Resend button ka naam; email ke lock link ka address theek (localhost nahi); OTP had: email 10 / SMS 5 ghante me, sahi daala code ginti me nahi (owner rule); 2-step check par Back / Cancel dabane par "Login beech me chhodna hai?" popup (Nahi = wahi raho). GitHub: repo public, CodeQL + secret scanning + branch protection.
 1.11 (17 Dec): PWA: manifest + icons (phone par install), service worker (sirf hash wali files + offline page, pages / API kabhi save nahi), chupchaap auto-update (type karte waqt 'Naya update tayyar', screen chhodte hi lag jaata), minimum version check (/api/v1/app/version-policy), 404 / error (Error ID) / offline page 3 bhasha. Tests pass (unit web 119, API 157, E2E @pr 70); staging 1ff5a15 Live (API + web), browser test 48 / 48 pass. Owner ne 4 test khud kiye, OK (17 Dec). 1.11b (owner kehne par): Settings me "Install app" button, authenticator screen se "Back to website" hata, 10 minute baad apne aap login screen. Testing PDF: `testing/Testing-Guide-2026-12-17-phase-1.11-pwa.pdf`.
 1.11c (18 Dec, owner kehne par): alag rang ke email (login neela, registration hara, delete laal + chetavani, naya device narangi) + code bada dabbe me (double tap), phone Home par locked Good morning card, website par install ki patti, install ho chuki app me button nahi. Tests pass (API 159, web 120, E2E 74). Owner test baaki.
+1.11d (18 Dec): install patti: "Later" dabane par pakka 4 minute baad wapas (7 din nahi). Header me icon nahi (owner). Footer ka "Install Aangan app" link locked website ke saath Part 4 me.
 Owner ne 17 Dec tak ka saara kaam (1.1-1.10b) khud haath se test karke OK kiya.
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
@@ -193,6 +194,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 ---
 
 ## Part 4: Public Website - 0 / 24
+(Footer link "Install Aangan app" from the locked website: shown only when the browser offers the install, uses `lib/install.ts`; owner 18 Dec.)
 
 - [ ] 1. Home: ek line me platform; bade picture-button (kharidna / bechna / kiraya / broker / builder / dukan-service) (Web Home)
 - [ ] 2. Home: 3 kaaran icon (listing free, verified log, seedha Call / WhatsApp) (Web Home)
