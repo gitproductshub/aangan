@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
@@ -29,18 +27,11 @@ const securityHeaders = [
 const appVersion = process.env.APP_VERSION ?? 'dev';
 const appBuild = process.env.APP_BUILD ?? '0';
 
-// The offline page is a static file kept by the service worker: its one inline script is allowed by its hash only.
-const offlineHtml = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'public/offline.html'), 'utf8');
-// Our own file has exactly one plain "<script>...</script>"; anything else stops the build (the hash would not match).
-const scriptStart = offlineHtml.indexOf('<script>');
-const scriptEnd = offlineHtml.indexOf('</script>');
-if (scriptStart < 0 || scriptEnd < scriptStart || offlineHtml.toLowerCase().split('<script').length !== 2) {
-  throw new Error('public/offline.html must have exactly one inline <script> without attributes');
-}
-const offlineScript = offlineHtml.slice(scriptStart + '<script>'.length, scriptEnd);
+// The offline page is a static file kept by the service worker: its script is its own file (public/offline.js), so
+// nothing inline runs.
 const offlineCsp = [
   "default-src 'self'",
-  `script-src 'sha256-${createHash('sha256').update(offlineScript).digest('base64')}'`,
+  "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "object-src 'none'",
@@ -73,6 +64,13 @@ const nextConfig: NextConfig = {
         source: '/app-version',
         headers: [
           { key: 'Cache-Control', value: 'no-store' },
+          { key: 'Content-Security-Policy', value: fileCsp },
+        ],
+      },
+      {
+        source: '/offline.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache' },
           { key: 'Content-Security-Policy', value: fileCsp },
         ],
       },

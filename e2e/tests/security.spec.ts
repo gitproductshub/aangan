@@ -37,7 +37,8 @@ test('API answers carry a request ID; static files have their own strict CSP', {
   const api = await request.get('/api/v1/health');
   expect(api.headers()['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
   const offline = await request.get('/offline.html');
-  expect(offline.headers()['content-security-policy']).toMatch(/script-src 'sha256-/);
+  expect(offline.headers()['content-security-policy']).toContain("script-src 'self'");
+  expect(await offline.text()).not.toMatch(/<script>/i);
   const sw = await request.get('/sw.js');
   expect(sw.headers()['content-security-policy']).toContain("default-src 'none'");
 });

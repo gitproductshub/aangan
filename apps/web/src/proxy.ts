@@ -24,7 +24,7 @@ export const config = {
   matcher: [
     {
       // Not the API (forwarded to the backend, which sets its own headers), hashed files, icons or static files.
-      source: '/((?!api/|_next/static|_next/image|icons/|favicon.ico|icon.svg|sw.js|offline.html|app-version|manifest.webmanifest).*)',
+      source: '/((?!api/|_next/static|_next/image|icons/|favicon.ico|icon.svg|sw.js|offline.html|offline.js|app-version|manifest.webmanifest).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },
