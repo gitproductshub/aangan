@@ -30,7 +30,7 @@ export function watchInstall(): () => void {
 }
 
 /** The app is already open as an installed app (full screen, from the home screen). */
-export function isInstalledApp(): boolean {
+function isInstalledApp(): boolean {
   if (typeof window === 'undefined') return false;
   return window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
