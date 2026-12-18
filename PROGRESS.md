@@ -44,7 +44,7 @@ Test links (staging): website https://aangan-snowy.vercel.app , API https://aang
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Phase 1.12: security pass (CSP, Sentry, audit log base, CI speed budget) + Live sync base.
+Phase 1.11e: Email badalna (Settings: purane email par code, phir naye email par code, purane par alert, audit log). Uske baad Phase 1.12: security pass (CSP, Sentry, audit log base, CI speed budget) + Live sync base.
 
 ---
 
@@ -110,6 +110,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 ---
 
 ## Part 2: Super Admin (basic) - 0 / 22
+(Owner 18 Dec: member ke phone badalne ki request ki approval screen yahan: 90 din me ek baar, purana number demo ke liye "use ho chuka", record + paid ka nishaan. PDF me nahi tha, owner ne jodha.)
 
 - [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard)
 - [ ] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard)
@@ -344,6 +345,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 ---
 
 ## Part 9: Support / Staff panel - 0 / 30
+(Owner 18 Dec: phone badalne ki request staff bhi approve kar sake; Super Admin jaisa hi niyam, 90 din me ek baar.)
 
 **User side madad (sab panels me)**
 - [ ] 1. Har screen par "Madad": FAQ + 30 sec video (3 bhasha), phir "Problem batao" (Common p4)
@@ -487,5 +489,6 @@ Jahan key / ID chahiye, wahan owner ko exact steps diye jaayenge (key sirf hosti
 | 1.8 | Dashboard shell har role ka (locked) + account state screens (demo banner, pending, block, demo khatam ka raasta) | 25, 26 | Kuch nahi |
 | 1.9 | Settings (locked): profile, bhasha, theme, devices list + sab jagah logout, data download request, account delete; Terms + Privacy pages | 27, 28 | Kuch nahi |
 | 1.10 | Device lock + "Aap nahi the?" link + 2FA (authenticator) Super Admin / staff ke liye; pehla Super Admin account (owner ka) | 23, 24 | Owner ka Super Admin email (ek business sawal, us waqt) |
+| 1.11e | Email badalna (owner OK 18 Dec; PDF me hai): purane + naye email par code | 27 (part) | Kuch nahi |
 | 1.11 | PWA: install, app-shell, silent auto-update, min-version check, error / 404 / offline page | 29, 30 (part) | Kuch nahi |
 | 1.12 | Security pass (headers, CORS, rate limit, Sentry, logs me personal data nahi) + poore Base ka test + Base Testing PDF | 30 | Sentry free account (steps dunga) |

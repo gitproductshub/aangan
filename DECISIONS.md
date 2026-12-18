@@ -675,5 +675,20 @@ Format: date, decision, who approved.
   built with the public website in Part 4 and uses `installApp()` from `lib/install.ts`; the link is shown only while the
   browser offers the install.
 
+## Email and phone change (owner, 18 Dec 2026)
+- Email change: APPROVED, build next (Phase 1.11e). It is already in the PDF (V5-24 security table: "email badalne se pehle purane
+  email par OTP"; Common p3: profile edit, own email). Flow: Settings > profile > new email; code to the OLD email first, then a
+  code to the NEW email; both right = the email changes. The old email gets "Your email was changed. Not you? Lock" (lock link);
+  audit log entry; the new email must be a normal allowed address (not temporary, Gmail dot / plus normalised, not used by
+  another account); same OTP rules as login (6 digits, 5 wrong = 15 min lock, hourly limit). Name, role, plan and data stay,
+  because they hang on the internal account ID, not on the email.
+- Phone change: NOT in the PDF; the owner decided to add it. Built later with the Super Admin and Support panels (Parts 2 and 9),
+  because it needs their approval screen and the SMS OTP (not connected yet). Until then a phone number cannot be changed (the
+  member asks Support). Rules fixed by the owner: the member sends a request with the new number (code on the new number when
+  SMS is connected); a Super Admin or Support staff member approves; only then the number changes; once in 90 days; the old
+  number stays "used" for the one-demo rule (V5-21); every change in the audit log; paid members are marked. No loosening.
+- The main PDF is not edited (CLAUDE.md section 16: it is the fixed base; owner rules live in CHANGES.md and win over it). This
+  entry and the CHANGES.md line are the written record that the owner decided both.
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.
