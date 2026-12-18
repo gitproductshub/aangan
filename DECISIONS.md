@@ -667,5 +667,13 @@ Format: date, decision, who approved.
 - Super Admin "add another Super Admin" screen: Part 2 (needs 2FA confirm + change log). `SUPER_ADMIN_EMAIL` only makes the
   first one.
 
+## Install strip timing (owner, 18 Dec 2026)
+- "Later" hides the install strip for exactly 4 minutes (fixed, not a setting), then it comes back by itself while the
+  visitor is on the site; repeats until installed. Replaces the 7 days. No always-visible install icon in the header (owner:
+  does not look good).
+- The footer link "Install Aangan app" is already in the locked website (`Website-LOCKED.dc.html`, text `installApp`). It is
+  built with the public website in Part 4 and uses `installApp()` from `lib/install.ts`; the link is shown only while the
+  browser offers the install.
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.

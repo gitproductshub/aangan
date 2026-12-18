@@ -39,31 +39,32 @@ test('service worker + version answers', { tag: '@pr' }, async ({ request }) => 
   expect(await policy.json()).toMatchObject({ minBuild: 0, blocked: [] });
 });
 
-// Owner OK 17 Dec: install strip on the public pages (Android Chrome), "Later" hides it, never inside the panel.
-test('install strip: shows on a public page only when the browser offers the install; Later hides it', { tag: '@pr' }, async ({ page }) => {
+// Owner OK 17-18 Dec: install strip on the public pages (Android Chrome); "Later" hides it for exactly 4 minutes, then it
+// comes back; never inside the panel.
+test('install strip: shows when the browser offers the install; Later hides it for 4 minutes, then it comes back', { tag: '@pr' }, async ({ page }) => {
+  await page.clock.install();
   // A returning visitor sees it after 3 seconds instead of 15.
   await page.addInitScript(() => localStorage.setItem('aangan_visits', '1'));
   await page.goto('/login');
-  await page.waitForTimeout(3500);
-  await expect(page.getByRole('region', { name: 'Install Aangan app' })).toHaveCount(0);
-  await page.evaluate(() => {
-    window.dispatchEvent(
-      Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
-        prompt: async () => undefined,
-        userChoice: Promise.resolve({ outcome: 'dismissed' }),
-      }),
-    );
-  });
+  await page.clock.fastForward(4_000);
+  const offer = () =>
+    page.evaluate(() => {
+      window.dispatchEvent(
+        Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+          prompt: async () => undefined,
+          userChoice: Promise.resolve({ outcome: 'dismissed' }),
+        }),
+      );
+    });
   const strip = page.getByRole('region', { name: 'Install Aangan app' });
+  await expect(strip).toHaveCount(0); // the browser has not offered the install yet
+  await offer();
   await expect(strip).toBeVisible();
   await expect(strip.getByRole('button', { name: 'Install app' })).toBeVisible();
   await strip.getByRole('button', { name: 'Later' }).click();
   await expect(strip).toHaveCount(0);
-  // "Later" is remembered: a new visit does not show it again.
-  await page.reload();
-  await page.waitForTimeout(3500);
-  await page.evaluate(() => {
-    window.dispatchEvent(Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => undefined, userChoice: Promise.resolve({ outcome: 'dismissed' }) }));
-  });
+  await page.clock.fastForward(3 * 60_000 + 50_000); // 3 min 50 s: still away
   await expect(strip).toHaveCount(0);
+  await page.clock.fastForward(15_000); // past 4 minutes: back
+  await expect(strip).toBeVisible();
 });
