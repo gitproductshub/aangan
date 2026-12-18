@@ -31,7 +31,10 @@ const appBuild = process.env.APP_BUILD ?? '0';
 
 // The offline page is a static file kept by the service worker: its one inline script is allowed by its hash only.
 const offlineHtml = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'public/offline.html'), 'utf8');
-const offlineScript = /<script>([\s\S]*?)<\/script>/.exec(offlineHtml)?.[1] ?? '';
+const offlineScripts = [...offlineHtml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)];
+// Exactly one inline script is expected; anything else means the hash below would not match (the page would break).
+if (offlineScripts.length !== 1) throw new Error('public/offline.html must have exactly one inline <script>');
+const offlineScript = offlineScripts[0]?.[1] ?? '';
 const offlineCsp = [
   "default-src 'self'",
   `script-src 'sha256-${createHash('sha256').update(offlineScript).digest('base64')}'`,

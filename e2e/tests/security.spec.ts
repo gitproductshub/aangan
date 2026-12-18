@@ -16,7 +16,7 @@ test('strict CSP: nonce per request, no inline script without it, login + captch
   expect(two.headers()['content-security-policy']).not.toContain(nonce as string);
   // Every script tag of the page carries this request's nonce.
   const html = await one.text();
-  const scripts = html.match(/<script\b[^>]*>/g) ?? [];
+  const scripts = html.match(/<script\b[^>]*>/gi) ?? [];
   expect(scripts.length).toBeGreaterThan(0);
   for (const tag of scripts) expect(tag).toContain(`nonce="${nonce}"`);
 
@@ -26,7 +26,7 @@ test('strict CSP: nonce per request, no inline script without it, login + captch
   });
   await page.goto('/login');
   // The captcha (Cloudflare Turnstile test keys) loads and passes under the CSP.
-  await expect.poll(() => page.frames().some((f) => f.url().includes('challenges.cloudflare.com')), { timeout: 15_000 }).toBe(true);
+  await expect.poll(() => page.frames().some((f) => f.url().startsWith('https://') && new URL(f.url()).hostname === 'challenges.cloudflare.com'), { timeout: 15_000 }).toBe(true);
   await expect(page.getByRole('button', { name: 'Send OTP' })).toBeVisible();
   await page.goto('/register');
   await page.goto('/');
