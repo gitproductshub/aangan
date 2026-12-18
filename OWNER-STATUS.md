@@ -58,6 +58,7 @@ Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device
 - ✅ Settings (profile, Light / Dark / Auto, text size, bhasha, devices + sab jagah logout, data request, account delete) + /terms /privacy pages + policy badle to dobara sahmati. Test: https://aangan-snowy.vercel.app/login
 - ✅ Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
 - ✅ PWA: phone par install (apna icon, full-screen), internet na ho to "No internet" page, galat link par 404 page, kuch toote to "Something went wrong" + Error ID (3 bhasha, Light / Dark); Settings me apna "Install app" button; authenticator screen par 10 minute baad apne aap login par wapsi; naya version chupchaap lag jaata hai (type karte waqt nahi, "New update ready"), purana / kharab version apne aap refresh. Test: https://aangan-snowy.vercel.app/koi-page
+- ✅ 18 Dec: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
 1. Phase 1.12: suraksha ka pass (CSP, Sentry) + live sync ka base
@@ -78,6 +79,7 @@ Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 1.11c Email, Home card, Install patti: testing/Testing-Guide-2026-12-18-phase-1.11c-email-home-install.pdf
 - Phase 1.11 PWA: testing/Testing-Guide-2026-12-17-phase-1.11-pwa.pdf
 - Phase 1.10b Aapke test ke baad ke sudhar: testing/Testing-Guide-2026-12-17-phase-1.10b-otp-limit-back-popup.pdf
 - Phase 1.10 Device lock + 2FA: testing/Testing-Guide-2026-12-17-phase-1.10-device-lock-2fa.pdf

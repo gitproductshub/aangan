@@ -8,13 +8,31 @@ import { testConfig } from '../../test/test-config.js';
 import { ChannelNotConnectedError, MessagingService } from './messaging.service.js';
 import type { EmailAdapter, EmailProviderId } from './messaging.types.js';
 import { SmtpEmailAdapter } from './smtp.adapter.js';
-import { otpEmail } from './templates.js';
+import { newDeviceEmail, otpEmail } from './templates.js';
 
 describe('OTP email', () => {
   it('is written in the member language', () => {
-    expect(otpEmail('a@b.co', '123456', 'en').subject).toBe('Your Aangan code: 123456');
-    expect(otpEmail('a@b.co', '123456', 'hi').text).toContain('आपका Aangan कोड है: 123456');
+    expect(otpEmail('a@b.co', '123456', 'en').subject).toBe('Aangan login code: 123456');
+    expect(otpEmail('a@b.co', '123456', 'hi').text).toContain('आपका Aangan लॉगिन कोड है: 123456');
     expect(otpEmail('a@b.co', '123456', 'gu').html).toContain('lang="gu"');
+  });
+  it('has its own colour, title and subject per job (login / registration / delete / new device)', () => {
+    const login = otpEmail('a@b.co', '123456', 'en', 'LOGIN');
+    const register = otpEmail('a@b.co', '123456', 'en', 'REGISTER');
+    const remove = otpEmail('a@b.co', '123456', 'en', 'ACCOUNT_DELETE');
+    expect(login.subject).toBe('Aangan login code: 123456');
+    expect(register.subject).toBe('Aangan new account code: 123456');
+    expect(remove.subject).toBe('ACCOUNT DELETE code: 123456');
+    expect(login.html).toContain('#00838F');
+    expect(register.html).toContain('#2E7D32');
+    expect(remove.html).toContain('#C62828');
+    expect(remove.html).toContain('do NOT use this code');
+    expect(login.html).not.toContain('do NOT use');
+    // The test mail reader and people find the code after "code is:".
+    for (const m of [login, register, remove]) expect(m.text).toMatch(/code is: 123456/);
+    // The code is alone in a box that selects whole with one double tap.
+    expect(login.html).toContain('user-select:all');
+    expect(newDeviceEmail('a@b.co', 'PHONE', 'Chrome on Android', 'https://x.test/lock?t=1').html).toContain('#E65100');
   });
   it('accepts only a 6-digit code', () => {
     expect(() => otpEmail('a@b.co', '<b>', 'en')).toThrow();
@@ -50,7 +68,7 @@ describe('MessagingService (email provider switch with 2FA + change log)', () =>
     const by = admin();
     await service.changeEmailProvider({ ...by, reason: 'staging uses Brevo' }, 'brevo');
     await service.sendEmailOtp('a@b.co', '654321', 'en');
-    expect(sent.at(-1)).toBe('brevo:Your Aangan code: 654321');
+    expect(sent.at(-1)).toBe('brevo:Aangan login code: 654321');
 
     const log = await database.run({ kind: 'system', reason: 'test' }, (db) =>
       db.auditLog.findFirst({ where: { actorUserId: by.userId } }),
@@ -63,7 +81,7 @@ describe('MessagingService (email provider switch with 2FA + change log)', () =>
 
     await service.changeEmailProvider(admin(), 'smtp');
     await service.sendEmailOtp('a@b.co', '111111', 'en');
-    expect(sent.at(-1)).toBe('smtp:Your Aangan code: 111111');
+    expect(sent.at(-1)).toBe('smtp:Aangan login code: 111111');
   });
 
   it('needs a fresh 2FA check and keys for the chosen provider', async () => {
@@ -82,7 +100,7 @@ describe('MessagingService (email provider switch with 2FA + change log)', () =>
     const onlyBrevo = new MessagingService(database, [fake('brevo')], []);
     expect(await onlyBrevo.emailProvider()).toBe('brevo');
     await onlyBrevo.sendEmailOtp('a@b.co', '222222', 'en');
-    expect(sent.at(-1)).toBe('brevo:Your Aangan code: 222222');
+    expect(sent.at(-1)).toBe('brevo:Aangan login code: 222222');
   });
 
   it('only Super Admin may change the setting (row-level security)', async () => {

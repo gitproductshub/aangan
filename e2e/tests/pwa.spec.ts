@@ -38,3 +38,32 @@ test('service worker + version answers', { tag: '@pr' }, async ({ request }) => 
   expect(policy.status()).toBe(200);
   expect(await policy.json()).toMatchObject({ minBuild: 0, blocked: [] });
 });
+
+// Owner OK 17 Dec: install strip on the public pages (Android Chrome), "Later" hides it, never inside the panel.
+test('install strip: shows on a public page only when the browser offers the install; Later hides it', { tag: '@pr' }, async ({ page }) => {
+  // A returning visitor sees it after 3 seconds instead of 15.
+  await page.addInitScript(() => localStorage.setItem('aangan_visits', '1'));
+  await page.goto('/login');
+  await page.waitForTimeout(3500);
+  await expect(page.getByRole('region', { name: 'Install Aangan app' })).toHaveCount(0);
+  await page.evaluate(() => {
+    window.dispatchEvent(
+      Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+        prompt: async () => undefined,
+        userChoice: Promise.resolve({ outcome: 'dismissed' }),
+      }),
+    );
+  });
+  const strip = page.getByRole('region', { name: 'Install Aangan app' });
+  await expect(strip).toBeVisible();
+  await expect(strip.getByRole('button', { name: 'Install app' })).toBeVisible();
+  await strip.getByRole('button', { name: 'Later' }).click();
+  await expect(strip).toHaveCount(0);
+  // "Later" is remembered: a new visit does not show it again.
+  await page.reload();
+  await page.waitForTimeout(3500);
+  await page.evaluate(() => {
+    window.dispatchEvent(Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => undefined, userChoice: Promise.resolve({ outcome: 'dismissed' }) }));
+  });
+  await expect(strip).toHaveCount(0);
+});

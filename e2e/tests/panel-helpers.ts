@@ -90,3 +90,15 @@ export async function skipResendWait(email: string): Promise<void> {
   await db.query(`UPDATE otp_challenges SET created_at = created_at - interval '2 minutes' WHERE target_hash = $1`, [target]);
   await db.end();
 }
+
+/** The panel Home is open: a computer shows the "Dashboard" title; a phone shows the greeting card (locked UI) with the name as the title. */
+export async function expectHome(page: Page): Promise<void> {
+  const phone = (page.viewportSize()?.width ?? 1280) < 900;
+  const title = page.getByRole('heading', { level: 1 });
+  if (phone) {
+    await expect(title).toBeVisible();
+    await expect(page.locator('p:visible', { hasText: /^Good (morning|afternoon|evening),$/ })).toBeVisible();
+  } else {
+    await expect(title).toHaveText('Dashboard');
+  }
+}

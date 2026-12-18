@@ -29,6 +29,12 @@ export function watchInstall(): () => void {
   };
 }
 
+/** The app is already open as an installed app (full screen, from the home screen). */
+function isInstalledApp(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
 /** True only when the browser can install Aangan now (not already installed, not an unsupported browser). */
 export function useCanInstall(): boolean {
   return useSyncExternalStore(
@@ -36,7 +42,7 @@ export function useCanInstall(): boolean {
       listeners.add(cb);
       return () => listeners.delete(cb);
     },
-    () => offer !== null,
+    () => offer !== null && !isInstalledApp(),
     () => false,
   );
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { codeFor, loginAs, randomPhone, seedMember } from './panel-helpers';
+import { codeFor, expectHome, loginAs, randomPhone, seedMember } from './panel-helpers';
 
 // Phase 1.9: Settings (Common p3-4, V5-27/28) and the public Terms / Privacy pages (V3-2), phone + desktop.
 
@@ -97,15 +97,15 @@ test('Terms changed: the member must agree again before the panel', { tag: '@pr'
   await page.getByRole('checkbox', { name: 'I agree to the Terms & Conditions' }).click();
   await page.getByRole('checkbox', { name: 'I agree to the Privacy Policy' }).click();
   await go.click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
+  await expectHome(page);
 });
 
 test('Logged out elsewhere: this screen goes to login when the person comes back, no refresh needed', { tag: '@pr' }, async ({ page }) => {
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
+  await expectHome(page);
   // Another device's "Log out from all devices" ends this session on the server; the screen is not told yet.
   expect((await page.request.post('/api/v1/account/logout-all')).status()).toBe(204);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
+  await expectHome(page);
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page).toHaveURL(/\/login$/);
 });

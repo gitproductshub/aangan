@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Locale } from '../common/locale.js';
 import { DatabaseService } from '../database/database.service.js';
 import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
-import { newDeviceEmail, otpEmail } from './templates.js';
+import { newDeviceEmail, type OtpEmailKind, otpEmail } from './templates.js';
 import {
   EMAIL_ADAPTERS,
   EMAIL_PROVIDERS,
@@ -58,11 +58,11 @@ export class MessagingService {
     return available[0] ?? null;
   }
 
-  async sendEmailOtp(to: string, code: string, locale: Locale): Promise<void> {
+  async sendEmailOtp(to: string, code: string, locale: Locale, kind: OtpEmailKind = 'LOGIN'): Promise<void> {
     const id = await this.emailProvider();
     const adapter = this.email.find((a) => a.id === id);
     if (!adapter) throw new ChannelNotConnectedError('EMAIL');
-    await adapter.send(otpEmail(to, code, locale));
+    await adapter.send(otpEmail(to, code, locale, kind));
   }
 
   /** "Your account opened on a new device" notice with the lock link (device lock, V5-23). */

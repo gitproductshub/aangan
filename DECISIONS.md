@@ -652,5 +652,20 @@ Format: date, decision, who approved.
   card by itself, forgets the half-done login (`/auth/2fa/cancel`) and shows "Time is over. Please log in again." (3 languages).
   Also checked when the phone comes back to the front (a sleeping phone may run the timer late).
 
+## Phase 1.11c owner rules (18 Dec 2026)
+- Every kind of email has its OWN template (owner rule): login = teal band + "Aangan login code", registration = green +
+  "Aangan new account code", delete account = red band + red warning "do NOT use this code if you did not ask" + subject
+  "ACCOUNT DELETE code", new device = orange. Texts in en / hi / gu. A new email later gets its own template, never the
+  common one (`apps/api/src/messaging/templates.ts`). The English text keeps "code is: NNNNNN" (test mail reader).
+- Code in the email: alone in a big dashed box, `user-select: all`, with the line "Double tap the code to select it, then tap
+  Copy". A copy button / link to a page is NOT possible or wanted (Gmail runs no scripts; owner refused the page idea). The
+  "Paste code" button was dropped by the owner (the phone keyboard already offers the copied code).
+- Phone Home (locked UI, missed in 1.8): the glass greeting card (initials, "Good morning", name, role chip) replaces the
+  plain title + line on phone Home for every role. Other phone screens keep their title. Desktop is unchanged.
+- Install strip on the public pages: owner OK. Only when the browser offers the install, never in the panel, 15 s after the
+  first visit (3 s later visits), "Later" hides 7 days. Installed app (standalone) never shows any install button.
+- Super Admin "add another Super Admin" screen: Part 2 (needs 2FA confirm + change log). `SUPER_ADMIN_EMAIL` only makes the
+  first one.
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.

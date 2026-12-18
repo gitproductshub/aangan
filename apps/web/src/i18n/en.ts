@@ -344,6 +344,7 @@ export const en = {
     offlineRetry: 'Try again',
     installTitle: 'Install Aangan app',
     installSub: 'Opens full screen from your home screen, like an app.',
+    installLater: 'Later',
     installButton: 'Install app',
     timeUp: 'Time is over. Please log in again.',
     updateReady: 'New update ready',

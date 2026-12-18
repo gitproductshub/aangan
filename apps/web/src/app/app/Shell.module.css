@@ -645,3 +645,58 @@
     margin-top: 0;
   }
 }
+
+/* Phone Home greeting card (locked: Panel-UI-LOCKED, the first card of Home on a phone). */
+.hello {
+  background: var(--glassBg);
+  border: 1.5px solid var(--glassLine);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: var(--radius-24);
+  padding: var(--space-16) var(--space-18);
+  margin: var(--space-4) 0 var(--space-18);
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+}
+.helloAvatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+  flex-shrink: 0;
+}
+.helloText {
+  flex-grow: 1;
+  min-width: 0;
+}
+.helloSub {
+  margin: 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.helloName {
+  margin: 2px 0 0;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+.helloRole {
+  display: inline-block;
+  margin-top: var(--space-8);
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+  padding: 5px var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--primary);
+  border: 1px solid var(--line);
+}

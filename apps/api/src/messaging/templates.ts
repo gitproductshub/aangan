@@ -1,45 +1,107 @@
 import type { Locale } from '../common/locale.js';
 import type { EmailMessage } from './messaging.types.js';
 
-// OTP email in the member's language. The code is the only changing part, so no HTML escaping issue.
-const TEXT: Record<Locale, { subject: string; intro: string; valid: string; never: string; ignore: string }> = {
+// One email template per job (owner rule 17 Dec): login, registration, delete account and new device each have their
+// own colour, title, subject and words, so nobody types a delete code by mistake. A new kind of email later gets its
+// own entry here (never the common one). The code is the only changing part, so no HTML escaping issue.
+export type OtpEmailKind = 'LOGIN' | 'REGISTER' | 'ACCOUNT_DELETE';
+
+interface OtpWords {
+  /** Subject; {code} is replaced. */
+  subject: string;
+  /** Title in the coloured band. */
+  title: string;
+  /** "Your Aangan ... code is" (the English text keeps "code is" so the test mail reader can find the code). */
+  intro: string;
+  /** Extra warning line (delete account only), or ''. */
+  warn: string;
+}
+const COMMON: Record<Locale, { valid: string; never: string; ignore: string; tip: string }> = {
   en: {
-    subject: 'Your Aangan code: {code}',
-    intro: 'Your Aangan code is',
     valid: 'It is valid for 5 minutes.',
     never: 'Do not share this code with anyone. Aangan will never ask you for it.',
     ignore: 'If you did not ask for this code, you can ignore this email.',
+    tip: 'Double tap the code to select it, then tap Copy.',
   },
   hi: {
-    subject: 'आपका Aangan कोड: {code}',
-    intro: 'आपका Aangan कोड है',
     valid: 'यह 5 मिनट तक मान्य है।',
     never: 'यह कोड किसी को न बताएं। Aangan आपसे यह कोड कभी नहीं मांगेगा।',
     ignore: 'अगर आपने यह कोड नहीं मांगा, तो इस ईमेल को अनदेखा करें।',
+    tip: 'कोड पर दो बार टैप करके चुनें, फिर Copy दबाएं।',
   },
   gu: {
-    subject: 'તમારો Aangan કોડ: {code}',
-    intro: 'તમારો Aangan કોડ છે',
     valid: 'તે 5 મિનિટ સુધી માન્ય છે.',
     never: 'આ કોડ કોઈને ન કહો. Aangan તમારી પાસે આ કોડ ક્યારેય નહીં માંગે.',
     ignore: 'જો તમે આ કોડ માંગ્યો ન હોય, તો આ ઇમેઇલને અવગણો.',
+    tip: 'કોડ પર બે વાર ટેપ કરીને પસંદ કરો, પછી Copy દબાવો.',
   },
 };
+const OTP_WORDS: Record<OtpEmailKind, Record<Locale, OtpWords>> = {
+  LOGIN: {
+    en: { subject: 'Aangan login code: {code}', title: 'Log in', intro: 'Your Aangan login code is', warn: '' },
+    hi: { subject: 'Aangan लॉगिन कोड: {code}', title: 'लॉगिन', intro: 'आपका Aangan लॉगिन कोड है', warn: '' },
+    gu: { subject: 'Aangan લૉગિન કોડ: {code}', title: 'લૉગિન', intro: 'તમારો Aangan લૉગિન કોડ છે', warn: '' },
+  },
+  REGISTER: {
+    en: { subject: 'Aangan new account code: {code}', title: 'Create your account', intro: 'Your Aangan new account code is', warn: '' },
+    hi: { subject: 'Aangan नया खाता कोड: {code}', title: 'नया खाता बनाएं', intro: 'आपका Aangan नया खाता कोड है', warn: '' },
+    gu: { subject: 'Aangan નવું ખાતું કોડ: {code}', title: 'નવું ખાતું બનાવો', intro: 'તમારો Aangan નવું ખાતું કોડ છે', warn: '' },
+  },
+  ACCOUNT_DELETE: {
+    en: {
+      subject: 'ACCOUNT DELETE code: {code}',
+      title: 'Delete your account',
+      intro: 'Your Aangan account delete code is',
+      warn: 'This code closes your account. If you did not ask to delete it, do NOT use this code.',
+    },
+    hi: {
+      subject: 'खाता हटाने का कोड: {code}',
+      title: 'खाता हटाएं',
+      intro: 'आपका Aangan खाता हटाने का कोड है',
+      warn: 'यह कोड आपका खाता बंद करता है। अगर आपने खाता हटाने को नहीं कहा, तो यह कोड इस्तेमाल न करें।',
+    },
+    gu: {
+      subject: 'ખાતું કાઢવાનો કોડ: {code}',
+      title: 'ખાતું કાઢી નાખો',
+      intro: 'તમારો Aangan ખાતું કાઢવાનો કોડ છે',
+      warn: 'આ કોડ તમારું ખાતું બંધ કરે છે. જો તમે ખાતું કાઢવા કહ્યું ન હોય, તો આ કોડ વાપરશો નહીં.',
+    },
+  },
+};
+/** Band colour per job: login = brand teal, registration = green, delete = red, new device = orange. */
+const KIND_COLOR: Record<OtpEmailKind | 'DEVICE', string> = {
+  LOGIN: '#00838F',
+  REGISTER: '#2E7D32',
+  ACCOUNT_DELETE: '#C62828',
+  DEVICE: '#E65100',
+};
 
-export function otpEmail(to: string, code: string, locale: Locale): EmailMessage {
-  if (!/^\d{6}$/.test(code)) throw new Error('OTP code must be 6 digits');
-  const t = TEXT[locale];
-  const text = `${t.intro}: ${code}\n\n${t.valid}\n${t.never}\n\n${t.ignore}\n`;
-  const html = `<!doctype html><html lang="${locale}"><body style="margin:0;background:#F3F6F8;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#111A1E">
+/** The shared frame: coloured band with the title, white card below. */
+function frame(locale: string, color: string, title: string, inner: string): string {
+  return `<!doctype html><html lang="${locale}"><body style="margin:0;background:#F3F6F8;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#111A1E">
 <div style="max-width:480px;margin:0 auto;padding:24px 16px">
-<div style="background:#FFFFFF;border:1px solid #E3EAEE;border-radius:22px;padding:24px">
-<p style="margin:0;font-size:21px;font-weight:800;letter-spacing:-0.5px">Aangan</p>
-<p style="margin:18px 0 6px;font-size:15px;color:#5F6F76">${t.intro}</p>
-<p style="margin:0;font-size:32px;font-weight:800;letter-spacing:8px;color:#00838F">${code}</p>
-<p style="margin:16px 0 0;font-size:14px;line-height:1.6">${t.valid}<br>${t.never}</p>
-<p style="margin:16px 0 0;font-size:12.5px;color:#5F6F76">${t.ignore}</p>
-</div></div></body></html>`;
-  return { to, subject: t.subject.replace('{code}', code), text, html };
+<div style="background:#FFFFFF;border:1.5px solid ${color};border-radius:22px;overflow:hidden">
+<div style="background:${color};color:#FFFFFF;padding:16px 24px"><p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.4px">Aangan</p><p style="margin:2px 0 0;font-size:20px;font-weight:800">${escapeHtml(title)}</p></div>
+<div style="padding:24px">${inner}</div></div></div></body></html>`;
+}
+
+export function otpEmail(to: string, code: string, locale: Locale, kind: OtpEmailKind = 'LOGIN'): EmailMessage {
+  if (!/^\d{6}$/.test(code)) throw new Error('OTP code must be 6 digits');
+  const w = OTP_WORDS[kind][locale];
+  const c = COMMON[locale];
+  const color = KIND_COLOR[kind];
+  const text = `${w.warn ? `${w.warn}\n\n` : ''}${w.intro}: ${code}\n\n${c.valid}\n${c.never}\n\n${c.ignore}\n`;
+  const warn = w.warn
+    ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#FDECEA;border:1px solid ${color};color:${color};font-size:14px;font-weight:700;line-height:1.5">${escapeHtml(w.warn)}</p>`
+    : '';
+  // The code sits alone in its own box and is "select all" on one tap / double tap, so it is easy to copy (Gmail does not
+  // allow a copy button inside an email).
+  const inner = `${warn}<p style="margin:0 0 8px;font-size:15px;color:#5F6F76">${escapeHtml(w.intro)}</p>
+<p style="margin:0;padding:14px 12px;text-align:center;border-radius:16px;border:2px dashed ${color};background:#F8FAFB;font-size:36px;font-weight:800;letter-spacing:10px;color:${color};-webkit-user-select:all;user-select:all">${code}</p>
+<p style="margin:8px 0 0;text-align:center;font-size:12.5px;color:#5F6F76">${escapeHtml(c.tip)}</p>
+<p style="margin:16px 0 0;font-size:14px;line-height:1.6">${c.valid}<br>${c.never}</p>
+<p style="margin:16px 0 0;font-size:12.5px;color:#5F6F76">${c.ignore}</p>`;
+  return { to, subject: w.subject.replace('{code}', code), text, html: frame(locale, color, w.title, inner) };
 }
 
 // "Your account opened on a new device" notice (device lock, V5-23). One email with all 3 languages (the member's
@@ -78,12 +140,10 @@ export function newDeviceEmail(to: string, deviceKind: 'PHONE' | 'COMPUTER', lab
   const blocks = parts
     .map(
       (p) => `<p style="margin:16px 0 8px;font-size:14px;line-height:1.6" lang="${p.l}">${escapeHtml(p.body)}</p>
-<p style="margin:0 0 8px"><a href="${escapeHtml(lockUrl)}" style="display:inline-block;background:#00838F;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px" lang="${p.l}">${p.button}</a></p>`,
+<p style="margin:0 0 8px"><a href="${escapeHtml(lockUrl)}" style="display:inline-block;background:#E65100;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px" lang="${p.l}">${p.button}</a></p>`,
     )
     .join('');
-  const html = `<!doctype html><html><body style="margin:0;background:#F3F6F8;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#111A1E">
-<div style="max-width:480px;margin:0 auto;padding:24px 16px"><div style="background:#FFFFFF;border:1px solid #E3EAEE;border-radius:22px;padding:24px">
-<p style="margin:0;font-size:21px;font-weight:800;letter-spacing:-0.5px">Aangan</p>${blocks}</div></div></body></html>`;
+  const html = frame('en', KIND_COLOR.DEVICE, DEVICE_TEXT.en.subject, blocks);
   return { to, subject: DEVICE_TEXT.en.subject, text, html };
 }
 
