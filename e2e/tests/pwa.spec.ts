@@ -42,6 +42,9 @@ test('service worker + version answers', { tag: '@pr' }, async ({ request }) => 
 // Owner OK 17-18 Dec: install strip on the public pages (Android Chrome); "Later" hides it for exactly 4 minutes, then it
 // comes back; never inside the panel.
 test('install strip: shows when the browser offers the install; Later hides it for 4 minutes, then it comes back', { tag: '@pr' }, async ({ page }) => {
+  // Only the strip is tested here: Cloudflare's captcha frame is kept out, because the fake clock also runs inside it and
+  // Cloudflare's own script breaks under it (18 Dec).
+  await page.route('https://challenges.cloudflare.com/**', (route) => route.abort());
   await page.clock.install();
   // A returning visitor sees it after 3 seconds instead of 15.
   await page.addInitScript(() => localStorage.setItem('aangan_visits', '1'));
