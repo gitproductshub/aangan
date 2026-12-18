@@ -1,0 +1,52 @@
+/* "Install Aangan app" strip on the public pages: same card look, one big button, "Later" to close. */
+.bar {
+  position: fixed;
+  left: var(--space-12);
+  right: var(--space-12);
+  bottom: var(--space-12);
+  z-index: 40;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-14);
+  background: var(--card);
+  border-radius: var(--radius-22);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 8px 24px rgba(0, 0, 0, 0.1);
+}
+.text {
+  flex-grow: 1;
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  color: var(--ink);
+}
+.sub {
+  margin: 2px 0 0;
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-shrink: 0;
+}
+.later {
+  min-height: 44px;
+  padding: 0 var(--space-10);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+}

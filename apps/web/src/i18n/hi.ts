@@ -345,6 +345,7 @@ export const hi: Messages = {
     offlineRetry: 'फिर कोशिश करें',
     installTitle: 'आँगन ऐप इंस्टॉल करें',
     installSub: 'होम स्क्रीन से ऐप की तरह फुल स्क्रीन में खुलेगा।',
+    installLater: 'बाद में',
     installButton: 'ऐप इंस्टॉल करें',
     timeUp: 'समय खत्म हो गया। कृपया फिर से लॉगिन करें।',
     updateReady: 'नया अपडेट तैयार',

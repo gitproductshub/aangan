@@ -7,7 +7,7 @@ import { en } from '../../apps/web/src/i18n/en';
 import { gu } from '../../apps/web/src/i18n/gu';
 import { hi } from '../../apps/web/src/i18n/hi';
 
-import { logOut } from './panel-helpers';
+import { expectHome, logOut } from './panel-helpers';
 
 const MESSAGES = { en, hi, gu };
 
@@ -84,7 +84,7 @@ test('register as broker with the email code: 2 steps -> dashboard, consent reco
   await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
   // Everything filled and the email verified: the account is made by itself (owner, 16 Dec).
   await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
+  await expectHome(page);
   const { row, consents } = await account(email);
   expect(row).toMatchObject({ role: 'BROKER', status: 'DEMO', city: 'Junagadh' });
   expect(consents.map((c) => c.document).sort()).toEqual(['PRIVACY', 'TERMS']);

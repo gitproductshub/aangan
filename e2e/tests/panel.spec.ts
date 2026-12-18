@@ -5,9 +5,17 @@ import { loginAs, logOut, seedMember } from './panel-helpers';
 
 test('Broker: panel opens with the locked menu; unbuilt pages say Coming soon; Log out', { tag: '@pr' }, async ({ page }, info) => {
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
-  await expect(page.locator('p:visible', { hasText: /Good (morning|afternoon|evening), Ramesh Patel/ }).first()).toBeVisible();
   const phone = info.project.name === 'phone';
+  if (phone) {
+    // Locked phone Home: a greeting card with the initials, "Good morning", the name and the role label.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ramesh Patel');
+    await expect(page.locator('p:visible', { hasText: /^Good (morning|afternoon|evening),$/ })).toBeVisible();
+    await expect(page.getByText('RP', { exact: true }).filter({ visible: true })).toHaveCount(1);
+    await expect(page.getByText('Broker', { exact: true }).filter({ visible: true })).toHaveCount(1);
+  } else {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
+    await expect(page.locator('p:visible', { hasText: /Good (morning|afternoon|evening), Ramesh Patel/ }).first()).toBeVisible();
+  }
   // Bottom bar on a phone, side menu on a computer; never both.
   await expect(page.getByRole('navigation', { name: 'Bottom menu' })).toBeVisible({ visible: phone });
   await expect(page.getByRole('navigation', { name: 'Menu', exact: true })).toBeVisible({ visible: !phone });

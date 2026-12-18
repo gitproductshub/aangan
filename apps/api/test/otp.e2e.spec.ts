@@ -89,6 +89,17 @@ describe('Email OTP (e2e)', () => {
     expect(mails.some((m) => m.to.endsWith('@mailinator.com'))).toBe(false);
   });
 
+  it('each job has its own email: registration and delete account are not the login email', async () => {
+    const reg = email();
+    await send(reg, { purpose: 'register' }).expect(200);
+    expect(mails.find((m) => m.to === reg)?.raw ?? '').toContain('Subject: Aangan new account code:');
+    const del = email();
+    await send(del, { purpose: 'account_delete' }).expect(200);
+    const raw = mails.find((m) => m.to === del)?.raw ?? '';
+    expect(raw).toContain('Subject: ACCOUNT DELETE code:');
+    expect(raw).toMatch(/account delete code is: \d{6}/);
+  });
+
   it('sends a 6-digit code by email and stores only hashes', async () => {
     const to = email();
     const res = await send(to).expect(200);
@@ -96,7 +107,7 @@ describe('Email OTP (e2e)', () => {
     const code = codeFor(to);
     expect(code).toMatch(/^\d{6}$/);
     const mail = mails.find((m) => m.to === to)?.raw ?? '';
-    expect(mail).toContain('Subject: Your Aangan code:');
+    expect(mail).toContain('Subject: Aangan login code:');
     expect(mail).toContain('Aangan will never ask you for it');
 
     const { rows } = await admin.query('SELECT * FROM otp_challenges WHERE target_hash = $1', [target(to)]);

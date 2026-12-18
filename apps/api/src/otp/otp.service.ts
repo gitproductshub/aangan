@@ -72,7 +72,7 @@ export class OtpService {
     });
 
     try {
-      await this.messaging.sendEmailOtp(cleanEmail(input.email), code, input.locale);
+      await this.messaging.sendEmailOtp(cleanEmail(input.email), code, input.locale, input.purpose);
     } catch {
       // Not delivered: this code must not work (the member asks again after 30 seconds).
       await this.database.run(SYSTEM, (db) =>

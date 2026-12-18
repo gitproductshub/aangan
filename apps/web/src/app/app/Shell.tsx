@@ -250,8 +250,22 @@ export function Shell({ children }: { children: ReactNode }) {
 
         <main className={styles.main}>
           <div className={styles.mobOnly}>
-            <h1 className={styles.mobTitle}>{title}</h1>
-            <p className={styles.mobSub}>{sub}</p>
+            {current === 'home' && !onPlan ? (
+              // Locked phone Home: a glass card with the initials, "Good morning", the name and the role (Panel-UI-LOCKED).
+              <div className={styles.hello}>
+                <div className={styles.helloAvatar}>{initials(member.fullName)}</div>
+                <div className={styles.helloText}>
+                  <p className={styles.helloSub}>{t.greet[greeting]},</p>
+                  <h1 className={styles.helloName}>{member.fullName}</h1>
+                  <span className={styles.helloRole}>{roleLabel}</span>
+                </div>
+              </div>
+            ) : (
+              <>
+                <h1 className={styles.mobTitle}>{title}</h1>
+                <p className={styles.mobSub}>{sub}</p>
+              </>
+            )}
             {demo ? (
               <Link href="/app/plan" className={styles.banner}>
                 <span>{fill(t.trialBanner, { n: demo.daysLeft })}</span>

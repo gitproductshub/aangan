@@ -8,7 +8,7 @@ import { gu } from '../../apps/web/src/i18n/gu';
 import { hi } from '../../apps/web/src/i18n/hi';
 
 import { POLICY_VERSION } from '../../packages/validation/index.js';
-import { logOut } from './panel-helpers';
+import { expectHome, logOut } from './panel-helpers';
 
 const MESSAGES = { en, hi, gu };
 
@@ -56,7 +56,7 @@ async function login(page: Page, email: string, remember: boolean): Promise<void
   // The 6th digit verifies by itself (V5-28).
   await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
   await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
+  await expectHome(page);
 }
 
 test('Email OTP login with Remember me (7 days), then Log out', { tag: '@pr' }, async ({ page, context }) => {
@@ -160,7 +160,7 @@ test('Continue with Google: account chooser -> logged in with Remember me; Cance
   await page.getByLabel('Google email').fill(email.toUpperCase());
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
+  await expectHome(page);
   const cookies = await context.cookies();
   expect(cookies.find((c) => c.name === 'aangan_sid')?.httpOnly).toBe(true);
   expect(cookies.find((c) => c.name === 'aangan_gflow')).toBeUndefined();
