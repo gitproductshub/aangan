@@ -1,3 +1,4 @@
+import { type AuditAction, writeAudit } from '../audit/audit.js';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { DatabaseService } from '../database/database.service.js';
@@ -26,7 +27,7 @@ export class SuperAdminSetting<T extends Prisma.InputJsonValue> {
     private readonly key: string,
     /** Turns the stored JSON into a valid value, or null when it is missing / not valid. */
     private readonly parse: (stored: unknown) => T | null,
-    private readonly action: string,
+    private readonly action: AuditAction,
   ) {}
 
   /** The stored choice, or null when Super Admin never chose (or the stored value is not valid). */
@@ -50,15 +51,13 @@ export class SuperAdminSetting<T extends Prisma.InputJsonValue> {
         create: { key: this.key, value: next, updatedBy: by.userId },
         update: { value: next, updatedBy: by.userId },
       });
-      await db.auditLog.create({
-        data: {
-          actorUserId: by.userId,
-          actorRole: 'SUPER_ADMIN',
-          action: this.action,
-          entityType: 'platform_setting',
-          entityId: this.key,
-          details: { from: previous, to: next, ...(by.reason ? { reason: by.reason.slice(0, 500) } : {}) },
-        },
+      await writeAudit(db, {
+        actorUserId: by.userId,
+        actorRole: 'SUPER_ADMIN',
+        action: this.action,
+        entityType: 'platform_setting',
+        entityId: this.key,
+        details: { from: previous, to: next, ...(by.reason ? { reason: by.reason.slice(0, 500) } : {}) },
       });
     });
     this.cached = { value: next, at: Date.now() };
@@ -76,7 +75,7 @@ export class ProviderSetting<T extends string> {
     database: DatabaseService,
     key: string,
     known: readonly T[],
-    private readonly names: { action: string; keysMissing: string },
+    private readonly names: { action: AuditAction; keysMissing: string },
   ) {
     this.setting = new SuperAdminSetting<T>(
       database,

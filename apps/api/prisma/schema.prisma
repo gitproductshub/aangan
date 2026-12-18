@@ -184,6 +184,8 @@ model AuditLog {
   entityType  String?      @map("entity_type")
   entityId    String?      @map("entity_id")
   details     Json?
+  /// The request this row came from (same ID as in the server log and error reports); null for background work.
+  requestId   String?      @map("request_id")
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([actorUserId, createdAt])

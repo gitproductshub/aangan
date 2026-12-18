@@ -1,3 +1,4 @@
+import { writeAudit } from '../audit/audit.js';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { POLICY_VERSION } from '@aangan/validation';
 import { encryptText, keyedHash, randomToken } from '../common/crypto.js';
@@ -161,8 +162,7 @@ export class RegistrationService {
         ],
       });
       if (status === 'DEMO') await db.demoGrant.create({ data: { userId: created.id, phoneHash, emailHash, deviceHash } });
-      await db.auditLog.createMany({
-        data: {
+      await writeAudit(db, {
           actorUserId: created.id,
           actorRole: created.role,
           action: 'auth.register',
@@ -170,8 +170,7 @@ export class RegistrationService {
           entityId: created.id,
           // No personal data here: only what Super Admin needs to see at a glance.
           details: { status, emailVia: fromTicket ? input.ticket?.via ?? 'email' : 'email_code', reviewFlags: flags },
-        },
-      });
+        });
       return created;
     });
 

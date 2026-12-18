@@ -1,0 +1,77 @@
+import type { Db } from '../database/database.service.js';
+import type { AccountRole, Prisma } from '../generated/prisma/client.js';
+import { currentRequest } from '../common/request-context.js';
+
+/**
+ * Audit log base (V5-24 "audit log for admin / staff", P1 Security, Part 2 line 22 shows it to Super Admin).
+ * Every audit row goes through `writeAudit`: one known action name, who did it, on what, a few details, and the
+ * request ID (so support can match it with the server log). The table is append-only in the database itself.
+ *
+ * Details never hold personal data or secrets: a key that sounds like one is refused here (tests check it), except
+ * values that are already encrypted (key ends in "Encrypted").
+ */
+export const AUDIT_ACTIONS = [
+  'auth.login',
+  'auth.logout',
+  'auth.logout_all',
+  'auth.register',
+  'account.profile_update',
+  'account.two_factor_on',
+  'account.two_factor_off',
+  'account.data_export_request',
+  'account.delete',
+  'account.email_change',
+  'security.account_locked',
+  'system.super_admin_created',
+  // Super Admin settings (change log of each switch, with 2FA).
+  'security.captcha_provider.change',
+  'login.email_provider.change',
+  'login.method.change',
+  'security.login_session.change',
+  'security.two_factor_roles.change',
+  'demo.config.change',
+  // Every changing request of Super Admin / staff (admin-audit.interceptor.ts).
+  'admin.request',
+] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
+export interface AuditEntry {
+  actorUserId: string | null;
+  actorRole: AccountRole | null;
+  action: AuditAction;
+  entityType?: string;
+  entityId?: string;
+  details?: Prisma.InputJsonObject;
+}
+
+// The whole key ("email"), its last camelCase part ("oldEmail") or its last snake_case part ("old_email").
+const PERSONAL_KEY =
+  /^(email|phone|mobile|otp|code|token|password|secret|cookie|ip|address|aadhaar|pan)$|[a-z0-9](Email|Phone|Mobile|Otp|Code|Token|Password|Secret|Cookie|Ip|Address|Aadhaar|Pan)$|_(email|phone|mobile|otp|code|token|password|secret|cookie|ip|address|aadhaar|pan)$/;
+
+/** Throws when a detail key would put personal data or a secret into the audit log (a programming mistake). */
+export function checkAuditDetails(details: Prisma.InputJsonObject): void {
+  for (const key of Object.keys(details)) {
+    if (PERSONAL_KEY.test(key)) {
+      throw new Error(`audit detail "${key}" looks like personal data; store it encrypted or not at all`);
+    }
+  }
+}
+
+/**
+ * Adds one audit row inside the caller's transaction. createMany (no RETURNING): row-level security lets a member add
+ * an audit row but not read it back (only Super Admin reads the audit log).
+ */
+export async function writeAudit(db: Db, entry: AuditEntry): Promise<void> {
+  if (entry.details) checkAuditDetails(entry.details);
+  await db.auditLog.createMany({
+    data: {
+      actorUserId: entry.actorUserId,
+      actorRole: entry.actorRole,
+      action: entry.action,
+      entityType: entry.entityType ?? null,
+      entityId: entry.entityId ?? null,
+      requestId: currentRequest()?.requestId ?? null,
+      ...(entry.details ? { details: entry.details } : {}),
+    },
+  });
+}

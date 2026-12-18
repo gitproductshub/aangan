@@ -1,3 +1,4 @@
+import { writeAudit } from '../audit/audit.js';
 import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { normalizeEmail } from '../common/email.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -33,9 +34,7 @@ export class SuperAdminBootstrap implements OnApplicationBootstrap {
           },
           select: { id: true },
         });
-        await db.auditLog.createMany({
-          data: { actorUserId: user.id, actorRole: 'SUPER_ADMIN', action: 'system.super_admin_created', entityType: 'user', entityId: user.id },
-        });
+        await writeAudit(db, { actorUserId: user.id, actorRole: 'SUPER_ADMIN', action: 'system.super_admin_created', entityType: 'user', entityId: user.id });
         return true;
       });
       if (made) this.logger.log('First Super Admin account made from SUPER_ADMIN_EMAIL');

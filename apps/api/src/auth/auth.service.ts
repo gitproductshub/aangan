@@ -1,9 +1,11 @@
+import { writeAudit } from '../audit/audit.js';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { keyedHash, randomToken } from '../common/crypto.js';
 import { normalizeEmail } from '../common/email.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import type { AccountRole, AccountStatus, DeviceKind } from '../generated/prisma/client.js';
+import { LiveEvents } from '../live/live-events.js';
 import { MessagingService } from '../messaging/messaging.service.js';
 import { OtpService } from '../otp/otp.service.js';
 import { AuthError } from './auth.errors.js';
@@ -98,6 +100,7 @@ export class AuthService {
     private readonly loginMethod: LoginMethodService,
     private readonly twoFactor: TwoFactorService,
     private readonly messaging: MessagingService,
+    private readonly live: LiveEvents,
   ) {}
 
   async loginWithEmail(input: {
@@ -248,9 +251,7 @@ export class AuthService {
           },
         });
       }
-      // createMany: no RETURNING, so a member may add an audit row it is not allowed to read back.
-      await db.auditLog.createMany({
-        data: {
+      await writeAudit(db, {
           actorUserId: user.id,
           actorRole: user.role,
           action: 'auth.login',
@@ -264,11 +265,14 @@ export class AuthService {
             ...(out.length > 0 ? { devicesLoggedOut: out.length } : {}),
             ...(input.linkGoogle ? { googleLinked: true } : {}),
           },
-        },
-      });
+        });
       return { sessionId: session.id, loggedOut: out.length > 0, device };
     });
-    if (loggedOut) await this.sendNewDeviceNotice(user, loggedIn.kind, input.device.label);
+    if (loggedOut) {
+      // Device lock (V5-23): the device that was logged out leaves the panel at once (live sync).
+      this.live.tell(user.id, 'session');
+      await this.sendNewDeviceNotice(user, loggedIn.kind, input.device.label);
+    }
 
     return {
       member: {
@@ -341,10 +345,10 @@ export class AuthService {
         data: { status: 'SUSPENDED', reviewFlags: user.reviewFlags.includes('LOCKED_BY_MEMBER') ? user.reviewFlags : [...user.reviewFlags, 'LOCKED_BY_MEMBER'] },
       });
       await db.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'locked_by_member' } });
-      await db.auditLog.createMany({
-        data: { actorUserId: userId, actorRole: user.role, action: 'security.account_locked', entityType: 'user', entityId: userId, details: { via, alert: 'super_admin' } },
-      });
+      await writeAudit(db, { actorUserId: userId, actorRole: user.role, action: 'security.account_locked', entityType: 'user', entityId: userId, details: { via, alert: 'super_admin' } });
     });
+    // Every open screen of this account leaves at once (live sync).
+    this.live.tell(userId, 'session');
   }
 
   /**
@@ -364,7 +368,7 @@ export class AuthService {
    * A used sliding session gets a new end (Remember me: `rememberDays` again; admin: 30 minutes again);
    * `renewed` then holds the new cookie life so the cookie slides too.
    */
-  async fromSessionToken(token: string): Promise<{ member: AuthMember; renewedMaxAge?: number } | null> {
+  async fromSessionToken(token: string, touch = true): Promise<{ member: AuthMember; renewedMaxAge?: number } | null> {
     const now = new Date();
     const session = await this.database.run(SYSTEM('session lookup'), (db) =>
       db.session.findUnique({
@@ -393,7 +397,8 @@ export class AuthService {
       email: user.email,
       sessionKind: kind,
     };
-    if (!shouldTouch(kind, session.lastSeenAt, now)) return { member };
+    // touch = false: the live line (live.controller.ts) is not "use"; an admin's 30-minute idle logout still counts.
+    if (!touch || !shouldTouch(kind, session.lastSeenAt, now)) return { member };
 
     const { rememberDays } = await this.sessionSetting.current();
     await this.database.run({ kind: 'member', userId: user.id, role: user.role }, (db) =>
@@ -405,22 +410,30 @@ export class AuthService {
     return { member, renewedMaxAge: kind === 'remembered' ? rememberDays * 24 * 60 * 60 : undefined };
   }
 
+  /** Is this session still running (not ended, not expired, account not closed)? For the live line. */
+  async isSessionLive(sessionId: string): Promise<boolean> {
+    const session = await this.database.run(SYSTEM('live line check'), (db) =>
+      db.session.findUnique({
+        where: { id: sessionId },
+        select: { revokedAt: true, expiresAt: true, user: { select: { status: true } } },
+      }),
+    );
+    return Boolean(session && !session.revokedAt && session.expiresAt > new Date() && session.user.status !== 'CLOSED');
+  }
+
   async logout(member: AuthMember): Promise<void> {
     await this.database.run({ kind: 'member', userId: member.userId, role: member.role }, async (db) => {
       await db.session.updateMany({
         where: { id: member.sessionId, revokedAt: null },
         data: { revokedAt: new Date(), revokeReason: 'logout' },
       });
-      // createMany: no RETURNING, so a member may add an audit row it is not allowed to read back.
-      await db.auditLog.createMany({
-        data: {
+      await writeAudit(db, {
           actorUserId: member.userId,
           actorRole: member.role,
           action: 'auth.logout',
           entityType: 'session',
           entityId: member.sessionId,
-        },
-      });
+        });
     });
   }
 
