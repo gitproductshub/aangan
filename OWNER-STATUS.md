@@ -61,7 +61,8 @@ Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device
 - ✅ 18 Dec: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Phase 1.12: suraksha ka pass (CSP, Sentry) + live sync ka base
+1. Email badalna (Settings me: purane email par code, phir naye par). Phone badalna Super Admin / Support panel ke saath baad me (approval + 90 din me ek baar).
+2. Phase 1.12: suraksha ka pass (CSP, Sentry) + live sync ka base
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai

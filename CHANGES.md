@@ -144,3 +144,5 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 2026-12-18 | Owner rule | Own email template per job (login / registration / delete / new device) with colour + code box; phone Home greeting card (locked UI); install strip on public pages; no install button inside the installed app. Written in DECISIONS.md | PR
 
 2026-12-18 | Owner rule | Install strip: "Later" = back after exactly 4 minutes; no header icon; footer link comes with the public website (Part 4). Written in DECISIONS.md | PR
+
+2026-12-18 | Owner rule | Email change approved (old email code + new email code, alert to old email, audit log): Phase 1.11e. Phone change added by owner (not in PDF): request + Super Admin / Support approval + once in 90 days, built with Parts 2 and 9. Written in DECISIONS.md | PR
