@@ -122,8 +122,9 @@ test('PWA: manifest + icons, service worker active, offline page, 404 page, vers
 
   // The service worker takes over, and with no internet a page shows the offline page instead of the browser's own error.
   await page.goto(`${baseURL}/login`);
-  await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.state);
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.state)).toMatch(/^activat/);
   await page.reload();
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await page.context().setOffline(true);
   await page.goto(`${baseURL}/login`).catch(() => undefined);
   await expect(page.getByRole('heading', { name: 'No internet' })).toBeVisible();

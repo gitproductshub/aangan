@@ -39,8 +39,10 @@ const offlineCsp = [
   "form-action 'none'",
   "frame-ancestors 'none'",
 ].join('; ');
-// Files that are not pages (worker, version file, manifest) never run in a page: nothing is allowed to load.
+// Files that are not pages (version file, offline script) never run as a page: nothing is allowed to load.
 const fileCsp = "default-src 'none'; frame-ancestors 'none'";
+// The service worker's CSP also rules the worker itself: it may fetch only from our own site (offline page, pages, files).
+const workerCsp = "default-src 'none'; connect-src 'self'; frame-ancestors 'none'";
 
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_APP_VERSION: appVersion, NEXT_PUBLIC_APP_BUILD: appBuild },
@@ -57,7 +59,7 @@ const nextConfig: NextConfig = {
         source: '/sw.js',
         headers: [
           { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
-          { key: 'Content-Security-Policy', value: fileCsp },
+          { key: 'Content-Security-Policy', value: workerCsp },
         ],
       },
       {

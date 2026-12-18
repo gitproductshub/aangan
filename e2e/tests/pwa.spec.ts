@@ -27,6 +27,19 @@ test('offline page: shows the saved language and a Try again button', { tag: '@p
   await expect(page.getByRole('button', { name: 'फिर कोशिश करें' })).toBeVisible();
 });
 
+// 18 Dec: the worker must really start (its own CSP once blocked it) and keep the offline page with its script.
+test('service worker starts; with no internet the offline page shows in the saved language', { tag: '@pr' }, async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'aangan_lang', value: 'hi', url: baseURL ?? 'http://localhost:3000' }]);
+  await page.goto('/login');
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.state)).toMatch(/^activat/);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await context.setOffline(true);
+  await page.goto('/login').catch(() => undefined);
+  await expect(page.getByRole('heading', { name: 'इंटरनेट नहीं है' })).toBeVisible();
+  await context.setOffline(false);
+});
+
 test('service worker + version answers', { tag: '@pr' }, async ({ request }) => {
   const sw = await request.get('/sw.js');
   expect(sw.status()).toBe(200);
