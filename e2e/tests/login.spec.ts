@@ -240,6 +240,7 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
     login: ['noAccount', 'closed', 'methodOff', 'googleCancelled', 'googleFailed', 'googleNotVerified', 'googleMismatch'],
     twoFactor: ['wrong', 'locked', 'expired'],
     lock: ['invalid'],
+    settings: ['emailSame', 'emailTaken', 'emailRestart', 'wrongDetails', 'delNotAllowed', 'failed'],
     otp: ['wrong', 'expired', 'tooSoon', 'hourly', 'locked', 'tooMany', 'captcha', 'unavailable', 'network', 'checkEmail', 'disposable'],
   } as const;
   for (const [locale, m] of Object.entries(MESSAGES)) {
@@ -253,6 +254,7 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
       ...keys.login.map((k) => m.login[k]),
       ...keys.twoFactor.map((k) => m.twoFactor[k]),
       ...keys.lock.map((k) => m.lock[k]),
+      ...keys.settings.map((k) => m.settings[k]),
       ...keys.otp.map((k) => m.otp[k]),
     ].map((t) => t.replace('{n}', '4').replace('{s}', '59').replace('{m}', '15'));
     const tooWide = await box.evaluate((el, all) => {

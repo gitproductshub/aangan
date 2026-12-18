@@ -97,6 +97,60 @@ describe('Settings (Phase 1.9)', () => {
     expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
   });
 
+  it('change email: code to the current email, then the new email + its code; closing half-way asks first', async () => {
+    const json = (body: unknown) => () => new Response(JSON.stringify(body));
+    const calls = serve({
+      '/account/email/send-old': json({ resendAfterSeconds: 30, expiresInSeconds: 300 }),
+      '/account/email/verify-old': json({ oldProof: 'p1' }),
+      '/account/email/send-new': json({ resendAfterSeconds: 30, expiresInSeconds: 300 }),
+      '/account/email/confirm': json({ email: 'new@example.com' }),
+    });
+    renderWithPrefs(<SettingsScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Change email' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change email' });
+    expect(dialog.textContent).toContain('ramesh@example.com');
+    const next = screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement;
+    expect(next.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    const code = await screen.findByLabelText('Enter the 6-digit code');
+    // Closing now asks first; "No, continue" keeps the dialog.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cancel' })[0]!);
+    fireEvent.click(await screen.findByRole('button', { name: 'No, continue' }));
+    expect(screen.getByRole('dialog', { name: 'Change email' })).toBeTruthy();
+    // A full code goes on by itself.
+    fireEvent.change(code, { target: { value: '123456' } });
+    await screen.findByText('Current email checked');
+    expect(calls.find((c) => c.url.endsWith('/account/email/verify-old'))?.body).toEqual({ code: '123456' });
+
+    const send = screen.getByRole('button', { name: 'Send code' }) as HTMLButtonElement;
+    fireEvent.change(screen.getByLabelText('New email'), { target: { value: 'RAMESH@example.com' } });
+    expect(send.disabled).toBe(true);
+    expect(screen.getByText('This is already your email.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('New email'), { target: { value: 'new@example.com' } });
+    fireEvent.click(send);
+    fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '654321' } });
+    expect(await screen.findByText('Email changed')).toBeTruthy();
+    expect(calls.find((c) => c.url.endsWith('/account/email/send-new'))?.body).toMatchObject({ email: 'new@example.com', oldProof: 'p1' });
+    expect(calls.find((c) => c.url.endsWith('/account/email/confirm'))?.body).toEqual({ email: 'new@example.com', oldProof: 'p1', code: '654321' });
+  });
+
+  it('change email: a too-old step 1 goes back to the start with a one-line message', async () => {
+    const json = (body: unknown) => () => new Response(JSON.stringify(body));
+    serve({
+      '/account/email/send-old': json({ resendAfterSeconds: 0, expiresInSeconds: 300 }),
+      '/account/email/verify-old': json({ oldProof: 'p1' }),
+      '/account/email/send-new': json({ refused: true, statusCode: 400, code: 'EMAIL_CHANGE_RESTART' }),
+    });
+    renderWithPrefs(<SettingsScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Change email' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Send code' }));
+    fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
+    fireEvent.change(await screen.findByLabelText('New email'), { target: { value: 'new@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    expect(await screen.findByText('Time is over. Please start again.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy();
+  });
+
   it('consent screen: Continue only with both boxes ticked, then saves the live version', async () => {
     const calls = serve();
     const done = vi.fn();

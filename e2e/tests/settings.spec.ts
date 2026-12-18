@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { codeFor, expectHome, loginAs, randomPhone, seedMember } from './panel-helpers';
 
@@ -69,6 +71,45 @@ test('Delete account: phone + email + email code, then the account is closed', {
   await expect(page).toHaveURL(/\/login$/);
   await page.goto('/app');
   await expect(page).toHaveURL(/\/login$/);
+});
+
+// Phase 1.11e (V5-24, owner 18 Dec): code to the old email, then the new email + its code; the old email gets the alert.
+test('Change email: old email code, new email code, alert to the old email, login with the new email', { tag: '@pr' }, async ({ page }) => {
+  const old = await seedMember('BROKER', 'ACTIVE', undefined, randomPhone());
+  const next = `new-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  await loginAs(page, old);
+  await page.goto('/app/settings');
+  await page.getByRole('button', { name: 'Change email' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Change email' });
+  await expect(dialog.getByText(old)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Send code' }).click();
+  // The code box fills: the step goes on by itself.
+  await dialog.getByLabel('Enter the 6-digit code').fill(await codeFor(old, 2));
+  await expect(dialog.getByText('Current email checked')).toBeVisible();
+  await dialog.getByLabel('New email').fill(next);
+  await dialog.getByRole('button', { name: 'Send code' }).click();
+  await dialog.getByLabel('Enter the 6-digit code').fill(await codeFor(next));
+  await expect(dialog.getByText('Email changed')).toBeVisible();
+  await dialog.getByRole('button', { name: 'OK' }).click();
+  await expect(page.getByRole('region', { name: 'Profile' }).getByText(next, { exact: true })).toBeVisible();
+
+  // The old email got "Your Aangan email was changed" with the lock button.
+  const dir = process.env.E2E_MAIL_DIR as string;
+  await expect
+    .poll(() =>
+      readdirSync(dir)
+        .filter((f) => f.endsWith(`-${old}.eml`))
+        .some((f) => readFileSync(path.join(dir, f), 'utf8').includes('Subject: Your Aangan email was changed')),
+    )
+    .toBe(true);
+
+  // Log out, then log in with the new email.
+  await page.request.post('/api/v1/auth/logout');
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(next);
+  await page.getByRole('button', { name: 'Send OTP' }).click();
+  await page.getByLabel('Enter the 6-digit code').fill(await codeFor(next, 2));
+  await expect(page).toHaveURL(/\/app/);
 });
 
 test('Terms and Privacy pages open without login, in the chosen language', { tag: '@pr' }, async ({ page }) => {

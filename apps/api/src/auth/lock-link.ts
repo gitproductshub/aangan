@@ -29,7 +29,7 @@ export function openLockLink(secret: string, sealed: string, now = Date.now()): 
  * The website's address, for links in emails. CORS_ORIGINS is normally empty (the website forwards /api/v1 on its own
  * address), so the Google redirect address (<website>/api/v1/auth/google/callback, required on staging / live) names it.
  */
-export function websiteOrigin(config: AppConfig): string {
+function websiteOrigin(config: AppConfig): string {
   const google = config.google?.redirectUri;
   return config.corsOrigins[0] ?? (google ? new URL(google).origin : 'http://localhost:3000');
 }

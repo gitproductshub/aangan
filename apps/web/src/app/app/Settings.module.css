@@ -387,3 +387,55 @@
   background: var(--chip);
   border: 1px solid var(--line);
 }
+
+/* Email change (Phase 1.11e): the email row with its "Change" button, and the dialog in the brand colour. */
+.emailRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.emailRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.change {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-12);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.brandDialog {
+  border-color: var(--glassLine);
+}
+.brandDialog .dHead {
+  background: var(--soft);
+  border-bottom-color: var(--glassLine);
+}
+.brandDialog .dIcon {
+  background: var(--brand);
+  color: var(--onBrand);
+}
+.howEmail {
+  display: block;
+  margin-top: var(--space-4);
+  color: var(--ink);
+  font-weight: var(--weight-heavy);
+  word-break: break-all;
+}
+.checked {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--primary);
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.grow {
+  flex: 1 1 auto;
+}
