@@ -4,7 +4,7 @@
 
 `█░░░░░░░░░░░░░░░░░░░` 5.5%
 
-Aakhri update: 17 December 2026
+Aakhri update: 18 December 2026
 
 ## 12 Parts
 
@@ -24,6 +24,7 @@ Aakhri update: 17 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
+18 Dec: Settings me "Email badalna" Live hai (purane email par code, phir naye email par code; purane email par "Not you? Lock" wala alert). Aapka test baaki. Agla kaam: Phase 1.12 suraksha pass.
 Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device lock, 2FA) khud test karke OK kiya. Aapke test ke baad ke sudhar bhi Live: OTP had dheeli (sahi daala code ginti me nahi), 2-step check par Back dabane par popup. PWA (Phase 1.11) Live hai, aapne 4 test OK kiye. Uske baad: Settings me "Install app" button, authenticator screen se "Back to website" hata, aur 10 minute baad apne aap login screen.
 
 ## Kya ban chuka hai
@@ -58,12 +59,13 @@ Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device
 - ✅ Settings (profile, Light / Dark / Auto, text size, bhasha, devices + sab jagah logout, data request, account delete) + /terms /privacy pages + policy badle to dobara sahmati. Test: https://aangan-snowy.vercel.app/login
 - ✅ Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
 - ✅ PWA: phone par install (apna icon, full-screen), internet na ho to "No internet" page, galat link par 404 page, kuch toote to "Something went wrong" + Error ID (3 bhasha, Light / Dark); Settings me apna "Install app" button; authenticator screen par 10 minute baad apne aap login par wapsi; naya version chupchaap lag jaata hai (type karte waqt nahi, "New update ready"), purana / kharab version apne aap refresh. Test: https://aangan-snowy.vercel.app/koi-page
+- ✅ 18 Dec: Email badalna (Settings > Profile > Change): purane email par code, phir naye email par code; purane email par "Your email was changed" + lock button; naam / role / data wahi. Test: https://aangan-snowy.vercel.app/app/settings
 - ✅ 18 Dec: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Email badalna (Settings me: purane email par code, phir naye par). Phone badalna Super Admin / Support panel ke saath baad me (approval + 90 din me ek baar).
-2. Phase 1.12: suraksha ka pass (CSP, Sentry) + live sync ka base
-4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
+1. Phase 1.12: suraksha ka pass (CSP, Sentry) + live sync ka base
+2. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
+3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
 1. Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
@@ -80,6 +82,7 @@ Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 1.11e Email badalna: testing/Testing-Guide-2026-12-18-phase-1.11e-email-change.pdf
 - Phase 1.11c Email, Home card, Install patti: testing/Testing-Guide-2026-12-18-phase-1.11c-email-home-install.pdf
 - Phase 1.11 PWA: testing/Testing-Guide-2026-12-17-phase-1.11-pwa.pdf
 - Phase 1.10b Aapke test ke baad ke sudhar: testing/Testing-Guide-2026-12-17-phase-1.10b-otp-limit-back-popup.pdf
