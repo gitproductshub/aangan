@@ -23,6 +23,18 @@ const MAX_LINE_MS = 30 * 60_000;
 /** Open lines per member (tabs, phone + computer); more = refused (abuse). */
 export const MAX_LINES_PER_MEMBER = 10;
 
+const PROBE_MS = 3000;
+
+function startStream(res: StreamResponse): void {
+  res.status(200);
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  // nginx / Hostinger reverse proxy: send each event at once, do not collect them.
+  res.setHeader('X-Accel-Buffering', 'no');
+  res.flushHeaders();
+}
+
 /**
  * Live line (Server-Sent Events, owner rule 17 Dec, CLAUDE.md section 20): the logged-in screen keeps this open; the
  * server writes an event name when something changed (see live-events.ts). Only for the member's own events; no data.
@@ -36,6 +48,22 @@ export class LiveController {
     private readonly auth: AuthService,
   ) {}
 
+  /**
+   * Proof that events stream through every proxy in front (Vercel rewrite now, nginx on Hostinger later): "ready" at
+   * once, "done" 3 s later. A proxy that collects the answer would deliver both together. No login, no data.
+   */
+  @Get('probe')
+  @ApiOkResponse({ description: 'text/event-stream: "ready" at once, "done" after 3 s' })
+  probe(@Req() req: StreamRequest, @Res() res: StreamResponse): void {
+    startStream(res);
+    res.write('event: ready\ndata: {}\n\n');
+    const later = setTimeout(() => {
+      res.write('event: done\ndata: {}\n\n');
+      res.end();
+    }, PROBE_MS);
+    req.once('close', () => clearTimeout(later));
+  }
+
   @Get()
   @UseGuards(SessionGuard)
   @SessionNoTouch()
@@ -44,13 +72,7 @@ export class LiveController {
     if (this.live.bus.count(member.userId) >= MAX_LINES_PER_MEMBER) {
       throw new HttpException({ code: 'TOO_MANY_LIVE_LINES' }, HttpStatus.TOO_MANY_REQUESTS);
     }
-    res.status(200);
-    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-store, no-transform');
-    res.setHeader('Connection', 'keep-alive');
-    // nginx / Hostinger reverse proxy: send each event at once, do not collect them.
-    res.setHeader('X-Accel-Buffering', 'no');
-    res.flushHeaders();
+    startStream(res);
     // Reconnect after 5 s if the line drops. "ready" proves to the screen that events really come through every proxy
     // (only then does it stop its 30-second check).
     res.write('retry: 5000\nevent: ready\ndata: {}\n\n');

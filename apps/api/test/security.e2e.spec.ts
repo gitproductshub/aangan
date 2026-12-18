@@ -31,6 +31,7 @@ const PUBLIC: Record<string, string> = {
   'POST auth/2fa/complete': 'needs the half-done-login cookie + authenticator code; wrong-code lock + rate limit',
   'POST auth/2fa/cancel': 'forgets the half-done-login cookie',
   'POST auth/lock': 'needs the signed 7-day link token from the email; rate limit',
+  'GET live/probe': 'proves the live line streams through the proxies (ready, then done after 3 s); no data',
 };
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];
 

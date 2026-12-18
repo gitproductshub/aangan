@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-18 | 1.12 | Security pass + live sync base: strict CSP (nonce per request), request ID + JSON logs + scrubbed errors, audit log base (one writer, no personal keys, request ID, every Super Admin / staff change), Sentry (API + website, only with SENTRY_DSN), live line /api/v1/live (SSE: logout everywhere, device lock, lock, delete reach open screens at once), idempotency keys on member write routes, retry on outside calls, CI speed budget (API p95 + phone Slow 4G page test) | PR
+
 2026-12-17 | Owner rule (OTP had) | Codes per address per hour: email 10, SMS 5 (V5-20 said 5 for all). Only codes never typed in correctly count; a code used for a working login / registration does not. 30 s gap, 5 min expiry, 5 wrong = 15 min stop stay | see git log
 
 2026-12-17 | Owner rule (2-step Back) | On the two-step check card, browser / Android Back and Cancel first ask "Stop logging in?" (No, stay = card stays, nothing to redo; Yes, stop = login cancelled), en / hi / gu, locked dialog style | see git log

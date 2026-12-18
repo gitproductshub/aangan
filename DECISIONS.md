@@ -713,5 +713,60 @@ Format: date, decision, who approved.
   change does not make a second one).
 - Closing the dialog after a code was sent asks first ("Stop changing email?", No = stay), like the login step (owner rule 16 Dec).
 
+## Phase 1.12: security pass + live sync base (18 Dec 2026)
+- CSP (V5-24, CLAUDE.md 20.7): every page gets a fresh nonce per request (`apps/web/src/proxy.ts`, Next.js 16 "proxy");
+  script-src = 'self' + nonce + 'strict-dynamic' (the captcha script added by our own code is allowed, any other injected
+  script is blocked); frames only Cloudflare Turnstile + Google reCAPTCHA (backup); connect-src 'self' + Turnstile + the
+  Sentry address. style-src keeps 'unsafe-inline' because the locked UI uses style attributes (a nonce cannot cover them;
+  style cannot run code). Static files get fixed CSPs (offline page: its one inline script by sha256 hash; worker / version
+  file: default-src 'none'). Pages already render per request (they read the language / theme cookie), so the nonce costs
+  nothing now. Part 4 (public website, Cloudflare cache / ISR) must keep the CSP: cached pages will use hashes instead of a
+  per-request nonce (decided then). COOP same-origin added. API keeps helmet's defaults (JSON only).
+- Request ID + logs (20.3): every API answer has X-Request-Id (a proxy's own ID is kept only if it looks like one); the same
+  ID is in every log line, audit row and error report. Staging / live log JSON lines (Nest ConsoleLogger json) with one
+  access line per request (request ID, member ID, route pattern, status, ms; never query, body, cookies, IP); health checks
+  not logged. Error text is scrubbed (emails, phones, 6-digit codes, long tokens, addresses). "Kept 30 days" = the log
+  store on Hostinger (Part 12); Render free keeps its own short history.
+- Audit log base (V5-24, P1 Security): one writer `writeAudit` (apps/api/src/audit/audit.ts): only known action names (a
+  typed list), details refuse keys that sound personal (email, phone, code, token, ip, ...; "...Encrypted" allowed), the
+  request ID in a new column `request_id`. Every changing request of Super Admin / staff is logged by an interceptor
+  (`admin.request`: method + route pattern + answer status, never the body), also when refused. The table stays
+  append-only. The Super Admin screen to read it is Part 2 line 22.
+- Sentry (V5-24 "Sentry alerts"): API `@sentry/node` (errors only: no tracing / OpenTelemetry, no request data, no
+  breadcrumbs, no source lines; user = ID only; texts scrubbed); website `@sentry/browser` loaded only after the page is
+  ready (first load unchanged), errors only (no screen recording, no breadcrumbs), addresses without query, texts scrubbed;
+  the error page sends its Error ID with the report. On only when SENTRY_DSN (Render) / NEXT_PUBLIC_SENTRY_DSN (Vercel)
+  is set; without it the API logs a startup warning (not a failure, so deploys are not blocked while the owner makes the
+  account); a wrong value stops the start. Server-side errors of the website (rare: pages are thin) stay in the Vercel log
+  with the same Error ID (digest); adding @sentry/nextjs would wrap the whole build, not worth it now.
+- Live sync base (CLAUDE.md 20): GET /api/v1/live (Server-Sent Events, login needed). Events carry no data, only what to ask
+  again: "session" (logout everywhere, device lock, account lock, account delete) and "account" (email changed). The panel
+  (AppGate) opens it; only after the server's "ready" event does it pause its 30-second check (proof that events come
+  through every proxy); a dropped line = the 30-second + focus check again. Opening / keeping the line is NOT "use" of the
+  login (`@SessionNoTouch`), so the admin 30-minute idle logout still works. 25 s ping, 30-minute line life, max 10 lines per
+  member (429). One API copy now: the event bus is in memory behind a two-function interface; Redis pub/sub is the same
+  interface later (SCALE-PLAN, more than one API server). GET /api/v1/live/probe (public, no data): "ready" then "done"
+  3 s later, so staging / the live server can prove the proxy streams (Vercel rewrite now, nginx later). The device that
+  deletes its own account keeps its "Delete request sent" message until OK (`holdLiveLogout`).
+- Idempotency (CLAUDE.md 21.6): changing routes of a logged-in member take an `Idempotency-Key` (UUID): the same key again =
+  the first answer again, the work is not done twice; running = 409; another route = 422; a failed first try frees the key.
+  Keys are per member (table `idempotency_keys`, row-level security, 24 hours). A CI test makes every new changing member
+  route either @Idempotent() or listed with a reason (logout / logout everywhere / delete end the session, so a repeat gets
+  401; 2FA start and email step 1 answers hold a secret / proof that must not be stored). Login steps before a session
+  (send code, verify, register, Google) take no key: they set cookies and a code works once; the website never resends them.
+  The website sends one key per change and tries once more with the same key when the network drops (account routes only).
+- Timeouts + retry (21.6): every outside call already had a timeout; now one more try where it is safe: Turnstile check
+  (Cloudflare's idempotency_key makes a repeat of the same token safe), Google token exchange only when Google answers busy
+  (429 / 5xx: the one-time code was not used), email only on network trouble / "try later" (4xx SMTP). A clear refusal is
+  never repeated. If a provider is down the rest of the app works and the person sees a plain message (existing behaviour).
+- CI speed budget (21.7): (1) API p95 test on the CI database (health < 50 ms, login options / session / profile < 150 ms;
+  200 requests, 10 at once; measured locally 15-47 ms). (2) Public pages (/, /login, /register) in a phone browser under
+  Lighthouse's own phone conditions (Slow 4G 150 ms / 1.6 Mbps, CPU 4x slower), empty cache: FCP < 1.8 s, LCP < 2.5 s,
+  TBT < 200 ms, CLS < 0.1 (Lighthouse "good" lines), first visit < 600 KB, our own JavaScript < 220 KB (measured locally:
+  FCP / LCP ~0.7 s, TBT ~60 ms, 235-291 KB, JS 156-171 KB). Both run in the existing CI jobs, a fail blocks the merge.
+  Why not the `lighthouse` package: our supply-chain rule (pnpm trustPolicy no-downgrade) refuses it, because its
+  puppeteer-core version lost the trusted-publisher signal; the same conditions and thresholds are measured with
+  Playwright's Chromium directly. Budgets get tighter / more pages with each Part.
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.

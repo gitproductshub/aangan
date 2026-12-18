@@ -20,9 +20,9 @@ interface Line {
 }
 
 /** Opens the live line like a browser's EventSource. */
-function openLine(port: number, cookie: string): Promise<Line> {
+function openLine(port: number, cookie: string, path = cookie ? '/api/v1/live' : '/api/v1/live/probe'): Promise<Line> {
   return new Promise((resolve, reject) => {
-    const req = http.get({ port, path: '/api/v1/live', headers: { cookie, accept: 'text/event-stream' } }, (res) => {
+    const req = http.get({ port, path, headers: { cookie, accept: 'text/event-stream' } }, (res) => {
       let text = '';
       const waiters: { wanted: string; done: (t: string) => void }[] = [];
       res.setEncoding('utf8');
@@ -66,6 +66,18 @@ describe('Live line (e2e)', () => {
   afterAll(async () => {
     await admin.end();
     await app.close();
+  });
+
+  it('probe (no login): "ready" at once, "done" 3 s later, nothing else', async () => {
+    const started = Date.now();
+    const line = await openLine(port, '');
+    expect(line.status).toBe(200);
+    await line.waitFor('event: ready', 1000);
+    expect(Date.now() - started).toBeLessThan(1000);
+    const text = await line.waitFor('event: done', 5000);
+    expect(Date.now() - started).toBeGreaterThanOrEqual(2900);
+    expect(text).toBe('event: ready\ndata: {}\n\nevent: done\ndata: {}\n\n');
+    await line.ended;
   });
 
   it('needs a login', async () => {
