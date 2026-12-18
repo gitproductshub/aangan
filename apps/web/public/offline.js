@@ -4,7 +4,13 @@ var T = {
   hi: ['इंटरनेट नहीं है', 'कनेक्शन देखें और फिर कोशिश करें।', 'फिर कोशिश करें'],
   gu: ['ઇન્ટરનેટ નથી', 'કનેક્શન તપાસો અને ફરી પ્રયત્ન કરો.', 'ફરી પ્રયત્ન કરો']
 };
-function cookie(name) { var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)')); return m ? m[1] : ''; }
+function cookie(name) {
+  var parts = document.cookie.split('; ');
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i].indexOf(name + '=') === 0) return parts[i].slice(name.length + 1);
+  }
+  return '';
+}
 var lang = cookie('aangan_lang'); if (!T[lang]) lang = 'en';
 var theme = cookie('aangan_theme'); if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
 document.documentElement.lang = lang;
