@@ -146,3 +146,5 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 2026-12-18 | Owner rule | Install strip: "Later" = back after exactly 4 minutes; no header icon; footer link comes with the public website (Part 4). Written in DECISIONS.md | PR
 
 2026-12-18 | Owner rule | Email change approved (old email code + new email code, alert to old email, audit log): Phase 1.11e. Phone change added by owner (not in PDF): request + Super Admin / Support approval + once in 90 days, built with Parts 2 and 9. Written in DECISIONS.md | PR
+
+2026-12-18 | 1.11e | Email change in Settings: code to the current email, then the new email + its code; the old email gets "Your email was changed. Not you? Lock"; audit entry (old address encrypted); Google link cleared; one-line messages in en / hi / gu; API, unit and E2E tests | PR

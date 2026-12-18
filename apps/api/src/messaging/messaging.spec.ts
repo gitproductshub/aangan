@@ -8,7 +8,7 @@ import { testConfig } from '../../test/test-config.js';
 import { ChannelNotConnectedError, MessagingService } from './messaging.service.js';
 import type { EmailAdapter, EmailProviderId } from './messaging.types.js';
 import { SmtpEmailAdapter } from './smtp.adapter.js';
-import { newDeviceEmail, otpEmail } from './templates.js';
+import { emailChangedEmail, newDeviceEmail, otpEmail } from './templates.js';
 
 describe('OTP email', () => {
   it('is written in the member language', () => {
@@ -33,6 +33,24 @@ describe('OTP email', () => {
     // The code is alone in a box that selects whole with one double tap.
     expect(login.html).toContain('user-select:all');
     expect(newDeviceEmail('a@b.co', 'PHONE', 'Chrome on Android', 'https://x.test/lock?t=1').html).toContain('#E65100');
+  });
+  it('email change: own codes for the old and the new email, and a lock alert in 3 languages (escaped)', () => {
+    const old = otpEmail('a@b.co', '123456', 'en', 'EMAIL_CHANGE_OLD');
+    const next = otpEmail('a@b.co', '123456', 'gu', 'EMAIL_CHANGE_NEW');
+    expect(old.subject).toBe('Aangan email change code: 123456');
+    expect(old.html).toContain('#6A1B9A');
+    expect(old.html).toContain('do NOT use or share it');
+    expect(old.text).toMatch(/code is: 123456/);
+    expect(next.html).toContain('#1565C0');
+    expect(next.subject).toBe('Aangan નવો ઇમેઇલ કોડ: 123456');
+    const alert = emailChangedEmail('a@b.co', 'ra••••@x.co', 'https://x.test/lock?t=1&<b>');
+    expect(alert.subject).toBe('Your Aangan email was changed');
+    expect(alert.html).toContain('#AD1457');
+    expect(alert.html).toContain('ra••••@x.co');
+    expect(alert.html).toContain('lang="hi"');
+    expect(alert.html).toContain('lang="gu"');
+    expect(alert.html).not.toContain('<b>');
+    expect(alert.text).toContain('Not you? Lock my account: https://x.test/lock?t=1');
   });
   it('accepts only a 6-digit code', () => {
     expect(() => otpEmail('a@b.co', '<b>', 'en')).toThrow();

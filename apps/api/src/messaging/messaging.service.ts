@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Locale } from '../common/locale.js';
 import { DatabaseService } from '../database/database.service.js';
 import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
-import { newDeviceEmail, type OtpEmailKind, otpEmail } from './templates.js';
+import { emailChangedEmail, newDeviceEmail, type OtpEmailKind, otpEmail } from './templates.js';
 import {
   EMAIL_ADAPTERS,
   EMAIL_PROVIDERS,
@@ -71,6 +71,14 @@ export class MessagingService {
     const adapter = this.email.find((a) => a.id === id);
     if (!adapter) throw new ChannelNotConnectedError('EMAIL');
     await adapter.send(newDeviceEmail(to, kind, label, lockUrl));
+  }
+
+  /** "Your email was changed. Not you? Lock" alert to the old email (email change, owner 18 Dec). */
+  async sendEmailChangedNotice(to: string, newEmailMasked: string, lockUrl: string): Promise<void> {
+    const id = await this.emailProvider();
+    const adapter = this.email.find((a) => a.id === id);
+    if (!adapter) throw new ChannelNotConnectedError('EMAIL');
+    await adapter.send(emailChangedEmail(to, newEmailMasked, lockUrl));
   }
 
   /** Every configured email adapter, for the startup key check. */

@@ -1,9 +1,14 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { POLICY_VERSION } from '@aangan/validation';
 import { AuthError } from '../auth/auth.errors.js';
 import type { AuthMember } from '../auth/auth.service.js';
-import { decryptText, keyedHash } from '../common/crypto.js';
-import { cleanEmail } from '../common/email.js';
+import { lockUrl } from '../auth/lock-link.js';
+import { decryptText, encryptText, keyedHash } from '../common/crypto.js';
+import { cleanEmail, isDisposableEmail, normalizeEmail } from '../common/email.js';
+import type { Locale } from '../common/locale.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { MessagingService } from '../messaging/messaging.service.js';
+import { OtpError } from '../otp/otp.errors.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
 import { OtpService } from '../otp/otp.service.js';
@@ -32,6 +37,14 @@ export interface DeviceView {
 
 const actorOf = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role });
 
+/** "ra••••@gmail.com": enough for the real owner to recognise the address, not enough to read it. */
+export function maskEmail(email: string): string {
+  const at = email.lastIndexOf('@');
+  if (at < 1) return '••••';
+  const name = email.slice(0, at);
+  return `${name.slice(0, Math.min(2, name.length - 1) || 1)}••••${email.slice(at)}`;
+}
+
 function maskPhone(phone: string): string {
   const digits = phone.replace(/^\+91/, '');
   return digits.length === 10 ? `+91 ${digits.slice(0, 2)}••••${digits.slice(6)}` : '+91 ••••';
@@ -40,11 +53,14 @@ function maskPhone(phone: string): string {
 /** Settings of the member's own account (Common p3-4): profile, devices, data request, consent, account delete. */
 @Injectable()
 export class AccountService {
+  private readonly logger = new Logger(AccountService.name);
+
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly otp: OtpService,
     private readonly twoFactor: TwoFactorService,
+    private readonly messaging: MessagingService,
   ) {}
 
   async profile(member: AuthMember): Promise<ProfileView> {
@@ -200,10 +216,104 @@ export class AccountService {
     });
   }
 
-  private audit(db: Db, member: AuthMember, action: string, entityType: string, entityId: string): Promise<unknown> {
+  // Email change (V5-24 "email badalne se pehle purane email par OTP", owner 18 Dec, Phase 1.11e).
+  // Step 1: a code to the CURRENT email; right = a 10-minute proof. Step 2: a code to the NEW email (only with that
+  // proof); right = the email changes. The old email gets "Your email was changed. Not you? Lock". Name, role, plan and
+  // data stay: they hang on the account id, not on the email. Whether the new email is used by another account is told
+  // only after the new email's code was right (no enumeration, CLAUDE.md section 3).
+
+  /** Step 1: sends the code to the member's current email. Same OTP rules as login (V5-20). */
+  async emailChangeSendOld(member: AuthMember, locale: Locale): Promise<{ resendAfterSeconds: number; expiresInSeconds: number }> {
+    return this.otp.sendEmail({ email: await this.currentEmail(member), purpose: 'EMAIL_CHANGE_OLD', locale });
+  }
+
+  /** Step 1 check: the right code gives `oldProof` for step 2. */
+  async emailChangeVerifyOld(member: AuthMember, code: string): Promise<{ oldProof: string }> {
+    const { proof } = await this.otp.verifyEmail({ email: await this.currentEmail(member), purpose: 'EMAIL_CHANGE_OLD', code });
+    return { oldProof: proof };
+  }
+
+  /** Step 2: sends the code to the new email, only after step 1. */
+  async emailChangeSendNew(
+    member: AuthMember,
+    input: { email: string; oldProof: string; locale: Locale },
+  ): Promise<{ resendAfterSeconds: number; expiresInSeconds: number }> {
+    await this.emailChangeChecks(member, input);
+    return this.otp.sendEmail({ email: input.email, purpose: 'EMAIL_CHANGE_NEW', locale: input.locale });
+  }
+
+  /** Step 2 check: the right code changes the email, ends nothing else, and warns the old email. */
+  async emailChangeConfirm(member: AuthMember, input: { email: string; oldProof: string; code: string }): Promise<{ email: string }> {
+    const current = await this.emailChangeChecks(member, input);
+    const { proof: newProof } = await this.otp.verifyEmail({ email: input.email, purpose: 'EMAIL_CHANGE_NEW', code: input.code });
+    const email = cleanEmail(input.email);
+    const emailNormalized = normalizeEmail(email);
+    // The new email is proven to be this member's now, so saying "already used" leaks nothing.
+    const taken = await this.database.run({ kind: 'system', reason: 'email change' }, (db) =>
+      db.user.findUnique({ where: { emailNormalized }, select: { id: true } }),
+    );
+    if (taken && taken.id !== member.userId) throw new AuthError('EMAIL_TAKEN', HttpStatus.CONFLICT);
+    const oldUsed = await this.otp.useProof({ proof: input.oldProof, email: current, purpose: 'EMAIL_CHANGE_OLD' });
+    const newUsed = await this.otp.useProof({ proof: newProof, email, purpose: 'EMAIL_CHANGE_NEW' });
+    if (!oldUsed || !newUsed) throw new AuthError('EMAIL_CHANGE_RESTART', HttpStatus.BAD_REQUEST);
+    try {
+      await this.database.run(actorOf(member), async (db) => {
+        await db.user.update({
+          where: { id: member.userId },
+          // The Google link is cleared: Google login now works only with a Google account of the NEW email (linked on its
+          // first Google login), so the old address cannot log in any more.
+          data: { email, emailNormalized, emailVerifiedAt: new Date(), googleSubjectHash: null },
+        });
+        // The old address is kept encrypted (never plain) so Super Admin can put it back after a lock.
+        await this.audit(db, member, 'account.email_change', 'user', member.userId, {
+          oldEmailEncrypted: encryptText(this.config.hashSecret, 'audit-email', current),
+          alert: 'old_email',
+        });
+      });
+    } catch (e) {
+      // Two accounts took the same new email at the same moment: the unique index stops the second.
+      if ((e as { code?: unknown }).code === 'P2002') throw new AuthError('EMAIL_TAKEN', HttpStatus.CONFLICT);
+      throw e;
+    }
+    try {
+      await this.messaging.sendEmailChangedNotice(current, maskEmail(email), lockUrl(this.config, member.userId, 'email_change_link'));
+    } catch {
+      // The change is done; a failing alert never undoes it (the audit entry stays for Super Admin).
+      this.logger.warn('Email-changed alert could not be sent');
+    }
+    return { email };
+  }
+
+  /** Step 1 proof still fresh, the new email is not the current one and is a normal address. Returns the current email. */
+  private async emailChangeChecks(member: AuthMember, input: { email: string; oldProof: string }): Promise<string> {
+    const current = await this.currentEmail(member);
+    if (!(await this.otp.proofIsValid({ proof: input.oldProof, email: current, purpose: 'EMAIL_CHANGE_OLD' }))) {
+      throw new AuthError('EMAIL_CHANGE_RESTART', HttpStatus.BAD_REQUEST);
+    }
+    if (normalizeEmail(cleanEmail(input.email)) === normalizeEmail(current)) throw new AuthError('EMAIL_SAME', HttpStatus.BAD_REQUEST);
+    // Temporary addresses never (V5-21); the website says only "use another email".
+    if (isDisposableEmail(input.email)) throw new OtpError('EMAIL_DISPOSABLE', HttpStatus.BAD_REQUEST);
+    return current;
+  }
+
+  private async currentEmail(member: AuthMember): Promise<string> {
+    const user = await this.database.run(actorOf(member), (db) =>
+      db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { email: true } }),
+    );
+    return user.email;
+  }
+
+  private audit(
+    db: Db,
+    member: AuthMember,
+    action: string,
+    entityType: string,
+    entityId: string,
+    details?: Prisma.InputJsonObject,
+  ): Promise<unknown> {
     // createMany: no RETURNING, so a member may add an audit row it is not allowed to read back.
     return db.auditLog.createMany({
-      data: { actorUserId: member.userId, actorRole: member.role, action, entityType, entityId },
+      data: { actorUserId: member.userId, actorRole: member.role, action, entityType, entityId, ...(details ? { details } : {}) },
     });
   }
 }

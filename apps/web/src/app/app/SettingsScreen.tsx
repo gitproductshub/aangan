@@ -24,6 +24,7 @@ import { fill, LOCALE_NAMES, LOCALES } from "../../i18n/config";
 import { api } from "../../lib/api";
 import { installApp, useCanInstall } from "../../lib/install";
 import { otpErrorText } from "../../lib/otp-errors";
+import { EmailChangeDialog } from "./EmailChangeDialog";
 import { TwoFactorSettings } from "./TwoFactorSettings";
 import styles from "./Settings.module.css";
 
@@ -90,6 +91,7 @@ export function SettingsScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [delOpen, setDelOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
 
   const load = useCallback(async () => {
     const [p, d] = await Promise.all([
@@ -169,10 +171,20 @@ export function SettingsScreen() {
               onBlur={() => setTouched((v) => ({ ...v, city: true }))}
               error={touched.city && !cityOk ? t.cityHint : undefined}
             />
-            <p className={styles.fixed}>
-              {t.email}
-              <strong>{profile.email}</strong>
-            </p>
+            <div className={styles.emailRow}>
+              <p className={styles.fixed}>
+                {t.email}
+                <strong>{profile.email}</strong>
+              </p>
+              <button
+                type="button"
+                className={styles.change}
+                aria-label={t.emailTitle}
+                onClick={() => setEmailOpen(true)}
+              >
+                {t.emailChange}
+              </button>
+            </div>
             {profile.phoneMasked ? (
               <p className={styles.fixed}>
                 {t.phone}
@@ -349,6 +361,18 @@ export function SettingsScreen() {
       </div>
 
       {delOpen ? <DeleteDialog onClose={() => setDelOpen(false)} /> : null}
+      {emailOpen ? (
+        <EmailChangeDialog
+          current={profile.email}
+          onClose={() => setEmailOpen(false)}
+          onChanged={() => {
+            toast(t.emailDoneT);
+            void load();
+            // The profile menu shows the email: ask the panel for the new session.
+            window.dispatchEvent(new Event("aangan:profile"));
+          }}
+        />
+      ) : null}
     </div>
   );
 }

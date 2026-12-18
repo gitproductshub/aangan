@@ -173,6 +173,16 @@ test('lock page + authenticator routes: public ones answer plainly, member ones 
   expect(w.errors).toEqual([]);
 });
 
+// Phase 1.11e: the email change routes are Live and need a login (the logged-in flow with real codes runs in the E2E with
+// the test mail catcher; a robot cannot pass the real captcha here).
+test('email change routes are Live and need a login', async ({ request, baseURL }) => {
+  for (const path of ['send-old', 'verify-old', 'send-new', 'confirm']) {
+    const res = await request.post(`${baseURL}/api/v1/account/email/${path}`, { data: {} });
+    expect(res.status()).toBe(401);
+    expect(((await res.json()) as { code?: string }).code).toBe('NOT_LOGGED_IN');
+  }
+});
+
 test('login: every button works; security check box shows', async ({ page, baseURL }) => {
   const w = watch(page, baseURL ?? '');
   await page.goto('/login');

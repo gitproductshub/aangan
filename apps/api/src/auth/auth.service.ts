@@ -8,7 +8,7 @@ import { MessagingService } from '../messaging/messaging.service.js';
 import { OtpService } from '../otp/otp.service.js';
 import { AuthError } from './auth.errors.js';
 import { devicesToLogOut } from './device-lock.js';
-import { openLockLink, sealLockLink } from './lock-link.js';
+import { lockUrl, openLockLink } from './lock-link.js';
 import { newTotpSecret } from './totp.js';
 import { openTwoFactorTicket, sealTwoFactorTicket } from './two-factor-ticket.js';
 import { TwoFactorService } from './two-factor.service.js';
@@ -328,8 +328,9 @@ export class AuthService {
    * session ends) and tells Super Admin (audit entry + review flag). Works once; again = nothing more happens.
    */
   async lockAccount(token: string): Promise<void> {
-    const userId = openLockLink(this.config.hashSecret, token);
-    if (!userId) throw new AuthError('LOCK_LINK_INVALID', HttpStatus.BAD_REQUEST);
+    const link = openLockLink(this.config.hashSecret, token);
+    if (!link) throw new AuthError('LOCK_LINK_INVALID', HttpStatus.BAD_REQUEST);
+    const { userId, via } = link;
     const now = new Date();
     await this.database.run(SYSTEM('device lock link'), async (db) => {
       const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true, status: true, reviewFlags: true } });
@@ -341,7 +342,7 @@ export class AuthService {
       });
       await db.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'locked_by_member' } });
       await db.auditLog.createMany({
-        data: { actorUserId: userId, actorRole: user.role, action: 'security.account_locked', entityType: 'user', entityId: userId, details: { via: 'device_lock_link', alert: 'super_admin' } },
+        data: { actorUserId: userId, actorRole: user.role, action: 'security.account_locked', entityType: 'user', entityId: userId, details: { via, alert: 'super_admin' } },
       });
     });
   }
@@ -350,11 +351,7 @@ export class AuthService {
    * The member's own address gets the notice (the old device's person sees it). A failing email never stops the login.
    */
   private async sendNewDeviceNotice(user: LoginUser, kind: DeviceKind, label: string): Promise<void> {
-    // The website's address. CORS_ORIGINS is normally empty (the website forwards /api/v1 on its own address), so the
-    // Google redirect address (<website>/api/v1/auth/google/callback, required on staging / live) names it.
-    const google = this.config.google?.redirectUri;
-    const origin = this.config.corsOrigins[0] ?? (google ? new URL(google).origin : 'http://localhost:3000');
-    const url = `${origin}/lock?t=${sealLockLink(this.config.hashSecret, user.id)}`;
+    const url = lockUrl(this.config, user.id, 'device_lock_link');
     try {
       await this.messaging.sendNewDeviceNotice(user.email, kind, label, url);
     } catch {

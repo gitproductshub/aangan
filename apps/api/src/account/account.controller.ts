@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Res, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { Equals, IsString, MaxLength } from 'class-validator';
+import { Equals, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { LOCALES, type Locale } from '../common/locale.js';
 import { IsOtpCode } from '../common/validators.js';
 import { POLICY_VERSION } from '@aangan/validation';
 import { buildCookie, cookieNames } from '../auth/cookies.js';
@@ -62,6 +63,60 @@ class TwoFactorEnableBody {
 class TwoFactorCodeBody {
   @IsOtpCode()
   code!: string;
+}
+
+class EmailChangeLocaleBody {
+  @IsOptional()
+  @IsIn(LOCALES)
+  locale?: Locale;
+}
+
+class EmailChangeCodeBody {
+  @IsOtpCode()
+  code!: string;
+}
+
+class EmailChangeNewBody {
+  /** The new email (any real email; temporary addresses refused). */
+  @Trim()
+  @IsAanganEmail()
+  email!: string;
+
+  /** From POST /account/email/verify-old. */
+  @IsString()
+  @MaxLength(100)
+  oldProof!: string;
+
+  @IsOptional()
+  @IsIn(LOCALES)
+  locale?: Locale;
+}
+
+class EmailChangeConfirmBody {
+  @Trim()
+  @IsAanganEmail()
+  email!: string;
+
+  @IsString()
+  @MaxLength(100)
+  oldProof!: string;
+
+  @IsOtpCode()
+  code!: string;
+}
+
+class CodeSentResponse {
+  resendAfterSeconds!: number;
+  expiresInSeconds!: number;
+}
+
+class OldProofResponse {
+  /** Valid 10 minutes, for step 2 (new email). */
+  oldProof!: string;
+}
+
+class EmailChangedResponse {
+  email!: string;
 }
 
 class TwoFactorStartResponse {
@@ -169,6 +224,41 @@ export class AccountController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async acceptConsent(@CurrentMember() member: AuthMember, @Body() body: ConsentBody): Promise<void> {
     await this.account.acceptPolicy(member, body.policyVersion);
+  }
+
+  /** Email change step 1 (V5-24): a code to the current email. */
+  @Post('email/send-old')
+  @HttpCode(HttpStatus.OK)
+  @RateLimit('otpSend')
+  @ApiOkResponse({ type: CodeSentResponse })
+  emailSendOld(@CurrentMember() member: AuthMember, @Body() body: EmailChangeLocaleBody): Promise<CodeSentResponse> {
+    return this.account.emailChangeSendOld(member, body.locale ?? 'en');
+  }
+
+  @Post('email/verify-old')
+  @HttpCode(HttpStatus.OK)
+  @RateLimit('otpVerify')
+  @ApiOkResponse({ type: OldProofResponse })
+  emailVerifyOld(@CurrentMember() member: AuthMember, @Body() body: EmailChangeCodeBody): Promise<OldProofResponse> {
+    return this.account.emailChangeVerifyOld(member, body.code);
+  }
+
+  /** Email change step 2: a code to the new email (only after step 1). */
+  @Post('email/send-new')
+  @HttpCode(HttpStatus.OK)
+  @RateLimit('otpSend')
+  @ApiOkResponse({ type: CodeSentResponse })
+  emailSendNew(@CurrentMember() member: AuthMember, @Body() body: EmailChangeNewBody): Promise<CodeSentResponse> {
+    return this.account.emailChangeSendNew(member, { email: body.email, oldProof: body.oldProof, locale: body.locale ?? 'en' });
+  }
+
+  /** The new email's code: the email changes, the old email gets "Not you? Lock". */
+  @Post('email/confirm')
+  @HttpCode(HttpStatus.OK)
+  @RateLimit('otpVerify')
+  @ApiOkResponse({ type: EmailChangedResponse })
+  emailConfirm(@CurrentMember() member: AuthMember, @Body() body: EmailChangeConfirmBody): Promise<EmailChangedResponse> {
+    return this.account.emailChangeConfirm(member, body);
   }
 
   @Post('delete')
