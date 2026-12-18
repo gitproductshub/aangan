@@ -4,7 +4,7 @@ import type { EmailMessage } from './messaging.types.js';
 // One email template per job (owner rule 17 Dec): login, registration, delete account and new device each have their
 // own colour, title, subject and words, so nobody types a delete code by mistake. A new kind of email later gets its
 // own entry here (never the common one). The code is the only changing part, so no HTML escaping issue.
-export type OtpEmailKind = 'LOGIN' | 'REGISTER' | 'ACCOUNT_DELETE';
+export type OtpEmailKind = 'LOGIN' | 'REGISTER' | 'ACCOUNT_DELETE' | 'EMAIL_CHANGE_OLD' | 'EMAIL_CHANGE_NEW';
 
 interface OtpWords {
   /** Subject; {code} is replaced. */
@@ -67,14 +67,49 @@ const OTP_WORDS: Record<OtpEmailKind, Record<Locale, OtpWords>> = {
       warn: 'આ કોડ તમારું ખાતું બંધ કરે છે. જો તમે ખાતું કાઢવા કહ્યું ન હોય, તો આ કોડ વાપરશો નહીં.',
     },
   },
+  // Email change, step 1: to the CURRENT email. The warning says what the code does, so nobody gives it away.
+  EMAIL_CHANGE_OLD: {
+    en: {
+      subject: 'Aangan email change code: {code}',
+      title: 'Change your email',
+      intro: 'Your Aangan email change code is',
+      warn: 'This code lets someone move your account to a new email. If you did not ask for it, do NOT use or share it.',
+    },
+    hi: {
+      subject: 'Aangan ईमेल बदलने का कोड: {code}',
+      title: 'ईमेल बदलें',
+      intro: 'आपका Aangan ईमेल बदलने का कोड है',
+      warn: 'इस कोड से आपका खाता नए ईमेल पर जा सकता है। अगर आपने नहीं मांगा, तो यह कोड इस्तेमाल न करें, किसी को न बताएं।',
+    },
+    gu: {
+      subject: 'Aangan ઇમેઇલ બદલવાનો કોડ: {code}',
+      title: 'ઇમેઇલ બદલો',
+      intro: 'તમારો Aangan ઇમેઇલ બદલવાનો કોડ છે',
+      warn: 'આ કોડથી તમારું ખાતું નવા ઇમેઇલ પર જઈ શકે છે. જો તમે માંગ્યો ન હોય, તો આ કોડ વાપરશો નહીં, કોઈને કહેશો નહીં.',
+    },
+  },
+  // Email change, step 2: to the NEW email.
+  EMAIL_CHANGE_NEW: {
+    en: { subject: 'Aangan new email code: {code}', title: 'Confirm your new email', intro: 'Your Aangan new email code is', warn: '' },
+    hi: { subject: 'Aangan नया ईमेल कोड: {code}', title: 'नया ईमेल पक्का करें', intro: 'आपका Aangan नया ईमेल कोड है', warn: '' },
+    gu: { subject: 'Aangan નવો ઇમેઇલ કોડ: {code}', title: 'નવો ઇમેઇલ પાકો કરો', intro: 'તમારો Aangan નવો ઇમેઇલ કોડ છે', warn: '' },
+  },
 };
-/** Band colour per job: login = brand teal, registration = green, delete = red, new device = orange. */
-const KIND_COLOR: Record<OtpEmailKind | 'DEVICE', string> = {
+/**
+ * Band colour per job: login = brand teal, registration = green, delete = red, new device = orange, email change code
+ * to the old email = purple, to the new email = blue, "your email was changed" alert = magenta.
+ */
+const KIND_COLOR: Record<OtpEmailKind | 'DEVICE' | 'EMAIL_CHANGED', string> = {
   LOGIN: '#00838F',
   REGISTER: '#2E7D32',
   ACCOUNT_DELETE: '#C62828',
+  EMAIL_CHANGE_OLD: '#6A1B9A',
+  EMAIL_CHANGE_NEW: '#1565C0',
   DEVICE: '#E65100',
+  EMAIL_CHANGED: '#AD1457',
 };
+/** Light background of the warning box, per band colour. */
+const WARN_BG: Partial<Record<OtpEmailKind, string>> = { ACCOUNT_DELETE: '#FDECEA', EMAIL_CHANGE_OLD: '#F3E5F5' };
 
 /** The shared frame: coloured band with the title, white card below. */
 function frame(locale: string, color: string, title: string, inner: string): string {
@@ -92,7 +127,7 @@ export function otpEmail(to: string, code: string, locale: Locale, kind: OtpEmai
   const color = KIND_COLOR[kind];
   const text = `${w.warn ? `${w.warn}\n\n` : ''}${w.intro}: ${code}\n\n${c.valid}\n${c.never}\n\n${c.ignore}\n`;
   const warn = w.warn
-    ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#FDECEA;border:1px solid ${color};color:${color};font-size:14px;font-weight:700;line-height:1.5">${escapeHtml(w.warn)}</p>`
+    ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:12px;background:${WARN_BG[kind] ?? '#FDECEA'};border:1px solid ${color};color:${color};font-size:14px;font-weight:700;line-height:1.5">${escapeHtml(w.warn)}</p>`
     : '';
   // The code sits alone in its own box and is "select all" on one tap / double tap, so it is easy to copy (Gmail does not
   // allow a copy button inside an email).
@@ -145,6 +180,43 @@ export function newDeviceEmail(to: string, deviceKind: 'PHONE' | 'COMPUTER', lab
     .join('');
   const html = frame('en', KIND_COLOR.DEVICE, DEVICE_TEXT.en.subject, blocks);
   return { to, subject: DEVICE_TEXT.en.subject, text, html };
+}
+
+// "Your email was changed" alert to the OLD email (email change, owner 18 Dec). All 3 languages in one email (the member's
+// language is not stored); the lock button is the same "Aap nahi the?" lock as the new-device email.
+const CHANGED_TEXT: Record<Locale, { subject: string; body: string; button: string }> = {
+  en: {
+    subject: 'Your Aangan email was changed',
+    body: 'The email of your Aangan account was changed to {email}. This address will not get Aangan emails any more.',
+    button: 'Not you? Lock my account',
+  },
+  hi: {
+    subject: 'आपका Aangan ईमेल बदल दिया गया',
+    body: 'आपके Aangan खाते का ईमेल बदलकर {email} कर दिया गया। इस पते पर अब Aangan के ईमेल नहीं आएंगे।',
+    button: 'आप नहीं थे? खाता लॉक करें',
+  },
+  gu: {
+    subject: 'તમારો Aangan ઇમેઇલ બદલાયો',
+    body: 'તમારા Aangan ખાતાનો ઇમેઇલ બદલીને {email} કરવામાં આવ્યો. આ સરનામે હવે Aangan ના ઇમેઇલ નહીં આવે.',
+    button: 'તમે નહોતા? ખાતું લૉક કરો',
+  },
+};
+
+/** `newEmailMasked` is made by us from a checked email ("ra••••@gmail.com"); `lockUrl` is built by us. Both are escaped. */
+export function emailChangedEmail(to: string, newEmailMasked: string, lockUrl: string): EmailMessage {
+  const color = KIND_COLOR.EMAIL_CHANGED;
+  const parts = LOCALE_ORDER.map((l) => {
+    const t = CHANGED_TEXT[l];
+    return { l, body: t.body.replace('{email}', newEmailMasked), button: t.button };
+  });
+  const text = parts.map((p) => `${p.body}\n${p.button}: ${lockUrl}`).join('\n\n') + '\n';
+  const blocks = parts
+    .map(
+      (p) => `<p style="margin:16px 0 8px;font-size:14px;line-height:1.6" lang="${p.l}">${escapeHtml(p.body)}</p>
+<p style="margin:0 0 8px"><a href="${escapeHtml(lockUrl)}" style="display:inline-block;background:${color};color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px" lang="${p.l}">${escapeHtml(p.button)}</a></p>`,
+    )
+    .join('');
+  return { to, subject: CHANGED_TEXT.en.subject, text, html: frame('en', color, CHANGED_TEXT.en.subject, blocks) };
 }
 
 function escapeHtml(value: string): string {

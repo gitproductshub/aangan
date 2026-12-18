@@ -197,6 +197,10 @@ enum OtpPurpose {
   LOGIN
   REGISTER
   ACCOUNT_DELETE
+  /// Email change, step 1: code to the current email (V5-24).
+  EMAIL_CHANGE_OLD
+  /// Email change, step 2: code to the new email.
+  EMAIL_CHANGE_NEW
 
   @@map("otp_purpose")
 }

@@ -33,7 +33,11 @@ export type AuthErrorCode =
   /** Delete account: phone or email did not match this account. */
   | 'DELETE_DETAILS_WRONG'
   /** Super Admin and staff accounts are not closed from Settings. */
-  | 'DELETE_NOT_ALLOWED';
+  | 'DELETE_NOT_ALLOWED'
+  /** Email change: the new email is the member's own email already. */
+  | 'EMAIL_SAME'
+  /** Email change: the check of the current email is too old or used; start again from step 1. */
+  | 'EMAIL_CHANGE_RESTART';
 
 export class AuthError extends HttpException {
   constructor(
