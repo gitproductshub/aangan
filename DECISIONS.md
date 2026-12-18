@@ -690,5 +690,28 @@ Format: date, decision, who approved.
 - The main PDF is not edited (CLAUDE.md section 16: it is the fixed base; owner rules live in CHANGES.md and win over it). This
   entry and the CHANGES.md line are the written record that the owner decided both.
 
+## Email change: technical choices (Phase 1.11e, 18 Dec 2026)
+- API (login needed, deny-by-default): POST /account/email/send-old, verify-old (gives a 10-minute one-time step-1 proof),
+  send-new (only with that proof), confirm (new email's code). Codes use the normal OTP service with two own purposes
+  (EMAIL_CHANGE_OLD / EMAIL_CHANGE_NEW), so login's limits apply unchanged (6 digits, 5 min, 30 s resend, 10 per hour,
+  5 wrong = 15 min lock) and a login code can never be used here. No captcha in these steps: the member is already logged in
+  (login passed the captcha) and step 1 needs the code from the current email; the per-route rate limits stay.
+- No enumeration: "this email is used by another account" is said only after the new email's code was right (the person has
+  proven the address is theirs). Temporary addresses: the website says only "use another email" (owner rule 16 Dec).
+- On change: email + normalised email + "verified at" are set; the Google link is cleared, so Google login works only with a
+  Google account of the NEW email (linked on its first Google login) and the old address cannot log in any more. Other
+  logged-in devices stay logged in (they show the new email on the next refresh); the "Not you? Lock" link in the alert to the
+  old email ends every session if it was not the member.
+- Alert to the old email: one email in en / hi / gu (like the new-device notice), the new address masked ("ra••••@gmail.com"),
+  lock button = the same "Aap nahi the?" lock as V5-23 (7 days). The audit entry `security.account_locked` now says where the
+  link came from (`device_lock_link` / `email_change_link`). Own email colours (owner rule 17 Dec): code to the old email =
+  purple with a warning line, code to the new email = blue, alert = magenta.
+- Audit: `account.email_change` with the old address ENCRYPTED (never plain) so Super Admin can put it back after a lock (Part 2).
+- One-demo rule (V5-21): the demo record keeps the email it was given with, so an old address that is freed by a change still
+  counts as "had a demo"; phone + device stay the main checks.
+- All roles can change their email here, Super Admin too (SUPER_ADMIN_EMAIL only makes the first Super Admin, so a later
+  change does not make a second one).
+- Closing the dialog after a code was sent asks first ("Stop changing email?", No = stay), like the login step (owner rule 16 Dec).
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.
