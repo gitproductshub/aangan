@@ -60,6 +60,11 @@ export interface AppConfig {
    * null = not set (nothing is made).
    */
   superAdminEmail: string | null;
+  /**
+   * Sentry address for error alerts (V5-24, Phase 1.12), from SENTRY_DSN. Not a password (the website shows its own),
+   * but it lives only in the hosting Environment Variables. null = not set: no reports (startup warning outside dev).
+   */
+  sentryDsn: string | null;
 }
 
 export interface GoogleConfig {
@@ -212,7 +217,19 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     support: loadSupport(env),
     versionPolicy: loadVersionPolicy(env),
     superAdminEmail: loadSuperAdminEmail(env),
+    sentryDsn: loadSentryDsn(env),
   };
+}
+
+/** A Sentry DSN looks like https://<public key>@<host>/<project number>. Anything else stops the start. */
+function loadSentryDsn(env: NodeJS.ProcessEnv): string | null {
+  const value = env.SENTRY_DSN?.trim();
+  if (!value) return null;
+  const url = parseUrl(value, 'SENTRY_DSN');
+  if (url.protocol !== 'https:' || !url.username || !/^\/\d+$/.test(url.pathname)) {
+    throw new Error('SENTRY_DSN is not a Sentry DSN (copy "DSN" from Sentry > Project Settings > Client Keys)');
+  }
+  return value;
 }
 
 /**

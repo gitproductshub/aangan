@@ -1,3 +1,4 @@
+import { type AuditAction, writeAudit } from '../audit/audit.js';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { POLICY_VERSION } from '@aangan/validation';
 import { AuthError } from '../auth/auth.errors.js';
@@ -7,6 +8,7 @@ import { decryptText, encryptText, keyedHash } from '../common/crypto.js';
 import { cleanEmail, isDisposableEmail, normalizeEmail } from '../common/email.js';
 import type { Locale } from '../common/locale.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { LiveEvents } from '../live/live-events.js';
 import { MessagingService } from '../messaging/messaging.service.js';
 import { OtpError } from '../otp/otp.errors.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -61,6 +63,7 @@ export class AccountService {
     private readonly otp: OtpService,
     private readonly twoFactor: TwoFactorService,
     private readonly messaging: MessagingService,
+    private readonly live: LiveEvents,
   ) {}
 
   async profile(member: AuthMember): Promise<ProfileView> {
@@ -146,6 +149,8 @@ export class AccountService {
       });
       await this.audit(db, member, 'auth.logout_all', 'user', member.userId);
     });
+    // Every other open screen leaves at once (live sync, owner 17 Dec).
+    this.live.tell(member.userId, 'session');
   }
 
   /** "Download my data": a request for Super Admin; one open request at a time. */
@@ -214,6 +219,7 @@ export class AccountService {
       await db.accountRequest.create({ data: { userId: member.userId, kind: 'ACCOUNT_DELETE' } });
       await this.audit(db, member, 'account.delete', 'user', member.userId);
     });
+    this.live.tell(member.userId, 'session');
   }
 
   // Email change (V5-24 "email badalne se pehle purane email par OTP", owner 18 Dec, Phase 1.11e).
@@ -275,6 +281,8 @@ export class AccountService {
       if ((e as { code?: unknown }).code === 'P2002') throw new AuthError('EMAIL_TAKEN', HttpStatus.CONFLICT);
       throw e;
     }
+    // Other open screens show the new email at once (live sync).
+    this.live.tell(member.userId, 'account');
     try {
       await this.messaging.sendEmailChangedNotice(current, maskEmail(email), lockUrl(this.config, member.userId, 'email_change_link'));
     } catch {
@@ -306,14 +314,11 @@ export class AccountService {
   private audit(
     db: Db,
     member: AuthMember,
-    action: string,
+    action: AuditAction,
     entityType: string,
     entityId: string,
     details?: Prisma.InputJsonObject,
-  ): Promise<unknown> {
-    // createMany: no RETURNING, so a member may add an audit row it is not allowed to read back.
-    return db.auditLog.createMany({
-      data: { actorUserId: member.userId, actorRole: member.role, action, entityType, entityId, ...(details ? { details } : {}) },
-    });
+  ): Promise<void> {
+    return writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action, entityType, entityId, details });
   }
 }

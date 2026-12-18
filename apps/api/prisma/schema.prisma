@@ -88,10 +88,11 @@ model User {
   createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  devices  Device[]
-  sessions Session[]
-  consents Consent[]
-  requests AccountRequest[]
+  devices         Device[]
+  sessions        Session[]
+  consents        Consent[]
+  requests        AccountRequest[]
+  idempotencyKeys IdempotencyKey[]
 
   @@index([role, status])
   @@map("users")
@@ -120,16 +121,16 @@ model Device {
 
 /// A login on one device. Only a hash of the session token is stored.
 model Session {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  userId       String    @map("user_id") @db.Uuid
-  deviceId     String    @map("device_id") @db.Uuid
-  tokenHash    String    @unique @map("token_hash")
-  rememberMe   Boolean   @default(false) @map("remember_me")
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  lastSeenAt   DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
-  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
-  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
-  revokeReason String?   @map("revoke_reason")
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  deviceId            String    @map("device_id") @db.Uuid
+  tokenHash           String    @unique @map("token_hash")
+  rememberMe          Boolean   @default(false) @map("remember_me")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt          DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  expiresAt           DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt           DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokeReason        String?   @map("revoke_reason")
   /// Last time this session passed an authenticator check (2FA login; big Master Control changes need it fresh).
   twoFactorVerifiedAt DateTime? @map("two_factor_verified_at") @db.Timestamptz(3)
 
@@ -158,15 +159,15 @@ model Consent {
 /// One demo per person (V5-21): who already got a demo, kept even when the account is closed. Only keyed hashes.
 /// Append-only. A new registration that matches any of these does not get a demo by itself.
 model DemoGrant {
-  id          String   @id @default(uuid(7)) @db.Uuid
-  userId      String   @map("user_id") @db.Uuid
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
   /// Keyed hash of the +91 number.
-  phoneHash   String   @map("phone_hash")
+  phoneHash  String   @map("phone_hash")
   /// Keyed hash of the normalised email (Gmail dots / plus removed).
-  emailHash   String   @map("email_hash")
+  emailHash  String   @map("email_hash")
   /// Keyed hash of the device id of the browser / app that registered (null if it had none).
-  deviceHash  String?  @map("device_hash")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  deviceHash String?  @map("device_hash")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([phoneHash])
   @@index([emailHash])
@@ -184,6 +185,8 @@ model AuditLog {
   entityType  String?      @map("entity_type")
   entityId    String?      @map("entity_id")
   details     Json?
+  /// The request this row came from (same ID as in the server log and error reports); null for background work.
+  requestId   String?      @map("request_id")
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([actorUserId, createdAt])
@@ -241,10 +244,10 @@ model OtpChallenge {
 /// Platform switches changed by Super Admin (Master Control), e.g. the captcha provider (V5-25).
 /// Every change is also written to audit_logs (change log). Keys never live here, only in Environment Variables.
 model PlatformSetting {
-  key         String   @id
-  value       Json
-  updatedBy   String?  @map("updated_by") @db.Uuid
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  key       String   @id
+  value     Json
+  updatedBy String?  @map("updated_by") @db.Uuid
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("platform_settings")
 }
@@ -278,4 +281,23 @@ model AccountRequest {
   @@index([userId, kind, status])
   @@index([status, createdAt])
   @@map("account_requests")
+}
+
+/// Idempotency keys (CLAUDE.md section 21 point 6, Phase 1.12): a changing request sent again with the same key (network
+/// retry, double tap) gets the first answer back and does nothing a second time. Kept 24 hours. Only the member's own.
+model IdempotencyKey {
+  userId     String   @map("user_id") @db.Uuid
+  key        String   @db.Uuid
+  /// "POST /api/v1/account/profile": the same key on another route is refused.
+  route      String
+  /// null = the first request is still running.
+  statusCode Int?     @map("status_code")
+  response   Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, key])
+  @@index([userId, createdAt])
+  @@map("idempotency_keys")
 }

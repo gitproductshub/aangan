@@ -141,12 +141,23 @@ test('Terms changed: the member must agree again before the panel', { tag: '@pr'
   await expectHome(page);
 });
 
-test('Logged out elsewhere: this screen goes to login when the person comes back, no refresh needed', { tag: '@pr' }, async ({ page }) => {
+test('Live sync: logged out on another device, this open screen goes to login at once (no tap, no refresh)', { tag: '@pr' }, async ({ page }) => {
+  const lineOpen = page.waitForResponse((r) => r.url().endsWith('/api/v1/live'));
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
   await expectHome(page);
-  // Another device's "Log out from all devices" ends this session on the server; the screen is not told yet.
+  // The live line is open and working before the other device acts.
+  expect((await lineOpen).status()).toBe(200);
+  await page.waitForTimeout(500);
+  // Another device's "Log out from all devices" ends this session on the server; the live line tells this screen.
   expect((await page.request.post('/api/v1/account/logout-all')).status()).toBe(204);
+  await expect(page).toHaveURL(/\/login$/, { timeout: 5_000 });
+});
+
+test('Without the live line (blocked network): the screen still goes to login when the person comes back', { tag: '@pr' }, async ({ page }) => {
+  await page.route('**/api/v1/live', (route) => route.abort());
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
   await expectHome(page);
+  expect((await page.request.post('/api/v1/account/logout-all')).status()).toBe(204);
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page).toHaveURL(/\/login$/);
 });

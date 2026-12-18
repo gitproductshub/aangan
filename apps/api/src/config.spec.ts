@@ -35,6 +35,7 @@ describe('loadConfig', () => {
       support: { phone: null, whatsapp: null },
       versionPolicy: { minBuild: 0, blocked: [] },
       superAdminEmail: null,
+      sentryDsn: null,
     });
   });
 

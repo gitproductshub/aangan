@@ -9,19 +9,44 @@ function isRefusal(data: unknown): data is { refused: true; statusCode: number; 
   return typeof data === 'object' && data !== null && (data as { refused?: unknown }).refused === true;
 }
 
+/** A random UUID v4, also where crypto.randomUUID is missing (plain http on a local network). */
+function newKey(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = ((b[6] ?? 0) & 0x0f) | 0x40;
+  b[8] = ((b[8] ?? 0) & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 export async function api<T>(path: string, init: { method?: 'GET' | 'POST'; body?: unknown } = {}): Promise<ApiResult<T>> {
-  let res: Response;
-  try {
-    res = await fetch(`/api/v1${path}`, {
-      method: init.method ?? 'GET',
+  const method = init.method ?? 'GET';
+  const headers: Record<string, string> = init.body === undefined ? { ...SOFT } : { ...SOFT, 'Content-Type': 'application/json' };
+  // A changing request carries one key for all its tries: if the answer is lost and we send it again, the server
+  // gives the first answer back and does nothing twice (CLAUDE.md section 21 point 6).
+  if (method !== 'GET') headers['Idempotency-Key'] = newKey();
+  const send = () =>
+    fetch(`/api/v1${path}`, {
+      method,
       // "soft": a normal refusal (no account, wrong code, wait) comes as 200 + refused: true, so the browser prints no
       // red console line for it (owner, 16 Dec); it is turned back into the same refusal below.
-      headers: init.body === undefined ? SOFT : { ...SOFT, 'Content-Type': 'application/json' },
+      headers,
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
       credentials: 'same-origin',
     });
+  let res: Response;
+  try {
+    res = await send();
   } catch {
-    return { ok: false, status: 0, error: { code: 'NETWORK' } };
+    // The network dropped (phone between towers): one more try after a moment, with the same key. Only reads and the
+    // member's own account changes (they take the key); a login step is never sent twice (a code is sent once).
+    if (method !== 'GET' && !path.startsWith('/account/')) return { ok: false, status: 0, error: { code: 'NETWORK' } };
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      res = await send();
+    } catch {
+      return { ok: false, status: 0, error: { code: 'NETWORK' } };
+    }
   }
   const data: unknown = await res.json().catch(() => ({}));
   if (res.ok && isRefusal(data)) return { ok: false, status: data.statusCode, error: data };

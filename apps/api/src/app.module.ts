@@ -1,5 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_CONFIG, type AppConfig } from './config.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -13,6 +13,10 @@ import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
 import { SupportController } from './support/support.controller.js';
 import { RateLimitGuard, throttlers } from './rate-limit/rate-limit.js';
+import { AdminAuditInterceptor } from './audit/admin-audit.interceptor.js';
+import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor.js';
+import { LiveEventsModule } from './live/live-events.js';
+import { LiveModule } from './live/live.module.js';
 
 @Module({})
 export class AppModule {
@@ -26,16 +30,22 @@ export class AppModule {
         // Per IP + per logged-in session for every route; stricter per-IP limits on login / OTP (@RateLimit).
         ThrottlerModule.forRoot(throttlers(config)),
         DatabaseModule,
+        LiveEventsModule,
         OtpModule,
         AuthModule,
         AccountModule,
         CaptchaModule,
         MessagingModule,
+        LiveModule,
       ],
       controllers: [HealthController, SupportController, AppController],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: APP_GUARD, useClass: RateLimitGuard },
+        // Every changing request of Super Admin / staff goes to the audit log (V5-24).
+        { provide: APP_INTERCEPTOR, useClass: AdminAuditInterceptor },
+        // Same Idempotency-Key again = the first answer again (CLAUDE.md section 21 point 6).
+        { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
         ProviderHealthService,
       ],
     };

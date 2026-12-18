@@ -1,18 +1,29 @@
-import { ValidationPipe, VersioningType } from '@nestjs/common';
+import { ConsoleLogger, ValidationPipe, VersioningType } from '@nestjs/common';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
+import { accessLog } from './common/access-log.js';
 import { AllErrorsFilter } from './common/all-errors.filter.js';
+import { requestContext } from './common/request-context.js';
 import { SoftAnswerFilter } from './common/soft-answer.filter.js';
 import type { AppConfig } from './config.js';
 
 /** Builds the API app. Shared by main.ts and the tests so both run the same setup. */
 export async function createApp(config: AppConfig): Promise<NestExpressApplication> {
+  const development = config.environment === 'development';
   const app = await NestFactory.create<NestExpressApplication>(AppModule.register(config), {
-    logger: config.environment === 'development' ? ['log', 'warn', 'error'] : ['warn', 'error'],
+    // Staging / live: one JSON object per line (time, level, context, message), easy to search and keep 30 days
+    // (CLAUDE.md section 20 point 3). Development: the readable coloured lines.
+    logger: development
+      ? ['log', 'warn', 'error']
+      : new ConsoleLogger({ json: true, logLevels: ['log', 'warn', 'error'] }),
   });
+
+  // Request ID for every request (log lines, audit rows, error reports); access log outside development.
+  app.use(requestContext);
+  if (!development) app.use(accessLog);
 
   // Real client IP for rate limits: trust exactly the proxies in front of us, never more.
   app.set('trust proxy', config.trustProxyHops);

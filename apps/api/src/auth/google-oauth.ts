@@ -1,3 +1,4 @@
+import { isBusyStatus, ProviderBusyError, withRetry } from '../common/retry.js';
 import { createHash } from 'node:crypto';
 import { keyedHash, randomToken, sameHash } from '../common/crypto.js';
 import type { KeyCheck } from '../common/key-check.js';
@@ -146,7 +147,19 @@ export class GoogleOAuth {
       client_secret: this.config.clientSecret,
       redirect_uri: this.config.redirectUri,
     });
-    return fetch(this.config.tokenUrl, { method: 'POST', body, signal: AbortSignal.timeout(10_000) });
+    // One more try only when Google says it is busy (429 / 5xx: the one-time code was not used); a network error after
+    // sending is not repeated, because Google may already have used the code.
+    return withRetry(
+      async () => {
+        const res = await fetch(this.config.tokenUrl, { method: 'POST', body, signal: AbortSignal.timeout(10_000) });
+        if (isBusyStatus(res.status)) throw new ProviderBusyError(res.status);
+        return res;
+      },
+      { retryable: (error) => error instanceof ProviderBusyError },
+    ).catch((error: unknown) => {
+      if (error instanceof ProviderBusyError) throw new GoogleLoginError('GOOGLE_FAILED', `Google token endpoint answered ${error.status}`);
+      throw error;
+    });
   }
 
   /**

@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import { createApp } from './bootstrap.js';
 import { type AppConfig, loadConfig } from './config.js';
 import { ProviderHealthService } from './health/provider-health.service.js';
+import { startErrorReporting } from './monitoring/error-reporting.js';
 import { checkStartupOf } from './startup/startup-checks.js';
 
 const logger = new Logger('Startup');
@@ -19,6 +20,10 @@ async function main(): Promise<void> {
     config = loadConfig(process.env);
   } catch (error) {
     stop([(error as Error).message]);
+  }
+  startErrorReporting(config);
+  if (!config.sentryDsn && config.environment !== 'development') {
+    logger.warn('Startup warning: SENTRY_DSN is not set, error alerts are off');
   }
   const app = await createApp(config);
   const report = await checkStartupOf(app);

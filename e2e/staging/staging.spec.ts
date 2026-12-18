@@ -183,6 +183,46 @@ test('email change routes are Live and need a login', async ({ request, baseURL 
   }
 });
 
+// Phase 1.12: security headers, request ID, live line through the Vercel proxy, idempotency.
+test('strict CSP with a fresh nonce on every page; request ID on API answers', async ({ request, baseURL }) => {
+  const a = (await request.get(`${baseURL}/login`)).headers()['content-security-policy'] ?? '';
+  const b = (await request.get(`${baseURL}/login`)).headers()['content-security-policy'] ?? '';
+  expect(a).toContain("'strict-dynamic'");
+  expect(a).toContain("frame-ancestors 'none'");
+  expect(a).toContain('upgrade-insecure-requests');
+  expect(a).not.toContain('unsafe-eval');
+  expect(/'nonce-([^']+)'/.exec(a)?.[1]).not.toBe(/'nonce-([^']+)'/.exec(b)?.[1]);
+  const api = await request.get(`${baseURL}/api/v1/health`);
+  expect(api.headers()['x-request-id']).toBeTruthy();
+});
+
+test('live line: events stream through the website proxy at once (probe), the member line needs a login', async ({ page, request, baseURL }) => {
+  expect((await request.get(`${baseURL}/api/v1/live`)).status()).toBe(401);
+  await page.goto(`${baseURL}/terms`);
+  const times = await page.evaluate(
+    () =>
+      new Promise<{ ready: number; done: number }>((resolve, reject) => {
+        const started = performance.now();
+        const line = new EventSource('/api/v1/live/probe');
+        let ready = -1;
+        line.addEventListener('ready', () => (ready = performance.now() - started));
+        line.addEventListener('done', () => {
+          line.close();
+          resolve({ ready, done: performance.now() - started });
+        });
+        setTimeout(() => reject(new Error('no events')), 20_000);
+      }),
+  );
+  // "ready" must come well before "done" (3 s apart on the server); a collecting proxy would give both together.
+  expect(times.ready).toBeGreaterThanOrEqual(0);
+  expect(times.done - times.ready).toBeGreaterThan(2000);
+});
+
+test('changing account routes take an Idempotency-Key and still need a login', async ({ request, baseURL }) => {
+  const res = await request.post(`${baseURL}/api/v1/account/data-request`, { headers: { 'Idempotency-Key': crypto.randomUUID() } });
+  expect(res.status()).toBe(401);
+});
+
 test('login: every button works; security check box shows', async ({ page, baseURL }) => {
   const w = watch(page, baseURL ?? '');
   await page.goto('/login');
