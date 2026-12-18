@@ -718,8 +718,11 @@ Format: date, decision, who approved.
   script-src = 'self' + nonce + 'strict-dynamic' (the captcha script added by our own code is allowed, any other injected
   script is blocked); frames only Cloudflare Turnstile + Google reCAPTCHA (backup); connect-src 'self' + Turnstile + the
   Sentry address. style-src keeps 'unsafe-inline' because the locked UI uses style attributes (a nonce cannot cover them;
-  style cannot run code). Static files get fixed CSPs (offline page: its one inline script by sha256 hash; worker / version
-  file: default-src 'none'). Pages already render per request (they read the language / theme cookie), so the nonce costs
+  style cannot run code). Static files get fixed CSPs (offline page: script-src 'self', its script is the file
+  `public/offline.js`, no inline script (Semgrep refused HTML parsing for a hash); version file / offline script:
+  default-src 'none'; service worker: default-src 'none' + connect-src 'self', because a worker's CSP also rules the
+  worker's own fetches: without connect-src it could not save the offline page and never started (staging E2E caught it,
+  fixed the same day, E2E test added)). Pages already render per request (they read the language / theme cookie), so the nonce costs
   nothing now. Part 4 (public website, Cloudflare cache / ISR) must keep the CSP: cached pages will use hashes instead of a
   per-request nonce (decided then). COOP same-origin added. API keeps helmet's defaults (JSON only).
 - Request ID + logs (20.3): every API answer has X-Request-Id (a proxy's own ID is kept only if it looks like one); the same

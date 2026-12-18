@@ -24,8 +24,8 @@ Aakhri update: 18 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-18 Dec: Settings me "Email badalna" Live hai (purane email par code, phir naye email par code; purane email par "Not you? Lock" wala alert). Aapka test baaki. Agla kaam: Phase 1.12 suraksha pass.
-Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device lock, 2FA) khud test karke OK kiya. Aapke test ke baad ke sudhar bhi Live: OTP had dheeli (sahi daala code ginti me nahi), 2-step check par Back dabane par popup. PWA (Phase 1.11) Live hai, aapne 4 test OK kiye. Uske baad: Settings me "Install app" button, authenticator screen se "Back to website" hata, aur 10 minute baad apne aap login screen.
+18 Dec: Phase 1.12 suraksha pass Live hai: har page par sakht CSP (bahar ka koi script nahi chal sakta), har request ka ID, audit log ka base (Super Admin / staff ka har badlav likha jaata hai), Sentry (error aate hi aapko email, aapki key ke baad), "ek kaam do baar nahi" (double tap / network girne par), aur Live sync: ek device se "sab device se logout" karo to doosre khule device par turant login screen. Aapka test baaki. Agla kaam: Phase 2 Super Admin (shuru ka).
+Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device lock, 2FA) khud test karke OK kiya. Uske baad Live (aapka test baaki): Email badalna, alag rang ke email, Install patti, Phase 1.12.
 
 ## Kya ban chuka hai
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -60,18 +60,28 @@ Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device
 - ✅ Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
 - ✅ PWA: phone par install (apna icon, full-screen), internet na ho to "No internet" page, galat link par 404 page, kuch toote to "Something went wrong" + Error ID (3 bhasha, Light / Dark); Settings me apna "Install app" button; authenticator screen par 10 minute baad apne aap login par wapsi; naya version chupchaap lag jaata hai (type karte waqt nahi, "New update ready"), purana / kharab version apne aap refresh. Test: https://aangan-snowy.vercel.app/koi-page
 - ✅ 18 Dec: Email badalna (Settings > Profile > Change): purane email par code, phir naye email par code; purane email par "Your email was changed" + lock button; naam / role / data wahi. Test: https://aangan-snowy.vercel.app/app/settings
+- ✅ 18 Dec: Suraksha pass (Phase 1.12): sakht CSP, request ID, audit log base, Sentry error alert (key ke baad), "ek kaam do baar nahi", bahar ki service par ek baar dobara koshish, CI me speed ki jaanch (phone par Slow 4G me page 1 second ke andar), aur Live sync (doosre device par turant logout). Test: https://aangan-snowy.vercel.app/login
 - ✅ 18 Dec: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Phase 1.12: suraksha ka pass (CSP, Sentry) + live sync ka base
+1. Part 2: Super Admin (shuru ka): members ki list, approval, demo settings, audit log ki screen
 2. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
 3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
-2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
+1. Sentry account (free) banao, taaki koi error aate hi aapko email aaye (steps neeche "Sentry steps" me). Do "DSN" milenge: ek Render me `SENTRY_DSN`, ek Vercel me `NEXT_PUBLIC_SENTRY_DSN`.
+2. Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
+3. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
+
+### Sentry steps (10 minute)
+1. https://sentry.io par "Get Started" > Google se sign up (Free / Developer plan). Phir User Settings > Security me 2FA ON karo.
+2. "Create Project": platform **Node.js** chuno, alert "Alert me on every new issue", naam `aangan-api` > Create Project. Jo **DSN** dikhe (https://...@...sentry.io/...) use copy karo.
+3. Render > `aangan-api-staging` > Environment > "Add Environment Variable": Key `SENTRY_DSN`, Value = woh DSN > Save Changes.
+4. Sentry me phir "Create Project": platform **Browser JavaScript**, naam `aangan-web` > Create Project, uska DSN copy karo.
+5. Vercel > project `aangan` > Settings > Environment Variables: Key `NEXT_PUBLIC_SENTRY_DSN`, Value = doosra DSN, Production + Preview tick > Save. Phir Deployments > sabse upar wala > ⋯ > Redeploy.
+6. Mujhe sirf "Sentry ho gaya" likho (DSN chat me mat bhejo). Main check karke batata hoon.
 
 ## Yaad rakhne wali tareekhein
 | Kab | Kya karna hai |
@@ -82,6 +92,7 @@ Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 1.12 Suraksha pass + Live sync: testing/Testing-Guide-2026-12-18-phase-1.12-security-live-sync.pdf
 - Phase 1.11e Email badalna: testing/Testing-Guide-2026-12-18-phase-1.11e-email-change.pdf
 - Phase 1.11c Email, Home card, Install patti: testing/Testing-Guide-2026-12-18-phase-1.11c-email-home-install.pdf
 - Phase 1.11 PWA: testing/Testing-Guide-2026-12-17-phase-1.11-pwa.pdf
