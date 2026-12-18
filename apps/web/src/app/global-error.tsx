@@ -1,13 +1,19 @@
 'use client';
 
+import { useEffect } from 'react';
 import { en } from '../i18n/en';
 import { gu } from '../i18n/gu';
 import { hi } from '../i18n/hi';
+import { reportError, startErrorReporting } from '../lib/error-reporting';
 
 const TEXTS = { en: en.system, hi: hi.system, gu: gu.system };
 
 /** Last safety net: a crash in the page frame itself. It cannot use the site's styles or language switch, so it reads the saved language. */
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => {
+    reportError(error, error.digest);
+    void startErrorReporting();
+  }, [error]);
   const saved = typeof document === 'undefined' ? '' : (document.cookie.match(/(?:^|; )aangan_lang=([^;]*)/)?.[1] ?? '');
   const lang = saved === 'hi' || saved === 'gu' ? saved : 'en';
   const t = TEXTS[lang];

@@ -1,10 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { SkeletonList } from '../../components/Skeleton';
 import { api } from '../../lib/api';
+import { openLiveLine } from '../../lib/live';
 import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
 import { BlockedScreen, ConsentScreen, ExpiredScreen, PendingScreen } from './StateScreen';
@@ -23,6 +24,9 @@ export function AppGate({ children }: { children: ReactNode }) {
   const [checked, setChecked] = useState(false);
   // Terms / Privacy agreed to at the live version (V3-2); a changed policy asks again before the panel.
   const [consent, setConsent] = useState<{ current: boolean; policyVersion: string } | null>(null);
+  // Live line working (events reach this screen at once): the 30-second check is then not needed.
+  const live = useRef(false);
+  const loggedIn = member !== null;
 
   useEffect(() => {
     let active = true;
@@ -40,10 +44,10 @@ export function AppGate({ children }: { children: ReactNode }) {
     check();
     // Settings changed the name: show the new one in the header and menu.
     window.addEventListener('aangan:profile', check);
-    // Logged out on another device ("Log out from all devices"): this screen finds out within half a minute, and at
-    // once when the person comes back to it, instead of only after a refresh (owner, 17 Dec).
+    // Logged out on another device ("Log out from all devices"): the live line tells this screen at once (below);
+    // without it, the screen finds out within half a minute, and at once when the person comes back to it (owner, 17 Dec).
     const recheck = () => document.visibilityState !== 'hidden' && check();
-    const timer = window.setInterval(recheck, 30_000);
+    const timer = window.setInterval(() => !live.current && recheck(), 30_000);
     window.addEventListener('focus', recheck);
     document.addEventListener('visibilitychange', recheck);
     return () => {
@@ -54,6 +58,21 @@ export function AppGate({ children }: { children: ReactNode }) {
       document.removeEventListener('visibilitychange', recheck);
     };
   }, [router]);
+
+  // Live sync (CLAUDE.md section 20): open while logged in; a "session" / "account" event = ask the server again.
+  useEffect(() => {
+    if (!loggedIn) return;
+    const close = openLiveLine(
+      () => window.dispatchEvent(new Event('aangan:profile')),
+      (working) => {
+        live.current = working;
+      },
+    );
+    return () => {
+      live.current = false;
+      close();
+    };
+  }, [loggedIn]);
 
   if (!member || !checked) {
     return (

@@ -9,6 +9,7 @@ import type { AuthMember } from '../auth/auth.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, IsAanganEmail, IsCity, IsFullName, IsIndianMobile, Trim } from '../common/validators.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
+import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import { Inject } from '@nestjs/common';
 import { AccountService, type DeviceView, type ProfileView } from './account.service.js';
@@ -168,6 +169,7 @@ export class AccountController {
   }
 
   @Post('profile')
+  @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async updateProfile(@CurrentMember() member: AuthMember, @Body() body: ProfileBody): Promise<void> {
     await this.account.updateProfile(member, body);
@@ -187,6 +189,7 @@ export class AccountController {
   }
 
   @Post('data-request')
+  @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async dataRequest(@CurrentMember() member: AuthMember): Promise<void> {
     await this.account.requestDataExport(member);
@@ -201,6 +204,7 @@ export class AccountController {
   }
 
   @Post('2fa/enable')
+  @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   @RateLimit('login')
   async twoFactorEnable(@CurrentMember() member: AuthMember, @Body() body: TwoFactorEnableBody): Promise<void> {
@@ -208,6 +212,7 @@ export class AccountController {
   }
 
   @Post('2fa/disable')
+  @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   @RateLimit('login')
   async twoFactorDisable(@CurrentMember() member: AuthMember, @Body() body: TwoFactorCodeBody): Promise<void> {
@@ -221,6 +226,7 @@ export class AccountController {
   }
 
   @Post('consent')
+  @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async acceptConsent(@CurrentMember() member: AuthMember, @Body() body: ConsentBody): Promise<void> {
     await this.account.acceptPolicy(member, body.policyVersion);
@@ -228,6 +234,7 @@ export class AccountController {
 
   /** Email change step 1 (V5-24): a code to the current email. */
   @Post('email/send-old')
+  @Idempotent()
   @HttpCode(HttpStatus.OK)
   @RateLimit('otpSend')
   @ApiOkResponse({ type: CodeSentResponse })
@@ -245,6 +252,7 @@ export class AccountController {
 
   /** Email change step 2: a code to the new email (only after step 1). */
   @Post('email/send-new')
+  @Idempotent()
   @HttpCode(HttpStatus.OK)
   @RateLimit('otpSend')
   @ApiOkResponse({ type: CodeSentResponse })
@@ -254,6 +262,7 @@ export class AccountController {
 
   /** The new email's code: the email changes, the old email gets "Not you? Lock". */
   @Post('email/confirm')
+  @Idempotent()
   @HttpCode(HttpStatus.OK)
   @RateLimit('otpVerify')
   @ApiOkResponse({ type: EmailChangedResponse })

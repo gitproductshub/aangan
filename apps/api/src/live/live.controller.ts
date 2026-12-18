@@ -39,7 +39,7 @@ export class LiveController {
   @Get()
   @UseGuards(SessionGuard)
   @SessionNoTouch()
-  @ApiOkResponse({ description: 'text/event-stream: "event: session" / "event: account", ": ping" every 25 s' })
+  @ApiOkResponse({ description: 'text/event-stream: "event: ready" first, then "session" / "account"; ": ping" every 25 s' })
   open(@CurrentMember() member: AuthMember, @Req() req: StreamRequest, @Res() res: StreamResponse): void {
     if (this.live.bus.count(member.userId) >= MAX_LINES_PER_MEMBER) {
       throw new HttpException({ code: 'TOO_MANY_LIVE_LINES' }, HttpStatus.TOO_MANY_REQUESTS);
@@ -51,8 +51,9 @@ export class LiveController {
     // nginx / Hostinger reverse proxy: send each event at once, do not collect them.
     res.setHeader('X-Accel-Buffering', 'no');
     res.flushHeaders();
-    // Reconnect after 5 s if the line drops; the first comment opens the line through every proxy.
-    res.write('retry: 5000\n: open\n\n');
+    // Reconnect after 5 s if the line drops. "ready" proves to the screen that events really come through every proxy
+    // (only then does it stop its 30-second check).
+    res.write('retry: 5000\nevent: ready\ndata: {}\n\n');
 
     let closed = false;
     const close = () => {

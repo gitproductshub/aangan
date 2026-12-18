@@ -1,0 +1,70 @@
+import 'reflect-metadata';
+import type { AddressInfo } from 'node:net';
+import type { INestApplication } from '@nestjs/common';
+import pg from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../src/bootstrap.js';
+import { memberWithSessions } from './session-helpers.js';
+import { testConfig } from './test-config.js';
+
+/**
+ * Speed budget (CLAUDE.md section 21 point 7): the p95 answer time of the most used API routes, measured on the CI
+ * database. A slower answer fails CI (blocks the merge). Budgets grow with each Part's new lists (SCALE-PLAN: health /
+ * simple screens p95 under 500 ms on the live server; CI has no network in between, so its budget is tighter).
+ */
+const REQUESTS = 200;
+const PARALLEL = 10;
+const BUDGET_MS: Record<string, number> = {
+  '/api/v1/health': 50,
+  '/api/v1/auth/login-options': 150,
+  '/api/v1/auth/session': 150,
+  '/api/v1/account/profile': 150,
+};
+
+async function p95(url: string, cookie: string): Promise<number> {
+  const times: number[] = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < REQUESTS) {
+      next++;
+      const started = performance.now();
+      const res = await fetch(url, { headers: { cookie } });
+      await res.arrayBuffer();
+      if (!res.ok) throw new Error(`${url} answered ${res.status}`);
+      times.push(performance.now() - started);
+    }
+  };
+  await Promise.all(Array.from({ length: PARALLEL }, worker));
+  times.sort((a, b) => a - b);
+  return times[Math.floor(times.length * 0.95)] ?? Infinity;
+}
+
+describe('API speed budget (p95)', { retry: 1 }, () => {
+  let app: INestApplication;
+  let admin: pg.Client;
+  let base: string;
+  let cookie: string;
+
+  beforeAll(async () => {
+    const config = testConfig({ RATE_LIMIT_PER_ACCOUNT: '100000', RATE_LIMIT_PER_IP: '100000' });
+    app = await createApp(config);
+    await app.listen(0, '127.0.0.1');
+    base = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}`;
+    admin = new pg.Client({ connectionString: process.env.DATABASE_URL });
+    await admin.connect();
+    cookie = (await memberWithSessions(admin, config.hashSecret)).cookies[0] ?? '';
+    // Warm up (first requests open database connections).
+    for (const path of Object.keys(BUDGET_MS)) await fetch(`${base}${path}`, { headers: { cookie } });
+  });
+  afterAll(async () => {
+    await admin.end();
+    await app.close();
+  });
+
+  for (const [path, budget] of Object.entries(BUDGET_MS)) {
+    it(`${path}: p95 under ${budget} ms`, async () => {
+      const measured = await p95(`${base}${path}`, cookie);
+      expect(measured, `${path} p95 ${measured.toFixed(1)} ms (budget ${budget})`).toBeLessThan(budget);
+    }, 60_000);
+  }
+});

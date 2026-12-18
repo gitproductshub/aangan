@@ -22,6 +22,7 @@ import { TextField } from "../../components/TextField";
 import { useToast } from "../../components/Toast";
 import { fill, LOCALE_NAMES, LOCALES } from "../../i18n/config";
 import { api } from "../../lib/api";
+import { holdLiveLogout } from "../../lib/live";
 import { installApp, useCanInstall } from "../../lib/install";
 import { otpErrorText } from "../../lib/otp-errors";
 import { EmailChangeDialog } from "./EmailChangeDialog";
@@ -392,6 +393,9 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  // Holds the live line's logout while "Delete request sent" is on screen; released when the dialog goes away.
+  const hold = useRef<(() => void) | null>(null);
+  useEffect(() => () => hold.current?.(), []);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -449,12 +453,15 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
       setCode("");
       return setError(otpErrorText(messages.otp, verified));
     }
+    // The "Delete request sent" message stays until OK, even though the live line says the login ended.
+    hold.current = holdLiveLogout();
     const res = await api("/account/delete", {
       method: "POST",
       body: { phone, email: email.trim(), proof: verified.data.proof },
     });
     setBusy(false);
     if (!res.ok) {
+      hold.current?.();
       const code = (res.error as { code?: string }).code;
       return setError(
         code === "DELETE_DETAILS_WRONG"
@@ -502,7 +509,10 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               className={styles.doneBtn}
-              onClick={() => router.replace("/login")}
+              onClick={() => {
+                hold.current?.();
+                router.replace("/login");
+              }}
             >
               {t.delOk}
             </button>

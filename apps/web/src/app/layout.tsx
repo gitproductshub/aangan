@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AppUpdater } from '../components/AppUpdater';
+import { ErrorReporting } from '../components/ErrorReporting';
 import { InstallBanner } from '../components/InstallBanner';
 import { PreferencesProvider } from '../components/PreferencesProvider';
 import { ToastProvider } from '../components/Toast';
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <PreferencesProvider initial={prefs} messages={MESSAGES[prefs.locale]}>
           <ToastProvider>
+            <ErrorReporting />
             <AppUpdater />
             <InstallBanner />
             {children}

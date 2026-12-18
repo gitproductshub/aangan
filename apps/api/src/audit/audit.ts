@@ -10,30 +10,28 @@ import { currentRequest } from '../common/request-context.js';
  * Details never hold personal data or secrets: a key that sounds like one is refused here (tests check it), except
  * values that are already encrypted (key ends in "Encrypted").
  */
-export const AUDIT_ACTIONS = [
-  'auth.login',
-  'auth.logout',
-  'auth.logout_all',
-  'auth.register',
-  'account.profile_update',
-  'account.two_factor_on',
-  'account.two_factor_off',
-  'account.data_export_request',
-  'account.delete',
-  'account.email_change',
-  'security.account_locked',
-  'system.super_admin_created',
+export type AuditAction =
+  | 'auth.login'
+  | 'auth.logout'
+  | 'auth.logout_all'
+  | 'auth.register'
+  | 'account.profile_update'
+  | 'account.two_factor_on'
+  | 'account.two_factor_off'
+  | 'account.data_export_request'
+  | 'account.delete'
+  | 'account.email_change'
+  | 'security.account_locked'
+  | 'system.super_admin_created'
   // Super Admin settings (change log of each switch, with 2FA).
-  'security.captcha_provider.change',
-  'login.email_provider.change',
-  'login.method.change',
-  'security.login_session.change',
-  'security.two_factor_roles.change',
-  'demo.config.change',
+  | 'security.captcha_provider.change'
+  | 'login.email_provider.change'
+  | 'login.method.change'
+  | 'security.login_session.change'
+  | 'security.two_factor_roles.change'
+  | 'demo.config.change'
   // Every changing request of Super Admin / staff (admin-audit.interceptor.ts).
-  'admin.request',
-] as const;
-export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+  | 'admin.request';
 
 export interface AuditEntry {
   actorUserId: string | null;

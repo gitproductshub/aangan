@@ -7,20 +7,19 @@ import { Global, Injectable, Logger, Module } from '@nestjs/common';
  * normal API, which checks everything again (no data travels over the live line).
  * Each Part adds its own event names here (badge, leads, listing status, agreement status, ...).
  */
-export const LIVE_EVENTS = ['session', 'account'] as const;
-export type LiveEvent = (typeof LIVE_EVENTS)[number];
-export type LiveListener = (event: LiveEvent) => void;
+export type LiveEvent = 'session' | 'account';
+type LiveListener = (event: LiveEvent) => void;
 
 /**
  * Carries events between API copies. One copy now (Render / one Hostinger server): in memory. Several copies later
  * (SCALE-PLAN 5 lakh): a Redis pub/sub bus with the same two functions; nothing else changes.
  */
-export interface LiveBus {
+interface LiveBus {
   publish(userId: string, event: LiveEvent): void;
   subscribe(userId: string, listener: LiveListener): () => void;
 }
 
-export class MemoryLiveBus implements LiveBus {
+class MemoryLiveBus implements LiveBus {
   private readonly listeners = new Map<string, Set<LiveListener>>();
 
   publish(userId: string, event: LiveEvent): void {

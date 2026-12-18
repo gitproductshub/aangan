@@ -78,7 +78,7 @@ describe('Live line (e2e)', () => {
     expect(line.status).toBe(200);
     expect(line.headers['content-type']).toContain('text/event-stream');
     expect(line.headers['cache-control']).toContain('no-transform');
-    await line.waitFor(': open');
+    await line.waitFor('event: ready');
 
     await request(app.getHttpServer()).post('/api/v1/account/logout-all').set('Cookie', m.cookies[0] ?? '').expect(204);
     const text = await line.waitFor('event: session');
@@ -93,9 +93,9 @@ describe('Live line (e2e)', () => {
     const a = await memberWithSessions(admin, config.hashSecret);
     const b = await memberWithSessions(admin, config.hashSecret);
     const line = await openLine(port, b.cookies[0] ?? '');
-    await line.waitFor(': open');
+    await line.waitFor('event: ready');
     await request(app.getHttpServer()).post('/api/v1/account/logout-all').set('Cookie', a.cookies[0] ?? '').expect(204);
-    await expect(line.waitFor('event:', 1500)).rejects.toThrow();
+    await expect(line.waitFor('event: session', 1500)).rejects.toThrow();
     line.close();
   });
 
@@ -103,7 +103,7 @@ describe('Live line (e2e)', () => {
     const m = await memberWithSessions(admin, config.hashSecret, { role: 'STAFF', lastSeenMinutesAgo: 10 });
     const before = await admin.query(`SELECT last_seen_at FROM sessions WHERE id = $1`, [m.sessionIds[0]]);
     const line = await openLine(port, m.cookies[0] ?? '');
-    await line.waitFor(': open');
+    await line.waitFor('event: ready');
     line.close();
     const after = await admin.query(`SELECT last_seen_at FROM sessions WHERE id = $1`, [m.sessionIds[0]]);
     expect(after.rows[0].last_seen_at).toEqual(before.rows[0].last_seen_at);
@@ -116,7 +116,7 @@ describe('Live line (e2e)', () => {
   it(`at most ${MAX_LINES_PER_MEMBER} open lines per member`, async () => {
     const m = await memberWithSessions(admin, config.hashSecret);
     const lines = await Promise.all(Array.from({ length: MAX_LINES_PER_MEMBER }, () => openLine(port, m.cookies[0] ?? '')));
-    await Promise.all(lines.map((l) => l.waitFor(': open')));
+    await Promise.all(lines.map((l) => l.waitFor('event: ready')));
     const extra = await openLine(port, m.cookies[0] ?? '');
     expect(extra.status).toBe(429);
     for (const l of lines) l.close();

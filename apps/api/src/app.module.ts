@@ -14,6 +14,7 @@ import { OtpModule } from './otp/otp.module.js';
 import { SupportController } from './support/support.controller.js';
 import { RateLimitGuard, throttlers } from './rate-limit/rate-limit.js';
 import { AdminAuditInterceptor } from './audit/admin-audit.interceptor.js';
+import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor.js';
 import { LiveEventsModule } from './live/live-events.js';
 import { LiveModule } from './live/live.module.js';
 
@@ -43,6 +44,8 @@ export class AppModule {
         { provide: APP_GUARD, useClass: RateLimitGuard },
         // Every changing request of Super Admin / staff goes to the audit log (V5-24).
         { provide: APP_INTERCEPTOR, useClass: AdminAuditInterceptor },
+        // Same Idempotency-Key again = the first answer again (CLAUDE.md section 21 point 6).
+        { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
         ProviderHealthService,
       ],
     };
