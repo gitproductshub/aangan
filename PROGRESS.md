@@ -1,6 +1,6 @@
 # PROGRESS
 
-Overall: 5.5% done (17 December 2026)
+Overall: 5.5% done (18 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
@@ -37,6 +37,7 @@ Testing PDF: `testing/Testing-Guide-2026-12-17-phase-1.10b-otp-limit-back-popup.
 1.11 (17 Dec): PWA: manifest + icons (phone par install), service worker (sirf hash wali files + offline page, pages / API kabhi save nahi), chupchaap auto-update (type karte waqt 'Naya update tayyar', screen chhodte hi lag jaata), minimum version check (/api/v1/app/version-policy), 404 / error (Error ID) / offline page 3 bhasha. Tests pass (unit web 119, API 157, E2E @pr 70); staging 1ff5a15 Live (API + web), browser test 48 / 48 pass. Owner ne 4 test khud kiye, OK (17 Dec). 1.11b (owner kehne par): Settings me "Install app" button, authenticator screen se "Back to website" hata, 10 minute baad apne aap login screen. Testing PDF: `testing/Testing-Guide-2026-12-17-phase-1.11-pwa.pdf`.
 1.11c (18 Dec, owner kehne par): alag rang ke email (login neela, registration hara, delete laal + chetavani, naya device narangi) + code bada dabbe me (double tap), phone Home par locked Good morning card, website par install ki patti, install ho chuki app me button nahi. Tests pass (API 159, web 120, E2E 74). Owner test baaki.
 1.11d (18 Dec): install patti: "Later" dabane par pakka 4 minute baad wapas (7 din nahi). Header me icon nahi (owner). Footer ka "Install Aangan app" link locked website ke saath Part 4 me.
+1.11e (18 Dec, V5-24 + owner faisla): Settings me Email badalna: purane email par code, phir naye email par code; purane email par "Your email was changed. Not you? Lock" (lock link); audit log (purana email encrypted); Google link hata; 3 bhasha, beech me band karne par poochhta hai. Tests pass (API 165 dono database, web 122, E2E @pr phone + desktop); PR #63 merge, staging 129d4cb Live (API + web), browser test 50 / 50 pass. Owner test baaki. Testing PDF: `testing/Testing-Guide-2026-12-18-phase-1.11e-email-change.pdf`.
 Owner ne 17 Dec tak ka saara kaam (1.1-1.10b) khud haath se test karke OK kiya.
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
@@ -44,7 +45,7 @@ Test links (staging): website https://aangan-snowy.vercel.app , API https://aang
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Phase 1.11e: Email badalna (Settings: purane email par code, phir naye email par code, purane par alert, audit log). Uske baad Phase 1.12: security pass (CSP, Sentry, audit log base, CI speed budget) + Live sync base.
+Phase 1.12: security pass (CSP, Sentry, audit log base, CI speed budget) + Live sync base.
 
 ---
 
@@ -98,7 +99,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 24. Device lock: business roles 1 phone + 1 computer, customer 2 device, admin/staff 1+1; naye phone par purana auto logout + "Aap nahi the?" lock link + Super Admin alert (V5-23) (1.10: bana, tests pass, owner OK 17 Dec: Google + authenticator se doosre browser me login, pehla turant logout. Super Admin ko alert abhi audit log me, screen Part 10)
 - [x] 25. Account state screens: "Demo: X din baaki" banner, Pending screen (Call + WhatsApp), Block screen; demo khatam par seedha plan screen ka raasta (Common p3, V5-22) (1.8: bana, tests pass, owner OK 17 Dec; plan + payment Part 11; support number Render me set)
 - [x] 26. Har role ka apna dashboard shell (locked): side menu, neeche max 5 tab, Back / Home, logout laal patti (Common p3-4, Client-11) (1.8: bana, tests pass, owner OK 17 Dec)
-- [x] 27. Settings (locked): profile edit, language, theme, "kaun se device par logged in" + sab jagah se logout, apna data download request, account delete (phone + email + 6 ank code, request Super Admin ko, account turant band) (Common p3, V3-2, V5-24) (1.9: bana, tests pass, owner OK 17 Dec)
+- [x] 27. Settings (locked): profile edit, language, theme, "kaun se device par logged in" + sab jagah se logout, apna data download request, account delete (phone + email + 6 ank code, request Super Admin ko, account turant band) (Common p3, V3-2, V5-24) (1.9: bana, tests pass, owner OK 17 Dec. 1.11e: email badalna (purane + naye email par code, purane par lock alert, audit) bana, tests pass, owner test baaki)
 - [ ] 28. Terms aur Privacy Policy page (locked text, 3 bhasha, DPDP 2023, "Aangan zimmedar nahi" clause) (V3-2, V4-7, Web p2) (1.9: /terms + /privacy page bane, tests pass; company ka naam / address / contact owner se chahiye; owner ne page dekhe; company details aane par done)
 - [ ] 29. PWA: install (Add to Home Screen), app-shell cache, silent auto-update, "Naya update tayyar", min-version check, kharab version band switch (Common p4, V5-19) (1.11: bana, tests pass, staging Live 1ff5a15, 48 / 48; owner OK 17 Dec (4 test). Kharab version band: abhi hosting setting APP_MIN_BUILD / APP_BLOCKED_VERSIONS, Super Admin screen Part 10)
 - [ ] 30. (1.11: 404 / error + Error ID / offline page bane, 3 bhasha, tests pass, owner OK 17 Dec; baaki items 1.12) Error / 404 / offline page, "Kuch galat ho gaya" screen, toast, form validation insaani bhasha me; security headers (CSP, HSTS), CORS, rate limit, Sentry alert, audit log ka base, logs me personal data nahi (Common p4, V5-24)
