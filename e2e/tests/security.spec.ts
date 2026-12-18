@@ -40,5 +40,5 @@ test('API answers carry a request ID; static files have their own strict CSP', {
   expect(offline.headers()['content-security-policy']).toContain("script-src 'self'");
   expect(await offline.text()).not.toMatch(/<script>/i);
   const sw = await request.get('/sw.js');
-  expect(sw.headers()['content-security-policy']).toContain("default-src 'none'");
+  expect(sw.headers()['content-security-policy']).toBe("default-src 'none'; connect-src 'self'; frame-ancestors 'none'");
 });
