@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { expect, type Page, test } from '@playwright/test';
 import { codeFor, loginAs, randomPhone, seedMember, skipResendWait } from '../tests/panel-helpers';
 
-// Screenshots for docs/Aangan-Kaise-Chalta-Hai.md (owner rule 19 Dec, CLAUDE.md section 22). Each phase adds its new
-// screens here and runs `pnpm --filter @aangan/e2e guide:shots`, then rebuilds the PDF with tools/md_pdf.py.
+// The pictures already in docs/Aangan-Kaise-Chalta-Hai.md (up to 19 Dec). Owner rule 20 Dec (CLAUDE.md section 22):
+// the guide gets NO new screenshots, so never add a new shot here; it is kept only to redo these old ones.
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs', 'owner-guide', 'img');
 async function shot(page: Page, name: string, fullPage = false): Promise<void> {

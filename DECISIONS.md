@@ -810,5 +810,15 @@ Format: date, decision, who approved.
   (security, login, validation, speed, testing, CI, owner workflow) learned in Aangan, written in English for Claude
   Code with a Roman-Hinglish "how to use" for the owner. Updated whenever a new common rule appears (CLAUDE.md section 22).
 
+## Owner rules 20 Dec 2026
+
+- 2026-12-20 Owner: the owner guide `docs/Aangan-Kaise-Chalta-Hai.md/.pdf` gets NO new screenshots. It explains only how
+  each functionality works (in words) and how to check it. The pictures added up to 19 Dec stay (owner: "koi baat
+  nahi"). The guide screenshot test `e2e/guide/owner-guide.spec.ts` is kept only for those old pictures; no new shots.
+  The Testing PDF still has its screenshots (CLAUDE.md sections 9 and 18). Why: the owner asked only for a functionality
+  explanation; the screenshots were added without his permission.
+- 2026-12-20 Owner: never do anything extra without his permission (pictures, new sections, new files, new kinds of
+  content). In doubt, ask him in one line first. Written in CLAUDE.md section 22 point 3.
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.
