@@ -221,7 +221,7 @@ Har code email me code ek hi line me, bade dabbe me, aur subject me bhi.
 - Super Admin / staff ka har badlav audit log me likha jaata hai; log me kabhi email / phone / code nahi.
 - Live sync: logout, lock, delete, email badalna = doosre khule device par turant.
 - Ek kaam do baar nahi: double tap ya network girne par bhi badlav ek hi baar.
-- Sentry (error aate hi email): aapne hold par rakha hai.
+- Sentry (19 Dec se chalu): server ya website me koi nayi galti aaye to aapke Gmail par email aata hai (galti ka naam aur Error ID). Ek hi galti par sirf pehli baar mail, baar baar nahi. Mail aaye to Claude Code ko "Sentry ka mail aaya" likho.
 
 ## 10. Aage kya banega
 

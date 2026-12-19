@@ -820,5 +820,16 @@ Format: date, decision, who approved.
 - 2026-12-20 Owner: never do anything extra without his permission (pictures, new sections, new files, new kinds of
   content). In doubt, ask him in one line first. Written in CLAUDE.md section 22 point 3.
 
+## Sentry (19 Dec 2026)
+
+- Owner turned Sentry on. Free Developer plan (14-day trial with no limit, then 5,000 errors / month free; no card, so no
+  charge). Data region: EU (Germany); India is not offered and EU has the strictest privacy rules. 2 projects:
+  `node-nestjs` (API, Render `SENTRY_DSN`) and `aangan-web` (website, Vercel `NEXT_PUBLIC_SENTRY_DSN`, Config type, not
+  Secret: it is public in the browser anyway). Alerts "High priority issues" (new, regressed, escalating) by email.
+  Products: only Error monitoring (no session replay: privacy; no profiling: usage-based cost). No GitHub repo connected
+  to Sentry (least access). The "Copy prompt" coding-agent setup was not used: it carries a login code for the account.
+- Not checked end to end from Claude's container: its network does not allow *.sentry.io, so the website's test report
+  was refused there. Setup is proven by the API startup check and the website CSP; the first real error will show it.
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.

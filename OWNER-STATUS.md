@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 6.2% complete**
+**Overall: 6.4% complete**
 
-`█░░░░░░░░░░░░░░░░░░░` 6.2%
+`█░░░░░░░░░░░░░░░░░░░` 6.4%
 
 Aakhri update: 19 December 2026
 
@@ -10,7 +10,7 @@ Aakhri update: 19 December 2026
 
 | # | Part | % | Status |
 |---|------|---|--------|
-| 1 | Base: login, design, bhasha | 77% | ✅ ho gaya (bachi lines aage ke Parts / Sentry ke saath) |
+| 1 | Base: login, design, bhasha | 80% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
 | 2 | Super Admin (shuru ka) | 0% | ⏳ baaki |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
@@ -24,7 +24,7 @@ Aakhri update: 19 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-19 Dec: Part 1 (Base) poora, aapne aaj tak ka saara kaam khud test karke OK kiya. Aapke kehne par: email ka code phone par ek line me (neeche wali "double tap" line hati), email badalne ke baad purana email hamesha usi account ke naam (us se naya account nahi banta), aapke test link ke delete / lock wale test accounts saaf (wahi email phir test kar sakte ho), aur 2 nayi PDF: "Aangan kaise chalta hai" (poori guide) aur "Common checklist" (har naye product ke liye). Sentry hold par. Agla kaam: Part 2 Super Admin (shuru ka).
+19 Dec: Part 1 (Base) poora, aapne aaj tak ka saara kaam khud test karke OK kiya. Aapke kehne par: email ka code phone par ek line me (neeche wali "double tap" line hati), email badalne ke baad purana email hamesha usi account ke naam (us se naya account nahi banta), aapke test link ke delete / lock wale test accounts saaf (wahi email phir test kar sakte ho), aur 2 nayi PDF: "Aangan kaise chalta hai" (poori guide) aur "Common checklist" (har naye product ke liye). Sentry bhi aapne chalu kar diya: ab server ya website me koi nayi galti aaye to aapke Gmail par mail aayega. Agla kaam: Part 2 Super Admin (shuru ka).
 
 ## Kya ban chuka hai
 - ✅ 19 Dec: email ka code phone par ek line me; purana email reserved (email badalne ke baad us se naya account nahi, Super Admin free karega); test accounts saaf. Test: https://aangan-snowy.vercel.app/app/settings
@@ -74,15 +74,7 @@ Aakhri update: 19 December 2026
 2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
-3. Sentry: aapne hold par rakha hai (19 Dec). Jab chalu karna ho, neeche ke steps; tab tak errors server ke log me (Error ID ke saath).
-
-### Sentry steps (10 minute, jab aap chahein)
-1. https://sentry.io par "Get Started" > Google se sign up (Free / Developer plan). Phir User Settings > Security me 2FA ON karo.
-2. "Create Project": platform **Node.js** chuno, alert "Alert me on every new issue", naam `aangan-api` > Create Project. Jo **DSN** dikhe (https://...@...sentry.io/...) use copy karo.
-3. Render > `aangan-api-staging` > Environment > "Add Environment Variable": Key `SENTRY_DSN`, Value = woh DSN > Save Changes.
-4. Sentry me phir "Create Project": platform **Browser JavaScript**, naam `aangan-web` > Create Project, uska DSN copy karo.
-5. Vercel > project `aangan` > Settings > Environment Variables: Key `NEXT_PUBLIC_SENTRY_DSN`, Value = doosra DSN, Production + Preview tick > Save. Phir Deployments > sabse upar wala > ⋯ > Redeploy.
-6. Mujhe sirf "Sentry ho gaya" likho (DSN chat me mat bhejo). Main check karke batata hoon.
+3. Sentry ho gaya (19 Dec). Kabhi Sentry ka galti wala mail aaye to mujhe bas "Sentry ka mail aaya" likho, baaki main dekh lunga.
 
 ## Yaad rakhne wali tareekhein
 | Kab | Kya karna hai |
