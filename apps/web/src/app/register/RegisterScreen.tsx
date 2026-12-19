@@ -57,6 +57,8 @@ function registerErrorText(m: Messages, res: Failure): string {
   switch (res.error.code) {
     case 'EMAIL_TAKEN':
       return m.register.emailTaken;
+    case 'EMAIL_RESERVED':
+      return m.register.emailReserved;
     case 'PHONE_TAKEN':
       return m.register.phoneTaken;
     case 'EMAIL_NOT_VERIFIED':
@@ -128,14 +130,24 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
   // Early check (owner, 16 Dec): as soon as the email is verified (and the number typed), say if either already has an
   // account, instead of after "Continue". Never before the email is verified: strangers' data cannot be tested.
   const checkKey = emailOk ? `${normalizeEmail(email)}|${phoneOk ? phone : ''}` : null;
-  const [checked, setChecked] = useState<{ key: string; emailTaken: boolean; phoneTaken: boolean } | null>(null);
+  const [checked, setChecked] = useState<{ key: string; emailTaken: boolean; emailReserved?: boolean; phoneTaken: boolean } | null>(
+    null,
+  );
   const check = checked !== null && checked.key === checkKey ? checked : null;
   const checkPending = checkKey !== null && check === null;
-  const takenText = check?.emailTaken ? t.emailTaken : check?.phoneTaken ? t.phoneTaken : null;
+  const takenText = check?.emailTaken
+    ? t.emailTaken
+    : check?.emailReserved
+      ? t.emailReserved
+      : check?.phoneTaken
+        ? t.phoneTaken
+        : null;
+  // A reserved email has no account to log in to: only "use another email", no Log in link (owner rule 19 Dec).
+  const showLogin = takenText !== null && !check?.emailReserved;
   useEffect(() => {
     if (checkKey === null) return;
     let cancelled = false;
-    void api<{ emailTaken: boolean; phoneTaken: boolean }>('/auth/register/check', {
+    void api<{ emailTaken: boolean; emailReserved?: boolean; phoneTaken: boolean }>('/auth/register/check', {
       method: 'POST',
       body: { email: email.trim(), ...(phoneOk ? { phone } : {}), ...(proof ? { emailProof: proof } : {}) },
     }).then((res) => {
@@ -713,9 +725,11 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                 {takenText !== null ? (
                   <div className={auth.noAccount}>
                     <OneLine className={auth.error}>{takenText}</OneLine>
-                    <Link href="/login" className={auth.register}>
-                      {t.goLogin}
-                    </Link>
+                    {showLogin ? (
+                      <Link href="/login" className={auth.register}>
+                        {t.goLogin}
+                      </Link>
+                    ) : null}
                   </div>
                 ) : null}
                 {error ? <OneLine className={auth.error}>{error}</OneLine> : null}

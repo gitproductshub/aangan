@@ -16,24 +16,21 @@ interface OtpWords {
   /** Extra warning line (delete account only), or ''. */
   warn: string;
 }
-const COMMON: Record<Locale, { valid: string; never: string; ignore: string; tip: string }> = {
+const COMMON: Record<Locale, { valid: string; never: string; ignore: string }> = {
   en: {
     valid: 'It is valid for 5 minutes.',
     never: 'Do not share this code with anyone. Aangan will never ask you for it.',
     ignore: 'If you did not ask for this code, you can ignore this email.',
-    tip: 'Double tap the code to select it, then tap Copy.',
   },
   hi: {
     valid: 'यह 5 मिनट तक मान्य है।',
     never: 'यह कोड किसी को न बताएं। Aangan आपसे यह कोड कभी नहीं मांगेगा।',
     ignore: 'अगर आपने यह कोड नहीं मांगा, तो इस ईमेल को अनदेखा करें।',
-    tip: 'कोड पर दो बार टैप करके चुनें, फिर Copy दबाएं।',
   },
   gu: {
     valid: 'તે 5 મિનિટ સુધી માન્ય છે.',
     never: 'આ કોડ કોઈને ન કહો. Aangan તમારી પાસે આ કોડ ક્યારેય નહીં માંગે.',
     ignore: 'જો તમે આ કોડ માંગ્યો ન હોય, તો આ ઇમેઇલને અવગણો.',
-    tip: 'કોડ પર બે વાર ટેપ કરીને પસંદ કરો, પછી Copy દબાવો.',
   },
 };
 const OTP_WORDS: Record<OtpEmailKind, Record<Locale, OtpWords>> = {
@@ -129,11 +126,11 @@ export function otpEmail(to: string, code: string, locale: Locale, kind: OtpEmai
   const warn = w.warn
     ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:12px;background:${WARN_BG[kind] ?? '#FDECEA'};border:1px solid ${color};color:${color};font-size:14px;font-weight:700;line-height:1.5">${escapeHtml(w.warn)}</p>`
     : '';
-  // The code sits alone in its own box and is "select all" on one tap / double tap, so it is easy to copy (Gmail does not
-  // allow a copy button inside an email).
+  // The code sits alone in its own box, on ONE line on every phone (owner 19 Dec): 30px digits with a small gap fit a 320px
+  // screen, and nowrap never breaks them. One unbroken number, so a long press selects all of it (email apps allow no copy
+  // button, and Gmail's double tap zooms, so no "double tap" hint).
   const inner = `${warn}<p style="margin:0 0 8px;font-size:15px;color:#5F6F76">${escapeHtml(w.intro)}</p>
-<p style="margin:0;padding:14px 12px;text-align:center;border-radius:16px;border:2px dashed ${color};background:#F8FAFB;font-size:36px;font-weight:800;letter-spacing:10px;color:${color};-webkit-user-select:all;user-select:all">${code}</p>
-<p style="margin:8px 0 0;text-align:center;font-size:12.5px;color:#5F6F76">${escapeHtml(c.tip)}</p>
+<p style="margin:0;padding:14px 12px;text-align:center;border-radius:16px;border:2px dashed ${color};background:#F8FAFB;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:6px;white-space:nowrap;color:${color};-webkit-user-select:all;user-select:all">${code}</p>
 <p style="margin:16px 0 0;font-size:14px;line-height:1.6">${c.valid}<br>${c.never}</p>
 <p style="margin:16px 0 0;font-size:12.5px;color:#5F6F76">${c.ignore}</p>`;
   return { to, subject: w.subject.replace('{code}', code), text, html: frame(locale, color, w.title, inner) };

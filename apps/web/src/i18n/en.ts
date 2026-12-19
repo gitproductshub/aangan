@@ -143,6 +143,7 @@ export const en = {
     // Not in the locked file (V5-28 short one-line messages, owner rule 16 Dec).
     detNeed: 'Fill all details, verify email.',
     emailTaken: 'Email has an account. Log in.',
+    emailReserved: 'Email used before. Use another.',
     phoneTaken: 'Number has an account. Log in.',
     goLogin: 'Go to Log in',
     notVerified: 'Verify your email again.',

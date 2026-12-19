@@ -3,6 +3,16 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-19 | Owner rule (QA) | Owner tested everything up to 1.12 himself and said OK; Sentry on hold. PROGRESS Part 1 27 / 35, overall 6.2% | docs
+
+2026-12-19 | Owner rule (email code) | OTP email: code on one line on every phone; "double tap" hint removed (long press selects the code; it is also in the subject) | see git log
+
+2026-12-19 | Owner rule (reserved email) | After an email change the old email stays reserved for that account for ever: no new account (EMAIL_RESERVED), no other member; the same account may take it back; only Super Admin frees it (Part 2). After the final delete (later) the email / phone may make a new account but never a second demo | see git log
+
+2026-12-19 | Owner rule (staging test accounts) | One-time migration clears the owner's deleted / locked test accounts on staging (email / phone free again; consents, audit, demo memory kept) | see git log
+
+2026-12-19 | Owner rule (guide + checklist) | New living owner guide docs/Aangan-Kaise-Chalta-Hai.pdf (every screen, how to check; updated every phase) and docs/SaaS-Common-Checklist.pdf (common rules for any new product); CLAUDE.md section 22 | see git log
+
 2026-12-18 | 1.12 (staging) | API a993f0f + web 23f0033 Live; staging browser test 56 / 56 pass (phone 360 + desktop); Testing PDF testing/Testing-Guide-2026-12-18-phase-1.12-security-live-sync.pdf | docs PR
 
 2026-12-18 | 1.12 | Security pass + live sync base: strict CSP (nonce per request), request ID + JSON logs + scrubbed errors, audit log base (one writer, no personal keys, request ID, every Super Admin / staff change), Sentry (API + website, only with SENTRY_DSN), live line /api/v1/live (SSE: logout everywhere, device lock, lock, delete reach open screens at once), idempotency keys on member write routes, retry on outside calls, CI speed budget (API p95 + phone Slow 4G page test); fixes the same day: offline page script in its own file (Semgrep), service worker CSP allows own-site fetches (staging E2E caught it) | PR #65 a993f0f, PR #66 23f0033

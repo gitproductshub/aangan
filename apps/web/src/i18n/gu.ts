@@ -144,6 +144,7 @@ export const gu: Messages = {
     // Not in the locked file (V5-28 short one-line messages, owner rule 16 Dec).
     detNeed: 'બધું ભરો, ઇમેઇલ વેરિફાય કરો.',
     emailTaken: 'આ ઇમેઇલનું એકાઉન્ટ છે. લૉગ ઇન કરો.',
+    emailReserved: 'ઇમેઇલ પહેલાં વપરાયો. બીજો નાખો.',
     phoneTaken: 'આ નંબરનું એકાઉન્ટ છે. લૉગ ઇન કરો.',
     goLogin: 'લૉગ ઇન પર જાઓ',
     notVerified: 'ઇમેઇલ ફરી વેરિફાય કરો.',

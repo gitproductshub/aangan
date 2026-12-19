@@ -771,5 +771,44 @@ Format: date, decision, who approved.
   puppeteer-core version lost the trusted-publisher signal; the same conditions and thresholds are measured with
   Playwright's Chromium directly. Budgets get tighter / more pages with each Part.
 
+## Owner rules 19 Dec 2026 (after the owner's full QA of Part 1)
+
+- 2026-12-19 Owner: everything built so far (1.1-1.12) is QA-tested by the owner and OK. PROGRESS Part 1 lines 22, 29,
+  33 ticked; line 30 stays open only because the owner put Sentry on hold (the code is in; it starts when the DSN keys
+  are set); line 21 waits for the inquiry form, line 28 for the company details, 3 / 4 / 5 / 31 / 32 / 34 run in every Part.
+- 2026-12-19 Owner rule (OTP email): the code is on ONE line on every phone, and the "double tap the code" hint is
+  removed. Reason: email apps allow no copy button and Gmail's double tap zooms; the code is one unbroken number (a long
+  press selects all of it) and it is also in the subject. Technical: 30px digits, 6px gap, `white-space: nowrap`, fits a
+  320px screen inside Gmail's margins.
+- 2026-12-19 Owner rule (reserved old emails, owner picked "hamesha"): when an account changes its email, the old email
+  stays reserved for that account for ever. No new account can register with it (`EMAIL_RESERVED`, "Email used before.
+  Use another.", also in the early check; told only after the email was proven, so no enumeration) and no other member
+  can change to it (`EMAIL_TAKEN`). The same account may take it back (its reservation is then removed and the email it
+  leaves is reserved). Only Super Admin can free it (Part 2 line 23: reason + 2FA + change log). Freed or not, the demo
+  memory still blocks a second free demo. Technical: table `retired_emails` (keyed hash 'retired-email' of the
+  normalised email, never the plain email; account id; RLS own rows; FOREIGN KEY ON DELETE CASCADE, so the future final
+  delete frees them). Changes made before 19 Dec are not back-filled: the old address of those changes is only in the
+  audit log (encrypted) and there was only the owner's test data.
+- 2026-12-19 Owner decision (after the final delete, Part 2 / 10): the same email / phone may make a new account later,
+  but never a second free demo (`demo_grants` has no foreign key and stays). Until the final delete, a deleted
+  (CLOSED) or locked (SUSPENDED) account keeps its email and phone, so they cannot make a new account.
+- 2026-12-19 Owner OK (staging only): the owner's deleted / locked test accounts were cleared once by the migration
+  `20261219110000_staging_test_cleanup`, so the same emails / numbers can be tested again. Done like the future final
+  delete: name / email / phone / city / Google id / 2FA secret removed (email becomes `removed-<id>@aangan.invalid`),
+  devices and reservations removed, open delete requests marked DONE, one audit row each (`system.test_account_cleared`);
+  consents, audit log and demo memory stay (append-only / no second demo). There is no live database yet, so it touches
+  only staging; on any new database it changes nothing. Super Admin / staff are never touched. Statement by statement
+  (Prisma runs migration statements one by one: a temporary table vanished, so each step repeats the same condition and
+  the users row changes last).
+- 2026-12-19 Owner rule (owner guide): `docs/Aangan-Kaise-Chalta-Hai.md` + `.pdf` = one living guide in simple Roman
+  Hinglish, panel by panel: every built screen, how it works, how the owner checks it, with screenshots. Updated at the
+  end of every phase (CLAUDE.md section 22). Technical: Markdown source (readable on GitHub) -> PDF with
+  `python3 tools/md_pdf.py <md> <pdf>`; screenshots by `pnpm --filter @aangan/e2e guide:shots` (e2e/guide, local stack
+  with the Turnstile test keys, never in CI) into `docs/owner-guide/img/` (JPEG, small). The PDF font has no Devanagari /
+  Gujarati, so the guide writes "Hindi / Gujarati" in Latin letters.
+- 2026-12-19 Owner rule (common checklist): `docs/SaaS-Common-Checklist.md` + `.pdf` = the product-independent rules
+  (security, login, validation, speed, testing, CI, owner workflow) learned in Aangan, written in English for Claude
+  Code with a Roman-Hinglish "how to use" for the owner. Updated whenever a new common rule appears (CLAUDE.md section 22).
+
 ## Suggestions (not approved, do not build)
 - 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.

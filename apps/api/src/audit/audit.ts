@@ -23,6 +23,8 @@ export type AuditAction =
   | 'account.email_change'
   | 'security.account_locked'
   | 'system.super_admin_created'
+  /** One-time staging clean-up of the owner's deleted / locked test accounts (SQL migration, owner OK 19 Dec). */
+  | 'system.test_account_cleared'
   // Super Admin settings (change log of each switch, with 2FA).
   | 'security.captcha_provider.change'
   | 'login.email_provider.change'

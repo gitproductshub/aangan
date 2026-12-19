@@ -1,0 +1,264 @@
+# SaaS Common Checklist (for any new product)
+
+Version 1, 19 December 2026. Learned while building Aangan. Kept up to date: every time a new common rule is added in
+Aangan, it is added here too (CLAUDE.md section 22).
+
+## Owner ke liye (kaise use karein)
+
+- Yeh checklist kisi ek product ki nahi hai. Isme sirf woh cheezein hain jo har SaaS product me chahiye: suraksha,
+  login, form ki jaanch, speed, testing, deploy, backup, aur aapke saath kaam karne ka tareeka.
+- Naya product banana ho to: is file (SaaS-Common-Checklist.md) ko naye project me `docs/` folder me daalo, aur Claude
+  Code ko pehle message me likho: "docs/SaaS-Common-Checklist.md padho aur har phase me iske hisaab se kaam karo.
+  Product ka functionality PDF yeh hai: ...".
+- Product ke features (kya banana hai) aapki apni functionality PDF me honge. Yeh checklist batati hai ki har feature
+  KAISE banana hai.
+
+## Instructions for Claude Code
+
+- Treat every item below as a default rule for the whole project, in every phase, not as an end-of-project task.
+- The product's own spec and the owner's dated decisions win over this checklist when they conflict. Write the reason
+  for any deviation in DECISIONS.md.
+- Copy the rules that fit into the new project's CLAUDE.md in the first session, adapted to the product (names, roles,
+  providers). Put product-specific values (limits, days, prices) in settings, never hard-coded.
+- Do not build features that are not in the product spec. Useful ideas go under "Suggestions (not approved)".
+
+---
+
+## 1. Working with a non-technical owner
+
+- [ ] Talk in the owner's language, short and simple. Never ask technical questions; decide them yourself and write
+  the reason in DECISIONS.md. Ask only business decisions, in one or two lines, recommendation first.
+- [ ] Ask only when: a key / account is needed, a feature is not in the spec, or something deletes data, costs money
+  or touches live data. Everything else: do it end to end without asking for "OK" in the middle.
+- [ ] Keys and passwords: never in chat, code or git. Give exact click-by-click steps and say where to paste them (the
+  hosting "Environment Variables" page).
+- [ ] Work in small phases. Commit after every working step. If an error is not fixed in 2 tries: go back to the last
+  working commit, make the task smaller, tell the owner in one line.
+- [ ] At the end of a phase send only: the test link + 3 to 5 simple test steps + the Testing PDF.
+- [ ] Keep these files current: PROGRESS.md (weighted % per part; a feature is done only when tests pass AND the owner
+  said OK), OWNER-STATUS.md (plain-language status page linked at the top of README), DECISIONS.md, CHANGES.md
+  (dated log; owner rules win over the spec), one Testing PDF per phase, and one living functionality guide PDF
+  (every screen: what it is, how to use it, what to check).
+- [ ] Start a new chat for every phase (and when the chat gets long), never in the middle of a phase; first make sure
+  every file above is committed and merged.
+
+## 2. Architecture
+
+- [ ] Three layers in the frontend: design tokens (one file) -> components -> screens. No business rule in the
+  frontend; the server decides everything.
+- [ ] Backend API versioned (`/api/v1`), stateless (sessions, rate limits, caches in a database or Redis, never in
+  process memory), each feature its own module. A background worker is the same code run as a separate process.
+- [ ] Every outside provider behind one service with adapters, switchable from the admin panel with 2FA confirm and a
+  change log: payments, email / SMS / WhatsApp, captcha, file storage (S3-compatible), search. A new provider later =
+  one new adapter, no screen change.
+- [ ] Same code runs on a managed database (for example Supabase) and on plain PostgreSQL in Docker on your own server,
+  with no code change. Use the managed service only as "PostgreSQL + S3 storage"; no vendor auth, realtime or edge
+  functions in app code. Dockerfile from day one.
+- [ ] Separate dev, staging and live: separate databases, keys and test data. Live data never in testing.
+
+## 3. Login and sessions
+
+- [ ] Passwordless: Google login + email one-time code. Phone / SMS code through the same messaging adapter when the
+  owner switches it on. Login method (email / phone / both) is an admin setting.
+- [ ] Admin and staff accounts always have 2FA (authenticator app) and a 30-minute idle logout. Other roles: 2FA per
+  role is an admin switch; when off, a member may switch it on himself.
+- [ ] Session cookie: httpOnly + Secure + SameSite, a new session ID on every login (no session fixation), stored
+  hashed on the server. "Remember me" = sliding session of N days (N is an admin setting, never hard-coded); not
+  ticked = ends when the browser closes (max 1 day).
+- [ ] Device limits per role (for example 1 phone + 1 computer). A new device logs the old one out and emails the
+  member a "Not you? Lock" link; the link opens a page with a button (mail scanners must not lock accounts by
+  opening the link). "Log out of all devices" in Settings.
+- [ ] Every compare of a code or token is timing-safe. Codes and tokens are stored only as keyed hashes.
+- [ ] Never tell whether an email or phone has an account before that email / phone is proven (no enumeration).
+  Normal refusals (no account, wrong code, wait) are soft answers (HTTP 200 + `refused: true`) so the browser
+  console shows no red line.
+- [ ] Back / Cancel in the middle of a login step asks "Stop logging in?" first.
+
+## 4. One-time codes (OTP)
+
+- [ ] 6 digits only, valid 5 minutes, at least 30 seconds between two sends to one address.
+- [ ] Per address per hour: email about 10, SMS about 5. Count only codes never typed in correctly.
+- [ ] 5 wrong tries = 15 minutes locked. All limits are checked on the server.
+- [ ] Code email: one email template per purpose with its own colour (login, sign-up, delete account in red with a
+  warning, new device), the code in the subject line, the code alone in a box, on ONE line on every phone, as one
+  unbroken number so a long press selects all of it. No "double tap to copy" hint (email apps allow no copy button).
+
+## 5. Bots and captcha
+
+- [ ] Captcha service with adapters (for example Cloudflare Turnstile on, Google reCAPTCHA kept as an off backup),
+  admin switch with 2FA confirm. On login, sign-up and public forms.
+- [ ] The captcha box is as wide as the card. Every button that needs it stays disabled until it says Success, and
+  again when the token expires. Load failure = clear one-line message + "Check again".
+- [ ] Automated tests use the provider's official test keys (real widget, real server check), staging uses real keys.
+
+## 6. Forms and validation
+
+- [ ] One shared validation schema package used by the frontend AND the backend. The backend never trusts the
+  frontend; the request pipe rejects unknown fields (no mass assignment).
+- [ ] Submit stays disabled until required fields are filled and right. A short hint under a wrong field after the
+  user leaves it, in every language. Spaces trimmed, max lengths everywhere.
+- [ ] Email: any real address, disposable domains refused (say only "use another email", never "temporary email is
+  blocked"), Gmail dots / plus normalised for uniqueness.
+- [ ] Phone (India example): +91 then exactly 10 digits, first digit 6-9, only digits can be typed.
+- [ ] A half-filled login / sign-up form clears itself after 2 minutes idle (not while a code is on its way).
+- [ ] A finished step moves on by itself, never while the user is still typing.
+- [ ] Every error message is ONE line on a 360px phone and on desktop, in every language; an automated test checks it.
+
+## 7. Authorization (who may see what)
+
+- [ ] Deny by default: every API needs login + role + "this data is his" check. A test fails CI when a new route is
+  open without being on a reviewed public list with a reason.
+- [ ] Database row-level security as a second wall: the app connects as a restricted role; every table has policies;
+  a test proves one member cannot read, change or create another member's rows.
+- [ ] Guess-proof IDs (UUID). Changing an ID in a request never opens another person's data (IDOR test).
+- [ ] Responses are whitelisted: only needed fields, never another person's phone / email / hash / internal ID.
+- [ ] A role x API permission matrix test that grows with every panel.
+- [ ] Staff never see private data that the spec reserves for the owner of that data; admin access to it only behind
+  an explicit switch with reason + 2FA + audit.
+
+## 8. Personal data and privacy (India DPDP Act 2023 / GDPR style)
+
+- [ ] Sensitive fields (phone, documents, private notes, keys) encrypted in the database; lookups by keyed hash.
+- [ ] Consent record (who, when, which version of Terms / Privacy), append-only. Changed terms = ask again.
+- [ ] Data download request and account delete in Settings. Delete = account closed at once, all devices logged out,
+  request to admin; data removed later after a restore window (for example soft delete + 30 days), then personal
+  data erased; records the law needs (invoices, agreements, audit log) stay.
+- [ ] One email = one account for ever: an email an account changed away from stays reserved for that account; only
+  an admin can free it. A deleted or locked account keeps its email and phone until the final delete.
+- [ ] Free-trial abuse: remember phone, normalised email and device as keyed hashes (no foreign key, survives account
+  deletion); a match = no automatic trial, flagged to admin.
+- [ ] Photos: strip GPS location. Private files: signed, expiring links. Uploads: type + size limits + virus scan.
+- [ ] Breach plan: emergency switch, rollback, tell users; notify within 72 hours where the law asks.
+
+## 9. Web security
+
+- [ ] Strict Content Security Policy with a fresh nonce per request + `strict-dynamic`; only the needed outside
+  scripts (captcha, Google). No inline script without the nonce; static files (offline page, service worker) get
+  their own fixed CSP. Note: a service worker's CSP also rules the worker's own fetches (give it `connect-src 'self'`).
+- [ ] Security headers: HSTS, frame-ancestors none, nosniff, Referrer-Policy, Permissions-Policy, COOP same-origin.
+- [ ] CORS only for your own website origins.
+- [ ] The server never fetches a URL a user typed (no SSRF). Incoming webhooks only with a verified signature.
+- [ ] Payments: signature check, idempotency, replay protection; the app only charges for its own services.
+
+## 10. Abuse and rate limits
+
+- [ ] Per-account / per-email limits are the real limits; per-IP limits are loose (thousands of mobile users share one
+  IP behind carrier NAT).
+- [ ] Daily limits for creating content and contacting people; no "download everything" anywhere; alert the admin on
+  bulk scraping or many failed logins from one place.
+- [ ] Rate-limit counters in Redis when there is more than one server.
+
+## 11. Errors, logs and audit
+
+- [ ] One central error handler: users see a plain message in their language + an error ID; never a stack trace, SQL
+  or file path.
+- [ ] Every request gets a request ID (returned as `X-Request-Id`), used in logs, audit and error reports.
+- [ ] Structured JSON logs (request ID, user ID, route, status, time), never personal data, keys or codes (scrub
+  emails, phones, tokens, 6-digit codes automatically). Kept about 30 days.
+- [ ] Audit log separate and append-only (database triggers): one writer function, personal keys refused, every
+  admin / staff change written automatically.
+- [ ] Error alerts (for example Sentry) on API and website, with personal data scrubbed before sending; only active
+  when its key is set.
+
+## 12. Reliability
+
+- [ ] Every write API takes an `Idempotency-Key` (a repeat gets the first answer back; a CI test lists the routes
+  that are exempt and why).
+- [ ] Every outside call has a timeout and at most one safe retry, only on temporary failures (network, 429, 5xx).
+- [ ] When an outside service is down, the rest of the app keeps working with a plain message.
+- [ ] Startup check: the server checks every required environment variable (missing, and wrong where the provider can
+  tell); a problem fails the deploy and the log names the setting, never its value.
+- [ ] Health endpoints (`/health`, `/health/ready` with version, database and provider state); provider keys
+  checked hourly with an admin alert.
+
+## 13. Database
+
+- [ ] Every migration runs on plain PostgreSQL AND on the managed database; managed-only roles inside an `IF EXISTS`
+  check. CI runs all database tests on both kinds on every PR.
+- [ ] Migrations run statement by statement: do not rely on temporary tables or one transaction across statements.
+- [ ] Indexes in the same migration as the query. Cursor pagination on every list (no offset). A query-count test
+  fails CI on N+1.
+- [ ] Connection pooling; heavy read-only queries marked for a read replica; a partition plan for big tables (logs,
+  notifications, audit, leads).
+- [ ] No data-changing migration on live without the owner's OK.
+
+## 14. Speed
+
+- [ ] Target: first load 1-2 seconds on 4G, every next screen under 0.5 seconds.
+- [ ] CI speed budget that blocks the merge: phone page test on slow 4G + slow CPU (FCP, LCP, TBT, CLS, total size,
+  own JS size) and an API p95 test.
+- [ ] Public pages cached at the CDN with tag-based clean-up; images WebP / AVIF from S3 storage + CDN; maps and heavy
+  parts loaded lazily.
+- [ ] Optimistic updates in dashboards (server confirms, rollback on error).
+- [ ] Search behind one SearchService (database full-text first; a search engine later = a new adapter).
+
+## 15. Screens and UI
+
+- [ ] Locked designs are copied exactly (colours, fonts, spacing, radius, shadows, texts). New screens use the same
+  tokens and components and are shown to the owner as screenshots first.
+- [ ] Screenshots at 390px, 360px and 1280px, light and dark, compared with the design after every screen.
+- [ ] All texts in language files; light and dark theme everywhere.
+- [ ] Every input built with the shared field component: on focus the whole rounded border takes the brand colour;
+  autofill keeps the theme colours.
+- [ ] Small necessary fixes are fine without asking (focus, loading state, clear errors, 44px tap areas); new
+  features or flows need the owner first.
+- [ ] No 404 for unfinished pages: the link is off or the page says "Coming soon". Favicon present.
+
+## 16. App (PWA) and live updates
+
+- [ ] Installable PWA (manifest, icons, install prompt). The service worker caches only files that never change and
+  the offline page; never private pages or API answers.
+- [ ] Updates arrive silently (never ask users to reinstall or clear cache); a minimum-version check and a switch to
+  block a bad version; zero-downtime deploy with one-click rollback.
+- [ ] Live sync: important events (logout everywhere, lock, role change, plan expiry) reach every open device at once
+  (SSE or WebSocket + Redis pub/sub); until then poll every 30 seconds and on focus.
+
+## 17. Testing
+
+- [ ] Everything real from day one: real OAuth app, real email service, real database and storage. No mock or fake
+  data in the product.
+- [ ] Unit tests, API tests against a real database (both kinds), browser tests (Playwright) for the 10-15 most
+  important flows at phone and desktop size on every PR; the full suite nightly.
+- [ ] After every deploy: a browser test on the staging link (phone + desktop): every flow of the phase, all API calls
+  right, no console error from our own code.
+- [ ] Flaky test: 1 automatic retry, then quarantine with a dated note; never quarantine a test that fails because the
+  product is broken.
+
+## 18. CI/CD and git
+
+- [ ] Fast checks on every push (lint + dead-code check, typecheck, unit tests, build) in parallel, under 8 minutes;
+  every job has a 15-minute timeout; docs-only changes skip tests.
+- [ ] Security scans in parallel: secret scanning (gitleaks), Semgrep, CodeQL, dependency audit; Dependabot weekly in
+  one grouped PR, LTS versions only.
+- [ ] One work branch at a time; merge to main only through a pull request when EVERY check is green (use a script
+  that waits for all checks, three green polls in a row); delete the branch after the merge. Branch protection on.
+- [ ] Deploy API first, then web; the web build waits for the new API version (with a maximum wait and a clear
+  failure). Check the live version on the health endpoint before saying "done".
+- [ ] Dead code check (knip) before every phase ends; remove unused code and packages.
+- [ ] No AI model names in commits, PRs or code.
+
+## 19. Secrets, accounts and email domain
+
+- [ ] Secrets only in the hosting environment settings; test and live keys separate; rotate keys every 90 days.
+- [ ] The owner turns on 2FA on every account (GitHub, Google, hosting, database, domain, email) with step-by-step
+  help.
+- [ ] Live email from your own domain (no-reply@...) with SPF, DKIM and DMARC. On hosts that block ports 587 / 465,
+  use the provider's port 2525.
+
+## 20. Backups and operations
+
+- [ ] Daily encrypted backups stored elsewhere, kept 30 days; a restore test every month.
+- [ ] A "Report a security problem" page; staff access removed the moment staff leave.
+- [ ] Load test at the end of every part; a bigger one before launch.
+- [ ] Launch: own server (for example a VPS with Docker), CDN / firewall in front, only needed ports, SSH key only,
+  automatic security updates, OWASP ZAP scan on staging.
+
+## 21. Done checklist (before telling the owner "done")
+
+- [ ] The new version is live on API and web (health endpoint shows it).
+- [ ] Browser test on the staging link passes (phone + desktop), no console errors.
+- [ ] No 404 anywhere; favicon present.
+- [ ] Screenshots (phone + desktop, light + dark) in the Testing PDF.
+- [ ] Merged only through the all-green merge script.
+- [ ] PROGRESS / OWNER-STATUS / CHANGES / DECISIONS / functionality guide updated.
+- [ ] Only then one message to the owner: link + 3-5 test steps.

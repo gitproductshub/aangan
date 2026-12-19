@@ -93,6 +93,7 @@ model User {
   consents        Consent[]
   requests        AccountRequest[]
   idempotencyKeys IdempotencyKey[]
+  retiredEmails   RetiredEmail[]
 
   @@index([role, status])
   @@map("users")
@@ -300,4 +301,17 @@ model IdempotencyKey {
   @@id([userId, key])
   @@index([userId, createdAt])
   @@map("idempotency_keys")
+}
+
+/// An email an account changed away from (owner rule 19 Dec): reserved for that account for ever; no new account and no
+/// other member may use it. Only Super Admin frees it (Part 2). Keyed hash only, never the plain email.
+model RetiredEmail {
+  /// Keyed hash ('retired-email') of the normalised email (Gmail dots / plus removed).
+  emailHash String   @id @map("email_hash")
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("retired_emails")
 }
