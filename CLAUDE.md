@@ -296,7 +296,7 @@ Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of 
 6. Merge (owner rule 17 Dec): ONLY with `tools/merge-when-green.sh <PR number>`. It waits until EVERY GitHub check
    (Semgrep, gitleaks and all others) is complete and green, on 3 polls in a row; any pending / failed / missing check =
    no merge. Never merge by hand or with a raw API call, also not for docs-only PRs (their scans still must be green).
-7. Owner guide (section 22): the phase's screens are in `docs/Aangan-Kaise-Chalta-Hai.pdf` (and new common rules in
+7. Owner guide (section 22): the phase's functionality is in `docs/Aangan-Kaise-Chalta-Hai.pdf` (words only, no screenshots) (and new common rules in
    `docs/SaaS-Common-Checklist.pdf`).
 8. Only after 1-7 pass: tell the owner "ho gaya" with the link + 3-5 steps and the Testing PDF.
 
@@ -353,11 +353,16 @@ budget (Phase 1.12). Everything else is added Part by Part.
 
 ## 22. Owner guide aur common checklist (owner rule, 19 Dec 2026; in EVERY phase's Done checklist)
 1. `docs/Aangan-Kaise-Chalta-Hai.md` + `.pdf` = ONE living guide for the owner (simple Roman Hinglish, no technical
-   words), panel by panel: every built screen, how it works, the rules a user meets, "Kaise check karein" steps, and a
-   screenshot. At the end of EVERY phase: add / change that phase's screens and flows, add their screenshots to
-   `e2e/guide/owner-guide.spec.ts`, run `pnpm --filter @aangan/e2e guide:shots`, rebuild the PDF with
+   words), panel by panel: every built feature, how it works, the rules a user meets and "Kaise check karein" steps.
+   At the end of EVERY phase: add / change that phase's functionality, rebuild the PDF with
    `python3 tools/md_pdf.py docs/Aangan-Kaise-Chalta-Hai.md docs/Aangan-Kaise-Chalta-Hai.pdf`, update the panel table
    and the date. Link it in OWNER-STATUS.md.
+   NO SCREENSHOTS in this guide (owner rule 20 Dec): only how the functionality works, in words. The pictures already in
+   it (up to 19 Dec) stay; never add a new one, and do not add new shots to `e2e/guide/owner-guide.spec.ts`. (The
+   Testing PDF keeps its screenshots, section 9 and 18.)
+3. Owner permission (owner rule 20 Dec): in the owner's documents and everything else, do only what he asked. Anything
+   extra that he did not ask for (pictures, new sections, new files, new kinds of content) only after his yes. In doubt,
+   ask him first in one line.
 2. `docs/SaaS-Common-Checklist.md` + `.pdf` = product-independent rules (security, login, validation, speed, testing,
    CI, owner workflow) for any future product, in English for Claude Code. Whenever a new common (not Aangan-only)
    rule or lesson appears, add it there and rebuild the PDF with `tools/md_pdf.py`.

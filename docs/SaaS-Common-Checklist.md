@@ -30,6 +30,8 @@ Aangan, it is added here too (CLAUDE.md section 22).
   the reason in DECISIONS.md. Ask only business decisions, in one or two lines, recommendation first.
 - [ ] Ask only when: a key / account is needed, a feature is not in the spec, or something deletes data, costs money
   or touches live data. Everything else: do it end to end without asking for "OK" in the middle.
+- [ ] Do only what the owner asked. Extra things he did not ask for (pictures in his documents, new sections, new
+  files) only after his yes; in doubt, ask first in one line.
 - [ ] Keys and passwords: never in chat, code or git. Give exact click-by-click steps and say where to paste them (the
   hosting "Environment Variables" page).
 - [ ] Work in small phases. Commit after every working step. If an error is not fixed in 2 tries: go back to the last
@@ -38,7 +40,7 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] Keep these files current: PROGRESS.md (weighted % per part; a feature is done only when tests pass AND the owner
   said OK), OWNER-STATUS.md (plain-language status page linked at the top of README), DECISIONS.md, CHANGES.md
   (dated log; owner rules win over the spec), one Testing PDF per phase, and one living functionality guide PDF
-  (every screen: what it is, how to use it, what to check).
+  (every feature: what it is, how it works, what to check; in words only, no screenshots unless the owner asks).
 - [ ] Start a new chat for every phase (and when the chat gets long), never in the middle of a phase; first make sure
   every file above is committed and merged.
 

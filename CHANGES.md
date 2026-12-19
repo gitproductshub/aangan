@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-20 | Owner rule (guide without pictures) | Owner guide Aangan-Kaise-Chalta-Hai: from now on no screenshots, only how the functionality works in words (old pictures stay). Nothing extra without the owner's permission; in doubt ask first. CLAUDE.md section 22 | docs
+
 2026-12-19 | Owner rules (staging) | API + web b4d2c52 Live (both new migrations applied before start); staging browser test 56 / 56 pass (phone 360 + desktop); Testing PDF testing/Testing-Guide-2026-12-19-owner-rules.pdf | PR #68 b4d2c52
 
 2026-12-19 | Owner rule (QA) | Owner tested everything up to 1.12 himself and said OK; Sentry on hold. PROGRESS Part 1 27 / 35, overall 6.2% | docs
