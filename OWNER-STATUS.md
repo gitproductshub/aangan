@@ -4,7 +4,7 @@
 
 `█░░░░░░░░░░░░░░░░░░░` 6.4%
 
-Aakhri update: 19 December 2026
+Aakhri update: 20 December 2026
 
 ## 12 Parts
 
@@ -24,7 +24,7 @@ Aakhri update: 19 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-19 Dec: Part 1 (Base) poora, aapne aaj tak ka saara kaam khud test karke OK kiya. Aapke kehne par: email ka code phone par ek line me (neeche wali "double tap" line hati), email badalne ke baad purana email hamesha usi account ke naam (us se naya account nahi banta), aapke test link ke delete / lock wale test accounts saaf (wahi email phir test kar sakte ho), aur 2 nayi PDF: "Aangan kaise chalta hai" (poori guide) aur "Common checklist" (har naye product ke liye). Sentry bhi aapne chalu kar diya: ab server ya website me koi nayi galti aaye to aapke Gmail par mail aayega. Agla kaam: Part 2 Super Admin (shuru ka).
+19 Dec: Part 1 (Base) poora, aapne aaj tak ka saara kaam khud test karke OK kiya. Aapke kehne par: email ka code phone par ek line me (neeche wali "double tap" line hati), email badalne ke baad purana email hamesha usi account ke naam (us se naya account nahi banta), aapke test link ke delete / lock wale test accounts saaf (wahi email phir test kar sakte ho), aur 2 nayi PDF: "Aangan kaise chalta hai" (poori guide) aur "Common checklist" (har naye product ke liye). Sentry bhi aapne chalu kar diya: ab server ya website me koi nayi galti aaye to aapke Gmail par mail aayega. 20 Dec: aapne yeh sab bhi test karke OK kiya, aaj tak ka poora kaam OK. Agla kaam: Part 2 Super Admin (shuru ka).
 
 ## Kya ban chuka hai
 - ✅ 19 Dec: email ka code phone par ek line me; purana email reserved (email badalne ke baad us se naya account nahi, Super Admin free karega); test accounts saaf. Test: https://aangan-snowy.vercel.app/app/settings
@@ -70,8 +70,9 @@ Aakhri update: 19 December 2026
 3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
-2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
+Abhi kuch nahi. Neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20 Dec), jab aap chahein tab.
+1. (Pending) Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
+2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
 3. Sentry ho gaya (19 Dec). Kabhi Sentry ka galti wala mail aaye to mujhe bas "Sentry ka mail aaya" likho, baaki main dekh lunga.
