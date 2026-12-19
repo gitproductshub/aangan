@@ -43,7 +43,7 @@ describe('RegisterScreen', () => {
     opts: {
       prefill?: string | null;
       register?: () => Response;
-      check?: { emailTaken: boolean; phoneTaken: boolean };
+      check?: { emailTaken: boolean; emailReserved?: boolean; phoneTaken: boolean };
       checkDelay?: number;
     } = {},
   ) =>
@@ -224,6 +224,18 @@ describe('RegisterScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue to dashboard' }));
     expect(calls.some((c) => c.url.endsWith('/auth/register'))).toBe(false);
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('early check: an email another account changed away from is reserved: "use another", no Log in link (owner rule 19 Dec)', async () => {
+    server({ prefill: 'meena@gmail.com', check: { emailTaken: false, emailReserved: true, phoneTaken: false } });
+    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    await step1('Builder');
+    await screen.findByText('Email verified');
+    fillDetails();
+    expect((await screen.findByRole('alert')).textContent).toBe('Email used before. Use another.');
+    expect(screen.queryByRole('link', { name: 'Go to Log in' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to dashboard' }));
+    expect(calls.some((c) => c.url.endsWith('/auth/register'))).toBe(false);
   });
 
   it('a card left half-filled is cleared after 2 minutes without a tap or key (owner 16 Dec)', async () => {

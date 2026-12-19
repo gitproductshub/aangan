@@ -144,6 +144,7 @@ export const hi: Messages = {
     // Not in the locked file (V5-28 short one-line messages, owner rule 16 Dec).
     detNeed: 'सब भरें, ईमेल वेरिफ़ाई करें।',
     emailTaken: 'इस ईमेल का खाता है। लॉग इन करें।',
+    emailReserved: 'ईमेल पहले इस्तेमाल हुआ। दूसरा डालें।',
     phoneTaken: 'इस नंबर का खाता है। लॉग इन करें।',
     goLogin: 'लॉग इन पर जाएँ',
     notVerified: 'ईमेल फिर से वेरिफ़ाई करें।',

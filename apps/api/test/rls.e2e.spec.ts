@@ -64,6 +64,23 @@ describe('database row-level security', () => {
     ).rejects.toThrow();
   });
 
+  it('reserved old emails: a member sees and adds only rows of their own account (owner rule 19 Dec)', async () => {
+    const mine = `h-${randomUUID()}`;
+    const theirs = `h-${randomUUID()}`;
+    await database.run(system, (db) =>
+      db.retiredEmail.createMany({ data: [{ emailHash: mine, userId: alice.id }, { emailHash: theirs, userId: bob.id }] }),
+    );
+    const seen = await database.run(member(alice), (db) =>
+      db.retiredEmail.findMany({ where: { emailHash: { in: [mine, theirs] } }, select: { emailHash: true } }),
+    );
+    expect(seen).toEqual([{ emailHash: mine }]);
+    await expect(
+      database.run(member(alice), (db) => db.retiredEmail.createMany({ data: [{ emailHash: `h-${randomUUID()}`, userId: bob.id }] })),
+    ).rejects.toThrow();
+    const freed = await database.run(member(alice), (db) => db.retiredEmail.deleteMany({ where: { emailHash: theirs } }));
+    expect(freed.count).toBe(0);
+  });
+
   it('with no actor nothing is visible', async () => {
     const rows = await database.run({ kind: 'member', userId: randomUUID(), role: 'CUSTOMER' }, (db) =>
       db.user.findMany({ where: { id: { in: [alice.id, bob.id] } } }),

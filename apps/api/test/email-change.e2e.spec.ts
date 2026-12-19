@@ -49,10 +49,9 @@ describe('Email change (e2e)', () => {
     return res.body.proof as string;
   };
 
-  const signUp = async () => {
-    const address = `old-${randomUUID()}@example.com`;
+  const register = async (address: string) => {
     const phone = `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
-    const res = await http()
+    return http()
       .post('/api/v1/auth/register')
       .set('User-Agent', UA)
       .send({
@@ -65,8 +64,13 @@ describe('Email change (e2e)', () => {
         city: 'Junagadh',
         email: address,
         emailProof: await registerProof(address),
-      })
-      .expect(201);
+      });
+  };
+
+  const signUp = async () => {
+    const address = `old-${randomUUID()}@example.com`;
+    const res = await register(address);
+    expect(res.status).toBe(201);
     const raw = res.headers['set-cookie'] as unknown as string[];
     return { address, cookie: raw.map((c) => c.split(';')[0]).join('; '), id: res.body.id as string };
   };
@@ -79,6 +83,13 @@ describe('Email change (e2e)', () => {
     await post(m.cookie, 'send-old', { locale: 'en' }).expect(200);
     const res = await post(m.cookie, 'verify-old', { code: codeFor(m.address) }).expect(200);
     return res.body.oldProof as string;
+  };
+
+  /** Both steps for this member: the email becomes `next` (or the 409 answer comes back). */
+  const changeTo = async (m: { cookie: string; address: string }, next: string, status = 200) => {
+    const proof = await oldProof(m);
+    await post(m.cookie, 'send-new', { email: next, oldProof: proof, locale: 'en' }).expect(200);
+    return post(m.cookie, 'confirm', { email: next, oldProof: proof, code: codeFor(next) }).expect(status);
   };
 
   beforeAll(async () => {
@@ -219,5 +230,38 @@ describe('Email change (e2e)', () => {
     const proofA = await oldProof(a);
     const res = await post(b.cookie, 'send-new', { email: `n-${randomUUID()}@example.com`, oldProof: proofA }).expect(400);
     expect(res.body.code).toBe('EMAIL_CHANGE_RESTART');
+  });
+
+  it('the old email stays reserved for the account: no new account, no other member; the account may take it back (owner rule 19 Dec)', async () => {
+    const m = await signUp();
+    const first = m.address;
+    const next = `next-${randomUUID()}@example.com`;
+    await changeTo(m, next);
+
+    // A new account with the old email: refused, told only after the email's code was right (no enumeration).
+    const again = await register(first.toUpperCase());
+    expect(again.status).toBe(409);
+    expect(again.body.code).toBe('EMAIL_RESERVED');
+    // The early check (while the form is filled) says so too, after the email is proven.
+    const early = await http().post('/api/v1/auth/register/check').send({ email: first, emailProof: await registerProof(first) }).expect(200);
+    expect(early.body).toEqual({ emailTaken: false, emailReserved: true, phoneTaken: false });
+    // Another member cannot change to it either.
+    const b = await signUp();
+    expect((await changeTo(b, first, 409)).body.code).toBe('EMAIL_TAKEN');
+    // Only a keyed hash is stored, never the plain email.
+    const rows = await admin.query(`SELECT email_hash FROM retired_emails WHERE user_id = $1`, [m.id]);
+    expect(rows.rowCount).toBe(1);
+    expect(JSON.stringify(rows.rows)).not.toContain(first.split('@')[0]);
+
+    // The same account takes its old email back: allowed; now the other one is reserved for it.
+    // (The other member's try sent a code to it moments ago: move that back past the 30-second gap between codes.)
+    await admin.query(`UPDATE otp_challenges SET created_at = now() - interval '1 minute' WHERE target_hash = $1`, [
+      keyedHash(config.hashSecret, 'otp-target-email', normalizeEmail(first)),
+    ]);
+    await changeTo({ cookie: m.cookie, address: next }, first);
+    const profile = await http().get('/api/v1/account/profile').set('Cookie', m.cookie).expect(200);
+    expect(profile.body.email).toBe(first);
+    expect((await register(next)).body.code).toBe('EMAIL_RESERVED');
+    expect((await admin.query(`SELECT 1 FROM retired_emails WHERE user_id = $1`, [m.id])).rowCount).toBe(1);
   });
 });

@@ -26,6 +26,8 @@ export type AuthErrorCode =
   | 'EMAIL_NOT_VERIFIED'
   /** Registration: an account already uses this email (Gmail dots / plus count as the same). */
   | 'EMAIL_TAKEN'
+  /** Registration: an account changed away from this email; it stays reserved for that account (owner rule 19 Dec). */
+  | 'EMAIL_RESERVED'
   /** Registration: an account already uses this +91 number (one number = one account, V5-20). */
   | 'PHONE_TAKEN'
   /** Registration: Terms / Privacy changed while the page was open; agree to the new version. */

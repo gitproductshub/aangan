@@ -12,6 +12,7 @@ import { AuthError } from './auth.errors.js';
 import { AuthService, type DeviceInfo, LOGIN_USER, type LoginResult, type TwoFactorPending } from './auth.service.js';
 import { DemoSettingService } from './demo-setting.service.js';
 import { type RegistrationTicket, ticketMatches } from './registration-ticket.js';
+import { retiredEmailHash, retiredEmailOwner } from './retired-email.js';
 
 export interface RegisterInput {
   role: Exclude<AccountRole, 'SUPER_ADMIN' | 'STAFF'>;
@@ -61,6 +62,7 @@ export class RegistrationService {
    */
   async check(input: Pick<RegisterInput, 'email' | 'emailProof' | 'ticket'> & { phone?: string }): Promise<{
     emailTaken: boolean;
+    emailReserved: boolean;
     phoneTaken: boolean;
   }> {
     const proof = { proof: input.emailProof ?? '', email: input.email, purpose: 'REGISTER' as const };
@@ -70,6 +72,8 @@ export class RegistrationService {
     const phoneHash = input.phone ? keyedHash(this.config.hashSecret, 'phone', `+91${input.phone}`) : null;
     return this.database.run(SYSTEM, async (db) => ({
       emailTaken: (await db.user.findUnique({ where: { emailNormalized }, select: { id: true } })) !== null,
+      // Reserved by the account that changed away from it (owner rule 19 Dec).
+      emailReserved: (await retiredEmailOwner(db, retiredEmailHash(this.config.hashSecret, emailNormalized))) !== null,
       phoneTaken: phoneHash !== null && (await db.user.findUnique({ where: { phoneHash }, select: { id: true } })) !== null,
     }));
   }
@@ -83,6 +87,7 @@ export class RegistrationService {
     const emailNormalized = normalizeEmail(email);
     const phone = `+91${input.phone}`;
     const phoneHash = keyedHash(this.config.hashSecret, 'phone', phone);
+    const retiredHash = retiredEmailHash(this.config.hashSecret, emailNormalized);
     // 1. The email must be proven: a ticket from login (code / Google), else a fresh "register" code proof. Asked
     //    first, so nobody can test which emails / numbers have an account without owning the email (V5-24).
     const fromTicket = ticketMatches(input.ticket, input.email);
@@ -92,7 +97,7 @@ export class RegistrationService {
     }
     // 2. Email or number already used: said before the one-time proof is used, so the person can fix the phone and
     //    send again without a new code (checked again under a lock in step 3).
-    await this.database.run(SYSTEM, (db) => assertFree(db, emailNormalized, phoneHash));
+    await this.database.run(SYSTEM, (db) => assertFree(db, emailNormalized, phoneHash, retiredHash));
     if (!fromTicket && !(await this.otp.useProof(proof))) throw new AuthError('EMAIL_NOT_VERIFIED', HttpStatus.BAD_REQUEST);
 
     const emailHash = keyedHash(this.config.hashSecret, 'demo-email', emailNormalized);
@@ -108,7 +113,7 @@ export class RegistrationService {
       // Two registrations with the same email or phone run one after the other, so the checks below cannot be raced.
       await lock(db, `register-email:${emailNormalized}`);
       await lock(db, `register-phone:${phoneHash}`);
-      await assertFree(db, emailNormalized, phoneHash);
+      await assertFree(db, emailNormalized, phoneHash, retiredHash);
 
       // Google id from the login ticket: linked only if no account has it yet (else that account logs in with Google).
       const googleSubjectHash = fromTicket ? input.ticket?.googleSubjectHash : undefined;
@@ -184,10 +189,13 @@ export class RegistrationService {
   }
 }
 
-async function assertFree(db: Db, emailNormalized: string, phoneHash: string): Promise<void> {
+async function assertFree(db: Db, emailNormalized: string, phoneHash: string, retiredHash: string): Promise<void> {
   if (await db.user.findUnique({ where: { emailNormalized }, select: { id: true } })) {
     throw new AuthError('EMAIL_TAKEN', HttpStatus.CONFLICT);
   }
+  // An email some account changed away from stays reserved for it (owner rule 19 Dec). Told only after the email was
+  // proven (step 1 above), so it leaks nothing.
+  if (await retiredEmailOwner(db, retiredHash)) throw new AuthError('EMAIL_RESERVED', HttpStatus.CONFLICT);
   if (await db.user.findUnique({ where: { phoneHash }, select: { id: true } })) {
     throw new AuthError('PHONE_TAKEN', HttpStatus.CONFLICT);
   }

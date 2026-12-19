@@ -4,6 +4,7 @@ import { POLICY_VERSION } from '@aangan/validation';
 import { AuthError } from '../auth/auth.errors.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { lockUrl } from '../auth/lock-link.js';
+import { retiredEmailHash, retiredEmailOwner } from '../auth/retired-email.js';
 import { decryptText, encryptText, keyedHash } from '../common/crypto.js';
 import { cleanEmail, isDisposableEmail, normalizeEmail } from '../common/email.js';
 import type { Locale } from '../common/locale.js';
@@ -255,10 +256,16 @@ export class AccountService {
     const email = cleanEmail(input.email);
     const emailNormalized = normalizeEmail(email);
     // The new email is proven to be this member's now, so saying "already used" leaks nothing.
-    const taken = await this.database.run({ kind: 'system', reason: 'email change' }, (db) =>
-      db.user.findUnique({ where: { emailNormalized }, select: { id: true } }),
-    );
-    if (taken && taken.id !== member.userId) throw new AuthError('EMAIL_TAKEN', HttpStatus.CONFLICT);
+    // Old emails stay reserved for the account that changed away from them (owner rule 19 Dec): another member's old
+    // email counts as taken; this member's own old email may be taken back.
+    const newRetiredHash = retiredEmailHash(this.config.hashSecret, emailNormalized);
+    const { taken, reservedBy } = await this.database.run({ kind: 'system', reason: 'email change' }, async (db) => ({
+      taken: await db.user.findUnique({ where: { emailNormalized }, select: { id: true } }),
+      reservedBy: await retiredEmailOwner(db, newRetiredHash),
+    }));
+    if ((taken && taken.id !== member.userId) || (reservedBy && reservedBy !== member.userId)) {
+      throw new AuthError('EMAIL_TAKEN', HttpStatus.CONFLICT);
+    }
     const oldUsed = await this.otp.useProof({ proof: input.oldProof, email: current, purpose: 'EMAIL_CHANGE_OLD' });
     const newUsed = await this.otp.useProof({ proof: newProof, email, purpose: 'EMAIL_CHANGE_NEW' });
     if (!oldUsed || !newUsed) throw new AuthError('EMAIL_CHANGE_RESTART', HttpStatus.BAD_REQUEST);
@@ -269,6 +276,12 @@ export class AccountService {
           // The Google link is cleared: Google login now works only with a Google account of the NEW email (linked on its
           // first Google login), so the old address cannot log in any more.
           data: { email, emailNormalized, emailVerifiedAt: new Date(), googleSubjectHash: null },
+        });
+        // The old email is now reserved for this account; taking an own old email back frees its reservation.
+        await db.retiredEmail.deleteMany({ where: { emailHash: newRetiredHash, userId: member.userId } });
+        await db.retiredEmail.createMany({
+          data: [{ emailHash: retiredEmailHash(this.config.hashSecret, normalizeEmail(current)), userId: member.userId }],
+          skipDuplicates: true,
         });
         // The old address is kept encrypted (never plain) so Super Admin can put it back after a lock.
         await this.audit(db, member, 'account.email_change', 'user', member.userId, {

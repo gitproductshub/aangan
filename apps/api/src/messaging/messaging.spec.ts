@@ -30,8 +30,10 @@ describe('OTP email', () => {
     expect(login.html).not.toContain('do NOT use');
     // The test mail reader and people find the code after "code is:".
     for (const m of [login, register, remove]) expect(m.text).toMatch(/code is: 123456/);
-    // The code is alone in a box that selects whole with one double tap.
+    // The code is alone in a box, on one line on every phone (owner 19 Dec), with no "double tap" hint.
     expect(login.html).toContain('user-select:all');
+    expect(login.html).toContain('white-space:nowrap');
+    for (const m of [login, register, remove]) expect(m.html).not.toMatch(/double tap|दो बार|બે વાર/i);
     expect(newDeviceEmail('a@b.co', 'PHONE', 'Chrome on Android', 'https://x.test/lock?t=1').html).toContain('#E65100');
   });
   it('email change: own codes for the old and the new email, and a lock alert in 3 languages (escaped)', () => {

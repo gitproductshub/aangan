@@ -136,6 +136,8 @@ class RegisterCheckBody {
 
 class RegisterCheckResponse {
   emailTaken!: boolean;
+  /** An account changed away from this email; it stays reserved for that account (owner rule 19 Dec). */
+  emailReserved!: boolean;
   phoneTaken!: boolean;
 }
 

@@ -265,14 +265,14 @@ describe('Registration (e2e)', () => {
     const fresh = email();
     const proof = await proofFor(fresh);
     const taken = await http().post('/api/v1/auth/register/check').send({ email: fresh, emailProof: proof, phone: firstPhone }).expect(200);
-    expect(taken.body).toEqual({ emailTaken: false, phoneTaken: true });
+    expect(taken.body).toEqual({ emailTaken: false, emailReserved: false, phoneTaken: true });
     const free = await http().post('/api/v1/auth/register/check').send({ email: fresh, emailProof: proof }).expect(200);
-    expect(free.body).toEqual({ emailTaken: false, phoneTaken: false });
+    expect(free.body).toEqual({ emailTaken: false, emailReserved: false, phoneTaken: false });
     // The proof still works for the registration itself.
     await register(body({ email: fresh, emailProof: proof })).expect(201);
     const again = await proofFor(first);
     const emailTaken = await http().post('/api/v1/auth/register/check').send({ email: first, emailProof: again }).expect(200);
-    expect(emailTaken.body).toEqual({ emailTaken: true, phoneTaken: false });
+    expect(emailTaken.body).toEqual({ emailTaken: true, emailReserved: false, phoneTaken: false });
   });
 
   it('website answers (owner 16 Dec): a normal refusal comes as 200 + refused, so no red console line; others keep 4xx', async () => {
