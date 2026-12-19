@@ -360,10 +360,9 @@ budget (Phase 1.12). Everything else is added Part by Part.
    NO SCREENSHOTS in this guide (owner rule 20 Dec): only how the functionality works, in words. The pictures already in
    it (up to 19 Dec) stay; never add a new one, and do not add new shots to `e2e/guide/owner-guide.spec.ts`. (The
    Testing PDF keeps its screenshots, section 9 and 18.)
-3. Owner permission (owner rule 20 Dec): in the owner's documents and everything else, do only what he asked. Anything
-   extra that he did not ask for (pictures, new sections, new files, new kinds of content) only after his yes. In doubt,
-   ask him first in one line.
 2. `docs/SaaS-Common-Checklist.md` + `.pdf` = product-independent rules (security, login, validation, speed, testing,
    CI, owner workflow) for any future product, in English for Claude Code. Whenever a new common (not Aangan-only)
    rule or lesson appears, add it there and rebuild the PDF with `tools/md_pdf.py`.
-
+3. Owner permission (owner rule 20 Dec): in the owner's documents and everything else, do only what he asked. Anything
+   extra that he did not ask for (pictures, new sections, new files, new kinds of content) only after his yes. In doubt,
+   ask him first in one line.
