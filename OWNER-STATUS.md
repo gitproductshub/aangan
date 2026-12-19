@@ -1,16 +1,16 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 5.5% complete**
+**Overall: 6.2% complete**
 
-`█░░░░░░░░░░░░░░░░░░░` 5.5%
+`█░░░░░░░░░░░░░░░░░░░` 6.2%
 
-Aakhri update: 18 December 2026
+Aakhri update: 19 December 2026
 
 ## 12 Parts
 
 | # | Part | % | Status |
 |---|------|---|--------|
-| 1 | Base: login, design, bhasha | 69% | 🔄 chal raha |
+| 1 | Base: login, design, bhasha | 77% | ✅ ho gaya (bachi lines aage ke Parts / Sentry ke saath) |
 | 2 | Super Admin (shuru ka) | 0% | ⏳ baaki |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
@@ -24,10 +24,11 @@ Aakhri update: 18 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-18 Dec: Phase 1.12 suraksha pass Live hai: har page par sakht CSP (bahar ka koi script nahi chal sakta), har request ka ID, audit log ka base (Super Admin / staff ka har badlav likha jaata hai), Sentry (error aate hi aapko email, aapki key ke baad), "ek kaam do baar nahi" (double tap / network girne par), aur Live sync: ek device se "sab device se logout" karo to doosre khule device par turant login screen. Aapka test baaki. Agla kaam: Phase 2 Super Admin (shuru ka).
-Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device lock, 2FA) khud test karke OK kiya. Uske baad Live (aapka test baaki): Email badalna, alag rang ke email, Install patti, Phase 1.12.
+19 Dec: Part 1 (Base) poora, aapne aaj tak ka saara kaam khud test karke OK kiya. Aapke kehne par: email ka code phone par ek line me (neeche wali "double tap" line hati), email badalne ke baad purana email hamesha usi account ke naam (us se naya account nahi banta), aapke test link ke delete / lock wale test accounts saaf (wahi email phir test kar sakte ho), aur 2 nayi PDF: "Aangan kaise chalta hai" (poori guide) aur "Common checklist" (har naye product ke liye). Sentry hold par. Agla kaam: Part 2 Super Admin (shuru ka).
 
 ## Kya ban chuka hai
+- ✅ 19 Dec: email ka code phone par ek line me; purana email reserved (email badalne ke baad us se naya account nahi, Super Admin free karega); test accounts saaf. Test: https://aangan-snowy.vercel.app/app/settings
+- ✅ 19 Dec: "Aangan kaise chalta hai" guide (har screen: kya hai, kaise chalaayein, kaise check karein) aur "Common checklist" (naye SaaS product ke liye). Files: docs/Aangan-Kaise-Chalta-Hai.pdf, docs/SaaS-Common-Checklist.pdf
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
 - ✅ Database (Supabase) + har member ka data sirf usi ko dikhe, iska suraksha niyam.
 - ✅ Design system: rang, font, button, card, form wagairah; 3 bhasha (English, Hindi, Gujarati); Light / Dark; text chhota-bada. Test: https://aangan-snowy.vercel.app/design
@@ -64,18 +65,18 @@ Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device
 - ✅ 18 Dec: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Part 2: Super Admin (shuru ka): members ki list, approval, demo settings, audit log ki screen
+1. Part 2: Super Admin (shuru ka): members ki list, approval, demo settings, purana email free karna, audit log ki screen
 2. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
 3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-1. Sentry account (free) banao, taaki koi error aate hi aapko email aaye (steps neeche "Sentry steps" me). Do "DSN" milenge: ek Render me `SENTRY_DSN`, ek Vercel me `NEXT_PUBLIC_SENTRY_DSN`.
-2. Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
-3. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
+1. Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
+2. GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
+3. Sentry: aapne hold par rakha hai (19 Dec). Jab chalu karna ho, neeche ke steps; tab tak errors server ke log me (Error ID ke saath).
 
-### Sentry steps (10 minute)
+### Sentry steps (10 minute, jab aap chahein)
 1. https://sentry.io par "Get Started" > Google se sign up (Free / Developer plan). Phir User Settings > Security me 2FA ON karo.
 2. "Create Project": platform **Node.js** chuno, alert "Alert me on every new issue", naam `aangan-api` > Create Project. Jo **DSN** dikhe (https://...@...sentry.io/...) use copy karo.
 3. Render > `aangan-api-staging` > Environment > "Add Environment Variable": Key `SENTRY_DSN`, Value = woh DSN > Save Changes.
@@ -92,6 +93,9 @@ Aapne 17 Dec tak ka saara kaam (login, registration, dashboard, Settings, device
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Poori guide (har phase ke baad update): docs/Aangan-Kaise-Chalta-Hai.pdf
+- Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
+- 19 Dec Aapke niyam (email code, purana email reserved, guide): testing/Testing-Guide-2026-12-19-owner-rules.pdf
 - Phase 1.12 Suraksha pass + Live sync: testing/Testing-Guide-2026-12-18-phase-1.12-security-live-sync.pdf
 - Phase 1.11e Email badalna: testing/Testing-Guide-2026-12-18-phase-1.11e-email-change.pdf
 - Phase 1.11c Email, Home card, Install patti: testing/Testing-Guide-2026-12-18-phase-1.11c-email-home-install.pdf

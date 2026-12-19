@@ -63,6 +63,10 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   - Normal refusals (no account, wrong code, wait) never print a red console line: the website's `api()` asks for soft
     answers (200 + `refused: true`).
   - Never tell whether an email / phone has an account before that email is verified (no enumeration).
+  - One email = one account for ever (owner rule 19 Dec): after an email change the old email stays reserved for that
+    account (no new account, no other member; the same account may take it back); only Super Admin frees it. A deleted
+    or locked account keeps its email / phone until the final delete; after it they may make a new account, never a
+    second free demo.
   - OTP had (owner rule 17 Dec, wins over V5-20): per address per hour email 10, SMS 5; only codes never typed in
     correctly count (a code used for a working login does not).
   - Back / Cancel in the middle of a login step (two-step check) asks first ("Stop logging in?", No = stay) with
@@ -95,6 +99,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Payments (V5 points 17-18): one Payment Service with adapters UPI (QR), Razorpay, Cashfree; switch from Super Admin.
   UPI mode: member enters UTR -> plan 24-hour provisional -> Super Admin "Payment mila" makes it permanent.
 - OTP / messages (V5 point 20): one Messaging Service with adapters; Email OTP now over SMTP (V5 point 25).
+  Code emails (owner rule 19 Dec): the code on ONE line on every phone (one unbroken number, also in the subject); no
+  "double tap" hint (email apps allow no copy button).
   Email provider (owner rule 15 Dec, CHANGES.md): staging = Brevo SMTP on port 2525 (not Gmail; Render free blocks
   587 / 465); live (Hostinger) = own domain (no-reply@...) with SPF / DKIM / DMARC (steps in Part 12). Super Admin >
   Settings > Login aur OTP > "Email provider" switch, like Captcha / Payment, with 2FA confirm + change log.
@@ -148,8 +154,8 @@ Each panel is built in small phases (a few screens at a time), never all at once
 4. If an error is not fixed in 2 tries: stop, go back to the last working commit, make the task smaller,
    and tell the owner in one line.
 5. Deploy to the free test link (Vercel/Render) and run the Done ki checklist (section 18).
-6. End of phase: self-check against the PDF + DECISIONS.md, update PROGRESS.md (section 8) and OWNER-STATUS.md
-   (section 17), make the Testing PDF
+6. End of phase: self-check against the PDF + DECISIONS.md, update PROGRESS.md (section 8), OWNER-STATUS.md
+   (section 17) and the owner guide (section 22), make the Testing PDF
    (section 9), log in CHANGES.md, merge to main (section 12), then send the owner only the link + 3-5 test steps.
 
 ## 8. PROGRESS.md (V5 point 15)
@@ -290,7 +296,9 @@ Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of 
 6. Merge (owner rule 17 Dec): ONLY with `tools/merge-when-green.sh <PR number>`. It waits until EVERY GitHub check
    (Semgrep, gitleaks and all others) is complete and green, on 3 polls in a row; any pending / failed / missing check =
    no merge. Never merge by hand or with a raw API call, also not for docs-only PRs (their scans still must be green).
-7. Only after 1-6 pass: tell the owner "ho gaya" with the link + 3-5 steps and the Testing PDF.
+7. Owner guide (section 22): the phase's screens are in `docs/Aangan-Kaise-Chalta-Hai.pdf` (and new common rules in
+   `docs/SaaS-Common-Checklist.pdf`).
+8. Only after 1-7 pass: tell the owner "ho gaya" with the link + 3-5 steps and the Testing PDF.
 
 ## 19. Poora kaam khud, owner ko ek hi message (owner rule, 16 Dec 2026; wins over older lines above)
 - Never ask the owner for permission or "OK" in the middle. Do every job end to end yourself: code -> wait for green CI
@@ -342,4 +350,15 @@ Big security changes are listed to the owner first; small fixes are done directl
    Scale Plan, each before the move.
 Part 1 does now: this rule + SCALE-PLAN.md + timeouts / retry on outside calls + idempotency on write APIs + the CI speed
 budget (Phase 1.12). Everything else is added Part by Part.
+
+## 22. Owner guide aur common checklist (owner rule, 19 Dec 2026; in EVERY phase's Done checklist)
+1. `docs/Aangan-Kaise-Chalta-Hai.md` + `.pdf` = ONE living guide for the owner (simple Roman Hinglish, no technical
+   words), panel by panel: every built screen, how it works, the rules a user meets, "Kaise check karein" steps, and a
+   screenshot. At the end of EVERY phase: add / change that phase's screens and flows, add their screenshots to
+   `e2e/guide/owner-guide.spec.ts`, run `pnpm --filter @aangan/e2e guide:shots`, rebuild the PDF with
+   `python3 tools/md_pdf.py docs/Aangan-Kaise-Chalta-Hai.md docs/Aangan-Kaise-Chalta-Hai.pdf`, update the panel table
+   and the date. Link it in OWNER-STATUS.md.
+2. `docs/SaaS-Common-Checklist.md` + `.pdf` = product-independent rules (security, login, validation, speed, testing,
+   CI, owner workflow) for any future product, in English for Claude Code. Whenever a new common (not Aangan-only)
+   rule or lesson appears, add it there and rebuild the PDF with `tools/md_pdf.py`.
 

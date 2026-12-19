@@ -1,0 +1,231 @@
+# Aangan kaise chalta hai (Owner ki guide)
+
+Aakhri update: 19 December 2026 (Part 1 Base poora). Har phase ke baad yeh guide aage badhti hai.
+
+## Yeh guide kya hai
+
+- Isme likha hai ki Aangan me ab tak kya ban chuka hai, har screen kaise chalti hai, aur aap khud kaise check kar sakte
+  ho. Koi technical shabd nahi.
+- Testing PDF har phase ki alag hoti hai (us phase me kya bana). Yeh guide poore product ki ek kitaab hai: har phase ke
+  baad isme naye panel / screen judte jaate hain.
+- Test link: **https://aangan-snowy.vercel.app/login** (pehli baar server jaagne me 1 minute lag sakta hai).
+- Har screen ke neeche "Kaise check karein" hai. Jo likha hai waisa na ho, to screenshot ke saath batao.
+
+## Abhi kya ban chuka hai (panel ke hisaab se)
+
+| Panel / hissa | Haal |
+|---|---|
+| Login, registration, har role ka dashboard, Settings, suraksha, app (Part 1 Base) | ✅ Ban gaya, aapne test kiya |
+| Super Admin (members, approval, settings screens) | ⏳ Baaki (agla: Part 2) |
+| Customer panel | ⏳ Baaki (Part 3) |
+| Public website (property list, search) | ⏳ Baaki (Part 4) |
+| Broker panel | ⏳ Baaki (Part 5) |
+| Builder panel | ⏳ Baaki (Part 6) |
+| Developer panel | ⏳ Baaki (Part 7) |
+| Vendor panel | ⏳ Baaki (Part 8) |
+| Support / Staff panel | ⏳ Baaki (Part 9) |
+| Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
+| Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
+| Launch (apna server, backup, domain) | ⏳ Baaki (Part 12) |
+
+---
+
+## 1. Login
+
+Aangan me password nahi hai. Login sirf do tareeke se: **email par aaya 6 ank ka code**, ya **Google**.
+
+![Login screen (phone)](owner-guide/img/01-login.jpg)
+
+**Kaise chalta hai:**
+1. Email daalo.
+2. Neeche "Verify you are human" (Cloudflare) me tick hota hai; jab tak "Success" na ho, "Send OTP" aur "Continue with
+   Google" band rehte hain (robot se bachaav).
+3. "Send OTP" dabao. Email par 6 ank ka code aata hai.
+4. Code daalo: 6 ank poore hote hi apne aap aage badhta hai, aur aapka panel khul jaata hai.
+
+![Code daalne ki screen](owner-guide/img/02-login-code.jpg)
+
+![Email jo aata hai: code ek hi line me, bade dabbe me](owner-guide/img/03-email-code.jpg)
+
+**Niyam:**
+- Code 5 minute chalta hai. Dobara code 30 second baad hi maang sakte ho.
+- Ek email par ek ghante me 10 code (sirf woh gine jaate hain jo kabhi sahi nahi daale gaye).
+- 5 baar galat code = 15 minute ruko.
+- "Remember me" tick = 7 din tak logged in (har use par phir 7 din). Tick nahi = browser band hote hi logout.
+- Super Admin aur staff: 30 minute kuch na karo to apne aap logout, aur hamesha 2-step check (authenticator app ka code).
+- Account na ho to: "Pehle account banao" aur seedha registration (email pehle se verified).
+- Kisi email ka account hai ya nahi, yeh code sahi daalne se pehle kabhi nahi bataya jaata (suraksha).
+- Login ke beech me Back / Cancel dabao to pehle poochta hai "Stop logging in?".
+- Adha bhara form 2 minute kuch na karne par saaf ho jaata hai (code bhejne ke baad 5 minute).
+
+**Email me code copy kaise karein:** code par ungli der tak dabao (long press), poora code select ho jaata hai, phir
+Copy. Code email ke subject me bhi hai, isliye phone ki notification me hi dikh jaata hai.
+
+![Computer par login](owner-guide/img/20-login-desktop.jpg)
+
+**Kaise check karein:**
+- Apna email daalo, tick ka intezaar karo, Send OTP, code daalo: panel khulna chahiye.
+- Galat code daalo: "Wrong code" aur kitni koshish baaki hai, ek line me.
+- Phone par email kholo: code ek hi line me dikhna chahiye.
+
+## 2. Registration (naya account)
+
+![Step 1: role chuno, Terms aur Privacy](owner-guide/img/04-register-step1.jpg)
+
+**Step 1:** role chuno (Customer, Broker, Builder, Developer, Vendor). Ek account = ek role, hamesha ke liye. Terms aur
+Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote).
+
+![Step 2: details](owner-guide/img/05-register-step2.jpg)
+
+**Step 2:** poora naam, phone (+91 ke baad 10 ank, pehla ank 6-9), email (code se verify), city. Sab sahi hone tak
+"Continue to dashboard" band rehta hai. Galat field ke neeche chhota hint aata hai.
+
+**Niyam:**
+- Ek email = ek account, ek phone = ek account. Gmail ke dot / plus wale roop (ramesh.p+1@gmail.com) ek hi maane jaate hain.
+- Temporary / 10-minute wale email nahi chalte ("Doosra email use karein").
+- Email verify hote hi turant bataya jaata hai agar email ya phone ka pehle se account hai.
+- **Purana email reserved (19 Dec):** agar kisi account ne apna email badla, to purana email hamesha usi account ke naam
+  rehta hai. Us se naya account nahi banta ("Email used before. Use another."). Sirf wahi account use wapas laga sakta
+  hai, ya Super Admin free kare (Part 2 me button).
+- Customer ka account turant chalu. Broker 7 din, Builder 10 din, Developer 10 din, Vendor 7 din ka free demo (Super
+  Admin badal sakega).
+- **Ek insaan, ek demo:** phone, email ya device pehle demo le chuka ho, to naya account "Pending" banta hai (demo nahi)
+  aur Super Admin ke paas laal nishaan ke saath jaata hai.
+
+**Kaise check karein:**
+- Naye email se Broker account banao: dashboard me "Demo: 7 days left" dikhna chahiye.
+- Wahi phone dobara kisi aur email se use karo: "Number has an account" aana chahiye.
+- Settings se apna email badlo, phir purane email se naya account banane ki koshish karo: "Email used before. Use another."
+
+![Purane (badle hue) email se naya account: "Email used before. Use another." aur aage ka button band](owner-guide/img/21-email-reserved.jpg)
+
+## 3. Dashboard (har role ka panel)
+
+![Phone par Home: naam, role, demo ki patti, neeche menu](owner-guide/img/06-home-phone.jpg)
+
+![Computer par: side menu](owner-guide/img/07-home-desktop.jpg)
+
+- Phone par neeche 5 button (Home, apne kaam ka tab, Add, Listings, Menu); computer par baayein side menu. Har role ka
+  apna menu.
+- Upar: bhasha (English / Hindi / Gujarati), Light / Dark, notification ki ghanti, profile.
+- Demo wale account par "Demo: N days left" patti.
+- Jo page abhi bana nahi, woh "Coming soon" dikhata hai (kahin bhi 404 nahi).
+
+![Jo page abhi bana nahi: Coming soon](owner-guide/img/08-coming-soon.jpg)
+
+**Account ki haalat ke hisaab se screen:**
+
+![Pending: registration ho gaya, Aangan team ki approval ka intezaar](owner-guide/img/09-pending.jpg)
+
+![Demo khatam: seedha plan aur payment ki screen (data safe)](owner-guide/img/10-demo-ended.jpg)
+
+![Block / lock: "Account band hai, admin se sampark karein"](owner-guide/img/11-blocked.jpg)
+
+![Dark theme](owner-guide/img/15-home-dark.jpg)
+
+**Kaise check karein:**
+- Login karo: phone par neeche menu, computer par side menu.
+- Bhasha badlo: poori screen us bhasha me.
+- "Customers" jaise abhi na bane page par jao: "Coming soon".
+
+## 4. Settings
+
+![Settings (phone)](owner-guide/img/12-settings.jpg)
+
+- **Profile:** naam aur city badlo, "Save changes" (badlav na ho to button band).
+- **Email badlo ("Change"):** pehle purane email par code, phir naye email par code. Badalte hi purane email par
+  "Your email was changed. Not you? Lock" email jaata hai. Naam, role, data sab wahi rehta hai. Purana email reserved
+  ho jaata hai (upar dekho).
+
+![Email badalna: pehle purane email par code](owner-guide/img/13-change-email.jpg)
+
+- **Theme:** Light / Dark / Auto. **Text size:** Normal / Large. **Language:** English / Hindi / Gujarati.
+- **Your devices:** kaun se phone / computer par logged in ho. "Log out from all devices" = sab jagah turant logout
+  (doosre khule device par bhi, bina refresh).
+- **Two-step login:** authenticator app ka code (Super Admin / staff ke liye hamesha chalu).
+- **Your data:** "Request my data" = data ki copy ki request Aangan team ko.
+- **Terms & Conditions, Privacy Policy** ke link. **Log out.**
+- **Delete account:** phone + email + email par aaya code (laal email, chetavani ke saath).
+
+![Account delete: phone, email aur code](owner-guide/img/14-delete-account.jpg)
+
+**Kaise check karein:**
+- Naam badlo aur Save: upar naam badalna chahiye.
+- Do device par login karo, ek par "Log out from all devices": doosra turant login screen par.
+- Email badlo, purane email par alert aana chahiye, naye email se login hona chahiye.
+
+## 5. Delete aur Lock ke baad kya hota hai
+
+**Delete (Settings se):**
+- Abhi: account turant band, sab device se logout, request Super Admin ke paas. Data abhi mitaya nahi jaata (galti
+  se hua delete wapas ho sake). Us email / phone se login nahi, naya account bhi nahi.
+- Aage (Part 2 / 10): Super Admin "Delete" karega, 30 din tak wapas ho sakta hai, phir naam / email / phone / data
+  hamesha ke liye mit jaate hain. Kanoon ke liye zaroori record (invoice, samjhauta, audit) bachte hain. Uske baad wahi
+  email / phone se naya account ban sakta hai, lekin free demo kabhi nahi (demo ki yaad bachi rehti hai).
+
+**Lock ("Aap nahi the? Lock" link se):**
+- Naye phone par login hone par purana phone logout hota hai aur email jaata hai "Aap nahi the? Lock". Lock dabane par
+  account turant lock, sab device se logout, Super Admin ke liye laal nishaan.
+- Login karne par "Account band hai" screen. Email / phone usi account se jude rehte hain.
+- Aage (Part 2): Super Admin member se baat karke "Active" karega; hacker ne email badla ho to purana email wapas.
+
+**Device ki had:** Broker / Builder / Developer / Vendor / Super Admin / staff: 1 phone + 1 computer. Customer: koi bhi 2
+device.
+
+## 6. Emails jo Aangan bhejta hai
+
+| Kab | Rang | Kya hota hai |
+|---|---|---|
+| Login code | Neela | 6 ank ka code, 5 minute |
+| Naya account code | Hara | Registration ka code |
+| Account delete code | Laal | Chetavani: khud na maanga ho to use mat karo |
+| Email badalna (purana / naya) | Baingani / Neela | Dono email par alag code |
+| Email badal gaya | Alert | "Not you? Lock" button |
+| Naye device par login | Narangi | "Aap nahi the? Lock" button |
+
+Har code email me code ek hi line me, bade dabbe me, aur subject me bhi.
+
+## 7. App (phone par install), offline aur galat link
+
+![Website par "Install app" patti](owner-guide/img/18-install-strip.jpg)
+
+- **Install:** Android Chrome me neeche "Install Aangan app" patti (Later = 4 minute baad phir) aur Settings me
+  "Install app" button. Install ke baad apna icon, poori screen.
+- **Update:** naya version chupchaap lag jaata hai, kabhi "dobara install karo" ya "cache saaf karo" nahi bolta.
+  Type karte waqt kabhi refresh nahi.
+
+![Internet na ho to: "No internet" page aapki bhasha me](owner-guide/img/16-offline.jpg)
+
+![Galat link: apna 404 page, Home ka button](owner-guide/img/17-not-found.jpg)
+
+- **Kuch toot jaaye:** "Something went wrong" + Error ID (ek chhota number), 3 bhasha me. Woh ID batane par hum log
+  me exact galti dhoondh lete hain.
+
+**Kaise check karein:**
+- Phone par app install karo, internet band karke kholo: "No internet" page.
+- Koi galat link kholo (jaise /abcd): 404 page aur "Go to home".
+
+## 8. Terms aur Privacy
+
+![Terms page](owner-guide/img/19-terms.jpg)
+
+- /terms aur /privacy bina login khulte hain, 3 bhasha me. Company ka naam / address / shikayat adhikari abhi [bracket]
+  me hai: aapki jaankari aate hi bharenge.
+- Terms badalne par har member ko panel se pehle dobara "agree" karna padta hai (record rakha jaata hai).
+
+## 9. Suraksha jo chupchaap chalti hai
+
+- Robot se bachaav (captcha), code aur login ki had, har request par "yeh data isi ka hai?" ki jaanch, database me
+  phone / keys taale me (encrypted).
+- Har page par sakht suraksha niyam (bahar ka koi script nahi chal sakta).
+- Super Admin / staff ka har badlav audit log me likha jaata hai; log me kabhi email / phone / code nahi.
+- Live sync: logout, lock, delete, email badalna = doosre khule device par turant.
+- Ek kaam do baar nahi: double tap ya network girne par bhi badlav ek hi baar.
+- Sentry (error aate hi email): aapne hold par rakha hai.
+
+## 10. Aage kya banega
+
+- **Part 2 Super Admin (shuru ka):** members ki list, approval (Pending wale), block / unblock, purana email free karna,
+  demo settings, delete requests ki list, audit log ki screen.
+- Phir Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
+- Har phase ke baad is guide me us panel ka hissa judta jaayega.
