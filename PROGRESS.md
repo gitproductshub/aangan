@@ -42,6 +42,7 @@ Testing PDF: `testing/Testing-Guide-2026-12-17-phase-1.10b-otp-limit-back-popup.
 Owner ne 17 Dec tak ka saara kaam (1.1-1.10b) khud haath se test karke OK kiya.
 19 Dec: owner ne aaj tak ka saara kaam (1.11c, 1.11d, 1.11e, 1.12) bhi khud QA test karke OK kiya. Sentry owner ne hold par rakha, phir usi din khud chalu kiya (Sentry free account, EU data, 2 projects: node-nestjs API + aangan-web website, alert "High priority issues" = har nayi galti par email).
 19 Dec (owner rules): email ka code phone par ek line me + "double tap" line hati; purana email (email badalne ke baad) hamesha usi account ke naam reserved (naya account nahi, doosra member nahi; Super Admin free karega, Part 2); owner ke staging test accounts (delete / lock) saaf; nayi owner guide `docs/Aangan-Kaise-Chalta-Hai.pdf` (har phase update) + common checklist `docs/SaaS-Common-Checklist.pdf`. Testing PDF: `testing/Testing-Guide-2026-12-19-owner-rules.pdf`.
+20 Dec: owner ne 19 Dec ke owner rules (email code ek line, purana email reserved, test accounts saaf, guide + checklist) aur Sentry bhi khud QA test karke OK kiya. Aaj tak ka sab kaam owner OK. Company details aur purani branches delete: owner ne baad ke liye pending rakha.
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
@@ -65,7 +66,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 1: Base (login, roles, design system) - 27 / 35
+## Part 1: Base (login, roles, design system) - 28 / 35
 
 **Dhaancha**
 - [x] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1 + 1.2: owner OK)
