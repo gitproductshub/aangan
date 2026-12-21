@@ -5,6 +5,8 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 
 2026-12-19 | Owner (Sentry on) | Owner made the free Sentry account (EU data region, 2FA) and set the keys: Render SENTRY_DSN (project node-nestjs) and Vercel NEXT_PUBLIC_SENTRY_DSN (project aangan-web, Production + Preview, redeployed). API started with it; the website CSP now allows the Sentry address and the site tries to send. PROGRESS Part 1 line 30 done, 28 / 35, overall 6.4% | docs
 
+2026-12-21 | Owner rule (2FA recovery) | Owner said yes: backup codes + Super Admin reset of a member's 2FA, in Part 2 (new line 24) | docs
+
 2026-12-20 | Owner QA | Owner tested the 19 Dec owner-rule changes and Sentry by hand: OK. Everything built so far is owner OK. Company details and deleting the 5 old branches stay pending (owner, later) | docs
 
 2026-12-20 | Owner rule (guide without pictures) | Owner guide Aangan-Kaise-Chalta-Hai: from now on no screenshots, only how the functionality works in words (old pictures stay). Nothing extra without the owner's permission; in doubt ask first. CLAUDE.md section 22 | docs

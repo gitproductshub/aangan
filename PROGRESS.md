@@ -114,7 +114,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 2: Super Admin (basic) - 0 / 23
+## Part 2: Super Admin (basic) - 0 / 24
 (Owner 19 Dec: reserved purana email free karne ka button bhi yahan, line 23. Owner 18 Dec: member ke phone badalne ki request ki approval screen yahan: 90 din me ek baar, purana number demo ke liye "use ho chuka", record + paid ka nishaan. PDF me nahi tha, owner ne jodha.)
 
 - [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard)
@@ -140,6 +140,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 21. Security settings: 2FA role-wise ON/OFF switch, role-wise device limit (V5-23)
 - [ ] 22. Activity / Audit log page: kisne kya badla (P1 Security, V5-24)
 - [ ] 23. Reserved purana email free karna (members screen): sirf Super Admin, wajah + 2FA + change log; free hone ke baad bhi doosra free demo nahi (owner rule 19 Dec; reserve karna 19 Dec bana)
+- [ ] 24. 2FA wapas paana: backup codes (8-10 ek-baar-wale code, 2FA lagate waqt) + Super Admin kisi member ka 2FA reset (wajah + 2FA + audit log) (owner haan 21 Dec)
 
 ---
 

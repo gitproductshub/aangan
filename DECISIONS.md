@@ -831,5 +831,14 @@ Format: date, decision, who approved.
 - Not checked end to end from Claude's container: its network does not allow *.sentry.io, so the website's test report
   was refused there. Setup is proven by the API startup check and the website CSP; the first real error will show it.
 
+## 2FA recovery (owner approved 21 Dec 2026)
+
+- Approved by the owner (was a suggestion): backup codes + Super Admin reset of a member's 2FA, built in Part 2 (PROGRESS
+  Part 2 line 24). Backup codes: 8-10 one-time codes shown once when 2FA is turned on (and on "make new codes"), stored
+  only hashed; one code instead of the authenticator code at login, each works once. Super Admin reset: reason + his own
+  fresh 2FA + audit log; the member makes a new authenticator at the next login. Until then the owner keeps Google
+  Authenticator's cloud backup on (told 20 Dec).
+- Device limits per role (owner asked 21 Dec): already in the PDF (V5-23), Part 2 line 21 "role-wise device limit";
+  defaults stay 1 phone + 1 computer (business, Super Admin, staff) and 2 devices of any kind (customer).
+
 ## Suggestions (not approved, do not build)
-- 2FA recovery (owner lost the phone): Super Admin resets a member's 2FA; backup codes. Needed before launch; waiting for approval. For the owner's own account a reset would have to be done in the database.
