@@ -65,7 +65,7 @@ Aakhri update: 20 December 2026
 - ✅ 18 Dec: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Part 2: Super Admin (shuru ka): members ki list, approval, demo settings, purana email free karna, audit log ki screen
+1. Part 2: Super Admin (shuru ka): members ki list, approval, demo settings, purana email free karna, audit log ki screen, role ke hisaab se 2FA aur device ki ginti, 2FA ke backup codes + member ka 2FA reset (aapki haan 21 Dec)
 2. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
 3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
