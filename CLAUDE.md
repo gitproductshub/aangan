@@ -50,7 +50,7 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   right side of the page-number line; phone: below the page numbers) with the list hook `useList` and, in the API,
   `readListPage`. Super Admin / Staff 10 / 20 / 50 / 100; Broker / Builder / Developer / Vendor / Customer 10 / 20 / 50;
   start 20; never "All"; the server checks the limit too. The choice is remembered per user; a new count, filter or search
-  starts at page 1. Public website: no choice, always 20. "Broker se becho": 10, then "Aur dekho".
+  starts at page 1. The page numbers are always shown, exactly in the middle, also with only one page (owner, 22 Dec). Public website: no choice, always 20. "Broker se becho": 10, then "Aur dekho".
 - After building any screen: take screenshots at 390px, 360px and desktop (1280px), compare with the locked
   design, fix every difference. Put the screenshots in the Testing PDF.
 - Never change the UI of a finished screen unless the owner asks. Change only what he asks, nothing extra.

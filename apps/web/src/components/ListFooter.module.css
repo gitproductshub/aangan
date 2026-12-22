@@ -51,7 +51,7 @@ button.step::after {
 @media (min-width: 900px) {
   .foot {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: var(--space-14);
   }
   .showing {

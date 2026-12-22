@@ -232,14 +232,15 @@ Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par cha
 **Members (list):**
 - Upar 4 card: kul members (is hafte kitne naye), manjoori ka intezaar, chalu, aur roke / block.
 - Koi manjoori ka intezaar kar raha ho tabhi naarangi patti dikhti hai. Uska button Approvals page kholta hai.
-- Sab members, naye sabse upar. Super Admin aur staff is list me nahi aate.
+- Sab members, naya member sabse upar, sabse purana sabse neeche (aakhri page par). Super Admin aur staff is list me nahi aate.
 - Computer par table: naam, chhota email, role, shehar, haal, kab jude. Jo intezaar me hai uske saamne "Review", baaki
   par "View". 3-dot button me Full details, Suspend, Block, Open again.
 - Phone par har member ka alag card: naam, haal, role, shehar. Poora card tap hota hai.
 - Review / View / card dabane par screen ke beech me ek card khulta hai: role, shehar, shak ka kaaran, phone, email, kab
   register hua. Reject / Approve sirf intezaar wale member par. X dabane se kuch nahi badalta.
 - Phone par us card me sabse neeche "Full details" hai: wahan Suspend, Block, Call aur History milte hain.
-- Neeche page number, aur ek page par kitne: 10 / 20 / 50 / 100. Aapki pasand yaad rehti hai, doosre device par bhi.
+- Neeche beech me page number (1, 2, 3...), aur saath me ek page par kitne: 10 / 20 / 50 / 100. Jaise 23 member aur
+  10 chuna: page 1 par 10, page 2 par 10, page 3 par 3. Aapki pasand yaad rehti hai, doosre device par bhi.
 - Search: naam, email, ya phone ke poore 10 ank. Aadha phone number search nahi hota (number taale me rakhe hain).
 - Filter: role (Customer, Broker, Builder, Developer, Vendor) aur haal (Waiting, Demo, Active, Demo ended, Suspended,
   Blocked, Closed).

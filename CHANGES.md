@@ -3,6 +3,8 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-22 | Owner rule (page numbers) | Under every list the page numbers (1, 2, 3 ...) are always shown, exactly in the middle, also when there is only one page; next to them how many records per page. Before, they were hidden with one page | see git log
+
 2026-12-22 | Owner rule (dashboard) | Every panel's dashboard is the last phase of its Part, only with real data; no card for a feature that is not built; a later Part adds its own card. Super Admin: first dashboard at the end of Part 2, the rest in Part 10; the owner gives a photo first. CLAUDE.md section 6 | docs
 
 2026-12-22 | Owner rule (way of working) | Never start a new phase or job without the owner's "haan". The last message of every job: next job, model + effort, new chat or not, what is needed from the owner. CLAUDE.md section 19 | docs

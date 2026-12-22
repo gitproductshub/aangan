@@ -875,6 +875,8 @@ Technical choices (Claude):
 - Page numbers without a full offset (section 21): the screen asks "after this member", "before this member" or "the last
   page"; a jump of a few pages skips at most 3 pages from there (`apps/api/src/common/list-page.ts`). So page 1, the last
   page and every number shown are fast also with lakhs of members. Only the page numbers near the open page are shown.
+- Page numbers are always shown, exactly in the middle, also with one page (owner, 22 Dec, after his test).
+- Members: the newest member on top. Approvals: the one who waits longest on top.
 - Records per page is saved in the member's account (`users.rows_per_page`), so it is the same on every device; the
   database allows only 10 / 20 / 50 / 100 and the API checks the role's own list (400 `PAGE_SIZE_NOT_ALLOWED`).
 - The list sends only a shortened email (rajesh•••@example.com); the full email and phone come only when a card is opened.
@@ -885,3 +887,6 @@ Technical choices (Claude):
 - New colour tokens from the photos: warnSoft, warnLine, flagInk, rowTint; Suspended / Blocked are red, Closed is grey.
 
 ## Suggestions (not approved, do not build)
+
+- 22 Dec: the four cards on Members become tappable (Total = all, Waiting = Approvals, Active / Suspended + blocked = the
+  list with that filter). The owner asked whether they are; today they only show numbers.
