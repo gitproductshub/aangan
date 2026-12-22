@@ -128,7 +128,9 @@ test('PWA: manifest + icons, service worker active, offline page, 404 page, vers
   await page.context().setOffline(true);
   await page.goto(`${baseURL}/login`).catch(() => undefined);
   await expect(page.getByRole('heading', { name: 'No internet' })).toBeVisible();
+  // Internet back: the offline page opens the wanted page again by itself. Wait for it, so the next step does not race it.
   await page.context().setOffline(false);
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible({ timeout: 20_000 });
 
   // 404 page: our own screen with a way back.
   const missing = await page.goto(`${baseURL}/no-such-page`);
