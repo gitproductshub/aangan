@@ -234,7 +234,7 @@ Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par cha
 - Koi manjoori ka intezaar kar raha ho tabhi naarangi patti dikhti hai. Uska button Approvals page kholta hai.
 - Sab members, naye sabse upar. Super Admin aur staff is list me nahi aate.
 - Computer par table: naam, chhota email, role, shehar, haal, kab jude. Jo intezaar me hai uske saamne "Review", baaki
-  par "View". ⋮ me Full details, Suspend, Block, Open again.
+  par "View". 3-dot button me Full details, Suspend, Block, Open again.
 - Phone par har member ka alag card: naam, haal, role, shehar. Poora card tap hota hai.
 - Review / View / card dabane par screen ke beech me ek card khulta hai: role, shehar, shak ka kaaran, phone, email, kab
   register hua. Reject / Approve sirf intezaar wale member par. X dabane se kuch nahi badalta.
@@ -266,7 +266,7 @@ Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par cha
 **Kaise check karein:**
 - Members kholo, apne test member ka naam search karo, card (computer par View) dabao: beech me card khulna chahiye.
   X se band karo: kuch nahi badalna chahiye.
-- Phir Full details dabao (computer par ⋮ me): poori jaankari dikhni chahiye.
+- Phir Full details dabao (computer par 3-dot button me): poori jaankari dikhni chahiye.
 - Neeche 10 chuno, page badlo aur wapas aao: 10 hi rehna chahiye.
 - Block karo (wajah likho): us member ke phone par turant "Account is closed". Phir Open again: panel wapas.
 - Jis phone ne demo le liya hai usi par naye email aur naye number se account banao: Approvals me kaaran ke saath aana

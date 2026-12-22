@@ -7,6 +7,8 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 
 2026-12-22 | Owner rule (way of working) | Never start a new phase or job without the owner's "haan". The last message of every job: next job, model + effort, new chat or not, what is needed from the owner. CLAUDE.md section 19 | docs
 
+2026-12-22 | 2.1 new design (staging) | API + web b802cdc Live; staging browser test 62 / 62 pass (phone 360 + desktop); Testing PDF testing/Testing-Guide-2026-12-22-phase-2.1-members-design.pdf | PR #79 b802cdc
+
 2026-12-22 | Owner rule (V5-33, 34, 35) | New dev PDF v5 with points 33-35 and 4 locked photos (design-reference/superadmin-members). Super Admin > Members in the new design (4 cards, orange strip, table on computer, card per member on phone, review card in the middle, "Full details" line on phone, ⋮ menu on computer); page numbers + records per page (10 / 20 / 50 / 100, remembered) in Members and Approvals; rule for the UI of every future screen | see git log
 
 2026-12-22 | 2.1 (test fix) | The nightly full E2E was red since 18 Dec: the Hindi test still looked for the old phone Home title (the greeting card of 1.11c replaced it). Test corrected; the product was right | see git log
