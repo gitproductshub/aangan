@@ -51,6 +51,14 @@
   background: var(--okBg);
   color: var(--okInk);
 }
+.bad {
+  background: var(--alertBg);
+  color: var(--errorInk);
+}
+.off {
+  background: var(--chip);
+  color: var(--muted);
+}
 .verified {
   padding: var(--space-6) var(--space-12);
   background: var(--verifiedBg);

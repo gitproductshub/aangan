@@ -44,22 +44,26 @@ Owner ne 17 Dec tak ka saara kaam (1.1-1.10b) khud haath se test karke OK kiya.
 19 Dec (owner rules): email ka code phone par ek line me + "double tap" line hati; purana email (email badalne ke baad) hamesha usi account ke naam reserved (naya account nahi, doosra member nahi; Super Admin free karega, Part 2); owner ke staging test accounts (delete / lock) saaf; nayi owner guide `docs/Aangan-Kaise-Chalta-Hai.pdf` (har phase update) + common checklist `docs/SaaS-Common-Checklist.pdf`. Testing PDF: `testing/Testing-Guide-2026-12-19-owner-rules.pdf`.
 20 Dec: owner ne 19 Dec ke owner rules (email code ek line, purana email reserved, test accounts saaf, guide + checklist) aur Sentry bhi khud QA test karke OK kiya. Aaj tak ka sab kaam owner OK. Company details aur purani branches delete: owner ne baad ke liye pending rakha.
 2.1 (22 Dec): Super Admin > Members (list, search naam / email / poora phone, role + status filter, 20-20 ke page), member ka page (contact, demo, login, history), Suspend / Block / Open again (wajah + authenticator code), Approvals (laal nishaan + kaaran; demo ke saath ya bina demo manjoor, namanjoor). Member ki khuli screen turant badalti hai. Tests pass (API 207, web 133, E2E phone + desktop); PR #76 + #77 merge, staging API 4c59a34 + web 70bd0c2 Live, browser test 62 / 62 pass (login ke andar wale kaam robot staging par nahi kar sakta, woh E2E me test hue). Offline page internet aate hi ab khud wapas khulta hai (staging test me mila, theek kiya). Owner test baaki. Testing PDF: `testing/Testing-Guide-2026-12-22-phase-2.1-members-approvals.pdf`.
-Naya dev PDF (points 25-28) docs/ me aa gaya.
+2.1 naya design (22 Dec, owner ke 4 photo, V5-33): Members me 4 card, naarangi patti, computer par table (Review / View, ⋮ menu), phone par har member ka card, beech me review card, phone par "Full details" line; page number + ek page par 10 / 20 / 50 / 100 (V5-35) Members aur Approvals me, ginti yaad rehti hai; aage ke har screen ke UI ka niyam (V5-34). Tests pass, owner test baaki.
+Naya dev PDF (points 25-35) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19 Dec). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 bana (owner test baaki). Agla: Phase 2.2 (member tools).
+Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19 Dec). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 bana, naye design ke saath (owner test baaki). Owner ke OK ke baad 2.1 yahan [x] hoga. Agla: Phase 2.2 (member tools), sirf owner ke "haan" ke baad.
+
+Dashboard ka niyam (owner 22 Dec): har panel ka dashboard us Part ka AAKHRI phase hai, sirf asli data; jo feature bana nahi uska card nahi; aage ka Part feature banaye to uska card tab jode. Dashboard ke bina Part poora nahi.
+Har list me page number + records per page (V5-35, CLAUDE.md section 3); har naya screen V5-34 ke niyam se.
 
 Part 2 ke phase (line number neeche ki Part 2 list ke):
-- 2.1 Members list + member page + suspend / block / open again + approval queue: line 4, 5, 7, 15 (queue), 16 (bana)
+- 2.1 Members list + member page + suspend / block / open again + approval queue + naya design + records per page: line 4, 5, 7, 15 (queue), 16, 25 (bana)
 - 2.2 Member tools: bulk actions, force logout / session reset, duplicate merge, reserved email free, lock ke baad purana email wapas, 2FA backup codes + 2FA reset: line 8 (member hissa), 9, 23, 24
 - 2.3 Demo control: line 10-14, 15 (ON / OFF switch)
 - 2.4 Security settings, audit log page, doosra Super Admin: line 21, 22
 - 2.5 Staff roles / permissions + phone badalne ki approval: line 19, 20
 - 2.6 Master data + RERA badge: line 18, 6
-- 2.7 Dashboard, "Aaj kya karna hai", global search: line 1-3
+- 2.7 (aakhri) Global search, phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Shuru karne se pehle owner dashboard ki photo dega; leads, income, plans, complaints, tickets ke card Part 10 me.
 - Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) Part 3 line 2 ke baad.
 
 ---
@@ -125,13 +129,13 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 2: Super Admin (basic) - 0 / 24
+## Part 2: Super Admin (basic) - 0 / 25
 (Owner 19 Dec: reserved purana email free karne ka button bhi yahan, line 23. Owner 18 Dec: member ke phone badalne ki request ki approval screen yahan: 90 din me ek baar, purana number demo ke liye "use ho chuka", record + paid ka nishaan. PDF me nahi tha, owner ne jodha.)
 
 - [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard)
 - [ ] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard)
 - [ ] 3. Global search: naam, phone, listing, kuch bhi (P1 Dashboard)
-- [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members) (2.1: list + role filter bana, owner test baaki; Customer ke prakaar Part 3 ke baad)
+- [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members) (2.1: list + role filter bana, 22 Dec se V5-33 wala design, owner test baaki; Customer ke prakaar Part 3 ke baad)
 - [ ] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members) (2.1: bana, owner test baaki)
 - [ ] 6. RERA badge: member RERA number daale, admin check karke de (P1 Members)
 - [ ] 7. Member ko active / suspend / block (P1 Members) (2.1: bana, owner test baaki)
@@ -152,10 +156,11 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 22. Activity / Audit log page: kisne kya badla (P1 Security, V5-24)
 - [ ] 23. Reserved purana email free karna (members screen): sirf Super Admin, wajah + 2FA + change log; free hone ke baad bhi doosra free demo nahi (owner rule 19 Dec; reserve karna 19 Dec bana)
 - [ ] 24. 2FA wapas paana: backup codes (8-10 ek-baar-wale code, 2FA lagate waqt) + Super Admin kisi member ka 2FA reset (wajah + 2FA + audit log) (owner haan 21 Dec)
+- [ ] 25. Page number + ek page par 10 / 20 / 50 / 100 record, yaad rahe, server bhi jaanche (V5-35) (2.1: Members + Approvals me bana, owner test baaki; baaki panel apne Part me)
 
 ---
 
-## Part 3: Customer panel - 0 / 40
+## Part 3: Customer panel - 0 / 41
 
 **Mode aur onboarding**
 - [ ] 1. Upar BUY / SELL / RENT switch; ek login, ek dashboard (P5 Mode switch)
@@ -208,6 +213,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 38. PWA: offline me pehle dekhi aur save ki property, "Meri najdik" search, WhatsApp share, Lite mode (Common p4)
 - [ ] 39. Rozana limit: listing aur inquiry (V5-24)
 - [ ] 40. Delete se pehle confirmation + Undo; khaali screen par bada button (Common p4)
+- [ ] 41. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22 Dec)
 - (Baad ke phase me, abhi nahi: Saved search alert, property comparison (P5); in-app chat (Common))
 
 ---
@@ -242,7 +248,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 5: Broker panel - 0 / 33
+## Part 5: Broker panel - 0 / 34
 
 **Profile aur listing**
 - [ ] 1. Broker profile: photo, naam, office, experience (P4 Profile)
@@ -288,11 +294,12 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 31. WhatsApp share link: login ke baad product me khulta hai, poori details WhatsApp me nahi (P4 Network)
 - [ ] 32. Demo me Broker Network sirf jhalak (count + 10-15 property bina pata / contact) (V3-11)
 - [ ] 33. Reports + Plan aur billing (P4 Baaki)
+- [ ] 34. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22 Dec)
 - (Baad ke phase me, abhi nahi: Bulk upload Excel / CSV (P4 Baaki))
 
 ---
 
-## Part 6: Builder panel - 0 / 22
+## Part 6: Builder panel - 0 / 23
 
 - [ ] 1. Company profile, logo, banner (P2 Company)
 - [ ] 2. RERA number + Verified badge (admin check) (P2 Company)
@@ -316,10 +323,11 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 20. Sales report aur customer lead (P2 Lead)
 - [ ] 21. Builder -> Vendor samjhauta; project ke liye vendor chunna (V4-2, P6 Jodne ke feature)
 - [ ] 22. Demo me brokers list sirf jhalak; share sirf 1-2 broker; "Mere samjhaute" (V3-11, V4-6)
+- [ ] 23. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22 Dec)
 
 ---
 
-## Part 7: Developer panel - 0 / 16
+## Part 7: Developer panel - 0 / 17
 
 - [ ] 1. Company profile; RERA number + Verified badge (P3 Company)
 - [ ] 2. Land bank: jameen ki details (P3 Company)
@@ -337,10 +345,11 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 14. Document locker (7/12, NA order, TP nakso): sirf admin-verified ko; encrypted, signed link (P3 Investor, V5-24)
 - [ ] 15. Reports; plan aur billing (P3 Investor)
 - [ ] 16. "Mere samjhaute" (jahan laagu) (V4-6)
+- [ ] 17. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22 Dec)
 
 ---
 
-## Part 8: Vendor panel - 0 / 17
+## Part 8: Vendor panel - 0 / 18
 
 - [ ] 1. Categories Super Admin se (local advertiser, architect, interior, surveyor, plywood, electric, painter, appliances, furniture, tiles, paint, kheti machinery, solar) (P6 Categories)
 - [ ] 2. Business profile: dukan ka naam, photo, address, samay (P6)
@@ -359,6 +368,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 15. Builder ki request (samjhauta) accept / reject (V4-2)
 - [ ] 16. Demo: profile + inquiries poore, featured / najdiki me upar sirf jhalak (V3-11)
 - [ ] 17. "Mere samjhaute" (V4-6)
+- [ ] 18. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22 Dec)
 
 ---
 
@@ -372,7 +382,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 4. Mere tickets: status + jawab; Seedha WhatsApp / Call (support samay, samay ke baad "kal subah"); rating (Common p4)
 
 **Staff panel**
-- [ ] 5. Dashboard: "Aaj kya karna hai", mere tickets, SLA timer, team workload (Team Lead) (P7 Dashboard)
+- [ ] 5. Dashboard: "Aaj kya karna hai", mere tickets, SLA timer, team workload (Team Lead) (P7 Dashboard) (is Part ka aakhri phase, owner rule 22 Dec)
 - [ ] 6. Ek inbox: Problem batao, WhatsApp, call record, email (P7 Tickets)
 - [ ] 7. Categories, priority, assign, status New / Open / Waiting / Solved / Closed (P7 Tickets)
 - [ ] 8. Ticket me apne aap details (user, panel, screen, browser, app version, error, screenshot) (P7 Tickets)
@@ -402,7 +412,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 10: Super Admin (rest) + notifications - 0 / 33
+## Part 10: Super Admin (rest) + notifications - 0 / 34
 
 **Listing, complaint, content**
 - [ ] 1. Fake / duplicate listing pehchaan (phone + photo se) (P1 Listing)
@@ -442,6 +452,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 28. Notification Center (history) + user preferences (account / agreement band nahi) (Common p3, V4-11)
 - [ ] 29. Master Control se har notification type ON / OFF; background queue (V4-11)
 - [ ] 30. Alerts: ek IP se zyada login try, achanak zyada download -> Super Admin ko turant (V5-24 "Nigrani")
+- [ ] 34. Super Admin dashboard ke baaki card: leads, income, plans, complaints, tickets (is Part ka aakhri phase; owner rule 22 Dec)
 
 ---
 

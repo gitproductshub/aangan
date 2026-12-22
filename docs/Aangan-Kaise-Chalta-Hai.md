@@ -230,12 +230,21 @@ Har code email me code ek hi line me, bade dabbe me, aur subject me bhi.
 Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par chala jaata hai.
 
 **Members (list):**
-- Sab members, naye sabse upar, ek page par 20. Super Admin aur staff is list me nahi aate.
+- Upar 4 card: kul members (is hafte kitne naye), manjoori ka intezaar, chalu, aur roke / block.
+- Koi manjoori ka intezaar kar raha ho tabhi naarangi patti dikhti hai. Uska button Approvals page kholta hai.
+- Sab members, naye sabse upar. Super Admin aur staff is list me nahi aate.
+- Computer par table: naam, chhota email, role, shehar, haal, kab jude. Jo intezaar me hai uske saamne "Review", baaki
+  par "View". ⋮ me Full details, Suspend, Block, Open again.
+- Phone par har member ka alag card: naam, haal, role, shehar. Poora card tap hota hai.
+- Review / View / card dabane par screen ke beech me ek card khulta hai: role, shehar, shak ka kaaran, phone, email, kab
+  register hua. Reject / Approve sirf intezaar wale member par. X dabane se kuch nahi badalta.
+- Phone par us card me sabse neeche "Full details" hai: wahan Suspend, Block, Call aur History milte hain.
+- Neeche page number, aur ek page par kitne: 10 / 20 / 50 / 100. Aapki pasand yaad rehti hai, doosre device par bhi.
 - Search: naam, email, ya phone ke poore 10 ank. Aadha phone number search nahi hota (number taale me rakhe hain).
 - Filter: role (Customer, Broker, Builder, Developer, Vendor) aur haal (Waiting, Demo, Active, Demo ended, Suspended,
   Blocked, Closed).
 
-**Member ka page (naam par tap):**
+**Member ka page (Full details):**
 - Email aur phone (verified hai ya nahi), Call aur WhatsApp button, demo ke din, kitne device par login, aakhri
   istemal, aur History (kab kya hua, kis wajah se).
 - Phone abhi sabka "Not verified" dikhega: phone par code SMS provider ke saath aayega.
@@ -251,10 +260,14 @@ Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par cha
   chuka ho. Kaaran naam ke neeche likha hota hai. Sabse purana sabse upar.
 - **Approve:** "Start N-day demo" (demo aaj se) ya "Open without demo" (seedha chalu).
 - **Reject:** wajah likho; account band rehta hai aur list se hat jaata hai. Baad me Members me se manjoor kar sakte ho.
+- Yahan bhi neeche page number aur 10 / 20 / 50 / 100.
 - Phone par notification abhi nahi aata (Part 10); Approvals page khula ho to naya account turant dikhta hai.
 
 **Kaise check karein:**
-- Members kholo, apne test member ka naam search karo, naam par tap karo: poori jaankari dikhni chahiye.
+- Members kholo, apne test member ka naam search karo, card (computer par View) dabao: beech me card khulna chahiye.
+  X se band karo: kuch nahi badalna chahiye.
+- Phir Full details dabao (computer par ⋮ me): poori jaankari dikhni chahiye.
+- Neeche 10 chuno, page badlo aur wapas aao: 10 hi rehna chahiye.
 - Block karo (wajah likho): us member ke phone par turant "Account is closed". Phir Open again: panel wapas.
 - Jis phone ne demo le liya hai usi par naye email aur naye number se account banao: Approvals me kaaran ke saath aana
   chahiye. Approve karo: us phone par turant dashboard khulega.

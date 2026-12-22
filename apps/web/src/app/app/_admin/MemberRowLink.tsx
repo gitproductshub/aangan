@@ -9,8 +9,8 @@ import { initials } from '../../../lib/panel-nav';
 import styles from './Admin.module.css';
 import { flagTexts, type MemberRow, stateLabel, STATE_TONE } from './member-types';
 
-/** One member in a list, like a row of the locked customers list: initials, name, role and city, state on the right. `joined` = also how long ago (queue). */
-export function MemberRowLink({ member, joined = false }: { member: MemberRow; joined?: boolean }) {
+/** One member in the approval queue, like a row of the locked customers list: initials, name, role and city, how long ago, state on the right. */
+export function MemberRowLink({ member }: { member: MemberRow }) {
   const { messages, locale } = usePreferences();
   const t = messages.admin;
   return (
@@ -23,14 +23,14 @@ export function MemberRowLink({ member, joined = false }: { member: MemberRow; j
         <span className={styles.rowSub}>
           {[messages.panel.role[member.role], member.city].filter(Boolean).join(' · ')}
         </span>
-        {joined ? <span className={styles.rowSub}>{fill(t.joined, { t: ago(member.createdAt, locale) || messages.settings.justNow })}</span> : null}
+        <span className={styles.rowSub}>{fill(t.joined, { t: ago(member.createdAt, locale) || messages.settings.justNow })}</span>
         {flagTexts(t, member.flags).map((text) => (
           <span key={text} className={styles.flag}>
             {text}
           </span>
         ))}
       </span>
-      <Badge tone={STATE_TONE[member.status]}>{stateLabel(t, member)}</Badge>
+      <Badge tone={STATE_TONE[member.status]}>{stateLabel(t, member, locale)}</Badge>
     </Link>
   );
 }

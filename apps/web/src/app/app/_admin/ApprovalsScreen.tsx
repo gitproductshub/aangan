@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Card } from '../../../components/Card';
 import { EmptyState } from '../../../components/EmptyState';
-import { CursorPagination } from '../../../components/Pagination';
+import { ListFooter } from '../../../components/ListFooter';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
@@ -13,28 +13,28 @@ import styles from './Admin.module.css';
 import { LoadFailed } from './LoadFailed';
 import type { WaitingRow } from './member-types';
 import { MemberRowLink } from './MemberRowLink';
-import { useCursorList } from './useCursorList';
+import { FIRST, useList } from './useList';
 
 /** Super Admin > Approvals (P1 Demo, V5-21): accounts waiting for a decision, longest waiting first, with the reason. */
 export function ApprovalsScreen() {
   const { messages } = usePreferences();
   const t = messages.admin;
-  const [cursors, setCursors] = useState<string[]>([]);
+  const [place, setPlace] = useState(FIRST);
   const [open, setOpen] = useState<{ action: MemberAction; member: WaitingRow } | null>(null);
-  const list = useCursorList<WaitingRow>('/admin/approvals', cursors, setCursors);
+  const list = useList<WaitingRow>('/admin/approvals', place, setPlace);
 
-  if (!list.data) return list.failed ? <LoadFailed onRetry={() => void list.load()} /> : <SkeletonList rows={3} label={messages.common.loading} />;
+  if (!list.items) return list.failed ? <LoadFailed onRetry={() => void list.load()} /> : <SkeletonList rows={3} label={messages.common.loading} />;
   return (
     <div className={styles.page}>
-      {list.data.items.length === 0 ? (
+      {list.items.length === 0 ? (
         <EmptyState title={t.queueTitle} sub={t.queueSub} />
       ) : (
         <>
-          {list.count !== null ? <p className={styles.count}>{fill(t.waiting, { n: list.count })}</p> : null}
+          <p className={styles.count}>{fill(t.waiting, { n: list.total })}</p>
           <div className={styles.queue}>
-            {list.data.items.map((m) => (
+            {list.items.map((m) => (
               <Card key={m.id} padded={false} className={styles.list}>
-                <MemberRowLink member={m} joined />
+                <MemberRowLink member={m} />
                 <div className={styles.decide}>
                   <Button size="md" fullWidth aria-label={`${t.approve}: ${m.fullName}`} onClick={() => setOpen({ action: 'approve', member: m })}>
                     {t.approve}
@@ -48,7 +48,7 @@ export function ApprovalsScreen() {
           </div>
         </>
       )}
-      <CursorPagination {...list.pager} />
+      <ListFooter {...list.pager} />
       {open ? (
         <ActionDialog
           action={open.action}
@@ -56,9 +56,7 @@ export function ApprovalsScreen() {
           onClose={() => setOpen(null)}
           onDone={() => {
             setOpen(null);
-            // The last one of a later page is gone: back to the page before.
-            if (list.data?.items.length === 1 && cursors.length > 0) setCursors(cursors.slice(0, -1));
-            else void list.load();
+            void list.load();
           }}
         />
       ) : null}

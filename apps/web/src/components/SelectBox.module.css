@@ -1,0 +1,43 @@
+/* Dropdown button (design-reference/superadmin-members: "Status: All"). The real select lies over it, invisible. */
+.box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--h-44);
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-12);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--text-14);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.box svg {
+  flex-shrink: 0;
+}
+.text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  /* 16px: iPhone does not zoom in when the picker opens. */
+  font-size: var(--text-16);
+  color: var(--ink);
+  background: var(--card);
+}
+@media (min-width: 900px) {
+  .box {
+    min-height: 38px;
+    padding: 0 var(--space-12);
+    font-size: var(--text-13);
+  }
+}

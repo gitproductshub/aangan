@@ -1,11 +1,12 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { LIMITS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
+import { ListQuery } from '../common/list-page.js';
 import { CleanText, IsOtpCode, IsReason } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
@@ -16,14 +17,16 @@ import {
   MEMBER_STATES,
   type MemberDetail,
   type MemberHistory,
+  type MemberListView,
   type MemberRole,
   type MembersPage,
   MembersService,
+  type MembersSummary,
   type MemberState,
   type MemberView,
 } from './members.service.js';
 
-class MembersQuery {
+class MembersQuery extends ListQuery {
   @IsOptional()
   @IsIn(MEMBER_ROLES)
   role?: MemberRole;
@@ -38,17 +41,6 @@ class MembersQuery {
   @IsString()
   @MaxLength(LIMITS.search)
   q?: string;
-
-  /** `nextCursor` of the page before. */
-  @IsOptional()
-  @IsUUID()
-  cursor?: string;
-}
-
-class CursorQuery {
-  @IsOptional()
-  @IsUUID()
-  cursor?: string;
 }
 
 class ApproveBody {
@@ -82,11 +74,26 @@ class MemberResponse implements MemberView {
   rejected!: boolean;
 }
 
+class MemberListResponse extends MemberResponse implements MemberListView {
+  emailMasked!: string | null;
+}
+
 class MembersResponse implements MembersPage {
-  items!: MemberResponse[];
+  items!: MemberListResponse[];
   nextCursor!: string | null;
-  /** Members that match the filters; only on the first page. */
-  total!: number | null;
+  /** Members that match the filters. */
+  total!: number;
+}
+
+class MembersSummaryResponse implements MembersSummary {
+  total!: number;
+  newThisWeek!: number;
+  waiting!: number;
+  flagged!: number;
+  oldestWaitingAt!: string | null;
+  active!: number;
+  held!: number;
+  roles!: Record<MemberRole, number>;
 }
 
 class ApprovalResponse extends MemberResponse implements ApprovalView {
@@ -96,7 +103,7 @@ class ApprovalResponse extends MemberResponse implements ApprovalView {
 class ApprovalsResponse implements ApprovalsPage {
   items!: ApprovalResponse[];
   nextCursor!: string | null;
-  total!: number | null;
+  total!: number;
 }
 
 class MemberDetailResponse extends MemberResponse implements MemberDetail {
@@ -131,6 +138,13 @@ export class MembersController {
     return this.members.list(admin, query);
   }
 
+  /** Before `members/:id`, so "summary" is not read as an id. */
+  @Get('members/summary')
+  @ApiOkResponse({ type: MembersSummaryResponse })
+  summary(@CurrentMember() admin: AuthMember): Promise<MembersSummary> {
+    return this.members.summary(admin);
+  }
+
   @Get('members/:id')
   @ApiOkResponse({ type: MemberDetailResponse })
   detail(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<MemberDetail> {
@@ -139,8 +153,8 @@ export class MembersController {
 
   @Get('approvals')
   @ApiOkResponse({ type: ApprovalsResponse })
-  approvals(@CurrentMember() admin: AuthMember, @Query() query: CursorQuery): Promise<ApprovalsPage> {
-    return this.members.approvals(admin, query.cursor);
+  approvals(@CurrentMember() admin: AuthMember, @Query() query: ListQuery): Promise<ApprovalsPage> {
+    return this.members.approvals(admin, query);
   }
 
   @Post('members/:id/approve')

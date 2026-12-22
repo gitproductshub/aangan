@@ -384,6 +384,10 @@
   flex-grow: 1;
   padding: var(--space-6) var(--space-18) var(--space-28);
 }
+/* Quiet grey behind the white cards (Members, design-reference/superadmin-members). */
+.mainSoft {
+  background: var(--wbg);
+}
 .mobTitle {
   margin: var(--space-4) 0 0;
   font-size: var(--text-26);

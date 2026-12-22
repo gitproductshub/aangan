@@ -17,10 +17,8 @@ import state from '../StateScreen.module.css';
 import { ActionDialog, type MemberAction } from './ActionDialog';
 import styles from './Admin.module.css';
 import { LoadFailed } from './LoadFailed';
-import { flagTexts, type MemberDetail, stateLabel, STATE_TONE } from './member-types';
+import { flagTexts, holdActions, type MemberDetail, stateLabel, STATE_TONE } from './member-types';
 import { useRefresh } from './useRefresh';
-
-const HELD = ['SUSPENDED', 'BLOCKED'];
 
 /** Super Admin > Members > one member (P1 Members): contact, demo, login, history, and the account control buttons. */
 export function MemberScreen({ id }: { id: string }) {
@@ -61,8 +59,7 @@ export function MemberScreen({ id }: { id: string }) {
   );
   const check = (ok: boolean) => <Badge tone={ok ? 'verified' : 'warn'}>{ok ? t.verified : t.notVerified}</Badge>;
   const done: Record<string, string> = t.done;
-  const buttons: MemberAction[] =
-    member.status === 'CLOSED' ? [] : HELD.includes(member.status) ? ['restore', member.status === 'SUSPENDED' ? 'block' : 'suspend'] : ['suspend', 'block'];
+  const buttons = holdActions(member);
 
   return (
     <div className={styles.page}>
@@ -78,7 +75,7 @@ export function MemberScreen({ id }: { id: string }) {
                 <h2 className={styles.headName}>{member.fullName}</h2>
                 <span className={styles.rowSub}>{[messages.panel.role[member.role], member.city].filter(Boolean).join(' · ')}</span>
               </span>
-              <Badge tone={STATE_TONE[member.status]}>{stateLabel(t, member)}</Badge>
+              <Badge tone={STATE_TONE[member.status]}>{stateLabel(t, member, locale)}</Badge>
             </div>
             {flagTexts(t, member.flags).map((text) => (
               <p key={text} className={styles.flag}>

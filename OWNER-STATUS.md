@@ -24,9 +24,10 @@ Aakhri update: 22 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list, har member ka page, account rokna / block karna / phir kholna, aur approval ki list. Aapka test baaki hai; aapke OK ke baad % badhega.
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list (ab aapki photo jaisi), har member ka page, account rokna / block karna / phir kholna, aur approval ki list. Aapka test baaki hai; aapke OK ke baad % badhega. Agla hissa aapke "haan" ke baad hi shuru hoga.
 
 ## Kya ban chuka hai
+- ✅ 22 Dec: Members ka naya design (aapki 4 photo jaisa): upar 4 card, naarangi patti, computer par table, phone par card, beech me review card; neeche page number aur ek page par 10 / 20 / 50 / 100. Test: https://aangan-snowy.vercel.app/app/members
 - ✅ 22 Dec: Super Admin > Members: sab members ki list, search, filter, member ka page, Suspend / Block / Open again. Test: https://aangan-snowy.vercel.app/app/members
 - ✅ 22 Dec: Super Admin > Approvals: ruke hue naye account, kaaran ke saath; Approve ya Reject. Test: https://aangan-snowy.vercel.app/app/approvals
 - ✅ 19 Dec: email ka code phone par ek line me; purana email reserved (email badalne ke baad us se naya account nahi, Super Admin free karega); test accounts saaf. Test: https://aangan-snowy.vercel.app/app/settings
@@ -69,7 +70,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list
 ## Aage kya banega
 1. Phase 2.2: kai members ek saath, sab device se logout karwana, purana email free karna, 2FA ke backup codes + member ka 2FA reset
 2. Phase 2.3: demo ke din aur demo ON / OFF aapke haath me
-3. Phase 2.4 - 2.7: suraksha settings + audit log, staff ke role, shehar / category, dashboard + search
+3. Phase 2.4 - 2.7: suraksha settings + audit log, staff ke role, shehar / category, search, aur sabse aakhir me dashboard (uski photo aap denge)
 4. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
 5. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
@@ -92,7 +93,8 @@ Phase 2.1 ka test (Testing PDF me steps). Baaki abhi kuch nahi: neeche ke 1 aur 
 ## Testing PDF
 - Poori guide (har phase ke baad update): docs/Aangan-Kaise-Chalta-Hai.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
-- Phase 2.1 Members + Approval: testing/Testing-Guide-2026-12-22-phase-2.1-members-approvals.pdf
+- Phase 2.1 poora, naye design ke saath (isi se test karein): testing/Testing-Guide-2026-12-22-phase-2.1-members-design.pdf
+- Phase 2.1 Members + Approval (purana design): testing/Testing-Guide-2026-12-22-phase-2.1-members-approvals.pdf
 - 19 Dec Aapke niyam (email code, purana email reserved, guide): testing/Testing-Guide-2026-12-19-owner-rules.pdf
 - Phase 1.12 Suraksha pass + Live sync: testing/Testing-Guide-2026-12-18-phase-1.12-security-live-sync.pdf
 - Phase 1.11e Email badalna: testing/Testing-Guide-2026-12-18-phase-1.11e-email-change.pdf
