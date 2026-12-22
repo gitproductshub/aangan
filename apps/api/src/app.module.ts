@@ -9,6 +9,7 @@ import { ProviderHealthService } from './health/provider-health.service.js';
 import { CaptchaModule } from './captcha/captcha.module.js';
 import { MessagingModule } from './messaging/messaging.module.js';
 import { AccountModule } from './account/account.module.js';
+import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
 import { SupportController } from './support/support.controller.js';
@@ -34,6 +35,7 @@ export class AppModule {
         OtpModule,
         AuthModule,
         AccountModule,
+        AdminModule,
         CaptchaModule,
         MessagingModule,
         LiveModule,

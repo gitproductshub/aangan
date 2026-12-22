@@ -12,6 +12,11 @@ import { testConfig } from './test-config.js';
  * database. A slower answer fails CI (blocks the merge). Budgets grow with each Part's new lists (SCALE-PLAN: health /
  * simple screens p95 under 500 ms on the live server; CI has no network in between, so its budget is tighter).
  */
+/** Super Admin lists (Phase 2.1). */
+const ADMIN_BUDGET_MS: Record<string, number> = {
+  '/api/v1/admin/members': 200,
+  '/api/v1/admin/approvals': 200,
+};
 const REQUESTS = 200;
 const PARALLEL = 10;
 const BUDGET_MS: Record<string, number> = {
@@ -44,6 +49,7 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
   let admin: pg.Client;
   let base: string;
   let cookie: string;
+  let adminCookie: string;
 
   beforeAll(async () => {
     const config = testConfig({ RATE_LIMIT_PER_ACCOUNT: '100000', RATE_LIMIT_PER_IP: '100000' });
@@ -53,6 +59,7 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     admin = new pg.Client({ connectionString: process.env.DATABASE_URL });
     await admin.connect();
     cookie = (await memberWithSessions(admin, config.hashSecret)).cookies[0] ?? '';
+    adminCookie = (await memberWithSessions(admin, config.hashSecret, { role: 'SUPER_ADMIN' })).cookies[0] ?? '';
     // Warm up (first requests open database connections).
     for (const path of Object.keys(BUDGET_MS)) await fetch(`${base}${path}`, { headers: { cookie } });
   });
@@ -61,9 +68,9 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     await app.close();
   });
 
-  for (const [path, budget] of Object.entries(BUDGET_MS)) {
+  for (const [path, budget] of [...Object.entries(BUDGET_MS), ...Object.entries(ADMIN_BUDGET_MS)]) {
     it(`${path}: p95 under ${budget} ms`, async () => {
-      const measured = await p95(`${base}${path}`, cookie);
+      const measured = await p95(`${base}${path}`, path in ADMIN_BUDGET_MS ? adminCookie : cookie);
       expect(measured, `${path} p95 ${measured.toFixed(1)} ms (budget ${budget})`).toBeLessThan(budget);
     }, 60_000);
   }

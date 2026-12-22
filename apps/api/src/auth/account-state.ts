@@ -6,7 +6,7 @@ const DAY_MS = 24 * 60 * 60_000;
 export interface DemoInfo {
   /** Whole days left, counted up (the last, partly used day still counts as 1). Never below 1 while the demo runs. */
   daysLeft: number;
-  /** Length of the whole demo in days (start = account creation), at least daysLeft. */
+  /** Length of the whole demo in days (start = account creation, or the day Super Admin gave it), at least daysLeft. */
   totalDays: number;
 }
 
@@ -23,12 +23,12 @@ export interface AccountView {
 export function accountView(
   status: AccountStatus,
   demoEndsAt: Date | null,
-  createdAt: Date,
+  startedAt: Date,
   now: Date = new Date(),
 ): AccountView {
   if (status !== 'DEMO' || !demoEndsAt) return { status, demo: null };
   if (demoEndsAt.getTime() <= now.getTime()) return { status: 'DEMO_EXPIRED', demo: null };
   const daysLeft = Math.max(1, Math.ceil((demoEndsAt.getTime() - now.getTime()) / DAY_MS));
-  const totalDays = Math.max(daysLeft, Math.round((demoEndsAt.getTime() - createdAt.getTime()) / DAY_MS));
+  const totalDays = Math.max(daysLeft, Math.round((demoEndsAt.getTime() - startedAt.getTime()) / DAY_MS));
   return { status: 'DEMO', demo: { daysLeft, totalDays } };
 }

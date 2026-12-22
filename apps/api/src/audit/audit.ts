@@ -25,6 +25,12 @@ export type AuditAction =
   | 'system.super_admin_created'
   /** One-time staging clean-up of the owner's deleted / locked test accounts (SQL migration, owner OK 19 Dec). */
   | 'system.test_account_cleared'
+  // Super Admin on a member (P1 Members / Demo, Phase 2.1), each with its reason where one is asked.
+  | 'member.approve'
+  | 'member.reject'
+  | 'member.suspend'
+  | 'member.block'
+  | 'member.restore'
   // Super Admin settings (change log of each switch, with 2FA).
   | 'security.captcha_provider.change'
   | 'login.email_provider.change'

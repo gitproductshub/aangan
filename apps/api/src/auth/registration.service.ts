@@ -6,6 +6,7 @@ import { cleanEmail, isDisposableEmail, normalizeEmail } from '../common/email.j
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
+import { LiveEvents } from '../live/live-events.js';
 import { OtpError } from '../otp/otp.errors.js';
 import { OtpService } from '../otp/otp.service.js';
 import { AuthError } from './auth.errors.js';
@@ -53,6 +54,7 @@ export class RegistrationService {
     private readonly otp: OtpService,
     private readonly auth: AuthService,
     private readonly demo: DemoSettingService,
+    private readonly live: LiveEvents,
   ) {}
 
   /**
@@ -178,6 +180,14 @@ export class RegistrationService {
         });
       return created;
     });
+
+    // A new account in the approval queue: open Super Admin screens show it at once (P1 Demo, live sync).
+    if (user.status === 'PENDING') {
+      const admins = await this.database.run(SYSTEM, (db) =>
+        db.user.findMany({ where: { role: 'SUPER_ADMIN', status: 'ACTIVE' }, select: { id: true } }),
+      );
+      for (const admin of admins) this.live.tell(admin.id, 'approvals');
+    }
 
     // 4. Logged in straight away (V3-2: dashboard after registration). No "Remember me" box on registration:
     //    the session ends with the browser (owner rule 15 Dec, V5 point 26).

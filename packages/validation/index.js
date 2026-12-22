@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, phone: 10, fullName: 80, city: 60 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, phone: 10, fullName: 80, city: 60, search: 80, reason: 200 });
 
 const EMAIL =
   /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
@@ -85,6 +85,12 @@ export function isFullName(value) {
 export function isCity(value) {
   const city = cleanText(value);
   return city.length >= 2 && city.length <= LIMITS.city && NAME.test(city);
+}
+
+/** Why Super Admin did something (reject, suspend, block ...): 3 to 200 characters. */
+export function isReason(value) {
+  const reason = cleanText(value);
+  return reason.length >= 3 && reason.length <= LIMITS.reason;
 }
 
 /** The 5 roles a person can choose at registration (Common p3). Super Admin / staff accounts are made only inside. */

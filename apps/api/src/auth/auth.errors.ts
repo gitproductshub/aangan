@@ -3,6 +3,8 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 /** Stable codes; the website shows the right sentence in the member's language. */
 export type AuthErrorCode =
   | 'NOT_LOGGED_IN'
+  /** Logged in, but this role may not use the route (roles.guard.ts). */
+  | 'NOT_ALLOWED'
   | 'ACCOUNT_NOT_FOUND'
   | 'ACCOUNT_CLOSED'
   | 'TWO_FACTOR_REQUIRED'

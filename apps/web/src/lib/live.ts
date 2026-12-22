@@ -1,6 +1,9 @@
 /** Events the server sends on the live line (apps/api/src/live/live-events.ts). */
-export type LiveEvent = 'session' | 'account';
-const EVENTS: LiveEvent[] = ['session', 'account'];
+export type LiveEvent = 'session' | 'account' | 'approvals';
+const EVENTS: LiveEvent[] = ['session', 'account', 'approvals'];
+
+/** Window event: the open list / page should ask the server again (live event, back to the app, or the 30-second check). */
+export const REFRESH_EVENT = 'aangan:refresh';
 
 /**
  * Live sync (owner rule 17 Dec, CLAUDE.md section 20): keeps the live line open while the panel is open. `onEvent` =

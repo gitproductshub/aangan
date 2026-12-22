@@ -9,15 +9,15 @@ import { keyedHash } from '../src/common/crypto.js';
 export async function memberWithSessions(
   admin: pg.Client,
   hashSecret: string,
-  options: { role?: string; sessions?: number; lastSeenMinutesAgo?: number } = {},
+  options: { role?: string; sessions?: number; lastSeenMinutesAgo?: number; status?: string; name?: string } = {},
 ): Promise<{ id: string; cookies: string[]; sessionIds: string[] }> {
   const id = randomUUID();
   const role = options.role ?? 'BROKER';
   const email = `t-${id}@example.com`;
   await admin.query(
     `INSERT INTO users (id, role, status, full_name, email, email_normalized, created_at, updated_at)
-     VALUES ($1, $2, 'ACTIVE', 'Ramesh Patel', $3, $3, now() - interval '3 days', now())`,
-    [id, role, email],
+     VALUES ($1, $2, $4, $5, $3, $3, now() - interval '3 days', now())`,
+    [id, role, email, options.status ?? 'ACTIVE', options.name ?? 'Ramesh Patel'],
   );
   const cookies: string[] = [];
   const sessionIds: string[] = [];

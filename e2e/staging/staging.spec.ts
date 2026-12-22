@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/terms', '/privacy', '/lock'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -181,6 +181,22 @@ test('email change routes are Live and need a login', async ({ request, baseURL 
     const res = await request.post(`${baseURL}/api/v1/account/email/${path}`, { data: {} });
     expect(res.status()).toBe(401);
     expect(((await res.json()) as { code?: string }).code).toBe('NOT_LOGGED_IN');
+  }
+});
+
+// Phase 2.1: the Super Admin routes are Live and closed without a login (the logged-in flows need the real authenticator and
+// captcha, so they run in the E2E with test keys).
+test('Super Admin members / approvals: 401 without a login, the pages go to login', async ({ page, request, baseURL }) => {
+  const id = '00000000-0000-4000-8000-000000000000';
+  for (const path of ['members', `members/${id}`, 'approvals']) {
+    expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
+  }
+  for (const path of [...['approve', 'reject', 'suspend', 'block', 'restore'].map((a) => `members/${id}/${a}`), '2fa/confirm']) {
+    expect((await request.post(`${baseURL}/api/v1/admin/${path}`, { data: {} })).status(), path).toBe(401);
+  }
+  for (const path of ['/app/members', `/app/members/${id}`, '/app/approvals']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/login$/);
   }
 });
 

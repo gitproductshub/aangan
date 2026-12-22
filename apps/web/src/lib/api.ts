@@ -39,8 +39,8 @@ export async function api<T>(path: string, init: { method?: 'GET' | 'POST'; body
     res = await send();
   } catch {
     // The network dropped (phone between towers): one more try after a moment, with the same key. Only reads and the
-    // member's own account changes (they take the key); a login step is never sent twice (a code is sent once).
-    if (method !== 'GET' && !path.startsWith('/account/')) return { ok: false, status: 0, error: { code: 'NETWORK' } };
+    // member's own account changes and Super Admin's (they take the key); a login step is never sent twice (a code is sent once).
+    if (method !== 'GET' && !path.startsWith('/account/') && !path.startsWith('/admin/')) return { ok: false, status: 0, error: { code: 'NETWORK' } };
     try {
       await new Promise((resolve) => setTimeout(resolve, 800));
       res = await send();
