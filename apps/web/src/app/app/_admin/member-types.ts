@@ -2,6 +2,7 @@ import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/messages';
 import type { BadgeTone } from '../../../components/Chip';
 import type { ApiResult } from '../../../lib/api';
+import { dateText, timeText } from '../../../lib/date';
 import type { AccountStatus } from '../../../lib/panel-nav';
 
 /** Answers of apps/api/src/admin/members.controller.ts. */
@@ -80,29 +81,17 @@ export function stateLabel(t: Messages['admin'], m: MemberRow, locale: string): 
 /** In the approval queue: Super Admin has not said yes or no yet. */
 export const isWaiting = (m: MemberRow) => m.status === 'PENDING' && !m.rejected;
 
-const DATE_LOCALE: Record<string, string> = { en: 'en-GB', hi: 'hi-IN', gu: 'gu-IN' };
-/** "Today, 09:42" or "18 Dec 2026". */
-export function joinedText(t: Messages['admin'], iso: string, locale: string): string {
-  const at = new Date(iso);
-  const as = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(DATE_LOCALE[locale] ?? locale, options).format(at);
-  return at.toDateString() === new Date().toDateString()
-    ? `${t.today}, ${as({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`
-    : as({ day: '2-digit', month: 'short', year: 'numeric' });
+/** "Today, 09:42" or "18/12/2026". */
+export function joinedText(t: Messages['admin'], iso: string): string {
+  return new Date(iso).toDateString() === new Date().toDateString() ? `${t.today}, ${timeText(iso)}` : dateText(iso);
 }
 
-/** "Today, 09:42", "Yesterday, 17:20" or "20 Dec, 11:05" (with the year when it is another one). */
-export function whenText(t: Messages['admin'], iso: string, locale: string): string {
-  const at = new Date(iso);
-  const as = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(DATE_LOCALE[locale] ?? locale, options).format(at);
+/** "Today, 09:42", "Yesterday, 17:20" or "20/12/2026, 11:05". */
+export function whenText(t: Messages['admin'], iso: string): string {
+  const day = new Date(iso).toDateString();
   const now = new Date();
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  const day =
-    at.toDateString() === now.toDateString()
-      ? t.today
-      : at.toDateString() === yesterday.toDateString()
-        ? t.yesterday
-        : as({ day: '2-digit', month: 'short', ...(at.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
-  return `${day}, ${as({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`;
+  return `${day === now.toDateString() ? t.today : day === yesterday.toDateString() ? t.yesterday : dateText(iso)}, ${timeText(iso)}`;
 }
 
 /** How long someone waits: "2 days", "18 hours", "5 minutes". */

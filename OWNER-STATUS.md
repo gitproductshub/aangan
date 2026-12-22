@@ -4,7 +4,7 @@
 
 `█░░░░░░░░░░░░░░░░░░░` 6.4%
 
-Aakhri update: 22 December 2026
+Aakhri update: 22/12/2026
 
 ## 12 Parts
 
@@ -27,12 +27,13 @@ Aakhri update: 22 December 2026
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list (ab aapki photo jaisi), har member ka page, account rokna / block karna / phir kholna, aur approval ki list. Aapka test baaki hai; aapke OK ke baad % badhega. Agla hissa aapke "haan" ke baad hi shuru hoga.
 
 ## Kya ban chuka hai
-- ✅ 22 Dec: Approvals ka naya design (aapki 4 photo jaisa), kai member ek saath Approve; Members ke 4 card tap hote hain; phone par sab member ek hi card me; computer par 3-dot ki jagah gol teer; naam ke neeche email hamesha ek line. Test: https://aangan-snowy.vercel.app/app/approvals
-- ✅ 22 Dec: Members ka naya design (aapki 4 photo jaisa): upar 4 card, naarangi patti, computer par table, phone par card, beech me review card; neeche page number aur ek page par 10 / 20 / 50 / 100. Test: https://aangan-snowy.vercel.app/app/members
-- ✅ 22 Dec: Super Admin > Members: sab members ki list, search, filter, member ka page, Suspend / Block / Open again. Test: https://aangan-snowy.vercel.app/app/members
-- ✅ 22 Dec: Super Admin > Approvals: ruke hue naye account, kaaran ke saath; Approve ya Reject. Test: https://aangan-snowy.vercel.app/app/approvals
-- ✅ 19 Dec: email ka code phone par ek line me; purana email reserved (email badalne ke baad us se naya account nahi, Super Admin free karega); test accounts saaf. Test: https://aangan-snowy.vercel.app/app/settings
-- ✅ 19 Dec: "Aangan kaise chalta hai" guide (har screen: kya hai, kaise chalaayein, kaise check karein) aur "Common checklist" (naye SaaS product ke liye). Files: docs/Aangan-Kaise-Chalta-Hai.pdf, docs/SaaS-Common-Checklist.pdf
+- ✅ 22/12/2026: Poori app me tareekh ab 17/12/2026 jaisi (din/mahina/saal), teeno bhasha me. Test: https://aangan-snowy.vercel.app/app/members
+- ✅ 22/12/2026: Approvals ka naya design (aapki 4 photo jaisa), kai member ek saath Approve; Members ke 4 card tap hote hain; phone par sab member ek hi card me; computer par 3-dot ki jagah gol teer; naam ke neeche email hamesha ek line. Test: https://aangan-snowy.vercel.app/app/approvals
+- ✅ 22/12/2026: Members ka naya design (aapki 4 photo jaisa): upar 4 card, naarangi patti, computer par table, phone par card, beech me review card; neeche page number aur ek page par 10 / 20 / 50 / 100. Test: https://aangan-snowy.vercel.app/app/members
+- ✅ 22/12/2026: Super Admin > Members: sab members ki list, search, filter, member ka page, Suspend / Block / Open again. Test: https://aangan-snowy.vercel.app/app/members
+- ✅ 22/12/2026: Super Admin > Approvals: ruke hue naye account, kaaran ke saath; Approve ya Reject. Test: https://aangan-snowy.vercel.app/app/approvals
+- ✅ 19/12/2026: email ka code phone par ek line me; purana email reserved (email badalne ke baad us se naya account nahi, Super Admin free karega); test accounts saaf. Test: https://aangan-snowy.vercel.app/app/settings
+- ✅ 19/12/2026: "Aangan kaise chalta hai" guide (har screen: kya hai, kaise chalaayein, kaise check karein) aur "Common checklist" (naye SaaS product ke liye). Files: docs/Aangan-Kaise-Chalta-Hai.pdf, docs/SaaS-Common-Checklist.pdf
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
 - ✅ Database (Supabase) + har member ka data sirf usi ko dikhe, iska suraksha niyam.
 - ✅ Design system: rang, font, button, card, form wagairah; 3 bhasha (English, Hindi, Gujarati); Light / Dark; text chhota-bada. Test: https://aangan-snowy.vercel.app/design
@@ -54,19 +55,19 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list
   tick par apne aap aage, sab sahi hote hi apne aap dashboard, email verify hote hi "account pehle se hai" + Log in
   button, 2 minute kuch na karo to card khaali. Test: https://aangan-snowy.vercel.app/register
 - ✅ Form ka niyam (poori app): email sahi hone tak "Send OTP" band, galat email par field ke neeche chhoti line (bada laal dabba hata), temporary email band, phone +91 ke baad sirf 10 ank (pehla 6-9); IP limit dheeli (Jio / Airtel shared IP), asli rok account / email par; load test: 5,000 request, koi galat block nahi. Test: https://aangan-snowy.vercel.app/login
-- ✅ Login sudhar (17 Dec): Cloudflare ka box har phone par card ki poori chaudai mein (aadha nahi); "Send OTP" aur
+- ✅ Login sudhar (17/12/2026): Cloudflare ka box har phone par card ki poori chaudai mein (aadha nahi); "Send OTP" aur
   "Continue with Google" Success aane tak halke / band, Success par chalu, muddat khatam par phir band; box load na ho
   to saaf message + "Check again". Registration ka "Send code" bhi aisa hi. Test: https://aangan-snowy.vercel.app/login
 
 - ✅ Device lock (1 phone + 1 computer), "Aap nahi the?" email + lock page, 2FA authenticator code (Super Admin / staff hamesha, baaki Settings se), Super Admin account. Test: https://aangan-snowy.vercel.app/app/settings
-- ✅ Aapke test ke baad (17 Dec): "Code expired" me "Tap Resend"; email ka lock link sahi address par; code ki had: email 10 / SMS 5 ghante me, aur jo code sahi daal kar login ho gaya wo ginti me nahi; 2-step check par Back ya Cancel = "Login beech me chhodna hai?" popup (Nahi = wahi raho). Test: https://aangan-snowy.vercel.app/login
+- ✅ Aapke test ke baad (17/12/2026): "Code expired" me "Tap Resend"; email ka lock link sahi address par; code ki had: email 10 / SMS 5 ghante me, aur jo code sahi daal kar login ho gaya wo ginti me nahi; 2-step check par Back ya Cancel = "Login beech me chhodna hai?" popup (Nahi = wahi raho). Test: https://aangan-snowy.vercel.app/login
 - ✅ GitHub suraksha: repo public, CodeQL, secret scanning + push protection, main par seedha push band (sab checks hare zaroori).
 - ✅ Settings (profile, Light / Dark / Auto, text size, bhasha, devices + sab jagah logout, data request, account delete) + /terms /privacy pages + policy badle to dobara sahmati. Test: https://aangan-snowy.vercel.app/login
 - ✅ Har role ka dashboard: phone par neeche 5 tab + Add + Menu, computer par side menu; demo ke "N din baaki" wali patti; Pending, Demo khatam (plan screen) aur Block screen. Test: https://aangan-snowy.vercel.app/login
 - ✅ PWA: phone par install (apna icon, full-screen), internet na ho to "No internet" page, galat link par 404 page, kuch toote to "Something went wrong" + Error ID (3 bhasha, Light / Dark); Settings me apna "Install app" button; authenticator screen par 10 minute baad apne aap login par wapsi; naya version chupchaap lag jaata hai (type karte waqt nahi, "New update ready"), purana / kharab version apne aap refresh. Test: https://aangan-snowy.vercel.app/koi-page
-- ✅ 18 Dec: Email badalna (Settings > Profile > Change): purane email par code, phir naye email par code; purane email par "Your email was changed" + lock button; naam / role / data wahi. Test: https://aangan-snowy.vercel.app/app/settings
-- ✅ 18 Dec: Suraksha pass (Phase 1.12): sakht CSP, request ID, audit log base, Sentry error alert (key ke baad), "ek kaam do baar nahi", bahar ki service par ek baar dobara koshish, CI me speed ki jaanch (phone par Slow 4G me page 1 second ke andar), aur Live sync (doosre device par turant logout). Test: https://aangan-snowy.vercel.app/login
-- ✅ 18 Dec: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
+- ✅ 18/12/2026: Email badalna (Settings > Profile > Change): purane email par code, phir naye email par code; purane email par "Your email was changed" + lock button; naam / role / data wahi. Test: https://aangan-snowy.vercel.app/app/settings
+- ✅ 18/12/2026: Suraksha pass (Phase 1.12): sakht CSP, request ID, audit log base, Sentry error alert (key ke baad), "ek kaam do baar nahi", bahar ki service par ek baar dobara koshish, CI me speed ki jaanch (phone par Slow 4G me page 1 second ke andar), aur Live sync (doosre device par turant logout). Test: https://aangan-snowy.vercel.app/login
+- ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
 1. Phase 2.2: kai members ek saath Suspend / Block, sab device se logout karwana, purana email free karna, 2FA ke backup codes + member ka 2FA reset
@@ -76,17 +77,17 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list
 5. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Phase 2.1 ka test (Testing PDF me steps). Baaki abhi kuch nahi: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20 Dec), jab aap chahein tab.
+Phase 2.1 ka test (Testing PDF me steps). Baaki abhi kuch nahi: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.
-3. Sentry ho gaya (19 Dec). Kabhi Sentry ka galti wala mail aaye to mujhe bas "Sentry ka mail aaya" likho, baaki main dekh lunga.
+3. Sentry ho gaya (19/12/2026). Kabhi Sentry ka galti wala mail aaye to mujhe bas "Sentry ka mail aaya" likho, baaki main dekh lunga.
 
 ## Yaad rakhne wali tareekhein
 | Kab | Kya karna hai |
 |-----|---------------|
-| 15 Dec 2027 se pehle | Brevo SMTP key ki muddat khatam. Brevo mein nayi SMTP key banao, Render ke Environment Variables mein `BREVO_SMTP_KEY` badlo. Dhyan: 90 din tak ek bhi email na jaaye to bhi key band ho jaati hai. |
+| 15/12/2027 se pehle | Brevo SMTP key ki muddat khatam. Brevo mein nayi SMTP key banao, Render ke Environment Variables mein `BREVO_SMTP_KEY` badlo. Dhyan: 90 din tak ek bhi email na jaaye to bhi key band ho jaati hai. |
 | Jab bhi Turnstile key badalni ho | Pehle Render (Environment Variables mein `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`), phir Cloudflare. Dono key hamesha ek hi Turnstile widget ki honi chahiye. |
 | Jab bhi Google secret badalna ho | Google Cloud > Clients > Aangan staging mein naya secret banao, Render mein `GOOGLE_CLIENT_SECRET` badlo, phir purana secret Google Cloud mein band karo. |
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
@@ -97,7 +98,7 @@ Phase 2.1 ka test (Testing PDF me steps). Baaki abhi kuch nahi: neeche ke 1 aur 
 - Phase 2.1 poora, Members + Approvals (isi se test karein): testing/Testing-Guide-2026-12-22-phase-2.1-approvals-design.pdf
 - Phase 2.1 Members ka naya design (purani guide): testing/Testing-Guide-2026-12-22-phase-2.1-members-design.pdf
 - Phase 2.1 Members + Approval (purana design): testing/Testing-Guide-2026-12-22-phase-2.1-members-approvals.pdf
-- 19 Dec Aapke niyam (email code, purana email reserved, guide): testing/Testing-Guide-2026-12-19-owner-rules.pdf
+- 19/12/2026 Aapke niyam (email code, purana email reserved, guide): testing/Testing-Guide-2026-12-19-owner-rules.pdf
 - Phase 1.12 Suraksha pass + Live sync: testing/Testing-Guide-2026-12-18-phase-1.12-security-live-sync.pdf
 - Phase 1.11e Email badalna: testing/Testing-Guide-2026-12-18-phase-1.11e-email-change.pdf
 - Phase 1.11c Email, Home card, Install patti: testing/Testing-Guide-2026-12-18-phase-1.11c-email-home-install.pdf

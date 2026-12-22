@@ -71,7 +71,7 @@ export function MemberTable({ members, onOpen }: { members: MemberListRow[]; onO
                 ))}
               </div>
             </td>
-            <td className={styles.joined}>{joinedText(t, m.createdAt, locale)}</td>
+            <td className={styles.joined}>{joinedText(t, m.createdAt)}</td>
             <td>
               <div className={styles.actions}>
                 <button

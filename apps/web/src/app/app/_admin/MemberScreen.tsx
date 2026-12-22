@@ -11,6 +11,7 @@ import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
 import { ago } from '../../../lib/ago';
 import { api } from '../../../lib/api';
+import { dateText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
 import settings from '../Settings.module.css';
 import state from '../StateScreen.module.css';
@@ -35,7 +36,6 @@ export function MemberScreen({ id }: { id: string }) {
   }, [id]);
   useRefresh(load);
 
-  const date = (iso: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
   const back = (
     <Link href="/app/members" className={styles.back}>
       <Icon path={ICON.chevronLeft} size={18} />
@@ -117,11 +117,11 @@ export function MemberScreen({ id }: { id: string }) {
           <section className={settings.card} aria-label={t.account}>
             <p className={settings.heading}>{t.account}</p>
             <dl className={styles.facts}>
-              {line(t.joinedLabel, date(member.createdAt))}
+              {line(t.joinedLabel, dateText(member.createdAt))}
               {member.demoDaysLeft !== null && member.demoTotalDays !== null
                 ? line(t.demoLabel, fill(t.demoDays, { n: member.demoDaysLeft, t: member.demoTotalDays }))
                 : member.status === 'DEMO_EXPIRED'
-                  ? line(t.demoLabel, member.demoEndsAt ? `${t.demoOver} · ${date(member.demoEndsAt)}` : t.demoOver)
+                  ? line(t.demoLabel, member.demoEndsAt ? `${t.demoOver} · ${dateText(member.demoEndsAt)}` : t.demoOver)
                   : null}
               {line(t.twoStep, member.twoFactorOn ? messages.twoFactor.on : messages.twoFactor.off)}
               {line(t.devices, member.devicesLoggedIn)}

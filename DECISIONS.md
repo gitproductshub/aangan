@@ -909,5 +909,13 @@ Technical choices (Claude):
 - The web layout of Approvals is shown from 1200px width, like the Members table; below that both show the phone list (this
   replaces the two-column cards between 900 and 1200px).
 
+## Owner rule 22/12/2026: date format
+
+- Every date is DD/MM/YYYY (17/12/2026), no month names, the same in all languages. It wins over the locked photos and files
+  ("20 Dec, 11:05" in the Approvals photo, "12 December 2026" on Terms), which stay as they are as a reference.
+- Technical (Claude): one place in the code, `apps/web/src/lib/date.ts`; a test fails when a screen formats a date itself. The
+  database and API keep ISO dates. "Today" / "Yesterday" stay, they are in the owner's photos. Old entries in this file and
+  old Testing PDFs are not rewritten.
+
 ## Suggestions (not approved, do not build)
 

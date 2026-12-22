@@ -111,7 +111,7 @@ export function ReviewCard({ member, onClose, onDone }: { member: MemberRow; onC
               {line(t.email, detail?.email)}
             </>
           )}
-          {line(t.registered, joinedText(t, member.createdAt, locale))}
+          {line(t.registered, joinedText(t, member.createdAt))}
         </dl>
         {waiting ? (
           <div className={styles.pair}>

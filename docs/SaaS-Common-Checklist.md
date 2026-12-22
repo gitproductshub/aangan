@@ -1,6 +1,6 @@
 # SaaS Common Checklist (for any new product)
 
-Version 1, 19 December 2026. Learned while building Aangan. Kept up to date: every time a new common rule is added in
+Version 1, 19/12/2026. Learned while building Aangan. Kept up to date: every time a new common rule is added in
 Aangan, it is added here too (CLAUDE.md section 22).
 
 ## Owner ke liye (kaise use karein)
@@ -200,6 +200,8 @@ Aangan, it is added here too (CLAUDE.md section 22).
 
 - [ ] Locked designs are copied exactly (colours, fonts, spacing, radius, shadows, texts). New screens use the same
   tokens and components and are shown to the owner as screenshots first.
+- [ ] One date format in the whole product (DD/MM/YYYY, digits only, same in every language), from one shared function; a test
+  fails when a screen formats a date itself. The database and API keep ISO dates.
 - [ ] Screenshots at 390px, 360px and 1280px, light and dark, compared with the design after every screen.
 - [ ] Before a new screen think: who uses it, what job do they do here, what matters most; then choose card, table, form
   or chart. Never one layout copied everywhere. On a phone only the necessary information, the rest on tap.

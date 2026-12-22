@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 22 December 2026 (Part 1 poora, Part 2 Super Admin ka pehla hissa). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 22/12/2026 (Part 1 poora, Part 2 Super Admin ka pehla hissa). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -85,7 +85,7 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 - Ek email = ek account, ek phone = ek account. Gmail ke dot / plus wale roop (ramesh.p+1@gmail.com) ek hi maane jaate hain.
 - Temporary / 10-minute wale email nahi chalte ("Doosra email use karein").
 - Email verify hote hi turant bataya jaata hai agar email ya phone ka pehle se account hai.
-- **Purana email reserved (19 Dec):** agar kisi account ne apna email badla, to purana email hamesha usi account ke naam
+- **Purana email reserved (19/12/2026):** agar kisi account ne apna email badla, to purana email hamesha usi account ke naam
   rehta hai. Us se naya account nahi banta ("Email used before. Use another."). Sirf wahi account use wapas laga sakta
   hai, ya Super Admin free kare (Part 2 me button).
 - Customer ka account turant chalu. Broker 7 din, Builder 10 din, Developer 10 din, Vendor 7 din ka free demo (Super
@@ -223,7 +223,7 @@ Har code email me code ek hi line me, bade dabbe me, aur subject me bhi.
 - Super Admin / staff ka har badlav audit log me likha jaata hai; log me kabhi email / phone / code nahi.
 - Live sync: logout, lock, delete, email badalna = doosre khule device par turant.
 - Ek kaam do baar nahi: double tap ya network girne par bhi badlav ek hi baar.
-- Sentry (19 Dec se chalu): server ya website me koi nayi galti aaye to aapke Gmail par email aata hai (galti ka naam aur Error ID). Ek hi galti par sirf pehli baar mail, baar baar nahi. Mail aaye to Claude Code ko "Sentry ka mail aaya" likho.
+- Sentry (19/12/2026 se chalu): server ya website me koi nayi galti aaye to aapke Gmail par email aata hai (galti ka naam aur Error ID). Ek hi galti par sirf pehli baar mail, baar baar nahi. Mail aaye to Claude Code ko "Sentry ka mail aaya" likho.
 
 ## 10. Super Admin: Members aur Approvals
 
@@ -288,6 +288,9 @@ Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par cha
 - Block karo (wajah likho): us member ke phone par turant "Account is closed". Phir Open again: panel wapas.
 - Jis phone ne demo le liya hai usi par naye email aur naye number se account banao: Approvals me kaaran ke saath aana
   chahiye. Approve karo: us phone par turant dashboard khulega.
+
+**Tareekh (date) ka tareeka:** poori app me tareekh aise likhi hoti hai: 17/12/2026 (din/mahina/saal), teeno bhasha me. Aaj aur
+kal ke liye "Today" / "Yesterday" aur samay.
 
 ## 11. Aage kya banega
 

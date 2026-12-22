@@ -26,10 +26,12 @@ describe('login texts are the locked texts (Panel-UI-LOCKED.dc.html)', () => {
   const T = new Function(`return ${lines.slice(start, end + 1).join('\n').replace('const T = ', '').replace(/;\s*$/, '')}`)();
   const lockedKeys = ['backSite', 'welcome', 'loginSub', 'google', 'orEmail', 'email', 'remember', 'rememberSub', 'sendOtp',
     'newAcc', 'register', 'lgPre', 'cTerms', 'lgAnd', 'cPriv', 'lgPost', 'brandTitle', 'brandSub', 'features',
-    'termsTitle', 'privTitle', 'pVer', 'pClose'] as const;
+    'termsTitle', 'privTitle', 'pClose'] as const;
 
   it.each(LOCALES)('%s', (locale) => {
     for (const key of lockedKeys) expect(MESSAGES[locale].login[key]).toEqual(T[locale][key]);
+    // The locked text, only its date as 12/12/2026 (owner rule 22/12/2026).
+    expect(MESSAGES[locale].login.pVer).toBe(T[locale].pVer.replace(/12 \S+ 2026/, '12/12/2026'));
     expect(MESSAGES[locale].otp.enterCode).toBe(T[locale].enterCode);
     expect(MESSAGES[locale].otp.verify).toBe(T[locale].verify);
     expect(MESSAGES[locale].otp.codeSentTo).toBe(T[locale].codeSentTo);

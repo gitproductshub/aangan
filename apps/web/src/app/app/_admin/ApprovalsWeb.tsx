@@ -93,7 +93,7 @@ export function ApprovalsWeb() {
                   {[
                     { icon: BAG, label: t.role, value: messages.panel.role[m.role] },
                     { icon: PIN, label: t.city, value: m.city ?? '—' },
-                    { icon: CLOCK, label: t.registered, value: whenText(t, m.createdAt, locale) },
+                    { icon: CLOCK, label: t.registered, value: whenText(t, m.createdAt) },
                   ].map((b) => (
                     <div key={b.label} className={styles.box}>
                       <Icon path={b.icon} size={18} />
@@ -207,7 +207,7 @@ export function ApprovalsWeb() {
                       </td>
                       <td>
                         <p className={styles.waited}>{waitedText(m.createdAt, locale)}</p>
-                        <p className={list.whoMail}>{whenText(t, m.createdAt, locale)}</p>
+                        <p className={list.whoMail}>{whenText(t, m.createdAt)}</p>
                       </td>
                       <td>
                         <div className={list.actions}>
