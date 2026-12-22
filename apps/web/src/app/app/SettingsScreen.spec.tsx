@@ -127,10 +127,24 @@ describe('Settings (Phase 1.9)', () => {
     expect(send.disabled).toBe(true);
     expect(screen.getByText('This is already your email.')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('New email'), { target: { value: 'new@example.com' } });
+    // Locked while its code is on the way; only "Edit email" opens it (owner, 22/12/2026).
+    const field = screen.getByLabelText('New email') as HTMLInputElement;
+    fireEvent.change(field, { target: { value: 'neww@example.com' } });
+    expect(screen.queryByRole('button', { name: 'Edit email' })).toBeNull();
     fireEvent.click(send);
+    expect(field.disabled).toBe(true);
+    await screen.findByLabelText('Enter the 6-digit code');
+    expect(field.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit email' }));
+    expect(field.disabled).toBe(false);
+    expect(field.value).toBe('neww@example.com');
+    expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
+    fireEvent.change(field, { target: { value: 'new@example.com' } });
+    // No wait: the 30 seconds were for the other address.
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
     fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '654321' } });
     expect(await screen.findByText('Email changed')).toBeTruthy();
-    expect(calls.find((c) => c.url.endsWith('/account/email/send-new'))?.body).toMatchObject({ email: 'new@example.com', oldProof: 'p1' });
+    expect(calls.filter((c) => c.url.endsWith('/account/email/send-new')).at(-1)?.body).toMatchObject({ email: 'new@example.com', oldProof: 'p1' });
     expect(calls.find((c) => c.url.endsWith('/account/email/confirm'))?.body).toEqual({ email: 'new@example.com', oldProof: 'p1', code: '654321' });
   });
 

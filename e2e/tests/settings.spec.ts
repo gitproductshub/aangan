@@ -86,7 +86,15 @@ test('Change email: old email code, new email code, alert to the old email, logi
   // The code box fills: the step goes on by itself.
   await dialog.getByLabel('Enter the 6-digit code').fill(await codeFor(old, 2));
   await expect(dialog.getByText('Current email checked')).toBeVisible();
-  await dialog.getByLabel('New email').fill(next);
+  const field = dialog.getByLabel('New email');
+  await field.fill(`x${next}`);
+  await dialog.getByRole('button', { name: 'Send code' }).click();
+  // Locked while its code is on the way; only "Edit email" opens it (owner, 22/12/2026).
+  await expect(dialog.getByLabel('Enter the 6-digit code')).toBeVisible();
+  await expect(field).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Edit email' }).click();
+  await expect(field).toBeFocused();
+  await field.fill(next);
   await dialog.getByRole('button', { name: 'Send code' }).click();
   await dialog.getByLabel('Enter the 6-digit code').fill(await codeFor(next));
   await expect(dialog.getByText('Email changed')).toBeVisible();

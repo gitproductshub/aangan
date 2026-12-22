@@ -464,6 +464,7 @@ export const gu: Messages = {
     emailOldOk: 'હાલનો ઇમેઇલ ચકાસાયો',
     emailNew: 'નવો ઇમેઇલ',
     emailNext: 'આગળ',
+    emailEdit: 'ઇમેઇલ સુધારો',
     emailBtn: 'ઇમેઇલ બદલો',
     codeSentOld: 'અમે તમારા હાલના ઇમેઇલ પર 6 અંકનો કોડ મોકલ્યો છે.',
     codeSentNew: 'અમે તમારા નવા ઇમેઇલ પર 6 અંકનો કોડ મોકલ્યો છે.',

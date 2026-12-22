@@ -464,6 +464,7 @@ export const hi: Messages = {
     emailOldOk: 'अभी का ईमेल जाँच लिया',
     emailNew: 'नया ईमेल',
     emailNext: 'आगे',
+    emailEdit: 'ईमेल सुधारें',
     emailBtn: 'ईमेल बदलें',
     codeSentOld: 'हमने आपके अभी के ईमेल पर 6 अंकों का कोड भेजा है।',
     codeSentNew: 'हमने आपके नए ईमेल पर 6 अंकों का कोड भेजा है।',

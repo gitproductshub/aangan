@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+22/12/2026 | Owner rule (email lock, Settings) | Settings > Change email: the new email is locked after Send code; only "Edit email" opens it | see git log
+
 22/12/2026 | Email lock (staging) | Web 188d4f4 Live (API unchanged, 478faf9); staging browser test 62 / 62 pass + the lock checked on the live screens (phone 360 + desktop) | PR #86 188d4f4
 
 22/12/2026 | Owner rule (email lock) | Login and Registration: after Send OTP / Send code the email field is locked; only "Change email" opens it. Registration: also locked once verified. CLAUDE.md section 3 (Forms) | see git log

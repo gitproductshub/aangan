@@ -463,6 +463,7 @@ export const en = {
     emailOldOk: 'Current email checked',
     emailNew: 'New email',
     emailNext: 'Next',
+    emailEdit: 'Edit email',
     emailBtn: 'Change email',
     codeSentOld: 'We sent a 6-digit code to your current email.',
     codeSentNew: 'We sent a 6-digit code to your new email.',

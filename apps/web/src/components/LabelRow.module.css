@@ -1,0 +1,31 @@
+/* The link is outside the text flow, so the locked place of label and field stays the same to the pixel.
+   Look of the locked links (Terms & Conditions on Login). */
+.row {
+  position: relative;
+}
+.action {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* 44px tap area without moving the field below. */
+.action::after {
+  content: '';
+  position: absolute;
+  inset: -20px -10px -6px;
+}
+.action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

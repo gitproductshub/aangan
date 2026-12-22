@@ -138,7 +138,8 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 ![Settings (phone)](owner-guide/img/12-settings.jpg)
 
 - **Profile:** naam aur city badlo, "Save changes" (badlav na ho to button band).
-- **Email badlo ("Change"):** pehle purane email par code, phir naye email par code. Badalte hi purane email par
+- **Email badlo ("Change"):** pehle purane email par code, phir naye email par code. Naye
+  email par "Send code" dabate hi uska field band ho jaata hai; "Edit email" dabane par hi khulta hai. Badalte hi purane email par
   "Your email was changed. Not you? Lock" email jaata hai. Naam, role, data sab wahi rehta hai. Purana email reserved
   ho jaata hai (upar dekho).
 
@@ -157,6 +158,7 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 **Kaise check karein:**
 - Naam badlo aur Save: upar naam badalna chahiye.
 - Do device par login karo, ek par "Log out from all devices": doosra turant login screen par.
+- Email badalte waqt Send code ke baad naye email par tap karo: kuch nahi badalna chahiye. "Edit email" se field khulna chahiye.
 - Email badlo, purane email par alert aana chahiye, naye email se login hona chahiye.
 
 ## 5. Delete aur Lock ke baad kya hota hai
