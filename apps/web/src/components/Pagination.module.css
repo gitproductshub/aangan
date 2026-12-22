@@ -51,11 +51,6 @@
   color: var(--muted);
   font-weight: var(--weight-heavy);
 }
-.pageOf {
-  font-size: var(--text-14);
-  font-weight: var(--weight-heavy);
-  color: var(--ink);
-}
 .near {
   display: none;
 }

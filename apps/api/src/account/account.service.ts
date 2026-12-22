@@ -1,6 +1,6 @@
 import { type AuditAction, writeAudit } from '../audit/audit.js';
-import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { POLICY_VERSION } from '@aangan/validation';
+import { BadRequestException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { pageSizesFor, POLICY_VERSION } from '@aangan/validation';
 import { AuthError } from '../auth/auth.errors.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { lockUrl } from '../auth/lock-link.js';
@@ -86,6 +86,12 @@ export class AccountService {
         twoFactor: { enabled: user.twoFactorEnabledAt !== null, forced: await this.twoFactor.forced(member.role) },
       };
     });
+  }
+
+  /** V5-35: only a number this role may choose (100 = Super Admin and staff). */
+  async saveRowsPerPage(member: AuthMember, rows: number): Promise<void> {
+    if (!pageSizesFor(member.role).includes(rows)) throw new BadRequestException();
+    await this.database.run(actorOf(member), (db) => db.user.update({ where: { id: member.userId }, data: { rowsPerPage: rows } }));
   }
 
   /** Two-step login from Settings, step 1: a new key + QR to scan; `pending` comes back with the first code. */

@@ -248,7 +248,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className={styles.main}>
+        <main className={pathname === '/app/members' ? `${styles.main} ${styles.mainSoft}` : styles.main}>
           <div className={styles.mobOnly}>
             {current === 'home' && !onPlan ? (
               // Locked phone Home: a glass card with the initials, "Good morning", the name and the role (Panel-UI-LOCKED).

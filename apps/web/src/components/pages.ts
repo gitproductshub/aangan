@@ -15,3 +15,19 @@ export function pageItems(current: number, total: number): PageItem[] {
   items.push(total);
   return items;
 }
+
+export type PagerItem = 'gap' | { page: number; wideOnly: boolean };
+
+/**
+ * Page buttons of a panel list (design-reference/superadmin-members): 1 2 3 … 22; in the middle 1 … 9 10 11 … 22. Never
+ * more than 5 places on a phone: there the far neighbour (`wideOnly`) is left out.
+ */
+export function pagerItems(page: number, pages: number): PagerItem[] {
+  const show = (...list: number[]): PagerItem[] => list.map((n) => ({ page: n, wideOnly: false }));
+  if (pages <= 5) return show(...Array.from({ length: pages }, (_, i) => i + 1));
+  if (page <= 2) return [...show(1, 2, 3), 'gap', ...show(pages)];
+  if (page >= pages - 1) return [...show(1), 'gap', ...show(pages - 2, pages - 1, pages)];
+  const before: PagerItem = { page: page - 1, wideOnly: page !== 3 };
+  const after: PagerItem = { page: page + 1, wideOnly: page !== pages - 2 };
+  return [...show(1), ...(page > 3 ? (['gap'] as const) : []), before, ...show(page), after, ...(page < pages - 2 ? (['gap'] as const) : []), ...show(pages)];
+}

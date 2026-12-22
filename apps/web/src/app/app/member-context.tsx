@@ -11,6 +11,8 @@ export interface Member {
   status: AccountStatus;
   sessionKind: 'remembered' | 'browser' | 'admin';
   demo: { daysLeft: number; totalDays: number } | null;
+  /** Records on one page of a list (V5-35). */
+  rowsPerPage?: number;
 }
 
 const Ctx = createContext<Member | null>(null);

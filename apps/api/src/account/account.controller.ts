@@ -3,7 +3,7 @@ import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Equals, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { LOCALES, type Locale } from '../common/locale.js';
 import { IsOtpCode } from '../common/validators.js';
-import { POLICY_VERSION } from '@aangan/validation';
+import { PAGE_SIZES, POLICY_VERSION } from '@aangan/validation';
 import { buildCookie, cookieNames } from '../auth/cookies.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -22,6 +22,11 @@ class ProfileBody {
   @CleanText()
   @IsCity()
   city!: string;
+}
+
+class RowsPerPageBody {
+  @IsIn(PAGE_SIZES)
+  rows!: number;
 }
 
 class ConsentBody {
@@ -173,6 +178,14 @@ export class AccountController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async updateProfile(@CurrentMember() member: AuthMember, @Body() body: ProfileBody): Promise<void> {
     await this.account.updateProfile(member, body);
+  }
+
+  /** Records on one page of a list, remembered for this member on every device (V5-35). */
+  @Post('rows-per-page')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async rowsPerPage(@CurrentMember() member: AuthMember, @Body() body: RowsPerPageBody): Promise<void> {
+    await this.account.saveRowsPerPage(member, body.rows);
   }
 
   @Get('devices')

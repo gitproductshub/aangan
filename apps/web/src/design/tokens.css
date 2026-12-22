@@ -46,6 +46,11 @@
   /* Status badges (New / Visit / Talked, ok / warn / bad): [background, text] */
   --warnBg: #fff1dc;
   --warnInk: #8a4b00;
+  /* Orange strip ("6 waiting for approval") and the quiet tint of a table head / card foot (design-reference/superadmin-members) */
+  --warnSoft: #fff8eb;
+  --warnLine: #ffe2b0;
+  --flagInk: #b54708;
+  --rowTint: #f8fafb;
   --infoBg: #e0f7fa;
   --infoInk: #006064;
   --okBg: #e6f5ee;
@@ -95,6 +100,10 @@
   --linkHover: #80deea;
   --warnBg: #3a2a10;
   --warnInk: #f5c77e;
+  --warnSoft: #2a2012;
+  --warnLine: #57421c;
+  --flagInk: #ffb27a;
+  --rowTint: #12171b;
   --infoBg: rgba(0, 188, 212, 0.18);
   --infoInk: #80deea;
   --okBg: #123326;
@@ -129,6 +138,10 @@
     --linkHover: #80deea;
     --warnBg: #3a2a10;
     --warnInk: #f5c77e;
+    --warnSoft: #2a2012;
+    --warnLine: #57421c;
+    --flagInk: #ffb27a;
+    --rowTint: #12171b;
     --infoBg: rgba(0, 188, 212, 0.18);
     --infoInk: #80deea;
     --okBg: #123326;

@@ -190,6 +190,8 @@ class MemberResponse {
   sessionKind!: 'remembered' | 'browser' | 'admin';
   /** Running demo: days left and total days (V5-22), or null. */
   demo!: { daysLeft: number; totalDays: number } | null;
+  /** Records on one page of a list (V5-35). */
+  rowsPerPage!: number;
 }
 
 interface HttpRequest {
@@ -229,6 +231,7 @@ function toResponse(member: AuthMember): MemberResponse {
     status: member.status,
     sessionKind: member.sessionKind,
     demo: member.demo,
+    rowsPerPage: member.rowsPerPage,
   };
 }
 

@@ -26,7 +26,7 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Opus + High: architecture, database design, security, payments, agreement system, big refactors, hard bugs.
 - Sonnet + Medium: normal screens, APIs, forms, tests, most daily work.
 - Haiku + Low: tiny text/colour fixes, renaming, updating PROGRESS.md.
-- If the current model/effort is fine for the next phase, do NOT ask; just continue.
+- If the current model/effort is fine, do NOT ask to switch in the middle of a job.
 - Credits (owner rule 16 Dec): easy work (docs, small fixes) on low effort / the cheaper model; high effort and the
   bigger model only for hard work. When recommending the model for the next chat, pick the cheapest that fits.
 - Only when a different model is really needed, write one line:
@@ -36,10 +36,21 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - `design-reference/Panel-UI-LOCKED.dc.html` = all panel screens (login, register, dashboard shell, settings,
   terms) for phone and web. `design-reference/Website-LOCKED.dc.html` = public website (phone < 900px, web >= 900px).
   `design-reference/SuperAdmin-Payment-Settings.html` = approved Super Admin payment screen.
+  `design-reference/superadmin-members/` = Super Admin > Members, 4 photos (V5-33, 22 Dec 2026). Names and numbers in
+  the photos are samples; the app shows real data.
 - These are HTML/CSS sources (the `<x-dc>` template + inline styles + a script with data). Copy colours, fonts
   (Plus Jakarta Sans + Noto Sans Devanagari/Gujarati), spacing, radius, shadows, texts and layouts exactly.
 - Screens that are not in the locked files: build them in the same design system (same tokens and components),
   as simple as possible, and show the owner a screenshot before moving on.
+- Every new screen that is not in the locked files (owner rule 22 Dec, V5-34): as clean and premium as Members, but
+  never the same layout copied everywhere. First think: which role is it for, what job do they do here, what is the most
+  important information; then choose card, table, form or chart. On a phone a card shows only the necessary information,
+  the rest on tap; what can be tapped must look tappable; role and city always separate and clear.
+- Records per page (owner rule 22 Dec, V5-35): every list / table in a panel uses the one component `ListFooter` (web:
+  right side of the page-number line; phone: below the page numbers) with the list hook `useList` and, in the API,
+  `readListPage`. Super Admin / Staff 10 / 20 / 50 / 100; Broker / Builder / Developer / Vendor / Customer 10 / 20 / 50;
+  start 20; never "All"; the server checks the limit too. The choice is remembered per user; a new count, filter or search
+  starts at page 1. Public website: no choice, always 20. "Broker se becho": 10, then "Aur dekho".
 - After building any screen: take screenshots at 390px, 360px and desktop (1280px), compare with the locked
   design, fix every difference. Put the screenshots in the Testing PDF.
 - Never change the UI of a finished screen unless the owner asks. Change only what he asks, nothing extra.
@@ -144,6 +155,11 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 2. Super Admin (basic)  3. Customer panel  4. Public website  5. Broker  6. Builder  7. Developer
 8. Vendor  9. Support / Staff  10. Super Admin (rest) + notifications  11. Payments  12. Launch prep
 Each panel is built in small phases (a few screens at a time), never all at once.
+Dashboard (owner rule 22 Dec): the dashboard of a panel is the LAST phase of that panel's Part, when its data exists; the
+"Your dashboard is ready" card goes away then. Without the dashboard the Part is not complete. Only real data; no card for
+a feature that is not built yet; when a later Part builds a feature, add its card then. Super Admin: first dashboard at the
+end of Part 2, the rest (leads, income, plans, complaints, tickets) in Part 10. A dashboard that is in the locked design is
+built exactly as it is; where there is none (Super Admin) the owner gives a photo, and building does not start without it.
 
 ## 7. How every session works
 1. Read CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md.
@@ -203,10 +219,11 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
    sure the Testing PDF says "PDF ke bahar kuch kiya? Nahi". The owner will not check every phase in Claude chat.
 2. Ask the owner only business questions, in one line, with your recommendation first. Take all technical decisions
    yourself (write the reason in DECISIONS.md).
-3. Ask to change the model only when it is really needed. If the next phase can run on the current model, continue
-   without asking.
+3. Ask to change the model in the middle of a job only when it is really needed. The model for the NEXT job is always
+   named in the last message (section 19).
 4. At the end of a phase give the owner only: the test link + 3-5 simple test steps (Testing PDF is still made and
-   committed in `testing/`). When he writes "OK", start the next phase.
+   committed in `testing/`). When he writes "OK", mark the phase done everywhere (PROGRESS.md `[x]`, OWNER-STATUS.md, guide).
+   Start the next phase only after he says "haan" to it (section 19).
 5. Git: Claude Code does the branch work and the merge to `main` itself (pull request, wait for tests/CI to pass,
    then merge; never a direct push to main). If the owner must press any button (for example in GitHub, Vercel,
    Render settings), tell him exactly which page and which button.
@@ -300,10 +317,14 @@ Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of 
    `docs/SaaS-Common-Checklist.pdf`).
 8. Only after 1-7 pass: tell the owner "ho gaya" with the link + 3-5 steps and the Testing PDF.
 
-## 19. Poora kaam khud, owner ko ek hi message (owner rule, 16 Dec 2026; wins over older lines above)
-- Never ask the owner for permission or "OK" in the middle. Do every job end to end yourself: code -> wait for green CI
+## 19. Poora kaam khud, owner ko ek hi message (owner rule, 16 Dec 2026, changed 22 Dec 2026; wins over older lines above)
+- NEVER start a new phase or a new job without the owner's "haan" (owner rule 22 Dec). When a job is done: stop.
+- The last message of EVERY job says these 4 things: (1) what the next job is, (2) which model + effort, (3) new chat or
+  this one, (4) what is needed from the owner (key, photo, decision, test), or "Kuch nahi".
+- The owner does the QA himself: the last message of a phase also says what was built and exactly what to test and how.
+- Inside a job he has said yes to, never ask the owner for permission or "OK" in the middle. Do every job end to end yourself: code -> wait for green CI
   -> merge -> Render + Vercel deploy -> Playwright test on staging -> Testing PDF + OWNER-STATUS / PROGRESS update ->
-  then ONE message to the owner (link + 3-5 test steps). The next phase starts without waiting for his "OK".
+  then ONE message to the owner (link + 3-5 test steps). Then stop and wait for his "haan".
 - Ask him only when: (1) he must make a key / account, (2) a new feature or decision that is not in the PDF,
   (3) anything that deletes, costs money or touches live data.
 

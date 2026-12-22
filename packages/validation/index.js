@@ -5,6 +5,24 @@
 /** Longest values we accept (V5-28: max length on every field). */
 export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, phone: 10, fullName: 80, city: 60, search: 80, reason: 200 });
 
+// Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
+// the public website always 20. Never "All". The API checks the same lists.
+export const PAGE_SIZE = 20;
+export const PAGE_SIZES = Object.freeze([10, 20, 50, 100]);
+const MEMBER_PAGE_SIZES = Object.freeze([10, 20, 50]);
+const PUBLIC_PAGE_SIZES = Object.freeze([PAGE_SIZE]);
+
+/** The choices of a role; `null` = nobody logged in (public website). */
+export function pageSizesFor(role) {
+  if (role === null) return PUBLIC_PAGE_SIZES;
+  return role === 'SUPER_ADMIN' || role === 'STAFF' ? PAGE_SIZES : MEMBER_PAGE_SIZES;
+}
+
+/** The saved choice when this role may use it, else 20. */
+export function pageSizeFor(role, chosen) {
+  return pageSizesFor(role).includes(chosen) ? chosen : PAGE_SIZE;
+}
+
 const EMAIL =
   /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
 

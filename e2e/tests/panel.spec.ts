@@ -75,9 +75,11 @@ test('Every role gets its own menu', async ({ page }, info) => {
   }
 });
 
-test('Hindi: panel texts and the language button', async ({ page }) => {
+test('Hindi: panel texts and the language button', async ({ page }, info) => {
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
   await page.context().addCookies([{ name: 'aangan_lang', value: 'hi', url: 'http://localhost:3000' }]);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('डैशबोर्ड');
+  // A phone Home has the greeting card (Phase 1.11c) instead of the page title.
+  if (info.project.name === 'phone') await expect(page.locator('p:visible', { hasText: /^शुभ (प्रभात|दोपहर|संध्या),$/ })).toBeVisible();
+  else await expect(page.getByRole('heading', { level: 1 })).toHaveText('डैशबोर्ड');
 });

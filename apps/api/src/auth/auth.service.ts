@@ -1,5 +1,6 @@
 import { writeAudit } from '../audit/audit.js';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { pageSizeFor } from '@aangan/validation';
 import { keyedHash, randomToken } from '../common/crypto.js';
 import { normalizeEmail } from '../common/email.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -31,6 +32,8 @@ export interface AuthMember {
   sessionKind: SessionKind;
   /** Running demo (days left of total), or null. `status` is already DEMO_EXPIRED when the demo end has passed. */
   demo: DemoInfo | null;
+  /** Records on one page of a list, as the member chose (V5-35). */
+  rowsPerPage: number;
 }
 
 export interface LoginResult {
@@ -71,6 +74,7 @@ export const LOGIN_USER = {
   emailVerifiedAt: true,
   twoFactorEnabledAt: true,
   googleSubjectHash: true,
+  rowsPerPage: true,
 } as const;
 export interface LoginUser {
   id: string;
@@ -81,6 +85,7 @@ export interface LoginUser {
   demoEndsAt: Date | null;
   demoStartedAt: Date | null;
   createdAt: Date;
+  rowsPerPage: number | null;
   emailVerifiedAt: Date | null;
   twoFactorEnabledAt: Date | null;
   googleSubjectHash: string | null;
@@ -285,6 +290,7 @@ export class AuthService {
         fullName: user.fullName,
         email: user.email,
         sessionKind: kind,
+        rowsPerPage: pageSizeFor(user.role, user.rowsPerPage),
       },
       sessionToken,
       deviceToken,
@@ -382,7 +388,7 @@ export class AuthService {
           lastSeenAt: true,
           expiresAt: true,
           revokedAt: true,
-          user: { select: { id: true, role: true, status: true, fullName: true, email: true, demoEndsAt: true, demoStartedAt: true, createdAt: true } },
+          user: { select: { id: true, role: true, status: true, fullName: true, email: true, demoEndsAt: true, demoStartedAt: true, createdAt: true, rowsPerPage: true } },
         },
       }),
     );
@@ -398,6 +404,7 @@ export class AuthService {
       fullName: user.fullName,
       email: user.email,
       sessionKind: kind,
+      rowsPerPage: pageSizeFor(user.role, user.rowsPerPage),
     };
     // touch = false: the live line (live.controller.ts) is not "use"; an admin's 30-minute idle logout still counts.
     if (!touch || !shouldTouch(kind, session.lastSeenAt, now)) return { member };

@@ -7,6 +7,7 @@ export const ICON = {
   sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM3 12h1M20 12h1M12 3v1M12 20v1M5.6 5.6l.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7',
   chevronLeft: 'M15 6l-6 6l6 6',
   chevronRight: 'M9 6l6 6l-6 6',
+  chevronDown: 'M6 9l6 6l6-6',
   arrowUp: 'M12 5v14M18 11l-6-6M6 11l6-6',
   close: 'M6 6l12 12M18 6L6 18',
 } as const;

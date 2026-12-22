@@ -47,24 +47,3 @@ export function Pagination({ page, total, onChange }: { page: number; total: num
     </nav>
   );
 }
-
-/** Previous / page / Next for lists that go on with a cursor (no jumping to a page), in the same locked look. */
-export function CursorPagination({ page, total, hasNext, onPrev, onNext }: { page: number; total: number | null; hasNext: boolean; onPrev: () => void; onNext: () => void }) {
-  const t = useMessages().pagination;
-  if (page <= 1 && !hasNext) return null;
-  return (
-    <nav aria-label={t.label} className={styles.nav}>
-      <button type="button" className={styles.step} aria-label={t.prev} disabled={page <= 1} onClick={onPrev}>
-        <Icon path={ICON.chevronLeft} />
-        <span className={styles.stepLabel}>{t.prev}</span>
-      </button>
-      <span className={styles.pageOf} aria-live="polite">
-        {total ? fill(t.pageOf, { a: page, b: Math.max(total, page) }) : `${t.page} ${page}`}
-      </span>
-      <button type="button" className={styles.step} aria-label={t.next} disabled={!hasNext} onClick={onNext}>
-        <span className={styles.stepLabel}>{t.next}</span>
-        <Icon path={ICON.chevronRight} />
-      </button>
-    </nav>
-  );
-}

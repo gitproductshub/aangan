@@ -8,6 +8,11 @@ export declare const LIMITS: Readonly<{
   search: number;
   reason: number;
 }>;
+/** Records on one page of a list (V5-35): the choices of a role; `null` = the public website (always 20). */
+export declare const PAGE_SIZE: number;
+export declare const PAGE_SIZES: readonly number[];
+export declare function pageSizesFor(role: string | null): readonly number[];
+export declare function pageSizeFor(role: string | null, chosen: unknown): number;
 export declare function cleanEmail(value: unknown): string;
 export declare function isEmail(value: unknown): boolean;
 export declare function emailDomain(value: unknown): string;

@@ -26,7 +26,7 @@ export function Tag(props: HTMLAttributes<HTMLSpanElement>) {
   return <span {...props} className={[styles.tag, props.className].filter(Boolean).join(' ')} />;
 }
 
-export type BadgeTone = 'warn' | 'info' | 'ok' | 'verified';
+export type BadgeTone = 'warn' | 'info' | 'ok' | 'verified' | 'bad' | 'off';
 
 /** Status label, e.g. New (warn), Visit (info), Talked (ok), Verified. */
 export function Badge({ tone, ...rest }: HTMLAttributes<HTMLSpanElement> & { tone: BadgeTone }) {

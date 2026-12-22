@@ -3,6 +3,14 @@
 Format: date | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+2026-12-22 | Owner rule (dashboard) | Every panel's dashboard is the last phase of its Part, only with real data; no card for a feature that is not built; a later Part adds its own card. Super Admin: first dashboard at the end of Part 2, the rest in Part 10; the owner gives a photo first. CLAUDE.md section 6 | docs
+
+2026-12-22 | Owner rule (way of working) | Never start a new phase or job without the owner's "haan". The last message of every job: next job, model + effort, new chat or not, what is needed from the owner. CLAUDE.md section 19 | docs
+
+2026-12-22 | Owner rule (V5-33, 34, 35) | New dev PDF v5 with points 33-35 and 4 locked photos (design-reference/superadmin-members). Super Admin > Members in the new design (4 cards, orange strip, table on computer, card per member on phone, review card in the middle, "Full details" line on phone, ⋮ menu on computer); page numbers + records per page (10 / 20 / 50 / 100, remembered) in Members and Approvals; rule for the UI of every future screen | see git log
+
+2026-12-22 | 2.1 (test fix) | The nightly full E2E was red since 18 Dec: the Hindi test still looked for the old phone Home title (the greeting card of 1.11c replaced it). Test corrected; the product was right | see git log
+
 2026-12-19 | Owner (Sentry on) | Owner made the free Sentry account (EU data region, 2FA) and set the keys: Render SENTRY_DSN (project node-nestjs) and Vercel NEXT_PUBLIC_SENTRY_DSN (project aangan-web, Production + Preview, redeployed). API started with it; the website CSP now allows the Sentry address and the site tries to send. PROGRESS Part 1 line 30 done, 28 / 35, overall 6.4% | docs
 
 2026-12-21 | Owner rule (2FA recovery) | Owner said yes: backup codes + Super Admin reset of a member's 2FA, in Part 2 (new line 24) | docs

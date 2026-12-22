@@ -6,6 +6,7 @@ import type { AuthMember } from '../auth/auth.service.js';
 import { DemoSettingService } from '../auth/demo-setting.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { decryptText, keyedHash } from '../common/crypto.js';
+import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import type { AccountStatus, Prisma } from '../generated/prisma/client.js';
@@ -54,15 +55,28 @@ export interface MemberDetail extends ApprovalView {
   /** What Super Admin (or the member's own lock link) did to this account, newest first. */
   history: MemberHistory[];
 }
-interface Page<T> {
-  items: T[];
-  nextCursor: string | null;
-  total: number | null;
+/** A row of the Members list: the email only as "rajesh•••@example.com" (V5-33); null for a closed account. */
+export interface MemberListView extends MemberView {
+  emailMasked: string | null;
 }
-export type MembersPage = Page<MemberView>;
-export type ApprovalsPage = Page<ApprovalView>;
+export type MembersPage = ListPage<MemberListView>;
+export type ApprovalsPage = ListPage<ApprovalView>;
 
-const PAGE = 20;
+/** The four cards, the orange strip and the numbers on the role tabs (V5-33). */
+export interface MembersSummary {
+  total: number;
+  /** Joined in the last 7 days. */
+  newThisWeek: number;
+  /** In the approval queue (not the refused ones). */
+  waiting: number;
+  flagged: number;
+  oldestWaitingAt: string | null;
+  active: number;
+  /** Suspended + blocked. */
+  held: number;
+  roles: Record<MemberRole, number>;
+}
+
 const HISTORY = 20;
 const DAY_MS = 24 * 60 * 60_000;
 const HISTORY_ACTIONS: AuditAction[] = [
@@ -87,6 +101,7 @@ const ROW = {
   phoneVerifiedAt: true,
   reviewFlags: true,
   rejectedAt: true,
+  email: true,
 } satisfies Prisma.UserSelect;
 type Row = Prisma.UserGetPayload<{ select: typeof ROW }>;
 
@@ -111,6 +126,12 @@ function view(row: Row, now: Date): MemberView {
   };
 }
 
+/** "rajesh•••@example.com": the first half of the name part (at most 6 letters), so a member is recognised, not readable. */
+function shortEmail(email: string): string {
+  const at = email.lastIndexOf('@');
+  return `${email.slice(0, Math.min(6, Math.max(1, Math.ceil(at / 2))))}•••${email.slice(at)}`;
+}
+
 /** State filter in the database, with the same "a passed demo is expired" rule as accountView. */
 function stateWhere(state: MemberState, now: Date): Prisma.UserWhereInput {
   if (state === 'DEMO') return { status: 'DEMO', OR: [{ demoEndsAt: null }, { demoEndsAt: { gt: now } }] };
@@ -132,21 +153,47 @@ export class MembersService {
     private readonly live: LiveEvents,
   ) {}
 
-  async list(admin: AuthMember, input: { role?: MemberRole; status?: MemberState; q?: string; cursor?: string }): Promise<MembersPage> {
+  async list(admin: AuthMember, input: ListQuery & { role?: MemberRole; status?: MemberState; q?: string }): Promise<MembersPage> {
     const now = new Date();
     const where: Prisma.UserWhereInput = {
       role: input.role ?? { in: [...MEMBER_ROLES] },
       AND: [input.status ? stateWhere(input.status, now) : {}, input.q ? this.search(input.q) : {}],
     };
-    return this.page(admin, where, 'desc', input.cursor, (row) => view(row, now));
+    return this.page(admin, where, 'desc', input, (row) => ({
+      ...view(row, now),
+      emailMasked: row.status === 'CLOSED' ? null : shortEmail(row.email),
+    }));
+  }
+
+  /** Numbers of the whole Members page: always 4 small questions, whatever the number of members. */
+  async summary(admin: AuthMember): Promise<MembersSummary> {
+    const role = { in: [...MEMBER_ROLES] };
+    const waiting: Prisma.UserWhereInput = { role, status: 'PENDING', rejectedAt: null };
+    return this.database.run(actorOf(admin), async (db) => {
+      const groups = await db.user.groupBy({ by: ['role', 'status'], where: { role }, _count: true });
+      const queue = await db.user.aggregate({ where: waiting, _count: true, _min: { createdAt: true } });
+      const flagged = await db.user.count({ where: { ...waiting, reviewFlags: { isEmpty: false } } });
+      const newThisWeek = await db.user.count({ where: { role, createdAt: { gt: new Date(Date.now() - 7 * DAY_MS) } } });
+      const sum = (pick: (g: (typeof groups)[number]) => boolean) => groups.filter(pick).reduce((n, g) => n + g._count, 0);
+      return {
+        total: sum(() => true),
+        newThisWeek,
+        waiting: queue._count,
+        flagged,
+        oldestWaitingAt: queue._min.createdAt?.toISOString() ?? null,
+        active: sum((g) => g.status === 'ACTIVE'),
+        held: sum((g) => g.status === 'SUSPENDED' || g.status === 'BLOCKED'),
+        roles: Object.fromEntries(MEMBER_ROLES.map((r) => [r, sum((g) => g.role === r)])) as Record<MemberRole, number>,
+      };
+    });
   }
 
   /** The queue (P1 Demo, V5-21): accounts waiting for a decision, longest waiting first. */
-  async approvals(admin: AuthMember, cursor?: string): Promise<ApprovalsPage> {
+  async approvals(admin: AuthMember, input: ListQuery): Promise<ApprovalsPage> {
     const now = new Date();
     const setting = await this.demo.current();
     const where: Prisma.UserWhereInput = { role: { in: [...MEMBER_ROLES] }, status: 'PENDING', rejectedAt: null };
-    return this.page(admin, where, 'asc', cursor, (row) => ({
+    return this.page(admin, where, 'asc', input, (row) => ({
       ...view(row, now),
       demoDays: DemoSettingService.daysFor(setting, row.role),
     }));
@@ -309,18 +356,18 @@ export class MembersService {
     admin: AuthMember,
     where: Prisma.UserWhereInput,
     order: 'asc' | 'desc',
-    cursor: string | undefined,
+    query: ListQuery,
     toView: (row: Row) => T,
-  ): Promise<Page<T>> {
+  ): Promise<ListPage<T>> {
     return this.database.run(actorOf(admin), async (db) => {
-      const after: Prisma.UserWhereInput = cursor ? { id: order === 'desc' ? { lt: cursor } : { gt: cursor } } : {};
-      const rows = await db.user.findMany({ where: { AND: [where, after] }, orderBy: { id: order }, take: PAGE + 1, select: ROW });
-      const items = rows.slice(0, PAGE);
-      return {
-        items: items.map(toView),
-        nextCursor: rows.length > PAGE ? (items[items.length - 1]?.id ?? null) : null,
-        total: cursor ? null : await db.user.count({ where }),
-      };
+      const page = await readListPage(
+        admin.role,
+        query,
+        order,
+        ({ where: from, ...rest }) => db.user.findMany({ where: { AND: [where, from] }, ...rest, select: ROW }),
+        () => db.user.count({ where }),
+      );
+      return { ...page, items: page.items.map(toView) };
     });
   }
 }

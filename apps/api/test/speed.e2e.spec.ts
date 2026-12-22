@@ -15,6 +15,8 @@ import { testConfig } from './test-config.js';
 /** Super Admin lists (Phase 2.1). */
 const ADMIN_BUDGET_MS: Record<string, number> = {
   '/api/v1/admin/members': 200,
+  '/api/v1/admin/members?limit=100': 250,
+  '/api/v1/admin/members/summary': 200,
   '/api/v1/admin/approvals': 200,
 };
 const REQUESTS = 200;

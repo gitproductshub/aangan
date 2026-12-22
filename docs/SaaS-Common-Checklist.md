@@ -37,6 +37,8 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] Work in small phases. Commit after every working step. If an error is not fixed in 2 tries: go back to the last
   working commit, make the task smaller, tell the owner in one line.
 - [ ] At the end of a phase send only: the test link + 3 to 5 simple test steps + the Testing PDF.
+- [ ] Never start a new phase or job without the owner's yes. The last message of every job says: the next job, which
+  model + effort, new chat or this one, and what is needed from the owner.
 - [ ] Keep these files current: PROGRESS.md (weighted % per part; a feature is done only when tests pass AND the owner
   said OK), OWNER-STATUS.md (plain-language status page linked at the top of README), DECISIONS.md, CHANGES.md
   (dated log; owner rules win over the spec), one Testing PDF per phase, and one living functionality guide PDF
@@ -199,6 +201,11 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] Locked designs are copied exactly (colours, fonts, spacing, radius, shadows, texts). New screens use the same
   tokens and components and are shown to the owner as screenshots first.
 - [ ] Screenshots at 390px, 360px and 1280px, light and dark, compared with the design after every screen.
+- [ ] Before a new screen think: who uses it, what job do they do here, what matters most; then choose card, table, form
+  or chart. Never one layout copied everywhere. On a phone only the necessary information, the rest on tap.
+- [ ] Every list has page numbers and a records-per-page choice from one shared component; fixed choices, never "All";
+  the server checks the limit; the choice is remembered per user; a new filter or count starts at page 1.
+- [ ] A panel's dashboard is built last, when its data exists: real numbers only, no card for an unbuilt feature.
 - [ ] All texts in language files; light and dark theme everywhere.
 - [ ] Every input built with the shared field component: on focus the whole rounded border takes the brand colour;
   autofill keeps the theme colours.

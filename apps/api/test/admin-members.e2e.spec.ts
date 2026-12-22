@@ -46,6 +46,7 @@ describe('Super Admin members and approvals (e2e)', () => {
     const target = await add('BROKER');
     const routes: [string, string, object?][] = [
       ['get', 'members'],
+      ['get', 'members/summary'],
       ['get', `members/${target.id}`],
       ['get', 'approvals'],
       ['post', `members/${target.id}/approve`, { as: 'active' }],
@@ -88,12 +89,12 @@ describe('Super Admin members and approvals (e2e)', () => {
     expect(first.body.items).toHaveLength(20);
     expect(first.body.total).toBe(23);
     const second = await get(`members?role=VENDOR&q=${tag}&cursor=${first.body.nextCursor}`).expect(200);
-    expect(second.body).toMatchObject({ nextCursor: null, total: null });
+    expect(second.body).toMatchObject({ nextCursor: null, total: 23 });
     const all = [...first.body.items, ...second.body.items].map((m: { id: string }) => m.id);
     expect([...all].sort()).toEqual([...ids].sort());
     expect((await get(`members?q=${tag}`).expect(200)).body.total).toBe(23);
     expect(Object.keys(first.body.items[0]).sort()).toEqual(
-      ['city', 'createdAt', 'demoDaysLeft', 'emailVerified', 'flags', 'fullName', 'id', 'phoneVerified', 'rejected', 'role', 'status'].sort(),
+      ['city', 'createdAt', 'demoDaysLeft', 'emailMasked', 'emailVerified', 'flags', 'fullName', 'id', 'phoneVerified', 'rejected', 'role', 'status'].sort(),
     );
 
     const phone = `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
@@ -115,6 +116,74 @@ describe('Super Admin members and approvals (e2e)', () => {
     const detail = await get(`members/${one}`).expect(200);
     expect(detail.body).toMatchObject({ phone: `+91${phone}`, email: `t-${one}@example.com`, devicesLoggedIn: 1, history: [] });
     expect(JSON.stringify(detail.body)).not.toMatch(/hash|encrypted|secret/i);
+  });
+
+  it('page numbers: jump, back and last page give the same rows as reading on; the limit is checked', async () => {
+    const tag = `Pager${randomUUID().slice(0, 8).replace(/[0-9]/g, 'x')}`;
+    for (let i = 0; i < 53; i++) await add('VENDOR', 'ACTIVE', tag);
+    const ids = async (query: string) => {
+      const res = await get(`members?q=${tag}&${query}`).expect(200);
+      expect(res.body.total).toBe(53);
+      return res.body.items.map((m: { id: string }) => m.id) as string[];
+    };
+    const all = await ids('limit=100');
+    expect(all).toHaveLength(53);
+    const page = (n: number) => all.slice((n - 1) * 10, n * 10);
+    expect(await ids('limit=10')).toEqual(page(1));
+    expect(await ids('')).toEqual(all.slice(0, 20));
+    expect(await ids(`limit=10&cursor=${page(1).at(-1)}`)).toEqual(page(2));
+    expect(await ids(`limit=10&cursor=${page(1).at(-1)}&skip=2`)).toEqual(page(4));
+    expect(await ids(`limit=10&cursor=${page(4)[0]}&back=1`)).toEqual(page(3));
+    expect(await ids(`limit=10&cursor=${page(6)[0]}&back=1&skip=3`)).toEqual(page(2));
+    // The last page holds what is left over (3), not the last 10.
+    expect(await ids('limit=10&end=1')).toEqual(page(6));
+    for (const bad of ['limit=30', 'limit=1000', 'limit=all', 'limit=-1', 'skip=4', 'back=2']) await get(`members?${bad}`).expect(400);
+    await get('approvals?limit=100').expect(200);
+    await get('approvals?limit=101').expect(400);
+  });
+
+  it('rows per page: remembered for the member; 100 only for Super Admin and staff', async () => {
+    const save = (cookie: string, rows: unknown) => http().post('/api/v1/account/rows-per-page').set('Cookie', cookie).send({ rows });
+    const saved = async (cookie: string) => (await http().get('/api/v1/auth/session').set('Cookie', cookie).expect(200)).body.member.rowsPerPage;
+    const broker = (await add('BROKER')).cookies[0] ?? '';
+    expect(await saved(broker)).toBe(20);
+    await save(broker, 50).expect(204);
+    expect(await saved(broker)).toBe(50);
+    for (const bad of [100, 30, 0, 'all', null]) await save(broker, bad).expect(400);
+    expect(await saved(broker)).toBe(50);
+    for (const role of ['SUPER_ADMIN', 'STAFF']) {
+      const cookie = (await add(role)).cookies[0] ?? '';
+      await save(cookie, 100).expect(204);
+      expect(await saved(cookie)).toBe(100);
+    }
+    await http().post('/api/v1/account/rows-per-page').send({ rows: 10 }).expect(401);
+  });
+
+  it('summary: cards, orange strip and role tabs count the same members as the list', async () => {
+    const read = async () => (await get('members/summary').expect(200)).body;
+    const before = await read();
+    const waiting = await add('BUILDER', 'PENDING');
+    await db.query(`UPDATE users SET review_flags = '{DEVICE_USED_DEMO}', created_at = now() - interval '400 days' WHERE id = $1`, [waiting.id]);
+    const refused = await add('BUILDER', 'PENDING');
+    await db.query('UPDATE users SET rejected_at = now() WHERE id = $1', [refused.id]);
+    for (const status of ['ACTIVE', 'SUSPENDED', 'BLOCKED', 'CLOSED']) await add('VENDOR', status);
+    await add('STAFF');
+    const after = await read();
+    const grown = (key: string) => after[key] - before[key];
+    expect(['total', 'newThisWeek', 'waiting', 'flagged', 'active', 'held'].map(grown)).toEqual([6, 5, 1, 1, 1, 2]);
+    expect(after.roles.BUILDER - before.roles.BUILDER).toBe(2);
+    expect(after.roles.VENDOR - before.roles.VENDOR).toBe(4);
+    expect(Object.keys(after.roles).sort()).toEqual(['BROKER', 'BUILDER', 'CUSTOMER', 'DEVELOPER', 'VENDOR']);
+    expect(Date.now() - Date.parse(after.oldestWaitingAt)).toBeGreaterThan(399 * 86_400_000);
+    expect((await get('members').expect(200)).body.total).toBe(after.total);
+  });
+
+  it('list: the email only in short form, none for a closed account', async () => {
+    const m = await add('BROKER');
+    const read = async () => (await get(`members?q=t-${m.id}@`).expect(200)).body.items[0];
+    expect((await read()).emailMasked).toBe(`t-${m.id}`.slice(0, 6) + '•••@example.com');
+    await db.query(`UPDATE users SET status = 'CLOSED' WHERE id = $1`, [m.id]);
+    expect((await read()).emailMasked).toBeNull();
   });
 
   it('list: a passed demo counts as "demo ended", not as demo', async () => {

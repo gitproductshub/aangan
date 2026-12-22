@@ -860,4 +860,28 @@ Format: date, decision, who approved.
   event alone came too early once in 6 staging runs and left the page stuck (found by the staging check, 22 Dec).
 - Lists: cursor pages of 20, total only on the first page, a test that a full page costs no more queries than one row.
 
+## Owner rules 22 Dec 2026 (V5 points 33-35, dashboard, way of working)
+
+- V5-33 Super Admin > Members is built from the 4 photos in `design-reference/superadmin-members/` (now locked).
+- Owner answer (22 Dec): on a phone the member card has a small line "Full details" at the very bottom; it opens the
+  member's page with Suspend, Block, Call and History. On a computer these are in the ⋮ menu of the table line.
+- V5-34 rule for every future screen and V5-35 records per page: CLAUDE.md section 3.
+- Every panel's dashboard is the last phase of its Part, real data only: CLAUDE.md section 6. Super Admin has no locked
+  dashboard; the owner gives a photo before phase 2.7.
+- No new phase or job without the owner's "haan"; what every last message must say: CLAUDE.md section 19. This replaces
+  "the next phase starts without waiting for his OK" (16 Dec).
+
+Technical choices (Claude):
+- Page numbers without a full offset (section 21): the screen asks "after this member", "before this member" or "the last
+  page"; a jump of a few pages skips at most 3 pages from there (`apps/api/src/common/list-page.ts`). So page 1, the last
+  page and every number shown are fast also with lakhs of members. Only the page numbers near the open page are shown.
+- Records per page is saved in the member's account (`users.rows_per_page`), so it is the same on every device; the
+  database allows only 10 / 20 / 50 / 100 and the API checks the role's own list (400 `PAGE_SIZE_NOT_ALLOWED`).
+- The list sends only a shortened email (rajesh•••@example.com); the full email and phone come only when a card is opened.
+- The table is shown from 1200px width; between 900 and 1200px (small laptop, tablet) the member cards in two columns,
+  because the table would be too tight.
+- "Review" = Super Admin has not decided yet. A rejected member stays Pending, shows "Rejected" and "View"; approving
+  later is on the full page, as before.
+- New colour tokens from the photos: warnSoft, warnLine, flagInk, rowTint; Suspended / Blocked are red, Closed is grey.
+
 ## Suggestions (not approved, do not build)
