@@ -192,28 +192,6 @@
   font-size: var(--text-14);
   font-weight: var(--weight-bold);
 }
-/* The label, and "Change email" at the right end once the code is on its way: outside the text flow, so the locked place
-   of label and field stays the same to the pixel. */
-.labelRow {
-  position: relative;
-}
-.labelRow .change {
-  position: absolute;
-  right: 0;
-  bottom: 1px;
-  font-size: var(--text-14);
-  white-space: nowrap;
-}
-/* 44px tap area without moving the field below. */
-.change::after {
-  content: '';
-  position: absolute;
-  inset: -20px -10px -6px;
-}
-.change:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 .emailBox {
   margin-top: var(--space-6);
   /* Locked file: 50px + border outside it (no box-sizing there), so 52px in total */

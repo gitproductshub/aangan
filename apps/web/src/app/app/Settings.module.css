@@ -270,9 +270,15 @@
   color: var(--muted);
 }
 .sendRow {
+  position: relative;
   display: flex;
   gap: var(--space-8);
   align-items: flex-start;
+}
+/* "Edit email": in the label's line, at the right end over the button (room for every language on 360px). */
+.sendRow .editLink {
+  top: 1px;
+  bottom: auto;
 }
 .sendRow > :first-child {
   flex: 1;

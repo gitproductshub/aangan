@@ -18,6 +18,7 @@ import {
 import { Brand } from '../../components/Brand';
 import { Captcha } from '../../components/Captcha';
 import { Icon } from '../../components/icons';
+import { LabelRow } from '../../components/LabelRow';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { OneLine } from '../../components/OneLine';
 import { PhoneField } from '../../components/PhoneField';
@@ -623,16 +624,17 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                 />
 
                 <div>
-                  <div className={auth.labelRow}>
+                  <LabelRow
+                    action={
+                      emailLocked && !(busy && sentTo === null)
+                        ? { text: messages.otp.changeEmail, disabled: busy || verifying || creating, onClick: changeEmail }
+                        : undefined
+                    }
+                  >
                     <label htmlFor="femail" className={styles.fieldLabel}>
                       {t.email}
                     </label>
-                    {emailLocked && !(busy && sentTo === null) ? (
-                      <button type="button" className={`${auth.link} ${auth.change}`} disabled={busy || verifying || creating} onClick={changeEmail}>
-                        {messages.otp.changeEmail}
-                      </button>
-                    ) : null}
-                  </div>
+                  </LabelRow>
                   <div className={styles.emailRow}>
                     <input
                       id="femail"

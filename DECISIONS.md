@@ -927,7 +927,11 @@ Technical choices (Claude):
   The cursor goes to the code box after sending in Login too (Registration did it already), as the locked field cannot
   keep it. The server was safe before: a code only ever works for the address it was sent to.
 
+- Settings > Change email, new email step (owner said yes, 22/12/2026): the same lock. The link is called "Edit email" there,
+  because the dialog and its main button are already called "Change email"; it stands at the right end over the Send button,
+  so it fits on 360px in all 3 languages. "Edit email" also ends the 30 second wait on the screen (it was for the other
+  address; the server keeps its own limits).
+
 ## Suggestions (not approved, do not build)
 
-- 22/12/2026: the same email lock in Settings > Change email (new email step); the owner asked for Login and Registration.
 

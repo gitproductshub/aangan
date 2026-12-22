@@ -7,6 +7,7 @@ import { Brand } from '../../components/Brand';
 import { Captcha } from '../../components/Captcha';
 import { FieldBox } from '../../components/FieldBox';
 import { Icon } from '../../components/icons';
+import { LabelRow } from '../../components/LabelRow';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { OneLine } from '../../components/OneLine';
 import { PolicyDialog } from '../../components/PolicyDialog';
@@ -329,16 +330,13 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
               </>
             ) : null}
             <div>
-              <div className={styles.labelRow}>
+              <LabelRow
+                action={sentTo !== null || waitingCaptcha ? { text: messages.otp.changeEmail, disabled: busy, onClick: changeEmail } : undefined}
+              >
                 <label htmlFor="email" className={styles.label}>
                   {t.email}
                 </label>
-                {sentTo !== null || waitingCaptcha ? (
-                  <button type="button" className={`${styles.link} ${styles.change}`} disabled={busy} onClick={changeEmail}>
-                    {messages.otp.changeEmail}
-                  </button>
-                ) : null}
-              </div>
+              </LabelRow>
               <FieldBox className={styles.emailBox}>
                 <Icon path={MAIL} size={20} strokeWidth={1.8} />
                 <input

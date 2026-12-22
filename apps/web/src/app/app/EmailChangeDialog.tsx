@@ -6,6 +6,7 @@ import { Button } from "../../components/Button";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { EmailField } from "../../components/EmailField";
 import { Icon, ICON } from "../../components/icons";
+import { LabelLink } from "../../components/LabelRow";
 import { OneLine } from "../../components/OneLine";
 import { usePreferences } from "../../components/PreferencesProvider";
 import { TextField } from "../../components/TextField";
@@ -19,6 +20,7 @@ const CHECK = "M5 12l5 5l10-10";
 
 type Step = "old" | "new" | "done";
 const CODE_ID = "email-change-code";
+const NEW_ID = "email-change-new";
 const focusCode = () => document.getElementById(CODE_ID)?.focus();
 type Sent = { resendAfterSeconds: number };
 
@@ -155,6 +157,15 @@ export function EmailChangeDialog({
     window.setTimeout(focusCode, 0);
   };
 
+  // Like login (owner rule 22/12/2026): from "Send code" on, only "Edit email" opens the new email again.
+  const editEmail = () => {
+    setSentTo(null);
+    setCode("");
+    setError(null);
+    setResendIn(0); // the wait belongs to the old address; the server checks it anyway
+    window.setTimeout(() => document.getElementById(NEW_ID)?.focus(), 0);
+  };
+
   const confirm = async (value: string) => {
     if (working.current || !oldProof || !sentTo || value.length !== 6) return;
     working.current = true;
@@ -279,16 +290,13 @@ export function EmailChangeDialog({
             <p className={styles.how}>{t.emailHowNew}</p>
             <div className={styles.sendRow}>
               <EmailField
+                id={NEW_ID}
                 label={t.emailNew}
+                disabled={busy || sentTo !== null}
                 value={email}
                 onChange={(v) => {
                   setEmail(v);
                   setError(null);
-                  // Another address typed after Send code: the code box waits for a new code to it.
-                  if (sentTo && v.trim() !== sentTo) {
-                    setSentTo(null);
-                    setCode("");
-                  }
                 }}
                 error={sameAsNow ? t.emailSame : undefined}
               />
@@ -301,6 +309,14 @@ export function EmailChangeDialog({
               >
                 {resendLabel(sentTo !== null)}
               </button>
+              {sentTo !== null ? (
+                <LabelLink
+                  className={styles.editLink}
+                  text={t.emailEdit}
+                  disabled={busy}
+                  onClick={editEmail}
+                />
+              ) : null}
             </div>
             {sentTo ? codeField(t.codeSentNew, confirm) : null}
             {error ? <OneLine>{error}</OneLine> : null}
