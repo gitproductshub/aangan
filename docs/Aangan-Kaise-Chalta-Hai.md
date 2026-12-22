@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 19 December 2026 (Part 1 Base poora). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 22 December 2026 (Part 1 poora, Part 2 Super Admin ka pehla hissa). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -16,7 +16,8 @@ Aakhri update: 19 December 2026 (Part 1 Base poora). Har phase ke baad yeh guide
 | Panel / hissa | Haal |
 |---|---|
 | Login, registration, har role ka dashboard, Settings, suraksha, app (Part 1 Base) | ✅ Ban gaya, aapne test kiya |
-| Super Admin (members, approval, settings screens) | ⏳ Baaki (agla: Part 2) |
+| Super Admin: members aur approval | ✅ Ban gaya, aapka test baaki |
+| Super Admin: demo settings, staff, audit log, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -167,7 +168,7 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 - Naye phone par login hone par purana phone logout hota hai aur email jaata hai "Aap nahi the? Lock". Lock dabane par
   account turant lock, sab device se logout, Super Admin ke liye laal nishaan.
 - Login karne par "Account band hai" screen. Email / phone usi account se jude rehte hain.
-- Aage (Part 2): Super Admin member se baat karke "Active" karega; hacker ne email badla ho to purana email wapas.
+- Super Admin member se baat karke Members me "Open again" dabata hai (section 10). Aage (Part 2): hacker ne email badla ho to purana email wapas.
 
 **Device ki had:** Broker / Builder / Developer / Vendor / Super Admin / staff: 1 phone + 1 computer. Customer: koi bhi 2
 device.
@@ -202,7 +203,8 @@ Har code email me code ek hi line me, bade dabbe me, aur subject me bhi.
   me exact galti dhoondh lete hain.
 
 **Kaise check karein:**
-- Phone par app install karo, internet band karke kholo: "No internet" page.
+- Phone par app install karo, internet band karke kholo: "No internet" page. Internet chalu karo: kuch second me page
+  khud khul jaata hai.
 - Koi galat link kholo (jaise /abcd): 404 page aur "Go to home".
 
 ## 8. Terms aur Privacy
@@ -223,9 +225,43 @@ Har code email me code ek hi line me, bade dabbe me, aur subject me bhi.
 - Ek kaam do baar nahi: double tap ya network girne par bhi badlav ek hi baar.
 - Sentry (19 Dec se chalu): server ya website me koi nayi galti aaye to aapke Gmail par email aata hai (galti ka naam aur Error ID). Ek hi galti par sirf pehli baar mail, baar baar nahi. Mail aaye to Claude Code ko "Sentry ka mail aaya" likho.
 
-## 10. Aage kya banega
+## 10. Super Admin: Members aur Approvals
 
-- **Part 2 Super Admin (shuru ka):** members ki list, approval (Pending wale), block / unblock, purana email free karna,
+Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par chala jaata hai.
+
+**Members (list):**
+- Sab members, naye sabse upar, ek page par 20. Super Admin aur staff is list me nahi aate.
+- Search: naam, email, ya phone ke poore 10 ank. Aadha phone number search nahi hota (number taale me rakhe hain).
+- Filter: role (Customer, Broker, Builder, Developer, Vendor) aur haal (Waiting, Demo, Active, Demo ended, Suspended,
+  Blocked, Closed).
+
+**Member ka page (naam par tap):**
+- Email aur phone (verified hai ya nahi), Call aur WhatsApp button, demo ke din, kitne device par login, aakhri
+  istemal, aur History (kab kya hua, kis wajah se).
+- Phone abhi sabka "Not verified" dikhega: phone par code SMS provider ke saath aayega.
+
+**Account control:**
+- **Suspend** = kuch samay ke liye band. **Block** = band. Dono me data nahi mitta; member ko "Account is closed"
+  dikhta hai, uski khuli screen par bhi turant.
+- **Open again** = account wapas bilkul pehle jaisa. Demo tha to demo; jo din beet gaye woh wapas nahi milte.
+- Teeno me wajah likhni padti hai. 5 minute se zyada ho gaye ho to authenticator ka code bhi poochta hai.
+
+**Approvals (ruke hue account):**
+- Yahan woh naye account aate hain jinka demo apne aap shuru nahi hua, jaise wahi phone, email ya device pehle demo le
+  chuka ho. Kaaran naam ke neeche likha hota hai. Sabse purana sabse upar.
+- **Approve:** "Start N-day demo" (demo aaj se) ya "Open without demo" (seedha chalu).
+- **Reject:** wajah likho; account band rehta hai aur list se hat jaata hai. Baad me Members me se manjoor kar sakte ho.
+- Phone par notification abhi nahi aata (Part 10); Approvals page khula ho to naya account turant dikhta hai.
+
+**Kaise check karein:**
+- Members kholo, apne test member ka naam search karo, naam par tap karo: poori jaankari dikhni chahiye.
+- Block karo (wajah likho): us member ke phone par turant "Account is closed". Phir Open again: panel wapas.
+- Jis phone ne demo le liya hai usi par naye email aur naye number se account banao: Approvals me kaaran ke saath aana
+  chahiye. Approve karo: us phone par turant dashboard khulega.
+
+## 11. Aage kya banega
+
+- **Part 2 Super Admin (shuru ka) ka baaki hissa:** kai members ek saath, purana email free karna, 2FA reset,
   demo settings, delete requests ki list, audit log ki screen.
 - Phir Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

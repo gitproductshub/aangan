@@ -1,11 +1,11 @@
 # PROGRESS
 
-Overall: 6.4% done (19 December 2026)
+Overall: 6.4% done (22 December 2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 80% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19 Dec); Sentry chalu (19 Dec). Baaki lines: company details, aage ke Parts |
-| 2 | Super Admin (basic) | 8% | 0% | `[----------]` | |
+| 2 | Super Admin (basic) | 8% | 0% | `[----------]` | 2.1 bana (members + approval), owner test baaki |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
@@ -43,13 +43,24 @@ Owner ne 17 Dec tak ka saara kaam (1.1-1.10b) khud haath se test karke OK kiya.
 19 Dec: owner ne aaj tak ka saara kaam (1.11c, 1.11d, 1.11e, 1.12) bhi khud QA test karke OK kiya. Sentry owner ne hold par rakha, phir usi din khud chalu kiya (Sentry free account, EU data, 2 projects: node-nestjs API + aangan-web website, alert "High priority issues" = har nayi galti par email).
 19 Dec (owner rules): email ka code phone par ek line me + "double tap" line hati; purana email (email badalne ke baad) hamesha usi account ke naam reserved (naya account nahi, doosra member nahi; Super Admin free karega, Part 2); owner ke staging test accounts (delete / lock) saaf; nayi owner guide `docs/Aangan-Kaise-Chalta-Hai.pdf` (har phase update) + common checklist `docs/SaaS-Common-Checklist.pdf`. Testing PDF: `testing/Testing-Guide-2026-12-19-owner-rules.pdf`.
 20 Dec: owner ne 19 Dec ke owner rules (email code ek line, purana email reserved, test accounts saaf, guide + checklist) aur Sentry bhi khud QA test karke OK kiya. Aaj tak ka sab kaam owner OK. Company details aur purani branches delete: owner ne baad ke liye pending rakha.
+2.1 (22 Dec): Super Admin > Members (list, search naam / email / poora phone, role + status filter, 20-20 ke page), member ka page (contact, demo, login, history), Suspend / Block / Open again (wajah + authenticator code), Approvals (laal nishaan + kaaran; demo ke saath ya bina demo manjoor, namanjoor). Member ki khuli screen turant badalti hai. Tests pass (API 207, web 133, E2E phone + desktop); PR #76 + #77 merge, staging API 4c59a34 + web 70bd0c2 Live, browser test 62 / 62 pass (login ke andar wale kaam robot staging par nahi kar sakta, woh E2E me test hue). Offline page internet aate hi ab khud wapas khulta hai (staging test me mila, theek kiya). Owner test baaki. Testing PDF: `testing/Testing-Guide-2026-12-22-phase-2.1-members-approvals.pdf`.
 Naya dev PDF (points 25-28) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19 Dec). Agla: Part 2 Super Admin (basic), chhote phases me (pehla phase: plan + members ki list + approval queue).
+Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19 Dec). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 bana (owner test baaki). Agla: Phase 2.2 (member tools).
+
+Part 2 ke phase (line number neeche ki Part 2 list ke):
+- 2.1 Members list + member page + suspend / block / open again + approval queue: line 4, 5, 7, 15 (queue), 16 (bana)
+- 2.2 Member tools: bulk actions, force logout / session reset, duplicate merge, reserved email free, lock ke baad purana email wapas, 2FA backup codes + 2FA reset: line 8 (member hissa), 9, 23, 24
+- 2.3 Demo control: line 10-14, 15 (ON / OFF switch)
+- 2.4 Security settings, audit log page, doosra Super Admin: line 21, 22
+- 2.5 Staff roles / permissions + phone badalne ki approval: line 19, 20
+- 2.6 Master data + RERA badge: line 18, 6
+- 2.7 Dashboard, "Aaj kya karna hai", global search: line 1-3
+- Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) Part 3 line 2 ke baad.
 
 ---
 
@@ -120,10 +131,10 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard)
 - [ ] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard)
 - [ ] 3. Global search: naam, phone, listing, kuch bhi (P1 Dashboard)
-- [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members)
-- [ ] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members)
+- [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members) (2.1: list + role filter bana, owner test baaki; Customer ke prakaar Part 3 ke baad)
+- [ ] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members) (2.1: bana, owner test baaki)
 - [ ] 6. RERA badge: member RERA number daale, admin check karke de (P1 Members)
-- [ ] 7. Member ko active / suspend / block (P1 Members)
+- [ ] 7. Member ko active / suspend / block (P1 Members) (2.1: bana, owner test baaki)
 - [ ] 8. Bulk actions: kai members ya listing ek saath approve / reject / block (P1 Members)
 - [ ] 9. Force logout, session reset, saare device logout; duplicate account merge; listing ka owner badalna (P1 Members, V5-23)
 - [ ] 10. Demo Mode ON / OFF poore platform ke liye; default din 3/7/10/15/30/custom (P1 Demo)
@@ -131,8 +142,8 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 12. Demo kab shuru (registration / approval), full ya limited access; khatam par lock ya read-only; default badle to sirf naye par, Bulk apply preview + confirm (P1 Demo)
 - [ ] 13. Demo Invite Link / Code: role, din, kitni baar, expiry (P1 Demo)
 - [ ] 14. Demo Manager: chalu, 3 din me khatam, expired, pending; demo se paid conversion (P1 Demo)
-- [ ] 15. Demo OFF ho to naya member Pending + approval queue (P1 Demo)
-- [ ] 16. Shak wala account (ek demo niyam): approval list me laal nishaan + kaaran, faisla Super Admin ka (V5-21)
+- [ ] 15. Demo OFF ho to naya member Pending + approval queue (P1 Demo) (2.1: approval queue bani; ON / OFF switch 2.3 me)
+- [ ] 16. Shak wala account (ek demo niyam): approval list me laal nishaan + kaaran, faisla Super Admin ka (V5-21) (2.1: bana, owner test baaki)
 - [ ] 17. Listing approval queue (manjoor / namanjoor); naye member ki listing approval ke baad live (P1 Listing)
 - [ ] 18. Master data: category, shehar, vistar, vendor category add / hataana bina code badle (Junagadh pehla shehar) (P1 Master data, V3-1)
 - [ ] 19. Staff roles (Admin/Manager, Verification Officer, Support Agent, Content/Marketing, Finance, Analyst) + staff users ki list aur management (P1 RBAC)
