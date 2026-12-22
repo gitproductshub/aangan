@@ -18,4 +18,11 @@ document.getElementById('t').textContent = T[lang][0];
 document.getElementById('s').textContent = T[lang][1];
 var b = document.getElementById('b'); b.textContent = T[lang][2];
 b.addEventListener('click', function () { location.reload(); });
-window.addEventListener('online', function () { location.reload(); });
+// Opens the wanted page by itself once our site really answers. The browser's "online" event alone comes too early on many
+// phones (the connection is not ready yet), so it also looks every 3 seconds.
+function lookAgain() {
+  if (location.pathname === '/offline.html') return;
+  fetch('/app-version', { cache: 'no-store' }).then(function (r) { if (r.ok) location.reload(); }, function () {});
+}
+window.addEventListener('online', lookAgain);
+setInterval(lookAgain, 3000);

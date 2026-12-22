@@ -36,8 +36,14 @@ test('service worker starts; with no internet the offline page shows in the save
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await context.setOffline(true);
   await page.goto('/login').catch(() => undefined);
-  await expect(page.getByRole('heading', { name: 'इंटरनेट नहीं है' })).toBeVisible();
+  const offline = page.getByRole('heading', { name: 'इंटरनेट नहीं है' });
+  await expect(offline).toBeVisible();
+  // 22 Dec: the phone says "online" a moment before the connection really works. The page must not get stuck then: it
+  // opens the wanted page by itself as soon as our site answers, without "Try again".
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(offline).toBeVisible();
   await context.setOffline(false);
+  await expect(page.locator('input[type=email]')).toBeVisible({ timeout: 15_000 });
 });
 
 test('service worker + version answers', { tag: '@pr' }, async ({ request }) => {
