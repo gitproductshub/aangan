@@ -3,11 +3,12 @@ import { Global, Injectable, Logger, Module } from '@nestjs/common';
 /**
  * Live sync (owner rule 17 Dec, CLAUDE.md section 20): the server tells every open screen of a member at once that
  * something changed. The event carries no data, only what to ask again: "session" = check the login (logout, logout
- * everywhere, device lock, account lock / close); "account" = account details changed. The screen then asks the
+ * everywhere, device lock, account lock / close); "account" = account details changed; "approvals" = the approval queue
+ * changed (only Super Admin screens). The screen then asks the
  * normal API, which checks everything again (no data travels over the live line).
  * Each Part adds its own event names here (badge, leads, listing status, agreement status, ...).
  */
-export type LiveEvent = 'session' | 'account';
+export type LiveEvent = 'session' | 'account' | 'approvals';
 type LiveListener = (event: LiveEvent) => void;
 
 /**

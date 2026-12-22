@@ -33,6 +33,6 @@ import { RegistrationService } from './registration.service.js';
         config.google ? new GoogleOAuth(config.google, config.hashSecret) : null,
     },
   ],
-  exports: [AuthService, LoginSessionSettingService, LoginMethodService, TwoFactorService, SessionGuard, GOOGLE_OAUTH],
+  exports: [AuthService, DemoSettingService, LoginSessionSettingService, LoginMethodService, TwoFactorService, SessionGuard, GOOGLE_OAUTH],
 })
 export class AuthModule {}

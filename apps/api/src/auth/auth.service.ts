@@ -66,6 +66,7 @@ export const LOGIN_USER = {
   fullName: true,
   email: true,
   demoEndsAt: true,
+  demoStartedAt: true,
   createdAt: true,
   emailVerifiedAt: true,
   twoFactorEnabledAt: true,
@@ -78,6 +79,7 @@ export interface LoginUser {
   fullName: string;
   email: string;
   demoEndsAt: Date | null;
+  demoStartedAt: Date | null;
   createdAt: Date;
   emailVerifiedAt: Date | null;
   twoFactorEnabledAt: Date | null;
@@ -279,7 +281,7 @@ export class AuthService {
         sessionId,
         userId: user.id,
         role: user.role,
-        ...accountView(user.status, user.demoEndsAt, user.createdAt),
+        ...accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt),
         fullName: user.fullName,
         email: user.email,
         sessionKind: kind,
@@ -342,7 +344,7 @@ export class AuthService {
       if (user.status === 'CLOSED' || user.status === 'BLOCKED' || user.status === 'SUSPENDED') return;
       await db.user.update({
         where: { id: userId },
-        data: { status: 'SUSPENDED', reviewFlags: user.reviewFlags.includes('LOCKED_BY_MEMBER') ? user.reviewFlags : [...user.reviewFlags, 'LOCKED_BY_MEMBER'] },
+        data: { status: 'SUSPENDED', statusBeforeHold: user.status, reviewFlags: user.reviewFlags.includes('LOCKED_BY_MEMBER') ? user.reviewFlags : [...user.reviewFlags, 'LOCKED_BY_MEMBER'] },
       });
       await db.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'locked_by_member' } });
       await writeAudit(db, { actorUserId: userId, actorRole: user.role, action: 'security.account_locked', entityType: 'user', entityId: userId, details: { via, alert: 'super_admin' } });
@@ -380,7 +382,7 @@ export class AuthService {
           lastSeenAt: true,
           expiresAt: true,
           revokedAt: true,
-          user: { select: { id: true, role: true, status: true, fullName: true, email: true, demoEndsAt: true, createdAt: true } },
+          user: { select: { id: true, role: true, status: true, fullName: true, email: true, demoEndsAt: true, demoStartedAt: true, createdAt: true } },
         },
       }),
     );
@@ -392,7 +394,7 @@ export class AuthService {
       sessionId: session.id,
       userId: user.id,
       role: user.role,
-      ...accountView(user.status, user.demoEndsAt, user.createdAt),
+      ...accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt),
       fullName: user.fullName,
       email: user.email,
       sessionKind: kind,

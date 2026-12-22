@@ -5,6 +5,8 @@ export declare const LIMITS: Readonly<{
   phone: number;
   fullName: number;
   city: number;
+  search: number;
+  reason: number;
 }>;
 export declare function cleanEmail(value: unknown): string;
 export declare function isEmail(value: unknown): boolean;
@@ -17,6 +19,7 @@ export declare function isOtp(value: unknown): boolean;
 export declare function cleanText(value: unknown): string;
 export declare function isFullName(value: unknown): boolean;
 export declare function isCity(value: unknown): boolean;
+export declare function isReason(value: unknown): boolean;
 export type RegisterRole = 'customer' | 'broker' | 'builder' | 'developer' | 'vendor';
 export declare const REGISTER_ROLES: readonly RegisterRole[];
 export declare function isRegisterRole(value: unknown): value is RegisterRole;

@@ -4,7 +4,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import type { DatabaseService } from '../database/database.service.js';
 
 /** A 2FA code must have been checked this recently to change a Master Control setting (V5-25, P1 Master Control). */
-const TWO_FACTOR_FRESH_MS = 5 * 60_000;
+export const TWO_FACTOR_FRESH_MS = 5 * 60_000;
 const CACHE_MS = 15_000;
 
 /** The Super Admin making the change, after a fresh 2FA check (the HTTP route that does the check calls this). */

@@ -1,0 +1,252 @@
+import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
+import { GUARDS_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import type { INestApplication } from '@nestjs/common';
+import { ModulesContainer } from '@nestjs/core';
+import pg from 'pg';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { RolesGuard } from '../src/auth/roles.guard.js';
+import { SessionGuard } from '../src/auth/session.guard.js';
+import { newTotpSecret, totpCode } from '../src/auth/totp.js';
+import { createApp } from '../src/bootstrap.js';
+import { encryptText, keyedHash } from '../src/common/crypto.js';
+import { LiveEvents } from '../src/live/live-events.js';
+import { memberWithSessions } from './session-helpers.js';
+import { testConfig } from './test-config.js';
+
+// Super Admin > Members + Approvals (Phase 2.1; P1 Members / Demo, V5-21).
+describe('Super Admin members and approvals (e2e)', () => {
+  let app: INestApplication;
+  let db: pg.Client;
+  let config: ReturnType<typeof testConfig>;
+  let admin: Awaited<ReturnType<typeof memberWithSessions>>;
+  const http = () => request(app.getHttpServer());
+  const get = (path: string, cookie = admin.cookies[0] ?? '') => http().get(`/api/v1/admin/${path}`).set('Cookie', cookie);
+  const post = (path: string, body: object = {}, cookie = admin.cookies[0] ?? '') =>
+    http().post(`/api/v1/admin/${path}`).set('Cookie', cookie).send(body);
+  const add = (role: string, status = 'ACTIVE', name?: string) => memberWithSessions(db, config.hashSecret, { role, status, name });
+  const row = async (id: string) => (await db.query('SELECT * FROM users WHERE id = $1', [id])).rows[0];
+  const stale = (id: string) => db.query(`UPDATE sessions SET two_factor_verified_at = now() - interval '6 minutes' WHERE user_id = $1`, [id]);
+
+  beforeAll(async () => {
+    config = testConfig();
+    app = await createApp(config);
+    await app.init();
+    db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+    await db.connect();
+    admin = await add('SUPER_ADMIN');
+  });
+  afterAll(async () => {
+    await db.end();
+    await app.close();
+  });
+
+  it('authz: logged out 401; every other role 403 on every admin route', async () => {
+    const target = await add('BROKER');
+    const routes: [string, string, object?][] = [
+      ['get', 'members'],
+      ['get', `members/${target.id}`],
+      ['get', 'approvals'],
+      ['post', `members/${target.id}/approve`, { as: 'active' }],
+      ...['reject', 'suspend', 'block', 'restore'].map((a): [string, string, object] => ['post', `members/${target.id}/${a}`, { reason: 'test reason' }]),
+      ['post', '2fa/confirm', { code: '123456' }],
+    ];
+    for (const [method, path, body] of routes) {
+      await (method === 'get' ? http().get(`/api/v1/admin/${path}`) : http().post(`/api/v1/admin/${path}`).send(body)).expect(401);
+    }
+    for (const role of ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'STAFF']) {
+      const cookie = (await add(role)).cookies[0] ?? '';
+      for (const [method, path, body] of routes) {
+        const res = await (method === 'get' ? get(path, cookie) : post(path, body, cookie));
+        expect([res.status, res.body.code], `${role} ${path}`).toEqual([403, 'NOT_ALLOWED']);
+      }
+    }
+    expect((await row(target.id)).status).toBe('ACTIVE');
+  });
+
+  it('every controller under /admin carries the login AND the role check (deny by default)', () => {
+    let seen = 0;
+    for (const module of app.get(ModulesContainer).values()) {
+      for (const { metatype } of module.controllers.values()) {
+        if (!metatype || !String(Reflect.getMetadata(PATH_METADATA, metatype) ?? '').startsWith('admin')) continue;
+        seen++;
+        const guards: unknown[] = Reflect.getMetadata(GUARDS_METADATA, metatype) ?? [];
+        expect(guards.indexOf(SessionGuard)).toBeGreaterThanOrEqual(0);
+        expect(guards.indexOf(RolesGuard)).toBeGreaterThan(guards.indexOf(SessionGuard));
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('list: filters, search by name / email / full phone, cursor pages, no contact data and no staff', async () => {
+    const tag = `Zed${randomUUID().slice(0, 8).replace(/[0-9]/g, 'x')}`;
+    const ids: string[] = [];
+    for (let i = 0; i < 23; i++) ids.push((await add('VENDOR', 'ACTIVE', `Ramesh ${tag}`)).id);
+    await add('STAFF', 'ACTIVE', `Ramesh ${tag}`);
+    const first = await get(`members?role=VENDOR&q=${tag.toLowerCase()}`).expect(200);
+    expect(first.body.items).toHaveLength(20);
+    expect(first.body.total).toBe(23);
+    const second = await get(`members?role=VENDOR&q=${tag}&cursor=${first.body.nextCursor}`).expect(200);
+    expect(second.body).toMatchObject({ nextCursor: null, total: null });
+    const all = [...first.body.items, ...second.body.items].map((m: { id: string }) => m.id);
+    expect([...all].sort()).toEqual([...ids].sort());
+    expect((await get(`members?q=${tag}`).expect(200)).body.total).toBe(23);
+    expect(Object.keys(first.body.items[0]).sort()).toEqual(
+      ['city', 'createdAt', 'demoDaysLeft', 'emailVerified', 'flags', 'fullName', 'id', 'phoneVerified', 'rejected', 'role', 'status'].sort(),
+    );
+
+    const phone = `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
+    const one = ids[0] ?? '';
+    await db.query('UPDATE users SET phone_hash = $2, phone_encrypted = $3 WHERE id = $1', [
+      one,
+      keyedHash(config.hashSecret, 'phone', `+91${phone}`),
+      encryptText(config.hashSecret, 'phone', `+91${phone}`),
+    ]);
+    const byPhone = await get(`members?q=${encodeURIComponent(`+91 ${phone}`)}`).expect(200);
+    expect(byPhone.body.items.map((m: { id: string }) => m.id)).toEqual([one]);
+    expect((await get(`members?q=${phone.slice(0, 5)}`).expect(200)).body.items).toEqual([]);
+    const byEmail = await get(`members?q=t-${one}@exam`).expect(200);
+    expect(byEmail.body.items.map((m: { id: string }) => m.id)).toEqual([one]);
+
+    await get('members?role=SUPER_ADMIN').expect(400);
+    await get('members?cursor=x').expect(400);
+    await get('members?secret=1').expect(400);
+    const detail = await get(`members/${one}`).expect(200);
+    expect(detail.body).toMatchObject({ phone: `+91${phone}`, email: `t-${one}@example.com`, devicesLoggedIn: 1, history: [] });
+    expect(JSON.stringify(detail.body)).not.toMatch(/hash|encrypted|secret/i);
+  });
+
+  it('list: a passed demo counts as "demo ended", not as demo', async () => {
+    const tag = `Demo${randomUUID().slice(0, 8).replace(/[0-9]/g, 'x')}`;
+    const m = await add('BROKER', 'DEMO', tag);
+    await db.query(`UPDATE users SET demo_ends_at = now() - interval '1 hour' WHERE id = $1`, [m.id]);
+    expect((await get(`members?status=DEMO&q=${tag}`).expect(200)).body.items).toEqual([]);
+    const ended = await get(`members?status=DEMO_EXPIRED&q=${tag}`).expect(200);
+    expect(ended.body.items[0]).toMatchObject({ id: m.id, status: 'DEMO_EXPIRED' });
+  });
+
+  it('no N+1: a full page asks the database as often as a page with one member', async () => {
+    const tag = `Nplus${randomUUID().slice(0, 8).replace(/[0-9]/g, 'x')}`;
+    await add('VENDOR', 'PENDING', tag);
+    const spy = vi.spyOn(pg.Client.prototype, 'query');
+    const count = async (path: string) => {
+      const before = spy.mock.calls.length;
+      await get(path).expect(200);
+      return spy.mock.calls.length - before;
+    };
+    await count('members');
+    const one = await count(`members?q=${tag}`);
+    for (let i = 0; i < 12; i++) await add('VENDOR', 'PENDING', tag);
+    const many = await count(`members?q=${tag}`);
+    expect(one).toBeGreaterThan(0);
+    expect(many).toBe(one);
+    // The queue is a plain list too: a fixed, small number of questions whatever its length.
+    expect(await count('approvals')).toBeLessThanOrEqual(one + 4);
+    spy.mockRestore();
+  });
+
+  it('approve as demo: starts today with the role\u2019s days, counts as the one demo, tells the member at once', async () => {
+    const m = await add('BUILDER', 'PENDING');
+    await db.query(`UPDATE users SET review_flags = '{DEVICE_USED_DEMO}', phone_hash = $2 WHERE id = $1`, [m.id, `h-${m.id}`]);
+    const told: string[] = [];
+    const stop = app.get(LiveEvents).bus.subscribe(m.id, (e) => told.push(e));
+    await post(`members/${m.id}/approve`, { as: 'demo' }).expect(204);
+    stop();
+    expect(told).toEqual(['session']);
+    const session = await http().get('/api/v1/auth/session').set('Cookie', m.cookies[0] ?? '').expect(200);
+    // Registered 3 days ago, but the demo is a full one from today.
+    expect(session.body.member).toMatchObject({ status: 'DEMO', demo: { daysLeft: 10, totalDays: 10 } });
+    expect((await db.query('SELECT phone_hash FROM demo_grants WHERE user_id = $1', [m.id])).rows).toEqual([{ phone_hash: `h-${m.id}` }]);
+    const again = await post(`members/${m.id}/approve`, { as: 'active' }).expect(409);
+    expect(again.body.code).toBe('MEMBER_STATE_CHANGED');
+    const detail = await get(`members/${m.id}`).expect(200);
+    expect(detail.body.history.map((h: { action: string }) => h.action)).toEqual(['member.approve']);
+  });
+
+  it('two approvals at the same moment: only one counts', async () => {
+    const m = await add('BROKER', 'PENDING');
+    const codes = (await Promise.all([1, 2, 3].map(() => post(`members/${m.id}/approve`, { as: 'demo' })))).map((r) => r.status).sort();
+    expect(codes).toEqual([204, 409, 409]);
+    expect((await db.query('SELECT 1 FROM demo_grants WHERE user_id = $1', [m.id])).rowCount).toBe(1);
+  });
+
+  it('queue: waiting accounts oldest first; reject needs a reason, leaves the queue, can be approved later', async () => {
+    const inQueue = async (id: string) => {
+      let cursor: string | null = null;
+      do {
+        const res = await get(`approvals${cursor ? `?cursor=${cursor}` : ''}`).expect(200);
+        const found = res.body.items.find((m: { id: string }) => m.id === id);
+        if (found) return found as { demoDays: number; flags: string[] };
+        cursor = res.body.nextCursor as string | null;
+      } while (cursor);
+      return null;
+    };
+    const m = await add('BROKER', 'PENDING');
+    await db.query(`UPDATE users SET review_flags = '{PHONE_USED_DEMO}' WHERE id = $1`, [m.id]);
+    expect(await inQueue(m.id)).toMatchObject({ demoDays: 7, flags: ['PHONE_USED_DEMO'] });
+    await post(`members/${m.id}/reject`, {}).expect(400);
+    await post(`members/${m.id}/reject`, { reason: '  a ' }).expect(400);
+    await post(`members/${m.id}/reject`, { reason: 'Second demo on the same phone' }).expect(204);
+    expect(await inQueue(m.id)).toBeNull();
+    const detail = await get(`members/${m.id}`).expect(200);
+    expect(detail.body).toMatchObject({ status: 'PENDING', rejected: true });
+    expect(detail.body.history[0]).toMatchObject({ action: 'member.reject', reason: 'Second demo on the same phone' });
+    await post(`members/${m.id}/reject`, { reason: 'again again' }).expect(409);
+    await post(`members/${m.id}/approve`, { as: 'active' }).expect(204);
+    expect(await row(m.id)).toMatchObject({ status: 'ACTIVE', rejected_at: null, demo_ends_at: null });
+  });
+
+  it('block and open again: old state comes back, member told at once, audit with reason; staff accounts are untouchable', async () => {
+    const m = await add('BROKER', 'DEMO');
+    await db.query(`UPDATE users SET demo_ends_at = now() + interval '2 days' WHERE id = $1`, [m.id]);
+    await post(`members/${m.id}/suspend`, { reason: 'Many complaints' }).expect(204);
+    await post(`members/${m.id}/block`, { reason: 'Fake listings' }).expect(204);
+    await post(`members/${m.id}/block`, { reason: 'Fake listings' }).expect(409);
+    const seen = await http().get('/api/v1/auth/session').set('Cookie', m.cookies[0] ?? '').expect(200);
+    expect(seen.body.member).toMatchObject({ status: 'BLOCKED', demo: null });
+    await post(`members/${m.id}/restore`, { reason: 'Sorted on the phone' }).expect(204);
+    expect(await row(m.id)).toMatchObject({ status: 'DEMO', status_before_hold: null });
+    const audit = await db.query(`SELECT action, actor_user_id, details FROM audit_logs WHERE entity_id = $1 AND entity_type = 'user' ORDER BY id`, [m.id]);
+    expect(audit.rows.map((r) => r.action)).toEqual(['member.suspend', 'member.block', 'member.restore']);
+    expect(audit.rows[1]).toMatchObject({ actor_user_id: admin.id, details: { from: 'SUSPENDED', to: 'BLOCKED', reason: 'Fake listings' } });
+
+    for (const role of ['STAFF', 'SUPER_ADMIN']) {
+      const other = await add(role);
+      await post(`members/${other.id}/block`, { reason: 'Should not work' }).expect(404);
+      await get(`members/${other.id}`).expect(404);
+    }
+    const closed = await add('BROKER', 'CLOSED');
+    await post(`members/${closed.id}/block`, { reason: 'Already closed' }).expect(409);
+  });
+
+  it('opening a pending account that was suspended never gives free access', async () => {
+    const m = await add('BROKER', 'PENDING');
+    await post(`members/${m.id}/suspend`, { reason: 'Checking papers' }).expect(204);
+    await post(`members/${m.id}/restore`, { reason: 'Checked' }).expect(204);
+    expect((await row(m.id)).status).toBe('PENDING');
+  });
+
+  it('big changes need a fresh authenticator check: asked, confirmed once, then 5 minutes', async () => {
+    const boss = await add('SUPER_ADMIN');
+    const cookie = boss.cookies[0] ?? '';
+    const secret = newTotpSecret();
+    await db.query('UPDATE users SET two_factor_secret_encrypted = $2, two_factor_enabled_at = now() WHERE id = $1', [
+      boss.id,
+      encryptText(config.hashSecret, 'two-factor-secret', secret),
+    ]);
+    await stale(boss.id);
+    const m = await add('VENDOR');
+    for (const action of ['suspend', 'block', 'restore']) {
+      const res = await post(`members/${m.id}/${action}`, { reason: 'Wrong shop' }, cookie).expect(403);
+      expect(res.body.code).toBe('TWO_FACTOR_REQUIRED');
+    }
+    const code = totpCode(secret, Math.floor(Date.now() / 30_000));
+    const wrong = code === '000000' ? '111111' : '000000';
+    expect((await post('2fa/confirm', { code: wrong }, cookie).expect(400)).body.code).toBe('TWO_FACTOR_WRONG');
+    await post('2fa/confirm', { code }, cookie).expect(204);
+    await post('2fa/confirm', { code }, cookie).expect(400);
+    await post(`members/${m.id}/block`, { reason: 'Wrong shop' }, cookie).expect(204);
+    expect((await row(m.id)).status).toBe('BLOCKED');
+  });
+});

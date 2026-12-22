@@ -75,6 +75,12 @@ model User {
   city                     String?
   /// End of the free demo (V5-21, P1 Demo); null = no demo (customer, pending, paid).
   demoEndsAt               DateTime?     @map("demo_ends_at") @db.Timestamptz(3)
+  /// Start of the demo when Super Admin gave it later; null = the account's creation (registration).
+  demoStartedAt            DateTime?     @map("demo_started_at") @db.Timestamptz(3)
+  /// Super Admin refused in the approval queue: still PENDING, but out of the queue (can be approved later).
+  rejectedAt               DateTime?     @map("rejected_at") @db.Timestamptz(3)
+  /// The state before Suspend / Block; opening the account again gives it back.
+  statusBeforeHold         AccountStatus? @map("status_before_hold")
   /// Why the demo did not start by itself (V5-21 "shak wala account"), e.g. DEVICE_USED; Super Admin decides.
   reviewFlags              String[]      @default([]) @map("review_flags")
   /// Encrypted authenticator secret (2FA, V5-23).
@@ -96,6 +102,8 @@ model User {
   retiredEmails   RetiredEmail[]
 
   @@index([role, status])
+  @@index([role, id])
+  @@index([status, id])
   @@map("users")
 }
 

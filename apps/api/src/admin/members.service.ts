@@ -1,0 +1,326 @@
+import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { cleanPhoneInput, isIndianMobile } from '@aangan/validation';
+import { type AuditAction, writeAudit } from '../audit/audit.js';
+import { accountView } from '../auth/account-state.js';
+import type { AuthMember } from '../auth/auth.service.js';
+import { DemoSettingService } from '../auth/demo-setting.service.js';
+import { TwoFactorService } from '../auth/two-factor.service.js';
+import { decryptText, keyedHash } from '../common/crypto.js';
+import { APP_CONFIG, type AppConfig } from '../config.js';
+import { DatabaseService, type DbActor } from '../database/database.service.js';
+import type { AccountStatus, Prisma } from '../generated/prisma/client.js';
+import { LiveEvents } from '../live/live-events.js';
+
+/** The 5 member roles. Super Admin and staff accounts are never listed or changed here (staff list: Part 2 line 19). */
+export const MEMBER_ROLES = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'] as const;
+export type MemberRole = (typeof MEMBER_ROLES)[number];
+export const MEMBER_STATES = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', 'SUSPENDED', 'BLOCKED', 'CLOSED'] as const;
+export type MemberState = (typeof MEMBER_STATES)[number];
+
+export interface MemberView {
+  id: string;
+  fullName: string;
+  role: MemberRole;
+  /** A demo whose end has passed is DEMO_EXPIRED (same rule as the member's own screens). */
+  status: MemberState;
+  city: string | null;
+  createdAt: string;
+  demoDaysLeft: number | null;
+  emailVerified: boolean;
+  /** Phone OTP comes later (Master Control); until then always false. */
+  phoneVerified: boolean;
+  /** Why this account needs a look (V5-21, V5-23): PHONE_USED_DEMO, EMAIL_USED_DEMO, DEVICE_USED_DEMO, LOCKED_BY_MEMBER. */
+  flags: string[];
+  /** Refused in the approval queue (still PENDING, can be approved later). */
+  rejected: boolean;
+}
+export interface ApprovalView extends MemberView {
+  /** Demo days of this role now, or null when the role has no demo. */
+  demoDays: number | null;
+}
+export interface MemberHistory {
+  action: string;
+  at: string;
+  reason: string | null;
+}
+export interface MemberDetail extends ApprovalView {
+  email: string;
+  phone: string | null;
+  demoTotalDays: number | null;
+  demoEndsAt: string | null;
+  twoFactorOn: boolean;
+  devicesLoggedIn: number;
+  lastSeenAt: string | null;
+  /** What Super Admin (or the member's own lock link) did to this account, newest first. */
+  history: MemberHistory[];
+}
+interface Page<T> {
+  items: T[];
+  nextCursor: string | null;
+  total: number | null;
+}
+export type MembersPage = Page<MemberView>;
+export type ApprovalsPage = Page<ApprovalView>;
+
+const PAGE = 20;
+const HISTORY = 20;
+const DAY_MS = 24 * 60 * 60_000;
+const HISTORY_ACTIONS: AuditAction[] = [
+  'member.approve',
+  'member.reject',
+  'member.suspend',
+  'member.block',
+  'member.restore',
+  'security.account_locked',
+];
+
+const ROW = {
+  id: true,
+  fullName: true,
+  role: true,
+  status: true,
+  city: true,
+  createdAt: true,
+  demoEndsAt: true,
+  demoStartedAt: true,
+  emailVerifiedAt: true,
+  phoneVerifiedAt: true,
+  reviewFlags: true,
+  rejectedAt: true,
+} satisfies Prisma.UserSelect;
+type Row = Prisma.UserGetPayload<{ select: typeof ROW }>;
+
+const actorOf = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role });
+const refuse = (code: 'MEMBER_NOT_FOUND' | 'MEMBER_STATE_CHANGED' | 'ROLE_HAS_NO_DEMO', status: HttpStatus) =>
+  new HttpException({ statusCode: status, code }, status);
+
+function view(row: Row, now: Date): MemberView {
+  const state = accountView(row.status, row.demoEndsAt, row.demoStartedAt ?? row.createdAt, now);
+  return {
+    id: row.id,
+    fullName: row.fullName,
+    role: row.role as MemberRole,
+    status: state.status,
+    city: row.city,
+    createdAt: row.createdAt.toISOString(),
+    demoDaysLeft: state.demo?.daysLeft ?? null,
+    emailVerified: row.emailVerifiedAt !== null,
+    phoneVerified: row.phoneVerifiedAt !== null,
+    flags: row.reviewFlags,
+    rejected: row.status === 'PENDING' && row.rejectedAt !== null,
+  };
+}
+
+/** State filter in the database, with the same "a passed demo is expired" rule as accountView. */
+function stateWhere(state: MemberState, now: Date): Prisma.UserWhereInput {
+  if (state === 'DEMO') return { status: 'DEMO', OR: [{ demoEndsAt: null }, { demoEndsAt: { gt: now } }] };
+  if (state === 'DEMO_EXPIRED') return { OR: [{ status: 'DEMO_EXPIRED' }, { status: 'DEMO', demoEndsAt: { lte: now } }] };
+  return { status: state };
+}
+
+/**
+ * Super Admin > Members + Approvals (P1 Members / Demo, V5-21; Phase 2.1). Runs as the Super Admin (row-level security
+ * checks the role again). Lists use a cursor (UUID v7 id = time order), never an offset.
+ */
+@Injectable()
+export class MembersService {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly database: DatabaseService,
+    private readonly twoFactor: TwoFactorService,
+    private readonly demo: DemoSettingService,
+    private readonly live: LiveEvents,
+  ) {}
+
+  async list(admin: AuthMember, input: { role?: MemberRole; status?: MemberState; q?: string; cursor?: string }): Promise<MembersPage> {
+    const now = new Date();
+    const where: Prisma.UserWhereInput = {
+      role: input.role ?? { in: [...MEMBER_ROLES] },
+      AND: [input.status ? stateWhere(input.status, now) : {}, input.q ? this.search(input.q) : {}],
+    };
+    return this.page(admin, where, 'desc', input.cursor, (row) => view(row, now));
+  }
+
+  /** The queue (P1 Demo, V5-21): accounts waiting for a decision, longest waiting first. */
+  async approvals(admin: AuthMember, cursor?: string): Promise<ApprovalsPage> {
+    const now = new Date();
+    const setting = await this.demo.current();
+    const where: Prisma.UserWhereInput = { role: { in: [...MEMBER_ROLES] }, status: 'PENDING', rejectedAt: null };
+    return this.page(admin, where, 'asc', cursor, (row) => ({
+      ...view(row, now),
+      demoDays: DemoSettingService.daysFor(setting, row.role),
+    }));
+  }
+
+  async detail(admin: AuthMember, id: string): Promise<MemberDetail> {
+    const now = new Date();
+    const setting = await this.demo.current();
+    return this.database.run(actorOf(admin), async (db) => {
+      const user = await db.user.findFirst({
+        where: { id, role: { in: [...MEMBER_ROLES] } },
+        select: { ...ROW, email: true, phoneEncrypted: true, twoFactorEnabledAt: true },
+      });
+      if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
+      const devices = await db.session.findMany({
+        where: { userId: id, revokedAt: null, expiresAt: { gt: now } },
+        distinct: ['deviceId'],
+        select: { deviceId: true },
+        take: 20,
+      });
+      const last = await db.session.findFirst({ where: { userId: id }, orderBy: { lastSeenAt: 'desc' }, select: { lastSeenAt: true } });
+      const history = await db.auditLog.findMany({
+        where: { entityType: 'user', entityId: id, action: { in: HISTORY_ACTIONS } },
+        orderBy: { createdAt: 'desc' },
+        take: HISTORY,
+        select: { action: true, createdAt: true, details: true },
+      });
+      const state = accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt, now);
+      return {
+        ...view(user, now),
+        email: user.email,
+        phone: user.phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', user.phoneEncrypted) : null,
+        demoTotalDays: state.demo?.totalDays ?? null,
+        demoEndsAt: user.demoEndsAt?.toISOString() ?? null,
+        demoDays: DemoSettingService.daysFor(setting, user.role),
+        twoFactorOn: user.twoFactorEnabledAt !== null,
+        devicesLoggedIn: devices.length,
+        lastSeenAt: last?.lastSeenAt.toISOString() ?? null,
+        history: history.map((h) => {
+          const reason = (h.details as { reason?: unknown } | null)?.reason;
+          return { action: h.action, at: h.createdAt.toISOString(), reason: typeof reason === 'string' ? reason : null };
+        }),
+      };
+    });
+  }
+
+  /** "Manjoor": the waiting account gets the role's demo from now, or is simply open (Active). */
+  async approve(admin: AuthMember, id: string, as: 'demo' | 'active'): Promise<void> {
+    const setting = await this.demo.current();
+    await this.database.run(actorOf(admin), async (db) => {
+      const user = await db.user.findFirst({
+        where: { id, role: { in: [...MEMBER_ROLES] } },
+        select: { role: true, emailNormalized: true, phoneHash: true, reviewFlags: true },
+      });
+      if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
+      const days = DemoSettingService.daysFor(setting, user.role);
+      if (as === 'demo' && days === null) throw refuse('ROLE_HAS_NO_DEMO', HttpStatus.BAD_REQUEST);
+      const now = new Date();
+      // Only a still waiting account changes, so two taps (or two admins) never decide twice.
+      const changed = await db.user.updateMany({
+        where: { id, status: 'PENDING' },
+        data: {
+          rejectedAt: null,
+          ...(as === 'demo' && days !== null
+            ? { status: 'DEMO' as const, demoStartedAt: now, demoEndsAt: new Date(now.getTime() + days * DAY_MS) }
+            : { status: 'ACTIVE' as const }),
+        },
+      });
+      if (changed.count === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+      if (as === 'demo') {
+        // This demo counts for "one person, one demo" too (V5-21).
+        const device = await db.device.findFirst({ where: { userId: id }, orderBy: { firstSeenAt: 'asc' }, select: { fingerprintHash: true } });
+        await db.demoGrant.createMany({
+          data: {
+            userId: id,
+            phoneHash: user.phoneHash ?? '',
+            emailHash: keyedHash(this.config.hashSecret, 'demo-email', user.emailNormalized),
+            deviceHash: device?.fingerprintHash ?? null,
+          },
+        });
+      }
+      await this.audit(db, admin, 'member.approve', id, { as, ...(as === 'demo' ? { days } : {}), reviewFlags: user.reviewFlags });
+    });
+    this.tell(admin, id);
+  }
+
+  /** "Namanjoor": the account stays waiting (contact screen), but leaves the queue. It can still be approved later. */
+  async reject(admin: AuthMember, id: string, reason: string): Promise<void> {
+    await this.change(admin, id, ['PENDING'], 'member.reject', reason, () => ({ rejectedAt: new Date() }), { rejectedAt: null });
+  }
+
+  /** Suspend (for some time) or block. The member stays logged in but sees only "Account is closed" (Common p3). */
+  async hold(admin: AuthMember, id: string, to: 'SUSPENDED' | 'BLOCKED', reason: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    const from: AccountStatus[] = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', to === 'SUSPENDED' ? 'BLOCKED' : 'SUSPENDED'];
+    await this.change(admin, id, from, to === 'SUSPENDED' ? 'member.suspend' : 'member.block', reason, (user) => ({
+      status: to,
+      // Suspended -> blocked keeps the state from before the first hold.
+      statusBeforeHold: user.status === 'SUSPENDED' || user.status === 'BLOCKED' ? user.statusBeforeHold : user.status,
+    }));
+  }
+
+  /** Opens a suspended / blocked account again, in the state it had before (demo time is not made longer). */
+  async restore(admin: AuthMember, id: string, reason: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    await this.change(admin, id, ['SUSPENDED', 'BLOCKED'], 'member.restore', reason, (user) => ({
+      status: user.statusBeforeHold ?? (user.demoEndsAt ? 'DEMO' : 'ACTIVE'),
+      statusBeforeHold: null,
+      reviewFlags: user.reviewFlags.filter((f) => f !== 'LOCKED_BY_MEMBER'),
+    }));
+  }
+
+  private async change(
+    admin: AuthMember,
+    id: string,
+    from: AccountStatus[],
+    action: AuditAction,
+    reason: string,
+    data: (user: { status: AccountStatus; statusBeforeHold: AccountStatus | null; demoEndsAt: Date | null; reviewFlags: string[] }) => Prisma.UserUpdateManyMutationInput,
+    also: Prisma.UserWhereInput = {},
+  ): Promise<void> {
+    await this.database.run(actorOf(admin), async (db) => {
+      const user = await db.user.findFirst({
+        where: { id, role: { in: [...MEMBER_ROLES] } },
+        select: { status: true, statusBeforeHold: true, demoEndsAt: true, reviewFlags: true },
+      });
+      if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
+      if (!from.includes(user.status)) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+      const next = data(user);
+      // Guarded by the state just read, so a change made meanwhile is never overwritten.
+      const changed = await db.user.updateMany({ where: { id, status: user.status, ...also }, data: next });
+      if (changed.count === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+      await this.audit(db, admin, action, id, { from: user.status, to: (next.status as string | undefined) ?? user.status, reason });
+    });
+    this.tell(admin, id);
+  }
+
+  /** The member's open screens show the new state at once; the admin's other screens refresh the queue. */
+  private tell(admin: AuthMember, id: string): void {
+    this.live.tell(id, 'session');
+    this.live.tell(admin.userId, 'approvals');
+  }
+
+  private audit(db: Prisma.TransactionClient, admin: AuthMember, action: AuditAction, id: string, details: Prisma.InputJsonObject): Promise<void> {
+    return writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action, entityType: 'user', entityId: id, details });
+  }
+
+  /** A full mobile number (looked up by its keyed hash: numbers are encrypted), an email's start, or part of a name. */
+  private search(q: string): Prisma.UserWhereInput {
+    if (/^[+\d\s-]+$/.test(q)) {
+      const phone = cleanPhoneInput(q);
+      // Part of a number cannot be found (only the hash is searchable): no result instead of a wrong one.
+      return { phoneHash: isIndianMobile(phone) ? keyedHash(this.config.hashSecret, 'phone', `+91${phone}`) : '' };
+    }
+    if (q.includes('@')) return { email: { startsWith: q.toLowerCase() } };
+    return { OR: [{ fullName: { contains: q, mode: 'insensitive' } }, { email: { startsWith: q.toLowerCase() } }] };
+  }
+
+  private async page<T extends MemberView>(
+    admin: AuthMember,
+    where: Prisma.UserWhereInput,
+    order: 'asc' | 'desc',
+    cursor: string | undefined,
+    toView: (row: Row) => T,
+  ): Promise<Page<T>> {
+    return this.database.run(actorOf(admin), async (db) => {
+      const after: Prisma.UserWhereInput = cursor ? { id: order === 'desc' ? { lt: cursor } : { gt: cursor } } : {};
+      const rows = await db.user.findMany({ where: { AND: [where, after] }, orderBy: { id: order }, take: PAGE + 1, select: ROW });
+      const items = rows.slice(0, PAGE);
+      return {
+        items: items.map(toView),
+        nextCursor: rows.length > PAGE ? (items[items.length - 1]?.id ?? null) : null,
+        total: cursor ? null : await db.user.count({ where }),
+      };
+    });
+  }
+}
