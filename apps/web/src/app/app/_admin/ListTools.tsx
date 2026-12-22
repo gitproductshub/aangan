@@ -1,0 +1,89 @@
+'use client';
+
+import { useEffect } from 'react';
+import { cleanPhoneInput, isIndianMobile, LIMITS } from '@aangan/validation';
+import { FieldBox } from '../../../components/FieldBox';
+import { Icon } from '../../../components/icons';
+import { useMessages } from '../../../components/PreferencesProvider';
+import { MEMBER_ROLES, type MemberRole } from './member-types';
+import styles from './Members.module.css';
+
+export const FILTER = 'M4 6h16M7 12h10M10 18h4';
+const SEARCH = 'M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
+
+const isNumber = (text: string) => /^[+\d\s-]+$/.test(text.trim());
+/** What is really searched: 2+ letters; a number only when all 10 digits are there (part of a phone cannot be found). */
+function searchFor(text: string): string {
+  const q = text.trim();
+  if (isNumber(q)) return isIndianMobile(cleanPhoneInput(q)) ? cleanPhoneInput(q) : '';
+  return q.length >= 2 ? q : '';
+}
+
+/** Search box of a member list. The search starts by itself a moment after the last letter. */
+export function MemberSearch({
+  text,
+  q,
+  placeholder,
+  className,
+  onText,
+  onSearch,
+}: {
+  text: string;
+  q: string;
+  placeholder: string;
+  className?: string;
+  onText: (text: string) => void;
+  onSearch: (q: string) => void;
+}) {
+  const t = useMessages().admin;
+  useEffect(() => {
+    const next = searchFor(text);
+    if (next === q) return;
+    const id = window.setTimeout(() => onSearch(next), 350);
+    return () => window.clearTimeout(id);
+    // onSearch only writes state.
+  }, [text, q]);
+  return (
+    <FieldBox className={[styles.search, className].filter(Boolean).join(' ')}>
+      <Icon path={SEARCH} size={17} />
+      <input
+        type="search"
+        aria-label={t.search}
+        aria-describedby="member-search-help"
+        placeholder={placeholder}
+        value={text}
+        maxLength={LIMITS.search}
+        autoComplete="off"
+        enterKeyHint="search"
+        onChange={(e) => onText(e.target.value)}
+      />
+    </FieldBox>
+  );
+}
+
+/** Only while a phone number is half typed: part of a number finds nothing. */
+export function SearchHelp({ text }: { text: string }) {
+  const t = useMessages().admin;
+  return (
+    <p id="member-search-help" className={styles.help} aria-live="polite">
+      {isNumber(text) && !searchFor(text) ? t.searchHelp : ''}
+    </p>
+  );
+}
+
+/** All, Customer, Broker ... with how many there are. */
+export function RoleTabs({ role, counts, onRole }: { role: MemberRole | null; counts: { total: number; roles: Record<MemberRole, number> } | null; onRole: (role: MemberRole | null) => void }) {
+  const messages = useMessages();
+  const tab = (value: MemberRole | null, label: string, count: number | undefined) => (
+    <button key={label} type="button" aria-pressed={role === value} className={styles.tab} onClick={() => onRole(value)}>
+      {label}
+      {count === undefined ? null : <span className={styles.tabCount}>{count}</span>}
+    </button>
+  );
+  return (
+    <div role="group" aria-label={messages.admin.role} className={styles.tabs}>
+      {tab(null, messages.admin.all, counts?.total)}
+      {MEMBER_ROLES.map((r) => tab(r, messages.panel.role[r], counts?.roles[r]))}
+    </div>
+  );
+}

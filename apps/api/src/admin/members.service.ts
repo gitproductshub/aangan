@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { cleanPhoneInput, isIndianMobile } from '@aangan/validation';
-import { type AuditAction, writeAudit } from '../audit/audit.js';
+import { type AuditAction, type AuditEntry, writeAudit } from '../audit/audit.js';
 import { accountView } from '../auth/account-state.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DemoSettingService } from '../auth/demo-setting.service.js';
@@ -15,8 +15,14 @@ import { LiveEvents } from '../live/live-events.js';
 /** The 5 member roles. Super Admin and staff accounts are never listed or changed here (staff list: Part 2 line 19). */
 export const MEMBER_ROLES = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'] as const;
 export type MemberRole = (typeof MEMBER_ROLES)[number];
-export const MEMBER_STATES = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', 'SUSPENDED', 'BLOCKED', 'CLOSED'] as const;
+const MEMBER_STATES = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', 'SUSPENDED', 'BLOCKED', 'CLOSED'] as const;
 export type MemberState = (typeof MEMBER_STATES)[number];
+/** HELD = suspended or blocked together (the fourth card of Members). */
+export const STATE_FILTERS = [...MEMBER_STATES, 'HELD'] as const;
+export type StateFilter = (typeof STATE_FILTERS)[number];
+/** The two groups of the queue: something needs a closer look (V5-21, V5-23), or nothing does. */
+export const QUEUE_CHECKS = ['flagged', 'ready'] as const;
+export type QueueCheck = (typeof QUEUE_CHECKS)[number];
 
 export interface MemberView {
   id: string;
@@ -35,9 +41,13 @@ export interface MemberView {
   /** Refused in the approval queue (still PENDING, can be approved later). */
   rejected: boolean;
 }
-export interface ApprovalView extends MemberView {
+interface ApprovalView extends MemberView {
   /** Demo days of this role now, or null when the role has no demo. */
   demoDays: number | null;
+}
+/** A row of the queue: with the short email, like the Members list. */
+export interface QueueView extends ApprovalView {
+  emailMasked: string | null;
 }
 export interface MemberHistory {
   action: string;
@@ -60,7 +70,17 @@ export interface MemberListView extends MemberView {
   emailMasked: string | null;
 }
 export type MembersPage = ListPage<MemberListView>;
-export type ApprovalsPage = ListPage<ApprovalView>;
+export type ApprovalsPage = ListPage<QueueView>;
+/** Numbers on the role chips of the queue. */
+export interface ApprovalsSummary {
+  total: number;
+  roles: Record<MemberRole, number>;
+}
+export interface ApprovedTogether {
+  approved: number;
+  /** Not approved: decided meanwhile, or a warning came up. */
+  skipped: number;
+}
 
 /** The four cards, the orange strip and the numbers on the role tabs (V5-33). */
 export interface MembersSummary {
@@ -132,12 +152,18 @@ function shortEmail(email: string): string {
   return `${email.slice(0, Math.min(6, Math.max(1, Math.ceil(at / 2))))}•••${email.slice(at)}`;
 }
 
+const emailOf = (row: Row) => (row.status === 'CLOSED' ? null : shortEmail(row.email));
+
 /** State filter in the database, with the same "a passed demo is expired" rule as accountView. */
-function stateWhere(state: MemberState, now: Date): Prisma.UserWhereInput {
+function stateWhere(state: StateFilter, now: Date): Prisma.UserWhereInput {
+  if (state === 'HELD') return { status: { in: ['SUSPENDED', 'BLOCKED'] } };
   if (state === 'DEMO') return { status: 'DEMO', OR: [{ demoEndsAt: null }, { demoEndsAt: { gt: now } }] };
   if (state === 'DEMO_EXPIRED') return { OR: [{ status: 'DEMO_EXPIRED' }, { status: 'DEMO', demoEndsAt: { lte: now } }] };
   return { status: state };
 }
+
+const QUEUE: Prisma.UserWhereInput = { role: { in: [...MEMBER_ROLES] }, status: 'PENDING', rejectedAt: null };
+const checkWhere = (check: QueueCheck): Prisma.UserWhereInput => ({ reviewFlags: { isEmpty: check === 'ready' } });
 
 /**
  * Super Admin > Members + Approvals (P1 Members / Demo, V5-21; Phase 2.1). Runs as the Super Admin (row-level security
@@ -153,26 +179,31 @@ export class MembersService {
     private readonly live: LiveEvents,
   ) {}
 
-  async list(admin: AuthMember, input: ListQuery & { role?: MemberRole; status?: MemberState; q?: string }): Promise<MembersPage> {
+  async list(admin: AuthMember, input: ListQuery & { role?: MemberRole; status?: StateFilter; q?: string }): Promise<MembersPage> {
     const now = new Date();
     const where: Prisma.UserWhereInput = {
       role: input.role ?? { in: [...MEMBER_ROLES] },
       AND: [input.status ? stateWhere(input.status, now) : {}, input.q ? this.search(input.q) : {}],
     };
-    return this.page(admin, where, 'desc', input, (row) => ({
-      ...view(row, now),
-      emailMasked: row.status === 'CLOSED' ? null : shortEmail(row.email),
-    }));
+    return this.database.run(actorOf(admin), async (db) => {
+      const page = await readListPage(
+        admin.role,
+        input,
+        'desc',
+        ({ where: from, ...rest }) => db.user.findMany({ where: { AND: [where, from] }, ...rest, select: ROW }),
+        () => db.user.count({ where }),
+      );
+      return { ...page, items: page.items.map((row) => ({ ...view(row, now), emailMasked: emailOf(row) })) };
+    });
   }
 
   /** Numbers of the whole Members page: always 4 small questions, whatever the number of members. */
   async summary(admin: AuthMember): Promise<MembersSummary> {
     const role = { in: [...MEMBER_ROLES] };
-    const waiting: Prisma.UserWhereInput = { role, status: 'PENDING', rejectedAt: null };
     return this.database.run(actorOf(admin), async (db) => {
       const groups = await db.user.groupBy({ by: ['role', 'status'], where: { role }, _count: true });
-      const queue = await db.user.aggregate({ where: waiting, _count: true, _min: { createdAt: true } });
-      const flagged = await db.user.count({ where: { ...waiting, reviewFlags: { isEmpty: false } } });
+      const queue = await db.user.aggregate({ where: QUEUE, _count: true, _min: { createdAt: true } });
+      const flagged = await db.user.count({ where: { AND: [QUEUE, checkWhere('flagged')] } });
       const newThisWeek = await db.user.count({ where: { role, createdAt: { gt: new Date(Date.now() - 7 * DAY_MS) } } });
       const sum = (pick: (g: (typeof groups)[number]) => boolean) => groups.filter(pick).reduce((n, g) => n + g._count, 0);
       return {
@@ -188,15 +219,57 @@ export class MembersService {
     });
   }
 
-  /** The queue (P1 Demo, V5-21): accounts waiting for a decision, longest waiting first. */
-  async approvals(admin: AuthMember, input: ListQuery): Promise<ApprovalsPage> {
+  /**
+   * The queue (P1 Demo, V5-21): accounts waiting for a decision. First the ones with a warning, then the ready ones; in
+   * both groups the longest waiting first. `check` gives one group only.
+   */
+  async approvals(admin: AuthMember, input: ListQuery & { role?: MemberRole; q?: string; check?: QueueCheck }): Promise<ApprovalsPage> {
     const now = new Date();
     const setting = await this.demo.current();
-    const where: Prisma.UserWhereInput = { role: { in: [...MEMBER_ROLES] }, status: 'PENDING', rejectedAt: null };
-    return this.page(admin, where, 'asc', input, (row) => ({
-      ...view(row, now),
-      demoDays: DemoSettingService.daysFor(setting, row.role),
-    }));
+    const filters: Prisma.UserWhereInput = { AND: [QUEUE, input.role ? { role: input.role } : {}, input.q ? this.search(input.q) : {}] };
+    const groups = input.check ? [input.check] : [...QUEUE_CHECKS];
+    const where: Prisma.UserWhereInput = input.check ? { AND: [filters, checkWhere(input.check)] } : filters;
+    return this.database.run(actorOf(admin), async (db) => {
+      const page = await readListPage(
+        admin.role,
+        input,
+        'asc',
+        async ({ where: from, orderBy, skip, take }) => {
+          // The groups one after the other, in the direction we read, from the group of the row the screen stands on.
+          let left = orderBy.id === 'asc' ? groups : [...groups].reverse();
+          if (from.id && left.length > 1) {
+            const at = await db.user.findUnique({ where: { id: input.cursor }, select: { reviewFlags: true } });
+            left = left.slice(left.indexOf(at && at.reviewFlags.length > 0 ? 'flagged' : 'ready'));
+          }
+          const rows: Row[] = [];
+          for (const [i, check] of left.entries()) {
+            if (rows.length === take) break;
+            const group: Prisma.UserWhereInput = { AND: [filters, checkWhere(check), i === 0 ? from : {}] };
+            const found = await db.user.findMany({ where: group, orderBy, skip, take: take - rows.length, select: ROW });
+            // Jumped over this whole group: the rest of the jump is in the next one.
+            if (skip > 0) skip = found.length > 0 ? 0 : skip - (await db.user.count({ where: group }));
+            rows.push(...found);
+          }
+          return rows;
+        },
+        () => db.user.count({ where }),
+      );
+      return {
+        ...page,
+        items: page.items.map((row) => ({ ...view(row, now), emailMasked: emailOf(row), demoDays: DemoSettingService.daysFor(setting, row.role) })),
+      };
+    });
+  }
+
+  async approvalsSummary(admin: AuthMember): Promise<ApprovalsSummary> {
+    return this.database.run(actorOf(admin), async (db) => {
+      const groups = await db.user.groupBy({ by: ['role'], where: QUEUE, _count: true });
+      const of = (role: MemberRole) => groups.find((g) => g.role === role)?._count ?? 0;
+      return {
+        total: groups.reduce((n, g) => n + g._count, 0),
+        roles: Object.fromEntries(MEMBER_ROLES.map((r) => [r, of(r)])) as Record<MemberRole, number>,
+      };
+    });
   }
 
   async detail(admin: AuthMember, id: string): Promise<MemberDetail> {
@@ -243,41 +316,81 @@ export class MembersService {
   /** "Manjoor": the waiting account gets the role's demo from now, or is simply open (Active). */
   async approve(admin: AuthMember, id: string, as: 'demo' | 'active'): Promise<void> {
     const setting = await this.demo.current();
-    await this.database.run(actorOf(admin), async (db) => {
-      const user = await db.user.findFirst({
-        where: { id, role: { in: [...MEMBER_ROLES] } },
-        select: { role: true, emailNormalized: true, phoneHash: true, reviewFlags: true },
-      });
+    const opened = await this.database.run(actorOf(admin), async (db) => {
+      const user = await db.user.findFirst({ where: { id, role: { in: [...MEMBER_ROLES] } }, select: { role: true } });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
-      const days = DemoSettingService.daysFor(setting, user.role);
+      const days = as === 'demo' ? DemoSettingService.daysFor(setting, user.role) : null;
       if (as === 'demo' && days === null) throw refuse('ROLE_HAS_NO_DEMO', HttpStatus.BAD_REQUEST);
-      const now = new Date();
-      // Only a still waiting account changes, so two taps (or two admins) never decide twice.
-      const changed = await db.user.updateMany({
-        where: { id, status: 'PENDING' },
-        data: {
-          rejectedAt: null,
-          ...(as === 'demo' && days !== null
-            ? { status: 'DEMO' as const, demoStartedAt: now, demoEndsAt: new Date(now.getTime() + days * DAY_MS) }
-            : { status: 'ACTIVE' as const }),
-        },
-      });
-      if (changed.count === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
-      if (as === 'demo') {
-        // This demo counts for "one person, one demo" too (V5-21).
-        const device = await db.device.findFirst({ where: { userId: id }, orderBy: { firstSeenAt: 'asc' }, select: { fingerprintHash: true } });
-        await db.demoGrant.createMany({
-          data: {
-            userId: id,
-            phoneHash: user.phoneHash ?? '',
-            emailHash: keyedHash(this.config.hashSecret, 'demo-email', user.emailNormalized),
-            deviceHash: device?.fingerprintHash ?? null,
-          },
-        });
-      }
-      await this.audit(db, admin, 'member.approve', id, { as, ...(as === 'demo' ? { days } : {}), reviewFlags: user.reviewFlags });
+      return this.open(db, admin, { id }, days);
     });
-    this.tell(admin, id);
+    if (opened.length === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+    this.tell(admin, opened);
+  }
+
+  /**
+   * "Approve selected" (owner, 22 Dec 2026): several waiting accounts with one tap, only those without a warning. One that
+   * was decided meanwhile, or got a warning, is left out and counted. "demo" = each role's own days; a role without a demo
+   * is simply open.
+   */
+  async approveTogether(admin: AuthMember, ids: string[], as: 'demo' | 'active'): Promise<ApprovedTogether> {
+    const setting = await this.demo.current();
+    const byDays = new Map<number | null, MemberRole[]>();
+    for (const role of MEMBER_ROLES) {
+      const days = as === 'demo' ? DemoSettingService.daysFor(setting, role) : null;
+      byDays.set(days, [...(byDays.get(days) ?? []), role]);
+    }
+    const opened = await this.database.run(actorOf(admin), async (db) => {
+      const all: string[] = [];
+      for (const [days, roles] of byDays) {
+        all.push(...(await this.open(db, admin, { AND: [QUEUE, checkWhere('ready'), { id: { in: ids }, role: { in: roles } }] }, days)));
+      }
+      return all;
+    });
+    if (opened.length > 0) this.tell(admin, opened);
+    return { approved: opened.length, skipped: ids.length - opened.length };
+  }
+
+  /**
+   * Opens waiting accounts, with a demo of `days` or without one. Only a still waiting account changes, so two taps (or two
+   * admins) never decide twice. The number of database questions does not grow with the number of accounts.
+   */
+  private async open(db: Prisma.TransactionClient, admin: AuthMember, where: Prisma.UserWhereInput, days: number | null): Promise<string[]> {
+    const now = new Date();
+    const users = await db.user.updateManyAndReturn({
+      where: { AND: [where, { status: 'PENDING' }] },
+      data: {
+        rejectedAt: null,
+        ...(days !== null
+          ? { status: 'DEMO' as const, demoStartedAt: now, demoEndsAt: new Date(now.getTime() + days * DAY_MS) }
+          : { status: 'ACTIVE' as const }),
+      },
+      select: { id: true, emailNormalized: true, phoneHash: true, reviewFlags: true },
+    });
+    const ids = users.map((u) => u.id);
+    if (ids.length === 0) return ids;
+    if (days !== null) {
+      // This demo counts for "one person, one demo" too (V5-21).
+      const devices = await db.device.findMany({
+        where: { userId: { in: ids } },
+        distinct: ['userId'],
+        orderBy: { firstSeenAt: 'asc' },
+        select: { userId: true, fingerprintHash: true },
+      });
+      const deviceOf = new Map(devices.map((d) => [d.userId, d.fingerprintHash]));
+      await db.demoGrant.createMany({
+        data: users.map((u) => ({
+          userId: u.id,
+          phoneHash: u.phoneHash ?? '',
+          emailHash: keyedHash(this.config.hashSecret, 'demo-email', u.emailNormalized),
+          deviceHash: deviceOf.get(u.id) ?? null,
+        })),
+      });
+    }
+    await writeAudit(
+      db,
+      users.map((u) => this.entry(admin, 'member.approve', u.id, { as: days !== null ? 'demo' : 'active', ...(days !== null ? { days } : {}), reviewFlags: u.reviewFlags })),
+    );
+    return ids;
   }
 
   /** "Namanjoor": the account stays waiting (contact screen), but leaves the queue. It can still be approved later. */
@@ -326,19 +439,19 @@ export class MembersService {
       // Guarded by the state just read, so a change made meanwhile is never overwritten.
       const changed = await db.user.updateMany({ where: { id, status: user.status, ...also }, data: next });
       if (changed.count === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
-      await this.audit(db, admin, action, id, { from: user.status, to: (next.status as string | undefined) ?? user.status, reason });
+      await writeAudit(db, this.entry(admin, action, id, { from: user.status, to: (next.status as string | undefined) ?? user.status, reason }));
     });
-    this.tell(admin, id);
+    this.tell(admin, [id]);
   }
 
   /** The member's open screens show the new state at once; the admin's other screens refresh the queue. */
-  private tell(admin: AuthMember, id: string): void {
-    this.live.tell(id, 'session');
+  private tell(admin: AuthMember, ids: string[]): void {
+    for (const id of ids) this.live.tell(id, 'session');
     this.live.tell(admin.userId, 'approvals');
   }
 
-  private audit(db: Prisma.TransactionClient, admin: AuthMember, action: AuditAction, id: string, details: Prisma.InputJsonObject): Promise<void> {
-    return writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action, entityType: 'user', entityId: id, details });
+  private entry(admin: AuthMember, action: AuditAction, id: string, details: Prisma.InputJsonObject): AuditEntry {
+    return { actorUserId: admin.userId, actorRole: admin.role, action, entityType: 'user', entityId: id, details };
   }
 
   /** A full mobile number (looked up by its keyed hash: numbers are encrypted), an email's start, or part of a name. */
@@ -350,24 +463,5 @@ export class MembersService {
     }
     if (q.includes('@')) return { email: { startsWith: q.toLowerCase() } };
     return { OR: [{ fullName: { contains: q, mode: 'insensitive' } }, { email: { startsWith: q.toLowerCase() } }] };
-  }
-
-  private async page<T extends MemberView>(
-    admin: AuthMember,
-    where: Prisma.UserWhereInput,
-    order: 'asc' | 'desc',
-    query: ListQuery,
-    toView: (row: Row) => T,
-  ): Promise<ListPage<T>> {
-    return this.database.run(actorOf(admin), async (db) => {
-      const page = await readListPage(
-        admin.role,
-        query,
-        order,
-        ({ where: from, ...rest }) => db.user.findMany({ where: { AND: [where, from] }, ...rest, select: ROW }),
-        () => db.user.count({ where }),
-      );
-      return { ...page, items: page.items.map(toView) };
-    });
   }
 }

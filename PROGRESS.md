@@ -45,6 +45,7 @@ Owner ne 17 Dec tak ka saara kaam (1.1-1.10b) khud haath se test karke OK kiya.
 20 Dec: owner ne 19 Dec ke owner rules (email code ek line, purana email reserved, test accounts saaf, guide + checklist) aur Sentry bhi khud QA test karke OK kiya. Aaj tak ka sab kaam owner OK. Company details aur purani branches delete: owner ne baad ke liye pending rakha.
 2.1 (22 Dec): Super Admin > Members (list, search naam / email / poora phone, role + status filter, 20-20 ke page), member ka page (contact, demo, login, history), Suspend / Block / Open again (wajah + authenticator code), Approvals (laal nishaan + kaaran; demo ke saath ya bina demo manjoor, namanjoor). Member ki khuli screen turant badalti hai. Tests pass (API 207, web 133, E2E phone + desktop); PR #76 + #77 merge, staging API 4c59a34 + web 70bd0c2 Live, browser test 62 / 62 pass (login ke andar wale kaam robot staging par nahi kar sakta, woh E2E me test hue). Offline page internet aate hi ab khud wapas khulta hai (staging test me mila, theek kiya). Owner test baaki. Testing PDF: `testing/Testing-Guide-2026-12-22-phase-2.1-members-approvals.pdf`.
 2.1 naya design (22 Dec, owner ke 4 photo, V5-33): Staging b802cdc Live, 62 / 62 pass. Testing PDF `testing/Testing-Guide-2026-12-22-phase-2.1-members-design.pdf`. Members me 4 card, naarangi patti, computer par table (Review / View, 3-dot menu), phone par har member ka card, beech me review card, phone par "Full details" line; page number + ek page par 10 / 20 / 50 / 100 (V5-35) Members aur Approvals me, ginti yaad rehti hai; aage ke har screen ke UI ka niyam (V5-34). Tests pass, owner test baaki.
+2.1 Approvals ka naya design (22 Dec, owner ke 4 photo): `design-reference/superadmin-approvals/`, web + phone, "Approve selected"; Members ke 4 card tap hote hain, phone par sab member ek hi card me, computer par 3-dot ki jagah gol teer; naam ke neeche email hamesha ek line. Testing PDF `testing/Testing-Guide-2026-12-22-phase-2.1-approvals-design.pdf` (2.1 ka poora test isi se). Tests pass, owner test baaki.
 Naya dev PDF (points 25-35) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
@@ -139,7 +140,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members) (2.1: bana, owner test baaki)
 - [ ] 6. RERA badge: member RERA number daale, admin check karke de (P1 Members)
 - [ ] 7. Member ko active / suspend / block (P1 Members) (2.1: bana, owner test baaki)
-- [ ] 8. Bulk actions: kai members ya listing ek saath approve / reject / block (P1 Members)
+- [ ] 8. Bulk actions: kai members ya listing ek saath approve / reject / block (P1 Members) (2.1: Approvals me "Approve selected" bana; baaki 2.2, listing Part 3)
 - [ ] 9. Force logout, session reset, saare device logout; duplicate account merge; listing ka owner badalna (P1 Members, V5-23)
 - [ ] 10. Demo Mode ON / OFF poore platform ke liye; default din 3/7/10/15/30/custom (P1 Demo)
 - [ ] 11. Role-wise demo din; ek member ke liye alag din (do, badhao, kam karo, band karo, Active karo); priority member > role > global (P1 Demo)

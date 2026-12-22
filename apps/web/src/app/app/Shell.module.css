@@ -79,6 +79,7 @@
   flex-shrink: 0;
 }
 .whoText {
+  flex: 1;
   min-width: 0;
 }
 .whoName {
@@ -91,7 +92,6 @@
   margin: 2px 0 0;
   font-size: var(--text-12);
   color: var(--muted);
-  word-break: break-all;
 }
 .roleChip {
   display: inline-block;
@@ -384,7 +384,7 @@
   flex-grow: 1;
   padding: var(--space-6) var(--space-18) var(--space-28);
 }
-/* Quiet grey behind the white cards (Members, design-reference/superadmin-members). */
+/* Quiet grey behind the white cards (Members and Approvals, design-reference/superadmin-*). */
 .mainSoft {
   background: var(--wbg);
 }

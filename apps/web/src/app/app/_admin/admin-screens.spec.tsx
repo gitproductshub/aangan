@@ -85,18 +85,48 @@ describe('Super Admin screens (Phase 2.1)', () => {
     await waitFor(() => expect(lists().at(-1)?.url).toBe('/admin/members?limit=20'));
   });
 
-  it('phone card: only name, state, role and city; the orange strip only while someone waits', async () => {
+  it('phone line: only name, role, city and state; the orange strip only while someone waits', async () => {
     let now: object = summary;
     serve(({ url }) => (isSummary(url) ? now : { items: [row('1', { flags: ['DEVICE_USED_DEMO'] })], nextCursor: null, total: 1 }));
     show(<MembersScreen />);
     const card = await screen.findByRole('button', { name: /Ramesh 1/ });
-    expect(card.textContent).toBe('R1Ramesh 1WaitingBrokerJunagadh');
+    expect(card.textContent).toBe('R1Ramesh 1BrokerJunagadhWaiting');
     expect(screen.queryByRole('link', { name: 'Review approvals' })).toBeNull();
     now = { ...summary, waiting: 6, flagged: 2, oldestWaitingAt: new Date(Date.now() - 2.5 * 86_400_000).toISOString() };
     window.dispatchEvent(new Event(REFRESH_EVENT));
     const link = await screen.findByRole('link', { name: 'Review approvals' });
     expect(link.getAttribute('href')).toBe('/app/approvals');
     expect(screen.getByText('2 flagged · oldest 2 days')).toBeTruthy();
+  });
+
+  it('a tap on a card shows its members: other filters off, as many as the card says; Waiting opens Approvals', async () => {
+    const calls = serve(({ url }) => (isSummary(url) ? undefined : { items: [row('1')], nextCursor: null, total: 1 }));
+    show(<MembersScreen />);
+    await screen.findByText('Ramesh 1');
+    Element.prototype.scrollIntoView = vi.fn();
+    const last = () => calls.filter((c) => !isSummary(c.url)).at(-1)?.url;
+    fireEvent.click(screen.getByRole('button', { name: /^Broker/ , pressed: false }));
+    await waitFor(() => expect(last()).toBe('/admin/members?role=BROKER&limit=20'));
+    const card = (name: RegExp) => screen.getByRole('button', { name });
+    fireEvent.click(card(/^Suspended \/ blocked/));
+    await waitFor(() => expect(last()).toBe('/admin/members?status=HELD&limit=20'));
+    expect(card(/^Suspended \/ blocked/).getAttribute('aria-pressed')).toBe('true');
+    expect((screen.getByLabelText('Status') as HTMLSelectElement).selectedOptions[0]?.textContent).toBe('Suspended / blocked');
+    fireEvent.click(card(/^Active/));
+    await waitFor(() => expect(last()).toBe('/admin/members?status=ACTIVE&limit=20'));
+    fireEvent.click(card(/^Total members/));
+    await waitFor(() => expect(last()).toBe('/admin/members?limit=20'));
+    expect(screen.getByRole('link', { name: /^Waiting approval/ }).getAttribute('href')).toBe('/app/approvals');
+  });
+
+  it('table: Action has View / Review and the round arrow to the full page, no more menu', async () => {
+    screenIs('web');
+    serve(({ url }) => (isSummary(url) ? undefined : { items: [row('1'), row('2', { status: 'ACTIVE' })], nextCursor: null, total: 2 }));
+    show(<MembersScreen />);
+    await screen.findByRole('button', { name: 'Review: Ramesh 1' });
+    expect(screen.getByRole('button', { name: 'View: Ramesh 2' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Full details: Ramesh 2' }).getAttribute('href')).toBe('/app/members/2');
+    expect(document.querySelector('[aria-haspopup=menu]')).toBeNull();
   });
 
   it('member card: Reject / Approve only for a waiting member; X changes nothing', async () => {
@@ -141,24 +171,91 @@ describe('Super Admin screens (Phase 2.1)', () => {
     expect(calls.find((c) => c.url === '/account/rows-per-page')?.body).toEqual({ rows: 100 });
   });
 
-  it('approvals: the live event loads the list again; a role without a demo can only be opened', async () => {
-    let items = [row('1')];
-    const calls = serve(() => ({ items, nextCursor: null, total: items.length }));
+  /** The queue as the server gives it: `check` = one group, both without it. */
+  const queue = (rows: () => ReturnType<typeof row>[]) => (call: Call) => {
+    if (call.url.endsWith('/approvals/summary')) return { total: rows().length, roles: summary.roles };
+    if (call.url.endsWith('/approvals/approve')) return { approved: (call.body as { ids: string[] }).ids.length, skipped: 0 };
+    const check = /check=(\w+)/.exec(call.url)?.[1];
+    const items = rows().filter((m) => !check || (m.flags.length > 0) === (check === 'flagged'));
+    return { items, nextCursor: null, total: items.length };
+  };
+
+  it('approvals on a computer: warnings as cards, the others in the table; a live event loads both again', async () => {
+    screenIs('web');
+    let rows = [row('1')];
+    const calls = serve(queue(() => rows));
     show(<ApprovalsScreen />);
     await screen.findByText('Ramesh 1');
-    items = [row('1'), row('2', { demoDays: null, flags: ['EMAIL_USED_DEMO', 'SOMETHING_NEW'] })];
+    expect(screen.queryByText('Check these first')).toBeNull();
+    rows = [row('1'), row('2', { demoDays: null, flags: ['EMAIL_USED_DEMO', 'SOMETHING_NEW'] })];
     window.dispatchEvent(new Event(REFRESH_EVENT));
-    await screen.findByText('Ramesh 2');
-    expect(screen.getByText('This email already had a demo')).toBeTruthy();
-    expect(screen.queryByText('SOMETHING_NEW')).toBeNull();
+    const first = await screen.findByRole('region', { name: 'Check these first' });
+    expect(first.textContent).toContain('This email already had a demo');
+    expect(first.textContent).not.toContain('SOMETHING_NEW');
+    expect(first.querySelector('[role=checkbox]')).toBeNull();
+    // A role without a demo can only be opened.
     fireEvent.click(screen.getByRole('button', { name: 'Approve: Ramesh 2' }));
     expect(screen.queryByRole('button', { name: /day demo/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Open without demo' }));
     await waitFor(() => expect(calls.some((c) => c.url === '/admin/members/2/approve' && (c.body as { as: string }).as === 'active')).toBe(true));
   });
 
+  it('approve selected on a computer: tick, some = "mixed", all, one question, only the ticked ones are sent', async () => {
+    screenIs('web');
+    const calls = serve(queue(() => [row('1'), row('2', { role: 'BUILDER', demoDays: 10 }), row('3')]));
+    show(<ApprovalsScreen />);
+    const send = (await screen.findByRole('button', { name: 'Approve selected' })) as HTMLButtonElement;
+    expect(send.disabled).toBe(true);
+    const all = screen.getByRole('checkbox', { name: 'Select all' });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select: Ramesh 1' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select: Ramesh 2' }));
+    expect(all.getAttribute('aria-checked')).toBe('mixed');
+    expect(screen.getByText('2 selected')).toBeTruthy();
+    fireEvent.click(all);
+    expect(all.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(all);
+    expect(send.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select: Ramesh 1' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select: Ramesh 2' }));
+    fireEvent.click(send);
+    expect(screen.getByRole('dialog', { name: 'Approve 2 members?' }).textContent).toContain('Each member gets the demo days of their role.');
+    fireEvent.click(screen.getByRole('button', { name: 'Start demo' }));
+    await waitFor(() => expect(calls.find((c) => c.url === '/admin/approvals/approve')?.body).toEqual({ ids: ['1', '2'], as: 'demo' }));
+    await screen.findByText('2 approved');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('approvals on a phone: one list with the warning; Select gives tick boxes, none for a member with a warning', async () => {
+    const calls = serve(queue(() => [row('1', { flags: ['DEVICE_USED_DEMO'] }), row('2'), row('3')]));
+    show(<ApprovalsScreen />);
+    const line = await screen.findByRole('button', { name: /Ramesh 1/ });
+    expect(line.textContent).toBe('R1Ramesh 1BrokerJunagadhThis device already had a demo');
+    fireEvent.click(screen.getByRole('button', { name: 'Select' }));
+    expect(screen.queryByRole('checkbox', { name: /Ramesh 1/ })).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all ready' }));
+    expect(screen.getByText('2 selected')).toBeTruthy();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Ramesh 3/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve selected' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start 7-day demo' }));
+    await waitFor(() => expect(calls.find((c) => c.url === '/admin/approvals/approve')?.body).toEqual({ ids: ['2'], as: 'demo' }));
+    await screen.findByRole('button', { name: 'Select' });
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'flagged' } });
+    await waitFor(() => expect(calls.at(-1)?.url).toBe('/admin/approvals?check=flagged&limit=20'));
+  });
+
+  it('nobody waits: one friendly line, on both screens', async () => {
+    for (const kind of ['phone', 'web'] as const) {
+      screenIs(kind);
+      serve(queue(() => []));
+      show(<ApprovalsScreen />);
+      await screen.findByText('No one is waiting');
+      cleanup();
+    }
+  });
+
   it('reject: decided by someone else meanwhile = one clear line, the dialog stays', async () => {
-    serve(({ url }) => (url.includes('/reject') ? { refused: true, statusCode: 409, code: 'MEMBER_STATE_CHANGED' } : { items: [row('1')], nextCursor: null, total: 1 }));
+    screenIs('web');
+    serve(({ url }) => (url.includes('/reject') ? { refused: true, statusCode: 409, code: 'MEMBER_STATE_CHANGED' } : queue(() => [row('1')])({ url, body: undefined })));
     show(<ApprovalsScreen />);
     fireEvent.click(await screen.findByRole('button', { name: 'Reject: Ramesh 1' }));
     const send = screen.getByRole('button', { name: 'Reject' }) as HTMLButtonElement;

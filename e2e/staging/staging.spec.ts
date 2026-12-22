@@ -190,10 +190,10 @@ test('email change routes are Live and need a login', async ({ request, baseURL 
 // captcha, so they run in the E2E with test keys).
 test('Super Admin members / approvals: 401 without a login, the pages go to login', async ({ page, request, baseURL }) => {
   const id = '00000000-0000-4000-8000-000000000000';
-  for (const path of ['members', 'members/summary', `members/${id}`, 'approvals']) {
+  for (const path of ['members', 'members/summary', `members/${id}`, 'approvals', 'approvals/summary']) {
     expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
   }
-  for (const path of [...['approve', 'reject', 'suspend', 'block', 'restore'].map((a) => `members/${id}/${a}`), '2fa/confirm']) {
+  for (const path of [...['approve', 'reject', 'suspend', 'block', 'restore'].map((a) => `members/${id}/${a}`), 'approvals/approve', '2fa/confirm']) {
     expect((await request.post(`${baseURL}/api/v1/admin/${path}`, { data: {} })).status(), path).toBe(401);
   }
   for (const path of ['/app/members', `/app/members/${id}`, '/app/approvals']) {

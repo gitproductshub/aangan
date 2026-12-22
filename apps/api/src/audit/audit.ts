@@ -64,20 +64,23 @@ export function checkAuditDetails(details: Prisma.InputJsonObject): void {
 }
 
 /**
- * Adds one audit row inside the caller's transaction. createMany (no RETURNING): row-level security lets a member add
- * an audit row but not read it back (only Super Admin reads the audit log).
+ * Adds one audit row (or one per entry) inside the caller's transaction. createMany (no RETURNING): row-level security
+ * lets a member add an audit row but not read it back (only Super Admin reads the audit log).
  */
-export async function writeAudit(db: Db, entry: AuditEntry): Promise<void> {
-  if (entry.details) checkAuditDetails(entry.details);
+export async function writeAudit(db: Db, entries: AuditEntry | AuditEntry[]): Promise<void> {
+  const requestId = currentRequest()?.requestId ?? null;
   await db.auditLog.createMany({
-    data: {
-      actorUserId: entry.actorUserId,
-      actorRole: entry.actorRole,
-      action: entry.action,
-      entityType: entry.entityType ?? null,
-      entityId: entry.entityId ?? null,
-      requestId: currentRequest()?.requestId ?? null,
-      ...(entry.details ? { details: entry.details } : {}),
-    },
+    data: [entries].flat().map((entry) => {
+      if (entry.details) checkAuditDetails(entry.details);
+      return {
+        actorUserId: entry.actorUserId,
+        actorRole: entry.actorRole,
+        action: entry.action,
+        entityType: entry.entityType ?? null,
+        entityId: entry.entityId ?? null,
+        requestId,
+        ...(entry.details ? { details: entry.details } : {}),
+      };
+    }),
   });
 }

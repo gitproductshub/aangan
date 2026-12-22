@@ -18,6 +18,7 @@ const ADMIN_BUDGET_MS: Record<string, number> = {
   '/api/v1/admin/members?limit=100': 250,
   '/api/v1/admin/members/summary': 200,
   '/api/v1/admin/approvals': 200,
+  '/api/v1/admin/approvals/summary': 200,
 };
 const REQUESTS = 200;
 const PARALLEL = 10;

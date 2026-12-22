@@ -27,6 +27,7 @@ Aakhri update: 22 December 2026
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list (ab aapki photo jaisi), har member ka page, account rokna / block karna / phir kholna, aur approval ki list. Aapka test baaki hai; aapke OK ke baad % badhega. Agla hissa aapke "haan" ke baad hi shuru hoga.
 
 ## Kya ban chuka hai
+- ✅ 22 Dec: Approvals ka naya design (aapki 4 photo jaisa), kai member ek saath Approve; Members ke 4 card tap hote hain; phone par sab member ek hi card me; computer par 3-dot ki jagah gol teer; naam ke neeche email hamesha ek line. Test: https://aangan-snowy.vercel.app/app/approvals
 - ✅ 22 Dec: Members ka naya design (aapki 4 photo jaisa): upar 4 card, naarangi patti, computer par table, phone par card, beech me review card; neeche page number aur ek page par 10 / 20 / 50 / 100. Test: https://aangan-snowy.vercel.app/app/members
 - ✅ 22 Dec: Super Admin > Members: sab members ki list, search, filter, member ka page, Suspend / Block / Open again. Test: https://aangan-snowy.vercel.app/app/members
 - ✅ 22 Dec: Super Admin > Approvals: ruke hue naye account, kaaran ke saath; Approve ya Reject. Test: https://aangan-snowy.vercel.app/app/approvals
@@ -68,7 +69,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list
 - ✅ 18 Dec: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Phase 2.2: kai members ek saath, sab device se logout karwana, purana email free karna, 2FA ke backup codes + member ka 2FA reset
+1. Phase 2.2: kai members ek saath Suspend / Block, sab device se logout karwana, purana email free karna, 2FA ke backup codes + member ka 2FA reset
 2. Phase 2.3: demo ke din aur demo ON / OFF aapke haath me
 3. Phase 2.4 - 2.7: suraksha settings + audit log, staff ke role, shehar / category, search, aur sabse aakhir me dashboard (uski photo aap denge)
 4. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
@@ -93,7 +94,8 @@ Phase 2.1 ka test (Testing PDF me steps). Baaki abhi kuch nahi: neeche ke 1 aur 
 ## Testing PDF
 - Poori guide (har phase ke baad update): docs/Aangan-Kaise-Chalta-Hai.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
-- Phase 2.1 poora, naye design ke saath (isi se test karein): testing/Testing-Guide-2026-12-22-phase-2.1-members-design.pdf
+- Phase 2.1 poora, Members + Approvals (isi se test karein): testing/Testing-Guide-2026-12-22-phase-2.1-approvals-design.pdf
+- Phase 2.1 Members ka naya design (purani guide): testing/Testing-Guide-2026-12-22-phase-2.1-members-design.pdf
 - Phase 2.1 Members + Approval (purana design): testing/Testing-Guide-2026-12-22-phase-2.1-members-approvals.pdf
 - 19 Dec Aapke niyam (email code, purana email reserved, guide): testing/Testing-Guide-2026-12-19-owner-rules.pdf
 - Phase 1.12 Suraksha pass + Live sync: testing/Testing-Guide-2026-12-18-phase-1.12-security-live-sync.pdf

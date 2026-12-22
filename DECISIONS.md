@@ -886,7 +886,28 @@ Technical choices (Claude):
   later is on the full page, as before.
 - New colour tokens from the photos: warnSoft, warnLine, flagInk, rowTint; Suspended / Blocked are red, Closed is grey.
 
+## Owner rules 22 Dec 2026, second part (Approvals design, cards, one-line email)
+
+- The four cards on Members are tappable: Total = all, Waiting = the Approvals page, Active and Suspended / blocked = the
+  list with only these members. (Was a suggestion; the owner said yes.)
+- Approvals is built from the 4 photos in `design-reference/superadmin-approvals/` (now locked), web and phone.
+- Members on a phone: all members as lines in one card, no separate card for each member.
+- Members on web: "Action" in the middle over its buttons; the 3-dot menu is gone, a round arrow button is in its place.
+- The email under the name is always one line: the text gets smaller down to 10px, then ends with "…".
+- "Approve selected" (several members at once) came with the photo; it is the PDF's "Bulk actions" (P1), for Approvals now,
+  the rest in phase 2.2.
+
+Technical choices (Claude):
+- The arrow on Members web opens the member's full page (Suspend, Block, Open again, Call, History), so nothing that was in
+  the 3-dot menu is lost. The arrow in Approvals opens the member card in the middle (phone, email, Approve / Reject).
+- Members on a phone keep the coloured status as the third line; in Approvals the third line is the warning.
+- Only a member without a warning can be ticked; members with a warning are decided one by one. The server checks this again
+  (still waiting, no warning, not rejected), skips the others and says how many. Each member gets the demo days of the own
+  role; each one has an own audit entry and live event. Max 100 at once (one page).
+- "Check these first" on web shows page numbers only when there is more than one page (the photo has none).
+- Status in Approvals on a phone: All / Check these first / Ready to approve.
+- The web layout of Approvals is shown from 1200px width, like the Members table; below that both show the phone list (this
+  replaces the two-column cards between 900 and 1200px).
+
 ## Suggestions (not approved, do not build)
 
-- 22 Dec: the four cards on Members become tappable (Total = all, Waiting = Approvals, Active / Suspended + blocked = the
-  list with that filter). The owner asked whether they are; today they only show numbers.
