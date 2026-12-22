@@ -5,6 +5,8 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 
 2026-12-22 | Owner rule (Approvals design + Members) | Approvals exactly like the owner's 4 photos (web + phone, Light + Dark) with "Approve selected"; Members: the 4 top cards are tappable, on a phone all members in one card, on web Action in the middle and a round arrow instead of the 3-dot menu; the email under the name always one line | see git log
 
+2026-12-22 | 2.1 Approvals design (staging) | API + web 478faf9 Live; staging browser test 62 / 62 pass (phone 360 + desktop); Testing PDF testing/Testing-Guide-2026-12-22-phase-2.1-approvals-design.pdf | PR #82 478faf9
+
 2026-12-22 | 2.1 page numbers (staging) | API + web aa3f145 Live; staging browser test 62 / 62 pass (phone 360 + desktop) | PR #81 aa3f145
 
 2026-12-22 | Owner rule (page numbers) | Under every list the page numbers (1, 2, 3 ...) are always shown, exactly in the middle, also when there is only one page; next to them how many records per page. Before, they were hidden with one page | see git log
