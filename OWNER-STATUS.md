@@ -4,14 +4,14 @@
 
 `█░░░░░░░░░░░░░░░░░░░` 6.4%
 
-Aakhri update: 20 December 2026
+Aakhri update: 22 December 2026
 
 ## 12 Parts
 
 | # | Part | % | Status |
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 80% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
-| 2 | Super Admin (shuru ka) | 0% | ⏳ baaki |
+| 2 | Super Admin (shuru ka) | 0% | 🔄 chal raha (pehla hissa bana, aapka test baaki) |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
@@ -24,9 +24,11 @@ Aakhri update: 20 December 2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-19 Dec: Part 1 (Base) poora, aapne aaj tak ka saara kaam khud test karke OK kiya. Aapke kehne par: email ka code phone par ek line me (neeche wali "double tap" line hati), email badalne ke baad purana email hamesha usi account ke naam (us se naya account nahi banta), aapke test link ke delete / lock wale test accounts saaf (wahi email phir test kar sakte ho), aur 2 nayi PDF: "Aangan kaise chalta hai" (poori guide) aur "Common checklist" (har naye product ke liye). Sentry bhi aapne chalu kar diya: ab server ya website me koi nayi galti aaye to aapke Gmail par mail aayega. 20 Dec: aapne yeh sab bhi test karke OK kiya, aaj tak ka poora kaam OK. Agla kaam: Part 2 Super Admin (shuru ka).
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list, har member ka page, account rokna / block karna / phir kholna, aur approval ki list. Aapka test baaki hai; aapke OK ke baad % badhega.
 
 ## Kya ban chuka hai
+- ✅ 22 Dec: Super Admin > Members: sab members ki list, search, filter, member ka page, Suspend / Block / Open again. Test: https://aangan-snowy.vercel.app/app/members
+- ✅ 22 Dec: Super Admin > Approvals: ruke hue naye account, kaaran ke saath; Approve ya Reject. Test: https://aangan-snowy.vercel.app/app/approvals
 - ✅ 19 Dec: email ka code phone par ek line me; purana email reserved (email badalne ke baad us se naya account nahi, Super Admin free karega); test accounts saaf. Test: https://aangan-snowy.vercel.app/app/settings
 - ✅ 19 Dec: "Aangan kaise chalta hai" guide (har screen: kya hai, kaise chalaayein, kaise check karein) aur "Common checklist" (naye SaaS product ke liye). Files: docs/Aangan-Kaise-Chalta-Hai.pdf, docs/SaaS-Common-Checklist.pdf
 - ✅ Project ka dhaancha, test website aur server, apne aap chalne wale tests. Test: https://aangan-api-staging.onrender.com/api/v1/health/ready
@@ -65,12 +67,14 @@ Aakhri update: 20 December 2026
 - ✅ 18 Dec: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Part 2: Super Admin (shuru ka): members ki list, approval, demo settings, purana email free karna, audit log ki screen, role ke hisaab se 2FA aur device ki ginti, 2FA ke backup codes + member ka 2FA reset (aapki haan 21 Dec)
-2. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
-3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
+1. Phase 2.2: kai members ek saath, sab device se logout karwana, purana email free karna, 2FA ke backup codes + member ka 2FA reset
+2. Phase 2.3: demo ke din aur demo ON / OFF aapke haath me
+3. Phase 2.4 - 2.7: suraksha settings + audit log, staff ke role, shehar / category, dashboard + search
+4. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
+5. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Abhi kuch nahi. Neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20 Dec), jab aap chahein tab.
+Phase 2.1 ka test (Testing PDF me steps). Baaki abhi kuch nahi: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20 Dec), jab aap chahein tab.
 1. (Pending) Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -88,6 +92,7 @@ Abhi kuch nahi. Neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20 Dec)
 ## Testing PDF
 - Poori guide (har phase ke baad update): docs/Aangan-Kaise-Chalta-Hai.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
+- Phase 2.1 Members + Approval: testing/Testing-Guide-2026-12-22-phase-2.1-members-approvals.pdf
 - 19 Dec Aapke niyam (email code, purana email reserved, guide): testing/Testing-Guide-2026-12-19-owner-rules.pdf
 - Phase 1.12 Suraksha pass + Live sync: testing/Testing-Guide-2026-12-18-phase-1.12-security-live-sync.pdf
 - Phase 1.11e Email badalna: testing/Testing-Guide-2026-12-18-phase-1.11e-email-change.pdf

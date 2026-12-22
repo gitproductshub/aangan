@@ -841,4 +841,23 @@ Format: date, decision, who approved.
 - Device limits per role (owner asked 21 Dec): already in the PDF (V5-23), Part 2 line 21 "role-wise device limit";
   defaults stay 1 phone + 1 computer (business, Super Admin, staff) and 2 devices of any kind (customer).
 
+## Phase 2.1: Super Admin members + approvals (22 Dec 2026)
+
+- Part 2 is built in 7 small phases (list in PROGRESS "Agla kya hai"). Listing lines wait for listings (Part 3).
+- The members list holds only the 5 member roles. Super Admin / staff accounts are not listed and cannot be changed there
+  (404); staff management is line 19.
+- Approve = the role's demo from today (counted as this person's one demo, V5-21) or "open without demo". Reject = the
+  account stays Pending, leaves the queue and can still be approved later; nothing is deleted.
+- Suspend / Block / Open again need a reason (3-200 letters) and an authenticator check from the last 5 minutes (V5-24);
+  approve / reject are daily work and do not. Opening again returns the exact earlier state (`status_before_hold`), so it
+  never gives free access and never makes a demo longer.
+- A suspended / blocked member stays logged in but sees only "Account is closed" (Common p3).
+- Live event `approvals` refreshes open Super Admin screens; the phone notification for it is Part 10.
+- Phone search needs all 10 digits: numbers are encrypted, only their keyed hash can be looked up. The full phone is shown
+  only on the member's page, never in the list. Name search stays plain until the one SearchService of phase 2.7.
+- `RolesGuard` (deny by default) + role x route test for every `/admin` route; row-level security checks the role again.
+- Offline page: it asks our own `/app-version` every 3 seconds and reloads only when that answers. The browser's `online`
+  event alone came too early once in 6 staging runs and left the page stuck (found by the staging check, 22 Dec).
+- Lists: cursor pages of 20, total only on the first page, a test that a full page costs no more queries than one row.
+
 ## Suggestions (not approved, do not build)

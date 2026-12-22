@@ -172,3 +172,7 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 2026-12-18 | Owner rule | Email change approved (old email code + new email code, alert to old email, audit log): Phase 1.11e. Phone change added by owner (not in PDF): request + Super Admin / Support approval + once in 90 days, built with Parts 2 and 9. Written in DECISIONS.md | PR
 
 2026-12-18 | 1.11e | Email change in Settings: code to the current email, then the new email + its code; the old email gets "Your email was changed. Not you? Lock"; audit entry (old address encrypted); Google link cleared; one-line messages in en / hi / gu; API, unit and E2E tests | PR
+
+2026-12-22 | 2.1 | Super Admin: Members list (search, role + status filter), member page, suspend / block / open again (reason + fresh 2FA), approval queue with the reason, live refresh; API, unit and E2E tests; part 2 split in 7 phases | PR #76
+
+2026-12-22 | 2.1 fix | Offline page: opens the wanted page by itself once the site really answers (checks every 3 s); before, an early "online" event could leave it on "No internet" until "Try again" | PR #77
