@@ -115,6 +115,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
   const [verifying, setVerifying] = useState(false);
   const verifyingNow = useRef(false);
   const codeInput = useRef<HTMLInputElement>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
   const [resendIn, setResendIn] = useState(0);
   const [detErr, setDetErr] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -367,6 +368,21 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
     window.scrollTo(0, 0);
   });
 
+  // Like login (owner rule 22/12/2026): from "Send code" on, and once verified, only "Change email" opens the field.
+  const emailLocked = busy || waitingCaptcha || sentTo !== null || emailOk;
+  const changeEmail = () => {
+    if (emailFromLogin !== null) void forgetTicket();
+    setProof(null);
+    setEmailFromLogin(null);
+    setSentTo(null);
+    setSentAt(null);
+    setCode('');
+    setWaitingCaptcha(false);
+    setDetErr(false);
+    setError(null);
+    requestAnimationFrame(() => emailInput.current?.focus());
+  };
+
   const roleIndex = role ? REGISTER_ROLES.indexOf(role) : 0;
   const roleText = (i: number): readonly [string, string] => [t.roles[i]?.[0] ?? '', t.roles[i]?.[1] ?? ''];
   const nameHint = touched.name && name.trim() !== '' && !nameOk;
@@ -607,12 +623,21 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                 />
 
                 <div>
-                  <label htmlFor="femail" className={styles.fieldLabel}>
-                    {t.email}
-                  </label>
+                  <div className={auth.labelRow}>
+                    <label htmlFor="femail" className={styles.fieldLabel}>
+                      {t.email}
+                    </label>
+                    {emailLocked && !(busy && sentTo === null) ? (
+                      <button type="button" className={`${auth.link} ${auth.change}`} disabled={busy || verifying || creating} onClick={changeEmail}>
+                        {messages.otp.changeEmail}
+                      </button>
+                    ) : null}
+                  </div>
                   <div className={styles.emailRow}>
                     <input
                       id="femail"
+                      ref={emailInput}
+                      disabled={emailLocked}
                       type="email"
                       inputMode="email"
                       autoComplete="email"
@@ -626,9 +651,6 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                       onBlur={() => setTouched((v) => ({ ...v, email: true }))}
                       onChange={(e) => {
                         setEmail(e.target.value);
-                        setProof(null);
-                        setSentTo(null);
-                        setCode('');
                         setDetErr(false);
                         setError(null);
                       }}

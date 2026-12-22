@@ -64,6 +64,7 @@ export const gu: Messages = {
     network: 'ઇન્ટરનેટ નથી. ફરી પ્રયત્ન કરો.',
     emailInvalid: 'સાચો ઇમેઇલ નાખો, દા.ત. ramesh@gmail.com',
     checkEmail: 'કૃપા કરી ઈમેલ તપાસો અને ફરી પ્રયત્ન કરો.',
+    changeEmail: 'ઇમેઇલ બદલો',
     disposable: 'કૃપા કરી બીજું ઈમેલ સરનામું લખો.',
   },
   form: {

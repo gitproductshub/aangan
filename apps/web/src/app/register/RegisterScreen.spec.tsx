@@ -150,7 +150,6 @@ describe('RegisterScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue to dashboard' }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
     expect(calls.find((c) => c.url.endsWith('/auth/register'))?.body).not.toHaveProperty('emailProof');
-    // Changing the email means it must be verified again.
   });
 
   it('server answers in simple words: number already used stays on the form', async () => {
@@ -162,11 +161,35 @@ describe('RegisterScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue to dashboard' }));
     expect((await screen.findByRole('alert')).textContent).toBe('Number has an account. Log in.');
     expect(replace).not.toHaveBeenCalled();
-    act(() => {
-      fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'other@gmail.com' } });
-    });
+    // A verified email is locked too; "Change email" opens it and it must be verified again (owner rule 22/12/2026).
+    const email = screen.getByLabelText('Email') as HTMLInputElement;
+    expect(email.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Change email' }));
+    expect(email.disabled).toBe(false);
+    expect(calls.some((c) => c.url.endsWith('/auth/register/forget'))).toBe(true);
     expect(screen.queryByText('Email verified')).toBeNull();
     expect(screen.getByRole('button', { name: 'Send code' })).toBeTruthy();
+  });
+
+  it('after Send code the email is locked; "Change email" opens it and the code box goes', async () => {
+    server();
+    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    await step1('Broker');
+    const email = screen.getByLabelText('Email') as HTMLInputElement;
+    fireEvent.change(email, { target: { value: 'rames@example.com' } });
+    expect(screen.queryByRole('button', { name: 'Change email' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    expect(email.disabled).toBe(true);
+    await screen.findByLabelText('Enter the 6-digit code');
+    fireEvent.click(screen.getByRole('button', { name: 'Change email' }));
+    expect(email.disabled).toBe(false);
+    expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
+    fireEvent.change(email, { target: { value: 'ramesh@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
+    await screen.findByText('Email verified');
+    expect(email.disabled).toBe(true);
+    expect(calls.find((c) => c.url.endsWith('/otp/email/verify'))?.body).toMatchObject({ email: 'ramesh@example.com' });
   });
 
   it('wrong name / city show a short hint after leaving the field', () => {

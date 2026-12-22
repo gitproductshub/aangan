@@ -63,6 +63,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   const [verifying, setVerifying] = useState(false);
   const verifyingNow = useRef(false);
   const codeInput = useRef<HTMLInputElement>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [policyOpen, setPolicyOpen] = useState<'terms' | 'privacy' | null>(null);
   const closePolicy = useCallback(() => setPolicyOpen(null), []);
@@ -177,6 +178,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
       setCode('');
       setNoAccount(false);
       setResendIn(res.data.resendAfterSeconds);
+      requestAnimationFrame(() => codeInput.current?.focus());
     },
     [email, locale, messages],
   );
@@ -235,6 +237,19 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   };
 
   const sending = busy || waitingCaptcha;
+  // From "Send OTP" on, the email cannot be touched by mistake; only "Change email" opens it (owner rule 22/12/2026).
+  const emailLocked = sending || sentTo !== null;
+  const changeEmail = () => {
+    // The email proven here for Registration is forgotten too.
+    if (noAccount) void api('/auth/register/forget', { method: 'POST' });
+    setSentTo(null);
+    setSentAt(null);
+    setCode('');
+    setError(null);
+    setNoAccount(false);
+    setWaitingCaptcha(false);
+    requestAnimationFrame(() => emailInput.current?.focus());
+  };
 
   // Left half-filled (owner, 16 Dec): after a while with no tap or key the card is empty again (not during a login).
   useIdleClear((email !== '' || sentTo !== null || noAccount) && !verifying && !googleBusy, sentAt, () => {
@@ -314,13 +329,22 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
               </>
             ) : null}
             <div>
-              <label htmlFor="email" className={styles.label}>
-                {t.email}
-              </label>
+              <div className={styles.labelRow}>
+                <label htmlFor="email" className={styles.label}>
+                  {t.email}
+                </label>
+                {sentTo !== null || waitingCaptcha ? (
+                  <button type="button" className={`${styles.link} ${styles.change}`} disabled={busy} onClick={changeEmail}>
+                    {messages.otp.changeEmail}
+                  </button>
+                ) : null}
+              </div>
               <FieldBox className={styles.emailBox}>
                 <Icon path={MAIL} size={20} strokeWidth={1.8} />
                 <input
                   id="email"
+                  ref={emailInput}
+                  disabled={emailLocked}
                   type="email"
                   autoComplete="email"
                   inputMode="email"
@@ -335,7 +359,6 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                     setEmail(e.target.value);
                     setError(null);
                     setNoAccount(false);
-                    if (sentTo) setSentTo(null);
                   }}
                 />
               </FieldBox>
