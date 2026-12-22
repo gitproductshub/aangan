@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+22/12/2026 | Dates (staging) | Web aa7094a Live (API unchanged, 478faf9); staging browser test 62 / 62 pass (phone 360 + desktop) | PR #84 aa7094a
+
 22/12/2026 | Owner rule (dates) | Every date everywhere is written 17/12/2026 (day/month/year in numbers, two digits), in all three languages: screens, Terms / Privacy, emails, owner pages, guides, Testing PDFs. No month names. CLAUDE.md section 3 | see git log
 
 22/12/2026 | Owner rule (Approvals design + Members) | Approvals exactly like the owner's 4 photos (web + phone, Light + Dark) with "Approve selected"; Members: the 4 top cards are tappable, on a phone all members in one card, on web Action in the middle and a round arrow instead of the 3-dot menu; the email under the name always one line | see git log
