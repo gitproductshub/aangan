@@ -11,6 +11,7 @@ import { EmptyState } from './EmptyState';
 import { LanguageSwitch } from './LanguageSwitch';
 import { OptionGroup } from './OptionGroup';
 import { pageItems } from './pages';
+import { ListFooter } from './ListFooter';
 import { Pagination } from './Pagination';
 import { PhoneField } from './PhoneField';
 import { SkeletonList } from './Skeleton';
@@ -44,6 +45,19 @@ describe('pageItems', () => {
     expect(pageItems(6, 20)).toEqual([1, 'gap', 5, 6, 7, 'gap', 20]);
     expect(pageItems(1, 20)).toEqual([1, 2, 'gap', 20]);
     expect(pageItems(20, 20)).toEqual([1, 'gap', 19, 20]);
+  });
+});
+
+describe('ListFooter', () => {
+  const pager = { page: 1, pages: 1, from: 1, to: 7, total: 7, onPage: () => {}, rows: 20, choices: [10, 20, 50, 100], onRows: () => {} };
+  it('shows the page number also when there is only one page; the arrows are off', () => {
+    renderWithPrefs(<ListFooter {...pager} />);
+    expect(screen.getByRole('button', { name: 'Page 1' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getAllByRole('button').map((b) => (b as HTMLButtonElement).disabled)).toEqual([true, false, true]);
+  });
+  it('23 members, 10 per page: pages 1, 2, 3', () => {
+    renderWithPrefs(<ListFooter {...pager} pages={3} to={10} total={23} rows={10} />);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['', '1', '2', '3', '']);
   });
 });
 

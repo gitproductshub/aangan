@@ -43,6 +43,11 @@ test('members: search, filter, open, block with a reason and a fresh code; the m
   const row = rowOf(page, name);
   await expect(row).toBeVisible();
   await expect(page.locator('p:visible, span:visible').getByText('Showing 1–1 of 1')).toBeVisible();
+  // One page only: the page number is still there, exactly in the middle of the list (owner, 22 Dec).
+  const pager = (await page.getByRole('navigation', { name: 'Pagination' }).boundingBox())!;
+  const area = (await page.getByRole('navigation', { name: 'Pagination' }).locator('..').boundingBox())!;
+  expect(Math.abs(pager.x + pager.width / 2 - (area.x + area.width / 2))).toBeLessThan(2);
+  await expect(page.getByRole('button', { name: 'Page 1', exact: true })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('group', { name: 'Role' }).getByRole('button', { name: 'Vendor' }).click();
   await expect(page.getByText('No member found')).toBeVisible();
   await page.getByRole('group', { name: 'Role' }).getByRole('button', { name: 'Broker' }).click();

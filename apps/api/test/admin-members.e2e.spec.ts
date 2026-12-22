@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { GUARDS_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import type { INestApplication } from '@nestjs/common';
 import { ModulesContainer } from '@nestjs/core';
@@ -11,6 +11,7 @@ import { SessionGuard } from '../src/auth/session.guard.js';
 import { newTotpSecret, totpCode } from '../src/auth/totp.js';
 import { createApp } from '../src/bootstrap.js';
 import { encryptText, keyedHash } from '../src/common/crypto.js';
+import { DatabaseService } from '../src/database/database.service.js';
 import { LiveEvents } from '../src/live/live-events.js';
 import { memberWithSessions } from './session-helpers.js';
 import { testConfig } from './test-config.js';
@@ -116,6 +117,22 @@ describe('Super Admin members and approvals (e2e)', () => {
     const detail = await get(`members/${one}`).expect(200);
     expect(detail.body).toMatchObject({ phone: `+91${phone}`, email: `t-${one}@example.com`, devicesLoggedIn: 1, history: [] });
     expect(JSON.stringify(detail.body)).not.toMatch(/hash|encrypted|secret/i);
+  });
+
+  it('list: the newest member is on top, the first one at the bottom', async () => {
+    const name = `Kram ${randomBytes(4).toString('hex')}`;
+    const ids: string[] = [];
+    // Made the way registration does it (the id carries the time), not with the random ids of the test helper.
+    const database = app.get(DatabaseService);
+    for (let i = 0; i < 3; i++) {
+      const email = `${randomBytes(6).toString('hex')}@example.com`;
+      const made = await database.run({ kind: 'system', reason: 'test: new member' }, (tx) =>
+        tx.user.create({ data: { role: 'VENDOR', status: 'ACTIVE', fullName: name, email, emailNormalized: email }, select: { id: true } }),
+      );
+      ids.push(made.id);
+    }
+    const res = await get(`members?q=${encodeURIComponent(name)}`).expect(200);
+    expect(res.body.items.map((m: { id: string }) => m.id)).toEqual(ids.reverse());
   });
 
   it('page numbers: jump, back and last page give the same rows as reading on; the limit is checked', async () => {

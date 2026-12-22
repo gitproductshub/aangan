@@ -7,7 +7,7 @@ import { PAGE_SIZE, PAGE_SIZES, pageSizesFor } from '@aangan/validation';
  * One page of a panel list (V5-35: 10 / 20 / 50, Super Admin and staff also 100). Page numbers without an offset over the
  * whole table (CLAUDE.md section 21): the screen says where it stands (`cursor` = the last or first row it shows) and how
  * many pages to jump over (at most 3: only near pages, the first and the last have a button), so page 5,000 is as fast as
- * page 2. Every list DTO extends this; the service calls `listWindow`.
+ * page 2. Every list DTO extends this; the service calls `readListPage`.
  */
 export class ListQuery {
   @IsOptional()
