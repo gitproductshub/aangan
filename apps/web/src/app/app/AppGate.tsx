@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { SkeletonList } from '../../components/Skeleton';
 import { api } from '../../lib/api';
-import { openLiveLine } from '../../lib/live';
+import { openLiveLine, REFRESH_EVENT } from '../../lib/live';
 import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
 import { BlockedScreen, ConsentScreen, ExpiredScreen, PendingScreen } from './StateScreen';
@@ -46,7 +46,11 @@ export function AppGate({ children }: { children: ReactNode }) {
     window.addEventListener('aangan:profile', check);
     // Logged out on another device ("Log out from all devices"): the live line tells this screen at once (below);
     // without it, the screen finds out within half a minute, and at once when the person comes back to it (owner, 17 Dec).
-    const recheck = () => document.visibilityState !== 'hidden' && check();
+    const recheck = () => {
+      if (document.visibilityState === 'hidden') return;
+      check();
+      window.dispatchEvent(new Event(REFRESH_EVENT));
+    };
     const timer = window.setInterval(() => !live.current && recheck(), 30_000);
     window.addEventListener('focus', recheck);
     document.addEventListener('visibilitychange', recheck);
@@ -59,11 +63,12 @@ export function AppGate({ children }: { children: ReactNode }) {
     };
   }, [router]);
 
-  // Live sync (CLAUDE.md section 20): open while logged in; a "session" / "account" event = ask the server again.
+  // Live sync (CLAUDE.md section 20): open while logged in; a "session" / "account" event = ask the server again;
+  // "approvals" (Super Admin) = the open list refreshes itself.
   useEffect(() => {
     if (!loggedIn) return;
     const close = openLiveLine(
-      () => window.dispatchEvent(new Event('aangan:profile')),
+      (event) => window.dispatchEvent(new Event(event === 'approvals' ? REFRESH_EVENT : 'aangan:profile')),
       (working) => {
         live.current = working;
       },

@@ -21,6 +21,7 @@ import { SkeletonList } from "../../components/Skeleton";
 import { TextField } from "../../components/TextField";
 import { useToast } from "../../components/Toast";
 import { fill, LOCALE_NAMES, LOCALES } from "../../i18n/config";
+import { ago } from "../../lib/ago";
 import { api } from "../../lib/api";
 import { holdLiveLogout } from "../../lib/live";
 import { installApp, useCanInstall } from "../../lib/install";
@@ -48,19 +49,6 @@ interface Device {
   label: string;
   lastSeenAt: string;
   current: boolean;
-}
-
-/** "5 min ago" style time without a library: only minutes / hours / days, in the page language. */
-function ago(iso: string, locale: string): string {
-  const mins = Math.max(
-    0,
-    Math.round((Date.now() - new Date(iso).getTime()) / 60_000),
-  );
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  if (mins < 1) return "";
-  if (mins < 60) return rtf.format(-mins, "minute");
-  if (mins < 60 * 24) return rtf.format(-Math.round(mins / 60), "hour");
-  return rtf.format(-Math.round(mins / (60 * 24)), "day");
 }
 
 /**

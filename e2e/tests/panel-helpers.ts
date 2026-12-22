@@ -12,16 +12,17 @@ export async function logOut(page: Page): Promise<void> {
 }
 
 /** A member in the given role / state, made straight in the database (as the registration would). */
-export async function seedMember(role: string, status: string, demoDaysLeft?: number, phone?: string): Promise<string> {
+export async function seedMember(role: string, status: string, demoDaysLeft?: number, phone?: string, more: { name?: string; first?: boolean } = {}): Promise<string> {
   const email = `e2e-${randomUUID()}@example.com`;
-  const id = randomUUID();
+  // `first`: an id that sorts before every other one, so the member is at the top of the approval queue (oldest first).
+  const id = more.first ? randomUUID().replace(/^.{8}/, '00000000') : randomUUID();
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
   const ends = demoDaysLeft === undefined ? null : new Date(Date.now() + demoDaysLeft * 86_400_000 - 3_600_000);
   await db.query(
     `INSERT INTO users (id, role, status, full_name, email, email_normalized, demo_ends_at, city, phone_hash, updated_at)
-     VALUES ($1, $2::account_role, $3::account_status, 'Ramesh Patel', $4, $4, $5, 'Junagadh', $6, now())`,
-    [id, role, status, email, ends, phone ? createHmac('sha256', 'development-only-hash-secret-0123456789').update(`phone\u0000+91${phone}`).digest('base64url') : null],
+     VALUES ($1, $2::account_role, $3::account_status, $7, $4, $4, $5, 'Junagadh', $6, now())`,
+    [id, role, status, email, ends, phone ? createHmac('sha256', 'development-only-hash-secret-0123456789').update(`phone\u0000+91${phone}`).digest('base64url') : null, more.name ?? 'Ramesh Patel'],
   );
   // The member agreed to the live Terms / Privacy (V3-2); without it the panel asks again.
   await db.query(
@@ -101,4 +102,17 @@ export async function expectHome(page: Page): Promise<void> {
   } else {
     await expect(title).toHaveText('Dashboard');
   }
+}
+
+/** Super Admin logs in: email code, then sets up the authenticator (first login). Returns the authenticator key. */
+export async function loginAsAdmin(page: Page): Promise<{ email: string; key: string }> {
+  const email = await seedMember('SUPER_ADMIN', 'ACTIVE');
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Send OTP' }).click();
+  await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
+  const key = (await page.getByText(/^[A-Z2-7]{4}( [A-Z2-7]{4}){7}$/).textContent()) as string;
+  await page.getByLabel('6-digit code').fill(authenticatorCode(key));
+  await expect(page).toHaveURL(/\/app$/);
+  return { email, key };
 }

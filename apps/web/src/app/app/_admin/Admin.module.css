@@ -1,0 +1,188 @@
+/* Super Admin lists and member page (Phase 2.1). The list is the locked customers list (Panel-UI-LOCKED tabLeads): ring
+   card, 44px round initials, 15px name, 13px muted line, badge on the right. Only locked tokens. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+  min-width: 0;
+}
+/* Filter chips: one line that slides sideways on a phone, wraps on a computer. */
+.chips {
+  display: flex;
+  gap: var(--space-8);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(var(--space-18) * -1);
+  padding: 1px var(--space-18);
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chips > button {
+  min-height: 44px;
+}
+.count {
+  margin: 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.list {
+  padding: var(--space-4) var(--space-16);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-14) 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: block;
+}
+.name {
+  display: block;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rowSub {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-13);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.flag {
+  display: block;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-12-5);
+  line-height: 1.4;
+  font-weight: var(--weight-bold);
+  color: var(--warnInk);
+}
+.queue {
+  display: grid;
+  gap: var(--space-12);
+}
+.decide {
+  display: flex;
+  gap: var(--space-10);
+  padding: 0 0 var(--space-12);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.back {
+  align-self: flex-start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  text-decoration: none;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.headName {
+  margin: 0;
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-10) 0;
+  font-size: var(--text-14);
+}
+.fact + .fact {
+  border-top: 1px solid var(--line);
+}
+.fact dt {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+/* A long name or a Hindi / Gujarati question goes to a second line instead of being cut. */
+.dialogTitle.dialogTitle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.page input::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+.fact dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4) var(--space-8);
+  margin: 0;
+  min-width: 0;
+  text-align: right;
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}
+.contactRow {
+  margin-top: var(--space-10);
+  display: flex;
+  gap: var(--space-10);
+}
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+@media (min-width: 900px) {
+  .page {
+    max-width: 1160px;
+  }
+  .chips {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+  }
+  .queue {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}

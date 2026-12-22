@@ -1,0 +1,188 @@
+'use client';
+
+import Link from 'next/link';
+import { type ReactNode, useCallback, useState } from 'react';
+import { Badge } from '../../../components/Chip';
+import { Button } from '../../../components/Button';
+import { EmptyState } from '../../../components/EmptyState';
+import { Icon, ICON } from '../../../components/icons';
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { SkeletonList } from '../../../components/Skeleton';
+import { fill } from '../../../i18n/config';
+import { ago } from '../../../lib/ago';
+import { api } from '../../../lib/api';
+import { initials } from '../../../lib/panel-nav';
+import settings from '../Settings.module.css';
+import state from '../StateScreen.module.css';
+import { ActionDialog, type MemberAction } from './ActionDialog';
+import styles from './Admin.module.css';
+import { LoadFailed } from './LoadFailed';
+import { flagTexts, type MemberDetail, stateLabel, STATE_TONE } from './member-types';
+import { useRefresh } from './useRefresh';
+
+const HELD = ['SUSPENDED', 'BLOCKED'];
+
+/** Super Admin > Members > one member (P1 Members): contact, demo, login, history, and the account control buttons. */
+export function MemberScreen({ id }: { id: string }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.admin;
+  const [member, setMember] = useState<MemberDetail | null>(null);
+  const [problem, setProblem] = useState<'missing' | 'failed' | null>(null);
+  const [action, setAction] = useState<MemberAction | null>(null);
+
+  const load = useCallback(async () => {
+    const res = await api<MemberDetail>(`/admin/members/${encodeURIComponent(id)}`);
+    if (res.ok) setMember(res.data);
+    setProblem(res.ok ? null : res.status === 404 || res.status === 400 ? 'missing' : 'failed');
+  }, [id]);
+  useRefresh(load);
+
+  const date = (iso: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+  const back = (
+    <Link href="/app/members" className={styles.back}>
+      <Icon path={ICON.chevronLeft} size={18} />
+      {t.back}
+    </Link>
+  );
+  if (problem === 'missing' || !member) {
+    return (
+      <div className={styles.page}>
+        {back}
+        {problem === 'missing' ? <EmptyState title={t.notFound} /> : problem ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />}
+      </div>
+    );
+  }
+
+  const line = (label: string, value: ReactNode) => (
+    <div className={styles.fact}>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+  const check = (ok: boolean) => <Badge tone={ok ? 'verified' : 'warn'}>{ok ? t.verified : t.notVerified}</Badge>;
+  const done: Record<string, string> = t.done;
+  const buttons: MemberAction[] =
+    member.status === 'CLOSED' ? [] : HELD.includes(member.status) ? ['restore', member.status === 'SUSPENDED' ? 'block' : 'suspend'] : ['suspend', 'block'];
+
+  return (
+    <div className={styles.page}>
+      {back}
+      <div className={settings.wrap}>
+        <div className={settings.col}>
+          <section className={settings.card} aria-label={member.fullName}>
+            <div className={styles.head}>
+              <span className={styles.avatar} aria-hidden="true">
+                {initials(member.fullName)}
+              </span>
+              <span className={styles.rowText}>
+                <h2 className={styles.headName}>{member.fullName}</h2>
+                <span className={styles.rowSub}>{[messages.panel.role[member.role], member.city].filter(Boolean).join(' · ')}</span>
+              </span>
+              <Badge tone={STATE_TONE[member.status]}>{stateLabel(t, member)}</Badge>
+            </div>
+            {flagTexts(t, member.flags).map((text) => (
+              <p key={text} className={styles.flag}>
+                {text}
+              </p>
+            ))}
+            {member.status === 'PENDING' ? (
+              <div className={`${styles.stack} ${settings.gap}`}>
+                <Button fullWidth onClick={() => setAction('approve')}>
+                  {t.approve}
+                </Button>
+                {member.rejected ? null : (
+                  <Button variant="secondary" fullWidth onClick={() => setAction('reject')}>
+                    {t.reject}
+                  </Button>
+                )}
+              </div>
+            ) : null}
+          </section>
+
+          <section className={settings.card} aria-label={t.contact}>
+            <p className={settings.heading}>{t.contact}</p>
+            <dl className={styles.facts}>
+              {line(t.email, <>{member.email} {check(member.emailVerified)}</>)}
+              {line(t.phone, member.phone ? <>{member.phone} {check(member.phoneVerified)}</> : t.none)}
+            </dl>
+            {member.phone ? (
+              <div className={styles.contactRow}>
+                <a className={`${state.action} ${state.call}`} href={`tel:${member.phone}`}>
+                  {messages.panel.call}
+                </a>
+                <a className={`${state.action} ${state.whatsapp}`} href={`https://wa.me/${member.phone.replace('+', '')}`} target="_blank" rel="noopener noreferrer">
+                  {messages.panel.whatsapp}
+                </a>
+              </div>
+            ) : null}
+          </section>
+
+          <section className={settings.card} aria-label={t.account}>
+            <p className={settings.heading}>{t.account}</p>
+            <dl className={styles.facts}>
+              {line(t.joinedLabel, date(member.createdAt))}
+              {member.demoDaysLeft !== null && member.demoTotalDays !== null
+                ? line(t.demoLabel, fill(t.demoDays, { n: member.demoDaysLeft, t: member.demoTotalDays }))
+                : member.status === 'DEMO_EXPIRED'
+                  ? line(t.demoLabel, member.demoEndsAt ? `${t.demoOver} · ${date(member.demoEndsAt)}` : t.demoOver)
+                  : null}
+              {line(t.twoStep, member.twoFactorOn ? messages.twoFactor.on : messages.twoFactor.off)}
+              {line(t.devices, member.devicesLoggedIn)}
+              {line(t.lastSeen, member.lastSeenAt ? ago(member.lastSeenAt, locale) || messages.settings.justNow : t.never)}
+            </dl>
+          </section>
+        </div>
+
+        <div className={settings.col}>
+          {buttons.length > 0 ? (
+            <section className={settings.card} aria-label={t.control}>
+              <p className={settings.heading}>{t.control}</p>
+              <p className={settings.sub}>{t.controlSub}</p>
+              <div className={styles.stack}>
+                {buttons.map((b) =>
+                  b === 'restore' ? (
+                    <Button key={b} fullWidth onClick={() => setAction(b)}>
+                      {t.restore}
+                    </Button>
+                  ) : (
+                    <button key={b} type="button" className={settings.logout} onClick={() => setAction(b)}>
+                      {t[b]}
+                    </button>
+                  ),
+                )}
+              </div>
+            </section>
+          ) : null}
+          <section className={settings.card} aria-label={t.history}>
+            <p className={settings.heading}>{t.history}</p>
+            {member.history.length === 0 ? (
+              <p className={settings.sub}>{t.historyNone}</p>
+            ) : (
+              <ul className={styles.history}>
+                {member.history.map((h) => (
+                  <li key={`${h.at}${h.action}`} className={settings.device}>
+                    <div className={settings.deviceText}>
+                      <p className={settings.deviceName}>{done[h.action] ?? h.action}</p>
+                      <p className={settings.deviceSub}>{[ago(h.at, locale) || messages.settings.justNow, h.reason].filter(Boolean).join(' · ')}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
+      {action ? (
+        <ActionDialog
+          action={action}
+          member={member}
+          onClose={() => setAction(null)}
+          onDone={() => {
+            setAction(null);
+            void load();
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
