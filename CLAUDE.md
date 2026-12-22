@@ -58,6 +58,11 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   design, fix every difference. Put the screenshots in the Testing PDF.
 - Never change the UI of a finished screen unless the owner asks. Change only what he asks, nothing extra.
 - All text in language files (en / hi / gu). Light and dark theme.
+- Dates (owner rule 22/12/2026): every date is written DD/MM/YYYY, like 17/12/2026, never a month name, the same in en / hi /
+  gu: all screens of the website and the 7 panels, emails, SMS, invoices, exports, Terms / Privacy, and everything for the
+  owner (OWNER-STATUS, PROGRESS, CHANGES, guides, Testing PDF, chat). In code only `dateText` / `timeText` from
+  `apps/web/src/lib/date.ts` (test `lib/date.spec.ts` enforces it). "Today" / "Yesterday", "2 days" and 09:42 stay. Only
+  file names keep YYYY-MM-DD (no "/" allowed there). This wins over dates in the locked photos and files.
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or
   `data-field`, so on focus (tap, click, Tab) the whole rounded outer border turns --brand, never an inner square;
   the style lives only in design tokens + global.css (test `design/field-focus.spec.ts` enforces it). Autofill keeps the
@@ -178,7 +183,7 @@ built exactly as it is; where there is none (Super Admin) the owner gives a phot
    (section 9), log in CHANGES.md, merge to main (section 12), then send the owner only the link + 3-5 test steps.
 
 ## 8. PROGRESS.md (V5 point 15)
-- First line: `Overall: NN% done` with date. 12 parts with fixed weights (total 100%):
+- First line: `Overall: NN% done` with date (DD/MM/YYYY). 12 parts with fixed weights (total 100%):
   Base 8, Super Admin basic 8, Customer 14, Public Website 12, Broker 14, Builder 10, Developer 6, Vendor 6,
   Support 6, Super Admin rest + notifications 8, Payments 4, Launch prep 4.
 - Each part has a checklist of its PDF features. Part % = done features / total. Overall = sum(part % x weight).

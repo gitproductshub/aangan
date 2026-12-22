@@ -37,7 +37,8 @@ function serve(answer: (call: Call) => unknown): Call[] {
   });
   return calls;
 }
-const show = (ui: React.ReactElement, member = admin) => renderWithPrefs(<MemberProvider value={member}>{ui}</MemberProvider>);
+const show = (ui: React.ReactElement, member = admin, locale: 'en' | 'hi' | 'gu' = 'en') =>
+  renderWithPrefs(<MemberProvider value={member}>{ui}</MemberProvider>, { locale });
 
 /** The table is for a wide screen, the cards for a phone (useMedia). */
 function screenIs(kind: 'phone' | 'web'): void {
@@ -198,6 +199,21 @@ describe('Super Admin screens (Phase 2.1)', () => {
     expect(screen.queryByRole('button', { name: /day demo/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Open without demo' }));
     await waitFor(() => expect(calls.some((c) => c.url === '/admin/members/2/approve' && (c.body as { as: string }).as === 'active')).toBe(true));
+  });
+
+  it('dates: 17/12/2026 in the table, the queue and the full page, the same in every language', async () => {
+    screenIs('web');
+    const createdAt = new Date(2026, 5, 7, 9, 5).toISOString();
+    for (const lang of ['en', 'hi', 'gu'] as const) {
+      serve(({ url }) => (isSummary(url) ? undefined : { items: [row('1', { createdAt })], nextCursor: null, total: 1 }));
+      show(<MembersScreen />, admin, lang);
+      await screen.findByText('07/06/2026');
+      cleanup();
+      serve(queue(() => [row('1', { createdAt })]));
+      show(<ApprovalsScreen />, admin, lang);
+      await screen.findByText('07/06/2026, 09:05');
+      cleanup();
+    }
   });
 
   it('approve selected on a computer: tick, some = "mixed", all, one question, only the ticked ones are sent', async () => {

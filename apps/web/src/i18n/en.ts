@@ -91,7 +91,7 @@ export const en = {
     features: ['Verified listings', 'Leads and deals in one place', 'English, हिंदी, ગુજરાતી'],
     termsTitle: 'Terms & Conditions',
     privTitle: 'Privacy Policy',
-    pVer: 'Version 2 · 12 December 2026',
+    pVer: 'Version 2 · 12/12/2026',
     pClose: 'Close',
     noAccount: 'No account uses this email.',
     closed: 'Account closed. Contact Aangan.',
