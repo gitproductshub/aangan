@@ -50,7 +50,13 @@
   --warnSoft: #fff8eb;
   --warnLine: #ffe2b0;
   --flagInk: #b54708;
-  --rowTint: #f8fafb;
+  --rowTint: #fafcfd;
+  /* A ticked line, the soft "Approve" border and an empty tick box (design-reference/superadmin-approvals) */
+  --pickTint: #f6fdfe;
+  /* Lines of Members and Approvals on a computer (lighter than the other panel pages, as in their photos) */
+  --lineSoft: #e3eaee;
+  --pickLine: #80deea;
+  --tickLine: #b4c3ca;
   --infoBg: #e0f7fa;
   --infoInk: #006064;
   --okBg: #e6f5ee;
@@ -104,6 +110,10 @@
   --warnLine: #57421c;
   --flagInk: #ffb27a;
   --rowTint: #12171b;
+  --pickTint: #0f252c;
+  --lineSoft: #262e34;
+  --pickLine: rgba(0, 188, 212, 0.4);
+  --tickLine: #55636a;
   --infoBg: rgba(0, 188, 212, 0.18);
   --infoInk: #80deea;
   --okBg: #123326;
@@ -142,6 +152,10 @@
     --warnLine: #57421c;
     --flagInk: #ffb27a;
     --rowTint: #12171b;
+    --pickTint: #0f252c;
+    --lineSoft: #262e34;
+    --pickLine: rgba(0, 188, 212, 0.4);
+    --tickLine: #55636a;
     --infoBg: rgba(0, 188, 212, 0.18);
     --infoInk: #80deea;
     --okBg: #123326;

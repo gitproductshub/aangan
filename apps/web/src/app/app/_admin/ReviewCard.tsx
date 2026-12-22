@@ -12,19 +12,19 @@ import { ALERT, PIN } from './MemberRows';
 import { flagTexts, isWaiting, joinedText, type MemberDetail, type MemberRow, stateLabel, STATE_TONE } from './member-types';
 import styles from './Members.module.css';
 
-const BAG = 'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18';
+export const BAG = 'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18';
 const phoneText = (phone: string) => phone.replace(/^(\+91)(\d{5})(\d{5})$/, '$1 $2 $3');
 
 /**
  * One member in the middle of the screen (V5-33): role and city, why it needs a look, contact, and Reject / Approve only
- * for a waiting member. X changes nothing. With `action` (from the ⋮ menu) it goes straight to that question.
+ * for a waiting member. X changes nothing.
  */
-export function ReviewCard({ member, action: first, onClose, onDone }: { member: MemberRow; action: MemberAction | null; onClose: () => void; onDone: () => void }) {
+export function ReviewCard({ member, onClose, onDone }: { member: MemberRow; onClose: () => void; onDone: () => void }) {
   const { messages, locale } = usePreferences();
   const t = messages.admin;
   const [detail, setDetail] = useState<MemberDetail | null>(null);
   const [failed, setFailed] = useState(false);
-  const [action, setAction] = useState(first);
+  const [action, setAction] = useState<MemberAction | null>(null);
   const box = useRef<HTMLElement>(null);
   const showCard = action === null;
 
@@ -34,8 +34,8 @@ export function ReviewCard({ member, action: first, onClose, onDone }: { member:
     setFailed(!res.ok);
   }, [member.id]);
   useEffect(() => {
-    if (!first) void load();
-  }, [first, load]);
+    void load();
+  }, [load]);
   useEffect(() => {
     if (!showCard) return;
     const opener = document.activeElement as HTMLElement | null;
@@ -50,7 +50,7 @@ export function ReviewCard({ member, action: first, onClose, onDone }: { member:
   }, [showCard]);
 
   if (action) {
-    return <ActionDialog action={action} member={{ ...member, demoDays: detail?.demoDays ?? null }} onClose={() => (first ? onClose() : setAction(null))} onDone={onDone} />;
+    return <ActionDialog action={action} member={{ ...member, demoDays: detail?.demoDays ?? null }} onClose={() => setAction(null)} onDone={onDone} />;
   }
 
   const waiting = isWaiting(member);

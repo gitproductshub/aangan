@@ -20,7 +20,7 @@ async function noSideways(page: Page): Promise<void> {
 }
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 900;
-/** The member in the list: a whole card on a phone, a table line on a computer. */
+/** The member in the list: a whole line on a phone, a table line on a computer. */
 const rowOf = (page: Page, name: string) => (isPhone(page) ? page.getByRole('button', { name }) : page.getByRole('row').filter({ hasText: name }));
 /** Opens the member card in the middle of the screen. */
 async function openCard(page: Page, name: string, button = 'View') {
@@ -66,17 +66,17 @@ test('members: search, filter, open, block with a reason and a fresh code; the m
   await card.getByRole('button', { name: 'Close' }).click();
   await expect(card).toHaveCount(0);
 
-  // The account actions: on a phone behind "Full details", on a computer in the ⋮ menu too.
+  // The account actions are on the full page: on a phone behind "Full details", on a computer behind the round arrow.
   if (isPhone(page)) await (await openCard(page, name)).getByRole('link', { name: 'Full details' }).click();
   else {
-    await page.getByRole('button', { name: `More: ${name}` }).click();
-    await expect(page.getByRole('menuitem')).toHaveText(['Full details', 'Suspend', 'Block']);
-    await page.getByRole('menuitem', { name: 'Block' }).click();
-    await expect(page.getByRole('dialog', { name: `Block ${name}?` })).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.getByRole('button', { name: `More: ${name}` }).click();
-    await page.getByRole('menuitem', { name: 'Full details' }).click();
+    // "Action" stands in the middle over its buttons (owner, 22 Dec).
+    const head = (await page.getByRole('columnheader', { name: 'Action' }).boundingBox())!;
+    const view = (await page.getByRole('button', { name: `View: ${name}` }).boundingBox())!;
+    const arrow = page.getByRole('link', { name: `Full details: ${name}` });
+    const end = (await arrow.boundingBox())!;
+    // 4px: the cell has 8px more room on the right (the edge of the card).
+    expect(Math.abs(head.x + head.width / 2 - (view.x + end.x + end.width) / 2)).toBeLessThanOrEqual(5);
+    await arrow.click();
   }
 
   await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
@@ -152,24 +152,89 @@ test('approvals: the reason is shown; approve starts the demo at once for the wa
 
   await loginAsAdmin(page);
   await page.goto('/app/approvals');
-  await expect(page.getByRole('link', { name: no })).toContainText('This phone already had a demo');
+  if (isPhone(page)) {
+    await expect(page.getByRole('button', { name: no })).toContainText('This phone already had a demo');
+    await page.getByRole('button', { name: yes }).click();
+    await page.getByRole('dialog', { name: yes }).getByRole('button', { name: 'Approve' }).click();
+  } else {
+    const card = page.getByRole('region', { name: 'Check these first' }).getByRole('listitem').filter({ hasText: no });
+    await expect(card).toContainText('This phone already had a demo');
+    await page.getByRole('button', { name: `Approve: ${yes}` }).click();
+  }
   await noSideways(page);
-  await page.getByRole('button', { name: `Approve: ${yes}` }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Start 7-day demo' }).click();
-  await expect(page.getByRole('link', { name: yes })).toHaveCount(0);
+  await expect(page.getByText(yes, { exact: true })).toHaveCount(0);
   // Live sync: the waiting screen turns into the panel by itself.
   await expect(member.getByRole('button', { name: 'Profile' })).toBeVisible();
   await expect(member.getByText('7 days left').locator('visible=true').first()).toBeVisible();
   await theirs.close();
 
-  await page.getByRole('button', { name: `Reject: ${no}` }).click();
+  if (isPhone(page)) {
+    await page.getByRole('button', { name: no }).click();
+    await page.getByRole('dialog', { name: no }).getByRole('button', { name: 'Reject' }).click();
+  } else await page.getByRole('button', { name: `Reject: ${no}` }).click();
   const dialog = page.getByRole('dialog', { name: `Reject ${no}?` });
   await dialog.getByLabel('Reason').fill('ab');
   await dialog.getByLabel('Reason').blur();
   await expect(dialog.getByText('Write the reason in 3 letters or more.')).toBeVisible();
   await dialog.getByLabel('Reason').fill('Second demo');
   await dialog.getByRole('button', { name: 'Reject' }).click();
-  await expect(page.getByRole('link', { name: no })).toHaveCount(0);
+  await expect(page.getByText(no, { exact: true })).toHaveCount(0);
+});
+
+test('approvals: search, tick two, "Approve selected" approves only these two', { tag: '@pr' }, async ({ page }) => {
+  const name = newName('Saathi');
+  const [a, b, c, flagged] = ['Ek', 'Do', 'Teen', 'Chaar'].map((n) => `${name} ${n}`) as [string, string, string, string];
+  for (const n of [a, b, c, flagged]) await seedMember(n === b ? 'BUILDER' : 'BROKER', 'PENDING', undefined, undefined, { name: n });
+  await sql(`UPDATE users SET review_flags = '{EMAIL_USED_DEMO}' WHERE full_name = $1`, [flagged]);
+  await loginAsAdmin(page);
+  await page.goto('/app/approvals');
+  await page.getByRole('searchbox', { name: 'Search members' }).fill(name);
+  const box = (n: string) => page.getByRole('checkbox', { name: n });
+  if (isPhone(page)) {
+    await expect(page.getByText('Showing 1–4 of 4').locator('visible=true')).toBeVisible();
+    // The one with a warning is on top.
+    await expect(page.getByRole('main').getByRole('listitem').first()).toContainText(flagged);
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
+    await expect(box(flagged)).toHaveCount(0);
+  } else await expect(page.getByText('Showing 1–3 of 3').locator('visible=true')).toBeVisible();
+  const send = page.getByRole('button', { name: 'Approve selected' });
+  await expect(send).toBeDisabled();
+  await page.getByRole('checkbox', { name: isPhone(page) ? 'Select all ready' : 'Select all' }).click();
+  await expect(page.getByText('3 selected')).toBeVisible();
+  await box(c).click();
+  await expect(page.getByText('2 selected')).toBeVisible();
+  await noSideways(page);
+  await send.click();
+  await page.getByRole('dialog', { name: 'Approve 2 members?' }).getByRole('button', { name: 'Start demo' }).click();
+  await expect(page.getByText('2 approved')).toBeVisible();
+  await expect(page.getByText(a, { exact: true })).toHaveCount(0);
+  await expect(page.getByText(c, { exact: true })).toBeVisible();
+  await page.goto('/app/members');
+  await page.getByRole('searchbox', { name: 'Search members' }).fill(name);
+  await expect(rowOf(page, a)).toContainText('Demo');
+  await expect(rowOf(page, b)).toContainText('Demo');
+  await expect(rowOf(page, c)).toContainText('Waiting');
+});
+
+test('members: a tap on a card shows its members; the email in the menu stays on one line', async ({ page }) => {
+  await seedMember('BROKER', 'BLOCKED');
+  await seedMember('VENDOR', 'SUSPENDED');
+  const { email } = await loginAsAdmin(page);
+  await page.goto('/app/members');
+  const card = page.getByRole('button', { name: /^Suspended \/ blocked/ });
+  await card.click();
+  await expect(card).toHaveAttribute('aria-pressed', 'true');
+  const rows = isPhone(page) ? page.getByRole('main').getByRole('listitem') : page.locator('tbody tr');
+  await expect(rows.first()).toContainText(/Suspended|Blocked/);
+  for (const text of await rows.allTextContents()) expect(text).toMatch(/Suspended|Blocked/);
+  if (isPhone(page)) await page.getByRole('button', { name: 'Menu' }).click();
+  const mail = page.getByText(email, { exact: true }).locator('visible=true').first();
+  // 45 letters, one line: not higher than one line of small text.
+  expect((await mail.boundingBox())!.height).toBeLessThan(22);
+  if (isPhone(page)) await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: /^Waiting approval/ }).click();
+  await expect(page).toHaveURL(/\/app\/approvals$/);
 });
 
 test('members: page numbers, records per page (remembered); other roles never see these screens', async ({ page, browser }) => {

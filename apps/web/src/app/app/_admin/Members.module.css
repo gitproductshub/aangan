@@ -26,6 +26,15 @@
   border-radius: var(--radius-16);
   border: 1px solid var(--line);
   background: var(--card);
+  color: var(--ink);
+  text-align: left;
+}
+/* The card whose members are in the list now; also under the mouse. */
+.stat:hover,
+.stat:active,
+.stat[aria-pressed='true'] {
+  border-color: var(--brand);
+  color: var(--ink);
 }
 .statIcon {
   width: 38px;
@@ -53,23 +62,26 @@
   color: var(--errorInk);
 }
 .statText {
-  margin: 0;
+  flex: 1;
   min-width: 0;
 }
-.statText dt {
+.statLabel {
+  display: block;
   font-size: var(--text-12);
   line-height: 1.25;
   font-weight: var(--weight-medium);
   color: var(--muted);
 }
-.statText dd {
-  margin: 0;
-}
 .statValue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-size: var(--text-21);
   line-height: 1.2;
   font-weight: var(--weight-heavy);
-  color: var(--ink);
+}
+.statValue svg {
+  color: var(--muted);
 }
 .statText .statSub {
   display: none;
@@ -246,36 +258,34 @@
   color: var(--muted);
 }
 
-/* ---------- Phone: one card per member ---------- */
-.cards {
+/* ---------- Phone: everyone as lines of one card (design-reference/superadmin-approvals) ---------- */
+.lines {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  gap: var(--space-12);
-}
-.cards > li {
-  min-width: 0;
-}
-.card {
-  display: block;
-  width: 100%;
-  padding: 0;
   overflow: hidden;
-  text-align: left;
-  border-radius: var(--radius-18);
+  border-radius: var(--radius-20);
   border: 1px solid var(--line);
   background: var(--card);
+}
+.lines > li + li {
+  border-top: 1px solid var(--line);
+}
+.line {
+  width: 100%;
+  min-height: 76px;
+  padding: var(--space-14) var(--space-14) var(--space-14) var(--space-16);
+  border: 0;
+  background: transparent;
   color: var(--ink);
-}
-.card:active {
-  border-color: var(--brand);
-}
-.cardTop {
   display: flex;
   align-items: center;
   gap: var(--space-14);
-  padding: var(--space-14) var(--space-16);
+  text-align: left;
+}
+.line:active,
+.pick[aria-checked='true'] {
+  background: var(--pickTint);
 }
 .avatar {
   width: 38px;
@@ -291,16 +301,16 @@
   font-weight: var(--weight-heavy);
 }
 .square {
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   border-radius: var(--radius-14);
-  font-size: var(--text-16);
+  font-size: var(--text-15);
 }
 .whoText {
   flex: 1;
   min-width: 0;
 }
-.cardName {
+.lineName {
   display: block;
   font-size: var(--text-16);
   line-height: 1.35;
@@ -342,9 +352,11 @@
   color: var(--muted);
 }
 .go {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   background: var(--soft);
   color: var(--primary);
@@ -352,41 +364,71 @@
   align-items: center;
   justify-content: center;
 }
-.cardFoot {
+.lineSub {
+  margin-top: var(--space-4);
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-12);
-  padding: var(--space-10) var(--space-16);
-  border-top: 1px solid var(--line);
-  background: var(--rowTint);
 }
-.cardRole {
+.lineRole {
   flex-shrink: 0;
-  padding: var(--space-4) var(--space-12);
+  padding: 2px var(--space-10);
   border-radius: var(--radius-9);
-  border: 1px solid var(--line);
-  background: var(--card);
-  font-size: var(--text-13);
+  background: var(--chip);
+  font-size: var(--text-12-5);
+  line-height: 1.45;
   font-weight: var(--weight-medium);
 }
-.cardCity {
+.lineCity {
   min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--space-6);
   font-size: var(--text-14);
-  font-weight: var(--weight-medium);
-  color: var(--chipInk);
+  color: var(--muted);
 }
-.cardCity svg {
+.lineCity svg {
   flex-shrink: 0;
   color: var(--primary);
 }
-.cardCity > span {
+.lineCity > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Tick box: the one of the registration form (24px); 20px in a table. */
+.tick {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  border: 2px solid var(--tickLine);
+  background: var(--card);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tickSmall {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+.tick svg {
+  display: none;
+}
+[aria-checked='true'] > .tick,
+[aria-checked='mixed'] > .tick {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+[aria-checked='true'] > .tick .tickYes,
+[aria-checked='mixed'] > .tick .tickSome {
+  display: block;
+}
+.noTick {
+  width: 24px;
+  flex-shrink: 0;
 }
 
 /* ---------- Member card in the middle of the screen ---------- */
@@ -546,7 +588,7 @@
   font-size: var(--text-14);
   font-weight: var(--weight-bold);
 }
-/* Phone only (owner, 22 Dec): the way to Suspend, Block, Call and History. A computer has the ⋮ menu for that. */
+/* Phone only (owner, 22 Dec): the way to Suspend, Block, Call and History. A computer has the round arrow for that. */
 .full {
   align-self: center;
   min-height: 44px;
@@ -563,6 +605,7 @@
 /* ---------- Computer ---------- */
 @media (min-width: 900px) {
   .page {
+    --line: var(--lineSoft);
     gap: var(--space-16);
   }
   .wideOnly {
@@ -666,12 +709,12 @@
     flex-basis: 100%;
     text-align: right;
   }
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: var(--space-16) var(--space-18);
+  .lines {
+    border: 0;
+    border-radius: 0;
   }
   .foot {
-    padding: var(--space-12) var(--space-18);
+    padding: var(--space-10) var(--space-18);
     border-top: 1px solid var(--line);
   }
   .quiet {
@@ -705,9 +748,12 @@
   .table tr > :first-child {
     padding-left: var(--space-18);
   }
+  /* As narrow as its buttons, so the heading stands in the middle over them. */
   .table tr > :last-child {
+    width: 1%;
     padding-right: var(--space-18);
-    text-align: right;
+    text-align: center;
+    white-space: nowrap;
   }
   .who {
     display: flex;
@@ -782,11 +828,12 @@
     white-space: nowrap;
   }
   .actions {
-    display: inline-flex;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
     gap: var(--space-8);
   }
-  .open,
-  .dots {
+  .open {
     height: 34px;
     border-radius: var(--radius-10);
     border: 1px solid var(--line);
@@ -796,63 +843,26 @@
     font-weight: var(--weight-bold);
   }
   .open {
+    min-width: 74px;
     padding: 0 var(--space-12);
     white-space: nowrap;
   }
-  .open:hover,
-  .dots:hover {
+  .goSmall {
+    width: 34px;
+    height: 34px;
+    margin-left: 2px;
+  }
+  .go:is(a, button):hover {
+    background: var(--pill);
+    color: var(--primary);
+  }
+  .open:hover {
     border-color: var(--brand);
   }
   .review {
     border-color: var(--brand);
     background: var(--brand);
     color: var(--onBrand);
-  }
-  .dots {
-    width: 34px;
-    padding: 0;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .menuWrap {
-    position: relative;
-  }
-  .menu {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    z-index: var(--z-menu);
-    width: 180px;
-    padding: var(--space-6);
-    border-radius: var(--radius-16);
-    border: 1px solid var(--line);
-    background: var(--card);
-    box-shadow: var(--shadowLg);
-  }
-  .menuItem {
-    display: block;
-    width: 100%;
-    padding: var(--space-10) var(--space-12);
-    border: 0;
-    border-radius: var(--radius-10);
-    background: transparent;
-    color: var(--ink);
-    text-align: left;
-    font-size: var(--text-14);
-    line-height: 1.35;
-    font-weight: var(--weight-medium);
-  }
-  .menuItem:hover,
-  .menuItem:focus-visible {
-    background: var(--chip);
-    color: var(--ink);
-  }
-  .menuBad,
-  .menuBad:hover,
-  .menuBad:focus-visible {
-    color: var(--errorInk);
   }
   .full {
     display: none;
@@ -868,7 +878,7 @@
     gap: var(--space-12);
     padding: var(--space-16) var(--space-14);
   }
-  .statText dt {
+  .statLabel {
     white-space: nowrap;
   }
 }

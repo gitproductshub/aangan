@@ -7,6 +7,7 @@ import type { AccountStatus } from '../../../lib/panel-nav';
 /** Answers of apps/api/src/admin/members.controller.ts. */
 export type MemberRole = 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR';
 export const MEMBER_ROLES: MemberRole[] = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'];
+export type StateFilter = AccountStatus | 'HELD';
 export const MEMBER_STATES: AccountStatus[] = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', 'SUSPENDED', 'BLOCKED', 'CLOSED'];
 
 export interface MemberRow {
@@ -36,10 +37,16 @@ export interface MembersSummary {
   held: number;
   roles: Record<MemberRole, number>;
 }
-export interface WaitingRow extends MemberRow {
+export interface ApprovalsSummary {
+  total: number;
+  roles: Record<MemberRole, number>;
+}
+/** A row of the approval queue. `demoDays`: null when the role has no demo. */
+export interface WaitingRow extends MemberListRow {
   demoDays: number | null;
 }
-export interface MemberDetail extends WaitingRow {
+export interface MemberDetail extends MemberRow {
+  demoDays: number | null;
   email: string;
   phone: string | null;
   demoTotalDays: number | null;
@@ -60,8 +67,9 @@ export const STATE_TONE: Record<AccountStatus, BadgeTone> = {
   CLOSED: 'off',
 };
 
+const amount = (n: number, unit: 'day' | 'hour' | 'minute', locale: string) => new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(n);
 /** "5 days" in the page language, with the right word for one day. */
-export const days = (n: number, locale: string) => new Intl.NumberFormat(locale, { style: 'unit', unit: 'day', unitDisplay: 'long' }).format(n);
+export const days = (n: number, locale: string) => amount(n, 'day', locale);
 
 export function stateLabel(t: Messages['admin'], m: MemberRow, locale: string): string {
   if (m.rejected) return t.rejected;
@@ -81,6 +89,31 @@ export function joinedText(t: Messages['admin'], iso: string, locale: string): s
     ? `${t.today}, ${as({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`
     : as({ day: '2-digit', month: 'short', year: 'numeric' });
 }
+
+/** "Today, 09:42", "Yesterday, 17:20" or "20 Dec, 11:05" (with the year when it is another one). */
+export function whenText(t: Messages['admin'], iso: string, locale: string): string {
+  const at = new Date(iso);
+  const as = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(DATE_LOCALE[locale] ?? locale, options).format(at);
+  const now = new Date();
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const day =
+    at.toDateString() === now.toDateString()
+      ? t.today
+      : at.toDateString() === yesterday.toDateString()
+        ? t.yesterday
+        : as({ day: '2-digit', month: 'short', ...(at.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
+  return `${day}, ${as({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`;
+}
+
+/** How long someone waits: "2 days", "18 hours", "5 minutes". */
+export function waitedText(iso: string, locale: string): string {
+  const minutes = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 60_000));
+  if (minutes >= 24 * 60) return amount(Math.floor(minutes / (24 * 60)), 'day', locale);
+  return minutes >= 60 ? amount(Math.floor(minutes / 60), 'hour', locale) : amount(minutes, 'minute', locale);
+}
+
+/** Can be approved together with others: nothing needs a closer look. */
+export const isReady = (m: MemberRow) => m.flags.length === 0;
 
 /** Which account actions fit this state (Suspend / Block / Open again). */
 export function holdActions(m: MemberRow): ('suspend' | 'block' | 'restore')[] {

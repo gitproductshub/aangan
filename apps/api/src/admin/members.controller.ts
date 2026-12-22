@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
-import { LIMITS } from '@aangan/validation';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { LIMITS, PAGE_SIZES } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -12,9 +12,9 @@ import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import {
   type ApprovalsPage,
-  type ApprovalView,
+  type ApprovalsSummary,
+  type ApprovedTogether,
   MEMBER_ROLES,
-  MEMBER_STATES,
   type MemberDetail,
   type MemberHistory,
   type MemberListView,
@@ -24,16 +24,17 @@ import {
   type MembersSummary,
   type MemberState,
   type MemberView,
+  QUEUE_CHECKS,
+  type QueueCheck,
+  type QueueView,
+  STATE_FILTERS,
+  type StateFilter,
 } from './members.service.js';
 
-class MembersQuery extends ListQuery {
+class SearchQuery extends ListQuery {
   @IsOptional()
   @IsIn(MEMBER_ROLES)
   role?: MemberRole;
-
-  @IsOptional()
-  @IsIn(MEMBER_STATES)
-  status?: MemberState;
 
   /** Part of a name, the start of an email, or a full 10-digit phone number. */
   @IsOptional()
@@ -43,10 +44,33 @@ class MembersQuery extends ListQuery {
   q?: string;
 }
 
+class MembersQuery extends SearchQuery {
+  @IsOptional()
+  @IsIn(STATE_FILTERS)
+  status?: StateFilter;
+}
+
+class ApprovalsQuery extends SearchQuery {
+  /** Only the accounts with a warning, or only the ones without. */
+  @IsOptional()
+  @IsIn(QUEUE_CHECKS)
+  check?: QueueCheck;
+}
+
 class ApproveBody {
   /** "demo" = the role's demo days from today; "active" = no demo, the account is simply open. */
   @IsIn(['demo', 'active'])
   as!: 'demo' | 'active';
+}
+
+/** At most one full page of the list (100). */
+class ApproveTogetherBody extends ApproveBody {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(Math.max(...PAGE_SIZES))
+  @ArrayUnique()
+  @IsUUID(undefined, { each: true })
+  ids!: string[];
 }
 
 class ReasonBody {
@@ -96,7 +120,7 @@ class MembersSummaryResponse implements MembersSummary {
   roles!: Record<MemberRole, number>;
 }
 
-class ApprovalResponse extends MemberResponse implements ApprovalView {
+class ApprovalResponse extends MemberListResponse implements QueueView {
   demoDays!: number | null;
 }
 
@@ -104,6 +128,16 @@ class ApprovalsResponse implements ApprovalsPage {
   items!: ApprovalResponse[];
   nextCursor!: string | null;
   total!: number;
+}
+
+class ApprovalsSummaryResponse implements ApprovalsSummary {
+  total!: number;
+  roles!: Record<MemberRole, number>;
+}
+
+class ApprovedTogetherResponse implements ApprovedTogether {
+  approved!: number;
+  skipped!: number;
 }
 
 class MemberDetailResponse extends MemberResponse implements MemberDetail {
@@ -153,8 +187,22 @@ export class MembersController {
 
   @Get('approvals')
   @ApiOkResponse({ type: ApprovalsResponse })
-  approvals(@CurrentMember() admin: AuthMember, @Query() query: ListQuery): Promise<ApprovalsPage> {
+  approvals(@CurrentMember() admin: AuthMember, @Query() query: ApprovalsQuery): Promise<ApprovalsPage> {
     return this.members.approvals(admin, query);
+  }
+
+  @Get('approvals/summary')
+  @ApiOkResponse({ type: ApprovalsSummaryResponse })
+  approvalsSummary(@CurrentMember() admin: AuthMember): Promise<ApprovalsSummary> {
+    return this.members.approvalsSummary(admin);
+  }
+
+  @Post('approvals/approve')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: ApprovedTogetherResponse })
+  approveTogether(@CurrentMember() admin: AuthMember, @Body() body: ApproveTogetherBody): Promise<ApprovedTogether> {
+    return this.members.approveTogether(admin, body.ids, body.as);
   }
 
   @Post('members/:id/approve')

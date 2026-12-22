@@ -1,30 +1,9 @@
-/* Super Admin lists and member page (Phase 2.1). The list is the locked customers list (Panel-UI-LOCKED tabLeads): ring
-   card, 44px round initials, 15px name, 13px muted line, badge on the right. Only locked tokens. */
+/* Super Admin: one member's page and the questions (Phase 2.1). Only locked tokens. */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--space-14);
   min-width: 0;
-}
-.count {
-  margin: 0;
-  font-size: var(--text-13);
-  font-weight: var(--weight-bold);
-  color: var(--muted);
-}
-.list {
-  padding: var(--space-4) var(--space-16);
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  padding: var(--space-14) 0;
-  color: var(--ink);
-  text-decoration: none;
-}
-.row + .row {
-  border-top: 1px solid var(--line);
 }
 .avatar {
   width: 44px;
@@ -44,14 +23,6 @@
   min-width: 0;
   display: block;
 }
-.name {
-  display: block;
-  font-size: var(--text-15);
-  font-weight: var(--weight-heavy);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .rowSub {
   display: block;
   margin-top: 2px;
@@ -66,15 +37,6 @@
   line-height: 1.4;
   font-weight: var(--weight-bold);
   color: var(--warnInk);
-}
-.queue {
-  display: grid;
-  gap: var(--space-12);
-}
-.decide {
-  display: flex;
-  gap: var(--space-10);
-  padding: 0 0 var(--space-12);
 }
 .stack {
   display: flex;
@@ -157,9 +119,5 @@
 @media (min-width: 900px) {
   .page {
     max-width: 1160px;
-  }
-  .queue {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
   }
 }

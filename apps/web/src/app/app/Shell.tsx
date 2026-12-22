@@ -7,6 +7,7 @@ import { BackToTop } from '../../components/BackToTop';
 import { IconButton } from '../../components/IconButton';
 import { Icon, ICON } from '../../components/icons';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { OneLineText } from '../../components/OneLine';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { useToast } from '../../components/Toast';
@@ -22,6 +23,8 @@ const BELL = 'M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-
 const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
 const MENU_LINES = 'M4 6h16M4 12h16M4 18h16';
 const PLUS = 'M12 5v14M5 12h14';
+/** Pages with white cards on a quiet grey page (locked photos of 22 Dec). */
+const SOFT_PAGES = ['/app/members', '/app/approvals'];
 
 function Logo({ size = 20 }: { size?: number }) {
   return (
@@ -127,7 +130,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className={styles.avatarBig}>{initials(member.fullName)}</div>
       <div className={styles.whoText}>
         <p className={styles.whoName}>{member.fullName}</p>
-        <p className={styles.whoEmail}>{member.email}</p>
+        <OneLineText className={styles.whoEmail}>{member.email}</OneLineText>
         {chip ? <span className={styles.roleChip}>{roleLabel}</span> : null}
       </div>
     </div>
@@ -248,7 +251,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className={pathname === '/app/members' ? `${styles.main} ${styles.mainSoft}` : styles.main}>
+        <main className={SOFT_PAGES.includes(pathname) ? `${styles.main} ${styles.mainSoft}` : styles.main}>
           <div className={styles.mobOnly}>
             {current === 'home' && !onPlan ? (
               // Locked phone Home: a glass card with the initials, "Good morning", the name and the role (Panel-UI-LOCKED).

@@ -1,27 +1,38 @@
 'use client';
 
+import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { Badge } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { initials } from '../../../lib/panel-nav';
-import type { MemberAction } from './ActionDialog';
-import { flagTexts, isWaiting, joinedText, type MemberListRow, stateLabel, STATE_TONE } from './member-types';
-import { MemberMenu } from './MemberMenu';
+import { flagTexts, isReady, isWaiting, joinedText, type MemberListRow, type MemberRow, stateLabel, STATE_TONE } from './member-types';
 import styles from './Members.module.css';
+import { TickBox } from './TickBox';
 
 export const PIN = 'M9 11a3 3 0 1 0 6 0a3 3 0 0 0-6 0M17.66 16.66l-4.25 4.24a2 2 0 0 1-2.82 0l-4.25-4.24a8 8 0 1 1 11.32 0z';
 export const ALERT = 'M12 9v4M12 16v.01M10.4 3.6L2.3 17.1a1.9 1.9 0 0 0 1.6 2.9h16.2a1.9 1.9 0 0 0 1.6-2.9L13.6 3.6a1.9 1.9 0 0 0-3.2 0z';
 
-/** Computer: one line per member; "Review" for a waiting one, "View" for the others, and ⋮ with the account actions. */
-export function MemberTable({
-  members,
-  onOpen,
-  onAction,
-}: {
-  members: MemberListRow[];
-  onOpen: (member: MemberListRow) => void;
-  onAction: (member: MemberListRow, action: MemberAction) => void;
-}) {
+/** Initials, name and short email: the first column of a table. */
+export function MemberCell({ member }: { member: MemberListRow }) {
+  return (
+    <>
+      <span className={styles.avatar} aria-hidden="true">
+        {initials(member.fullName)}
+      </span>
+      <div className={styles.whoText}>
+        <p className={styles.whoName}>{member.fullName}</p>
+        <p className={styles.whoMail}>{member.emailMasked ?? '—'}</p>
+      </div>
+    </>
+  );
+}
+
+/**
+ * Computer: one line per member; "Review" for a waiting one, "View" for the others, and the round arrow (owner, 22 Dec, in
+ * place of ⋮) to the member's full page with Suspend, Block, Open again, Call and History.
+ */
+export function MemberTable({ members, onOpen }: { members: MemberListRow[]; onOpen: (member: MemberListRow) => void }) {
   const { messages, locale } = usePreferences();
   const t = messages.admin;
   return (
@@ -40,13 +51,7 @@ export function MemberTable({
           <tr key={m.id}>
             <td>
               <div className={styles.who}>
-                <span className={styles.avatar} aria-hidden="true">
-                  {initials(m.fullName)}
-                </span>
-                <div className={styles.whoText}>
-                  <p className={styles.whoName}>{m.fullName}</p>
-                  <p className={styles.whoMail}>{m.emailMasked ?? '—'}</p>
-                </div>
+                <MemberCell member={m} />
               </div>
             </td>
             <td>
@@ -77,7 +82,9 @@ export function MemberTable({
                 >
                   {isWaiting(m) ? t.review : t.view}
                 </button>
-                <MemberMenu member={m} onAction={(action) => onAction(m, action)} />
+                <Link href={`/app/members/${m.id}`} prefetch={false} className={`${styles.go} ${styles.goSmall}`} aria-label={`${t.fullDetails}: ${m.fullName}`}>
+                  <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
+                </Link>
               </div>
             </td>
           </tr>
@@ -87,37 +94,68 @@ export function MemberTable({
   );
 }
 
-/** Phone: one card per member with only the needed things (name, state, role, city). The whole card is the button. */
-export function MemberCards({ members, onOpen }: { members: MemberListRow[]; onOpen: (member: MemberListRow) => void }) {
+/** One member of the phone list: initials, name, role and city, and a third line (state or warning). */
+function LineText({ member, third }: { member: MemberRow; third: ReactNode }) {
   const { messages } = usePreferences();
-  const t = messages.admin;
   return (
-    <ul className={styles.cards}>
+    <>
+      <span className={`${styles.avatar} ${styles.square}`} aria-hidden="true">
+        {initials(member.fullName)}
+      </span>
+      <span className={styles.whoText}>
+        <span className={styles.lineName}>{member.fullName}</span>
+        <span className={styles.lineSub}>
+          <span className={styles.lineRole}>{messages.panel.role[member.role]}</span>
+          {member.city ? (
+            <span className={styles.lineCity}>
+              <Icon path={PIN} size={16} />
+              <span>{member.city}</span>
+            </span>
+          ) : null}
+        </span>
+        {third}
+      </span>
+    </>
+  );
+}
+
+/**
+ * Phone: all members as lines of ONE card (owner, 22 Dec; design-reference/superadmin-approvals), only the needed things.
+ * The whole line is the button. With `select` a line is a tick box instead; a member who needs a closer look has none.
+ */
+export function MemberLines<T extends MemberRow>({
+  members,
+  third,
+  onOpen,
+  select,
+}: {
+  members: T[];
+  third: (member: T) => ReactNode;
+  onOpen: (member: T) => void;
+  select?: { has: (member: T) => boolean; toggle: (member: T) => void };
+}) {
+  return (
+    <ul className={styles.lines}>
       {members.map((m) => (
         <li key={m.id}>
-          <button type="button" className={styles.card} onClick={() => onOpen(m)}>
-            <span className={styles.cardTop}>
-              <span className={`${styles.avatar} ${styles.square}`} aria-hidden="true">
-                {initials(m.fullName)}
-              </span>
-              <span className={styles.whoText}>
-                <span className={styles.cardName}>{m.fullName}</span>
-                <span className={`${styles.dot} ${styles[`${STATE_TONE[m.status]}Text`]}`}>{m.rejected ? t.rejected : t.state[m.status]}</span>
-              </span>
+          {!select ? (
+            <button type="button" className={styles.line} onClick={() => onOpen(m)}>
+              <LineText member={m} third={third(m)} />
               <span className={styles.go}>
-                <Icon path={ICON.chevronRight} size={20} strokeWidth={2.4} />
+                <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
               </span>
-            </span>
-            <span className={styles.cardFoot}>
-              <span className={styles.cardRole}>{messages.panel.role[m.role]}</span>
-              {m.city ? (
-                <span className={styles.cardCity}>
-                  <Icon path={PIN} size={16} />
-                  <span>{m.city}</span>
-                </span>
-              ) : null}
-            </span>
-          </button>
+            </button>
+          ) : isReady(m) ? (
+            <button type="button" role="checkbox" aria-checked={select.has(m)} className={`${styles.line} ${styles.pick}`} onClick={() => select.toggle(m)}>
+              <TickBox />
+              <LineText member={m} third={third(m)} />
+            </button>
+          ) : (
+            <div className={styles.line}>
+              <span className={styles.noTick} />
+              <LineText member={m} third={third(m)} />
+            </div>
+          )}
         </li>
       ))}
     </ul>

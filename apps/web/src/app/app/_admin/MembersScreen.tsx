@@ -1,55 +1,41 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { cleanPhoneInput, isIndianMobile, LIMITS } from '@aangan/validation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { EmptyState } from '../../../components/EmptyState';
-import { FieldBox } from '../../../components/FieldBox';
-import { Icon } from '../../../components/icons';
 import { ListFooter } from '../../../components/ListFooter';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SelectBox } from '../../../components/SelectBox';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
-import type { AccountStatus } from '../../../lib/panel-nav';
 import { useMedia } from '../../../lib/useMedia';
 import { useMember } from '../member-context';
-import type { MemberAction } from './ActionDialog';
+import { FILTER, MemberSearch, RoleTabs, SearchHelp } from './ListTools';
 import { LoadFailed } from './LoadFailed';
-import { MEMBER_ROLES, MEMBER_STATES, type MemberListRow, type MemberRole, type MembersSummary } from './member-types';
-import { MemberCards, MemberTable } from './MemberRows';
+import { MEMBER_STATES, type MemberListRow, type MemberRole, type MembersSummary, STATE_TONE, type StateFilter } from './member-types';
+import { MemberLines, MemberTable } from './MemberRows';
 import styles from './Members.module.css';
 import { MembersTop } from './MembersTop';
 import { ReviewCard } from './ReviewCard';
 import { FIRST, type Place, useList } from './useList';
 import { useRefresh } from './useRefresh';
 
-const FILTER = 'M4 6h16M7 12h10M10 18h4';
-const SEARCH = 'M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
-
 interface View {
   role: MemberRole | null;
-  status: AccountStatus | null;
+  status: StateFilter | null;
   text: string;
   q: string;
   place: Place;
 }
+const STATE_CHOICES: StateFilter[] = [...MEMBER_STATES, 'HELD'];
 const EMPTY: View = { role: null, status: null, text: '', q: '', place: FIRST };
 /** Filters and page stay while the admin opens a member and comes back (this tab, this login only). */
 let kept: { adminId: string; view: View } | null = null;
 
-const isNumber = (text: string) => /^[+\d\s-]+$/.test(text.trim());
-/** What is really searched: 2+ letters; a number only when all 10 digits are there (part of a phone cannot be found). */
-function searchFor(text: string): string {
-  const q = text.trim();
-  if (isNumber(q)) return isIndianMobile(cleanPhoneInput(q)) ? cleanPhoneInput(q) : '';
-  return q.length >= 2 ? q : '';
-}
-
 /**
  * Super Admin > Members (P1 Members, V5-33; design-reference/superadmin-members): four cards, the orange strip when
- * someone waits, role tabs, status filter and search; a table on a computer, one card per member on a phone.
+ * someone waits, role tabs, status filter and search; a table on a computer, all members as lines of one card on a phone.
  */
 export function MembersScreen() {
   const { messages } = usePreferences();
@@ -59,19 +45,11 @@ export function MembersScreen() {
   const roomy = useMedia('(min-width: 1400px)');
   const [view, setView] = useState<View>(() => (kept?.adminId === adminId ? kept.view : EMPTY));
   const [summary, setSummary] = useState<MembersSummary | null>(null);
-  const [open, setOpen] = useState<{ member: MemberListRow; action: MemberAction | null } | null>(null);
+  const [open, setOpen] = useState<MemberListRow | null>(null);
   useEffect(() => {
     kept = { adminId, view };
   }, [adminId, view]);
   const change = (next: Partial<View>) => setView((v) => ({ ...v, place: FIRST, ...next }));
-
-  // Search starts by itself a moment after the last letter.
-  useEffect(() => {
-    const q = searchFor(view.text);
-    if (q === view.q) return;
-    const id = window.setTimeout(() => setView((v) => ({ ...v, q, place: FIRST })), 350);
-    return () => window.clearTimeout(id);
-  }, [view.text, view.q]);
 
   const loadSummary = useCallback(async () => {
     const res = await api<MembersSummary>('/admin/members/summary');
@@ -86,25 +64,24 @@ export function MembersScreen() {
   const query = params.toString();
   const list = useList<MemberListRow>(`/admin/members${query ? `?${query}` : ''}`, view.place, (place) => setView((v) => ({ ...v, place })));
 
-  const tab = (role: MemberRole | null, label: string, count: number | undefined) => (
-    <button key={label} type="button" aria-pressed={view.role === role} className={styles.tab} onClick={() => change({ role })}>
-      {label}
-      {count === undefined ? null : <span className={styles.tabCount}>{count}</span>}
-    </button>
-  );
-  const state = view.status ? t.state[view.status] : null;
+  const stateName = (s: StateFilter) => (s === 'HELD' ? t.held : t.state[s]);
+  const state = view.status ? stateName(view.status) : null;
+  // A card shows its members in the list below: every other filter is off, so the list has as many as the card says.
+  const panel = useRef<HTMLDivElement>(null);
+  const fromCard = (status: StateFilter | null) => {
+    setView({ ...EMPTY, status });
+    if (!wide) panel.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+  const noFilter = !view.role && !view.text;
   const shownRows = list.items ?? [];
 
   return (
     <div className={styles.page}>
-      <MembersTop summary={summary} />
+      <MembersTop summary={summary} shown={noFilter ? view.status : null} onShow={fromCard} />
 
-      <div className={styles.panel}>
+      <div ref={panel} className={styles.panel}>
         <div className={styles.tools}>
-          <div role="group" aria-label={t.role} className={styles.tabs}>
-            {tab(null, t.all, summary?.total)}
-            {MEMBER_ROLES.map((r) => tab(r, messages.panel.role[r], summary?.roles[r]))}
-          </div>
+          <RoleTabs role={view.role} counts={summary} onRole={(role) => change({ role })} />
           <div className={styles.filterRow}>
             <SelectBox
               className={styles.status}
@@ -112,31 +89,18 @@ export function MembersScreen() {
               label={t.status}
               text={wide ? fill(t.statusIs, { s: state ?? t.all }) : (state ?? t.status)}
               value={view.status ?? ''}
-              options={[{ value: '', label: t.all }, ...MEMBER_STATES.map((s) => ({ value: s, label: t.state[s] }))]}
-              onChange={(v) => change({ status: MEMBER_STATES.find((s) => s === v) ?? null })}
+              options={[{ value: '', label: t.all }, ...STATE_CHOICES.map((s) => ({ value: s, label: stateName(s) }))]}
+              onChange={(v) => change({ status: STATE_CHOICES.find((s) => s === v) ?? null })}
             />
-            <FieldBox className={styles.search}>
-              <Icon path={SEARCH} size={17} />
-              <input
-                type="search"
-                aria-label={t.search}
-                aria-describedby="member-search-help"
-                placeholder={roomy ? t.searchPhWide : t.searchPh}
-                value={view.text}
-                maxLength={LIMITS.search}
-                autoComplete="off"
-                enterKeyHint="search"
-                onChange={(e) => {
-                  const text = e.target.value;
-                  setView((v) => ({ ...v, text }));
-                }}
-              />
-            </FieldBox>
+            <MemberSearch
+              text={view.text}
+              q={view.q}
+              placeholder={roomy ? t.searchPhWide : t.searchPh}
+              onText={(text) => setView((v) => ({ ...v, text }))}
+              onSearch={(q) => change({ q })}
+            />
           </div>
-          {/* Only while a phone number is half typed: part of a number finds nothing. */}
-          <p id="member-search-help" className={styles.help} aria-live="polite">
-            {isNumber(view.text) && !searchFor(view.text) ? t.searchHelp : ''}
-          </p>
+          <SearchHelp text={view.text} />
         </div>
 
         {!list.items ? (
@@ -159,9 +123,13 @@ export function MembersScreen() {
           <>
             <p className={styles.showing}>{fill(messages.pagination.showing, { a: list.pager.from, b: list.pager.to, n: list.total })}</p>
             {wide ? (
-              <MemberTable members={shownRows} onOpen={(member) => setOpen({ member, action: null })} onAction={(member, action) => setOpen({ member, action })} />
+              <MemberTable members={shownRows} onOpen={setOpen} />
             ) : (
-              <MemberCards members={shownRows} onOpen={(member) => setOpen({ member, action: null })} />
+              <MemberLines
+                members={shownRows}
+                onOpen={setOpen}
+                third={(m) => <span className={`${styles.dot} ${styles[`${STATE_TONE[m.status]}Text`]}`}>{m.rejected ? t.rejected : t.state[m.status]}</span>}
+              />
             )}
             <div className={styles.foot}>
               <ListFooter {...list.pager} />
@@ -172,10 +140,9 @@ export function MembersScreen() {
 
       {open ? (
         <ReviewCard
-          key={open.member.id}
+          key={open.id}
           // The newest row, when a live refresh brought one while the card is open.
-          member={shownRows.find((m) => m.id === open.member.id) ?? open.member}
-          action={open.action}
+          member={shownRows.find((m) => m.id === open.id) ?? open}
           onClose={() => setOpen(null)}
           onDone={() => {
             setOpen(null);

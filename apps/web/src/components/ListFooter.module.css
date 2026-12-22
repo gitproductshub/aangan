@@ -71,7 +71,8 @@ button.step::after {
   .wideOnly {
     display: inline-flex;
   }
-  .rows {
+  .foot .rows {
     justify-self: end;
+    min-height: 34px;
   }
 }

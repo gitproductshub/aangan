@@ -50,6 +50,8 @@ describe('Super Admin members and approvals (e2e)', () => {
       ['get', 'members/summary'],
       ['get', `members/${target.id}`],
       ['get', 'approvals'],
+      ['get', 'approvals/summary'],
+      ['post', 'approvals/approve', { ids: [target.id], as: 'active' }],
       ['post', `members/${target.id}/approve`, { as: 'active' }],
       ...['reject', 'suspend', 'block', 'restore'].map((a): [string, string, object] => ['post', `members/${target.id}/${a}`, { reason: 'test reason' }]),
       ['post', '2fa/confirm', { code: '123456' }],
@@ -203,6 +205,14 @@ describe('Super Admin members and approvals (e2e)', () => {
     expect((await read()).emailMasked).toBeNull();
   });
 
+  it('list: HELD = suspended and blocked together, as many as the card says', async () => {
+    const tag = `Held${randomBytes(4).toString('hex').replace(/[0-9]/g, 'x')}`;
+    for (const status of ['SUSPENDED', 'BLOCKED', 'ACTIVE', 'CLOSED']) await add('VENDOR', status, tag);
+    const res = await get(`members?status=HELD&q=${tag}`).expect(200);
+    expect(res.body.items.map((m: { status: string }) => m.status).sort()).toEqual(['BLOCKED', 'SUSPENDED']);
+    expect((await get('members?status=HELD').expect(200)).body.total).toBe((await get('members/summary').expect(200)).body.held);
+  });
+
   it('list: a passed demo counts as "demo ended", not as demo', async () => {
     const tag = `Demo${randomUUID().slice(0, 8).replace(/[0-9]/g, 'x')}`;
     const m = await add('BROKER', 'DEMO', tag);
@@ -281,6 +291,103 @@ describe('Super Admin members and approvals (e2e)', () => {
     await post(`members/${m.id}/reject`, { reason: 'again again' }).expect(409);
     await post(`members/${m.id}/approve`, { as: 'active' }).expect(204);
     expect(await row(m.id)).toMatchObject({ status: 'ACTIVE', rejected_at: null, demo_ends_at: null });
+  });
+
+  it('queue: warnings first, then the ready ones; every page, jump and group agrees; filters and numbers too', async () => {
+    const tag = `Queue${randomBytes(4).toString('hex').replace(/[0-9]/g, 'x')}`;
+    const before = (await get('approvals/summary').expect(200)).body;
+    const flagged: string[] = [];
+    const ready: string[] = [];
+    for (let i = 0; i < 37; i++) {
+      const { id } = await add(i % 2 ? 'BUILDER' : 'BROKER', 'PENDING', tag);
+      if (i % 3 === 0) await db.query(`UPDATE users SET review_flags = '{DEVICE_USED_DEMO}' WHERE id = $1`, [id]);
+      (i % 3 === 0 ? flagged : ready).push(id);
+    }
+    const ids = async (query: string, total = 37) => {
+      const res = await get(`approvals?q=${tag}&${query}`).expect(200);
+      expect(res.body.total).toBe(total);
+      return res.body.items.map((m: { id: string }) => m.id) as string[];
+    };
+    const all = [...flagged.sort(), ...ready.sort()];
+    expect(await ids('limit=100')).toEqual(all);
+    const page = (n: number) => all.slice((n - 1) * 10, n * 10);
+    expect(await ids('limit=10')).toEqual(page(1));
+    expect(await ids(`limit=10&cursor=${page(1).at(-1)}`)).toEqual(page(2));
+    expect(await ids(`limit=10&cursor=${page(1).at(-1)}&skip=1`)).toEqual(page(3));
+    expect(await ids(`limit=10&cursor=${page(1).at(-1)}&skip=2`)).toEqual(page(4));
+    expect(await ids(`limit=10&cursor=${page(4)[0]}&back=1&skip=2`)).toEqual(page(1));
+    expect(await ids(`limit=10&cursor=${page(3)[0]}&back=1`)).toEqual(page(2));
+    expect(await ids('limit=10&end=1')).toEqual(page(4));
+    expect(await ids('check=flagged&limit=100', 13)).toEqual(flagged);
+    expect(await ids('check=ready&limit=100', 24)).toEqual(ready);
+    expect(await ids(`check=ready&limit=10&cursor=${ready[9]}`, 24)).toEqual(ready.slice(10, 20));
+    expect(await ids('role=BUILDER', 18)).toHaveLength(18);
+    const after = (await get('approvals/summary').expect(200)).body;
+    expect([after.total - before.total, after.roles.BROKER - before.roles.BROKER, after.roles.BUILDER - before.roles.BUILDER]).toEqual([37, 19, 18]);
+    expect(after.total).toBe((await get('approvals').expect(200)).body.total);
+    const one = (await get(`approvals?q=${tag}`).expect(200)).body.items[0];
+    expect(one.emailMasked).toContain('•••@example.com');
+    expect(one).not.toHaveProperty('email');
+    for (const bad of ['check=all', 'role=STAFF', 'status=ACTIVE']) await get(`approvals?${bad}`).expect(400);
+  });
+
+  it('approve selected: only waiting accounts without a warning; demo days per role, audit and live event for each', async () => {
+    const broker = await add('BROKER', 'PENDING');
+    const builder = await add('BUILDER', 'PENDING');
+    const customer = await add('CUSTOMER', 'PENDING');
+    const flagged = await add('BROKER', 'PENDING');
+    await db.query(`UPDATE users SET review_flags = '{EMAIL_USED_DEMO}' WHERE id = $1`, [flagged.id]);
+    const refused = await add('BROKER', 'PENDING');
+    await db.query('UPDATE users SET rejected_at = now() WHERE id = $1', [refused.id]);
+    const blocked = await add('BROKER', 'BLOCKED');
+    const staff = await add('STAFF', 'PENDING');
+    const told: string[] = [];
+    const stop = app.get(LiveEvents).bus.subscribe(builder.id, (e) => told.push(e));
+    const ids = [broker, builder, customer, flagged, refused, blocked, staff].map((m) => m.id);
+    const res = await post('approvals/approve', { ids, as: 'demo' }).expect(200);
+    stop();
+    expect(res.body).toEqual({ approved: 3, skipped: 4 });
+    expect(told).toEqual(['session']);
+    const states = await Promise.all(ids.map(async (id) => (await row(id)).status));
+    expect(states).toEqual(['DEMO', 'DEMO', 'ACTIVE', 'PENDING', 'PENDING', 'BLOCKED', 'PENDING']);
+    const days = async (id: string) => Math.round((new Date((await row(id)).demo_ends_at).getTime() - Date.now()) / 86_400_000);
+    expect([await days(broker.id), await days(builder.id)]).toEqual([7, 10]);
+    const grants = await db.query('SELECT user_id, device_hash FROM demo_grants WHERE user_id = ANY($1)', [ids]);
+    expect(grants.rows.map((g) => g.user_id).sort()).toEqual([broker.id, builder.id].sort());
+    expect(grants.rows.every((g) => g.device_hash)).toBe(true);
+    const audit = await db.query(`SELECT entity_id, actor_user_id FROM audit_logs WHERE action = 'member.approve' AND entity_id = ANY($1)`, [ids]);
+    expect(audit.rows.map((a) => a.entity_id).sort()).toEqual([broker.id, builder.id, customer.id].sort());
+    expect(audit.rows.every((a) => a.actor_user_id === admin.id)).toBe(true);
+    expect((await post('approvals/approve', { ids, as: 'demo' }).expect(200)).body).toEqual({ approved: 0, skipped: 7 });
+
+    const x = randomUUID();
+    for (const body of [{ ids: [], as: 'demo' }, { ids: [x, x], as: 'demo' }, { ids: ['x'], as: 'demo' }, { ids: [x] }, { ids: Array.from({ length: 101 }, () => randomUUID()), as: 'demo' }]) {
+      await post('approvals/approve', body).expect(400);
+    }
+  });
+
+  it('approve selected: two admins at the same moment approve each account once; no N+1', async () => {
+    const make = async (n: number) => {
+      const ids: string[] = [];
+      for (let i = 0; i < n; i++) ids.push((await add('VENDOR', 'PENDING')).id);
+      return ids;
+    };
+    const ids = await make(6);
+    const results = await Promise.all([1, 2].map(() => post('approvals/approve', { ids, as: 'demo' })));
+    expect(results.reduce((n, r) => n + r.body.approved, 0)).toBe(6);
+    expect((await db.query('SELECT 1 FROM demo_grants WHERE user_id = ANY($1)', [ids])).rowCount).toBe(6);
+    const [one, many] = [await make(1), await make(15)];
+    const spy = vi.spyOn(pg.Client.prototype, 'query');
+    const count = async (list: string[]) => {
+      const before = spy.mock.calls.length;
+      await post('approvals/approve', { ids: list, as: 'active' }).expect(200);
+      await new Promise((r) => setTimeout(r, 100));
+      return spy.mock.calls.length - before;
+    };
+    const small = await count(one);
+    expect(small).toBeGreaterThan(0);
+    expect(await count(many)).toBe(small);
+    spy.mockRestore();
   });
 
   it('block and open again: old state comes back, member told at once, audit with reason; staff accounts are untouchable', async () => {
