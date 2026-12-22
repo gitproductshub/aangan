@@ -110,8 +110,9 @@ test('Send OTP locks the email; "Change email" opens it, a corrected email logs 
   await page.goto('/login');
   const input = page.getByLabel('Email');
   await input.fill(wrong);
-  const field = page.locator('[data-field]').filter({ has: input });
-  const gap = async () => (await field.boundingBox())!.y - (await page.locator('label[for=email]').boundingBox())!.y;
+  // Both in one moment: the card moves while the code box opens.
+  const gap = () =>
+    input.evaluate((el) => el.closest('[data-field]')!.getBoundingClientRect().y - document.querySelector('label[for=email]')!.getBoundingClientRect().y);
   const before = await gap();
   await page.getByRole('button', { name: 'Send OTP' }).click();
   const code = page.getByLabel('Enter the 6-digit code');
