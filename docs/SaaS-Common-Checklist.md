@@ -81,6 +81,8 @@ Aangan, it is added here too (CLAUDE.md section 22).
 ## 4. One-time codes (OTP)
 
 - [ ] 6 digits only, valid 5 minutes, at least 30 seconds between two sends to one address.
+- [ ] After "Send code" the address field is locked; only a "Change email" / "Change number" link opens it again (the typed
+  text stays). A code works only for the address it was sent to. Code not sent = the field opens by itself.
 - [ ] Per address per hour: email about 10, SMS about 5. Count only codes never typed in correctly.
 - [ ] 5 wrong tries = 15 minutes locked. All limits are checked on the server.
 - [ ] Code email: one email template per purpose with its own colour (login, sign-up, delete account in red with a

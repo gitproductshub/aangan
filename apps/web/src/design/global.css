@@ -53,6 +53,18 @@ textarea::placeholder {
 }
 /* Browser autofill (owner rule 15 Dec): no coloured block behind the text, in Light and Dark. The browser's own
    autofill colours cannot be overridden, so their change is delayed for ever; the text keeps the field colour. */
+/* A field that is locked for now (e.g. the email while its code is on the way): grey, the text still easy to read. */
+[data-field]:disabled,
+[data-field]:has(:is(input, textarea, select):disabled) {
+  background: var(--chip);
+}
+[data-field]:disabled,
+[data-field] :disabled:is(input, textarea, select) {
+  color: var(--muted);
+  -webkit-text-fill-color: var(--muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
 [data-field]:is(input, textarea, select):-webkit-autofill,
 [data-field] :is(input, textarea, select):-webkit-autofill {
   -webkit-text-fill-color: var(--ink);

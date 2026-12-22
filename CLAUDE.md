@@ -88,6 +88,10 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
     second free demo.
   - OTP had (owner rule 17 Dec, wins over V5-20): per address per hour email 10, SMS 5; only codes never typed in
     correctly count (a code used for a working login does not).
+  - Email lock (owner rule 22/12/2026): from "Send OTP" / "Send code" on, the email field is disabled (grey); only the
+    "Change email" link at the right of its label opens it again (old code box goes, the text stays to correct it).
+    Registration: also locked once the email is verified. Code not sent = the field opens by itself. Every later screen
+    that sends a code to a typed email / phone works the same.
   - Back / Cancel in the middle of a login step (two-step check) asks first ("Stop logging in?", No = stay) with
     `ConfirmDialog`; never lose a half-done login to one wrong tap.
 

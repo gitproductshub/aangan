@@ -917,5 +917,17 @@ Technical choices (Claude):
   database and API keep ISO dates. "Today" / "Yesterday" stay, they are in the owner's photos. Old entries in this file and
   old Testing PDFs are not rewritten.
 
+## Owner rule 22/12/2026: email locked while its code is on the way
+
+- Login: after "Send OTP" the email field is disabled, so a tap by mistake cannot change it. "Change email" opens it again.
+- Registration (the owner left when and how to Claude): the same from "Send code" on, and also after "Email verified" (also
+  when the email came verified from login or Google); after "Change email" it must be verified again.
+- Technical (Claude): the link stands in the label's line, outside the text flow, so the locked layout does not move. The
+  typed text stays, to correct one letter. "Change email" after "No account" also forgets the proven email of that browser.
+  The cursor goes to the code box after sending in Login too (Registration did it already), as the locked field cannot
+  keep it. The server was safe before: a code only ever works for the address it was sent to.
+
 ## Suggestions (not approved, do not build)
+
+- 22/12/2026: the same email lock in Settings > Change email (new email step); the owner asked for Login and Registration.
 

@@ -77,12 +77,13 @@ describe('LoginScreen', () => {
     options = { method: 'email', email: true, phone: false },
     resendAfterSeconds = 30,
     captcha: { provider: string; siteKey: string | null } = { provider: 'off', siteKey: null },
+    send = () => json({ resendAfterSeconds, expiresInSeconds: 300 }),
   ) =>
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       calls.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : undefined, headers: init?.headers });
       if (String(url).endsWith('/captcha/config')) return json(captcha);
       if (String(url).endsWith('/auth/login-options')) return json(options);
-      if (String(url).endsWith('/otp/email/send')) return json({ resendAfterSeconds, expiresInSeconds: 300 });
+      if (String(url).endsWith('/otp/email/send')) return send();
       return login();
     });
 
@@ -150,6 +151,47 @@ describe('LoginScreen', () => {
     expect(screen.getAllByRole('link', { name: 'Create account' })).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Create account' }).getAttribute('href')).toBe('/register');
     expect(calls.find((c) => c.url.endsWith('/auth/login/email'))?.headers).toMatchObject({ 'X-Aangan-Answer': 'soft' });
+  });
+
+  it('after Send OTP the email is locked; only "Change email" opens it, and the old code box goes (owner rule 22/12/2026)', async () => {
+    server(() => json({ statusCode: 404, code: 'ACCOUNT_NOT_FOUND', refused: true }));
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    const email = screen.getByLabelText('Email') as HTMLInputElement;
+    fireEvent.change(email, { target: { value: 'rames@example.com' } });
+    expect(screen.queryByRole('button', { name: 'Change email' })).toBeNull();
+    fireEvent.click(await enabled('Send OTP'));
+    // Locked at once, also while the code is still being sent.
+    expect(email.disabled).toBe(true);
+    const code = await screen.findByLabelText('Enter the 6-digit code');
+    expect(email.disabled).toBe(true);
+    await waitFor(() => expect(document.activeElement).toBe(code));
+    // Still locked with "No account"; the email proven for Registration is forgotten with the change.
+    fireEvent.change(code, { target: { value: '123456' } });
+    await screen.findByRole('alert');
+    expect(email.disabled).toBe(true);
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Change email' }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Change email' }));
+    expect(email.disabled).toBe(false);
+    expect(email.value).toBe('rames@example.com');
+    await waitFor(() => expect(document.activeElement).toBe(email));
+    expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Change email' })).toBeNull();
+    expect(calls.some((c) => c.url.endsWith('/auth/register/forget'))).toBe(true);
+    fireEvent.change(email, { target: { value: 'ramesh@example.com' } });
+    fireEvent.click(await enabled('Send OTP'));
+    await waitFor(() => expect(calls.filter((c) => c.url.endsWith('/otp/email/send')).at(-1)?.body).toMatchObject({ email: 'ramesh@example.com' }));
+  });
+
+  it('the code could not be sent: the email opens again by itself', async () => {
+    server(() => json({}), undefined, undefined, undefined, () => json({ statusCode: 503, code: 'EMAIL_UNAVAILABLE' }, 503));
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    const email = screen.getByLabelText('Email') as HTMLInputElement;
+    fireEvent.change(email, { target: { value: 'ramesh@example.com' } });
+    fireEvent.click(await enabled('Send OTP'));
+    await screen.findByRole('alert');
+    expect(email.disabled).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Change email' })).toBeNull();
   });
 
   it('a card left with an email is cleared after 2 minutes without a tap or key (owner 16 Dec)', () => {

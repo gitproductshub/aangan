@@ -27,6 +27,7 @@ Aakhri update: 22/12/2026
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list (ab aapki photo jaisi), har member ka page, account rokna / block karna / phir kholna, aur approval ki list. Aapka test baaki hai; aapke OK ke baad % badhega. Agla hissa aapke "haan" ke baad hi shuru hoga.
 
 ## Kya ban chuka hai
+- ✅ 22/12/2026: Login aur Registration me code bhejte hi email band ho jaata hai (galti se nahi badlega); "Change email" dabane par hi khulta hai. Test: https://aangan-snowy.vercel.app/login
 - ✅ 22/12/2026: Poori app me tareekh ab 17/12/2026 jaisi (din/mahina/saal), teeno bhasha me. Test: https://aangan-snowy.vercel.app/app/members
 - ✅ 22/12/2026: Approvals ka naya design (aapki 4 photo jaisa), kai member ek saath Approve; Members ke 4 card tap hote hain; phone par sab member ek hi card me; computer par 3-dot ki jagah gol teer; naam ke neeche email hamesha ek line. Test: https://aangan-snowy.vercel.app/app/approvals
 - ✅ 22/12/2026: Members ka naya design (aapki 4 photo jaisa): upar 4 card, naarangi patti, computer par table, phone par card, beech me review card; neeche page number aur ek page par 10 / 20 / 50 / 100. Test: https://aangan-snowy.vercel.app/app/members

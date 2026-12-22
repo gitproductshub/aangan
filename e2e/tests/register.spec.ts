@@ -81,6 +81,10 @@ test('register as broker with the email code: 2 steps -> dashboard, consent reco
   await page.getByLabel('Email').fill(email);
   // Security check (Cloudflare testing keys) then the code, which verifies by itself on the 6th digit.
   await page.getByRole('button', { name: 'Send code' }).click();
+  // The email is locked from here on (owner rule 22/12/2026).
+  await expect(page.getByLabel('Enter the 6-digit code')).toBeVisible();
+  await expect(page.getByLabel('Email')).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Change email' })).toBeVisible();
   await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
   // Everything filled and the email verified: the account is made by itself (owner, 16 Dec).
   await expect(page).toHaveURL(/\/app$/);

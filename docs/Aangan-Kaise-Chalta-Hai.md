@@ -41,7 +41,8 @@ Aangan me password nahi hai. Login sirf do tareeke se: **email par aaya 6 ank ka
 1. Email daalo.
 2. Neeche "Verify you are human" (Cloudflare) me tick hota hai; jab tak "Success" na ho, "Send OTP" aur "Continue with
    Google" band rehte hain (robot se bachaav).
-3. "Send OTP" dabao. Email par 6 ank ka code aata hai.
+3. "Send OTP" dabao. Email par 6 ank ka code aata hai. Ab email ka field band (grey) ho jaata hai, taaki galti se tap karne
+   par email badal na jaaye. Email galat likha ho to upar "Change email" dabao: field khulega, theek karo, phir Send OTP.
 4. Code daalo: 6 ank poore hote hi apne aap aage badhta hai, aur aapka panel khul jaata hai.
 
 ![Code daalne ki screen](owner-guide/img/02-login-code.jpg)
@@ -66,6 +67,7 @@ Copy. Code email ke subject me bhi hai, isliye phone ki notification me hi dikh 
 
 **Kaise check karein:**
 - Apna email daalo, tick ka intezaar karo, Send OTP, code daalo: panel khulna chahiye.
+- Send OTP ke baad email par tap karo: kuch nahi badalna chahiye. "Change email" dabao: field khulna chahiye.
 - Galat code daalo: "Wrong code" aur kitni koshish baaki hai, ek line me.
 - Phone par email kholo: code ek hi line me dikhna chahiye.
 
@@ -84,6 +86,8 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 **Niyam:**
 - Ek email = ek account, ek phone = ek account. Gmail ke dot / plus wale roop (ramesh.p+1@gmail.com) ek hi maane jaate hain.
 - Temporary / 10-minute wale email nahi chalte ("Doosra email use karein").
+- "Send code" dabate hi email band ho jaata hai, aur verify hone ke baad bhi band rehta hai. Badalna ho to "Change email"
+  dabao; naya email phir se code se verify hoga.
 - Email verify hote hi turant bataya jaata hai agar email ya phone ka pehle se account hai.
 - **Purana email reserved (19/12/2026):** agar kisi account ne apna email badla, to purana email hamesha usi account ke naam
   rehta hai. Us se naya account nahi banta ("Email used before. Use another."). Sirf wahi account use wapas laga sakta

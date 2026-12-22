@@ -64,6 +64,7 @@ export const hi: Messages = {
     network: 'इंटरनेट नहीं है। फिर कोशिश करें।',
     emailInvalid: 'सही ईमेल डालें, जैसे ramesh@gmail.com',
     checkEmail: 'कृपया ईमेल जांचें और फिर कोशिश करें।',
+    changeEmail: 'ईमेल बदलें',
     disposable: 'कृपया कोई दूसरा ईमेल पता डालें।',
   },
   form: {

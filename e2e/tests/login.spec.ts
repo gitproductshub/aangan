@@ -103,6 +103,34 @@ test('wrong code resets the box; no account: told only after the code, Create ac
   await expect(page.getByRole('button', { name: 'Send code' })).toHaveCount(0);
 });
 
+// Owner rule 22/12/2026: from "Send OTP" on the email is locked; only "Change email" opens it.
+test('Send OTP locks the email; "Change email" opens it, a corrected email logs in', { tag: '@pr' }, async ({ page }) => {
+  const email = await newMember();
+  const wrong = `x${email}`;
+  await page.goto('/login');
+  const input = page.getByLabel('Email');
+  await input.fill(wrong);
+  const field = page.locator('[data-field]').filter({ has: input });
+  const gap = async () => (await field.boundingBox())!.y - (await page.locator('label[for=email]').boundingBox())!.y;
+  const before = await gap();
+  await page.getByRole('button', { name: 'Send OTP' }).click();
+  const code = page.getByLabel('Enter the 6-digit code');
+  await expect(code).toBeFocused();
+  await expect(input).toBeDisabled();
+  // The link stands in the label's line: label and field keep their distance.
+  expect(Math.abs((await gap()) - before)).toBeLessThanOrEqual(1);
+  const change = page.getByRole('button', { name: 'Change email' });
+  await change.click();
+  await expect(code).toHaveCount(0);
+  await expect(change).toHaveCount(0);
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue(wrong);
+  await input.fill(email);
+  await page.getByRole('button', { name: 'Send OTP' }).click();
+  await code.fill(await codeFor(email));
+  await expect(page).toHaveURL(/\/app$/);
+});
+
 // Owner rule 15 Dec (CHANGES.md): on focus the whole rounded field gets the brand border; no square inside.
 test('input focus: brand border on the rounded field, no inner square (tap and Tab)', { tag: '@pr' }, async ({ page }) => {
   await page.goto('/login');

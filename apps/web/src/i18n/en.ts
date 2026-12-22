@@ -63,6 +63,7 @@ export const en = {
     network: 'No internet. Please try again.',
     emailInvalid: 'Enter a correct email, e.g. ramesh@gmail.com',
     checkEmail: 'Check the email and try again.',
+    changeEmail: 'Change email',
     disposable: 'Use another email address.',
   },
   form: {
