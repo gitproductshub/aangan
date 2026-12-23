@@ -15,7 +15,7 @@ import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { fill } from '../../i18n/config';
 import type { PolicyTexts } from '../../i18n/policy';
-import { cleanOtpInput, isEmail, LIMITS } from '@aangan/validation';
+import { cleanOtpInput, isEmail, LIMITS, normalizeEmail } from '@aangan/validation';
 import { api } from '../../lib/api';
 import { useIdleClear } from '../../lib/useIdleClear';
 import { loginErrorText } from '../../lib/login-errors';
@@ -58,6 +58,8 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   const [googleBusy, setGoogleBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [sentAt, setSentAt] = useState<number | null>(null);
+  // "Change email" pressed: the field is open. Its code stays good until another email is typed (owner, 23/12/2026).
+  const [editing, setEditing] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   // One verify request at a time: the 6th digit (or a paste) verifies by itself, Enter / the button cannot send it twice.
@@ -175,6 +177,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
         return setError(loginErrorText(messages, res));
       }
       setSentTo(to);
+      setEditing(false);
       setSentAt(Date.now());
       setCode('');
       setNoAccount(false);
@@ -233,21 +236,18 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (sentTo && code.length === 6) void onVerify(code);
-    else onSend();
+    if (waitsForCode && code.length === 6) void onVerify(code);
+    else if (!waitsForCode) onSend();
   };
 
   const sending = busy || waitingCaptcha;
   // From "Send OTP" on, the email cannot be touched by mistake; only "Change email" opens it (owner rule 22/12/2026).
-  const emailLocked = sending || sentTo !== null;
+  // The code belongs to the address it went to: while the field still says that address, no new code can be sent from it.
+  const waitsForCode = sentTo !== null && normalizeEmail(email) === normalizeEmail(sentTo);
+  const emailLocked = sending || (waitsForCode && !editing);
+  const resending = waitsForCode && !editing;
   const changeEmail = () => {
-    // The email proven here for Registration is forgotten too.
-    if (noAccount) void api('/auth/register/forget', { method: 'POST' });
-    setSentTo(null);
-    setSentAt(null);
-    setCode('');
-    setError(null);
-    setNoAccount(false);
+    setEditing(true);
     setWaitingCaptcha(false);
     requestAnimationFrame(() => emailInput.current?.focus());
   };
@@ -259,6 +259,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
     setEmail('');
     setEmailTouched(false);
     setSentTo(null);
+    setEditing(false);
     setSentAt(null);
     setCode('');
     setError(null);
@@ -309,7 +310,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             <TwoFactorCard first={twoFactor} onBack={backToLogin} />
           ) : (
           <form className={`${styles.glass} ${styles.form}`} onSubmit={onSubmit} noValidate>
-            <div className={styles.intro}>
+            <div className={`${styles.intro} ${styles.introCentre}`}>
               <h1 className={styles.title}>{t.welcome}</h1>
               <p className={styles.sub}>{t.loginSub}</p>
             </div>
@@ -331,7 +332,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
             ) : null}
             <div>
               <LabelRow
-                action={sentTo !== null || waitingCaptcha ? { text: messages.otp.changeEmail, disabled: busy, onClick: changeEmail } : undefined}
+                action={(waitsForCode && !editing) || waitingCaptcha ? { text: messages.otp.changeEmail, disabled: busy, onClick: changeEmail } : undefined}
               >
                 <label htmlFor="email" className={styles.label}>
                   {t.email}
@@ -352,11 +353,25 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                   aria-invalid={emailHint || undefined}
                   aria-describedby={emailHint ? 'email-hint' : undefined}
                   value={email}
-                  onBlur={() => setEmailTouched(true)}
+                  onBlur={() => {
+                    setEmailTouched(true);
+                    if (!editing || !waitsForCode) return;
+                    // Left without a change: locked again, the code already sent goes on.
+                    setEditing(false);
+                    setEmail(sentTo);
+                  }}
                   onChange={(e) => {
-                    setEmail(e.target.value);
+                    const next = e.target.value;
+                    setEmail(next);
                     setError(null);
+                    if (sentTo !== null && normalizeEmail(next) === normalizeEmail(sentTo)) return;
+                    setCode('');
                     setNoAccount(false);
+                    if (!noAccount) return;
+                    // The email proven here for Registration is forgotten too; its code is used up.
+                    void api('/auth/register/forget', { method: 'POST' });
+                    setSentTo(null);
+                    setSentAt(null);
                   }}
                 />
               </FieldBox>
@@ -365,7 +380,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
                   {messages.otp.emailInvalid}
                 </p>
               ) : null}
-              {sentTo ? (
+              {waitsForCode ? (
                 <div className={styles.codeBox}>
                   <label htmlFor="code" className={styles.codeLabel}>
                     {messages.otp.enterCode}
@@ -437,13 +452,15 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
               <span id="remember-text">{t.remember}</span>
             </div>
             <button
-              type={sentTo ? 'button' : 'submit'}
+              // Two different buttons: a tap that began on "Send OTP" (off) can never end as a "Resend".
+              key={resending ? 'resend' : 'send'}
+              type={waitsForCode ? 'button' : 'submit'}
               className={styles.send}
-              disabled={sending || !emailOk || token === null || (sentTo !== null && resendIn > 0)}
+              disabled={sending || !emailOk || token === null || (waitsForCode && (editing || resendIn > 0))}
               aria-busy={sending}
-              onClick={sentTo ? onSend : undefined}
+              onClick={waitsForCode ? onSend : undefined}
             >
-              {sentTo ? (resendIn > 0 ? fill(messages.otp.resendIn, { s: resendIn }) : messages.otp.resend) : t.sendOtp}
+              {resending ? (resendIn > 0 ? fill(messages.otp.resendIn, { s: resendIn }) : messages.otp.resend) : t.sendOtp}
             </button>
             <div className={styles.rule} />
             <div className={styles.newPanel}>

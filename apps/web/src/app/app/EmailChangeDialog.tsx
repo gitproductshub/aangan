@@ -46,6 +46,8 @@ export function EmailChangeDialog({
   const [oldProof, setOldProof] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
+  // "Edit email" pressed: the field is open; its code stays good until another email is typed (owner, 23/12/2026).
+  const [editing, setEditing] = useState(false);
   const [resendIn, setResendIn] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +91,7 @@ export function EmailChangeDialog({
       setSent(false);
       setOldProof(null);
       setSentTo(null);
+      setEditing(false);
       setCode("");
       setResendIn(0);
       return setError(t.emailRestart);
@@ -139,6 +142,11 @@ export function EmailChangeDialog({
   const sameAsNow =
     isEmail(email) && normalizeEmail(email.trim()) === normalizeEmail(current);
   const emailOk = isEmail(email) && !sameAsNow;
+  const waitsForCode =
+    sentTo !== null && normalizeEmail(email) === normalizeEmail(sentTo);
+  const resending = waitsForCode && !editing;
+  // The same email never gets another code by "Send code"; "Resend" waits its 30 seconds.
+  const sendOff = waitsForCode && (editing || resendIn > 0);
 
   const sendNew = async () => {
     if (!oldProof || !emailOk) return;
@@ -152,6 +160,7 @@ export function EmailChangeDialog({
     setBusy(false);
     if (!res.ok) return fail(res);
     setSentTo(to);
+    setEditing(false);
     setCode("");
     setResendIn(res.data.resendAfterSeconds);
     window.setTimeout(focusCode, 0);
@@ -159,10 +168,7 @@ export function EmailChangeDialog({
 
   // Like login (owner rule 22/12/2026): from "Send code" on, only "Edit email" opens the new email again.
   const editEmail = () => {
-    setSentTo(null);
-    setCode("");
-    setError(null);
-    setResendIn(0); // the wait belongs to the old address; the server checks it anyway
+    setEditing(true);
     window.setTimeout(() => document.getElementById(NEW_ID)?.focus(), 0);
   };
 
@@ -292,24 +298,34 @@ export function EmailChangeDialog({
               <EmailField
                 id={NEW_ID}
                 label={t.emailNew}
-                disabled={busy || sentTo !== null}
+                disabled={busy || resending}
                 value={email}
                 onChange={(v) => {
                   setEmail(v);
                   setError(null);
+                  if (sentTo && normalizeEmail(v) !== normalizeEmail(sentTo))
+                    setCode("");
+                }}
+                onBlur={() => {
+                  if (!editing || !waitsForCode) return;
+                  // Left without a change: locked again, the code already sent goes on.
+                  setEditing(false);
+                  setEmail(sentTo);
                 }}
                 error={sameAsNow ? t.emailSame : undefined}
               />
               <button
+                // Two different buttons: a tap that began on "Send code" (off) can never end as a "Resend".
+                key={resending ? "resend" : "send"}
                 type="button"
                 className={styles.send}
-                data-ready={emailOk && resendIn <= 0}
-                disabled={busy || !emailOk || resendIn > 0}
+                data-ready={emailOk && !sendOff}
+                disabled={busy || !emailOk || sendOff}
                 onClick={() => void sendNew()}
               >
-                {resendLabel(sentTo !== null)}
+                {resending ? resendLabel(true) : t.sendCode}
               </button>
-              {sentTo !== null ? (
+              {resending ? (
                 <LabelLink
                   className={styles.editLink}
                   text={t.emailEdit}
@@ -318,7 +334,7 @@ export function EmailChangeDialog({
                 />
               ) : null}
             </div>
-            {sentTo ? codeField(t.codeSentNew, confirm) : null}
+            {waitsForCode ? codeField(t.codeSentNew, confirm) : null}
             {error ? <OneLine>{error}</OneLine> : null}
             <div className={styles.actions}>
               <button type="button" className={styles.cancel} onClick={close}>
@@ -327,7 +343,7 @@ export function EmailChangeDialog({
               <Button
                 className={styles.grow}
                 size="md"
-                disabled={busy || !sentTo || code.length !== 6}
+                disabled={busy || !waitsForCode || code.length !== 6}
                 onClick={() => void confirm(code)}
               >
                 {t.emailBtn}

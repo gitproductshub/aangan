@@ -134,6 +134,9 @@
 .intro {
   padding: 0 var(--space-2);
 }
+.introCentre {
+  text-align: center; /* owner, 23/12/2026 */
+}
 .title {
   margin: 0;
   font-size: 1.6875rem;

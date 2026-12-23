@@ -153,7 +153,7 @@ describe('LoginScreen', () => {
     expect(calls.find((c) => c.url.endsWith('/auth/login/email'))?.headers).toMatchObject({ 'X-Aangan-Answer': 'soft' });
   });
 
-  it('after Send OTP the email is locked; only "Change email" opens it, and the old code box goes (owner rule 22/12/2026)', async () => {
+  it('after Send OTP the email is locked; only "Change email" opens it; only another email can get a new code (owner 22 + 23/12/2026)', async () => {
     server(() => json({ statusCode: 404, code: 'ACCOUNT_NOT_FOUND', refused: true }));
     renderWithPrefs(<LoginScreen policy={POLICY.en} />);
     const email = screen.getByLabelText('Email') as HTMLInputElement;
@@ -174,13 +174,43 @@ describe('LoginScreen', () => {
     expect(email.disabled).toBe(false);
     expect(email.value).toBe('rames@example.com');
     await waitFor(() => expect(document.activeElement).toBe(email));
+    expect(screen.queryByRole('button', { name: 'Change email' })).toBeNull();
+    expect(calls.some((c) => c.url.endsWith('/auth/register/forget'))).toBe(false);
+    fireEvent.change(email, { target: { value: 'ramesh@example.com' } });
     expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Change email' })).toBeNull();
     expect(calls.some((c) => c.url.endsWith('/auth/register/forget'))).toBe(true);
-    fireEvent.change(email, { target: { value: 'ramesh@example.com' } });
     fireEvent.click(await enabled('Send OTP'));
     await waitFor(() => expect(calls.filter((c) => c.url.endsWith('/otp/email/send')).at(-1)?.body).toMatchObject({ email: 'ramesh@example.com' }));
+  });
+
+  it('Change email without a change sends no second code: Send OTP stays off, leaving the field locks it, the first code works', async () => {
+    server(() => json({}));
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    const email = screen.getByLabelText('Email') as HTMLInputElement;
+    fireEvent.change(email, { target: { value: 'ramesh@gmail.com' } });
+    fireEvent.click(await enabled('Send OTP'));
+    await screen.findByLabelText('Enter the 6-digit code');
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Change email' }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Change email' }));
+    const off = () => (screen.getByRole('button', { name: 'Send OTP' }) as HTMLButtonElement).disabled;
+    expect(off()).toBe(true);
+    // Same inbox written differently (capitals, Gmail dots) is still the same email.
+    fireEvent.change(email, { target: { value: 'Ra.Mesh@gmail.com' } });
+    expect(off()).toBe(true);
+    fireEvent.submit(email.closest('form')!);
+    // Really another email: Send OTP on, code box away; back to the first one: its code box is there again.
+    fireEvent.change(email, { target: { value: 'ramesh2@gmail.com' } });
+    await enabled('Send OTP');
+    expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
+    fireEvent.change(email, { target: { value: 'ramesh@gmail.com' } });
+    expect(off()).toBe(true);
+    fireEvent.blur(email);
+    expect(email.disabled).toBe(true);
+    expect(screen.getByRole('button', { name: /^Resend in/ })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
+    expect(calls.filter((c) => c.url.endsWith('/otp/email/send'))).toHaveLength(1);
   });
 
   it('the code could not be sent: the email opens again by itself', async () => {

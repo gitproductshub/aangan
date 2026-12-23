@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | Owner rule (6 changes) | (1) Login title centred; (2) no Delete account for Super Admin / staff; (3) no new OTP while the email is still the same (Login, Registration, Settings); (4) Terms / Privacy: "Back to dashboard" when logged in; (5) Super Admin menu: Home, Approvals, Members; (6) Manage account is its own page, apart from Settings, for every role. New phase 2.2a: Terms / Privacy editor. CLAUDE.md section 3 | see git log
+
 22/12/2026 | Email lock, Settings (staging) | Web 36a3b3d Live (API unchanged, 478faf9); staging browser test 62 / 62 pass + the Settings lock checked on the live screen (phone 360 + desktop) | PR #88 36a3b3d
 
 22/12/2026 | Owner rule (email lock, Settings) | Settings > Change email: the new email is locked after Send code; only "Edit email" opens it | see git log

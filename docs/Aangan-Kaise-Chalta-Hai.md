@@ -43,6 +43,8 @@ Aangan me password nahi hai. Login sirf do tareeke se: **email par aaya 6 ank ka
    Google" band rehte hain (robot se bachaav).
 3. "Send OTP" dabao. Email par 6 ank ka code aata hai. Ab email ka field band (grey) ho jaata hai, taaki galti se tap karne
    par email badal na jaaye. Email galat likha ho to upar "Change email" dabao: field khulega, theek karo, phir Send OTP.
+   Email badla hi nahi to naya code nahi jaata: pehle wala code hi chalega, aur bahar tap karte hi field phir band. Code aaya
+   hi na ho to "Resend" dabao.
 4. Code daalo: 6 ank poore hote hi apne aap aage badhta hai, aur aapka panel khul jaata hai.
 
 ![Code daalne ki screen](owner-guide/img/02-login-code.jpg)
@@ -68,6 +70,7 @@ Copy. Code email ke subject me bhi hai, isliye phone ki notification me hi dikh 
 **Kaise check karein:**
 - Apna email daalo, tick ka intezaar karo, Send OTP, code daalo: panel khulna chahiye.
 - Send OTP ke baad email par tap karo: kuch nahi badalna chahiye. "Change email" dabao: field khulna chahiye.
+- "Change email" dabakar email waisa hi rehne do: "Send OTP" band rehna chahiye.
 - Galat code daalo: "Wrong code" aur kitni koshish baaki hai, ek line me.
 - Phone par email kholo: code ek hi line me dikhna chahiye.
 
@@ -87,7 +90,7 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 - Ek email = ek account, ek phone = ek account. Gmail ke dot / plus wale roop (ramesh.p+1@gmail.com) ek hi maane jaate hain.
 - Temporary / 10-minute wale email nahi chalte ("Doosra email use karein").
 - "Send code" dabate hi email band ho jaata hai, aur verify hone ke baad bhi band rehta hai. Badalna ho to "Change email"
-  dabao; naya email phir se code se verify hoga.
+  dabao; naya email phir se code se verify hoga. Email wahi rakha to verified hi rahega, naya code nahi.
 - Email verify hote hi turant bataya jaata hai agar email ya phone ka pehle se account hai.
 - **Purana email reserved (19/12/2026):** agar kisi account ne apna email badla, to purana email hamesha usi account ke naam
   rehta hai. Us se naya account nahi banta ("Email used before. Use another."). Sirf wahi account use wapas laga sakta
@@ -100,7 +103,7 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 **Kaise check karein:**
 - Naye email se Broker account banao: dashboard me "Demo: 7 days left" dikhna chahiye.
 - Wahi phone dobara kisi aur email se use karo: "Number has an account" aana chahiye.
-- Settings se apna email badlo, phir purane email se naya account banane ki koshish karo: "Email used before. Use another."
+- Manage account se apna email badlo, phir purane email se naya account banane ki koshish karo: "Email used before. Use another."
 
 ![Purane (badle hue) email se naya account: "Email used before. Use another." aur aage ka button band](owner-guide/img/21-email-reserved.jpg)
 
@@ -133,9 +136,16 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 - Bhasha badlo: poori screen us bhasha me.
 - "Customers" jaise abhi na bane page par jao: "Coming soon".
 
-## 4. Settings
+## 4. Settings aur Manage account
+
+Upar gol profile button me do alag page hain, har role ke liye:
+
+- **Settings** = app kaisi dikhe: theme, text size, bhasha, app install, Terms / Privacy, Log out.
+- **Manage account** = aapka account: naam, city, email, devices, two-step login, data ki copy, account delete.
 
 ![Settings (phone)](owner-guide/img/12-settings.jpg)
+
+**Manage account me:**
 
 - **Profile:** naam aur city badlo, "Save changes" (badlav na ho to button band).
 - **Email badlo ("Change"):** pehle purane email par code, phir naye email par code. Naye
@@ -145,17 +155,23 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 
 ![Email badalna: pehle purane email par code](owner-guide/img/13-change-email.jpg)
 
-- **Theme:** Light / Dark / Auto. **Text size:** Normal / Large. **Language:** English / Hindi / Gujarati.
 - **Your devices:** kaun se phone / computer par logged in ho. "Log out from all devices" = sab jagah turant logout
   (doosre khule device par bhi, bina refresh).
 - **Two-step login:** authenticator app ka code (Super Admin / staff ke liye hamesha chalu).
 - **Your data:** "Request my data" = data ki copy ki request Aangan team ko.
-- **Terms & Conditions, Privacy Policy** ke link. **Log out.**
-- **Delete account:** phone + email + email par aaya code (laal email, chetavani ke saath).
+- **Delete account:** phone + email + email par aaya code (laal email, chetavani ke saath). Super Admin aur staff ko yeh nahi dikhta: unka account aise
+  delete ho hi nahi sakta.
+
+**Settings me:**
+
+- **Theme:** Light / Dark / Auto. **Text size:** Normal / Large. **Language:** English / Hindi / Gujarati.
+- **Terms & Conditions, Privacy Policy** ke link. Login ho to unke neeche "Back to dashboard" aata hai (apne dashboard par),
+  login na ho to "Back to website". **Log out** bhi yahin.
 
 ![Account delete: phone, email aur code](owner-guide/img/14-delete-account.jpg)
 
 **Kaise check karein:**
+- Profile button > Settings, phir Manage account: do alag page khulne chahiye.
 - Naam badlo aur Save: upar naam badalna chahiye.
 - Do device par login karo, ek par "Log out from all devices": doosra turant login screen par.
 - Email badalte waqt Send code ke baad naye email par tap karo: kuch nahi badalna chahiye. "Edit email" se field khulna chahiye.
@@ -163,7 +179,7 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 
 ## 5. Delete aur Lock ke baad kya hota hai
 
-**Delete (Settings se):**
+**Delete (Manage account se):**
 - Abhi: account turant band, sab device se logout, request Super Admin ke paas. Data abhi mitaya nahi jaata (galti
   se hua delete wapas ho sake). Us email / phone se login nahi, naya account bhi nahi.
 - Aage (Part 2 / 10): Super Admin "Delete" karega, 30 din tak wapas ho sakta hai, phir naam / email / phone / data

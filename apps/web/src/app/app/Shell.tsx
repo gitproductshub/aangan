@@ -64,8 +64,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const def = PANELS[member.role];
   const current: SectionId = (def.nav.find((id) => id !== 'home' && pathname.startsWith(sectionPath(id))) ?? 'home') as SectionId;
   const onPlan = pathname === '/app/plan';
-  const title = onPlan ? t.title.plan : t.title[current];
-  const sub = onPlan ? t.sub.plan : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const onAccount = pathname === '/app/account';
+  const title = onPlan ? t.title.plan : onAccount ? t.title.account : t.title[current];
+  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => setGreeting(hourGreeting()), []);
@@ -137,7 +138,7 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 
   const menuLink = (id: SectionId) => (
-    <Link key={id} href={sectionPath(id)} className={styles.menuItem} aria-current={current === id && !onPlan ? 'page' : undefined}>
+    <Link key={id} href={sectionPath(id)} className={styles.menuItem} aria-current={current === id && !onPlan && !onAccount ? 'page' : undefined}>
       <span className={styles.menuIcon}>
         <Icon path={SECTION_ICON[id]} size={19} strokeWidth={1.9} />
       </span>
@@ -171,7 +172,7 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 
   const bottomTab = (id: SectionId) => (
-    <Link key={id} href={sectionPath(id)} className={styles.tab} aria-current={current === id && !onPlan ? 'page' : undefined}>
+    <Link key={id} href={sectionPath(id)} className={styles.tab} aria-current={current === id && !onPlan && !onAccount ? 'page' : undefined}>
       <span className={styles.pill}>
         <Icon path={SECTION_ICON[id]} size={22} strokeWidth={1.9} />
       </span>
@@ -232,11 +233,11 @@ export function Shell({ children }: { children: ReactNode }) {
                   <Icon path={ICON.chevronRight} size={16} className={styles.chev} />
                 </Link>
                 <div className={styles.hr} />
-                <Link href="/app/settings" role="menuitem" className={styles.profileItem}>
+                <Link href="/app/account" role="menuitem" className={styles.profileItem}>
                   <span className={styles.profileIcon}>
                     <Icon path={PERSON} size={18} strokeWidth={1.9} />
                   </span>
-                  <span className={styles.menuLabel}>{t.manage}</span>
+                  <span className={styles.menuLabel}>{t.title.account}</span>
                   <Icon path={ICON.chevronRight} size={16} className={styles.chev} />
                 </Link>
                 <div className={styles.hr} />
@@ -253,7 +254,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
         <main className={SOFT_PAGES.includes(pathname) ? `${styles.main} ${styles.mainSoft}` : styles.main}>
           <div className={styles.mobOnly}>
-            {current === 'home' && !onPlan ? (
+            {current === 'home' && !onPlan && !onAccount ? (
               // Locked phone Home: a glass card with the initials, "Good morning", the name and the role (Panel-UI-LOCKED).
               <div className={styles.hello}>
                 <div className={styles.helloAvatar}>{initials(member.fullName)}</div>

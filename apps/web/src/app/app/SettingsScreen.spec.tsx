@@ -1,11 +1,23 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithPrefs, replace } from '../../test-utils';
+import { AccountScreen } from './AccountScreen';
+import { type Member, MemberProvider } from './member-context';
 import { SettingsScreen } from './SettingsScreen';
 import { ConsentScreen } from './StateScreen';
 
 const profile = { fullName: 'Ramesh Patel', email: 'ramesh@example.com', city: 'Junagadh', phoneMasked: '+91 98••••3210', dataRequestOpen: false };
 const devices = [{ id: 'd1', kind: 'PHONE', label: 'Chrome on Android', lastSeenAt: new Date().toISOString(), current: true }];
+
+/** Manage account as the panel shows it, for a role. */
+function renderAccount(role: Member['role'] = 'BROKER') {
+  const member: Member = { id: 'm1', fullName: 'Ramesh Patel', email: 'ramesh@example.com', role, status: 'ACTIVE', sessionKind: 'remembered', demo: null };
+  return renderWithPrefs(
+    <MemberProvider value={member}>
+      <AccountScreen />
+    </MemberProvider>,
+  );
+}
 
 function serve(extra: Record<string, () => Response> = {}) {
   const calls: { url: string; body?: unknown }[] = [];
@@ -21,7 +33,7 @@ function serve(extra: Record<string, () => Response> = {}) {
   return calls;
 }
 
-describe('Settings (Phase 1.9)', () => {
+describe('Settings and Manage account (Phase 1.9; apart since 23/12/2026)', () => {
   beforeEach(() => {
     window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
     replace.mockClear();
@@ -31,20 +43,18 @@ describe('Settings (Phase 1.9)', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows the profile (phone hidden in the middle), devices and legal links', async () => {
+  it('shows the profile (phone hidden in the middle), devices', async () => {
     serve();
-    renderWithPrefs(<SettingsScreen />);
+    renderAccount();
     expect(await screen.findByDisplayValue('Ramesh Patel')).toBeTruthy();
     expect(screen.getByText('+91 98••••3210')).toBeTruthy();
     expect(screen.getByText('Chrome on Android')).toBeTruthy();
     expect(screen.getByText('This device')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Terms & Conditions' }).getAttribute('href')).toBe('/terms');
-    expect(screen.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href')).toBe('/privacy');
   });
 
   it('Save stays off until something changed and is right; saves name and city', async () => {
     const calls = serve();
-    renderWithPrefs(<SettingsScreen />);
+    renderAccount();
     const save = await screen.findByRole('button', { name: 'Save changes' });
     expect((save as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'R' } });
@@ -58,7 +68,11 @@ describe('Settings (Phase 1.9)', () => {
   it('theme has Light / Dark / Auto and text size 3 steps; Auto is saved', async () => {
     serve();
     renderWithPrefs(<SettingsScreen />);
-    await screen.findByRole('button', { name: 'Save changes' });
+    expect(screen.getByRole('link', { name: 'Terms & Conditions' }).getAttribute('href')).toBe('/terms');
+    expect(screen.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href')).toBe('/privacy');
+    // The account itself is not here (owner, 23/12/2026).
+    expect(screen.queryByLabelText('Full name')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete account' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Auto' }));
     expect(document.documentElement.dataset.theme).toBe('auto');
     fireEvent.click(screen.getByRole('button', { name: 'Large' }));
@@ -67,7 +81,7 @@ describe('Settings (Phase 1.9)', () => {
 
   it('log out from all devices calls the server and goes to login', async () => {
     const calls = serve();
-    renderWithPrefs(<SettingsScreen />);
+    renderAccount();
     fireEvent.click(await screen.findByRole('button', { name: 'Log out from all devices' }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login'));
     expect(calls.some((c) => c.url.endsWith('/account/logout-all'))).toBe(true);
@@ -75,7 +89,7 @@ describe('Settings (Phase 1.9)', () => {
 
   it('data request: one tap, then the button is off with a note', async () => {
     const calls = serve();
-    renderWithPrefs(<SettingsScreen />);
+    renderAccount();
     fireEvent.click(await screen.findByRole('button', { name: 'Request my data' }));
     await waitFor(() => expect(screen.getByText('Your request is with the Aangan team.')).toBeTruthy());
     expect(calls.some((c) => c.url.endsWith('/account/data-request'))).toBe(true);
@@ -84,7 +98,7 @@ describe('Settings (Phase 1.9)', () => {
 
   it('delete account: the dialog needs phone + email + the sent code before the red button works', async () => {
     serve({ '/otp/email/send': () => new Response(JSON.stringify({ resendAfterSeconds: 30, expiresInSeconds: 300 })) });
-    renderWithPrefs(<SettingsScreen />);
+    renderAccount();
     fireEvent.click((await screen.findAllByRole('button', { name: 'Delete account' }))[0] as HTMLElement);
     const dialog = await screen.findByRole('dialog', { name: 'Delete account' });
     const del = screen.getByRole('button', { name: 'Delete my account' }) as HTMLButtonElement;
@@ -97,6 +111,16 @@ describe('Settings (Phase 1.9)', () => {
     expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
   });
 
+  it('Super Admin and staff do not see Delete account; the other roles do', async () => {
+    serve();
+    for (const role of ['SUPER_ADMIN', 'STAFF', 'CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'] as const) {
+      renderAccount(role);
+      await screen.findByRole('button', { name: 'Request my data' });
+      expect(screen.queryAllByRole('button', { name: 'Delete account' })).toHaveLength(['SUPER_ADMIN', 'STAFF'].includes(role) ? 0 : 1);
+      cleanup();
+    }
+  });
+
   it('change email: code to the current email, then the new email + its code; closing half-way asks first', async () => {
     const json = (body: unknown) => () => new Response(JSON.stringify(body));
     const calls = serve({
@@ -105,7 +129,7 @@ describe('Settings (Phase 1.9)', () => {
       '/account/email/send-new': json({ resendAfterSeconds: 30, expiresInSeconds: 300 }),
       '/account/email/confirm': json({ email: 'new@example.com' }),
     });
-    renderWithPrefs(<SettingsScreen />);
+    renderAccount();
     fireEvent.click(await screen.findByRole('button', { name: 'Change email' }));
     const dialog = await screen.findByRole('dialog', { name: 'Change email' });
     expect(dialog.textContent).toContain('ramesh@example.com');
@@ -138,8 +162,13 @@ describe('Settings (Phase 1.9)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit email' }));
     expect(field.disabled).toBe(false);
     expect(field.value).toBe('neww@example.com');
-    expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
+    // Not changed: no second code from here; leaving the field locks it again (owner, 23/12/2026).
+    expect((screen.getByRole('button', { name: 'Send code' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.blur(field);
+    expect(field.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit email' }));
     fireEvent.change(field, { target: { value: 'new@example.com' } });
+    expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
     // No wait: the 30 seconds were for the other address.
     fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
     fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '654321' } });
@@ -155,7 +184,7 @@ describe('Settings (Phase 1.9)', () => {
       '/account/email/verify-old': json({ oldProof: 'p1' }),
       '/account/email/send-new': json({ refused: true, statusCode: 400, code: 'EMAIL_CHANGE_RESTART' }),
     });
-    renderWithPrefs(<SettingsScreen />);
+    renderAccount();
     fireEvent.click(await screen.findByRole('button', { name: 'Change email' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Send code' }));
     fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });

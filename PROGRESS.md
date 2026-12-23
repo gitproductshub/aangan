@@ -1,6 +1,6 @@
 # PROGRESS
 
-Overall: 6.4% done (22/12/2026)
+Overall: 6.4% done (23/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
@@ -46,6 +46,7 @@ Owner ne 17/12/2026 tak ka saara kaam (1.1-1.10b) khud haath se test karke OK ki
 2.1 (22/12/2026): Super Admin > Members (list, search naam / email / poora phone, role + status filter, 20-20 ke page), member ka page (contact, demo, login, history), Suspend / Block / Open again (wajah + authenticator code), Approvals (laal nishaan + kaaran; demo ke saath ya bina demo manjoor, namanjoor). Member ki khuli screen turant badalti hai. Tests pass (API 207, web 133, E2E phone + desktop); PR #76 + #77 merge, staging API 4c59a34 + web 70bd0c2 Live, browser test 62 / 62 pass (login ke andar wale kaam robot staging par nahi kar sakta, woh E2E me test hue). Offline page internet aate hi ab khud wapas khulta hai (staging test me mila, theek kiya). Owner test baaki. Testing PDF: `testing/Testing-Guide-2026-12-22-phase-2.1-members-approvals.pdf`.
 2.1 naya design (22/12/2026, owner ke 4 photo, V5-33): Staging b802cdc Live, 62 / 62 pass. Testing PDF `testing/Testing-Guide-2026-12-22-phase-2.1-members-design.pdf`. Members me 4 card, naarangi patti, computer par table (Review / View, 3-dot menu), phone par har member ka card, beech me review card, phone par "Full details" line; page number + ek page par 10 / 20 / 50 / 100 (V5-35) Members aur Approvals me, ginti yaad rehti hai; aage ke har screen ke UI ka niyam (V5-34). Tests pass, owner test baaki.
 2.1 Approvals ka naya design (22/12/2026, owner ke 4 photo): `design-reference/superadmin-approvals/`, web + phone, "Approve selected"; Members ke 4 card tap hote hain, phone par sab member ek hi card me, computer par 3-dot ki jagah gol teer; naam ke neeche email hamesha ek line. Staging 478faf9 Live, 62 / 62 pass. Testing PDF `testing/Testing-Guide-2026-12-22-phase-2.1-approvals-design.pdf` (2.1 ka poora test isi se). Tests pass, owner test baaki.
+6 badlav (23/12/2026, owner): Login ka title beech me; Super Admin / staff ko Delete account nahi; email sach me badle tabhi naya OTP; Terms / Privacy se "Back to dashboard"; menu Home > Approvals > Members; Manage account alag page (/app/account). Tests pass, owner test baaki.
 Email lock (22/12/2026, owner rule): Login, Registration aur Settings > Change email ("Edit email") me code bhejne ke baad email band, "Change email" se khule. Tests pass (web 150, E2E 120). Staging 36a3b3d Live, 62 / 62 pass; owner test baaki.
 Tareekh ka naya format (22/12/2026, owner rule): har jagah 17/12/2026, teeno bhasha; code me ek hi jagah se (`lib/date.ts`), test ke saath. Staging aa7094a Live, 62 / 62 pass; owner test baaki.
 Naya dev PDF (points 25-35) docs/ me aa gaya.
@@ -62,6 +63,7 @@ Har list me page number + records per page (V5-35, CLAUDE.md section 3); har nay
 Part 2 ke phase (line number neeche ki Part 2 list ke):
 - 2.1 Members list + member page + suspend / block / open again + approval queue + naya design + records per page: line 4, 5, 7, 15 (queue), 16, 25 (bana)
 - 2.2 Member tools: bulk actions, force logout / session reset, duplicate merge, reserved email free, lock ke baad purana email wapas, 2FA backup codes + 2FA reset: line 8 (member hissa), 9, 23, 24
+- 2.2a Terms / Privacy edit (owner haan 23/12/2026): 3 bhasha, publish se pehle preview, purane version ka record, dobara sahmati: line 26
 - 2.3 Demo control: line 10-14, 15 (ON / OFF switch)
 - 2.4 Security settings, audit log page, doosra Super Admin: line 21, 22
 - 2.5 Staff roles / permissions + phone badalne ki approval: line 19, 20
@@ -132,7 +134,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 2: Super Admin (basic) - 0 / 25
+## Part 2: Super Admin (basic) - 0 / 26
 (Owner 19/12/2026: reserved purana email free karne ka button bhi yahan, line 23. Owner 18/12/2026: member ke phone badalne ki request ki approval screen yahan: 90 din me ek baar, purana number demo ke liye "use ho chuka", record + paid ka nishaan. PDF me nahi tha, owner ne jodha.)
 
 - [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard)
@@ -160,6 +162,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 23. Reserved purana email free karna (members screen): sirf Super Admin, wajah + 2FA + change log; free hone ke baad bhi doosra free demo nahi (owner rule 19/12/2026; reserve karna 19/12/2026 bana)
 - [ ] 24. 2FA wapas paana: backup codes (8-10 ek-baar-wale code, 2FA lagate waqt) + Super Admin kisi member ka 2FA reset (wajah + 2FA + audit log) (owner haan 21/12/2026)
 - [ ] 25. Page number + ek page par 10 / 20 / 50 / 100 record, yaad rahe, server bhi jaanche (V5-35) (2.1: Members + Approvals me bana, owner test baaki; baaki panel apne Part me)
+- [ ] 26. Terms / Privacy Super Admin khud badle: 3 bhasha, preview, purane version ka record, members se dobara sahmati (owner haan 23/12/2026; phase 2.2a)
 
 ---
 

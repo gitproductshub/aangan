@@ -83,6 +83,11 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] 6 digits only, valid 5 minutes, at least 30 seconds between two sends to one address.
 - [ ] After "Send code" the address field is locked; only a "Change email" / "Change number" link opens it again (the typed
   text stays). A code works only for the address it was sent to. Code not sent = the field opens by itself.
+- [ ] "Change email" without a real change never sends another code: Send stays off while the address is the same (compare it
+  normalised), the first code stays good; only "Resend" sends again.
+- [ ] Settings (how the app looks) and Manage account (profile, email, devices, 2FA, data, delete) are two pages. The owner /
+  admin account never shows Delete account, and the server refuses it.
+- [ ] Public pages opened from inside the app (Terms, Privacy) lead a logged-in user back to the dashboard, not the website.
 - [ ] Per address per hour: email about 10, SMS about 5. Count only codes never typed in correctly.
 - [ ] 5 wrong tries = 15 minutes locked. All limits are checked on the server.
 - [ ] Code email: one email template per purpose with its own colour (login, sign-up, delete account in red with a

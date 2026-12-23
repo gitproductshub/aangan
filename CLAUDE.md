@@ -63,6 +63,9 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   owner (OWNER-STATUS, PROGRESS, CHANGES, guides, Testing PDF, chat). In code only `dateText` / `timeText` from
   `apps/web/src/lib/date.ts` (test `lib/date.spec.ts` enforces it). "Today" / "Yesterday", "2 days" and 09:42 stay. Only
   file names keep YYYY-MM-DD (no "/" allowed there). This wins over dates in the locked photos and files.
+- Settings and Manage account are two pages (owner rule 23/12/2026), the same for every role: `/app/settings` = theme, text
+  size, language, install, Terms / Privacy, Log out. `/app/account` = profile, email change, devices, two-step login, data
+  request, Delete account (never for Super Admin and staff; the server refuses it too). New options go to the right one.
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or
   `data-field`, so on focus (tap, click, Tab) the whole rounded outer border turns --brand, never an inner square;
   the style lives only in design tokens + global.css (test `design/field-focus.spec.ts` enforces it). Autofill keeps the
@@ -92,6 +95,9 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
     "Change email" link at the right of its label opens it again (old code box goes, the text stays to correct it).
     Registration: also locked once the email is verified. Code not sent = the field opens by itself. Settings > Change
     email (new email step) works the same; there the link is called "Edit email".
+    No wasted OTP (owner rule 23/12/2026): as long as the field still says the same email (also other capitals / Gmail dots)
+    Send stays off and the code already sent stays good; leaving the field unchanged locks it again. Only "Resend" sends
+    another code to the same email.
   - Back / Cancel in the middle of a login step (two-step check) asks first ("Stop logging in?", No = stay) with
     `ConfirmDialog`; never lose a half-done login to one wrong tap.
 
