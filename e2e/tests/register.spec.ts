@@ -199,7 +199,7 @@ test('every registration red-box message fits on one line at 360px and desktop (
     const box2 = page.getByRole('alert').filter({ hasText: m.register.detNeed });
     await expect(box2).toHaveText(m.register.detNeed);
     const keys = ['detNeed', 'emailTaken', 'emailReserved', 'phoneTaken', 'notVerified', 'policyChanged'] as const;
-    const texts = [...keys.map((k) => m.register[k]), ...(['wrong', 'expired', 'tooSoon', 'disposable', 'unavailable'] as const).map((k) => m.otp[k])].map(
+    const texts = [m.invite.gone, ...keys.map((k) => m.register[k]), ...(['wrong', 'expired', 'tooSoon', 'disposable', 'unavailable'] as const).map((k) => m.otp[k])].map(
       (t) => t.replace('{n}', '4').replace('{s}', '59').replace('{m}', '15'),
     );
     const tooWide = [...step1, ...(await tooWideIn(box2, texts))];

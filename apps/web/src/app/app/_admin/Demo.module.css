@@ -1,0 +1,174 @@
+/* Super Admin > Settings > Demo (Phase 2.3). Phone: one column. Computer: the rules in two columns, the invites as cards side
+   by side. Only locked tokens. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+  min-width: 0;
+  max-width: 1480px;
+}
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.converted {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.listTitle {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.third {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-10);
+}
+.ends {
+  margin-top: var(--space-4);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+/* Until when the demo runs then; red when that would be in the past. */
+.until,
+.tooShort {
+  margin: var(--space-10) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  font-weight: var(--weight-bold);
+}
+.tooShort {
+  color: var(--errorInk);
+}
+.roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+/* ---------- Rules ---------- */
+.columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+  min-width: 0;
+}
+.note {
+  margin: var(--space-10) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.dayRows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dayRow {
+  padding: var(--space-10) 0;
+}
+.dayRow + .dayRow {
+  border-top: 1px solid var(--line);
+}
+.dayLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+.dayRow > :nth-child(2) {
+  margin-top: var(--space-10);
+}
+.select {
+  max-width: 60%;
+}
+.save {
+  margin-top: var(--space-14);
+}
+.counts {
+  margin: 0;
+}
+/* ---------- Invites ---------- */
+.invites {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-12);
+}
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+  padding: var(--space-16);
+  border-radius: var(--radius-20);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.inviteHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.code {
+  margin: 0;
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+}
+.gives {
+  margin: 0;
+  font-size: var(--text-15);
+  line-height: 1.4;
+  font-weight: var(--weight-bold);
+}
+.inviteSub {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.inviteButtons {
+  display: flex;
+  gap: var(--space-8);
+  margin-top: auto;
+}
+.inviteButtons > :first-child {
+  flex: 1;
+}
+.new {
+  align-self: stretch;
+}
+@media (min-width: 900px) {
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    max-width: 1160px;
+  }
+  .invites {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+  .tabs {
+    max-width: 520px;
+  }
+  .new {
+    align-self: flex-start;
+    min-width: 260px;
+  }
+}

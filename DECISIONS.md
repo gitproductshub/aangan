@@ -1150,7 +1150,25 @@ Scheduled tasks made (24/12/2026, 01:15 IST): hourly `trig_01QYujQxkwXcFrqafHVsA
 
 ### Subah poochna hai (business questions of this night, with our advice)
 
-(filled in phase by phase below)
+**Phase 2.3 Demo**
+1. "Limited access" in a demo and "read-only" after it (P1 Demo) are in the PDF, but V3-11 already fixes what a demo member sees and
+   V5-22 says the ended demo goes to the plan screen. Built: V3-11 + V5-22, no switch. Advice: keep it so; decide again when the
+   panels exist (Part 5 onwards).
+2. An invite works also while Demo is OFF or starts "after my approval" (he made the code himself for these people). Advice: keep.
+3. Somebody who had a demo before and comes with an invite still waits in Approvals (one person = one demo, V5-21). Advice: keep.
+
+### Phase 2.3 Demo: technical choices (24/12/2026)
+
+- Rules live in `system_settings` under the key that existed; an old stored value still reads. Defaults = today's behaviour.
+- Days: member (`users.demo_days_own`) > role > all roles. "Own days" are set by Super Admin's change or by an invite.
+- "Apply to running demos" counts from each member's first demo day; never ends anyone at once (those keep their end), skips own
+  days. The screen sends the number it showed; another number on the server = refused, look again.
+- "Give again" only for an ended demo; a waiting member goes through Approvals. At most 365 days ahead. Ending or activating is
+  written to the member's history (audit) with the reason.
+- Paid conversion: there are no payments yet, so the real number "became Active after a demo" is shown; paid comes with Part 11.
+- Reminders before the end of a demo are notifications: Part 10.
+- Entry: a Super-Admin-only card "Aangan control" in Settings; the menu and the screens he OK'd stay as they are.
+- Invite codes: 10 letters and digits without look-alikes, the public check is rate-limited like the other public routes and says only role + days.
 
 ## Suggestions (not approved, do not build)
 

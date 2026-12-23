@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -260,6 +260,44 @@ test('Super Admin: Terms / Privacy screens open: section, preview, old version; 
   await page.getByRole('link', { name: 'Terms & Privacy' }).click();
   await page.getByRole('link', { name: /^Version 2 ·/ }).click();
   await expect(page.getByRole('heading', { name: '2. Money' })).toBeVisible();
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 2.3: demo control. A wrong invite code is refused in plain words; the Super Admin routes need a login; the screens
+// open with answers given here (a robot cannot log in, and the live members are never touched).
+test('Demo: invite code page, admin routes 401, the three tabs open; no console error', async ({ page, request, baseURL }) => {
+  const w = watch(page, baseURL ?? '');
+  const id = '00000000-0000-4000-8000-000000000000';
+  for (const path of ['demo', 'demo/members', 'demo/apply', 'demo/invites']) expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
+  for (const path of ['demo/setting', 'demo/apply', 'demo/invites', `demo/invites/${id}/end`, `members/${id}/demo`]) {
+    expect((await request.post(`${baseURL}/api/v1/admin/${path}`, { data: {} })).status(), path).toBe(401);
+  }
+  await page.goto('/invite');
+  await page.getByLabel('Invite code').fill('aaaaa bbbbb');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('This code does not work.')).toBeVisible();
+
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: '1', email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/admin/demo', {
+    setting: { enabled: true, start: 'REGISTRATION', platformDays: 7, days: { BROKER: 7, BUILDER: 10, DEVELOPER: 10, VENDOR: 7 } },
+    summary: { running: 0, ending: 0, ended: 0, waiting: 0, hadDemo: 0, becameActive: 0 },
+  });
+  await give('/admin/demo/members?*', { items: [], total: 0, page: 1, pageSize: 20 });
+  await give('/admin/demo/invites?*', { items: [], total: 0, page: 1, pageSize: 20 });
+  await page.goto('/app/settings');
+  await page.getByRole('link', { name: 'Demo (free trial)' }).click();
+  await expect(page.getByText('Members with a running demo come here.')).toBeVisible();
+  await page.getByRole('button', { name: 'Rules' }).click();
+  await expect(page.getByRole('radio', { name: /At the registration/ })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Save rules' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Invites' }).click();
+  await expect(page.getByText('No invite yet')).toBeVisible();
+  await page.getByRole('button', { name: 'New invite' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Make invite' })).toBeEnabled();
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

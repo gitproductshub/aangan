@@ -3,6 +3,10 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | 2.3 Demo control | Super Admin > Settings > Demo: who has a demo (running, ends in 3 days, ended, waiting), one member's own days (more, fewer, end, give again, Active), rules for new members (ON / OFF, start at registration or approval, days for all roles and per role), "Apply to running demos" with the numbers first, invite links / codes with a public page /invite. Starts exactly as before (ON, at registration, 7 / 10 / 10 / 7 days). Only new columns / table in the database | see git log
+
+24/12/2026 | Owner rule (one night) | "Haan" for Phase 2.3 to 2.6 and the Search of 2.7 in one go, with 10 rules (DECISIONS.md "Raat ki chhoot 24/12/2026") | see git log
+
 23/12/2026 | Owner rule (list: built / left) | New PDF docs/Aangan-Kya-Bana-Kya-Baaki.pdf: every panel, what is built, what is left, in which order; updated after every phase. Count of Part 1 corrected: 36 lines, not 35 (28 done), so Part 1 = 78% and overall = 8.6% (was 8.8%; nothing was undone) | see git log
 
 23/12/2026 | Idle logout fix (staging) | API + web cac8a9c Live; staging browser test 74 / 74 pass (phone 360 + desktop). The logged-in part is tested in the E2E, not on staging (a robot cannot pass the real captcha) | PR #111 cac8a9c

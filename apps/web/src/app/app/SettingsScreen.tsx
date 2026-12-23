@@ -118,6 +118,20 @@ export function SettingsScreen() {
           </div>
         </section>
 
+        {isAdmin ? (
+          <section className={styles.card} aria-label={messages.control.title}>
+            <p className={styles.heading}>{messages.control.title}</p>
+            <div className={styles.rows}>
+              {([["/app/settings/demo", messages.control.demo]] as const).map(([href, label]) => (
+                <Link key={href} href={href} className={`${styles.row} ${styles.link}`}>
+                  {label}
+                  <Icon path={CHEVRON} size={16} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         <section className={styles.card}>
           <button
             type="button"

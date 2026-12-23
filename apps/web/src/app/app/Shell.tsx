@@ -24,7 +24,7 @@ const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0
 const MENU_LINES = 'M4 6h16M4 12h16M4 18h16';
 const PLUS = 'M12 5v14M5 12h14';
 /** Pages with white cards on a quiet grey page (locked photos of 22 Dec). */
-const SOFT_PAGES = ['/app/members', '/app/approvals'];
+const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/settings/demo'];
 
 function Logo({ size = 20 }: { size?: number }) {
   return (
@@ -64,9 +64,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const current: SectionId = (def.nav.find((id) => id !== 'home' && pathname.startsWith(sectionPath(id))) ?? 'home') as SectionId;
   const onPlan = pathname === '/app/plan';
   const onAccount = pathname === '/app/account';
-  const onPolicy = pathname.startsWith('/app/settings/policy');
-  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onPolicy ? messages.policyEdit.title : t.title[current];
-  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onPolicy ? messages.policyEdit.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  // Super Admin's own pages under Settings.
+  const adminPage = pathname.startsWith('/app/settings/policy') ? messages.policyEdit : pathname.startsWith('/app/settings/demo') ? messages.demo : null;
+  const title = onPlan ? t.title.plan : onAccount ? t.title.account : adminPage ? adminPage.title : t.title[current];
+  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => setGreeting(hourGreeting()), []);

@@ -1,11 +1,11 @@
 # PROGRESS
 
-Overall: 8.6% done (23/12/2026)
+Overall: 8.6% done (24/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
-| 2 | Super Admin (basic) | 8% | 30% | `[###-------]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; agla 2.3 |
+| 2 | Super Admin (basic) | 8% | 30% | `[###-------]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; 2.3 bana 24/12/2026, owner ka test baaki |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
@@ -154,12 +154,12 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 7. Member ko active / suspend / block (P1 Members) (2.1: bana, owner OK 23/12/2026)
 - [ ] 8. Bulk actions: kai members ya listing ek saath approve / reject / block (P1 Members) (2.1: Approvals me "Approve selected" bana; 2.2: Members me kai ek saath Reject / Suspend / Block bana 23/12/2026, owner OK 23/12/2026; listing Part 3)
 - [ ] 9. Force logout, session reset, saare device logout; duplicate account merge; listing ka owner badalna (P1 Members, V5-23) (2.2: logout, sab device logout, duplicate merge bana 23/12/2026, owner OK 23/12/2026; listing ka owner Part 3)
-- [ ] 10. Demo Mode ON / OFF poore platform ke liye; default din 3/7/10/15/30/custom (P1 Demo)
-- [ ] 11. Role-wise demo din; ek member ke liye alag din (do, badhao, kam karo, band karo, Active karo); priority member > role > global (P1 Demo)
-- [ ] 12. Demo kab shuru (registration / approval), full ya limited access; khatam par lock ya read-only; default badle to sirf naye par, Bulk apply preview + confirm (P1 Demo)
-- [ ] 13. Demo Invite Link / Code: role, din, kitni baar, expiry (P1 Demo)
-- [ ] 14. Demo Manager: chalu, 3 din me khatam, expired, pending; demo se paid conversion (P1 Demo)
-- [ ] 15. Demo OFF ho to naya member Pending + approval queue (P1 Demo) (2.1: approval queue bani; ON / OFF switch 2.3 me)
+- [ ] 10. Demo Mode ON / OFF poore platform ke liye; default din 3/7/10/15/30/custom (P1 Demo) (2.3: bana 24/12/2026, owner ka test baaki)
+- [ ] 11. Role-wise demo din; ek member ke liye alag din (do, badhao, kam karo, band karo, Active karo); priority member > role > global (P1 Demo) (2.3: bana 24/12/2026, owner ka test baaki)
+- [ ] 12. Demo kab shuru (registration / approval), full ya limited access; khatam par lock ya read-only; default badle to sirf naye par, Bulk apply preview + confirm (P1 Demo) (2.3: kab shuru, sirf naye par, Bulk apply: bana 24/12/2026, owner ka test baaki; khatam par plan screen, V5-22; "limited access" aur "read-only" ka sawaal owner se)
+- [ ] 13. Demo Invite Link / Code: role, din, kitni baar, expiry (P1 Demo) (2.3: bana 24/12/2026, owner ka test baaki)
+- [ ] 14. Demo Manager: chalu, 3 din me khatam, expired, pending; demo se paid conversion (P1 Demo) (2.3: bana 24/12/2026, owner ka test baaki; asli paid ginti Part 11 ke saath, abhi "demo ke baad Active")
+- [ ] 15. Demo OFF ho to naya member Pending + approval queue (P1 Demo) (2.1: approval queue bani; ON / OFF switch 2.3 me) (2.3: ON / OFF switch bana 24/12/2026, owner ka test baaki)
 - [x] 16. Shak wala account (ek demo niyam): approval list me laal nishaan + kaaran, faisla Super Admin ka (V5-21) (2.1: bana, owner OK 23/12/2026)
 - [ ] 17. Listing approval queue (manjoor / namanjoor); naye member ki listing approval ke baad live (P1 Listing)
 - [ ] 18. Master data: category, shehar, vistar, vendor category add / hataana bina code badle (Junagadh pehla shehar) (P1 Master data, V3-1)

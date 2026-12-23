@@ -24,6 +24,7 @@ export function ReasonDialog<T>({
   danger = false,
   noReason = false,
   askDays = false,
+  blocked = false,
   children,
   send,
   onClose,
@@ -35,6 +36,8 @@ export function ReasonDialog<T>({
   danger?: boolean;
   noReason?: boolean;
   askDays?: boolean;
+  /** The choice in `children` is not complete yet. */
+  blocked?: boolean;
   /** A choice that belongs to this question; the caller keeps its value. */
   children?: ReactNode;
   /** `days`: only with `askDays`; undefined = until Super Admin opens it. */
@@ -52,7 +55,7 @@ export function ReasonDialog<T>({
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const ready = (noReason || isReason(reason)) && (!askDays || days !== undefined) && !busy;
+  const ready = (noReason || isReason(reason)) && (!askDays || days !== undefined) && !blocked && !busy;
 
   const go = async () => {
     setBusy(true);

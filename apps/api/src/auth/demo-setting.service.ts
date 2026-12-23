@@ -77,6 +77,6 @@ export class DemoSettingService {
   }
 }
 
-export function isDemoRole(role: AccountRole): role is DemoRole {
+function isDemoRole(role: AccountRole): role is DemoRole {
   return (DEMO_ROLES as readonly string[]).includes(role);
 }
