@@ -235,6 +235,8 @@ test('Super Admin: Terms / Privacy screens open: section, preview, old version; 
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   await give('/auth/session', { member: { id: '1', email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 } });
   await give('/account/consent', { current: true, policyVersion: '1' });
+  // The live line needs a real login (401 is its right answer to this pretended one); 204 = no line.
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/admin/policy', { live, draft });
   await give('/admin/policy/versions?*', { items: [{ id: 'v-2', number: 2, publishedOn: '2026-12-12', publishedAt: '2026-12-12T06:30:00Z', publishedBy: null }], total: 1, page: 1, pageSize: 20 });
   await give('/admin/policy/versions/v-2', live);
