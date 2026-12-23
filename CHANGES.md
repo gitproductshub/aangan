@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | Owner rule (list: built / left) | New PDF docs/Aangan-Kya-Bana-Kya-Baaki.pdf: every panel, what is built, what is left, in which order; updated after every phase. Count of Part 1 corrected: 36 lines, not 35 (28 done), so Part 1 = 78% and overall = 8.6% (was 8.8%; nothing was undone) | see git log
+
 23/12/2026 | Idle logout fix (staging) | API + web cac8a9c Live; staging browser test 74 / 74 pass (phone 360 + desktop). The logged-in part is tested in the E2E, not on staging (a robot cannot pass the real captcha) | PR #111 cac8a9c
 
 23/12/2026 | Fix: idle logout of Super Admin / staff (owner yes) | An open panel's own checks and list refreshes no longer count as use, so 30 minutes without a person = logged out, also when the live line is down or new members come in; reading / typing now does count as use. No screen changed. API, unit and E2E tests | see git log

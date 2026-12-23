@@ -1,10 +1,10 @@
 # PROGRESS
 
-Overall: 8.8% done (23/12/2026)
+Overall: 8.6% done (23/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
-| 1 | Base: login, roles, design system | 8% | 80% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
+| 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 30% | `[###-------]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; agla 2.3 |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
@@ -94,7 +94,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 1: Base (login, roles, design system) - 28 / 35
+## Part 1: Base (login, roles, design system) - 28 / 36
 
 **Dhaancha**
 - [x] 1. Repo setup: frontend (Next.js PWA) + backend (NestJS) + database (PostgreSQL + Prisma), Docker file pehle din se (V3-12) (1.1 + 1.2: owner OK)

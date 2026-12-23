@@ -1115,6 +1115,12 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   automatic reload after a new version (once per release).
 - Members with Remember me: the same mark; opening or using the app gives the full days again, as before.
 
+## "Kya bana, kya baaki" list for the owner (owner yes, 23/12/2026)
+
+- One PDF, `docs/Aangan-Kya-Bana-Kya-Baaki.pdf`: per panel what is built, what is left and the order, without technical words. PROGRESS.md stays
+  the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
+- The order inside a panel that has not started is not decided yet; the list says so.
+
 ## Suggestions (not approved, do not build)
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code
