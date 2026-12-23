@@ -19,6 +19,7 @@ import { ActionDialog, type MemberAction } from './ActionDialog';
 import styles from './Admin.module.css';
 import { LoadFailed } from './LoadFailed';
 import { flagTexts, holdActions, type MemberDetail, stateLabel, STATE_TONE } from './member-types';
+import { MemberTools } from './MemberTools';
 import { useRefresh } from './useRefresh';
 
 /** Super Admin > Members > one member (P1 Members): contact, demo, login, history, and the account control buttons. */
@@ -118,6 +119,14 @@ export function MemberScreen({ id }: { id: string }) {
             <p className={settings.heading}>{t.account}</p>
             <dl className={styles.facts}>
               {line(t.joinedLabel, dateText(member.createdAt))}
+              {member.mergedInto
+                ? line(
+                    t.mergedInto,
+                    <Link href={`/app/members/${member.mergedInto.id}`} prefetch={false} className={styles.link}>
+                      {member.mergedInto.fullName}
+                    </Link>,
+                  )
+                : null}
               {member.demoDaysLeft !== null && member.demoTotalDays !== null
                 ? line(t.demoLabel, fill(t.demoDays, { n: member.demoDaysLeft, t: member.demoTotalDays }))
                 : member.status === 'DEMO_EXPIRED'
@@ -150,6 +159,7 @@ export function MemberScreen({ id }: { id: string }) {
               </div>
             </section>
           ) : null}
+          <MemberTools member={member} onDone={() => void load()} />
           <section className={settings.card} aria-label={t.history}>
             <p className={settings.heading}>{t.history}</p>
             {member.history.length === 0 ? (

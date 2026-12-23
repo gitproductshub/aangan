@@ -46,6 +46,19 @@ export interface ApprovalsSummary {
 export interface WaitingRow extends MemberListRow {
   demoDays: number | null;
 }
+/** A device the member is logged in on now. */
+export interface MemberDevice {
+  id: string;
+  kind: 'PHONE' | 'COMPUTER';
+  label: string;
+  lastSeenAt: string;
+}
+/** An email the member changed away from, still reserved for this account. */
+export interface OldEmail {
+  changeId: string;
+  email: string;
+  changedAt: string;
+}
 export interface MemberDetail extends MemberRow {
   demoDays: number | null;
   email: string;
@@ -54,7 +67,10 @@ export interface MemberDetail extends MemberRow {
   demoEndsAt: string | null;
   twoFactorOn: boolean;
   devicesLoggedIn: number;
+  devices: MemberDevice[];
   lastSeenAt: string | null;
+  oldEmails: OldEmail[];
+  mergedInto: { id: string; fullName: string } | null;
   history: { action: string; at: string; reason: string | null }[];
 }
 
@@ -124,6 +140,10 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.admin.changed;
     case 'MEMBER_NOT_FOUND':
       return m.admin.notFound;
+    case 'MERGE_NOT_POSSIBLE':
+      return m.admin.mergeNot;
+    case 'MERGE_OTHER_ACTIVE':
+      return m.admin.mergeOther;
     case 'TWO_FACTOR_WRONG':
       return m.twoFactor.wrong;
     case 'TWO_FACTOR_LOCKED':

@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ka pehla hissa). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ke do hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -17,6 +17,7 @@ Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ka pehla hissa). Har
 |---|---|
 | Login, registration, har role ka dashboard, Settings, suraksha, app (Part 1 Base) | ✅ Ban gaya, aapne test kiya |
 | Super Admin: members aur approval | ✅ Ban gaya, aapne test kiya |
+| Super Admin: member tools + backup codes | ✅ Ban gaya, aapka test baaki |
 | Super Admin: demo settings, staff, audit log, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
@@ -57,6 +58,9 @@ Aangan me password nahi hai. Login sirf do tareeke se: **email par aaya 6 ank ka
 - 5 baar galat code = 15 minute ruko.
 - "Remember me" tick = 7 din tak logged in (har use par phir 7 din). Tick nahi = browser band hote hi logout.
 - Super Admin aur staff: 30 minute kuch na karo to apne aap logout, aur hamesha 2-step check (authenticator app ka code).
+- **Backup codes:** authenticator pehli baar lagate hi 10 code dikhte hain, sirf ek baar. Inhe likh kar ya copy karke
+  surakshit jagah rakho, phir "I have saved them". Phone kho jaaye to login par "Use a backup code" dabao aur ek code
+  daalo. Har code sirf ek baar chalta hai. 5 baar galat = 15 minute ruko.
 - Account na ho to: "Pehle account banao" aur seedha registration (email pehle se verified).
 - Kisi email ka account hai ya nahi, yeh code sahi daalne se pehle kabhi nahi bataya jaata (suraksha).
 - Login ke beech me Back / Cancel dabao to pehle poochta hai "Stop logging in?".
@@ -157,7 +161,12 @@ Upar gol profile button me do alag page hain, har role ke liye:
 
 - **Your devices:** kaun se phone / computer par logged in ho. "Log out from all devices" = sab jagah turant logout
   (doosre khule device par bhi, bina refresh).
-- **Two-step login:** authenticator app ka code (Super Admin / staff ke liye hamesha chalu).
+- **Two-step login:** authenticator app ka code (Super Admin / staff ke liye hamesha chalu). Yahan dikhta hai kitne backup
+  code bache hain.
+  - **New backup codes:** authenticator ka code daalo, 10 naye code milte hain; purane sab band ho jaate hain.
+  - **Change phone:** naya phone liya ho to purane phone ka code (ya ek backup code) daalo, naya QR naye phone ke
+    authenticator me scan karo aur uska code daalo. Purana phone tab tak chalta hai jab tak naya lag na jaaye. Backup codes
+    bhi naye milte hain.
 - **Your data:** "Request my data" = data ki copy ki request Aangan team ko.
 - **Delete account:** phone + email + email par aaya code (laal email, chetavani ke saath). Super Admin aur staff ko yeh nahi dikhta: unka account aise
   delete ho hi nahi sakta.
@@ -174,6 +183,8 @@ Upar gol profile button me do alag page hain, har role ke liye:
 - Profile button > Settings, phir Manage account: do alag page khulne chahiye.
 - Naam badlo aur Save: upar naam badalna chahiye.
 - Do device par login karo, ek par "Log out from all devices": doosra turant login screen par.
+- Two-step login me "New backup codes" dabao, code daalo: 10 code dikhne chahiye. Log out karke ek backup code se login karo:
+  login hona chahiye, aur bache hue code 9 dikhne chahiye. Wahi code dobara nahi chalna chahiye.
 - Email badalte waqt Send code ke baad naye email par tap karo: kuch nahi badalna chahiye. "Edit email" se field khulna chahiye.
 - Email badlo, purane email par alert aana chahiye, naye email se login hona chahiye.
 
@@ -199,7 +210,8 @@ Upar gol profile button me do alag page hain, har role ke liye:
 - Naye phone par login hone par purana phone logout hota hai aur email jaata hai "Aap nahi the? Lock". Lock dabane par
   account turant lock, sab device se logout, Super Admin ke liye laal nishaan.
 - Login karne par "Account band hai" screen. Email / phone usi account se jude rehte hain.
-- Super Admin member se baat karke Members me "Open again" dabata hai (section 10). Aage (Part 2): hacker ne email badla ho to purana email wapas.
+- Super Admin member se baat karke Members me "Open again" dabata hai (section 10). Kisi aur ne email badal diya ho to usi page
+  par "Old emails" me "Give back" se purana email wapas.
 
 **Device ki had:** Broker / Builder / Developer / Vendor / Super Admin / staff: 1 phone + 1 computer. Customer: koi bhi 2
 device.
@@ -290,6 +302,32 @@ Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par cha
 - **Open again** = account wapas bilkul pehle jaisa. Demo tha to demo; jo din beet gaye woh wapas nahi milte.
 - Teeno me wajah likhni padti hai. 5 minute se zyada ho gaye ho to authenticator ka code bhi poochta hai.
 
+**Logged in on (member kahan login hai):**
+- Member ke har phone / computer ka naam aur aakhri istemal. "Log out" = sirf woh device, "Log out all devices" = sab. Member
+  ki khuli screen turant login par chali jaati hai; account band nahi hota, woh phir login kar sakta hai.
+- **Reset two-step login:** member ka phone aur backup codes dono kho gaye ho tab. Wajah likho. Uska purana authenticator aur
+  backup codes band ho jaate hain aur sab jagah logout hota hai. Pehle phone par baat karke pakka karo ki wahi insaan hai.
+
+**Old emails (purane email):**
+- Email badalne par purana email usi member ke liye reserved rehta hai. Yeh card tabhi dikhta hai jab koi purana email ho.
+- **Give back:** purana email wapas login email ban jaata hai, jaise kisi aur ne badal diya ho. Sab jagah logout hota hai.
+- **Free:** email khula ho jaata hai, koi bhi us se naya account bana sakta hai. Demo le chuka email ho to doosra
+  free demo phir bhi nahi milta.
+
+**Duplicate account (ek insaan ke do account):**
+- Jo account rakhna hai uska page kholo, "Find the other account" dabao, doosra account search karke chuno, wajah likho,
+  "Close account". Doosra hamesha ke liye band; yeh wala chalta rehta hai. Yeh wapas nahi hota.
+- Dono account ek hi role ke hone chahiye. Band account ke page par likha aata hai ki kis me mila diya gaya.
+
+**Kai members ek saath:**
+- Members me "Select" dabao, naam ke saamne box tick karo (ya "Select all"), phir "Choose action": Reject, Suspend ya Block.
+  Ek hi wajah sab ke liye. Reject sirf intezaar wale members par lagta hai. Jin par kaam lag nahi sakta woh chhod diye jaate
+  hain, aur ginti batayi jaati hai.
+- Ek saath Approve pehle se Approvals page par hai.
+
+Device logout ke liye wajah nahi chahiye. Baaki sab me wajah likhni padti hai, aur (Reject ko chhod kar) authenticator ka code
+bhi, agar pichhle 5 minute me nahi daala. Sab kuch member ke History me likha jaata hai.
+
 **Naam ke neeche email:** side menu aur phone ke profile menu me aapka email kitna bhi lamba ho, ek hi line me rehta hai.
 
 **Approvals (ruke hue account):**
@@ -317,6 +355,10 @@ Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par cha
 - Phir Full details dabao (computer par gol teer button): poori jaankari dikhni chahiye.
 - Neeche 10 chuno, page badlo aur wapas aao: 10 hi rehna chahiye.
 - Block karo (wajah likho): us member ke phone par turant "Account is closed". Phir Open again: panel wapas.
+- Apne test member se phone par login karo, phir uske page par "Log out all devices": uski screen turant login par jaani chahiye.
+- Test member ka email badlo (uske Manage account se), phir uske page par "Old emails" > "Give back": purane email se login hona
+  chahiye.
+- Members > "Select" > do test member tick > "Choose action" > Suspend: dono "Suspended" hone chahiye. Phir ek ek ko Open again.
 - Jis phone ne demo le liya hai usi par naye email aur naye number se account banao: Approvals me kaaran ke saath aana
   chahiye. Approve karo: us phone par turant dashboard khulega.
 
@@ -325,7 +367,7 @@ kal ke liye "Today" / "Yesterday" aur samay.
 
 ## 11. Aage kya banega
 
-- **Part 2 Super Admin (shuru ka) ka baaki hissa:** kai members ek saath, purana email free karna, 2FA reset,
-  demo settings, delete requests ki list, audit log ki screen.
+- **Part 2 Super Admin (shuru ka) ka baaki hissa:** Terms / Privacy khud badalna, demo settings, suraksha settings,
+  delete requests ki list, audit log ki screen.
 - Phir Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

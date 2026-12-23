@@ -38,7 +38,7 @@ interface Profile {
   city: string | null;
   phoneMasked: string | null;
   dataRequestOpen: boolean;
-  twoFactor?: { enabled: boolean; forced: boolean };
+  twoFactor?: { enabled: boolean; forced: boolean; backupCodesLeft: number };
 }
 interface Device {
   id: string;
@@ -241,6 +241,7 @@ export function AccountScreen() {
           <TwoFactorSettings
             enabled={profile.twoFactor.enabled}
             forced={profile.twoFactor.forced}
+            codesLeft={profile.twoFactor.backupCodesLeft}
             onChanged={() => void load()}
           />
         ) : null}

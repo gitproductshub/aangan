@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Post, Res, UseGuards } fro
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Equals, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { LOCALES, type Locale } from '../common/locale.js';
-import { IsOtpCode } from '../common/validators.js';
+import { IsOtpCode, IsTwoFactorCode } from '../common/validators.js';
 import { PAGE_SIZES, POLICY_VERSION } from '@aangan/validation';
 import { buildCookie, cookieNames } from '../auth/cookies.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -66,8 +66,15 @@ class TwoFactorEnableBody {
   code!: string;
 }
 
-class TwoFactorCodeBody {
+/** Only the 6 digits of the authenticator app. */
+class AuthenticatorCodeBody {
   @IsOtpCode()
+  code!: string;
+}
+
+/** The authenticator app's code, or a 10-digit backup code. */
+class TwoFactorCodeBody {
+  @IsTwoFactorCode()
   code!: string;
 }
 
@@ -131,13 +138,18 @@ class TwoFactorStartResponse {
   pending!: string;
 }
 
+class BackupCodesResponse {
+  /** 10 one-time codes, 10 digits each; shown now and never again. */
+  backupCodes!: string[];
+}
+
 class ProfileResponse implements ProfileView {
   fullName!: string;
   email!: string;
   city!: string | null;
   phoneMasked!: string | null;
   dataRequestOpen!: boolean;
-  twoFactor!: { enabled: boolean; forced: boolean };
+  twoFactor!: { enabled: boolean; forced: boolean; backupCodesLeft: number };
 }
 
 class DeviceResponse implements DeviceView {
@@ -216,12 +228,30 @@ export class AccountController {
     return this.account.twoFactorStart(member);
   }
 
-  @Post('2fa/enable')
-  @Idempotent()
-  @HttpCode(HttpStatus.NO_CONTENT)
+  /** New phone: a code of the old authenticator (or a backup code) gives a new key; then 2fa/enable with its first code. */
+  @Post('2fa/replace')
+  @HttpCode(HttpStatus.OK)
   @RateLimit('login')
-  async twoFactorEnable(@CurrentMember() member: AuthMember, @Body() body: TwoFactorEnableBody): Promise<void> {
-    await this.account.twoFactorEnable(member, body.pending, body.code);
+  @ApiOkResponse({ type: TwoFactorStartResponse })
+  twoFactorReplace(@CurrentMember() member: AuthMember, @Body() body: TwoFactorCodeBody): Promise<TwoFactorStartResponse> {
+    return this.account.twoFactorReplace(member, body.code);
+  }
+
+  @Post('2fa/enable')
+  @HttpCode(HttpStatus.OK)
+  @RateLimit('login')
+  @ApiOkResponse({ type: BackupCodesResponse })
+  twoFactorEnable(@CurrentMember() member: AuthMember, @Body() body: TwoFactorEnableBody): Promise<BackupCodesResponse> {
+    return this.account.twoFactorEnable(member, body.pending, body.code);
+  }
+
+  /** New backup codes; the old ones stop working. */
+  @Post('2fa/backup-codes')
+  @HttpCode(HttpStatus.OK)
+  @RateLimit('login')
+  @ApiOkResponse({ type: BackupCodesResponse })
+  twoFactorBackupCodes(@CurrentMember() member: AuthMember, @Body() body: AuthenticatorCodeBody): Promise<BackupCodesResponse> {
+    return this.account.twoFactorBackupCodes(member, body.code);
   }
 
   @Post('2fa/disable')

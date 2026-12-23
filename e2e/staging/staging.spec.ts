@@ -170,7 +170,7 @@ test('lock page + authenticator routes: public ones answer plainly, member ones 
   expect(await lock.json()).toMatchObject({ refused: true, code: 'LOCK_LINK_INVALID' });
   const done = await request.post(`${baseURL}/api/v1/auth/2fa/complete`, { headers: soft, data: { code: '123456' } });
   expect(await done.json()).toMatchObject({ refused: true, code: 'TWO_FACTOR_EXPIRED' });
-  for (const path of ['start', 'enable', 'disable']) {
+  for (const path of ['start', 'enable', 'disable', 'replace', 'backup-codes']) {
     expect((await request.post(`${baseURL}/api/v1/account/2fa/${path}`, { data: {} })).status()).toBe(401);
   }
   expect(w.errors).toEqual([]);
@@ -186,14 +186,14 @@ test('email change routes are Live and need a login', async ({ request, baseURL 
   }
 });
 
-// Phase 2.1: the Super Admin routes are Live and closed without a login (the logged-in flows need the real authenticator and
+// Phase 2.1 + 2.2: the Super Admin routes are Live and closed without a login (the logged-in flows need the real authenticator and
 // captcha, so they run in the E2E with test keys).
 test('Super Admin members / approvals: 401 without a login, the pages go to login', async ({ page, request, baseURL }) => {
   const id = '00000000-0000-4000-8000-000000000000';
   for (const path of ['members', 'members/summary', `members/${id}`, 'approvals', 'approvals/summary']) {
     expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
   }
-  for (const path of [...['approve', 'reject', 'suspend', 'block', 'restore'].map((a) => `members/${id}/${a}`), 'approvals/approve', '2fa/confirm']) {
+  for (const path of [...['approve', 'reject', 'suspend', 'block', 'restore'].map((a) => `members/${id}/${a}`), 'approvals/approve', '2fa/confirm', 'members/together', ...['logout', '2fa-reset', 'merge', `old-emails/${id}/give-back`, `old-emails/${id}/free`].map((a) => `members/${id}/${a}`)]) {
     expect((await request.post(`${baseURL}/api/v1/admin/${path}`, { data: {} })).status(), path).toBe(401);
   }
   for (const path of ['/app/members', `/app/members/${id}`, '/app/approvals']) {

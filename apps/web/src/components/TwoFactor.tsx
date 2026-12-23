@@ -1,8 +1,10 @@
 'use client';
 
-import { type FormEvent, useId, useRef } from 'react';
-import { cleanOtpInput } from '@aangan/validation';
+import { type FormEvent, useId, useRef, useState } from 'react';
+import { cleanBackupInput, cleanOtpInput, isBackupCode, isOtp } from '@aangan/validation';
+import { Button } from './Button';
 import { usePreferences } from './PreferencesProvider';
+import { useToast } from './Toast';
 import styles from './TwoFactor.module.css';
 
 /** The QR code and the key to type, for the authenticator app (login setup and Settings). */
@@ -21,8 +23,8 @@ export function TwoFactorKey({ secret, qrSvg }: { secret: string; qrSvg: string 
 }
 
 /**
- * The 6-digit authenticator code: digits only, the 6th digit sends by itself (owner rule 16 Dec), the button works too.
- * `busy` = a request is running (one at a time).
+ * The 6-digit authenticator code: digits only, the last digit sends by itself (owner rule 16 Dec), the button works too.
+ * `busy` = a request is running (one at a time). `allowBackup` adds "Use a backup code": the same box takes 10 digits.
  */
 export function TwoFactorCode({
   value,
@@ -30,24 +32,29 @@ export function TwoFactorCode({
   onSubmit,
   busy,
   button,
+  allowBackup = false,
 }: {
   value: string;
   onChange: (next: string) => void;
   onSubmit: (code: string) => void;
   busy: boolean;
   button: string;
+  allowBackup?: boolean;
 }) {
   const { messages } = usePreferences();
+  const t = messages.twoFactor;
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
+  const [backup, setBackup] = useState(false);
+  const full = (code: string) => (backup ? isBackupCode(code) : isOtp(code));
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (value.length === 6 && !busy) onSubmit(value);
+    if (full(value) && !busy) onSubmit(value);
   };
   return (
     <form onSubmit={submit} noValidate>
       <label htmlFor={id} className={styles.label}>
-        {messages.twoFactor.codeLabel}
+        {backup ? t.backupLabel : t.codeLabel}
       </label>
       <div className={styles.codeRow}>
         <input
@@ -55,22 +62,64 @@ export function TwoFactorCode({
           ref={input}
           type="text"
           inputMode="numeric"
-          autoComplete="one-time-code"
+          autoComplete={backup ? 'off' : 'one-time-code'}
           data-field
           autoFocus
-          placeholder="••••••"
-          className={styles.codeInput}
+          placeholder={backup ? '••••••••••' : '••••••'}
+          className={`${styles.codeInput} ${backup ? styles.long : ''}`}
           value={value}
           onChange={(e) => {
-            const next = cleanOtpInput(e.target.value);
+            const next = backup ? cleanBackupInput(e.target.value) : cleanOtpInput(e.target.value);
             onChange(next);
-            if (next.length === 6 && !busy) onSubmit(next);
+            if (full(next) && !busy) onSubmit(next);
           }}
         />
-        <button type="submit" className={`${styles.go} ${value.length === 6 ? styles.goReady : ''}`} disabled={busy || value.length !== 6} aria-busy={busy}>
-          {busy ? messages.twoFactor.verifying : button}
+        <button type="submit" className={`${styles.go} ${full(value) ? styles.goReady : ''}`} disabled={busy || !full(value)} aria-busy={busy}>
+          {busy ? t.verifying : button}
         </button>
       </div>
+      {allowBackup ? (
+        <button
+          type="button"
+          className={styles.swap}
+          disabled={busy}
+          onClick={() => {
+            setBackup(!backup);
+            onChange('');
+            input.current?.focus();
+          }}
+        >
+          {backup ? t.backupNot : t.backupUse}
+        </button>
+      ) : null}
     </form>
+  );
+}
+
+/** The 10 backup codes, shown this one time (owner, 21 Dec 2026): copy them, then "I have saved them". */
+export function BackupCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
+  const t = usePreferences().messages.twoFactor;
+  const toast = useToast();
+  const lines = codes.map((c) => c.replace(/(\d{5})(\d{5})/, '$1 $2'));
+  const copy = () =>
+    navigator.clipboard.writeText(lines.join('\n')).then(
+      () => toast(t.codesCopied),
+      // Not allowed in this browser: the codes can still be selected and written down.
+      () => undefined,
+    );
+  return (
+    <div className={styles.codesBox}>
+      <ul className={`${styles.keyBox} ${styles.codes}`} aria-label={t.codesTitle}>
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <Button variant="outline" size="md" fullWidth onClick={() => void copy()}>
+        {t.codesCopy}
+      </Button>
+      <Button fullWidth onClick={onDone}>
+        {t.codesDone}
+      </Button>
+    </div>
   );
 }

@@ -42,6 +42,8 @@ export interface LoginResult {
   deviceToken: string;
   /** Cookie life in seconds; undefined = ends when the browser / app closes. */
   cookieMaxAge: number | undefined;
+  /** Only when this login set 2FA up: the new backup codes, to show once. */
+  backupCodes?: string[];
 }
 
 /** The login is half done: the member must now pass the authenticator step (sealed ticket goes into a cookie). */
@@ -163,7 +165,7 @@ export class AuthService {
     user: LoginUser,
     method: 'email_otp' | 'google' | 'register',
     input: { rememberMe: boolean; device: DeviceInfo; previousSessionToken: string | undefined; linkGoogle?: string },
-    twoFactorVerified = false,
+    twoFactorVerified: 'app' | 'backup' | false = false,
   ): Promise<LoginResult | TwoFactorPending> {
     if (user.status === 'CLOSED') throw new AuthError('ACCOUNT_CLOSED', HttpStatus.FORBIDDEN);
     // "Login method" = phone only (V5-27): members use the phone; Super Admin and staff can always log in.
@@ -238,7 +240,8 @@ export class AuthService {
       const session = await db.session.create({
         data: {
           userId: user.id,
-          twoFactorVerifiedAt: twoFactorVerified ? now : null,
+          // A backup code opens the login only; a big change still asks for the authenticator (requireFresh).
+          twoFactorVerifiedAt: twoFactorVerified === 'app' ? now : null,
           deviceId: device.id,
           tokenHash: this.sessionHash(sessionToken),
           rememberMe: kind === 'remembered',
@@ -269,6 +272,7 @@ export class AuthService {
             sessionKind: kind,
             deviceKind: device.kind,
             ...(twoFactorVerified ? { twoFactor: true } : {}),
+            ...(twoFactorVerified === 'backup' ? { byBackup: true } : {}),
             ...(out.length > 0 ? { devicesLoggedOut: out.length } : {}),
             ...(input.linkGoogle ? { googleLinked: true } : {}),
           },
@@ -311,15 +315,17 @@ export class AuthService {
     if (!user) throw new AuthError('TWO_FACTOR_EXPIRED', HttpStatus.BAD_REQUEST);
     // A ticket made for "setup" never overwrites an authenticator that exists by now.
     const setupSecret = ticket.step === 'setup' && !user.twoFactorEnabledAt ? ticket.secret : undefined;
-    await this.twoFactor.check(user.id, code, setupSecret);
+    // A backup code has a place only where an authenticator exists; at setup it is simply a wrong code.
+    const backupCodes = setupSecret ? await this.twoFactor.enable(user.id, code, setupSecret, null) : undefined;
+    const by = backupCodes ? 'app' : await this.twoFactor.check(user.id, code, true);
     const result = await this.startSession(
       user,
       ticket.method,
       { rememberMe: ticket.rememberMe, device: ticket.device, previousSessionToken: ticket.previousSessionToken, linkGoogle: ticket.linkGoogle },
-      true,
+      by,
     );
     if (isTwoFactorPending(result)) throw new AuthError('TWO_FACTOR_EXPIRED', HttpStatus.BAD_REQUEST);
-    return result;
+    return { ...result, backupCodes };
   }
 
   /** What the authenticator screen needs: the step, and for "setup" the new key + QR. Null = no valid ticket. */

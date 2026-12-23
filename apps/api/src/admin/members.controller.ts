@@ -16,6 +16,7 @@ import {
   type ApprovedTogether,
   MEMBER_ROLES,
   type MemberDetail,
+  type MemberDevice,
   type MemberHistory,
   type MemberListView,
   type MemberRole,
@@ -24,6 +25,7 @@ import {
   type MembersSummary,
   type MemberState,
   type MemberView,
+  type OldEmail,
   QUEUE_CHECKS,
   type QueueCheck,
   type QueueView,
@@ -73,7 +75,7 @@ class ApproveTogetherBody extends ApproveBody {
   ids!: string[];
 }
 
-class ReasonBody {
+export class ReasonBody {
   @CleanText()
   @IsReason()
   reason!: string;
@@ -148,6 +150,9 @@ class MemberDetailResponse extends MemberResponse implements MemberDetail {
   demoDays!: number | null;
   twoFactorOn!: boolean;
   devicesLoggedIn!: number;
+  devices!: MemberDevice[];
+  oldEmails!: OldEmail[];
+  mergedInto!: { id: string; fullName: string } | null;
   lastSeenAt!: string | null;
   history!: MemberHistory[];
 }

@@ -19,6 +19,9 @@ const NOT_IDEMPOTENT: Record<string, string> = {
   'POST account/logout-all': 'ends every session: a repeat gets 401',
   'POST account/delete': 'closes the account and ends every session: a repeat gets 401',
   'POST account/2fa/start': 'answer holds a new authenticator key (never stored in plain); a repeat only makes a new key',
+  'POST account/2fa/replace': 'answer holds a new authenticator key (never stored in plain); a code works once anyway',
+  'POST account/2fa/enable': 'answer holds the backup codes (never stored in plain); the pending key works once',
+  'POST account/2fa/backup-codes': 'answer holds the backup codes (never stored in plain); a code works once anyway',
   'POST account/email/verify-old': 'answer holds a 10-minute proof (never stored); the code works once anyway',
 };
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];

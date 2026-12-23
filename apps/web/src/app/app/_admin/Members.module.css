@@ -742,6 +742,9 @@
     padding: var(--space-8) var(--space-10);
     vertical-align: middle;
   }
+  .table .on td {
+    background: var(--pickTint);
+  }
   .table tr + tr td {
     border-top: 1px solid var(--line);
   }

@@ -1,0 +1,128 @@
+'use client';
+
+import { type FormEvent, useState } from 'react';
+import { isReason, LIMITS } from '@aangan/validation';
+import { Button } from '../../../components/Button';
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { TextField } from '../../../components/TextField';
+import { TwoFactorCode } from '../../../components/TwoFactor';
+import { api, type ApiResult } from '../../../lib/api';
+import dialog from '../Settings.module.css';
+import styles from './Admin.module.css';
+import { DialogFrame } from './DialogFrame';
+import { adminErrorText } from './member-types';
+
+/**
+ * One change of Super Admin with its reason (or, with `noReason`, only a question). The server asks for the authenticator
+ * code before a big change; then the same dialog shows the code box and goes on.
+ */
+export function ReasonDialog<T>({
+  title,
+  sub,
+  button,
+  danger = false,
+  noReason = false,
+  send,
+  onClose,
+  onDone,
+}: {
+  title: string;
+  sub: string;
+  button: string;
+  danger?: boolean;
+  noReason?: boolean;
+  send: (reason: string) => Promise<ApiResult<T>>;
+  onClose: () => void;
+  onDone: (data: T) => void;
+}) {
+  const { messages } = usePreferences();
+  const t = messages.admin;
+  const [reason, setReason] = useState('');
+  const [touched, setTouched] = useState(false);
+  const [askCode, setAskCode] = useState(false);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const ready = (noReason || isReason(reason)) && !busy;
+
+  const go = async () => {
+    setBusy(true);
+    setError(null);
+    const res = await send(reason);
+    setBusy(false);
+    if (res.ok) return onDone(res.data);
+    if (res.error.code === 'TWO_FACTOR_REQUIRED') {
+      setCode('');
+      return setAskCode(true);
+    }
+    setError(adminErrorText(messages, res));
+  };
+
+  const confirmCode = async (value: string) => {
+    setBusy(true);
+    setError(null);
+    const res = await api('/admin/2fa/confirm', { method: 'POST', body: { code: value } });
+    if (res.ok) {
+      setAskCode(false);
+      return go();
+    }
+    setBusy(false);
+    setCode('');
+    setError(adminErrorText(messages, res));
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (ready) void go();
+  };
+
+  return (
+    <DialogFrame title={title} danger={danger} busy={busy} error={error} onClose={onClose}>
+      <p className={`${dialog.how} ${styles.how}`}>{askCode ? t.codeSub : sub}</p>
+      {askCode ? (
+        <TwoFactorCode
+          value={code}
+          onChange={(v) => {
+            setCode(v);
+            if (v) setError(null);
+          }}
+          onSubmit={(v) => void confirmCode(v)}
+          busy={busy}
+          button={t.confirm}
+        />
+      ) : (
+        <form onSubmit={submit} noValidate className={styles.stack}>
+          {noReason ? null : (
+            <TextField
+              label={t.reason}
+              placeholder={t.reasonPh}
+              value={reason}
+              maxLength={LIMITS.reason}
+              autoComplete="off"
+              onChange={(e) => {
+                setReason(e.target.value);
+                setError(null);
+              }}
+              onBlur={() => setTouched(true)}
+              error={touched && reason !== '' && !isReason(reason) ? t.reasonHint : undefined}
+            />
+          )}
+          <div className={dialog.actions}>
+            <button type="button" data-first={noReason || undefined} className={dialog.cancel} disabled={busy} onClick={onClose}>
+              {messages.common.cancel}
+            </button>
+            {danger ? (
+              <button type="submit" className={dialog.delete} data-ready={ready} disabled={!ready} aria-busy={busy}>
+                {button}
+              </button>
+            ) : (
+              <Button type="submit" className={dialog.grow} disabled={!ready} aria-busy={busy}>
+                {button}
+              </Button>
+            )}
+          </div>
+        </form>
+      )}
+    </DialogFrame>
+  );
+}

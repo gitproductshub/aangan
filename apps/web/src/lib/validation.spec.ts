@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cleanBackupInput,
   cleanEmail,
   cleanOtpInput,
   cleanPhoneInput,
@@ -8,6 +9,7 @@ import {
   isIndianMobile,
   isCity,
   isFullName,
+  isBackupCode,
   isOtp,
   isRegisterRole,
   LIMITS,
@@ -50,6 +52,8 @@ describe('shared validation schema', () => {
     expect(isOtp('123456')).toBe(true);
     expect(isOtp('12345')).toBe(false);
     expect(isOtp('12345a')).toBe(false);
+    expect(cleanBackupInput(' 12345-67890 99')).toBe('1234567890');
+    expect([isBackupCode('1234567890'), isBackupCode('123456'), isBackupCode('12345 67890')]).toEqual([true, false, false]);
   });
 
   it('full name and city: letters of any language, trimmed, 2 to max length', () => {

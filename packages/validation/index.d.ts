@@ -2,6 +2,7 @@ export declare const LIMITS: Readonly<{
   email: number;
   emailLocal: number;
   otp: number;
+  backupCode: number;
   phone: number;
   fullName: number;
   city: number;
@@ -21,6 +22,8 @@ export declare function cleanPhoneInput(value: unknown): string;
 export declare function isIndianMobile(value: unknown): boolean;
 export declare function cleanOtpInput(value: unknown): string;
 export declare function isOtp(value: unknown): boolean;
+export declare function cleanBackupInput(value: unknown): string;
+export declare function isBackupCode(value: unknown): boolean;
 export declare function cleanText(value: unknown): string;
 export declare function isFullName(value: unknown): boolean;
 export declare function isCity(value: unknown): boolean;

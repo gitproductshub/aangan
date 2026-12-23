@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REFRESH_EVENT } from '../../../lib/live';
 import { renderWithPrefs, replace } from '../../../test-utils';
 import { type Member, MemberProvider } from '../member-context';
 import { AdminOnly } from './AdminOnly';
 import { ApprovalsScreen } from './ApprovalsScreen';
+import { MemberScreen } from './MemberScreen';
 import { MembersScreen } from './MembersScreen';
 
 const admin: Member = { id: 'a', fullName: 'Admin', email: 'a@example.com', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 };
@@ -279,5 +280,133 @@ describe('Super Admin screens (Phase 2.1)', () => {
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Wrong details' } });
     fireEvent.click(send);
     await screen.findByText('Already changed. Check again.');
+  });
+
+  it('Members > Select: tick boxes (none for a closed account), one action for all, only the ticked ones are sent', async () => {
+    const rows = [row('1'), row('2', { status: 'ACTIVE' }), row('3', { status: 'CLOSED', emailMasked: null })];
+    for (const kind of ['phone', 'web'] as const) {
+      screenIs(kind);
+      const calls = serve(({ url }) =>
+        url === '/admin/members/together' ? { done: 1, skipped: 1 } : isSummary(url) ? undefined : { items: rows, nextCursor: null, total: 3 },
+      );
+      show(<MembersScreen />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Select' }));
+      // "Select all" and the two that can change.
+      expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+      const choose = screen.getByRole('button', { name: 'Choose action' }) as HTMLButtonElement;
+      expect(choose.disabled).toBe(true);
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+      expect(screen.getByText('2 selected')).toBeTruthy();
+      fireEvent.click(choose);
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Block' }));
+      const dialog = screen.getByRole('dialog', { name: 'Block 2 members?' });
+      fireEvent.change(within(dialog).getByLabelText('Reason'), { target: { value: 'Fake papers' } });
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Block' }));
+      expect(await screen.findByText('Blocked: 1 · 1 already changed')).toBeTruthy();
+      expect(calls.find((c) => c.url === '/admin/members/together')?.body).toEqual({ ids: ['1', '2'], action: 'block', reason: 'Fake papers' });
+      // Ticking is over; the list is as before.
+      await waitFor(() => expect(screen.queryAllByRole('checkbox')).toHaveLength(0));
+      cleanup();
+    }
+  });
+
+  it('Members > Select: "Reject" only when someone waits, and it counts only them', async () => {
+    serve(({ url }) => (isSummary(url) ? undefined : { items: [row('1'), row('2', { status: 'ACTIVE' })], nextCursor: null, total: 2 }));
+    show(<MembersScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Select' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Ramesh 2/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose action' }));
+    expect(within(screen.getByRole('dialog')).queryByRole('button', { name: 'Reject' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Ramesh 1/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose action' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reject' }));
+    expect(screen.getByRole('dialog', { name: 'Reject Ramesh 1?' })).toBeTruthy();
+    expect(screen.getByText('Only members who are waiting for approval change.')).toBeTruthy();
+  });
+
+  const detail = (more: object = {}) => ({
+    ...row('1', { status: 'ACTIVE' }),
+    email: 'new@example.com',
+    phone: null,
+    demoTotalDays: null,
+    demoEndsAt: null,
+    twoFactorOn: true,
+    devicesLoggedIn: 2,
+    devices: [
+      { id: 'd1', kind: 'PHONE', label: 'Chrome on Android', lastSeenAt: new Date().toISOString() },
+      { id: 'd2', kind: 'COMPUTER', label: '', lastSeenAt: new Date().toISOString() },
+    ],
+    lastSeenAt: null,
+    oldEmails: [{ changeId: 'c1', email: 'old@example.com', changedAt: '2026-12-17T10:00:00.000Z' }],
+    mergedInto: null,
+    history: [],
+    ...more,
+  });
+
+  it('member page: log out one device or all without a reason; a big tool asks the reason, then the code', async () => {
+    let fresh = false;
+    const calls = serve(({ url }) => {
+      if (url.endsWith('/2fa/confirm')) fresh = true;
+      if (url.endsWith('/2fa-reset') && !fresh) return { refused: true, statusCode: 403, code: 'TWO_FACTOR_REQUIRED' };
+      return url === '/admin/members/1' ? detail() : {};
+    });
+    show(<MemberScreen id="1" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Log out: Chrome on Android' }));
+    expect(screen.getByText('Only this device: Chrome on Android.')).toBeTruthy();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Log out' }));
+    await waitFor(() => expect(calls.find((c) => c.url === '/admin/members/1/logout')?.body).toEqual({ deviceId: 'd1' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Log out all devices' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Log out' }));
+    await waitFor(() => expect(calls.filter((c) => c.url === '/admin/members/1/logout').at(-1)?.body).toEqual({}));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset two-step login' }));
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Phone is lost' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '123456' } });
+    expect(await screen.findByText('Ramesh 1: Two-step login reset')).toBeTruthy();
+    expect(calls.filter((c) => c.url.endsWith('/2fa-reset')).map((c) => c.body)).toEqual([{ reason: 'Phone is lost' }, { reason: 'Phone is lost' }]);
+  });
+
+  it('member page: old email with its date, give back / free; merge finds only another open account of the role', async () => {
+    const calls = serve(({ url }) =>
+      url === '/admin/members/1'
+        ? detail()
+        : url.startsWith('/admin/members?')
+          ? { items: [row('1', { status: 'ACTIVE' }), row('7', { status: 'DEMO' }), row('8', { status: 'CLOSED' })], nextCursor: null, total: 3 }
+          : url.endsWith('/merge') && calls.filter((c) => c.url.endsWith('/merge')).length === 1
+            ? { refused: true, statusCode: 409, code: 'MERGE_OTHER_ACTIVE' }
+            : {},
+    );
+    show(<MemberScreen id="1" />);
+    expect(await screen.findByText('Changed on 17/12/2026')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Give back: old@example.com' }));
+    expect(screen.getByText('old@example.com becomes the login email again. Every device is logged out.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Someone changed it' } });
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Give back' }));
+    await waitFor(() => expect(calls.some((c) => c.url === '/admin/members/1/old-emails/c1/give-back')).toBe(true));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Find the other account' }));
+    fireEvent.change(screen.getByLabelText('Search members'), { target: { value: 'Ramesh' } });
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(await within(dialog).findByRole('button', { name: /Ramesh 7/ }));
+    expect(calls.find((c) => c.url.startsWith('/admin/members?'))?.url).toBe('/admin/members?role=BROKER&q=Ramesh&limit=10');
+    expect(within(dialog).queryByRole('button', { name: /Ramesh [18]/ })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Same person' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Close account' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('That one is active. Keep it.');
+    fireEvent.click(screen.getByRole('button', { name: 'Close account' }));
+    expect(await screen.findByText('Ramesh 1: Duplicate account closed')).toBeTruthy();
+    expect(calls.find((c) => c.url.endsWith('/merge'))?.body).toEqual({ otherId: '7', reason: 'Same person' });
+  });
+
+  it('member page: a merged, closed account says where it went and has no tools left', async () => {
+    serve(() => detail({ status: 'CLOSED', twoFactorOn: false, devices: [], oldEmails: [], mergedInto: { id: '9', fullName: 'Ramesh Main' } }));
+    show(<MemberScreen id="1" />);
+    expect((await screen.findByRole('link', { name: 'Ramesh Main' })).getAttribute('href')).toBe('/app/members/9');
+    for (const name of ['Logged in on', 'Old emails', 'Duplicate account', 'Account control']) expect(screen.queryByRole('region', { name })).toBeNull();
   });
 });

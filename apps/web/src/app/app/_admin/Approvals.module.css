@@ -338,3 +338,12 @@
     grid-column: 1 / -1;
   }
 }
+/* Members: "Select" beside the status filter on a computer (Phase 2.2). */
+.noTickSmall {
+  width: 26px;
+  flex-shrink: 0;
+}
+.pickButton {
+  min-height: 38px;
+  margin-right: auto; /* beside the status filter; the search stays on the right */
+}

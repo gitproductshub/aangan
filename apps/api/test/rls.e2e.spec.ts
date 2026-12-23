@@ -81,6 +81,16 @@ describe('database row-level security', () => {
     expect(freed.count).toBe(0);
   });
 
+  it('backup codes: a member sees and adds only their own; Super Admin may remove them (2FA reset)', async () => {
+    await database.run(member(alice), (db) => db.twoFactorBackupCode.create({ data: { userId: alice.id, codeHash: 'a' } }));
+    const seen = (as: DbActor) => database.run(as, (db) => db.twoFactorBackupCode.count({ where: { userId: alice.id } }));
+    expect([await seen(member(alice)), await seen(member(bob))]).toEqual([1, 0]);
+    await expect(database.run(member(bob), (db) => db.twoFactorBackupCode.create({ data: { userId: alice.id, codeHash: 'b' } }))).rejects.toThrow();
+    const remove = (as: DbActor) => database.run(as, (db) => db.twoFactorBackupCode.deleteMany({ where: { userId: alice.id } }));
+    expect((await remove(member(bob))).count).toBe(0);
+    expect((await remove({ kind: 'member', userId: randomUUID(), role: 'SUPER_ADMIN' })).count).toBe(1);
+  });
+
   it('with no actor nothing is visible', async () => {
     const rows = await database.run({ kind: 'member', userId: randomUUID(), role: 'CUSTOMER' }, (db) =>
       db.user.findMany({ where: { id: { in: [alice.id, bob.id] } } }),

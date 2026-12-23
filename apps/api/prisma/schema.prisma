@@ -91,6 +91,8 @@ model User {
   /// Wrong authenticator codes in a row; 5 = locked for 15 minutes (twoFactorLockedUntil).
   twoFactorFailures        Int           @default(0) @map("two_factor_failures")
   twoFactorLockedUntil     DateTime?     @map("two_factor_locked_until") @db.Timestamptz(3)
+  /// Duplicate account (P1 Members, Phase 2.2): this account was closed and merged into that one.
+  mergedIntoId             String?       @map("merged_into_id") @db.Uuid
   /// Records on one page of a list, as this member chose (V5-35); null = 20.
   rowsPerPage              Int?          @map("rows_per_page") @db.SmallInt
   createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -102,10 +104,14 @@ model User {
   requests        AccountRequest[]
   idempotencyKeys IdempotencyKey[]
   retiredEmails   RetiredEmail[]
+  backupCodes     TwoFactorBackupCode[]
+  mergedInto      User?                 @relation("MergedAccounts", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  mergedFrom      User[]                @relation("MergedAccounts")
 
   @@index([role, status])
   @@index([role, id])
   @@index([status, id])
+  @@index([mergedIntoId])
   @@map("users")
 }
 
@@ -324,4 +330,17 @@ model RetiredEmail {
 
   @@index([userId])
   @@map("retired_emails")
+}
+
+/// Backup codes of two-step login (owner, 21 Dec 2026): 10 one-time codes, shown once when 2FA is set up. Each works once in
+/// place of the authenticator code at login. Keyed hash only. New codes replace the old ones.
+model TwoFactorBackupCode {
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  String    @map("code_hash")
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, codeHash])
+  @@map("two_factor_backup_codes")
 }

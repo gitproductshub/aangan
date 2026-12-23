@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanText, isCity, isEmail, isFullName, isIndianMobile, isOtp, isReason } from '@aangan/validation';
+import { cleanText, isBackupCode, isCity, isEmail, isFullName, isIndianMobile, isOtp, isReason } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -15,6 +15,10 @@ export const IsAanganEmail = (options?: ValidationOptions) =>
 /** Exactly 6 digits. */
 export const IsOtpCode = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isOtpCode', validator: { validate: (v) => isOtp(v), defaultMessage: () => 'code' } }, options);
+
+/** Two-step login: the 6 digits of the authenticator app, or a 10-digit backup code. */
+export const IsTwoFactorCode = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isTwoFactorCode', validator: { validate: (v) => typeof v === 'string' && (isOtp(v) || isBackupCode(v)), defaultMessage: () => 'code' } }, options);
 
 /** Spaces around removed and runs of spaces made one (names, places). */
 export const CleanText = () => Transform(({ value }) => (typeof value === 'string' ? cleanText(value) : value));

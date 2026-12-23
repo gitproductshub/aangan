@@ -114,6 +114,8 @@ export async function loginAsAdmin(page: Page): Promise<{ email: string; key: st
   await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
   const key = (await page.getByText(/^[A-Z2-7]{4}( [A-Z2-7]{4}){7}$/).textContent()) as string;
   await page.getByLabel('6-digit code').fill(authenticatorCode(key));
+  // The backup codes are shown once, before the panel opens.
+  await page.getByRole('button', { name: 'I have saved them' }).click();
   await expect(page).toHaveURL(/\/app$/);
   return { email, key };
 }

@@ -4,6 +4,7 @@ import { type AuditAction, type AuditEntry, writeAudit } from '../audit/audit.js
 import { accountView } from '../auth/account-state.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DemoSettingService } from '../auth/demo-setting.service.js';
+import { oldEmailsOf } from '../auth/retired-email.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { decryptText, keyedHash } from '../common/crypto.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
@@ -54,6 +55,19 @@ export interface MemberHistory {
   at: string;
   reason: string | null;
 }
+/** A device the member is logged in on now. */
+export interface MemberDevice {
+  id: string;
+  kind: 'PHONE' | 'COMPUTER';
+  label: string;
+  lastSeenAt: string;
+}
+/** An email the member changed away from; it stays reserved for this account until Super Admin frees it. */
+export interface OldEmail {
+  changeId: string;
+  email: string;
+  changedAt: string;
+}
 export interface MemberDetail extends ApprovalView {
   email: string;
   phone: string | null;
@@ -61,7 +75,11 @@ export interface MemberDetail extends ApprovalView {
   demoEndsAt: string | null;
   twoFactorOn: boolean;
   devicesLoggedIn: number;
+  devices: MemberDevice[];
   lastSeenAt: string | null;
+  oldEmails: OldEmail[];
+  /** Closed as a duplicate: the account that stayed. */
+  mergedInto: { id: string; fullName: string } | null;
   /** What Super Admin (or the member's own lock link) did to this account, newest first. */
   history: MemberHistory[];
 }
@@ -106,6 +124,12 @@ const HISTORY_ACTIONS: AuditAction[] = [
   'member.block',
   'member.restore',
   'security.account_locked',
+  'member.logout',
+  'member.two_factor_reset',
+  'member.email_back',
+  'member.email_free',
+  'member.merge',
+  'member.merged',
 ];
 
 const ROW = {
@@ -125,9 +149,21 @@ const ROW = {
 } satisfies Prisma.UserSelect;
 type Row = Prisma.UserGetPayload<{ select: typeof ROW }>;
 
-const actorOf = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role });
-const refuse = (code: 'MEMBER_NOT_FOUND' | 'MEMBER_STATE_CHANGED' | 'ROLE_HAS_NO_DEMO', status: HttpStatus) =>
+export const actorOf = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role });
+type MemberErrorCode =
+  | 'MEMBER_NOT_FOUND'
+  | 'MEMBER_STATE_CHANGED'
+  | 'ROLE_HAS_NO_DEMO'
+  /** The same account twice, or two different roles. */
+  | 'MERGE_NOT_POSSIBLE'
+  /** The account that would be closed is the open one: keep that one. */
+  | 'MERGE_OTHER_ACTIVE';
+export const refuse = (code: MemberErrorCode, status: HttpStatus) =>
   new HttpException({ statusCode: status, code }, status);
+
+export function memberEntry(admin: AuthMember, action: AuditAction, id: string, details: Prisma.InputJsonObject): AuditEntry {
+  return { actorUserId: admin.userId, actorRole: admin.role, action, entityType: 'user', entityId: id, details };
+}
 
 function view(row: Row, now: Date): MemberView {
   const state = accountView(row.status, row.demoEndsAt, row.demoStartedAt ?? row.createdAt, now);
@@ -278,13 +314,14 @@ export class MembersService {
     return this.database.run(actorOf(admin), async (db) => {
       const user = await db.user.findFirst({
         where: { id, role: { in: [...MEMBER_ROLES] } },
-        select: { ...ROW, email: true, phoneEncrypted: true, twoFactorEnabledAt: true },
+        select: { ...ROW, email: true, phoneEncrypted: true, twoFactorEnabledAt: true, mergedInto: { select: { id: true, fullName: true } } },
       });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       const devices = await db.session.findMany({
         where: { userId: id, revokedAt: null, expiresAt: { gt: now } },
+        orderBy: { lastSeenAt: 'desc' },
         distinct: ['deviceId'],
-        select: { deviceId: true },
+        select: { deviceId: true, lastSeenAt: true, device: { select: { kind: true, label: true } } },
         take: 20,
       });
       const last = await db.session.findFirst({ where: { userId: id }, orderBy: { lastSeenAt: 'desc' }, select: { lastSeenAt: true } });
@@ -294,6 +331,7 @@ export class MembersService {
         take: HISTORY,
         select: { action: true, createdAt: true, details: true },
       });
+      const oldEmails = await oldEmailsOf(db, this.config.hashSecret, id);
       const state = accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt, now);
       return {
         ...view(user, now),
@@ -304,6 +342,9 @@ export class MembersService {
         demoDays: DemoSettingService.daysFor(setting, user.role),
         twoFactorOn: user.twoFactorEnabledAt !== null,
         devicesLoggedIn: devices.length,
+        devices: devices.map((s) => ({ id: s.deviceId, kind: s.device.kind, label: s.device.label ?? '', lastSeenAt: s.lastSeenAt.toISOString() })),
+        oldEmails: oldEmails.map((e) => ({ changeId: e.changeId, email: e.email, changedAt: e.changedAt.toISOString() })),
+        mergedInto: user.mergedInto,
         lastSeenAt: last?.lastSeenAt.toISOString() ?? null,
         history: history.map((h) => {
           const reason = (h.details as { reason?: unknown } | null)?.reason;
@@ -388,7 +429,7 @@ export class MembersService {
     }
     await writeAudit(
       db,
-      users.map((u) => this.entry(admin, 'member.approve', u.id, { as: days !== null ? 'demo' : 'active', ...(days !== null ? { days } : {}), reviewFlags: u.reviewFlags })),
+      users.map((u) => memberEntry(admin, 'member.approve', u.id, { as: days !== null ? 'demo' : 'active', ...(days !== null ? { days } : {}), reviewFlags: u.reviewFlags })),
     );
     return ids;
   }
@@ -439,7 +480,7 @@ export class MembersService {
       // Guarded by the state just read, so a change made meanwhile is never overwritten.
       const changed = await db.user.updateMany({ where: { id, status: user.status, ...also }, data: next });
       if (changed.count === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
-      await writeAudit(db, this.entry(admin, action, id, { from: user.status, to: (next.status as string | undefined) ?? user.status, reason }));
+      await writeAudit(db, memberEntry(admin, action, id, { from: user.status, to: (next.status as string | undefined) ?? user.status, reason }));
     });
     this.tell(admin, [id]);
   }
@@ -448,10 +489,6 @@ export class MembersService {
   private tell(admin: AuthMember, ids: string[]): void {
     for (const id of ids) this.live.tell(id, 'session');
     this.live.tell(admin.userId, 'approvals');
-  }
-
-  private entry(admin: AuthMember, action: AuditAction, id: string, details: Prisma.InputJsonObject): AuditEntry {
-    return { actorUserId: admin.userId, actorRole: admin.role, action, entityType: 'user', entityId: id, details };
   }
 
   /** A full mobile number (looked up by its keyed hash: numbers are encrypted), an email's start, or part of a name. */

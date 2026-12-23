@@ -1,0 +1,59 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from '../../../components/Button';
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { useToast } from '../../../components/Toast';
+import { fill } from '../../../i18n/config';
+import { api } from '../../../lib/api';
+import settings from '../Settings.module.css';
+import styles from './Admin.module.css';
+import { DialogFrame } from './DialogFrame';
+import { isWaiting, type MemberRow } from './member-types';
+import { ReasonDialog } from './ReasonDialog';
+
+type Action = 'reject' | 'suspend' | 'block';
+
+/** Bulk actions of the Members list (Phase 2.2): first what to do with the ticked members, then one reason for all. */
+export function TogetherDialog({ members, onClose, onDone }: { members: MemberRow[]; onClose: () => void; onDone: () => void }) {
+  const { messages } = usePreferences();
+  const t = messages.admin;
+  const toast = useToast();
+  const [action, setAction] = useState<Action | null>(null);
+  const waiting = members.filter(isWaiting);
+
+  if (action) {
+    const changing = action === 'reject' ? waiting : members;
+    const one = changing.length === 1 ? changing[0] : undefined;
+    return (
+      <ReasonDialog
+        title={one ? fill(t[`${action}Title`], { name: one.fullName }) : fill(t[`${action}Many`], { n: changing.length })}
+        sub={changing.length < members.length ? t.rejectManySub : t[`${action}Sub`]}
+        button={t[action]}
+        danger={action !== 'reject'}
+        send={(reason) => api<{ done: number; skipped: number }>('/admin/members/together', { method: 'POST', body: { ids: members.map((m) => m.id), action, reason } })}
+        onClose={onClose}
+        onDone={({ done, skipped }) => {
+          toast([done > 0 ? `${t.done[`member.${action}`]}: ${done}` : '', skipped > 0 ? fill(t.skippedMany, { n: skipped }) : ''].filter(Boolean).join(' · '));
+          onDone();
+        }}
+      />
+    );
+  }
+  return (
+    <DialogFrame title={`${t.chooseAction} · ${fill(t.selected, { n: members.length })}`} busy={false} error={null} onClose={onClose}>
+      <div className={styles.stack}>
+        {waiting.length > 0 ? (
+          <Button data-first variant="outline" fullWidth onClick={() => setAction('reject')}>
+            {t.reject}
+          </Button>
+        ) : null}
+        {(['suspend', 'block'] as const).map((a) => (
+          <button key={a} type="button" data-first className={settings.logout} onClick={() => setAction(a)}>
+            {t[a]}
+          </button>
+        ))}
+      </div>
+    </DialogFrame>
+  );
+}

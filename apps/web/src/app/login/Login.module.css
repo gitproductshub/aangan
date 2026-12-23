@@ -159,6 +159,11 @@
   flex-grow: 1;
   justify-content: space-evenly;
 }
+/* The backup codes stay right under their explanation, also on a tall phone. */
+.together {
+  justify-content: center;
+  gap: var(--space-18);
+}
 .google {
   height: var(--h-52);
   border-radius: var(--radius-14);
