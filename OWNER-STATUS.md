@@ -101,6 +101,7 @@ Phase 2.2a test karke "OK" likho. Baaki: neeche ke 1 aur 2 aapne baad ke liye pe
 ## Testing PDF
 - Poori guide (har phase ke baad update): docs/Aangan-Kaise-Chalta-Hai.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
+- Phase 2.2a Terms / Privacy khud badalna: testing/Testing-Guide-2026-12-23-phase-2.2a-terms-privacy.pdf
 - Phase 2.2, aapke 4 badlav (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2-4-badlav.pdf
 - Phase 2.2 Member tools + backup codes (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2-member-tools.pdf
 - Phase 2.1 poora, Members + Approvals (OK 23/12/2026): testing/Testing-Guide-2026-12-22-phase-2.1-approvals-design.pdf
