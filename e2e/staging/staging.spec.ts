@@ -250,6 +250,13 @@ test('login: every button works; security check box shows', async ({ page, baseU
   await expect(card.locator('input[name="cf-turnstile-response"], button:has-text("Check again")').first()).toBeAttached({
     timeout: 20_000,
   });
+  // Its box opens a moment later and moves the card down; a robot's tap in that very moment is lost. Wait for the open box.
+  await expect
+    .poll(
+      () => card.evaluate((el) => el.textContent?.includes('Check again') || (el.querySelector('input[name="cf-turnstile-response"]')?.parentElement?.offsetHeight ?? 0) > 50),
+      { timeout: 20_000 },
+    )
+    .toBe(true);
   // Validation rule (V5-28): Send OTP stays off until the email is right; the hint shows under the field after leaving it.
   const email = card.getByLabel('Email');
   const send = card.getByRole('button', { name: 'Send OTP' });
