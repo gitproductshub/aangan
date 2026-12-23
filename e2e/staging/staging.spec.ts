@@ -495,7 +495,7 @@ test('Categories and cities, RERA numbers: routes 401, the screens open; no cons
   await expect(page.getByRole('heading', { name: 'Areas of Junagadh' })).toBeVisible();
   await page.goto('/app/settings');
   await page.getByRole('link', { name: 'RERA numbers (1)' }).click();
-  await expect(page.getByText('Another account sent this number too.')).toBeVisible();
+  await expect(page.getByText('Another account sent it too.')).toBeVisible();
   await page.getByRole('button', { name: 'Refuse: Kiran Builders' }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Refuse' })).toBeDisabled();
   expect(w.api).toEqual([]);

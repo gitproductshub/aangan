@@ -1021,7 +1021,7 @@ export const en = {
     removed: 'Badge taken away',
     removeTitle: 'Take the RERA badge of {name} away?',
     removeSub: 'The member reads your reason and can send a number again.',
-    errTaken: 'Another account sent this number too.',
+    errTaken: 'Another account sent it too.',
     errBadge: 'Another account has this badge.',
     errSame: 'This number has the badge already.',
     checking: 'Being checked',
