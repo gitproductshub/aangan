@@ -11,6 +11,8 @@ export interface Member {
   status: AccountStatus;
   sessionKind: 'remembered' | 'browser' | 'admin';
   demo: { daysLeft: number; totalDays: number } | null;
+  /** Suspended for some days: when it opens by itself; null = no end, or not suspended. */
+  suspendedUntil?: string | null;
   /** Records on one page of a list (V5-35). */
   rowsPerPage?: number;
 }

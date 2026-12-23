@@ -18,6 +18,7 @@ import { TwoFactorService } from './two-factor.service.js';
 import { LoginMethodService } from './login-method.service.js';
 import { LoginSessionSettingService } from './login-session.service.js';
 import { accountView, type DemoInfo } from './account-state.js';
+import { HoldsService } from './holds.service.js';
 import { sessionEnd, sessionKind, shouldTouch, type SessionKind } from './session.rules.js';
 
 /** The logged-in member, as every protected route sees it. */
@@ -32,6 +33,8 @@ export interface AuthMember {
   sessionKind: SessionKind;
   /** Running demo (days left of total), or null. `status` is already DEMO_EXPIRED when the demo end has passed. */
   demo: DemoInfo | null;
+  /** Suspended for some days: when it opens by itself (null = no end, or not suspended). */
+  suspendedUntil: Date | null;
   /** Records on one page of a list, as the member chose (V5-35). */
   rowsPerPage: number;
 }
@@ -72,6 +75,7 @@ export const LOGIN_USER = {
   email: true,
   demoEndsAt: true,
   demoStartedAt: true,
+  suspendedUntil: true,
   createdAt: true,
   emailVerifiedAt: true,
   twoFactorEnabledAt: true,
@@ -86,6 +90,7 @@ export interface LoginUser {
   email: string;
   demoEndsAt: Date | null;
   demoStartedAt: Date | null;
+  suspendedUntil: Date | null;
   createdAt: Date;
   rowsPerPage: number | null;
   emailVerifiedAt: Date | null;
@@ -110,6 +115,7 @@ export class AuthService {
     private readonly twoFactor: TwoFactorService,
     private readonly messaging: MessagingService,
     private readonly live: LiveEvents,
+    private readonly holds: HoldsService,
   ) {}
 
   async loginWithEmail(input: {
@@ -291,6 +297,7 @@ export class AuthService {
         userId: user.id,
         role: user.role,
         ...accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt),
+        suspendedUntil: user.suspendedUntil,
         fullName: user.fullName,
         email: user.email,
         sessionKind: kind,
@@ -351,12 +358,14 @@ export class AuthService {
     const { userId, via } = link;
     const now = new Date();
     await this.database.run(SYSTEM('device lock link'), async (db) => {
-      const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true, status: true, reviewFlags: true } });
+      const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true, status: true, statusBeforeHold: true, suspendedUntil: true, reviewFlags: true } });
       if (!user) throw new AuthError('LOCK_LINK_INVALID', HttpStatus.BAD_REQUEST);
-      if (user.status === 'CLOSED' || user.status === 'BLOCKED' || user.status === 'SUSPENDED') return;
+      if (user.status === 'CLOSED' || user.status === 'BLOCKED') return;
+      // Suspended for some days: from now on it does not open by itself, Super Admin has to look at it first.
+      if (user.status === 'SUSPENDED' && !user.suspendedUntil) return;
       await db.user.update({
         where: { id: userId },
-        data: { status: 'SUSPENDED', statusBeforeHold: user.status, reviewFlags: user.reviewFlags.includes('LOCKED_BY_MEMBER') ? user.reviewFlags : [...user.reviewFlags, 'LOCKED_BY_MEMBER'] },
+        data: { status: 'SUSPENDED', suspendedUntil: null, statusBeforeHold: user.status === 'SUSPENDED' ? user.statusBeforeHold : user.status, reviewFlags: user.reviewFlags.includes('LOCKED_BY_MEMBER') ? user.reviewFlags : [...user.reviewFlags, 'LOCKED_BY_MEMBER'] },
       });
       await db.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'locked_by_member' } });
       await writeAudit(db, { actorUserId: userId, actorRole: user.role, action: 'security.account_locked', entityType: 'user', entityId: userId, details: { via, alert: 'super_admin' } });
@@ -382,7 +391,7 @@ export class AuthService {
    * A used sliding session gets a new end (Remember me: `rememberDays` again; admin: 30 minutes again);
    * `renewed` then holds the new cookie life so the cookie slides too.
    */
-  async fromSessionToken(token: string, touch = true): Promise<{ member: AuthMember; renewedMaxAge?: number } | null> {
+  async fromSessionToken(token: string, touch = true, looked = false): Promise<{ member: AuthMember; renewedMaxAge?: number } | null> {
     const now = new Date();
     const session = await this.database.run(SYSTEM('session lookup'), (db) =>
       db.session.findUnique({
@@ -394,19 +403,25 @@ export class AuthService {
           lastSeenAt: true,
           expiresAt: true,
           revokedAt: true,
-          user: { select: { id: true, role: true, status: true, fullName: true, email: true, demoEndsAt: true, demoStartedAt: true, createdAt: true, rowsPerPage: true } },
+          user: { select: { id: true, role: true, status: true, fullName: true, email: true, demoEndsAt: true, demoStartedAt: true, suspendedUntil: true, createdAt: true, rowsPerPage: true } },
         },
       }),
     );
     if (!session || session.revokedAt || session.expiresAt <= now || session.user.status === 'CLOSED') return null;
 
     const { user } = session;
+    // The days of the suspension are over: the account opens now, not at the server's next minute.
+    if (!looked && user.status === 'SUSPENDED' && user.suspendedUntil && user.suspendedUntil <= now) {
+      await this.holds.openDue();
+      return this.fromSessionToken(token, touch, true);
+    }
     const kind = sessionKind(user.role, session.rememberMe);
     const member: AuthMember = {
       sessionId: session.id,
       userId: user.id,
       role: user.role,
       ...accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt),
+      suspendedUntil: user.suspendedUntil,
       fullName: user.fullName,
       email: user.email,
       sessionKind: kind,

@@ -45,7 +45,8 @@ export function ActionDialog({
         sub={t[`${action}Sub`]}
         button={t[action]}
         danger={action === 'block' || action === 'suspend'}
-        send={(reason) => send({ reason })}
+        askDays={action === 'suspend'}
+        send={(reason, days) => send({ reason, days })}
         onClose={onClose}
         onDone={done}
       />

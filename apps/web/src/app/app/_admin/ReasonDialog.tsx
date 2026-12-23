@@ -11,10 +11,11 @@ import dialog from '../Settings.module.css';
 import styles from './Admin.module.css';
 import { DialogFrame } from './DialogFrame';
 import { adminErrorText } from './member-types';
+import { SuspendDays } from './SuspendDays';
 
 /**
  * One change of Super Admin with its reason (or, with `noReason`, only a question). The server asks for the authenticator
- * code before a big change; then the same dialog shows the code box and goes on.
+ * code before a big change; then the same dialog shows the code box and goes on. `askDays`: also for how long (Suspend).
  */
 export function ReasonDialog<T>({
   title,
@@ -22,6 +23,7 @@ export function ReasonDialog<T>({
   button,
   danger = false,
   noReason = false,
+  askDays = false,
   send,
   onClose,
   onDone,
@@ -31,24 +33,28 @@ export function ReasonDialog<T>({
   button: string;
   danger?: boolean;
   noReason?: boolean;
-  send: (reason: string) => Promise<ApiResult<T>>;
+  askDays?: boolean;
+  /** `days`: only with `askDays`; undefined = until Super Admin opens it. */
+  send: (reason: string, days?: number) => Promise<ApiResult<T>>;
   onClose: () => void;
   onDone: (data: T) => void;
 }) {
   const { messages } = usePreferences();
   const t = messages.admin;
   const [reason, setReason] = useState('');
+  // undefined = nothing chosen (or a wrong number) yet.
+  const [days, setDays] = useState<number | 'open' | undefined>();
   const [touched, setTouched] = useState(false);
   const [askCode, setAskCode] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const ready = (noReason || isReason(reason)) && !busy;
+  const ready = (noReason || isReason(reason)) && (!askDays || days !== undefined) && !busy;
 
   const go = async () => {
     setBusy(true);
     setError(null);
-    const res = await send(reason);
+    const res = await send(reason, days === 'open' ? undefined : days);
     setBusy(false);
     if (res.ok) return onDone(res.data);
     if (res.error.code === 'TWO_FACTOR_REQUIRED') {
@@ -92,6 +98,7 @@ export function ReasonDialog<T>({
         />
       ) : (
         <form onSubmit={submit} noValidate className={styles.stack}>
+          {askDays ? <SuspendDays value={days} onChange={setDays} /> : null}
           {noReason ? null : (
             <TextField
               label={t.reason}

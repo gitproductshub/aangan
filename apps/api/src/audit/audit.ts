@@ -33,6 +33,8 @@ export type AuditAction =
   | 'member.suspend'
   | 'member.block'
   | 'member.restore'
+  /** The days of a suspension are over: opened by the server itself. */
+  | 'member.hold_over'
   // Member tools (Phase 2.2).
   | 'member.logout'
   | 'member.two_factor_reset'

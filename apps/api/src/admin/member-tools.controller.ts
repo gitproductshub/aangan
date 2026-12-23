@@ -7,7 +7,7 @@ import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type DoneTogether, MemberToolsService, TOGETHER_ACTIONS, type TogetherAction } from './member-tools.service.js';
-import { ReasonBody } from './members.controller.js';
+import { ReasonBody, SuspendBody } from './members.controller.js';
 
 class LogoutBody {
   /** Only this device; left out = every device. */
@@ -23,7 +23,7 @@ class MergeBody extends ReasonBody {
 }
 
 /** At most one full page of the list (100). */
-class TogetherBody extends ReasonBody {
+class TogetherBody extends SuspendBody {
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(Math.max(...PAGE_SIZES))
@@ -51,13 +51,13 @@ class DoneTogetherResponse implements DoneTogether {
 export class MemberToolsController {
   constructor(private readonly tools: MemberToolsService) {}
 
-  /** Bulk: not approve / suspend / block the ticked accounts. */
+  /** Bulk: not approve / suspend (`days`) / block / open again the ticked accounts. */
   @Post('together')
   @Idempotent()
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ type: DoneTogetherResponse })
   together(@CurrentMember() admin: AuthMember, @Body() body: TogetherBody): Promise<DoneTogether> {
-    return this.tools.together(admin, body.ids, body.action, body.reason);
+    return this.tools.together(admin, body.ids, body.action, body.reason, body.days);
   }
 
   @Post(':id/logout')

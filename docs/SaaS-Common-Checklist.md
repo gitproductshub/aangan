@@ -66,7 +66,7 @@ Aangan, it is added here too (CLAUDE.md section 22).
   owner switches it on. Login method (email / phone / both) is an admin setting.
 - [ ] Admin and staff accounts always have 2FA (authenticator app) and a 30-minute idle logout. Other roles: 2FA per
   role is an admin switch; when off, a member may switch it on himself.
-- [ ] 2FA recovery from day one: 10 one-time backup codes shown once at setup (stored only hashed, Copy button, "I have saved
+- [ ] 2FA recovery from day one: 10 one-time backup codes shown once at setup (stored only hashed, Copy button, save as PDF / TXT made in the browser, "I have saved
   them" before going on), "New backup codes" (old ones die) and "Change phone" (old phone keeps working until the new one is
   confirmed). A backup code opens the login only: big admin changes still ask for the authenticator. Wrong backup codes count
   in the same lockout as wrong app codes. Admin reset of a member's 2FA: reason + his own fresh 2FA + audit log + all
@@ -74,6 +74,10 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] Admin account tools: log out one / all devices of a member, give back or free a reserved old email, close a duplicate
   account (same role, one way, keeps a link to the account that stays), bulk actions with one reason that skip and
   count the members they cannot change. All with an audit entry.
+- [ ] Suspend and block are two different things: suspend = for a number of days (or until opened), opens by itself, the member
+  sees until when; block = only the admin opens it. Bulk actions show how many each button changes, and always include the
+  way back ("Open again").
+- [ ] No wrong screen for a moment between two login steps: record the titles frame by frame in an E2E test.
 - [ ] Session cookie: httpOnly + Secure + SameSite, a new session ID on every login (no session fixation), stored
   hashed on the server. "Remember me" = sliding session of N days (N is an admin setting, never hard-coded); not
   ticked = ends when the browser closes (max 1 day).

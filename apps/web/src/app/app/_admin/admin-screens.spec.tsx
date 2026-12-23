@@ -1,12 +1,16 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { dateText } from '../../../lib/date';
 import { REFRESH_EVENT } from '../../../lib/live';
 import { renderWithPrefs, replace } from '../../../test-utils';
 import { type Member, MemberProvider } from '../member-context';
+import { ActionDialog } from './ActionDialog';
 import { AdminOnly } from './AdminOnly';
 import { ApprovalsScreen } from './ApprovalsScreen';
 import { MemberScreen } from './MemberScreen';
+import type { MemberRow } from './member-types';
 import { MembersScreen } from './MembersScreen';
+import { TogetherDialog } from './TogetherDialog';
 
 const admin: Member = { id: 'a', fullName: 'Admin', email: 'a@example.com', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 };
 const summary = { total: 128, newThisWeek: 12, waiting: 0, flagged: 0, oldestWaitingAt: null, active: 97, held: 4, roles: { CUSTOMER: 54, BROKER: 38, BUILDER: 17, DEVELOPER: 9, VENDOR: 10 } };
@@ -298,7 +302,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
       fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
       expect(screen.getByText('2 selected')).toBeTruthy();
       fireEvent.click(choose);
-      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Block' }));
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Block (2)' }));
       const dialog = screen.getByRole('dialog', { name: 'Block 2 members?' });
       fireEvent.change(within(dialog).getByLabelText('Reason'), { target: { value: 'Fake papers' } });
       fireEvent.click(within(dialog).getByRole('button', { name: 'Block' }));
@@ -316,11 +320,11 @@ describe('Super Admin screens (Phase 2.1)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Select' }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Ramesh 2/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Choose action' }));
-    expect(within(screen.getByRole('dialog')).queryByRole('button', { name: 'Reject' })).toBeNull();
+    expect(within(screen.getByRole('dialog')).queryByRole('button', { name: /Reject/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Ramesh 1/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Choose action' }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reject' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reject (1)' }));
     expect(screen.getByRole('dialog', { name: 'Reject Ramesh 1?' })).toBeTruthy();
     expect(screen.getByText('Only members who are waiting for approval change.')).toBeTruthy();
   });
@@ -408,5 +412,53 @@ describe('Super Admin screens (Phase 2.1)', () => {
     show(<MemberScreen id="1" />);
     expect((await screen.findByRole('link', { name: 'Ramesh Main' })).getAttribute('href')).toBe('/app/members/9');
     for (const name of ['Logged in on', 'Old emails', 'Duplicate account', 'Account control']) expect(screen.queryByRole('region', { name })).toBeNull();
+  });
+
+  it('Suspend: nothing chosen = off; 7 days, another number, or until opened; the date shows at once', async () => {
+    const until = (n: number) => new RegExp(`Until ${dateText(new Date(Date.now() + n * 86_400_000).toISOString())}`);
+    const calls = serve(() => ({}));
+    const onDone = vi.fn();
+    show(<ActionDialog action="suspend" member={{ id: 'm', fullName: 'Ramesh', demoDays: null }} onClose={() => undefined} onDone={onDone} />);
+    const send = screen.getByRole<HTMLButtonElement>('button', { name: 'Suspend' });
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Checking papers' } });
+    expect(send.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: '7 days' }));
+    expect(screen.getByText(until(7))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Other days' }));
+    expect(send.disabled).toBe(true);
+    const number = screen.getByLabelText<HTMLInputElement>('Number of days');
+    fireEvent.change(number, { target: { value: '0' } });
+    fireEvent.blur(number);
+    expect(screen.getByRole('alert').textContent).toBe('Type 1 to 365 days.');
+    fireEvent.change(number, { target: { value: '12 x' } });
+    expect(number.value).toBe('12');
+    expect(screen.getByText(until(12))).toBeTruthy();
+    fireEvent.click(send);
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'Until I open it' }));
+    expect(screen.queryByLabelText('Number of days')).toBeNull();
+    fireEvent.click(send);
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls.map((c) => c.body)).toEqual([{ reason: 'Checking papers', days: 12 }, { reason: 'Checking papers' }]);
+  });
+
+  it('Choose action: each button says how many it changes, and is not there when it fits nobody', async () => {
+    const calls = serve(() => ({ done: 2, skipped: 0 }));
+    const some = [row('1', { status: 'ACTIVE' }), row('2', { status: 'DEMO' }), row('3', { status: 'ACTIVE' }), row('4', { status: 'SUSPENDED' }), row('5', { status: 'BLOCKED' })];
+    const buttons = () => screen.getAllByRole('button').map((b) => b.textContent).filter(Boolean);
+    const open = (members: unknown) => show(<TogetherDialog members={members as MemberRow[]} onClose={() => undefined} onDone={() => undefined} />);
+    open(some.filter((m) => m.status === 'SUSPENDED'));
+    expect(buttons()).toEqual(['Block (1)', 'Open again (1)']);
+    cleanup();
+    open([row('6')]);
+    expect(buttons()).toEqual(['Reject (1)', 'Suspend (1)', 'Block (1)']);
+    cleanup();
+    open(some);
+    expect(buttons()).toEqual(['Suspend (3)', 'Block (4)', 'Open again (2)']);
+    fireEvent.click(screen.getByRole('button', { name: 'Open again (2)' }));
+    expect(screen.getByRole('dialog', { name: 'Open 2 members again?' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Papers are fine' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Open again' }));
+    await waitFor(() => expect(calls[0]?.body).toEqual({ ids: ['4', '5'], action: 'restore', reason: 'Papers are fine' }));
   });
 });

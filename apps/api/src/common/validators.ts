@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanText, isBackupCode, isCity, isEmail, isFullName, isIndianMobile, isOtp, isReason } from '@aangan/validation';
+import { cleanText, isBackupCode, isCity, isEmail, isFullName, isIndianMobile, isOtp, isReason, isSuspendDays } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -38,3 +38,7 @@ export const IsIndianMobile = (options?: ValidationOptions) =>
 /** Why Super Admin did something: 3 to 200 characters. */
 export const IsReason = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isReason', validator: { validate: (v) => typeof v === 'string' && isReason(v), defaultMessage: () => 'reason' } }, options);
+
+/** Suspended for 1 to 365 whole days. */
+export const IsSuspendDays = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isSuspendDays', validator: { validate: (v) => isSuspendDays(v), defaultMessage: () => 'days' } }, options);

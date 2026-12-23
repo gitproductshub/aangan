@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { authenticatorCode, codeFor, loginAs, logOut, seedMember, skipResendWait } from './panel-helpers';
 
@@ -29,6 +30,18 @@ test('staff: first login makes the authenticator (QR + key), later logins ask a 
   await page.goBack();
   await expect(page.getByText(codes[0]!)).toBeVisible();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  // As a file: PDF, TXT, or both; made in the browser, with every code in it.
+  const files: import('@playwright/test').Download[] = [];
+  page.on('download', (d) => files.push(d));
+  for (const [i, button] of ['Save as PDF', 'Save as TXT', 'Download both'].entries()) {
+    await page.getByRole('button', { name: button }).click();
+    await expect.poll(() => files.length).toBe([1, 2, 4][i]);
+  }
+  expect(files.map((f) => f.suggestedFilename().replace(/\d{4}-\d{2}-\d{2}/, 'DAY'))).toEqual(['pdf', 'txt', 'pdf', 'txt'].map((end) => `Aangan-backup-codes-DAY.${end}`));
+  for (const f of files) {
+    const text = readFileSync(await f.path(), 'latin1');
+    for (const c of codes) expect(text).toContain(c);
+  }
   await page.getByRole('button', { name: 'I have saved them' }).click();
   await expect(page).toHaveURL(/\/app/);
   await logOut(page);
@@ -58,6 +71,40 @@ test('staff: first login makes the authenticator (QR + key), later logins ask a 
   await expect(card.getByText('Save your backup codes')).toBeVisible();
   await card.getByRole('button', { name: 'I have saved them' }).click();
   await expect(card.getByText('Backup codes left: 10')).toBeVisible();
+});
+
+test('Google login with two-step login: the login card never shows for a moment, before the code or after it (owner, 23/12/2026)', { tag: '@pr' }, async ({ page }) => {
+  const email = await seedMember('STAFF', 'ACTIVE');
+  await emailLogin(page, email);
+  await page.getByLabel('6-digit code').fill(authenticatorCode((await page.getByText(/^[A-Z2-7]{4}( [A-Z2-7]{4}){7}$/).textContent()) as string));
+  const code = (await page.getByRole('listitem').filter({ hasText: /^\d{5} \d{5}$/ }).first().textContent()) as string;
+  await page.getByRole('button', { name: 'I have saved them' }).click();
+  await expect(page).toHaveURL(/\/app$/);
+  await logOut(page);
+
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await page.getByLabel('Google email').fill(email);
+  // From here on: every title that is on the screen, picture by picture.
+  const seen: string[] = [];
+  await page.exposeFunction('sawTitle', (title: string) => seen.push(title));
+  await page.addInitScript(() => {
+    let last = '';
+    const look = () => {
+      const title = document.querySelector('h1')?.textContent ?? '';
+      if (title && title !== last) void (window as unknown as { sawTitle(t: string): void }).sawTitle((last = title));
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'Two-step check' })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByRole('button', { name: 'Use a backup code' }).click();
+  await page.getByLabel('10-digit backup code').fill(code);
+  await expect(page).toHaveURL(/\/app$/);
+  await expect(page.getByRole('button', { name: 'Profile' })).toBeVisible();
+  expect(seen).toContain('Two-step check');
+  expect(seen).not.toContain('Welcome back');
 });
 
 test('Cancel on the authenticator card goes back to login; no session was made', { tag: '@pr' }, async ({ page }) => {

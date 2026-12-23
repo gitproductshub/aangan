@@ -102,7 +102,7 @@ describe('Super Admin members and approvals (e2e)', () => {
     expect([...all].sort()).toEqual([...ids].sort());
     expect((await get(`members?q=${tag}`).expect(200)).body.total).toBe(23);
     expect(Object.keys(first.body.items[0]).sort()).toEqual(
-      ['city', 'createdAt', 'demoDaysLeft', 'emailMasked', 'emailVerified', 'flags', 'fullName', 'id', 'phoneVerified', 'rejected', 'role', 'status'].sort(),
+      ['city', 'createdAt', 'demoDaysLeft', 'emailMasked', 'emailVerified', 'flags', 'fullName', 'id', 'phoneVerified', 'rejected', 'role', 'status', 'suspendedUntil'].sort(),
     );
 
     const phone = `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;

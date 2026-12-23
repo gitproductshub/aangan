@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { OneLine } from '../../components/OneLine';
 import { usePreferences } from '../../components/PreferencesProvider';
@@ -74,6 +74,15 @@ export function TwoFactorCard({ first, onBack: backToLogin }: { first: 'verify' 
     setError(loginErrorText(messages, res));
   };
 
+  // `?step=2fa` leaves the address, so a reload shows the normal login. Before the layers of the hold on Back are laid (they
+  // copy the address), and with Next.js's own note kept in the entry: without it the router would load the login page again
+  // while the panel opens, and the login card showed for a moment.
+  useLayoutEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('step')) return;
+    url.searchParams.delete('step');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  }, []);
   useBackGuard('twoFactor', asking, ask);
 
   // Ten minutes after this card opened: the half-done login is over, back to the login screen (owner, 17 Dec).

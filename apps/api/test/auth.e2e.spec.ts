@@ -88,6 +88,7 @@ describe('Login with Email OTP and the login session (e2e)', () => {
       sessionKind: 'remembered',
       demo: null,
       rowsPerPage: 20,
+      suspendedUntil: null,
     });
 
     const sid = cookie(res, 'aangan_sid') ?? '';

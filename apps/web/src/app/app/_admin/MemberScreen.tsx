@@ -132,6 +132,7 @@ export function MemberScreen({ id }: { id: string }) {
                 : member.status === 'DEMO_EXPIRED'
                   ? line(t.demoLabel, member.demoEndsAt ? `${t.demoOver} · ${dateText(member.demoEndsAt)}` : t.demoOver)
                   : null}
+              {member.status === 'SUSPENDED' ? line(t.suspendedUntil, member.suspendedUntil ? dateText(member.suspendedUntil) : t.untilOpened) : null}
               {line(t.twoStep, member.twoFactorOn ? messages.twoFactor.on : messages.twoFactor.off)}
               {line(t.devices, member.devicesLoggedIn)}
               {line(t.lastSeen, member.lastSeenAt ? ago(member.lastSeenAt, locale) || messages.settings.justNow : t.never)}

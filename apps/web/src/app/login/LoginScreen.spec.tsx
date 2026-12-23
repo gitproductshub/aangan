@@ -95,6 +95,16 @@ describe('LoginScreen', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
   });
 
+  it('half-done login (?step=2fa): the authenticator card from the first moment, never the login card before it', () => {
+    server(() => json({ step: 'verify' }));
+    window.history.replaceState({ __NA: true }, '', '/login?step=2fa');
+    renderWithPrefs(<LoginScreen policy={POLICY.en} halfDone />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Two-step check');
+    expect(window.location.search).toBe('');
+    // Next.js's own note stays: without it the next step back loads the page again.
+    expect(window.history.state).toMatchObject({ __NA: true });
+  });
+
   it('one card; Remember me ticks only from its box (not the text)', async () => {
     server(() => json({}));
     renderWithPrefs(<LoginScreen policy={POLICY.en} />);

@@ -1,18 +1,19 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
+import { openAgain } from '../auth/holds.service.js';
 import { oldEmailsOf, retiredEmailHash } from '../auth/retired-email.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { encryptText, keyedHash } from '../common/crypto.js';
 import { normalizeEmail } from '../common/email.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
-import type { AccountStatus } from '../generated/prisma/client.js';
+import { type AccountStatus, Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
-import { actorOf, MEMBER_ROLES, memberEntry, refuse } from './members.service.js';
+import { actorOf, holdData, MEMBER_ROLES, memberEntry, refuse } from './members.service.js';
 
 /** One action for the accounts ticked in the Members list. */
-export const TOGETHER_ACTIONS = ['reject', 'suspend', 'block'] as const;
+export const TOGETHER_ACTIONS = ['reject', 'suspend', 'block', 'restore'] as const;
 export type TogetherAction = (typeof TOGETHER_ACTIONS)[number];
 export interface DoneTogether {
   done: number;
@@ -136,14 +137,17 @@ export class MemberToolsService {
   }
 
   /**
-   * Bulk actions of the Members list: not approve (only waiting accounts), suspend or block. An account that is already
+   * Bulk actions of the Members list: not approve (only waiting accounts), suspend, block, or open again
+   * (only suspended / blocked ones). An account that is already
    * there, or closed, is left out and counted. A fixed number of database questions, however many accounts are ticked.
    */
-  async together(admin: AuthMember, ids: string[], action: TogetherAction, reason: string): Promise<DoneTogether> {
+  async together(admin: AuthMember, ids: string[], action: TogetherAction, reason: string, days?: number): Promise<DoneTogether> {
     if (action !== 'reject') await this.twoFactor.requireFresh(admin);
-    const changed = await this.database.run(actorOf(admin), (db) =>
-      action === 'reject' ? this.rejectTogether(db, admin, ids, reason) : this.holdTogether(db, admin, ids, action, reason),
-    );
+    const changed = await this.database.run(actorOf(admin), (db) => {
+      if (action === 'reject') return this.rejectTogether(db, admin, ids, reason);
+      if (action === 'restore') return this.restoreTogether(db, admin, ids, reason);
+      return this.holdTogether(db, admin, ids, action, reason, days);
+    });
     for (const id of changed) this.live.tell(id, 'session');
     if (changed.length > 0) this.live.tell(admin.userId, 'approvals');
     return { done: changed.length, skipped: ids.length - changed.length };
@@ -159,22 +163,31 @@ export class MemberToolsService {
     return users.map((u) => u.id);
   }
 
-  private async holdTogether(db: Db, admin: AuthMember, ids: string[], action: 'suspend' | 'block', reason: string): Promise<string[]> {
+  private async holdTogether(db: Db, admin: AuthMember, ids: string[], action: 'suspend' | 'block', reason: string, days?: number): Promise<string[]> {
     const to = action === 'suspend' ? 'SUSPENDED' : 'BLOCKED';
-    const other = action === 'suspend' ? 'BLOCKED' : 'SUSPENDED';
+    const held = holdData(to, days);
     const changed: string[] = [];
-    const from: AccountStatus[] = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', other];
+    // Suspend together leaves blocked ones alone: with days they would open by themselves later, by mistake. (Block takes
+    // suspended ones too.) On the member's own page Super Admin can still turn a block into a suspension.
+    const from: AccountStatus[] = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', ...(action === 'block' ? (['SUSPENDED'] as const) : [])];
     for (const status of from) {
       const users = await db.user.updateManyAndReturn({
         where: { id: { in: ids }, role: { in: [...MEMBER_ROLES] }, status },
-        // Suspended <-> blocked keeps the state from before the first hold.
-        data: { status: to, ...(status === other ? {} : { statusBeforeHold: status }) },
+        // Suspended -> blocked keeps the state from before the first hold.
+        data: { ...held, ...(status === 'SUSPENDED' ? {} : { statusBeforeHold: status }) },
         select: { id: true },
       });
-      await writeAudit(db, users.map((u) => memberEntry(admin, action === 'suspend' ? 'member.suspend' : 'member.block', u.id, { from: status, to, reason })));
+      await writeAudit(db, users.map((u) => memberEntry(admin, action === 'suspend' ? 'member.suspend' : 'member.block', u.id, { from: status, to, reason, ...(held.suspendedUntil ? { days } : {}) })));
       changed.push(...users.map((u) => u.id));
     }
     return changed;
+  }
+
+  private async restoreTogether(db: Db, admin: AuthMember, ids: string[], reason: string): Promise<string[]> {
+    const roles = Prisma.join(MEMBER_ROLES.map((role) => Prisma.sql`${role}::account_role`));
+    const opened = await openAgain(db, Prisma.sql`id = ANY(${ids}::uuid[]) AND role IN (${roles})`);
+    await writeAudit(db, opened.map((o) => memberEntry(admin, 'member.restore', o.id, { from: o.from, to: o.to, reason })));
+    return opened.map((o) => o.id);
   }
 
   private async member(db: Db, id: string) {

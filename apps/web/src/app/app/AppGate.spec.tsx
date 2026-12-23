@@ -132,14 +132,19 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     expect(screen.queryByRole('link', { name: 'Call' })).toBeNull();
   });
 
-  it.each(['BLOCKED', 'SUSPENDED'])('%s: account closed screen', async (status) => {
-    serve({ ...base, status });
+  it.each([
+    [{ status: 'BLOCKED' }, 'Account is blocked'],
+    [{ status: 'SUSPENDED', suspendedUntil: null }, 'Account is on hold'],
+    [{ status: 'SUSPENDED', suspendedUntil: '2026-12-30T09:00:00.000Z' }, 'Account is on hold until 30/12/2026'],
+    [{ status: 'CLOSED' }, 'Account is closed'],
+  ])('%j: "%s", no panel', async (state, title) => {
+    serve({ ...base, ...state });
     renderWithPrefs(
       <AppGate>
         <PanelHome />
       </AppGate>,
     );
-    expect(await screen.findByText(MESSAGES.en.panel.blockedTitle)).toBeTruthy();
+    expect(await screen.findByText(title)).toBeTruthy();
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
