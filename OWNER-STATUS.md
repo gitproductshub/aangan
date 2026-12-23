@@ -24,9 +24,10 @@ Aakhri update: 23/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes) ban gaya, aapka test baaki hai. Agla Phase 2.2a, aapki haan ke baad.
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes) ban gaya; aapke test ke baad kahe 4 badlav bhi ho gaye, unka test baaki hai. Agla Phase 2.2a, aapki haan ke baad.
 
 ## Kya ban chuka hai
+- ✅ 23/12/2026: Aapke 4 badlav (Phase 2.2): backup codes ki PDF / TXT file; Google login me login card ki jhalak band; Suspend ab dino ke liye (apne aap khulta hai) aur Block sirf aapke kholne par; Choose action me "Open again" aur ginti. Test: https://aangan-snowy.vercel.app/app/members
 - ✅ 23/12/2026: Backup codes: phone kho jaaye to bhi login; "New backup codes" aur "Change phone". Test: https://aangan-snowy.vercel.app/app/account
 - ✅ 23/12/2026: Member tools: kai members ek saath Reject / Suspend / Block, device se logout, two-step login reset, purana email wapas ya khaali, duplicate account band. Test: https://aangan-snowy.vercel.app/app/members
 - ✅ 23/12/2026: Back button: andar ki screens me ek ek karke peeche; aakhri screen par "Log out?" ka sawaal (No = wahin raho, Yes = log out). Login card apne aap nahi aata. Test: https://aangan-snowy.vercel.app/app
@@ -82,7 +83,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 6. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Phase 2.2 test karke OK likhna, aur sabse pehle apne backup codes bana kar surakshit rakhna (Manage account > Two-step login > New backup codes). Phir Phase 2.2a ke liye "haan". Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+4 badlav test karke Phase 2.2 ko OK likhna, aur sabse pehle apne backup codes bana kar surakshit rakhna (Manage account > Two-step login > New backup codes). Phir Phase 2.2a ke liye "haan". Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -100,6 +101,7 @@ Phase 2.2 test karke OK likhna, aur sabse pehle apne backup codes bana kar surak
 ## Testing PDF
 - Poori guide (har phase ke baad update): docs/Aangan-Kaise-Chalta-Hai.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
+- Phase 2.2, aapke 4 badlav: testing/Testing-Guide-2026-12-23-phase-2.2-4-badlav.pdf
 - Phase 2.2 Member tools + backup codes: testing/Testing-Guide-2026-12-23-phase-2.2-member-tools.pdf
 - Phase 2.1 poora, Members + Approvals (OK 23/12/2026): testing/Testing-Guide-2026-12-22-phase-2.1-approvals-design.pdf
 - Phase 2.1 Members ka naya design (purani guide): testing/Testing-Guide-2026-12-22-phase-2.1-members-design.pdf
