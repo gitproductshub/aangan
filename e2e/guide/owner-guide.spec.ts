@@ -82,14 +82,14 @@ test.describe('phone screens', () => {
     const phone = randomPhone();
     const email = await seedMember('BROKER', 'ACTIVE', undefined, phone);
     await loginAs(page, email);
-    await page.goto('/app/settings');
+    await page.goto('/app/account');
     await expect(page.getByLabel('Full name')).toHaveValue('Ramesh Patel');
     await shot(page, '12-settings', true);
     await page.getByRole('button', { name: 'Change email' }).click();
     await expect(page.getByRole('dialog', { name: 'Change email' })).toBeVisible();
     await shot(page, '13-change-email');
     await page.keyboard.press('Escape');
-    await page.goto('/app/settings');
+    await page.goto('/app/account');
     await page.getByRole('button', { name: 'Delete account' }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Delete account' });
     await dialog.getByLabel('Phone number').fill(phone);
@@ -147,7 +147,7 @@ test('old email reserved after an email change', async ({ page, baseURL }, info)
   const old = await seedMember('BROKER', 'ACTIVE', undefined, randomPhone());
   const next = `guide-new-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
   await loginAs(page, old);
-  await page.goto('/app/settings');
+  await page.goto('/app/account');
   await page.getByRole('button', { name: 'Change email' }).click();
   const dialog = page.getByRole('dialog', { name: 'Change email' });
   await dialog.getByRole('button', { name: 'Send code' }).click();

@@ -5,12 +5,16 @@ import { codeFor, expectHome, loginAs, randomPhone, seedMember } from './panel-h
 
 // Phase 1.9: Settings (Common p3-4, V5-27/28) and the public Terms / Privacy pages (V3-2), phone + desktop.
 
-test('Settings: profile, Auto theme, text size, language, devices, data request', { tag: '@pr' }, async ({ page }) => {
+test('Manage account and Settings are two pages: profile, data request / theme, text size, language', { tag: '@pr' }, async ({ page }) => {
   const phone = randomPhone();
   await loginAs(page, await seedMember('BROKER', 'ACTIVE', undefined, phone));
-  await page.goto('/app/settings');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+  // From the profile menu, each to its own page (owner, 23/12/2026).
+  await page.getByRole('button', { name: 'Profile' }).click();
+  await page.getByRole('menuitem', { name: 'Manage account' }).click();
+  await expect(page).toHaveURL(/\/app\/account$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Manage account');
   await expect(page.getByLabel('Full name')).toHaveValue('Ramesh Patel');
+  await expect(page.getByRole('region', { name: 'Theme' })).toHaveCount(0);
 
   // Edit the name: Save is off until a right change, then the header shows the new name.
   const save = page.getByRole('button', { name: 'Save changes' });
@@ -22,6 +26,11 @@ test('Settings: profile, Auto theme, text size, language, devices, data request'
   await page.reload();
   await expect(page.getByLabel('Full name')).toHaveValue('Suresh Shah');
 
+  await page.getByRole('button', { name: 'Profile' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  await expect(page).toHaveURL(/\/app\/settings$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+  await expect(page.getByLabel('Full name')).toHaveCount(0);
   const look = page.getByRole('region', { name: 'Theme' });
   // Theme: Dark, then Auto; text size Large; language Hindi (whole page redraws).
   await look.getByRole('button', { name: 'Dark', exact: true }).click();
@@ -31,19 +40,18 @@ test('Settings: profile, Auto theme, text size, language, devices, data request'
   await look.getByRole('button', { name: 'Large', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-text', 'large');
   await look.getByRole('button', { name: 'हिंदी' }).click();
-  await expect(page.getByRole('button', { name: 'मेरा डेटा माँगें' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('सेटिंग्स');
 
-  // Devices: this one is listed.
+  // Devices: this one is listed. Data request: one tap, then it waits with the Aangan team.
+  await page.goto('/app/account');
   await expect(page.getByText('यह डिवाइस')).toBeVisible();
-
-  // Data request: one tap, then it waits with the Aangan team.
   await page.getByRole('button', { name: 'मेरा डेटा माँगें' }).click();
   await expect(page.getByText('आपका अनुरोध आंगन टीम के पास है।')).toBeVisible();
 });
 
-test('Settings: log out from all devices', { tag: '@pr' }, async ({ page }) => {
+test('Manage account: log out from all devices', { tag: '@pr' }, async ({ page }) => {
   await loginAs(page, await seedMember('CUSTOMER', 'ACTIVE'));
-  await page.goto('/app/settings');
+  await page.goto('/app/account');
   await page.getByRole('button', { name: 'Log out from all devices' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto('/app');
@@ -54,7 +62,7 @@ test('Delete account: phone + email + email code, then the account is closed', {
   const phone = randomPhone();
   const email = await seedMember('BROKER', 'ACTIVE', undefined, phone);
   await loginAs(page, email);
-  await page.goto('/app/settings');
+  await page.goto('/app/account');
   await page.getByRole('button', { name: 'Delete account' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Delete account' });
   const del = dialog.getByRole('button', { name: 'Delete my account' });
@@ -78,7 +86,7 @@ test('Change email: old email code, new email code, alert to the old email, logi
   const old = await seedMember('BROKER', 'ACTIVE', undefined, randomPhone());
   const next = `new-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
   await loginAs(page, old);
-  await page.goto('/app/settings');
+  await page.goto('/app/account');
   await page.getByRole('button', { name: 'Change email' }).click();
   const dialog = page.getByRole('dialog', { name: 'Change email' });
   await expect(dialog.getByText(old)).toBeVisible();
@@ -94,6 +102,8 @@ test('Change email: old email code, new email code, alert to the old email, logi
   await expect(field).toBeDisabled();
   await dialog.getByRole('button', { name: 'Edit email' }).click();
   await expect(field).toBeFocused();
+  // The same email gets no second code (owner, 23/12/2026).
+  await expect(dialog.getByRole('button', { name: 'Send code' })).toBeDisabled();
   await field.fill(next);
   await dialog.getByRole('button', { name: 'Send code' }).click();
   await dialog.getByLabel('Enter the 6-digit code').fill(await codeFor(next));
@@ -126,8 +136,17 @@ test('Terms and Privacy pages open without login, in the chosen language', { tag
   await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
   // The city placeholder is filled with the owner's city; details the owner has not given yet stay as [PLACEHOLDER].
   await expect(page.getByText('Courts in Junagadh, Gujarat')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to website' })).toHaveAttribute('href', '/');
   await page.goto('/privacy');
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
+
+  // Logged in: back to the own dashboard (owner, 23/12/2026).
+  await loginAs(page, await seedMember('CUSTOMER', 'ACTIVE'));
+  for (const path of ['/terms', '/privacy']) {
+    await page.goto(path);
+    await page.getByRole('link', { name: 'Back to dashboard' }).click();
+    await expect(page).toHaveURL(/\/app$/);
+  }
 });
 
 test('Terms changed: the member must agree again before the panel', { tag: '@pr' }, async ({ page }) => {

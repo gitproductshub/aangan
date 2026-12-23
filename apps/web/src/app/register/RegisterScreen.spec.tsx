@@ -161,14 +161,24 @@ describe('RegisterScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue to dashboard' }));
     expect((await screen.findByRole('alert')).textContent).toBe('Number has an account. Log in.');
     expect(replace).not.toHaveBeenCalled();
-    // A verified email is locked too; "Change email" opens it and it must be verified again (owner rule 22/12/2026).
+    // A verified email is locked too; "Change email" opens it, and another email must be verified (owner rule 22/12/2026).
     const email = screen.getByLabelText('Email') as HTMLInputElement;
     expect(email.disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Change email' }));
     expect(email.disabled).toBe(false);
-    expect(calls.some((c) => c.url.endsWith('/auth/register/forget'))).toBe(true);
+    // Left without a change: still verified, no new code (owner, 23/12/2026).
+    fireEvent.blur(email);
+    expect(email.disabled).toBe(true);
+    expect(screen.getByText('Email verified')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Change email' }));
+    fireEvent.change(email, { target: { value: 'other@gmail.com' } });
     expect(screen.queryByText('Email verified')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Send code' })).toBeTruthy();
+    const send = (await screen.findByRole('button', { name: 'Send code' })) as HTMLButtonElement;
+    await waitFor(() => expect(send.disabled).toBe(false));
+    fireEvent.click(send);
+    await screen.findByLabelText('Enter the 6-digit code');
+    expect(calls.some((c) => c.url.endsWith('/auth/register/forget'))).toBe(true);
+    expect(calls.filter((c) => c.url.endsWith('/otp/email/send'))).toHaveLength(1);
   });
 
   it('after Send code the email is locked; "Change email" opens it and the code box goes', async () => {
@@ -183,8 +193,9 @@ describe('RegisterScreen', () => {
     await screen.findByLabelText('Enter the 6-digit code');
     fireEvent.click(screen.getByRole('button', { name: 'Change email' }));
     expect(email.disabled).toBe(false);
-    expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
+    expect((screen.getByRole('button', { name: 'Send code' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(email, { target: { value: 'ramesh@example.com' } });
+    expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
     fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
     await screen.findByText('Email verified');

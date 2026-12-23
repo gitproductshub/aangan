@@ -50,10 +50,10 @@ test('Cancel on the authenticator card goes back to login; no session was made',
   await expect(page).toHaveURL(/\/login/);
 });
 
-test('member Settings: turn two-step login on with a QR and a code', { tag: '@pr' }, async ({ page }) => {
+test('Manage account: turn two-step login on with a QR and a code', { tag: '@pr' }, async ({ page }) => {
   const email = await seedMember('BROKER', 'ACTIVE');
   await loginAs(page, email);
-  await page.goto('/app/settings');
+  await page.goto('/app/account');
   const card = page.getByRole('region', { name: 'Two-step login' });
   await expect(card.getByText('Off')).toBeVisible();
   await card.getByRole('button', { name: 'Turn on' }).click();

@@ -79,7 +79,7 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     ['BUILDER', ['Home', 'Projects', 'Enquiries']],
     ['DEVELOPER', ['Home', 'Projects', 'Enquiries']],
     ['VENDOR', ['Home', 'Services', 'Enquiries']],
-    ['SUPER_ADMIN', ['Home', 'Members', 'Approvals']],
+    ['SUPER_ADMIN', ['Home', 'Approvals', 'Members']],
     ['STAFF', ['Home', 'Tickets', 'Members']],
   ])('%s has its own menu', async (role, labels) => {
     serve({ ...base, role });

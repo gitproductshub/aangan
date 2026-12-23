@@ -104,13 +104,15 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
   const [city, setCity] = useState('');
   const [touched, setTouched] = useState({ name: false, email: false, city: false });
   // Email verified: by a code here (proof), or already at login (ticket cookie, emailFromLogin).
-  const [proof, setProof] = useState<string | null>(null);
+  const [proof, setProof] = useState<{ email: string; value: string } | null>(null);
   const [emailFromLogin, setEmailFromLogin] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
   const [waitingCaptcha, setWaitingCaptcha] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [sentAt, setSentAt] = useState<number | null>(null);
+  // "Change email" pressed: the field is open. Its code / "verified" stays good until a code goes to another email.
+  const [editing, setEditing] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -123,7 +125,12 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
   const [creating, setCreating] = useState(false);
   const creatingNow = useRef(false);
 
-  const emailOk = proof !== null || (emailFromLogin !== null && normalizeEmail(email) === normalizeEmail(emailFromLogin));
+  // The address that is verified, or has a code on its way. While the field still says it, no new code can be sent
+  // (owner, 23/12/2026).
+  const knownEmail = proof?.email ?? emailFromLogin ?? sentTo;
+  const sameEmail = knownEmail !== null && normalizeEmail(email) === normalizeEmail(knownEmail);
+  const emailOk = sameEmail && (proof !== null || emailFromLogin !== null);
+  const waitsForCode = sameEmail && !emailOk;
   const nameOk = isFullName(name);
   const phoneOk = isIndianMobile(phone);
   const cityOk = isCity(city);
@@ -151,7 +158,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
     let cancelled = false;
     void api<{ emailTaken: boolean; emailReserved?: boolean; phoneTaken: boolean }>('/auth/register/check', {
       method: 'POST',
-      body: { email: email.trim(), ...(phoneOk ? { phone } : {}), ...(proof ? { emailProof: proof } : {}) },
+      body: { email: email.trim(), ...(phoneOk ? { phone } : {}), ...(proof ? { emailProof: proof.value } : {}) },
     }).then((res) => {
       if (cancelled) return;
       if (res.ok) return setChecked({ key: checkKey, ...res.data });
@@ -222,13 +229,18 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
         if (res.error.code === 'OTP_TOO_SOON') setResendIn(res.error.retryAfterSeconds ?? 30);
         return setError(otpErrorText(messages.otp, res));
       }
+      // Another email now: the one verified before is forgotten.
+      if (emailFromLogin !== null) void forgetTicket();
+      setProof(null);
+      setEmailFromLogin(null);
       setSentTo(to);
+      setEditing(false);
       setSentAt(Date.now());
       setCode('');
       setResendIn(res.data.resendAfterSeconds);
       requestAnimationFrame(() => codeInput.current?.focus());
     },
-    [email, locale, messages],
+    [email, emailFromLogin, locale, messages],
   );
 
   useEffect(() => {
@@ -259,7 +271,8 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
     verifyingNow.current = false;
     setVerifying(false);
     if (res.ok) {
-      setProof(res.data.proof);
+      setProof({ email: sentTo, value: res.data.proof });
+      setEditing(false);
       setSentTo(null);
       setSentAt(null);
       setDetErr(false);
@@ -279,7 +292,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
   // Anything typed after that moment (e.g. while the check is on its way) cancels it.
   const [arm, setArm] = useState(0);
   const autoReady = step2Ok && check !== null && !creating;
-  const formKey = [name, phone, email, city, proof ?? '', emailFromLogin ?? ''].join('|');
+  const formKey = [name, phone, email, city, proof?.value ?? '', emailFromLogin ?? ''].join('|');
   const armed = useRef({ n: 0, key: '', off: true });
   useEffect(() => {
     // A new arm (a counter, so arming twice is still a fresh start) remembers the form as it is right now.
@@ -314,7 +327,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
         phone,
         email: email.trim(),
         city,
-        ...(proof ? { emailProof: proof } : {}),
+        ...(proof ? { emailProof: proof.value } : {}),
       },
     });
     // A role whose 2FA Super Admin switched on: the account is made, the login asks for the authenticator code.
@@ -336,7 +349,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
 
   const onDetailsSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (sentTo && code.length === 6) void onVerify(code);
+    if (waitsForCode && code.length === 6) void onVerify(code);
     else void finish();
   };
 
@@ -360,6 +373,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
     setProof(null);
     setEmailFromLogin(null);
     setSentTo(null);
+    setEditing(false);
     setSentAt(null);
     setCode('');
     setWaitingCaptcha(false);
@@ -370,17 +384,11 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
   });
 
   // Like login (owner rule 22/12/2026): from "Send code" on, and once verified, only "Change email" opens the field.
-  const emailLocked = busy || waitingCaptcha || sentTo !== null || emailOk;
+  const emailLocked = busy || waitingCaptcha || (sameEmail && !editing);
+  const resending = waitsForCode && !editing;
   const changeEmail = () => {
-    if (emailFromLogin !== null) void forgetTicket();
-    setProof(null);
-    setEmailFromLogin(null);
-    setSentTo(null);
-    setSentAt(null);
-    setCode('');
+    setEditing(true);
     setWaitingCaptcha(false);
-    setDetErr(false);
-    setError(null);
     requestAnimationFrame(() => emailInput.current?.focus());
   };
 
@@ -626,7 +634,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                 <div>
                   <LabelRow
                     action={
-                      emailLocked && !(busy && sentTo === null)
+                      waitingCaptcha || (sameEmail && !editing)
                         ? { text: messages.otp.changeEmail, disabled: busy || verifying || creating, onClick: changeEmail }
                         : undefined
                     }
@@ -650,23 +658,32 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                       aria-invalid={emailHint || undefined}
                       aria-describedby={emailHint ? 'femail-hint' : undefined}
                       value={email}
-                      onBlur={() => setTouched((v) => ({ ...v, email: true }))}
+                      onBlur={() => {
+                        setTouched((v) => ({ ...v, email: true }));
+                        if (!editing || !sameEmail) return;
+                        // Left without a change: locked again, the code / "verified" goes on.
+                        setEditing(false);
+                        setEmail(knownEmail);
+                      }}
                       onChange={(e) => {
                         setEmail(e.target.value);
+                        if (knownEmail === null || normalizeEmail(e.target.value) !== normalizeEmail(knownEmail)) setCode('');
                         setDetErr(false);
                         setError(null);
                       }}
                     />
                     {!emailOk ? (
                       <button
+                        // Two different buttons: a tap that began on "Send code" (off) can never end as a "Resend".
+                        key={resending ? 'resend' : 'send'}
                         type="button"
                         className={`${styles.sendCode} ${emailFormatOk && token !== null ? styles.sendReady : ''}`}
                         // Like login: off until the security check says Success (owner, 17 Dec).
-                        disabled={busy || waitingCaptcha || !emailFormatOk || token === null || (sentTo !== null && resendIn > 0)}
+                        disabled={busy || waitingCaptcha || !emailFormatOk || token === null || (waitsForCode && (editing || resendIn > 0))}
                         aria-busy={busy || waitingCaptcha}
                         onClick={onSend}
                       >
-                        {sentTo ? (resendIn > 0 ? fill(messages.otp.resendIn, { s: resendIn }) : messages.otp.resend) : t.sendCode}
+                        {resending ? (resendIn > 0 ? fill(messages.otp.resendIn, { s: resendIn }) : messages.otp.resend) : t.sendCode}
                       </button>
                     ) : null}
                   </div>
@@ -680,7 +697,7 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
                       <Captcha onToken={setToken} resetKey={captchaKey} />
                     </div>
                   ) : null}
-                  {sentTo && !emailOk ? (
+                  {waitsForCode ? (
                     <div className={auth.codeBox}>
                       <label htmlFor="fcode" className={auth.codeLabel}>
                         {messages.otp.enterCode}

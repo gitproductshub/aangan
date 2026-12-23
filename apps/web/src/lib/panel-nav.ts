@@ -54,7 +54,7 @@ export const PANELS: Record<AccountRole, PanelDef> = {
   BUILDER: { nav: ['home', 'projects', 'enquiries', 'settings'], add: ['project', 'listing'] },
   DEVELOPER: { nav: ['home', 'projects', 'enquiries', 'settings'], add: ['project', 'listing'] },
   VENDOR: { nav: ['home', 'services', 'enquiries', 'settings'], add: ['service'] },
-  SUPER_ADMIN: { nav: ['home', 'members', 'approvals', 'settings'], add: ['member', 'ticket'] },
+  SUPER_ADMIN: { nav: ['home', 'approvals', 'members', 'settings'], add: ['member', 'ticket'] },
   STAFF: { nav: ['home', 'tickets', 'members', 'settings'], add: ['ticket', 'member'] },
 };
 

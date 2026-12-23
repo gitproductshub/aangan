@@ -122,14 +122,42 @@ test('Send OTP locks the email; "Change email" opens it, a corrected email logs 
   expect(Math.abs((await gap()) - before)).toBeLessThanOrEqual(1);
   const change = page.getByRole('button', { name: 'Change email' });
   await change.click();
-  await expect(code).toHaveCount(0);
   await expect(change).toHaveCount(0);
   await expect(input).toBeFocused();
   await expect(input).toHaveValue(wrong);
+  // The same email gets no second code; leaving the field locks it again (owner, 23/12/2026).
+  await expect(page.getByRole('button', { name: 'Send OTP' })).toBeDisabled();
+  await code.click();
+  await expect(input).toBeDisabled();
+  await change.click();
   await input.fill(email);
+  await expect(code).toHaveCount(0);
   await page.getByRole('button', { name: 'Send OTP' }).click();
   await code.fill(await codeFor(email));
   await expect(page).toHaveURL(/\/app$/);
+});
+
+// A tap that starts on "Send OTP" (off, same email) must not end as a "Resend" when the field locks under the finger.
+test('Change email, same email, tap on Send OTP: no second code goes out', async ({ page }) => {
+  let sent = 0;
+  await page.route('**/otp/email/send', (route) => {
+    sent += 1;
+    return route.fulfill({ json: { resendAfterSeconds: 0, expiresInSeconds: 300 } });
+  });
+  await page.goto('/login');
+  await page.getByLabel('Email').fill('same@example.com');
+  await page.getByRole('button', { name: 'Send OTP' }).click();
+  await expect(page.getByRole('button', { name: 'Resend', exact: true })).toBeEnabled({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Change email' }).click();
+  await expect(page.getByLabel('Email')).toBeFocused();
+  const box = (await page.getByRole('button', { name: 'Send OTP' }).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { delay: 80 });
+  await page.waitForTimeout(300);
+  expect(sent).toBe(1);
+  // Resend itself still works.
+  await page.getByLabel('Enter the 6-digit code').click();
+  await page.getByRole('button', { name: 'Resend', exact: true }).click();
+  await expect.poll(() => sent).toBe(2);
 });
 
 // Owner rule 15 Dec (CHANGES.md): on focus the whole rounded field gets the brand border; no square inside.
