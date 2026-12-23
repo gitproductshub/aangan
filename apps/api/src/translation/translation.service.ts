@@ -5,11 +5,15 @@ import { type TargetLanguage, type TranslationAdapter, TranslationError } from '
 
 export const TRANSLATION_ADAPTER = Symbol('TRANSLATION_ADAPTER');
 
-/** Google gives 500,000 letters a month free. We stop before it, so it never costs money (CLAUDE.md section 14). */
+/** Our own limit per month: far more than the texts need, and a brake if a key ever gets a bill behind it (section 14). */
 export const FREE_LETTERS = 450_000;
 
-/** The month of Google's bill (Pacific time): "2026-12". */
+/** The month in Google's time zone (Pacific): "2026-12". */
 const MONTH = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit' });
+
+const SCRIPT: Record<TargetLanguage, RegExp> = { hi: /\p{Script=Devanagari}/u, gu: /\p{Script=Gujarati}/u };
+/** A sentence without one letter of the language's own script. A short line like "OTP" may stay as it is. */
+const notTranslated = (english: string, text: string, target: TargetLanguage) => english.split(' ').length > 3 && !SCRIPT[target].test(text);
 
 /** English -> Hindi and Gujarati through the one active provider, within the free amount of a month. */
 @Injectable()
@@ -34,7 +38,7 @@ export class TranslationService {
       const done = await Promise.all(
         targets.map(async (target) => {
           const out = (await adapter.translate(html, target)).map((t) => toText(t, target));
-          if (out.some((t) => t === '')) throw new Error('a translated text is empty');
+          if (out.some((t, i) => t === '' || notTranslated(texts[i] ?? '', t, target))) throw new Error('a text came back empty or in English');
           return [target, out] as const;
         }),
       );

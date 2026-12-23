@@ -1,11 +1,16 @@
 import 'reflect-metadata';
+import { Logger } from '@nestjs/common';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config.js';
-import { GoogleTranslateAdapter } from './google-translate.adapter.js';
+import { GeminiAdapter } from './gemini.adapter.js';
+import type { DatabaseService } from '../database/database.service.js';
 import { toHtml, toText } from './markup.js';
+import { TranslationService } from './translation.service.js';
 
-const adapter = new GoogleTranslateAdapter({ apiKey: 'key', url: 'https://translate.test/v2' });
-const answer = (translations: unknown[], status = 200) => new Response(JSON.stringify({ data: { translations } }), { status });
+const URL_BASE = 'https://gemini.test/v1beta';
+const models = (...names: string[]) => new Response(JSON.stringify({ models: names.map((n) => ({ name: `models/${n}`, supportedGenerationMethods: ['generateContent'] })) }));
+const answer = (texts: unknown) => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'thinking', thought: true }, { text: JSON.stringify(texts) }] } }] }));
+const refusal = (status: number, reason: string) => new Response(JSON.stringify({ error: { message: 'secret', details: [{ reason }] } }), { status });
 
 describe('translation of the Terms / Privacy (owner, 23 Dec 2026)', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -20,47 +25,62 @@ describe('translation of the Terms / Privacy (owner, 23 Dec 2026)', () => {
     expect(toText('<scr<b>ipt>ab</scr<b>ipt> <b', 'hi')).not.toContain('<');
   });
 
-  it('the key goes in a header, never in the address; long texts go in several requests, order kept', async () => {
-    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
-      const { q } = JSON.parse(String(init?.body)) as { q: string[] };
-      return answer(q.map((t) => ({ translatedText: `${t.slice(0, 5)}!` })));
+  it('newest Flash model first; the key goes in a header, never in the address; long texts in several requests, order kept', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      if (String(url).includes('pageSize')) return models('gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.10-flash-image', 'gemini-3.8-flash', 'gemini-3.8-pro', 'text-embedding-004');
+      const body = JSON.parse(String(init?.body)) as { contents: [{ parts: [{ text: string }] }] };
+      return answer((JSON.parse(body.contents[0].parts[0].text) as string[]).map((t) => `${t.slice(0, 5)}!`));
     });
-    const many = Array.from({ length: 150 }, (_, i) => String(i).padStart(5, '0') + 'x'.repeat(300));
+    const adapter = new GeminiAdapter({ apiKey: 'key', url: URL_BASE });
+    const many = Array.from({ length: 60 }, (_, i) => String(i).padStart(5, '0') + 'x'.repeat(300));
     expect(await adapter.translate(many, 'gu')).toEqual(many.map((t) => `${t.slice(0, 5)}!`));
-    expect(fetch.mock.calls.length).toBeGreaterThan(1);
-    for (const [url, init] of fetch.mock.calls) {
-      expect(url).toBe('https://translate.test/v2');
+    const [list, ...asked] = fetch.mock.calls;
+    expect(list?.[0]).toBe(`${URL_BASE}/models?pageSize=1000`);
+    expect(asked.length).toBeGreaterThan(1);
+    for (const [url, init] of asked) {
+      expect(url).toBe(`${URL_BASE}/models/gemini-3.8-flash:generateContent`);
       expect(new Headers(init?.headers).get('x-goog-api-key')).toBe('key');
-      expect(String(init?.body).length).toBeLessThan(30_000);
+      expect(String(init?.body)).toContain('Gujarati');
     }
   });
 
-  it('busy = one more try; a refused key is not tried again and says only the reason', async () => {
-    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(answer([], 503)).mockResolvedValueOnce(answer([{ translatedText: 'एक' }]));
+  it('a model that is busy, not free or answers nonsense: the next one is asked; the log never has our text', async () => {
+    const adapter = new GeminiAdapter({ apiKey: 'key', url: URL_BASE });
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(models('gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'));
+    fetch.mockResolvedValueOnce(refusal(429, 'RATE_LIMIT_EXCEEDED')).mockResolvedValueOnce(answer(['one', 'too many'])).mockResolvedValueOnce(answer(['एक']));
     expect(await adapter.translate(['One'], 'hi')).toEqual(['एक']);
-    fetch.mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: 'secret', details: [{ reason: 'API_KEY_INVALID' }] } }), { status: 400 }));
-    await expect(adapter.translate(['One'], 'hi')).rejects.toThrow('Google Translation answered 400 API_KEY_INVALID');
-    expect(fetch).toHaveBeenCalledTimes(3);
-    fetch.mockResolvedValueOnce(answer([]));
-    await expect(adapter.translate(['One'], 'hi')).rejects.toThrow('unknown answer');
+    expect(fetch.mock.calls.slice(1).map(([url]) => /models\/(.*):/.exec(String(url))?.[1])).toEqual(['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']);
+    fetch.mockImplementation(async () => refusal(400, 'API_KEY_INVALID'));
+    const failed = await adapter.translate(['Our text'], 'hi').catch((e: Error) => e.message);
+    expect(failed).toContain('gemini-3.8-flash: Gemini answered 400 API_KEY_INVALID');
+    expect(failed).not.toMatch(/Our text|secret|key$/);
   });
 
   it('key check: accepted, refused, not reachable', async () => {
+    const adapter = new GeminiAdapter({ apiKey: 'key', url: URL_BASE });
     const fetch = vi.spyOn(globalThis, 'fetch');
-    fetch.mockResolvedValueOnce(answer([]));
+    fetch.mockResolvedValueOnce(models());
     expect(await adapter.checkKeys()).toBe('ok');
-    fetch.mockResolvedValueOnce(answer([], 403));
+    fetch.mockResolvedValueOnce(refusal(400, 'API_KEY_INVALID'));
     expect(await adapter.checkKeys()).toBe('wrong-keys');
-    fetch.mockResolvedValueOnce(answer([], 500));
+    fetch.mockResolvedValueOnce(refusal(503, ''));
     expect(await adapter.checkKeys()).toBe('unreachable');
     fetch.mockRejectedValueOnce(new Error('down'));
     expect(await adapter.checkKeys()).toBe('unreachable');
   });
 
+  it('a sentence that comes back in English is not taken; a short line may stay as it is', async () => {
+    const database = { run: async () => 1 } as unknown as DatabaseService;
+    const translated = (out: string[]) => new TranslationService({ id: 'x', translate: async () => out, checkKeys: async () => 'ok' }, database).fromEnglish(['OTP', 'You must be 18 years or older'], ['hi']);
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    await expect(translated(['OTP', 'You must be 18 years or older'])).rejects.toThrow('TRANSLATE_FAILED');
+    expect((await translated(['OTP', 'आपकी उम्र 18 वर्ष या उससे अधिक हो'])).hi).toEqual(['OTP', 'आपकी उम्र 18 वर्ष या उससे अधिक हो']);
+  });
+
   it('settings: no key = off; another address only on a developer machine', () => {
     const base = { DATABASE_URL: 'postgresql://u:p@localhost:5432/x' };
     expect(loadConfig(base).translation).toBeNull();
-    expect(loadConfig({ ...base, GOOGLE_TRANSLATE_KEY: ' k ' }).translation).toEqual({ apiKey: 'k', url: 'https://translation.googleapis.com/language/translate/v2' });
-    expect(loadConfig({ ...base, GOOGLE_TRANSLATE_KEY: 'k', GOOGLE_TRANSLATE_URL: 'http://127.0.0.1:1' }).translation?.url).toBe('http://127.0.0.1:1');
+    expect(loadConfig({ ...base, GEMINI_API_KEY: ' k ' }).translation).toEqual({ apiKey: 'k', url: 'https://generativelanguage.googleapis.com/v1beta' });
+    expect(loadConfig({ ...base, GEMINI_API_KEY: 'k', GEMINI_API_URL: 'http://127.0.0.1:1' }).translation?.url).toBe('http://127.0.0.1:1');
   });
 });

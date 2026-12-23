@@ -70,9 +70,9 @@ services:
         sync: false
       - key: GOOGLE_REDIRECT_URI
         sync: false
-      # Google Cloud Translation (Phase 2.2b): Hindi / Gujarati of the Terms / Privacy. An API key restricted to "Cloud
-      # Translation API". Optional: without it the server starts, only publishing a changed text waits.
-      - key: GOOGLE_TRANSLATE_KEY
+      # Google Gemini (Phase 2.2b): Hindi / Gujarati of the Terms / Privacy. Key from Google AI Studio (free, no card).
+      # Optional: without it the server starts, only publishing a changed text waits.
+      - key: GEMINI_API_KEY
         sync: false
       # Error alerts (Phase 1.12, V5-24): Sentry > Project Settings > Client Keys (DSN). Not set = alerts off (warning).
       - key: SENTRY_DSN

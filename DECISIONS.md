@@ -1052,15 +1052,21 @@ Technical choices (Claude):
 Owner: (1) he writes only English; no Hindi / Gujarati fields; both are made automatically. (2) Preview shows all three languages, only
 to read. (3) On publish he chooses "All members agree again" (chosen already) or "Small fix, do not ask again".
 
-- Translator: Google Cloud Translation Basic (v2) behind an adapter (`apps/api/src/translation`), like captcha and email. Free up to
-  500,000 letters a month; our own counter (`translation_usage`, only a number per month, never a text) stops at 450,000, so it cannot
-  cost money. Counted before sending, in Google's billing time zone.
+- Translator: Google Gemini with a key from Google AI Studio, behind an adapter (`apps/api/src/translation`), like captcha and email.
+  First built with Google Cloud Translation; changed the same day, because Google Cloud wants a credit card and the owner has none.
+  The AI Studio key is free without a card. On the free plan Google may use the sent text to improve its products: we send
+  only new lines of the Terms / Privacy, which are public anyway, never member data.
+- No model name in the code: Google changes its models often. The adapter reads Google's list, takes the newest Flash models and
+  goes to the next one when one is busy, not free or answers wrongly (25 s each, 50 s together).
+- An answer is taken only with the same number of lines and in the right script; else "Translate again".
+- Our own counter (`translation_usage`, only a number per month, never a text) stops at 450,000 letters: a brake if the key ever gets a
+  bill behind it.
 - Only new English lines are translated. Every line that already has its Hindi and Gujarati (draft or live text) keeps them word for word, so
   the locked human translation stays, and deleting a line or a section needs no translator.
 - Our name is never translated by the machine (आंगन / આંગણ is put in by us), nor email addresses and links.
 - Translator down / no key / free amount used up: the English is saved, the section shows "Not translated yet", publishing waits,
-  button "Translate again". The outside call runs outside any database transaction (timeout 6 s, one more try).
-- `GOOGLE_TRANSLATE_KEY` is optional: missing or refused never stops a deploy or a restart (only this one screen needs it); the
+  button "Translate again". The outside call runs outside any database transaction.
+- `GEMINI_API_KEY` is optional: missing or refused never stops a deploy or a restart (only this one screen needs it); the
   hourly provider check shows it in /health/ready (`translation`: ok / fail / off) and logs the Super Admin alert.
 - `policy_versions.ask_again` (default true). A consent is enough when it is for the last version with ask_again = true or any later
   one. So a member who agreed before a small fix is not asked; one who never agreed to the last big change still is. The choice is in

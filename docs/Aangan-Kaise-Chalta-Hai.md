@@ -388,7 +388,8 @@ kal ke liye "Today" / "Yesterday" aur samay.
   Gujarati apne aap ban jaati hain. Sirf nayi ya badli hui line translate hoti hai, baaki lines ke shabd waise hi rehte hain.
 - Translation na ho paaye to bhi aapki English save rehti hai. Section par "Not translated yet" aata hai aur publish ruka rehta
   hai; "Translate again" dabao.
-- Translation ki had: Google mahine me jitna muft deta hai, app usse pehle ruk jaati hai. Paise nahi lagte.
+- Translation Google ka Gemini karta hai, muft key se, bina card ke. Paise nahi lagte. Google ki roz ki muft had poori ho jaaye to agle
+  din "Translate again" dabao.
 - **Save karne se members ko kuch nahi dikhta.** Badlav sirf aapke paas (draft) rehta hai: aaj aadha likho, kal poora karo, phone
   par shuru karke computer par bhi. Badle hue section par "Changed" likha aata hai.
 - "Add section" = naya section. Section kholkar "Move up / Move down" (upar neeche karo) ya "Delete".

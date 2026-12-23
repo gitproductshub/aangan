@@ -40,7 +40,7 @@ test('API and website are Live with the same version, health ok', async ({ reque
   const body = (await ready.json()) as { status: string; database: string; version: string; captcha: string; email: string; translation: string };
   // Hourly provider check (owner rule 16 Dec): the live Turnstile and Brevo keys work.
   expect(body).toMatchObject({ status: 'ok', database: 'ok', captcha: 'ok', email: 'ok' });
-  // Google Translation: off until the owner has set the key; a key that is refused is a problem.
+  // Translation (Gemini): off until the owner has set the key; a key that is refused is a problem.
   expect(['ok', 'off']).toContain(body.translation);
   if (process.env.EXPECT_VERSION) expect(process.env.EXPECT_VERSION.startsWith(body.version)).toBe(true);
   expect((await request.get(`${baseURL}/favicon.ico`)).status()).toBe(200);
