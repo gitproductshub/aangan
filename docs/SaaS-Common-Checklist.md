@@ -69,6 +69,8 @@ Aangan, it is added here too (CLAUDE.md section 22).
   owner switches it on. Login method (email / phone / both) is an admin setting.
 - [ ] Admin and staff accounts always have 2FA (authenticator app) and a 30-minute idle logout. Other roles: 2FA per
   role is an admin switch; when off, a member may switch it on himself.
+- [ ] Idle logout counts only a person (tap, key, scroll, coming back). Requests an open screen sends by itself (polling,
+  live refresh) are marked and never renew the session; reading / typing without requests is reported as use.
 - [ ] 2FA recovery from day one: 10 one-time backup codes shown once at setup (stored only hashed, Copy button, save as PDF / TXT made in the browser, "I have saved
   them" before going on), "New backup codes" (old ones die) and "Change phone" (old phone keeps working until the new one is
   confirmed). A backup code opens the login only: big admin changes still ask for the authenticator. Wrong backup codes count

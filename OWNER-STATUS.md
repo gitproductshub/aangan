@@ -27,6 +27,7 @@ Aakhri update: 23/12/2026
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Agla Phase 2.3, aapki haan ke baad.
 
 ## Kya ban chuka hai
+- ✅ 23/12/2026: Super Admin / Staff ka 30 minute wala logout pakka: panel khula chhod kar chale jaao to 30 minute baad logout hota hi hai (pehle khuli screen khud ko chalu rakh sakti thi). Kaam karte, padhte ya likhte raho to logout nahi hota. Test: https://aangan-snowy.vercel.app/app/members
 - ✅ 23/12/2026: Terms / Privacy me har section par chuno: sirf English likho aur Hindi / Gujarati apne aap (Google key ke baad chalu), ya teeno bhasha khud likho; publish par chuno: sab dobara agree karein, ya chhota sudhar. Test: https://aangan-snowy.vercel.app/app/settings/policy
 - ✅ 23/12/2026: Terms aur Privacy aap khud badal sakte ho: teeno bhasha, pehle preview, phir publish; purane version hamesha rehte hain, sab members ko dobara agree karna hota hai. Test: https://aangan-snowy.vercel.app/app/settings/policy
 - ✅ 23/12/2026: Aapke 4 badlav (Phase 2.2): backup codes ki PDF / TXT file; Google login me login card ki jhalak band; Suspend ab dino ke liye (apne aap khulta hai) aur Block sirf aapke kholne par; Choose action me "Open again" aur ginti. Test: https://aangan-snowy.vercel.app/app/members
@@ -103,6 +104,7 @@ Phase 2.3 ke liye "haan". Google ki muft translation key zaroori nahi, jab chaho
 ## Testing PDF
 - Poori guide (har phase ke baad update): docs/Aangan-Kaise-Chalta-Hai.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
+- Sudhar, Super Admin ka 30 minute logout: testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf
 - Phase 2.2b Terms / Privacy, translation apne aap ya khud (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2b-english-only.pdf
 - Phase 2.2a Terms / Privacy khud badalna (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2a-terms-privacy.pdf
 - Phase 2.2, aapke 4 badlav (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2-4-badlav.pdf

@@ -125,6 +125,26 @@ describe('Live line (e2e)', () => {
     expect(used.rows[0].last_seen_at.getTime()).toBeGreaterThan(before.rows[0].last_seen_at.getTime());
   });
 
+  it('what the screen asks by itself is not "use" (check, lists): an idle admin is logged out, work keeps the login', async () => {
+    const http = () => request(app.getHttpServer());
+    const m = await memberWithSessions(admin, config.hashSecret, { role: 'SUPER_ADMIN', lastSeenMinutesAgo: 10 });
+    const cookie = m.cookies[0] ?? '';
+    const row = async () => (await admin.query(`SELECT last_seen_at, expires_at FROM sessions WHERE id = $1`, [m.sessionIds[0]])).rows[0];
+    const before = await row();
+    for (const path of ['/auth/session', '/auth/me', '/account/consent', '/admin/members?limit=20']) {
+      const res = await http().get(`/api/v1${path}`).set('Cookie', cookie).set('X-Aangan-Background', '1').expect(200);
+      expect(res.headers['set-cookie']).toBeUndefined();
+    }
+    expect(await row()).toEqual(before);
+    // The same request from a person renews it.
+    await http().get('/api/v1/admin/members?limit=20').set('Cookie', cookie).expect(200);
+    expect((await row()).last_seen_at.getTime()).toBeGreaterThan(before.last_seen_at.getTime());
+    // 30 minutes over: the screen's own check says "nobody logged in" and goes to the login page.
+    await admin.query(`UPDATE sessions SET expires_at = now() - interval '1 second' WHERE id = $1`, [m.sessionIds[0]]);
+    const over = await http().get('/api/v1/auth/session').set('Cookie', cookie).set('X-Aangan-Background', '1').expect(200);
+    expect(over.body.member).toBeNull();
+  });
+
   it(`at most ${MAX_LINES_PER_MEMBER} open lines per member`, async () => {
     const m = await memberWithSessions(admin, config.hashSecret);
     const lines = await Promise.all(Array.from({ length: MAX_LINES_PER_MEMBER }, () => openLine(port, m.cookies[0] ?? '')));

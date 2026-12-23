@@ -1,3 +1,5 @@
+import { personActive } from './activity';
+
 // The website talks only to its own address: /api/v1/* is forwarded to the API (one origin, first-party cookies).
 export type ApiResult<T> =
   | { ok: true; data: T }
@@ -22,6 +24,8 @@ function newKey(): string {
 export async function api<T>(path: string, init: { method?: 'GET' | 'POST'; body?: unknown } = {}): Promise<ApiResult<T>> {
   const method = init.method ?? 'GET';
   const headers: Record<string, string> = init.body === undefined ? { ...SOFT } : { ...SOFT, 'Content-Type': 'application/json' };
+  // Sent by the screen itself, nobody is there: the server answers, but the login is not kept alive by it (V5-24).
+  if (!personActive()) headers['X-Aangan-Background'] = '1';
   // A changing request carries one key for all its tries: if the answer is lost and we send it again, the server
   // gives the first answer back and does nothing twice (CLAUDE.md section 21 point 6).
   if (method !== 'GET') headers['Idempotency-Key'] = newKey();

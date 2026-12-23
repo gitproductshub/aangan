@@ -1100,6 +1100,21 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   verifies the email); the member ticks Terms / Privacy himself at the first login, nobody can agree for him; audit log.
 - Staff accounts are something else (Phase 2.5). The Demo Invite Link (Phase 2.3), where the member fills in the form himself, stays.
 
+## Idle logout of Super Admin / staff: only a person counts as use (owner yes, 23/12/2026)
+
+- Found while explaining Remember me: an open panel kept its own login alive. Two ways: (1) live line down = the 30-second check
+  renewed the 30 minutes every time; (2) also with the live line working, a live event ("approvals", for example a new member)
+  refreshed the open list, and that renewed them too.
+- Now the website marks what the screen sends by itself (`X-Aangan-Background: 1`): no tap, key, typing, scroll or coming back to
+  the page in the last minute (`apps/web/src/lib/activity.ts`, set in `api()` for every request, so new panels need nothing).
+  `SessionGuard` answers such a request but does not renew the login, the same as `@SessionNoTouch` of the live line. The mark
+  can only end a login sooner, so a false one is harmless.
+- The other way round: reading or typing a long text sends nothing, so an admin at work could be logged out. While he is active the
+  panel now tells the server every 30 seconds (Super Admin / staff only).
+- Idle logout comes up to 1 minute later than 30 minutes (the "last minute" above). Opening the page counts as use, also the
+  automatic reload after a new version (once per release).
+- Members with Remember me: the same mark; opening or using the app gives the full days again, as before.
+
 ## Suggestions (not approved, do not build)
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code
