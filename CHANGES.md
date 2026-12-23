@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | Idle logout fix (staging) | API + web cac8a9c Live; staging browser test 74 / 74 pass (phone 360 + desktop). The logged-in part is tested in the E2E, not on staging (a robot cannot pass the real captcha) | PR #111 cac8a9c
+
 23/12/2026 | Fix: idle logout of Super Admin / staff (owner yes) | An open panel's own checks and list refreshes no longer count as use, so 30 minutes without a person = logged out, also when the live line is down or new members come in; reading / typing now does count as use. No screen changed. API, unit and E2E tests | see git log
 
 23/12/2026 | Owner OK | Phase 2.2b tested by the owner and OK, locked. The real Google translation is checked when the owner sets GEMINI_API_KEY (optional) | see git log
