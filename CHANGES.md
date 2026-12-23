@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | Phase 2.1 closed | Owner tested Phase 2.1 and everything up to today: OK, locked. Part 2 = 4 / 26 lines, overall 7.6%. Next: Phase 2.2 (owner said yes) in a new chat |
+
 23/12/2026 | Back button bug (staging) | Web b3ea5e8 Live (API unchanged, 478faf9); staging browser test 66 / 66 pass, and the browser's own Back on the live site (4 to 12 presses) never left the panel | PR #94 b3ea5e8
 
 23/12/2026 | Back button bug (found by the owner) | Quick Backs, or Back while "Log out?" was open, could leave the app for Google's page or the login card, still logged in. The question now stays until Yes or No. Same hold on the authenticator card | see git log
