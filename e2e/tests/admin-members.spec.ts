@@ -152,8 +152,12 @@ test('approvals: the reason is shown; approve starts the demo at once for the wa
 
   await loginAsAdmin(page);
   await page.goto('/app/approvals');
+  const search = page.getByRole('searchbox', { name: 'Search members' });
   if (isPhone(page)) {
+    // By search: members with a warning come first, so a ready one can be on a later page.
+    await search.fill(no);
     await expect(page.getByRole('button', { name: no })).toContainText('This phone already had a demo');
+    await search.fill(yes);
     await page.getByRole('button', { name: yes }).click();
     await page.getByRole('dialog', { name: yes }).getByRole('button', { name: 'Approve' }).click();
   } else {
@@ -170,6 +174,7 @@ test('approvals: the reason is shown; approve starts the demo at once for the wa
   await theirs.close();
 
   if (isPhone(page)) {
+    await search.fill(no);
     await page.getByRole('button', { name: no }).click();
     await page.getByRole('dialog', { name: no }).getByRole('button', { name: 'Reject' }).click();
   } else await page.getByRole('button', { name: `Reject: ${no}` }).click();
