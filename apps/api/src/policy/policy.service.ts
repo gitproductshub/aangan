@@ -13,6 +13,8 @@ export interface PolicyVersionView {
 export interface LivePolicy extends PolicyVersionView {
   /** What the consent record keeps (consents.version). */
   version: string;
+  /** Consent to one of these is enough: the last version everybody had to agree to, and the small fixes after it. */
+  enough: string[];
   texts: PolicyTexts;
 }
 /** What everybody may read: both texts in one language. */
@@ -35,24 +37,28 @@ export class PolicyService {
   /** `fresh`: not from the 15-second memory. */
   async live(fresh = false): Promise<LivePolicy> {
     if (!fresh && this.cached && Date.now() - this.cached.at < CACHE_MS) return this.cached.value;
-    const row = await this.database.run({ kind: 'system', reason: 'read the live policy' }, (db) =>
-      db.policyVersion.findFirstOrThrow({ orderBy: { number: 'desc' } }),
-    );
-    const value = { number: row.number, version: row.version, publishedOn: publishedOn(row.publishedAt), texts: row.texts as unknown as PolicyTexts };
+    const { row, enough } = await this.database.run({ kind: 'system', reason: 'read the live policy' }, async (db) => {
+      const row = await db.policyVersion.findFirstOrThrow({ orderBy: { number: 'desc' } });
+      if (row.askAgain) return { row, enough: [row.version] };
+      const asked = await db.policyVersion.findFirstOrThrow({ where: { askAgain: true }, orderBy: { number: 'desc' }, select: { number: true } });
+      const since = await db.policyVersion.findMany({ where: { number: { gte: asked.number, lte: row.number } }, select: { version: true } });
+      return { row, enough: since.map((v) => v.version) };
+    });
+    const value = { number: row.number, version: row.version, enough, publishedOn: publishedOn(row.publishedAt), texts: row.texts as unknown as PolicyTexts };
     this.cached = { value, at: Date.now() };
     return value;
   }
 
   async inLanguage(locale: PolicyLocale): Promise<PublicPolicy> {
-    const { texts, ...version } = await this.live();
-    return { ...version, terms: texts.terms.map((s) => s[locale]), privacy: texts.privacy.map((s) => s[locale]) };
+    const { texts, number, version, publishedOn } = await this.live();
+    return { number, version, publishedOn, terms: texts.terms.map((s) => s[locale]), privacy: texts.privacy.map((s) => s[locale]) };
   }
 
   /**
-   * Is this the version a person must have seen? With several API copies one may still remember the version before for some
+   * Is agreeing to this version enough today? With several API copies one may still remember the version before for some
    * seconds, so a "no" is checked again in the database.
    */
-  async isLive(version: string): Promise<boolean> {
-    return (await this.live()).version === version || (await this.live(true)).version === version;
+  async isEnough(version: string): Promise<boolean> {
+    return (await this.live()).enough.includes(version) || (await this.live(true)).enough.includes(version);
   }
 }

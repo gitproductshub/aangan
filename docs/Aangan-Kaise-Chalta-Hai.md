@@ -18,7 +18,7 @@ Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ke teen hisse). Har 
 | Login, registration, har role ka dashboard, Settings, suraksha, app (Part 1 Base) | ✅ Ban gaya, aapne test kiya |
 | Super Admin: members aur approval | ✅ Ban gaya, aapne test kiya |
 | Super Admin: member tools + backup codes | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
-| Super Admin: Terms / Privacy khud badalna | ✅ Ban gaya, aapka test baaki |
+| Super Admin: Terms / Privacy khud badalna | ✅ Ban gaya, aapka OK (sirf English wala badlav: aapka test baaki) |
 | Super Admin: demo settings, staff, audit log, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
@@ -384,21 +384,27 @@ kal ke liye "Today" / "Yesterday" aur samay.
 **Kaise chalta hai:**
 - Upar likha hota hai abhi kaunsa version live hai aur kab se. Neeche Terms & Conditions / Privacy Policy chuno: saare
   sections (hisse) number ke saath dikhte hain.
-- Kisi section par tap karo: heading aur points teeno bhasha me khulte hain. Computer par teeno bhasha saath saath, phone par
-  upar se bhasha badlo. Ek line = ek point. "Save" dabao.
+- Kisi section par tap karo: heading aur points **sirf English** me khulte hain. Ek line = ek point. "Save" dabao: Hindi aur
+  Gujarati apne aap ban jaati hain. Sirf nayi ya badli hui line translate hoti hai, baaki lines ke shabd waise hi rehte hain.
+- Translation na ho paaye to bhi aapki English save rehti hai. Section par "Not translated yet" aata hai aur publish ruka rehta
+  hai; "Translate again" dabao.
+- Translation ki had: Google mahine me jitna muft deta hai, app usse pehle ruk jaati hai. Paise nahi lagte.
 - **Save karne se members ko kuch nahi dikhta.** Badlav sirf aapke paas (draft) rehta hai: aaj aadha likho, kal poora karo, phone
   par shuru karke computer par bhi. Badle hue section par "Changed" likha aata hai.
 - "Add section" = naya section. Section kholkar "Move up / Move down" (upar neeche karo) ya "Delete".
 - "Fill the [ ]" = us section me abhi [bracket] bharna baaki hai, jaise company ka naam ya address.
-- **Preview and publish:** members ko jaisa dikhega waisa hi, teeno bhasha me. Kisi bhasha me kuch khaali ho to publish band
-  rehta hai aur likha aata hai kya bharna hai.
-- **Publish:** ek sawaal, phir (5 minute se zyada ho gaye ho to) authenticator ka code. Naya version turant live. Har member ko
-  Aangan aage chalane ke liye dobara "I agree" karna padta hai. Super Admin se nahi poochha jaata.
+- **Preview and publish:** members ko jaisa dikhega waisa hi, teeno bhasha me, sirf padhne ke liye. Machine ne koi
+  shabd theek na likha ho to section kholkar English thodi aasaan karke dobara Save karo.
+- **Publish:** pehle chuno kisse dobara poochna hai, phir (5 minute se zyada ho gaye ho to) authenticator ka code:
+  - **All members agree again** (pehle se chuna hua): har member ko dobara "I agree" karna padta hai. Jab matlab badla ho: paisa,
+    refund, data, koi niyam.
+  - **Small fix, do not ask again:** kisi se nahi poochha jaata. Spelling ya test section hatane ke liye. Jisne pichhla bada
+    badlav abhi tak agree nahi kiya, usse phir bhi poochha jaata hai.
+- **Delete:** poora section ("Delete") ya ek point (woh line mita kar Save) hata sakte ho. Members ke liye publish ke baad hatta hai.
 - "Discard changes" = saare badlav hata do, live text jaisa hai waisa hi.
 - **All versions:** har purana version tareekh ke saath, hamesha ke liye. Kholkar padh sakte ho, koi badal ya mita nahi sakta.
 
-**Dhyan rakhein:** chhoti si galti theek karke publish karne par bhi sab members se dobara poochha jaata hai. Isliye saare badlav
-ek saath karke ek hi baar publish karo.
+**Dhyan rakhein:** samajh na aaye ki kaunsa chunna hai to "All members agree again". Usme har member ka "I agree" record me rehta hai.
 
 **Kaise check karein:**
 - Ek section kholo, ek line jodo, Save: us par "Changed" aur upar "Not published yet" aana chahiye. /terms par abhi purana text hi.

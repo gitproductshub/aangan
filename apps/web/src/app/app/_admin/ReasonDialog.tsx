@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 import { isReason, LIMITS } from '@aangan/validation';
 import { Button } from '../../../components/Button';
 import { usePreferences } from '../../../components/PreferencesProvider';
@@ -24,6 +24,7 @@ export function ReasonDialog<T>({
   danger = false,
   noReason = false,
   askDays = false,
+  children,
   send,
   onClose,
   onDone,
@@ -34,6 +35,8 @@ export function ReasonDialog<T>({
   danger?: boolean;
   noReason?: boolean;
   askDays?: boolean;
+  /** A choice that belongs to this question; the caller keeps its value. */
+  children?: ReactNode;
   /** `days`: only with `askDays`; undefined = until Super Admin opens it. */
   send: (reason: string, days?: number) => Promise<ApiResult<T>>;
   onClose: () => void;
@@ -98,6 +101,7 @@ export function ReasonDialog<T>({
         />
       ) : (
         <form onSubmit={submit} noValidate className={styles.stack}>
+          {children}
           {askDays ? <SuspendDays value={days} onChange={setDays} /> : null}
           {noReason ? null : (
             <TextField

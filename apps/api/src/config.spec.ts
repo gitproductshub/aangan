@@ -36,6 +36,7 @@ describe('loadConfig', () => {
       versionPolicy: { minBuild: 0, blocked: [] },
       superAdminEmail: null,
       sentryDsn: null,
+      translation: null,
     });
   });
 

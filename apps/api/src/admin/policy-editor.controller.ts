@@ -1,12 +1,12 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsInt, Max, Min, ValidateIf } from 'class-validator';
-import { LIMITS, POLICY_DOCS, type PolicyDoc, type PolicySection, type PolicyTexts } from '@aangan/validation';
+import { IsBoolean, IsIn, IsInt, Max, Min, ValidateIf } from 'class-validator';
+import { LIMITS, POLICY_DOCS, type PolicyDoc, type PolicySide, type PolicyTexts } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
-import { IsPolicySection } from '../common/validators.js';
+import { IsPolicyEnglish } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import {
   type DraftView,
@@ -39,10 +39,17 @@ class ChangeBody {
   @Max(LIMITS.policySections)
   index!: number;
 
-  /** Only for save / add: the section in all three languages. */
-  @ValidateIf((b: ChangeBody) => b.change === 'save' || b.change === 'add' || b.section !== undefined)
-  @IsPolicySection()
-  section?: PolicySection;
+  /** Only for save / add: the section in English. */
+  @ValidateIf((b: ChangeBody) => b.change === 'save' || b.change === 'add' || b.english !== undefined)
+  @IsPolicyEnglish()
+  english?: PolicySide;
+}
+
+class TranslateBody {
+  @IsInt()
+  @Min(1)
+  @Max(MAX_REV - 1)
+  rev!: number;
 }
 
 class PublishBody {
@@ -50,6 +57,10 @@ class PublishBody {
   @Min(1)
   @Max(MAX_REV)
   rev!: number;
+
+  /** true = every member agrees again; false = only a small fix, nobody is asked for it. */
+  @IsBoolean()
+  askAgain!: boolean;
 }
 
 class PolicyVersionResponse implements PolicyVersionView {
@@ -104,6 +115,15 @@ export class PolicyEditorController {
     return this.editor.change(admin, body);
   }
 
+  /** "Try again" when Hindi and Gujarati did not come with the save. */
+  @Post('draft/translate')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: DraftResponse })
+  translate(@CurrentMember() admin: AuthMember, @Body() body: TranslateBody): Promise<DraftView> {
+    return this.editor.translate(admin, body.rev);
+  }
+
   @Post('draft/discard')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -116,7 +136,7 @@ export class PolicyEditorController {
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ type: PolicyVersionResponse })
   publish(@CurrentMember() admin: AuthMember, @Body() body: PublishBody): Promise<PolicyVersionView> {
-    return this.editor.publish(admin, body.rev);
+    return this.editor.publish(admin, body);
   }
 
   @Get('versions')

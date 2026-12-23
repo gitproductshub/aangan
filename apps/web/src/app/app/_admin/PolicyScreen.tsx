@@ -19,15 +19,16 @@ import { policyVersionText } from '../../../lib/policy';
 import settings from '../Settings.module.css';
 import admin from './Admin.module.css';
 import styles from './Policy.module.css';
-import { docTitle, emptyLanguages, headingOf, isChanged, type PolicyDraft, type PolicyVersionRow, sectionBlanks } from './policy-types';
+import { docTitle, hasUntranslated, headingOf, isChanged, needs, type PolicyDraft, type PolicyVersionRow, sectionBlanks } from './policy-types';
 import { ReasonDialog } from './ReasonDialog';
 import { SectionDialog } from './SectionDialog';
+import { TranslateAgain } from './TranslateAgain';
 import { FIRST, type Place, useList } from './useList';
 import { useDoc, usePolicyEditor } from './usePolicyEditor';
 
 /**
  * Super Admin > Settings > Edit Terms & Privacy (owner, 23/12/2026; Phase 2.2a): the sections as one list, a tap opens a
- * section in all three languages. Everything goes into the draft; members see it only after Preview > Publish.
+ * section to write it in English. Everything goes into the draft; members see it only after Preview > Publish.
  */
 export function PolicyScreen() {
   const { messages, locale } = usePreferences();
@@ -62,7 +63,7 @@ export function PolicyScreen() {
     setDraft(draft);
     setOpen(null);
     setRemoving(null);
-    toast(text);
+    toast(hasUntranslated(draft.texts) ? t.savedOnly : text);
   };
 
   return (
@@ -76,6 +77,7 @@ export function PolicyScreen() {
           </div>
           <p className={styles.since}>{fill(t.since, { d: dateText(`${live.publishedOn}T12:00:00`) })}</p>
           <p className={styles.how}>{changed ? fill(t.draftSub, { n: live.number }) : t.how}</p>
+          {view.draft && hasUntranslated(view.draft.texts) ? <TranslateAgain rev={rev} onDone={setDraft} /> : null}
           {changed ? (
             <div className={styles.buttons}>
               <Link href="/app/settings/policy/preview" className={styles.primary}>
@@ -92,7 +94,8 @@ export function PolicyScreen() {
           <OptionGroup label={t.which} value={doc} onChange={setDoc} options={POLICY_DOCS.map((d) => ({ value: d, label: docTitle(messages, d) }))} />
           <ol className={styles.list}>
             {list.map((section, i) => {
-              const n = section[locale].points.length;
+              const n = section.en.points.length;
+              const need = needs(section);
               return (
                 <li key={i}>
                   <button type="button" className={styles.row} onClick={() => setOpen(i)}>
@@ -102,11 +105,8 @@ export function PolicyScreen() {
                       <span className={admin.rowSub}>{n === 1 ? t.point : fill(t.points, { n })}</span>
                       <span className={styles.tags}>
                         {isChanged(section, live.texts[doc]) ? <Badge tone="info">{t.changed}</Badge> : null}
-                        {emptyLanguages(section).map((l) => (
-                          <Badge key={l} tone="bad">
-                            {fill(t.empty, { l })}
-                          </Badge>
-                        ))}
+                        {need === 'english' ? <Badge tone="bad">{t.empty}</Badge> : null}
+                        {need === 'translation' ? <Badge tone="warn">{t.untranslated}</Badge> : null}
                         {sectionBlanks(section).length > 0 ? <Badge tone="warn">{t.blank}</Badge> : null}
                       </span>
                     </span>
@@ -129,7 +129,7 @@ export function PolicyScreen() {
           doc={doc}
           index={open}
           count={list.length}
-          section={list[open] ?? null}
+          english={list[open]?.en ?? null}
           rev={rev}
           onClose={() => setOpen(null)}
           onRemove={() => {

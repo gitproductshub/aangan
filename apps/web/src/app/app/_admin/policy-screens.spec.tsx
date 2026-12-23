@@ -58,6 +58,8 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     const calls = serve((c) => (c.url === '/admin/policy/draft' ? changedDraft(1) : undefined));
     show(<PolicyScreen />);
     fireEvent.click(await screen.findByRole('button', { name: /Money/ }));
+    // Only English is written (owner, 23/12/2026).
+    expect(screen.getAllByRole('textbox')).toHaveLength(2);
     expect(button('Save').disabled).toBe(true);
     type('Heading (English)', '  Money ');
     expect(button('Save').disabled).toBe(true);
@@ -70,7 +72,7 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
       doc: 'terms',
       change: 'save',
       index: 1,
-      section: { ...texts.terms[1], en: { heading: 'Payments', points: ['First', 'Second'] } },
+      english: { heading: 'Payments', points: ['First', 'Second'] },
     });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('link', { name: 'Preview and publish' })).toBeTruthy();
@@ -95,7 +97,7 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     fireEvent.click(button('Add section'));
     type('Heading (English)', 'Refunds');
     unmount();
-    await waitFor(() => expect(calls.find((c) => c.url === '/admin/policy/draft')?.body).toMatchObject({ change: 'add', doc: 'terms' }));
+    await waitFor(() => expect(calls.find((c) => c.url === '/admin/policy/draft')?.body).toMatchObject({ change: 'add', doc: 'terms', english: { heading: 'Refunds', points: [] } }));
   });
 
   it('move and delete a section; changed in another window: said in simple words, nothing lost', async () => {
@@ -128,7 +130,7 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     expect(button(/Money/)).toBeTruthy();
   });
 
-  it('preview: changed sections marked, publish asks and tells what happens', async () => {
+  it('preview: changed sections marked, publish asks who must agree again (all, unless chosen otherwise)', async () => {
     const calls = serve((c) => (c.url.endsWith('/publish') ? { number: 3, publishedOn: '2026-12-23' } : undefined), changedDraft());
     show(<PolicyPreviewScreen />);
     const changed = await screen.findByRole('heading', { name: /2\. Payments/ });
@@ -139,17 +141,55 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     expect(screen.getByRole('heading', { name: /2\. Payments hi/ })).toBeTruthy();
     fireEvent.click(button('Publish version 3'));
     const ask = screen.getByRole('dialog', { name: 'Publish version 3?' });
-    expect(ask.textContent).toContain('must agree again');
-    fireEvent.click(within(ask).getByRole('button', { name: 'Publish' }));
+    const choice = (name: RegExp) => within(ask).getByRole('radio', { name });
+    expect(choice(/All members agree again/).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(choice(/Small fix, do not ask again/));
+    expect(choice(/All members agree again/).getAttribute('aria-checked')).toBe('false');
+    // Closed and opened again: the safe answer is back.
+    fireEvent.click(within(ask).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(button('Publish version 3'));
+    expect(screen.getByRole('radio', { name: /All members agree again/ }).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByRole('radio', { name: /Small fix/ }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/app/settings/policy'));
-    expect(calls.find((c) => c.url.endsWith('/publish'))?.body).toEqual({ rev: 4 });
+    expect(calls.find((c) => c.url.endsWith('/publish'))?.body).toEqual({ rev: 4, askAgain: false });
   });
 
-  it('preview: a language still empty = Publish off, and it says where', async () => {
-    const half = { ...section('Refunds'), gu: { heading: '', points: [] } };
+  it('not translated: English is saved, Publish off, "Translate again" says why it failed and then goes on', async () => {
+    const none = { heading: '', points: [] };
+    const waiting = { rev: 5, texts: { ...texts, terms: [...texts.terms, { en: { heading: 'Refunds', points: ['One'] }, hi: none, gu: none }] } };
+    const ready = { rev: 6, texts: { ...texts, terms: [...texts.terms, section('Refunds')] } };
+    let up = false;
+    serve((c) => {
+      if (c.url === '/admin/policy/draft') return waiting;
+      if (!c.url.endsWith('/translate')) return undefined;
+      return up ? ready : new Response(JSON.stringify({ code: 'TRANSLATE_FAILED' }), { status: 409 });
+    });
+    show(<PolicyScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add section' }));
+    type('Heading (English)', 'Refunds');
+    type('Points (English)', 'One');
+    fireEvent.click(button('Save'));
+    expect(await screen.findByText('Saved, but not translated yet')).toBeTruthy();
+    expect(button(/Refunds/).textContent).toContain('Not translated yet');
+    cleanup();
+
+    serve((c) => (c.url.endsWith('/translate') ? (up ? ready : new Response(JSON.stringify({ code: 'TRANSLATE_FAILED' }), { status: 409 })) : undefined), waiting);
+    show(<PolicyPreviewScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Translate again' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Translation failed. Try again later.');
+    expect(button('Publish version 3').disabled).toBe(true);
+    up = true;
+    fireEvent.click(button('Translate again'));
+    await waitFor(() => expect(button('Publish version 3').disabled).toBe(false));
+    expect(screen.queryByRole('button', { name: 'Translate again' })).toBeNull();
+  });
+
+  it('preview: a section without its English = Publish off, and it says where', async () => {
+    const half = { ...section('Refunds'), en: { heading: 'Refunds', points: [] } };
     serve(() => undefined, { rev: 5, texts: { ...texts, privacy: [...texts.privacy, half] } });
     show(<PolicyPreviewScreen />);
-    expect(await screen.findByText('Privacy Policy · Section 2: ગુજરાતી is empty')).toBeTruthy();
+    expect(await screen.findByText('Privacy Policy · Section 2: English is empty')).toBeTruthy();
     expect(button('Publish version 3').disabled).toBe(true);
   });
 

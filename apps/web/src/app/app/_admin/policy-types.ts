@@ -1,5 +1,4 @@
 import { POLICY_DOCS, POLICY_LOCALES, type PolicyDoc, type PolicyLocale, type PolicySection, policySideReady, type PolicyTexts, samePolicySection } from '@aangan/validation';
-import { LOCALE_NAMES } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/messages';
 
 export interface PolicyVersion {
@@ -33,13 +32,14 @@ export function blanksIn(...texts: string[]): string[] {
 }
 export const sectionBlanks = (s: PolicySection) => POLICY_LOCALES.flatMap((l) => blanksIn(s[l].heading, ...s[l].points));
 
-/** Names of the languages of a section that are still empty. */
-export const emptyLanguages = (s: PolicySection) => POLICY_LOCALES.filter((l) => !policySideReady(s[l])).map((l) => LOCALE_NAMES[l].label);
+/** What a section still needs: its English, or (when that is written) the translation. */
+export const needs = (s: PolicySection): 'english' | 'translation' | null =>
+  !policySideReady(s.en) ? 'english' : POLICY_LOCALES.every((l) => policySideReady(s[l])) ? null : 'translation';
+export const hasUntranslated = (texts: PolicyTexts) => POLICY_DOCS.some((doc) => texts[doc].some((s) => needs(s) === 'translation'));
 
 /** Not word for word in the live text: new or changed. */
 export const isChanged = (s: PolicySection, live: PolicySection[]) => !live.some((old) => samePolicySection(old, s));
 
-/** Every empty language of the whole draft, with its place. */
-export function missingIn(texts: PolicyTexts): { doc: PolicyDoc; index: number; languages: string[] }[] {
-  return POLICY_DOCS.flatMap((doc) => texts[doc].map((s, index) => ({ doc, index, languages: emptyLanguages(s) }))).filter((x) => x.languages.length > 0);
-}
+/** Every section of the draft without its English, with its place. */
+export const withoutEnglish = (texts: PolicyTexts): { doc: PolicyDoc; index: number }[] =>
+  POLICY_DOCS.flatMap((doc) => texts[doc].flatMap((s, index) => (needs(s) === 'english' ? { doc, index } : [])));

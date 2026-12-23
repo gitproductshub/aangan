@@ -55,6 +55,9 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] Every outside provider behind one service with adapters, switchable from the admin panel with 2FA confirm and a
   change log: payments, email / SMS / WhatsApp, captcha, file storage (S3-compatible), search. A new provider later =
   one new adapter, no screen change.
+- [ ] A free quota of a provider is guarded by our own counter (count before sending, stop below the limit), so it never costs money.
+- [ ] Automatic translation: only new lines are sent, reviewed words stay; the source text is saved even when the service is down; names,
+  emails and links are never translated; a read-only preview of every language before publishing.
 - [ ] Same code runs on a managed database (for example Supabase) and on plain PostgreSQL in Docker on your own server,
   with no code change. Use the managed service only as "PostgreSQL + S3 storage"; no vendor auth, realtime or edge
   functions in app code. Dockerfile from day one.

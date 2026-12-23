@@ -63,6 +63,8 @@ export default defineConfig({
         GOOGLE_REDIRECT_URI: 'http://localhost:3000/api/v1/auth/google/callback',
         GOOGLE_AUTH_URL: `http://127.0.0.1:${E2E_GOOGLE_PORT}/auth`,
         GOOGLE_TOKEN_URL: `http://127.0.0.1:${E2E_GOOGLE_PORT}/token`,
+        GOOGLE_TRANSLATE_KEY: 'e2e-only-key',
+        GOOGLE_TRANSLATE_URL: `http://127.0.0.1:${E2E_GOOGLE_PORT}/translate`,
       },
       reuseExistingServer: !CI,
       timeout: 60_000,

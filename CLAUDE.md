@@ -58,6 +58,9 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   design, fix every difference. Put the screenshots in the Testing PDF.
 - Never change the UI of a finished screen unless the owner asks. Change only what he asks, nothing extra.
 - All text in language files (en / hi / gu). Light and dark theme.
+- Terms / Privacy (owner rule 23/12/2026): Super Admin writes only English; Hindi and Gujarati come automatically (`TranslationService`,
+  adapter, only within the free amount). No Hindi / Gujarati fields; the preview shows all three to read. Publish asks: all members
+  agree again (default) or small fix, do not ask again.
 - Dates (owner rule 22/12/2026): every date is written DD/MM/YYYY, like 17/12/2026, never a month name, the same in en / hi /
   gu: all screens of the website and the 7 panels, emails, SMS, invoices, exports, Terms / Privacy, and everything for the
   owner (OWNER-STATUS, PROGRESS, CHANGES, guides, Testing PDF, chat). In code only `dateText` / `timeText` from

@@ -217,5 +217,5 @@
 }
 /* Twice, so it wins over the normal width of a question. */
 .wide.wide {
-  max-width: 1240px;
+  max-width: 720px;
 }

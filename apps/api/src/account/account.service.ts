@@ -207,14 +207,14 @@ export class AccountService {
   }
 
   /**
-   * Did the member agree to the Terms and Privacy Policy version that is live now (V3-2)? Super Admin publishes them for
-   * Aangan, so he is not asked to agree to his own text.
+   * Did the member agree to the Terms and Privacy Policy that count now (V3-2)? A small fix after that is not asked again
+   * (owner, 23 Dec 2026). Super Admin publishes them for Aangan, so he is not asked to agree to his own text.
    */
   async consent(member: AuthMember): Promise<{ current: boolean; policyVersion: string }> {
-    const { version } = await this.policy.live();
+    const { version, enough } = await this.policy.live();
     if (member.role === 'SUPER_ADMIN') return { current: true, policyVersion: version };
     const rows = await this.database.run(actorOf(member), (db) =>
-      db.consent.findMany({ where: { userId: member.userId, version }, select: { document: true } }),
+      db.consent.findMany({ where: { userId: member.userId, version: { in: enough } }, select: { document: true } }),
     );
     const docs = new Set(rows.map((r) => r.document));
     return { current: docs.has('TERMS') && docs.has('PRIVACY'), policyVersion: version };
@@ -222,7 +222,7 @@ export class AccountService {
 
   /** The member agrees again after the policy changed. The old rows stay (append-only record). */
   async acceptPolicy(member: AuthMember, version: string): Promise<void> {
-    if (!(await this.policy.isLive(version))) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
+    if (!(await this.policy.isEnough(version))) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
     await this.database.run(actorOf(member), async (db) => {
       await db.consent.createMany({
         data: [

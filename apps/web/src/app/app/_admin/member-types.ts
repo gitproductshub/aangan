@@ -171,6 +171,12 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.policyEdit.errSame;
     case 'POLICY_FULL':
       return m.policyEdit.errFull;
+    case 'TRANSLATE_OFF':
+      return m.policyEdit.errOff;
+    case 'TRANSLATE_LIMIT':
+      return m.policyEdit.errLimit;
+    case 'TRANSLATE_FAILED':
+      return m.policyEdit.errTranslate;
     case 'TWO_FACTOR_WRONG':
       return m.twoFactor.wrong;
     case 'TWO_FACTOR_LOCKED':

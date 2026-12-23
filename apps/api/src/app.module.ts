@@ -18,6 +18,7 @@ import { AdminAuditInterceptor } from './audit/admin-audit.interceptor.js';
 import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor.js';
 import { LiveEventsModule } from './live/live-events.js';
 import { LiveModule } from './live/live.module.js';
+import { TranslationModule } from './translation/translation.module.js';
 
 @Module({})
 export class AppModule {
@@ -39,6 +40,7 @@ export class AppModule {
         CaptchaModule,
         MessagingModule,
         LiveModule,
+        TranslationModule,
       ],
       controllers: [HealthController, SupportController, AppController],
       providers: [

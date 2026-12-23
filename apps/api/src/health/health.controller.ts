@@ -22,6 +22,8 @@ class ReadyResponse {
   email!: ProviderState;
   /** Last hourly check of the Google login keys. */
   google!: ProviderState;
+  /** Last hourly check of the translation key; off = not set (never stops a deploy: only publishing a new text waits). */
+  translation!: ProviderState;
 }
 
 @ApiTags('health')

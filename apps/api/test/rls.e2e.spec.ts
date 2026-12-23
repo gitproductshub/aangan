@@ -108,6 +108,8 @@ describe('database row-level security', () => {
     const drafts = (as: DbActor) => database.run(as, (db) => db.policyDraft.count());
     expect([await drafts(member(alice)), await drafts(boss)]).toEqual([0, 1]);
     await database.run(boss, (db) => db.policyDraft.deleteMany({}));
+    // The count of translated letters is only for the server itself.
+    await expect(database.run(boss, (db) => db.translationUsage.create({ data: { month: '2000-01', characters: 0 } }))).rejects.toThrow();
   });
 
   it('with no actor nothing is visible', async () => {

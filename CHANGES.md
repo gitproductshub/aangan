@@ -3,6 +3,12 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | 2.2b Terms / Privacy in English only | Super Admin writes only English; Hindi and Gujarati are translated automatically (Google Cloud Translation behind an adapter, only new lines, stops before the free amount ends); preview shows all three languages; publish asks "All members agree again" or "Small fix, do not ask again". Needs GOOGLE_TRANSLATE_KEY in Render; without it the English is saved and publishing waits | see git log
+
+23/12/2026 | Owner rule (Terms / Privacy) | (1) Writes only English, Hindi and Gujarati by themselves; (2) preview of all three languages stays, only to read; (3) small fix (spelling, test section) can be published without asking members again | see git log
+
+23/12/2026 | Phase 2.2a closed | Owner tested Phase 2.2a: OK, locked | see git log
+
 23/12/2026 | 2.2a (staging) | API + web 1bc25e7 Live; staging browser test 74 / 74 pass (phone 360 + desktop; one new test first counted the right 401 of the live line as an error, test corrected). Nothing was published on staging: version 2 is live. Testing PDF testing/Testing-Guide-2026-12-23-phase-2.2a-terms-privacy.pdf | PR #104 1bc25e7
 
 23/12/2026 | 2.2a Terms / Privacy edit | Super Admin > Settings > "Edit Terms & Privacy": both texts section by section in English, Hindi and Gujarati; saved as a draft only he sees; preview with the changed sections marked; publish with a fresh authenticator code = a new version, every old version stays for ever and can be opened; every member agrees again. The texts now come from the database (version 2 = exactly the text that was live). Also fixed: the tick boxes on "Our terms have changed" were stretched | see git log

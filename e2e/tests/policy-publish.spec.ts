@@ -12,7 +12,6 @@ async function sql<T extends object>(text: string, values: unknown[] = []): Prom
   await db.end();
   return rows;
 }
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 900;
 async function noSideways(page: Page): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 }
@@ -36,33 +35,30 @@ test('Terms: change a section, preview, publish with a fresh code; the old versi
   await expect(page.getByRole('link', { name: 'Preview and publish' })).toHaveCount(0);
   await noSideways(page);
 
-  // One more point in the first section; a computer shows the three languages together, a phone one after the other.
+  // One more point in the first section, only in English.
   const first = page.getByRole('listitem').getByRole('button').first();
   await first.click();
   const dialog = page.getByRole('dialog', { name: 'Section 1' });
   await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
-  for (const language of ['English', 'हिंदी', 'ગુજરાતી']) {
-    if (isPhone(page)) {
-      await expect(dialog.getByRole('textbox')).toHaveCount(2);
-      await dialog.getByRole('button', { name: language }).click();
-    } else await expect(dialog.getByRole('textbox')).toHaveCount(6);
-    const points = dialog.getByLabel(`Points (${language})`);
-    await points.fill(`${await points.inputValue()}\n${mark}`);
-  }
+  await expect(dialog.getByRole('textbox')).toHaveCount(2);
+  const points = dialog.getByLabel('Points (English)');
+  await points.fill(`${await points.inputValue()}\n${mark}`);
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved in the draft')).toBeVisible();
   await expect(dialog).toHaveCount(0);
   await expect(first.getByText('Changed')).toBeVisible();
 
-  // A new section in one language only: it can be saved, but not published.
+  // The translator does not answer: the English is saved, but it cannot be published.
   await page.getByRole('button', { name: 'Add section' }).click();
   const fresh = page.getByRole('dialog', { name: 'New section' });
   await fresh.getByLabel('Heading (English)').fill('Half a section');
-  await fresh.getByLabel('Points (English)').fill('Only in English');
+  await fresh.getByLabel('Points (English)').fill('translator down');
   await fresh.getByRole('button', { name: 'Save' }).click();
   await expect(fresh).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Half a section/ }).getByText('Not translated yet')).toBeVisible();
   await page.getByRole('link', { name: 'Preview and publish' }).click();
-  await expect(page.getByText('Fill these first')).toBeVisible();
+  await page.getByRole('button', { name: 'Translate again' }).click();
+  await expect(page.getByText('Translation failed. Try again later.')).toBeVisible();
   const publish = page.getByRole('button', { name: `Publish version ${old + 1}` });
   await expect(publish).toBeDisabled();
   await page.getByRole('link', { name: 'Terms & Privacy' }).click();
@@ -77,11 +73,14 @@ test('Terms: change a section, preview, publish with a fresh code; the old versi
   await expect(member.getByText(mark)).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Preview and publish' }).click();
-  await expect(page.getByText(mark)).toBeVisible();
+  await expect(page.getByText(mark, { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'ગુજરાતી' }).click();
+  await expect(page.getByText(`gu: ${mark}`)).toBeVisible();
   await noSideways(page);
   await sql(`UPDATE sessions SET two_factor_verified_at = now() - interval '10 minutes' WHERE user_id = (SELECT id FROM users WHERE email = $1)`, [admin.email]);
   await publish.click();
   const ask = page.getByRole('dialog', { name: `Publish version ${old + 1}?` });
+  await expect(ask.getByRole('radio', { name: /All members agree again/ })).toBeChecked();
   await ask.getByRole('button', { name: 'Publish', exact: true }).click();
   await ask.getByLabel('6-digit code').fill(authenticatorCode(admin.key, 1));
   await expect(page).toHaveURL(/\/app\/settings\/policy$/);
@@ -107,6 +106,23 @@ test('Terms: change a section, preview, publish with a fresh code; the old versi
   await member.getByRole('checkbox', { name: 'I agree to the Terms & Conditions' }).click();
   await member.getByRole('checkbox', { name: 'I agree to the Privacy Policy' }).click();
   await member.getByRole('button', { name: 'Continue' }).click();
+  await expectHome(member);
+
+  // The test point goes out again as a small fix: the member sees the new text and is not asked.
+  await first.click();
+  await points.fill((await points.inputValue()).replace(`\n${mark}`, ''));
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('link', { name: 'Preview and publish' }).click();
+  await page.getByRole('button', { name: `Publish version ${old + 2}` }).click();
+  const small = page.getByRole('dialog', { name: `Publish version ${old + 2}?` });
+  await small.getByRole('radio', { name: /Small fix, do not ask again/ }).click();
+  await small.getByRole('button', { name: 'Publish', exact: true }).click();
+  await expect(page.getByRole('heading', { name: `Version ${old + 2} is live` })).toBeVisible();
+  await member.goto('/terms');
+  await expect(member.getByText(`Version ${old + 2} ·`)).toBeVisible();
+  await expect(member.getByText(mark)).toHaveCount(0);
+  await member.goto('/app');
   await expectHome(member);
   // Only Super Admin has these screens.
   await member.goto('/app/settings/policy');

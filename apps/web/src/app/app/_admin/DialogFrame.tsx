@@ -22,7 +22,7 @@ export function DialogFrame({
 }: {
   title: string;
   danger?: boolean;
-  /** Three languages side by side (Terms / Privacy). */
+  /** Room for a long text (Terms / Privacy). */
   wide?: boolean;
   busy: boolean;
   error: string | null;

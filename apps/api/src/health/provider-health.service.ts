@@ -4,6 +4,7 @@ import type { GoogleOAuth } from '../auth/google-oauth.js';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import type { KeyCheck } from '../common/key-check.js';
 import { MessagingService } from '../messaging/messaging.service.js';
+import { TranslationService } from '../translation/translation.service.js';
 
 /** ok = the provider accepted our key; fail = refused or not reachable; off = Super Admin switched it off. */
 export type ProviderState = 'ok' | 'fail' | 'off' | 'pending';
@@ -13,6 +14,8 @@ export interface ProviderHealth {
   email: ProviderState;
   /** Google login keys (Phase 1.6). */
   google: ProviderState;
+  /** Translation of the Terms / Privacy; off = no key set. */
+  translation: ProviderState;
 }
 
 const HOUR = 60 * 60 * 1000;
@@ -24,13 +27,14 @@ const HOUR = 60 * 60 * 1000;
 @Injectable()
 export class ProviderHealthService implements OnModuleDestroy {
   private readonly logger = new Logger('ProviderHealth');
-  private last: ProviderHealth = { captcha: 'pending', email: 'pending', google: 'pending' };
+  private last: ProviderHealth = { captcha: 'pending', email: 'pending', google: 'pending', translation: 'pending' };
   private timer: NodeJS.Timeout | undefined;
 
   constructor(
     private readonly captcha: CaptchaService,
     private readonly messaging: MessagingService,
     @Inject(GOOGLE_OAUTH) private readonly google: GoogleOAuth | null,
+    private readonly translation: TranslationService,
   ) {}
 
   /** Last result, for GET /health/ready (never asks the providers itself, so the health check stays fast). */
@@ -50,12 +54,13 @@ export class ProviderHealthService implements OnModuleDestroy {
   }
 
   async check(): Promise<ProviderHealth> {
-    const [captcha, email, google] = await Promise.all([
+    const [captcha, email, google, translation] = await Promise.all([
       this.checkCaptcha(),
       this.checkEmail(),
       this.google ? toState(this.google.checkKeys()) : Promise.resolve<ProviderState>('off'),
+      this.translation.adapter ? toState(this.translation.adapter.checkKeys()) : Promise.resolve<ProviderState>('off'),
     ]);
-    this.last = { captcha, email, google };
+    this.last = { captcha, email, google, translation };
     for (const [name, state] of Object.entries(this.last)) {
       if (state === 'fail') this.logger.error(`SUPER ADMIN ALERT: ${name} provider check failed (key refused or not reachable)`);
     }
