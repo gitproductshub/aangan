@@ -442,7 +442,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 13. Kiske liye: sab / role / plan / member (priority member > plan > role > sab); OFF par chhupa / "Jald aa raha" / lock + Upgrade (P1 Master Control)
 - [ ] 14. Schedule, history + rollback, settings export / import (P1 Master Control)
 - [ ] 15. Emergency: maintenance, read-only, signup band, listing band, Google login band; Phone OTP ON/OFF (P1 Master Control)
-- [ ] 16. View as user (banner); kisi bhi member / listing edit, approve, hide; soft delete + 30 din restore (P1 Master Control)
+- [ ] 16. View as user (banner); kisi bhi member / listing edit, approve, hide; soft delete + 30 din restore, duplicate me band hua account bhi (owner haan 23/12/2026) (P1 Master Control)
 - [ ] 17. Khatarnak kaam par confirm + wajah + dobara 2FA (P1 Master Control, V5-24)
 - [ ] 18. "Broker Private Data dekhna" switch (shuru se OFF; broker chunna; kaaran + 2FA + audit) (V3-10)
 - [ ] 19. Samjhauta record page (search, filter, timeline, PDF), settings (jawab ki avadhi, Aangan line 3 bhasha), har type ON/OFF (V4-6)
