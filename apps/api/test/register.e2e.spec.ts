@@ -128,7 +128,7 @@ describe('Registration (e2e)', () => {
 
     const spy = vi
       .spyOn(app.get(DemoSettingService), 'current')
-      .mockResolvedValueOnce({ enabled: false, days: { BROKER: 7, BUILDER: 10, DEVELOPER: 10, VENDOR: 7 } });
+      .mockResolvedValueOnce({ enabled: false, start: 'REGISTRATION', platformDays: 7, days: { BROKER: 7, BUILDER: 10, DEVELOPER: 10, VENDOR: 7 } });
     const b = email();
     const res = await register(body({ role: 'vendor', email: b, emailProof: await proofFor(b) })).expect(201);
     spy.mockRestore();

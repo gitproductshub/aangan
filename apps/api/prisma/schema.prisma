@@ -77,6 +77,8 @@ model User {
   demoEndsAt               DateTime?     @map("demo_ends_at") @db.Timestamptz(3)
   /// Start of the demo when Super Admin gave it later; null = the account's creation (registration).
   demoStartedAt            DateTime?     @map("demo_started_at") @db.Timestamptz(3)
+  /// Demo days of this one member (P1 Demo: one member > role > platform); null = the days of the role.
+  demoDaysOwn              Int?          @map("demo_days_own") @db.SmallInt
   /// Super Admin refused in the approval queue: still PENDING, but out of the queue (can be approved later).
   rejectedAt               DateTime?     @map("rejected_at") @db.Timestamptz(3)
   /// The state before Suspend / Block; opening the account again gives it back.
@@ -115,6 +117,7 @@ model User {
   @@index([status, id])
   @@index([mergedIntoId])
   @@index([suspendedUntil])
+  @@index([status, demoEndsAt])
   @@map("users")
 }
 
@@ -174,6 +177,25 @@ model Consent {
 
   @@index([userId, document])
   @@map("consents")
+}
+
+/// Demo Invite Link / Code (P1 Demo, Phase 2.3): role, days, how many people, until when.
+model DemoInvite {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  code      String      @unique
+  role      AccountRole
+  days      Int         @db.SmallInt
+  maxUses   Int         @map("max_uses")
+  uses      Int         @default(0)
+  /// For whom it is, only for Super Admin.
+  note      String?
+  expiresAt DateTime    @map("expires_at") @db.Timestamptz(3)
+  /// Ended by Super Admin before its time.
+  endedAt   DateTime?   @map("ended_at") @db.Timestamptz(3)
+  createdBy String      @map("created_by") @db.Uuid
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("demo_invites")
 }
 
 /// One demo per person (V5-21): who already got a demo, kept even when the account is closed. Only keyed hashes.

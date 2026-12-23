@@ -32,6 +32,8 @@ export type AuthErrorCode =
   | 'EMAIL_RESERVED'
   /** Registration: an account already uses this +91 number (one number = one account, V5-20). */
   | 'PHONE_TAKEN'
+  /** Demo invite: wrong, ended, over or used up, or for another role. */
+  | 'INVITE_NOT_VALID'
   /** Registration: Terms / Privacy changed while the page was open; agree to the new version. */
   | 'POLICY_CHANGED'
   /** Delete account: phone or email did not match this account. */
