@@ -64,8 +64,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const current: SectionId = (def.nav.find((id) => id !== 'home' && pathname.startsWith(sectionPath(id))) ?? 'home') as SectionId;
   const onPlan = pathname === '/app/plan';
   const onAccount = pathname === '/app/account';
-  const title = onPlan ? t.title.plan : onAccount ? t.title.account : t.title[current];
-  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const onPolicy = pathname.startsWith('/app/settings/policy');
+  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onPolicy ? messages.policyEdit.title : t.title[current];
+  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onPolicy ? messages.policyEdit.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => setGreeting(hourGreeting()), []);

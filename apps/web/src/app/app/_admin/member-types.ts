@@ -163,6 +163,14 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.admin.mergeNot;
     case 'MERGE_OTHER_ACTIVE':
       return m.admin.mergeOther;
+    case 'POLICY_DRAFT_CHANGED':
+      return m.policyEdit.errDraft;
+    case 'POLICY_NOT_READY':
+      return m.policyEdit.errReady;
+    case 'POLICY_SAME':
+      return m.policyEdit.errSame;
+    case 'POLICY_FULL':
+      return m.policyEdit.errFull;
     case 'TWO_FACTOR_WRONG':
       return m.twoFactor.wrong;
     case 'TWO_FACTOR_LOCKED':

@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ke do hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ke teen hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -18,6 +18,7 @@ Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ke do hisse). Har ph
 | Login, registration, har role ka dashboard, Settings, suraksha, app (Part 1 Base) | ✅ Ban gaya, aapne test kiya |
 | Super Admin: members aur approval | ✅ Ban gaya, aapne test kiya |
 | Super Admin: member tools + backup codes | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
+| Super Admin: Terms / Privacy khud badalna | ✅ Ban gaya, aapka test baaki |
 | Super Admin: demo settings, staff, audit log, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
@@ -258,7 +259,7 @@ Har code email me code ek hi line me, bade dabbe me, aur subject me bhi.
 ![Terms page](owner-guide/img/19-terms.jpg)
 
 - /terms aur /privacy bina login khulte hain, 3 bhasha me. Company ka naam / address / shikayat adhikari abhi [bracket]
-  me hai: aapki jaankari aate hi bharenge.
+  me hai: aap khud bhar sakte ho (hissa 11).
 - Terms badalne par har member ko panel se pehle dobara "agree" karna padta hai (record rakha jaata hai).
 
 ## 9. Suraksha jo chupchaap chalti hai
@@ -376,9 +377,39 @@ bhi, agar pichhle 5 minute me nahi daala. Sab kuch member ke History me likha ja
 **Tareekh (date) ka tareeka:** poori app me tareekh aise likhi hoti hai: 17/12/2026 (din/mahina/saal), teeno bhasha me. Aaj aur
 kal ke liye "Today" / "Yesterday" aur samay.
 
-## 11. Aage kya banega
+## 11. Super Admin: Terms aur Privacy khud badalna
 
-- **Part 2 Super Admin (shuru ka) ka baaki hissa:** Terms / Privacy khud badalna, demo settings, suraksha settings,
+**Kahan:** Settings > Legal > "Edit Terms & Privacy". Yeh line sirf Super Admin ko dikhti hai.
+
+**Kaise chalta hai:**
+- Upar likha hota hai abhi kaunsa version live hai aur kab se. Neeche Terms & Conditions / Privacy Policy chuno: saare
+  sections (hisse) number ke saath dikhte hain.
+- Kisi section par tap karo: heading aur points teeno bhasha me khulte hain. Computer par teeno bhasha saath saath, phone par
+  upar se bhasha badlo. Ek line = ek point. "Save" dabao.
+- **Save karne se members ko kuch nahi dikhta.** Badlav sirf aapke paas (draft) rehta hai: aaj aadha likho, kal poora karo, phone
+  par shuru karke computer par bhi. Badle hue section par "Changed" likha aata hai.
+- "Add section" = naya section. Section kholkar "Move up / Move down" (upar neeche karo) ya "Delete".
+- "Fill the [ ]" = us section me abhi [bracket] bharna baaki hai, jaise company ka naam ya address.
+- **Preview and publish:** members ko jaisa dikhega waisa hi, teeno bhasha me. Kisi bhasha me kuch khaali ho to publish band
+  rehta hai aur likha aata hai kya bharna hai.
+- **Publish:** ek sawaal, phir (5 minute se zyada ho gaye ho to) authenticator ka code. Naya version turant live. Har member ko
+  Aangan aage chalane ke liye dobara "I agree" karna padta hai. Super Admin se nahi poochha jaata.
+- "Discard changes" = saare badlav hata do, live text jaisa hai waisa hi.
+- **All versions:** har purana version tareekh ke saath, hamesha ke liye. Kholkar padh sakte ho, koi badal ya mita nahi sakta.
+
+**Dhyan rakhein:** chhoti si galti theek karke publish karne par bhi sab members se dobara poochha jaata hai. Isliye saare badlav
+ek saath karke ek hi baar publish karo.
+
+**Kaise check karein:**
+- Ek section kholo, ek line jodo, Save: us par "Changed" aur upar "Not published yet" aana chahiye. /terms par abhi purana text hi.
+- "Preview and publish" kholo: nayi line dikhni chahiye. Publish mat karna ho to "Discard changes".
+- Publish karo to: /terms par naya version aur aaj ki tareekh; apne test member se app kholo: "Our terms have changed" aana
+  chahiye, dono box tick karke Continue.
+- "All versions" me purana version kholo: purana text waisa hi hona chahiye.
+
+## 12. Aage kya banega
+
+- **Part 2 Super Admin (shuru ka) ka baaki hissa:** demo settings, suraksha settings,
   delete requests ki list, audit log ki screen.
 - Phir Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

@@ -5,7 +5,7 @@ Overall: 8.2% done (23/12/2026)
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 80% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
-| 2 | Super Admin (basic) | 8% | 23% | `[##--------]` | 2.1 aur 2.2 (member tools) poore, owner OK 23/12/2026; agla 2.2a |
+| 2 | Super Admin (basic) | 8% | 23% | `[##--------]` | 2.1 aur 2.2 poore, owner OK 23/12/2026; 2.2a (Terms / Privacy edit) bana, owner ka test baaki |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
@@ -53,13 +53,14 @@ Tareekh ka naya format (22/12/2026, owner rule): har jagah 17/12/2026, teeno bha
 23/12/2026: owner ne Phase 2.1 aur aaj tak ka saara kaam khud QA test karke OK kiya aur LOCK kar diya: bani hui screens sirf owner ke kehne par badlengi.
 2.2 (23/12/2026): member tools: kai members ek saath Reject / Suspend / Block, ek ya sab device se logout, two-step login reset, purana email Give back / Free, duplicate account band; 10 backup codes, New backup codes, Change phone. Tests pass (API 234 dono database, web 167, E2E 134 phone + desktop, asli Back button 7); PR #97, staging b7548b6 Live, 66 / 66 pass. Testing PDF `testing/Testing-Guide-2026-12-23-phase-2.2-member-tools.pdf`. Owner OK (23/12/2026).
 2.2, owner ke 4 badlav (23/12/2026): backup codes ki PDF / TXT file, login card ki jhalak theek, Suspend dino ke liye (apne aap khulta hai) aur Block alag, Choose action me Open again + ginti. Tests pass (API 236 dono database, web 174, E2E 138 phone + desktop, asli Back button 7); PR #99, staging 1923f3b Live, 66 / 66 pass. Testing PDF `testing/Testing-Guide-2026-12-23-phase-2.2-4-badlav.pdf`. Owner ne poora Phase 2.2 (4 badlav ke saath) test karke OK kiya, lock (23/12/2026).
+2.2a (23/12/2026): Super Admin > Settings > Edit Terms & Privacy: har section 3 bhasha me, draft, preview (Changed ka nishaan), publish authenticator code se, purane version hamesha ke liye, sab members se dobara sahmati. Tests pass (API 247 dono database, web 186, E2E 142 phone + desktop); Testing PDF `testing/Testing-Guide-2026-12-23-phase-2.2a-terms-privacy.pdf`. Owner ka test baaki.
 Naya dev PDF (points 25-35) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Agla: Phase 2.2a (Terms / Privacy edit), owner ki haan ke baad, nayi chat me.
+Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) ban gaya, owner ka test baaki. Agla: Phase 2.3 (demo control), owner ki haan ke baad, nayi chat me.
 
 Dashboard ka niyam (owner 22/12/2026): har panel ka dashboard us Part ka AAKHRI phase hai, sirf asli data; jo feature bana nahi uska card nahi; aage ka Part feature banaye to uska card tab jode. Dashboard ke bina Part poora nahi.
 Har list me page number + records per page (V5-35, CLAUDE.md section 3); har naya screen V5-34 ke niyam se.
@@ -67,7 +68,7 @@ Har list me page number + records per page (V5-35, CLAUDE.md section 3); har nay
 Part 2 ke phase (line number neeche ki Part 2 list ke):
 - [x] 2.1 (owner OK 23/12/2026) Members list + member page + suspend / block / open again + approval queue + naya design + records per page: line 4, 5, 7, 15 (queue), 16, 25 (bana)
 - [x] 2.2 (owner OK 23/12/2026) Member tools: bulk actions, force logout / session reset, duplicate merge, reserved email free, lock ke baad purana email wapas, 2FA backup codes + 2FA reset: line 8 (member hissa), 9, 23, 24
-- 2.2a Terms / Privacy edit (owner haan 23/12/2026): 3 bhasha, publish se pehle preview, purane version ka record, dobara sahmati: line 26
+- 2.2a (bana, owner ka test baaki) Terms / Privacy edit (owner haan 23/12/2026): 3 bhasha, publish se pehle preview, purane version ka record, dobara sahmati: line 26
 - 2.3 Demo control: line 10-14, 15 (ON / OFF switch)
 - 2.4 Security settings, audit log page, doosra Super Admin: line 21, 22
 - 2.5 Staff roles / permissions + phone badalne ki approval: line 19, 20
@@ -128,7 +129,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 25. Account state screens: "Demo: X din baaki" banner, Pending screen (Call + WhatsApp), Block screen; demo khatam par seedha plan screen ka raasta (Common p3, V5-22) (1.8: bana, tests pass, owner OK 17/12/2026; plan + payment Part 11; support number Render me set)
 - [x] 26. Har role ka apna dashboard shell (locked): side menu, neeche max 5 tab, Back / Home, logout laal patti (Common p3-4, Client-11) (1.8: bana, tests pass, owner OK 17/12/2026)
 - [x] 27. Settings (locked): profile edit, language, theme, "kaun se device par logged in" + sab jagah se logout, apna data download request, account delete (phone + email + 6 ank code, request Super Admin ko, account turant band) (Common p3, V3-2, V5-24) (1.9: bana, tests pass, owner OK 17/12/2026. 1.11e: email badalna (purane + naye email par code, purane par lock alert, audit) bana, tests pass, owner OK)
-- [ ] 28. Terms aur Privacy Policy page (locked text, 3 bhasha, DPDP 2023, "Aangan zimmedar nahi" clause) (V3-2, V4-7, Web p2) (1.9: /terms + /privacy page bane, tests pass; company ka naam / address / contact owner se chahiye; owner ne page dekhe; company details aane par done)
+- [ ] 28. Terms aur Privacy Policy page (locked text, 3 bhasha, DPDP 2023, "Aangan zimmedar nahi" clause) (V3-2, V4-7, Web p2) (1.9: /terms + /privacy page bane, tests pass; company ka naam / address / contact owner khud Edit Terms & Privacy me bhar sakta hai; owner ne page dekhe; company details aane par done)
 - [x] 29. PWA: install (Add to Home Screen), app-shell cache, silent auto-update, "Naya update tayyar", min-version check, kharab version band switch (Common p4, V5-19) (1.11: bana, tests pass, staging Live 1ff5a15, 48 / 48; owner OK 17/12/2026 (4 test). Kharab version band: abhi hosting setting APP_MIN_BUILD / APP_BLOCKED_VERSIONS, Super Admin screen Part 10; owner OK 19/12/2026 (poora QA))
 - [x] 30. (1.11: 404 / error + Error ID / offline page bane, owner OK 17/12/2026. 1.12: CSP + headers, request ID, Sentry (DSN owner se baaki), audit log base, logs me personal data nahi; tests pass, owner OK) Error / 404 / offline page, "Kuch galat ho gaya" screen, toast, form validation insaani bhasha me; security headers (CSP, HSTS), CORS, rate limit, Sentry alert, audit log ka base, logs me personal data nahi (Common p4, V5-24; owner ne sab test kiya 19/12/2026; Sentry: owner ne 19/12/2026 ko API (Render SENTRY_DSN) aur website (Vercel NEXT_PUBLIC_SENTRY_DSN) dono ki key daali, server ne start par maani, website ka CSP Sentry ka address deta hai = done)
 - [ ] 31. Live sync (owner rule 17/12/2026, CLAUDE.md section 20): zaroori events (logout / logout all, account lock, device lock, plan expiry, role badalna) turant sab khule devices par bina refresh; kuch second me (badge, lead count, listing approve / reject, agreement status); baaki tab dobara active hone par refresh. Ek hi tareeka (SSE / WebSocket + Redis pub/sub) background queue ke saath, Hostinger par. 1.12: live line bani (SSE /api/v1/live: logout everywhere, device lock, lock, delete turant; 'ready' ke baad 30 s check rukta hai; line girne par wapas); event bus abhi memory me, Redis 1 se zyada server par (SCALE-PLAN); har panel ke events us panel ke Part me (V5-10/11; 1.12 base owner OK 19/12/2026; har panel ke events us Part me)
@@ -166,7 +167,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 23. Reserved purana email free karna (members screen): sirf Super Admin, wajah + 2FA + change log; free hone ke baad bhi doosra free demo nahi (owner rule 19/12/2026; reserve karna 19/12/2026 bana; free + wapas dena 2.2 me bana 23/12/2026, owner OK 23/12/2026)
 - [x] 24. 2FA wapas paana: backup codes (8-10 ek-baar-wale code, 2FA lagate waqt) + Super Admin kisi member ka 2FA reset (wajah + 2FA + audit log) (owner haan 21/12/2026) (2.2: bana 23/12/2026, owner OK 23/12/2026)
 - [x] 25. Page number + ek page par 10 / 20 / 50 / 100 record, yaad rahe, server bhi jaanche (V5-35) (2.1: Members + Approvals me bana, owner OK 23/12/2026; baaki panel apne Part me)
-- [ ] 26. Terms / Privacy Super Admin khud badle: 3 bhasha, preview, purane version ka record, members se dobara sahmati (owner haan 23/12/2026; phase 2.2a)
+- [ ] 26. Terms / Privacy Super Admin khud badle: 3 bhasha, preview, purane version ka record, members se dobara sahmati (owner haan 23/12/2026; 2.2a: bana, tests pass, owner ka OK baaki)
 
 ---
 

@@ -1,6 +1,5 @@
 import { writeAudit } from '../audit/audit.js';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { POLICY_VERSION } from '@aangan/validation';
 import { encryptText, keyedHash, randomToken } from '../common/crypto.js';
 import { cleanEmail, isDisposableEmail, normalizeEmail } from '../common/email.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -9,6 +8,7 @@ import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { OtpError } from '../otp/otp.errors.js';
 import { OtpService } from '../otp/otp.service.js';
+import { PolicyService } from '../policy/policy.service.js';
 import { AuthError } from './auth.errors.js';
 import { AuthService, type DeviceInfo, LOGIN_USER, type LoginResult, type TwoFactorPending } from './auth.service.js';
 import { DemoSettingService } from './demo-setting.service.js';
@@ -55,6 +55,7 @@ export class RegistrationService {
     private readonly auth: AuthService,
     private readonly demo: DemoSettingService,
     private readonly live: LiveEvents,
+    private readonly policy: PolicyService,
   ) {}
 
   /**
@@ -81,7 +82,7 @@ export class RegistrationService {
   }
 
   async register(input: RegisterInput): Promise<LoginResult | TwoFactorPending> {
-    if (input.policyVersion !== POLICY_VERSION) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
+    if (!(await this.policy.isLive(input.policyVersion))) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
     // Temporary / disposable domains never get an account (V5-21); same neutral answer as Send code.
     if (isDisposableEmail(input.email)) throw new OtpError('EMAIL_DISPOSABLE', HttpStatus.BAD_REQUEST);
 

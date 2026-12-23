@@ -2,10 +2,8 @@ import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { POLICY_VERSION } from '@aangan/validation';
 import { LOCALES } from '../../i18n/config';
 import { MESSAGES } from '../../i18n/messages';
-import { POLICY } from '../../i18n/policy';
 import { renderWithPrefs, replace } from '../../test-utils';
 import { RegisterScreen } from './RegisterScreen';
 
@@ -45,12 +43,14 @@ describe('RegisterScreen', () => {
       register?: () => Response;
       check?: { emailTaken: boolean; emailReserved?: boolean; phoneTaken: boolean };
       checkDelay?: number;
+      policy?: () => string;
     } = {},
   ) =>
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       const u = String(url);
       calls.push({ url: u, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (u.endsWith('/captcha/config')) return json({ provider: 'off', siteKey: null });
+      if (u.includes('/policy?locale=')) return json({ number: 3, version: opts.policy?.() ?? 'v3', publishedOn: '2026-12-23', terms: [{ heading: 'Who we are', points: ['One'] }], privacy: [{ heading: 'Your data', points: ['Two'] }] });
       if (u.endsWith('/auth/register/prefill')) return json({ email: opts.prefill ?? null });
       if (u.endsWith('/otp/email/send')) return json({ resendAfterSeconds: 30, expiresInSeconds: 300 });
       if (u.endsWith('/otp/email/verify')) return json({ proof: 'proof-123' });
@@ -77,7 +77,7 @@ describe('RegisterScreen', () => {
 
   it('step 1: nothing pre-chosen; Continue tells what is missing until a role and BOTH boxes are ticked', async () => {
     server();
-    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    renderWithPrefs(<RegisterScreen />);
     expect(screen.getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')).toBe(true);
     for (const box of screen.getAllByRole('checkbox')) expect(box.getAttribute('aria-checked')).toBe('false');
     expect(screen.getByRole('link', { name: 'Have an account?' }).getAttribute('href')).toBe('/login');
@@ -94,6 +94,8 @@ describe('RegisterScreen', () => {
     expect(next.getAttribute('aria-disabled')).toBe('true');
     // "I agree" inside the Privacy Policy ticks that box (locked dialog from registration).
     fireEvent.click(screen.getByRole('button', { name: 'Privacy Policy' }));
+    // Only a text that is there can be agreed to.
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'I agree' }).disabled).toBe(false));
     fireEvent.click(screen.getByRole('button', { name: 'I agree' }));
     expect(screen.getByRole('checkbox', { name: 'Privacy Policy' }).getAttribute('aria-checked')).toBe('true');
     expect(next.getAttribute('aria-disabled')).toBe('false');
@@ -109,7 +111,7 @@ describe('RegisterScreen', () => {
 
   it('step 2: email code -> verified; full form -> account made -> dashboard', async () => {
     server();
-    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    renderWithPrefs(<RegisterScreen />);
     await step1('Broker');
     fillDetails();
     const finish = screen.getByRole('button', { name: 'Continue to dashboard' });
@@ -130,7 +132,7 @@ describe('RegisterScreen', () => {
       role: 'broker',
       acceptTerms: true,
       acceptPrivacy: true,
-      policyVersion: POLICY_VERSION,
+      policyVersion: 'v3',
       fullName: 'Ramesh Patel',
       phone: '9876543210',
       email: 'ramesh@example.com',
@@ -141,7 +143,7 @@ describe('RegisterScreen', () => {
 
   it('email proven at login comes filled and verified (no code, no security check)', async () => {
     server({ prefill: 'meena@gmail.com' });
-    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    renderWithPrefs(<RegisterScreen />);
     await step1('Customer');
     await waitFor(() => expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('meena@gmail.com'));
     expect(screen.getByText('Email verified')).toBeTruthy();
@@ -152,9 +154,38 @@ describe('RegisterScreen', () => {
     expect(calls.find((c) => c.url.endsWith('/auth/register'))?.body).not.toHaveProperty('emailProof');
   });
 
+  it('a new version published meanwhile: back to step 1, both boxes empty; the next try agrees to the new version', async () => {
+    let live = 'v3';
+    const bodies = () => calls.filter((c) => c.url.endsWith('/auth/register')).map((c) => c.body?.policyVersion);
+    server({
+      prefill: 'meena@gmail.com',
+      policy: () => live,
+      register: () => {
+        if (live === 'v4') return json({ id: 'u1' }, 201);
+        live = 'v4';
+        return json({ code: 'POLICY_CHANGED' }, 409);
+      },
+    });
+    renderWithPrefs(<RegisterScreen />);
+    await step1('Builder');
+    await screen.findByText('Email verified');
+    fillDetails();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to dashboard' }));
+    expect(await screen.findByText('Step 1 of 2')).toBeTruthy();
+    for (const box of screen.getAllByRole('checkbox')) expect(box.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Terms & Conditions' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Privacy Policy' }));
+    await waitFor(() => expect(calls.filter((c) => c.url.includes('/policy')).length).toBe(2));
+    const next = screen.queryByRole('button', { name: 'Continue' });
+    if (next) fireEvent.click(next);
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue to dashboard' }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
+    expect(bodies()).toEqual(['v3', 'v4']);
+  });
+
   it('server answers in simple words: number already used stays on the form', async () => {
     server({ prefill: 'meena@gmail.com', register: () => json({ code: 'PHONE_TAKEN' }, 409) });
-    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    renderWithPrefs(<RegisterScreen />);
     await step1('Builder');
     await screen.findByText('Email verified');
     fillDetails();
@@ -183,7 +214,7 @@ describe('RegisterScreen', () => {
 
   it('after Send code the email is locked; "Change email" opens it and the code box goes', async () => {
     server();
-    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    renderWithPrefs(<RegisterScreen />);
     await step1('Broker');
     const email = screen.getByLabelText('Email') as HTMLInputElement;
     fireEvent.change(email, { target: { value: 'rames@example.com' } });
@@ -205,7 +236,7 @@ describe('RegisterScreen', () => {
 
   it('wrong name / city show a short hint after leaving the field', () => {
     server();
-    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    renderWithPrefs(<RegisterScreen />);
     return step1().then(() => {
       const name = screen.getByLabelText('Full name');
       fireEvent.change(name, { target: { value: 'Ramesh 123' } });
@@ -219,7 +250,7 @@ describe('RegisterScreen', () => {
   });
   it('step 1 goes on by itself once the role and both boxes are done (owner 16 Dec); after Back it waits', async () => {
     server();
-    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    renderWithPrefs(<RegisterScreen />);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Terms & Conditions' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Privacy Policy' }));
     expect(screen.getByText('Step 1 of 2')).toBeTruthy();
@@ -232,7 +263,7 @@ describe('RegisterScreen', () => {
 
   it('step 2 ends by itself: the code verified with everything filled -> account made -> dashboard', async () => {
     server();
-    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    renderWithPrefs(<RegisterScreen />);
     await step1('Broker');
     fillDetails();
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
@@ -249,7 +280,7 @@ describe('RegisterScreen', () => {
 
   it('early check: right after the email is verified, a number that has an account is told at once, with Log in', async () => {
     server({ prefill: 'meena@gmail.com', check: { emailTaken: false, phoneTaken: true } });
-    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    renderWithPrefs(<RegisterScreen />);
     await step1('Builder');
     await screen.findByText('Email verified');
     fillDetails();
@@ -262,7 +293,7 @@ describe('RegisterScreen', () => {
 
   it('early check: an email another account changed away from is reserved: "use another", no Log in link (owner rule 19 Dec)', async () => {
     server({ prefill: 'meena@gmail.com', check: { emailTaken: false, emailReserved: true, phoneTaken: false } });
-    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    renderWithPrefs(<RegisterScreen />);
     await step1('Builder');
     await screen.findByText('Email verified');
     fillDetails();
@@ -276,7 +307,7 @@ describe('RegisterScreen', () => {
     server();
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     try {
-      renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+      renderWithPrefs(<RegisterScreen />);
       fireEvent.click(screen.getByRole('radio', { name: /Vendor/ }));
       act(() => vi.advanceTimersByTime(60_000));
       expect(screen.getByRole('radio', { name: /Vendor/ }).getAttribute('aria-checked')).toBe('true');
@@ -289,7 +320,7 @@ describe('RegisterScreen', () => {
   });
   it('typing after the moment that would send it cancels the automatic send (a slow check, then a half city)', async () => {
     server({ prefill: 'meena@gmail.com', checkDelay: 300 });
-    renderWithPrefs(<RegisterScreen policy={POLICY.en} />);
+    renderWithPrefs(<RegisterScreen />);
     await step1('Customer');
     await screen.findByText('Email verified');
     fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Meena Shah' } });

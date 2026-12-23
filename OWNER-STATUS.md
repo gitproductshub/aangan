@@ -24,9 +24,10 @@ Aakhri update: 23/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Agla Phase 2.2a, aapki haan ke baad.
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) ban gaya: aapke test ka intezaar.
 
 ## Kya ban chuka hai
+- ✅ 23/12/2026: Terms aur Privacy aap khud badal sakte ho: teeno bhasha, pehle preview, phir publish; purane version hamesha rehte hain, sab members ko dobara agree karna hota hai. Test: https://aangan-snowy.vercel.app/app/settings/policy
 - ✅ 23/12/2026: Aapke 4 badlav (Phase 2.2): backup codes ki PDF / TXT file; Google login me login card ki jhalak band; Suspend ab dino ke liye (apne aap khulta hai) aur Block sirf aapke kholne par; Choose action me "Open again" aur ginti. Test: https://aangan-snowy.vercel.app/app/members
 - ✅ 23/12/2026: Backup codes: phone kho jaaye to bhi login; "New backup codes" aur "Change phone". Test: https://aangan-snowy.vercel.app/app/account
 - ✅ 23/12/2026: Member tools: kai members ek saath Reject / Suspend / Block, device se logout, two-step login reset, purana email wapas ya khaali, duplicate account band. Test: https://aangan-snowy.vercel.app/app/members
@@ -76,15 +77,14 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Phase 2.2a: Terms aur Privacy aap khud badal sako (3 bhasha, pehle preview, purana version bhi rahe)
-2. Phase 2.3: demo ke din aur demo ON / OFF aapke haath me
-3. Phase 2.4 - 2.7: suraksha settings + audit log, staff ke role, shehar / category, search, aur sabse aakhir me dashboard (uski photo aap denge)
-4. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
-6. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
+1. Phase 2.3: demo ke din aur demo ON / OFF aapke haath me
+2. Phase 2.4 - 2.7: suraksha settings + audit log, staff ke role, shehar / category, search, aur sabse aakhir me dashboard (uski photo aap denge)
+3. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
+4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Phase 2.2a ke liye "haan". Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
-1. (Pending) Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
+Phase 2.2a test karke "OK" likho. Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
    `dependabot/docker/apps/web/node-25-alpine`.

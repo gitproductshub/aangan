@@ -160,7 +160,8 @@ const DOC = 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6';
 
 /** After the Terms / Privacy changed (V3-2): the member agrees again (two boxes, never pre-ticked) before the panel. */
 export function ConsentScreen({ policyVersion, onDone }: { policyVersion: string; onDone: () => void }) {
-  const t = usePreferences().messages.consent;
+  const { messages } = usePreferences();
+  const t = messages.consent;
   const [terms, setTerms] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -171,7 +172,12 @@ export function ConsentScreen({ policyVersion, onDone }: { policyVersion: string
     const res = await api('/account/consent', { method: 'POST', body: { acceptTerms: true, acceptPrivacy: true, policyVersion } });
     setBusy(false);
     if (res.ok) return onDone();
-    setError(t.fail);
+    if (res.error.code !== 'POLICY_CHANGED') return setError(t.fail);
+    // A newer version came while this screen was open: AppGate asks the server which one, and it must be ticked again.
+    setTerms(false);
+    setPrivacy(false);
+    setError(messages.register.policyChanged);
+    window.dispatchEvent(new Event('aangan:profile'));
   };
   return (
     <StateFrame icon={DOC} title={t.title} sub={t.sub}>

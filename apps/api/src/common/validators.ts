@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanText, isBackupCode, isCity, isEmail, isFullName, isIndianMobile, isOtp, isReason, isSuspendDays } from '@aangan/validation';
+import { cleanText, isBackupCode, isCity, isEmail, isFullName, isIndianMobile, isOtp, isPolicySection, isReason, isSuspendDays } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -42,3 +42,7 @@ export const IsReason = (options?: ValidationOptions) =>
 /** Suspended for 1 to 365 whole days. */
 export const IsSuspendDays = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isSuspendDays', validator: { validate: (v) => isSuspendDays(v), defaultMessage: () => 'days' } }, options);
+
+/** One section of the Terms / Privacy in three languages (shape, sizes, no unknown fields). */
+export const IsPolicySection = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isPolicySection', validator: { validate: (v) => isPolicySection(v), defaultMessage: () => 'section' } }, options);

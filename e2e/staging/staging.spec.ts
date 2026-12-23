@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -196,10 +196,61 @@ test('Super Admin members / approvals: 401 without a login, the pages go to logi
   for (const path of [...['approve', 'reject', 'suspend', 'block', 'restore'].map((a) => `members/${id}/${a}`), 'approvals/approve', '2fa/confirm', 'members/together', ...['logout', '2fa-reset', 'merge', `old-emails/${id}/give-back`, `old-emails/${id}/free`].map((a) => `members/${id}/${a}`)]) {
     expect((await request.post(`${baseURL}/api/v1/admin/${path}`, { data: {} })).status(), path).toBe(401);
   }
-  for (const path of ['/app/members', `/app/members/${id}`, '/app/approvals']) {
+  for (const path of ['/app/members', `/app/members/${id}`, '/app/approvals', '/app/settings/policy', '/app/settings/policy/preview', `/app/settings/policy/${id}`]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login$/);
   }
+});
+
+// Phase 2.2a: the live Terms / Privacy come from the server in all three languages; changing them is only for Super Admin.
+// The screens open with answers given here: a real publish on the live server would ask every member to agree again.
+test('Terms / Privacy: live text in 3 languages; the editor needs a login', async ({ request, baseURL }) => {
+  const live = await Promise.all(
+    ['en', 'hi', 'gu'].map(async (locale) => {
+      const res = await request.get(`${baseURL}/api/v1/policy?locale=${locale}`);
+      expect(res.status()).toBe(200);
+      return (await res.json()) as { number: number; version: string; terms: { heading: string; points: string[] }[]; privacy: { heading: string }[] };
+    }),
+  );
+  for (const text of live) {
+    expect(text.number).toBeGreaterThanOrEqual(2);
+    expect(text.version).toBe(live[0]!.version);
+    expect([text.terms.length, text.privacy.length]).toEqual([live[0]!.terms.length, live[0]!.privacy.length]);
+    expect(text.terms.every((s) => s.heading !== '' && s.points.length > 0)).toBe(true);
+  }
+  expect(live[1]!.terms[0]!.heading).not.toBe(live[0]!.terms[0]!.heading);
+  for (const path of ['policy', 'policy/versions', 'policy/versions/00000000-0000-4000-8000-000000000000']) {
+    expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
+  }
+  for (const path of ['policy/draft', 'policy/draft/discard', 'policy/publish']) {
+    expect((await request.post(`${baseURL}/api/v1/admin/${path}`, { data: {} })).status(), path).toBe(401);
+  }
+});
+
+test('Super Admin: Terms / Privacy screens open: section, preview, old version; no console error', async ({ page, baseURL }) => {
+  const w = watch(page, baseURL ?? '');
+  const side = (heading: string) => ({ en: { heading, points: ['One', 'Two'] }, hi: { heading, points: ['One', 'Two'] }, gu: { heading, points: ['One', 'Two'] } });
+  const live = { number: 2, publishedOn: '2026-12-12', texts: { terms: [side('About'), side('Money')], privacy: [side('Your data')] } };
+  const draft = { rev: 1, savedAt: '2026-12-23T06:00:00Z', texts: { ...live.texts, terms: [side('About'), side('Payments')] } };
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: '1', email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await give('/admin/policy', { live, draft });
+  await give('/admin/policy/versions?*', { items: [{ id: 'v-2', number: 2, publishedOn: '2026-12-12', publishedAt: '2026-12-12T06:30:00Z', publishedBy: null }], total: 1, page: 1, pageSize: 20 });
+  await give('/admin/policy/versions/v-2', live);
+  await page.goto('/app/settings');
+  await page.getByRole('link', { name: 'Edit Terms & Privacy' }).click();
+  await expect(page.getByRole('heading', { name: 'Version 2 is live' })).toBeVisible();
+  await page.getByRole('button', { name: /Payments/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Section 2' }).getByRole('button', { name: 'Save' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Preview and publish' }).click();
+  await expect(page.getByRole('button', { name: 'Publish version 3' })).toBeEnabled();
+  await page.getByRole('link', { name: 'Terms & Privacy' }).click();
+  await page.getByRole('link', { name: /^Version 2 ·/ }).click();
+  await expect(page.getByRole('heading', { name: '2. Money' })).toBeVisible();
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
 });
 
 // Phase 1.12: security headers, request ID, live line through the Vercel proxy, idempotency.

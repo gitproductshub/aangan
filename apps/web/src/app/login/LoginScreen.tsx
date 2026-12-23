@@ -11,10 +11,10 @@ import { LabelRow } from '../../components/LabelRow';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { OneLine } from '../../components/OneLine';
 import { PolicyDialog } from '../../components/PolicyDialog';
+import { usePolicy } from '../../lib/policy';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { fill } from '../../i18n/config';
-import type { PolicyTexts } from '../../i18n/policy';
 import { cleanOtpInput, isEmail, LIMITS, normalizeEmail } from '@aangan/validation';
 import { api } from '../../lib/api';
 import { dropLayers, forgetLayers } from '../../lib/back-guard';
@@ -45,7 +45,7 @@ function GoogleMark() {
  * how long. "Continue with Google" (Phase 1.6): same security check, then Google's account chooser; the server sends
  * the browser back to /app, or to /login?google=<CODE> with the reason.
  */
-export function LoginScreen({ policy, halfDone = false }: { policy: PolicyTexts; halfDone?: boolean }) {
+export function LoginScreen({ halfDone = false }: { halfDone?: boolean }) {
   const { messages, locale } = usePreferences();
   const t = messages.login;
   const router = useRouter();
@@ -75,6 +75,7 @@ export function LoginScreen({ policy, halfDone = false }: { policy: PolicyTexts;
   const [error, setError] = useState<string | null>(null);
   const [policyOpen, setPolicyOpen] = useState<'terms' | 'privacy' | null>(null);
   const closePolicy = useCallback(() => setPolicyOpen(null), []);
+  const policy = usePolicy(policyOpen !== null);
   // Super Admin "Login method" (V5-27): Google + email show unless login is phone only.
   const [emailLogin, setEmailLogin] = useState(true);
   // Validation (owner rule 16 Dec, V5-28): the hint under the field shows once the member left it with a wrong email.
@@ -506,8 +507,8 @@ export function LoginScreen({ policy, halfDone = false }: { policy: PolicyTexts;
 
       {policyOpen ? (
         <PolicyDialog
-          title={policyOpen === 'terms' ? t.termsTitle : t.privTitle}
-          sections={policyOpen === 'terms' ? policy.terms : policy.privacy}
+          kind={policyOpen}
+          source={policy}
           onClose={closePolicy}
         />
       ) : null}

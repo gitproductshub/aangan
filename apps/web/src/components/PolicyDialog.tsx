@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { PolicySection } from '../i18n/policy';
+import { type PolicySource, policyVersionText } from '../lib/policy';
 import { Icon, ICON } from './icons';
+import { LoadFailed } from './LoadFailed';
 import { usePreferences } from './PreferencesProvider';
+import { SkeletonList } from './Skeleton';
 import styles from './PolicyDialog.module.css';
 
 const DOC = 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6';
@@ -13,18 +15,19 @@ const DOC = 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6';
  * also has the locked "I agree" button, which ticks that box (`onAgree`).
  */
 export function PolicyDialog({
-  title,
-  sections,
+  kind,
+  source: { policy, failed, load },
   onClose,
   onAgree,
 }: {
-  title: string;
-  sections: readonly PolicySection[];
+  kind: 'terms' | 'privacy';
+  source: PolicySource;
   onClose: () => void;
   onAgree?: () => void;
 }) {
   const { messages } = usePreferences();
   const t = messages.login;
+  const title = kind === 'terms' ? t.termsTitle : t.privTitle;
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -50,19 +53,21 @@ export function PolicyDialog({
           </span>
           <div className={styles.titles}>
             <h2 className={styles.title}>{title}</h2>
-            <p className={styles.version}>{t.pVer}</p>
+            <p className={styles.version}>{policy ? policyVersionText(messages, policy) : '\u00a0'}</p>
           </div>
           <button ref={closeRef} type="button" className={styles.x} aria-label={t.pClose} onClick={onClose}>
             <Icon path={ICON.close} size={20} strokeWidth={2.2} />
           </button>
         </div>
         <div className={styles.body}>
-          {sections.map(([heading, points], i) => (
-            <div key={heading} className={styles.section}>
+          {failed ? <LoadFailed onRetry={() => void load()} /> : null}
+          {policy || failed ? null : <SkeletonList rows={4} label={messages.common.loading} />}
+          {policy?.[kind].map(({ heading, points }, i) => (
+            <div key={i} className={styles.section}>
               <h3>{`${i + 1}. ${heading}`}</h3>
               <ul>
-                {points.map((point) => (
-                  <li key={point}>{point}</li>
+                {points.map((point, n) => (
+                  <li key={n}>{point}</li>
                 ))}
               </ul>
             </div>
@@ -73,7 +78,7 @@ export function PolicyDialog({
             {t.pClose}
           </button>
           {onAgree ? (
-            <button type="button" className={styles.agree} onClick={onAgree}>
+            <button type="button" className={styles.agree} disabled={!policy} onClick={onAgree}>
               {messages.register.pAgree}
             </button>
           ) : null}

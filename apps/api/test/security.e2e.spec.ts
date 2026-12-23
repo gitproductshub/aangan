@@ -15,6 +15,7 @@ const PUBLIC: Record<string, string> = {
   'GET health/ready': 'readiness for the deploy',
   'GET app/version-policy': 'minimum website version for the auto-refresh (V5-19); no personal data',
   'GET support/contact': "Aangan's own support number",
+  'GET policy': 'the live Terms / Privacy text, public for everybody (V3-2)',
   'GET captcha/config': 'public site key for the captcha box',
   'POST otp/email/send': 'before login; captcha + rate limit',
   'POST otp/email/verify': 'before login; attempt lock + rate limit',

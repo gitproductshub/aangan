@@ -149,6 +149,10 @@ Aangan, it is added here too (CLAUDE.md section 22).
 
 - [ ] Sensitive fields (phone, documents, private notes, keys) encrypted in the database; lookups by keyed hash.
 - [ ] Consent record (who, when, which version of Terms / Privacy), append-only. Changed terms = ask again.
+- [ ] Legal texts are data, not code: the admin edits them in every language as a draft, previews, publishes with a fresh 2FA check.
+  Published versions are append-only and stay readable; the consent record points to the exact version. The version a person saw
+  goes with the request; an older one is refused and asked again.
+- [ ] Automated tests on staging never publish or change such global texts; local tests that do run alone, after all others.
 - [ ] Data download request and account delete in Settings. Delete = account closed at once, all devices logged out,
   request to admin; data removed later after a restore window (for example soft delete + 30 days), then personal
   data erased; records the law needs (invoices, agreements, audit log) stay.

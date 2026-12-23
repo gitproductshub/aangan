@@ -17,7 +17,7 @@ import settings from '../Settings.module.css';
 import state from '../StateScreen.module.css';
 import { ActionDialog, type MemberAction } from './ActionDialog';
 import styles from './Admin.module.css';
-import { LoadFailed } from './LoadFailed';
+import { LoadFailed } from '../../../components/LoadFailed';
 import { flagTexts, holdActions, type MemberDetail, stateLabel, STATE_TONE } from './member-types';
 import { MemberTools } from './MemberTools';
 import { useRefresh } from './useRefresh';

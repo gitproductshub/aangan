@@ -4,9 +4,9 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LOCALES } from '../../i18n/config';
 import { MESSAGES } from '../../i18n/messages';
-import { POLICY } from '../../i18n/policy';
 import { loginErrorText } from '../../lib/login-errors';
 import { renderWithPrefs, replace } from '../../test-utils';
+import { policyVersionText } from '../../lib/policy';
 import { LoginScreen } from './LoginScreen';
 
 /** The button once the security check said Success (Send OTP / Google stay off until then, owner 17 Dec). */
@@ -31,7 +31,7 @@ describe('login texts are the locked texts (Panel-UI-LOCKED.dc.html)', () => {
   it.each(LOCALES)('%s', (locale) => {
     for (const key of lockedKeys) expect(MESSAGES[locale].login[key]).toEqual(T[locale][key]);
     // The locked text, only its date as 12/12/2026 (owner rule 22/12/2026).
-    expect(MESSAGES[locale].login.pVer).toBe(T[locale].pVer.replace(/12 \S+ 2026/, '12/12/2026'));
+    expect(policyVersionText(MESSAGES[locale], { number: 2, publishedOn: '2026-12-12' })).toBe(T[locale].pVer.replace(/12 \S+ 2026/, '12/12/2026'));
     expect(MESSAGES[locale].otp.enterCode).toBe(T[locale].enterCode);
     expect(MESSAGES[locale].otp.verify).toBe(T[locale].verify);
     expect(MESSAGES[locale].otp.codeSentTo).toBe(T[locale].codeSentTo);
@@ -91,14 +91,14 @@ describe('LoginScreen', () => {
 
   it('already logged in: the panel opens, never the login card (owner, 23/12/2026)', async () => {
     server(() => json({}), undefined, undefined, undefined, undefined, { id: '1' });
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
   });
 
   it('half-done login (?step=2fa): the authenticator card from the first moment, never the login card before it', () => {
     server(() => json({ step: 'verify' }));
     window.history.replaceState({ __NA: true }, '', '/login?step=2fa');
-    renderWithPrefs(<LoginScreen policy={POLICY.en} halfDone />);
+    renderWithPrefs(<LoginScreen halfDone />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Two-step check');
     expect(window.location.search).toBe('');
     // Next.js's own note stays: without it the next step back loads the page again.
@@ -107,7 +107,7 @@ describe('LoginScreen', () => {
 
   it('one card; Remember me ticks only from its box (not the text)', async () => {
     server(() => json({}));
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     const card = screen.getByRole('heading', { level: 1 }).closest('form');
     expect(card).not.toBeNull();
     for (const text of ['Continue with Google', 'Send OTP', 'Create account']) {
@@ -123,14 +123,14 @@ describe('LoginScreen', () => {
 
   it('login method "phone only" (V5-27): Google is hidden', async () => {
     server(() => json({}), { method: 'phone', email: false, phone: true });
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     await waitFor(() => expect(screen.queryByText('Continue with Google')).toBeNull());
     expect(calls.some((c) => c.url.endsWith('/auth/login-options'))).toBe(true);
   });
 
   it('email -> Send OTP -> code -> logged in with Remember me -> /app', async () => {
     server(() => json({ id: '1', fullName: 'Ramesh Patel', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered' }));
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome back');
     const remember = screen.getByRole('checkbox', { name: 'Remember me' });
     expect(remember.getAttribute('aria-checked')).toBe('false');
@@ -158,7 +158,7 @@ describe('LoginScreen', () => {
   it('no account: says so in simple words and stays on the login screen', async () => {
     // The website's answer style (owner 16 Dec): a normal refusal comes as 200 + refused (no red console line).
     server(() => json({ statusCode: 404, code: 'ACCOUNT_NOT_FOUND', refused: true }));
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'new@example.com' } });
     fireEvent.click(await enabled('Send OTP'));
     fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
@@ -173,7 +173,7 @@ describe('LoginScreen', () => {
 
   it('after Send OTP the email is locked; only "Change email" opens it; only another email can get a new code (owner 22 + 23/12/2026)', async () => {
     server(() => json({ statusCode: 404, code: 'ACCOUNT_NOT_FOUND', refused: true }));
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     const email = screen.getByLabelText('Email') as HTMLInputElement;
     fireEvent.change(email, { target: { value: 'rames@example.com' } });
     expect(screen.queryByRole('button', { name: 'Change email' })).toBeNull();
@@ -204,7 +204,7 @@ describe('LoginScreen', () => {
 
   it('Change email without a change sends no second code: Send OTP stays off, leaving the field locks it, the first code works', async () => {
     server(() => json({}));
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     const email = screen.getByLabelText('Email') as HTMLInputElement;
     fireEvent.change(email, { target: { value: 'ramesh@gmail.com' } });
     fireEvent.click(await enabled('Send OTP'));
@@ -233,7 +233,7 @@ describe('LoginScreen', () => {
 
   it('the code could not be sent: the email opens again by itself', async () => {
     server(() => json({}), undefined, undefined, undefined, () => json({ statusCode: 503, code: 'EMAIL_UNAVAILABLE' }, 503));
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     const email = screen.getByLabelText('Email') as HTMLInputElement;
     fireEvent.change(email, { target: { value: 'ramesh@example.com' } });
     fireEvent.click(await enabled('Send OTP'));
@@ -246,7 +246,7 @@ describe('LoginScreen', () => {
     server(() => json({}));
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     try {
-      renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+      renderWithPrefs(<LoginScreen />);
       const email = screen.getByLabelText('Email') as HTMLInputElement;
       fireEvent.change(email, { target: { value: 'ramesh@example.com' } });
       act(() => vi.advanceTimersByTime(125_000));
@@ -259,7 +259,7 @@ describe('LoginScreen', () => {
   it('wrong code: message, box emptied, cursor back, Verify off until a new code; a pasted code verifies', async () => {
     let tries = 0;
     server(() => (++tries === 1 ? json({ statusCode: 400, code: 'OTP_WRONG', attemptsLeft: 4 }, 400) : json({})));
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
     fireEvent.click(await enabled('Send OTP'));
     const code = (await screen.findByLabelText('Enter the 6-digit code')) as HTMLInputElement;
@@ -279,7 +279,7 @@ describe('LoginScreen', () => {
 
   it('expired code: the box is emptied and "Resend" works after the wait', async () => {
     server(() => json({ statusCode: 400, code: 'OTP_EXPIRED' }, 400), undefined, 1);
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
     fireEvent.click(await enabled('Send OTP'));
     const code = await screen.findByLabelText('Enter the 6-digit code');
@@ -311,7 +311,7 @@ describe('LoginScreen', () => {
       return out;
     });
     server(() => json({}), undefined, 30, { provider: 'turnstile', siteKey: 'site-key' });
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ramesh@example.com' } });
     const send = screen.getByRole('button', { name: 'Send OTP' }) as HTMLButtonElement;
     const google = screen.getByRole('button', { name: 'Continue with Google' }) as HTMLButtonElement;
@@ -329,7 +329,7 @@ describe('LoginScreen', () => {
 
   it('Send OTP stays off until the email is right; a wrong email gets a hint under the field (V5-28)', async () => {
     server(() => json({}));
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     const input = screen.getByLabelText('Email');
     const send = screen.getByRole('button', { name: 'Send OTP' }) as HTMLButtonElement;
     expect(send.disabled).toBe(true);
@@ -352,7 +352,7 @@ describe('LoginScreen', () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, href: 'http://localhost/login', assign });
     server(() => json({ url: 'https://accounts.google.com/o/oauth2/v2/auth?x=1' }));
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />, { locale: 'gu' });
+    renderWithPrefs(<LoginScreen />, { locale: 'gu' });
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(await enabled(MESSAGES.gu.login.google));
     await waitFor(() => expect(assign).toHaveBeenCalledWith('https://accounts.google.com/o/oauth2/v2/auth?x=1'));
@@ -363,22 +363,32 @@ describe('LoginScreen', () => {
   it('back from Google without login: the reason is shown once and removed from the address', async () => {
     window.history.replaceState(null, '', '/login?google=GOOGLE_CANCELLED');
     server(() => json({}));
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     expect((await screen.findByRole('alert')).textContent).toBe(MESSAGES.en.login.googleCancelled);
     expect(window.location.search).toBe('');
     cleanup();
     window.history.replaceState(null, '', '/login?google=ACCOUNT_NOT_FOUND');
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    renderWithPrefs(<LoginScreen />);
     expect(await screen.findByText(MESSAGES.en.login.noAccount)).toBeTruthy();
     window.history.replaceState(null, '', '/login');
   });
 
-  it('opens and closes the Terms and Privacy text (locked dialog)', () => {
+  it('opens and closes the Terms and Privacy text (locked dialog); a text that did not load can be tried again', async () => {
     server(() => json({}));
-    renderWithPrefs(<LoginScreen policy={POLICY.en} />, { locale: 'en' });
+    const rest = vi.mocked(globalThis.fetch).getMockImplementation() as typeof fetch;
+    let up = false;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      if (!String(url).includes('/policy?locale=en')) return rest(url, init);
+      return up ? json({ number: 3, version: 'v3', publishedOn: '2026-12-23', terms: [], privacy: [{ heading: 'Who we are', points: ['Aangan, Junagadh'] }] }) : json({}, 503);
+    });
+    renderWithPrefs(<LoginScreen />, { locale: 'en' });
     fireEvent.click(screen.getByRole('button', { name: 'Privacy Policy' }));
     const dialog = screen.getByRole('dialog', { name: 'Privacy Policy' });
-    expect(dialog.textContent).toContain('1. Who we are');
+    const again = await screen.findByRole('button', { name: 'Try again' });
+    up = true;
+    fireEvent.click(again);
+    await waitFor(() => expect(dialog.textContent).toContain('1. Who we are'));
+    expect(dialog.textContent).toContain('Version 3 · 23/12/2026');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
   });

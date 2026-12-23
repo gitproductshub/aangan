@@ -8,6 +8,12 @@ export declare const LIMITS: Readonly<{
   city: number;
   search: number;
   reason: number;
+  suspendDays: number;
+  policyHeading: number;
+  policyPoint: number;
+  policyPoints: number;
+  policySide: number;
+  policySections: number;
 }>;
 /** Records on one page of a list (V5-35): the choices of a role; `null` = the public website (always 20). */
 export declare const PAGE_SIZE: number;
@@ -32,4 +38,18 @@ export declare function isSuspendDays(value: unknown): boolean;
 export type RegisterRole = 'customer' | 'broker' | 'builder' | 'developer' | 'vendor';
 export declare const REGISTER_ROLES: readonly RegisterRole[];
 export declare function isRegisterRole(value: unknown): value is RegisterRole;
-export declare const POLICY_VERSION: string;
+export type PolicyDoc = 'terms' | 'privacy';
+export type PolicyLocale = 'en' | 'hi' | 'gu';
+/** One language of a section. */
+export type PolicySide = { heading: string; points: string[] };
+export type PolicySection = Record<PolicyLocale, PolicySide>;
+export type PolicyTexts = Record<PolicyDoc, PolicySection[]>;
+export declare const POLICY_DOCS: readonly PolicyDoc[];
+export declare const POLICY_LOCALES: readonly PolicyLocale[];
+export declare function policyPoints(text: unknown): string[];
+export declare function policyTooLong(side: PolicySide): 'heading' | 'points' | null;
+export declare function policySideReady(side: PolicySide): boolean;
+export declare function isPolicySection(section: unknown): section is PolicySection;
+export declare function policyReady(texts: PolicyTexts): boolean;
+export declare function samePolicySection(a: PolicySection, b: PolicySection): boolean;
+export declare function samePolicy(a: PolicyTexts, b: PolicyTexts): boolean;

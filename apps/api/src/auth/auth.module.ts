@@ -3,6 +3,7 @@ import { CaptchaModule } from '../captcha/captcha.module.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { MessagingModule } from '../messaging/messaging.module.js';
 import { OtpModule } from '../otp/otp.module.js';
+import { PolicyModule } from '../policy/policy.module.js';
 import { AuthController, GOOGLE_OAUTH } from './auth.controller.js';
 import { GoogleOAuth } from './google-oauth.js';
 import { LoginMethodService } from './login-method.service.js';
@@ -16,7 +17,7 @@ import { TwoFactorService } from './two-factor.service.js';
 import { RegistrationService } from './registration.service.js';
 
 @Module({
-  imports: [OtpModule, MessagingModule, CaptchaModule],
+  imports: [OtpModule, MessagingModule, CaptchaModule, PolicyModule],
   controllers: [AuthController],
   providers: [
     AuthService,

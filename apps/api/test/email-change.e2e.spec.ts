@@ -6,13 +6,13 @@ import pg from 'pg';
 import { SMTPServer } from 'smtp-server';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { POLICY_VERSION } from '@aangan/validation';
 import { maskEmail } from '../src/account/account.service.js';
 import { createApp } from '../src/bootstrap.js';
 import { CaptchaService } from '../src/captcha/captcha.service.js';
 import { keyedHash } from '../src/common/crypto.js';
 import { normalizeEmail } from '../src/common/email.js';
 import { MessagingService } from '../src/messaging/messaging.service.js';
+import { livePolicyVersion } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
 const UA = 'Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile Safari/537.36';
@@ -24,6 +24,7 @@ describe('Email change (e2e)', () => {
   let smtp: SMTPServer;
   let app: INestApplication;
   let admin: pg.Client;
+  let policyVersion: string;
   let config: ReturnType<typeof testConfig>;
   const http = () => request(app.getHttpServer());
   const superAdmin = '00000000-0000-7000-8000-000000000001';
@@ -58,7 +59,7 @@ describe('Email change (e2e)', () => {
         role: 'broker',
         acceptTerms: true,
         acceptPrivacy: true,
-        policyVersion: POLICY_VERSION,
+        policyVersion,
         fullName: 'Ramesh Patel',
         phone,
         city: 'Junagadh',
@@ -124,6 +125,7 @@ describe('Email change (e2e)', () => {
     await app.get(CaptchaService).changeProvider({ userId: superAdmin, twoFactorVerifiedAt: new Date() }, 'off');
     admin = new pg.Client({ connectionString: process.env.DATABASE_URL });
     await admin.connect();
+    policyVersion = await livePolicyVersion(admin);
   });
   afterAll(async () => {
     await admin.end();

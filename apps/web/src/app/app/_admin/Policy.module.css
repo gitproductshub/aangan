@@ -1,0 +1,199 @@
+/* Super Admin: Terms / Privacy editor (Phase 2.2a). Phone: status, then the sections. Computer: the sections on the left, the
+   status with its buttons on the right, always in sight. Only locked tokens. */
+.columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.statusHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.since {
+  margin: 2px 0 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.how {
+  margin: var(--space-10) 0 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--chipInk);
+}
+.buttons {
+  margin-top: var(--space-14);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+/* A link that looks like the big main button. */
+.primary,
+.primary:hover {
+  min-height: var(--h-52);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-14);
+  background: var(--brand);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+  text-decoration: none;
+}
+.missing {
+  margin: var(--space-6) 0 0;
+  padding-left: var(--space-18);
+  font-size: var(--text-13);
+  line-height: 1.6;
+}
+
+/* ---------- Sections: one card, a line each ---------- */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-22);
+  box-shadow: 0 0 0 1px var(--line);
+  background: var(--card);
+  overflow: hidden;
+}
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+.row {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-14);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.row:hover,
+.row:active {
+  background: var(--rowTint);
+}
+.row:focus-visible {
+  outline-offset: -3px;
+}
+.number {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: var(--radius-11);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+}
+.rowTitle {
+  display: block;
+  font-size: var(--text-15);
+  line-height: 1.35;
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.tags > * {
+  margin-top: var(--space-6);
+}
+.chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+/* ---------- One section, three languages ---------- */
+.sides {
+  display: flex;
+  gap: var(--space-16);
+}
+.side {
+  flex: 1 1 0;
+  min-width: 0;
+  display: none;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+.side[data-shown='true'] {
+  display: flex;
+}
+/* The three languages have letters of different height: their fields still stand in one line. */
+.side label {
+  line-height: 20px;
+}
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10) var(--space-8);
+}
+.tools button:disabled {
+  opacity: 0.45;
+}
+.remove.remove {
+  color: var(--errorInk);
+}
+
+@media (min-width: 900px) {
+  .phoneOnly {
+    display: none;
+  }
+  .side {
+    display: flex;
+  }
+  .side textarea {
+    min-height: 200px;
+  }
+  /* The choice stands on the page colour here (in a card everywhere else): a border shows where it ends. */
+  .main > [role='group'] {
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+  }
+  .status {
+    order: 2;
+    position: sticky;
+    top: 100px;
+  }
+  .foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .save {
+    flex: 0 1 340px;
+    margin-left: auto;
+  }
+}
