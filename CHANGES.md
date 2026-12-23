@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | Back button (staging) | Web 932e0b9 Live (API unchanged, 478faf9); staging browser test 66 / 66 pass (phone 360 + desktop) | PR #92 932e0b9
+
 23/12/2026 | Owner rule (Back button) | Back on the last panel screen asks "Log out?" (No = stay, Yes = log out) instead of showing the login card; every role, web and Android app; /login opens the panel when already logged in. CLAUDE.md section 3 | see git log
 
 23/12/2026 | 6 changes | Owner checked all 6: OK |
