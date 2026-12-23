@@ -27,6 +27,13 @@ const NO_TOUCH = 'aangan:sessionNoTouch';
 export const SessionNoTouch = () => SetMetadata(NO_TOUCH, true);
 
 /**
+ * The website marks requests its screen sends by itself while nobody is there (30-second check, live refresh): like the
+ * live line they are not "use", so they never keep an admin's 30-minute idle logout away. The mark can only make a login
+ * end sooner, never later, so it is safe to believe it.
+ */
+const isBackground = (req: HttpRequest) => req.headers['x-aangan-background'] === '1';
+
+/**
  * Every protected route: the server checks the session on every request (V5-24: no trusting the browser).
  * A sliding session (Remember me, admin) is renewed here, and its cookie with it.
  */
@@ -54,7 +61,7 @@ export class SessionGuard implements CanActivate {
     const names = cookieNames(this.config);
     const cookie = req.headers.cookie;
     const token = readCookie(typeof cookie === 'string' ? cookie : undefined, names.session);
-    const found = token ? await this.auth.fromSessionToken(token, touch) : null;
+    const found = token ? await this.auth.fromSessionToken(token, touch && !isBackground(req)) : null;
     if (!found || !token) {
       // An old or broken cookie is removed, so the browser stops sending it.
       if (token) res.append('Set-Cookie', buildCookie(this.config, names.session, '', 0));

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { SkeletonList } from '../../components/Skeleton';
 import { api } from '../../lib/api';
+import { personActive } from '../../lib/activity';
 import { openLiveLine, REFRESH_EVENT } from '../../lib/live';
 import { BackGuard } from './BackGuard';
 import { type Member, MemberProvider } from './member-context';
@@ -33,6 +34,7 @@ export function AppGate({ children }: { children: ReactNode }) {
   // Live line working (events reach this screen at once): the 30-second check is then not needed.
   const live = useRef(false);
   const loggedIn = member !== null;
+  const admin = member?.sessionKind === 'admin';
 
   useEffect(() => {
     let active = true;
@@ -84,6 +86,19 @@ export function AppGate({ children }: { children: ReactNode }) {
       close();
     };
   }, [loggedIn]);
+
+  // Super Admin / staff: 30 minutes without use = logged out (V5-24). Work that sends nothing (reading, typing a long
+  // text) is use too, so the server is told while the person is active. Without the live line the check above does it.
+  useEffect(() => {
+    if (!admin) return;
+    const timer = window.setInterval(() => {
+      if (!live.current || !personActive()) return;
+      void api<{ member: Member | null }>('/auth/session').then((res) => {
+        if (res.ok && !res.data.member) window.dispatchEvent(new Event('aangan:profile'));
+      });
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [admin]);
 
   if (!member || !checked) {
     return (

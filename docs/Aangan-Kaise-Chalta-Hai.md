@@ -59,6 +59,10 @@ Aangan me password nahi hai. Login sirf do tareeke se: **email par aaya 6 ank ka
 - 5 baar galat code = 15 minute ruko.
 - "Remember me" tick = 7 din tak logged in (har use par phir 7 din). Tick nahi = browser band hote hi logout.
 - Super Admin aur staff: 30 minute kuch na karo to apne aap logout, aur hamesha 2-step check (authenticator app ka code).
+  Tap, likhna, scroll karna ya screen par wapas aana = kaam. Panel khula chhod kar chale jaana = kaam nahi, chahe list
+  khud nayi hoti rahe. Remember me ka in dono par asar nahi.
+  **Kaise check karein:** Super Admin se login karo, Members khula chhodo, 32 minute kuch mat chhuo. Wapas aakar screen par
+  tap karo: login page aana chahiye.
 - **Backup codes:** authenticator pehli baar lagate hi 10 code dikhte hain, sirf ek baar. Inhe "Save as PDF", "Save as TXT"
   ya "Download both" se file bana kar (ya "Copy codes" se) surakshit jagah rakho, phir "I have saved them". PDF hamesha
   English me hoti hai, TXT aapki bhasha me. Phone kho jaaye to login par "Use a backup code" dabao aur ek code
