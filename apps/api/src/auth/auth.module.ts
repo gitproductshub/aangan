@@ -11,6 +11,7 @@ import { AuthService } from './auth.service.js';
 import { LoginSessionSettingService } from './login-session.service.js';
 import { SessionGuard } from './session.guard.js';
 import { HoldsService } from './holds.service.js';
+import { DeviceLimitService } from './device-limit.service.js';
 import { DemoSettingService } from './demo-setting.service.js';
 import { SuperAdminBootstrap } from './super-admin-bootstrap.js';
 import { TwoFactorService } from './two-factor.service.js';
@@ -23,6 +24,7 @@ import { RegistrationService } from './registration.service.js';
     AuthService,
     RegistrationService,
     DemoSettingService,
+    DeviceLimitService,
     LoginSessionSettingService,
     LoginMethodService,
     TwoFactorService,
@@ -36,6 +38,6 @@ import { RegistrationService } from './registration.service.js';
         config.google ? new GoogleOAuth(config.google, config.hashSecret) : null,
     },
   ],
-  exports: [AuthService, DemoSettingService, LoginSessionSettingService, LoginMethodService, TwoFactorService, HoldsService, SessionGuard, GOOGLE_OAUTH],
+  exports: [AuthService, DemoSettingService, DeviceLimitService, LoginSessionSettingService, LoginMethodService, TwoFactorService, HoldsService, SessionGuard, GOOGLE_OAUTH],
 })
 export class AuthModule {}

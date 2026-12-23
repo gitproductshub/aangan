@@ -122,7 +122,14 @@ export function SettingsScreen() {
           <section className={styles.card} aria-label={messages.control.title}>
             <p className={styles.heading}>{messages.control.title}</p>
             <div className={styles.rows}>
-              {([["/app/settings/demo", messages.control.demo]] as const).map(([href, label]) => (
+              {(
+                [
+                  ["/app/settings/demo", messages.control.demo],
+                  ["/app/settings/security", messages.control.security],
+                  ["/app/settings/team", messages.control.team],
+                  ["/app/settings/activity", messages.control.activity],
+                ] as const
+              ).map(([href, label]) => (
                 <Link key={href} href={href} className={`${styles.row} ${styles.link}`}>
                   {label}
                   <Icon path={CHEVRON} size={16} />

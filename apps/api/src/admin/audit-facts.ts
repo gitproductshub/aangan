@@ -1,0 +1,128 @@
+import type { AuditAction } from '../audit/audit.js';
+import { MEMBER_ROLES } from './members.service.js';
+
+/** The groups of the "Who changed what" page. */
+export const AUDIT_GROUPS = ['members', 'demo', 'settings', 'team', 'accounts'] as const;
+export type AuditGroup = (typeof AUDIT_GROUPS)[number];
+
+/**
+ * Where every action is shown (P1 Security "kisne kya badla"). null = not on the page: a login is not a change, and
+ * "member.merged" is the other half of "member.merge". A new action does not compile until it has its place here.
+ */
+const GROUP: Record<AuditAction, AuditGroup | null> = {
+  'auth.login': null,
+  'auth.logout': null,
+  'auth.logout_all': null,
+  'admin.request': null,
+  'member.merged': null,
+  'system.test_account_cleared': null,
+  'auth.register': 'accounts',
+  'account.profile_update': 'accounts',
+  'account.two_factor_on': 'accounts',
+  'account.two_factor_off': 'accounts',
+  'account.two_factor_replaced': 'accounts',
+  'account.two_factor_backup_new': 'accounts',
+  'account.data_export_request': 'accounts',
+  'account.delete': 'accounts',
+  'account.email_change': 'accounts',
+  'security.account_locked': 'accounts',
+  'member.approve': 'members',
+  'member.reject': 'members',
+  'member.suspend': 'members',
+  'member.block': 'members',
+  'member.restore': 'members',
+  'member.hold_over': 'members',
+  'member.logout': 'members',
+  'member.two_factor_reset': 'members',
+  'member.email_back': 'members',
+  'member.email_free': 'members',
+  'member.merge': 'members',
+  'member.demo_give': 'demo',
+  'member.demo_add': 'demo',
+  'member.demo_less': 'demo',
+  'member.demo_end': 'demo',
+  'member.activate': 'demo',
+  'demo.apply_all': 'demo',
+  'demo.invite_new': 'demo',
+  'demo.invite_end': 'demo',
+  'demo.config.change': 'demo',
+  'security.captcha_provider.change': 'settings',
+  'login.email_provider.change': 'settings',
+  'login.method.change': 'settings',
+  'security.login_session.change': 'settings',
+  'security.two_factor_roles.change': 'settings',
+  'security.device_limits.change': 'settings',
+  'policy.publish': 'settings',
+  'system.super_admin_created': 'team',
+  'team.super_admin_add': 'team',
+  'team.access_close': 'team',
+  'team.access_open': 'team',
+};
+const SHOWN = Object.entries(GROUP).filter(([, group]) => group !== null) as [AuditAction, AuditGroup][];
+
+export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(([, g]) => !group || g === group).map(([action]) => action);
+
+/** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
+export interface AuditFact {
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members';
+  role: string | null;
+  from: string | null;
+  to: string | null;
+}
+
+type Json = Record<string, unknown>;
+const object = (v: unknown): Json => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Json) : {});
+const text = (v: unknown): string | null => (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' ? String(v) : null);
+
+/** Only the known keys of each action leave the server; everything else in the stored details stays inside. */
+export function auditFacts(action: string, details: unknown): AuditFact[] {
+  const d = object(details);
+  const facts: AuditFact[] = [];
+  const add = (what: AuditFact['what'], from: unknown, to: unknown, role: string | null = null) => {
+    if (text(to) !== null && text(from) !== text(to)) facts.push({ what, role, from: text(from), to: text(to) });
+  };
+  /** The roles whose value is another one now, always in the same order; `none` = the value before Super Admin ever chose. */
+  const perRole = (what: AuditFact['what'], from: Json, to: Json, none: unknown) => {
+    for (const role of MEMBER_ROLES) add(what, from[role] ?? none, to[role], role);
+  };
+  switch (action) {
+    case 'security.two_factor_roles.change':
+      perRole('twoFactor', object(d.from), object(d.to), false);
+      break;
+    case 'security.device_limits.change':
+      perRole('devices', object(d.from), object(d.to), null);
+      break;
+    case 'demo.config.change': {
+      const [from, to] = [object(d.from), object(d.to)];
+      add('demoOn', from.enabled, to.enabled);
+      add('demoStart', from.start, to.start);
+      add('demoDays', from.platformDays, to.platformDays);
+      perRole('demoDays', object(from.days), Object.fromEntries(Object.entries(object(to.days)).map(([role, n]) => [role, n ?? to.platformDays])), from.platformDays);
+      break;
+    }
+    case 'security.login_session.change':
+      add('loginDays', object(d.from).rememberDays, object(d.to).rememberDays);
+      break;
+    case 'security.captcha_provider.change':
+    case 'login.email_provider.change':
+    case 'login.method.change':
+      add('provider', d.from, d.to);
+      break;
+    case 'policy.publish':
+      add('version', d.from, d.to);
+      break;
+    case 'demo.invite_new':
+      add('demoDays', null, d.days, text(d.role));
+      add('uses', null, d.maxUses);
+      break;
+    case 'demo.apply_all':
+      add('members', null, d.changed);
+      break;
+    default:
+      if (GROUP[action as AuditAction] === 'members' || GROUP[action as AuditAction] === 'demo') {
+        add('state', d.from, d.to);
+        add('days', null, d.days);
+      }
+  }
+  return facts;
+}

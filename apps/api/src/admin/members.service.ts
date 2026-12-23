@@ -170,6 +170,9 @@ type MemberErrorCode =
   /** The preview of "Apply to all" is old: the members changed meanwhile. */
   | 'DEMO_COUNT_CHANGED'
   | 'INVITE_ENDED'
+  /** A new Super Admin needs an email no account uses or keeps. */
+  | 'TEAM_EMAIL_USED'
+  | 'TEAM_NOT_YOURSELF'
   | 'MEMBER_STATE_CHANGED'
   | 'ROLE_HAS_NO_DEMO'
   /** The same account twice, or two different roles. */

@@ -5,7 +5,7 @@ import { decryptText, encryptText, keyedHash, randomDigits } from '../common/cry
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { AccountRole } from '../generated/prisma/client.js';
-import { SuperAdminSetting, TWO_FACTOR_FRESH_MS } from '../settings/provider-setting.js';
+import { type SuperAdminChange, SuperAdminSetting, TWO_FACTOR_FRESH_MS } from '../settings/provider-setting.js';
 import { AuthError } from './auth.errors.js';
 import { newTotpSecret, otpauthUri, verifyTotp } from './totp.js';
 
@@ -55,15 +55,25 @@ export class TwoFactorService {
     this.roleSwitches = new SuperAdminSetting(database, 'security.two_factor_roles', parseRoleSwitches, 'security.two_factor_roles.change');
   }
 
+  /** The switches of Super Admin (V5-23): the member roles where two-step login is a must. */
+  async roles(): Promise<RoleSwitches> {
+    return (await this.roleSwitches.read()) ?? {};
+  }
+
+  /** ON = the next login of these members asks to set it up; OFF = each member decides again. */
+  async changeRoles(by: SuperAdminChange, next: RoleSwitches): Promise<void> {
+    await this.roleSwitches.change(by, next, await this.roles());
+  }
+
   /** Must this member pass an authenticator step at login? `enabledAt` = the member already set one up. */
   async required(role: AccountRole, enabledAt: Date | null): Promise<boolean> {
     if (role === 'SUPER_ADMIN' || role === 'STAFF' || enabledAt) return true;
-    return (await this.roleSwitches.read())?.[role] === true;
+    return (await this.roles())[role] === true;
   }
 
   /** Is 2FA forced for this role (the member cannot switch it off)? */
   async forced(role: AccountRole): Promise<boolean> {
-    return role === 'SUPER_ADMIN' || role === 'STAFF' || (await this.roleSwitches.read())?.[role] === true;
+    return role === 'SUPER_ADMIN' || role === 'STAFF' || (await this.roles())[role] === true;
   }
 
   /** The QR code (SVG text) for a secret, to scan with the authenticator app. */

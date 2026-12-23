@@ -302,6 +302,7 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
     admin: ['changed', 'notFound', 'failed', 'mergeNot', 'mergeOther'],
     policyEdit: ['errDraft', 'errReady', 'errSame', 'errFull', 'errMissing', 'errOff', 'errLimit', 'errTranslate'],
     demo: ['errShort', 'errLong', 'errCount'],
+    team: ['errEmail'],
     invite: ['wrong'],
     otp: ['wrong', 'expired', 'tooSoon', 'hourly', 'locked', 'tooMany', 'captcha', 'unavailable', 'network', 'checkEmail', 'disposable'],
   } as const;
@@ -320,6 +321,7 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
       ...keys.admin.map((k) => m.admin[k]),
       ...keys.policyEdit.map((k) => m.policyEdit[k]),
       ...keys.demo.map((k) => m.demo[k]),
+      ...keys.team.map((k) => m.team[k]),
       ...keys.invite.map((k) => m.invite[k]),
       ...keys.otp.map((k) => m.otp[k]),
     ].map((t) => t.replace('{n}', '4').replace('{s}', '59').replace('{m}', '15'));

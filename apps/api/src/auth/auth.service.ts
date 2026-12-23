@@ -10,6 +10,7 @@ import { LiveEvents } from '../live/live-events.js';
 import { MessagingService } from '../messaging/messaging.service.js';
 import { OtpService } from '../otp/otp.service.js';
 import { AuthError } from './auth.errors.js';
+import { DeviceLimitService } from './device-limit.service.js';
 import { devicesToLogOut } from './device-lock.js';
 import { lockUrl, openLockLink } from './lock-link.js';
 import { newTotpSecret } from './totp.js';
@@ -110,6 +111,7 @@ export class AuthService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly otp: OtpService,
+    private readonly deviceLimits: DeviceLimitService,
     private readonly sessionSetting: LoginSessionSettingService,
     private readonly loginMethod: LoginMethodService,
     private readonly twoFactor: TwoFactorService,
@@ -203,6 +205,7 @@ export class AuthService {
     // 3. Device + session, as the member (row-level security: own rows only).
     const kind = sessionKind(user.role, input.rememberMe);
     const { rememberDays } = await this.sessionSetting.current();
+    const deviceLimit = await this.deviceLimits.of(user.role);
     const deviceToken = input.device.token ?? randomToken();
     const sessionToken = randomToken();
     const now = new Date();
@@ -236,7 +239,7 @@ export class AuthService {
         const known = byDevice.get(o.deviceId);
         if (!known || o.lastSeenAt > known.lastUsedAt) byDevice.set(o.deviceId, { id: o.deviceId, kind: o.device.kind, lastUsedAt: o.lastSeenAt });
       }
-      const out = devicesToLogOut(user.role, device.kind, [...byDevice.values()]);
+      const out = devicesToLogOut(user.role, deviceLimit, device.kind, [...byDevice.values()]);
       if (out.length > 0) {
         await db.session.updateMany({
           where: { userId: user.id, revokedAt: null, deviceId: { in: out.map((d) => d.id) } },

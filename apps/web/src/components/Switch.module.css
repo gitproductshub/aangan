@@ -1,0 +1,53 @@
+/* A switch in the colours of the locked buttons. */
+.line {
+  width: 100%;
+  min-height: var(--h-52);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+  text-align: left;
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-10);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.track {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--chip);
+}
+.track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s;
+}
+.line[aria-checked='true'] .state {
+  color: var(--primary);
+}
+.line[aria-checked='true'] .track {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+.line[aria-checked='true'] .track::after {
+  transform: translateX(20px);
+  background: var(--onBrand);
+}

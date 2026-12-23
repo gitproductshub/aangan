@@ -30,11 +30,17 @@ describe('TOTP (RFC 6238)', () => {
 describe('device limits', () => {
   const d = (id: string, kind: 'PHONE' | 'COMPUTER', minutesAgo: number) => ({ id, kind, lastUsedAt: new Date(Date.now() - minutesAgo * 60_000) });
   it('business: a new phone takes the old phone only', () => {
-    expect(devicesToLogOut('BROKER', 'PHONE', [d('p', 'PHONE', 5), d('c', 'COMPUTER', 1)]).map((x) => x.id)).toEqual(['p']);
-    expect(devicesToLogOut('BUILDER', 'COMPUTER', [d('p', 'PHONE', 5)])).toEqual([]);
+    expect(devicesToLogOut('BROKER', 1, 'PHONE', [d('p', 'PHONE', 5), d('c', 'COMPUTER', 1)]).map((x) => x.id)).toEqual(['p']);
+    expect(devicesToLogOut('BUILDER', 1, 'COMPUTER', [d('p', 'PHONE', 5)])).toEqual([]);
+  });
+  it('Super Admin gave the role 2 phones + 2 computers: the third phone sends the longest unused away', () => {
+    expect(devicesToLogOut('BROKER', 2, 'PHONE', [d('p', 'PHONE', 5), d('c', 'COMPUTER', 90)])).toEqual([]);
+    expect(devicesToLogOut('BROKER', 2, 'PHONE', [d('p', 'PHONE', 5), d('q', 'PHONE', 9), d('c', 'COMPUTER', 90)]).map((x) => x.id)).toEqual(['q']);
+    // The number went down meanwhile: the next login brings it in line.
+    expect(devicesToLogOut('BROKER', 1, 'PHONE', [d('p', 'PHONE', 5), d('q', 'PHONE', 9)]).map((x) => x.id)).toEqual(['q', 'p']);
   });
   it('customer: 2 devices of any kind; the longest unused goes', () => {
-    expect(devicesToLogOut('CUSTOMER', 'PHONE', [d('a', 'PHONE', 30), d('b', 'COMPUTER', 10)]).map((x) => x.id)).toEqual(['a']);
-    expect(devicesToLogOut('CUSTOMER', 'PHONE', [d('a', 'PHONE', 30)])).toEqual([]);
+    expect(devicesToLogOut('CUSTOMER', 2, 'PHONE', [d('a', 'PHONE', 30), d('b', 'COMPUTER', 10)]).map((x) => x.id)).toEqual(['a']);
+    expect(devicesToLogOut('CUSTOMER', 2, 'PHONE', [d('a', 'PHONE', 30)])).toEqual([]);
   });
 });

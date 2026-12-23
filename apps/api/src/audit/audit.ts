@@ -51,12 +51,17 @@ export type AuditAction =
   | 'demo.apply_all'
   | 'demo.invite_new'
   | 'demo.invite_end'
+  // More Super Admins (Phase 2.4).
+  | 'team.super_admin_add'
+  | 'team.access_close'
+  | 'team.access_open'
   // Super Admin settings (change log of each switch, with 2FA).
   | 'security.captcha_provider.change'
   | 'login.email_provider.change'
   | 'login.method.change'
   | 'security.login_session.change'
   | 'security.two_factor_roles.change'
+  | 'security.device_limits.change'
   | 'demo.config.change'
   /** A new version of the Terms / Privacy is live (Phase 2.2a). */
   | 'policy.publish'

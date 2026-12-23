@@ -1,0 +1,179 @@
+/* Super Admin > Settings: Security, Super Admins, "Who changed what" (Phase 2.4). Only locked tokens. */
+.lines {
+  display: flex;
+  flex-direction: column;
+}
+/* Twice, so the line also stands over a switch (a button without a border). */
+.lines.lines > * + * {
+  border-top: 1px solid var(--line);
+}
+.pick {
+  min-height: var(--h-52);
+  padding: var(--space-4) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+.select {
+  max-width: 76%;
+}
+/* What nobody can change (Super Admin, Staff). */
+.fixed {
+  margin: 0;
+  min-height: var(--h-52);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.fixed > :last-child {
+  text-align: right;
+}
+/* ---------- Super Admins ---------- */
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.personText {
+  flex: 1;
+  min-width: 0;
+}
+.personName {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.personMail {
+  margin: 2px 0 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.you {
+  padding: 2px var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--primary);
+  font-size: var(--text-11);
+}
+.personFoot {
+  margin-top: auto;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+/* ---------- Who changed what ---------- */
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.dayTitle {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+  color: var(--muted);
+}
+.entry {
+  width: 100%;
+  padding: var(--space-12) var(--space-16);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.entry > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--primary);
+}
+.entry[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.entryText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.entryWhat {
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.entryOn {
+  font-size: var(--text-14);
+  overflow-wrap: anywhere;
+}
+.entryBy {
+  font-size: var(--text-13);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.detail {
+  display: block;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.entry .detail:first-of-type {
+  margin-top: var(--space-6);
+}
+@media (min-width: 900px) {
+  .filters {
+    flex: 1;
+  }
+  .day {
+    gap: 0;
+  }
+  .dayTitle {
+    margin: 0;
+    padding: var(--space-10) var(--space-18);
+    background: var(--soft);
+  }
+}
+/* Twice, so they win over the table of Members. */
+.log.log td {
+  vertical-align: top;
+  height: auto;
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-12);
+}
+.log.log .dayHead {
+  padding: var(--space-10) var(--space-18);
+  background: var(--soft);
+  font-size: var(--text-13);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* The last column of Members holds buttons; here it is text. */
+.log.log tr > :last-child {
+  width: auto;
+  text-align: left;
+  white-space: normal;
+}
+.strong {
+  font-weight: var(--weight-bold);
+}
+.more {
+  max-width: 420px;
+}

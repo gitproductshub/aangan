@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ListPager } from '../../../components/ListFooter';
 import { api } from '../../../lib/api';
 import { useRowsPerPage } from '../useRowsPerPage';
@@ -39,6 +39,11 @@ export function useList<T extends { id: string }>(path: string, place: Place, se
     // setPlace only writes state, so it is left out here.
   }, [list, page, at]);
   useRefresh(load);
+  // A question that was open while the search started keeps an older `load`: it must read the list that is on screen now.
+  const newest = useRef(load);
+  useEffect(() => {
+    newest.current = load;
+  }, [load]);
 
   const items = shown?.data.items ?? null;
   const total = shown?.data.total ?? 0;
@@ -72,5 +77,5 @@ export function useList<T extends { id: string }>(path: string, place: Place, se
       setRows(n);
     },
   };
-  return { items, total, failed, load, pager };
+  return { items, total, failed, load: () => newest.current(), pager };
 }

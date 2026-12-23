@@ -13,6 +13,7 @@ export declare const LIMITS: Readonly<{
   inviteCode: number;
   inviteUses: number;
   inviteNote: number;
+  devices: number;
   policyHeading: number;
   policyPoint: number;
   policyPoints: number;
@@ -40,6 +41,7 @@ export declare function isCity(value: unknown): boolean;
 export declare function isReason(value: unknown): boolean;
 export declare function isSuspendDays(value: unknown): boolean;
 export declare function isDemoDays(value: unknown): boolean;
+export declare function isDeviceLimit(value: unknown): boolean;
 export declare function isInviteUses(value: unknown): boolean;
 export declare function cleanInviteInput(value: unknown): string;
 export declare const INVITE_LETTERS: string;
