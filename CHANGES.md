@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | 2.2b (staging) | API + web 4ce8479 Live; staging browser test 74 / 74 pass (phone 360 + desktop). Real Google translation not tested yet: the owner's GOOGLE_TRANSLATE_KEY is missing (health: translation off). Nothing was published on staging: version 2 is live. The two CodeQL warnings of 2.2a (policy-editor.service.ts, "prototype-polluting assignment", not reachable: only "terms" / "privacy" are accepted) are not in the new code any more; to be confirmed on the GitHub page. Testing PDF testing/Testing-Guide-2026-12-23-phase-2.2b-english-only.pdf | PR #106 4ce8479
+
 23/12/2026 | 2.2b Terms / Privacy in English only | Super Admin writes only English; Hindi and Gujarati are translated automatically (Google Cloud Translation behind an adapter, only new lines, stops before the free amount ends); preview shows all three languages; publish asks "All members agree again" or "Small fix, do not ask again". Needs GOOGLE_TRANSLATE_KEY in Render; without it the English is saved and publishing waits | see git log
 
 23/12/2026 | Owner rule (Terms / Privacy) | (1) Writes only English, Hindi and Gujarati by themselves; (2) preview of all three languages stays, only to read; (3) small fix (spelling, test section) can be published without asking members again | see git log
