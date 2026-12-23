@@ -163,6 +163,14 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.admin.mergeNot;
     case 'MERGE_OTHER_ACTIVE':
       return m.admin.mergeOther;
+    case 'DEMO_TOO_SHORT':
+      return m.demo.errShort;
+    case 'DEMO_TOO_LONG':
+      return m.demo.errLong;
+    case 'DEMO_COUNT_CHANGED':
+      return m.demo.errCount;
+    case 'INVITE_ENDED':
+      return m.admin.changed;
     case 'POLICY_DRAFT_CHANGED':
       return m.policyEdit.errDraft;
     case 'POLICY_NOT_READY':

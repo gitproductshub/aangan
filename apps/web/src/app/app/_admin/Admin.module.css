@@ -222,3 +222,7 @@
 .widest.widest {
   max-width: 1240px;
 }
+/* Demo days: 6 choices in two rows. Twice, so it wins over the four of Suspend. */
+.dayThree.dayThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

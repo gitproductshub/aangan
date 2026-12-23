@@ -108,7 +108,7 @@ class MemberResponse implements MemberView {
   rejected!: boolean;
 }
 
-class MemberListResponse extends MemberResponse implements MemberListView {
+export class MemberListResponse extends MemberResponse implements MemberListView {
   emailMasked!: string | null;
 }
 

@@ -1,11 +1,12 @@
 # Aangan: kya ban gaya, kya baaki hai
 
-Aakhri update: 23/12/2026. Har phase ke baad yeh list badalti hai.
+Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 
 ## Yeh list kaise padhein
 
 - **Kaam** = ek feature. Har panel ke saamne likha hai: kul kitne kaam, kitne ban gaye, kitne baaki.
 - **Ban gaya** = bana, meri jaanch pass, aur aapne khud test karke OK kiya.
+- **Bana, aapka test baaki** = ban gaya aur meri jaanch pass, par aapne abhi test nahi kiya. Aapke OK tak ginti "baaki" me hai.
 - **Aadha bana** = kuch hissa chal raha hai, par poora nahi. Isliye ginti "baaki" me hai.
 - Koi screen kaise chalti hai, yeh doosri file me hai: Aangan-Kaise-Chalta-Hai.pdf.
 
@@ -29,7 +30,7 @@ Aakhri update: 23/12/2026. Har phase ke baad yeh list badalti hai.
 ## Banne ka order
 
 - Panel isi number se bante hain: 1, 2, 3 ... 12.
-- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.3, demo ke din aur demo ON / OFF.
+- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.4, suraksha ki settings.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
   har panel ka dashboard sabse aakhir me banta hai.
 
@@ -98,14 +99,14 @@ Aakhri update: 23/12/2026. Har phase ke baad yeh list badalti hai.
 
 ### Baaki, isi order me (19)
 
-### Phase 2.3: Demo (agla kaam)
+### Phase 2.3: Demo
 
-1. Demo ON / OFF poore Aangan ke liye, aur demo ke din
-2. Role ke hisaab se alag din; ek member ke din badhana, kam karna, band karna
-3. Demo kab shuru ho, kitna access mile, khatam par kya ho
-4. Demo invite link / code
-5. Demo Manager: kiska chalu, kiska khatam hone wala, kitne paid bane
-6. Demo OFF ho to naya member approval ke liye ruke. **Aadha bana:** approval ki list ban gayi, ON / OFF baaki
+1. Demo ON / OFF poore Aangan ke liye, aur demo ke din. **Bana, aapka test baaki**
+2. Role ke hisaab se alag din; ek member ke din badhana, kam karna, band karna. **Bana, aapka test baaki**
+3. Demo kab shuru ho, kitna access mile, khatam par kya ho. **Bana, aapka test baaki** (kam access wala hissa: aapse sawaal)
+4. Demo invite link / code. **Bana, aapka test baaki**
+5. Demo Manager: kiska chalu, kiska khatam hone wala, kitne paid bane. **Bana, aapka test baaki** (paid ki ginti payment ke saath)
+6. Demo OFF ho to naya member approval ke liye ruke. **Bana, aapka test baaki**
 
 ### Phase 2.4: Suraksha
 

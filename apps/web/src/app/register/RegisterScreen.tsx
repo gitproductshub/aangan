@@ -22,6 +22,7 @@ import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { OneLine } from '../../components/OneLine';
 import { PhoneField } from '../../components/PhoneField';
 import { PolicyDialog } from '../../components/PolicyDialog';
+import { InviteStrip, useInvite } from '../invite/InviteStrip';
 import { usePolicy } from '../../lib/policy';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { TextField } from '../../components/TextField';
@@ -65,6 +66,8 @@ function registerErrorText(m: Messages, res: Failure): string {
       return m.register.notVerified;
     case 'POLICY_CHANGED':
       return m.register.policyChanged;
+    case 'INVITE_NOT_VALID':
+      return m.invite.gone;
     default:
       return otpErrorText(m.otp, res);
   }
@@ -100,6 +103,11 @@ export function RegisterScreen() {
   const agreesTo = useRef<string | null>(null);
   if (policy.policy) agreesTo.current ??= policy.policy.version;
   const step1Ok = role !== null && agreeT && agreeP;
+  // Came with a demo invite of Super Admin (P1 Demo): its role is chosen already; without one nothing here is different.
+  const invite = useInvite();
+  useEffect(() => {
+    if (invite.offer) setRole((now) => now ?? invite.offer?.role ?? null);
+  }, [invite.offer]);
 
   // Step 2
   const [name, setName] = useState('');
@@ -337,6 +345,7 @@ export function RegisterScreen() {
         email: email.trim(),
         city,
         ...(proof ? { emailProof: proof.value } : {}),
+        ...(invite.offer && invite.offer.role === role ? { inviteCode: invite.offer.code } : {}),
       },
     });
     // A role whose 2FA Super Admin switched on: the account is made, the login asks for the authenticator code.
@@ -348,6 +357,8 @@ export function RegisterScreen() {
       setProof(null);
       setEmailFromLogin(null);
     }
+    // The invite ended or was used up meanwhile: the next Continue goes on without it.
+    if (res.error.code === 'INVITE_NOT_VALID') invite.forget();
     if (res.error.code === 'POLICY_CHANGED') {
       void policy.load().then((now) => {
         agreesTo.current = now?.version ?? null;
@@ -486,6 +497,7 @@ export function RegisterScreen() {
                 <h1 className={styles.title}>{t.who}</h1>
                 <p className={styles.sub}>{t.whoSub}</p>
               </div>
+              {invite.offer ? <InviteStrip offer={invite.offer} role={role} /> : null}
               <div className={styles.roles} role="radiogroup" aria-label={t.who}>
                 {REGISTER_ROLES.map((id, i) => (
                   <button

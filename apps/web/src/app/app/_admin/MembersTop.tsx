@@ -1,16 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { Icon, ICON } from '../../../components/icons';
+import { Icon } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import { days, type MembersSummary, type StateFilter } from './member-types';
 import styles from './Members.module.css';
+import { StatCard } from './StatCard';
 
-const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
+export const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
 export const CLOCK = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 2';
 const CHECK = 'M5 12l5 5l10-10';
-const STOP = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M5.7 5.7l12.6 12.6';
+export const STOP = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M5.7 5.7l12.6 12.6';
 const ARROW = 'M5 12h14M13 6l6 6l-6 6';
 
 /**
@@ -21,32 +22,19 @@ export function MembersTop({ summary, shown, onShow }: { summary: MembersSummary
   const { messages, locale } = usePreferences();
   const t = messages.admin;
   const s = summary;
-  const card = (opens: StateFilter | 'ALL', tone: string | undefined, icon: string, label: string, value: number | undefined, sub: string, subTone?: string) => {
-    const inside = (
-      <>
-        <span className={`${styles.statIcon} ${tone}`}>
-          <Icon path={icon} size={20} />
-        </span>
-        <span className={styles.statText}>
-          <span className={styles.statLabel}>{label}</span>
-          <span className={styles.statValue}>
-            {value ?? '–'}
-            <Icon path={ICON.chevronRight} size={16} />
-          </span>
-          <span className={`${styles.statSub} ${subTone ?? ''}`}>{sub}</span>
-        </span>
-      </>
-    );
-    return opens === 'PENDING' ? (
-      <Link href="/app/approvals" className={styles.stat}>
-        {inside}
-      </Link>
-    ) : (
-      <button type="button" aria-pressed={opens === 'ALL' ? undefined : shown === opens} className={styles.stat} onClick={() => onShow(opens === 'ALL' ? null : opens)}>
-        {inside}
-      </button>
-    );
-  };
+  const card = (opens: StateFilter | 'ALL', tone: string | undefined, icon: string, label: string, value: number | undefined, sub: string, subTone?: string) => (
+    <StatCard
+      tone={tone}
+      icon={icon}
+      label={label}
+      value={value}
+      sub={sub}
+      subTone={subTone}
+      href={opens === 'PENDING' ? '/app/approvals' : undefined}
+      pressed={opens === 'ALL' ? undefined : shown === opens}
+      onClick={() => onShow(opens === 'ALL' ? null : opens)}
+    />
+  );
   const waited = s?.oldestWaitingAt ? Math.floor((Date.now() - new Date(s.oldestWaitingAt).getTime()) / 86_400_000) : 0;
   const oldest = (text: string) => (waited > 0 ? fill(text, { d: days(waited, locale) }) : t.oldestToday);
   const parts = (flagged: string, old: string) => [s?.flagged ? fill(flagged, { n: s.flagged }) : '', oldest(old)].filter(Boolean).join(' · ');

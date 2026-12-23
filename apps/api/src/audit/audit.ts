@@ -42,6 +42,15 @@ export type AuditAction =
   | 'member.email_free'
   | 'member.merge'
   | 'member.merged'
+  // Demo control (Phase 2.3): one member's own demo, everybody's, and the invites.
+  | 'member.demo_give'
+  | 'member.demo_add'
+  | 'member.demo_less'
+  | 'member.demo_end'
+  | 'member.activate'
+  | 'demo.apply_all'
+  | 'demo.invite_new'
+  | 'demo.invite_end'
   // Super Admin settings (change log of each switch, with 2FA).
   | 'security.captcha_provider.change'
   | 'login.email_provider.change'

@@ -67,6 +67,15 @@ describe('Super Admin members and approvals (e2e)', () => {
       ['post', 'policy/publish', { rev: 1, askAgain: true }],
       ['get', 'policy/versions'],
       ['get', `policy/versions/${randomUUID()}`],
+      ['get', 'demo'],
+      ['post', 'demo/setting', { enabled: true, start: 'REGISTRATION', platformDays: 7, days: { BROKER: 7, BUILDER: 10, DEVELOPER: 10, VENDOR: 7 } }],
+      ['get', 'demo/members?list=running'],
+      ['post', `members/${target.id}/demo`, { change: 'activate', reason: 'test reason' }],
+      ['get', 'demo/apply'],
+      ['post', 'demo/apply', { expect: 1 }],
+      ['get', 'demo/invites'],
+      ['post', 'demo/invites', { role: 'BROKER', days: 10, maxUses: 1, validDays: 7 }],
+      ['post', `demo/invites/${randomUUID()}/end`, {}],
     ];
     for (const [method, path, body] of routes) {
       await (method === 'get' ? http().get(`/api/v1/admin/${path}`) : http().post(`/api/v1/admin/${path}`).send(body)).expect(401);

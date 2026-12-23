@@ -28,6 +28,7 @@ const PUBLIC: Record<string, string> = {
   'POST auth/register/forget': 'registration ticket cookie',
   'POST auth/register/check': 'after the email is proven',
   'POST auth/register': 'registration; email proof',
+  'POST auth/invite': 'demo invite: role and days of a 10-letter random code; rate limit',
   'GET auth/2fa': 'needs the half-done-login cookie; answers step null without it',
   'POST auth/2fa/complete': 'needs the half-done-login cookie + authenticator code; wrong-code lock + rate limit',
   'POST auth/2fa/cancel': 'forgets the half-done-login cookie',

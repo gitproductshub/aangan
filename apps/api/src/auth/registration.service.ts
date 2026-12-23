@@ -11,6 +11,7 @@ import { OtpService } from '../otp/otp.service.js';
 import { PolicyService } from '../policy/policy.service.js';
 import { AuthError } from './auth.errors.js';
 import { AuthService, type DeviceInfo, LOGIN_USER, type LoginResult, type TwoFactorPending } from './auth.service.js';
+import { type InviteOffer, openInvite, takeInvite } from './demo-invite.js';
 import { DemoSettingService } from './demo-setting.service.js';
 import { type RegistrationTicket, ticketMatches } from './registration-ticket.js';
 import { retiredEmailHash, retiredEmailOwner } from './retired-email.js';
@@ -26,6 +27,8 @@ export interface RegisterInput {
   city: string;
   /** Proof from POST /otp/email/verify with purpose "register" (the email code on the registration screen). */
   emailProof?: string;
+  /** Demo invite of Super Admin (P1 Demo), when the person came with one. */
+  inviteCode?: string;
   /** Ticket from a login that proved this email but found no account (cookie). */
   ticket: RegistrationTicket | null;
   device: DeviceInfo;
@@ -44,7 +47,8 @@ const SYSTEM = { kind: 'system', reason: 'registration' } as const;
  *
  * Account state: customer = Active (no demo). Broker / builder / developer / vendor: Demo Mode ON = demo for the
  * role's days, unless the phone, email or this device already had a demo (V5-21) -> Pending with the reason for
- * Super Admin; Demo Mode OFF = Pending (approval queue, P1 Demo).
+ * Super Admin; Demo Mode OFF, or a demo that starts at the approval = Pending (approval queue, P1 Demo). A demo invite
+ * of Super Admin gives its own days at once, also then; the one-person-one-demo rule stays.
  */
 @Injectable()
 export class RegistrationService {
@@ -81,6 +85,13 @@ export class RegistrationService {
     }));
   }
 
+  /** What a demo invite gives, for its page and the registration screen. */
+  async invite(code: string): Promise<InviteOffer> {
+    const invite = await this.database.run(SYSTEM, (db) => openInvite(db, code));
+    if (!invite) throw new AuthError('INVITE_NOT_VALID', HttpStatus.NOT_FOUND);
+    return { role: invite.role, days: invite.days };
+  }
+
   async register(input: RegisterInput): Promise<LoginResult | TwoFactorPending> {
     if (!(await this.policy.isEnough(input.policyVersion))) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
     // Temporary / disposable domains never get an account (V5-21); same neutral answer as Send code.
@@ -100,7 +111,12 @@ export class RegistrationService {
     }
     // 2. Email or number already used: said before the one-time proof is used, so the person can fix the phone and
     //    send again without a new code (checked again under a lock in step 3).
-    await this.database.run(SYSTEM, (db) => assertFree(db, emailNormalized, phoneHash, retiredHash));
+    const invite = await this.database.run(SYSTEM, async (db) => {
+      await assertFree(db, emailNormalized, phoneHash, retiredHash);
+      return input.inviteCode ? openInvite(db, input.inviteCode) : null;
+    });
+    // An invite that does not work (any more) is said now, so the person can go on without it.
+    if (input.inviteCode && invite?.role !== input.role) throw new AuthError('INVITE_NOT_VALID', HttpStatus.CONFLICT);
     if (!fromTicket && !(await this.otp.useProof(proof))) throw new AuthError('EMAIL_NOT_VERIFIED', HttpStatus.BAD_REQUEST);
 
     const emailHash = keyedHash(this.config.hashSecret, 'demo-email', emailNormalized);
@@ -108,7 +124,7 @@ export class RegistrationService {
     const device: DeviceInfo = { ...input.device, token: input.device.token ?? randomToken() };
     const deviceHash = keyedHash(this.config.hashSecret, 'device', device.token as string);
     const demo = await this.demo.current();
-    const demoDays = DemoSettingService.daysFor(demo, input.role);
+    const demoDays = DemoSettingService.daysFor(demo, input.role, invite?.days);
     const now = new Date();
 
     // 3. The account, as the trusted registration flow (row-level security: system).
@@ -127,9 +143,10 @@ export class RegistrationService {
       let status: AccountStatus = 'ACTIVE';
       let demoEndsAt: Date | null = null;
       const flags: ReviewFlag[] = [];
+      if (invite && !(await takeInvite(db, invite.id))) throw new AuthError('INVITE_NOT_VALID', HttpStatus.CONFLICT);
       if (demoDays !== null) {
         status = 'PENDING';
-        if (demo.enabled) {
+        if (demo.enabled || invite) {
           const used = await db.demoGrant.findMany({
             where: { OR: [{ phoneHash }, { emailHash }, { deviceHash }] },
             select: { phoneHash: true, emailHash: true, deviceHash: true },
@@ -138,7 +155,7 @@ export class RegistrationService {
           if (used.some((g) => g.phoneHash === phoneHash)) flags.push('PHONE_USED_DEMO');
           if (used.some((g) => g.emailHash === emailHash)) flags.push('EMAIL_USED_DEMO');
           if (used.some((g) => g.deviceHash === deviceHash)) flags.push('DEVICE_USED_DEMO');
-          if (flags.length === 0) {
+          if (flags.length === 0 && (invite || demo.start === 'REGISTRATION')) {
             status = 'DEMO';
             demoEndsAt = new Date(now.getTime() + demoDays * 24 * 60 * 60_000);
           }
@@ -158,6 +175,7 @@ export class RegistrationService {
           phoneEncrypted: encryptText(this.config.hashSecret, 'phone', phone),
           city: input.city,
           demoEndsAt,
+          demoDaysOwn: invite?.days ?? null,
           reviewFlags: flags,
         },
         select: LOGIN_USER,
@@ -177,7 +195,7 @@ export class RegistrationService {
           entityType: 'user',
           entityId: created.id,
           // No personal data here: only what Super Admin needs to see at a glance.
-          details: { status, emailVia: fromTicket ? input.ticket?.via ?? 'email' : 'email_code', reviewFlags: flags },
+          details: { status, emailVia: fromTicket ? input.ticket?.via ?? 'email' : 'email_code', reviewFlags: flags, ...(invite ? { inviteId: invite.id } : {}) },
         });
       return created;
     });

@@ -154,12 +154,13 @@ export class TwoFactorService {
    * Big changes (P1 Master Control, V5-24 "bade kaam se pehle dobara 2FA"): this login must have passed an authenticator
    * check in the last 5 minutes, else TWO_FACTOR_REQUIRED and the screen asks for a code (confirmAgain).
    */
-  async requireFresh(member: { userId: string; role: AccountRole; sessionId: string }): Promise<void> {
+  async requireFresh(member: { userId: string; role: AccountRole; sessionId: string }): Promise<Date> {
     const session = await this.database.run({ kind: 'member', userId: member.userId, role: member.role }, (db) =>
       db.session.findUnique({ where: { id: member.sessionId }, select: { twoFactorVerifiedAt: true } }),
     );
-    const at = session?.twoFactorVerifiedAt?.getTime() ?? 0;
-    if (Date.now() - at > TWO_FACTOR_FRESH_MS) throw new AuthError('TWO_FACTOR_REQUIRED', HttpStatus.FORBIDDEN);
+    const at = session?.twoFactorVerifiedAt;
+    if (!at || Date.now() - at.getTime() > TWO_FACTOR_FRESH_MS) throw new AuthError('TWO_FACTOR_REQUIRED', HttpStatus.FORBIDDEN);
+    return at;
   }
 
   /** The code typed again inside the panel: this login counts as freshly checked for 5 minutes. */

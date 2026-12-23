@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ke teen hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke teen hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -19,7 +19,8 @@ Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ke teen hisse). Har 
 | Super Admin: members aur approval | ✅ Ban gaya, aapne test kiya |
 | Super Admin: member tools + backup codes | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
 | Super Admin: Terms / Privacy khud badalna | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
-| Super Admin: demo settings, staff, audit log, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
+| Super Admin: demo ka control + invite | 🧪 Ban gaya, aapka test baaki |
+| Super Admin: staff, audit log, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -421,9 +422,44 @@ kal ke liye "Today" / "Yesterday" aur samay.
   chahiye, dono box tick karke Continue.
 - "All versions" me purana version kholo: purana text waisa hi hona chahiye.
 
-## 12. Aage kya banega
+## 12. Super Admin: Demo (free trial) ka control
 
-- **Part 2 Super Admin (shuru ka) ka baaki hissa:** demo settings, suraksha settings,
+**Kahan:** Settings > "Aangan control" > "Demo (free trial)". Sirf Super Admin ko dikhta hai. Upar teen hisse: Members, Rules, Invites.
+
+**Members (kiska demo kaisa hai):**
+- Chaar card: Running now (abhi chalu), Ends in 3 days (3 din me khatam), Demo ended (khatam), Waiting approval (yeh Approvals
+  kholta hai). Card dabao to neeche wahi members aate hain. Naam / email / phone se search bhi.
+- Neeche ek line batati hai ki demo wale kitne members ab Active hain.
+- Member par tap (computer par "Change"): More days (din badhao), Fewer days (din ghatao), End now (abhi band), Make Active (bina
+  demo ke chalu). Khatam demo wale ko "Give the demo again" bhi. Din chunte hi dikhta hai demo kis tareekh tak chalega.
+- Har badlav me kaaran likhna zaroori hai, aur 5 minute se zyada ho gaye ho to authenticator ka code. Member ki history me likha
+  jaata hai. Jiske din aapne khud badle, uske saamne "Own days" dikhta hai.
+
+**Rules (naye members ke liye):**
+- Demo On / Off. Off = naye Broker / Builder / Developer / Vendor Approvals me rukte hain, faisla aap karte ho. Customer par asar nahi.
+- Kab shuru ho: registration karte hi, ya aapke approve karne ke baad.
+- Din: "All roles" ke liye ek ginti, aur har role ke liye alag. Kaunsa maana jaata hai: pehle member ke apne din, phir role ke, phir
+  "All roles" ke.
+- **Save karne se sirf naye members par asar hota hai.** Chalu demo waise hi rehte hain.
+- "Apply to running demos": chalu demo par bhi naye din lagane ke liye. Pehle ginti dikhti hai (kitno ke badhenge, kitno ke
+  ghatenge), phir confirm. Kisi ka demo is se turant khatam nahi hota, aur "Own days" wale nahi badalte.
+
+**Invites (link / code):**
+- "New invite": role, demo ke din, code kitne din chale, kitne log istemal karein, aur apne liye note. Banate hi link copy ho jaata hai.
+- Jisko link bhejo, use dikhta hai kaunsa role aur kitne din milenge, phir "Create account". Registration me role pehle se chuna aata
+  hai aur demo turant shuru hota hai, chahe Demo Off ho.
+- Link na khule to aangan ki website par /invite kholkar code likh sakta hai.
+- Jisne pehle demo liya hua hai, woh invite se bhi Approvals me rukta hai (ek insaan = ek demo).
+- "End" = code band. Us se aaye members ka demo chalta rehta hai.
+
+**Kaise check karein:**
+- Members me kisi test member par tap, "More days" > 7 days > kaaran > Save. "Own days" aur nayi tareekh dikhni chahiye.
+- Rules me Off karke Save karo, naya test account banao: Approvals me aana chahiye. Phir wapas On karke Save.
+- Invite banao, link doosre phone ya incognito window me kholo: role aur din dikhne chahiye.
+
+## 13. Aage kya banega
+
+- **Part 2 Super Admin (shuru ka) ka baaki hissa:** suraksha settings,
   delete requests ki list, audit log ki screen.
 - Phir Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

@@ -1121,6 +1121,57 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
 - The order inside a panel that has not started is not decided yet; the list says so.
 
+## Raat ki chhoot 24/12/2026 (owner, ONLY this one night, only this chat)
+
+Owner is asleep; his "haan" for this night covers Phase 2.3, 2.4, 2.5, 2.6 and of 2.7 ONLY the Search, in this order, in this one
+chat. No "haan" and no new chat between the phases. From the morning message on, CLAUDE.md section 19 counts again (no new phase
+without "haan") and section 14 point 5 (every phase in a new chat). His 10 rules:
+
+1. The next phase starts only when the one before is complete: tests pass, all GitHub checks green, merged with
+   `tools/merge-when-green.sh`, Live on Render + Vercel, staging browser test passes, Testing PDF + PROGRESS + OWNER-STATUS + guide +
+   "Kya bana kya baaki" PDF updated.
+2. His QA stays pending: nothing gets "[x]" without his OK; write "bana, owner ka test baaki".
+3. Build only what is in the PDF, DECISIONS.md or CHANGES.md. A business question does not stop the work: take the safest way and
+   write the question under "Subah poochna hai". No new feature of our own.
+4. Screens he has said OK to: do not change their design or behaviour. New settings start so that the app works exactly as today.
+5. Database: only add. Delete no old data, do not touch the members on staging, do not publish Terms, buy nothing.
+6. An error not fixed in 2 tries, or a check that stays red: do not merge that phase, do not start the next, stop there and write why.
+7. First an hourly scheduled task ("kaam adhoora hai to files dekh kar wahin se aage badho"). Delete it when everything is done or when
+   stopped by rule 6.
+8. Do not start the Dashboard of 2.7 or Part 3. He gives the dashboard photo.
+9. When the chat gets summarised: first CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md and these rules again, then go on from there.
+10. Also a one-time scheduled task at 4:50 (India time) on 24/12/2026: "limit wapas aa gayi hai, ... wahin se aage badho".
+
+Morning: ONE last message in simple Hinglish: which phases are complete, which one stopped and why; per phase what was built, test
+link, 3-5 test steps; the "Subah poochna hai" questions with our advice; the PR number of each phase (to go back if needed); next job,
+model, new chat or this one, what is needed from him.
+
+Scheduled tasks made (24/12/2026, 01:15 IST): hourly `trig_01QYujQxkwXcFrqafHVsABsv`, one-time 4:50 `trig_019WDwGXuVNDq8k17mFNfQgm`.
+
+### Subah poochna hai (business questions of this night, with our advice)
+
+**Phase 2.3 Demo**
+1. "Limited access" in a demo and "read-only" after it (P1 Demo) are in the PDF, but V3-11 already fixes what a demo member sees and
+   V5-22 says the ended demo goes to the plan screen. Built: V3-11 + V5-22, no switch. Advice: keep it so; decide again when the
+   panels exist (Part 5 onwards).
+2. An invite works also while Demo is OFF or starts "after my approval" (he made the code himself for these people). Advice: keep.
+3. Somebody who had a demo before and comes with an invite still waits in Approvals (one person = one demo, V5-21). Advice: keep.
+
+### Phase 2.3 Demo: technical choices (24/12/2026)
+
+- Rules live in `system_settings` under the key that existed; an old stored value still reads. Defaults = today's behaviour.
+- Days: member (`users.demo_days_own`) > role > all roles. "Own days" are set by Super Admin's change or by an invite.
+- "Apply to running demos" counts from each member's first demo day; never ends anyone at once (those keep their end), skips own
+  days. The screen sends the number it showed; another number on the server = refused, look again.
+- "Give again" only for an ended demo; a waiting member goes through Approvals. At most 365 days ahead. Ending or activating is
+  written to the member's history (audit) with the reason.
+- Paid conversion: there are no payments yet, so the real number "became Active after a demo" is shown; paid comes with Part 11.
+- Reminders before the end of a demo are notifications: Part 10.
+- Entry: a Super-Admin-only card "Aangan control" in Settings; the menu and the screens he OK'd stay as they are.
+- CI: the browser tests of a pull request run as two jobs side by side (phone, desktop), each with its own database: faster, and the
+  two sizes cannot disturb each other. The same tests as before.
+- Invite codes: 10 letters and digits without look-alikes, the public check is rate-limited like the other public routes and says only role + days.
+
 ## Suggestions (not approved, do not build)
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code

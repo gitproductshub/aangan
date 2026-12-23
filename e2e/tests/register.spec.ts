@@ -195,11 +195,14 @@ test('every registration red-box message fits on one line at 360px and desktop (
     const step1 = await tooWideIn(box1, [m.register.whoSub, m.register.cNeed]);
     await page.getByRole('radio').first().click();
     for (const box of await page.getByRole('checkbox').all()) await box.click();
-    await page.getByRole('button', { name: m.register.finish }).click({ force: true });
     const box2 = page.getByRole('alert').filter({ hasText: m.register.detNeed });
-    await expect(box2).toHaveText(m.register.detNeed);
+    // Step 2 comes by itself; a tap in the very moment the card changes is lost, so tap until the line is there.
+    await expect(async () => {
+      await page.getByRole('button', { name: m.register.finish }).click({ force: true });
+      await expect(box2).toHaveText(m.register.detNeed, { timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
     const keys = ['detNeed', 'emailTaken', 'emailReserved', 'phoneTaken', 'notVerified', 'policyChanged'] as const;
-    const texts = [...keys.map((k) => m.register[k]), ...(['wrong', 'expired', 'tooSoon', 'disposable', 'unavailable'] as const).map((k) => m.otp[k])].map(
+    const texts = [m.invite.gone, ...keys.map((k) => m.register[k]), ...(['wrong', 'expired', 'tooSoon', 'disposable', 'unavailable'] as const).map((k) => m.otp[k])].map(
       (t) => t.replace('{n}', '4').replace('{s}', '59').replace('{m}', '15'),
     );
     const tooWide = [...step1, ...(await tooWideIn(box2, texts))];

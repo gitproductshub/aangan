@@ -119,7 +119,7 @@ export interface MembersSummary {
 }
 
 const HISTORY = 20;
-const DAY_MS = 24 * 60 * 60_000;
+export const DAY_MS = 24 * 60 * 60_000;
 const HISTORY_ACTIONS: AuditAction[] = [
   'member.approve',
   'member.reject',
@@ -134,9 +134,14 @@ const HISTORY_ACTIONS: AuditAction[] = [
   'member.email_free',
   'member.merge',
   'member.merged',
+  'member.demo_give',
+  'member.demo_add',
+  'member.demo_less',
+  'member.demo_end',
+  'member.activate',
 ];
 
-const ROW = {
+export const ROW = {
   id: true,
   fullName: true,
   role: true,
@@ -145,6 +150,7 @@ const ROW = {
   createdAt: true,
   demoEndsAt: true,
   demoStartedAt: true,
+  demoDaysOwn: true,
   suspendedUntil: true,
   emailVerifiedAt: true,
   phoneVerifiedAt: true,
@@ -157,6 +163,13 @@ type Row = Prisma.UserGetPayload<{ select: typeof ROW }>;
 export const actorOf = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role });
 type MemberErrorCode =
   | 'MEMBER_NOT_FOUND'
+  /** Taking away so many days would end the demo now. */
+  | 'DEMO_TOO_SHORT'
+  /** A demo is at most 365 days from now. */
+  | 'DEMO_TOO_LONG'
+  /** The preview of "Apply to all" is old: the members changed meanwhile. */
+  | 'DEMO_COUNT_CHANGED'
+  | 'INVITE_ENDED'
   | 'MEMBER_STATE_CHANGED'
   | 'ROLE_HAS_NO_DEMO'
   /** The same account twice, or two different roles. */
@@ -175,7 +188,7 @@ export function memberEntry(admin: AuthMember, action: AuditAction, id: string, 
   return { actorUserId: admin.userId, actorRole: admin.role, action, entityType: 'user', entityId: id, details };
 }
 
-function view(row: Row, now: Date): MemberView {
+export function view(row: Row, now: Date): MemberView {
   const state = accountView(row.status, row.demoEndsAt, row.demoStartedAt ?? row.createdAt, now);
   return {
     id: row.id,
@@ -199,7 +212,7 @@ function shortEmail(email: string): string {
   return `${email.slice(0, Math.min(6, Math.max(1, Math.ceil(at / 2))))}•••${email.slice(at)}`;
 }
 
-const emailOf = (row: Row) => (row.status === 'CLOSED' ? null : shortEmail(row.email));
+export const emailOf = (row: Row) => (row.status === 'CLOSED' ? null : shortEmail(row.email));
 
 /** State filter in the database, with the same "a passed demo is expired" rule as accountView. */
 function stateWhere(state: StateFilter, now: Date): Prisma.UserWhereInput {
@@ -209,7 +222,18 @@ function stateWhere(state: StateFilter, now: Date): Prisma.UserWhereInput {
   return { status: state };
 }
 
-const QUEUE: Prisma.UserWhereInput = { role: { in: [...MEMBER_ROLES] }, status: 'PENDING', rejectedAt: null };
+/** A full mobile number (looked up by its keyed hash: numbers are encrypted), an email's start, or part of a name. */
+export function memberSearch(hashSecret: string, q: string): Prisma.UserWhereInput {
+  if (/^[+\d\s-]+$/.test(q)) {
+    const phone = cleanPhoneInput(q);
+    // Part of a number cannot be found (only the hash is searchable): no result instead of a wrong one.
+    return { phoneHash: isIndianMobile(phone) ? keyedHash(hashSecret, 'phone', `+91${phone}`) : '' };
+  }
+  if (q.includes('@')) return { email: { startsWith: q.toLowerCase() } };
+  return { OR: [{ fullName: { contains: q, mode: 'insensitive' } }, { email: { startsWith: q.toLowerCase() } }] };
+}
+
+export const QUEUE: Prisma.UserWhereInput = { role: { in: [...MEMBER_ROLES] }, status: 'PENDING', rejectedAt: null };
 const checkWhere = (check: QueueCheck): Prisma.UserWhereInput => ({ reviewFlags: { isEmpty: check === 'ready' } });
 
 /**
@@ -232,7 +256,7 @@ export class MembersService {
     const now = new Date();
     const where: Prisma.UserWhereInput = {
       role: input.role ?? { in: [...MEMBER_ROLES] },
-      AND: [input.status ? stateWhere(input.status, now) : {}, input.q ? this.search(input.q) : {}],
+      AND: [input.status ? stateWhere(input.status, now) : {}, input.q ? memberSearch(this.config.hashSecret, input.q) : {}],
     };
     return this.database.run(actorOf(admin), async (db) => {
       const page = await readListPage(
@@ -276,7 +300,7 @@ export class MembersService {
   async approvals(admin: AuthMember, input: ListQuery & { role?: MemberRole; q?: string; check?: QueueCheck }): Promise<ApprovalsPage> {
     const now = new Date();
     const setting = await this.demo.current();
-    const filters: Prisma.UserWhereInput = { AND: [QUEUE, input.role ? { role: input.role } : {}, input.q ? this.search(input.q) : {}] };
+    const filters: Prisma.UserWhereInput = { AND: [QUEUE, input.role ? { role: input.role } : {}, input.q ? memberSearch(this.config.hashSecret, input.q) : {}] };
     const groups = input.check ? [input.check] : [...QUEUE_CHECKS];
     const where: Prisma.UserWhereInput = input.check ? { AND: [filters, checkWhere(input.check)] } : filters;
     return this.database.run(actorOf(admin), async (db) => {
@@ -306,7 +330,7 @@ export class MembersService {
       );
       return {
         ...page,
-        items: page.items.map((row) => ({ ...view(row, now), emailMasked: emailOf(row), demoDays: DemoSettingService.daysFor(setting, row.role) })),
+        items: page.items.map((row) => ({ ...view(row, now), emailMasked: emailOf(row), demoDays: DemoSettingService.daysFor(setting, row.role, row.demoDaysOwn) })),
       };
     });
   }
@@ -354,7 +378,7 @@ export class MembersService {
         phone: user.phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', user.phoneEncrypted) : null,
         demoTotalDays: state.demo?.totalDays ?? null,
         demoEndsAt: user.demoEndsAt?.toISOString() ?? null,
-        demoDays: DemoSettingService.daysFor(setting, user.role),
+        demoDays: DemoSettingService.daysFor(setting, user.role, user.demoDaysOwn),
         twoFactorOn: user.twoFactorEnabledAt !== null,
         devicesLoggedIn: devices.length,
         devices: devices.map((s) => ({ id: s.deviceId, kind: s.device.kind, label: s.device.label ?? '', lastSeenAt: s.lastSeenAt.toISOString() })),
@@ -420,11 +444,17 @@ export class MembersService {
           ? { status: 'DEMO' as const, demoStartedAt: now, demoEndsAt: new Date(now.getTime() + days * DAY_MS) }
           : { status: 'ACTIVE' as const }),
       },
-      select: { id: true, emailNormalized: true, phoneHash: true, reviewFlags: true },
+      select: { id: true, emailNormalized: true, phoneHash: true, reviewFlags: true, demoDaysOwn: true },
     });
     const ids = users.map((u) => u.id);
     if (ids.length === 0) return ids;
     if (days !== null) {
+      // Days of this one member (a demo invite) win over the days of the role.
+      if (users.some((u) => u.demoDaysOwn !== null)) {
+        await db.$executeRaw`
+          UPDATE users SET demo_ends_at = demo_started_at + demo_days_own * interval '24 hours'
+          WHERE id = ANY(${ids}::uuid[]) AND demo_days_own IS NOT NULL`;
+      }
       // This demo counts for "one person, one demo" too (V5-21).
       const devices = await db.device.findMany({
         where: { userId: { in: ids } },
@@ -444,7 +474,7 @@ export class MembersService {
     }
     await writeAudit(
       db,
-      users.map((u) => memberEntry(admin, 'member.approve', u.id, { as: days !== null ? 'demo' : 'active', ...(days !== null ? { days } : {}), reviewFlags: u.reviewFlags })),
+      users.map((u) => memberEntry(admin, 'member.approve', u.id, { as: days !== null ? 'demo' : 'active', ...(days !== null ? { days: u.demoDaysOwn ?? days } : {}), reviewFlags: u.reviewFlags })),
     );
     return ids;
   }
@@ -510,16 +540,5 @@ export class MembersService {
   private tell(admin: AuthMember, ids: string[]): void {
     for (const id of ids) this.live.tell(id, 'session');
     this.live.tell(admin.userId, 'approvals');
-  }
-
-  /** A full mobile number (looked up by its keyed hash: numbers are encrypted), an email's start, or part of a name. */
-  private search(q: string): Prisma.UserWhereInput {
-    if (/^[+\d\s-]+$/.test(q)) {
-      const phone = cleanPhoneInput(q);
-      // Part of a number cannot be found (only the hash is searchable): no result instead of a wrong one.
-      return { phoneHash: isIndianMobile(phone) ? keyedHash(this.config.hashSecret, 'phone', `+91${phone}`) : '' };
-    }
-    if (q.includes('@')) return { email: { startsWith: q.toLowerCase() } };
-    return { OR: [{ fullName: { contains: q, mode: 'insensitive' } }, { email: { startsWith: q.toLowerCase() } }] };
   }
 }

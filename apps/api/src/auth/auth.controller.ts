@@ -6,7 +6,7 @@ import { CaptchaService } from '../captcha/captcha.service.js';
 import { CaptchaUnavailableError } from '../captcha/captcha.types.js';
 import { LOCALES, type Locale } from '../common/locale.js';
 import { OtpError } from '../otp/otp.errors.js';
-import { CleanText, IsAanganEmail, IsCity, IsFullName, IsIndianMobile, IsOtpCode, IsTwoFactorCode, Trim } from '../common/validators.js';
+import { CleanText, IsAanganEmail, IsCity, IsFullName, IsIndianMobile, IsInviteCode, IsOtpCode, IsTwoFactorCode, Trim } from '../common/validators.js';
 import { keyedHash } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
@@ -14,6 +14,8 @@ import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { type AuthMember, AuthService, isTwoFactorPending, type LoginResult, type TwoFactorPending } from './auth.service.js';
 import { type LoginMethod, LoginMethodService } from './login-method.service.js';
 import { buildCookie, cookieNames, DEVICE_COOKIE_SECONDS, readCookie } from './cookies.js';
+import type { InviteOffer } from './demo-invite.js';
+import type { DemoRole } from './demo-setting.service.js';
 import { deviceKind, deviceLabel } from './device.js';
 import { CurrentMember, SessionGuard } from './session.guard.js';
 import { AuthError } from './auth.errors.js';
@@ -115,6 +117,21 @@ class RegisterBody {
   @IsString()
   @MaxLength(100)
   emailProof?: string;
+
+  /** Demo invite of Super Admin, when the person came with one. */
+  @IsOptional()
+  @IsInviteCode()
+  inviteCode?: string;
+}
+
+class InviteBody {
+  @IsInviteCode()
+  code!: string;
+}
+
+class InviteResponse implements InviteOffer {
+  role!: DemoRole;
+  days!: number;
 }
 
 class RegisterCheckBody {
@@ -421,6 +438,15 @@ export class AuthController {
     return this.registration.check({ email: body.email, phone: body.phone, emailProof: body.emailProof, ticket: this.ticket(req) });
   }
 
+  /** Demo invite (P1 Demo): which role and how many days this code gives. A wrong or old code: only "does not work". */
+  @Post('invite')
+  @HttpCode(HttpStatus.OK)
+  @RateLimit('login')
+  @ApiOkResponse({ type: InviteResponse })
+  invite(@Body() body: InviteBody): Promise<InviteOffer> {
+    return this.registration.invite(body.code);
+  }
+
   /**
    * Registration (V3-2, Common p3, V5-20, V5-21; Phase 1.7): role + consent + details + verified email in one request.
    * Makes the account and logs in (session cookie). The security check ran before the email code (or the login).
@@ -445,6 +471,7 @@ export class AuthController {
       email: body.email,
       city: body.city,
       emailProof: body.emailProof,
+      inviteCode: body.inviteCode,
       ticket: this.ticket(req),
       previousSessionToken: readCookie(cookies, names.session),
       device: {

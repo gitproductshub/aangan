@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanText, isBackupCode, isCity, isEmail, isFullName, isIndianMobile, isOtp, isPolicyEnglish, isPolicySection, isReason, isSuspendDays } from '@aangan/validation';
+import { cleanText, isBackupCode, isCity, isDemoDays, isEmail, isFullName, isIndianMobile, isInviteCode, isInviteUses, isOtp, isPolicyEnglish, isPolicySection, isReason, isSuspendDays } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -42,6 +42,18 @@ export const IsReason = (options?: ValidationOptions) =>
 /** Suspended for 1 to 365 whole days. */
 export const IsSuspendDays = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isSuspendDays', validator: { validate: (v) => isSuspendDays(v), defaultMessage: () => 'days' } }, options);
+
+/** 1 to 365 whole days of demo (or of an invite). */
+export const IsDemoDays = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isDemoDays', validator: { validate: (v) => isDemoDays(v), defaultMessage: () => 'days' } }, options);
+
+/** How many people may use an invite: 1 to 1000. */
+export const IsInviteUses = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isInviteUses', validator: { validate: (v) => isInviteUses(v), defaultMessage: () => 'uses' } }, options);
+
+/** A demo invite code. */
+export const IsInviteCode = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isInviteCode', validator: { validate: (v) => typeof v === 'string' && isInviteCode(v), defaultMessage: () => 'code' } }, options);
 
 /** The English of one section of the Terms / Privacy (shape, sizes, no unknown fields). */
 export const IsPolicyEnglish = (options?: ValidationOptions) =>
