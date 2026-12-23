@@ -152,11 +152,16 @@ jobs:
       - run: pnpm build
 
   e2e:
-    name: E2E (PR flows, phone + desktop)
+    # Phone and desktop side by side, each with its own database (faster, and they cannot disturb each other).
+    name: E2E (PR flows, ${{ matrix.size }})
     needs: changes
     if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [phone, desktop]
     services:
       postgres:
         image: postgres:17-alpine
@@ -179,7 +184,9 @@ jobs:
       - run: pnpm --filter @aangan/e2e exec playwright install --with-deps chromium
       - run: pnpm --filter @aangan/api db:migrate
       - run: pnpm build
-      - run: pnpm e2e:pr
+      - run: pnpm e2e:pr --project=${{ matrix.size }} --no-deps
+      # Publishing the Terms makes every member agree again, so it runs alone, after the others.
+      - run: pnpm e2e:pr --project=publish-${{ matrix.size }} --no-deps
 
   # The one CI check branch protection requires: green when every job passed or was skipped (docs-only PR).
   passed:

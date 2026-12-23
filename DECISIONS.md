@@ -1168,6 +1168,8 @@ Scheduled tasks made (24/12/2026, 01:15 IST): hourly `trig_01QYujQxkwXcFrqafHVsA
 - Paid conversion: there are no payments yet, so the real number "became Active after a demo" is shown; paid comes with Part 11.
 - Reminders before the end of a demo are notifications: Part 10.
 - Entry: a Super-Admin-only card "Aangan control" in Settings; the menu and the screens he OK'd stay as they are.
+- CI: the browser tests of a pull request run as two jobs side by side (phone, desktop), each with its own database: faster, and the
+  two sizes cannot disturb each other. The same tests as before.
 - Invite codes: 10 letters and digits without look-alikes, the public check is rate-limited like the other public routes and says only role + days.
 
 ## Suggestions (not approved, do not build)

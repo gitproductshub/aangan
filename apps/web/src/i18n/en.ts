@@ -679,7 +679,7 @@ export const en = {
     runsTill: 'The demo then runs till {d}.',
     errShort: 'Too many days. Choose End now.',
     errLong: 'At most 365 days from today.',
-    errCount: 'Members changed. Open this again.',
+    errCount: 'Members changed. Look again.',
     mode: 'Demo for new members',
     on: 'On',
     off: 'Off',
