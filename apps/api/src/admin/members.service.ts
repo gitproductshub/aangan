@@ -1,5 +1,4 @@
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { cleanPhoneInput, isIndianMobile } from '@aangan/validation';
 import { type AuditAction, type AuditEntry, writeAudit } from '../audit/audit.js';
 import { accountView } from '../auth/account-state.js';
 import { HoldsService, openAgain } from '../auth/holds.service.js';
@@ -13,6 +12,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import { type AccountStatus, Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
+import { memberSearch } from '../search/member-search.js';
 
 /** The 5 member roles. Super Admin and staff accounts are never listed or changed here (staff list: Part 2 line 19). */
 export const MEMBER_ROLES = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'] as const;
@@ -235,17 +235,6 @@ function stateWhere(state: StateFilter, now: Date): Prisma.UserWhereInput {
   if (state === 'DEMO') return { status: 'DEMO', OR: [{ demoEndsAt: null }, { demoEndsAt: { gt: now } }] };
   if (state === 'DEMO_EXPIRED') return { OR: [{ status: 'DEMO_EXPIRED' }, { status: 'DEMO', demoEndsAt: { lte: now } }] };
   return { status: state };
-}
-
-/** A full mobile number (looked up by its keyed hash: numbers are encrypted), an email's start, or part of a name. */
-export function memberSearch(hashSecret: string, q: string): Prisma.UserWhereInput {
-  if (/^[+\d\s-]+$/.test(q)) {
-    const phone = cleanPhoneInput(q);
-    // Part of a number cannot be found (only the hash is searchable): no result instead of a wrong one.
-    return { phoneHash: isIndianMobile(phone) ? keyedHash(hashSecret, 'phone', `+91${phone}`) : '' };
-  }
-  if (q.includes('@')) return { email: { startsWith: q.toLowerCase() } };
-  return { OR: [{ fullName: { contains: q, mode: 'insensitive' } }, { email: { startsWith: q.toLowerCase() } }] };
 }
 
 export const QUEUE: Prisma.UserWhereInput = { role: { in: [...MEMBER_ROLES] }, status: 'PENDING', rejectedAt: null };

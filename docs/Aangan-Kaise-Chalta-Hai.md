@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke aath hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke nau hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -23,7 +23,8 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke aath hisse). Har 
 | Super Admin: suraksha, doosra Super Admin, kisne kya badla | 🧪 Ban gaya, aapka test baaki |
 | Super Admin: staff, role, phone badalne ki approval | 🧪 Ban gaya, aapka test baaki |
 | Super Admin: category, shehar, RERA badge | 🧪 Ban gaya, aapka test baaki |
-| Super Admin: search, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
+| Super Admin: search | 🧪 Ban gaya, aapka test baaki |
+| Super Admin: dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -551,8 +552,29 @@ kal ke liye "Today" / "Yesterday" aur samay.
 - Builder test account se RERA number bhejo, Super Admin se approve karo: builder ki screen par badge bina refresh aana chahiye.
 - "Decided" me jaakar badge hatao: builder ko aapka kaaran dikhna chahiye.
 
-## 16. Aage kya banega
+## 16. Super Admin: Search
 
-- **Part 2 Super Admin (shuru ka) ka baaki hissa:** search, dashboard.
+**Kahan:** Home par search box. Dabao to "Search" page khulta hai.
+
+**Kya likh sakte ho:**
+- Member ka naam (thoda sa bhi), email ka shuru ka hissa, phone ke poore 10 ank, ya RERA number ka hissa.
+- Super Admin ya staff ka naam ya email.
+- Invite ka code, ya woh naam jo aapne invite ke saath likha tha.
+- Category, shehar ya vistar, teeno bhasha me.
+
+**Kaise chalta hai:**
+- Likhna band karte hi result khud aata hai. Upar tab dikhte hain jaise "Members 3", "Team 1": sirf wahi jinme kuch mila.
+- Kisi line par dabao to woh khulta hai. Back karo to aapki search waisi hi rehti hai.
+- Phone ke aadhe number se kuch nahi milta, kyunki number taale me (encrypted) rakhe hain. Poore 10 ank likho.
+- Search sirf Super Admin ko dikhta hai. Listing us din judegi jab listing banegi.
+
+**Kaise check karein:**
+- Home par box dabao, kisi member ka aadha naam likho, uski line kholo, phir Back karo: search waisi hi honi chahiye.
+- Usi member ke phone ke 10 ank likho: wahi member aana chahiye.
+- "Junagadh" likho: shehar aur us shehar wale naam milne chahiye.
+
+## 17. Aage kya banega
+
+- **Part 2 Super Admin (shuru ka) ka baaki hissa:** dashboard (aapki photo ke baad).
 - Phir Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

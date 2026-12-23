@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/search'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -498,6 +498,29 @@ test('Categories and cities, RERA numbers: routes 401, the screens open; no cons
   await expect(page.getByText('Another account sent it too.')).toBeVisible();
   await page.getByRole('button', { name: 'Refuse: Kiran Builders' }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Refuse' })).toBeDisabled();
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 2.7 (search only): closed without a login; Home > box > results with answers given here.
+test('Search: routes 401, the box on Home, tabs and results; no console error', async ({ page, request, baseURL }) => {
+  const w = watch(page, baseURL ?? '');
+  const id = '00000000-0000-4000-8000-000000000000';
+  for (const path of ['', '/members', '/team', '/invites', '/lists']) expect((await request.get(`${baseURL}/api/v1/admin/search${path}?q=ramesh`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/admin/search?*', { members: 0, team: 1, invites: 0, lists: 1 });
+  await give('/admin/search/team?*', { items: [{ id, fullName: 'Meena Joshi', role: 'STAFF', email: 'meena@example.com', open: true }], total: 1, nextCursor: null });
+  await give('/admin/search/lists?*', { items: [{ id, kind: 'AREA', en: 'Station Road', hi: null, gu: null, shown: true, city: { id, en: 'Junagadh', hi: null, gu: null } }], total: 1, nextCursor: null });
+  await page.goto('/app');
+  await page.getByRole('link', { name: 'Name, phone, email, RERA, city...' }).click();
+  await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('station');
+  await expect(page.getByRole('link', { name: /Meena Joshi/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Members/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Categories, cities/ }).click();
+  await expect(page.getByRole('link', { name: /Station Road/ })).toBeVisible();
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

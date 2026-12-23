@@ -30,7 +30,7 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 ## Banne ka order
 
 - Panel isi number se bante hain: 1, 2, 3 ... 12.
-- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.7, search.
+- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.7, dashboard (aapki photo ke baad).
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
   har panel ka dashboard sabse aakhir me banta hai.
 
@@ -129,7 +129,7 @@ Isi phase me member ka phone badalne ki approval bhi: **bana, aapka test baaki**
 
 ### Phase 2.7: Search aur Dashboard (is hisse ka aakhri)
 
-13. Search: naam, phone, listing, kuch bhi
+13. Search: naam, phone, listing, kuch bhi. **Bana, aapka test baaki** (listing tab judegi jab listing banegi)
 14. Dashboard. **Iske liye aapse photo chahiye**
 15. "Aaj kya karna hai" card
 

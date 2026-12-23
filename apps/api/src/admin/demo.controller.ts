@@ -132,7 +132,7 @@ class DemoApplyResponse implements DemoApplyPreview {
 class DemoAppliedResponse {
   changed!: number;
 }
-class InviteResponse implements InviteRow {
+export class InviteResponse implements InviteRow {
   id!: string;
   code!: string;
   role!: DemoRole;
@@ -144,7 +144,7 @@ class InviteResponse implements InviteRow {
   createdAt!: string;
   state!: InviteRow['state'];
 }
-class InvitesResponse implements ListPage<InviteRow> {
+export class InvitesResponse implements ListPage<InviteRow> {
   items!: InviteResponse[];
   nextCursor!: string | null;
   total!: number;

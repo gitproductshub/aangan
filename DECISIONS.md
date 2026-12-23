@@ -1177,6 +1177,11 @@ Scheduled tasks made (24/12/2026, 01:15 IST): hourly `trig_01QYujQxkwXcFrqafHVsA
 11. The same RERA number on a second account with a demo: only a red mark, the demo goes on, he decides. Advice: keep.
 12. The city in registration stays free text as today; the list is used by the forms from Part 3 on. Advice: keep until the areas are in.
 
+**Phase 2.7 Search**
+13. The search box stands on Super Admin's Home, above the "dashboard is ready" card, because the PDF puts it on the dashboard. Its
+   final place comes with his dashboard photo. Advice: on top of the dashboard; on a computer also in the header of every page.
+14. Part of a phone number finds nothing (numbers are encrypted); all 10 digits are needed, as in Members. Advice: keep, it is safer.
+
 ### Phase 2.3 Demo: technical choices (24/12/2026)
 
 - Rules live in `system_settings` under the key that existed; an old stored value still reads. Defaults = today's behaviour.
@@ -1233,6 +1238,16 @@ Scheduled tasks made (24/12/2026, 01:15 IST): hourly `trig_01QYujQxkwXcFrqafHVsA
 - One RERA = one demo (V5-21) = review flag `RERA_USED_DEMO`, like phone and device; nothing is blocked by itself.
 - The member is not told when another account has the number (no enumeration); the person who decides sees a red line.
 - Phone number changes and RERA numbers share one screen component (`RequestsScreen`) and one "who decides" helper (`deciders.ts`).
+
+### Phase 2.7 Search: technical choices (24/12/2026)
+
+- `SearchService` (abstract) is the only thing a screen's API asks; `PostgresSearch` answers now. Meilisearch / OpenSearch later = one
+  more class. The search boxes of Members, Approvals, Demo and the change log use the same `search/member-search.ts` and work as before.
+- Kinds now: members, team, invites, lists. Listings = one more kind in Part 3. Only Super Admin; staff get "Member search" in Part 9.
+- It runs with the rights of the person who searches (row-level security); members come with the short email, never the phone.
+- No new index: with 50,000 members one name search took 47 ms in the database, with row-level security on (measured locally). Look
+  again at the load test at the end of Part 2 and in Part 12.
+- One question for the numbers, one for the open tab: always the same number of database questions, whatever is found.
 
 ## Suggestions (not approved, do not build)
 

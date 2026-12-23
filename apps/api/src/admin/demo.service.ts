@@ -11,7 +11,8 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
-import { actorOf, DAY_MS, emailOf, memberEntry, type MemberListView, memberSearch, QUEUE, refuse, ROW, view } from './members.service.js';
+import { memberSearch } from '../search/member-search.js';
+import { actorOf, DAY_MS, emailOf, memberEntry, type MemberListView, QUEUE, refuse, ROW, view } from './members.service.js';
 
 /** The lists of the Demo Manager (P1 Demo). Waiting members are in Approvals. */
 export const DEMO_LISTS = ['running', 'ending', 'ended'] as const;
@@ -313,7 +314,7 @@ function running(setting: DemoSetting): Prisma.Sql {
 }
 
 type InviteRecord = Prisma.DemoInviteGetPayload<object>;
-function inviteRow(i: InviteRecord): InviteRow {
+export function inviteRow(i: InviteRecord): InviteRow {
   const state = i.endedAt ? 'ENDED' : i.uses >= i.maxUses ? 'USED_UP' : i.expiresAt.getTime() <= Date.now() ? 'OVER' : 'OPEN';
   return {
     id: i.id,

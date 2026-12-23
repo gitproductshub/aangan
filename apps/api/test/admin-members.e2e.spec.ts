@@ -90,6 +90,8 @@ describe('Super Admin members and approvals (e2e)', () => {
       ['get', 'staff-roles'],
       ['post', 'staff-roles', { name: 'Night desk', scope: 'ALL', rights: [] }],
       ['post', `staff-roles/${randomUUID()}`, { name: 'Night desk', scope: 'ALL', rights: [] }],
+      ['get', 'search?q=ramesh'],
+      ...['members', 'team', 'invites', 'lists'].map((k): [string, string] => ['get', `search/${k}?q=ramesh`]),
       ['get', 'rera'],
       ['post', `rera/${randomUUID()}/approve`, {}],
       ...['refuse', 'remove'].map((a): [string, string, object] => ['post', `rera/${randomUUID()}/${a}`, { reason: 'test reason' }]),

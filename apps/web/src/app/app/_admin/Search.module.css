@@ -1,0 +1,38 @@
+.homeBox {
+  margin-bottom: var(--space-14);
+  font-size: var(--text-14);
+  text-decoration: none;
+}
+.page {
+  display: grid;
+  gap: var(--space-14);
+  min-width: 0;
+}
+.results {
+  min-width: 0;
+}
+/* The lines are one card on every width (Members takes its border away on a computer). */
+.results > ul {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-20);
+}
+.hit {
+  text-decoration: none;
+}
+.note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.state {
+  display: block;
+  margin-top: var(--space-6);
+}
+@media (min-width: 900px) {
+  .homeBox {
+    max-width: 560px;
+  }
+}

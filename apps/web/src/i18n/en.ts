@@ -1073,6 +1073,29 @@ export const en = {
     errName: 'This name is in the list already.',
   },
 
+  // Super Admin's global search (Phase 2.7).
+  search: {
+    title: 'Search',
+    sub: 'One box for all of Aangan',
+    placeholder: 'Name, phone, email, RERA, city...',
+    startTitle: 'What are you looking for?',
+    startSub: 'Type a name, all 10 digits of a phone, an email, a RERA number, an invite code, a category or a city.',
+    none: 'Nothing found',
+    noneSub: 'Check the spelling, or type less of it.',
+    kinds: {
+      members: 'Members',
+      team: 'Team',
+      invites: 'Invites',
+      lists: 'Categories, cities',
+    },
+    listKind: {
+      PROPERTY: 'Property type',
+      VENDOR: 'Vendor type',
+      CITY: 'City',
+      AREA: 'Area',
+    },
+  },
+
   consent: {
     title: 'Our terms have changed',
     sub: 'Please read and agree again to keep using Aangan.',
