@@ -345,4 +345,5 @@
 }
 .pickButton {
   min-height: 38px;
+  margin-right: auto; /* beside the status filter; the search stays on the right */
 }

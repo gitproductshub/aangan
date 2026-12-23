@@ -982,6 +982,31 @@ Technical choices (Claude):
   Everything built so far is locked: change a finished screen or flow only when he asks.
 - Part 2 lines marked done: 5, 7, 16, 25. Line 4 waits for the customer types (Part 3), 8 for 2.2, 15 for the switch in 2.3.
 
+## Phase 2.2: Super Admin member tools + backup codes (23/12/2026)
+
+- Backup codes: 10 codes of 10 digits, shown once (first setup, "New backup codes", "Change phone"), stored only as keyed hashes,
+  each works once. Wrong backup codes and wrong app codes share one count (5 = 15 minutes).
+- A login with a backup code is written in the audit log. It opens the login only: changes that need a fresh
+  authenticator check still ask the app code. So a stolen backup code alone cannot block or merge members.
+- "Change phone" (Manage account): app code or backup code, then the new QR + its code. The old phone works until the new
+  one is confirmed. Needed for Super Admin and staff, whose two-step login cannot be switched off.
+- Reset of a member's two-step login: reason + fresh check + audit; authenticator and backup codes go, all devices log
+  out. Only for the 5 member roles; staff reset comes with the staff screens (2.5). If the Super Admin loses phone and codes both,
+  nobody can reset it from the app: he must keep his codes.
+- Log out one / all devices of a member: no reason and no code (nothing is lost, the member logs in again), but in the audit.
+- Old emails: "Give back" makes it the login email again (the present one becomes the reserved one, all devices log out);
+  "Free" opens it for anyone. A freed email of an account that had a demo stays in the demo memory: no second demo.
+- Duplicate merge = the other account (same role) is closed for ever and points to the one that stays; its devices log out. An
+  active account cannot be closed into one that is waiting, over or blocked.
+  No data is moved, because members have no data yet: every later Part that gives members data (listings, leads, diary)
+  decides there what moves. A test lists every table that belongs to a member and fails when a new one is not reviewed.
+- Bulk Reject / Suspend / Block: up to one page, one reason, all in one transaction; members it cannot apply to are
+  skipped and counted. Bulk approve stays in Approvals.
+- Listing parts of lines 8 and 9 (bulk listings, change of listing owner) wait for Part 3.
+
 ## Suggestions (not approved, do not build)
+
+- (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code
+  ("Not you? Lock"). Not in the PDF; waiting for the owner.
 
 

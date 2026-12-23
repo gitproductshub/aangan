@@ -80,7 +80,7 @@ export function MemberTools({ member, onDone }: { member: MemberDetail; onDone: 
             {member.oldEmails.map((old) => (
               <li key={old.changeId} className={`${settings.device} ${styles.oldEmail}`}>
                 <div className={settings.deviceText}>
-                  <p className={settings.deviceName}>{old.email}</p>
+                  <p className={`${settings.deviceName} ${styles.oldAddress}`}>{old.email}</p>
                   <p className={settings.deviceSub}>{fill(t.changedOn, { d: dateText(old.changedAt) })}</p>
                 </div>
                 <div className={styles.smalls}>

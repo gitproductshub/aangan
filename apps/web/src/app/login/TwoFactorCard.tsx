@@ -110,7 +110,7 @@ export function TwoFactorCard({ first, onBack: backToLogin }: { first: 'verify' 
 
   if (codes) {
     return (
-      <div className={`${styles.glass} ${styles.form}`}>
+      <div className={`${styles.glass} ${styles.form} ${styles.together}`}>
         <div className={styles.intro}>
           <h1 className={styles.title}>{t.codesTitle}</h1>
           <p className={styles.sub}>{t.codesSub}</p>

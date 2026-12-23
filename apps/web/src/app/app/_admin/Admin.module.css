@@ -150,6 +150,12 @@
 .small:hover {
   border-color: var(--brand);
 }
+/* The whole old email: this is what is given back or freed. */
+.oldAddress.oldAddress {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .smalls {
   display: flex;
   gap: var(--space-8);
@@ -160,7 +166,8 @@
 .oldEmail > :first-child {
   flex: 1 1 200px;
 }
-.find {
+/* Twice, so it wins over the width the search has in the Members tools row. */
+.find.find {
   flex: 0 0 auto;
 }
 .results {
