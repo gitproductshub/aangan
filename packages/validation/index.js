@@ -168,11 +168,22 @@ export function policySideReady(side) {
 }
 
 /**
- * What Super Admin writes of a section: only the English (owner, 23 Dec 2026); Hindi and Gujarati come by translation.
+ * "Automatic": Super Admin writes only the English of a section (owner, 23 Dec 2026); Hindi and Gujarati come by translation.
  * May be kept in the draft: right shape and size, and at least a heading.
  */
 export function isPolicyEnglish(side) {
   return isPolicySide(side) && side.heading !== '';
+}
+
+/** "I write all three": may be kept in the draft when shape and size are right and one language has a heading. */
+export function isPolicySection(section) {
+  if (typeof section !== 'object' || section === null || Object.keys(section).length !== POLICY_LOCALES.length) return false;
+  return POLICY_LOCALES.every((l) => isPolicySide(section[l])) && POLICY_LOCALES.some((l) => section[l].heading !== '');
+}
+
+/** Nothing at all is written in this language. */
+export function policySideEmpty(side) {
+  return side.heading === '' && side.points.length === 0;
 }
 
 /** Both texts can be published: at least one section each, and every section complete in all three languages. */

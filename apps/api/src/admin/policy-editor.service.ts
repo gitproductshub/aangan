@@ -16,6 +16,13 @@ import { fillKnown, type Known, knownLines, onlyEnglish, plainLines, TARGETS } f
 export const SECTION_CHANGES = ['save', 'add', 'remove', 'up', 'down'] as const;
 export type SectionChange = (typeof SECTION_CHANGES)[number];
 
+interface SectionInput {
+  change: SectionChange;
+  index: number;
+  english?: PolicySide;
+  section?: PolicySection;
+}
+
 export interface DraftView {
   rev: number;
   savedAt: string;
@@ -52,8 +59,8 @@ const asTexts = (stored: Prisma.JsonValue) => stored as unknown as PolicyTexts;
 
 /**
  * Super Admin changes the Terms & Conditions and Privacy Policy himself (owner, 23 Dec 2026; Phase 2.2a): one draft that
- * only he sees, then a new version that never changes again. He writes English; Hindi and Gujarati come by translation. When he
- * publishes he says whether every member agrees again (V3-2) or it was only a small fix.
+ * only he sees, then a new version that never changes again. Per section he writes only English (Hindi and Gujarati come by
+ * translation) or all three languages himself. When he publishes he says whether every member agrees again (V3-2) or it was only a small fix.
  */
 @Injectable()
 export class PolicyEditorService {
@@ -70,20 +77,25 @@ export class PolicyEditorService {
     return { live: { number, publishedOn, texts }, draft: draft && { rev: draft.rev, savedAt: draft.savedAt.toISOString(), texts: asTexts(draft.texts) } };
   }
 
-  /** One change of one section. `rev` = the draft the screen shows (0 = none yet, it starts from the live text). */
-  async change(admin: AuthMember, input: { rev: number; doc: PolicyDoc; change: SectionChange; index: number; english?: PolicySide }): Promise<DraftView> {
+  /**
+   * One change of one section. `rev` = the draft the screen shows (0 = none yet, it starts from the live text). save / add:
+   * `english` = Hindi and Gujarati come automatically; `section` = he wrote all three himself, kept exactly like that.
+   */
+  async change(admin: AuthMember, input: SectionInput & { rev: number; doc: PolicyDoc }): Promise<DraftView> {
     const start = await this.start(admin, input.rev);
     const texts: PolicyTexts = { ...start.texts, [input.doc]: changed(start.texts[input.doc], input) };
     if (!input.english) return this.keep(admin, input.rev, start.liveNumber, texts);
     // The English is saved in any case; without Hindi and Gujarati only publishing has to wait.
-    const done = await this.translated(texts, start.known);
+    // The words this section had until now count first: he may have written them himself.
+    const before = input.change === 'save' ? (start.texts[input.doc][input.index] ?? []) : [];
+    const done = await this.translated(texts, knownLines(start.sections.concat(before)));
     return this.keep(admin, input.rev, start.liveNumber, done.texts);
   }
 
   /** Once more for the sections whose Hindi and Gujarati did not come. */
   async translate(admin: AuthMember, rev: number): Promise<DraftView> {
     const start = await this.start(admin, rev);
-    const done = await this.translated(start.texts, start.known);
+    const done = await this.translated(start.texts, knownLines(start.sections));
     if (done.problem) throw refuse(done.problem, HttpStatus.CONFLICT);
     return this.keep(admin, rev, start.liveNumber, done.texts);
   }
@@ -153,8 +165,8 @@ export class PolicyEditorService {
     return { number: row.number, publishedOn: publishedOn(row.publishedAt), texts: asTexts(row.texts) };
   }
 
-  /** The texts a change starts from, and every line that is already there in all three languages. */
-  private async start(admin: AuthMember, rev: number): Promise<{ texts: PolicyTexts; known: Known; liveNumber: number }> {
+  /** The texts a change starts from, and all sections whose words we know: the live ones, then the newer ones of the draft. */
+  private async start(admin: AuthMember, rev: number): Promise<{ texts: PolicyTexts; sections: PolicySection[]; liveNumber: number }> {
     const [live, draft] = await this.database.run(actorOf(admin), async (db) => [
       await db.policyVersion.findFirstOrThrow({ orderBy: { number: 'desc' } }),
       await db.policyDraft.findUnique({ where: { id: 1 } }),
@@ -162,7 +174,7 @@ export class PolicyEditorService {
     if ((draft?.rev ?? 0) !== rev) throw refuse('POLICY_DRAFT_CHANGED', HttpStatus.CONFLICT);
     const published = asTexts(live.texts);
     const texts = draft ? asTexts(draft.texts) : published;
-    return { texts, liveNumber: live.number, known: knownLines([texts, published].flatMap((t) => POLICY_DOCS.flatMap((doc) => t[doc]))) };
+    return { texts, liveNumber: live.number, sections: [published, texts].flatMap((t) => POLICY_DOCS.flatMap((doc) => t[doc])) };
   }
 
   /** Fills in Hindi and Gujarati. The translator is asked outside any database transaction and only for new lines. */
@@ -197,10 +209,11 @@ export class PolicyEditorService {
 }
 
 /** The list of sections after one change. */
-function changed(list: PolicySection[], { change, index, english }: { change: SectionChange; index: number; english?: PolicySide }): PolicySection[] {
+function changed(list: PolicySection[], { change, index, english, section }: SectionInput): PolicySection[] {
+  const written = section ?? (english && onlyEnglish(english));
   if (change === 'add') {
     if (list.length >= LIMITS.policySections) throw refuse('POLICY_FULL', HttpStatus.CONFLICT);
-    return english ? [...list, onlyEnglish(english)] : list;
+    return written ? [...list, written] : list;
   }
   const next = [...list];
   const here = list[index];
@@ -208,7 +221,7 @@ function changed(list: PolicySection[], { change, index, english }: { change: Se
   const there = list[other];
   if (!here || !there) throw refuse('POLICY_DRAFT_CHANGED', HttpStatus.CONFLICT);
   if (change === 'remove') next.splice(index, 1);
-  else if (change === 'save') next[index] = english ? onlyEnglish(english) : here;
+  else if (change === 'save') next[index] = written ?? here;
   else {
     next[index] = there;
     next[other] = here;

@@ -14,7 +14,7 @@ const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
 export function DialogFrame({
   title,
   danger = false,
-  wide = false,
+  wide,
   busy,
   error,
   onClose,
@@ -22,8 +22,8 @@ export function DialogFrame({
 }: {
   title: string;
   danger?: boolean;
-  /** Room for a long text (Terms / Privacy). */
-  wide?: boolean;
+  /** Room for a long text (Terms / Privacy), or for three languages side by side. */
+  wide?: 'text' | 'languages';
   busy: boolean;
   error: string | null;
   onClose: () => void;
@@ -44,7 +44,7 @@ export function DialogFrame({
 
   return (
     <div className={dialog.backdrop}>
-      <section ref={box} role="dialog" aria-modal="true" aria-label={title} className={`${dialog.dialog} ${danger ? '' : dialog.brandDialog} ${wide ? styles.wide : ''}`}>
+      <section ref={box} role="dialog" aria-modal="true" aria-label={title} className={`${dialog.dialog} ${danger ? '' : dialog.brandDialog} ${wide ? styles.wide : ''} ${wide === 'languages' ? styles.widest : ''}`}>
         <div className={dialog.dHead}>
           <span className={dialog.dIcon}>
             <Icon path={danger ? LOCK : CHECK} size={20} />

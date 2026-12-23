@@ -1,4 +1,4 @@
-import { POLICY_DOCS, type PolicySection, type PolicySide, policySideReady, type PolicyTexts } from '@aangan/validation';
+import { POLICY_DOCS, type PolicySection, type PolicySide, policySideEmpty, policySideReady, type PolicyTexts } from '@aangan/validation';
 import type { TargetLanguage } from '../translation/translation.types.js';
 
 export const TARGETS: readonly TargetLanguage[] = ['hi', 'gu'];
@@ -12,11 +12,12 @@ const pointKey = (text: string) => `p:${text}`;
 /** A section with only its English; Hindi and Gujarati still to come. */
 export const onlyEnglish = (en: PolicySide): PolicySection => ({ en, hi: { heading: '', points: [] }, gu: { heading: '', points: [] } });
 
-const needsTranslation = (s: PolicySection) => policySideReady(s.en) && !TARGETS.every((l) => policySideReady(s[l]));
+/** The languages to fill in: only empty ones. What Super Admin wrote himself is never replaced, also when it is not complete yet. */
+const emptyTargets = (s: PolicySection) => (policySideReady(s.en) ? TARGETS.filter((l) => policySideEmpty(s[l])) : []);
 
 /**
  * Every line that already has its Hindi and Gujarati, so an unchanged line keeps its words and only new English is
- * translated. Of two sections with the same English line, the later one counts.
+ * translated. Of two sections with the same English line, the later one in `sections` counts.
  */
 export function knownLines(sections: PolicySection[]): Known {
   const known: Known = new Map();
@@ -34,7 +35,8 @@ export function knownLines(sections: PolicySection[]): Known {
 export function fillKnown(texts: PolicyTexts, known: Known): { texts: PolicyTexts; missing: string[] } {
   const missing = new Set<string>();
   const fillIn = (s: PolicySection): PolicySection => {
-    if (!needsTranslation(s)) return s;
+    const empty = emptyTargets(s);
+    if (empty.length === 0) return s;
     const keys = [headingKey(s.en.heading), ...s.en.points.map(pointKey)];
     const unknown = keys.filter((k) => !known.has(k));
     unknown.forEach((k) => missing.add(k));
@@ -43,7 +45,7 @@ export function fillKnown(texts: PolicyTexts, known: Known): { texts: PolicyText
       const [heading = '', ...points] = keys.map((k) => known.get(k)?.[l] ?? '');
       return { heading, points };
     };
-    return { en: s.en, hi: side('hi'), gu: side('gu') };
+    return { ...s, ...Object.fromEntries(empty.map((l) => [l, side(l)])) };
   };
   const [terms, privacy] = POLICY_DOCS.map((doc) => texts[doc].map(fillIn));
   return { texts: { terms: terms ?? [], privacy: privacy ?? [] }, missing: [...missing] };

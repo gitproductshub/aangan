@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | 2.2b all three languages by hand (Owner rule) | The free translation may end one day: every section of the Terms / Privacy first asks "Automatic" (only English) or "I write all three myself" (English, Hindi, Gujarati by hand, needs no translator) | see git log
+
 23/12/2026 | 2.2b translator without a card | The owner has no credit card, and Google Cloud Translation wants one: the translator is now Google Gemini (key from Google AI Studio, free, no card). Render setting GEMINI_API_KEY instead of GOOGLE_TRANSLATE_KEY. Screens unchanged | see git log
 
 23/12/2026 | 2.2b (staging) | API + web 4ce8479 Live; staging browser test 74 / 74 pass (phone 360 + desktop). Real Google translation not tested yet: the owner's GOOGLE_TRANSLATE_KEY is missing (health: translation off). Nothing was published on staging: version 2 is live. The two CodeQL warnings of 2.2a (policy-editor.service.ts, "prototype-polluting assignment", not reachable: only "terms" / "privacy" are accepted) are not in the new code any more; to be confirmed on the GitHub page. Testing PDF testing/Testing-Guide-2026-12-23-phase-2.2b-english-only.pdf | PR #106 4ce8479

@@ -1,12 +1,12 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsInt, Max, Min, ValidateIf } from 'class-validator';
-import { LIMITS, POLICY_DOCS, type PolicyDoc, type PolicySide, type PolicyTexts } from '@aangan/validation';
+import { LIMITS, POLICY_DOCS, type PolicyDoc, type PolicySection, type PolicySide, type PolicyTexts } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
-import { IsPolicyEnglish } from '../common/validators.js';
+import { IsPolicyEnglish, IsPolicySection } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import {
   type DraftView,
@@ -39,10 +39,15 @@ class ChangeBody {
   @Max(LIMITS.policySections)
   index!: number;
 
-  /** Only for save / add: the section in English. */
-  @ValidateIf((b: ChangeBody) => b.change === 'save' || b.change === 'add' || b.english !== undefined)
+  /** save / add need exactly one of the two. The section in English only: Hindi and Gujarati come automatically. */
+  @ValidateIf((b: ChangeBody) => b.english !== undefined || ((b.change === 'save' || b.change === 'add') && b.section === undefined))
   @IsPolicyEnglish()
   english?: PolicySide;
+
+  /** The section in all three languages, written by Super Admin himself: kept as it is. */
+  @ValidateIf((b: ChangeBody) => b.section !== undefined)
+  @IsPolicySection()
+  section?: PolicySection;
 }
 
 class TranslateBody {
@@ -112,6 +117,7 @@ export class PolicyEditorController {
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ type: DraftResponse })
   change(@CurrentMember() admin: AuthMember, @Body() body: ChangeBody): Promise<DraftView> {
+    if (body.english && body.section) throw new BadRequestException();
     return this.editor.change(admin, body);
   }
 

@@ -54,7 +54,7 @@ Tareekh ka naya format (22/12/2026, owner rule): har jagah 17/12/2026, teeno bha
 2.2 (23/12/2026): member tools: kai members ek saath Reject / Suspend / Block, ek ya sab device se logout, two-step login reset, purana email Give back / Free, duplicate account band; 10 backup codes, New backup codes, Change phone. Tests pass (API 234 dono database, web 167, E2E 134 phone + desktop, asli Back button 7); PR #97, staging b7548b6 Live, 66 / 66 pass. Testing PDF `testing/Testing-Guide-2026-12-23-phase-2.2-member-tools.pdf`. Owner OK (23/12/2026).
 2.2, owner ke 4 badlav (23/12/2026): backup codes ki PDF / TXT file, login card ki jhalak theek, Suspend dino ke liye (apne aap khulta hai) aur Block alag, Choose action me Open again + ginti. Tests pass (API 236 dono database, web 174, E2E 138 phone + desktop, asli Back button 7); PR #99, staging 1923f3b Live, 66 / 66 pass. Testing PDF `testing/Testing-Guide-2026-12-23-phase-2.2-4-badlav.pdf`. Owner ne poora Phase 2.2 (4 badlav ke saath) test karke OK kiya, lock (23/12/2026).
 2.2a (23/12/2026): Super Admin > Settings > Edit Terms & Privacy: har section 3 bhasha me, draft, preview (Changed ka nishaan), publish authenticator code se, purane version hamesha ke liye, sab members se dobara sahmati. Tests pass (API 247 dono database, web 186, E2E 142 phone + desktop); PR #104, staging 1bc25e7 Live, 74 / 74 pass. Testing PDF `testing/Testing-Guide-2026-12-23-phase-2.2a-terms-privacy.pdf`. Owner ka test baaki.
-2.2b (23/12/2026): Terms / Privacy sirf English me likho, Hindi / Gujarati apne aap; publish par "sab dobara agree karein" ya "chhota sudhar". PR #106, staging 4ce8479, staging test 74 / 74. Baaki: owner Google key (GEMINI_API_KEY) Render me dale, phir uska test.
+2.2b (23/12/2026): Terms / Privacy har section par pehle option: sirf English (Hindi / Gujarati apne aap) ya teeno bhasha khud likho; publish par "sab dobara agree karein" ya "chhota sudhar". PR #106, staging 4ce8479, staging test 74 / 74. Baaki: owner Google key (GEMINI_API_KEY) Render me dale, phir uska test.
 Naya dev PDF (points 25-35) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
@@ -170,7 +170,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 24. 2FA wapas paana: backup codes (8-10 ek-baar-wale code, 2FA lagate waqt) + Super Admin kisi member ka 2FA reset (wajah + 2FA + audit log) (owner haan 21/12/2026) (2.2: bana 23/12/2026, owner OK 23/12/2026)
 - [x] 25. Page number + ek page par 10 / 20 / 50 / 100 record, yaad rahe, server bhi jaanche (V5-35) (2.1: Members + Approvals me bana, owner OK 23/12/2026; baaki panel apne Part me)
 - [x] 26. Terms / Privacy Super Admin khud badle: 3 bhasha, preview, purane version ka record, members se dobara sahmati (2.2a, owner OK 23/12/2026)
-- [ ] 27. Terms / Privacy: Super Admin sirf English likhe, Hindi / Gujarati apne aap; publish par dobara poochna ya chhota sudhar (owner haan 23/12/2026; 2.2b: bana, tests pass, Google key + owner ka OK baaki)
+- [ ] 27. Terms / Privacy: Super Admin sirf English likhe (Hindi / Gujarati apne aap) ya teeno bhasha khud likhe; publish par dobara poochna ya chhota sudhar (owner haan 23/12/2026; 2.2b: bana, tests pass, Google key + owner ka OK baaki)
 
 ---
 

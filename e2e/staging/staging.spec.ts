@@ -248,8 +248,10 @@ test('Super Admin: Terms / Privacy screens open: section, preview, old version; 
   await page.getByRole('button', { name: /Payments/ }).click();
   const section = page.getByRole('dialog', { name: 'Section 2' });
   await expect(section.getByRole('button', { name: 'Save' })).toBeDisabled();
-  // Phase 2.2b: only English is written.
+  // Phase 2.2b: "Automatic" = only English is written; by hand = all three.
   await expect(section.getByRole('textbox')).toHaveCount(2);
+  await section.getByRole('radio', { name: /I write all three myself/ }).click();
+  await expect(section.locator('textarea')).toHaveCount(3);
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Preview and publish' }).click();
   await page.getByRole('button', { name: 'Publish version 3' }).click();

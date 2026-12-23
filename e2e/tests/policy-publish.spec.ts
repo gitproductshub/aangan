@@ -51,6 +51,9 @@ test('Terms: change a section, preview, publish with a fresh code; the old versi
   // The translator does not answer: the English is saved, but it cannot be published.
   await page.getByRole('button', { name: 'Add section' }).click();
   const fresh = page.getByRole('dialog', { name: 'New section' });
+  // First the way to write it, then the fields.
+  await expect(fresh.getByRole('textbox')).toHaveCount(0);
+  await fresh.getByRole('radio', { name: /Automatic/ }).click();
   await fresh.getByLabel('Heading (English)').fill('Half a section');
   await fresh.getByLabel('Points (English)').fill('translator down');
   await fresh.getByRole('button', { name: 'Save' }).click();
@@ -61,6 +64,30 @@ test('Terms: change a section, preview, publish with a fresh code; the old versi
   await expect(page.getByText('Translation failed. Try again later.')).toBeVisible();
   const publish = page.getByRole('button', { name: `Publish version ${old + 1}` });
   await expect(publish).toBeDisabled();
+  await page.getByRole('link', { name: 'Terms & Privacy' }).click();
+  await page.getByRole('button', { name: /Half a section/ }).click();
+  // So he writes the other two languages himself: no translator needed.
+  const half = page.getByRole('dialog', { name: /^Section/ });
+  await half.getByRole('radio', { name: /I write all three myself/ }).click();
+  const tab = async (name: string) => {
+    const button = half.getByRole('button', { name, exact: true });
+    if (await button.isVisible()) await button.click();
+  };
+  await tab('हिंदी');
+  await half.getByLabel('Heading (हिंदी)').fill('आधा भाग');
+  await half.getByLabel('Points (हिंदी)').fill('अनुवादक बंद है');
+  await expect(half.getByText('Still to write: ગુજરાતી')).toBeVisible();
+  await tab('ગુજરાતી');
+  await half.getByLabel('Heading (ગુજરાતી)').fill('અડધો ભાગ');
+  await half.getByLabel('Points (ગુજરાતી)').fill('અનુવાદક બંધ છે');
+  await noSideways(page);
+  await half.getByRole('button', { name: 'Save' }).click();
+  await expect(half).toHaveCount(0);
+  await expect(page.getByText('Not translated yet')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Preview and publish' }).click();
+  await page.getByRole('button', { name: 'ગુજરાતી' }).click();
+  await expect(page.getByText('અનુવાદક બંધ છે')).toBeVisible();
+  await expect(publish).toBeEnabled();
   await page.getByRole('link', { name: 'Terms & Privacy' }).click();
   await page.getByRole('button', { name: /Half a section/ }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
@@ -136,6 +163,7 @@ test('Back in the middle of writing keeps the text in the draft; Discard brings 
   await page.goto('/app/settings');
   await page.getByRole('link', { name: 'Edit Terms & Privacy' }).click();
   await page.getByRole('button', { name: 'Add section' }).click();
+  await page.getByRole('radio', { name: /Automatic/ }).click();
   await page.getByLabel('Heading (English)').fill('Written, not saved');
   const kept = page.waitForResponse((r) => r.url().endsWith('/admin/policy/draft'));
   await page.goBack();

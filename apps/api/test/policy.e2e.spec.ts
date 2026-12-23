@@ -138,6 +138,9 @@ describe('Terms / Privacy editor (e2e)', () => {
     ];
     for (const e of bad) await change({ rev: 0, english: e }).expect(400);
     await change({ rev: 0, english: good, section: translated(good) }).expect(400);
+    const all = translated(good);
+    for (const s of [null, 'x', good, { en: good, hi: good }, { ...all, fr: good }, { ...all, gu: side(' a', 'x') }, { ...all, gu: side('a', '') }, { en: side(''), hi: side(''), gu: side('', 'x') }])
+      await change({ rev: 0, section: s }).expect(400);
     await change({ rev: 0, doc: 'other', english: good }).expect(400);
     await change({ rev: 0, change: 'replace', english: good }).expect(400);
     await change({ rev: 0, index: -1, english: good }).expect(400);
@@ -188,6 +191,36 @@ describe('Terms / Privacy editor (e2e)', () => {
     const half = (await change({ rev: done.rev, change: 'add', english: side('Half') }).expect(200)).body;
     expect(half.texts.terms.at(-1)).toEqual(waiting(side('Half')));
     expect(translator.asked).toEqual([]);
+  });
+
+  it('all three languages written by himself: kept word for word, the translator is never asked, also when it is off', async () => {
+    translator.status = 400;
+    const own = { en: side('Fees', 'No refund', 'Pay first'), hi: side('शुल्क', 'पैसा वापस नहीं', 'पहले भुगतान'), gu: side('ફી', 'પૈસા પાછા નહીં', 'પહેલા ચુકવણી') };
+    const draft = (await change({ rev: 0, change: 'add', section: own }).expect(200)).body;
+    expect(draft.texts.terms.at(-1)).toEqual(own);
+    const index = draft.texts.terms.length - 1;
+
+    // Hindi begun, Gujarati empty: only the empty language is filled in later, his own words stay.
+    const half = { ...own, hi: side('शुल्क'), gu: side('') };
+    const two = (await change({ rev: draft.rev, index, section: half }).expect(200)).body;
+    expect(two.texts.terms[index]).toEqual(half);
+    expect(translator.asked).toEqual([]);
+    expect((await publish(two.rev).expect(409)).body.code).toBe('POLICY_NOT_READY');
+    translator.status = 200;
+    const three = (await post('admin/policy/draft/translate', { rev: two.rev }).expect(200)).body;
+    expect(three.texts.terms[index]).toEqual({ ...half, gu: translated(own.en).gu });
+    expect((await publish(three.rev).expect(409)).body.code).toBe('POLICY_NOT_READY');
+    const four = (await change({ rev: three.rev, index, section: own }).expect(200)).body;
+    await publish(four.rev, false).expect(200);
+    expect((await http().get('/api/v1/policy?locale=gu').expect(200)).body.terms.at(-1)).toEqual(own.gu);
+
+    // A word put right by hand counts more than the live one when the section is changed automatically later.
+    translator.asked.length = 0;
+    const better = { ...own, hi: side('शुल्क', 'रिफंड नहीं', 'पहले भुगतान') };
+    const five = (await change({ rev: 0, index, section: better }).expect(200)).body;
+    const six = (await change({ rev: five.rev, index, english: side('Fees', 'No refund', 'Pay later') }).expect(200)).body;
+    expect(six.texts.terms[index].hi).toEqual(side('शुल्क', 'रिफंड नहीं', `${FAKE_MARK.hi}:Pay later`));
+    expect(translator.asked.map((a) => a.q)).toEqual([['Pay later'], ['Pay later']]);
   });
 
   it('never more letters in a month than are free: the translator is not asked', async () => {
