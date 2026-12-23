@@ -1,4 +1,4 @@
-import { POLICY_DOCS, POLICY_LOCALES, type PolicyDoc, type PolicyLocale, type PolicySection, policySideReady, type PolicyTexts, samePolicySection } from '@aangan/validation';
+import { POLICY_DOCS, POLICY_LOCALES, type PolicyDoc, type PolicyLocale, type PolicySection, policySideEmpty, policySideReady, type PolicyTexts, samePolicySection } from '@aangan/validation';
 import type { Messages } from '../../../i18n/messages';
 
 export interface PolicyVersion {
@@ -32,14 +32,25 @@ export function blanksIn(...texts: string[]): string[] {
 }
 export const sectionBlanks = (s: PolicySection) => POLICY_LOCALES.flatMap((l) => blanksIn(s[l].heading, ...s[l].points));
 
-/** What a section still needs: its English, or (when that is written) the translation. */
-export const needs = (s: PolicySection): 'english' | 'translation' | null =>
-  !policySideReady(s.en) ? 'english' : POLICY_LOCALES.every((l) => policySideReady(s[l])) ? null : 'translation';
+/**
+ * What a section still needs: its English; or a whole language, which can be translated; or the rest of a language that
+ * Super Admin began to write himself (never translated over it).
+ */
+export function needs(s: PolicySection): 'english' | 'translation' | 'rest' | null {
+  if (!policySideReady(s.en)) return 'english';
+  if (POLICY_LOCALES.some((l) => policySideEmpty(s[l]))) return 'translation';
+  return POLICY_LOCALES.every((l) => policySideReady(s[l])) ? null : 'rest';
+}
 export const hasUntranslated = (texts: PolicyTexts) => POLICY_DOCS.some((doc) => texts[doc].some((s) => needs(s) === 'translation'));
 
 /** Not word for word in the live text: new or changed. */
 export const isChanged = (s: PolicySection, live: PolicySection[]) => !live.some((old) => samePolicySection(old, s));
 
-/** Every section of the draft without its English, with its place. */
-export const withoutEnglish = (texts: PolicyTexts): { doc: PolicyDoc; index: number }[] =>
-  POLICY_DOCS.flatMap((doc) => texts[doc].flatMap((s, index) => (needs(s) === 'english' ? { doc, index } : [])));
+/** Every section of the draft that only Super Admin can finish, with its place. */
+export const unfinished = (texts: PolicyTexts): { doc: PolicyDoc; index: number; need: 'english' | 'rest' }[] =>
+  POLICY_DOCS.flatMap((doc) =>
+    texts[doc].flatMap((s, index) => {
+      const need = needs(s);
+      return need === 'english' || need === 'rest' ? { doc, index, need } : [];
+    }),
+  );

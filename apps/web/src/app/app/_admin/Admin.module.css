@@ -219,3 +219,6 @@
 .wide.wide {
   max-width: 720px;
 }
+.widest.widest {
+  max-width: 1240px;
+}

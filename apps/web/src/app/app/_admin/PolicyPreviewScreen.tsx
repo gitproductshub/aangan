@@ -17,7 +17,7 @@ import settings from '../Settings.module.css';
 import admin from './Admin.module.css';
 import { AskAgain } from './AskAgain';
 import styles from './Policy.module.css';
-import { docTitle, hasUntranslated, isChanged, type PolicyVersion, sectionBlanks, withoutEnglish } from './policy-types';
+import { docTitle, hasUntranslated, isChanged, type PolicyVersion, sectionBlanks, unfinished } from './policy-types';
 import { PolicyReader } from './PolicyReader';
 import { ReasonDialog } from './ReasonDialog';
 import { TranslateAgain } from './TranslateAgain';
@@ -51,7 +51,7 @@ export function PolicyPreviewScreen() {
 
   const { live, draft } = view;
   const next = live.number + 1;
-  const missing = withoutEnglish(draft.texts);
+  const missing = unfinished(draft.texts);
   const blanks = POLICY_DOCS.some((d) => draft.texts[d].some((s) => sectionBlanks(s).length > 0));
   return page(
     <>
@@ -65,7 +65,7 @@ export function PolicyPreviewScreen() {
               <ul className={styles.missing}>
                 {missing.map((x) => (
                   <li key={`${x.doc}${x.index}`}>
-                    {`${docTitle(messages, x.doc)} · ${fill(t.section, { n: x.index + 1 })}: ${t.empty}`}
+                    {`${docTitle(messages, x.doc)} · ${fill(t.section, { n: x.index + 1 })}: ${x.need === 'english' ? t.empty : t.rest}`}
                   </li>
                 ))}
               </ul>

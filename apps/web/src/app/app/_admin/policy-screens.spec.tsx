@@ -28,6 +28,7 @@ function serve(answer: (call: Call) => Response | object | undefined, draft: obj
 const show = (ui: React.ReactElement) => renderWithPrefs(<MemberProvider value={admin}>{ui}</MemberProvider>);
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
+const pick = (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name }));
 const changedDraft = (rev = 4) => ({ rev, savedAt: '2026-12-23T06:00:00Z', texts: { ...texts, terms: [texts.terms[0], section('Payments')] } });
 
 describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
@@ -58,7 +59,8 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     const calls = serve((c) => (c.url === '/admin/policy/draft' ? changedDraft(1) : undefined));
     show(<PolicyScreen />);
     fireEvent.click(await screen.findByRole('button', { name: /Money/ }));
-    // Only English is written (owner, 23/12/2026).
+    // "Automatic" is chosen for a section that is complete: only English is written (owner, 23/12/2026).
+    expect(screen.getByRole('radio', { name: /Automatic/ }).getAttribute('aria-checked')).toBe('true');
     expect(screen.getAllByRole('textbox')).toHaveLength(2);
     expect(button('Save').disabled).toBe(true);
     type('Heading (English)', '  Money ');
@@ -85,6 +87,10 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Add section' }));
     expect(screen.getByRole('dialog', { name: 'New section' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+    // First the way to write it, then the fields.
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+    expect(button('Save').disabled).toBe(true);
+    pick(/Automatic/);
     type('Heading (English)', 'Refunds');
     fireEvent.click(button('Cancel'));
     fireEvent.click(button('No, keep writing'));
@@ -95,9 +101,65 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     expect(calls.some((c) => c.url === '/admin/policy/draft')).toBe(false);
 
     fireEvent.click(button('Add section'));
+    pick(/Automatic/);
     type('Heading (English)', 'Refunds');
     unmount();
     await waitFor(() => expect(calls.find((c) => c.url === '/admin/policy/draft')?.body).toMatchObject({ change: 'add', doc: 'terms', english: { heading: 'Refunds', points: [] } }));
+  });
+
+  it('all three languages by hand: says what is still empty, sends the three texts, never the English alone', async () => {
+    const calls = serve((c) => (c.url === '/admin/policy/draft' ? changedDraft(1) : undefined));
+    show(<PolicyScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add section' }));
+    pick(/Automatic/);
+    type('Heading (English)', 'Refunds');
+    type('Points (English)', 'One\nTwo');
+    // Changed his mind: what he wrote stays.
+    pick(/I write all three myself/);
+    expect(screen.getAllByRole('textbox')).toHaveLength(6);
+    expect(screen.getByLabelText<HTMLInputElement>('Heading (English)').value).toBe('Refunds');
+    expect(screen.getByText('Still to write: हिंदी, ગુજરાતી')).toBeTruthy();
+    type('Heading (हिंदी)', 'रिफंड');
+    type('Points (हिंदी)', 'एक');
+    type('Heading (ગુજરાતી)', 'રિફંડ');
+    type('Points (ગુજરાતી)', 'એક\nબે');
+    expect(screen.queryByText(/Still to write/)).toBeNull();
+    expect(screen.getByText('The languages do not have the same number of points.')).toBeTruthy();
+    type('Points (हिंदी)', 'एक\nदो');
+    expect(screen.queryByText(/same number of points/)).toBeNull();
+    fireEvent.click(button('Save'));
+    expect(await screen.findByText('Saved in the draft')).toBeTruthy();
+    expect(calls.find((c) => c.url === '/admin/policy/draft')?.body).toEqual({
+      rev: 0,
+      doc: 'terms',
+      change: 'add',
+      index: 2,
+      section: { en: { heading: 'Refunds', points: ['One', 'Two'] }, hi: { heading: 'रिफंड', points: ['एक', 'दो'] }, gu: { heading: 'રિફંડ', points: ['એક', 'બે'] } },
+    });
+  });
+
+  it('a section he began to write himself: marked, opens in the three languages; not translated: Save alone tries again', async () => {
+    const none = { heading: '', points: [] };
+    const begun = { ...section('Refunds'), hi: { heading: 'रिफंड', points: [] } };
+    const waiting = { ...section('Later'), hi: none, gu: none };
+    const calls = serve((c) => (c.url === '/admin/policy/draft' ? changedDraft(6) : undefined), { rev: 5, texts: { ...texts, privacy: [begun, waiting] } });
+    show(<PolicyScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Privacy Policy' }));
+    expect(button(/Later/).textContent).toContain('Not translated yet');
+    expect(button(/Refunds/).textContent).toContain('A language is not complete');
+    fireEvent.click(button(/Refunds/));
+    expect(screen.getAllByRole('textbox')).toHaveLength(6);
+    expect(button('Save').disabled).toBe(true);
+    fireEvent.click(button('Cancel'));
+    fireEvent.click(button(/Later/));
+    fireEvent.click(button('Save'));
+    await waitFor(() => expect(calls.find((c) => c.url === '/admin/policy/draft')?.body).toMatchObject({ change: 'save', index: 1, english: waiting.en }));
+    cleanup();
+    show(<PolicyPreviewScreen />);
+    expect(await screen.findByText('Privacy Policy · Section 1: A language is not complete')).toBeTruthy();
+    expect(button('Publish version 3').disabled).toBe(true);
+    // The choice of the text is remembered: back for the next test.
+    fireEvent.click(button('Terms & Conditions'));
   });
 
   it('move and delete a section; changed in another window: said in simple words, nothing lost', async () => {
@@ -167,10 +229,11 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     });
     show(<PolicyScreen />);
     fireEvent.click(await screen.findByRole('button', { name: 'Add section' }));
+    pick(/Automatic/);
     type('Heading (English)', 'Refunds');
     type('Points (English)', 'One');
     fireEvent.click(button('Save'));
-    expect(await screen.findByText('Saved, but not translated yet')).toBeTruthy();
+    expect(await screen.findByText('Saved, but not in all languages yet')).toBeTruthy();
     expect(button(/Refunds/).textContent).toContain('Not translated yet');
     cleanup();
 

@@ -28,7 +28,7 @@ import { useDoc, usePolicyEditor } from './usePolicyEditor';
 
 /**
  * Super Admin > Settings > Edit Terms & Privacy (owner, 23/12/2026; Phase 2.2a): the sections as one list, a tap opens a
- * section to write it in English. Everything goes into the draft; members see it only after Preview > Publish.
+ * section to write it. Everything goes into the draft; members see it only after Preview > Publish.
  */
 export function PolicyScreen() {
   const { messages, locale } = usePreferences();
@@ -107,6 +107,7 @@ export function PolicyScreen() {
                         {isChanged(section, live.texts[doc]) ? <Badge tone="info">{t.changed}</Badge> : null}
                         {need === 'english' ? <Badge tone="bad">{t.empty}</Badge> : null}
                         {need === 'translation' ? <Badge tone="warn">{t.untranslated}</Badge> : null}
+                        {need === 'rest' ? <Badge tone="warn">{t.rest}</Badge> : null}
                         {sectionBlanks(section).length > 0 ? <Badge tone="warn">{t.blank}</Badge> : null}
                       </span>
                     </span>
@@ -129,7 +130,7 @@ export function PolicyScreen() {
           doc={doc}
           index={open}
           count={list.length}
-          english={list[open]?.en ?? null}
+          section={list[open] ?? null}
           rev={rev}
           onClose={() => setOpen(null)}
           onRemove={() => {

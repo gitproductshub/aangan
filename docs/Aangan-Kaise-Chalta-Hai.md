@@ -18,7 +18,7 @@ Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ke teen hisse). Har 
 | Login, registration, har role ka dashboard, Settings, suraksha, app (Part 1 Base) | ✅ Ban gaya, aapne test kiya |
 | Super Admin: members aur approval | ✅ Ban gaya, aapne test kiya |
 | Super Admin: member tools + backup codes | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
-| Super Admin: Terms / Privacy khud badalna | ✅ Ban gaya, aapka OK (sirf English wala badlav: aapka test baaki) |
+| Super Admin: Terms / Privacy khud badalna | ✅ Ban gaya, aapka OK (translation apne aap ya khud: aapka test baaki) |
 | Super Admin: demo settings, staff, audit log, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
@@ -384,8 +384,11 @@ kal ke liye "Today" / "Yesterday" aur samay.
 **Kaise chalta hai:**
 - Upar likha hota hai abhi kaunsa version live hai aur kab se. Neeche Terms & Conditions / Privacy Policy chuno: saare
   sections (hisse) number ke saath dikhte hain.
-- Kisi section par tap karo: heading aur points **sirf English** me khulte hain. Ek line = ek point. "Save" dabao: Hindi aur
-  Gujarati apne aap ban jaati hain. Sirf nayi ya badli hui line translate hoti hai, baaki lines ke shabd waise hi rehte hain.
+- "Add section" dabao ya kisi section par tap karo. Sabse upar do option hain:
+  - **Automatic:** sirf English likho. Hindi aur Gujarati apne aap ban jaati hain, sirf nayi ya badli hui line ki.
+  - **I write all three myself:** English, Hindi aur Gujarati teeno khud likho. Isme translation ki zaroorat nahi, isliye Google ki
+    muft service band ho jaaye tab bhi kaam chalega. Aapke likhe shabd koi machine nahi badalti.
+- Ek line = ek point. Jo bhasha baaki ho uska naam "Still to write" me dikhta hai. Teeno poori hone par hi publish hota hai.
 - Translation na ho paaye to bhi aapki English save rehti hai. Section par "Not translated yet" aata hai aur publish ruka rehta
   hai; "Translate again" dabao.
 - Translation Google ka Gemini karta hai, muft key se, bina card ke. Paise nahi lagte. Google ki roz ki muft had poori ho jaaye to agle
@@ -395,7 +398,7 @@ kal ke liye "Today" / "Yesterday" aur samay.
 - "Add section" = naya section. Section kholkar "Move up / Move down" (upar neeche karo) ya "Delete".
 - "Fill the [ ]" = us section me abhi [bracket] bharna baaki hai, jaise company ka naam ya address.
 - **Preview and publish:** members ko jaisa dikhega waisa hi, teeno bhasha me, sirf padhne ke liye. Machine ne koi
-  shabd theek na likha ho to section kholkar English thodi aasaan karke dobara Save karo.
+  shabd theek na likha ho to section kholkar "I write all three myself" se khud theek karo.
 - **Publish:** pehle chuno kisse dobara poochna hai, phir (5 minute se zyada ho gaye ho to) authenticator ka code:
   - **All members agree again** (pehle se chuna hua): har member ko dobara "I agree" karna padta hai. Jab matlab badla ho: paisa,
     refund, data, koi niyam.

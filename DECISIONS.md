@@ -1052,6 +1052,12 @@ Technical choices (Claude):
 Owner: (1) he writes only English; no Hindi / Gujarati fields; both are made automatically. (2) Preview shows all three languages, only
 to read. (3) On publish he chooses "All members agree again" (chosen already) or "Small fix, do not ask again".
 
+- Changed the same day (owner, 23/12/2026): the free translation may end one day, so he can always write all three languages himself. Every
+  section (new or old) first asks the way: "Automatic" or "I write all three myself". A new section has nothing chosen and
+  shows its fields after the choice; an old one opens with "Automatic", or by hand when a language is only half written.
+- By hand: saved word for word, the translator is not asked. An incomplete language can stay in the draft; publishing waits. The
+  translator later fills only a language that is wholly empty, never his own words. Correcting a word by hand counts more than the
+  live text when that section is changed automatically later.
 - Translator: Google Gemini with a key from Google AI Studio, behind an adapter (`apps/api/src/translation`), like captcha and email.
   First built with Google Cloud Translation; changed the same day, because Google Cloud wants a credit card and the owner has none.
   The AI Studio key is free without a card. On the free plan Google may use the sent text to improve its products: we send
