@@ -3,6 +3,12 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | Owner OK | Phase 2.2b tested by the owner and OK, locked. The real Google translation is checked when the owner sets GEMINI_API_KEY (optional) | see git log
+
+23/12/2026 | Owner rule (Part 10 list) | Two new lines: switch of the translation company (approved), and Super Admin adds a member himself (first explain the flow, build only after his yes). No code | see git log
+
+23/12/2026 | 2.2b by hand (staging) | API + web ae3232f Live; staging browser test 74 / 74 pass (phone 360 + desktop) | PR #109 ae3232f
+
 23/12/2026 | 2.2b all three languages by hand (Owner rule) | The free translation may end one day: every section of the Terms / Privacy first asks "Automatic" (only English) or "I write all three myself" (English, Hindi, Gujarati by hand, needs no translator) | see git log
 
 23/12/2026 | 2.2b translator without a card | The owner has no credit card, and Google Cloud Translation wants one: the translator is now Google Gemini (key from Google AI Studio, free, no card). Render setting GEMINI_API_KEY instead of GOOGLE_TRANSLATE_KEY. Screens unchanged | see git log

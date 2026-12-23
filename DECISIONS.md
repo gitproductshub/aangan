@@ -1086,6 +1086,20 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
 - Unchanged (owner, 19/12/2026): after the final delete the same email / phone may make a new account, never a second free demo by
   itself: it waits for approval with a red flag, and Super Admin decides.
 
+## Translation provider switch (owner yes, 23/12/2026; built in Part 10, line 25d)
+
+- Super Admin chooses the translation company (Google, a second one, Off) like captcha and email: 2FA confirm + change log. Keys stay in the
+  hosting Environment Variables, never in the panel. A company that is not in the list yet needs a new adapter first.
+
+## Super Admin adds a member himself (owner, 23/12/2026; Part 10, line 16a; explain first, build only after his yes)
+
+- Owner: role, name, phone, email and city, typed in by Super Admin. Not in the PDF, not built. Before building, explain the whole flow
+  to him again and get his yes.
+- Proposed flow (not decided): the same checks as the registration (one email / phone = one account, one free demo); Super Admin
+  chooses demo or active; the member gets an email and logs in with an email code or Google (no password, and that login
+  verifies the email); the member ticks Terms / Privacy himself at the first login, nobody can agree for him; audit log.
+- Staff accounts are something else (Phase 2.5). The Demo Invite Link (Phase 2.3), where the member fills in the form himself, stays.
+
 ## Suggestions (not approved, do not build)
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code

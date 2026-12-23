@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 8.5% complete**
+**Overall: 8.8% complete**
 
-`██░░░░░░░░░░░░░░░░░░` 8.5%
+`██░░░░░░░░░░░░░░░░░░` 8.8%
 
 Aakhri update: 23/12/2026
 
@@ -11,7 +11,7 @@ Aakhri update: 23/12/2026
 | # | Part | % | Status |
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 80% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
-| 2 | Super Admin (shuru ka) | 26% | 🔄 chal raha (pehle teen hisse aapke OK, lock) |
+| 2 | Super Admin (shuru ka) | 30% | 🔄 chal raha (pehle chaar hisse aapke OK, lock) |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
@@ -24,10 +24,10 @@ Aakhri update: 23/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Uske aage aapka kaha hua badlav (Phase 2.2b: sirf English likho, Hindi / Gujarati apne aap) ban gaya; Google ki key aur aapka test baaki.
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Agla Phase 2.3, aapki haan ke baad.
 
 ## Kya ban chuka hai
-- ✅ 23/12/2026: Terms / Privacy sirf English me likho, Hindi aur Gujarati apne aap (Google key ke baad chalu); publish par chuno: sab dobara agree karein, ya chhota sudhar. Test: https://aangan-snowy.vercel.app/app/settings/policy
+- ✅ 23/12/2026: Terms / Privacy me har section par chuno: sirf English likho aur Hindi / Gujarati apne aap (Google key ke baad chalu), ya teeno bhasha khud likho; publish par chuno: sab dobara agree karein, ya chhota sudhar. Test: https://aangan-snowy.vercel.app/app/settings/policy
 - ✅ 23/12/2026: Terms aur Privacy aap khud badal sakte ho: teeno bhasha, pehle preview, phir publish; purane version hamesha rehte hain, sab members ko dobara agree karna hota hai. Test: https://aangan-snowy.vercel.app/app/settings/policy
 - ✅ 23/12/2026: Aapke 4 badlav (Phase 2.2): backup codes ki PDF / TXT file; Google login me login card ki jhalak band; Suspend ab dino ke liye (apne aap khulta hai) aur Block sirf aapke kholne par; Choose action me "Open again" aur ginti. Test: https://aangan-snowy.vercel.app/app/members
 - ✅ 23/12/2026: Backup codes: phone kho jaaye to bhi login; "New backup codes" aur "Change phone". Test: https://aangan-snowy.vercel.app/app/account
@@ -81,10 +81,11 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 1. Phase 2.3: demo ke din aur demo ON / OFF aapke haath me
 2. Phase 2.4 - 2.7: suraksha settings + audit log, staff ke role, shehar / category, search, aur sabse aakhir me dashboard (uski photo aap denge)
 3. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
-4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
+4. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
+5. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Phase 2.2b test karo. Translation apne aap chahiye to Google ki muft key (card nahi chahiye) Render me daalo (steps chat me aur Phase 2.2b ki Testing PDF me); key ke bina teeno bhasha khud likh sakte ho. Phir "OK" likho. Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+Phase 2.3 ke liye "haan". Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -102,7 +103,7 @@ Phase 2.2b test karo. Translation apne aap chahiye to Google ki muft key (card n
 ## Testing PDF
 - Poori guide (har phase ke baad update): docs/Aangan-Kaise-Chalta-Hai.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
-- Phase 2.2b Terms / Privacy sirf English: testing/Testing-Guide-2026-12-23-phase-2.2b-english-only.pdf
+- Phase 2.2b Terms / Privacy, translation apne aap ya khud (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2b-english-only.pdf
 - Phase 2.2a Terms / Privacy khud badalna (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2a-terms-privacy.pdf
 - Phase 2.2, aapke 4 badlav (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2-4-badlav.pdf
 - Phase 2.2 Member tools + backup codes (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2-member-tools.pdf
