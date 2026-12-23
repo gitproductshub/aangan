@@ -964,6 +964,9 @@ Technical choices (Claude):
 - /login asks the server once if somebody is logged in and then opens the panel: the safety net where a browser jumps over
   the mark, and for a typed address.
 - Checked with the browser's own Back (Alt+Left in a real Chrome window), not only with a test robot's Back.
+- Found by the CI run of this change, older than it: on a slow phone the cursor did not always go to the code box after "Send
+  OTP" (13 of 48 with a 4 times slower processor; Login, Registration has the same line). Now an effect does it when the box
+  exists: 0 of 48.
 - Log out is one shared piece now (`useLogout`): menu, Settings, state screens and this question.
 
 ## Suggestions (not approved, do not build)

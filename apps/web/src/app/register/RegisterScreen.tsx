@@ -118,6 +118,10 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
   const [verifying, setVerifying] = useState(false);
   const verifyingNow = useRef(false);
   const codeInput = useRef<HTMLInputElement>(null);
+  // A code went out: the cursor goes to its box, once the box is really there (also on a slow phone).
+  useEffect(() => {
+    if (sentAt !== null) codeInput.current?.focus();
+  }, [sentAt]);
   const emailInput = useRef<HTMLInputElement>(null);
   const [resendIn, setResendIn] = useState(0);
   const [detErr, setDetErr] = useState(false);
@@ -238,7 +242,6 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
       setSentAt(Date.now());
       setCode('');
       setResendIn(res.data.resendAfterSeconds);
-      requestAnimationFrame(() => codeInput.current?.focus());
     },
     [email, emailFromLogin, locale, messages],
   );
