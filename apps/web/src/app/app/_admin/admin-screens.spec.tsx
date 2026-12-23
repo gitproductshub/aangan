@@ -344,6 +344,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
     lastSeenAt: null,
     oldEmails: [{ changeId: 'c1', email: 'old@example.com', changedAt: '2026-12-17T10:00:00.000Z' }],
     mergedInto: null,
+    rera: { verified: null, waiting: null },
     history: [],
     ...more,
   });

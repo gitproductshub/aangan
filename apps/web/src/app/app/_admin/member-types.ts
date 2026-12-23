@@ -65,6 +65,7 @@ export interface MemberDetail extends MemberRow {
   demoDays: number | null;
   email: string;
   phone: string | null;
+  rera: { verified: string | null; waiting: string | null };
   demoTotalDays: number | null;
   demoEndsAt: string | null;
   twoFactorOn: boolean;
@@ -178,6 +179,12 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.team.errEmail;
     case 'STAFF_ROLE_NAME_USED':
       return m.staff.errName;
+    case 'LIST_NAME_USED':
+      return m.lists.errName;
+    case 'RERA_TAKEN':
+      return m.rera.errBadge;
+    case 'RERA_SAME':
+      return m.rera.errSame;
     case 'PHONE_TAKEN':
       return m.phones.errTaken;
     case 'PHONE_SAME':
@@ -185,6 +192,9 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
     case 'PHONE_CHANGE_GONE':
     case 'PHONE_CHANGE_WAITING':
     case 'PHONE_CHANGE_TOO_SOON':
+    case 'RERA_GONE':
+    case 'RERA_WAITING':
+    case 'LIST_ENTRY_GONE':
       return m.admin.changed;
     case 'POLICY_DRAFT_CHANGED':
       return m.policyEdit.errDraft;

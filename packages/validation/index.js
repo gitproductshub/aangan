@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -153,6 +153,28 @@ export const STAFF_SCOPES = Object.freeze(['OWN', 'COMPANY', 'ALL']);
 export function isRoleName(value) {
   const name = cleanText(value);
   return name.length >= 2 && name.length <= LIMITS.roleName && /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .'/&()-]*$/u.test(name);
+}
+
+/** The lists of Super Admin (P1 Master data). */
+export const LIST_KINDS = Object.freeze(['PROPERTY', 'VENDOR', 'CITY', 'AREA']);
+
+/** A name in those lists, in one language: 2 to 60 characters. */
+export function isEntryName(value) {
+  const name = cleanText(value);
+  return name.length >= 2 && name.length <= LIMITS.listName && /^[\p{L}\p{N}](?:[\p{L}\p{M}\p{N} .,'/&()-]|\u200c|\u200d)*$/u.test(name);
+}
+
+/** Who has a RERA number on Aangan (P1 21, P2, P3). */
+export const RERA_ROLES = Object.freeze(['BUILDER', 'DEVELOPER']);
+
+/** "pr/gj/ junagadh /raa00001" -> "PR/GJ/JUNAGADH/RAA00001": the same number is always written the same way. */
+export function cleanRera(value) {
+  return cleanText(value).toUpperCase().replace(/ ?([/-]) ?/g, '$1');
+}
+/** Letters, digits, spaces, / . and -, 6 to 80 characters, with a digit in it. */
+export function isRera(value) {
+  const number = cleanRera(value);
+  return number.length >= 6 && number.length <= LIMITS.rera && /^[A-Z0-9][A-Z0-9 ./-]*$/.test(number) && /\d/.test(number);
 }
 
 /** Days between two changes of the phone number (owner, 18 Dec 2026). */

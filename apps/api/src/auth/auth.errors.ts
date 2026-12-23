@@ -38,6 +38,11 @@ export type AuthErrorCode =
   | 'PHONE_CHANGE_TOO_SOON'
   /** The request was decided or taken back meanwhile. */
   | 'PHONE_CHANGE_GONE'
+  /** RERA number (Phase 2.6): has the badge already; one is being checked; decided meanwhile; another account has its badge. */
+  | 'RERA_SAME'
+  | 'RERA_WAITING'
+  | 'RERA_GONE'
+  | 'RERA_TAKEN'
   /** Demo invite: wrong, ended, over or used up, or for another role. */
   | 'INVITE_NOT_VALID'
   /** Registration: Terms / Privacy changed while the page was open; agree to the new version. */

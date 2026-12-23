@@ -53,6 +53,17 @@ export type AuditAction =
   | 'account.phone_ask_back'
   | 'member.phone_change'
   | 'member.phone_refuse'
+  // RERA badge (P1 Members, Phase 2.6).
+  | 'account.rera_ask'
+  | 'account.rera_ask_back'
+  | 'member.rera_give'
+  | 'member.rera_refuse'
+  | 'member.rera_remove'
+  // Lists of Super Admin (P1 Master data, Phase 2.6).
+  | 'list.add'
+  | 'list.change'
+  | 'list.remove'
+  | 'list.back'
   | 'demo.apply_all'
   | 'demo.invite_new'
   | 'demo.invite_end'

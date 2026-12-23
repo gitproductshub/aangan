@@ -25,6 +25,7 @@ import { otpErrorText } from "../../lib/otp-errors";
 import { EmailChangeDialog } from "./EmailChangeDialog";
 import { useMember } from "./member-context";
 import { type PhoneChange, PhoneRow } from "./PhoneRow";
+import { type Rera, ReraRow } from "./ReraRow";
 import { TwoFactorSettings } from "./TwoFactorSettings";
 import styles from "./Settings.module.css";
 import { useToLogin } from "./useToLogin";
@@ -39,6 +40,8 @@ interface Profile {
   city: string | null;
   phoneMasked: string | null;
   phoneChange: PhoneChange;
+  /** Builder and developer only. */
+  rera: Rera | null;
   dataRequestOpen: boolean;
   twoFactor?: { enabled: boolean; forced: boolean; backupCodesLeft: number };
 }
@@ -89,16 +92,16 @@ export function AccountScreen() {
   useEffect(() => {
     void load();
   }, [load]);
-  // Phone change decided by Aangan (live event), or back in the app: only that line is new, typed text stays.
+  // Phone / RERA number decided by Aangan (live event), or back in the app: only that line is new, typed text stays.
   useEffect(() => {
-    const phone = () =>
+    const decided = () =>
       void api<Profile>("/account/profile").then((p) => {
         if (!p.ok) return;
-        const { phoneMasked, phoneChange } = p.data;
-        setProfile((old) => (old ? { ...old, phoneMasked, phoneChange } : old));
+        const { phoneMasked, phoneChange, rera } = p.data;
+        setProfile((old) => (old ? { ...old, phoneMasked, phoneChange, rera } : old));
       });
-    window.addEventListener("aangan:profile", phone);
-    return () => window.removeEventListener("aangan:profile", phone);
+    window.addEventListener("aangan:profile", decided);
+    return () => window.removeEventListener("aangan:profile", decided);
   }, []);
 
   if (!profile) return <SkeletonList rows={3} label={c.loading} />;
@@ -183,6 +186,9 @@ export function AccountScreen() {
                 change={profile.phoneChange}
                 onChanged={load}
               />
+            ) : null}
+            {profile.rera ? (
+              <ReraRow rera={profile.rera} onChanged={load} />
             ) : null}
             <Button
               fullWidth

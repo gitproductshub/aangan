@@ -10,11 +10,12 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
+import { deciderActor, tellDeciders } from './deciders.js';
 
 const DAY_MS = 24 * 60 * 60_000;
 /** Members who work with Aangan now: waiting, suspended, blocked and closed accounts cannot ask. */
 const MAY_ASK: AccountStatus[] = ['ACTIVE', 'DEMO', 'DEMO_EXPIRED'];
-const SYSTEM = (reason: string): DbActor => ({ kind: 'system', reason });
+const RIGHT = 'members.phone';
 
 /** What Manage account shows next to the phone number. */
 export interface PhoneChangeState {
@@ -93,7 +94,7 @@ export class PhoneChangeService {
       });
       await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: 'account.phone_ask', entityType: 'user', entityId: member.userId });
     });
-    await this.tellDeciders();
+    await tellDeciders(this.database, this.live, RIGHT);
   }
 
   async takeBack(member: AuthMember): Promise<void> {
@@ -102,7 +103,7 @@ export class PhoneChangeService {
       if (taken.count === 0) throw new AuthError('PHONE_CHANGE_GONE', HttpStatus.CONFLICT);
       await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: 'account.phone_ask_back', entityType: 'user', entityId: member.userId });
     });
-    await this.tellDeciders();
+    await tellDeciders(this.database, this.live, RIGHT);
   }
 
   /** Waiting: the longest waiting first. Decided: the newest first. */
@@ -110,7 +111,7 @@ export class PhoneChangeService {
     const waiting = input.view !== 'decided';
     const where = waiting ? { status: 'WAITING', user: { status: { not: 'CLOSED' as const } } } : { status: { in: ['APPROVED', 'REFUSED'] } };
     const now = new Date();
-    return this.database.run(this.decider(by), async (db) => {
+    return this.database.run(deciderActor(by, RIGHT), async (db) => {
       const page = await readListPage(
         by.role,
         input,
@@ -148,7 +149,7 @@ export class PhoneChangeService {
   }
 
   async approve(by: AuthMember, id: string): Promise<void> {
-    const userId = await this.database.run(this.decider(by), async (db) => {
+    const userId = await this.database.run(deciderActor(by, RIGHT), async (db) => {
       const change = await db.phoneChange.findUnique({ where: { id } });
       if (!change) throw new AuthError('PHONE_CHANGE_GONE', HttpStatus.CONFLICT);
       // The same lock as registration, so nobody takes the number in this very moment.
@@ -172,7 +173,7 @@ export class PhoneChangeService {
   }
 
   async refuse(by: AuthMember, id: string, reason: string): Promise<void> {
-    const userId = await this.database.run(this.decider(by), async (db) => {
+    const userId = await this.database.run(deciderActor(by, RIGHT), async (db) => {
       const done = await db.phoneChange.updateMany({ where: { id, status: 'WAITING' }, data: { status: 'REFUSED', reason, decidedBy: by.userId, decidedAt: new Date() } });
       if (done.count === 0) throw new AuthError('PHONE_CHANGE_GONE', HttpStatus.CONFLICT);
       const change = await db.phoneChange.findUniqueOrThrow({ where: { id }, select: { userId: true } });
@@ -184,18 +185,7 @@ export class PhoneChangeService {
 
   private async decided(userId: string): Promise<void> {
     this.live.tell(userId, 'account');
-    await this.tellDeciders();
-  }
-
-  /** The open lists of everybody who may decide. */
-  private async tellDeciders(): Promise<void> {
-    const people = await this.database.run(SYSTEM('who decides phone changes'), (db) =>
-      db.user.findMany({
-        where: { status: 'ACTIVE', OR: [{ role: 'SUPER_ADMIN' }, { role: 'STAFF', staffRole: { rights: { has: 'members.phone' } } }] },
-        select: { id: true },
-      }),
-    );
-    for (const person of people) this.live.tell(person.id, 'approvals');
+    await tellDeciders(this.database, this.live, RIGHT);
   }
 
   private async nextAt(db: Db, userId: string): Promise<Date | null> {
@@ -205,8 +195,6 @@ export class PhoneChangeService {
   }
 
   private readonly self = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role });
-  /** Staff have no rights of their own in the database (they never see members' rows); the route has checked this right. */
-  private readonly decider = (by: AuthMember): DbActor => (by.role === 'STAFF' ? SYSTEM('staff with members.phone') : this.self(by));
   private readonly hash = (phone: string) => keyedHash(this.config.hashSecret, 'phone', phone);
   private readonly open = (sealed: string) => decryptText(this.config.hashSecret, 'phone', sealed) ?? '';
 }

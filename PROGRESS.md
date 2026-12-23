@@ -5,7 +5,7 @@ Overall: 8.6% done (24/12/2026)
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
-| 2 | Super Admin (basic) | 8% | 30% | `[###-------]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; 2.3, 2.4, 2.5 bane 24/12/2026, owner ka test baaki |
+| 2 | Super Admin (basic) | 8% | 30% | `[###-------]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; 2.3 se 2.6 bane 24/12/2026, owner ka test baaki |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
@@ -61,12 +61,14 @@ Naya dev PDF (points 25-35) docs/ me aa gaya.
 
 2.5 (24/12/2026): Super Admin > Settings > Staff (log jodna, role dena, two-step login reset, access band / kholna; PDF ke 7 role + apna role, 22 permission, data scope), Phone number changes (member Manage account se maange, Super Admin ya permission wala staff haan / na kare, 90 din me ek baar, purana number "use ho chuka"). Tests pass (API dono database, web, E2E phone + desktop). Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.5-staff.pdf`; owner ka test baaki.
 
+2.6 (24/12/2026): Super Admin > Settings > Categories and cities (property type, vendor category, shehar aur uske vistar: jodna, naam badalna, hataana / wapas laana, 3 bhasha), RERA numbers (builder / developer Manage account se number bheje, Super Admin ya permission wala staff badge de / na kare / hataaye; ek RERA = ek demo ka laal nishaan). Tests pass (API 292 dono database, web, E2E phone + desktop). Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.6-lists-rera.pdf`; owner ka test baaki.
+
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 Sudhar (23/12/2026, owner haan): Super Admin / staff ka 30 minute idle logout pakka: khuli screen ki apni jaanch aur list refresh ab "use" nahi gini jaati; padhna / likhna gina jaata hai. Koi screen nahi badli. PR #111, Staging cac8a9c Live, 74 / 74 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf`
 
 ## Agla kya hai
-Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) poora, owner OK 23/12/2026. Phase 2.2b (translation apne aap ya khud) poora, owner OK 23/12/2026. Phase 2.3 (demo control) aur 2.4 (suraksha, change log, doosra Super Admin), 2.5 (staff, role, phone badalne ki approval) bane 24/12/2026, owner ka test baaki. Agla: Phase 2.6 (raat ki chhoot, DECISIONS.md).
+Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) poora, owner OK 23/12/2026. Phase 2.2b (translation apne aap ya khud) poora, owner OK 23/12/2026. Phase 2.3 (demo control) aur 2.4 (suraksha, change log, doosra Super Admin), 2.5 (staff, role, phone badalne ki approval), 2.6 (category / shehar, RERA badge) bane 24/12/2026, owner ka test baaki. Agla: Phase 2.7 ka search (raat ki chhoot, DECISIONS.md).
 
 Dashboard ka niyam (owner 22/12/2026): har panel ka dashboard us Part ka AAKHRI phase hai, sirf asli data; jo feature bana nahi uska card nahi; aage ka Part feature banaye to uska card tab jode. Dashboard ke bina Part poora nahi.
 Har list me page number + records per page (V5-35, CLAUDE.md section 3); har naya screen V5-34 ke niyam se.
@@ -78,8 +80,8 @@ Part 2 ke phase (line number neeche ki Part 2 list ke):
 - 2.2b (poora, owner OK 23/12/2026) Terms / Privacy sirf English (Hindi / Gujarati apne aap) ya teeno khud, chhota sudhar bina dobara pooche: line 27
 - 2.3 (bana 24/12/2026, owner ka test baaki; PR #114, staging b59c520, 80 / 80 pass) Demo control: line 10-14, 15 (ON / OFF switch)
 - 2.4 (bana 24/12/2026, owner ka test baaki; PR #115, staging 654e771, 88 / 88 pass) Security settings, audit log page, doosra Super Admin: line 21, 22
-- 2.5 (bana 24/12/2026, owner ka test baaki) Staff roles / permissions + phone badalne ki approval: line 19, 20
-- 2.6 Master data + RERA badge: line 18, 6
+- 2.5 (bana 24/12/2026, owner ka test baaki; PR #116, staging f20057c, S25PASS) Staff roles / permissions + phone badalne ki approval: line 19, 20
+- 2.6 (bana 24/12/2026, owner ka test baaki) Master data + RERA badge: line 18, 6
 - 2.7 (aakhri) Global search, phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Shuru karne se pehle owner dashboard ki photo dega; leads, income, plans, complaints, tickets ke card Part 10 me.
 - Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) Part 3 line 2 ke baad.
 
@@ -154,7 +156,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 3. Global search: naam, phone, listing, kuch bhi (P1 Dashboard)
 - [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members) (2.1: list + role filter bana, 22/12/2026 se V5-33 wala design, owner OK 23/12/2026; Customer ke prakaar Part 3 ke baad)
 - [x] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members) (2.1: bana, owner OK 23/12/2026)
-- [ ] 6. RERA badge: member RERA number daale, admin check karke de (P1 Members)
+- [ ] 6. RERA badge: member RERA number daale, admin check karke de (P1 Members) (2.6: bana 24/12/2026, owner ka test baaki)
 - [x] 7. Member ko active / suspend / block (P1 Members) (2.1: bana, owner OK 23/12/2026)
 - [ ] 8. Bulk actions: kai members ya listing ek saath approve / reject / block (P1 Members) (2.1: Approvals me "Approve selected" bana; 2.2: Members me kai ek saath Reject / Suspend / Block bana 23/12/2026, owner OK 23/12/2026; listing Part 3)
 - [ ] 9. Force logout, session reset, saare device logout; duplicate account merge; listing ka owner badalna (P1 Members, V5-23) (2.2: logout, sab device logout, duplicate merge bana 23/12/2026, owner OK 23/12/2026; listing ka owner Part 3)
@@ -166,7 +168,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 15. Demo OFF ho to naya member Pending + approval queue (P1 Demo) (2.1: approval queue bani; ON / OFF switch 2.3 me) (2.3: ON / OFF switch bana 24/12/2026, owner ka test baaki)
 - [x] 16. Shak wala account (ek demo niyam): approval list me laal nishaan + kaaran, faisla Super Admin ka (V5-21) (2.1: bana, owner OK 23/12/2026)
 - [ ] 17. Listing approval queue (manjoor / namanjoor); naye member ki listing approval ke baad live (P1 Listing)
-- [ ] 18. Master data: category, shehar, vistar, vendor category add / hataana bina code badle (Junagadh pehla shehar) (P1 Master data, V3-1)
+- [ ] 18. Master data: category, shehar, vistar, vendor category add / hataana bina code badle (Junagadh pehla shehar) (P1 Master data, V3-1) (2.6: bana 24/12/2026, owner ka test baaki; form aur search in list ko Part 3 se lenge)
 - [ ] 19. Staff roles (Admin/Manager, Verification Officer, Support Agent, Content/Marketing, Finance, Analyst) + staff users ki list aur management (P1 RBAC) (2.5: bana 24/12/2026, owner ka test baaki; saath me phone badalne ki approval)
 - [ ] 20. Naye role khud banana, har role ko permission, data scope apna / company / sab (P1 RBAC) (2.5: bana 24/12/2026, owner ka test baaki; scope aur baaki permission ka asar staff panel ke saath, Part 9)
 - [ ] 21. Security settings: 2FA role-wise ON/OFF switch, role-wise device limit (V5-23) (2.4: bana 24/12/2026, owner ka test baaki)

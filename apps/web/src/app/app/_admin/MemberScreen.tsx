@@ -16,6 +16,7 @@ import { initials } from '../../../lib/panel-nav';
 import settings from '../Settings.module.css';
 import state from '../StateScreen.module.css';
 import { ActionDialog, type MemberAction } from './ActionDialog';
+import { ReraNumber } from '../ReraNumber';
 import styles from './Admin.module.css';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { flagTexts, holdActions, type MemberDetail, stateLabel, STATE_TONE } from './member-types';
@@ -102,6 +103,8 @@ export function MemberScreen({ id }: { id: string }) {
             <dl className={styles.facts}>
               {line(t.email, <>{member.email} {check(member.emailVerified)}</>)}
               {line(t.phone, member.phone ? <>{member.phone} {check(member.phoneVerified)}</> : t.none)}
+              {member.rera.verified ? line(messages.rera.short, <><ReraNumber value={member.rera.verified} /> <Badge tone="verified">{t.verified}</Badge></>) : null}
+              {member.rera.waiting ? line(messages.rera.short, <><ReraNumber value={member.rera.waiting} /> <Badge tone="warn">{messages.rera.checking}</Badge></>) : null}
             </dl>
             {member.phone ? (
               <div className={styles.contactRow}>

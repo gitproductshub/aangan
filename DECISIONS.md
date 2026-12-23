@@ -1170,6 +1170,13 @@ Scheduled tasks made (24/12/2026, 01:15 IST): hourly `trig_01QYujQxkwXcFrqafHVsA
 8. A member whose request is approved gets the number without an SMS code (no SMS provider yet), so the person who approves should call
    the new number first. Advice: keep until SMS is there.
 
+**Phase 2.6 Categories and cities, RERA badge**
+9. The areas (vistar) of Junagadh are empty: nothing made up. Advice: he sends the list in one message, or adds them himself.
+10. RERA badge only for Builder and Developer (that is what the PDF names). Brokers can have a RERA number too. Advice: decide with the
+   Broker panel (Part 5).
+11. The same RERA number on a second account with a demo: only a red mark, the demo goes on, he decides. Advice: keep.
+12. The city in registration stays free text as today; the list is used by the forms from Part 3 on. Advice: keep until the areas are in.
+
 ### Phase 2.3 Demo: technical choices (24/12/2026)
 
 - Rules live in `system_settings` under the key that existed; an old stored value still reads. Defaults = today's behaviour.
@@ -1213,6 +1220,19 @@ Scheduled tasks made (24/12/2026, 01:15 IST): hourly `trig_01QYujQxkwXcFrqafHVsA
   member is told nothing (no enumeration); the person who decides sees it and can only refuse. Full numbers only while it waits.
   The "paid" mark is the account state for now; the real one comes with payments (Part 11). A code to the new number comes with SMS.
 - The number of open requests stands in Settings next to the row; a notification comes in Part 10.
+
+### Phase 2.6 Categories and cities, RERA badge: technical choices (24/12/2026)
+
+- One table `list_entries` for all lists (kind + parent), so a new list later is only a new kind. English is needed, Hindi / Gujarati
+  may be empty (then English is shown). "Hataana" = hidden, never deleted: listings that use a name keep it.
+- Start list: property types = the locked website plus the PDF; vendor types = P6; city = Junagadh. The search groups of the locked
+  website (for example "Buy > Flat") are not touched.
+- Changing a list needs no two-step code (no money, no access, can be turned back); it is in "Who changed what".
+- RERA: only the form of the number is checked by the app; the state's site has no free official API, so a person checks it there.
+  The old badge stays until a new number is approved. A number carries one badge at a time (lock on the number + check).
+- One RERA = one demo (V5-21) = review flag `RERA_USED_DEMO`, like phone and device; nothing is blocked by itself.
+- The member is not told when another account has the number (no enumeration); the person who decides sees a red line.
+- Phone number changes and RERA numbers share one screen component (`RequestsScreen`) and one "who decides" helper (`deciders.ts`).
 
 ## Suggestions (not approved, do not build)
 

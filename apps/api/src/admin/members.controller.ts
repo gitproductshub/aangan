@@ -153,6 +153,7 @@ class ApprovedTogetherResponse implements ApprovedTogether {
 class MemberDetailResponse extends MemberResponse implements MemberDetail {
   email!: string;
   phone!: string | null;
+  rera!: { verified: string | null; waiting: string | null };
   demoTotalDays!: number | null;
   demoEndsAt!: string | null;
   demoDays!: number | null;

@@ -44,8 +44,13 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'member.activate': 'demo',
   'member.phone_change': 'members',
   'member.phone_refuse': 'members',
+  'member.rera_give': 'members',
+  'member.rera_refuse': 'members',
+  'member.rera_remove': 'members',
   'account.phone_ask': 'accounts',
   'account.phone_ask_back': 'accounts',
+  'account.rera_ask': 'accounts',
+  'account.rera_ask_back': 'accounts',
   'demo.apply_all': 'demo',
   'demo.invite_new': 'demo',
   'demo.invite_end': 'demo',
@@ -57,6 +62,10 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'security.two_factor_roles.change': 'settings',
   'security.device_limits.change': 'settings',
   'policy.publish': 'settings',
+  'list.add': 'settings',
+  'list.change': 'settings',
+  'list.remove': 'settings',
+  'list.back': 'settings',
   'system.super_admin_created': 'team',
   'team.super_admin_add': 'team',
   'team.access_close': 'team',
@@ -73,7 +82,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -126,6 +135,19 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       break;
     case 'demo.apply_all':
       add('members', null, d.changed);
+      break;
+    case 'account.rera_ask':
+    case 'member.rera_give':
+    case 'member.rera_refuse':
+    case 'member.rera_remove':
+      add('rera', null, d.to);
+      break;
+    case 'list.add':
+    case 'list.change':
+    case 'list.remove':
+    case 'list.back':
+      // The name always, also when only its Hindi / Gujarati changed.
+      facts.push({ what: 'entry', role: null, from: d.from === d.to ? null : text(d.from), to: text(d.to) });
       break;
     case 'team.staff_add':
     case 'team.staff_role':

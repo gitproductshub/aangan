@@ -40,7 +40,7 @@ export interface MemberView {
   emailVerified: boolean;
   /** Phone OTP comes later (Master Control); until then always false. */
   phoneVerified: boolean;
-  /** Why this account needs a look (V5-21, V5-23): PHONE_USED_DEMO, EMAIL_USED_DEMO, DEVICE_USED_DEMO, LOCKED_BY_MEMBER. */
+  /** Why this account needs a look (V5-21, V5-23): PHONE_USED_DEMO, EMAIL_USED_DEMO, DEVICE_USED_DEMO, RERA_USED_DEMO, LOCKED_BY_MEMBER. */
   flags: string[];
   /** Refused in the approval queue (still PENDING, can be approved later). */
   rejected: boolean;
@@ -74,6 +74,8 @@ export interface OldEmail {
 export interface MemberDetail extends ApprovalView {
   email: string;
   phone: string | null;
+  /** RERA badge (builder, developer): the number that has it, and the one that waits for a check. */
+  rera: { verified: string | null; waiting: string | null };
   demoTotalDays: number | null;
   demoEndsAt: string | null;
   twoFactorOn: boolean;
@@ -141,6 +143,9 @@ const HISTORY_ACTIONS: AuditAction[] = [
   'member.activate',
   'member.phone_change',
   'member.phone_refuse',
+  'member.rera_give',
+  'member.rera_refuse',
+  'member.rera_remove',
 ];
 
 export const ROW = {
@@ -177,6 +182,9 @@ type MemberErrorCode =
   | 'TEAM_NOT_YOURSELF'
   /** Another staff role has this name. */
   | 'STAFF_ROLE_NAME_USED'
+  /** Lists: this name is in the list already (also when it is hidden); or the entry / its city is not there. */
+  | 'LIST_NAME_USED'
+  | 'LIST_ENTRY_GONE'
   | 'MEMBER_STATE_CHANGED'
   | 'ROLE_HAS_NO_DEMO'
   /** The same account twice, or two different roles. */
@@ -377,12 +385,14 @@ export class MembersService {
         take: HISTORY,
         select: { action: true, createdAt: true, details: true },
       });
+      const rera = await db.reraNumber.findMany({ where: { userId: id, status: { in: ['VERIFIED', 'WAITING'] } }, select: { number: true, status: true } });
       const oldEmails = await oldEmailsOf(db, this.config.hashSecret, id);
       const state = accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt, now);
       return {
         ...view(user, now),
         email: user.email,
         phone: user.phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', user.phoneEncrypted) : null,
+        rera: { verified: rera.find((r) => r.status === 'VERIFIED')?.number ?? null, waiting: rera.find((r) => r.status === 'WAITING')?.number ?? null },
         demoTotalDays: state.demo?.totalDays ?? null,
         demoEndsAt: user.demoEndsAt?.toISOString() ?? null,
         demoDays: DemoSettingService.daysFor(setting, user.role, user.demoDaysOwn),
