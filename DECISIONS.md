@@ -1047,6 +1047,25 @@ Technical choices (Claude):
   (`policy-publish.spec.ts`, own Playwright projects). Staging tests never publish.
 - Older bug fixed: the tick boxes of "Our terms have changed" were as wide as their tap area.
 
+## Phase 2.2b: Terms / Privacy in English only, small fix without asking again (owner yes, 23/12/2026)
+
+Owner: (1) he writes only English; no Hindi / Gujarati fields; both are made automatically. (2) Preview shows all three languages, only
+to read. (3) On publish he chooses "All members agree again" (chosen already) or "Small fix, do not ask again".
+
+- Translator: Google Cloud Translation Basic (v2) behind an adapter (`apps/api/src/translation`), like captcha and email. Free up to
+  500,000 letters a month; our own counter (`translation_usage`, only a number per month, never a text) stops at 450,000, so it cannot
+  cost money. Counted before sending, in Google's billing time zone.
+- Only new English lines are translated. Every line that already has its Hindi and Gujarati (draft or live text) keeps them word for word, so
+  the locked human translation stays, and deleting a line or a section needs no translator.
+- Our name is never translated by the machine (आंगन / આંગણ is put in by us), nor email addresses and links.
+- Translator down / no key / free amount used up: the English is saved, the section shows "Not translated yet", publishing waits,
+  button "Translate again". The outside call runs outside any database transaction (timeout 6 s, one more try).
+- `GOOGLE_TRANSLATE_KEY` is optional: missing or refused never stops a deploy or a restart (only this one screen needs it); the
+  hourly provider check shows it in /health/ready (`translation`: ok / fail / off) and logs the Super Admin alert.
+- `policy_versions.ask_again` (default true). A consent is enough when it is for the last version with ask_again = true or any later
+  one. So a member who agreed before a small fix is not asked; one who never agreed to the last big change still is. The choice is in
+  the audit log. Every open of the question starts with "All members agree again" (the legally safe one).
+
 ## Closed account: open again for 30 days (owner yes, 23/12/2026; built in Part 10, line 16)
 
 - An account closed as a duplicate can be opened again for 30 days, only by Super Admin. This changes "closed for ever" of Phase
@@ -1056,9 +1075,6 @@ Technical choices (Claude):
   itself: it waits for approval with a red flag, and Super Admin decides.
 
 ## Suggestions (not approved, do not build)
-
-- (23/12/2026) Terms / Privacy: when publishing only a spelling fix, a choice "members need not agree again". Now every publish
-  asks all members again. Waiting for the owner.
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code
   ("Not you? Lock"). Not in the PDF; waiting for the owner.

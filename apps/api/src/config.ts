@@ -65,7 +65,20 @@ export interface AppConfig {
    * but it lives only in the hosting Environment Variables. null = not set: no reports (startup warning outside dev).
    */
   sentryDsn: string | null;
+  /**
+   * Google Cloud Translation (owner, 23 Dec 2026): Super Admin writes the Terms / Privacy in English, Hindi and Gujarati
+   * come by themselves. null = no key yet: the English is saved, publishing a changed text waits.
+   */
+  translation: TranslationConfig | null;
 }
+
+export interface TranslationConfig {
+  apiKey: string;
+  /** Google's address; a local test stand-in may replace it only in development (tests). */
+  url: string;
+}
+
+const GOOGLE_TRANSLATE_URL = 'https://translation.googleapis.com/language/translate/v2';
 
 export interface GoogleConfig {
   clientId: string;
@@ -218,7 +231,15 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     versionPolicy: loadVersionPolicy(env),
     superAdminEmail: loadSuperAdminEmail(env),
     sentryDsn: loadSentryDsn(env),
+    translation: loadTranslation(env, environment),
   };
+}
+
+/** GOOGLE_TRANSLATE_KEY is optional; the address can be another one only on a developer machine / in tests. */
+function loadTranslation(env: NodeJS.ProcessEnv, environment: AppEnvironment): TranslationConfig | null {
+  const apiKey = env.GOOGLE_TRANSLATE_KEY?.trim();
+  if (!apiKey) return null;
+  return { apiKey, url: (environment === 'development' && env.GOOGLE_TRANSLATE_URL) || GOOGLE_TRANSLATE_URL };
 }
 
 /** A Sentry DSN looks like https://<public key>@<host>/<project number>. Anything else stops the start. */

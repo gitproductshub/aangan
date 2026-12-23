@@ -37,9 +37,11 @@ function watch(page: Page, origin: string): Watch {
 test('API and website are Live with the same version, health ok', async ({ request, baseURL }) => {
   const ready = await request.get(`${baseURL}/api/v1/health/ready`);
   expect(ready.status()).toBe(200);
-  const body = (await ready.json()) as { status: string; database: string; version: string; captcha: string; email: string };
+  const body = (await ready.json()) as { status: string; database: string; version: string; captcha: string; email: string; translation: string };
   // Hourly provider check (owner rule 16 Dec): the live Turnstile and Brevo keys work.
   expect(body).toMatchObject({ status: 'ok', database: 'ok', captcha: 'ok', email: 'ok' });
+  // Google Translation: off until the owner has set the key; a key that is refused is a problem.
+  expect(['ok', 'off']).toContain(body.translation);
   if (process.env.EXPECT_VERSION) expect(process.env.EXPECT_VERSION.startsWith(body.version)).toBe(true);
   expect((await request.get(`${baseURL}/favicon.ico`)).status()).toBe(200);
 });
@@ -222,7 +224,7 @@ test('Terms / Privacy: live text in 3 languages; the editor needs a login', asyn
   for (const path of ['policy', 'policy/versions', 'policy/versions/00000000-0000-4000-8000-000000000000']) {
     expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
   }
-  for (const path of ['policy/draft', 'policy/draft/discard', 'policy/publish']) {
+  for (const path of ['policy/draft', 'policy/draft/translate', 'policy/draft/discard', 'policy/publish']) {
     expect((await request.post(`${baseURL}/api/v1/admin/${path}`, { data: {} })).status(), path).toBe(401);
   }
 });
@@ -244,10 +246,15 @@ test('Super Admin: Terms / Privacy screens open: section, preview, old version; 
   await page.getByRole('link', { name: 'Edit Terms & Privacy' }).click();
   await expect(page.getByRole('heading', { name: 'Version 2 is live' })).toBeVisible();
   await page.getByRole('button', { name: /Payments/ }).click();
-  await expect(page.getByRole('dialog', { name: 'Section 2' }).getByRole('button', { name: 'Save' })).toBeDisabled();
+  const section = page.getByRole('dialog', { name: 'Section 2' });
+  await expect(section.getByRole('button', { name: 'Save' })).toBeDisabled();
+  // Phase 2.2b: only English is written.
+  await expect(section.getByRole('textbox')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Preview and publish' }).click();
-  await expect(page.getByRole('button', { name: 'Publish version 3' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Publish version 3' }).click();
+  await expect(page.getByRole('radio', { name: /All members agree again/ })).toBeChecked();
+  await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Terms & Privacy' }).click();
   await page.getByRole('link', { name: /^Version 2 ·/ }).click();
   await expect(page.getByRole('heading', { name: '2. Money' })).toBeVisible();

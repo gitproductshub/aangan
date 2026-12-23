@@ -63,7 +63,8 @@ describe('Super Admin members and approvals (e2e)', () => {
       ['get', 'policy'],
       ['post', 'policy/draft', { rev: 0, doc: 'terms', change: 'remove', index: 0 }],
       ['post', 'policy/draft/discard', {}],
-      ['post', 'policy/publish', { rev: 1 }],
+      ['post', 'policy/draft/translate', { rev: 1 }],
+      ['post', 'policy/publish', { rev: 1, askAgain: true }],
       ['get', 'policy/versions'],
       ['get', `policy/versions/${randomUUID()}`],
     ];

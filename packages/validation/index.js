@@ -167,10 +167,12 @@ export function policySideReady(side) {
   return side.heading !== '' && side.points.length > 0;
 }
 
-/** A section that may be kept in the draft: right shape and size, and something written in at least one language. */
-export function isPolicySection(section) {
-  if (typeof section !== 'object' || section === null || Object.keys(section).length !== POLICY_LOCALES.length) return false;
-  return POLICY_LOCALES.every((l) => isPolicySide(section[l])) && POLICY_LOCALES.some((l) => section[l].heading !== '');
+/**
+ * What Super Admin writes of a section: only the English (owner, 23 Dec 2026); Hindi and Gujarati come by translation.
+ * May be kept in the draft: right shape and size, and at least a heading.
+ */
+export function isPolicyEnglish(side) {
+  return isPolicySide(side) && side.heading !== '';
 }
 
 /** Both texts can be published: at least one section each, and every section complete in all three languages. */

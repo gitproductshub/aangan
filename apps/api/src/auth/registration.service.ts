@@ -82,7 +82,7 @@ export class RegistrationService {
   }
 
   async register(input: RegisterInput): Promise<LoginResult | TwoFactorPending> {
-    if (!(await this.policy.isLive(input.policyVersion))) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
+    if (!(await this.policy.isEnough(input.policyVersion))) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
     // Temporary / disposable domains never get an account (V5-21); same neutral answer as Send code.
     if (isDisposableEmail(input.email)) throw new OtpError('EMAIL_DISPOSABLE', HttpStatus.BAD_REQUEST);
 

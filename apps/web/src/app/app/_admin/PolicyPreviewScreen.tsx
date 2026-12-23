@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { POLICY_DOCS } from '@aangan/validation';
+import { POLICY_DOCS, policyReady } from '@aangan/validation';
 import { Button } from '../../../components/Button';
 import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
@@ -15,10 +15,12 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import settings from '../Settings.module.css';
 import admin from './Admin.module.css';
+import { AskAgain } from './AskAgain';
 import styles from './Policy.module.css';
-import { docTitle, isChanged, missingIn, type PolicyVersion, sectionBlanks } from './policy-types';
+import { docTitle, hasUntranslated, isChanged, type PolicyVersion, sectionBlanks, withoutEnglish } from './policy-types';
 import { PolicyReader } from './PolicyReader';
 import { ReasonDialog } from './ReasonDialog';
+import { TranslateAgain } from './TranslateAgain';
 import { usePolicyEditor } from './usePolicyEditor';
 
 /** The draft as members will read it, changed sections marked, and the only place with the Publish button. */
@@ -27,8 +29,9 @@ export function PolicyPreviewScreen() {
   const t = messages.policyEdit;
   const router = useRouter();
   const toast = useToast();
-  const { view, failed, load, changed } = usePolicyEditor();
+  const { view, failed, load, changed, setDraft } = usePolicyEditor();
   const [asking, setAsking] = useState(false);
+  const [askAgain, setAskAgain] = useState(true);
   const [today] = useState(() => {
     const d = new Date();
     return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
@@ -48,7 +51,7 @@ export function PolicyPreviewScreen() {
 
   const { live, draft } = view;
   const next = live.number + 1;
-  const missing = missingIn(draft.texts);
+  const missing = withoutEnglish(draft.texts);
   const blanks = POLICY_DOCS.some((d) => draft.texts[d].some((s) => sectionBlanks(s).length > 0));
   return page(
     <>
@@ -62,16 +65,25 @@ export function PolicyPreviewScreen() {
               <ul className={styles.missing}>
                 {missing.map((x) => (
                   <li key={`${x.doc}${x.index}`}>
-                    {`${docTitle(messages, x.doc)} · ${fill(t.section, { n: x.index + 1 })}: ${x.languages.map((l) => fill(t.empty, { l })).join(', ')}`}
+                    {`${docTitle(messages, x.doc)} · ${fill(t.section, { n: x.index + 1 })}: ${t.empty}`}
                   </li>
                 ))}
               </ul>
             </>
-          ) : blanks ? (
+          ) : blanks && policyReady(draft.texts) ? (
             <p className={admin.flag}>{t.fillBlanks}</p>
           ) : null}
+          {hasUntranslated(draft.texts) ? <TranslateAgain rev={draft.rev} onDone={setDraft} /> : null}
           <div className={styles.buttons}>
-            <Button fullWidth disabled={missing.length > 0} onClick={() => setAsking(true)}>
+            <Button
+              fullWidth
+              disabled={!policyReady(draft.texts)}
+              onClick={() => {
+                // Always starts with the safe answer.
+                setAskAgain(true);
+                setAsking(true);
+              }}
+            >
               {fill(t.publish, { n: next })}
             </Button>
           </div>
@@ -84,7 +96,7 @@ export function PolicyPreviewScreen() {
           sub={fill(t.publishSub, { o: live.number })}
           button={t.publishDo}
           noReason
-          send={() => api('/admin/policy/publish', { method: 'POST', body: { rev: draft.rev } })}
+          send={() => api('/admin/policy/publish', { method: 'POST', body: { rev: draft.rev, askAgain } })}
           onClose={() => {
             setAsking(false);
             void load();
@@ -93,7 +105,9 @@ export function PolicyPreviewScreen() {
             toast(fill(t.published, { n: now.number }));
             router.replace('/app/settings/policy');
           }}
-        />
+        >
+          <AskAgain value={askAgain} onChange={setAskAgain} />
+        </ReasonDialog>
       ) : null}
     </>,
   );

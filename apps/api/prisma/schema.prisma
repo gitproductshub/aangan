@@ -356,6 +356,8 @@ model PolicyVersion {
   version     String   @unique
   /// PolicyTexts of @aangan/validation.
   texts       Json
+  /// false = a small fix (spelling): members who agreed to the version before are not asked again (owner, 23 Dec 2026).
+  askAgain    Boolean  @default(true) @map("ask_again")
   publishedAt DateTime @default(now()) @map("published_at") @db.Timestamptz(3)
   /// No foreign key on purpose: the record stays even if the account is removed.
   publishedBy String?  @map("published_by") @db.Uuid
@@ -373,4 +375,13 @@ model PolicyDraft {
   savedBy String?  @map("saved_by") @db.Uuid
 
   @@map("policy_drafts")
+}
+
+/// Letters sent to the translation service per month, so the free amount is never passed (CLAUDE.md section 14).
+model TranslationUsage {
+  /// "2026-12", in the time zone of Google's bill.
+  month      String @id
+  characters Int
+
+  @@map("translation_usage")
 }

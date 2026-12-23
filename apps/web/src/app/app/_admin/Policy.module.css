@@ -127,24 +127,11 @@
   color: var(--muted);
 }
 
-/* ---------- One section, three languages ---------- */
-.sides {
+/* ---------- One section, in English ---------- */
+.fields {
   display: flex;
-  gap: var(--space-16);
-}
-.side {
-  flex: 1 1 0;
-  min-width: 0;
-  display: none;
   flex-direction: column;
   gap: var(--space-14);
-}
-.side[data-shown='true'] {
-  display: flex;
-}
-/* The three languages have letters of different height: their fields still stand in one line. */
-.side label {
-  line-height: 20px;
 }
 .foot {
   display: flex;
@@ -163,15 +150,55 @@
   color: var(--errorInk);
 }
 
+/* ---------- Publish: who agrees again ---------- */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+}
+.choice[aria-checked='true'] {
+  border-color: var(--brand);
+  background: var(--soft);
+}
+.dot {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--sideLine);
+}
+.choice[aria-checked='true'] .dot {
+  border: 6px solid var(--brand);
+}
+.choiceTitle,
+.choiceSub {
+  display: block;
+  line-height: 1.4;
+}
+.choiceTitle {
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.choiceSub {
+  margin-top: 2px;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+
 @media (min-width: 900px) {
-  .phoneOnly {
-    display: none;
-  }
-  .side {
-    display: flex;
-  }
-  .side textarea {
-    min-height: 200px;
+  .fields textarea {
+    min-height: 240px;
   }
   /* The choice stands on the page colour here (in a card everywhere else): a border shows where it ends. */
   .main > [role='group'] {

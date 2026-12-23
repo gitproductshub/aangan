@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 
-/** Port of the local Google stand-in; the API in playwright.config.ts points GOOGLE_AUTH_URL / GOOGLE_TOKEN_URL here. */
+/** Port of the local Google stand-in; the API in playwright.config.ts points GOOGLE_AUTH_URL / GOOGLE_TOKEN_URL / GOOGLE_TRANSLATE_URL here. */
 export const E2E_GOOGLE_PORT = 2527;
 export const E2E_GOOGLE_CLIENT = 'e2e-client.apps.googleusercontent.com';
 const SECRET = 'e2e-only-secret';
@@ -74,6 +74,17 @@ export function startFakeGoogle(): Promise<Server> {
           email_verified: true,
         };
         return res.end(JSON.stringify({ id_token: `e30.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.sig` }));
+      }
+      // Google Cloud Translation: "hi: " / "gu: " before every text; a text with "translator down" fails.
+      if (url.pathname.startsWith('/translate')) {
+        res.setHeader('Content-Type', 'application/json');
+        if (req.method === 'GET') return res.end(JSON.stringify({ data: { languages: [] } }));
+        const { q, target } = JSON.parse(raw) as { q: string[]; target: string };
+        if (q.some((t) => t.includes('translator down'))) {
+          res.statusCode = 400;
+          return res.end('{}');
+        }
+        return res.end(JSON.stringify({ data: { translations: q.map((t) => ({ translatedText: `${target}: ${t}` })) } }));
       }
       res.statusCode = 404;
       res.end();

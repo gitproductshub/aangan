@@ -5,9 +5,11 @@ import type { INestApplication } from '@nestjs/common';
 import pg from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { LIMITS, POLICY_LOCALES, type PolicySection, type PolicyTexts } from '@aangan/validation';
+import { LIMITS, POLICY_LOCALES, type PolicySide, type PolicyTexts } from '@aangan/validation';
 import { createApp } from '../src/bootstrap.js';
 import { publishedOn } from '../src/policy/policy.service.js';
+import { FREE_LETTERS } from '../src/translation/translation.service.js';
+import { FakeTranslator } from './fake-translator.js';
 import { livePolicyVersion, memberWithSessions } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
@@ -22,21 +24,35 @@ describe('Terms / Privacy editor (e2e)', () => {
   const post = (url: string, body: object = {}, cookie = admin.cookies[0] ?? '') => http().post(`/api/v1/${url}`).set('Cookie', cookie).send(body);
   const change = (body: object) => post('admin/policy/draft', { doc: 'terms', change: 'save', index: 0, ...body });
   const side = (heading: string, ...points: string[]) => ({ heading, points });
-  const section = (word: string): PolicySection => ({ en: side(`${word} en`, 'One', 'Two'), hi: side(`${word} hi`, 'एक'), gu: side(`${word} gu`, 'એક') });
+  /** What Super Admin writes, and what the draft then holds (the test translator puts "hi:" / "gu:" in front). */
+  const english = (word: string): PolicySide => side(word, `${word} one`, `${word} two`);
+  const translated = (en: PolicySide) => {
+    const to = (l: string) => side(`${l}:${en.heading}`, ...en.points.map((p) => `${l}:${p}`));
+    return { en, hi: to('hi'), gu: to('gu') };
+  };
+  const waiting = (en: PolicySide) => ({ en, hi: side(''), gu: side('') });
+  const publish = (rev: number, askAgain = true, cookie?: string) => post('admin/policy/publish', { rev, askAgain }, cookie);
+  const translator = new FakeTranslator();
   const view = async () => (await get('admin/policy').expect(200)).body as { live: { number: number; publishedOn: string; texts: PolicyTexts }; draft: { rev: number; texts: PolicyTexts } | null };
 
   beforeAll(async () => {
-    config = testConfig();
+    config = testConfig({ GOOGLE_TRANSLATE_KEY: 'test-key', GOOGLE_TRANSLATE_URL: await translator.start() });
     app = await createApp(config);
     await app.init();
     db = new pg.Client({ connectionString: process.env.DATABASE_URL });
     await db.connect();
     admin = await memberWithSessions(db, config.hashSecret, { role: 'SUPER_ADMIN', name: 'Policy Admin' });
   });
-  beforeEach(() => db.query('DELETE FROM policy_drafts'));
+  beforeEach(async () => {
+    translator.status = 200;
+    translator.asked.length = 0;
+    await db.query('DELETE FROM policy_drafts');
+    await db.query('DELETE FROM translation_usage');
+  });
   afterAll(async () => {
     await db.end();
     await app.close();
+    await translator.stop();
   });
 
   it('version 2 is the locked text, word for word, in all three languages (city filled in)', async () => {
@@ -68,14 +84,14 @@ describe('Terms / Privacy editor (e2e)', () => {
 
   it('draft: save, add, move, remove; the live text does not change; discard throws it away', async () => {
     const before = (await view()).live.texts;
-    const one = (await change({ rev: 0, index: 1, section: section('Saved') }).expect(200)).body;
-    expect(one.texts.terms[1]).toEqual(section('Saved'));
-    const two = (await change({ rev: one.rev, change: 'add', section: section('New') }).expect(200)).body;
+    const one = (await change({ rev: 0, index: 1, english: english('Saved') }).expect(200)).body;
+    expect(one.texts.terms[1]).toEqual(translated(english('Saved')));
+    const two = (await change({ rev: one.rev, change: 'add', english: english('New') }).expect(200)).body;
     expect(two.rev).toBe(one.rev + 1);
     expect(two.texts.terms).toHaveLength(before.terms.length + 1);
     const last = before.terms.length;
     const three = (await change({ rev: two.rev, change: 'up', index: last }).expect(200)).body;
-    expect(three.texts.terms[last - 1]).toEqual(section('New'));
+    expect(three.texts.terms[last - 1]).toEqual(translated(english('New')));
     expect(three.texts.terms[last]).toEqual(before.terms[last - 1]);
     const four = (await change({ rev: three.rev, change: 'down', index: last - 1 }).expect(200)).body;
     expect(four.texts).toEqual(two.texts);
@@ -91,54 +107,116 @@ describe('Terms / Privacy editor (e2e)', () => {
   });
 
   it('two open screens: the older one is refused; no place to move to is refused', async () => {
-    const first = (await change({ rev: 0, section: section('A') }).expect(200)).body;
-    expect((await change({ rev: 0, section: section('B') }).expect(409)).body.code).toBe('POLICY_DRAFT_CHANGED');
-    const both = await Promise.all(['C', 'D'].map((w) => change({ rev: first.rev, section: section(w) })));
+    const first = (await change({ rev: 0, english: english('A') }).expect(200)).body;
+    expect((await change({ rev: 0, english: english('B') }).expect(409)).body.code).toBe('POLICY_DRAFT_CHANGED');
+    const both = await Promise.all(['C', 'D'].map((w) => change({ rev: first.rev, english: english(w) })));
     expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
     const { rev } = (await view()).draft ?? { rev: 0 };
     await change({ rev, change: 'up', index: 0 }).expect(409);
-    await change({ rev, change: 'save', index: LIMITS.policySections, section: section('E') }).expect(409);
+    await change({ rev, change: 'save', index: LIMITS.policySections, english: english('E') }).expect(409);
     await db.query('DELETE FROM policy_drafts');
-    const [x, y] = await Promise.all(['X', 'Y'].map((w) => change({ rev: 0, section: section(w) })));
+    const [x, y] = await Promise.all(['X', 'Y'].map((w) => change({ rev: 0, english: english(w) })));
     expect([x?.status, y?.status].sort()).toEqual([200, 409]);
   });
 
-  it('wrong input is refused: no section, too long, unknown fields, untidy text, nothing written', async () => {
-    const good = section('Ok');
+  it('wrong input is refused: no English, too long, unknown fields, untidy text, nothing written', async () => {
+    const good = english('Ok');
     const bad: unknown[] = [
       undefined,
       'x',
-      { en: good.en, hi: good.hi },
-      { ...good, fr: good.en },
-      { ...good, en: { ...good.en, html: '<b>' } },
-      { ...good, en: side('a'.repeat(LIMITS.policyHeading + 1), 'x') },
-      { ...good, en: side('a', 'x'.repeat(LIMITS.policyPoint + 1)) },
-      { ...good, en: side('a', ...Array.from({ length: LIMITS.policyPoints + 1 }, () => 'x')) },
-      { ...good, en: side('a', ...Array.from({ length: 5 }, () => 'x'.repeat(1400))) },
-      { ...good, en: side(' a', 'x') },
-      { ...good, en: side('a', '') },
-      { ...good, en: { heading: 'a', points: 'x' } },
-      { en: side(''), hi: side(''), gu: side('') },
+      { heading: 'a' },
+      { en: good },
+      { ...good, html: '<b>' },
+      side('a'.repeat(LIMITS.policyHeading + 1), 'x'),
+      side('a', 'x'.repeat(LIMITS.policyPoint + 1)),
+      side('a', ...Array.from({ length: LIMITS.policyPoints + 1 }, () => 'x')),
+      side('a', ...Array.from({ length: 5 }, () => 'x'.repeat(1400))),
+      side(' a', 'x'),
+      side('a', ''),
+      { heading: 'a', points: 'x' },
+      side('', 'x'),
     ];
-    for (const s of bad) await change({ rev: 0, section: s }).expect(400);
-    await change({ rev: 0, doc: 'other', section: good }).expect(400);
-    await change({ rev: 0, change: 'replace', section: good }).expect(400);
-    await change({ rev: 0, index: -1, section: good }).expect(400);
+    for (const e of bad) await change({ rev: 0, english: e }).expect(400);
+    await change({ rev: 0, english: good, section: translated(good) }).expect(400);
+    await change({ rev: 0, doc: 'other', english: good }).expect(400);
+    await change({ rev: 0, change: 'replace', english: good }).expect(400);
+    await change({ rev: 0, index: -1, english: good }).expect(400);
+    await post('admin/policy/draft/translate', { rev: 0 }).expect(400);
     expect((await view()).draft).toBeNull();
+    expect(translator.asked).toEqual([]);
+  });
+
+  it('only new English lines are translated; every other line keeps its Hindi and Gujarati, word for word', async () => {
+    const { live } = await view();
+    const old = live.texts.privacy[0]!;
+    // A point taken out and a new one added: the others keep the words members already agreed to.
+    const [first = '', ...rest] = old.en.points;
+    const en = side(old.en.heading, ...rest, 'Write to Aangan & Co');
+    const draft = (await change({ rev: 0, doc: 'privacy', english: en }).expect(200)).body;
+    const name = { hi: 'आंगन', gu: 'આંગણ' };
+    for (const l of ['hi', 'gu'] as const) {
+      expect(draft.texts.privacy[0][l]).toEqual(side(old[l].heading, ...old[l].points.slice(1), `${l}:Write to ${name[l]} & Co`));
+    }
+    expect(translator.asked.map((a) => a.target).sort()).toEqual(['gu', 'hi']);
+    for (const a of translator.asked) expect(a.q).toEqual(['Write to <span translate="no">Aangan</span> &amp; Co']);
+    expect([...translator.keys]).toEqual(['test-key']);
+
+    // Written back as it was: nothing to ask, and the live words are there again.
+    translator.asked.length = 0;
+    const back = (await change({ rev: draft.rev, doc: 'privacy', english: side(old.en.heading, first, ...rest) }).expect(200)).body;
+    expect(back.texts).toEqual(live.texts);
+    expect(translator.asked).toEqual([]);
+  });
+
+  it('translator down: the English is saved, publishing waits, "Try again" brings the rest', async () => {
+    translator.status = 400;
+    const en = english('Later');
+    const draft = (await change({ rev: 0, change: 'add', english: en }).expect(200)).body;
+    expect(draft.texts.terms.at(-1)).toEqual(waiting(en));
+    expect((await publish(draft.rev).expect(409)).body.code).toBe('POLICY_NOT_READY');
+    const again = () => post('admin/policy/draft/translate', { rev: draft.rev });
+    expect((await again().expect(409)).body.code).toBe('TRANSLATE_FAILED');
+    // A change that needs no translator works also now.
+    expect((await change({ rev: draft.rev, doc: 'privacy', change: 'remove', index: 0 }).expect(200)).body.rev).toBe(draft.rev + 1);
+    expect((await again().expect(409)).body.code).toBe('POLICY_DRAFT_CHANGED');
+    translator.status = 200;
+    const done = (await post('admin/policy/draft/translate', { rev: draft.rev + 1 }).expect(200)).body;
+    expect(done.texts.terms.at(-1)).toEqual(translated(en));
+    expect((await view()).draft).toEqual(done);
+    // Only a heading so far (left with Back): kept, nothing to translate yet.
+    translator.asked.length = 0;
+    const half = (await change({ rev: done.rev, change: 'add', english: side('Half') }).expect(200)).body;
+    expect(half.texts.terms.at(-1)).toEqual(waiting(side('Half')));
+    expect(translator.asked).toEqual([]);
+  });
+
+  it('never more letters in a month than are free: the translator is not asked', async () => {
+    await change({ rev: 0, english: english('Free') }).expect(200);
+    const sent = translator.asked.reduce((n, a) => n + a.q.join('').length, 0);
+    expect((await db.query('SELECT characters FROM translation_usage')).rows).toEqual([{ characters: sent }]);
+    await db.query('UPDATE translation_usage SET characters = $1', [FREE_LETTERS]);
+    const { rev } = (await view()).draft!;
+    translator.asked.length = 0;
+    const draft = (await change({ rev, english: english('Costs') }).expect(200)).body;
+    expect(draft.texts.terms[0]).toEqual(waiting(english('Costs')));
+    expect((await post('admin/policy/draft/translate', { rev: draft.rev }).expect(409)).body.code).toBe('TRANSLATE_LIMIT');
+    expect(translator.asked).toEqual([]);
+    expect((await db.query('SELECT characters FROM translation_usage')).rows).toEqual([{ characters: FREE_LETTERS }]);
   });
 
   it('publish: fresh code, complete, really changed, and exactly the draft that was shown', async () => {
     const live = (await view()).live;
-    const half = (await change({ rev: 0, section: { ...section('Half'), gu: side('') } }).expect(200)).body;
+    const half = (await change({ rev: 0, english: side('Half') }).expect(200)).body;
+    await post('admin/policy/publish', { rev: half.rev }).expect(400);
     await db.query(`UPDATE sessions SET two_factor_verified_at = now() - interval '6 minutes' WHERE id = $1`, [admin.sessionIds[0]]);
-    expect((await post('admin/policy/publish', { rev: half.rev }).expect(403)).body.code).toBe('TWO_FACTOR_REQUIRED');
+    expect((await publish(half.rev).expect(403)).body.code).toBe('TWO_FACTOR_REQUIRED');
     await db.query(`UPDATE sessions SET two_factor_verified_at = now() WHERE id = $1`, [admin.sessionIds[0]]);
-    expect((await post('admin/policy/publish', { rev: half.rev }).expect(409)).body.code).toBe('POLICY_NOT_READY');
+    expect((await publish(half.rev).expect(409)).body.code).toBe('POLICY_NOT_READY');
     // Refused = the draft is still there.
     expect((await view()).draft?.rev).toBe(half.rev);
-    expect((await post('admin/policy/publish', { rev: half.rev + 1 }).expect(409)).body.code).toBe('POLICY_DRAFT_CHANGED');
-    const same = (await change({ rev: half.rev, section: live.texts.terms[0] }).expect(200)).body;
-    expect((await post('admin/policy/publish', { rev: same.rev }).expect(409)).body.code).toBe('POLICY_SAME');
+    expect((await publish(half.rev + 1).expect(409)).body.code).toBe('POLICY_DRAFT_CHANGED');
+    const same = (await change({ rev: half.rev, english: live.texts.terms[0]?.en }).expect(200)).body;
+    expect((await publish(same.rev).expect(409)).body.code).toBe('POLICY_SAME');
     expect((await view()).live.number).toBe(live.number);
   });
 
@@ -152,8 +230,8 @@ describe('Terms / Privacy editor (e2e)', () => {
 
     const before = (await view()).live;
     const word = `Changed ${before.number}`;
-    const draft = (await change({ rev: 0, section: section(word) }).expect(200)).body;
-    const both = await Promise.all([1, 2].map(() => post('admin/policy/publish', { rev: draft.rev })));
+    const draft = (await change({ rev: 0, english: english(word) }).expect(200)).body;
+    const both = await Promise.all([1, 2].map(() => publish(draft.rev)));
     expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
     const number = before.number + 1;
     expect(both.find((r) => r.status === 200)?.body).toEqual({ number, publishedOn: publishedOn(new Date()) });
@@ -161,7 +239,7 @@ describe('Terms / Privacy editor (e2e)', () => {
     const now = await view();
     expect(now.draft).toBeNull();
     expect(now.live).toMatchObject({ number, texts: draft.texts });
-    expect((await http().get('/api/v1/policy?locale=hi').expect(200)).body).toMatchObject({ number, version: `v${number}`, terms: draft.texts.terms.map((s: PolicySection) => s.hi) });
+    expect((await http().get('/api/v1/policy?locale=hi').expect(200)).body).toMatchObject({ number, version: `v${number}`, terms: draft.texts.terms.map((s: PolicyTexts['terms'][number]) => s.hi) });
 
     expect((await get('account/consent', cookie)).body).toEqual({ current: false, policyVersion: `v${number}` });
     expect(await agree(old)).toBe(409);
@@ -181,6 +259,35 @@ describe('Terms / Privacy editor (e2e)', () => {
     await get('admin/policy/versions/019b1000-0000-7000-8000-00000000ffff').expect(404);
 
     const audit = await db.query(`SELECT actor_user_id, details FROM audit_logs WHERE action = 'policy.publish' AND entity_id = $1`, [String(number)]);
-    expect(audit.rows).toEqual([{ actor_user_id: admin.id, details: { from: before.number, to: number } }]);
+    expect(audit.rows).toEqual([{ actor_user_id: admin.id, details: { from: before.number, to: number, askAgain: true } }]);
+  });
+
+  it('a small fix: who agreed is not asked, who never agreed to the last big change still is', async () => {
+    const agreed = await memberWithSessions(db, config.hashSecret);
+    const late = await memberWithSessions(db, config.hashSecret);
+    const consent = async (cookie = '') => (await get('account/consent', cookie)).body as { current: boolean; policyVersion: string };
+    const agree = (policyVersion: string, cookie = '') => post('account/consent', { acceptTerms: true, acceptPrivacy: true, policyVersion }, cookie);
+    const release = async (askAgain: boolean) => {
+      const { rev } = (await change({ rev: 0, english: english(`Text ${Math.random()}`) }).expect(200)).body;
+      return `v${(await publish(rev, askAgain).expect(200)).body.number}`;
+    };
+    const first = await livePolicyVersion(db);
+    for (const m of [agreed, late]) await agree(first, m.cookies[0]).expect(204);
+
+    const big = await release(true);
+    await agree(big, agreed.cookies[0]).expect(204);
+    const fix = [await release(false), await release(false)];
+    expect((await http().get('/api/v1/policy').expect(200)).body.version).toBe(fix[1]);
+    expect(await consent(agreed.cookies[0])).toEqual({ current: true, policyVersion: fix[1] });
+    expect(await consent(late.cookies[0])).toEqual({ current: false, policyVersion: fix[1] });
+
+    // Before the big change: too old. The text read a moment before a small fix went live: enough.
+    await agree(first, late.cookies[0]).expect(409);
+    await agree(fix[0]!, late.cookies[0]).expect(204);
+    expect((await consent(late.cookies[0])).current).toBe(true);
+
+    // The next big change asks both again.
+    await release(true);
+    for (const m of [agreed, late]) expect((await consent(m.cookies[0])).current).toBe(false);
   });
 });

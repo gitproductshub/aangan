@@ -300,7 +300,7 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
     lock: ['invalid'],
     settings: ['emailSame', 'emailTaken', 'emailRestart', 'wrongDetails', 'delNotAllowed', 'failed'],
     admin: ['changed', 'notFound', 'failed', 'mergeNot', 'mergeOther'],
-    policyEdit: ['errDraft', 'errReady', 'errSame', 'errFull', 'errMissing'],
+    policyEdit: ['errDraft', 'errReady', 'errSame', 'errFull', 'errMissing', 'errOff', 'errLimit', 'errTranslate'],
     otp: ['wrong', 'expired', 'tooSoon', 'hourly', 'locked', 'tooMany', 'captcha', 'unavailable', 'network', 'checkEmail', 'disposable'],
   } as const;
   for (const [locale, m] of Object.entries(MESSAGES)) {
