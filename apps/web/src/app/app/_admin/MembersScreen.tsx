@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { EmptyState } from '../../../components/EmptyState';
+import { Icon } from '../../../components/icons';
 import { ListFooter } from '../../../components/ListFooter';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SelectBox } from '../../../components/SelectBox';
@@ -11,13 +12,18 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { useMedia } from '../../../lib/useMedia';
 import { useMember } from '../member-context';
+import queue from './Approvals.module.css';
+import { PICK } from './ApprovalsPhone';
 import { FILTER, MemberSearch, RoleTabs, SearchHelp } from './ListTools';
 import { LoadFailed } from './LoadFailed';
-import { MEMBER_STATES, type MemberListRow, type MemberRole, type MembersSummary, STATE_TONE, type StateFilter } from './member-types';
+import { MEMBER_STATES, type MemberListRow, type MemberRow, type MemberRole, type MembersSummary, STATE_TONE, type StateFilter } from './member-types';
 import { MemberLines, MemberTable } from './MemberRows';
 import styles from './Members.module.css';
 import { MembersTop } from './MembersTop';
 import { ReviewCard } from './ReviewCard';
+import { TickBox } from './TickBox';
+import { TogetherDialog } from './TogetherDialog';
+import { useTicked } from './useApprovals';
 import { FIRST, type Place, useList } from './useList';
 import { useRefresh } from './useRefresh';
 
@@ -30,12 +36,15 @@ interface View {
 }
 const STATE_CHOICES: StateFilter[] = [...MEMBER_STATES, 'HELD'];
 const EMPTY: View = { role: null, status: null, text: '', q: '', place: FIRST };
+/** A closed account cannot be changed any more. */
+const canChange = (m: MemberRow) => m.status !== 'CLOSED';
 /** Filters and page stay while the admin opens a member and comes back (this tab, this login only). */
 let kept: { adminId: string; view: View } | null = null;
 
 /**
  * Super Admin > Members (P1 Members, V5-33; design-reference/superadmin-members): four cards, the orange strip when
  * someone waits, role tabs, status filter and search; a table on a computer, all members as lines of one card on a phone.
+ * "Select" gives tick boxes for bulk actions (Phase 2.2); until then the screen is as in the photos.
  */
 export function MembersScreen() {
   const { messages } = usePreferences();
@@ -74,6 +83,21 @@ export function MembersScreen() {
   };
   const noFilter = !view.role && !view.text;
   const shownRows = list.items ?? [];
+  const [picking, setPicking] = useState(false);
+  const [deciding, setDeciding] = useState(false);
+  const tick = useTicked(shownRows, canChange);
+  const selecting = picking && tick.ready.length > 0;
+  const stop = () => {
+    setPicking(false);
+    setDeciding(false);
+    tick.clear();
+  };
+  const pickButton = tick.ready.length > 0 && !selecting ? (
+    <button type="button" className={`${queue.link} ${wide ? queue.pickButton : ''}`} onClick={() => setPicking(true)}>
+      <Icon path={PICK} size={18} />
+      {t.select}
+    </button>
+  ) : null;
 
   return (
     <div className={styles.page}>
@@ -92,6 +116,7 @@ export function MembersScreen() {
               options={[{ value: '', label: t.all }, ...STATE_CHOICES.map((s) => ({ value: s, label: stateName(s) }))]}
               onChange={(v) => change({ status: STATE_CHOICES.find((s) => s === v) ?? null })}
             />
+            {wide ? pickButton : null}
             <MemberSearch
               text={view.text}
               q={view.q}
@@ -121,23 +146,59 @@ export function MembersScreen() {
           </div>
         ) : (
           <>
-            <p className={styles.showing}>{fill(messages.pagination.showing, { a: list.pager.from, b: list.pager.to, n: list.total })}</p>
+            {selecting ? (
+              <div className={queue.bar}>
+                <button type="button" role="checkbox" aria-checked={tick.state} className={queue.all} onClick={tick.toggleAll}>
+                  <TickBox size={wide ? 20 : 24} />
+                  {t.selectAll}
+                </button>
+                <button type="button" className={queue.link} onClick={stop}>
+                  {messages.common.cancel}
+                </button>
+              </div>
+            ) : wide ? null : (
+              <div className={queue.bar}>
+                <p className={queue.showing}>{fill(messages.pagination.showing, { a: list.pager.from, b: list.pager.to, n: list.total })}</p>
+                {pickButton}
+              </div>
+            )}
             {wide ? (
-              <MemberTable members={shownRows} onOpen={setOpen} />
+              <MemberTable members={shownRows} onOpen={setOpen} select={selecting ? tick : undefined} />
             ) : (
               <MemberLines
                 members={shownRows}
                 onOpen={setOpen}
+                select={selecting ? tick : undefined}
                 third={(m) => <span className={`${styles.dot} ${styles[`${STATE_TONE[m.status]}Text`]}`}>{m.rejected ? t.rejected : t.state[m.status]}</span>}
               />
             )}
-            <div className={styles.foot}>
-              <ListFooter {...list.pager} />
-            </div>
+            {selecting ? (
+              <div className={queue.approveBar}>
+                <span aria-live="polite">{fill(t.selected, { n: tick.ticked.length })}</span>
+                <Button size="md" className={queue.approveSelected} disabled={tick.ticked.length === 0} onClick={() => setDeciding(true)}>
+                  {t.chooseAction}
+                </Button>
+              </div>
+            ) : (
+              <div className={styles.foot}>
+                <ListFooter {...list.pager} />
+              </div>
+            )}
           </>
         )}
       </div>
 
+      {deciding && tick.ticked.length > 0 ? (
+        <TogetherDialog
+          members={tick.ticked}
+          onClose={() => setDeciding(false)}
+          onDone={() => {
+            stop();
+            void list.load();
+            void loadSummary();
+          }}
+        />
+      ) : null}
       {open ? (
         <ReviewCard
           key={open.id}

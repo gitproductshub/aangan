@@ -23,7 +23,7 @@ import { useDecision, useTicked } from './useApprovals';
 import { FIRST, type Place, useList } from './useList';
 import { useRefresh } from './useRefresh';
 
-const PICK = 'M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM9 12l2 2l4-4';
+export const PICK = 'M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM9 12l2 2l4-4';
 type Check = 'flagged' | 'ready';
 interface View {
   role: MemberRole | null;

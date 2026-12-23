@@ -6,12 +6,20 @@ import { Badge } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { initials } from '../../../lib/panel-nav';
-import { flagTexts, isReady, isWaiting, joinedText, type MemberListRow, type MemberRow, stateLabel, STATE_TONE } from './member-types';
+import { flagTexts, isWaiting, joinedText, type MemberListRow, type MemberRow, stateLabel, STATE_TONE } from './member-types';
+import queue from './Approvals.module.css';
 import styles from './Members.module.css';
 import { TickBox } from './TickBox';
 
 export const PIN = 'M9 11a3 3 0 1 0 6 0a3 3 0 0 0-6 0M17.66 16.66l-4.25 4.24a2 2 0 0 1-2.82 0l-4.25-4.24a8 8 0 1 1 11.32 0z';
 export const ALERT = 'M12 9v4M12 16v.01M10.4 3.6L2.3 17.1a1.9 1.9 0 0 0 1.6 2.9h16.2a1.9 1.9 0 0 0 1.6-2.9L13.6 3.6a1.9 1.9 0 0 0-3.2 0z';
+
+/** Tick boxes in a list: who can be ticked, who is. */
+interface Select<T> {
+  can: (member: T) => boolean;
+  has: (member: T) => boolean;
+  toggle: (member: T) => void;
+}
 
 /** Initials, name and short email: the first column of a table. */
 export function MemberCell({ member }: { member: MemberListRow }) {
@@ -32,7 +40,7 @@ export function MemberCell({ member }: { member: MemberListRow }) {
  * Computer: one line per member; "Review" for a waiting one, "View" for the others, and the round arrow (owner, 22 Dec, in
  * place of ⋮) to the member's full page with Suspend, Block, Open again, Call and History.
  */
-export function MemberTable({ members, onOpen }: { members: MemberListRow[]; onOpen: (member: MemberListRow) => void }) {
+export function MemberTable({ members, onOpen, select }: { members: MemberListRow[]; onOpen: (member: MemberListRow) => void; select?: Select<MemberListRow> }) {
   const { messages, locale } = usePreferences();
   const t = messages.admin;
   return (
@@ -48,9 +56,16 @@ export function MemberTable({ members, onOpen }: { members: MemberListRow[]; onO
       </thead>
       <tbody>
         {members.map((m) => (
-          <tr key={m.id}>
+          <tr key={m.id} className={select?.has(m) ? styles.on : undefined}>
             <td>
               <div className={styles.who}>
+                {!select ? null : select.can(m) ? (
+                  <button type="button" role="checkbox" aria-checked={select.has(m)} aria-label={`${t.select}: ${m.fullName}`} className={queue.tickButton} onClick={() => select.toggle(m)}>
+                    <TickBox size={20} />
+                  </button>
+                ) : (
+                  <span className={queue.noTickSmall} />
+                )}
                 <MemberCell member={m} />
               </div>
             </td>
@@ -121,7 +136,7 @@ function LineText({ member, third }: { member: MemberRow; third: ReactNode }) {
 
 /**
  * Phone: all members as lines of ONE card (owner, 22 Dec; design-reference/superadmin-approvals), only the needed things.
- * The whole line is the button. With `select` a line is a tick box instead; a member who needs a closer look has none.
+ * The whole line is the button. With `select` a line is a tick box instead; a member who cannot be ticked has none.
  */
 export function MemberLines<T extends MemberRow>({
   members,
@@ -132,7 +147,7 @@ export function MemberLines<T extends MemberRow>({
   members: T[];
   third: (member: T) => ReactNode;
   onOpen: (member: T) => void;
-  select?: { has: (member: T) => boolean; toggle: (member: T) => void };
+  select?: Select<T>;
 }) {
   return (
     <ul className={styles.lines}>
@@ -145,7 +160,7 @@ export function MemberLines<T extends MemberRow>({
                 <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
               </span>
             </button>
-          ) : isReady(m) ? (
+          ) : select.can(m) ? (
             <button type="button" role="checkbox" aria-checked={select.has(m)} className={`${styles.line} ${styles.pick}`} onClick={() => select.toggle(m)}>
               <TickBox />
               <LineText member={m} third={third(m)} />

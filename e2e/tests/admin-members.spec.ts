@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page, test } from '@playwright/test';
 import pg from 'pg';
+import { encryptText, keyedHash } from '../../apps/api/src/common/crypto';
 import { authenticatorCode, loginAs, loginAsAdmin, seedMember } from './panel-helpers';
 
 // Super Admin > Members + Approvals (Phase 2.1), on phone and desktop.
@@ -275,4 +276,96 @@ test('members: page numbers, records per page (remembered); other roles never se
   await expect(broker).toHaveURL(/\/app$/);
   expect((await broker.request.get('/api/v1/admin/members')).status()).toBe(403);
   await other.close();
+});
+
+test('member tools: log out, reset two-step login, old email given back, duplicate account closed', { tag: '@pr' }, async ({ page, browser }) => {
+  const name = newName('Jayesh');
+  const twin = newName('Jayeshbhai');
+  const email = await seedMember('BROKER', 'ACTIVE', undefined, undefined, { name });
+  await seedMember('BROKER', 'DEMO', 5, undefined, { name: twin });
+  const theirs = await browser.newContext();
+  const member = await theirs.newPage();
+  await loginAs(member, email);
+  // The member's email was changed from `old` to `email` (the real change has its own tests).
+  const old = `old-${email}`;
+  const secret = 'development-only-hash-secret-0123456789';
+  const id = `(SELECT id FROM users WHERE email = $1)`;
+  await sql(`INSERT INTO retired_emails (email_hash, user_id) VALUES ($2, ${id})`, [email, keyedHash(secret, 'retired-email', old)]);
+  await sql(
+    `INSERT INTO audit_logs (id, actor_user_id, actor_role, action, entity_type, entity_id, details)
+     VALUES ($2, ${id}, 'BROKER', 'account.email_change', 'user', ${id}::text, $3)`,
+    [email, randomUUID(), { oldEmailEncrypted: encryptText(secret, 'audit-email', old) }],
+  );
+
+  await loginAsAdmin(page);
+  await page.goto('/app/members');
+  await page.getByRole('searchbox', { name: 'Search members' }).fill(name);
+  if (isPhone(page)) await (await openCard(page, name)).getByRole('link', { name: 'Full details' }).click();
+  else await page.getByRole('link', { name: `Full details: ${name}` }).click();
+  await noSideways(page);
+
+  // Log out: the member's open screen goes to login at once.
+  const login = page.getByRole('region', { name: 'Logged in on' });
+  await login.getByRole('button', { name: /^Log out: / }).click();
+  await page.getByRole('dialog', { name: `Log out ${name}?` }).getByRole('button', { name: 'Log out' }).click();
+  await expect(member).toHaveURL(/\/login/);
+  await expect(login).toHaveCount(0);
+  await theirs.close();
+
+  const emails = page.getByRole('region', { name: 'Old emails' });
+  await emails.getByRole('button', { name: `Give back: ${old}` }).click();
+  const back = page.getByRole('dialog');
+  await expect(back.getByRole('button', { name: 'Give back' })).toBeDisabled();
+  await back.getByLabel('Reason').fill('Someone changed it');
+  await back.getByRole('button', { name: 'Give back' }).click();
+  await expect(back).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Contact' }).getByText(old)).toBeVisible();
+  // The email that went is the reserved one now; freed, the card has nothing left.
+  await emails.getByRole('button', { name: `Free: ${email}` }).click();
+  await page.getByRole('dialog').getByLabel('Reason').fill('Asked on the phone');
+  await page.getByRole('dialog').getByRole('button', { name: 'Free', exact: true }).click();
+  await expect(emails).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Find the other account' }).click();
+  const merge = page.getByRole('dialog');
+  await merge.getByRole('searchbox').fill(twin);
+  await merge.getByRole('button', { name: new RegExp(twin) }).click();
+  await expect(merge.getByText(/This cannot be undone/)).toBeVisible();
+  await noSideways(page);
+  await merge.getByLabel('Reason').fill('Same person');
+  await merge.getByRole('button', { name: 'Close account' }).click();
+  await expect(merge).toHaveCount(0);
+  const history = page.getByRole('region', { name: 'History' });
+  for (const done of ['Logged out', 'Old email given back', 'Old email freed', 'Duplicate account closed']) await expect(history.getByText(done)).toBeVisible();
+
+  // The closed one says where it went.
+  await page.goto('/app/members');
+  await page.getByRole('searchbox', { name: 'Search members' }).fill(twin);
+  if (isPhone(page)) await (await openCard(page, twin)).getByRole('link', { name: 'Full details' }).click();
+  else await page.getByRole('link', { name: `Full details: ${twin}` }).click();
+  await page.getByRole('link', { name, exact: true }).click();
+  await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+});
+
+test('members > Select: several members suspended with one reason; a closed one has no tick box', { tag: '@pr' }, async ({ page }) => {
+  const tag = newName('Bulk');
+  for (const [i, state] of ['ACTIVE', 'DEMO', 'CLOSED'].entries()) await seedMember('VENDOR', state, state === 'DEMO' ? 5 : undefined, undefined, { name: `${tag} ${'abc'[i]}` });
+  await loginAsAdmin(page);
+  await page.goto('/app/members');
+  await page.getByRole('searchbox', { name: 'Search members' }).fill(tag);
+  await expect(page.getByText('Showing 1–3 of 3').locator('visible=true')).toBeVisible();
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: new RegExp(tag) })).toHaveCount(2);
+  await page.getByRole('checkbox', { name: 'Select all' }).click();
+  await expect(page.getByText('2 selected')).toBeVisible();
+  await noSideways(page);
+  await page.getByRole('button', { name: 'Choose action' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Suspend' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Suspend 2 members?' });
+  await dialog.getByLabel('Reason').fill('Checking papers');
+  await dialog.getByRole('button', { name: 'Suspend' }).click();
+  await expect(page.getByText('Suspended: 2')).toBeVisible();
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await page.getByLabel('Status', { exact: true }).selectOption('Suspended / blocked');
+  await expect(page.getByText('Showing 1–2 of 2').locator('visible=true')).toBeVisible();
 });

@@ -22,6 +22,14 @@ test('staff: first login makes the authenticator (QR + key), later logins ask a 
   const key = (await page.getByText(/^[A-Z2-7]{4}( [A-Z2-7]{4}){7}$/).textContent()) as string;
   const code = authenticatorCode(key);
   await page.getByLabel('6-digit code').fill(code);
+  // The backup codes, once; browser Back does not take them away.
+  await expect(page.getByRole('heading', { name: 'Save your backup codes' })).toBeVisible();
+  const codes = await page.getByRole('listitem').filter({ hasText: /^\d{5} \d{5}$/ }).allTextContents();
+  expect(codes).toHaveLength(10);
+  await page.goBack();
+  await expect(page.getByText(codes[0]!)).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'I have saved them' }).click();
   await expect(page).toHaveURL(/\/app/);
   await logOut(page);
 
@@ -32,6 +40,24 @@ test('staff: first login makes the authenticator (QR + key), later logins ask a 
   await page.getByLabel('6-digit code').fill(code);
   await expect(page.getByText('Wrong code. Use the new code.')).toBeVisible();
   await expect(page.getByLabel('6-digit code')).toHaveValue('');
+
+  // Phone lost: a backup code logs in, and gives the new phone its QR; the backup codes are new too.
+  await page.getByRole('button', { name: 'Use a backup code' }).click();
+  await page.getByLabel('10-digit backup code').fill(codes[0]!);
+  await expect(page).toHaveURL(/\/app/);
+  await page.goto('/app/account');
+  const card = page.getByRole('region', { name: 'Two-step login' });
+  await expect(card.getByText('Backup codes left: 9')).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Turn off' })).toHaveCount(0);
+  await card.getByRole('button', { name: 'Change phone' }).click();
+  await card.getByRole('button', { name: 'Use a backup code' }).click();
+  await card.getByLabel('10-digit backup code').fill(codes[1]!);
+  const newKey = (await card.getByText(/^[A-Z2-7]{4}( [A-Z2-7]{4}){7}$/).textContent()) as string;
+  expect(newKey).not.toBe(key);
+  await card.getByLabel('6-digit code').fill(authenticatorCode(newKey));
+  await expect(card.getByText('Save your backup codes')).toBeVisible();
+  await card.getByRole('button', { name: 'I have saved them' }).click();
+  await expect(card.getByText('Backup codes left: 10')).toBeVisible();
 });
 
 test('Cancel on the authenticator card goes back to login; no session was made', { tag: '@pr' }, async ({ page }) => {
@@ -59,6 +85,7 @@ test('Manage account: turn two-step login on with a QR and a code', { tag: '@pr'
   await card.getByRole('button', { name: 'Turn on' }).click();
   const key = (await card.getByText(/^[A-Z2-7]{4}( [A-Z2-7]{4}){7}$/).textContent()) as string;
   await card.getByLabel('6-digit code').fill(authenticatorCode(key));
+  await card.getByRole('button', { name: 'I have saved them' }).click();
   await expect(card.getByText('On', { exact: true })).toBeVisible();
   await expect(card.getByRole('button', { name: 'Turn off' })).toBeVisible();
 });

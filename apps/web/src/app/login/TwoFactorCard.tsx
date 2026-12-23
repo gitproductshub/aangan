@@ -6,7 +6,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { OneLine } from '../../components/OneLine';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { useToast } from '../../components/Toast';
-import { TwoFactorCode, TwoFactorKey } from '../../components/TwoFactor';
+import { BackupCodes, TwoFactorCode, TwoFactorKey } from '../../components/TwoFactor';
 import { api } from '../../lib/api';
 import { dropLayers } from '../../lib/back-guard';
 import { loginErrorText } from '../../lib/login-errors';
@@ -41,7 +41,10 @@ export function TwoFactorCard({ first, onBack: backToLogin }: { first: 'verify' 
   const sending = useRef(false);
   // Owner rule 17 Dec: Back (browser, Android gesture) or Cancel first asks "Stop logging in?"; No keeps this card.
   const [asking, setAsking] = useState(false);
-  const ask = useCallback(() => setAsking(true), []);
+  // The first setup: logged in already, and the backup codes stand here until "I have saved them". Back changes nothing then.
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const saving = codes !== null;
+  const ask = useCallback(() => setAsking(!saving), [saving]);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,13 +59,14 @@ export function TwoFactorCard({ first, onBack: backToLogin }: { first: 'verify' 
     };
   }, [onBack]);
 
+  const openPanel = () => void dropLayers('twoFactor').then(() => router.replace('/app'));
   const submit = async (value: string) => {
     if (sending.current) return;
     sending.current = true;
     setBusy(true);
     setError(null);
-    const res = await api('/auth/2fa/complete', { method: 'POST', body: { code: value } });
-    if (res.ok) return void dropLayers('twoFactor').then(() => router.replace('/app'));
+    const res = await api<{ backupCodes?: string[] }>('/auth/2fa/complete', { method: 'POST', body: { code: value } });
+    if (res.ok) return res.data.backupCodes ? setCodes(res.data.backupCodes) : openPanel();
     sending.current = false;
     setBusy(false);
     setCode('');
@@ -74,6 +78,7 @@ export function TwoFactorCard({ first, onBack: backToLogin }: { first: 'verify' 
 
   // Ten minutes after this card opened: the half-done login is over, back to the login screen (owner, 17 Dec).
   useEffect(() => {
+    if (saving) return;
     const deadline = Date.now() + TIME_LIMIT_MS;
     let done = false;
     const expire = () => {
@@ -94,7 +99,7 @@ export function TwoFactorCard({ first, onBack: backToLogin }: { first: 'verify' 
       document.removeEventListener('visibilitychange', back);
       window.removeEventListener('focus', back);
     };
-  }, [onBack, toast, messages.system.timeUp]);
+  }, [saving, onBack, toast, messages.system.timeUp]);
 
   const stay = useCallback(() => setAsking(false), []);
   const cancel = async () => {
@@ -103,6 +108,17 @@ export function TwoFactorCard({ first, onBack: backToLogin }: { first: 'verify' 
     onBack();
   };
 
+  if (codes) {
+    return (
+      <div className={`${styles.glass} ${styles.form}`}>
+        <div className={styles.intro}>
+          <h1 className={styles.title}>{t.codesTitle}</h1>
+          <p className={styles.sub}>{t.codesSub}</p>
+        </div>
+        <BackupCodes codes={codes} onDone={openPanel} />
+      </div>
+    );
+  }
   const setup = screen.step === 'setup';
   return (
     <div className={`${styles.glass} ${styles.form}`}>
@@ -111,7 +127,7 @@ export function TwoFactorCard({ first, onBack: backToLogin }: { first: 'verify' 
         <p className={styles.sub}>{setup ? t.setupSub : t.verifySub}</p>
       </div>
       {setup && screen.secret && screen.qrSvg ? <TwoFactorKey secret={screen.secret} qrSvg={screen.qrSvg} /> : null}
-      <TwoFactorCode value={code} onChange={(v) => { setCode(v); setError(null); }} onSubmit={(v) => void submit(v)} busy={busy} button={t.verify} />
+      <TwoFactorCode value={code} onChange={(v) => { setCode(v); setError(null); }} onSubmit={(v) => void submit(v)} busy={busy} button={t.verify} allowBackup={!setup} />
       {error ? <OneLine className={styles.error}>{error}</OneLine> : null}
       <button type="button" className={styles.link} onClick={() => setAsking(true)}>
         {t.cancel}
