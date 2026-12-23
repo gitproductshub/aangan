@@ -24,7 +24,7 @@ const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0
 const MENU_LINES = 'M4 6h16M4 12h16M4 18h16';
 const PLUS = 'M12 5v14M5 12h14';
 /** Pages with white cards on a quiet grey page (locked photos of 22 Dec). */
-const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/settings/demo', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/phones', '/app/settings/rera'];
+const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/search', '/app/settings/demo', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/phones', '/app/settings/rera'];
 
 function Logo({ size = 20 }: { size?: number }) {
   return (
@@ -64,12 +64,15 @@ export function Shell({ children }: { children: ReactNode }) {
   const current: SectionId = (def.nav.find((id) => id !== 'home' && pathname.startsWith(sectionPath(id))) ?? 'home') as SectionId;
   const onPlan = pathname === '/app/plan';
   const onAccount = pathname === '/app/account';
+  const onSearch = pathname === '/app/search';
+  /** A page that no line of the menu stands for. */
+  const offMenu = onPlan || onAccount || onSearch;
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, lists: messages.lists };
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
-  const title = onPlan ? t.title.plan : onAccount ? t.title.account : adminPage ? adminPage.title : t.title[current];
-  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : adminPage ? adminPage.title : t.title[current];
+  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => setGreeting(hourGreeting()), []);
@@ -135,7 +138,7 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 
   const menuLink = (id: SectionId) => (
-    <Link key={id} href={sectionPath(id)} className={styles.menuItem} aria-current={current === id && !onPlan && !onAccount ? 'page' : undefined}>
+    <Link key={id} href={sectionPath(id)} className={styles.menuItem} aria-current={current === id && !offMenu ? 'page' : undefined}>
       <span className={styles.menuIcon}>
         <Icon path={SECTION_ICON[id]} size={19} strokeWidth={1.9} />
       </span>
@@ -169,7 +172,7 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 
   const bottomTab = (id: SectionId) => (
-    <Link key={id} href={sectionPath(id)} className={styles.tab} aria-current={current === id && !onPlan && !onAccount ? 'page' : undefined}>
+    <Link key={id} href={sectionPath(id)} className={styles.tab} aria-current={current === id && !offMenu ? 'page' : undefined}>
       <span className={styles.pill}>
         <Icon path={SECTION_ICON[id]} size={22} strokeWidth={1.9} />
       </span>
@@ -251,7 +254,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
         <main className={SOFT_PAGES.includes(pathname) ? `${styles.main} ${styles.mainSoft}` : styles.main}>
           <div className={styles.mobOnly}>
-            {current === 'home' && !onPlan && !onAccount ? (
+            {current === 'home' && !offMenu ? (
               // Locked phone Home: a glass card with the initials, "Good morning", the name and the role (Panel-UI-LOCKED).
               <div className={styles.hello}>
                 <div className={styles.helloAvatar}>{initials(member.fullName)}</div>

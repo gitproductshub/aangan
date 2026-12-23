@@ -3,6 +3,9 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | 2.7 Search only | Super Admin: a search box on Home opens "Search": members (name, start of the email, all 10 digits of the phone, RERA number), Super Admins and staff, demo invites (code, note), categories, cities and areas in 3 languages. Tabs with a number, only for what was found; the search stays when a result is opened and one comes back. Behind the one SearchService (PostgreSQL now). No database change. The dashboard of 2.7 is not started (waits for the owner's photo) | see git log
+24/12/2026 | 2.6 (staging) | API + web 978feb4 Live; staging browser test 104 / 104 pass (phone 360 + desktop); Testing PDF testing/Testing-Guide-2026-12-24-phase-2.6-lists-rera.pdf | PR #117 978feb4
+
 24/12/2026 | 2.6 Categories and cities, RERA badge | Super Admin > Settings: "Categories and cities" (property types, vendor types, cities and the areas of a city: add, change the name in 3 languages, take out / bring back; starts with the types of the PDF and Junagadh, no areas yet) and "RERA numbers" (Waiting / Decided). Builder / developer: Manage account > RERA number; Super Admin or staff with that right gives the Verified badge, refuses or takes it away with a reason. The same RERA number on two accounts that both had a demo = red mark for Super Admin. Database: only two new tables list_entries, rera_numbers | see git log
 24/12/2026 | 2.5 (staging) | API + web f20057c Live; staging browser test 96 / 96 pass (phone 360 + desktop); Testing PDF testing/Testing-Guide-2026-12-24-phase-2.5-staff.pdf. The first CI run of the PR was red (Cloudflare's captcha box did not load on that machine); the same commit was green on the second run | PR #116 f20057c
 

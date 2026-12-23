@@ -5,7 +5,8 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { AccountRole, Prisma } from '../generated/prisma/client.js';
 import { auditActions, type AuditFact, auditFacts, type AuditGroup } from './audit-facts.js';
-import { actorOf, memberSearch } from './members.service.js';
+import { memberSearch } from '../search/member-search.js';
+import { actorOf } from './members.service.js';
 
 export interface AuditPerson {
   id: string;

@@ -17,6 +17,9 @@ import { PhoneChangeController } from './phone-change.controller.js';
 import { ListsController } from './lists.controller.js';
 import { ListsService } from './lists.service.js';
 import { ReraController } from './rera.controller.js';
+import { SearchController } from './search.controller.js';
+import { PostgresSearch } from '../search/postgres-search.js';
+import { SearchService } from '../search/search.service.js';
 import { SecurityService } from './security.service.js';
 import { StaffController } from './staff.controller.js';
 import { StaffRolesService } from './staff-roles.service.js';
@@ -25,7 +28,7 @@ import { TeamService } from './team.service.js';
 /** Super Admin panel (Part 2). Every controller here: SessionGuard + RolesGuard + @Roles. */
 @Module({
   imports: [AuthModule, AccountModule, PolicyModule, TranslationModule],
-  controllers: [MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, StaffController, PhoneChangeController, ReraController, ListsController],
-  providers: [MembersService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, AuditLogService, TeamService, StaffRolesService, ListsService],
+  controllers: [MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, StaffController, PhoneChangeController, ReraController, ListsController, SearchController],
+  providers: [MembersService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, AuditLogService, TeamService, StaffRolesService, ListsService, { provide: SearchService, useClass: PostgresSearch }],
 })
 export class AdminModule {}

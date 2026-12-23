@@ -112,7 +112,7 @@ export class MemberListResponse extends MemberResponse implements MemberListView
   emailMasked!: string | null;
 }
 
-class MembersResponse implements MembersPage {
+export class MembersResponse implements MembersPage {
   items!: MemberListResponse[];
   nextCursor!: string | null;
   /** Members that match the filters. */

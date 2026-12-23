@@ -9,7 +9,7 @@ import { MEMBER_ROLES, type MemberRole } from './member-types';
 import styles from './Members.module.css';
 
 export const FILTER = 'M4 6h16M7 12h10M10 18h4';
-const SEARCH = 'M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
+export const SEARCH = 'M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
 
 const isNumber = (text: string) => /^[+\d\s-]+$/.test(text.trim());
 /** What is really searched: 2+ letters; a number only when all 10 digits are there (part of a phone cannot be found). */
@@ -25,6 +25,8 @@ export function MemberSearch({
   q,
   placeholder,
   className,
+  autoFocus,
+  label,
   onText,
   onSearch,
 }: {
@@ -32,6 +34,9 @@ export function MemberSearch({
   q: string;
   placeholder: string;
   className?: string;
+  autoFocus?: boolean;
+  /** For a screen reader; "Search members" when left out. */
+  label?: string;
   onText: (text: string) => void;
   onSearch: (q: string) => void;
 }) {
@@ -48,13 +53,14 @@ export function MemberSearch({
       <Icon path={SEARCH} size={17} />
       <input
         type="search"
-        aria-label={t.search}
+        aria-label={label ?? t.search}
         aria-describedby="member-search-help"
         placeholder={placeholder}
         value={text}
         maxLength={LIMITS.search}
         autoComplete="off"
         enterKeyHint="search"
+        autoFocus={autoFocus}
         onChange={(e) => onText(e.target.value)}
       />
     </FieldBox>

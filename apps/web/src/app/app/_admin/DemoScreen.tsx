@@ -18,10 +18,10 @@ import { useRefresh } from './useRefresh';
  * Super Admin > Settings > Demo (P1 Demo, Phase 2.3): who has a demo now and what to do with it, the rules for new
  * members, and the invite codes.
  */
-export function DemoScreen() {
+export function DemoScreen({ start }: { start: 'members' | 'invites' }) {
   const { messages } = usePreferences();
   const t = messages.demo;
-  const [tab, setTab] = useState<'members' | 'rules' | 'invites'>('members');
+  const [tab, setTab] = useState<'members' | 'rules' | 'invites'>(start);
   const [overview, setOverview] = useState<DemoOverview | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
