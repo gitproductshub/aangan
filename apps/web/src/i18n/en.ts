@@ -412,7 +412,7 @@ export const en = {
     suspendMany: 'Suspend {n} members?',
     blockMany: 'Block {n} members?',
     mergeNot: 'These two cannot be merged.',
-    mergeOther: 'That account is active. Keep that one.',
+    mergeOther: 'That one is active. Keep it.',
   },
   twoFactor: {
     title: 'Two-step check',

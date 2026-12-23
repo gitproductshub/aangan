@@ -397,7 +397,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
     expect(within(dialog).queryByRole('button', { name: /Ramesh [18]/ })).toBeNull();
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Same person' } });
     fireEvent.click(screen.getByRole('button', { name: 'Close account' }));
-    expect((await screen.findByRole('alert')).textContent).toBe('That account is active. Keep that one.');
+    expect((await screen.findByRole('alert')).textContent).toBe('That one is active. Keep it.');
     fireEvent.click(screen.getByRole('button', { name: 'Close account' }));
     expect(await screen.findByText('Ramesh 1: Duplicate account closed')).toBeTruthy();
     expect(calls.find((c) => c.url.endsWith('/merge'))?.body).toEqual({ otherId: '7', reason: 'Same person' });
