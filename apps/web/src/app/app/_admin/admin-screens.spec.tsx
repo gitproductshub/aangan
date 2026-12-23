@@ -415,7 +415,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
   });
 
   it('Suspend: nothing chosen = off; 7 days, another number, or until opened; the date shows at once', async () => {
-    const until = (n: number) => new RegExp(`Until ${dateText(new Date(Date.now() + n * 86_400_000).toISOString())}`);
+    const until = (n: number) => `Until ${dateText(new Date(Date.now() + n * 86_400_000).toISOString())}, then it opens by itself.`;
     const calls = serve(() => ({}));
     const onDone = vi.fn();
     show(<ActionDialog action="suspend" member={{ id: 'm', fullName: 'Ramesh', demoDays: null }} onClose={() => undefined} onDone={onDone} />);
