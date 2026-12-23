@@ -492,6 +492,10 @@ export const hi: Messages = {
   session: {
     logout: 'लॉग आउट',
     loggedOut: 'आप लॉग आउट हो गए हैं।',
+    askTitle: 'लॉग आउट करें?',
+    askSub: 'क्या आप लॉग आउट करना चाहते हैं?',
+    askNo: 'नहीं, यहीं रहें',
+    askYes: 'हाँ, लॉग आउट करें',
   },
   system: {
     notFoundTitle: 'पेज नहीं मिला',

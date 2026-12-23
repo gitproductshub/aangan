@@ -17,6 +17,7 @@ import { fill } from '../../i18n/config';
 import type { PolicyTexts } from '../../i18n/policy';
 import { cleanOtpInput, isEmail, LIMITS, normalizeEmail } from '@aangan/validation';
 import { api } from '../../lib/api';
+import { forgetFirstScreen } from '../../lib/panel-back';
 import { useIdleClear } from '../../lib/useIdleClear';
 import { loginErrorText } from '../../lib/login-errors';
 import { TwoFactorCard } from './TwoFactorCard';
@@ -98,6 +99,18 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
       cancelled = true;
     };
   }, []);
+
+  // Already logged in (Back past the panel, or a typed address): the panel, never the login card (owner, 23/12/2026).
+  useEffect(() => {
+    let active = true;
+    forgetFirstScreen();
+    void api<{ member: object | null }>('/auth/session').then((res) => {
+      if (active && res.ok && res.data.member) router.replace('/app');
+    });
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   // Back from Google without a login: say why (the code is in the address once; removed so a reload does not repeat it).
   useEffect(() => {

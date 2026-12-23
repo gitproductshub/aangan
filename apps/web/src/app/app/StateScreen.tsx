@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Brand } from '../../components/Brand';
 import { Icon } from '../../components/icons';
@@ -9,9 +8,9 @@ import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { Button } from '../../components/Button';
 import { OneLine } from '../../components/OneLine';
-import { useToast } from '../../components/Toast';
 import { api } from '../../lib/api';
 import styles from './StateScreen.module.css';
+import { useLogout } from './useLogout';
 
 const LOGOUT = 'M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2M9 12h12l-3-3M18 15l3-3';
 const PHONE = 'M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5-2.5l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2';
@@ -63,15 +62,7 @@ function ContactActions({ label }: { label?: string }) {
 /** Frame of the screens that replace the panel: header with language + theme, one card, Log out. */
 function StateFrame({ icon, bad = false, title, sub, children }: { icon: string; bad?: boolean; title: string; sub: string; children: ReactNode }) {
   const { messages } = usePreferences();
-  const router = useRouter();
-  const toast = useToast();
-  const [leaving, setLeaving] = useState(false);
-  const logout = async () => {
-    setLeaving(true);
-    await api('/auth/logout', { method: 'POST' });
-    toast(messages.session.loggedOut);
-    router.replace('/login');
-  };
+  const { logout, leaving } = useLogout();
   return (
     <div className={styles.root} data-surface="panel">
       <header className={styles.header}>

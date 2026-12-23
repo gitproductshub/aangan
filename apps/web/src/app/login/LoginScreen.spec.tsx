@@ -78,14 +78,22 @@ describe('LoginScreen', () => {
     resendAfterSeconds = 30,
     captcha: { provider: string; siteKey: string | null } = { provider: 'off', siteKey: null },
     send = () => json({ resendAfterSeconds, expiresInSeconds: 300 }),
+    member: { id: string } | null = null,
   ) =>
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       calls.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : undefined, headers: init?.headers });
       if (String(url).endsWith('/captcha/config')) return json(captcha);
       if (String(url).endsWith('/auth/login-options')) return json(options);
+      if (String(url).endsWith('/auth/session')) return json({ member });
       if (String(url).endsWith('/otp/email/send')) return send();
       return login();
     });
+
+  it('already logged in: the panel opens, never the login card (owner, 23/12/2026)', async () => {
+    server(() => json({}), undefined, undefined, undefined, undefined, { id: '1' });
+    renderWithPrefs(<LoginScreen policy={POLICY.en} />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
+  });
 
   it('one card; Remember me ticks only from its box (not the text)', async () => {
     server(() => json({}));

@@ -3,6 +3,10 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | Owner rule (Back button) | Back on the last panel screen asks "Log out?" (No = stay, Yes = log out) instead of showing the login card; every role, web and Android app; /login opens the panel when already logged in. CLAUDE.md section 3 | see git log
+
+23/12/2026 | 6 changes | Owner checked all 6: OK |
+
 23/12/2026 | 6 changes (staging) | Web 2e458f4 Live (API unchanged, 478faf9); staging browser test 64 / 64 pass + the 6 changes checked on the live screens (phone 360 + desktop). The login staging test now waits for Cloudflare's box to open: 2 of 60 robot taps were lost while it moved the card | PR #90 2e458f4
 
 23/12/2026 | Owner rule (6 changes) | (1) Login title centred; (2) no Delete account for Super Admin / staff; (3) no new OTP while the email is still the same (Login, Registration, Settings); (4) Terms / Privacy: "Back to dashboard" when logged in; (5) Super Admin menu: Home, Approvals, Members; (6) Manage account is its own page, apart from Settings, for every role. New phase 2.2a: Terms / Privacy editor. CLAUDE.md section 3 | see git log

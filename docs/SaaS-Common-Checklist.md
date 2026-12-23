@@ -87,6 +87,9 @@ Aangan, it is added here too (CLAUDE.md section 22).
   normalised), the first code stays good; only "Resend" sends again.
 - [ ] Settings (how the app looks) and Manage account (profile, email, devices, 2FA, data, delete) are two pages. The owner /
   admin account never shows Delete account, and the server refuses it.
+- [ ] Back button: inside the app it goes screen by screen; on the last screen it asks "Log out?" and never shows the login page
+  to someone who is logged in. The login page opens the app when a session is alive. Test it with the browser's own Back
+  button too: a robot's Back does not follow the browser's rule of skipping history entries.
 - [ ] Public pages opened from inside the app (Terms, Privacy) lead a logged-in user back to the dashboard, not the website.
 - [ ] Per address per hour: email about 10, SMS about 5. Count only codes never typed in correctly.
 - [ ] 5 wrong tries = 15 minutes locked. All limits are checked on the server.

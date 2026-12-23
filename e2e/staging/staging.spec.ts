@@ -362,6 +362,37 @@ test('register: step 1 and step 2 buttons, consent, field rules, security check 
   expect(w.errors).toEqual([]);
 });
 
+// Owner rule 23/12/2026. The answers behind a login are given here: this test makes no real login on the live server.
+test('Back button: screen by screen, then "Log out?"; No stays, Yes logs out; /login opens the panel while logged in', async ({ page }) => {
+  let loggedIn = true;
+  const give = (end: string, answer: () => unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json: answer() }));
+  await give('/auth/session', () => ({
+    member: loggedIn ? { id: '1', email: 'ramesh@example.com', fullName: 'Ramesh Patel', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered', demo: null } : null,
+  }));
+  await give('/account/consent', () => ({ current: true, policyVersion: '1' }));
+  await give('/auth/logout', () => {
+    loggedIn = false;
+    return {};
+  });
+  const ask = page.getByRole('alertdialog', { name: 'Log out?' });
+  await page.goto('/login');
+  await expect(page).toHaveURL(/\/app$/);
+  await page.getByRole('button', { name: 'Profile' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  await expect(page).toHaveURL(/\/app\/settings$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/app$/);
+  await expect(ask).toHaveCount(0);
+  await page.goBack();
+  await expect(ask).toBeVisible();
+  await page.getByRole('button', { name: 'No, stay' }).click();
+  await expect(page).toHaveURL(/\/app$/);
+  await page.goBack();
+  await page.getByRole('button', { name: 'Yes, log out' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+});
+
 test('screenshots for the Testing PDF (Light and Dark)', async ({ page, context, baseURL }, info) => {
   for (const theme of ['light', 'dark'] as const) {
     // Light is the default theme (Common p4); the chosen theme lives in the aangan_theme cookie.

@@ -492,6 +492,10 @@ export const gu: Messages = {
   session: {
     logout: 'લોગ આઉટ',
     loggedOut: 'તમે લોગ આઉટ થઈ ગયા છો.',
+    askTitle: 'લોગ આઉટ કરવું છે?',
+    askSub: 'શું તમે લોગ આઉટ કરવા માંગો છો?',
+    askNo: 'ના, અહીં રહો',
+    askYes: 'હા, લોગ આઉટ કરો',
   },
   system: {
     notFoundTitle: 'પેજ મળ્યું નથી',

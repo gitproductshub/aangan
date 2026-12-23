@@ -177,6 +177,14 @@ Upar gol profile button me do alag page hain, har role ke liye:
 - Email badalte waqt Send code ke baad naye email par tap karo: kuch nahi badalna chahiye. "Edit email" se field khulna chahiye.
 - Email badlo, purane email par alert aana chahiye, naye email se login hona chahiye.
 
+**Back button (web aur Android app, har role):**
+
+- Back dabane par ek ek screen peeche jaate ho, jaise Manage account se Settings, phir dashboard.
+- Aakhri screen par ek aur Back dabao to chhota sawaal aata hai: "Log out?". "No, stay" = wahin raho. "Yes, log out" = log out.
+- Bina "Yes" dabaye log out kabhi nahi hota, aur login card apne aap nahi aata.
+- Kaise check karein: login karo > Settings kholo > Back (dashboard) > Back: sawaal aana chahiye. "No, stay" dabao: dashboard
+  wahi rahe. Phir Back > "Yes, log out": login screen.
+
 ## 5. Delete aur Lock ke baad kya hota hai
 
 **Delete (Manage account se):**

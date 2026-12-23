@@ -27,6 +27,7 @@ Aakhri update: 23/12/2026
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list (ab aapki photo jaisi), har member ka page, account rokna / block karna / phir kholna, aur approval ki list. Aapka test baaki hai; aapke OK ke baad % badhega. Agla hissa aapke "haan" ke baad hi shuru hoga.
 
 ## Kya ban chuka hai
+- ✅ 23/12/2026: Back button: andar ki screens me ek ek karke peeche; aakhri screen par "Log out?" ka sawaal (No = wahin raho, Yes = log out). Login card apne aap nahi aata. Test: https://aangan-snowy.vercel.app/app
 - ✅ 23/12/2026: Aapke 6 badlav: Login ka "Welcome back" beech me; Super Admin ko Delete account nahi dikhta; wahi email rakha to naya OTP nahi jaata; Terms / Privacy se "Back to dashboard"; menu me Home, Approvals, Members; Manage account ka apna alag page. Test: https://aangan-snowy.vercel.app/app/account
 - ✅ 22/12/2026: Login, Registration aur Settings > Change email me code bhejte hi email band ho jaata hai (galti se nahi badlega); "Change email" (Settings me "Edit email") dabane par hi khulta hai. Test: https://aangan-snowy.vercel.app/login
 - ✅ 22/12/2026: Poori app me tareekh ab 17/12/2026 jaisi (din/mahina/saal), teeno bhasha me. Test: https://aangan-snowy.vercel.app/app/members

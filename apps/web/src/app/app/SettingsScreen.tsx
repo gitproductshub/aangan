@@ -1,17 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/icons";
 import { OptionGroup } from "../../components/OptionGroup";
 import { usePreferences } from "../../components/PreferencesProvider";
-import { useToast } from "../../components/Toast";
 import { LOCALE_NAMES, LOCALES } from "../../i18n/config";
-import { api } from "../../lib/api";
 import { installApp, useCanInstall } from "../../lib/install";
 import styles from "./Settings.module.css";
+import { useLogout } from "./useLogout";
 
 const CHEVRON = "M9 6l6 6l-6 6";
 
@@ -33,16 +30,7 @@ export function SettingsScreen() {
   } = usePreferences();
   const t = messages.settings;
   const c = messages.common;
-  const router = useRouter();
-  const toast = useToast();
-  const [busy, setBusy] = useState(false);
-
-  const logout = async () => {
-    setBusy(true);
-    await api("/auth/logout", { method: "POST" });
-    toast(messages.session.loggedOut);
-    router.replace("/login");
-  };
+  const { logout, leaving } = useLogout();
 
   return (
     <div className={styles.wrap}>
@@ -122,8 +110,8 @@ export function SettingsScreen() {
           <button
             type="button"
             className={styles.logout}
-            disabled={busy}
-            onClick={() => void logout()}
+            disabled={leaving}
+            onClick={logout}
           >
             {messages.session.logout}
           </button>
