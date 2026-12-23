@@ -627,7 +627,7 @@ export const en = {
     askNone: 'Small fix, do not ask again',
     askNoneSub: 'For spelling or a test section.',
     errOff: 'Translation is not set up yet.',
-    errLimit: 'Free translation used up this month.',
+    errLimit: 'Free limit of this month is over.',
     errTranslate: 'Translation failed. Try again later.',
   },
   consent: {
