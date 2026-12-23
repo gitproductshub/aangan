@@ -22,12 +22,16 @@ export interface TeamRow {
   createdAt: string;
   /** The Super Admin who is looking. */
   me: boolean;
+  /** Staff: the staff role of this person; null for a Super Admin. */
+  roleId: string | null;
 }
+export type TeamKind = 'SUPER_ADMIN' | 'STAFF';
+const TEAM = { in: ['SUPER_ADMIN', 'STAFF'] as TeamKind[] };
 
 /**
- * Super Admin > Settings > "Super Admins" (owner, 17 Dec 2026; Phase 2.4). A new Super Admin is a new account: an email that
- * already has one is refused, because a role never changes. There is no password to give: the person logs in with the code
- * to this email and sets up the authenticator. Nobody closes his own access, so one open Super Admin always stays.
+ * Super Admin > Settings > "Super Admins" (owner, 17 Dec 2026; Phase 2.4) and "Staff" (P1 RBAC, Phase 2.5). A new person is a new
+ * account: an email that already has one is refused, because a role never changes. There is no password to give: the person logs
+ * in with the code to this email and sets up the authenticator. Nobody closes his own access, so one open Super Admin always stays.
  */
 @Injectable()
 export class TeamService {
@@ -38,9 +42,9 @@ export class TeamService {
     private readonly live: LiveEvents,
   ) {}
 
-  async list(admin: AuthMember, query: ListQuery): Promise<ListPage<TeamRow>> {
+  async list(admin: AuthMember, kind: TeamKind, query: ListQuery): Promise<ListPage<TeamRow>> {
     return this.database.run(actorOf(admin), async (db) => {
-      const where = { role: 'SUPER_ADMIN' as const };
+      const where = { role: kind };
       const page = await readListPage(
         admin.role,
         query,
@@ -49,7 +53,7 @@ export class TeamService {
           db.user.findMany({
             ...args,
             where: { AND: [where, args.where] },
-            select: { id: true, fullName: true, email: true, status: true, twoFactorEnabledAt: true, createdAt: true },
+            select: { id: true, fullName: true, email: true, status: true, twoFactorEnabledAt: true, createdAt: true, staffRoleId: true },
           }),
         () => db.user.count({ where }),
       );
@@ -66,12 +70,14 @@ export class TeamService {
           lastSeenAt: last.get(u.id)?.toISOString() ?? null,
           createdAt: u.createdAt.toISOString(),
           me: u.id === admin.userId,
+          roleId: u.staffRoleId,
         })),
       };
     });
   }
 
-  async addSuperAdmin(admin: AuthMember, input: { fullName: string; email: string }): Promise<void> {
+  /** With a staff role: a staff account; without: a Super Admin. */
+  async add(admin: AuthMember, input: { fullName: string; email: string; roleId?: string }): Promise<void> {
     await this.twoFactor.requireFresh(admin);
     if (isDisposableEmail(input.email)) throw refuse('TEAM_EMAIL_USED', HttpStatus.CONFLICT);
     const email = cleanEmail(input.email);
@@ -82,11 +88,12 @@ export class TeamService {
         (await db.user.findUnique({ where: { emailNormalized }, select: { id: true } })) !== null ||
         (await retiredEmailOwner(db, retiredEmailHash(this.config.hashSecret, emailNormalized))) !== null;
       if (taken) throw refuse('TEAM_EMAIL_USED', HttpStatus.CONFLICT);
+      const role = input.roleId ? await this.staffRole(db, input.roleId) : null;
       const user = await db.user.create({
-        data: { role: 'SUPER_ADMIN', status: 'ACTIVE', fullName: input.fullName, email, emailNormalized },
+        data: { role: role ? 'STAFF' : 'SUPER_ADMIN', status: 'ACTIVE', fullName: input.fullName, email, emailNormalized, staffRoleId: role?.id ?? null },
         select: { id: true },
       });
-      await writeAudit(db, memberEntry(admin, 'team.super_admin_add', user.id, {}));
+      await writeAudit(db, role ? memberEntry(admin, 'team.staff_add', user.id, { to: role.key ?? role.name }) : memberEntry(admin, 'team.super_admin_add', user.id, {}));
     });
   }
 
@@ -96,7 +103,7 @@ export class TeamService {
     if (id === admin.userId) throw refuse('TEAM_NOT_YOURSELF', HttpStatus.CONFLICT);
     await this.database.run(actorOf(admin), async (db) => {
       await this.stillOpen(db, admin);
-      const closed = await db.user.updateMany({ where: { id, role: 'SUPER_ADMIN', status: 'ACTIVE' }, data: { status: 'BLOCKED' } });
+      const closed = await db.user.updateMany({ where: { id, role: TEAM, status: 'ACTIVE' }, data: { status: 'BLOCKED' } });
       if (closed.count === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
       await db.session.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date(), revokeReason: 'access_closed' } });
       await writeAudit(db, memberEntry(admin, 'team.access_close', id, { reason }));
@@ -104,18 +111,51 @@ export class TeamService {
     this.live.tell(id, 'session');
   }
 
-  /** Also for a Super Admin who locked the account with the "not you?" link of the email. */
+  /** Also for somebody who locked the account with the "not you?" link of the email. */
   async openAccess(admin: AuthMember, id: string, reason: string): Promise<void> {
     await this.twoFactor.requireFresh(admin);
     await this.database.run(actorOf(admin), async (db) => {
       await this.stillOpen(db, admin);
       const opened = await db.user.updateMany({
-        where: { id, role: 'SUPER_ADMIN', status: { in: ['BLOCKED', 'SUSPENDED'] } },
+        where: { id, role: TEAM, status: { in: ['BLOCKED', 'SUSPENDED'] } },
         data: { status: 'ACTIVE', statusBeforeHold: null, suspendedUntil: null, reviewFlags: [] },
       });
       if (opened.count === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
       await writeAudit(db, memberEntry(admin, 'team.access_open', id, { reason }));
     });
+  }
+
+  /** Another staff role: his open screens know the new rights at once, the server from the next request. */
+  async changeRole(admin: AuthMember, id: string, roleId: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    await this.database.run(actorOf(admin), async (db) => {
+      await this.stillOpen(db, admin);
+      const person = await db.user.findFirst({ where: { id, role: 'STAFF' }, select: { staffRole: { select: { id: true, key: true, name: true } } } });
+      const role = await this.staffRole(db, roleId);
+      if (!person || person.staffRole?.id === role.id) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+      await db.user.update({ where: { id }, data: { staffRoleId: role.id } });
+      const from = person.staffRole ? (person.staffRole.key ?? person.staffRole.name) : null;
+      await writeAudit(db, memberEntry(admin, 'team.staff_role', id, { from, to: role.key ?? role.name }));
+    });
+    this.live.tell(id, 'account');
+  }
+
+  /** Staff lost phone and backup codes: the authenticator goes, every login ends; the next login sets a new one up. */
+  async resetTwoFactor(admin: AuthMember, id: string, reason: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    await this.database.run(actorOf(admin), async (db) => {
+      await this.stillOpen(db, admin);
+      if ((await db.user.count({ where: { id, role: 'STAFF' } })) === 0 || !(await this.twoFactor.clear(db, id))) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+      await db.session.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date(), revokeReason: 'two_factor_reset' } });
+      await writeAudit(db, memberEntry(admin, 'team.two_factor_reset', id, { reason }));
+    });
+    this.live.tell(id, 'session');
+  }
+
+  private async staffRole(db: Db, id: string): Promise<{ id: string; key: string | null; name: string }> {
+    const role = await db.staffRole.findUnique({ where: { id }, select: { id: true, key: true, name: true } });
+    if (!role) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+    return role;
   }
 
   /** One change of the team at a time, and only by somebody whose own access is open: two Super Admins closing each other at the same moment never leave nobody. */

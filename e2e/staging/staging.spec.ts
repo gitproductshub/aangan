@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -336,6 +336,42 @@ test('Security, Super Admins, Who changed what: admin routes 401, the screens op
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Add Super Admin' })).toBeDisabled();
   await page.goto('/app/settings/activity');
   await expect(page.getByText('Suspended').filter({ visible: true }).first()).toBeVisible();
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 2.5: staff, staff roles, phone number changes: closed without a login; the screens open with answers given here.
+test('Staff, roles, phone number changes: routes 401, the screens open; no console error', async ({ page, request, baseURL }) => {
+  const w = watch(page, baseURL ?? '');
+  const id = '00000000-0000-4000-8000-000000000000';
+  for (const path of ['admin/staff', 'admin/staff-roles', 'admin/phone-changes']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['admin/staff', `admin/staff/${id}/role`, `admin/staff/${id}/two-factor-reset`, 'admin/staff-roles', `admin/staff-roles/${id}`, `admin/phone-changes/${id}/approve`, `admin/phone-changes/${id}/refuse`, 'account/phone/ask', 'account/phone/take-back']) {
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {} })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const at = new Date().toISOString();
+  await give('/auth/session', { member: { id, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/admin/staff-roles', [{ id, key: 'support', name: 'Support Agent', scope: 'OWN', rights: ['members.phone'], people: 1 }]);
+  await give('/admin/staff?*', { items: [{ id, fullName: 'Meena Joshi', email: 'meena@example.com', open: true, twoFactorOn: true, lastSeenAt: at, createdAt: at, me: false, roleId: id }], total: 1, nextCursor: null });
+  await give('/admin/phone-changes?*', {
+    items: [{ id, fullName: 'Kiran Joshi', role: 'BROKER', status: 'ACTIVE', city: 'Junagadh', oldPhone: '+91 98123 45678', newPhone: '+91 98123 45679', askedAt: at, otherAccount: false, approved: null, decidedAt: null, decidedBy: null, reason: null }],
+    total: 1,
+    nextCursor: null,
+  });
+  await page.goto('/app/settings');
+  await page.getByRole('link', { name: 'Staff', exact: true }).click();
+  await page.getByRole('button', { name: 'Manage: Meena Joshi' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Save' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Roles' }).click();
+  await page.getByRole('link', { name: /Support Agent/ }).click();
+  await page.getByRole('checkbox', { name: 'Tickets', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Save' })).toBeEnabled();
+  await page.goto('/app/settings/phones');
+  await page.getByRole('button', { name: 'Refuse: Kiran Joshi' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Refuse' })).toBeDisabled();
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

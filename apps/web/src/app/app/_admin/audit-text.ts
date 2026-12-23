@@ -2,6 +2,9 @@ import type { Messages } from '../../../i18n/messages';
 import type { AuditFact, AuditRow } from './control-types';
 import { days as daysText } from './member-types';
 
+/** A role of the PDF is stored by its key, one of Super Admin by its name. */
+export const staffRoleName = (m: Messages, keyOrName: string) => (m.staff.names as Record<string, string>)[keyOrName] ?? keyOrName;
+
 /** What happened, in words. An action this version does not know yet is shown by its name (never hidden: it is a record). */
 export function actionText(m: Messages, action: string): string {
   const known: Record<string, string> = { ...m.admin.done, ...m.activity.done };
@@ -21,6 +24,13 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
       return value === 'true' ? m.security.on : m.security.off;
     case 'demoStart':
       return value === 'APPROVAL' ? m.demo.startApp : m.demo.startReg;
+    case 'staffRole':
+      return staffRoleName(m, value);
+    case 'scope':
+      return (m.staff.scopes as Record<string, string[]>)[value]?.[0] ?? value;
+    case 'rightOn':
+    case 'rightOff':
+      return (m.staff.rights as Record<string, string>)[value] ?? value;
     default:
       return value;
   }

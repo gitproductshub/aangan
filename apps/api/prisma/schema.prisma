@@ -99,6 +99,8 @@ model User {
   mergedIntoId             String?       @map("merged_into_id") @db.Uuid
   /// Records on one page of a list, as this member chose (V5-35); null = 20.
   rowsPerPage              Int?          @map("rows_per_page") @db.SmallInt
+  /// Only for STAFF: which staff role (rights) this person has.
+  staffRoleId              String?       @map("staff_role_id") @db.Uuid
   createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -109,6 +111,8 @@ model User {
   idempotencyKeys IdempotencyKey[]
   retiredEmails   RetiredEmail[]
   backupCodes     TwoFactorBackupCode[]
+  phoneChanges    PhoneChange[]
+  staffRole       StaffRole?            @relation(fields: [staffRoleId], references: [id], onDelete: Restrict)
   mergedInto      User?                 @relation("MergedAccounts", fields: [mergedIntoId], references: [id], onDelete: SetNull)
   mergedFrom      User[]                @relation("MergedAccounts")
 
@@ -116,6 +120,7 @@ model User {
   @@index([role, id])
   @@index([status, id])
   @@index([mergedIntoId])
+  @@index([staffRoleId])
   @@index([suspendedUntil])
   @@index([status, demoEndsAt])
   @@map("users")
@@ -177,6 +182,47 @@ model Consent {
 
   @@index([userId, document])
   @@map("consents")
+}
+
+/// What a staff member may do (P1 RBAC, Phase 2.5). `key` = one of the roles of the PDF (its name is translated on screen).
+/// Unique also: lower(name) (SQL migration).
+model StaffRole {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  key       String?  @unique
+  name      String
+  /// Whose work: OWN (given to him), COMPANY (his team), ALL.
+  scope     String   @default("OWN")
+  /// Keys of STAFF_RIGHTS (packages/validation).
+  rights    String[] @default([])
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  people User[]
+
+  @@map("staff_roles")
+}
+
+/// A member asks for another phone number; Super Admin or staff with the right decides (owner, 18 Dec 2026; Phase 2.5).
+/// At most one WAITING per member (partial unique index in the SQL migration).
+model PhoneChange {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  /// WAITING, APPROVED, REFUSED, CANCELLED (by the member).
+  status            String    @default("WAITING")
+  oldPhoneEncrypted String    @map("old_phone_encrypted")
+  newPhoneHash      String    @map("new_phone_hash")
+  newPhoneEncrypted String    @map("new_phone_encrypted")
+  /// Why it was refused; the member reads it.
+  reason            String?
+  decidedBy         String?   @map("decided_by") @db.Uuid
+  decidedAt         DateTime? @map("decided_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status])
+  @@index([status, id])
+  @@map("phone_changes")
 }
 
 /// Demo Invite Link / Code (P1 Demo, Phase 2.3): role, days, how many people, until when.

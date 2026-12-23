@@ -3,6 +3,9 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | 2.5 Staff, staff roles, phone number changes | Super Admin > Settings: "Staff" (people: add with name + email + role, another role, reset two-step login, close / open access; roles: the 7 of the PDF + own ones, 22 rights with ticks, scope own / company / all) and "Phone number changes" (Waiting / Decided). Member: Manage account > phone > Change = a request; Super Admin or staff with that right approves or refuses with a reason; once in 90 days; the old number stays used for the one-demo rule. Staff rights work at once, checked on the server. Database: only new tables staff_roles, phone_changes and one new column | see git log
+24/12/2026 | 2.4 (staging) | API + web 654e771 Live; staging browser test 88 / 88 pass (phone 360 + desktop); Testing PDF testing/Testing-Guide-2026-12-24-phase-2.4-security.pdf | PR #115 654e771
+
 24/12/2026 | 2.4 Security, change log, second Super Admin | Super Admin > Settings: "Security" (two-step login a must per role, number of devices per role 1 to 5; a change works from the next login, starts exactly as before: all roles off, customer 2, others 1 phone + 1 computer), "Super Admins" (add with name + email, close / open access, never your own), "Who changed what" (read only, by day, group + name search). A Super Admin or staff account that is not Active can no longer use any admin route. Only one new index in the database | see git log
 
 24/12/2026 | 2.3 (staging) | API + web b59c520 Live; staging browser test 80 / 80 pass (phone 360 + desktop). The logged-in part is tested in the E2E, not on staging (a robot cannot pass the real captcha) | PR #114 b59c520

@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -135,6 +135,28 @@ export function isDemoDays(value) {
 export function isDeviceLimit(value) {
   return Number.isInteger(value) && value >= 1 && value <= LIMITS.devices;
 }
+
+// What a staff role may do (P1 RBAC, P7). Never in this list, so no staff role can ever get it: a broker's private data, Master
+// Control, roles, plans and prices, refunds, deleting or exporting data, security settings, blocking for good.
+export const STAFF_RIGHTS = Object.freeze([
+  'members.view', 'members.phone', 'members.login', 'members.activate', 'members.demo', 'members.suspend', 'members.view_as',
+  'listings.approve', 'listings.edit', 'listings.status', 'listings.check',
+  'verify.rera', 'verify.vendor', 'verify.documents',
+  'tickets.work', 'tickets.lead', 'complaints.work', 'outreach.work',
+  'content.help', 'content.site',
+  'finance.view', 'reports.view',
+]);
+/** Whose work a staff role sees: only what was given to him, his team's, or everything. */
+export const STAFF_SCOPES = Object.freeze(['OWN', 'COMPANY', 'ALL']);
+
+/** Name of a staff role: 2 to 40 characters, letters (any language), digits, spaces and . ' - / & ( ). */
+export function isRoleName(value) {
+  const name = cleanText(value);
+  return name.length >= 2 && name.length <= LIMITS.roleName && /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .'/&()-]*$/u.test(name);
+}
+
+/** Days between two changes of the phone number (owner, 18 Dec 2026). */
+export const PHONE_CHANGE_DAYS = 90;
 
 /** How many people may use one invite: a whole number, 1 to 1000. */
 export function isInviteUses(value) {

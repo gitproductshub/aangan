@@ -18,6 +18,7 @@ import { OtpService } from '../otp/otp.service.js';
 import { PolicyService } from '../policy/policy.service.js';
 import { openPendingSecret, sealPendingSecret } from '../auth/two-factor-ticket.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
+import { maskPhone, PhoneChangeService, type PhoneChangeState } from './phone-change.service.js';
 import { newTotpSecret } from '../auth/totp.js';
 
 export interface ProfileView {
@@ -26,6 +27,7 @@ export interface ProfileView {
   city: string | null;
   /** The +91 number with the middle hidden, e.g. "+91 98••••3210" (V5-24: never the full number on screen). */
   phoneMasked: string | null;
+  phoneChange: PhoneChangeState;
   dataRequestOpen: boolean;
   /** Two-step login (authenticator): on / off, whether the member can switch it off (V5-23), unused backup codes. */
   twoFactor: { enabled: boolean; forced: boolean; backupCodesLeft: number };
@@ -49,11 +51,6 @@ export function maskEmail(email: string): string {
   return `${name.slice(0, Math.min(2, name.length - 1) || 1)}••••${email.slice(at)}`;
 }
 
-function maskPhone(phone: string): string {
-  const digits = phone.replace(/^\+91/, '');
-  return digits.length === 10 ? `+91 ${digits.slice(0, 2)}••••${digits.slice(6)}` : '+91 ••••';
-}
-
 /** Settings of the member's own account (Common p3-4): profile, devices, data request, consent, account delete. */
 @Injectable()
 export class AccountService {
@@ -67,6 +64,7 @@ export class AccountService {
     private readonly messaging: MessagingService,
     private readonly live: LiveEvents,
     private readonly policy: PolicyService,
+    private readonly phoneChange: PhoneChangeService,
   ) {}
 
   async profile(member: AuthMember): Promise<ProfileView> {
@@ -85,6 +83,7 @@ export class AccountService {
         email: user.email,
         city: user.city,
         phoneMasked: phone ? maskPhone(phone) : null,
+        phoneChange: await this.phoneChange.state(db, member.userId),
         dataRequestOpen: open > 0,
         twoFactor: { enabled: user.twoFactorEnabledAt !== null, forced: await this.twoFactor.forced(member.role), backupCodesLeft },
       };

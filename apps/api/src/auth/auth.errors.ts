@@ -32,6 +32,12 @@ export type AuthErrorCode =
   | 'EMAIL_RESERVED'
   /** Registration: an account already uses this +91 number (one number = one account, V5-20). */
   | 'PHONE_TAKEN'
+  /** Phone change (owner 18 Dec 2026): the member's own number; one request is open already; less than 90 days since the last. */
+  | 'PHONE_SAME'
+  | 'PHONE_CHANGE_WAITING'
+  | 'PHONE_CHANGE_TOO_SOON'
+  /** The request was decided or taken back meanwhile. */
+  | 'PHONE_CHANGE_GONE'
   /** Demo invite: wrong, ended, over or used up, or for another role. */
   | 'INVITE_NOT_VALID'
   /** Registration: Terms / Privacy changed while the page was open; agree to the new version. */

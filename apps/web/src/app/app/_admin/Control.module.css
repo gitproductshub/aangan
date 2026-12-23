@@ -177,3 +177,70 @@
 .more {
   max-width: 420px;
 }
+/* ---------- Staff and their roles ---------- */
+.rolePick {
+  width: 100%;
+}
+.roleCard {
+  height: 100%;
+  color: var(--ink);
+  text-decoration: none;
+}
+.roleCard svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.rightGroup {
+  margin-top: var(--space-14);
+}
+.rightGroup .dayTitle {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.right {
+  width: 100%;
+  min-height: var(--h-52);
+  padding: var(--space-8) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-15);
+  text-align: left;
+}
+/* ---------- Phone number changes ---------- */
+.numbers {
+  margin: 0;
+  display: grid;
+  gap: var(--space-6);
+}
+.numbers > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.numbers dt {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.numbers dd {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+  white-space: nowrap;
+}
+.decide {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.decide button:disabled {
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}

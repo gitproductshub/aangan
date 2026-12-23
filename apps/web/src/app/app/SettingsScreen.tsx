@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useCallback, useState } from "react";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/icons";
 import { OptionGroup } from "../../components/OptionGroup";
 import { usePreferences } from "../../components/PreferencesProvider";
 import { LOCALE_NAMES, LOCALES } from "../../i18n/config";
+import { api } from "../../lib/api";
 import { installApp, useCanInstall } from "../../lib/install";
+import { useRefresh } from "./_admin/useRefresh";
 import { useMember } from "./member-context";
 import styles from "./Settings.module.css";
 import { useLogout } from "./useLogout";
@@ -21,7 +24,8 @@ const CHEVRON = "M9 6l6 6l-6 6";
 export function SettingsScreen() {
   const canInstall = useCanInstall();
   // Super Admin changes the two texts himself (owner, 23/12/2026).
-  const isAdmin = useMember().role === "SUPER_ADMIN";
+  const { role, rights } = useMember();
+  const isAdmin = role === "SUPER_ADMIN";
   const {
     messages,
     theme,
@@ -34,6 +38,28 @@ export function SettingsScreen() {
   const t = messages.settings;
   const c = messages.common;
   const { logout, leaving } = useLogout();
+  const decides = isAdmin || (rights?.includes("members.phone") ?? false);
+  const [waiting, setWaiting] = useState(0);
+  const countPhones = useCallback(async () => {
+    if (!decides) return;
+    const res = await api<{ total: number }>("/admin/phone-changes?limit=10");
+    if (res.ok) setWaiting(res.data.total);
+  }, [decides]);
+  useRefresh(countPhones);
+  const phones = ["/app/settings/phones", waiting > 0 ? `${messages.control.phones} (${waiting})` : messages.control.phones] as const;
+  // Staff see only what their staff role opens.
+  const control = isAdmin
+    ? ([
+        ["/app/settings/demo", messages.control.demo],
+        phones,
+        ["/app/settings/security", messages.control.security],
+        ["/app/settings/staff", messages.control.staff],
+        ["/app/settings/team", messages.control.team],
+        ["/app/settings/activity", messages.control.activity],
+      ] as const)
+    : decides
+      ? [phones]
+      : [];
 
   return (
     <div className={styles.wrap}>
@@ -118,18 +144,11 @@ export function SettingsScreen() {
           </div>
         </section>
 
-        {isAdmin ? (
+        {control.length > 0 ? (
           <section className={styles.card} aria-label={messages.control.title}>
             <p className={styles.heading}>{messages.control.title}</p>
             <div className={styles.rows}>
-              {(
-                [
-                  ["/app/settings/demo", messages.control.demo],
-                  ["/app/settings/security", messages.control.security],
-                  ["/app/settings/team", messages.control.team],
-                  ["/app/settings/activity", messages.control.activity],
-                ] as const
-              ).map(([href, label]) => (
+              {control.map(([href, label]) => (
                 <Link key={href} href={href} className={`${styles.row} ${styles.link}`}>
                   {label}
                   <Icon path={CHEVRON} size={16} />

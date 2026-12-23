@@ -185,6 +185,7 @@ describe('Super Admin member tools (e2e)', () => {
       consents: 'what that account agreed to, append-only',
       devices: 'logins of the closed account (ended)',
       idempotency_keys: 'expires by itself',
+      phone_changes: 'asked by the closed account; an open one cannot be approved any more',
       retired_emails: 'reserved until the final delete',
       sessions: 'ended by the merge',
       two_factor_backup_codes: 'useless without the account',

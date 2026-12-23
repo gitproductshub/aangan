@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke chhah hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke saat hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -21,7 +21,8 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke chhah hisse). Har
 | Super Admin: Terms / Privacy khud badalna | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
 | Super Admin: demo ka control + invite | 🧪 Ban gaya, aapka test baaki |
 | Super Admin: suraksha, doosra Super Admin, kisne kya badla | 🧪 Ban gaya, aapka test baaki |
-| Super Admin: staff, category, search, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
+| Super Admin: staff, role, phone badalne ki approval | 🧪 Ban gaya, aapka test baaki |
+| Super Admin: category, search, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -486,9 +487,41 @@ kal ke liye "Today" / "Yesterday" aur samay.
 - Apna doosra email Super Admins me jodo, us se login karo. Phir apne account se "Close access" karo: doosra turant logout hoga.
 - Who changed what kholo: abhi kiye sab kaam upar dikhne chahiye, kaaran ke saath.
 
-## 14. Aage kya banega
+## 14. Super Admin: Staff, unke role, aur phone badalne ki approval
 
-- **Part 2 Super Admin (shuru ka) ka baaki hissa:** staff ke role, category aur shehar,
+**Kahan:** Settings > "Aangan control" > "Staff" aur "Phone number changes".
+
+**Staff > People (log):**
+- "Add staff": naam, email aur role. Woh aadmi us email par aaye code se login karta hai, Terms maanta hai aur apna authenticator lagata
+  hai. Jis email par pehle se account hai, woh nahi chalega.
+- "Manage": role badlo (turant lagta hai), two-step login reset (phone aur backup codes dono kho gaye), access band ya phir kholna.
+  Reset aur band / kholne me kaaran likhna hota hai.
+
+**Staff > Roles:**
+- 7 role pehle se bane hain: Admin / Manager, Team Lead, Support Agent, Verification Officer, Content / Marketing Manager, Finance
+  Manager, Analyst. Role kholo to har permission ke saamne tick hai. "New role" se apna role bhi bana sakte ho.
+- "Whose work can they see": apna kaam, company (poori team ka), ya sab.
+- Abhi sirf "Approve phone number changes" wali permission kaam karti hai. Baaki permission save rehti hain aur staff panel ke saath
+  (Part 9) chalu hongi.
+- Staff kabhi nahi kar sakta, chahe koi bhi role ho: broker ka private data dekhna, Master Control, role / plan / daam badalna, refund,
+  data delete ya export, suraksha badalna, member ko hamesha ke liye block karna.
+
+**Phone number changes:**
+- Member Manage account me apne phone ke saamne "Change" dabata hai aur naya number bhejta hai. Number turant nahi badalta.
+- Request yahan "Waiting" me aati hai; Settings ki line me ginti dikhti hai. Pehle naye number par call karke pakka karo, phir "Approve".
+  "Refuse" me kaaran likho; member use padhta hai.
+- Naya number kisi doosre account ka ho to laal line dikhti hai aur Approve band rehta hai. Member ko yeh nahi bataya jaata.
+- 90 din me ek hi baar badal sakta hai. Purana number "use ho chuka" rehta hai: us se doosra free demo nahi milta.
+
+**Kaise check karein:**
+- Staff me apna koi doosra email "Support Agent" banakar jodo aur us se login karo. Settings me sirf "Phone number changes" dikhna chahiye.
+- Kisi test member se Manage account > phone > Change karke naya number bhejo. Staff se approve karo: member ki screen par naya number
+  bina refresh aana chahiye.
+- Roles > Support Agent me woh tick hatao aur Save: staff ki screen se page turant band ho jaana chahiye. Phir tick wapas lagao.
+
+## 15. Aage kya banega
+
+- **Part 2 Super Admin (shuru ka) ka baaki hissa:** category aur shehar,
   RERA badge, search, dashboard.
 - Phir Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

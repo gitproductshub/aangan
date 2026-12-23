@@ -176,6 +176,16 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.admin.changed;
     case 'TEAM_EMAIL_USED':
       return m.team.errEmail;
+    case 'STAFF_ROLE_NAME_USED':
+      return m.staff.errName;
+    case 'PHONE_TAKEN':
+      return m.phones.errTaken;
+    case 'PHONE_SAME':
+      return m.phones.errSame;
+    case 'PHONE_CHANGE_GONE':
+    case 'PHONE_CHANGE_WAITING':
+    case 'PHONE_CHANGE_TOO_SOON':
+      return m.admin.changed;
     case 'POLICY_DRAFT_CHANGED':
       return m.policyEdit.errDraft;
     case 'POLICY_NOT_READY':

@@ -445,3 +445,10 @@
 .grow {
   flex: 1 1 auto;
 }
+.phoneNote {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

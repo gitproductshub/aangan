@@ -48,6 +48,11 @@ export type AuditAction =
   | 'member.demo_less'
   | 'member.demo_end'
   | 'member.activate'
+  // Another phone number (owner 18 Dec 2026, Phase 2.5): asked / taken back by the member, decided by Super Admin or staff.
+  | 'account.phone_ask'
+  | 'account.phone_ask_back'
+  | 'member.phone_change'
+  | 'member.phone_refuse'
   | 'demo.apply_all'
   | 'demo.invite_new'
   | 'demo.invite_end'
@@ -55,6 +60,12 @@ export type AuditAction =
   | 'team.super_admin_add'
   | 'team.access_close'
   | 'team.access_open'
+  // Staff and their roles (P1 RBAC, Phase 2.5).
+  | 'team.staff_add'
+  | 'team.staff_role'
+  | 'team.two_factor_reset'
+  | 'staff_role.new'
+  | 'staff_role.change'
   // Super Admin settings (change log of each switch, with 2FA).
   | 'security.captcha_provider.change'
   | 'login.email_provider.change'
