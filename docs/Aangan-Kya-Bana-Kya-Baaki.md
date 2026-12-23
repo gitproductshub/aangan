@@ -1,0 +1,502 @@
+# Aangan: kya ban gaya, kya baaki hai
+
+Aakhri update: 23/12/2026. Har phase ke baad yeh list badalti hai.
+
+## Yeh list kaise padhein
+
+- **Kaam** = ek feature. Har panel ke saamne likha hai: kul kitne kaam, kitne ban gaye, kitne baaki.
+- **Ban gaya** = bana, meri jaanch pass, aur aapne khud test karke OK kiya.
+- **Aadha bana** = kuch hissa chal raha hai, par poora nahi. Isliye ginti "baaki" me hai.
+- Koi screen kaise chalti hai, yeh doosri file me hai: Aangan-Kaise-Chalta-Hai.pdf.
+
+## Ek nazar me
+
+| Panel / hissa | Kul kaam | Ban gaye | Baaki |
+|---|---|---|---|
+| 1. Base: login, registration, settings | 36 | 28 | 8 |
+| 2. Super Admin (shuru ka hissa) | 27 | 8 | 19 |
+| 3. Customer panel | 41 | 0 | 41 |
+| 4. Public website | 24 | 0 | 24 |
+| 5. Broker panel | 34 | 0 | 34 |
+| 6. Builder panel | 23 | 0 | 23 |
+| 7. Developer panel | 17 | 0 | 17 |
+| 8. Vendor panel | 18 | 0 | 18 |
+| 9. Support / Staff panel | 30 | 0 | 30 |
+| 10. Super Admin (baaki hissa) + notifications | 36 | 0 | 36 |
+| 11. Payment | 14 | 0 | 14 |
+| 12. Launch ki taiyari | 17 | 0 | 17 |
+
+## Banne ka order
+
+- Panel isi number se bante hain: 1, 2, 3 ... 12.
+- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.3, demo ke din aur demo ON / OFF.
+- Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
+  har panel ka dashboard sabse aakhir me banta hai.
+
+---
+
+## 1. Base: login, registration, settings (sab panel ke liye)
+
+**Kul 36 kaam: 28 ban gaye, 8 baaki**
+
+### Ban gaya (28)
+
+1. Project ka dhaancha: website, server, database
+2. Server ke raaste ek tay tareeke se, unki apne aap banne wali list ke saath
+3. Code ki suraksha: jaanch pass hue bina kuch nahi judta
+4. Bekaar code ki apne aap jaanch
+5. Design ke rang, font aur size ek hi jagah
+6. Button, card, form, list jaise tayyar hisse
+7. 3 bhasha: English, Hindi, Gujarati
+8. Light / Dark theme
+9. Text chhota-bada karna
+10. Email par code bhejna (SMS ka sirf dhaancha)
+11. Code ke niyam: 6 ank, 5 minute, galat code par rok
+12. Login: Google ya email code
+13. Remember me: 7 din; Super Admin / Staff 30 minute kuch na karein to logout
+14. Login ka tareeka chunne ka niyam: Email / Phone / Dono (abhi Email)
+15. Registration, 2 step me
+16. Ek account = ek role
+17. Terms / Privacy ki sahmati ka record
+18. Ek phone number = ek account
+19. Ek insaan = ek free demo
+20. Har member ko sirf apna data dikhe
+21. 2FA (authenticator code)
+22. Device lock: business role 1 phone + 1 computer, customer 2 device
+23. Account ke haal ki screen: demo ke din, Pending, Block, demo khatam
+24. Har role ka panel: menu, neeche ke button, logout
+25. Settings aur Manage account: profile, devices, email badalna, account delete
+26. Phone par app ki tarah install, aur naya version apne aap
+27. Error, "page nahi mila" aur "internet nahi" ki screen; galti ki khabar apne aap mujhe
+28. Pehli suraksha jaanch
+
+### Baaki (8)
+
+1. Terms / Privacy me company ka naam, address, contact. **Aadha bana:** page chal rahe hain, jaankari aapse chahiye
+2. Captcha (robot rokna). **Aadha bana:** login aur registration par laga hai; inquiry form par lagna baaki
+3. Asli (live) server. **Aadha bana:** test wala chal raha hai; live Launch me
+4. App band kiye bina naya version lagana. **Aadha bana:** test par chalta hai; live Launch me
+5. Badlav turant har device par. **Aadha bana:** logout aur lock ka bana; naye lead, listing, samjhauta ka baaki
+6. Suraksha ke niyam. **Aadha bana:** har naye panel ke saath judte jaayenge
+7. Zyada users par bhi tez chalna. **Aadha bana:** har naye panel ke saath, badi jaanch Launch me
+8. Website aur server ka kaam alag rakhna. Yeh niyam har naye panel par lagta hai, isliye khula hai
+
+## 2. Super Admin (shuru ka hissa)
+
+**Kul 27 kaam: 8 ban gaye, 19 baaki**
+
+### Ban gaya (8)
+
+1. Member ka email verify hai ya nahi, yeh dikhna
+2. Member ko Suspend / Block / Open again
+3. Shak wale naye account par laal nishaan aur kaaran; faisla aapka
+4. Purana email free karna
+5. 2FA wapas paana: backup codes, aur member ka 2FA reset
+6. Har list me page number aur 10 / 20 / 50 / 100 records
+7. Terms / Privacy khud badalna: 3 bhasha, preview, purane version
+8. Terms / Privacy: sirf English likho ya teeno khud likho; publish par sabse dobara poochna ya chhota sudhar
+
+### Baaki, isi order me (19)
+
+### Phase 2.3: Demo (agla kaam)
+
+1. Demo ON / OFF poore Aangan ke liye, aur demo ke din
+2. Role ke hisaab se alag din; ek member ke din badhana, kam karna, band karna
+3. Demo kab shuru ho, kitna access mile, khatam par kya ho
+4. Demo invite link / code
+5. Demo Manager: kiska chalu, kiska khatam hone wala, kitne paid bane
+6. Demo OFF ho to naya member approval ke liye ruke. **Aadha bana:** approval ki list ban gayi, ON / OFF baaki
+
+### Phase 2.4: Suraksha
+
+7. Role ke hisaab se 2FA ON / OFF aur device limit
+8. "Kisne kya badla" ka page
+
+Isi phase me doosra Super Admin jodna bhi.
+
+### Phase 2.5: Staff
+
+9. Staff ke role (Manager, Support, Finance...) aur staff ki list
+10. Naya role khud banana aur uski permission
+
+Isi phase me member ka phone badalne ki approval bhi.
+
+### Phase 2.6: Category aur shehar
+
+11. Category, shehar, vistar khud jodna / hataana
+12. RERA badge: member number daale, aap jaanch kar do
+
+### Phase 2.7: Search aur Dashboard (is hisse ka aakhri)
+
+13. Search: naam, phone, listing, kuch bhi
+14. Dashboard. **Iske liye aapse photo chahiye**
+15. "Aaj kya karna hai" card
+
+### Listing banne par (Customer panel ke saath)
+
+16. Nayi listing Approve / Reject
+17. Kai ek saath Approve / Reject / Block. **Aadha bana:** members ka ban gaya, listing ka baaki
+18. Member ko har device se logout, duplicate account band. **Aadha bana:** yeh dono ban gaye, listing ka owner badalna baaki
+19. Members ki list. **Aadha bana:** list, search, filter ban gaye; Customer ke prakaar (Buyer, Seller, Rent, Farmer, Industry) baaki
+
+Super Admin ka baaki bada hissa aage **number 10** par hai.
+
+## 3. Customer panel
+
+**Kul 41 kaam: 0 ban gaye, 41 baaki.** Login, menu aur Settings Base me ban chuke hain.
+
+### Shuruaat
+
+1. Upar BUY / SELL / RENT ka switch
+2. Pehli baar ki madad: aap kaun ho, shehar, phone
+
+### Property daalna
+
+3. Step by step property daalna, adhoora apne aap save
+4. Photo / video, map par jagah, price
+5. Photo ka order, cover photo, logo ka nishaan
+6. File ke niyam: sahi prakaar, size, virus jaanch
+7. Indian naap: vigha, guntha, sq ft; BHK, floor, lift, parking
+8. Carpet / built-up, disha, vastu, possession, najdik ke school
+9. Description me phone number ya link par rok
+10. Listing 60 din chale, phir renew ka reminder
+11. Har 15 din "abhi bhi available hai?" ka sawaal
+12. Sold / Rented ka nishaan
+13. Free listing ki limit, phir plan
+14. Bechne wala khud price aur status rakhe
+
+### Kharidna aur kiraye par lena
+
+15. Kharidna: ghar, flat, dukan, office, jameen, plot, godown
+16. Search: budget, shehar, vistar
+17. Kiraye ki search: furnished, family / bachelor
+18. Photo, video, location dekhna
+19. Call / WhatsApp: login ke baad hi number khule
+20. Site visit booking
+21. Favorites aur pehle dekhi hui
+22. Apni zaroorat post karna
+23. Loan ki jaankari
+24. Fake listing ki shikayat; rating aur review
+
+### Bechna aur kiraye par dena
+
+25. Kharidar / kirayedar ki poochhtaachh dekhna
+26. Khud becho: lead seedha malik ko
+27. "Broker se becho / kiraye do"
+28. Malik aur broker ka samjhauta
+29. Kiraya, deposit, kise dena hai
+30. Rent agreement aur police verification ki madad
+31. Broker ke through rent deal
+
+### Kisan aur Industry
+
+32. Kisan Mode: kheti jameen, survey number, 7/12, paani
+33. Industry: factory, godown, bijli load, zone
+
+### Baaki
+
+34. "Mere liye listing daalo" (broker ya parivaar)
+35. Mere samjhaute
+36. Referral points
+37. Profile, plan upgrade, Help
+38. Internet na ho to bhi pehle dekhi hui property; "Meri najdik"
+39. Roz ki limit: listing aur inquiry
+40. Delete se pehle poochna, aur Undo
+41. Dashboard (aakhri)
+
+Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
+
+## 4. Public website
+
+**Kul 24 kaam: 0 ban gaye, 24 baaki**
+
+1. Home: bade photo wale button
+2. Home: Aangan kyun, 3 kaaran
+3. Home: banner, event, featured listing
+4. Bada search box aur filter
+5. Search: budget, shehar, vistar, pincode, taluka, gaam
+6. List aur map me dekhna, sort
+7. Sirf approved aur chalu listing dikhe
+8. Property ka page: photo, video, map, Call, WhatsApp, share
+9. Property page par "Aangan zimmedar nahi" line
+10. Phone number login ke baad hi
+11. Biki property par 30 din "Sold" ka nishaan
+12. Purani chhodi hui listing search me neeche
+13. Builder ke project ka page
+14. Land / Township listing
+15. Builder, Broker, Vendor ka public profile
+16. Vendor ki list: category + shehar
+17. Event / Expo ki list
+18. "Kaise kaam karta hai" page
+19. About aur Contact
+20. Privacy, Terms, Cookie ki ijazat
+21. "Page nahi mila" aur "internet nahi" page
+22. Poori website me search, favorites
+23. Data chori par rok: number dekhne ki din ki limit
+24. Speed: pehli baar 1-2 second
+
+## 5. Broker panel
+
+**Kul 34 kaam: 0 ban gaye, 34 baaki**
+
+### Profile aur listing
+
+1. Broker ka profile
+2. Property daalna
+3. Kharid, vechan, rent ki deal
+
+### Lead aur deal
+
+4. Customer lead aur follow-up reminder
+5. Malik se sampark
+6. Site visit booking
+7. Deal kis stage me hai
+8. Inquiry ka status, notes, ready jawab
+
+### Commission
+
+9. Commission ka hisaab (sirf record)
+10. Brokerage calculator
+11. Referral
+12. Rent deal ki brokerage
+
+### Mera Private Data (sirf broker ko dikhe)
+
+13. Private contacts
+14. Private property
+15. Private notes aur reminder
+16. Private files
+17. Ek click me private se public ya broker network
+18. Contacts import aur apna data Excel me
+19. Private data ki suraksha: Support ya doosre broker ko kabhi nahi
+
+### Samjhauta (Agreement)
+
+20. Samjhauta banana aur bhejna
+21. Saamne wala dekhe: Sweekaar / Badlaav maango / Asweekaar
+22. Samjhaute ke haal: ruka, chaalu, khatam, wapas
+23. Record jo badla nahi ja sakta, aur PDF copy
+24. Dono taraf haan ke baad hi jaankari khule
+25. Mere samjhaute
+
+### Broker Network
+
+26. Doosre broker ko property dena
+27. Network me property: shartein aur approval
+28. Grahak ki zaroorat doosre broker ko bhejna
+29. Grahak register: pehle jisne kiya uska
+30. Malik ka number aage na jaaye
+31. WhatsApp share link
+32. Demo me network ki sirf jhalak
+33. Reports aur plan
+34. Dashboard (aakhri)
+
+Baad me, abhi nahi: Excel se kai property ek saath daalna.
+
+## 6. Builder panel
+
+**Kul 23 kaam: 0 ban gaye, 23 baaki**
+
+1. Company profile, logo, banner
+2. RERA number aur Verified badge
+3. Team: Owner, Manager, Sales
+4. Plan aur bill
+5. Project banana aur badalna
+6. Flat, bungalow, dukan, office ki listing
+7. Brochure PDF
+8. Project ki photo aur video
+9. Floor plan aur 3D design
+10. Units: Available / Booked / Sold
+11. Price aur payment plan (sirf jaankari)
+12. Broker ke saath samjhauta
+13. Project sab broker ko bhejna
+14. Kis broker ne kitni lead / deal di
+15. WhatsApp share link
+16. Customer ki inquiry
+17. Lead salesperson ko dena
+18. Site visit aur calendar
+19. Project ka promotion
+20. Sales report
+21. Vendor ke saath samjhauta
+22. Demo me broker ki sirf jhalak
+23. Dashboard (aakhri)
+
+## 7. Developer panel
+
+**Kul 17 kaam: 0 ban gaye, 17 baaki**
+
+1. Company profile, RERA badge
+2. Land bank: jameen ki details
+3. Survey number aur area
+4. NA / TP / RERA jaankari
+5. Permission ka status
+6. Township, plotting, commercial project
+7. Master plan
+8. Plot ka map: kaunsa khaali, kaunsa bika
+9. Project kitna aage badha
+10. Project ka paisa ek nazar me
+11. Investor ki inquiry aur project PDF
+12. Jameen malik ke saath partnership ki inquiry
+13. Jameen kharid / vechan
+14. Document locker: 7/12, NA order
+15. Reports aur plan
+16. Mere samjhaute
+17. Dashboard (aakhri)
+
+## 8. Vendor panel
+
+**Kul 18 kaam: 0 ban gaye, 18 baaki**
+
+1. Categories (architect, interior, electric, painter, furniture...)
+2. Dukan ka profile: naam, photo, address, samay
+3. Category aur kaam ka area
+4. Product / service ki photo aur rate
+5. Pehle ke kaam ki photo / video
+6. Customer ki inquiry
+7. Call aur WhatsApp button
+8. Google Maps par jagah
+9. Rating aur review
+10. Verified badge
+11. Paid aur featured listing
+12. Plan aur bill
+13. Property ke saath "aapki najdiki service"
+14. Home Setup Package
+15. Builder ki request: haan / na
+16. Demo ke niyam
+17. Mere samjhaute
+18. Dashboard (aakhri)
+
+## 9. Support / Staff panel
+
+**Kul 30 kaam: 0 ban gaye, 30 baaki**
+
+### Member ke liye madad (har panel me)
+
+1. Har screen par "Madad": sawaal-jawab aur chhota video
+2. "Problem batao": likho aur screenshot bhejo
+3. Error screen se ek tap me Support ko
+4. Mere tickets, WhatsApp / Call, rating
+
+### Staff ka panel
+
+5. Dashboard: "Aaj kya karna hai" (aakhri)
+6. Ek inbox: message, WhatsApp, call, email
+7. Ticket ki category, zaroori kitna, kisko diya, status
+8. Ticket me member ki jaankari apne aap
+9. Ready jawab 3 bhasha me, andar ke notes
+10. Ticket ki history, search, dobara kholna
+11. Solve hone par khabar aur rating; upar bhejna
+12. Member search
+13. Member ki details (zyadatar sirf dekhna)
+14. Login me madad
+15. Pending ko chalu, demo badhana, suspend
+16. Member ki screen dekhna (sirf dekhna)
+17. Member ke notes aur call ka nateeja
+18. Listing Approve / Reject
+19. Member ke kehne par listing sudhaarna
+20. Sold, renew, hide
+21. Fake / duplicate listing ki jaanch
+22. Featured ki request aage bhejna
+23. RERA, vendor badge aur document ki jaanch
+24. Complaint sambhalna
+25. Members ko follow-up
+26. Help ke lekh aur video badalna
+27. Reports
+28. Staff ke alag role ke menu
+29. Staff kya nahi kar sakta: Broker ka private data kabhi nahi
+30. Staff ke har kaam ka record
+
+Baad me, abhi nahi: app ke andar chat.
+
+## 10. Super Admin (baaki hissa) + notifications
+
+**Kul 36 kaam: 0 ban gaye, 36 baaki**
+
+### Listing, complaint, website
+
+1. Fake / duplicate listing pakadna
+2. Complaint sambhalna
+3. Galat shabd ki list, review ki jaanch, support tickets
+4. Featured listing aur ads
+5. Banner
+6. Event / Expo
+7. Home page aur website badalna
+8. App ke shabd 3 bhasha me badalna
+9. Notification, email, WhatsApp ke message badalna
+10. Data Excel / PDF me nikaalna
+11. Naam, logo, rang, contact badalna
+
+### Master Control
+
+12. Koi bhi feature ya poora panel ON / OFF
+13. Kiske liye ON: sab, role, plan ya ek member
+14. Tay samay par badlav, aur purani setting wapas
+15. Emergency: app thodi der band, naye signup band
+16. Member ki screen dekhna; delete hua 30 din me wapas laana
+17. Super Admin khud naya member jode. **Banane se pehle poora tareeka aapko samjhaunga**
+18. Khatarnak kaam par wajah aur 2FA
+19. Broker ka private data dekhne ka switch (shuru se OFF)
+20. Samjhaute ka record aur settings
+21. Aangan ki apni property
+22. Support ki settings
+23. Limit ki settings aur blocked IP
+24. Server ka istemaal kitna
+25. Account delete ki requests
+
+### Login ki settings
+
+26. Phone OTP ON / OFF
+27. Captcha ki company chunna. **Aadha bana:** andar ka kaam ho gaya, screen baaki
+28. Email ki company chunna. **Aadha bana:** andar ka kaam ho gaya, screen baaki
+29. Remember me ke din badalna. **Aadha bana:** andar ka kaam ho gaya, screen baaki
+30. Translation ki company chunna
+
+### Notifications
+
+31. Phone par notification, app band ho tab bhi
+32. Kis baat par notification: listing, lead, demo, plan, ticket
+33. Purani notification ki list, aur member ki pasand
+34. Har notification ON / OFF
+35. Shak wali baat par aapko turant alert
+36. Dashboard ke baaki card: lead, income, plan, complaint, ticket (aakhri)
+
+## 11. Payment
+
+**Kul 14 kaam: 0 ban gaye, 14 baaki**
+
+1. Plan aur unki limit
+2. Teen tareeke: UPI QR, Razorpay, Cashfree
+3. Super Admin ki payment settings
+4. Payment ki keys surakshit
+5. Har payment ka ek jaisa record
+6. UPI QR se payment
+7. Member UTR number daale, plan 24 ghante ke liye chalu
+8. Aap "Payment mila" / "Nahi mila" dabao
+9. Ek UTR ek hi baar; ruke payment ka reminder
+10. Online payment ki suraksha
+11. Bill aur payment ki list
+12. Demo khatam: login, phir plan aur payment ki screen
+13. Paisa sirf Aangan ki apni service ka
+14. Plan khatam aur upgrade, har panel me
+
+## 12. Launch ki taiyari
+
+**Kul 17 kaam: 0 ban gaye, 17 baaki**
+
+1. Apna server (Hostinger, Mumbai)
+2. Cloudflare aage: hamle se bachav aur speed
+3. Server ki suraksha
+4. Roz backup, aur har mahine wapas laane ka test
+5. Zyada users ke liye speed ka intezaam
+6. Bhaari load ka test
+7. Suraksha ki poori jaanch
+8. Test aur live ki keys alag
+9. Super Admin panel ka alag address
+10. Aapke sab accounts par 2FA
+11. Domain lock, aur email apne domain se
+12. Hack hone par kya karna hai, uska plan
+13. "Security problem batao" page
+14. Staff jaaye to access turant band
+15. Data kanoon (DPDP); Terms / Privacy vakeel se final
+16. Aakhri jaanch aur live
+17. Apna email server, "Test email bhejo" button ke saath

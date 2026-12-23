@@ -1,16 +1,18 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 8.8% complete**
+**Overall: 8.6% complete**
 
-`██░░░░░░░░░░░░░░░░░░` 8.8%
+`██░░░░░░░░░░░░░░░░░░` 8.6%
 
 Aakhri update: 23/12/2026
+
+**Har panel me kya ban gaya, kya baaki: [Aangan-Kya-Bana-Kya-Baaki.pdf](docs/Aangan-Kya-Bana-Kya-Baaki.pdf)**
 
 ## 12 Parts
 
 | # | Part | % | Status |
 |---|------|---|--------|
-| 1 | Base: login, design, bhasha | 80% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
+| 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
 | 2 | Super Admin (shuru ka) | 30% | 🔄 chal raha (pehle chaar hisse aapke OK, lock) |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
@@ -103,6 +105,7 @@ Phase 2.3 ke liye "haan". Google ki muft translation key zaroori nahi, jab chaho
 
 ## Testing PDF
 - Poori guide (har phase ke baad update): docs/Aangan-Kaise-Chalta-Hai.pdf
+- Har panel me kya ban gaya, kya baaki (har phase ke baad update): docs/Aangan-Kya-Bana-Kya-Baaki.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
 - Sudhar, Super Admin ka 30 minute logout: testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf
 - Phase 2.2b Terms / Privacy, translation apne aap ya khud (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2b-english-only.pdf

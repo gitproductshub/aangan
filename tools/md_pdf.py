@@ -45,8 +45,8 @@ def build(md_path: str, out_path: str) -> None:
     base = getSampleStyleSheet()
     st = {
         "h1": ParagraphStyle("h1", parent=base["Title"], textColor=BRAND, fontSize=22, leading=27, alignment=0),
-        "h2": ParagraphStyle("h2", parent=base["Heading2"], textColor=BRAND, fontSize=15, leading=19, spaceBefore=12, spaceAfter=4),
-        "h3": ParagraphStyle("h3", parent=base["Heading3"], textColor=INK, fontSize=12, leading=15, spaceBefore=8, spaceAfter=2),
+        "h2": ParagraphStyle("h2", parent=base["Heading2"], textColor=BRAND, fontSize=15, leading=19, spaceBefore=12, spaceAfter=4, keepWithNext=1),
+        "h3": ParagraphStyle("h3", parent=base["Heading3"], textColor=INK, fontSize=12, leading=15, spaceBefore=8, spaceAfter=2, keepWithNext=1),
         "p": ParagraphStyle("p", parent=base["Normal"], textColor=INK, fontSize=10.5, leading=15, spaceAfter=4),
         "cap": ParagraphStyle("cap", parent=base["Normal"], textColor=MUTED, fontSize=9, leading=12, spaceAfter=6),
         "cell": ParagraphStyle("cell", parent=base["Normal"], textColor=INK, fontSize=9.5, leading=12),
