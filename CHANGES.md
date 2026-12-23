@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | Owner rule (closed account) | An account closed as a duplicate can be opened again by Super Admin for 30 days; built in Part 10 with the PDF's 30-day restore |
+
 23/12/2026 | Phase 2.2 closed | Owner tested all of Phase 2.2 and the 4 changes: OK, locked. Part 2 = 6 / 26 lines, overall 8.2%. Next: Phase 2.2a, after the owner's yes |
 
 23/12/2026 | Phase 2.2, 4 changes (staging) | API and web 1923f3b Live; staging browser test 66 / 66 pass (phone 360 + desktop) | PR #99 1923f3b

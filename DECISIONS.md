@@ -1027,6 +1027,14 @@ Technical choices (Claude):
 - The owner tested all of Phase 2.2 (member tools, backup codes, the 4 changes): all OK. Part 2 lines marked done: 23, 24. Lines 8 and 9
   wait for their listing parts (Part 3).
 
+## Closed account: open again for 30 days (owner yes, 23/12/2026; built in Part 10, line 16)
+
+- An account closed as a duplicate can be opened again for 30 days, only by Super Admin. This changes "closed for ever" of Phase
+  2.2 once it is built; until then a closed account cannot be opened. It uses the "soft delete + 30 days restore" of the PDF
+  (Master Control), which is for any member, so an original account closed by mistake is covered in the same way.
+- Unchanged (owner, 19/12/2026): after the final delete the same email / phone may make a new account, never a second free demo by
+  itself: it waits for approval with a red flag, and Super Admin decides.
+
 ## Suggestions (not approved, do not build)
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code
