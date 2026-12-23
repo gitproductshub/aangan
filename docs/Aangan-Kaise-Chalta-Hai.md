@@ -18,7 +18,7 @@ Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ke teen hisse). Har 
 | Login, registration, har role ka dashboard, Settings, suraksha, app (Part 1 Base) | ✅ Ban gaya, aapne test kiya |
 | Super Admin: members aur approval | ✅ Ban gaya, aapne test kiya |
 | Super Admin: member tools + backup codes | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
-| Super Admin: Terms / Privacy khud badalna | ✅ Ban gaya, aapka OK (translation apne aap ya khud: aapka test baaki) |
+| Super Admin: Terms / Privacy khud badalna | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
 | Super Admin: demo settings, staff, audit log, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
