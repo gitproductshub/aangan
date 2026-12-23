@@ -75,7 +75,7 @@ test('Terms: change a section, preview, publish with a fresh code; the old versi
   await page.getByRole('link', { name: 'Preview and publish' }).click();
   await expect(page.getByText(mark, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'ગુજરાતી' }).click();
-  await expect(page.getByText(`gu: ${mark}`)).toBeVisible();
+  await expect(page.getByText(`ગુ: ${mark}`)).toBeVisible();
   await noSideways(page);
   await sql(`UPDATE sessions SET two_factor_verified_at = now() - interval '10 minutes' WHERE user_id = (SELECT id FROM users WHERE email = $1)`, [admin.email]);
   await publish.click();

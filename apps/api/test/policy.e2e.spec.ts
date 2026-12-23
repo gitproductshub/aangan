@@ -9,7 +9,7 @@ import { LIMITS, POLICY_LOCALES, type PolicySide, type PolicyTexts } from '@aang
 import { createApp } from '../src/bootstrap.js';
 import { publishedOn } from '../src/policy/policy.service.js';
 import { FREE_LETTERS } from '../src/translation/translation.service.js';
-import { FakeTranslator } from './fake-translator.js';
+import { FAKE_MARK, FakeTranslator } from './fake-translator.js';
 import { livePolicyVersion, memberWithSessions } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
@@ -24,10 +24,10 @@ describe('Terms / Privacy editor (e2e)', () => {
   const post = (url: string, body: object = {}, cookie = admin.cookies[0] ?? '') => http().post(`/api/v1/${url}`).set('Cookie', cookie).send(body);
   const change = (body: object) => post('admin/policy/draft', { doc: 'terms', change: 'save', index: 0, ...body });
   const side = (heading: string, ...points: string[]) => ({ heading, points });
-  /** What Super Admin writes, and what the draft then holds (the test translator puts "hi:" / "gu:" in front). */
+  /** What Super Admin writes, and what the draft then holds (the test translator puts "हि:" / "ગુ:" in front). */
   const english = (word: string): PolicySide => side(word, `${word} one`, `${word} two`);
   const translated = (en: PolicySide) => {
-    const to = (l: string) => side(`${l}:${en.heading}`, ...en.points.map((p) => `${l}:${p}`));
+    const to = (l: 'hi' | 'gu') => side(`${FAKE_MARK[l]}:${en.heading}`, ...en.points.map((p) => `${FAKE_MARK[l]}:${p}`));
     return { en, hi: to('hi'), gu: to('gu') };
   };
   const waiting = (en: PolicySide) => ({ en, hi: side(''), gu: side('') });
@@ -36,7 +36,7 @@ describe('Terms / Privacy editor (e2e)', () => {
   const view = async () => (await get('admin/policy').expect(200)).body as { live: { number: number; publishedOn: string; texts: PolicyTexts }; draft: { rev: number; texts: PolicyTexts } | null };
 
   beforeAll(async () => {
-    config = testConfig({ GOOGLE_TRANSLATE_KEY: 'test-key', GOOGLE_TRANSLATE_URL: await translator.start() });
+    config = testConfig({ GEMINI_API_KEY: 'test-key', GEMINI_API_URL: await translator.start() });
     app = await createApp(config);
     await app.init();
     db = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -155,7 +155,7 @@ describe('Terms / Privacy editor (e2e)', () => {
     const draft = (await change({ rev: 0, doc: 'privacy', english: en }).expect(200)).body;
     const name = { hi: 'आंगन', gu: 'આંગણ' };
     for (const l of ['hi', 'gu'] as const) {
-      expect(draft.texts.privacy[0][l]).toEqual(side(old[l].heading, ...old[l].points.slice(1), `${l}:Write to ${name[l]} & Co`));
+      expect(draft.texts.privacy[0][l]).toEqual(side(old[l].heading, ...old[l].points.slice(1), `${FAKE_MARK[l]}:Write to ${name[l]} & Co`));
     }
     expect(translator.asked.map((a) => a.target).sort()).toEqual(['gu', 'hi']);
     for (const a of translator.asked) expect(a.q).toEqual(['Write to <span translate="no">Aangan</span> &amp; Co']);

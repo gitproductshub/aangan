@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../config.js';
-import { GoogleTranslateAdapter } from './google-translate.adapter.js';
+import { GeminiAdapter } from './gemini.adapter.js';
 import { TRANSLATION_ADAPTER, TranslationService } from './translation.service.js';
 import type { TranslationAdapter } from './translation.types.js';
 
@@ -10,7 +10,7 @@ import type { TranslationAdapter } from './translation.types.js';
     {
       provide: TRANSLATION_ADAPTER,
       inject: [APP_CONFIG],
-      useFactory: (config: AppConfig): TranslationAdapter | null => (config.translation ? new GoogleTranslateAdapter(config.translation) : null),
+      useFactory: (config: AppConfig): TranslationAdapter | null => (config.translation ? new GeminiAdapter(config.translation) : null),
     },
   ],
   exports: [TranslationService],

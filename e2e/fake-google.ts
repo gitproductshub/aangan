@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 
-/** Port of the local Google stand-in; the API in playwright.config.ts points GOOGLE_AUTH_URL / GOOGLE_TOKEN_URL / GOOGLE_TRANSLATE_URL here. */
+/** Port of the local Google stand-in; the API in playwright.config.ts points GOOGLE_AUTH_URL / GOOGLE_TOKEN_URL / GEMINI_API_URL here. */
 export const E2E_GOOGLE_PORT = 2527;
 export const E2E_GOOGLE_CLIENT = 'e2e-client.apps.googleusercontent.com';
 const SECRET = 'e2e-only-secret';
@@ -75,16 +75,18 @@ export function startFakeGoogle(): Promise<Server> {
         };
         return res.end(JSON.stringify({ id_token: `e30.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.sig` }));
       }
-      // Google Cloud Translation: "hi: " / "gu: " before every text; a text with "translator down" fails.
-      if (url.pathname.startsWith('/translate')) {
+      // Google Gemini (translation): "हि: " / "ગુ: " before every text; a text with "translator down" fails.
+      if (url.pathname.startsWith('/gemini')) {
         res.setHeader('Content-Type', 'application/json');
-        if (req.method === 'GET') return res.end(JSON.stringify({ data: { languages: [] } }));
-        const { q, target } = JSON.parse(raw) as { q: string[]; target: string };
+        if (req.method === 'GET') return res.end(JSON.stringify({ models: [{ name: 'models/gemini-9.9-flash', supportedGenerationMethods: ['generateContent'] }] }));
+        const ask = JSON.parse(raw) as { systemInstruction: { parts: [{ text: string }] }; contents: [{ parts: [{ text: string }] }] };
+        const q = JSON.parse(ask.contents[0].parts[0].text) as string[];
         if (q.some((t) => t.includes('translator down'))) {
           res.statusCode = 400;
           return res.end('{}');
         }
-        return res.end(JSON.stringify({ data: { translations: q.map((t) => ({ translatedText: `${target}: ${t}` })) } }));
+        const mark = ask.systemInstruction.parts[0].text.includes('into Hindi') ? 'हि' : 'ગુ';
+        return res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(q.map((t) => `${mark}: ${t}`)) }] } }] }));
       }
       res.statusCode = 404;
       res.end();
