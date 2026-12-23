@@ -30,7 +30,7 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 ## Banne ka order
 
 - Panel isi number se bante hain: 1, 2, 3 ... 12.
-- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.5, staff ke role.
+- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.6, category aur shehar.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
   har panel ka dashboard sabse aakhir me banta hai.
 
@@ -117,10 +117,10 @@ Isi phase me doosra Super Admin jodna bhi: **bana, aapka test baaki**.
 
 ### Phase 2.5: Staff
 
-9. Staff ke role (Manager, Support, Finance...) aur staff ki list
-10. Naya role khud banana aur uski permission
+9. Staff ke role (Manager, Support, Finance...) aur staff ki list. **Bana, aapka test baaki**
+10. Naya role khud banana aur uski permission. **Bana, aapka test baaki** (baaki permission ka asar staff panel ke saath)
 
-Isi phase me member ka phone badalne ki approval bhi.
+Isi phase me member ka phone badalne ki approval bhi: **bana, aapka test baaki**.
 
 ### Phase 2.6: Category aur shehar
 

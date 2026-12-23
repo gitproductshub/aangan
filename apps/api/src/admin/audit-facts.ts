@@ -42,6 +42,10 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'member.demo_less': 'demo',
   'member.demo_end': 'demo',
   'member.activate': 'demo',
+  'member.phone_change': 'members',
+  'member.phone_refuse': 'members',
+  'account.phone_ask': 'accounts',
+  'account.phone_ask_back': 'accounts',
   'demo.apply_all': 'demo',
   'demo.invite_new': 'demo',
   'demo.invite_end': 'demo',
@@ -57,6 +61,11 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'team.super_admin_add': 'team',
   'team.access_close': 'team',
   'team.access_open': 'team',
+  'team.staff_add': 'team',
+  'team.staff_role': 'team',
+  'team.two_factor_reset': 'team',
+  'staff_role.new': 'team',
+  'staff_role.change': 'team',
 };
 const SHOWN = Object.entries(GROUP).filter(([, group]) => group !== null) as [AuditAction, AuditGroup][];
 
@@ -64,7 +73,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -118,6 +127,22 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'demo.apply_all':
       add('members', null, d.changed);
       break;
+    case 'team.staff_add':
+    case 'team.staff_role':
+      add('staffRole', d.from, d.to);
+      break;
+    case 'staff_role.new':
+    case 'staff_role.change': {
+      const [from, to] = [object(d.from), object(d.to)];
+      // The name always, so the line says which role it was.
+      facts.push({ what: 'staffRole', role: null, from: from.name === to.name ? null : text(from.name), to: text(to.name) });
+      add('scope', from.scope, to.scope);
+      const had = Array.isArray(from.rights) ? from.rights : [];
+      const has = Array.isArray(to.rights) ? to.rights : [];
+      for (const right of has) if (!had.includes(right)) add('rightOn', null, right);
+      for (const right of had) if (!has.includes(right)) add('rightOff', null, right);
+      break;
+    }
     default:
       if (GROUP[action as AuditAction] === 'members' || GROUP[action as AuditAction] === 'demo') {
         add('state', d.from, d.to);

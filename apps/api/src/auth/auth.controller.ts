@@ -211,6 +211,8 @@ class MemberResponse {
   suspendedUntil!: string | null;
   /** Records on one page of a list (V5-35). */
   rowsPerPage!: number;
+  /** What a staff member may do (keys of STAFF_RIGHTS); empty for everybody else. */
+  rights!: string[];
   /** Only right after this login set two-step login up: the 10 backup codes, shown once. */
   backupCodes?: string[];
 }
@@ -254,6 +256,7 @@ function toResponse(member: AuthMember): MemberResponse {
     demo: member.demo,
     suspendedUntil: member.suspendedUntil?.toISOString() ?? null,
     rowsPerPage: member.rowsPerPage,
+    rights: member.rights,
   };
 }
 

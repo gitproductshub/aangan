@@ -26,9 +26,10 @@ Aakhri update: 24/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo) ban gaya, aapka test baaki.
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha) aur 2.5 (Staff) ban gaye, aapka test baaki.
 
 ## Kya ban chuka hai
+- 🧪 24/12/2026 (aapka test baaki): Staff: log jodna, unka role aur permission, naya role khud banana; aur member ka phone badalne ki request par aapki haan / na. Test: https://aangan-snowy.vercel.app/app/settings/staff
 - 🧪 24/12/2026 (aapka test baaki): Suraksha: role ke hisaab se two-step login zaroori karna, ek saath kitne device chalein, doosra Super Admin jodna, aur "Kisne kya badla" ka page. Test: https://aangan-snowy.vercel.app/app/settings/security
 - 🧪 24/12/2026 (aapka test baaki): Demo ka control: kiska demo chalu / khatam, ek member ke din badhana-ghatana, demo ON / OFF, role ke hisaab se din, invite link. Test: https://aangan-snowy.vercel.app/app/settings/demo
 - ✅ 23/12/2026: Super Admin / Staff ka 30 minute wala logout pakka: panel khula chhod kar chale jaao to 30 minute baad logout hota hi hai (pehle khuli screen khud ko chalu rakh sakti thi). Kaam karte, padhte ya likhte raho to logout nahi hota. Test: https://aangan-snowy.vercel.app/app/members
@@ -83,14 +84,13 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Phase 2.5: staff ke role aur staff ki list, phone badalne ki approval
-2. Phase 2.6 - 2.7: shehar / category, RERA badge, search, aur sabse aakhir me dashboard (uski photo aap denge)
-3. Phone badalna: Super Admin / Support panel ke saath (approval + 90 din me ek baar)
-4. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
-5. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
+1. Phase 2.6: shehar / category, RERA badge
+2. Phase 2.7: search, aur sabse aakhir me dashboard (uski photo aap denge)
+3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
+4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Phase 2.3 (Demo) aur 2.4 (Suraksha) ka test: steps unki Testing PDF me. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+Phase 2.3 (Demo), 2.4 (Suraksha) aur 2.5 (Staff) ka test: steps unki Testing PDF me. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -110,6 +110,7 @@ Phase 2.3 (Demo) aur 2.4 (Suraksha) ka test: steps unki Testing PDF me. Google k
 - Har panel me kya ban gaya, kya baaki (har phase ke baad update): docs/Aangan-Kya-Bana-Kya-Baaki.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
 - Sudhar, Super Admin ka 30 minute logout: testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf
+- Phase 2.5 Staff, role, phone badalne ki approval (aapka test baaki): testing/Testing-Guide-2026-12-24-phase-2.5-staff.pdf
 - Phase 2.4 Suraksha, kisne kya badla, doosra Super Admin (aapka test baaki): testing/Testing-Guide-2026-12-24-phase-2.4-security.pdf
 - Phase 2.3 Demo ka control (aapka test baaki): testing/Testing-Guide-2026-12-24-phase-2.3-demo.pdf
 - Phase 2.2b Terms / Privacy, translation apne aap ya khud (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2b-english-only.pdf

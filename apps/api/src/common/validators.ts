@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanText, isBackupCode, isCity, isDemoDays, isDeviceLimit, isEmail, isFullName, isIndianMobile, isInviteCode, isInviteUses, isOtp, isPolicyEnglish, isPolicySection, isReason, isSuspendDays } from '@aangan/validation';
+import { cleanText, isBackupCode, isCity, isDemoDays, isDeviceLimit, isEmail, isFullName, isIndianMobile, isInviteCode, isInviteUses, isOtp, isPolicyEnglish, isPolicySection, isReason, isRoleName, isSuspendDays } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -50,6 +50,10 @@ export const IsDemoDays = (options?: ValidationOptions) =>
 /** 1 to 5 devices at the same time. */
 export const IsDeviceLimit = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isDeviceLimit', validator: { validate: (v) => isDeviceLimit(v), defaultMessage: () => 'devices' } }, options);
+
+/** Name of a staff role: 2 to 40 characters. */
+export const IsRoleName = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isRoleName', validator: { validate: (v) => typeof v === 'string' && isRoleName(v), defaultMessage: () => 'name' } }, options);
 
 /** How many people may use an invite: 1 to 1000. */
 export const IsInviteUses = (options?: ValidationOptions) =>

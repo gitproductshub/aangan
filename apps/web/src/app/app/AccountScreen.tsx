@@ -24,6 +24,7 @@ import { holdLiveLogout } from "../../lib/live";
 import { otpErrorText } from "../../lib/otp-errors";
 import { EmailChangeDialog } from "./EmailChangeDialog";
 import { useMember } from "./member-context";
+import { type PhoneChange, PhoneRow } from "./PhoneRow";
 import { TwoFactorSettings } from "./TwoFactorSettings";
 import styles from "./Settings.module.css";
 import { useToLogin } from "./useToLogin";
@@ -37,6 +38,7 @@ interface Profile {
   email: string;
   city: string | null;
   phoneMasked: string | null;
+  phoneChange: PhoneChange;
   dataRequestOpen: boolean;
   twoFactor?: { enabled: boolean; forced: boolean; backupCodesLeft: number };
 }
@@ -87,6 +89,17 @@ export function AccountScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+  // Phone change decided by Aangan (live event), or back in the app: only that line is new, typed text stays.
+  useEffect(() => {
+    const phone = () =>
+      void api<Profile>("/account/profile").then((p) => {
+        if (!p.ok) return;
+        const { phoneMasked, phoneChange } = p.data;
+        setProfile((old) => (old ? { ...old, phoneMasked, phoneChange } : old));
+      });
+    window.addEventListener("aangan:profile", phone);
+    return () => window.removeEventListener("aangan:profile", phone);
+  }, []);
 
   if (!profile) return <SkeletonList rows={3} label={c.loading} />;
 
@@ -165,10 +178,11 @@ export function AccountScreen() {
               </button>
             </div>
             {profile.phoneMasked ? (
-              <p className={styles.fixed}>
-                {t.phone}
-                <strong>{profile.phoneMasked}</strong>
-              </p>
+              <PhoneRow
+                phone={profile.phoneMasked}
+                change={profile.phoneChange}
+                onChanged={load}
+              />
             ) : null}
             <Button
               fullWidth

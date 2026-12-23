@@ -12,6 +12,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import { Inject } from '@nestjs/common';
+import { PhoneChangeService, type PhoneChangeState } from './phone-change.service.js';
 import { AccountService, type DeviceView, type ProfileView } from './account.service.js';
 
 class ProfileBody {
@@ -39,6 +40,18 @@ class ConsentBody {
   @IsString()
   @MaxLength(20)
   policyVersion!: string;
+}
+
+class PhoneChangeBody {
+  /** 10 digits after +91. */
+  @IsIndianMobile()
+  phone!: string;
+}
+
+class PhoneChangeStateResponse implements PhoneChangeState {
+  waiting!: string | null;
+  refused!: string | null;
+  nextAt!: string | null;
 }
 
 class DeleteBody {
@@ -148,6 +161,7 @@ class ProfileResponse implements ProfileView {
   email!: string;
   city!: string | null;
   phoneMasked!: string | null;
+  phoneChange!: PhoneChangeStateResponse;
   dataRequestOpen!: boolean;
   twoFactor!: { enabled: boolean; forced: boolean; backupCodesLeft: number };
 }
@@ -177,6 +191,7 @@ export class AccountController {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly account: AccountService,
+    private readonly phoneChange: PhoneChangeService,
   ) {}
 
   @Get('profile')
@@ -311,6 +326,22 @@ export class AccountController {
   @ApiOkResponse({ type: EmailChangedResponse })
   emailConfirm(@CurrentMember() member: AuthMember, @Body() body: EmailChangeConfirmBody): Promise<EmailChangedResponse> {
     return this.account.emailChangeConfirm(member, body);
+  }
+
+  /** Another phone number: a request that Super Admin or staff decides (owner, 18 Dec 2026). */
+  @Post('phone/ask')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RateLimit('otpVerify')
+  async phoneAsk(@CurrentMember() member: AuthMember, @Body() body: PhoneChangeBody): Promise<void> {
+    await this.phoneChange.ask(member, body.phone);
+  }
+
+  @Post('phone/take-back')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async phoneTakeBack(@CurrentMember() member: AuthMember): Promise<void> {
+    await this.phoneChange.takeBack(member);
   }
 
   @Post('delete')

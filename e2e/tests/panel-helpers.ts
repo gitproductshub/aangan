@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from 'node:crypto';
+import { createCipheriv, createHmac, hkdfSync, randomBytes, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
@@ -11,6 +11,14 @@ export async function logOut(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/login$/);
 }
 
+/** The phone number as the API stores it (common/crypto.ts encryptText). */
+function sealPhone(phone: string): string {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', Buffer.from(hkdfSync('sha256', 'development-only-hash-secret-0123456789', 'aangan-encryption', 'phone', 32)), iv);
+  const data = Buffer.concat([cipher.update(`+91${phone}`, 'utf8'), cipher.final()]);
+  return ['v1', iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), data.toString('base64url')].join('.');
+}
+
 /** A member in the given role / state, made straight in the database (as the registration would). */
 export async function seedMember(role: string, status: string, demoDaysLeft?: number, phone?: string, more: { name?: string; first?: boolean } = {}): Promise<string> {
   const email = `e2e-${randomUUID()}@example.com`;
@@ -20,9 +28,9 @@ export async function seedMember(role: string, status: string, demoDaysLeft?: nu
   await db.connect();
   const ends = demoDaysLeft === undefined ? null : new Date(Date.now() + demoDaysLeft * 86_400_000 - 3_600_000);
   await db.query(
-    `INSERT INTO users (id, role, status, full_name, email, email_normalized, demo_ends_at, city, phone_hash, updated_at)
-     VALUES ($1, $2::account_role, $3::account_status, $7, $4, $4, $5, 'Junagadh', $6, now())`,
-    [id, role, status, email, ends, phone ? createHmac('sha256', 'development-only-hash-secret-0123456789').update(`phone\u0000+91${phone}`).digest('base64url') : null, more.name ?? 'Ramesh Patel'],
+    `INSERT INTO users (id, role, status, full_name, email, email_normalized, demo_ends_at, city, phone_hash, phone_encrypted, updated_at)
+     VALUES ($1, $2::account_role, $3::account_status, $7, $4, $4, $5, 'Junagadh', $6, $8, now())`,
+    [id, role, status, email, ends, phone ? createHmac('sha256', 'development-only-hash-secret-0123456789').update(`phone\u0000+91${phone}`).digest('base64url') : null, more.name ?? 'Ramesh Patel', phone ? sealPhone(phone) : null],
   );
   // The member agreed to the live Terms / Privacy (V3-2); without it the panel asks again.
   await db.query(
@@ -109,6 +117,11 @@ export async function expectHome(page: Page): Promise<void> {
 /** Super Admin logs in: email code, then sets up the authenticator (first login). Returns the authenticator key. */
 export async function loginAsAdmin(page: Page): Promise<{ email: string; key: string }> {
   const email = await seedMember('SUPER_ADMIN', 'ACTIVE');
+  return { email, key: await firstTeamLogin(page, email) };
+}
+
+/** The first login of a Super Admin or staff member: email code, authenticator set up, backup codes. Returns the key. */
+export async function firstTeamLogin(page: Page, email: string): Promise<string> {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
   await page.getByRole('button', { name: 'Send OTP' }).click();
@@ -118,5 +131,5 @@ export async function loginAsAdmin(page: Page): Promise<{ email: string; key: st
   // The backup codes are shown once, before the panel opens.
   await page.getByRole('button', { name: 'I have saved them' }).click();
   await expect(page).toHaveURL(/\/app$/);
-  return { email, key };
+  return key;
 }

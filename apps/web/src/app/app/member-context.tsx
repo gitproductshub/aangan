@@ -15,6 +15,8 @@ export interface Member {
   suspendedUntil?: string | null;
   /** Records on one page of a list (V5-35). */
   rowsPerPage?: number;
+  /** What a staff member may do (keys of STAFF_RIGHTS); empty for everybody else. */
+  rights?: string[];
 }
 
 const Ctx = createContext<Member | null>(null);

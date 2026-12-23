@@ -14,6 +14,7 @@ export declare const LIMITS: Readonly<{
   inviteUses: number;
   inviteNote: number;
   devices: number;
+  roleName: number;
   policyHeading: number;
   policyPoint: number;
   policyPoints: number;
@@ -42,6 +43,18 @@ export declare function isReason(value: unknown): boolean;
 export declare function isSuspendDays(value: unknown): boolean;
 export declare function isDemoDays(value: unknown): boolean;
 export declare function isDeviceLimit(value: unknown): boolean;
+/** What a staff role may do (P1 RBAC, P7). */
+export type StaffRight =
+  | 'members.view' | 'members.phone' | 'members.login' | 'members.activate' | 'members.demo' | 'members.suspend' | 'members.view_as'
+  | 'listings.approve' | 'listings.edit' | 'listings.status' | 'listings.check'
+  | 'verify.rera' | 'verify.vendor' | 'verify.documents'
+  | 'tickets.work' | 'tickets.lead' | 'complaints.work' | 'outreach.work'
+  | 'content.help' | 'content.site' | 'finance.view' | 'reports.view';
+export declare const STAFF_RIGHTS: readonly StaffRight[];
+export type StaffScope = 'OWN' | 'COMPANY' | 'ALL';
+export declare const STAFF_SCOPES: readonly StaffScope[];
+export declare function isRoleName(value: unknown): boolean;
+export declare const PHONE_CHANGE_DAYS: number;
 export declare function isInviteUses(value: unknown): boolean;
 export declare function cleanInviteInput(value: unknown): string;
 export declare const INVITE_LETTERS: string;

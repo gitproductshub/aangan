@@ -1163,6 +1163,13 @@ Scheduled tasks made (24/12/2026, 01:15 IST): hourly `trig_01QYujQxkwXcFrqafHVsA
 5. The PDF has no word on taking a Super Admin away again. Built the safest way: another Super Admin can close his access (logged out
    at once, account and record stay) and open it again; nobody closes his own. Advice: keep.
 
+**Phase 2.5 Staff**
+6. The PDF lets "Super Admin / Admin" block for good, and also says staff never do it. Built the safest way: only Super Admin. Advice: keep.
+7. The first rights of the 7 roles are filled in from the PDF (P7). "Look at a panel as the member" and "Open the document locker" are
+   ticked in no role. Advice: keep; he ticks them himself for one trusted person if he ever needs it.
+8. A member whose request is approved gets the number without an SMS code (no SMS provider yet), so the person who approves should call
+   the new number first. Advice: keep until SMS is there.
+
 ### Phase 2.3 Demo: technical choices (24/12/2026)
 
 - Rules live in `system_settings` under the key that existed; an old stored value still reads. Defaults = today's behaviour.
@@ -1190,6 +1197,22 @@ Scheduled tasks made (24/12/2026, 01:15 IST): hourly `trig_01QYujQxkwXcFrqafHVsA
 - A new Super Admin must have an email without any account (a role never changes). One plain refusal for used, reserved and throw-away
   emails. No invitation email: he tells the person himself.
 - Changes of the team run one after the other and only for an Active Super Admin, so two of them cannot close each other at once.
+
+### Phase 2.5 Staff, staff roles, phone number changes: technical choices (24/12/2026)
+
+- A staff role = name + scope + list of rights (`staff_roles`), the list of possible rights is fixed in `packages/validation`
+  (STAFF_RIGHTS). What staff may never do (P7) is not a right at all, so nobody can tick it.
+- A right counts from the next request; the open panel hears it live. API: `@OrStaffWith(right)` on a Super Admin route opens it for
+  staff with that right; every other admin route stays closed for staff. Staff read through the server, never with own database rights.
+- Works now: `members.phone`. The other rights are saved and start with the staff panel (Part 9); the screen says so. Scope too: it
+  needs things that are given to a person (tickets, leads).
+- Team Lead is in the list (P7) although P1 names only six. The names of the PDF roles come from the language files and stay; own roles
+  have one name. No "delete role" (not in the PDF): a role without people does nothing.
+- Staff roles are a short setting, so that list has no page numbers; people and requests use the usual list.
+- Phone change: only members who work with Aangan now (Active, Demo, Demo ended). If the new number belongs to another account the
+  member is told nothing (no enumeration); the person who decides sees it and can only refuse. Full numbers only while it waits.
+  The "paid" mark is the account state for now; the real one comes with payments (Part 11). A code to the new number comes with SMS.
+- The number of open requests stands in Settings next to the row; a notification comes in Part 10.
 
 ## Suggestions (not approved, do not build)
 

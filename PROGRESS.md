@@ -5,7 +5,7 @@ Overall: 8.6% done (24/12/2026)
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
-| 2 | Super Admin (basic) | 8% | 30% | `[###-------]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; 2.3, 2.4 bane 24/12/2026, owner ka test baaki |
+| 2 | Super Admin (basic) | 8% | 30% | `[###-------]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; 2.3, 2.4, 2.5 bane 24/12/2026, owner ka test baaki |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
@@ -59,12 +59,14 @@ Naya dev PDF (points 25-35) docs/ me aa gaya.
 
 2.4 (24/12/2026): Super Admin > Settings > Security (role-wise two-step login ON / OFF, role-wise device ginti 1-5), Super Admins (jodna, access band / kholna), Who changed what (har badlav, search, 5 hisse). Tests pass (API 277 dono database, web 199, E2E phone + desktop). Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.4-security.pdf`; owner ka test baaki.
 
+2.5 (24/12/2026): Super Admin > Settings > Staff (log jodna, role dena, two-step login reset, access band / kholna; PDF ke 7 role + apna role, 22 permission, data scope), Phone number changes (member Manage account se maange, Super Admin ya permission wala staff haan / na kare, 90 din me ek baar, purana number "use ho chuka"). Tests pass (API dono database, web, E2E phone + desktop). Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.5-staff.pdf`; owner ka test baaki.
+
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 Sudhar (23/12/2026, owner haan): Super Admin / staff ka 30 minute idle logout pakka: khuli screen ki apni jaanch aur list refresh ab "use" nahi gini jaati; padhna / likhna gina jaata hai. Koi screen nahi badli. PR #111, Staging cac8a9c Live, 74 / 74 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf`
 
 ## Agla kya hai
-Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) poora, owner OK 23/12/2026. Phase 2.2b (translation apne aap ya khud) poora, owner OK 23/12/2026. Phase 2.3 (demo control) aur 2.4 (suraksha, change log, doosra Super Admin) bane 24/12/2026, owner ka test baaki. Agla: Phase 2.5 (raat ki chhoot, DECISIONS.md).
+Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) poora, owner OK 23/12/2026. Phase 2.2b (translation apne aap ya khud) poora, owner OK 23/12/2026. Phase 2.3 (demo control) aur 2.4 (suraksha, change log, doosra Super Admin), 2.5 (staff, role, phone badalne ki approval) bane 24/12/2026, owner ka test baaki. Agla: Phase 2.6 (raat ki chhoot, DECISIONS.md).
 
 Dashboard ka niyam (owner 22/12/2026): har panel ka dashboard us Part ka AAKHRI phase hai, sirf asli data; jo feature bana nahi uska card nahi; aage ka Part feature banaye to uska card tab jode. Dashboard ke bina Part poora nahi.
 Har list me page number + records per page (V5-35, CLAUDE.md section 3); har naya screen V5-34 ke niyam se.
@@ -75,8 +77,8 @@ Part 2 ke phase (line number neeche ki Part 2 list ke):
 - 2.2a (poora, owner OK 23/12/2026) Terms / Privacy edit (owner haan 23/12/2026): 3 bhasha, publish se pehle preview, purane version ka record, dobara sahmati: line 26
 - 2.2b (poora, owner OK 23/12/2026) Terms / Privacy sirf English (Hindi / Gujarati apne aap) ya teeno khud, chhota sudhar bina dobara pooche: line 27
 - 2.3 (bana 24/12/2026, owner ka test baaki; PR #114, staging b59c520, 80 / 80 pass) Demo control: line 10-14, 15 (ON / OFF switch)
-- 2.4 (bana 24/12/2026, owner ka test baaki) Security settings, audit log page, doosra Super Admin: line 21, 22
-- 2.5 Staff roles / permissions + phone badalne ki approval: line 19, 20
+- 2.4 (bana 24/12/2026, owner ka test baaki; PR #115, staging 654e771, 88 / 88 pass) Security settings, audit log page, doosra Super Admin: line 21, 22
+- 2.5 (bana 24/12/2026, owner ka test baaki) Staff roles / permissions + phone badalne ki approval: line 19, 20
 - 2.6 Master data + RERA badge: line 18, 6
 - 2.7 (aakhri) Global search, phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Shuru karne se pehle owner dashboard ki photo dega; leads, income, plans, complaints, tickets ke card Part 10 me.
 - Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) Part 3 line 2 ke baad.
@@ -165,8 +167,8 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 16. Shak wala account (ek demo niyam): approval list me laal nishaan + kaaran, faisla Super Admin ka (V5-21) (2.1: bana, owner OK 23/12/2026)
 - [ ] 17. Listing approval queue (manjoor / namanjoor); naye member ki listing approval ke baad live (P1 Listing)
 - [ ] 18. Master data: category, shehar, vistar, vendor category add / hataana bina code badle (Junagadh pehla shehar) (P1 Master data, V3-1)
-- [ ] 19. Staff roles (Admin/Manager, Verification Officer, Support Agent, Content/Marketing, Finance, Analyst) + staff users ki list aur management (P1 RBAC)
-- [ ] 20. Naye role khud banana, har role ko permission, data scope apna / company / sab (P1 RBAC)
+- [ ] 19. Staff roles (Admin/Manager, Verification Officer, Support Agent, Content/Marketing, Finance, Analyst) + staff users ki list aur management (P1 RBAC) (2.5: bana 24/12/2026, owner ka test baaki; saath me phone badalne ki approval)
+- [ ] 20. Naye role khud banana, har role ko permission, data scope apna / company / sab (P1 RBAC) (2.5: bana 24/12/2026, owner ka test baaki; scope aur baaki permission ka asar staff panel ke saath, Part 9)
 - [ ] 21. Security settings: 2FA role-wise ON/OFF switch, role-wise device limit (V5-23) (2.4: bana 24/12/2026, owner ka test baaki)
 - [ ] 22. Activity / Audit log page: kisne kya badla (P1 Security, V5-24) (2.4: bana 24/12/2026, owner ka test baaki; saath me doosra Super Admin jodna)
 - [x] 23. Reserved purana email free karna (members screen): sirf Super Admin, wajah + 2FA + change log; free hone ke baad bhi doosra free demo nahi (owner rule 19/12/2026; reserve karna 19/12/2026 bana; free + wapas dena 2.2 me bana 23/12/2026, owner OK 23/12/2026)

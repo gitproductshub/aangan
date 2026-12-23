@@ -83,6 +83,16 @@ describe('Super Admin members and approvals (e2e)', () => {
       ['get', 'team'],
       ['post', 'team/super-admins', { fullName: 'New Admin', email: 'new-admin@example.com' }],
       ...['close', 'open'].map((a): [string, string, object] => ['post', `team/${target.id}/${a}`, { reason: 'test reason' }]),
+      ['get', 'staff'],
+      ['post', 'staff', { fullName: 'New Staff', email: 'new-staff@example.com', roleId: randomUUID() }],
+      ['post', `staff/${target.id}/role`, { roleId: randomUUID() }],
+      ['post', `staff/${target.id}/two-factor-reset`, { reason: 'test reason' }],
+      ['get', 'staff-roles'],
+      ['post', 'staff-roles', { name: 'Night desk', scope: 'ALL', rights: [] }],
+      ['post', `staff-roles/${randomUUID()}`, { name: 'Night desk', scope: 'ALL', rights: [] }],
+      ['get', 'phone-changes'],
+      ['post', `phone-changes/${randomUUID()}/approve`, {}],
+      ['post', `phone-changes/${randomUUID()}/refuse`, { reason: 'test reason' }],
     ];
     for (const [method, path, body] of routes) {
       await (method === 'get' ? http().get(`/api/v1/admin/${path}`) : http().post(`/api/v1/admin/${path}`).send(body)).expect(401);
@@ -90,6 +100,8 @@ describe('Super Admin members and approvals (e2e)', () => {
     for (const role of ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'STAFF']) {
       const cookie = (await add(role)).cookies[0] ?? '';
       for (const [method, path, body] of routes) {
+        // Staff confirm their own rights' changes with the authenticator too (Phase 2.5).
+        if (role === 'STAFF' && path === '2fa/confirm') continue;
         const res = await (method === 'get' ? get(path, cookie) : post(path, body, cookie));
         expect([res.status, res.body.code], `${role} ${path}`).toEqual([403, 'NOT_ALLOWED']);
       }

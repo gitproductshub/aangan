@@ -62,7 +62,7 @@ class AuditQuery extends ListQuery {
   q?: string;
 }
 
-class NewSuperAdminBody {
+export class NewSuperAdminBody {
   @CleanText()
   @IsFullName()
   fullName!: string;
@@ -101,7 +101,7 @@ class AuditPageResponse implements ListPage<AuditRow> {
   nextCursor!: string | null;
   total!: number;
 }
-class TeamRowResponse implements TeamRow {
+export class TeamRowResponse implements TeamRow {
   id!: string;
   fullName!: string;
   email!: string;
@@ -110,8 +110,9 @@ class TeamRowResponse implements TeamRow {
   lastSeenAt!: string | null;
   createdAt!: string;
   me!: boolean;
+  roleId!: string | null;
 }
-class TeamPageResponse implements ListPage<TeamRow> {
+export class TeamPageResponse implements ListPage<TeamRow> {
   items!: TeamRowResponse[];
   nextCursor!: string | null;
   total!: number;
@@ -159,14 +160,14 @@ export class ControlController {
   @Get('team')
   @ApiOkResponse({ type: TeamPageResponse })
   people(@CurrentMember() admin: AuthMember, @Query() query: ListQuery): Promise<ListPage<TeamRow>> {
-    return this.team.list(admin, query);
+    return this.team.list(admin, 'SUPER_ADMIN', query);
   }
 
   @Post('team/super-admins')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async add(@CurrentMember() admin: AuthMember, @Body() body: NewSuperAdminBody): Promise<void> {
-    await this.team.addSuperAdmin(admin, body);
+    await this.team.add(admin, body);
   }
 
   @Post('team/:id/close')

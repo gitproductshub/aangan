@@ -5,10 +5,12 @@ import { OtpModule } from '../otp/otp.module.js';
 import { PolicyModule } from '../policy/policy.module.js';
 import { AccountController } from './account.controller.js';
 import { AccountService } from './account.service.js';
+import { PhoneChangeService } from './phone-change.service.js';
 
 @Module({
   imports: [AuthModule, OtpModule, MessagingModule, PolicyModule],
   controllers: [AccountController],
-  providers: [AccountService],
+  providers: [AccountService, PhoneChangeService],
+  exports: [PhoneChangeService],
 })
 export class AccountModule {}

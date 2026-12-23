@@ -1,5 +1,6 @@
 import { type CanActivate, type ExecutionContext, HttpStatus, Injectable, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import type { StaffRight } from '@aangan/validation';
 import type { AccountRole } from '../generated/prisma/client.js';
 import { AuthError } from './auth.errors.js';
 import type { AuthMember } from './auth.service.js';
@@ -7,6 +8,10 @@ import type { AuthMember } from './auth.service.js';
 const ROLES = 'aangan:roles';
 /** Which roles may use this controller / route. Always together with SessionGuard, RolesGuard after it. */
 export const Roles = (...roles: AccountRole[]) => SetMetadata(ROLES, roles);
+
+const RIGHT = 'aangan:staffRight';
+/** Staff whose staff role has this right may use the route too (P1 RBAC, Phase 2.5); the others in @Roles as before. */
+export const OrStaffWith = (right: StaffRight) => SetMetadata(RIGHT, right);
 
 /**
  * Role check on the server (P1 RBAC, V5-24, CLAUDE.md section 20 point 4). Deny by default: a route that carries this
@@ -21,7 +26,9 @@ export class RolesGuard implements CanActivate {
     const member = context.switchToHttp().getRequest<{ authMember?: AuthMember }>().authMember;
     // Super Admin / staff whose access was closed (or who locked the account) can log in, but only sees that; nothing opens.
     const closed = (member?.role === 'SUPER_ADMIN' || member?.role === 'STAFF') && member.status !== 'ACTIVE';
-    if (!member || closed || !roles?.includes(member.role)) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
+    const right = this.reflector.getAllAndOverride<StaffRight | undefined>(RIGHT, [context.getHandler(), context.getClass()]);
+    const allowed = member !== undefined && (roles?.includes(member.role) || (member.role === 'STAFF' && right !== undefined && member.rights.includes(right)));
+    if (!member || closed || !allowed) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
     return true;
   }
 }

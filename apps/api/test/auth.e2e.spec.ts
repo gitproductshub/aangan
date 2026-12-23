@@ -87,7 +87,7 @@ describe('Login with Email OTP and the login session (e2e)', () => {
       status: 'ACTIVE',
       sessionKind: 'remembered',
       demo: null,
-      rowsPerPage: 20,
+      rowsPerPage: 20, rights: [],
       suspendedUntil: null,
     });
 

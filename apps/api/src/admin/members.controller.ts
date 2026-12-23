@@ -255,6 +255,7 @@ export class MembersController {
 
   /** The authenticator code again, before a big change: valid 5 minutes for this login only. */
   @Post('2fa/confirm')
+  @Roles('SUPER_ADMIN', 'STAFF')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   @RateLimit('login')

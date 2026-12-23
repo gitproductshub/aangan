@@ -38,6 +38,8 @@ export interface AuthMember {
   suspendedUntil: Date | null;
   /** Records on one page of a list, as the member chose (V5-35). */
   rowsPerPage: number;
+  /** What a staff member may do (his staff role); always empty for everybody else. */
+  rights: string[];
 }
 
 export interface LoginResult {
@@ -82,6 +84,7 @@ export const LOGIN_USER = {
   twoFactorEnabledAt: true,
   googleSubjectHash: true,
   rowsPerPage: true,
+  staffRole: { select: { rights: true } },
 } as const;
 export interface LoginUser {
   id: string;
@@ -97,6 +100,7 @@ export interface LoginUser {
   emailVerifiedAt: Date | null;
   twoFactorEnabledAt: Date | null;
   googleSubjectHash: string | null;
+  staffRole?: { rights: string[] } | null;
 }
 
 /**
@@ -305,6 +309,7 @@ export class AuthService {
         email: user.email,
         sessionKind: kind,
         rowsPerPage: pageSizeFor(user.role, user.rowsPerPage),
+        rights: user.staffRole?.rights ?? [],
       },
       sessionToken,
       deviceToken,
@@ -406,7 +411,7 @@ export class AuthService {
           lastSeenAt: true,
           expiresAt: true,
           revokedAt: true,
-          user: { select: { id: true, role: true, status: true, fullName: true, email: true, demoEndsAt: true, demoStartedAt: true, suspendedUntil: true, createdAt: true, rowsPerPage: true } },
+          user: { select: { id: true, role: true, status: true, fullName: true, email: true, demoEndsAt: true, demoStartedAt: true, suspendedUntil: true, createdAt: true, rowsPerPage: true, staffRole: { select: { rights: true } } } },
         },
       }),
     );
@@ -429,6 +434,7 @@ export class AuthService {
       email: user.email,
       sessionKind: kind,
       rowsPerPage: pageSizeFor(user.role, user.rowsPerPage),
+      rights: user.staffRole?.rights ?? [],
     };
     // touch = false: the live line (live.controller.ts) is not "use"; an admin's 30-minute idle logout still counts.
     if (!touch || !shouldTouch(kind, session.lastSeenAt, now)) return { member };

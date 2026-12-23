@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { isEmail, isFullName, LIMITS } from '@aangan/validation';
 import { Button } from '../../../components/Button';
-import { Badge } from '../../../components/Chip';
 import { EmailField } from '../../../components/EmailField';
 import { ListFooter } from '../../../components/ListFooter';
 import { LoadFailed } from '../../../components/LoadFailed';
@@ -13,14 +12,11 @@ import { TextField } from '../../../components/TextField';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
-import { dateText } from '../../../lib/date';
-import { initials } from '../../../lib/panel-nav';
 import admin from './Admin.module.css';
 import { BackToSettings } from './BackToSettings';
-import styles from './Control.module.css';
 import type { TeamRow } from './control-types';
 import demo from './Demo.module.css';
-import { whenText } from './member-types';
+import { PersonCard } from './PersonCard';
 import { ReasonDialog } from './ReasonDialog';
 import { FIRST, type Place, useList } from './useList';
 
@@ -81,37 +77,13 @@ export function TeamScreen() {
         <>
           <ul className={demo.invites}>
             {list.items.map((p) => (
-              <li key={p.id} className={demo.invite}>
-                <div className={styles.person}>
-                  <span className={admin.avatar} aria-hidden="true">
-                    {initials(p.fullName)}
-                  </span>
-                  <div className={styles.personText}>
-                    <p className={styles.personName}>
-                      {p.fullName}
-                      {p.me ? <span className={styles.you}>{t.you}</span> : null}
-                    </p>
-                    <p className={styles.personMail}>{p.email}</p>
-                  </div>
-                </div>
-                <p className={demo.inviteSub}>
-                  {p.lastSeenAt ? fill(t.last, { t: whenText(messages.admin, p.lastSeenAt) }) : t.never} · {fill(t.since, { d: dateText(p.createdAt) })}
-                  {p.lastSeenAt && !p.twoFactorOn ? (
-                    <>
-                      <br />
-                      {t.noTwo}
-                    </>
-                  ) : null}
-                </p>
-                <div className={styles.personFoot}>
-                  <Badge tone={p.open ? 'ok' : 'bad'}>{p.open ? t.open : t.closed}</Badge>
-                  {p.me ? null : (
-                    <button type="button" className={admin.small} aria-label={`${p.open ? t.close : t.openAgain}: ${p.fullName}`} onClick={() => setChanging(p)}>
-                      {p.open ? t.close : t.openAgain}
-                    </button>
-                  )}
-                </div>
-              </li>
+              <PersonCard key={p.id} person={p}>
+                {p.me ? null : (
+                  <button type="button" className={admin.small} aria-label={`${p.open ? t.close : t.openAgain}: ${p.fullName}`} onClick={() => setChanging(p)}>
+                    {p.open ? t.close : t.openAgain}
+                  </button>
+                )}
+              </PersonCard>
             ))}
           </ul>
           <ListFooter {...list.pager} />

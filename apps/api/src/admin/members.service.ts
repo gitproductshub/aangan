@@ -139,6 +139,8 @@ const HISTORY_ACTIONS: AuditAction[] = [
   'member.demo_less',
   'member.demo_end',
   'member.activate',
+  'member.phone_change',
+  'member.phone_refuse',
 ];
 
 export const ROW = {
@@ -173,6 +175,8 @@ type MemberErrorCode =
   /** A new Super Admin needs an email no account uses or keeps. */
   | 'TEAM_EMAIL_USED'
   | 'TEAM_NOT_YOURSELF'
+  /** Another staff role has this name. */
+  | 'STAFF_ROLE_NAME_USED'
   | 'MEMBER_STATE_CHANGED'
   | 'ROLE_HAS_NO_DEMO'
   /** The same account twice, or two different roles. */

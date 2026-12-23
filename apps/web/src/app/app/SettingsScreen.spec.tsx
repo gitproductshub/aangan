@@ -6,7 +6,7 @@ import { type Member, MemberProvider } from './member-context';
 import { SettingsScreen } from './SettingsScreen';
 import { ConsentScreen } from './StateScreen';
 
-const profile = { fullName: 'Ramesh Patel', email: 'ramesh@example.com', city: 'Junagadh', phoneMasked: '+91 98••••3210', dataRequestOpen: false };
+const profile = { fullName: 'Ramesh Patel', email: 'ramesh@example.com', city: 'Junagadh', phoneMasked: '+91 98••••3210', phoneChange: { waiting: null, refused: null, nextAt: null }, dataRequestOpen: false };
 const devices = [{ id: 'd1', kind: 'PHONE', label: 'Chrome on Android', lastSeenAt: new Date().toISOString(), current: true }];
 
 /** Manage account (or Settings) as the panel shows it, for a role. */
@@ -50,6 +50,43 @@ describe('Settings and Manage account (Phase 1.9; apart since 23/12/2026)', () =
     expect(screen.getByText('+91 98••••3210')).toBeTruthy();
     expect(screen.getByText('Chrome on Android')).toBeTruthy();
     expect(screen.getByText('This device')).toBeTruthy();
+  });
+
+  it('phone number: a request for a new one; waiting, refused and the 90 days pause are said in words', async () => {
+    let change: object = profile.phoneChange;
+    const calls = serve({ '/account/profile': () => new Response(JSON.stringify({ ...profile, phoneChange: change })) });
+    renderAccount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Change phone number' }));
+    const send = screen.getByRole<HTMLButtonElement>('button', { name: 'Send request' });
+    fireEvent.change(screen.getByLabelText('New phone number'), { target: { value: '12345' } });
+    expect(send.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('New phone number'), { target: { value: '9812345678' } });
+    change = { waiting: '+91 98••••5678', refused: null, nextAt: null };
+    fireEvent.click(send);
+    expect(await screen.findByText('New number +91 98••••5678 is waiting for approval.')).toBeTruthy();
+    expect(calls.find((c) => c.url.endsWith('/account/phone/ask'))?.body).toEqual({ phone: '9812345678' });
+    expect(screen.queryByRole('button', { name: 'Change phone number' })).toBeNull();
+    // Decided meanwhile (live event): only the phone line is new, a name typed just now stays.
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Ramesh P' } });
+    change = { waiting: null, refused: 'Number is not yours', nextAt: null };
+    window.dispatchEvent(new Event('aangan:profile'));
+    expect(await screen.findByText('Not approved: Number is not yours')).toBeTruthy();
+    expect(screen.getByDisplayValue('Ramesh P')).toBeTruthy();
+    change = { waiting: null, refused: null, nextAt: '2027-03-01T06:30:00.000Z' };
+    window.dispatchEvent(new Event('aangan:profile'));
+    expect(await screen.findByText('You can change it again from 01/03/2027.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Change phone number' })).toBeNull();
+  });
+
+  it('staff see in Settings only what their staff role opens', () => {
+    serve();
+    const member: Member = { id: 's1', fullName: 'Meena', email: 's@example.com', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rights: ['members.phone'] };
+    renderWithPrefs(<MemberProvider value={member}><SettingsScreen /></MemberProvider>);
+    expect(screen.getByRole('link', { name: /Phone number changes/ }).getAttribute('href')).toBe('/app/settings/phones');
+    for (const name of ['Staff', 'Security', 'Demo', 'Who changed what']) expect(screen.queryByRole('link', { name })).toBeNull();
+    cleanup();
+    renderWithPrefs(<MemberProvider value={{ ...member, rights: ['tickets.work'] }}><SettingsScreen /></MemberProvider>);
+    expect(screen.queryByRole('link', { name: /Phone number changes/ })).toBeNull();
   });
 
   it('Save stays off until something changed and is right; saves name and city', async () => {
