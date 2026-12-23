@@ -30,7 +30,7 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 ## Banne ka order
 
 - Panel isi number se bante hain: 1, 2, 3 ... 12.
-- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.4, suraksha ki settings.
+- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.5, staff ke role.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
   har panel ka dashboard sabse aakhir me banta hai.
 
@@ -110,10 +110,10 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 
 ### Phase 2.4: Suraksha
 
-7. Role ke hisaab se 2FA ON / OFF aur device limit
-8. "Kisne kya badla" ka page
+7. Role ke hisaab se 2FA ON / OFF aur device limit. **Bana, aapka test baaki**
+8. "Kisne kya badla" ka page. **Bana, aapka test baaki**
 
-Isi phase me doosra Super Admin jodna bhi.
+Isi phase me doosra Super Admin jodna bhi: **bana, aapka test baaki**.
 
 ### Phase 2.5: Staff
 

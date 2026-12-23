@@ -19,7 +19,9 @@ export class RolesGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const roles = this.reflector.getAllAndOverride<AccountRole[] | undefined>(ROLES, [context.getHandler(), context.getClass()]);
     const member = context.switchToHttp().getRequest<{ authMember?: AuthMember }>().authMember;
-    if (!member || !roles?.includes(member.role)) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
+    // Super Admin / staff whose access was closed (or who locked the account) can log in, but only sees that; nothing opens.
+    const closed = (member?.role === 'SUPER_ADMIN' || member?.role === 'STAFF') && member.status !== 'ACTIVE';
+    if (!member || closed || !roles?.includes(member.role)) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
     return true;
   }
 }

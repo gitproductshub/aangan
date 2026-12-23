@@ -3,6 +3,10 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | 2.4 Security, change log, second Super Admin | Super Admin > Settings: "Security" (two-step login a must per role, number of devices per role 1 to 5; a change works from the next login, starts exactly as before: all roles off, customer 2, others 1 phone + 1 computer), "Super Admins" (add with name + email, close / open access, never your own), "Who changed what" (read only, by day, group + name search). A Super Admin or staff account that is not Active can no longer use any admin route. Only one new index in the database | see git log
+
+24/12/2026 | 2.3 (staging) | API + web b59c520 Live; staging browser test 80 / 80 pass (phone 360 + desktop). The logged-in part is tested in the E2E, not on staging (a robot cannot pass the real captcha) | PR #114 b59c520
+
 24/12/2026 | 2.3 Demo control | Super Admin > Settings > Demo: who has a demo (running, ends in 3 days, ended, waiting), one member's own days (more, fewer, end, give again, Active), rules for new members (ON / OFF, start at registration or approval, days for all roles and per role), "Apply to running demos" with the numbers first, invite links / codes with a public page /invite. Starts exactly as before (ON, at registration, 7 / 10 / 10 / 7 days). Only new columns / table in the database | see git log
 
 24/12/2026 | Owner rule (one night) | "Haan" for Phase 2.3 to 2.6 and the Search of 2.7 in one go, with 10 rules (DECISIONS.md "Raat ki chhoot 24/12/2026") | see git log

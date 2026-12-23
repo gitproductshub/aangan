@@ -1,0 +1,51 @@
+import type { Messages } from '../../../i18n/messages';
+import type { AuditFact, AuditRow } from './control-types';
+import { days as daysText } from './member-types';
+
+/** What happened, in words. An action this version does not know yet is shown by its name (never hidden: it is a record). */
+export function actionText(m: Messages, action: string): string {
+  const known: Record<string, string> = { ...m.admin.done, ...m.activity.done };
+  return known[action] ?? action;
+}
+
+function valueText(m: Messages, fact: AuditFact, value: string, locale: string): string {
+  switch (fact.what) {
+    case 'state':
+      return (m.admin.state as Record<string, string>)[value] ?? value;
+    case 'days':
+    case 'demoDays':
+    case 'loginDays':
+      return daysText(Number(value), locale);
+    case 'twoFactor':
+    case 'demoOn':
+      return value === 'true' ? m.security.on : m.security.off;
+    case 'demoStart':
+      return value === 'APPROVAL' ? m.demo.startApp : m.demo.startReg;
+    default:
+      return value;
+  }
+}
+
+/** "Broker · Demo days: 7 days → 10 days". */
+function factText(m: Messages, fact: AuditFact, locale: string): string {
+  const role = fact.role ? (m.panel.role as Record<string, string>)[fact.role] : undefined;
+  const values = [fact.from, fact.to].filter((v) => v !== null).map((v) => valueText(m, fact, v, locale));
+  return `${[role, m.activity.fact[fact.what]].filter(Boolean).join(' · ')}: ${values.join(' → ')}`;
+}
+
+/** The lines of one entry that the short view leaves out. */
+export function detailLines(m: Messages, row: AuditRow, locale: string): string[] {
+  return [...row.facts.map((f) => factText(m, f, locale)), ...(row.reason ? [m.activity.reason.replace('{r}', row.reason)] : [])];
+}
+
+/** The rows under the day they belong to. */
+export function byDay(rows: AuditRow[]): { day: string; rows: AuditRow[] }[] {
+  const out: { day: string; rows: AuditRow[] }[] = [];
+  for (const row of rows) {
+    const day = new Date(row.at).toDateString();
+    const last = out.at(-1);
+    if (last?.day === day) last.rows.push(row);
+    else out.push({ day, rows: [row] });
+  }
+  return out;
+}

@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -298,6 +298,44 @@ test('Demo: invite code page, admin routes 401, the three tabs open; no console 
   await expect(page.getByText('No invite yet')).toBeVisible();
   await page.getByRole('button', { name: 'New invite' }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Make invite' })).toBeEnabled();
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 2.4: security settings, Super Admins, "Who changed what": closed without a login; the screens open with answers given
+// here (nothing is changed on the live server).
+test('Security, Super Admins, Who changed what: admin routes 401, the screens open; no console error', async ({ page, request, baseURL }) => {
+  const w = watch(page, baseURL ?? '');
+  const id = '00000000-0000-4000-8000-000000000000';
+  for (const path of ['security', 'audit', 'team']) expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
+  for (const path of ['security/two-factor', 'security/devices', 'team/super-admins', `team/${id}/close`, `team/${id}/open`]) {
+    expect((await request.post(`${baseURL}/api/v1/admin/${path}`, { data: {} })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const at = new Date().toISOString();
+  await give('/auth/session', { member: { id, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/admin/security', {
+    twoFactor: { CUSTOMER: false, BROKER: false, BUILDER: false, DEVELOPER: false, VENDOR: false },
+    devices: { CUSTOMER: 2, BROKER: 1, BUILDER: 1, DEVELOPER: 1, VENDOR: 1 },
+  });
+  await give('/admin/team?*', { items: [{ id, fullName: 'Ramesh Patel', email: 'admin@example.com', open: true, twoFactorOn: true, lastSeenAt: at, createdAt: at, me: true }], total: 1, nextCursor: null });
+  await give('/admin/audit?*', {
+    items: [{ id, at, action: 'member.suspend', by: { id, fullName: 'Ramesh Patel', role: 'SUPER_ADMIN' }, on: { id, fullName: 'Kiran Joshi', role: 'BROKER' }, reason: 'Wrong papers', facts: [] }],
+    total: 1,
+    nextCursor: null,
+  });
+  await page.goto('/app/settings');
+  await page.getByRole('link', { name: 'Security' }).click();
+  await page.getByRole('switch', { name: 'Broker' }).click();
+  await expect(page.getByRole('region', { name: 'Two-step login' }).getByRole('button', { name: 'Save' })).toBeEnabled();
+  await page.goto('/app/settings/team');
+  await expect(page.getByText('admin@example.com').last()).toBeVisible();
+  await page.getByRole('button', { name: 'Add Super Admin' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Add Super Admin' })).toBeDisabled();
+  await page.goto('/app/settings/activity');
+  await expect(page.getByText('Suspended').filter({ visible: true }).first()).toBeVisible();
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

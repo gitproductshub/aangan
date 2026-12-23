@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -129,6 +129,11 @@ export function isSuspendDays(value) {
 /** Days of a free demo, or for how long an invite works: a whole number, 1 to 365. */
 export function isDemoDays(value) {
   return Number.isInteger(value) && value >= 1 && value <= LIMITS.demoDays;
+}
+
+/** Devices of one member at the same time (per role): a whole number, 1 to 5. */
+export function isDeviceLimit(value) {
+  return Number.isInteger(value) && value >= 1 && value <= LIMITS.devices;
 }
 
 /** How many people may use one invite: a whole number, 1 to 1000. */

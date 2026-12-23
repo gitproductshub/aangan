@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanText, isBackupCode, isCity, isDemoDays, isEmail, isFullName, isIndianMobile, isInviteCode, isInviteUses, isOtp, isPolicyEnglish, isPolicySection, isReason, isSuspendDays } from '@aangan/validation';
+import { cleanText, isBackupCode, isCity, isDemoDays, isDeviceLimit, isEmail, isFullName, isIndianMobile, isInviteCode, isInviteUses, isOtp, isPolicyEnglish, isPolicySection, isReason, isSuspendDays } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -46,6 +46,10 @@ export const IsSuspendDays = (options?: ValidationOptions) =>
 /** 1 to 365 whole days of demo (or of an invite). */
 export const IsDemoDays = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isDemoDays', validator: { validate: (v) => isDemoDays(v), defaultMessage: () => 'days' } }, options);
+
+/** 1 to 5 devices at the same time. */
+export const IsDeviceLimit = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isDeviceLimit', validator: { validate: (v) => isDeviceLimit(v), defaultMessage: () => 'devices' } }, options);
 
 /** How many people may use an invite: 1 to 1000. */
 export const IsInviteUses = (options?: ValidationOptions) =>

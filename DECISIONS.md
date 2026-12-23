@@ -1157,6 +1157,12 @@ Scheduled tasks made (24/12/2026, 01:15 IST): hourly `trig_01QYujQxkwXcFrqafHVsA
 2. An invite works also while Demo is OFF or starts "after my approval" (he made the code himself for these people). Advice: keep.
 3. Somebody who had a demo before and comes with an invite still waits in Approvals (one person = one demo, V5-21). Advice: keep.
 
+**Phase 2.4 Security**
+4. Two-step login per role starts OFF for all five roles, as today. Advice: ON for Builder and Developer when they have real
+   projects (Part 6 / 7), OFF for Customer.
+5. The PDF has no word on taking a Super Admin away again. Built the safest way: another Super Admin can close his access (logged out
+   at once, account and record stay) and open it again; nobody closes his own. Advice: keep.
+
 ### Phase 2.3 Demo: technical choices (24/12/2026)
 
 - Rules live in `system_settings` under the key that existed; an old stored value still reads. Defaults = today's behaviour.
@@ -1171,6 +1177,19 @@ Scheduled tasks made (24/12/2026, 01:15 IST): hourly `trig_01QYujQxkwXcFrqafHVsA
 - CI: the browser tests of a pull request run as two jobs side by side (phone, desktop), each with its own database: faster, and the
   two sizes cannot disturb each other. The same tests as before.
 - Invite codes: 10 letters and digits without look-alikes, the public check is rate-limited like the other public routes and says only role + days.
+
+### Phase 2.4 Security, change log, second Super Admin: technical choices (24/12/2026)
+
+- Device numbers: setting `security.device_limits`, 1 to 5. Customer = devices in all, business roles = so many phones and so many
+  computers (as V5-23). Super Admin / staff fixed at 1 + 1. Nobody is logged out by a change; the next login brings it in line.
+- Two-step login per role: the rule of Phase 1.10 (`security.two_factor_roles`) got its screen. Members logged in now stay so.
+- Captcha provider, email provider, login method and login days switches are lines of Part 10 (25a-c), not built here.
+- "Who changed what" shows changes, not logins ("kisne kya badla"). Each known action has a group and a list of facts that may leave
+  the server; everything else in the stored details stays inside. Old emails never show. A new action does not compile without its place.
+- `RolesGuard`: Super Admin / staff must be Active. Before, a locked Super Admin account was stopped only by the screen.
+- A new Super Admin must have an email without any account (a role never changes). One plain refusal for used, reserved and throw-away
+  emails. No invitation email: he tells the person himself.
+- Changes of the team run one after the other and only for an Active Super Admin, so two of them cannot close each other at once.
 
 ## Suggestions (not approved, do not build)
 

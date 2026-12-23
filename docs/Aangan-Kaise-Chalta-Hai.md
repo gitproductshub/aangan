@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke teen hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke chhah hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -20,7 +20,8 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke teen hisse). Har 
 | Super Admin: member tools + backup codes | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
 | Super Admin: Terms / Privacy khud badalna | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
 | Super Admin: demo ka control + invite | 🧪 Ban gaya, aapka test baaki |
-| Super Admin: staff, audit log, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
+| Super Admin: suraksha, doosra Super Admin, kisne kya badla | 🧪 Ban gaya, aapka test baaki |
+| Super Admin: staff, category, search, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -457,9 +458,37 @@ kal ke liye "Today" / "Yesterday" aur samay.
 - Rules me Off karke Save karo, naya test account banao: Approvals me aana chahiye. Phir wapas On karke Save.
 - Invite banao, link doosre phone ya incognito window me kholo: role aur din dikhne chahiye.
 
-## 13. Aage kya banega
+## 13. Super Admin: Suraksha, doosra Super Admin, kisne kya badla
 
-- **Part 2 Super Admin (shuru ka) ka baaki hissa:** suraksha settings,
-  delete requests ki list, audit log ki screen.
+**Kahan:** Settings > "Aangan control" > "Security", "Super Admins" aur "Who changed what". Sirf Super Admin ko dikhta hai.
+
+**Security (suraksha):**
+- "Two-step login": Customer, Broker, Builder, Developer, Vendor ke saamne ek switch. On = us role ke har member ko agli login par
+  authenticator app lagana hi padega. Off = member chahe to khud lagaaye. Super Admin aur Staff ka hamesha On hai.
+- "Devices at the same time": ek member ek saath kitne device par login reh sakta hai (1 se 5). Customer me kul device, baaki role me
+  itne phone + itne computer. Had se zyada par naya login ho to sabse purana (sabse kam chala) device logout hota hai.
+- Badlav "Save" aur authenticator code ke baad hi lagta hai, aur agli login se. Abhi koi logout nahi hota.
+
+**Super Admins:**
+- "Add Super Admin": naam aur email. Woh aadmi us email par aaye code se login karta hai, phir apna authenticator lagata hai. Koi
+  password nahi. Jis email par pehle se member account hai, woh nahi chalega (ek email = ek role).
+- Woh aapki tarah sab kuch kar sakta hai, isliye sirf poore bharose wale ko jodo.
+- "Close access": us ka login har jagah se turant band. "Open access" se phir khulta hai. Dono me kaaran. Apna khud ka band nahi hota.
+
+**Who changed what (kisne kya badla):**
+- Har badlav din ke hisaab se, naya sabse upar: kya hua, kiske account par, kisne kiya, kitne baje. Phone par tap karne se kaaran aur
+  "pehle kya tha, ab kya hai" dikhta hai; computer par seedha table me.
+- Naam se search, aur chuno: Members, Demo, Settings, Super Admins, Own account (member ne apne account me khud kya badla).
+- Is record ko koi badal ya mita nahi sakta, Super Admin bhi nahi. Purana email yahan nahi dikhta.
+
+**Kaise check karein:**
+- Security me Vendor ka switch On karke Save. Vendor test account se login: authenticator lagane ko kahega. Phir wapas Off + Save.
+- Apna doosra email Super Admins me jodo, us se login karo. Phir apne account se "Close access" karo: doosra turant logout hoga.
+- Who changed what kholo: abhi kiye sab kaam upar dikhne chahiye, kaaran ke saath.
+
+## 14. Aage kya banega
+
+- **Part 2 Super Admin (shuru ka) ka baaki hissa:** staff ke role, category aur shehar,
+  RERA badge, search, dashboard.
 - Phir Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

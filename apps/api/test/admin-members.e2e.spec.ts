@@ -76,6 +76,13 @@ describe('Super Admin members and approvals (e2e)', () => {
       ['get', 'demo/invites'],
       ['post', 'demo/invites', { role: 'BROKER', days: 10, maxUses: 1, validDays: 7 }],
       ['post', `demo/invites/${randomUUID()}/end`, {}],
+      ['get', 'security'],
+      ['post', 'security/two-factor', { CUSTOMER: false, BROKER: false, BUILDER: false, DEVELOPER: false, VENDOR: false }],
+      ['post', 'security/devices', { CUSTOMER: 2, BROKER: 1, BUILDER: 1, DEVELOPER: 1, VENDOR: 1 }],
+      ['get', 'audit'],
+      ['get', 'team'],
+      ['post', 'team/super-admins', { fullName: 'New Admin', email: 'new-admin@example.com' }],
+      ...['close', 'open'].map((a): [string, string, object] => ['post', `team/${target.id}/${a}`, { reason: 'test reason' }]),
     ];
     for (const [method, path, body] of routes) {
       await (method === 'get' ? http().get(`/api/v1/admin/${path}`) : http().post(`/api/v1/admin/${path}`).send(body)).expect(401);

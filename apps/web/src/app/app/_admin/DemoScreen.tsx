@@ -1,14 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useState } from 'react';
-import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
-import admin from './Admin.module.css';
+import { BackToSettings } from './BackToSettings';
 import styles from './Demo.module.css';
 import type { DemoOverview } from './demo-types';
 import { DemoInvites } from './DemoInvites';
@@ -36,10 +34,7 @@ export function DemoScreen() {
   return (
     <div className={styles.page}>
       <div className={styles.top}>
-        <Link href="/app/settings" className={admin.back}>
-          <Icon path={ICON.chevronLeft} size={18} />
-          {messages.panel.title.settings}
-        </Link>
+        <BackToSettings />
         <div className={styles.tabs}>
           <OptionGroup
             label={t.title}

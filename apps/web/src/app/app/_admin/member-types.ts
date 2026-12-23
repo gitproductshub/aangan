@@ -105,13 +105,16 @@ export function joinedText(t: Messages['admin'], iso: string): string {
   return new Date(iso).toDateString() === new Date().toDateString() ? `${t.today}, ${timeText(iso)}` : dateText(iso);
 }
 
-/** "Today, 09:42", "Yesterday, 17:20" or "20/12/2026, 11:05". */
-export function whenText(t: Messages['admin'], iso: string): string {
+/** "Today", "Yesterday" or "20/12/2026". */
+export function dayText(t: Messages['admin'], iso: string): string {
   const day = new Date(iso).toDateString();
   const now = new Date();
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  return `${day === now.toDateString() ? t.today : day === yesterday.toDateString() ? t.yesterday : dateText(iso)}, ${timeText(iso)}`;
+  return day === now.toDateString() ? t.today : day === yesterday.toDateString() ? t.yesterday : dateText(iso);
 }
+
+/** "Today, 09:42", "Yesterday, 17:20" or "20/12/2026, 11:05". */
+export const whenText = (t: Messages['admin'], iso: string) => `${dayText(t, iso)}, ${timeText(iso)}`;
 
 /** How long someone waits: "2 days", "18 hours", "5 minutes". */
 export function waitedText(iso: string, locale: string): string {
@@ -171,6 +174,8 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.demo.errCount;
     case 'INVITE_ENDED':
       return m.admin.changed;
+    case 'TEAM_EMAIL_USED':
+      return m.team.errEmail;
     case 'POLICY_DRAFT_CHANGED':
       return m.policyEdit.errDraft;
     case 'POLICY_NOT_READY':
