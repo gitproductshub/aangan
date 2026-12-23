@@ -18,6 +18,10 @@
         "src/**/*.{ts,tsx}"
       ]
     },
-    "e2e": {}
+    "e2e": {
+      "ignoreBinaries": [
+        "xdotool"
+      ]
+    }
   }
 }
