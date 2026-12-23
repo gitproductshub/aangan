@@ -3,7 +3,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import pg from 'pg';
-import { POLICY_VERSION } from '../../packages/validation/index.js';
 
 /** Log out from the panel: Profile menu -> Log out (works on phone and desktop). */
 export async function logOut(page: Page): Promise<void> {
@@ -27,8 +26,10 @@ export async function seedMember(role: string, status: string, demoDaysLeft?: nu
   );
   // The member agreed to the live Terms / Privacy (V3-2); without it the panel asks again.
   await db.query(
-    `INSERT INTO consents (id, user_id, document, version) VALUES ($1, $3, 'TERMS', $2), ($4, $3, 'PRIVACY', $2)`,
-    [randomUUID(), POLICY_VERSION, id, randomUUID()],
+    `INSERT INTO consents (id, user_id, document, version)
+     SELECT gen_random_uuid(), $1, d::consent_document, (SELECT version FROM policy_versions ORDER BY number DESC LIMIT 1)
+     FROM unnest(ARRAY['TERMS', 'PRIVACY']) d`,
+    [id],
   );
   await db.end();
   return email;

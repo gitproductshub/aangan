@@ -2,13 +2,16 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { MemberToolsController } from './member-tools.controller.js';
 import { MemberToolsService } from './member-tools.service.js';
+import { PolicyModule } from '../policy/policy.module.js';
 import { MembersController } from './members.controller.js';
 import { MembersService } from './members.service.js';
+import { PolicyEditorController } from './policy-editor.controller.js';
+import { PolicyEditorService } from './policy-editor.service.js';
 
 /** Super Admin panel (Part 2). Every controller here: SessionGuard + RolesGuard + @Roles. */
 @Module({
-  imports: [AuthModule],
-  controllers: [MembersController, MemberToolsController],
-  providers: [MembersService, MemberToolsService],
+  imports: [AuthModule, PolicyModule],
+  controllers: [MembersController, MemberToolsController, PolicyEditorController],
+  providers: [MembersService, MemberToolsService, PolicyEditorService],
 })
 export class AdminModule {}

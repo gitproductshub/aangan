@@ -91,6 +91,25 @@ describe('database row-level security', () => {
     expect((await remove({ kind: 'member', userId: randomUUID(), role: 'SUPER_ADMIN' })).count).toBe(1);
   });
 
+  it('Terms / Privacy: everybody reads the published ones; only Super Admin adds one or sees the draft; nobody changes one', async () => {
+    const boss: DbActor = { kind: 'member', userId: randomUUID(), role: 'SUPER_ADMIN' };
+    const texts = { terms: [], privacy: [] };
+    const read = (as: DbActor) => database.run(as, (db) => db.policyVersion.count({ where: { number: 2 } }));
+    expect([await read(member(alice)), await read(system)]).toEqual([1, 1]);
+    for (const as of [member(alice), system]) {
+      await expect(database.run(as, (db) => db.policyVersion.createMany({ data: [{ number: 1, version: 'v1', texts }] }))).rejects.toThrow();
+      await expect(database.run(as, (db) => db.policyDraft.createMany({ data: [{ rev: 1, texts, savedAt: new Date() }] }))).rejects.toThrow();
+    }
+    for (const as of [member(alice), system, boss]) {
+      await expect(database.run(as, (db) => db.policyVersion.updateMany({ where: { number: 2 }, data: { texts } }))).rejects.toThrow();
+      await expect(database.run(as, (db) => db.policyVersion.deleteMany({ where: { number: 2 } }))).rejects.toThrow();
+    }
+    await database.run(boss, (db) => db.policyDraft.createMany({ data: [{ rev: 1, texts, savedAt: new Date() }], skipDuplicates: true }));
+    const drafts = (as: DbActor) => database.run(as, (db) => db.policyDraft.count());
+    expect([await drafts(member(alice)), await drafts(boss)]).toEqual([0, 1]);
+    await database.run(boss, (db) => db.policyDraft.deleteMany({}));
+  });
+
   it('with no actor nothing is visible', async () => {
     const rows = await database.run({ kind: 'member', userId: randomUUID(), role: 'CUSTOMER' }, (db) =>
       db.user.findMany({ where: { id: { in: [alice.id, bob.id] } } }),

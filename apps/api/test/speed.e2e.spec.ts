@@ -19,12 +19,15 @@ const ADMIN_BUDGET_MS: Record<string, number> = {
   '/api/v1/admin/members/summary': 200,
   '/api/v1/admin/approvals': 200,
   '/api/v1/admin/approvals/summary': 200,
+  '/api/v1/admin/policy': 200,
+  '/api/v1/admin/policy/versions': 200,
 };
 const REQUESTS = 200;
 const PARALLEL = 10;
 const BUDGET_MS: Record<string, number> = {
   '/api/v1/health': 50,
   '/api/v1/auth/login-options': 150,
+  '/api/v1/policy?locale=gu': 150,
   '/api/v1/auth/session': 150,
   '/api/v1/account/profile': 150,
 };

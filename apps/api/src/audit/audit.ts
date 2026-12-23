@@ -49,6 +49,8 @@ export type AuditAction =
   | 'security.login_session.change'
   | 'security.two_factor_roles.change'
   | 'demo.config.change'
+  /** A new version of the Terms / Privacy is live (Phase 2.2a). */
+  | 'policy.publish'
   // Every changing request of Super Admin / staff (admin-audit.interceptor.ts).
   | 'admin.request';
 

@@ -4,10 +4,10 @@ import type { INestApplication } from '@nestjs/common';
 import pg from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { POLICY_VERSION } from '@aangan/validation';
 import { createApp } from '../src/bootstrap.js';
 import { keyedHash } from '../src/common/crypto.js';
 import { normalizeEmail } from '../src/common/email.js';
+import { livePolicyVersion } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
 const UA = 'Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile Safari/537.36';
@@ -16,6 +16,7 @@ const UA = 'Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile Safari/537.36';
 describe('Account settings (e2e)', () => {
   let app: INestApplication;
   let admin: pg.Client;
+  let policyVersion: string;
   let config: ReturnType<typeof testConfig>;
   const http = () => request(app.getHttpServer());
 
@@ -42,7 +43,7 @@ describe('Account settings (e2e)', () => {
         role,
         acceptTerms: true,
         acceptPrivacy: true,
-        policyVersion: POLICY_VERSION,
+        policyVersion,
         fullName: 'Ramesh Patel',
         phone,
         city: 'Junagadh',
@@ -61,6 +62,7 @@ describe('Account settings (e2e)', () => {
     await app.init();
     admin = new pg.Client({ connectionString: process.env.DATABASE_URL });
     await admin.connect();
+    policyVersion = await livePolicyVersion(admin);
   });
   afterAll(async () => {
     await admin.end();
@@ -123,7 +125,7 @@ describe('Account settings (e2e)', () => {
   it('consent: current after registration; an older version needs agreeing again (old rows stay)', async () => {
     const m = await signUp();
     const now = await http().get('/api/v1/account/consent').set('Cookie', m.cookie).expect(200);
-    expect(now.body).toEqual({ current: true, policyVersion: POLICY_VERSION });
+    expect(now.body).toEqual({ current: true, policyVersion });
 
     // Consents are append-only (a trigger refuses changes): the trigger is paused to make a member with an old consent.
     const old = await signUp();
@@ -133,9 +135,9 @@ describe('Account settings (e2e)', () => {
     const stale = await http().get('/api/v1/account/consent').set('Cookie', old.cookie).expect(200);
     expect(stale.body.current).toBe(false);
 
-    await http().post('/api/v1/account/consent').set('Cookie', old.cookie).send({ acceptTerms: true, acceptPrivacy: false, policyVersion: POLICY_VERSION }).expect(400);
+    await http().post('/api/v1/account/consent').set('Cookie', old.cookie).send({ acceptTerms: true, acceptPrivacy: false, policyVersion }).expect(400);
     await http().post('/api/v1/account/consent').set('Cookie', old.cookie).send({ acceptTerms: true, acceptPrivacy: true, policyVersion: '2020-01-01' }).expect(409);
-    await http().post('/api/v1/account/consent').set('Cookie', old.cookie).send({ acceptTerms: true, acceptPrivacy: true, policyVersion: POLICY_VERSION }).expect(204);
+    await http().post('/api/v1/account/consent').set('Cookie', old.cookie).send({ acceptTerms: true, acceptPrivacy: true, policyVersion }).expect(204);
     expect((await http().get('/api/v1/account/consent').set('Cookie', old.cookie)).body.current).toBe(true);
     const rows = await admin.query('SELECT 1 FROM consents WHERE user_id = $1', [old.id]);
     expect(rows.rowCount).toBe(4);

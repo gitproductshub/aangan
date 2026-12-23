@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -134,8 +134,58 @@ export function isRegisterRole(value) {
   return REGISTER_ROLES.includes(value);
 }
 
-/**
- * Version of the Terms & Conditions and Privacy Policy shown now (locked text "Version 2 · 12 December 2026").
- * The consent record keeps it (V3-2); when a text changes, this changes and members agree again.
- */
-export const POLICY_VERSION = '2026-12-12';
+// Terms & Conditions / Privacy Policy (V3-2; Super Admin changes them himself, owner 23 Dec 2026). A text is a list of
+// sections; every section has the same three languages side by side: { en, hi, gu }, each { heading, points }.
+export const POLICY_DOCS = Object.freeze(['terms', 'privacy']);
+export const POLICY_LOCALES = Object.freeze(['en', 'hi', 'gu']);
+
+/** The points box: one line = one point; empty lines and a pasted bullet sign go away. */
+export function policyPoints(text) {
+  return String(text ?? '')
+    .split(/\r?\n/)
+    .map((line) => cleanText(line.replace(/^\s*[•●▪*–-]\s+/, '')))
+    .filter((line) => line !== '');
+}
+
+/** The first thing that is too long in one language of a section, or null. */
+export function policyTooLong({ heading, points }) {
+  if (heading.length > LIMITS.policyHeading) return 'heading';
+  if (points.length > LIMITS.policyPoints || points.some((p) => p.length > LIMITS.policyPoint)) return 'points';
+  return points.join('\n').length > LIMITS.policySide ? 'points' : null;
+}
+
+function isPolicySide(side) {
+  if (typeof side !== 'object' || side === null || Object.keys(side).length !== 2) return false;
+  if (typeof side.heading !== 'string' || !Array.isArray(side.points)) return false;
+  if (side.heading !== cleanText(side.heading)) return false;
+  if (!side.points.every((p) => typeof p === 'string' && p !== '' && p === cleanText(p))) return false;
+  return policyTooLong(side) === null;
+}
+
+/** One language of a section can be shown to members: it has a heading and at least one point. */
+export function policySideReady(side) {
+  return side.heading !== '' && side.points.length > 0;
+}
+
+/** A section that may be kept in the draft: right shape and size, and something written in at least one language. */
+export function isPolicySection(section) {
+  if (typeof section !== 'object' || section === null || Object.keys(section).length !== POLICY_LOCALES.length) return false;
+  return POLICY_LOCALES.every((l) => isPolicySide(section[l])) && POLICY_LOCALES.some((l) => section[l].heading !== '');
+}
+
+/** Both texts can be published: at least one section each, and every section complete in all three languages. */
+export function policyReady(texts) {
+  return POLICY_DOCS.every((doc) => texts[doc].length > 0 && texts[doc].every((s) => POLICY_LOCALES.every((l) => policySideReady(s[l]))));
+}
+
+/** The same section, word for word in all three languages. */
+export function samePolicySection(a, b) {
+  return POLICY_LOCALES.every(
+    (l) => a[l].heading === b[l].heading && a[l].points.length === b[l].points.length && a[l].points.every((p, i) => p === b[l].points[i]),
+  );
+}
+
+/** The same two texts: same sections in the same order. */
+export function samePolicy(a, b) {
+  return POLICY_DOCS.every((doc) => a[doc].length === b[doc].length && a[doc].every((s, i) => samePolicySection(s, b[doc][i])));
+}

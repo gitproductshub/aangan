@@ -1,6 +1,6 @@
 import { type AuditAction, writeAudit } from '../audit/audit.js';
 import { BadRequestException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { pageSizesFor, POLICY_VERSION } from '@aangan/validation';
+import { pageSizesFor } from '@aangan/validation';
 import { AuthError } from '../auth/auth.errors.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { lockUrl } from '../auth/lock-link.js';
@@ -15,6 +15,7 @@ import { OtpError } from '../otp/otp.errors.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
 import { OtpService } from '../otp/otp.service.js';
+import { PolicyService } from '../policy/policy.service.js';
 import { openPendingSecret, sealPendingSecret } from '../auth/two-factor-ticket.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { newTotpSecret } from '../auth/totp.js';
@@ -65,6 +66,7 @@ export class AccountService {
     private readonly twoFactor: TwoFactorService,
     private readonly messaging: MessagingService,
     private readonly live: LiveEvents,
+    private readonly policy: PolicyService,
   ) {}
 
   async profile(member: AuthMember): Promise<ProfileView> {
@@ -204,21 +206,23 @@ export class AccountService {
     });
   }
 
-  /** True when the member agreed to the Terms and Privacy Policy version that is live now (V3-2). */
-  async consentIsCurrent(userId: string, role: AuthMember['role']): Promise<boolean> {
-    return this.database.run({ kind: 'member', userId, role }, async (db) => {
-      const rows = await db.consent.findMany({
-        where: { userId, version: POLICY_VERSION },
-        select: { document: true },
-      });
-      const docs = new Set(rows.map((r) => r.document));
-      return docs.has('TERMS') && docs.has('PRIVACY');
-    });
+  /**
+   * Did the member agree to the Terms and Privacy Policy version that is live now (V3-2)? Super Admin publishes them for
+   * Aangan, so he is not asked to agree to his own text.
+   */
+  async consent(member: AuthMember): Promise<{ current: boolean; policyVersion: string }> {
+    const { version } = await this.policy.live();
+    if (member.role === 'SUPER_ADMIN') return { current: true, policyVersion: version };
+    const rows = await this.database.run(actorOf(member), (db) =>
+      db.consent.findMany({ where: { userId: member.userId, version }, select: { document: true } }),
+    );
+    const docs = new Set(rows.map((r) => r.document));
+    return { current: docs.has('TERMS') && docs.has('PRIVACY'), policyVersion: version };
   }
 
   /** The member agrees again after the policy changed. The old rows stay (append-only record). */
   async acceptPolicy(member: AuthMember, version: string): Promise<void> {
-    if (version !== POLICY_VERSION) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
+    if (!(await this.policy.isLive(version))) throw new AuthError('POLICY_CHANGED', HttpStatus.CONFLICT);
     await this.database.run(actorOf(member), async (db) => {
       await db.consent.createMany({
         data: [

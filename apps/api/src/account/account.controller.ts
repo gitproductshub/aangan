@@ -3,7 +3,7 @@ import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Equals, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { LOCALES, type Locale } from '../common/locale.js';
 import { IsOtpCode, IsTwoFactorCode } from '../common/validators.js';
-import { PAGE_SIZES, POLICY_VERSION } from '@aangan/validation';
+import { PAGE_SIZES } from '@aangan/validation';
 import { buildCookie, cookieNames } from '../auth/cookies.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -264,8 +264,8 @@ export class AccountController {
 
   @Get('consent')
   @ApiOkResponse({ type: ConsentResponse })
-  async consent(@CurrentMember() member: AuthMember): Promise<ConsentResponse> {
-    return { current: await this.account.consentIsCurrent(member.userId, member.role), policyVersion: POLICY_VERSION };
+  consent(@CurrentMember() member: AuthMember): Promise<ConsentResponse> {
+    return this.account.consent(member);
   }
 
   @Post('consent')

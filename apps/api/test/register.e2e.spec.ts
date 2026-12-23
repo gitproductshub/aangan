@@ -4,12 +4,12 @@ import type { INestApplication } from '@nestjs/common';
 import pg from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { POLICY_VERSION } from '@aangan/validation';
 import { DemoSettingService } from '../src/auth/demo-setting.service.js';
 import { sealTicket } from '../src/auth/registration-ticket.js';
 import { createApp } from '../src/bootstrap.js';
 import { decryptText, keyedHash } from '../src/common/crypto.js';
 import { normalizeEmail } from '../src/common/email.js';
+import { livePolicyVersion } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
 const DAY = 24 * 60 * 60_000;
@@ -19,6 +19,7 @@ const PHONE_UA = 'Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile Safari/537.3
 describe('Registration (e2e)', () => {
   let app: INestApplication;
   let admin: pg.Client;
+  let policyVersion: string;
   let config: ReturnType<typeof testConfig>;
   const http = () => request(app.getHttpServer());
 
@@ -42,7 +43,7 @@ describe('Registration (e2e)', () => {
     role: 'broker',
     acceptTerms: true,
     acceptPrivacy: true,
-    policyVersion: POLICY_VERSION,
+    policyVersion,
     fullName: '  Ramesh   Patel ',
     phone: phone(),
     city: ' Junagadh ',
@@ -68,6 +69,7 @@ describe('Registration (e2e)', () => {
     await app.init();
     admin = new pg.Client({ connectionString: process.env.DATABASE_URL });
     await admin.connect();
+    policyVersion = await livePolicyVersion(admin);
   });
 
   afterAll(async () => {
@@ -95,8 +97,8 @@ describe('Registration (e2e)', () => {
 
     const consents = await admin.query('SELECT document, version FROM consents WHERE user_id = $1 ORDER BY document', [user.id]);
     expect(consents.rows).toEqual([
-      { document: 'TERMS', version: POLICY_VERSION },
-      { document: 'PRIVACY', version: POLICY_VERSION },
+      { document: 'TERMS', version: policyVersion },
+      { document: 'PRIVACY', version: policyVersion },
     ]);
     const grants = await admin.query('SELECT * FROM demo_grants WHERE user_id = $1', [user.id]);
     expect(grants.rows).toHaveLength(1);

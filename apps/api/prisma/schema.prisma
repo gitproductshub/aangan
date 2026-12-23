@@ -347,3 +347,30 @@ model TwoFactorBackupCode {
   @@id([userId, codeHash])
   @@map("two_factor_backup_codes")
 }
+
+/// Every published version of the Terms & Conditions and Privacy Policy (V3-2; owner, 23 Dec 2026), both in 3 languages.
+/// Append-only. The highest `number` is live; `consents.version` keeps the `version` a member agreed to.
+model PolicyVersion {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  number      Int      @unique
+  version     String   @unique
+  /// PolicyTexts of @aangan/validation.
+  texts       Json
+  publishedAt DateTime @default(now()) @map("published_at") @db.Timestamptz(3)
+  /// No foreign key on purpose: the record stays even if the account is removed.
+  publishedBy String?  @map("published_by") @db.Uuid
+
+  @@map("policy_versions")
+}
+
+/// The one draft of the next version (id is always 1). Only Super Admin sees it.
+model PolicyDraft {
+  id      Int      @id @default(1)
+  /// Goes up with every save, so two open screens never overwrite each other.
+  rev     Int
+  texts   Json
+  savedAt DateTime @map("saved_at") @db.Timestamptz(3)
+  savedBy String?  @map("saved_by") @db.Uuid
+
+  @@map("policy_drafts")
+}

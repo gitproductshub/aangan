@@ -60,6 +60,12 @@ describe('Super Admin members and approvals (e2e)', () => {
       ['post', `members/${target.id}/2fa-reset`, { reason: 'test reason' }],
       ...['give-back', 'free'].map((a): [string, string, object] => ['post', `members/${target.id}/old-emails/${randomUUID()}/${a}`, { reason: 'test reason' }]),
       ['post', `members/${target.id}/merge`, { otherId: randomUUID(), reason: 'test reason' }],
+      ['get', 'policy'],
+      ['post', 'policy/draft', { rev: 0, doc: 'terms', change: 'remove', index: 0 }],
+      ['post', 'policy/draft/discard', {}],
+      ['post', 'policy/publish', { rev: 1 }],
+      ['get', 'policy/versions'],
+      ['get', `policy/versions/${randomUUID()}`],
     ];
     for (const [method, path, body] of routes) {
       await (method === 'get' ? http().get(`/api/v1/admin/${path}`) : http().post(`/api/v1/admin/${path}`).send(body)).expect(401);

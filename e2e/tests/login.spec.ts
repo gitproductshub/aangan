@@ -7,7 +7,6 @@ import { en } from '../../apps/web/src/i18n/en';
 import { gu } from '../../apps/web/src/i18n/gu';
 import { hi } from '../../apps/web/src/i18n/hi';
 
-import { POLICY_VERSION } from '../../packages/validation/index.js';
 import { expectHome, logOut } from './panel-helpers';
 
 const MESSAGES = { en, hi, gu };
@@ -26,8 +25,10 @@ async function newMember(): Promise<string> {
   );
   // Agreed to the live Terms / Privacy (V3-2), as every registered member has.
   await db.query(
-    `INSERT INTO consents (id, user_id, document, version) VALUES ($1, $3, 'TERMS', $2), ($4, $3, 'PRIVACY', $2)`,
-    [randomUUID(), POLICY_VERSION, id, randomUUID()],
+    `INSERT INTO consents (id, user_id, document, version)
+     SELECT gen_random_uuid(), $1, d::consent_document, (SELECT version FROM policy_versions ORDER BY number DESC LIMIT 1)
+     FROM unnest(ARRAY['TERMS', 'PRIVACY']) d`,
+    [id],
   );
   await db.end();
   return email;
