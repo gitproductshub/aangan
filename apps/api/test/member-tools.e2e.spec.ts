@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { retiredEmailHash } from '../src/auth/retired-email.js';
 import { createApp } from '../src/bootstrap.js';
 import { encryptText, keyedHash } from '../src/common/crypto.js';
+import { HoldsService } from '../src/auth/holds.service.js';
 import { LiveEvents } from '../src/live/live-events.js';
 import { memberWithSessions } from './session-helpers.js';
 import { testConfig } from './test-config.js';
@@ -216,9 +217,69 @@ describe('Super Admin member tools (e2e)', () => {
 
     const x = randomUUID();
     const good = { ids: [x], action: 'block', reason: 'Fake papers' };
-    for (const bad of [{ ids: [] }, { ids: [x, x] }, { ids: ['x'] }, { action: 'restore' }, { reason: ' ' }, { ids: Array.from({ length: 101 }, () => randomUUID()) }]) {
+    for (const bad of [{ ids: [] }, { ids: [x, x] }, { ids: ['x'] }, { action: 'approve' }, { reason: ' ' }, { days: 0 }, { days: 366 }, { days: 2.5 }, { days: '7' }, { ids: Array.from({ length: 101 }, () => randomUUID()) }]) {
       await post('together', { ...good, ...bad }).expect(400);
     }
+  });
+
+  it('bulk: suspend for days, then open again; each account gets its own earlier state back, open ones stay as they are', async () => {
+    const list = [await add('BROKER', 'ACTIVE'), await add('BUILDER', 'PENDING'), await add('BROKER', 'DEMO'), await add('VENDOR', 'ACTIVE')];
+    const ids = list.map((m) => m.id);
+    const states = async (key = 'status') => Promise.all(ids.map(async (id) => (await row(id))[key]));
+    expect((await post('together', { ids: ids.slice(0, 3), action: 'suspend', reason: 'Checking papers', days: 12 }).expect(200)).body).toEqual({ done: 3, skipped: 0 });
+    for (const until of (await states('suspended_until')).slice(0, 3)) expect(Math.round((until.getTime() - Date.now()) / 60_000)).toBe(12 * 24 * 60);
+    // Suspended once more in the same go: the days already running stay. Block has no days.
+    expect((await post('together', { ids, action: 'suspend', reason: 'Checking papers', days: 3 }).expect(200)).body).toEqual({ done: 1, skipped: 3 });
+    expect(Math.round(((await row(ids[0] ?? '')).suspended_until.getTime() - Date.now()) / 60_000)).toBe(12 * 24 * 60);
+    await post(`${ids[0]}/block`, { reason: 'Fake papers' }).expect(204);
+    expect((await row(ids[0] ?? '')).suspended_until).toBeNull();
+    await post(`${ids[3]}/restore`, { reason: 'Sorted' }).expect(204);
+    // A blocked one never gets days by the way: it would open by itself.
+    expect((await post('together', { ids: [ids[0]], action: 'suspend', reason: 'Checking papers', days: 3 }).expect(200)).body).toEqual({ done: 0, skipped: 1 });
+    const live = listen(ids[2] ?? '');
+    expect((await post('together', { ids, action: 'restore', reason: 'Papers are fine' }).expect(200)).body).toEqual({ done: 3, skipped: 1 });
+    live.stop();
+    expect(live.told).toEqual(['session']);
+    expect(await states()).toEqual(['ACTIVE', 'PENDING', 'DEMO', 'ACTIVE']);
+    expect(await states('suspended_until')).toEqual([null, null, null, null]);
+    expect(await states('status_before_hold')).toEqual([null, null, null, null]);
+    expect((await audits(ids[2] ?? '')).map((a) => [a.action, a.details.from, a.details.to, a.details.days])).toEqual([
+      ['member.suspend', 'DEMO', 'SUSPENDED', 12],
+      ['member.restore', 'SUSPENDED', 'DEMO', undefined],
+    ]);
+    // Staff and Super Admin accounts are never opened from here.
+    const staff = await add('STAFF', 'SUSPENDED');
+    expect((await post('together', { ids: [staff.id], action: 'restore', reason: 'Sorted' }).expect(200)).body).toEqual({ done: 0, skipped: 1 });
+  });
+
+  it('suspended for days: opens by itself when they are over, once, and the member sees it at once', async () => {
+    const m = await add('BROKER', 'DEMO');
+    const other = await add('BROKER', 'ACTIVE');
+    const forever = await add('BROKER', 'ACTIVE');
+    const seen = async (cookie = '') => (await http().get('/api/v1/auth/session').set('Cookie', cookie).expect(200)).body.member;
+    await post(`${m.id}/suspend`, { reason: 'Checking papers', days: 7 }).expect(204);
+    await post(`${other.id}/suspend`, { reason: 'Checking papers', days: 7 }).expect(204);
+    await post(`${forever.id}/suspend`, { reason: 'Checking papers' }).expect(204);
+    const until = (await row(m.id)).suspended_until.toISOString();
+    expect(await seen(m.cookies[0])).toMatchObject({ status: 'SUSPENDED', suspendedUntil: until });
+    expect(await seen(forever.cookies[0])).toMatchObject({ status: 'SUSPENDED', suspendedUntil: null });
+    expect(await detail(m.id)).toMatchObject({ status: 'SUSPENDED', suspendedUntil: until });
+    const holds = app.get(HoldsService);
+    await holds.openDue();
+    expect((await row(m.id)).status).toBe('SUSPENDED');
+
+    await db.query(`UPDATE users SET suspended_until = now() - interval '1 second' WHERE id = ANY($1)`, [[m.id, other.id]]);
+    // The member's own screen asks first: open at that moment.
+    expect(await seen(m.cookies[0])).toMatchObject({ status: 'DEMO', suspendedUntil: null });
+    // Two servers at the same minute: opened and written down once.
+    const live = listen(other.id);
+    await db.query(`UPDATE users SET status = 'SUSPENDED', status_before_hold = 'ACTIVE', suspended_until = now() - interval '1 second' WHERE id = $1`, [other.id]);
+    await Promise.all([holds.openDue(), holds.openDue()]);
+    live.stop();
+    expect(live.told).toEqual(['session']);
+    expect((await audits(m.id)).map((a) => a.action)).toEqual(['member.suspend', 'member.hold_over']);
+    expect((await row(forever.id)).status).toBe('SUSPENDED');
+    expect((await detail(m.id)).history.map((h: { action: string }) => h.action)).toEqual(['member.hold_over', 'member.suspend']);
   });
 
   it('bulk: the number of database questions does not grow with the number of accounts', async () => {

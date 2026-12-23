@@ -190,6 +190,8 @@ class MemberResponse {
   sessionKind!: 'remembered' | 'browser' | 'admin';
   /** Running demo: days left and total days (V5-22), or null. */
   demo!: { daysLeft: number; totalDays: number } | null;
+  /** Suspended for some days: when it opens by itself; null = no end, or not suspended. */
+  suspendedUntil!: string | null;
   /** Records on one page of a list (V5-35). */
   rowsPerPage!: number;
   /** Only right after this login set two-step login up: the 10 backup codes, shown once. */
@@ -233,6 +235,7 @@ function toResponse(member: AuthMember): MemberResponse {
     status: member.status,
     sessionKind: member.sessionKind,
     demo: member.demo,
+    suspendedUntil: member.suspendedUntil?.toISOString() ?? null,
     rowsPerPage: member.rowsPerPage,
   };
 }

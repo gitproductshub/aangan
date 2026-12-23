@@ -58,8 +58,9 @@ Aangan me password nahi hai. Login sirf do tareeke se: **email par aaya 6 ank ka
 - 5 baar galat code = 15 minute ruko.
 - "Remember me" tick = 7 din tak logged in (har use par phir 7 din). Tick nahi = browser band hote hi logout.
 - Super Admin aur staff: 30 minute kuch na karo to apne aap logout, aur hamesha 2-step check (authenticator app ka code).
-- **Backup codes:** authenticator pehli baar lagate hi 10 code dikhte hain, sirf ek baar. Inhe likh kar ya copy karke
-  surakshit jagah rakho, phir "I have saved them". Phone kho jaaye to login par "Use a backup code" dabao aur ek code
+- **Backup codes:** authenticator pehli baar lagate hi 10 code dikhte hain, sirf ek baar. Inhe "Save as PDF", "Save as TXT"
+  ya "Download both" se file bana kar (ya "Copy codes" se) surakshit jagah rakho, phir "I have saved them". PDF hamesha
+  English me hoti hai, TXT aapki bhasha me. Phone kho jaaye to login par "Use a backup code" dabao aur ek code
   daalo. Har code sirf ek baar chalta hai. 5 baar galat = 15 minute ruko.
 - Account na ho to: "Pehle account banao" aur seedha registration (email pehle se verified).
 - Kisi email ka account hai ya nahi, yeh code sahi daalne se pehle kabhi nahi bataya jaata (suraksha).
@@ -167,6 +168,8 @@ Upar gol profile button me do alag page hain, har role ke liye:
   - **Change phone:** naya phone liya ho to purane phone ka code (ya ek backup code) daalo, naya QR naye phone ke
     authenticator me scan karo aur uska code daalo. Purana phone tab tak chalta hai jab tak naya lag na jaaye. Backup codes
     bhi naye milte hain.
+  - Naye code jab bhi dikhein, wahin "Save as PDF", "Save as TXT" aur "Download both" hote hain. Band karne ke baad woh code
+    dobara nahi dikhte.
 - **Your data:** "Request my data" = data ki copy ki request Aangan team ko.
 - **Delete account:** phone + email + email par aaya code (laal email, chetavani ke saath). Super Admin aur staff ko yeh nahi dikhta: unka account aise
   delete ho hi nahi sakta.
@@ -297,8 +300,12 @@ Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par cha
 - Phone abhi sabka "Not verified" dikhega: phone par code SMS provider ke saath aayega.
 
 **Account control:**
-- **Suspend** = kuch samay ke liye band. **Block** = band. Dono me data nahi mitta; member ko "Account is closed"
-  dikhta hai, uski khuli screen par bhi turant.
+- **Suspend** = kuch din ke liye rokna. Pehle din chuno: 3, 7, 15, 30, "Other days" (1 se 365 tak koi bhi number) ya "Until I
+  open it" (jab tak aap na kholo). Neeche turant likha aata hai kis tareekh tak. Din poore hote hi account apne aap khul
+  jaata hai; aap pehle bhi khol sakte ho. Member ko dikhta hai "Account is on hold until 30/12/2026".
+- **Block** = koi din nahi, sirf aapke kholne par khulta hai. Member ko dikhta hai "Account is blocked".
+- Dono me data nahi mitta, aur member ki khuli screen par bhi turant asar hota hai. Kis tareekh tak ruka hai, yeh Members ki
+  list me aur member ke page par dikhta hai. Jo pehle se Suspended the, woh "jab tak aap na kholo" maane jaate hain.
 - **Open again** = account wapas bilkul pehle jaisa. Demo tha to demo; jo din beet gaye woh wapas nahi milte.
 - Teeno me wajah likhni padti hai. 5 minute se zyada ho gaye ho to authenticator ka code bhi poochta hai.
 
@@ -320,9 +327,11 @@ Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par cha
 - Dono account ek hi role ke hone chahiye. Band account ke page par likha aata hai ki kis me mila diya gaya.
 
 **Kai members ek saath:**
-- Members me "Select" dabao, naam ke saamne box tick karo (ya "Select all"), phir "Choose action": Reject, Suspend ya Block.
-  Ek hi wajah sab ke liye. Reject sirf intezaar wale members par lagta hai. Jin par kaam lag nahi sakta woh chhod diye jaate
-  hain, aur ginti batayi jaati hai.
+- Members me "Select" dabao, naam ke saamne box tick karo (ya "Select all"), phir "Choose action": Reject, Suspend,
+  Block ya Open again. Ek hi wajah (aur Suspend me ek hi din) sab ke liye.
+- Har button par likha hota hai kitno par lagega, jaise "Suspend (3)". Reject sirf intezaar wale par, Open again sirf ruke ya
+  block wale par. Jo pehle se Suspended hain unke din nahi badalte; Blocked wale ek saath Suspend me nahi aate. Jo button
+  kisi par na lage woh dikhta hi nahi.
 - Ek saath Approve pehle se Approvals page par hai.
 
 Device logout ke liye wajah nahi chahiye. Baaki sab me wajah likhni padti hai, aur (Reject ko chhod kar) authenticator ka code
@@ -354,11 +363,13 @@ bhi, agar pichhle 5 minute me nahi daala. Sab kuch member ke History me likha ja
   X se band karo: kuch nahi badalna chahiye.
 - Phir Full details dabao (computer par gol teer button): poori jaankari dikhni chahiye.
 - Neeche 10 chuno, page badlo aur wapas aao: 10 hi rehna chahiye.
-- Block karo (wajah likho): us member ke phone par turant "Account is closed". Phir Open again: panel wapas.
+- Block karo (wajah likho): us member ke phone par turant "Account is blocked". Phir Open again: panel wapas.
+- Suspend karo, 3 days chuno: member ko tareekh ke saath "on hold" dikhna chahiye.
 - Apne test member se phone par login karo, phir uske page par "Log out all devices": uski screen turant login par jaani chahiye.
 - Test member ka email badlo (uske Manage account se), phir uske page par "Old emails" > "Give back": purane email se login hona
   chahiye.
-- Members > "Select" > do test member tick > "Choose action" > Suspend: dono "Suspended" hone chahiye. Phir ek ek ko Open again.
+- Members > "Select" > do test member tick > "Choose action" > Suspend > din aur wajah: dono
+  "Suspended till ..." hone chahiye. Phir dono ko dobara tick > "Choose action" > Open again: dono pehle jaise.
 - Jis phone ne demo le liya hai usi par naye email aur naye number se account banao: Approvals me kaaran ke saath aana
   chahiye. Approve karo: us phone par turant dashboard khulega.
 

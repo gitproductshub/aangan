@@ -186,3 +186,32 @@
 .resultLine {
   display: block;
 }
+/* Suspend: for how long. The chips of the locked UI, 44px high to tap. */
+.daysBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+.daysLabel {
+  margin: 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.dayChips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.dayChip {
+  height: 44px;
+  padding: 0 var(--space-4);
+}
+.dayWide {
+  grid-column: span 2;
+}
+.daysUntil {
+  margin: 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--primary);
+}

@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -119,6 +119,11 @@ export function isCity(value) {
 export function isReason(value) {
   const reason = cleanText(value);
   return reason.length >= 3 && reason.length <= LIMITS.reason;
+}
+
+/** For how many days an account is suspended: a whole number, 1 to 365. */
+export function isSuspendDays(value) {
+  return Number.isInteger(value) && value >= 1 && value <= LIMITS.suspendDays;
 }
 
 /** The 5 roles a person can choose at registration (Common p3). Super Admin / staff accounts are made only inside. */

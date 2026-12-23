@@ -47,7 +47,7 @@ test('Pending: wait screen, no panel', { tag: '@pr' }, async ({ page }) => {
 
 test('Blocked and demo ended screens', async ({ page }) => {
   await loginAs(page, await seedMember('BROKER', 'BLOCKED'));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Account is closed');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Account is blocked');
   await logOut2(page);
   await loginAs(page, await seedMember('BROKER', 'DEMO', -1));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your demo has ended');

@@ -97,7 +97,7 @@ test('members: search, filter, open, block with a reason and a fresh code; the m
   const history = page.getByRole('region', { name: 'History' });
   await expect(history.getByText('Fake listings')).toBeVisible();
   // Live sync: no refresh on the member's side.
-  await expect(member.getByRole('heading', { level: 1 })).toHaveText('Account is closed');
+  await expect(member.getByRole('heading', { level: 1 })).toHaveText('Account is blocked');
 
   await page.getByRole('button', { name: 'Open again' }).click();
   const again = page.getByRole('dialog', { name: `Open ${name} again?` });
@@ -347,7 +347,7 @@ test('member tools: log out, reset two-step login, old email given back, duplica
   await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
 });
 
-test('members > Select: several members suspended with one reason; a closed one has no tick box', { tag: '@pr' }, async ({ page }) => {
+test('members > Select: several suspended for some days with one reason, then opened again; a closed one has no tick box', { tag: '@pr' }, async ({ page }) => {
   const tag = newName('Bulk');
   for (const [i, state] of ['ACTIVE', 'DEMO', 'CLOSED'].entries()) await seedMember('VENDOR', state, state === 'DEMO' ? 5 : undefined, undefined, { name: `${tag} ${'abc'[i]}` });
   await loginAsAdmin(page);
@@ -360,12 +360,44 @@ test('members > Select: several members suspended with one reason; a closed one 
   await expect(page.getByText('2 selected')).toBeVisible();
   await noSideways(page);
   await page.getByRole('button', { name: 'Choose action' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Suspend' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Suspend (2)' }).click();
   const dialog = page.getByRole('dialog', { name: 'Suspend 2 members?' });
   await dialog.getByLabel('Reason').fill('Checking papers');
+  await expect(dialog.getByRole('button', { name: 'Suspend' })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Other days' }).click();
+  await dialog.getByLabel('Number of days').fill('12');
+  const until = new Date(Date.now() + 12 * 86_400_000).toISOString().slice(0, 10).split('-').reverse().join('/');
+  await expect(dialog.getByText(`Until ${until}, then it opens by itself.`)).toBeVisible();
+  await noSideways(page);
   await dialog.getByRole('button', { name: 'Suspend' }).click();
   await expect(page.getByText('Suspended: 2')).toBeVisible();
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   await page.getByLabel('Status', { exact: true }).selectOption('Suspended / blocked');
   await expect(page.getByText('Showing 1–2 of 2').locator('visible=true')).toBeVisible();
+  await expect(rowOf(page, `${tag} a`)).toContainText(`Suspended till ${until}`);
+  await noSideways(page);
+
+  // All of them suspended: no "Suspend"; "Open again" gives each one its earlier state back.
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Select all' }).click();
+  await page.getByRole('button', { name: 'Choose action' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: /Suspend/ })).toHaveCount(0);
+  await page.getByRole('dialog').getByRole('button', { name: 'Open again (2)' }).click();
+  const again = page.getByRole('dialog', { name: 'Open 2 members again?' });
+  await again.getByLabel('Reason').fill('Papers are fine');
+  await again.getByRole('button', { name: 'Open again' }).click();
+  await expect(page.getByText('Opened again: 2')).toBeVisible();
+  await page.getByLabel('Status', { exact: true }).selectOption('Demo');
+  await expect(rowOf(page, `${tag} b`)).toBeVisible();
+});
+
+test('suspended for days: the member sees until when; when the days are over the panel opens by itself', async ({ page }) => {
+  const email = await seedMember('BROKER', 'ACTIVE');
+  await sql(`UPDATE users SET status = 'SUSPENDED', status_before_hold = 'ACTIVE', suspended_until = now() + interval '3 days' WHERE email = $1`, [email]);
+  await loginAs(page, email);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Account is on hold until \d{2}\/\d{2}\/\d{4}$/);
+  await noSideways(page);
+  await sql(`UPDATE users SET suspended_until = now() - interval '1 second' WHERE email = $1`, [email]);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Profile' })).toBeVisible();
 });

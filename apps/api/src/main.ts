@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { createApp } from './bootstrap.js';
 import { type AppConfig, loadConfig } from './config.js';
+import { HoldsService } from './auth/holds.service.js';
 import { ProviderHealthService } from './health/provider-health.service.js';
 import { startErrorReporting } from './monitoring/error-reporting.js';
 import { checkStartupOf } from './startup/startup-checks.js';
@@ -34,6 +35,7 @@ async function main(): Promise<void> {
   }
   await app.listen(config.port, '0.0.0.0');
   app.get(ProviderHealthService).start();
+  app.get(HoldsService).start();
 }
 
 void main();

@@ -8,7 +8,9 @@ import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { Button } from '../../components/Button';
 import { OneLine } from '../../components/OneLine';
+import { fill } from '../../i18n/config';
 import { api } from '../../lib/api';
+import { dateText } from '../../lib/date';
 import styles from './StateScreen.module.css';
 import { useLogout } from './useLogout';
 
@@ -100,14 +102,33 @@ export function PendingScreen() {
   );
 }
 
-/** Suspended or blocked account (Common p3). */
-export function BlockedScreen() {
-  const t = usePreferences().messages.panel;
+function LockedFrame({ title, sub }: { title: string; sub: string }) {
   return (
-    <StateFrame icon={LOCK} bad title={t.blockedTitle} sub={t.blockedSub}>
+    <StateFrame icon={LOCK} bad title={title} sub={sub}>
       <ContactActions />
     </StateFrame>
   );
+}
+
+/** On hold for some days (opens by itself then), or, without a date, until Aangan opens it (owner, 23/12/2026). */
+export function SuspendedScreen({ until }: { until: string | null }) {
+  const t = usePreferences().messages.panel;
+  return until ? (
+    <LockedFrame title={fill(t.suspendedTillTitle, { d: dateText(until) })} sub={t.suspendedTillSub} />
+  ) : (
+    <LockedFrame title={t.suspendedTitle} sub={t.blockedSub} />
+  );
+}
+
+/** Blocked: opens only when Aangan opens it (Common p3). */
+export function BlockedScreen() {
+  const t = usePreferences().messages.panel;
+  return <LockedFrame title={t.blockedTitle} sub={t.blockedSub} />;
+}
+
+export function ClosedScreen() {
+  const t = usePreferences().messages.panel;
+  return <LockedFrame title={t.closedTitle} sub={t.blockedSub} />;
 }
 
 /** Plan screen after the demo (V5-22). Plans + payment come with Payments (Part 11): now "coming soon" + Help / Contact. */

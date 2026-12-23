@@ -7,7 +7,7 @@ import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { ListQuery } from '../common/list-page.js';
-import { CleanText, IsOtpCode, IsReason } from '../common/validators.js';
+import { CleanText, IsOtpCode, IsReason, IsSuspendDays } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import {
@@ -81,6 +81,13 @@ export class ReasonBody {
   reason!: string;
 }
 
+export class SuspendBody extends ReasonBody {
+  /** Opens by itself after so many days; left out = until Super Admin opens it. */
+  @IsOptional()
+  @IsSuspendDays()
+  days?: number;
+}
+
 class CodeBody {
   @IsOtpCode()
   code!: string;
@@ -94,6 +101,7 @@ class MemberResponse implements MemberView {
   city!: string | null;
   createdAt!: string;
   demoDaysLeft!: number | null;
+  suspendedUntil!: string | null;
   emailVerified!: boolean;
   phoneVerified!: boolean;
   flags!: string[];
@@ -227,8 +235,8 @@ export class MembersController {
   @Post('members/:id/suspend')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
-  async suspend(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: ReasonBody): Promise<void> {
-    await this.members.hold(admin, id, 'SUSPENDED', body.reason);
+  async suspend(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: SuspendBody): Promise<void> {
+    await this.members.hold(admin, id, 'SUSPENDED', body.reason, body.days);
   }
 
   @Post('members/:id/block')

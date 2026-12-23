@@ -2,6 +2,9 @@
 
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { cleanBackupInput, cleanOtpInput, isBackupCode, isOtp } from '@aangan/validation';
+import { fill } from '../i18n/config';
+import { dateText } from '../lib/date';
+import { codesPdf, codesText, pdfTexts, saveFile } from '../lib/save-codes';
 import { Button } from './Button';
 import { usePreferences } from './PreferencesProvider';
 import { useToast } from './Toast';
@@ -96,7 +99,7 @@ export function TwoFactorCode({
   );
 }
 
-/** The 10 backup codes, shown this one time (owner, 21 Dec 2026): copy them, then "I have saved them". */
+/** The 10 backup codes, shown this one time (owner, 21 Dec 2026): save them as a file or copy them, then "I have saved them". */
 export function BackupCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
   const t = usePreferences().messages.twoFactor;
   const toast = useToast();
@@ -107,6 +110,17 @@ export function BackupCodes({ codes, onDone }: { codes: string[]; onDone: () => 
       // Not allowed in this browser: the codes can still be selected and written down.
       () => undefined,
     );
+  const save = (pdf: boolean, txt: boolean) => {
+    const now = new Date().toISOString();
+    const date = dateText(now);
+    const name = `Aangan-backup-codes-${date.split('/').reverse().join('-')}`;
+    // The PDF is always in English (its built-in fonts know no Hindi / Gujarati letters), the TXT in the member's language.
+    if (pdf) saveFile(`${name}.pdf`, 'application/pdf', codesPdf({ ...pdfTexts(date), codes: lines }));
+    // UTF-8 mark first: old Windows programs then show Hindi / Gujarati right.
+    const saveTxt = () => saveFile(`${name}.txt`, 'text/plain;charset=utf-8', `\uFEFF${codesText({ title: t.codesFileTitle, notes: [t.codesFileNote, fill(t.codesFileDate, { d: date })], codes: lines })}`);
+    // Two at the very same moment: some browsers keep only one.
+    if (txt) setTimeout(saveTxt, pdf ? 400 : 0);
+  };
   return (
     <div className={styles.codesBox}>
       <ul className={`${styles.keyBox} ${styles.codes}`} aria-label={t.codesTitle}>
@@ -114,6 +128,17 @@ export function BackupCodes({ codes, onDone }: { codes: string[]; onDone: () => 
           <li key={line}>{line}</li>
         ))}
       </ul>
+      <div className={styles.saveRow}>
+        <Button variant="outline" size="md" onClick={() => save(true, false)}>
+          {t.codesPdf}
+        </Button>
+        <Button variant="outline" size="md" onClick={() => save(false, true)}>
+          {t.codesTxt}
+        </Button>
+      </div>
+      <Button variant="outline" size="md" fullWidth onClick={() => save(true, true)}>
+        {t.codesBoth}
+      </Button>
       <Button variant="outline" size="md" fullWidth onClick={() => void copy()}>
         {t.codesCopy}
       </Button>

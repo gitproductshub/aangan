@@ -338,6 +338,11 @@ describe('2FA and device lock (e2e)', () => {
     await http().post('/api/v1/auth/lock').send({ token }).expect(204);
     expect((await admin.query(`SELECT 1 FROM audit_logs WHERE entity_id = $1 AND action = 'security.account_locked'`, [m.id])).rows).toHaveLength(1);
 
+    // Already suspended for some days: after "it was not me" it does not open by itself any more.
+    await admin.query(`UPDATE users SET suspended_until = now() + interval '3 days' WHERE id = $1`, [m.id]);
+    await http().post('/api/v1/auth/lock').send({ token }).expect(204);
+    expect((await admin.query('SELECT status, status_before_hold, suspended_until FROM users WHERE id = $1', [m.id])).rows[0]).toEqual({ status: 'SUSPENDED', status_before_hold: 'ACTIVE', suspended_until: null });
+
     expect((await http().post('/api/v1/auth/lock').send({ token: 'x'.repeat(30) })).body.code).toBe('LOCK_LINK_INVALID');
     const old = sealLockLink(config.hashSecret, m.id, Date.now() - 8 * 24 * 60 * 60_000);
     expect((await http().post('/api/v1/auth/lock').send({ token: old })).body.code).toBe('LOCK_LINK_INVALID');

@@ -16,7 +16,7 @@ import queue from './Approvals.module.css';
 import { PICK } from './ApprovalsPhone';
 import { FILTER, MemberSearch, RoleTabs, SearchHelp } from './ListTools';
 import { LoadFailed } from './LoadFailed';
-import { MEMBER_STATES, type MemberListRow, type MemberRow, type MemberRole, type MembersSummary, STATE_TONE, type StateFilter } from './member-types';
+import { MEMBER_STATES, type MemberListRow, type MemberRow, type MemberRole, type MembersSummary, stateLabel, STATE_TONE, type StateFilter } from './member-types';
 import { MemberLines, MemberTable } from './MemberRows';
 import styles from './Members.module.css';
 import { MembersTop } from './MembersTop';
@@ -47,7 +47,7 @@ let kept: { adminId: string; view: View } | null = null;
  * "Select" gives tick boxes for bulk actions (Phase 2.2); until then the screen is as in the photos.
  */
 export function MembersScreen() {
-  const { messages } = usePreferences();
+  const { messages, locale } = usePreferences();
   const t = messages.admin;
   const adminId = useMember().id;
   const wide = useMedia('(min-width: 1200px)');
@@ -169,7 +169,7 @@ export function MembersScreen() {
                 members={shownRows}
                 onOpen={setOpen}
                 select={selecting ? tick : undefined}
-                third={(m) => <span className={`${styles.dot} ${styles[`${STATE_TONE[m.status]}Text`]}`}>{m.rejected ? t.rejected : t.state[m.status]}</span>}
+                third={(m) => <span className={`${styles.dot} ${styles[`${STATE_TONE[m.status]}Text`]}`}>{m.rejected ? t.rejected : m.suspendedUntil ? stateLabel(t, m, locale) : t.state[m.status]}</span>}
               />
             )}
             {selecting ? (

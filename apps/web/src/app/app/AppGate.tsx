@@ -8,7 +8,7 @@ import { openLiveLine, REFRESH_EVENT } from '../../lib/live';
 import { BackGuard } from './BackGuard';
 import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
-import { BlockedScreen, ConsentScreen, ExpiredScreen, PendingScreen } from './StateScreen';
+import { BlockedScreen, ClosedScreen, ConsentScreen, ExpiredScreen, PendingScreen, SuspendedScreen } from './StateScreen';
 import styles from './StateScreen.module.css';
 import { useToLogin } from './useToLogin';
 
@@ -115,9 +115,11 @@ function MemberView({ member, consent, onConsent, children }: { member: Member; 
     case 'PENDING':
       return <PendingScreen />;
     case 'SUSPENDED':
+      return <SuspendedScreen until={member.suspendedUntil ?? null} />;
     case 'BLOCKED':
-    case 'CLOSED':
       return <BlockedScreen />;
+    case 'CLOSED':
+      return <ClosedScreen />;
     case 'DEMO_EXPIRED':
       return <ExpiredScreen />;
     default:

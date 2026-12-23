@@ -19,6 +19,8 @@ export interface MemberRow {
   city: string | null;
   createdAt: string;
   demoDaysLeft: number | null;
+  /** Suspended for some days: when it opens by itself; null = until Super Admin opens it, or not suspended. */
+  suspendedUntil: string | null;
   emailVerified: boolean;
   phoneVerified: boolean;
   flags: string[];
@@ -91,6 +93,7 @@ export const days = (n: number, locale: string) => amount(n, 'day', locale);
 export function stateLabel(t: Messages['admin'], m: MemberRow, locale: string): string {
   if (m.rejected) return t.rejected;
   if (m.status === 'DEMO' && m.demoDaysLeft !== null) return fill(t.demoLeft, { d: days(m.demoDaysLeft, locale) });
+  if (m.status === 'SUSPENDED' && m.suspendedUntil) return fill(t.suspendedTill, { d: dateText(m.suspendedUntil) });
   return t.state[m.status];
 }
 
@@ -126,6 +129,22 @@ export function holdActions(m: MemberRow): ('suspend' | 'block' | 'restore')[] {
   if (m.status === 'SUSPENDED') return ['restore', 'block'];
   if (m.status === 'BLOCKED') return ['restore', 'suspend'];
   return ['suspend', 'block'];
+}
+
+/** Which of the ticked members an action can change (the number on its button). */
+export function fitting(members: MemberRow[], action: 'reject' | 'suspend' | 'block' | 'restore'): MemberRow[] {
+  const held = (m: MemberRow) => m.status === 'SUSPENDED' || m.status === 'BLOCKED';
+  switch (action) {
+    case 'reject':
+      return members.filter(isWaiting);
+    // Blocked ones stay blocked: they open only when Super Admin opens them.
+    case 'suspend':
+      return members.filter((m) => m.status !== 'CLOSED' && !held(m));
+    case 'block':
+      return members.filter((m) => m.status !== 'CLOSED' && m.status !== 'BLOCKED');
+    case 'restore':
+      return members.filter(held);
+  }
 }
 
 /** Text of a red flag; a flag this version does not know yet is left out (never a raw code on screen). */

@@ -8,7 +8,8 @@ export const metadata: Metadata = {
 };
 
 // Login (locked screen). The page gets the Terms / Privacy text of the current language only.
-export default async function LoginPage() {
-  const { locale } = await getPreferences();
-  return <LoginScreen policy={POLICY[locale]} />;
+// `?step=2fa` (from Google or registration): a half-done login, so the authenticator card is there from the first moment.
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ step?: string | string[] }> }) {
+  const [{ locale }, { step }] = await Promise.all([getPreferences(), searchParams]);
+  return <LoginScreen policy={POLICY[locale]} halfDone={step === '2fa'} />;
 }

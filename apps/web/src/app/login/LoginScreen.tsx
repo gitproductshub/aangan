@@ -45,7 +45,7 @@ function GoogleMark() {
  * how long. "Continue with Google" (Phase 1.6): same security check, then Google's account chooser; the server sends
  * the browser back to /app, or to /login?google=<CODE> with the reason.
  */
-export function LoginScreen({ policy }: { policy: PolicyTexts }) {
+export function LoginScreen({ policy, halfDone = false }: { policy: PolicyTexts; halfDone?: boolean }) {
   const { messages, locale } = usePreferences();
   const t = messages.login;
   const router = useRouter();
@@ -84,7 +84,7 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   // Correct code but no account with this email (told only after the code: no account enumeration, V5-24).
   const [noAccount, setNoAccount] = useState(false);
   // Authenticator step (Phase 1.10): after the code / Google, the card asks for the 6-digit app code.
-  const [twoFactor, setTwoFactor] = useState<'verify' | 'setup' | null>(null);
+  const [twoFactor, setTwoFactor] = useState<'verify' | 'setup' | null>(halfDone ? 'verify' : null);
   const backToLogin = useCallback(() => setTwoFactor(null), []);
   // "Resend" waits as long as the server says (30 s between codes); counts down every second.
   const [resendIn, setResendIn] = useState(0);
@@ -109,29 +109,23 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
     let active = true;
     // The next login gets its own hold on Back; one left by a half-done two-step login (page reloaded) goes.
     forgetLayers('panel');
-    if (!window.location.search.includes('step=2fa')) void dropLayers('twoFactor');
+    if (!halfDone) void dropLayers('twoFactor');
     void api<{ member: object | null }>('/auth/session').then((res) => {
       if (active && res.ok && res.data.member) router.replace('/app');
     });
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [router, halfDone]);
 
   // Back from Google without a login: say why (the code is in the address once; removed so a reload does not repeat it).
   useEffect(() => {
     const url = new URL(window.location.href);
-    // Back from Google (or from registration) with a half-done login: the authenticator card opens.
-    if (url.searchParams.get('step') === '2fa') {
-      url.searchParams.delete('step');
-      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-      setTwoFactor('verify');
-      return;
-    }
     const code = url.searchParams.get('google');
     if (!code) return;
     url.searchParams.delete('google');
-    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    // With Next.js's own note in the entry: without it the router loads the whole page again on the next step back.
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
     if (code === 'ACCOUNT_NOT_FOUND') setNoAccount(true);
     else setError(loginErrorText(messages, { ok: false, status: 0, error: { code } }));
   }, []); // only once, on arrival

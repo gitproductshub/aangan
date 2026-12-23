@@ -81,6 +81,8 @@ model User {
   rejectedAt               DateTime?     @map("rejected_at") @db.Timestamptz(3)
   /// The state before Suspend / Block; opening the account again gives it back.
   statusBeforeHold         AccountStatus? @map("status_before_hold")
+  /// Suspended for some days (owner, 23 Dec 2026): opens by itself then; null = until Super Admin opens it.
+  suspendedUntil           DateTime?     @map("suspended_until") @db.Timestamptz(3)
   /// Why the demo did not start by itself (V5-21 "shak wala account"), e.g. DEVICE_USED; Super Admin decides.
   reviewFlags              String[]      @default([]) @map("review_flags")
   /// Encrypted authenticator secret (2FA, V5-23).
@@ -112,6 +114,7 @@ model User {
   @@index([role, id])
   @@index([status, id])
   @@index([mergedIntoId])
+  @@index([suspendedUntil])
   @@map("users")
 }
 

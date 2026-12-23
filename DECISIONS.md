@@ -1004,6 +1004,24 @@ Technical choices (Claude):
   skipped and counted. Bulk approve stays in Approvals.
 - Listing parts of lines 8 and 9 (bulk listings, change of listing owner) wait for Part 3.
 
+## Phase 2.2 after the owner's test: 4 changes (owner, 23/12/2026)
+
+- Backup codes can be saved as a file wherever they are shown: "Save as PDF", "Save as TXT", "Download both"; "Copy codes"
+  stays. Made in the browser at that moment, nothing extra is sent to or kept on the server. No PDF library (login page stays light):
+  its built-in fonts have only Latin letters, so the PDF is always in English; the TXT is in the member's language.
+- Suspend = for some days: 3 / 7 / 15 / 30, another number (1 to 365) or "until I open it"; nothing is chosen beforehand.
+  When the days are over the account opens by itself, back to its earlier state; demo time is not made longer. Block = no days,
+  opens only when Super Admin opens it. The member sees "on hold until DD/MM/YYYY", "on hold" or "blocked"; "closed" stays for
+  closed accounts. Accounts suspended before this change stay until opened.
+- Opening by itself: the server looks every minute, and also when that member's screen or the Members list asks (the free
+  server sleeps). One database question for all, safe with several servers; History says "Opened by itself".
+- "It was not me" link on an account that is suspended for days: it no longer opens by itself, Super Admin has to look first.
+- "Choose action" has "Open again"; every button shows how many it changes and is hidden when it fits nobody. Already
+  suspended members keep their days. Suspend together leaves blocked ones alone (else a block would end by
+  itself by mistake); on the member's own page a block can still be turned into a suspension.
+- Bug (owner): after Google login with two-step login the login card showed for a moment before and after the code. The page
+  now comes with the right card, and the entry in the browser history keeps the router's note, so the page is not loaded again.
+
 ## Suggestions (not approved, do not build)
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code

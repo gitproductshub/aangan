@@ -2,6 +2,7 @@ import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { cleanPhoneInput, isIndianMobile } from '@aangan/validation';
 import { type AuditAction, type AuditEntry, writeAudit } from '../audit/audit.js';
 import { accountView } from '../auth/account-state.js';
+import { HoldsService, openAgain } from '../auth/holds.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DemoSettingService } from '../auth/demo-setting.service.js';
 import { oldEmailsOf } from '../auth/retired-email.js';
@@ -10,7 +11,7 @@ import { decryptText, keyedHash } from '../common/crypto.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
-import type { AccountStatus, Prisma } from '../generated/prisma/client.js';
+import { type AccountStatus, Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 
 /** The 5 member roles. Super Admin and staff accounts are never listed or changed here (staff list: Part 2 line 19). */
@@ -34,6 +35,8 @@ export interface MemberView {
   city: string | null;
   createdAt: string;
   demoDaysLeft: number | null;
+  /** Suspended for some days: when it opens by itself. null = until Super Admin opens it, or not suspended. */
+  suspendedUntil: string | null;
   emailVerified: boolean;
   /** Phone OTP comes later (Master Control); until then always false. */
   phoneVerified: boolean;
@@ -123,6 +126,7 @@ const HISTORY_ACTIONS: AuditAction[] = [
   'member.suspend',
   'member.block',
   'member.restore',
+  'member.hold_over',
   'security.account_locked',
   'member.logout',
   'member.two_factor_reset',
@@ -141,6 +145,7 @@ const ROW = {
   createdAt: true,
   demoEndsAt: true,
   demoStartedAt: true,
+  suspendedUntil: true,
   emailVerifiedAt: true,
   phoneVerifiedAt: true,
   reviewFlags: true,
@@ -161,6 +166,11 @@ type MemberErrorCode =
 export const refuse = (code: MemberErrorCode, status: HttpStatus) =>
   new HttpException({ statusCode: status, code }, status);
 
+/** What a suspension / block writes on the account, and its days for the audit log. `days` left out = no end. */
+export function holdData(to: 'SUSPENDED' | 'BLOCKED', days?: number): { status: AccountStatus; suspendedUntil: Date | null } {
+  return { status: to, suspendedUntil: to === 'SUSPENDED' && days ? new Date(Date.now() + days * DAY_MS) : null };
+}
+
 export function memberEntry(admin: AuthMember, action: AuditAction, id: string, details: Prisma.InputJsonObject): AuditEntry {
   return { actorUserId: admin.userId, actorRole: admin.role, action, entityType: 'user', entityId: id, details };
 }
@@ -175,6 +185,7 @@ function view(row: Row, now: Date): MemberView {
     city: row.city,
     createdAt: row.createdAt.toISOString(),
     demoDaysLeft: state.demo?.daysLeft ?? null,
+    suspendedUntil: row.suspendedUntil?.toISOString() ?? null,
     emailVerified: row.emailVerifiedAt !== null,
     phoneVerified: row.phoneVerifiedAt !== null,
     flags: row.reviewFlags,
@@ -213,9 +224,11 @@ export class MembersService {
     private readonly twoFactor: TwoFactorService,
     private readonly demo: DemoSettingService,
     private readonly live: LiveEvents,
+    private readonly holds: HoldsService,
   ) {}
 
   async list(admin: AuthMember, input: ListQuery & { role?: MemberRole; status?: StateFilter; q?: string }): Promise<MembersPage> {
+    await this.holds.openDue();
     const now = new Date();
     const where: Prisma.UserWhereInput = {
       role: input.role ?? { in: [...MEMBER_ROLES] },
@@ -235,6 +248,7 @@ export class MembersService {
 
   /** Numbers of the whole Members page: always 4 small questions, whatever the number of members. */
   async summary(admin: AuthMember): Promise<MembersSummary> {
+    await this.holds.openDue();
     const role = { in: [...MEMBER_ROLES] };
     return this.database.run(actorOf(admin), async (db) => {
       const groups = await db.user.groupBy({ by: ['role', 'status'], where: { role }, _count: true });
@@ -309,6 +323,7 @@ export class MembersService {
   }
 
   async detail(admin: AuthMember, id: string): Promise<MemberDetail> {
+    await this.holds.openDue();
     const now = new Date();
     const setting = await this.demo.current();
     return this.database.run(actorOf(admin), async (db) => {
@@ -439,25 +454,30 @@ export class MembersService {
     await this.change(admin, id, ['PENDING'], 'member.reject', reason, () => ({ rejectedAt: new Date() }), { rejectedAt: null });
   }
 
-  /** Suspend (for some time) or block. The member stays logged in but sees only "Account is closed" (Common p3). */
-  async hold(admin: AuthMember, id: string, to: 'SUSPENDED' | 'BLOCKED', reason: string): Promise<void> {
+  /**
+   * Suspend (`days`: opens by itself then; left out: until opened) or block (always until opened). The member stays logged
+   * in but sees only that the account is on hold / blocked (Common p3).
+   */
+  async hold(admin: AuthMember, id: string, to: 'SUSPENDED' | 'BLOCKED', reason: string, days?: number): Promise<void> {
     await this.twoFactor.requireFresh(admin);
     const from: AccountStatus[] = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', to === 'SUSPENDED' ? 'BLOCKED' : 'SUSPENDED'];
     await this.change(admin, id, from, to === 'SUSPENDED' ? 'member.suspend' : 'member.block', reason, (user) => ({
-      status: to,
+      ...holdData(to, days),
       // Suspended -> blocked keeps the state from before the first hold.
       statusBeforeHold: user.status === 'SUSPENDED' || user.status === 'BLOCKED' ? user.statusBeforeHold : user.status,
-    }));
+    }), {}, days ? { days } : {});
   }
 
   /** Opens a suspended / blocked account again, in the state it had before (demo time is not made longer). */
   async restore(admin: AuthMember, id: string, reason: string): Promise<void> {
     await this.twoFactor.requireFresh(admin);
-    await this.change(admin, id, ['SUSPENDED', 'BLOCKED'], 'member.restore', reason, (user) => ({
-      status: user.statusBeforeHold ?? (user.demoEndsAt ? 'DEMO' : 'ACTIVE'),
-      statusBeforeHold: null,
-      reviewFlags: user.reviewFlags.filter((f) => f !== 'LOCKED_BY_MEMBER'),
-    }));
+    await this.database.run(actorOf(admin), async (db) => {
+      if ((await db.user.count({ where: { id, role: { in: [...MEMBER_ROLES] } } })) === 0) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
+      const [opened] = await openAgain(db, Prisma.sql`id = ${id}::uuid`);
+      if (!opened) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+      await writeAudit(db, memberEntry(admin, 'member.restore', id, { from: opened.from, to: opened.to, reason }));
+    });
+    this.tell(admin, [id]);
   }
 
   private async change(
@@ -466,13 +486,14 @@ export class MembersService {
     from: AccountStatus[],
     action: AuditAction,
     reason: string,
-    data: (user: { status: AccountStatus; statusBeforeHold: AccountStatus | null; demoEndsAt: Date | null; reviewFlags: string[] }) => Prisma.UserUpdateManyMutationInput,
+    data: (user: { status: AccountStatus; statusBeforeHold: AccountStatus | null }) => Prisma.UserUpdateManyMutationInput,
     also: Prisma.UserWhereInput = {},
+    details: Prisma.InputJsonObject = {},
   ): Promise<void> {
     await this.database.run(actorOf(admin), async (db) => {
       const user = await db.user.findFirst({
         where: { id, role: { in: [...MEMBER_ROLES] } },
-        select: { status: true, statusBeforeHold: true, demoEndsAt: true, reviewFlags: true },
+        select: { status: true, statusBeforeHold: true },
       });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       if (!from.includes(user.status)) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
@@ -480,7 +501,7 @@ export class MembersService {
       // Guarded by the state just read, so a change made meanwhile is never overwritten.
       const changed = await db.user.updateMany({ where: { id, status: user.status, ...also }, data: next });
       if (changed.count === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
-      await writeAudit(db, memberEntry(admin, action, id, { from: user.status, to: (next.status as string | undefined) ?? user.status, reason }));
+      await writeAudit(db, memberEntry(admin, action, id, { from: user.status, to: (next.status as string | undefined) ?? user.status, reason, ...details }));
     });
     this.tell(admin, [id]);
   }
