@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -459,6 +459,45 @@ test('login: every button works; security check box shows', async ({ page, baseU
   await page.getByRole('button', { name: 'Language' }).click();
   await page.getByRole('menuitemradio', { name: /हिंदी/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Welcome back');
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 2.6: categories and cities, RERA badge: closed without a login; the screens open with answers given here.
+test('Categories and cities, RERA numbers: routes 401, the screens open; no console error', async ({ page, request, baseURL }) => {
+  const w = watch(page, baseURL ?? '');
+  const id = '00000000-0000-4000-8000-000000000000';
+  for (const path of ['admin/lists?kind=CITY', `admin/lists/${id}`, 'admin/rera']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['admin/lists', `admin/lists/${id}`, `admin/lists/${id}/remove`, `admin/lists/${id}/back`, `admin/rera/${id}/approve`, `admin/rera/${id}/refuse`, `admin/rera/${id}/remove`, 'account/rera/ask', 'account/rera/take-back']) {
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {} })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const at = new Date().toISOString();
+  const city = { id, kind: 'CITY', en: 'Junagadh', hi: null, gu: null, shown: true, areas: 1 };
+  await give('/auth/session', { member: { id, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/admin/phone-changes?*', { items: [], total: 0, nextCursor: null });
+  await give('/admin/lists?*', { items: [city], total: 1, nextCursor: null });
+  await give(`/admin/lists/${id}`, city);
+  await give('/admin/rera?*', {
+    items: [{ id, fullName: 'Kiran Builders', role: 'BUILDER', status: 'ACTIVE', city: 'Junagadh', number: 'PR/GJ/JUNAGADH/RAA00001', askedAt: at, otherAccount: true, outcome: null, decidedAt: null, decidedBy: null, reason: null }],
+    total: 1,
+    nextCursor: null,
+  });
+  await page.goto('/app/settings');
+  await page.getByRole('link', { name: 'Categories and cities' }).click();
+  await page.getByRole('button', { name: 'Add property type' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Save' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Cities' }).click();
+  await page.getByRole('link', { name: /Junagadh/ }).click();
+  await expect(page.getByRole('heading', { name: 'Areas of Junagadh' })).toBeVisible();
+  await page.goto('/app/settings');
+  await page.getByRole('link', { name: 'RERA numbers (1)' }).click();
+  await expect(page.getByText('Another account sent it too.')).toBeVisible();
+  await page.getByRole('button', { name: 'Refuse: Kiran Builders' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Refuse' })).toBeDisabled();
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

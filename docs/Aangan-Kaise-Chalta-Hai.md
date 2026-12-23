@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke saat hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke aath hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -22,7 +22,8 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke saat hisse). Har 
 | Super Admin: demo ka control + invite | 🧪 Ban gaya, aapka test baaki |
 | Super Admin: suraksha, doosra Super Admin, kisne kya badla | 🧪 Ban gaya, aapka test baaki |
 | Super Admin: staff, role, phone badalne ki approval | 🧪 Ban gaya, aapka test baaki |
-| Super Admin: category, search, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
+| Super Admin: category, shehar, RERA badge | 🧪 Ban gaya, aapka test baaki |
+| Super Admin: search, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -519,9 +520,39 @@ kal ke liye "Today" / "Yesterday" aur samay.
   bina refresh aana chahiye.
 - Roles > Support Agent me woh tick hatao aur Save: staff ki screen se page turant band ho jaana chahiye. Phir tick wapas lagao.
 
-## 15. Aage kya banega
+## 15. Super Admin: Category, shehar, vistar aur RERA badge
 
-- **Part 2 Super Admin (shuru ka) ka baaki hissa:** category aur shehar,
-  RERA badge, search, dashboard.
+**Kahan:** Settings > "Aangan control" > "Categories and cities" aur "RERA numbers".
+
+**Categories and cities:**
+- Teen list hain: Property types (Flat, House, Plot, Shop...), Vendor types (Architect, Electric shop...) aur Cities. Pehla shehar
+  Junagadh hai.
+- "Add ..." se naya naam jodo. English zaroori hai; Hindi aur Gujarati khaali chhodo to wahan English naam dikhega.
+- "Edit" se naam badlo. "Take out" se naam naye form me nahi aayega; jis property par pehle se laga hai, us par rahega. Kuch bhi delete
+  nahi hota, "Bring back" se wapas aata hai.
+- Shehar par dabao to uske vistar (area) khulte hain. Junagadh ke vistar abhi khaali hain, aap jod sakte ho.
+- Ek hi naam do baar nahi judta.
+- Yeh list Part 3 se property ke form aur search me lagegi. Registration ka shehar abhi pehle jaisa hi hai.
+
+**RERA badge:**
+- Builder ya Developer Manage account me "RERA number" ke saamne "Add" dabakar number bhejta hai. Tab "Being checked" likha aata hai.
+- Aapke paas "RERA numbers" > "Waiting" me aata hai. Number aur naam RERA ki sarkari website par milao, phir "Approve". Member ko turant
+  "Verified" badge dikhta hai.
+- "Refuse" me kaaran likho; member use padhta hai aur sahi number phir bhej sakta hai.
+- Galti se diya badge "Decided" > "Take badge away" se hatao (kaaran ke saath).
+- Member number badle to purana badge tab tak rehta hai jab tak naya approve na ho.
+- Wahi number kisi doosre account ne bhi bheja ho to laal line dikhti hai. Ek number par ek hi account ko badge milta hai.
+- Ek RERA par ek hi demo: wahi number doosre demo wale account par aaye to us member par laal nishaan aata hai. Demo apne aap nahi rukta,
+  faisla aapka hai.
+- Staff me "Check RERA numbers" wali permission ho (jaise Verification Officer) to woh bhi yeh kaam kar sakta hai.
+
+**Kaise check karein:**
+- Cities > Junagadh kholo, ek vistar jodo, naam badlo, "Take out" aur phir "Bring back" karo.
+- Builder test account se RERA number bhejo, Super Admin se approve karo: builder ki screen par badge bina refresh aana chahiye.
+- "Decided" me jaakar badge hatao: builder ko aapka kaaran dikhna chahiye.
+
+## 16. Aage kya banega
+
+- **Part 2 Super Admin (shuru ka) ka baaki hissa:** search, dashboard.
 - Phir Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

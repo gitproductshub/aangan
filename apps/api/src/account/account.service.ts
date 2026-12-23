@@ -1,6 +1,6 @@
 import { type AuditAction, writeAudit } from '../audit/audit.js';
 import { BadRequestException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { pageSizesFor } from '@aangan/validation';
+import { pageSizesFor, RERA_ROLES } from '@aangan/validation';
 import { AuthError } from '../auth/auth.errors.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { lockUrl } from '../auth/lock-link.js';
@@ -19,6 +19,7 @@ import { PolicyService } from '../policy/policy.service.js';
 import { openPendingSecret, sealPendingSecret } from '../auth/two-factor-ticket.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { maskPhone, PhoneChangeService, type PhoneChangeState } from './phone-change.service.js';
+import { ReraService, type ReraState } from './rera.service.js';
 import { newTotpSecret } from '../auth/totp.js';
 
 export interface ProfileView {
@@ -28,6 +29,8 @@ export interface ProfileView {
   /** The +91 number with the middle hidden, e.g. "+91 98••••3210" (V5-24: never the full number on screen). */
   phoneMasked: string | null;
   phoneChange: PhoneChangeState;
+  /** Builder and developer only. */
+  rera: ReraState | null;
   dataRequestOpen: boolean;
   /** Two-step login (authenticator): on / off, whether the member can switch it off (V5-23), unused backup codes. */
   twoFactor: { enabled: boolean; forced: boolean; backupCodesLeft: number };
@@ -65,6 +68,7 @@ export class AccountService {
     private readonly live: LiveEvents,
     private readonly policy: PolicyService,
     private readonly phoneChange: PhoneChangeService,
+    private readonly rera: ReraService,
   ) {}
 
   async profile(member: AuthMember): Promise<ProfileView> {
@@ -84,6 +88,7 @@ export class AccountService {
         city: user.city,
         phoneMasked: phone ? maskPhone(phone) : null,
         phoneChange: await this.phoneChange.state(db, member.userId),
+        rera: (RERA_ROLES as readonly string[]).includes(member.role) ? await this.rera.state(db, member.userId) : null,
         dataRequestOpen: open > 0,
         twoFactor: { enabled: user.twoFactorEnabledAt !== null, forced: await this.twoFactor.forced(member.role), backupCodesLeft },
       };

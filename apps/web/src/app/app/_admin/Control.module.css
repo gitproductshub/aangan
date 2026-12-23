@@ -231,7 +231,9 @@
   margin: 0;
   font-size: var(--text-15);
   font-weight: var(--weight-heavy);
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 .decide {
   margin-top: auto;
@@ -243,4 +245,61 @@
   color: var(--muted);
   opacity: 0.6;
   cursor: not-allowed;
+}
+/* A long number (RERA) stands under its label. */
+.under > div {
+  display: grid;
+  gap: var(--space-2);
+}
+.under dd {
+  text-align: left;
+}
+/* ---------- Categories and cities ---------- */
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.entries {
+  margin: 0;
+  padding: var(--space-4) var(--space-16);
+  list-style: none;
+}
+.entry {
+  min-height: var(--h-52);
+  padding: var(--space-10) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.entry + .entry {
+  border-top: 1px solid var(--line);
+}
+.entryLink {
+  min-width: 0;
+  flex: 1;
+  color: var(--ink);
+  text-decoration: none;
+}
+.entryText {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.entryName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.entryAreas {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--primary);
+  font-weight: var(--weight-heavy);
 }

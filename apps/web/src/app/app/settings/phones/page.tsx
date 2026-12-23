@@ -1,5 +1,5 @@
 import { AdminOnly } from '../../_admin/AdminOnly';
-import { PhoneChangesScreen } from '../../_admin/PhoneChangesScreen';
+import { PhoneChangesScreen } from '../../_admin/RequestsScreen';
 
 export default function PhonesPage() {
   return (

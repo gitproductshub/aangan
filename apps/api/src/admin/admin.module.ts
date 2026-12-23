@@ -14,6 +14,9 @@ import { MembersService } from './members.service.js';
 import { PolicyEditorController } from './policy-editor.controller.js';
 import { PolicyEditorService } from './policy-editor.service.js';
 import { PhoneChangeController } from './phone-change.controller.js';
+import { ListsController } from './lists.controller.js';
+import { ListsService } from './lists.service.js';
+import { ReraController } from './rera.controller.js';
 import { SecurityService } from './security.service.js';
 import { StaffController } from './staff.controller.js';
 import { StaffRolesService } from './staff-roles.service.js';
@@ -22,7 +25,7 @@ import { TeamService } from './team.service.js';
 /** Super Admin panel (Part 2). Every controller here: SessionGuard + RolesGuard + @Roles. */
 @Module({
   imports: [AuthModule, AccountModule, PolicyModule, TranslationModule],
-  controllers: [MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, StaffController, PhoneChangeController],
-  providers: [MembersService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, AuditLogService, TeamService, StaffRolesService],
+  controllers: [MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, StaffController, PhoneChangeController, ReraController, ListsController],
+  providers: [MembersService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, AuditLogService, TeamService, StaffRolesService, ListsService],
 })
 export class AdminModule {}

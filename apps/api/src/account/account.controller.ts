@@ -7,12 +7,13 @@ import { PAGE_SIZES } from '@aangan/validation';
 import { buildCookie, cookieNames } from '../auth/cookies.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
-import { CleanText, IsAanganEmail, IsCity, IsFullName, IsIndianMobile, Trim } from '../common/validators.js';
+import { CleanRera, CleanText, IsAanganEmail, IsCity, IsFullName, IsIndianMobile, IsRera, Trim } from '../common/validators.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import { Inject } from '@nestjs/common';
 import { PhoneChangeService, type PhoneChangeState } from './phone-change.service.js';
+import { ReraService, type ReraState } from './rera.service.js';
 import { AccountService, type DeviceView, type ProfileView } from './account.service.js';
 
 class ProfileBody {
@@ -46,6 +47,18 @@ class PhoneChangeBody {
   /** 10 digits after +91. */
   @IsIndianMobile()
   phone!: string;
+}
+
+class ReraBody {
+  @CleanRera()
+  @IsRera()
+  number!: string;
+}
+
+class ReraStateResponse implements ReraState {
+  verified!: string | null;
+  waiting!: string | null;
+  refused!: { number: string; reason: string } | null;
 }
 
 class PhoneChangeStateResponse implements PhoneChangeState {
@@ -162,6 +175,7 @@ class ProfileResponse implements ProfileView {
   city!: string | null;
   phoneMasked!: string | null;
   phoneChange!: PhoneChangeStateResponse;
+  rera!: ReraStateResponse | null;
   dataRequestOpen!: boolean;
   twoFactor!: { enabled: boolean; forced: boolean; backupCodesLeft: number };
 }
@@ -192,6 +206,7 @@ export class AccountController {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly account: AccountService,
     private readonly phoneChange: PhoneChangeService,
+    private readonly rera: ReraService,
   ) {}
 
   @Get('profile')
@@ -342,6 +357,22 @@ export class AccountController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async phoneTakeBack(@CurrentMember() member: AuthMember): Promise<void> {
     await this.phoneChange.takeBack(member);
+  }
+
+  /** RERA number of a builder / developer (P2, P3 Company; Phase 2.6): checked by Aangan before the badge. */
+  @Post('rera/ask')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RateLimit('otpVerify')
+  async reraAsk(@CurrentMember() member: AuthMember, @Body() body: ReraBody): Promise<void> {
+    await this.rera.ask(member, body.number);
+  }
+
+  @Post('rera/take-back')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async reraTakeBack(@CurrentMember() member: AuthMember): Promise<void> {
+    await this.rera.takeBack(member);
   }
 
   @Post('delete')

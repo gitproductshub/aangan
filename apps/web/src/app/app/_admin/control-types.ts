@@ -1,4 +1,4 @@
-import type { StaffRight, StaffScope } from '@aangan/validation';
+import type { ListKind, StaffRight, StaffScope } from '@aangan/validation';
 import type { AccountRole, AccountStatus } from '../../../lib/panel-nav';
 import type { MemberRole } from './member-types';
 
@@ -13,7 +13,7 @@ export interface AuditPerson {
   fullName: string;
   role: AccountRole;
 }
-type FactKind = 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff';
+type FactKind = 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry';
 export interface AuditFact {
   what: FactKind;
   role: string | null;
@@ -52,19 +52,35 @@ export interface StaffRole {
   rights: StaffRight[];
   people: number;
 }
-export interface PhoneChangeRow {
+/** Something a member asked for that Aangan answers with yes or no. */
+export interface MemberRequest {
   id: string;
   fullName: string;
   role: AccountRole;
   status: AccountStatus;
   city: string | null;
-  oldPhone: string;
-  newPhone: string;
   askedAt: string;
   otherAccount: boolean;
-  /** null = still open. */
-  approved: boolean | null;
   decidedAt: string | null;
   decidedBy: string | null;
   reason: string | null;
+}
+export interface PhoneChangeRow extends MemberRequest {
+  oldPhone: string;
+  newPhone: string;
+  /** null = still open. */
+  approved: boolean | null;
+}
+export interface ReraRow extends MemberRequest {
+  number: string;
+  outcome: 'VERIFIED' | 'REFUSED' | 'REPLACED' | 'REMOVED' | null;
+}
+export interface ListEntry {
+  id: string;
+  kind: ListKind;
+  en: string;
+  hi: string | null;
+  gu: string | null;
+  shown: boolean;
+  areas: number;
 }

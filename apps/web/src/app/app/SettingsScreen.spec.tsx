@@ -6,7 +6,7 @@ import { type Member, MemberProvider } from './member-context';
 import { SettingsScreen } from './SettingsScreen';
 import { ConsentScreen } from './StateScreen';
 
-const profile = { fullName: 'Ramesh Patel', email: 'ramesh@example.com', city: 'Junagadh', phoneMasked: '+91 98••••3210', phoneChange: { waiting: null, refused: null, nextAt: null }, dataRequestOpen: false };
+const profile = { fullName: 'Ramesh Patel', email: 'ramesh@example.com', city: 'Junagadh', phoneMasked: '+91 98••••3210', phoneChange: { waiting: null, refused: null, nextAt: null }, rera: null, dataRequestOpen: false };
 const devices = [{ id: 'd1', kind: 'PHONE', label: 'Chrome on Android', lastSeenAt: new Date().toISOString(), current: true }];
 
 /** Manage account (or Settings) as the panel shows it, for a role. */
@@ -76,6 +76,35 @@ describe('Settings and Manage account (Phase 1.9; apart since 23/12/2026)', () =
     window.dispatchEvent(new Event('aangan:profile'));
     expect(await screen.findByText('You can change it again from 01/03/2027.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Change phone number' })).toBeNull();
+  });
+
+  it('RERA number: only a builder / developer has the line; sent, being checked, badge, refused', async () => {
+    let rera: object = { verified: null, waiting: null, refused: null };
+    const calls = serve({ '/account/profile': () => new Response(JSON.stringify({ ...profile, rera })) });
+    renderAccount('BUILDER');
+    fireEvent.click(await screen.findByRole('button', { name: 'RERA number' }));
+    const send = screen.getByRole<HTMLButtonElement>('button', { name: 'Send' });
+    const box = screen.getByLabelText('RERA number', { selector: 'input' });
+    fireEvent.change(box, { target: { value: 'RERA' } });
+    fireEvent.blur(box);
+    expect(send.disabled).toBe(true);
+    expect(screen.getByText('Write the number as on the RERA certificate.')).toBeTruthy();
+    fireEvent.change(box, { target: { value: 'pr/gj/junagadh/raa00001' } });
+    rera = { verified: null, waiting: 'PR/GJ/JUNAGADH/RAA00001', refused: null };
+    fireEvent.click(send);
+    expect(await screen.findByText('Being checked')).toBeTruthy();
+    expect(calls.find((c) => c.url.endsWith('/account/rera/ask'))?.body).toEqual({ number: 'pr/gj/junagadh/raa00001' });
+    rera = { verified: 'PR/GJ/JUNAGADH/RAA00001', waiting: null, refused: null };
+    window.dispatchEvent(new Event('aangan:profile'));
+    expect(await screen.findByText('Verified')).toBeTruthy();
+    rera = { verified: null, waiting: null, refused: { number: 'PR/GJ/JUNAGADH/RAA00001', reason: 'Not on the RERA site' } };
+    window.dispatchEvent(new Event('aangan:profile'));
+    expect(await screen.findByText('Not approved: Not on the RERA site')).toBeTruthy();
+    cleanup();
+    serve();
+    renderAccount('BROKER');
+    await screen.findByText('+91 98••••3210');
+    expect(screen.queryByText('RERA number')).toBeNull();
   });
 
   it('staff see in Settings only what their staff role opens', () => {

@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanText, isBackupCode, isCity, isDemoDays, isDeviceLimit, isEmail, isFullName, isIndianMobile, isInviteCode, isInviteUses, isOtp, isPolicyEnglish, isPolicySection, isReason, isRoleName, isSuspendDays } from '@aangan/validation';
+import { cleanRera, cleanText, isBackupCode, isCity, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFullName, isIndianMobile, isInviteCode, isInviteUses, isOtp, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isSuspendDays } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -54,6 +54,15 @@ export const IsDeviceLimit = (options?: ValidationOptions) =>
 /** Name of a staff role: 2 to 40 characters. */
 export const IsRoleName = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isRoleName', validator: { validate: (v) => typeof v === 'string' && isRoleName(v), defaultMessage: () => 'name' } }, options);
+
+/** A name in the lists of Super Admin (category, city, area): 2 to 60 characters. */
+export const IsEntryName = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isEntryName', validator: { validate: (v) => typeof v === 'string' && isEntryName(v), defaultMessage: () => 'name' } }, options);
+
+/** A RERA number, always written the same way (capitals, no spaces around "/"). */
+export const CleanRera = () => Transform(({ value }) => (typeof value === 'string' ? cleanRera(value) : value));
+export const IsRera = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isRera', validator: { validate: (v) => typeof v === 'string' && isRera(v), defaultMessage: () => 'number' } }, options);
 
 /** How many people may use an invite: 1 to 1000. */
 export const IsInviteUses = (options?: ValidationOptions) =>

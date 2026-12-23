@@ -14,6 +14,19 @@ import { useMember } from "./member-context";
 import styles from "./Settings.module.css";
 import { useLogout } from "./useLogout";
 
+/** How many requests wait for an answer (0 for somebody who may not answer them). */
+function useWaiting(may: boolean, path: string): number {
+  const [waiting, setWaiting] = useState(0);
+  const load = useCallback(async () => {
+    if (!may) return;
+    const res = await api<{ total: number }>(`/admin/${path}?limit=10`);
+    if (res.ok) setWaiting(res.data.total);
+  }, [may, path]);
+  useRefresh(load);
+  return waiting;
+}
+const withCount = (label: string, n: number) => (n > 0 ? `${label} (${n})` : label);
+
 const CHEVRON = "M9 6l6 6l-6 6";
 
 /**
@@ -38,28 +51,26 @@ export function SettingsScreen() {
   const t = messages.settings;
   const c = messages.common;
   const { logout, leaving } = useLogout();
-  const decides = isAdmin || (rights?.includes("members.phone") ?? false);
-  const [waiting, setWaiting] = useState(0);
-  const countPhones = useCallback(async () => {
-    if (!decides) return;
-    const res = await api<{ total: number }>("/admin/phone-changes?limit=10");
-    if (res.ok) setWaiting(res.data.total);
-  }, [decides]);
-  useRefresh(countPhones);
-  const phones = ["/app/settings/phones", waiting > 0 ? `${messages.control.phones} (${waiting})` : messages.control.phones] as const;
+  const mayPhones = isAdmin || (rights?.includes("members.phone") ?? false);
+  const mayRera = isAdmin || (rights?.includes("verify.rera") ?? false);
+  const phones = useWaiting(mayPhones, "phone-changes");
+  const rera = useWaiting(mayRera, "rera");
+  const requests = [
+    ...(mayPhones ? [["/app/settings/phones", withCount(messages.control.phones, phones)] as const] : []),
+    ...(mayRera ? [["/app/settings/rera", withCount(messages.control.rera, rera)] as const] : []),
+  ];
   // Staff see only what their staff role opens.
   const control = isAdmin
     ? ([
         ["/app/settings/demo", messages.control.demo],
-        phones,
+        ...requests,
+        ["/app/settings/lists", messages.control.lists],
         ["/app/settings/security", messages.control.security],
         ["/app/settings/staff", messages.control.staff],
         ["/app/settings/team", messages.control.team],
         ["/app/settings/activity", messages.control.activity],
       ] as const)
-    : decides
-      ? [phones]
-      : [];
+    : requests;
 
   return (
     <div className={styles.wrap}>

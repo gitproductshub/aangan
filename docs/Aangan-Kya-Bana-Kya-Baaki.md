@@ -30,7 +30,7 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 ## Banne ka order
 
 - Panel isi number se bante hain: 1, 2, 3 ... 12.
-- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.6, category aur shehar.
+- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.7, search.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
   har panel ka dashboard sabse aakhir me banta hai.
 
@@ -124,8 +124,8 @@ Isi phase me member ka phone badalne ki approval bhi: **bana, aapka test baaki**
 
 ### Phase 2.6: Category aur shehar
 
-11. Category, shehar, vistar khud jodna / hataana
-12. RERA badge: member number daale, aap jaanch kar do
+11. Category, shehar, vistar khud jodna / hataana. **Bana, aapka test baaki**
+12. RERA badge: member number daale, aap jaanch kar do. **Bana, aapka test baaki**
 
 ### Phase 2.7: Search aur Dashboard (is hisse ka aakhri)
 

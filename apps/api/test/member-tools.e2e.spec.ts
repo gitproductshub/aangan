@@ -186,6 +186,7 @@ describe('Super Admin member tools (e2e)', () => {
       devices: 'logins of the closed account (ended)',
       idempotency_keys: 'expires by itself',
       phone_changes: 'asked by the closed account; an open one cannot be approved any more',
+      rera_numbers: 'the RERA number (and badge) of the closed account; the account that stays sends it again',
       retired_emails: 'reserved until the final delete',
       sessions: 'ended by the merge',
       two_factor_backup_codes: 'useless without the account',

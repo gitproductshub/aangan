@@ -445,6 +445,13 @@
 .grow {
   flex: 1 1 auto;
 }
+.rera {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.rera strong {
+  margin-bottom: var(--space-4);
+}
 .phoneNote {
   margin: 0;
   font-size: var(--text-13);

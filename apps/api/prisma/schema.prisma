@@ -112,6 +112,7 @@ model User {
   retiredEmails   RetiredEmail[]
   backupCodes     TwoFactorBackupCode[]
   phoneChanges    PhoneChange[]
+  reraNumbers     ReraNumber[]
   staffRole       StaffRole?            @relation(fields: [staffRoleId], references: [id], onDelete: Restrict)
   mergedInto      User?                 @relation("MergedAccounts", fields: [mergedIntoId], references: [id], onDelete: SetNull)
   mergedFrom      User[]                @relation("MergedAccounts")
@@ -204,6 +205,48 @@ model StaffRole {
 
 /// A member asks for another phone number; Super Admin or staff with the right decides (owner, 18 Dec 2026; Phase 2.5).
 /// At most one WAITING per member (partial unique index in the SQL migration).
+model ReraNumber {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  number    String
+  /// WAITING, VERIFIED (the badge), REFUSED, CANCELLED (by the member), REPLACED, REMOVED.
+  status    String    @default("WAITING")
+  reason    String?
+  decidedBy String?   @map("decided_by") @db.Uuid
+  decidedAt DateTime? @map("decided_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, id])
+  @@index([status, id])
+  @@index([number])
+  @@map("rera_numbers")
+}
+
+/// The lists of Super Admin (P1 Master data, Phase 2.6): property types, vendor categories, cities, areas. Never deleted.
+model ListEntry {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  /// PROPERTY, VENDOR, CITY, AREA.
+  kind      String
+  /// Areas: the city.
+  parentId  String?   @map("parent_id") @db.Uuid
+  nameEn    String    @map("name_en")
+  nameHi    String?   @map("name_hi")
+  nameGu    String?   @map("name_gu")
+  hiddenAt  DateTime? @map("hidden_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  parent ListEntry?  @relation("areas", fields: [parentId], references: [id], onDelete: Restrict)
+  areas  ListEntry[] @relation("areas")
+
+  @@index([kind, parentId, id])
+  @@index([parentId])
+  @@map("list_entries")
+}
+
+/// A member asks for another phone number; Super Admin or staff with the right decides (owner, 18 Dec 2026; Phase 2.5).
 model PhoneChange {
   id                String    @id @default(uuid(7)) @db.Uuid
   userId            String    @map("user_id") @db.Uuid
