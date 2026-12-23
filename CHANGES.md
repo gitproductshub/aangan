@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+23/12/2026 | 2.2a Terms / Privacy edit | Super Admin > Settings > "Edit Terms & Privacy": both texts section by section in English, Hindi and Gujarati; saved as a draft only he sees; preview with the changed sections marked; publish with a fresh authenticator code = a new version, every old version stays for ever and can be opened; every member agrees again. The texts now come from the database (version 2 = exactly the text that was live). Also fixed: the tick boxes on "Our terms have changed" were stretched | see git log
+
 23/12/2026 | All work so far | The owner tested everything built up to today (Part 1, Phase 2.1, Phase 2.2): OK, locked |
 
 23/12/2026 | Owner rule (closed account) | An account closed as a duplicate can be opened again by Super Admin for 30 days; built in Part 10 with the PDF's 30-day restore |

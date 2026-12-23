@@ -142,6 +142,10 @@
 .side[data-shown='true'] {
   display: flex;
 }
+/* The three languages have letters of different height: their fields still stand in one line. */
+.side label {
+  line-height: 20px;
+}
 .foot {
   display: flex;
   flex-direction: column;
@@ -165,6 +169,13 @@
   }
   .side {
     display: flex;
+  }
+  .side textarea {
+    min-height: 200px;
+  }
+  /* The choice stands on the page colour here (in a card everywhere else): a border shows where it ends. */
+  .main > [role='group'] {
+    box-shadow: 0 0 0 1px var(--line);
   }
   .columns {
     display: grid;

@@ -1027,6 +1027,26 @@ Technical choices (Claude):
 - The owner tested all of Phase 2.2 (member tools, backup codes, the 4 changes): all OK. Part 2 lines marked done: 23, 24. Lines 8 and 9
   wait for their listing parts (Part 3).
 
+## Phase 2.2a: Super Admin edits Terms / Privacy (23/12/2026)
+
+- One version number for both texts: a member agrees to both on one screen. The migration writes the text that was live as version 2
+  (12/12/2026), word for word, so nobody is asked again only because of this phase. New versions: 3, 4, ...
+- The texts are sections (heading + points), each section with its three languages side by side, so a section can never be missing in
+  one language only. Saving half is allowed (draft); publishing is refused until every section is complete in all three languages.
+- One draft on the server, seen only by Super Admin (he can start on the phone and go on at the computer). Every save carries the
+  number of the draft it was made on: changed meanwhile in another window = refused, nothing is overwritten. Leaving a half-typed
+  section with Back keeps it in the draft; X / Cancel asks first.
+- Publish: fresh authenticator check (5 minutes) + audit log. Published versions can never be changed or deleted (database trigger).
+- Every publish makes every member (staff too) agree again, at the next open or when the screen comes back to focus.
+  Not pushed to all open screens at once: thousands of members would load at the same moment. Super Admin is not asked: it is his text.
+- Text still in [brackets] (company name, address, ...) is shown as "Fill the [ ]", but does not stop publishing: the owner can fill
+  it himself now, step by step.
+- Entry: Settings > Legal, only for Super Admin (menu stays Home, Approvals, Members). /terms, /privacy and the dialogs of login /
+  registration always show the live version.
+- E2E: publishing changes the consent of every member in the test database, so these tests run alone after all others
+  (`policy-publish.spec.ts`, own Playwright projects). Staging tests never publish.
+- Older bug fixed: the tick boxes of "Our terms have changed" were as wide as their tap area.
+
 ## Closed account: open again for 30 days (owner yes, 23/12/2026; built in Part 10, line 16)
 
 - An account closed as a duplicate can be opened again for 30 days, only by Super Admin. This changes "closed for ever" of Phase
@@ -1036,6 +1056,9 @@ Technical choices (Claude):
   itself: it waits for approval with a red flag, and Super Admin decides.
 
 ## Suggestions (not approved, do not build)
+
+- (23/12/2026) Terms / Privacy: when publishing only a spelling fix, a choice "members need not agree again". Now every publish
+  asks all members again. Waiting for the owner.
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code
   ("Not you? Lock"). Not in the PDF; waiting for the owner.

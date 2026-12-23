@@ -82,7 +82,7 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     const { unmount } = show(<PolicyScreen />);
     fireEvent.click(await screen.findByRole('button', { name: 'Add section' }));
     expect(screen.getByRole('dialog', { name: 'New section' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Delete section' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
     type('Heading (English)', 'Refunds');
     fireEvent.click(button('Cancel'));
     fireEvent.click(button('No, keep writing'));
@@ -110,9 +110,9 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     fireEvent.click(button('Move up'));
     expect((await screen.findByRole('alert')).textContent).toBe('Changed meanwhile. Open it again.');
     clash = false;
-    fireEvent.click(button('Delete section'));
+    fireEvent.click(button('Delete'));
     const ask = screen.getByRole('dialog', { name: 'Delete “Money”?' });
-    fireEvent.click(within(ask).getByRole('button', { name: 'Delete section' }));
+    fireEvent.click(within(ask).getByRole('button', { name: 'Delete' }));
     expect(await screen.findByText('Section deleted')).toBeTruthy();
     expect(calls.filter((c) => c.url === '/admin/policy/draft').map((c) => c.body?.change)).toEqual(['up', 'remove']);
     expect(screen.queryByRole('button', { name: /Money/ })).toBeNull();

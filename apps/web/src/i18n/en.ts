@@ -589,7 +589,7 @@ export const en = {
     saved: 'Saved in the draft',
     up: 'Move up',
     down: 'Move down',
-    remove: 'Delete section',
+    remove: 'Delete',
     removeTitle: 'Delete “{h}”?',
     removeSub: 'It goes away in all three languages. Members see it until you publish.',
     removed: 'Section deleted',

@@ -5,6 +5,10 @@ const CI = Boolean(process.env.CI);
 // Optional local browser path (CI installs its own Chromium).
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 
+const PUBLISH = '**/policy-publish.spec.ts';
+const phone = { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } };
+const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } };
+
 /**
  * E2E rules (CLAUDE.md section 13):
  * - PR runs only tests tagged @pr (the 10-15 most important flows), phone size + desktop.
@@ -27,8 +31,11 @@ export default defineConfig({
     launchOptions: { executablePath },
   },
   projects: [
-    { name: 'phone', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
+    { name: 'phone', testIgnore: PUBLISH, use: phone },
+    { name: 'desktop', testIgnore: PUBLISH, use: desktop },
+    // Publishing the Terms / Privacy makes EVERY member agree again, also the ones other tests use: these run alone, at the end.
+    { name: 'publish-phone', testMatch: PUBLISH, dependencies: ['phone', 'desktop'], use: phone },
+    { name: 'publish-desktop', testMatch: PUBLISH, dependencies: ['publish-phone'], use: desktop },
   ],
   webServer: [
     {
