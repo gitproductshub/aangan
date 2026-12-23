@@ -976,6 +976,12 @@ Technical choices (Claude):
   exists: 0 of 48.
 - Log out is one shared piece now (`useLogout`): menu, Settings, state screens and this question.
 
+## Phase 2.1 closed and locked (owner, 23/12/2026)
+
+- The owner tested Phase 2.1 (Members, Approvals), the email lock, the date format, the 6 changes and the Back button: all OK.
+  Everything built so far is locked: change a finished screen or flow only when he asks.
+- Part 2 lines marked done: 5, 7, 16, 25. Line 4 waits for the customer types (Part 3), 8 for 2.2, 15 for the switch in 2.3.
+
 ## Suggestions (not approved, do not build)
 
 

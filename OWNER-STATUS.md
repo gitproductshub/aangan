@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 6.4% complete**
+**Overall: 7.6% complete**
 
-`█░░░░░░░░░░░░░░░░░░░` 6.4%
+`██░░░░░░░░░░░░░░░░░░` 7.6%
 
 Aakhri update: 23/12/2026
 
@@ -11,7 +11,7 @@ Aakhri update: 23/12/2026
 | # | Part | % | Status |
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 80% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
-| 2 | Super Admin (shuru ka) | 0% | 🔄 chal raha (pehla hissa bana, aapka test baaki) |
+| 2 | Super Admin (shuru ka) | 15% | 🔄 chal raha (pehla hissa poora, aapka OK) |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
@@ -24,7 +24,7 @@ Aakhri update: 23/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list (ab aapki photo jaisi), har member ka page, account rokna / block karna / phir kholna, aur approval ki list. Aapka test baaki hai; aapke OK ke baad % badhega. Agla hissa aapke "haan" ke baad hi shuru hoga.
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Agla hissa Phase 2.2 nayi chat me shuru hoga.
 
 ## Kya ban chuka hai
 - ✅ 23/12/2026: Back button: andar ki screens me ek ek karke peeche; aakhri screen par "Log out?" ka sawaal (No = wahin raho, Yes = log out). Login card apne aap nahi aata. Test: https://aangan-snowy.vercel.app/app
@@ -81,7 +81,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1) ban gaya: members ki list
 6. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Phase 2.1 ka test (Testing PDF me steps). Baaki abhi kuch nahi: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+Nayi chat kholkar Phase 2.2 shuru karwana. Baaki abhi kuch nahi: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy ke liye company ki jaankari do (ek message me): company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -99,7 +99,7 @@ Phase 2.1 ka test (Testing PDF me steps). Baaki abhi kuch nahi: neeche ke 1 aur 
 ## Testing PDF
 - Poori guide (har phase ke baad update): docs/Aangan-Kaise-Chalta-Hai.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
-- Phase 2.1 poora, Members + Approvals (isi se test karein): testing/Testing-Guide-2026-12-22-phase-2.1-approvals-design.pdf
+- Phase 2.1 poora, Members + Approvals (OK 23/12/2026): testing/Testing-Guide-2026-12-22-phase-2.1-approvals-design.pdf
 - Phase 2.1 Members ka naya design (purani guide): testing/Testing-Guide-2026-12-22-phase-2.1-members-design.pdf
 - Phase 2.1 Members + Approval (purana design): testing/Testing-Guide-2026-12-22-phase-2.1-members-approvals.pdf
 - 19/12/2026 Aapke niyam (email code, purana email reserved, guide): testing/Testing-Guide-2026-12-19-owner-rules.pdf

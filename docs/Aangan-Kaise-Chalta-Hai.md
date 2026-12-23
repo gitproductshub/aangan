@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 22/12/2026 (Part 1 poora, Part 2 Super Admin ka pehla hissa). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 23/12/2026 (Part 1 poora, Part 2 Super Admin ka pehla hissa). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -16,7 +16,7 @@ Aakhri update: 22/12/2026 (Part 1 poora, Part 2 Super Admin ka pehla hissa). Har
 | Panel / hissa | Haal |
 |---|---|
 | Login, registration, har role ka dashboard, Settings, suraksha, app (Part 1 Base) | ✅ Ban gaya, aapne test kiya |
-| Super Admin: members aur approval | ✅ Ban gaya, aapka test baaki |
+| Super Admin: members aur approval | ✅ Ban gaya, aapne test kiya |
 | Super Admin: demo settings, staff, audit log, dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |

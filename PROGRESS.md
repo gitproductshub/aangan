@@ -1,11 +1,11 @@
 # PROGRESS
 
-Overall: 6.4% done (23/12/2026)
+Overall: 7.6% done (23/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 80% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
-| 2 | Super Admin (basic) | 8% | 0% | `[----------]` | 2.1 bana (members + approval), owner test baaki |
+| 2 | Super Admin (basic) | 8% | 15% | `[##--------]` | 2.1 poora (members + approval), owner OK 23/12/2026; agla 2.2 |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
@@ -25,7 +25,7 @@ Phase 1.1-1.5: owner OK. 1.5a (focus) + 1.5b (login screen sudhar, Login method 
 1.5c (16/12/2026): staging test ke fail theek (Send OTP 400, login-options 404, /register 404, favicon, /app console 401) + Done ki checklist.
 1.5d (16/12/2026): login sudhar (OTP auto-verify, galat code par box khaali, Resend timer, account nahi sirf code ke baad, 360px compact captcha), rate limit (per IP + per account, config se, 429 + 3 bhasha, Super Admin alert log), har ghante captcha / email check; Send OTP 400 = Render par galat Turnstile secret (owner ne badla).
 1.5e (16/12/2026): validation ka ek schema (packages/validation) website + server, login Send OTP sahi email tak band + field ke neeche hint, disposable email band, PhoneField (+91, 10 ank, 6-9), IP limit dheeli (CGNAT) + CF-Connecting-IP setting, staging load test 5,000 request 0 block, Vercel wait 30 minute.
-1.7 (16/12/2026): Registration 2 step (locked) bana, tests pass, owner test baaki: role + 2 alag sahmati box, naam / phone +91 / email code / shehar, sahmati record (version ke saath), phone unique + encrypted, ek insaan ek demo (phone / email / device, Pending + nishaan), demo din Super Admin setting se (default ON), login me account na ho to email verified ke saath registration. Line 18 ka "policy badle to dobara sahmati" screen 1.9 me.
+1.7 (16/12/2026): Registration 2 step (locked) bana, tests pass, owner OK: role + 2 alag sahmati box, naam / phone +91 / email code / shehar, sahmati record (version ke saath), phone unique + encrypted, ek insaan ek demo (phone / email / device, Pending + nishaan), demo din Super Admin setting se (default ON), login me account na ho to email verified ke saath registration. Line 18 ka "policy badle to dobara sahmati" screen 1.9 me.
 1.7a (16/12/2026, owner ke test ke baad): console me laal line nahi (normal jawab 200 + refused), login "Create account" ek baar, registration ke dono step apne aap aage, email verify hote hi "account pehle se hai", 2 minute idle par card khaali. Staging 67ab93f, 24 / 24 pass. Owner OK 16/12/2026 (1.7 + 1.7a).
 1.7b (17/12/2026, owner rule): captcha box har screen par "flexible", card ki poori chaudai (320-412px aur desktop); Send OTP + Continue with Google (aur registration Send code) Success tak band, token khatam par phir band; load fail par message + Check again. Staging 3bec24b, 28 / 28 pass. Owner OK 17/12/2026.
 1.6 (16/12/2026): Google login asli (apna server, PKCE + state + nonce), Remember me Google ke baad bhi, account Google id / email se; captcha tick bhasha / theme badalne par bana rehta hai. Staging Live (e1d9bf9), google: ok, owner OK 16/12/2026.
@@ -44,25 +44,26 @@ Owner ne 17/12/2026 tak ka saara kaam (1.1-1.10b) khud haath se test karke OK ki
 19/12/2026 (owner rules): email ka code phone par ek line me + "double tap" line hati; purana email (email badalne ke baad) hamesha usi account ke naam reserved (naya account nahi, doosra member nahi; Super Admin free karega, Part 2); owner ke staging test accounts (delete / lock) saaf; nayi owner guide `docs/Aangan-Kaise-Chalta-Hai.pdf` (har phase update) + common checklist `docs/SaaS-Common-Checklist.pdf`. Testing PDF: `testing/Testing-Guide-2026-12-19-owner-rules.pdf`.
 20/12/2026: owner ne 19/12/2026 ke owner rules (email code ek line, purana email reserved, test accounts saaf, guide + checklist) aur Sentry bhi khud QA test karke OK kiya. Aaj tak ka sab kaam owner OK. Company details aur purani branches delete: owner ne baad ke liye pending rakha.
 2.1 (22/12/2026): Super Admin > Members (list, search naam / email / poora phone, role + status filter, 20-20 ke page), member ka page (contact, demo, login, history), Suspend / Block / Open again (wajah + authenticator code), Approvals (laal nishaan + kaaran; demo ke saath ya bina demo manjoor, namanjoor). Member ki khuli screen turant badalti hai. Tests pass (API 207, web 133, E2E phone + desktop); PR #76 + #77 merge, staging API 4c59a34 + web 70bd0c2 Live, browser test 62 / 62 pass (login ke andar wale kaam robot staging par nahi kar sakta, woh E2E me test hue). Offline page internet aate hi ab khud wapas khulta hai (staging test me mila, theek kiya). Owner test baaki. Testing PDF: `testing/Testing-Guide-2026-12-22-phase-2.1-members-approvals.pdf`.
-2.1 naya design (22/12/2026, owner ke 4 photo, V5-33): Staging b802cdc Live, 62 / 62 pass. Testing PDF `testing/Testing-Guide-2026-12-22-phase-2.1-members-design.pdf`. Members me 4 card, naarangi patti, computer par table (Review / View, 3-dot menu), phone par har member ka card, beech me review card, phone par "Full details" line; page number + ek page par 10 / 20 / 50 / 100 (V5-35) Members aur Approvals me, ginti yaad rehti hai; aage ke har screen ke UI ka niyam (V5-34). Tests pass, owner test baaki.
-2.1 Approvals ka naya design (22/12/2026, owner ke 4 photo): `design-reference/superadmin-approvals/`, web + phone, "Approve selected"; Members ke 4 card tap hote hain, phone par sab member ek hi card me, computer par 3-dot ki jagah gol teer; naam ke neeche email hamesha ek line. Staging 478faf9 Live, 62 / 62 pass. Testing PDF `testing/Testing-Guide-2026-12-22-phase-2.1-approvals-design.pdf` (2.1 ka poora test isi se). Tests pass, owner test baaki.
+2.1 naya design (22/12/2026, owner ke 4 photo, V5-33): Staging b802cdc Live, 62 / 62 pass. Testing PDF `testing/Testing-Guide-2026-12-22-phase-2.1-members-design.pdf`. Members me 4 card, naarangi patti, computer par table (Review / View, 3-dot menu), phone par har member ka card, beech me review card, phone par "Full details" line; page number + ek page par 10 / 20 / 50 / 100 (V5-35) Members aur Approvals me, ginti yaad rehti hai; aage ke har screen ke UI ka niyam (V5-34). Tests pass, owner OK 23/12/2026.
+2.1 Approvals ka naya design (22/12/2026, owner ke 4 photo): `design-reference/superadmin-approvals/`, web + phone, "Approve selected"; Members ke 4 card tap hote hain, phone par sab member ek hi card me, computer par 3-dot ki jagah gol teer; naam ke neeche email hamesha ek line. Staging 478faf9 Live, 62 / 62 pass. Testing PDF `testing/Testing-Guide-2026-12-22-phase-2.1-approvals-design.pdf` (2.1 ka poora test isi se). Tests pass, owner OK 23/12/2026.
 6 badlav (23/12/2026, owner): Login ka title beech me; Super Admin / staff ko Delete account nahi; email sach me badle tabhi naya OTP; Terms / Privacy se "Back to dashboard"; menu Home > Approvals > Members; Manage account alag page (/app/account). Live 2e458f4, staging 64 / 64 pass, owner OK (23/12/2026).
-Back button (23/12/2026, owner): aakhri screen par Back dabane se "Log out?" poochhta hai, login card nahi aata. Live 932e0b9. Owner ko bug mila (tez Back se Google ka page): theek kiya, Live b3ea5e8, staging 66 / 66 pass, owner test baaki.
-Email lock (22/12/2026, owner rule): Login, Registration aur Settings > Change email ("Edit email") me code bhejne ke baad email band, "Change email" se khule. Tests pass (web 150, E2E 120). Staging 36a3b3d Live, 62 / 62 pass; owner test baaki.
-Tareekh ka naya format (22/12/2026, owner rule): har jagah 17/12/2026, teeno bhasha; code me ek hi jagah se (`lib/date.ts`), test ke saath. Staging aa7094a Live, 62 / 62 pass; owner test baaki.
+Back button (23/12/2026, owner): aakhri screen par Back dabane se "Log out?" poochhta hai, login card nahi aata. Live 932e0b9. Owner ko bug mila (tez Back se Google ka page): theek kiya, Live b3ea5e8, staging 66 / 66 pass, owner OK (23/12/2026).
+Email lock (22/12/2026, owner rule): Login, Registration aur Settings > Change email ("Edit email") me code bhejne ke baad email band, "Change email" se khule. Tests pass (web 150, E2E 120). Staging 36a3b3d Live, 62 / 62 pass; owner OK (23/12/2026).
+Tareekh ka naya format (22/12/2026, owner rule): har jagah 17/12/2026, teeno bhasha; code me ek hi jagah se (`lib/date.ts`), test ke saath. Staging aa7094a Live, 62 / 62 pass; owner OK (23/12/2026).
+23/12/2026: owner ne Phase 2.1 aur aaj tak ka saara kaam khud QA test karke OK kiya aur LOCK kar diya: bani hui screens sirf owner ke kehne par badlengi.
 Naya dev PDF (points 25-35) docs/ me aa gaya.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 
 ## Agla kya hai
-Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 bana, naye design ke saath (owner test baaki). Owner ke OK ke baad 2.1 yahan [x] hoga. Agla: Phase 2.2 (member tools), sirf owner ke "haan" ke baad.
+Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Agla: Phase 2.2 (member tools), owner ne haan keh diya (23/12/2026), nayi chat me.
 
 Dashboard ka niyam (owner 22/12/2026): har panel ka dashboard us Part ka AAKHRI phase hai, sirf asli data; jo feature bana nahi uska card nahi; aage ka Part feature banaye to uska card tab jode. Dashboard ke bina Part poora nahi.
 Har list me page number + records per page (V5-35, CLAUDE.md section 3); har naya screen V5-34 ke niyam se.
 
 Part 2 ke phase (line number neeche ki Part 2 list ke):
-- 2.1 Members list + member page + suspend / block / open again + approval queue + naya design + records per page: line 4, 5, 7, 15 (queue), 16, 25 (bana)
+- [x] 2.1 (owner OK 23/12/2026) Members list + member page + suspend / block / open again + approval queue + naya design + records per page: line 4, 5, 7, 15 (queue), 16, 25 (bana)
 - 2.2 Member tools: bulk actions, force logout / session reset, duplicate merge, reserved email free, lock ke baad purana email wapas, 2FA backup codes + 2FA reset: line 8 (member hissa), 9, 23, 24
 - 2.2a Terms / Privacy edit (owner haan 23/12/2026): 3 bhasha, publish se pehle preview, purane version ka record, dobara sahmati: line 26
 - 2.3 Demo control: line 10-14, 15 (ON / OFF switch)
@@ -124,10 +125,10 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 24. Device lock: business roles 1 phone + 1 computer, customer 2 device, admin/staff 1+1; naye phone par purana auto logout + "Aap nahi the?" lock link + Super Admin alert (V5-23) (1.10: bana, tests pass, owner OK 17/12/2026: Google + authenticator se doosre browser me login, pehla turant logout. Super Admin ko alert abhi audit log me, screen Part 10)
 - [x] 25. Account state screens: "Demo: X din baaki" banner, Pending screen (Call + WhatsApp), Block screen; demo khatam par seedha plan screen ka raasta (Common p3, V5-22) (1.8: bana, tests pass, owner OK 17/12/2026; plan + payment Part 11; support number Render me set)
 - [x] 26. Har role ka apna dashboard shell (locked): side menu, neeche max 5 tab, Back / Home, logout laal patti (Common p3-4, Client-11) (1.8: bana, tests pass, owner OK 17/12/2026)
-- [x] 27. Settings (locked): profile edit, language, theme, "kaun se device par logged in" + sab jagah se logout, apna data download request, account delete (phone + email + 6 ank code, request Super Admin ko, account turant band) (Common p3, V3-2, V5-24) (1.9: bana, tests pass, owner OK 17/12/2026. 1.11e: email badalna (purane + naye email par code, purane par lock alert, audit) bana, tests pass, owner test baaki)
+- [x] 27. Settings (locked): profile edit, language, theme, "kaun se device par logged in" + sab jagah se logout, apna data download request, account delete (phone + email + 6 ank code, request Super Admin ko, account turant band) (Common p3, V3-2, V5-24) (1.9: bana, tests pass, owner OK 17/12/2026. 1.11e: email badalna (purane + naye email par code, purane par lock alert, audit) bana, tests pass, owner OK)
 - [ ] 28. Terms aur Privacy Policy page (locked text, 3 bhasha, DPDP 2023, "Aangan zimmedar nahi" clause) (V3-2, V4-7, Web p2) (1.9: /terms + /privacy page bane, tests pass; company ka naam / address / contact owner se chahiye; owner ne page dekhe; company details aane par done)
 - [x] 29. PWA: install (Add to Home Screen), app-shell cache, silent auto-update, "Naya update tayyar", min-version check, kharab version band switch (Common p4, V5-19) (1.11: bana, tests pass, staging Live 1ff5a15, 48 / 48; owner OK 17/12/2026 (4 test). Kharab version band: abhi hosting setting APP_MIN_BUILD / APP_BLOCKED_VERSIONS, Super Admin screen Part 10; owner OK 19/12/2026 (poora QA))
-- [x] 30. (1.11: 404 / error + Error ID / offline page bane, owner OK 17/12/2026. 1.12: CSP + headers, request ID, Sentry (DSN owner se baaki), audit log base, logs me personal data nahi; tests pass, owner test baaki) Error / 404 / offline page, "Kuch galat ho gaya" screen, toast, form validation insaani bhasha me; security headers (CSP, HSTS), CORS, rate limit, Sentry alert, audit log ka base, logs me personal data nahi (Common p4, V5-24; owner ne sab test kiya 19/12/2026; Sentry: owner ne 19/12/2026 ko API (Render SENTRY_DSN) aur website (Vercel NEXT_PUBLIC_SENTRY_DSN) dono ki key daali, server ne start par maani, website ka CSP Sentry ka address deta hai = done)
+- [x] 30. (1.11: 404 / error + Error ID / offline page bane, owner OK 17/12/2026. 1.12: CSP + headers, request ID, Sentry (DSN owner se baaki), audit log base, logs me personal data nahi; tests pass, owner OK) Error / 404 / offline page, "Kuch galat ho gaya" screen, toast, form validation insaani bhasha me; security headers (CSP, HSTS), CORS, rate limit, Sentry alert, audit log ka base, logs me personal data nahi (Common p4, V5-24; owner ne sab test kiya 19/12/2026; Sentry: owner ne 19/12/2026 ko API (Render SENTRY_DSN) aur website (Vercel NEXT_PUBLIC_SENTRY_DSN) dono ki key daali, server ne start par maani, website ka CSP Sentry ka address deta hai = done)
 - [ ] 31. Live sync (owner rule 17/12/2026, CLAUDE.md section 20): zaroori events (logout / logout all, account lock, device lock, plan expiry, role badalna) turant sab khule devices par bina refresh; kuch second me (badge, lead count, listing approve / reject, agreement status); baaki tab dobara active hone par refresh. Ek hi tareeka (SSE / WebSocket + Redis pub/sub) background queue ke saath, Hostinger par. 1.12: live line bani (SSE /api/v1/live: logout everywhere, device lock, lock, delete turant; 'ready' ke baad 30 s check rukta hai; line girne par wapas); event bus abhi memory me, Redis 1 se zyada server par (SCALE-PLAN); har panel ke events us panel ke Part me (V5-10/11; 1.12 base owner OK 19/12/2026; har panel ke events us Part me)
 - [ ] 32. Scale + advance security niyam (CLAUDE.md section 20, har phase ki Done checklist me): N+1 query-count test, central error handler + error ID, structured logs 30 din, deny-by-default + authz matrix test, response whitelist, strict CSP + headers, SSRF band, abuse limit (V5-24). Abhi bana: deny-by-default route test + error ID wala catch-all; 1.12: strict CSP, structured logs + request ID, idempotency route test; baaki (N+1 test, authz matrix) har naye module ke saath
 - [x] 33. Security audit 1 (17/12/2026): OWASP Top 10, IDOR, auth / role, CORS, headers, secrets, npm audit; report Testing PDF me; bade fix ki list owner ko (Testing-Guide-2026-12-17-security-audit-1.pdf; owner OK 19/12/2026 (poora QA))
@@ -135,16 +136,16 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 2: Super Admin (basic) - 0 / 26
+## Part 2: Super Admin (basic) - 4 / 26
 (Owner 19/12/2026: reserved purana email free karne ka button bhi yahan, line 23. Owner 18/12/2026: member ke phone badalne ki request ki approval screen yahan: 90 din me ek baar, purana number demo ke liye "use ho chuka", record + paid ka nishaan. PDF me nahi tha, owner ne jodha.)
 
 - [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard)
 - [ ] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard)
 - [ ] 3. Global search: naam, phone, listing, kuch bhi (P1 Dashboard)
-- [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members) (2.1: list + role filter bana, 22/12/2026 se V5-33 wala design, owner test baaki; Customer ke prakaar Part 3 ke baad)
-- [ ] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members) (2.1: bana, owner test baaki)
+- [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members) (2.1: list + role filter bana, 22/12/2026 se V5-33 wala design, owner OK 23/12/2026; Customer ke prakaar Part 3 ke baad)
+- [x] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members) (2.1: bana, owner OK 23/12/2026)
 - [ ] 6. RERA badge: member RERA number daale, admin check karke de (P1 Members)
-- [ ] 7. Member ko active / suspend / block (P1 Members) (2.1: bana, owner test baaki)
+- [x] 7. Member ko active / suspend / block (P1 Members) (2.1: bana, owner OK 23/12/2026)
 - [ ] 8. Bulk actions: kai members ya listing ek saath approve / reject / block (P1 Members) (2.1: Approvals me "Approve selected" bana; baaki 2.2, listing Part 3)
 - [ ] 9. Force logout, session reset, saare device logout; duplicate account merge; listing ka owner badalna (P1 Members, V5-23)
 - [ ] 10. Demo Mode ON / OFF poore platform ke liye; default din 3/7/10/15/30/custom (P1 Demo)
@@ -153,7 +154,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 13. Demo Invite Link / Code: role, din, kitni baar, expiry (P1 Demo)
 - [ ] 14. Demo Manager: chalu, 3 din me khatam, expired, pending; demo se paid conversion (P1 Demo)
 - [ ] 15. Demo OFF ho to naya member Pending + approval queue (P1 Demo) (2.1: approval queue bani; ON / OFF switch 2.3 me)
-- [ ] 16. Shak wala account (ek demo niyam): approval list me laal nishaan + kaaran, faisla Super Admin ka (V5-21) (2.1: bana, owner test baaki)
+- [x] 16. Shak wala account (ek demo niyam): approval list me laal nishaan + kaaran, faisla Super Admin ka (V5-21) (2.1: bana, owner OK 23/12/2026)
 - [ ] 17. Listing approval queue (manjoor / namanjoor); naye member ki listing approval ke baad live (P1 Listing)
 - [ ] 18. Master data: category, shehar, vistar, vendor category add / hataana bina code badle (Junagadh pehla shehar) (P1 Master data, V3-1)
 - [ ] 19. Staff roles (Admin/Manager, Verification Officer, Support Agent, Content/Marketing, Finance, Analyst) + staff users ki list aur management (P1 RBAC)
@@ -162,7 +163,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 22. Activity / Audit log page: kisne kya badla (P1 Security, V5-24)
 - [ ] 23. Reserved purana email free karna (members screen): sirf Super Admin, wajah + 2FA + change log; free hone ke baad bhi doosra free demo nahi (owner rule 19/12/2026; reserve karna 19/12/2026 bana)
 - [ ] 24. 2FA wapas paana: backup codes (8-10 ek-baar-wale code, 2FA lagate waqt) + Super Admin kisi member ka 2FA reset (wajah + 2FA + audit log) (owner haan 21/12/2026)
-- [ ] 25. Page number + ek page par 10 / 20 / 50 / 100 record, yaad rahe, server bhi jaanche (V5-35) (2.1: Members + Approvals me bana, owner test baaki; baaki panel apne Part me)
+- [x] 25. Page number + ek page par 10 / 20 / 50 / 100 record, yaad rahe, server bhi jaanche (V5-35) (2.1: Members + Approvals me bana, owner OK 23/12/2026; baaki panel apne Part me)
 - [ ] 26. Terms / Privacy Super Admin khud badle: 3 bhasha, preview, purane version ka record, members se dobara sahmati (owner haan 23/12/2026; phase 2.2a)
 
 ---
