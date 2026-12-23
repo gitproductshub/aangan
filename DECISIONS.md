@@ -1022,6 +1022,11 @@ Technical choices (Claude):
 - Bug (owner): after Google login with two-step login the login card showed for a moment before and after the code. The page
   now comes with the right card, and the entry in the browser history keeps the router's note, so the page is not loaded again.
 
+## Phase 2.2 closed and locked (owner, 23/12/2026)
+
+- The owner tested all of Phase 2.2 (member tools, backup codes, the 4 changes): all OK. Part 2 lines marked done: 23, 24. Lines 8 and 9
+  wait for their listing parts (Part 3).
+
 ## Suggestions (not approved, do not build)
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code
