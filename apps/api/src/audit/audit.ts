@@ -18,6 +18,8 @@ export type AuditAction =
   | 'account.profile_update'
   | 'account.two_factor_on'
   | 'account.two_factor_off'
+  | 'account.two_factor_replaced'
+  | 'account.two_factor_backup_new'
   | 'account.data_export_request'
   | 'account.delete'
   | 'account.email_change'
@@ -31,6 +33,13 @@ export type AuditAction =
   | 'member.suspend'
   | 'member.block'
   | 'member.restore'
+  // Member tools (Phase 2.2).
+  | 'member.logout'
+  | 'member.two_factor_reset'
+  | 'member.email_back'
+  | 'member.email_free'
+  | 'member.merge'
+  | 'member.merged'
   // Super Admin settings (change log of each switch, with 2FA).
   | 'security.captcha_provider.change'
   | 'login.email_provider.change'

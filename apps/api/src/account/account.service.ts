@@ -26,8 +26,8 @@ export interface ProfileView {
   /** The +91 number with the middle hidden, e.g. "+91 98••••3210" (V5-24: never the full number on screen). */
   phoneMasked: string | null;
   dataRequestOpen: boolean;
-  /** Two-step login (authenticator): on / off, and whether the member can switch it off (V5-23). */
-  twoFactor: { enabled: boolean; forced: boolean };
+  /** Two-step login (authenticator): on / off, whether the member can switch it off (V5-23), unused backup codes. */
+  twoFactor: { enabled: boolean; forced: boolean; backupCodesLeft: number };
 }
 
 export interface DeviceView {
@@ -76,6 +76,7 @@ export class AccountService {
       const open = await db.accountRequest.count({
         where: { userId: member.userId, kind: 'DATA_EXPORT', status: 'OPEN' },
       });
+      const backupCodesLeft = await db.twoFactorBackupCode.count({ where: { userId: member.userId, usedAt: null } });
       const phone = user.phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', user.phoneEncrypted) : null;
       return {
         fullName: user.fullName,
@@ -83,7 +84,7 @@ export class AccountService {
         city: user.city,
         phoneMasked: phone ? maskPhone(phone) : null,
         dataRequestOpen: open > 0,
-        twoFactor: { enabled: user.twoFactorEnabledAt !== null, forced: await this.twoFactor.forced(member.role) },
+        twoFactor: { enabled: user.twoFactorEnabledAt !== null, forced: await this.twoFactor.forced(member.role), backupCodesLeft },
       };
     });
   }
@@ -94,31 +95,62 @@ export class AccountService {
     await this.database.run(actorOf(member), (db) => db.user.update({ where: { id: member.userId }, data: { rowsPerPage: rows } }));
   }
 
-  /** Two-step login from Settings, step 1: a new key + QR to scan; `pending` comes back with the first code. */
+  /** Two-step login, step 1: a new key + QR to scan; `pending` comes back with the first code. */
   async twoFactorStart(member: AuthMember): Promise<{ secret: string; qrSvg: string; pending: string }> {
-    const on = await this.database.run(actorOf(member), (db) =>
-      db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { twoFactorEnabledAt: true } }),
-    );
-    if (on.twoFactorEnabledAt) throw new AuthError('TWO_FACTOR_ALREADY_ON', HttpStatus.CONFLICT);
-    const secret = newTotpSecret();
-    const { qrSvg } = await this.twoFactor.newSecret(member.email, secret);
-    return { secret, qrSvg, pending: sealPendingSecret(this.config.hashSecret, member.userId, secret) };
+    if (await this.twoFactorMadeAt(member)) throw new AuthError('TWO_FACTOR_ALREADY_ON', HttpStatus.CONFLICT);
+    return this.pendingSecret(member, null);
   }
 
-  /** Step 2: the first code from the app switches 2FA on. */
-  async twoFactorEnable(member: AuthMember, pending: string, code: string): Promise<void> {
-    const secret = openPendingSecret(this.config.hashSecret, pending, member.userId);
-    if (!secret) throw new AuthError('TWO_FACTOR_EXPIRED', HttpStatus.BAD_REQUEST);
-    await this.twoFactor.check(member.userId, code, secret);
-    await this.database.run(actorOf(member), (db) => this.audit(db, member, 'account.two_factor_on', 'user', member.userId));
+  /**
+   * New phone (owner, 21 Dec 2026, 2FA recovery): a code of the old authenticator, or a backup code when that phone is
+   * gone, gives a new key. The old authenticator works until the new one's first code is right (twoFactorEnable).
+   */
+  async twoFactorReplace(member: AuthMember, code: string): Promise<{ secret: string; qrSvg: string; pending: string }> {
+    await this.twoFactor.check(member.userId, code, true);
+    return this.pendingSecret(member, await this.twoFactorMadeAt(member));
+  }
+
+  /** Step 2: the first code from the app switches 2FA on (or changes the authenticator). Gives the new backup codes. */
+  async twoFactorEnable(member: AuthMember, sealed: string, code: string): Promise<{ backupCodes: string[] }> {
+    const pending = openPendingSecret(this.config.hashSecret, sealed, member.userId);
+    if (!pending) throw new AuthError('TWO_FACTOR_EXPIRED', HttpStatus.BAD_REQUEST);
+    const backupCodes = await this.twoFactor.enable(member.userId, code, pending.secret, pending.replaces);
+    const action = pending.replaces ? 'account.two_factor_replaced' : 'account.two_factor_on';
+    await this.database.run(actorOf(member), (db) => this.audit(db, member, action, 'user', member.userId));
+    return { backupCodes };
+  }
+
+  /** 10 new backup codes (the old ones stop working), after a code from the authenticator app. */
+  async twoFactorBackupCodes(member: AuthMember, code: string): Promise<{ backupCodes: string[] }> {
+    await this.twoFactor.check(member.userId, code);
+    return this.database.run(actorOf(member), async (db) => {
+      const backupCodes = await this.twoFactor.newBackupCodes(db, member.userId);
+      await this.audit(db, member, 'account.two_factor_backup_new', 'user', member.userId);
+      return { backupCodes };
+    });
   }
 
   /** Switches 2FA off, with a right code. Not possible for Super Admin, staff, or a role Super Admin forces it on. */
   async twoFactorDisable(member: AuthMember, code: string): Promise<void> {
     if (await this.twoFactor.forced(member.role)) throw new AuthError('TWO_FACTOR_FORCED', HttpStatus.FORBIDDEN);
-    await this.twoFactor.check(member.userId, code);
-    await this.twoFactor.disable(member.userId);
-    await this.database.run(actorOf(member), (db) => this.audit(db, member, 'account.two_factor_off', 'user', member.userId));
+    await this.twoFactor.check(member.userId, code, true);
+    await this.database.run(actorOf(member), async (db) => {
+      await this.twoFactor.clear(db, member.userId);
+      await this.audit(db, member, 'account.two_factor_off', 'user', member.userId);
+    });
+  }
+
+  private async twoFactorMadeAt(member: AuthMember): Promise<Date | null> {
+    const user = await this.database.run(actorOf(member), (db) =>
+      db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { twoFactorEnabledAt: true } }),
+    );
+    return user.twoFactorEnabledAt;
+  }
+
+  private async pendingSecret(member: AuthMember, replaces: Date | null): Promise<{ secret: string; qrSvg: string; pending: string }> {
+    const secret = newTotpSecret();
+    const { qrSvg } = await this.twoFactor.newSecret(member.email, secret);
+    return { secret, qrSvg, pending: sealPendingSecret(this.config.hashSecret, member.userId, secret, replaces) };
   }
 
   async updateProfile(member: AuthMember, input: { fullName: string; city: string }): Promise<void> {

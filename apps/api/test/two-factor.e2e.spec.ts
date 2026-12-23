@@ -102,6 +102,12 @@ describe('2FA and device lock (e2e)', () => {
 
     const done = await http().post('/api/v1/auth/2fa/complete').set('Cookie', ticket).set('User-Agent', PC).send({ code: appCode(screen.body.secret) }).expect(200);
     expect(done.body).toMatchObject({ role: 'STAFF', sessionKind: 'admin' });
+    // The backup codes come once, with the setup; the database has only hashes.
+    expect(done.body.backupCodes).toHaveLength(10);
+    for (const c of done.body.backupCodes) expect(c).toMatch(/^\d{10}$/);
+    const kept = await admin.query('SELECT * FROM two_factor_backup_codes WHERE user_id = $1', [staff.id]);
+    expect(kept.rows).toHaveLength(10);
+    expect(done.body.backupCodes.some((c: string) => JSON.stringify(kept.rows).includes(c))).toBe(false);
     expect(pair(done, 'aangan_sid')).not.toBe('');
     const row = (await admin.query('SELECT two_factor_secret_encrypted, two_factor_enabled_at FROM users WHERE id = $1', [staff.id])).rows[0];
     expect(row.two_factor_enabled_at).not.toBeNull();
@@ -115,7 +121,8 @@ describe('2FA and device lock (e2e)', () => {
     const tk = pair(again, 'aangan_2fa');
     const replay = appCode(screen.body.secret, true);
     expect((await http().post('/api/v1/auth/2fa/complete').set('Cookie', tk).send({ code: replay })).body.code).toBe('TWO_FACTOR_WRONG');
-    await http().post('/api/v1/auth/2fa/complete').set('Cookie', tk).send({ code: appCode(screen.body.secret) }).expect(200);
+    const next = await http().post('/api/v1/auth/2fa/complete').set('Cookie', tk).send({ code: appCode(screen.body.secret) }).expect(200);
+    expect(next.body).not.toHaveProperty('backupCodes');
   });
 
   it('5 wrong codes lock the step for 15 minutes, even for the right code', async () => {
@@ -146,14 +153,14 @@ describe('2FA and device lock (e2e)', () => {
     const m = await member('BROKER');
     const first = await login(m.email, PHONE);
     const sid = pair(first, 'aangan_sid');
-    expect((await http().get('/api/v1/account/profile').set('Cookie', sid)).body.twoFactor).toEqual({ enabled: false, forced: false });
+    expect((await http().get('/api/v1/account/profile').set('Cookie', sid)).body.twoFactor).toEqual({ enabled: false, forced: false, backupCodesLeft: 0 });
 
     const start = (await http().post('/api/v1/account/2fa/start').set('Cookie', sid).expect(200)).body;
     expect(start.qrSvg).toContain('<svg');
     // The wrong first code does not switch it on.
     await http().post('/api/v1/account/2fa/enable').set('Cookie', sid).send({ pending: start.pending, code: '000000' }).expect(400);
-    await http().post('/api/v1/account/2fa/enable').set('Cookie', sid).send({ pending: start.pending, code: appCode(start.secret) }).expect(204);
-    expect((await http().get('/api/v1/account/profile').set('Cookie', sid)).body.twoFactor.enabled).toBe(true);
+    await http().post('/api/v1/account/2fa/enable').set('Cookie', sid).send({ pending: start.pending, code: appCode(start.secret) }).expect(200);
+    expect((await http().get('/api/v1/account/profile').set('Cookie', sid)).body.twoFactor).toEqual({ enabled: true, forced: false, backupCodesLeft: 10 });
     // Already on: a new start is refused.
     expect((await http().post('/api/v1/account/2fa/start').set('Cookie', sid)).body.code).toBe('TWO_FACTOR_ALREADY_ON');
 
@@ -163,6 +170,7 @@ describe('2FA and device lock (e2e)', () => {
     // Off: needs a right code.
     expect((await http().post('/api/v1/account/2fa/disable').set('Cookie', sid).send({ code: '000000' })).body.code).toBe('TWO_FACTOR_WRONG');
     await http().post('/api/v1/account/2fa/disable').set('Cookie', sid).send({ code: appCode(start.secret) }).expect(204);
+    expect((await admin.query('SELECT 1 FROM two_factor_backup_codes WHERE user_id = $1', [m.id])).rowCount).toBe(0);
     expect((await login(m.email, PHONE, pair(first, 'aangan_did'))).body).toMatchObject({ role: 'BROKER' });
 
     // Super Admin's role switch (Master Control): ON = the next login sets 2FA up, and it cannot be switched off.
@@ -180,6 +188,97 @@ describe('2FA and device lock (e2e)', () => {
       await admin.query(`DELETE FROM platform_settings WHERE key = 'security.two_factor_roles'`);
       (app.get(TwoFactorService) as unknown as { roleSwitches: { cached: null } }).roleSwitches.cached = null;
     }
+  });
+
+  /** A member with 2FA on, logged in on a computer. */
+  const withTwoFactor = async (role = 'BROKER') => {
+    const m = await member(role);
+    const half = await login(m.email, PC);
+    let sid = pair(half, 'aangan_sid');
+    let pending: { secret: string; backupCodes: string[] };
+    if (sid) {
+      const start = (await http().post('/api/v1/account/2fa/start').set('Cookie', sid).expect(200)).body;
+      const on = await http().post('/api/v1/account/2fa/enable').set('Cookie', sid).send({ pending: start.pending, code: appCode(start.secret) }).expect(200);
+      pending = { secret: start.secret, backupCodes: on.body.backupCodes };
+    } else {
+      const ticket = pair(half, 'aangan_2fa');
+      const secret = (await http().get('/api/v1/auth/2fa').set('Cookie', ticket)).body.secret as string;
+      const done = await http().post('/api/v1/auth/2fa/complete').set('Cookie', ticket).send({ code: appCode(secret) }).expect(200);
+      sid = pair(done, 'aangan_sid');
+      pending = { secret, backupCodes: done.body.backupCodes };
+    }
+    return { ...m, sid, ...pending };
+  };
+  const complete = async (email: string, code: string) =>
+    http().post('/api/v1/auth/2fa/complete').set('Cookie', pair(await login(email, PC), 'aangan_2fa')).send({ code });
+  const act = (sid: string, path: string, body: object = {}) => http().post(`/api/v1/${path}`).set('Cookie', sid).send(body);
+  const codesLeft = async (sid: string) => (await http().get('/api/v1/account/profile').set('Cookie', sid).expect(200)).body.twoFactor.backupCodesLeft;
+
+  it('backup code: opens the login once, never a big change; another member\u2019s code and a used one are wrong', async () => {
+    const boss = await withTwoFactor('SUPER_ADMIN');
+    const other = await withTwoFactor('STAFF');
+    const code = boss.backupCodes[0] ?? '';
+    expect((await complete(other.email, code)).body.code).toBe('TWO_FACTOR_WRONG');
+    const inside = await complete(boss.email, code);
+    expect(inside.status).toBe(200);
+    const sid = pair(inside, 'aangan_sid');
+    expect(await codesLeft(sid)).toBe(9);
+    expect((await complete(boss.email, code)).body.code).toBe('TWO_FACTOR_WRONG');
+    const audit = await admin.query(`SELECT details FROM audit_logs WHERE action = 'auth.login' AND actor_user_id = $1 ORDER BY id DESC LIMIT 1`, [boss.id]);
+    expect(audit.rows[0].details).toMatchObject({ twoFactor: true, byBackup: true });
+    // Logged in by a backup code, a big change still asks for the authenticator, and there a backup code is not enough.
+    const target = await member();
+    expect((await act(sid, `admin/members/${target.id}/block`, { reason: 'Fake listings' })).body.code).toBe('TWO_FACTOR_REQUIRED');
+    await act(sid, 'admin/2fa/confirm', { code: boss.backupCodes[1] }).expect(400);
+    expect(await codesLeft(sid)).toBe(9);
+  });
+
+  it('backup code: two logins with the same code at the same moment, only one gets in; 5 wrong ones lock the step', async () => {
+    const m = await withTwoFactor();
+    const tickets = [pair(await login(m.email, PC), 'aangan_2fa'), pair(await login(m.email, PC), 'aangan_2fa')];
+    const both = await Promise.all(tickets.map((t) => http().post('/api/v1/auth/2fa/complete').set('Cookie', t).send({ code: m.backupCodes[0] })));
+    expect(both.map((r) => r.status).sort()).toEqual([200, 400]);
+    await admin.query('UPDATE users SET two_factor_failures = 0 WHERE id = $1', [m.id]);
+    const ticket = pair(await login(m.email, PC), 'aangan_2fa');
+    const tryCode = (code: string) => http().post('/api/v1/auth/2fa/complete').set('Cookie', ticket).send({ code });
+    const wrong = ['0', '1', '2', '3', '4', '5'].map((d) => d.repeat(10)).filter((c) => !m.backupCodes.includes(c)).slice(0, 5);
+    const codes = [];
+    for (const c of wrong) codes.push((await tryCode(c)).body.code);
+    expect(codes).toEqual([...Array(4).fill('TWO_FACTOR_WRONG'), 'TWO_FACTOR_LOCKED']);
+    expect((await tryCode(m.backupCodes[1] ?? '')).body.code).toBe('TWO_FACTOR_LOCKED');
+    for (const bad of ['12345', '1234567', '12345678901', 'abcdefghij']) await tryCode(bad).expect(400);
+  });
+
+  it('new backup codes: only with the authenticator app; the old ones stop working', async () => {
+    const m = await withTwoFactor();
+    await act(m.sid, 'account/2fa/backup-codes', { code: m.backupCodes[0] }).expect(400);
+    expect((await act(m.sid, 'account/2fa/backup-codes', { code: '000000' })).body.code).toBe('TWO_FACTOR_WRONG');
+    const made = await act(m.sid, 'account/2fa/backup-codes', { code: appCode(m.secret) }).expect(200);
+    expect(made.body.backupCodes).toHaveLength(10);
+    expect(await codesLeft(m.sid)).toBe(10);
+    expect((await complete(m.email, m.backupCodes[0] ?? '')).body.code).toBe('TWO_FACTOR_WRONG');
+    expect((await complete(m.email, made.body.backupCodes[0])).status).toBe(200);
+  });
+
+  it('new phone: a backup code gives a new key (Super Admin too); the old app works until the new one is confirmed', async () => {
+    const m = await withTwoFactor('SUPER_ADMIN');
+    expect((await act(m.sid, 'account/2fa/replace', { code: '0000000000' })).body.code).toBe('TWO_FACTOR_WRONG');
+    const start = await act(m.sid, 'account/2fa/replace', { code: m.backupCodes[0] }).expect(200);
+    expect(start.body.secret).not.toBe(m.secret);
+    // (This login is a new computer, so the device lock ends the first one.)
+    const sid = pair(await complete(m.email, appCode(m.secret)), 'aangan_sid');
+    expect(sid).not.toBe('');
+    // Someone else's session cannot use this key.
+    const stranger = await withTwoFactor('STAFF');
+    expect((await act(stranger.sid, 'account/2fa/enable', { pending: start.body.pending, code: appCode(start.body.secret) })).body.code).toBe('TWO_FACTOR_EXPIRED');
+    const done = await act(sid, 'account/2fa/enable', { pending: start.body.pending, code: appCode(start.body.secret) });
+    expect(done.status).toBe(200);
+    expect(done.body.backupCodes).toHaveLength(10);
+    // The same pending key does not work twice, and the old phone and codes are out.
+    expect((await act(sid, 'account/2fa/enable', { pending: start.body.pending, code: appCode(start.body.secret) })).body.code).toBe('TWO_FACTOR_WRONG');
+    expect((await complete(m.email, m.backupCodes[1] ?? '')).body.code).toBe('TWO_FACTOR_WRONG');
+    const actions = await admin.query(`SELECT action FROM audit_logs WHERE actor_user_id = $1 AND action LIKE 'account.two_factor%'`, [m.id]);
+    expect(actions.rows).toEqual([{ action: 'account.two_factor_replaced' }]);
   });
 
   it('device lock: a business member has 1 phone + 1 computer; a 2nd phone logs out the 1st and sends the notice', async () => {

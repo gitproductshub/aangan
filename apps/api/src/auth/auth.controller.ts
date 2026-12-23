@@ -6,7 +6,7 @@ import { CaptchaService } from '../captcha/captcha.service.js';
 import { CaptchaUnavailableError } from '../captcha/captcha.types.js';
 import { LOCALES, type Locale } from '../common/locale.js';
 import { OtpError } from '../otp/otp.errors.js';
-import { CleanText, IsAanganEmail, IsCity, IsFullName, IsIndianMobile, IsOtpCode, Trim } from '../common/validators.js';
+import { CleanText, IsAanganEmail, IsCity, IsFullName, IsIndianMobile, IsOtpCode, IsTwoFactorCode, Trim } from '../common/validators.js';
 import { keyedHash } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
@@ -45,8 +45,8 @@ class EmailLoginBody {
 }
 
 class TwoFactorBody {
-  /** The 6-digit authenticator code. */
-  @IsOtpCode()
+  /** The 6-digit authenticator code, or a 10-digit backup code. */
+  @IsTwoFactorCode()
   code!: string;
 }
 
@@ -192,6 +192,8 @@ class MemberResponse {
   demo!: { daysLeft: number; totalDays: number } | null;
   /** Records on one page of a list (V5-35). */
   rowsPerPage!: number;
+  /** Only right after this login set two-step login up: the 10 backup codes, shown once. */
+  backupCodes?: string[];
 }
 
 interface HttpRequest {
@@ -460,7 +462,10 @@ export class AuthController {
     return screen ?? { step: null };
   }
 
-  /** Authenticator step of a login: the 6-digit code. Right = logged in (session cookie). */
+  /**
+   * Authenticator step of a login: the 6-digit code (or a backup code). Right = logged in (session cookie). When this
+   * login set the authenticator up, the answer also holds the backup codes (shown once).
+   */
   @Post('2fa/complete')
   @HttpCode(HttpStatus.OK)
   @RateLimit('login')
@@ -515,7 +520,7 @@ export class AuthController {
     res.append('Set-Cookie', buildCookie(this.config, names.twoFactor, '', 0));
     res.append('Set-Cookie', buildCookie(this.config, names.device, result.deviceToken, DEVICE_COOKIE_SECONDS));
     res.append('Set-Cookie', buildCookie(this.config, names.session, result.sessionToken, result.cookieMaxAge));
-    return toResponse(result.member);
+    return { ...toResponse(result.member), ...(result.backupCodes ? { backupCodes: result.backupCodes } : {}) };
   }
 
   private twoFactorCookie(req: HttpRequest): string | undefined {

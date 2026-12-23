@@ -55,6 +55,11 @@ describe('Super Admin members and approvals (e2e)', () => {
       ['post', `members/${target.id}/approve`, { as: 'active' }],
       ...['reject', 'suspend', 'block', 'restore'].map((a): [string, string, object] => ['post', `members/${target.id}/${a}`, { reason: 'test reason' }]),
       ['post', '2fa/confirm', { code: '123456' }],
+      ['post', 'members/together', { ids: [target.id], action: 'block', reason: 'test reason' }],
+      ['post', `members/${target.id}/logout`, {}],
+      ['post', `members/${target.id}/2fa-reset`, { reason: 'test reason' }],
+      ...['give-back', 'free'].map((a): [string, string, object] => ['post', `members/${target.id}/old-emails/${randomUUID()}/${a}`, { reason: 'test reason' }]),
+      ['post', `members/${target.id}/merge`, { otherId: randomUUID(), reason: 'test reason' }],
     ];
     for (const [method, path, body] of routes) {
       await (method === 'get' ? http().get(`/api/v1/admin/${path}`) : http().post(`/api/v1/admin/${path}`).send(body)).expect(401);

@@ -1,0 +1,194 @@
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { writeAudit } from '../audit/audit.js';
+import type { AuthMember } from '../auth/auth.service.js';
+import { oldEmailsOf, retiredEmailHash } from '../auth/retired-email.js';
+import { TwoFactorService } from '../auth/two-factor.service.js';
+import { encryptText, keyedHash } from '../common/crypto.js';
+import { normalizeEmail } from '../common/email.js';
+import { APP_CONFIG, type AppConfig } from '../config.js';
+import { DatabaseService, type Db } from '../database/database.service.js';
+import type { AccountStatus } from '../generated/prisma/client.js';
+import { LiveEvents } from '../live/live-events.js';
+import { actorOf, MEMBER_ROLES, memberEntry, refuse } from './members.service.js';
+
+/** One action for the accounts ticked in the Members list. */
+export const TOGETHER_ACTIONS = ['reject', 'suspend', 'block'] as const;
+export type TogetherAction = (typeof TOGETHER_ACTIONS)[number];
+export interface DoneTogether {
+  done: number;
+  /** Left out: already in that state, decided meanwhile, or closed. */
+  skipped: number;
+}
+
+/** Super Admin's tools on a member's account (P1 Members, V5-23; Phase 2.2). Runs as the Super Admin, like MembersService. */
+@Injectable()
+export class MemberToolsService {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly database: DatabaseService,
+    private readonly twoFactor: TwoFactorService,
+    private readonly live: LiveEvents,
+  ) {}
+
+  /** Force logout / session reset: one device, or all of them. Nothing logged in there any more = nothing to do. */
+  async logout(admin: AuthMember, id: string, deviceId?: string): Promise<void> {
+    await this.database.run(actorOf(admin), async (db) => {
+      await this.member(db, id);
+      const ended = await db.session.updateMany({
+        where: { userId: id, revokedAt: null, deviceId },
+        data: { revokedAt: new Date(), revokeReason: 'logout_by_admin' },
+      });
+      if (ended.count > 0) await writeAudit(db, memberEntry(admin, 'member.logout', id, { devices: deviceId ? 'one' : 'all' }));
+    });
+    this.live.tell(id, 'session');
+  }
+
+  /**
+   * Lost phone and lost backup codes (owner, 21 Dec 2026): two-step login goes off, so the member can log in and set a new
+   * authenticator. Where the role must have it, the next login asks for the setup.
+   */
+  async resetTwoFactor(admin: AuthMember, id: string, reason: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    await this.database.run(actorOf(admin), async (db) => {
+      await this.member(db, id);
+      if (!(await this.twoFactor.clear(db, id))) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+      await writeAudit(db, memberEntry(admin, 'member.two_factor_reset', id, { reason }));
+    });
+    this.live.tell(id, 'account');
+  }
+
+  /**
+   * Gives a reserved old email back to the account (the member locked it: "someone changed my email", V5-23, owner 19 Dec).
+   * The email in use now is reserved in its place, and every login ends. The account stays suspended until it is opened.
+   */
+  async giveEmailBack(admin: AuthMember, id: string, changeId: string, reason: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    await this.database.run(actorOf(admin), async (db) => {
+      const user = await this.member(db, id);
+      if (user.status === 'CLOSED') throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+      const { email, emailHash } = await this.oldEmail(db, id, changeId);
+      const freed = await db.retiredEmail.deleteMany({ where: { emailHash, userId: id } });
+      // The reservation is what keeps the email unique, so whoever removes it first is the only one who goes on.
+      if (freed.count === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+      await db.user.update({
+        where: { id },
+        // The Google link belongs to the email that goes: the next Google login with the old email links it again.
+        data: { email, emailNormalized: normalizeEmail(email), googleSubjectHash: null },
+      });
+      await db.retiredEmail.createMany({
+        data: [{ emailHash: retiredEmailHash(this.config.hashSecret, normalizeEmail(user.email)), userId: id }],
+        skipDuplicates: true,
+      });
+      await db.session.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date(), revokeReason: 'email_given_back' } });
+      const oldEmailEncrypted = encryptText(this.config.hashSecret, 'audit-email', user.email);
+      await writeAudit(db, memberEntry(admin, 'member.email_back', id, { reason, oldEmailEncrypted }));
+    });
+    this.live.tell(id, 'session');
+  }
+
+  /**
+   * Frees a reserved old email (owner rule 19 Dec: only Super Admin does): a new account may use it. If this account had a
+   * demo, the email stays in the demo memory, so freeing it never opens a second free demo (V5-21).
+   */
+  async freeEmail(admin: AuthMember, id: string, changeId: string, reason: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    await this.database.run(actorOf(admin), async (db) => {
+      const user = await this.member(db, id);
+      const { email, emailHash } = await this.oldEmail(db, id, changeId);
+      const freed = await db.retiredEmail.deleteMany({ where: { emailHash, userId: id } });
+      if (freed.count === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+      if ((await db.demoGrant.count({ where: { userId: id } })) > 0) {
+        const demoEmail = keyedHash(this.config.hashSecret, 'demo-email', normalizeEmail(email));
+        await db.demoGrant.create({ data: { userId: id, phoneHash: user.phoneHash ?? '', emailHash: demoEmail, deviceHash: null } });
+      }
+      await writeAudit(db, memberEntry(admin, 'member.email_free', id, { reason }));
+    });
+    this.live.tell(admin.userId, 'approvals');
+  }
+
+  /**
+   * One person made two accounts (P1 Members): `id` stays, `otherId` is closed for ever and logged out. The closed one keeps
+   * its email and phone until the final delete, so neither can start a third account. Each Part that gives members data
+   * (listings, leads, plans) moves that data here; `member-tools.e2e.spec.ts` fails when a new table is forgotten.
+   */
+  async merge(admin: AuthMember, id: string, otherId: string, reason: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    if (id === otherId) throw refuse('MERGE_NOT_POSSIBLE', HttpStatus.BAD_REQUEST);
+    await this.database.run(actorOf(admin), async (db) => {
+      // Both rows are held until the end: merging A into B and B into A at the same moment can never close both.
+      await db.$queryRaw`SELECT 1 FROM users WHERE id IN (${id}::uuid, ${otherId}::uuid) ORDER BY id FOR UPDATE`;
+      const kept = await this.member(db, id);
+      const other = await this.member(db, otherId);
+      if (kept.status === 'CLOSED' || other.status === 'CLOSED') throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+      if (kept.role !== other.role) throw refuse('MERGE_NOT_POSSIBLE', HttpStatus.BAD_REQUEST);
+      // The open account must not disappear into one that is waiting, over or blocked.
+      if (other.status === 'ACTIVE' && kept.status !== 'ACTIVE') throw refuse('MERGE_OTHER_ACTIVE', HttpStatus.CONFLICT);
+      const now = new Date();
+      await db.user.update({ where: { id: otherId }, data: { status: 'CLOSED', mergedIntoId: id } });
+      await db.session.updateMany({ where: { userId: otherId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'merged' } });
+      await writeAudit(db, [
+        memberEntry(admin, 'member.merge', id, { reason, closedId: otherId }),
+        memberEntry(admin, 'member.merged', otherId, { reason, keptId: id, from: other.status }),
+      ]);
+    });
+    this.live.tell(otherId, 'session');
+    this.live.tell(admin.userId, 'approvals');
+  }
+
+  /**
+   * Bulk actions of the Members list: not approve (only waiting accounts), suspend or block. An account that is already
+   * there, or closed, is left out and counted. A fixed number of database questions, however many accounts are ticked.
+   */
+  async together(admin: AuthMember, ids: string[], action: TogetherAction, reason: string): Promise<DoneTogether> {
+    if (action !== 'reject') await this.twoFactor.requireFresh(admin);
+    const changed = await this.database.run(actorOf(admin), (db) =>
+      action === 'reject' ? this.rejectTogether(db, admin, ids, reason) : this.holdTogether(db, admin, ids, action, reason),
+    );
+    for (const id of changed) this.live.tell(id, 'session');
+    if (changed.length > 0) this.live.tell(admin.userId, 'approvals');
+    return { done: changed.length, skipped: ids.length - changed.length };
+  }
+
+  private async rejectTogether(db: Db, admin: AuthMember, ids: string[], reason: string): Promise<string[]> {
+    const users = await db.user.updateManyAndReturn({
+      where: { id: { in: ids }, role: { in: [...MEMBER_ROLES] }, status: 'PENDING', rejectedAt: null },
+      data: { rejectedAt: new Date() },
+      select: { id: true },
+    });
+    await writeAudit(db, users.map((u) => memberEntry(admin, 'member.reject', u.id, { from: 'PENDING', to: 'PENDING', reason })));
+    return users.map((u) => u.id);
+  }
+
+  private async holdTogether(db: Db, admin: AuthMember, ids: string[], action: 'suspend' | 'block', reason: string): Promise<string[]> {
+    const to = action === 'suspend' ? 'SUSPENDED' : 'BLOCKED';
+    const other = action === 'suspend' ? 'BLOCKED' : 'SUSPENDED';
+    const changed: string[] = [];
+    const from: AccountStatus[] = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', other];
+    for (const status of from) {
+      const users = await db.user.updateManyAndReturn({
+        where: { id: { in: ids }, role: { in: [...MEMBER_ROLES] }, status },
+        // Suspended <-> blocked keeps the state from before the first hold.
+        data: { status: to, ...(status === other ? {} : { statusBeforeHold: status }) },
+        select: { id: true },
+      });
+      await writeAudit(db, users.map((u) => memberEntry(admin, action === 'suspend' ? 'member.suspend' : 'member.block', u.id, { from: status, to, reason })));
+      changed.push(...users.map((u) => u.id));
+    }
+    return changed;
+  }
+
+  private async member(db: Db, id: string) {
+    const user = await db.user.findFirst({
+      where: { id, role: { in: [...MEMBER_ROLES] } },
+      select: { role: true, status: true, email: true, phoneHash: true },
+    });
+    if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
+    return user;
+  }
+
+  private async oldEmail(db: Db, userId: string, changeId: string) {
+    const old = (await oldEmailsOf(db, this.config.hashSecret, userId)).find((e) => e.changeId === changeId);
+    if (!old) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
+    return old;
+  }
+}

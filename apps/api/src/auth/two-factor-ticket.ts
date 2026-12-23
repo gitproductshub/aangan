@@ -64,18 +64,21 @@ export function openTwoFactorTicket(secret: string, sealed: string | undefined, 
   }
 }
 
-/** A new authenticator secret waiting for its first code (Settings > two-step login), tied to the member. */
-export function sealPendingSecret(secret: string, userId: string, totpSecret: string, now = Date.now()): string {
-  return encryptText(secret, PENDING_PURPOSE, JSON.stringify({ u: userId, c: totpSecret, x: now + TWO_FACTOR_PENDING_SECONDS * 1000 }));
+/**
+ * A new authenticator secret waiting for its first code (Manage account > two-step login), tied to the member and to the
+ * authenticator it replaces (`replaces` = when that one was made; null = 2FA is off now).
+ */
+export function sealPendingSecret(secret: string, userId: string, totpSecret: string, replaces: Date | null, now = Date.now()): string {
+  return encryptText(secret, PENDING_PURPOSE, JSON.stringify({ u: userId, c: totpSecret, r: replaces?.getTime(), x: now + TWO_FACTOR_PENDING_SECONDS * 1000 }));
 }
 
-export function openPendingSecret(secret: string, sealed: string, userId: string, now = Date.now()): string | null {
+export function openPendingSecret(secret: string, sealed: string, userId: string, now = Date.now()): { secret: string; replaces: Date | null } | null {
   const text = decryptText(secret, PENDING_PURPOSE, sealed);
   if (!text) return null;
   try {
-    const p = JSON.parse(text) as { u?: unknown; c?: unknown; x?: unknown };
+    const p = JSON.parse(text) as { u?: unknown; c?: unknown; r?: unknown; x?: unknown };
     if (p.u !== userId || typeof p.c !== 'string' || typeof p.x !== 'number' || p.x <= now) return null;
-    return p.c;
+    return { secret: p.c, replaces: typeof p.r === 'number' ? new Date(p.r) : null };
   } catch {
     return null;
   }

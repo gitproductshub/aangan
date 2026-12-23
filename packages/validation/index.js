@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, phone: 10, fullName: 80, city: 60, search: 80, reason: 200 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -83,6 +83,16 @@ export function cleanOtpInput(value) {
 /** A one-time code: exactly 6 digits. */
 export function isOtp(value) {
   return /^\d{6}$/.test(String(value ?? ''));
+}
+
+/** What a backup-code box keeps while typing or pasting ("12345 67890"): digits only, at most 10. */
+export function cleanBackupInput(value) {
+  return String(value ?? '').replace(/\D/g, '').slice(0, LIMITS.backupCode);
+}
+
+/** A backup code of two-step login: exactly 10 digits (an authenticator code has 6). */
+export function isBackupCode(value) {
+  return /^\d{10}$/.test(String(value ?? ''));
 }
 
 /** Spaces around removed, runs of spaces made one (names and places as typed). */
