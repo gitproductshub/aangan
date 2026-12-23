@@ -17,6 +17,7 @@ describe('translation of the Terms / Privacy (owner, 23 Dec 2026)', () => {
     );
     expect(toText('<span translate="no">Aangan</span> और &quot;आप&quot; &amp; हम &lt;1&gt; it&#39;s', 'hi')).toBe('आंगन और "आप" & हम <1> it\'s');
     expect(toText('<span translate="no">Aangan</span> ના', 'gu')).toBe('આંગણ ના');
+    expect(toText('<scr<b>ipt>ab</scr<b>ipt> <b', 'hi')).not.toContain('<');
   });
 
   it('the key goes in a header, never in the address; long texts go in several requests, order kept', async () => {

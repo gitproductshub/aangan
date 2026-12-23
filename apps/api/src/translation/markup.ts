@@ -22,8 +22,10 @@ export function toHtml(text: string): string {
 
 /** The translator's HTML -> plain text in our own spelling of the name. */
 export function toText(html: string, target: TargetLanguage): string {
-  const plain = html
-    .replace(/<[^>]*>/g, '')
+  // Cut at every "<", so no tag can be left over, however broken the answer is.
+  const [start = '', ...rest] = html.split('<');
+  const plain = [start, ...rest.map((part) => part.slice(part.indexOf('>') + 1))]
+    .join('')
     .replace(/&(?:#(\d{1,6})|#x([\da-f]{1,5})|([a-z]+));/gi, (all, dec?: string, hex?: string, name?: string) =>
       dec ? String.fromCodePoint(Number(dec)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : (SIGNS[(name ?? '').toLowerCase()] ?? all),
     );
