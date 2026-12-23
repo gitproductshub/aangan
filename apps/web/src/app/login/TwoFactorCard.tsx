@@ -1,14 +1,16 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { OneLine } from '../../components/OneLine';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { useToast } from '../../components/Toast';
 import { TwoFactorCode, TwoFactorKey } from '../../components/TwoFactor';
 import { api } from '../../lib/api';
+import { dropLayers } from '../../lib/back-guard';
 import { loginErrorText } from '../../lib/login-errors';
+import { useBackGuard } from '../../lib/useBackGuard';
 import styles from './Login.module.css';
 
 interface Screen {
@@ -25,10 +27,12 @@ const TIME_LIMIT_MS = 10 * 60_000;
  * whose 2FA is on) type the 6-digit code; the first time they scan a QR code to make one. The half-done login lives in
  * an httpOnly cookie, so this card only asks the server what to show. `onBack` returns to the normal login card.
  */
-export function TwoFactorCard({ first, onBack }: { first: 'verify' | 'setup'; onBack: () => void }) {
+export function TwoFactorCard({ first, onBack: backToLogin }: { first: 'verify' | 'setup'; onBack: () => void }) {
   const { messages } = usePreferences();
   const t = messages.twoFactor;
   const router = useRouter();
+  // Out of this card, either way: Back is not held any more.
+  const onBack = useCallback(() => void dropLayers('twoFactor').then(backToLogin), [backToLogin]);
   const toast = useToast();
   const [screen, setScreen] = useState<Screen>({ step: first });
   const [code, setCode] = useState('');
@@ -37,6 +41,7 @@ export function TwoFactorCard({ first, onBack }: { first: 'verify' | 'setup'; on
   const sending = useRef(false);
   // Owner rule 17 Dec: Back (browser, Android gesture) or Cancel first asks "Stop logging in?"; No keeps this card.
   const [asking, setAsking] = useState(false);
+  const ask = useCallback(() => setAsking(true), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -57,7 +62,7 @@ export function TwoFactorCard({ first, onBack }: { first: 'verify' | 'setup'; on
     setBusy(true);
     setError(null);
     const res = await api('/auth/2fa/complete', { method: 'POST', body: { code: value } });
-    if (res.ok) return router.replace('/app');
+    if (res.ok) return void dropLayers('twoFactor').then(() => router.replace('/app'));
     sending.current = false;
     setBusy(false);
     setCode('');
@@ -65,17 +70,7 @@ export function TwoFactorCard({ first, onBack }: { first: 'verify' | 'setup'; on
     setError(loginErrorText(messages, res));
   };
 
-  // One extra history entry while this card shows: Back lands on it and asks instead of leaving the half-done login.
-  // Layout effect: it is there before the card can be seen, so not even a very quick Back slips through.
-  useLayoutEffect(() => {
-    window.history.pushState({ aanganTwoFactor: true }, '');
-    const onPop = () => {
-      window.history.pushState({ aanganTwoFactor: true }, '');
-      setAsking(true);
-    };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
+  useBackGuard('twoFactor', asking, ask);
 
   // Ten minutes after this card opened: the half-done login is over, back to the login screen (owner, 17 Dec).
   useEffect(() => {

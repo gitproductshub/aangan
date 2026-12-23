@@ -387,7 +387,12 @@ test('Back button: screen by screen, then "Log out?"; No stays, Yes logs out; /l
   await expect(ask).toBeVisible();
   await page.getByRole('button', { name: 'No, stay' }).click();
   await expect(page).toHaveURL(/\/app$/);
-  await page.goBack();
+  // Quick Backs (owner's bug, 23/12/2026) do not get past the question.
+  await page.evaluate(() => {
+    for (let i = 0; i < 6; i++) window.history.back();
+  });
+  await expect(ask).toBeVisible();
+  await expect(page).toHaveURL(/\/app$/);
   await page.getByRole('button', { name: 'Yes, log out' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();

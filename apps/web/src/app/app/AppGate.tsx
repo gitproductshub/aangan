@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { SkeletonList } from '../../components/Skeleton';
@@ -11,6 +10,7 @@ import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
 import { BlockedScreen, ConsentScreen, ExpiredScreen, PendingScreen } from './StateScreen';
 import styles from './StateScreen.module.css';
+import { useToLogin } from './useToLogin';
 
 interface Consent {
   current: boolean;
@@ -25,7 +25,7 @@ interface Consent {
  */
 export function AppGate({ children }: { children: ReactNode }) {
   const { messages } = usePreferences();
-  const router = useRouter();
+  const toLogin = useToLogin();
   const [member, setMember] = useState<Member | null>(null);
   const [checked, setChecked] = useState(false);
   // Terms / Privacy agreed to at the live version (V3-2); a changed policy asks again before the panel.
@@ -44,7 +44,7 @@ export function AppGate({ children }: { children: ReactNode }) {
           void api<Consent>('/account/consent').then((c) => {
             if (active && c.ok && typeof c.data.current === 'boolean') setConsent(c.data);
           });
-        } else router.replace('/login');
+        } else void toLogin();
         setChecked(true);
       });
     check();
@@ -67,7 +67,7 @@ export function AppGate({ children }: { children: ReactNode }) {
       window.removeEventListener('focus', recheck);
       document.removeEventListener('visibilitychange', recheck);
     };
-  }, [router]);
+  }, [toLogin]);
 
   // Live sync (CLAUDE.md section 20): open while logged in; a "session" / "account" event = ask the server again;
   // "approvals" (Super Admin) = the open list refreshes itself.

@@ -181,7 +181,8 @@ Upar gol profile button me do alag page hain, har role ke liye:
 
 - Back dabane par ek ek screen peeche jaate ho, jaise Manage account se Settings, phir dashboard.
 - Aakhri screen par ek aur Back dabao to chhota sawaal aata hai: "Log out?". "No, stay" = wahin raho. "Yes, log out" = log out.
-- Bina "Yes" dabaye log out kabhi nahi hota, aur login card apne aap nahi aata.
+- Bina "Yes" dabaye log out kabhi nahi hota, aur login card ya Google ka page apne aap nahi aata.
+- Sawaal khula ho aur aap Back dabao, ek baar ya jaldi jaldi kai baar, to sawaal wahin rehta hai. Sirf Yes ya No se hatega.
 - Kaise check karein: login karo > Settings kholo > Back (dashboard) > Back: sawaal aana chahiye. "No, stay" dabao: dashboard
   wahi rahe. Phir Back > "Yes, log out": login screen.
 

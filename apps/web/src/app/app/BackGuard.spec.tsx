@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MESSAGES } from '../../i18n/messages';
-import { isFirstScreen } from '../../lib/panel-back';
+import { stepsUp } from '../../lib/back-guard';
 import { renderWithPrefs, replace } from '../../test-utils';
 import { BackGuard } from './BackGuard';
 
-const back = () => act(() => void window.dispatchEvent(new PopStateEvent('popstate', { state: { aanganFirst: true } })));
+const back = () => act(() => void window.dispatchEvent(new PopStateEvent('popstate', { state: { aanganFirst: 1 } })));
 
 describe('Back on the last panel screen (owner rule 23/12/2026)', () => {
   let calls: string[];
@@ -48,6 +48,6 @@ describe('Back on the last panel screen (owner rule 23/12/2026)', () => {
     const before = window.history.length;
     renderWithPrefs(<BackGuard />);
     expect(window.history.length).toBe(before);
-    expect(isFirstScreen(window.history.state)).toBe(false);
+    expect(stepsUp('panel', window.history.state)).toBe(0);
   });
 });

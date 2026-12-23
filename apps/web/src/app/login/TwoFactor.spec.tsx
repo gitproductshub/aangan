@@ -70,7 +70,7 @@ describe('Authenticator step of login (Phase 1.10)', () => {
     } finally {
       vi.useRealTimers();
     }
-    expect(onBack).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1));
     expect(calls.some((c) => c.url.endsWith('/auth/2fa/cancel'))).toBe(true);
   });
 
@@ -85,7 +85,7 @@ describe('Authenticator step of login (Phase 1.10)', () => {
     expect(back).not.toHaveBeenCalled();
     expect(calls.some((c) => c.url.endsWith('/auth/2fa/cancel'))).toBe(false);
     // browser / Android Back
-    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.dispatchEvent(new PopStateEvent('popstate', { state: { aanganTwoFactor: 1 } }));
     fireEvent.click(await screen.findByRole('button', { name: 'Yes, stop' }));
     await waitFor(() => expect(back).toHaveBeenCalled());
     expect(calls.some((c) => c.url.endsWith('/auth/2fa/cancel'))).toBe(true);
