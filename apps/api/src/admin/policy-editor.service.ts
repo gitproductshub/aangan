@@ -59,9 +59,9 @@ export class PolicyEditorService {
   ) {}
 
   async view(admin: AuthMember): Promise<PolicyEditorView> {
-    const { version: _version, ...live } = await this.policy.live(true);
+    const { number, publishedOn, texts } = await this.policy.live(true);
     const draft = await this.database.run(actorOf(admin), (db) => db.policyDraft.findUnique({ where: { id: 1 } }));
-    return { live, draft: draft && { rev: draft.rev, savedAt: draft.savedAt.toISOString(), texts: asTexts(draft.texts) } };
+    return { live: { number, publishedOn, texts }, draft: draft && { rev: draft.rev, savedAt: draft.savedAt.toISOString(), texts: asTexts(draft.texts) } };
   }
 
   /** One change of one section. `rev` = the draft the screen shows (0 = none yet, it starts from the live text). */

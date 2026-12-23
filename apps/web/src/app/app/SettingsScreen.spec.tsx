@@ -9,12 +9,12 @@ import { ConsentScreen } from './StateScreen';
 const profile = { fullName: 'Ramesh Patel', email: 'ramesh@example.com', city: 'Junagadh', phoneMasked: '+91 98••••3210', dataRequestOpen: false };
 const devices = [{ id: 'd1', kind: 'PHONE', label: 'Chrome on Android', lastSeenAt: new Date().toISOString(), current: true }];
 
-/** Manage account as the panel shows it, for a role. */
-function renderAccount(role: Member['role'] = 'BROKER') {
+/** Manage account (or Settings) as the panel shows it, for a role. */
+function renderAccount(role: Member['role'] = 'BROKER', screenOf = <AccountScreen />) {
   const member: Member = { id: 'm1', fullName: 'Ramesh Patel', email: 'ramesh@example.com', role, status: 'ACTIVE', sessionKind: 'remembered', demo: null };
   return renderWithPrefs(
     <MemberProvider value={member}>
-      <AccountScreen />
+      {screenOf}
     </MemberProvider>,
   );
 }
@@ -67,7 +67,9 @@ describe('Settings and Manage account (Phase 1.9; apart since 23/12/2026)', () =
 
   it('theme has Light / Dark / Auto and text size 3 steps; Auto is saved', async () => {
     serve();
-    renderWithPrefs(<SettingsScreen />);
+    renderAccount('BROKER', <SettingsScreen />);
+    // Only Super Admin changes the texts (23/12/2026).
+    expect(screen.queryByRole('link', { name: 'Edit Terms & Privacy' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Terms & Conditions' }).getAttribute('href')).toBe('/terms');
     expect(screen.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href')).toBe('/privacy');
     // The account itself is not here (owner, 23/12/2026).
@@ -77,6 +79,12 @@ describe('Settings and Manage account (Phase 1.9; apart since 23/12/2026)', () =
     expect(document.documentElement.dataset.theme).toBe('auto');
     fireEvent.click(screen.getByRole('button', { name: 'Large' }));
     expect(document.documentElement.dataset.text).toBe('large');
+  });
+
+  it('Super Admin has "Edit Terms & Privacy" in Settings', () => {
+    serve();
+    renderAccount('SUPER_ADMIN', <SettingsScreen />);
+    expect(screen.getByRole('link', { name: 'Edit Terms & Privacy' }).getAttribute('href')).toBe('/app/settings/policy');
   });
 
   it('log out from all devices calls the server and goes to login', async () => {
@@ -207,5 +215,19 @@ describe('Settings and Manage account (Phase 1.9; apart since 23/12/2026)', () =
     fireEvent.click(go);
     await waitFor(() => expect(done).toHaveBeenCalled());
     expect(calls.find((c) => c.url.endsWith('/account/consent'))?.body).toEqual({ acceptTerms: true, acceptPrivacy: true, policyVersion: '2026-12-12' });
+  });
+
+  it('published again while the question was open: the ticks go, it says so, and the panel asks for the new version', async () => {
+    serve({ '/account/consent': () => new Response(JSON.stringify({ code: 'POLICY_CHANGED' }), { status: 409 }) });
+    const done = vi.fn();
+    const ask = vi.fn();
+    window.addEventListener('aangan:profile', ask);
+    renderWithPrefs(<ConsentScreen policyVersion="v3" onDone={done} />);
+    for (const box of screen.getAllByRole('checkbox')) fireEvent.click(box);
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(ask).toHaveBeenCalled());
+    window.removeEventListener('aangan:profile', ask);
+    for (const box of screen.getAllByRole('checkbox')) expect(box.getAttribute('aria-checked')).toBe('false');
+    expect(done).not.toHaveBeenCalled();
   });
 });

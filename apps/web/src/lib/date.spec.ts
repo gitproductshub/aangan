@@ -5,6 +5,7 @@ import { en } from '../i18n/en';
 import { gu } from '../i18n/gu';
 import { hi } from '../i18n/hi';
 import { dateText, timeText } from './date';
+import { policyVersionText } from './policy';
 
 const src = path.join(__dirname, '..');
 const files = (dir: string): string[] =>
@@ -21,7 +22,7 @@ describe('dates (owner rule 22/12/2026: 17/12/2026 everywhere)', () => {
   });
 
   it('texts with a date use the same form in every language', () => {
-    for (const m of [en, hi, gu]) expect(m.login.pVer).toContain('12/12/2026');
+    for (const m of [en, hi, gu]) expect(policyVersionText(m, { number: 2, publishedOn: '2026-12-12' })).toMatch(/ 2 · 12\/12\/2026$/);
   });
 
   it('no screen formats a date by itself: only lib/date.ts', () => {

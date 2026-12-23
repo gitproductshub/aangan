@@ -11,7 +11,6 @@ import {
   isIndianMobile,
   LIMITS,
   normalizeEmail,
-  POLICY_VERSION,
   REGISTER_ROLES,
   type RegisterRole,
 } from '@aangan/validation';
@@ -23,12 +22,12 @@ import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { OneLine } from '../../components/OneLine';
 import { PhoneField } from '../../components/PhoneField';
 import { PolicyDialog } from '../../components/PolicyDialog';
+import { usePolicy } from '../../lib/policy';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { TextField } from '../../components/TextField';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { fill } from '../../i18n/config';
 import type { Messages } from '../../i18n/messages';
-import type { PolicyTexts } from '../../i18n/policy';
 import { api, type ApiResult } from '../../lib/api';
 import { otpErrorText } from '../../lib/otp-errors';
 import { useIdleClear } from '../../lib/useIdleClear';
@@ -82,7 +81,7 @@ function forgetTicket() {
  * the security check), city; then the account is made and the member goes to the dashboard. Coming from a login
  * that proved the email (code or Google) but found no account, the email arrives already verified (15 minutes).
  */
-export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
+export function RegisterScreen() {
   const { messages, locale } = usePreferences();
   const t = messages.register;
   const router = useRouter();
@@ -95,6 +94,11 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
   const [consentErr, setConsentErr] = useState(false);
   const [policyOpen, setPolicyOpen] = useState<'terms' | 'privacy' | null>(null);
   const closePolicy = useCallback(() => setPolicyOpen(null), []);
+  const policy = usePolicy(true);
+  // The version this person agrees to: the first one shown here. A newer one (also after a language change) must be
+  // ticked again: the server refuses the old one (POLICY_CHANGED).
+  const agreesTo = useRef<string | null>(null);
+  if (policy.policy) agreesTo.current ??= policy.policy.version;
   const step1Ok = role !== null && agreeT && agreeP;
 
   // Step 2
@@ -319,13 +323,15 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
     creatingNow.current = true;
     setCreating(true);
     setError(null);
+    // Not loaded yet (slow network): once more, so the server always hears which version was agreed to.
+    agreesTo.current ??= (await policy.load())?.version ?? null;
     const res = await api<{ twoFactor?: 'verify' | 'setup' }>('/auth/register', {
       method: 'POST',
       body: {
         role,
         acceptTerms: agreeT,
         acceptPrivacy: agreeP,
-        policyVersion: POLICY_VERSION,
+        policyVersion: agreesTo.current ?? '',
         fullName: name,
         phone,
         email: email.trim(),
@@ -343,6 +349,9 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
       setEmailFromLogin(null);
     }
     if (res.error.code === 'POLICY_CHANGED') {
+      void policy.load().then((now) => {
+        agreesTo.current = now?.version ?? null;
+      });
       setAgreeT(false);
       setAgreeP(false);
       setStep(1);
@@ -794,8 +803,8 @@ export function RegisterScreen({ policy }: { policy: PolicyTexts }) {
 
       {policyOpen ? (
         <PolicyDialog
-          title={policyOpen === 'terms' ? messages.login.termsTitle : messages.login.privTitle}
-          sections={policyOpen === 'terms' ? policy.terms : policy.privacy}
+          kind={policyOpen}
+          source={policy}
           onClose={closePolicy}
           onAgree={() => {
             if (policyOpen === 'terms') setAgreeT(true);

@@ -215,3 +215,7 @@
   font-weight: var(--weight-bold);
   color: var(--primary);
 }
+/* Twice, so it wins over the normal width of a question. */
+.wide.wide {
+  max-width: 1240px;
+}

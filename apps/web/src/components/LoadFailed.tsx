@@ -1,8 +1,8 @@
 'use client';
 
-import { Button } from '../../../components/Button';
-import { EmptyState } from '../../../components/EmptyState';
-import { usePreferences } from '../../../components/PreferencesProvider';
+import { Button } from './Button';
+import { EmptyState } from './EmptyState';
+import { usePreferences } from './PreferencesProvider';
 
 export function LoadFailed({ onRetry }: { onRetry: () => void }) {
   const t = usePreferences().messages.admin;

@@ -47,7 +47,8 @@
 .section + .section {
   margin-top: var(--space-18);
 }
-.section h2 {
+.heading {
+  overflow-wrap: anywhere;
   margin: 0 0 var(--space-6);
   font-size: var(--text-15);
   font-weight: var(--weight-heavy);
@@ -61,6 +62,20 @@
   font-size: var(--text-14);
   line-height: 1.55;
   color: var(--muted);
+}
+.section li {
+  overflow-wrap: anywhere;
+}
+/* Super Admin's preview: this section is new or changed. */
+.mark {
+  display: inline-block;
+  margin-left: var(--space-8);
+  padding: 2px var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--warnBg);
+  color: var(--warnInk);
+  font-size: var(--text-11);
+  vertical-align: middle;
 }
 .back {
   margin-top: var(--space-16);

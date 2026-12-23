@@ -14,7 +14,7 @@ import { api } from '../../../lib/api';
 import styles from './Approvals.module.css';
 import { CHECK } from './DialogFrame';
 import { FILTER, MemberSearch, RoleTabs, SearchHelp } from './ListTools';
-import { LoadFailed } from './LoadFailed';
+import { LoadFailed } from '../../../components/LoadFailed';
 import { type ApprovalsSummary, flagTexts, type MemberRole, type WaitingRow } from './member-types';
 import { ALERT, MemberLines } from './MemberRows';
 import list from './Members.module.css';

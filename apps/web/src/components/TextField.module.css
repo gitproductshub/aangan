@@ -53,3 +53,13 @@
   font-weight: var(--weight-bold);
   color: var(--errorInk);
 }
+/* A long text (TextArea). */
+.area {
+  height: auto;
+  min-height: 140px;
+  max-height: 60vh;
+  padding: var(--space-12) var(--space-14);
+  line-height: 1.55;
+  resize: vertical;
+  field-sizing: content;
+}

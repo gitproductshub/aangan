@@ -43,7 +43,7 @@ describe('Terms / Privacy editor (e2e)', () => {
     const html = readFileSync(path.join(__dirname, '../../../design-reference/Panel-UI-LOCKED.dc.html'), 'utf8');
     const line = html.split('\n').find((l) => l.startsWith('const PD = ')) ?? '';
     type Locked = Record<string, Record<'terms' | 'privacy', [string, string[]][]>>;
-    const locked = JSON.parse(`${line.replace('const PD = ', '').split('};')[0]}}`.replaceAll('[CITY]', 'Junagadh')) as Locked;
+    const locked = JSON.parse((line.replace('const PD = ', '').split('[S.lang]')[0] ?? '').replaceAll('[CITY]', 'Junagadh')) as Locked;
     const row = (await db.query(`SELECT version, texts FROM policy_versions WHERE number = 2`)).rows[0] as { version: string; texts: PolicyTexts };
     expect(row.version).toBe('2026-12-12');
     for (const doc of ['terms', 'privacy'] as const) {

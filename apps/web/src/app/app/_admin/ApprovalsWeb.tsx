@@ -13,7 +13,7 @@ import { useMedia } from '../../../lib/useMedia';
 import styles from './Approvals.module.css';
 import { CHECK } from './DialogFrame';
 import { MemberSearch, SearchHelp } from './ListTools';
-import { LoadFailed } from './LoadFailed';
+import { LoadFailed } from '../../../components/LoadFailed';
 import { flagTexts, waitedText, type WaitingRow, whenText } from './member-types';
 import { ALERT, MemberCell, PIN } from './MemberRows';
 import list from './Members.module.css';

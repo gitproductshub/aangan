@@ -88,6 +88,10 @@
   padding: var(--space-14) 0;
   border-bottom: 1px solid var(--line);
 }
+.section h3,
+.section li {
+  overflow-wrap: anywhere;
+}
 .section h3 {
   margin: 0;
   font-size: var(--text-16);
@@ -123,6 +127,9 @@
   color: var(--ink);
   font-size: var(--text-15);
   font-weight: var(--weight-heavy);
+}
+.agree:disabled {
+  opacity: 0.5;
 }
 .agree {
   height: var(--h-48);

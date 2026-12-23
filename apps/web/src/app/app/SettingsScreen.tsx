@@ -7,6 +7,7 @@ import { OptionGroup } from "../../components/OptionGroup";
 import { usePreferences } from "../../components/PreferencesProvider";
 import { LOCALE_NAMES, LOCALES } from "../../i18n/config";
 import { installApp, useCanInstall } from "../../lib/install";
+import { useMember } from "./member-context";
 import styles from "./Settings.module.css";
 import { useLogout } from "./useLogout";
 
@@ -19,6 +20,8 @@ const CHEVRON = "M9 6l6 6l-6 6";
  */
 export function SettingsScreen() {
   const canInstall = useCanInstall();
+  // Super Admin changes the two texts himself (owner, 23/12/2026).
+  const isAdmin = useMember().role === "SUPER_ADMIN";
   const {
     messages,
     theme,
@@ -103,6 +106,15 @@ export function SettingsScreen() {
                 <Icon path={CHEVRON} size={16} />
               </Link>
             ))}
+            {isAdmin ? (
+              <Link
+                href="/app/settings/policy"
+                className={`${styles.row} ${styles.link}`}
+              >
+                {messages.policyEdit.edit}
+                <Icon path={CHEVRON} size={16} />
+              </Link>
+            ) : null}
           </div>
         </section>
 

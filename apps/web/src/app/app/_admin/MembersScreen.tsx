@@ -15,7 +15,7 @@ import { useMember } from '../member-context';
 import queue from './Approvals.module.css';
 import { PICK } from './ApprovalsPhone';
 import { FILTER, MemberSearch, RoleTabs, SearchHelp } from './ListTools';
-import { LoadFailed } from './LoadFailed';
+import { LoadFailed } from '../../../components/LoadFailed';
 import { MEMBER_STATES, type MemberListRow, type MemberRow, type MemberRole, type MembersSummary, stateLabel, STATE_TONE, type StateFilter } from './member-types';
 import { MemberLines, MemberTable } from './MemberRows';
 import styles from './Members.module.css';
