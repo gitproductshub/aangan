@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { OneLine } from '../../components/OneLine';
 import { usePreferences } from '../../components/PreferencesProvider';
@@ -66,7 +66,8 @@ export function TwoFactorCard({ first, onBack }: { first: 'verify' | 'setup'; on
   };
 
   // One extra history entry while this card shows: Back lands on it and asks instead of leaving the half-done login.
-  useEffect(() => {
+  // Layout effect: it is there before the card can be seen, so not even a very quick Back slips through.
+  useLayoutEffect(() => {
     window.history.pushState({ aanganTwoFactor: true }, '');
     const onPop = () => {
       window.history.pushState({ aanganTwoFactor: true }, '');

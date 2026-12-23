@@ -946,6 +946,9 @@ Technical choices (Claude):
 5. Super Admin menu order: Home, Approvals, Members (side menu, phone bar and drawer).
 6. "Manage account" is its own page (`/app/account`), apart from Settings, for every role. The PDF line "Delete account: only
    inside Settings" now means inside Manage account: still only for a logged-in member, never on a public page.
+- Found while testing (older than these changes): on the authenticator card a Back within the first few milliseconds left the
+  site instead of asking "Stop logging in?" (8 of 48 runs by a robot). The guard is now set before the card is painted
+  (`useLayoutEffect`): 0 of 96.
 - SUPER_ADMIN_EMAIL on Render is not updated by an email change, and need not be: it only makes the first Super Admin in an
   empty database. The owner was told to put the new email there when he likes.
 - Terms / Privacy editor for Super Admin: approved, as its own phase 2.2a after 2.2 (3 languages, preview before publishing,
