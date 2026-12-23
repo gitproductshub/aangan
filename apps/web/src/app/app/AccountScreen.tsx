@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   isEmail,
@@ -27,6 +26,7 @@ import { EmailChangeDialog } from "./EmailChangeDialog";
 import { useMember } from "./member-context";
 import { TwoFactorSettings } from "./TwoFactorSettings";
 import styles from "./Settings.module.css";
+import { useToLogin } from "./useToLogin";
 
 const TRASH =
   "M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3";
@@ -59,7 +59,7 @@ export function AccountScreen() {
   const c = messages.common;
   const { role } = useMember();
   const canDelete = role !== "SUPER_ADMIN" && role !== "STAFF";
-  const router = useRouter();
+  const toLogin = useToLogin();
   const toast = useToast();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [devices, setDevices] = useState<Device[]>([]);
@@ -114,7 +114,7 @@ export function AccountScreen() {
     setBusy(true);
     await api("/account/logout-all", { method: "POST" });
     toast(messages.session.loggedOut);
-    router.replace("/login");
+    void toLogin();
   };
 
   const requestData = async () => {
@@ -287,7 +287,7 @@ export function AccountScreen() {
 function DeleteDialog({ onClose }: { onClose: () => void }) {
   const { messages, locale } = usePreferences();
   const t = messages.settings;
-  const router = useRouter();
+  const toLogin = useToLogin();
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -416,7 +416,7 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
               className={styles.doneBtn}
               onClick={() => {
                 hold.current?.();
-                router.replace("/login");
+                void toLogin();
               }}
             >
               {t.delOk}

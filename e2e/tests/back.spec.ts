@@ -62,6 +62,31 @@ test('Super Admin (two-step login): back on the dashboard asks; the login addres
   await expect(ask(page)).toBeVisible();
 });
 
+// Several Backs before the page can answer the first one (owner's bug on a phone, 23/12/2026: he landed on Google).
+test('quick Backs: the question stays open, the panel is never left', { tag: '@pr' }, async ({ page }) => {
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
+  await expectHome(page);
+  await openFromMenu(page, 'Settings', /\/app\/settings$/);
+  const seen: string[] = [];
+  page.on('framenavigated', (f) => f === page.mainFrame() && seen.push(new URL(f.url()).pathname));
+  const quick = (n: number) => page.evaluate((times) => { for (let i = 0; i < times; i++) window.history.back(); }, n);
+  for (const n of [2, 5, 8]) {
+    await quick(n);
+    await expect(ask(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/app$/);
+  }
+  await page.getByRole('button', { name: 'No, stay' }).click();
+  await expect(ask(page)).toHaveCount(0);
+  await expectHome(page);
+  expect(seen.filter((path) => !path.startsWith('/app'))).toEqual([]);
+
+  // After "Yes" nothing holds Back any more: one Back leaves the login card.
+  await quick(1);
+  await page.getByRole('button', { name: 'Yes, log out' }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { navigation: { currentEntry: { index: number } } }).navigation.currentEntry.index)).toBeLessThanOrEqual(1);
+});
+
 test('every role and account state: back never shows the login card', async ({ browser }) => {
   test.setTimeout(120_000);
   for (const [role, status] of [['CUSTOMER', 'ACTIVE'], ['BUILDER', 'ACTIVE'], ['DEVELOPER', 'ACTIVE'], ['VENDOR', 'ACTIVE'], ['BROKER', 'PENDING'], ['BROKER', 'DEMO_EXPIRED']] as const) {

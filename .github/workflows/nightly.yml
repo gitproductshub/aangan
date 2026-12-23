@@ -38,6 +38,10 @@ jobs:
       - run: RUN_QUARANTINE=1 pnpm test
       - run: pnpm build
       - run: pnpm e2e:full
+      - name: The browser's own Back button, in a real window (owner's bug, 23/12/2026)
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb xdotool
+          REAL_BACK=1 xvfb-run -a -s "-screen 0 1400x900x24" pnpm --filter @aangan/e2e exec playwright test back-button.ui --project desktop --workers 1 --trace off
 
   docker:
     name: Docker images build + health check (plain PostgreSQL)

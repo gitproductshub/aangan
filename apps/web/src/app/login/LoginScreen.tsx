@@ -17,7 +17,7 @@ import { fill } from '../../i18n/config';
 import type { PolicyTexts } from '../../i18n/policy';
 import { cleanOtpInput, isEmail, LIMITS, normalizeEmail } from '@aangan/validation';
 import { api } from '../../lib/api';
-import { forgetFirstScreen } from '../../lib/panel-back';
+import { dropLayers, forgetLayers } from '../../lib/back-guard';
 import { useIdleClear } from '../../lib/useIdleClear';
 import { loginErrorText } from '../../lib/login-errors';
 import { TwoFactorCard } from './TwoFactorCard';
@@ -107,7 +107,9 @@ export function LoginScreen({ policy }: { policy: PolicyTexts }) {
   // Already logged in (Back past the panel, or a typed address): the panel, never the login card (owner, 23/12/2026).
   useEffect(() => {
     let active = true;
-    forgetFirstScreen();
+    // The next login gets its own hold on Back; one left by a half-done two-step login (page reloaded) goes.
+    forgetLayers('panel');
+    if (!window.location.search.includes('step=2fa')) void dropLayers('twoFactor');
     void api<{ member: object | null }>('/auth/session').then((res) => {
       if (active && res.ok && res.data.member) router.replace('/app');
     });

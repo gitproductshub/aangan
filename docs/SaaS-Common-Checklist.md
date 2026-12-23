@@ -90,6 +90,9 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] Back button: inside the app it goes screen by screen; on the last screen it asks "Log out?" and never shows the login page
   to someone who is logged in. The login page opens the app when a session is alive. Test it with the browser's own Back
   button too: a robot's Back does not follow the browser's rule of skipping history entries.
+- [ ] Holding Back: test it after a Google (redirect) login, with 1 to 12 quick presses, with the question already open, and
+  before the first touch. One extra history entry is not enough; never add entries inside `popstate`; use a CloseWatcher on
+  Android.
 - [ ] Public pages opened from inside the app (Terms, Privacy) lead a logged-in user back to the dashboard, not the website.
 - [ ] Per address per hour: email about 10, SMS about 5. Count only codes never typed in correctly.
 - [ ] 5 wrong tries = 15 minutes locked. All limits are checked on the server.

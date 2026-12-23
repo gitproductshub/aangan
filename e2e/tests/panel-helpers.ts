@@ -9,6 +9,7 @@ import { POLICY_VERSION } from '../../packages/validation/index.js';
 export async function logOut(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Profile' }).click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await expect(page).toHaveURL(/\/login$/);
 }
 
 /** A member in the given role / state, made straight in the database (as the registration would). */

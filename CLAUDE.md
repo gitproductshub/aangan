@@ -67,8 +67,10 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   size, language, install, Terms / Privacy, Log out. `/app/account` = profile, email change, devices, two-step login, data
   request, Delete account (never for Super Admin and staff; the server refuses it too). New options go to the right one.
 - Back button (owner rule 23/12/2026), every role, web and Android app: Back goes screen by screen; on the last panel screen
-  it asks "Log out?" (one short line; No = stay, Yes = log out), never the login card or the website. `BackGuard` in
-  `AppGate` does it for every panel screen; /login opens the panel when already logged in.
+  it asks "Log out?" (one short line; No = stay, Yes = log out), never the login card, Google or the website. Quick Backs, or
+  Back while the question is open, change nothing. `BackGuard` in `AppGate` does it for every panel screen; /login opens the
+  panel when already logged in. After any change to it run `e2e/tests/back-button.ui.spec.ts` (the browser's own Back: a
+  robot's Back hides such bugs).
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or
   `data-field`, so on focus (tap, click, Tab) the whole rounded outer border turns --brand, never an inner square;
   the style lives only in design tokens + global.css (test `design/field-focus.spec.ts` enforces it). Autofill keeps the

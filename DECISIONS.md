@@ -961,6 +961,13 @@ Technical choices (Claude):
 - Back works as always between screens. The first panel screen of a visit gets two history entries, a marked one below; the
   last Back lands on the mark and "Log out?" opens (`lib/panel-back.ts`, `BackGuard`). It is in `AppGate`, so it also covers
   the waiting, demo-ended and blocked screens, and every panel built later.
+- Bug found by the owner the same day (Android app, Google login): quick Backs went past the question to Google's page, still
+  logged in. Two causes: the second Back came before the page could answer the first; and Chrome jumps over entries a page
+  adds without a touch in between. Now: 10 layers instead of 1, answered by going forward and never by adding an entry, and on
+  Android a CloseWatcher that takes the Back button itself while the question is open and before the first touch
+  (`lib/back-guard.ts`, `useBackGuard`). The authenticator card uses the same hold. On leaving, the layers are taken away.
+- Limit: no website can forbid Back completely. More than 10 Backs in the split second before the page answers would still
+  get past; and iPhone / old browsers have no CloseWatcher, there Back before the very first touch is not held.
 - /login asks the server once if somebody is logged in and then opens the panel: the safety net where a browser jumps over
   the mark, and for a typed address.
 - Checked with the browser's own Back (Alt+Left in a real Chrome window), not only with a test robot's Back.
