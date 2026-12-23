@@ -6,10 +6,16 @@ import { usePreferences } from '../../components/PreferencesProvider';
 import { SkeletonList } from '../../components/Skeleton';
 import { api } from '../../lib/api';
 import { openLiveLine, REFRESH_EVENT } from '../../lib/live';
+import { BackGuard } from './BackGuard';
 import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
 import { BlockedScreen, ConsentScreen, ExpiredScreen, PendingScreen } from './StateScreen';
 import styles from './StateScreen.module.css';
+
+interface Consent {
+  current: boolean;
+  policyVersion: string;
+}
 
 /**
  * Everything under /app: asks the server who is logged in (from the browser, so a "Remember me" cookie renews, owner
@@ -23,7 +29,7 @@ export function AppGate({ children }: { children: ReactNode }) {
   const [member, setMember] = useState<Member | null>(null);
   const [checked, setChecked] = useState(false);
   // Terms / Privacy agreed to at the live version (V3-2); a changed policy asks again before the panel.
-  const [consent, setConsent] = useState<{ current: boolean; policyVersion: string } | null>(null);
+  const [consent, setConsent] = useState<Consent | null>(null);
   // Live line working (events reach this screen at once): the 30-second check is then not needed.
   const live = useRef(false);
   const loggedIn = member !== null;
@@ -35,7 +41,7 @@ export function AppGate({ children }: { children: ReactNode }) {
         if (!active) return;
         if (res.ok && res.data.member) {
           setMember(res.data.member);
-          void api<{ current: boolean; policyVersion: string }>('/account/consent').then((c) => {
+          void api<Consent>('/account/consent').then((c) => {
             if (active && c.ok && typeof c.data.current === 'boolean') setConsent(c.data);
           });
         } else router.replace('/login');
@@ -89,8 +95,20 @@ export function AppGate({ children }: { children: ReactNode }) {
     );
   }
 
+  return (
+    <>
+      <MemberView member={member} consent={consent} onConsent={() => consent && setConsent({ ...consent, current: true })}>
+        {children}
+      </MemberView>
+      <BackGuard />
+    </>
+  );
+}
+
+/** What this member sees: the agreement, the panel, or the screen of the account state. */
+function MemberView({ member, consent, onConsent, children }: { member: Member; consent: Consent | null; onConsent: () => void; children: ReactNode }) {
   if (consent && !consent.current && !['SUSPENDED', 'BLOCKED', 'CLOSED'].includes(member.status)) {
-    return <ConsentScreen policyVersion={consent.policyVersion} onDone={() => setConsent({ ...consent, current: true })} />;
+    return <ConsentScreen policyVersion={consent.policyVersion} onDone={onConsent} />;
   }
 
   switch (member.status) {

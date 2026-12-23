@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackToTop } from '../../components/BackToTop';
 import { IconButton } from '../../components/IconButton';
@@ -12,10 +12,10 @@ import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { useToast } from '../../components/Toast';
 import { fill } from '../../i18n/config';
-import { api } from '../../lib/api';
 import { ADD_ICON, initials, PANELS, SECTION_ICON, sectionPath, type SectionId } from '../../lib/panel-nav';
 import { useMember } from './member-context';
 import styles from './Shell.module.css';
+import { useLogout } from './useLogout';
 
 const HOUSE = ['M5 12l-2 0l9-9l9 9l-2 0', 'M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7'];
 const LOGOUT = 'M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2M9 12h12l-3-3M18 15l3-3';
@@ -51,13 +51,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const member = useMember();
   const { messages } = usePreferences();
   const t = messages.panel;
-  const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
   const [profileOpen, setProfileOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [leaving, setLeaving] = useState(false);
+  const { logout, leaving } = useLogout();
   const [greeting, setGreeting] = useState<'morning' | 'afternoon' | 'evening'>('morning');
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -112,12 +111,6 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, [addOpen, drawerOpen]);
 
-  const logout = async () => {
-    setLeaving(true);
-    await api('/auth/logout', { method: 'POST' });
-    toast(messages.session.loggedOut);
-    router.replace('/login');
-  };
   const soon = () => {
     setAddOpen(false);
     toast(messages.common.comingSoon);

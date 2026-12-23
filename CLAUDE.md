@@ -66,6 +66,9 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Settings and Manage account are two pages (owner rule 23/12/2026), the same for every role: `/app/settings` = theme, text
   size, language, install, Terms / Privacy, Log out. `/app/account` = profile, email change, devices, two-step login, data
   request, Delete account (never for Super Admin and staff; the server refuses it too). New options go to the right one.
+- Back button (owner rule 23/12/2026), every role, web and Android app: Back goes screen by screen; on the last panel screen
+  it asks "Log out?" (one short line; No = stay, Yes = log out), never the login card or the website. `BackGuard` in
+  `AppGate` does it for every panel screen; /login opens the panel when already logged in.
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or
   `data-field`, so on focus (tap, click, Tab) the whole rounded outer border turns --brand, never an inner square;
   the style lives only in design tokens + global.css (test `design/field-focus.spec.ts` enforces it). Autofill keeps the

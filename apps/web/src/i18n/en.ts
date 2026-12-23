@@ -491,6 +491,10 @@ export const en = {
   session: {
     logout: 'Log out',
     loggedOut: 'You are logged out.',
+    askTitle: 'Log out?',
+    askSub: 'Are you sure you want to log out?',
+    askNo: 'No, stay',
+    askYes: 'Yes, log out',
   },
   system: {
     notFoundTitle: 'Page not found',

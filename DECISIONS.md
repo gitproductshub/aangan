@@ -954,6 +954,21 @@ Technical choices (Claude):
 - Terms / Privacy editor for Super Admin: approved, as its own phase 2.2a after 2.2 (3 languages, preview before publishing,
   old versions kept, members agree again).
 
+## Back button asks before log out (owner rule, 23/12/2026)
+
+- Cause: the login page lay in the browser history behind the dashboard, so the last Back showed the login card although the
+  member was still logged in.
+- Back works as always between screens. The first panel screen of a visit gets two history entries, a marked one below; the
+  last Back lands on the mark and "Log out?" opens (`lib/panel-back.ts`, `BackGuard`). It is in `AppGate`, so it also covers
+  the waiting, demo-ended and blocked screens, and every panel built later.
+- /login asks the server once if somebody is logged in and then opens the panel: the safety net where a browser jumps over
+  the mark, and for a typed address.
+- Checked with the browser's own Back (Alt+Left in a real Chrome window), not only with a test robot's Back.
+- Found by the CI run of this change, older than it: on a slow phone the cursor did not always go to the code box after "Send
+  OTP" (13 of 48 with a 4 times slower processor; Login, Registration has the same line). Now an effect does it when the box
+  exists: 0 of 48.
+- Log out is one shared piece now (`useLogout`): menu, Settings, state screens and this question.
+
 ## Suggestions (not approved, do not build)
 
 
