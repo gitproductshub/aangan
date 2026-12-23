@@ -84,7 +84,7 @@ Part 2 ke phase (line number neeche ki Part 2 list ke):
 - 2.4 (bana 24/12/2026, owner ka test baaki; PR #115, staging 654e771, 88 / 88 pass) Security settings, audit log page, doosra Super Admin: line 21, 22
 - 2.5 (bana 24/12/2026, owner ka test baaki; PR #116, staging f20057c, 96 / 96 pass) Staff roles / permissions + phone badalne ki approval: line 19, 20
 - 2.6 (bana 24/12/2026, owner ka test baaki; PR #117, staging 978feb4, 104 / 104 pass) Master data + RERA badge: line 18, 6
-- 2.7 (aakhri) Global search (bana 24/12/2026, owner ka test baaki), phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Shuru karne se pehle owner dashboard ki photo dega; leads, income, plans, complaints, tickets ke card Part 10 me.
+- 2.7 (aakhri) Global search (bana 24/12/2026, owner ka test baaki; PR #118, staging d095f21, 108 / 108 pass), phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Shuru karne se pehle owner dashboard ki photo dega; leads, income, plans, complaints, tickets ke card Part 10 me.
 - Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) Part 3 line 2 ke baad.
 
 ---
