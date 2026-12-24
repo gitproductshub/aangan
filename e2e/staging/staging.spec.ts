@@ -467,8 +467,11 @@ test('Aangan control: tables with the right columns on a computer; lines and the
         // The page behind an open card does not scroll (owner rule 24/12/2026).
         const overflow = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY);
         expect(await overflow()).toBe('hidden');
-        await page.keyboard.press('Escape');
+        // A card that only shows something: Back closes only it, the page stays (owner, 24/12/2026).
+        await page.goBack();
         await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expect(page.getByRole('alertdialog')).toHaveCount(0);
+        await expect(page).toHaveURL(new RegExp(`/app/settings/${path}$`));
         expect(await overflow()).toBe('visible');
         // The floating bottom bar stands 14px above the end of the screen, also when the page is longer than its content (owner, 24/12/2026).
         await page.evaluate(() => ((document.body.style.paddingBottom = '56px'), scrollTo(0, 9999)));
@@ -779,6 +782,11 @@ test('register: step 1 and step 2 buttons, consent, field rules, security check 
     timeout: 20_000,
   });
   await expect(page.getByRole('button', { name: 'Continue to dashboard' })).toHaveAttribute('aria-disabled', 'true');
+  // Back in a half-filled form asks first (owner, 24/12/2026).
+  const question = page.getByRole('alertdialog', { name: 'Cancel registration?' });
+  await page.goBack();
+  await question.getByRole('button', { name: 'No, continue' }).click();
+  await expect(name).toHaveValue('Ramesh Patel');
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page.getByText('Step 1 of 2')).toBeVisible();
   await expect(page.getByRole('radio', { name: /Broker/ })).toBeChecked();
@@ -801,6 +809,14 @@ test('Back button: screen by screen, then "Log out?"; No stays, Yes logs out; /l
   const ask = page.getByRole('alertdialog', { name: 'Log out?' });
   await page.goto('/login');
   await expect(page).toHaveURL(/\/app$/);
+  // Phone: Back closes the side menu, the page stays (owner, 24/12/2026).
+  if (isPhone(page)) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(ask).toHaveCount(0);
+  }
   await page.getByRole('button', { name: 'Profile' }).click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page).toHaveURL(/\/app\/settings$/);

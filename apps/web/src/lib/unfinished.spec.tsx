@@ -4,10 +4,10 @@ import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 // First: it stands in for the Next.js router.
-import { renderWithPrefs } from '../test-utils';
-import { UnfinishedGuard } from '../app/app/BackGuard';
+import { push, renderWithPrefs } from '../test-utils';
+import { UnfinishedGuard } from '../components/UnfinishedGuard';
 import { MESSAGES } from '../i18n/messages';
-import { type LeaveText, useUnfinished } from './unfinished';
+import { type LeaveText, useBackCloses, useUnfinished } from './unfinished';
 
 // Owner rule 24/12/2026, every role: Back in the middle of work asks first; it never takes the screen away.
 
@@ -18,9 +18,10 @@ const sources = (dir: string): string[] =>
     if (e.isDirectory()) return sources(full);
     return e.name.endsWith('.tsx') && !e.name.endsWith('.spec.tsx') ? [full] : [];
   });
-/** Cards in which nothing is typed, chosen or decided. A new one comes here only with its reason. */
+/** The one dialog that may ignore Back by itself: whoever opens the question holds Back already. */
+const QUESTION = 'components/ConfirmDialog.tsx';
+/** Cards in which nothing is typed, chosen or decided: Back closes them without a question. A new one comes here only with its reason. */
 const ONLY_SHOWS: Record<string, string> = {
-  'components/ConfirmDialog.tsx': 'is the question itself',
   'components/PolicyDialog.tsx': 'Terms / Privacy to read',
   'app/app/_admin/InfoCard.tsx': 'facts of one member or thing; its buttons open a card of their own',
   'app/app/Shell.tsx': 'the menu and the Plus sheet',
@@ -60,13 +61,20 @@ describe('Back in the middle of work (owner rule 24/12/2026)', () => {
     await new Promise((r) => setTimeout(r, 60));
   });
 
-  it('every component with a dialog asks on Back, or is on the reviewed list of cards that only show something', () => {
+  it('every component with a dialog holds Back: it asks, or it is on the reviewed list of cards that only show something', () => {
     const dialogs = sources(root)
       .map((file) => ({ file: path.relative(root, file), text: readFileSync(file, 'utf8') }))
       .filter(({ text }) => /aria-modal/.test(text));
     expect(dialogs.length).toBeGreaterThan(5);
-    expect(dialogs.filter(({ file, text }) => !ONLY_SHOWS[file] && !/\buseUnfinished\(/.test(text)).map(({ file }) => file)).toEqual([]);
-    expect(Object.keys(ONLY_SHOWS).filter((f) => !dialogs.some(({ file }) => file === f))).toEqual([]);
+    const wrong = dialogs.filter(({ file, text }) => file !== QUESTION && !(ONLY_SHOWS[file] ? /\buseBackCloses\(/ : /\buseUnfinished\(/).test(text));
+    expect(wrong.map(({ file }) => file)).toEqual([]);
+    expect([QUESTION, ...Object.keys(ONLY_SHOWS)].filter((f) => !dialogs.some(({ file }) => file === f))).toEqual([]);
+    // Nothing can be typed in a card that Back closes without a question.
+    const typed = sources(root).filter((file) => {
+      const text = readFileSync(file, 'utf8');
+      return /\buseBackCloses\(/.test(text) && /<(input|textarea|select|TextField|EmailField|PhoneField)\b/.test(text);
+    });
+    expect(typed).toEqual([]);
   });
 
   it.each(['en', 'hi', 'gu'] as const)('%s: asks; No keeps the card, Yes closes it, and the next Back is a normal one', async (locale) => {
@@ -141,6 +149,80 @@ describe('Back in the middle of work (owner rule 24/12/2026)', () => {
     await waitFor(() => expect(window.history.state).toEqual({ before: 3 }));
     expect(never).toHaveBeenCalledTimes(1);
     window.removeEventListener('popstate', never);
+  });
+
+  it('a card that only shows something: Back closes only it, also over open work; the page stays', async () => {
+    window.history.pushState({ before: 5 }, '');
+    window.history.pushState({ page: 5 }, '');
+    function View() {
+      const [work, setWork] = useState(false);
+      const [view, setView] = useState(false);
+      return (
+        <>
+          <button onClick={() => setWork(true)}>work</button>
+          <button onClick={() => setView(true)}>view</button>
+          {work ? <Card onClose={() => setWork(false)} /> : null}
+          {view ? <Shown onClose={() => setView(false)} /> : null}
+          <UnfinishedGuard />
+        </>
+      );
+    }
+    function Shown({ onClose }: { onClose: () => void }) {
+      useBackCloses(true, onClose);
+      return <p>shown</p>;
+    }
+    renderWithPrefs(<View />);
+    for (let i = 0; i < 2; i++) {
+      await press('view');
+      expect(mark()).toBe(0);
+      await back();
+      expect([screen.queryByText('shown'), screen.queryByRole('alertdialog')]).toEqual([null, null]);
+      expect(window.history.state).toMatchObject({ page: 5, aanganWork: 10 });
+    }
+    await press('work');
+    await press('view');
+    await back();
+    expect(screen.queryByText('shown')).toBeNull();
+    expect([screen.queryByRole('alertdialog'), mark()]).toEqual([null, 0]);
+    await back();
+    await press(MESSAGES.en.unfinished.leave);
+    expect(window.history.state).toMatchObject({ page: 5 });
+    await back();
+    expect(window.history.state).toEqual({ before: 5 });
+  });
+
+  it('a link in an open card: first the layers go, then it is followed; one to the open page closes the card', async () => {
+    window.history.pushState({ page: 6 }, '');
+    push.mockClear();
+    push.mockImplementation(() => expect(mark()).toBe(10));
+    const heard = vi.fn();
+    const other = { href: '/app/other?x=1' };
+    function View() {
+      const [on, setOn] = useState(false);
+      useBackCloses(on, () => setOn(false));
+      return (
+        <>
+          <button onClick={() => setOn(true)}>view</button>
+          {on ? <a {...other} onClick={heard}>other page</a> : null}
+          {on ? <a href={window.location.pathname}>this page</a> : null}
+          <UnfinishedGuard />
+        </>
+      );
+    }
+    renderWithPrefs(<View />);
+    await press('view');
+    fireEvent.click(screen.getByText('other page'));
+    await wait();
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(push.mock.calls).toEqual([['/app/other?x=1']]);
+    cleanup();
+    await wait();
+    renderWithPrefs(<View />);
+    await press('view');
+    fireEvent.click(screen.getByText('this page'));
+    await wait();
+    expect(screen.queryByText('this page')).toBeNull();
+    expect(push).toHaveBeenCalledTimes(2);
   });
 
   it('left behind by a reload or a link: taken away without a question', async () => {

@@ -3,7 +3,8 @@ import { isLeaving, watchAndroidBack } from './back-guard';
 
 /**
  * Owner rule 24/12/2026, every role: Back in the middle of work (an open card where something is done, or a page with changes
- * that are not saved) never takes the screen away. It asks "Cancel this work?" first; only Yes stops it.
+ * that are not saved) never takes the screen away. It asks "Cancel this work?" first; only Yes stops it. A card that only
+ * shows something is closed by Back, without a question (`useBackCloses`, owner 24/12/2026, second rule).
  *
  * Like `back-guard.ts` with history entries of its own, but only while there is work: LAYERS entries lie between the entry of
  * the page and the one the person is on. A Back lands on a layer and is answered by going forward again. When the work is over
@@ -60,12 +61,16 @@ function lay(): void {
 }
 
 let stepping = false;
-/** Goes so many entries on purpose; the browser reports it with a popstate, or never when the step is refused. */
+/**
+ * Goes so many entries on purpose; the browser reports it with a popstate, or never when the step is refused. Where the
+ * browser can, to that very entry: a quick Back of the person in between must not make it land further down.
+ */
 function step(by: number): Promise<void> {
   return new Promise((resolve) => {
     stepping = true;
     const end = (e?: Event) => {
-      e?.stopImmediatePropagation();
+      // An entry of another page: a Back of the person was faster, and the router must hear of it.
+      if (!e || markOf((e as PopStateEvent).state) !== null) e?.stopImmediatePropagation();
       window.removeEventListener('popstate', end, true);
       clearTimeout(late);
       stepping = false;
@@ -73,7 +78,13 @@ function step(by: number): Promise<void> {
     };
     const late = setTimeout(end, 1000);
     window.addEventListener('popstate', end, true);
-    window.history.go(by);
+    const nav = 'navigation' in window ? window.navigation : undefined;
+    const to = nav?.currentEntry ? nav.entries()[nav.currentEntry.index + by] : undefined;
+    if (!nav || !to) return window.history.go(by);
+    const going = nav.traverseTo(to.key);
+    // Refused or overtaken by another step: `late` goes on.
+    going.committed?.catch(() => undefined);
+    going.finished?.catch(() => undefined);
   });
 }
 
@@ -86,7 +97,13 @@ function settle(): Promise<void> {
     for (let tries = 0; tries < 5; tries++) {
       const mark = markOf(window.history.state);
       if (works.length > 0) {
-        if (mark !== 0 && !isLeaving()) lay();
+        if (mark === 0 || isLeaving()) break;
+        // On one of our own layers (a Back came in between): up again. New ones only from the entry of a page.
+        if (mark !== null && mark < LAYERS && tries < 4) {
+          await step(mark);
+          continue;
+        }
+        lay();
         break;
       }
       if (mark === null || mark === LAYERS || isLeaving()) break;
@@ -117,6 +134,9 @@ function onPop(e: PopStateEvent): void {
   // The same screen: the router has nothing to do.
   e.stopImmediatePropagation();
   if (mark === 0) return;
+  const { over, hold, leave: close } = works.at(-1)!.current;
+  // The only thing open is a card that just shows something: it closes, and `settle` goes on down from here.
+  if (works.length === 1 && over && !hold && close !== 'page') return close();
   window.history.go(mark);
   ask();
 }
@@ -134,7 +154,7 @@ function leave(): void {
 
 /**
  * While `on`, Back asks before this work is stopped. Every card in which something is done has it (through `DialogFrame`, or
- * by itself), and every page with changes that are not saved. A card that only shows something does not (lib/unfinished.spec.tsx).
+ * by itself), every page with changes that are not saved, and a half-filled login or registration.
  */
 export function useUnfinished(on: boolean, whatYesDoes: Work['leave'], { hold = false, over = false, text }: Partial<Omit<Work, 'leave'>> = {}): void {
   const work = useRef<Work>({ leave: whatYesDoes, hold, over, text });
@@ -156,6 +176,11 @@ export function useUnfinished(on: boolean, whatYesDoes: Work['leave'], { hold = 
   }, [on]);
 }
 
+/** A card, menu or sheet that only shows something: while `on`, Back closes only it, without a question (lib/unfinished.spec.tsx). */
+export function useBackCloses(on: boolean, close: () => void): void {
+  useUnfinished(on, close, { over: true });
+}
+
 /** The work is done and another page opens by itself: first the layers go, then `await`ed code may use the router. */
 export function endUnfinished(): Promise<void> {
   works.length = 0;
@@ -163,12 +188,39 @@ export function endUnfinished(): Promise<void> {
   return settle();
 }
 
+/**
+ * A link inside an open card, menu or page: first the layers go, then the link is followed. Else each such link would leave
+ * them behind in the history, and the browser keeps only about 50 entries.
+ */
+function followLink(e: MouseEvent, open: (path: string) => void): void {
+  if ((works.length === 0 && !settling) || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = e.target instanceof Element ? e.target.closest('a') : null;
+  if (!link || link.target || link.hasAttribute('download')) return;
+  const to = new URL(link.href, window.location.href);
+  if (to.origin !== window.location.origin) return;
+  // The link still hears the click; Next.js leaves a prevented one alone.
+  e.preventDefault();
+  if (to.pathname === window.location.pathname) {
+    // To the page that is open already: nothing else would close the card. Open work on that page simply goes on.
+    const all = works.map((w) => w.current);
+    for (const { over, leave: close } of all) if (over && close !== 'page') close();
+    if (all.some((w) => !w.over)) return;
+  }
+  void endUnfinished().then(() => open(to.pathname + to.search + to.hash));
+}
+
+/** "Yes" outside the panel: the form is emptied, then the page before. Where there is none, the empty form stands there. */
+export function leaveForm(clear: () => void): void {
+  clear();
+  void endUnfinished().then(() => window.history.back());
+}
+
 const subscribe = (tell: () => void) => {
   listeners.add(tell);
   return () => void listeners.delete(tell);
 };
-/** For the one place that shows the question (`UnfinishedGuard`). */
-export function useUnfinishedQuestion(): { question: State['question']; stay: () => void; leave: () => void } {
+/** For the one place that shows the question (`UnfinishedGuard`). `openPath` follows a link of the site; it must not change. */
+export function useUnfinishedQuestion(openPath: (path: string) => void): { question: State['question']; stay: () => void; leave: () => void } {
   const { open, question } = useSyncExternalStore(
     subscribe,
     () => state,
@@ -179,6 +231,11 @@ export function useUnfinishedQuestion(): { question: State['question']; stay: ()
     void settle();
     return () => window.removeEventListener('popstate', onPop, true);
   }, []);
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => followLink(e, openPath);
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [openPath]);
   // Android gives Back here first, also before the first touch and while the question is open.
   useEffect(() => (open ? watchAndroidBack(ask) : undefined), [open]);
   return { question, stay, leave };

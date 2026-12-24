@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | Owner OK | "Back asks" and "Reset to default": tested by the owner, OK, locked. Everything built until now is OK | see git log
+24/12/2026 | Owner rule (Back, 2 suggestions approved) | Every role, now and later: (1) Back on a card that only shows something, the side menu or the Plus sheet closes only that, the page stays; (2) Back in a half-filled registration ("Cancel registration?") and in the login card after the code went out ("Stop logging in?") asks first. Testing PDF testing/Testing-Guide-2026-12-24-back-cards-login.pdf | see git log
 24/12/2026 | Back asks (Terms / Privacy) | Writing a section of the Terms / Privacy: Back asks too; the old silent save into the draft on Back is gone, Save does it. Nightly test follows the new rule | see git log
 24/12/2026 | Back asks + Reset (staging) | PR #143, deployed with #144 (Render had stayed on the old version, DECISIONS.md): 140f0f8 Live, 114 / 114 pass on phone 360 and computer. Nightly test: the dashboard flow now searches its member by name (more than one page of waiting members there) | see git log
 24/12/2026 | Owner OK | Dashboard, bottom bar, greeting card, "To do today" on a phone: tested by the owner, OK, locked. Phase 2.7 is finished | see git log

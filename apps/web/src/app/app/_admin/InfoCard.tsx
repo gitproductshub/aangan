@@ -5,6 +5,7 @@ import type { BadgeTone } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import type { AccountRole } from '../../../lib/panel-nav';
+import { useBackCloses } from '../../../lib/unfinished';
 import { useScrollLock } from '../../../lib/useScrollLock';
 import { ALERT, PIN } from './MemberRows';
 import styles from './Members.module.css';
@@ -30,7 +31,7 @@ export const StateLine = ({ tone, text }: State) => <span className={`${styles.d
 
 /**
  * One member, person or thing in the middle of the screen (V5-33; "Aangan control" on a phone, 24/12/2026): who, role and city,
- * why it needs a look, the facts, and the buttons in `children`. X and Escape change nothing.
+ * why it needs a look, the facts, and the buttons in `children`. X, Escape and Back close it and change nothing.
  */
 export function InfoCard({
   mark,
@@ -58,6 +59,7 @@ export function InfoCard({
   const { messages } = usePreferences();
   const box = useRef<HTMLElement>(null);
   useScrollLock();
+  useBackCloses(true, onClose);
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     box.current?.focus();

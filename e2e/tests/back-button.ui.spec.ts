@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { expect, type Page, test } from '@playwright/test';
-import { seedMember } from './panel-helpers';
+import { expectHome, loginAsAdmin, seedMember } from './panel-helpers';
 
 // The browser's OWN Back button (owner's bug, 23/12/2026), typed into a real window. A robot's Back does not follow
 // Chrome's rule of jumping over history entries, so only this shows what a person gets. Nightly, or by hand:
@@ -82,6 +82,71 @@ for (const [times, gap] of [[1, 0], [4, 900], [9, 100], [9, 40]] as const) {
   });
 }
 
+/** One touch of a person in the middle of this field. */
+async function touch(page: Page, label: string): Promise<void> {
+  const box = (await page.getByLabel(label).boundingBox())!;
+  const chrome = await page.evaluate(() => ({ x: window.screenX, y: window.screenY + window.outerHeight - window.innerHeight }));
+  execSync(`xdotool mousemove ${Math.round(chrome.x + box.x + 40)} ${Math.round(chrome.y + box.y + 10)} click 1`);
+  await sleep(200);
+}
+
+// A card that only shows something (owner, 24/12/2026): the first Back closes it, the next ones go screen by screen as ever.
+for (const [times, gap] of [[1, 0], [2, 900], [2, 40], [5, 40], [12, 100]] as const) {
+  test(`open member card, Back ${times} times, ${gap} ms apart`, async ({ page }) => {
+    const name = 'Zview Card';
+    await seedMember('BROKER', 'PENDING', undefined, undefined, { name });
+    await loginAsAdmin(page);
+    await expectHome(page, 'superAdmin');
+    await page.getByRole('link', { name: 'Members' }).first().click();
+    await page.getByRole('searchbox', { name: 'Search members' }).fill(name);
+    await page.getByRole('row').filter({ hasText: name }).first().getByRole('button').first().click();
+    const card = page.getByRole('dialog', { name });
+    await expect(card).toBeVisible();
+    await sleep(500);
+    const seen: string[] = [];
+    page.on('framenavigated', (f) => f === page.mainFrame() && seen.push(f.url()));
+    focus();
+    keys('alt+Left', times, gap);
+    await sleep(1500);
+    await expect(card).toHaveCount(0);
+    expect(seen.filter((url) => !/:3000\/app(\/|$)/.test(url))).toEqual([]);
+    const cancel = page.getByRole('alertdialog', { name: 'Cancel this work?' });
+    await expect(cancel).toHaveCount(0);
+    if (times === 1) {
+      await expect(page).toHaveURL(/\/app\/members$/);
+      await expect(page.getByRole('searchbox', { name: 'Search members' })).toHaveValue(name);
+    }
+    // What stands on the screen is the page of the address: the router missed no step.
+    if (page.url().endsWith('/members')) await expect(page.getByRole('searchbox', { name: 'Search members' })).toBeVisible();
+    else await expectHome(page, 'superAdmin');
+    if (times > 2) await expect(page.getByRole('alertdialog', { name: 'Log out?' })).toBeVisible();
+  });
+}
+
+// Half-filled registration (owner, 24/12/2026).
+for (const [times, gap] of [[1, 0], [4, 900], [9, 40]] as const) {
+  test(`half-filled registration, Back ${times} times, ${gap} ms apart`, async ({ page }) => {
+    await page.goto('/login');
+    await page.getByRole('link', { name: 'Create account' }).click();
+    await page.getByRole('radio', { name: /Broker/ }).click();
+    await page.getByRole('checkbox', { name: 'Terms & Conditions' }).click();
+    await page.getByRole('checkbox', { name: 'Privacy Policy' }).click();
+    await page.getByLabel('Full name').fill('Ramesh Patel');
+    focus();
+    await touch(page, 'City');
+    keys('alt+Left', times, gap);
+    await sleep(1200);
+    await expect(page).toHaveURL(/\/register$/);
+    await page.getByRole('button', { name: 'No, continue' }).click();
+    await expect(page.getByLabel('Full name')).toHaveValue('Ramesh Patel');
+    keys('alt+Left', times, gap);
+    await sleep(1200);
+    await page.getByRole('button', { name: 'Yes, cancel' }).click();
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    await expect(page).toHaveURL(/\/login$/);
+  });
+}
+
 // Android gives its Back button to a CloseWatcher. A computer has no such button: Escape is the same signal for the first
 // Back, and `requestClose()` for the next ones (Escape would also close the question).
 test.describe('Android', () => {
@@ -138,5 +203,37 @@ test.describe('Android', () => {
     await page.getByRole('button', { name: 'Yes, cancel' }).click();
     await expect(card).toHaveCount(0);
     await expect(page).toHaveURL(/\/app\/account$/);
+  });
+
+  test('Back in a card that only shows something closes it; the next one goes on', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { CloseWatcher: new () => { requestClose(): void; destroy(): void }; back: () => void };
+      const Real = w.CloseWatcher;
+      const made: { requestClose(): void }[] = [];
+      // As on a phone: with nobody listening, Back is the history's.
+      w.back = () => (made.length > 0 ? made.at(-1)!.requestClose() : window.history.back());
+      w.CloseWatcher = class extends Real {
+        constructor() {
+          super();
+          made.push(this);
+        }
+        override destroy() {
+          made.splice(made.indexOf(this), 1);
+          super.destroy();
+        }
+      };
+    });
+    const back = () => page.evaluate(() => (window as unknown as { back: () => void }).back());
+    await page.goto('/login');
+    await page.getByRole('link', { name: 'Create account' }).click();
+    await page.getByRole('radio', { name: /Broker/ }).click();
+    await page.getByRole('button', { name: 'Terms & Conditions' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await back();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await back();
+    await page.getByRole('button', { name: 'Yes, cancel' }).click();
+    await expect(page).toHaveURL(/\/login$/);
   });
 });

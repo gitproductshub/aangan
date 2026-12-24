@@ -13,6 +13,7 @@ import { ThemeToggle } from '../../components/ThemeToggle';
 import { useToast } from '../../components/Toast';
 import { fill } from '../../i18n/config';
 import { ADD_ICON, initials, PANELS, SECTION_ICON, sectionPath, type SectionId } from '../../lib/panel-nav';
+import { useBackCloses } from '../../lib/unfinished';
 import { useScrollLock } from '../../lib/useScrollLock';
 import { DayScene } from './DayScene';
 import { useMember } from './member-context';
@@ -130,8 +131,12 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, [profileOpen]);
 
-  // Add sheet / drawer: page behind does not scroll; Escape closes.
+  // Add sheet / drawer: page behind does not scroll; Escape and Back close only it.
   useScrollLock(addOpen || drawerOpen);
+  useBackCloses(addOpen || drawerOpen, () => {
+    setAddOpen(false);
+    setDrawerOpen(false);
+  });
   useEffect(() => {
     if (!addOpen && !drawerOpen) return;
     const onKey = (e: KeyboardEvent) => {

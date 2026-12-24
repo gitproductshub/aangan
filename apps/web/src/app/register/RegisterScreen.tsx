@@ -22,6 +22,7 @@ import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { OneLine } from '../../components/OneLine';
 import { PhoneField } from '../../components/PhoneField';
 import { PolicyDialog } from '../../components/PolicyDialog';
+import { UnfinishedGuard } from '../../components/UnfinishedGuard';
 import { InviteStrip, useInvite } from '../invite/InviteStrip';
 import { usePolicy } from '../../lib/policy';
 import { usePreferences } from '../../components/PreferencesProvider';
@@ -32,6 +33,7 @@ import { fill } from '../../i18n/config';
 import type { Messages } from '../../i18n/messages';
 import { api, type ApiResult } from '../../lib/api';
 import { otpErrorText } from '../../lib/otp-errors';
+import { endUnfinished, leaveForm, useUnfinished } from '../../lib/unfinished';
 import { useIdleClear } from '../../lib/useIdleClear';
 import auth from '../login/Login.module.css';
 import styles from './Register.module.css';
@@ -348,7 +350,10 @@ export function RegisterScreen() {
       },
     });
     // A role whose 2FA Super Admin switched on: the account is made, the login asks for the authenticator code.
-    if (res.ok) return router.replace(res.data.twoFactor ? '/login?step=2fa' : '/app');
+    if (res.ok) {
+      await endUnfinished();
+      return router.replace(res.data.twoFactor ? '/login?step=2fa' : '/app');
+    }
     creatingNow.current = false;
     setCreating(false);
     // The code proof was used or ran out: verify the email again.
@@ -381,7 +386,7 @@ export function RegisterScreen() {
   // Left half-filled (owner, 16 Dec): after a while with no tap or key everything is cleared, back to step 1, and the
   // email proven at login is forgotten too.
   const filled = step === 2 || picked !== null || agreeT || agreeP || name !== '' || phone !== '' || email !== '' || city !== '';
-  useIdleClear(filled && !creating && !verifying, sentAt, () => {
+  const clear = () => {
     void forgetTicket();
     setStep(1);
     setPicked(null);
@@ -406,6 +411,15 @@ export function RegisterScreen() {
     setError(null);
     armed.current.off = true;
     window.scrollTo(0, 0);
+  };
+  useIdleClear(filled && !creating && !verifying, sentAt, clear);
+
+  // Back in a form with something in it asks first (owner rule 24/12/2026). An email that only came along from login is
+  // nothing the person filled in here.
+  const begun = step === 2 || picked !== null || agreeT || agreeP;
+  useUnfinished(begun, () => leaveForm(clear), {
+    hold: creating || verifying,
+    text: { title: t.leaveTitle, sub: t.leaveSub, stay: messages.unfinished.stay, leave: messages.unfinished.leave },
   });
 
   // Like login (owner rule 22/12/2026): from "Send code" on, and once verified, only "Change email" opens the field.
@@ -829,6 +843,7 @@ export function RegisterScreen() {
           }}
         />
       ) : null}
+      <UnfinishedGuard />
     </div>
   );
 }

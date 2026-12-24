@@ -249,7 +249,8 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] While a card, question, sheet or drawer is open the page behind it never scrolls; it scrolls again when the last one is closed.
   One shared hook that counts the open ones; a test fails for a dialog without it.
 - [ ] Back in the middle of work never loses it: a card with work in it, or a page with unsaved changes, asks "Cancel this work?" (No = go
-  on with everything typed, Yes = only that card closes). View-only cards do not ask. One shared hook in the shared dialog; a test fails for a
+  on with everything typed, Yes = only that card closes). A half-filled sign-up and a login
+  whose code is on its way ask too. Back on a view-only card, a side menu or a bottom sheet closes only that, never the page. One shared hook in the shared dialog; a test fails for a
   dialog without it. Test with the browser's own Back, slow and fast, and with Android's Back, not only with a robot's.
 - [ ] Every admin setting with a starting value has "Reset to default": it shows what goes back to what before saving, uses the same
   confirmation and change log as a save, and takes the defaults from one place on the server.

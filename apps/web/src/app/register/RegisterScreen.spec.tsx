@@ -286,7 +286,10 @@ describe('RegisterScreen', () => {
     expect((screen.getByRole('button', { name: 'Send code' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(email, { target: { value: 'ramesh@example.com' } });
     expect(screen.queryByLabelText('Enter the 6-digit code')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    // Off until the next security check is done, as for a person; a press before that does nothing.
+    const again = screen.getByRole('button', { name: 'Send code' }) as HTMLButtonElement;
+    await waitFor(() => expect(again.disabled).toBe(false));
+    fireEvent.click(again);
     fireEvent.change(await screen.findByLabelText('Enter the 6-digit code'), { target: { value: '123456' } });
     await screen.findByText('Email verified');
     expect(email.disabled).toBe(true);

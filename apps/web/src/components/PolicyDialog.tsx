@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { type PolicySource, policyVersionText } from '../lib/policy';
+import { useBackCloses } from '../lib/unfinished';
 import { useScrollLock } from '../lib/useScrollLock';
 import { Icon, ICON } from './icons';
 import { LoadFailed } from './LoadFailed';
@@ -12,7 +13,7 @@ import styles from './PolicyDialog.module.css';
 const DOC = 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6';
 
 /**
- * Terms & Conditions / Privacy Policy reader (locked dialog). Escape or "Close" closes it. Opened from registration it
+ * Terms & Conditions / Privacy Policy reader (locked dialog). Escape, Back or "Close" closes it. Opened from registration it
  * also has the locked "I agree" button, which ticks that box (`onAgree`).
  */
 export function PolicyDialog({
@@ -31,6 +32,7 @@ export function PolicyDialog({
   const title = kind === 'terms' ? t.termsTitle : t.privTitle;
   const closeRef = useRef<HTMLButtonElement>(null);
   useScrollLock();
+  useBackCloses(true, onClose);
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
