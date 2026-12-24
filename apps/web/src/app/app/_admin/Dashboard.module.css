@@ -65,15 +65,6 @@
   position: absolute;
   inset: -30px -40px -8px 0;
 }
-.count {
-  flex-shrink: 0;
-  padding: 3px var(--space-12);
-  border-radius: var(--radius-pill);
-  background: var(--warnBg);
-  color: var(--warnInk);
-  font-size: var(--text-14);
-  font-weight: var(--weight-heavy);
-}
 .viewAll {
   position: relative;
   flex-shrink: 0;

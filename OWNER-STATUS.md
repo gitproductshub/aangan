@@ -29,6 +29,7 @@ Aakhri update: 24/12/2026
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me: aapka test baaki.
 
 ## Kya ban chuka hai
+- 🧪 24/12/2026 (aapka test baaki): phone par "To do today" card aapki photo jaisa: har tarah ke kaam ki ek line, ginti ke saath, aur "late" wali narangi goli. Greeting card me ab chidiya, patang aur toot-te taare. Test (phone par): https://aangan-snowy.vercel.app/app
 - 🧪 24/12/2026 (aapka test baaki): Super Admin ka dashboard: Aaj kya karna hai, number card, naye members ka chart (7 / 30 din), role / shehar / demo ke hisaab se members, sabse naye members, kisne kya badla. Har card aur line sahi page kholti hai. Test: https://aangan-snowy.vercel.app/app
 - 🧪 24/12/2026 (aapka test baaki): phone ki neeche wali bar ka naya roop (badi, sirf icon, Plus ke saath), har role aur har screen par; upar jaane wala arrow uske upar apni jagah me; Home par greeting card, samay ke hisaab se sooraj / chaand ke saath. Test: https://aangan-snowy.vercel.app/app
 - ✅ 24/12/2026 (aapne OK kiya): 3 sudhar: phone par neeche wali bar hamesha screen ke ant me (Dark me bhi); card khula ho to peeche ki screen scroll nahi hoti; aapko (Super Admin) har phone number aur email poora dikhta hai. Test: https://aangan-snowy.vercel.app/app/settings/phones
@@ -119,6 +120,7 @@ Dashboard aur neeche wali nayi bar test karke OK likhna, phir Part 3 ke liye "ha
 - Har panel me kya ban gaya, kya baaki (har phase ke baad update): docs/Aangan-Kya-Bana-Kya-Baaki.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
 - Sudhar, Super Admin ka 30 minute logout: testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf
+- [Phone par "To do today", greeting card ka animation](testing/Testing-Guide-2026-12-24-phase-2.7-todo-phone.pdf)
 - [Arrow bar ke upar, greeting card me sooraj aur chaand](testing/Testing-Guide-2026-12-24-phase-2.7-greeting-scene.pdf)
 - [Dashboard par aapke 4 sudhar: greeting card, neeche ki bar, arrow](testing/Testing-Guide-2026-12-24-phase-2.7-bottom-bar.pdf)
 - [Phase 2.7 Dashboard aur neeche wali nayi bar](testing/Testing-Guide-2026-12-24-phase-2.7-dashboard.pdf)

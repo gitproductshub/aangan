@@ -4,7 +4,7 @@ import { writeAudit } from '../audit/audit.js';
 import { accountView } from '../auth/account-state.js';
 import { AuthError } from '../auth/auth.errors.js';
 import type { AuthMember } from '../auth/auth.service.js';
-import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
+import { lateWhere, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
@@ -93,9 +93,9 @@ export class ReraService {
   }
 
   /** Waiting: the longest waiting first. Decided: the newest first. */
-  async list(by: AuthMember, input: ListQuery & { view?: ReraView; only?: string }): Promise<ListPage<ReraRow>> {
+  async list(by: AuthMember, input: ListQuery & { view?: ReraView; only?: string; late?: '1' }): Promise<ListPage<ReraRow>> {
     const waiting = input.view !== 'decided';
-    const where = waiting ? { ...(input.only ? { id: input.only } : {}), status: 'WAITING', user: { status: { not: 'CLOSED' as const } } } : { status: { in: ['VERIFIED', 'REFUSED', 'REPLACED', 'REMOVED'] } };
+    const where = waiting ? { ...(input.only ? { id: input.only } : {}), ...lateWhere(input.late), status: 'WAITING', user: { status: { not: 'CLOSED' as const } } } : { status: { in: ['VERIFIED', 'REFUSED', 'REPLACED', 'REMOVED'] } };
     const now = new Date();
     return this.database.run(deciderActor(by, RIGHT), async (db) => {
       const page = await readListPage(

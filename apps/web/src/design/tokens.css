@@ -91,6 +91,7 @@
   --barShadow: 0 18px 36px -12px rgba(8, 50, 62, 0.34), 0 3px 10px -3px rgba(8, 50, 62, 0.14), inset 0 1px 0 #ffffff;
   --shadowCard: 0 1px 2px rgba(16, 40, 50, 0.04), 0 14px 32px -18px rgba(16, 60, 75, 0.2);
   /* The sky in the greeting card (owner, 24/12/2026) */
+  --skyDawn: #ffe4e1;
   --skyMorning: #fff0d6;
   --skyNoon: #dcf4fb;
   --skyEvening: #ffe0cf;
@@ -104,6 +105,8 @@
   --skyHomes: #7fcfda;
   --skyWindow: #ffffff;
   --skyLamp: #ffe08a;
+  --skyBird: #3f7f8c;
+  --skyKite: #f2654a;
   /* Website extras */
   --mapBg: #eaf4f2;
   --road: #ffffff;
@@ -158,6 +161,7 @@
   --barLine: rgba(0, 188, 212, 0.38);
   --barShadow: 0 18px 36px -12px rgba(0, 0, 0, 0.7), 0 3px 10px -3px rgba(0, 0, 0, 0.5);
   --shadowCard: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 32px -18px rgba(0, 0, 0, 0.7);
+  --skyDawn: #3c2430;
   --skyMorning: #3a2d18;
   --skyNoon: #12333c;
   --skyEvening: #40241d;
@@ -171,6 +175,8 @@
   --skyHomes: #23717d;
   --skyWindow: #a5e3ec;
   --skyLamp: #ffd873;
+  --skyBird: #b9dfe6;
+  --skyKite: #ff8067;
   --mapBg: #13221f;
   --road: #24302d;
 }
@@ -225,6 +231,7 @@
     --barLine: rgba(0, 188, 212, 0.38);
     --barShadow: 0 18px 36px -12px rgba(0, 0, 0, 0.7), 0 3px 10px -3px rgba(0, 0, 0, 0.5);
     --shadowCard: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 32px -18px rgba(0, 0, 0, 0.7);
+    --skyDawn: #3c2430;
     --skyMorning: #3a2d18;
     --skyNoon: #12333c;
     --skyEvening: #40241d;
@@ -238,6 +245,8 @@
     --skyHomes: #23717d;
     --skyWindow: #a5e3ec;
     --skyLamp: #ffd873;
+    --skyBird: #b9dfe6;
+    --skyKite: #ff8067;
     --mapBg: #13221f;
     --road: #24302d;
   }

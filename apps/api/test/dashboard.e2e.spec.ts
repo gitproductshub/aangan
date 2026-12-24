@@ -148,6 +148,33 @@ describe('Super Admin dashboard (e2e)', () => {
     expect(after.items.map((l: Line) => l.id)).not.toContain(people.waiting.id);
   });
 
+  it('late = waiting a day or longer: counted per kind with the oldest, a demo never; the pages show only those', async () => {
+    // Came a moment ago: waits, but is not late.
+    const fresh = await memberWithSessions(db, config.hashSecret, { role: 'BROKER', status: 'PENDING', name: `Fresh ${city}` });
+    await set(fresh, 'created_at = now()');
+    const { todo } = (await get('dashboard').expect(200)).body;
+    expect(todo.late.phone).toBeGreaterThanOrEqual(1);
+    expect(todo.late.account).toBeGreaterThanOrEqual(1);
+    expect(todo.late.demo).toBe(0);
+    for (const kind of ['account', 'rera', 'phone', 'demo']) {
+      expect(todo.late[kind]).toBeLessThanOrEqual(todo.counts[kind]);
+      expect(todo.oldest[kind], kind).toBe(todo.first.find((l: Line) => l.kind === kind)?.at ?? null);
+    }
+    const ids = async (path: string) => (await get(path).expect(200)).body.items.map((r: { id: string }) => r.id);
+    await set(people.waiting, `full_name = 'Old ${city}'`);
+    expect(await ids(`approvals?q=${city}&check=ready`)).toEqual(expect.arrayContaining([people.waiting.id, fresh.id]));
+    const late = await ids(`approvals?q=${city}&late=1`);
+    expect(late).toContain(people.waiting.id);
+    expect(late).not.toContain(fresh.id);
+    expect(await ids(`phone-changes?only=${items.phone}&late=1`)).toEqual([items.phone]);
+    await db.query('UPDATE phone_changes SET created_at = now() WHERE id = $1', [items.phone]);
+    expect(await ids(`phone-changes?only=${items.phone}&late=1`)).toEqual([]);
+    for (const page of ['approvals', 'approvals/summary', 'phone-changes', 'rera']) await get(`${page}?late=2`).expect(400);
+    await get('rera?late=1').expect(200);
+    const roles = (await get('approvals/summary?late=1').expect(200)).body;
+    expect(roles.total).toBeLessThan((await get('approvals/summary').expect(200)).body.total);
+  });
+
   it('one item alone, for the button of its line', async () => {
     expect((await get(`phone-changes?only=${items.phone}`).expect(200)).body).toMatchObject({ total: 1, items: [{ id: items.phone, fullName: 'Shiv Electric' }] });
     expect((await get(`rera?only=${items.rera}`).expect(200)).body.items).toEqual([]);

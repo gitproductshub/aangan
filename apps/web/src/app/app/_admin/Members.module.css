@@ -265,6 +265,11 @@
   position: absolute;
   inset: -4px 0;
 }
+.lateFilter {
+  border-color: currentColor;
+  background: var(--warnBg);
+  color: var(--warnInk);
+}
 .help {
   margin: 0;
   font-size: var(--text-12-5);

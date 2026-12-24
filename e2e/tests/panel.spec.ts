@@ -139,7 +139,7 @@ test('phone: the arrow to the top has its own row above the bottom bar; the bar 
 test('phone: sunrise, high sun, sunset and moon in the greeting card', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone only');
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
-  for (const [hour, scene] of [[8, 'morning'], [14, 'afternoon'], [18, 'evening'], [21, 'night']] as const) {
+  for (const [hour, scene] of [[6, 'dawn'], [8, 'morning'], [14, 'afternoon'], [18, 'evening'], [21, 'night']] as const) {
     await page.addInitScript((h) => (Date.prototype.getHours = () => h), hour);
     await page.goto('/app');
     await expect(page.locator('[data-scene]')).toHaveAttribute('data-scene', scene);

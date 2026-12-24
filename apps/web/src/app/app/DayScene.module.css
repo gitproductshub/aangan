@@ -16,6 +16,14 @@
   bottom: 0;
   width: 160px;
   height: 112px;
+  /* What flies comes from outside the picture; .scene cuts it off. */
+  overflow: visible;
+}
+.dawn {
+  --wash: var(--skyDawn);
+  --disc: var(--sunEvening);
+  --from: 62px;
+  --to: 42px;
 }
 .morning {
   --wash: var(--skyMorning);
@@ -65,7 +73,142 @@
 }
 .cloud {
   fill: var(--skyCloud);
-  animation: drift 9s ease-in-out infinite alternate;
+}
+.cloud1 {
+  transform: translate(60px, 26px);
+  animation: pass1 26s linear infinite;
+}
+.cloud2 {
+  transform: translate(146px, 14px) scale(0.7);
+  animation: pass2 34s linear -12s infinite;
+}
+/* The kite pulls at its string: it turns around the roof where the string ends. */
+.kite {
+  transform-origin: 95px 90px;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+.kiteSail {
+  fill: var(--skyKite);
+  stroke: var(--skyKite);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.kiteStick,
+.string {
+  fill: none;
+  stroke: var(--skyCloud);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.string {
+  stroke: var(--skyBird);
+  stroke-width: 0.7;
+  opacity: 0.55;
+}
+
+/* ---------- Birds ---------- */
+.birds {
+  fill: var(--skyBird);
+}
+.fly {
+  transform: translate(var(--restX), var(--restY));
+  animation-duration: 13s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.bird1 {
+  --restX: 72px;
+  --restY: 16px;
+  animation-name: fly1;
+}
+.bird2 {
+  --restX: 46px;
+  --restY: 28px;
+  animation-name: fly2;
+  animation-delay: 0.9s;
+}
+.bird3 {
+  --restX: 30px;
+  --restY: 12px;
+  animation-name: fly3;
+  animation-delay: 1.7s;
+}
+.home1 {
+  --restX: 74px;
+  --restY: 20px;
+  animation-name: home1;
+}
+.home2 {
+  --restX: 92px;
+  --restY: 13px;
+  animation-name: home2;
+  animation-delay: 0.7s;
+}
+.bob {
+  animation: bob 1.9s ease-in-out infinite alternate;
+}
+.wing {
+  transform-origin: 0 -0.8px;
+  animation: flap 0.34s ease-in-out infinite alternate;
+}
+.fly:nth-child(2n) .wing {
+  animation-duration: 0.29s;
+}
+.home1,
+.home2 {
+  animation-duration: 16s;
+}
+
+/* ---------- Early morning and evening ---------- */
+.mist,
+.streaks {
+  fill: none;
+  stroke: var(--skyCloud);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.55;
+  animation: drift 8s ease-in-out infinite alternate;
+}
+.streaks {
+  stroke: var(--sunEvening);
+  stroke-width: 2.6;
+  opacity: 0.35;
+}
+
+/* ---------- Night ---------- */
+.fall {
+  opacity: 0;
+  animation: fall 9s ease-in infinite;
+}
+.first {
+  animation-delay: 1.2s;
+}
+.second {
+  animation-delay: 4.2s;
+}
+.third {
+  animation-delay: 7.2s;
+}
+.fallen {
+  fill: var(--sunMorning);
+  stroke: var(--sunMorning);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.trail {
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  transform-origin: 7px 0;
+  animation: trail 9s ease-in infinite;
+  animation-delay: inherit;
+}
+.trailFrom {
+  stop-color: var(--sunMorning);
+}
+.trailTo {
+  stop-color: var(--sunMorning);
+  stop-opacity: 0;
 }
 .star {
   fill: var(--moon);
@@ -86,9 +229,20 @@
 .windows {
   fill: var(--skyWindow);
 }
+.dawn .windows,
 .evening .windows,
 .night .windows {
   fill: var(--skyLamp);
+}
+/* The lamps go on one after the other. */
+.evening .windows path {
+  animation: lamp 1.2s ease-out 1.6s backwards;
+}
+.evening .windows path:nth-child(2) {
+  animation-delay: 2.8s;
+}
+.evening .windows path:nth-child(3) {
+  animation-delay: 4s;
 }
 @keyframes appear {
   from {
@@ -114,6 +268,127 @@
 @keyframes drift {
   to {
     transform: translateX(9px);
+  }
+}
+@keyframes pass1 {
+  from {
+    transform: translate(-46px, 28px);
+  }
+  to {
+    transform: translate(182px, 24px);
+  }
+}
+@keyframes pass2 {
+  from {
+    transform: translate(-46px, 16px) scale(0.7);
+  }
+  to {
+    transform: translate(182px, 12px) scale(0.7);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+/* Through the picture in 9 seconds, 4 seconds away, again. */
+@keyframes fly1 {
+  0% {
+    transform: translate(-48px, 32px);
+  }
+  70%,
+  100% {
+    transform: translate(178px, 6px);
+  }
+}
+@keyframes fly2 {
+  0% {
+    transform: translate(-48px, 40px) scale(0.85);
+  }
+  70%,
+  100% {
+    transform: translate(178px, 20px) scale(0.85);
+  }
+}
+@keyframes fly3 {
+  0% {
+    transform: translate(-48px, 20px) scale(0.7);
+  }
+  70%,
+  100% {
+    transform: translate(178px, 5px) scale(0.7);
+  }
+}
+@keyframes home1 {
+  0% {
+    transform: translate(178px, 6px) scale(-0.8, 0.8);
+  }
+  70%,
+  100% {
+    transform: translate(-48px, 34px) scale(-0.8, 0.8);
+  }
+}
+@keyframes home2 {
+  0% {
+    transform: translate(178px, -4px) scale(-0.65, 0.65);
+  }
+  70%,
+  100% {
+    transform: translate(-48px, 22px) scale(-0.65, 0.65);
+  }
+}
+@keyframes bob {
+  from {
+    transform: translateY(-2px);
+  }
+  to {
+    transform: translateY(2.5px);
+  }
+}
+@keyframes flap {
+  to {
+    transform: scaleY(-0.65);
+  }
+}
+@keyframes lamp {
+  from {
+    opacity: 0;
+  }
+}
+/* Lights up on its place, breaks off, falls and is gone. */
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  4% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  8% {
+    opacity: 1;
+    transform: none;
+  }
+  24% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    opacity: 0;
+    transform: translateX(-104px) scale(0.75);
+  }
+}
+@keyframes trail {
+  0%,
+  8% {
+    transform: scaleX(0);
+  }
+  15%,
+  100% {
+    transform: none;
   }
 }
 @keyframes twinkle {

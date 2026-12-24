@@ -132,7 +132,10 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
   khula hai uske icon par halka gol nishaan hota hai. Page neeche khincho to bar ke upar, apni alag jagah me,
   upar jaane ka arrow aata hai.
 - Phone ke Home par greeting card: Good morning / afternoon / evening, naam aur role. Daayin taraf samay ke hisaab se chitra chalta hai:
-  subah ugta sooraj, dopahar me upar sooraj, shaam 5 baje se dhalta sooraj, 7 baje se chaand aur taare. Yeh har role aur har screen par ek jaisi hai, bas tab apne-apne role ke. Computer par baayein side menu.
+  - Subah 5 se 7: ugta sooraj, kohra, 2 chidiya. 7 se 12: sooraj aur 3 chidiya, jo udti hain, chali jaati hain, phir aati hain.
+  - 12 se 5: upar sooraj, chalte baadal aur chhat ke upar patang. Shaam 5 se 7: dhalta sooraj, ghar lautti chidiya, gharon ki batti ek-ek karke jalti hai.
+  - Raat 7 se 5: chaand aur taare, beech-beech me taara toot kar girta hai.
+- Neeche ki bar har role aur har screen par ek jaisi hai, bas tab apne-apne role ke. Computer par baayein side menu.
 - Upar: bhasha (English / Hindi / Gujarati), Light / Dark, notification ki ghanti, profile.
 - Demo wale account par "Demo: N days left" patti.
 - Jo page abhi bana nahi, woh "Coming soon" dikhata hai (kahin bhi 404 nahi).
@@ -599,7 +602,12 @@ jaankari aur button hain (jaise "Change", "Approve", "Edit"). X se card band. Co
 **Aaj kya karna hai ("To do today"):**
 - Yahan sirf woh kaam aate hain jo aapke intezaar me hain: naya account, RERA number, phone number badalna, aur 3 din me khatam hone wala
   demo. Sabse purana kaam sabse upar. Ek din ya zyada ho gaya ho to samay narangi dikhta hai.
-- Upar tab hain: All, New accounts, RERA, Phone, Demos. Jis tarah ka kaam 0 ho, uska tab nahi dikhta.
+- **Phone par:** har tarah ke kaam ki ek hi line: New accounts, RERA numbers, Phone changes, Demos ending. Daayin taraf ginti. Kaam 4 ho ya 2,000,
+  card utna hi bada rehta hai. Jis tarah ka kaam 0 ho, uski line nahi dikhti. Line dabao to uska page khulta hai.
+  - Ek din ya zyada purana kaam "late" hai: narangi likha aata hai (demo kabhi late nahi). Upar "18 late" dabao to card me sirf late wale;
+    phir line dabao to page par bhi sirf late wale. "Late only" ke x se sab wapas. Goli dobara dabao to card me sab wapas.
+  - Ek hi kaam ho to uska naam aur samay likha hota hai.
+- **Computer par** members ki list hai. Upar tab hain: All, New accounts, RERA, Phone, Demos. Jis tarah ka kaam 0 ho, uska tab nahi dikhta.
 - Line dabao: usi member ka card khul jaata hai, wahin Approve / Reject karo. Back se wapas dashboard.
 - "View all" se poori list khulti hai. Kuch bhi baaki na ho to "All done for today" likha aata hai.
 
@@ -618,7 +626,7 @@ dabao to filter hat jaata hai. Zyada shehar hon to "Other cities" dabao.
 
 **Kaise check karein:**
 - Doosre phone se naya account banao: dashboard par "New accounts" ki ginti bina refresh badhni chahiye.
-- Uski line dabao, card me Approve karo, Back karo: woh line list se chali jaani chahiye.
+- Uski line dabao, Approve karo, Back karo: ginti ek kam honi chahiye; aakhri ho to line hi chali jaani chahiye.
 - "Demo running" card dabao: Members me sirf demo wale dikhne chahiye.
 - Members card me City > koi shehar dabao: sirf us shehar ke members dikhne chahiye.
 

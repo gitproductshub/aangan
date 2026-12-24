@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiTags, PickType } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { LIMITS, PAGE_SIZES } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -63,7 +63,13 @@ class ApprovalsQuery extends SearchQuery {
   @IsOptional()
   @IsIn(QUEUE_CHECKS)
   check?: QueueCheck;
+
+  /** Only those who wait a day or longer (the dashboard's to-do card). */
+  @IsOptional()
+  @IsIn(['1'])
+  late?: '1';
 }
+class ApprovalsSummaryQuery extends PickType(ApprovalsQuery, ['late']) {}
 
 class ApproveBody {
   /** "demo" = the role's demo days from today; "active" = no demo, the account is simply open. */
@@ -213,8 +219,8 @@ export class MembersController {
 
   @Get('approvals/summary')
   @ApiOkResponse({ type: ApprovalsSummaryResponse })
-  approvalsSummary(@CurrentMember() admin: AuthMember): Promise<ApprovalsSummary> {
-    return this.members.approvalsSummary(admin);
+  approvalsSummary(@CurrentMember() admin: AuthMember, @Query() query: ApprovalsSummaryQuery): Promise<ApprovalsSummary> {
+    return this.members.approvalsSummary(admin, query.late);
   }
 
   @Post('approvals/approve')

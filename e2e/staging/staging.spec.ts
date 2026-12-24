@@ -602,7 +602,7 @@ const DASHBOARD = {
   cities: [{ city: 'Junagadh', members: 90 }, { city: 'Rajkot', members: 38 }],
   otherCities: 0,
   joined: Array.from({ length: 30 }, (_, i) => ({ day: new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10), members: (i * 7) % 5 })),
-  todo: { counts: { account: 6, rera: 3, phone: 2, demo: 0 }, first: (['account', 'rera', 'phone'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
+  todo: { counts: { account: 6, rera: 3, phone: 2, demo: 0 }, late: { account: 4, rera: 1, phone: 0, demo: 0 }, oldest: { account: longAgo, rera: longAgo, phone: longAgo, demo: null }, first: (['account', 'rera', 'phone'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
   newest: [{ id: ID, ...PERSON, status: 'PENDING', createdAt: longAgo, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], rejected: false, demoDays: 7 }],
   changes: [{ id: ID, action: 'member.approve', at: longAgo, by: { id: ID, fullName: 'Ramesh Patel', role: 'SUPER_ADMIN' }, on: { id: ID, fullName: PERSON.fullName, role: 'DEVELOPER' }, details: [] }],
 };
@@ -623,9 +623,14 @@ test('Dashboard: routes 401; every card and line leads to its page; the new bott
   await expect(page.getByRole('heading', { name: 'To do today' })).toBeVisible();
   await expect(main.getByRole('link', { name: /^Demo running/ })).toHaveAttribute('href', '/app/members?status=DEMO');
   await expect(main.getByRole('link', { name: /^Suspended/ })).toHaveAttribute('href', '/app/members?status=HELD');
-  await expect(main.locator('a[href^="/app/approvals?open="]')).toHaveCount(1);
-  await expect(main.locator('a[href^="/app/settings/rera?open="]')).toHaveCount(1);
-  await expect(main.locator('a[href^="/app/settings/phones?open="]')).toHaveCount(1);
+  // A computer: one line per item; a phone: one line per kind of work.
+  const wide = info.project.name === 'desktop';
+  for (const path of ['/app/approvals', '/app/settings/rera', '/app/settings/phones']) await expect(main.locator(wide ? `a[href^="${path}?open="]` : `li a[href="${path}"]`)).toHaveCount(1);
+  if (!wide) {
+    await main.getByRole('button', { name: '5 late' }).click();
+    await expect(main.locator('li a[href="/app/approvals?late=1"]')).toHaveCount(1);
+    await expect(main.locator('li a[href^="/app/settings/phones"]')).toHaveCount(0);
+  }
   await main.getByRole('button', { name: '30 days' }).click();
   await expect(main.locator('caption + tbody tr')).toHaveCount(30);
   await main.getByRole('button', { name: 'City' }).click();
@@ -635,7 +640,7 @@ test('Dashboard: routes 401; every card and line leads to its page; the new bott
     for (const theme of ['light', 'dark']) {
       await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
       await page.goto('/app');
-      await expect(main.locator('a[href^="/app/approvals?open="]')).toBeVisible();
+      await expect(main.locator(wide ? 'a[href^="/app/approvals?open="]' : 'li a[href="/app/approvals"]')).toBeVisible();
       expect(await narrow(), `${lang} ${theme}`).toBe(true);
       await page.screenshot({ path: info.outputPath(`dashboard-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
     }

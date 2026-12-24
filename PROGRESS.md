@@ -83,6 +83,8 @@ Dashboard par owner ke 4 sudhar (24/12/2026): purana greeting card phone ke Home
 
 Dashboard, owner ke 2 aur badlav (24/12/2026): neeche ki bar hamesha poori chaudai me, upar jaane wala arrow uske upar apni jagah me; greeting card me subah / dopahar / shaam / raat ka animation (pasand na aaye to nikalna hai). PR #139, website ebbd36a Live, 114 / 114 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-greeting-scene.pdf`.
 
+Dashboard, owner ka ZIP "To do today, phone" + greeting card ka animation (24/12/2026): phone par har tarah ke kaam ki ek line, ginti, "late" wali narangi goli; greeting card me chidiya, patang, toot-te taare. Greeting card owner ko pasand hai, rahega. PR #NNN; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-todo-phone.pdf`.
+
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 Sudhar (23/12/2026, owner haan): Super Admin / staff ka 30 minute idle logout pakka: khuli screen ki apni jaanch aur list refresh ab "use" nahi gini jaati; padhna / likhna gina jaata hai. Koi screen nahi badli. PR #111, Staging cac8a9c Live, 74 / 74 pass; owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf`

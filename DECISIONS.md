@@ -1388,9 +1388,24 @@ Technical choices:
   own row above it. The page fades out above that row and keeps free room for it at its end.
 - Greeting card: a small moving picture at the right side, chosen by Claude Code at his wish: sunrise 5 - 12, high sun 12 - 17, sunset
   17 - 19, moon and stars 19 - 5 (the phone's clock), with small houses in front. The text stays "Good evening" at night ("Good night" is a
-  goodbye). It is a trial: if he does not like it, take out `DayScene.tsx`, `DayScene.module.css` and the `--sky*` tokens.
+  goodbye). He likes it (24/12/2026): it stays.
 - It is in the greeting card of every role (one component). Only CSS, no picture file, nothing to load; it stands still with "reduce motion".
 - The greeting and the sky now follow the clock while the panel stays open (before: only at the moment of opening).
+
+### Owner, 24/12/2026: "To do today" on a phone, and more movement in the greeting card
+
+- "To do today", phone only (below 1200px), from his ZIP: one line per kind of work (`TodoCard`), so the card stays as high with 2,000 items as
+  with 4. The table on a computer and the page `/app/todo` stay as they are. His photos show a real name: they are not in the repo.
+- Late = waits a day (24 hours) or longer; a demo is never late. The server counts it: `todo.late` and `todo.oldest` per kind in the dashboard
+  answer, no extra question; 13 ms with 2,000 open items among 20,000 members.
+- Order: the kind with the oldest item first, demos last. Nothing late in a kind: "Oldest 5 hours" in grey. In "late" mode the pill
+  gets an x, so it is clear that a second tap shows all.
+- A line in "late" mode opens Approvals / RERA / Phone changes with `?late=1`. There an orange chip "Late only x" stands above the list (the same
+  chip as the city on Members), else nobody would know why people are missing. Only on a phone; a computer ignores it.
+- Greeting card, details left to Claude Code: a fifth part of the day, early morning 5 - 7 (low sun, mist, 2 birds). Morning 7 - 12: 3 birds fly
+  through, are away for 4 seconds and come again. Afternoon: clouds that pass and a kite over the roofs. Evening: 2 birds fly home,
+  the lamps go on one after the other. Night: 3 falling stars one after the other, five-pointed, with 3 lines behind them; the small stars are
+  five-pointed too. Everything flies high in the card and behind the text.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 
@@ -1399,7 +1414,7 @@ work. A new card is one more row; nothing else has to move.
 
 | Card | Part | Design |
 |---|---|---|
-| Listings: "To do today" kind (new listing) | 3 | one more tab "Listings", work icon = house, button "Review" (photo 1) |
+| Listings: "To do today" kind (new listing) | 3 | computer: one more tab "Listings", work icon = house, button "Review" (photo 1); phone: one more line "New listings" |
 | Listings card | 3 (rest with 4 and 5) | photo 1 / 5: between the 3 middle cards and "Newest members"; tabs All / Sell / Rent / Buy; 4 coloured boxes Live (green), Waiting for approval (orange), Expired (grey), Reported (red); By type (bars), Top areas (numbered lines + "Other areas"), Newest listings (picture square, price, state). Phone: 2 x 2 boxes, then tabs Newest / By type / Top areas |
 | Complaints and tickets: "To do today" kinds | 9 / 10 | one more tab each, same line |
 | Leads | 10 | a card like "New members": number, 7 / 30 days, line |
