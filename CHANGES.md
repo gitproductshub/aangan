@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | Invite shows one role (staging) | Web 012fd7f Live (API unchanged, d095f21); staging browser test 108 / 108 pass (phone 360 + desktop). First CI run: 4 desktop tests stopped at the login ("Send OTP" stayed off, captcha); the same commit run again: all green. The email provider check on staging said "fail" around 04:55 UTC and "ok" again by itself at about 05:03 UTC | PR #120 012fd7f
+
 24/12/2026 | Owner rule (invite shows one role) | Registration from a demo invite link shows only the role of the invite, already chosen and fixed; the other roles and the warning "Your invite works only for" are gone. Normal registration unchanged. No API or database change; Testing PDF testing/Testing-Guide-2026-12-24-invite-role.pdf | see git log
 
 24/12/2026 | 2.7 Search (staging) | API + web d095f21 Live; staging browser test 108 / 108 pass (phone 360 + desktop); Testing PDF testing/Testing-Guide-2026-12-24-phase-2.7-search.pdf. The night permission of 24/12/2026 is used up: from now on every phase needs the owner's "haan" again | PR #118 d095f21
