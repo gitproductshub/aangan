@@ -74,13 +74,14 @@ export function Shell({ children }: { children: ReactNode }) {
   /** A page that no line of the menu stands for. */
   const offMenu = onPlan || onAccount || onSearch || onTodo;
   const superAdmin = member.role === 'SUPER_ADMIN';
-  const soft = SOFT_PAGES.includes(pathname) || ((superAdmin || member.role === 'CUSTOMER') && pathname === '/app');
+  const onAdd = /^\/app\/listings\/(add|[^/]+\/edit)$/.test(pathname);
+  const soft = SOFT_PAGES.includes(pathname) || (superAdmin && pathname === '/app') || (member.role === 'CUSTOMER' && (pathname === '/app' || pathname.startsWith('/app/listings')));
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, lists: messages.lists };
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
-  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : adminPage ? adminPage.title : t.title[current];
-  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current];
+  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => {
@@ -352,15 +353,27 @@ export function Shell({ children }: { children: ReactNode }) {
               </button>
             </div>
             <div className={styles.addGrid}>
-              {def.add.map((id) => (
-                <button key={id} type="button" className={styles.addItem} onClick={soon}>
-                  <span className={styles.addIcon}>
-                    <Icon path={ADD_ICON[id]} size={20} strokeWidth={1.9} />
-                  </span>
-                  <span className={styles.addName}>{t.items[id][0]}</span>
-                  <span className={styles.addHint}>{t.items[id][1]}</span>
-                </button>
-              ))}
+              {def.add.map((id) => {
+                const inside = (
+                  <>
+                    <span className={styles.addIcon}>
+                      <Icon path={ADD_ICON[id]} size={20} strokeWidth={1.9} />
+                    </span>
+                    <span className={styles.addName}>{t.items[id][0]}</span>
+                    <span className={styles.addHint}>{t.items[id][1]}</span>
+                  </>
+                );
+                // The other things that can be added are built in their own phase.
+                return id === 'listing' && member.role === 'CUSTOMER' ? (
+                  <Link key={id} href="/app/listings/add" className={styles.addItem}>
+                    {inside}
+                  </Link>
+                ) : (
+                  <button key={id} type="button" className={styles.addItem} onClick={soon}>
+                    {inside}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

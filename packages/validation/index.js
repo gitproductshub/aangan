@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, description: 1500, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -295,4 +295,127 @@ export function samePolicySection(a, b) {
 /** The same two texts: same sections in the same order. */
 export function samePolicy(a, b) {
   return POLICY_DOCS.every((doc) => a[doc].length === b[doc].length && a[doc].every((s, i) => samePolicySection(s, b[doc][i])));
+}
+
+// ---------- Property (Common p3, P5 Bechna; Phase 3.2) ----------
+/** What is asked about a property depends on its kind; a type that Super Admin added himself is OTHER. */
+export const PROPERTY_FORMS = Object.freeze(['HOME', 'SHOP', 'LAND', 'FACTORY', 'OTHER']);
+/** "Give on rent" joins with Phase 3.5. */
+export const LISTING_PURPOSES = Object.freeze(['SELL']);
+export const AREA_UNITS = Object.freeze(['SQFT', 'SQYD', 'SQM', 'VIGHA', 'GUNTHA', 'ACRE']);
+export const FACINGS = Object.freeze(['EAST', 'WEST', 'NORTH', 'SOUTH', 'NORTH_EAST', 'NORTH_WEST', 'SOUTH_EAST', 'SOUTH_WEST']);
+export const POSSESSIONS = Object.freeze(['READY', 'BUILDING']);
+export const OWNERSHIPS = Object.freeze(['FREEHOLD', 'LEASEHOLD', 'SOCIETY']);
+export const AMENITIES = Object.freeze(['WATER', 'POWER_BACKUP', 'SECURITY', 'CCTV', 'GARDEN', 'PLAY_AREA', 'GYM', 'POOL', 'CLUB', 'GAS']);
+export const MOST_BHK = 10;
+
+/** The details asked in the step "details" and "more", per kind of property. */
+const AREAS = ['carpet', 'builtUp', 'superBuiltUp'];
+const DETAILS = {
+  HOME: ['bhk', 'floor', 'floors', 'lift', 'parking', 'maintenance', ...AREAS],
+  SHOP: ['floor', 'floors', 'lift', 'parking', 'maintenance', ...AREAS],
+  LAND: [],
+  FACTORY: ['parking', 'builtUp'],
+  OTHER: ['floor', 'floors', 'lift', 'parking', 'maintenance', ...AREAS],
+};
+const MORE = {
+  HOME: ['facing', 'vastu', 'possession', 'ownership', 'gated', 'amenities', 'school', 'hospital'],
+  SHOP: ['facing', 'possession', 'ownership', 'amenities'],
+  LAND: ['facing', 'ownership', 'gated', 'school', 'hospital'],
+  FACTORY: ['facing', 'possession', 'ownership'],
+  OTHER: ['facing', 'vastu', 'possession', 'ownership', 'gated', 'amenities', 'school', 'hospital'],
+};
+export const LISTING_DETAILS = Object.freeze(DETAILS);
+export const LISTING_MORE = Object.freeze(MORE);
+
+/** The steps of "Add property"; land has no floors or rooms, so it is one step shorter. */
+export function listingSteps(form) {
+  return ['type', 'place', 'price', ...(DETAILS[form]?.length === 0 ? [] : ['details']), 'more', 'words'];
+}
+
+/** Rupees without paise: 1 to 999 crore. */
+function isRupees(value) {
+  return Number.isInteger(value) && value >= 1 && value <= LIMITS.rupees;
+}
+/** A size with at most two decimals (2.5 vigha). */
+function isSize(value) {
+  return typeof value === 'number' && value > 0 && value <= LIMITS.size && Math.round(value * 100) / 100 === value;
+}
+/** What a number box keeps while typing or pasting: digits (also Hindi / Gujarati ones), with `decimals` one dot and two digits. */
+export function cleanNumberInput(value, decimals = false) {
+  const text = latinDigits(value).replace(decimals ? /[^0-9.]/g : /[^0-9]/g, '');
+  const [whole = '', ...rest] = text.split('.');
+  const front = whole.replace(/^0+(?=\d)/, '').slice(0, 10);
+  return decimals && rest.length > 0 ? `${front || '0'}.${rest.join('').slice(0, 2)}` : front;
+}
+/** Digits of the Devanagari and Gujarati scripts as 0-9. */
+function latinDigits(value) {
+  return String(value ?? '').replace(/[\u0966-\u096F]/g, (d) => String(d.charCodeAt(0) - 0x0966)).replace(/[\u0AE6-\u0AEF]/g, (d) => String(d.charCodeAt(0) - 0x0ae6));
+}
+/** A text written by a member that everybody reads: a phone number, email or link in it (Common p3: not allowed; call masking V3-4). */
+export function hasContact(value) {
+  const text = latinDigits(value).toLowerCase();
+  if (/https?:|www\.|wa\.me|[a-z0-9._-]@[a-z0-9]|(^|\s)@[a-z_][a-z0-9_.]{2,}|\b[a-z0-9-]{2,}\.(com|in|net|org|co|io|app|me|info|biz|shop|site|online|link)\b/.test(text)) return true;
+  // 10 digits of a mobile number, also written with spaces, dots, dashes or brackets between them ("98 250-12345").
+  return /(?<!\d)(?:\+?91|0)?[6-9]\d{9}(?!\d)/.test(text.replace(/(?<=[\d)])[\s.\-_()/*]+(?=[\d(])/g, '').replace(/[()]/g, ''));
+}
+
+const oneOf = (values) => (value) => values.includes(value);
+const whole = (from, to) => (value) => Number.isInteger(value) && value >= from && value <= to;
+const yesNo = (value) => typeof value === 'boolean';
+const text = (most) => (value) => typeof value === 'string' && value.length <= most;
+/** Everybody will read it: nothing to contact somebody in it. */
+const publicText = (most) => (value) => text(most)(value) && !hasContact(value);
+const id = (value) => typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+const ANSWERS = {
+  typeId: id,
+  cityId: id,
+  areaId: id,
+  areaText: publicText(LIMITS.listName),
+  address: text(LIMITS.address),
+  size: isSize,
+  unit: oneOf(AREA_UNITS),
+  price: isRupees,
+  bhk: whole(1, MOST_BHK),
+  floor: whole(0, LIMITS.floors),
+  floors: whole(0, LIMITS.floors),
+  lift: yesNo,
+  parking: whole(0, LIMITS.parking),
+  maintenance: (value) => value === 0 || isRupees(value),
+  carpet: isSize,
+  builtUp: isSize,
+  superBuiltUp: isSize,
+  facing: oneOf(FACINGS),
+  vastu: yesNo,
+  possession: oneOf(POSSESSIONS),
+  ownership: oneOf(OWNERSHIPS),
+  gated: yesNo,
+  amenities: (value) => Array.isArray(value) && new Set(value).size === value.length && value.every(oneOf(AMENITIES)),
+  school: publicText(LIMITS.nearby),
+  hospital: publicText(LIMITS.nearby),
+  description: publicText(LIMITS.description),
+};
+export const LISTING_FIELDS = Object.freeze(Object.keys(ANSWERS));
+/** One answer about a property may be kept. null = no answer (the kind of property and the amenities always have one). */
+export function listingAnswerOk(field, value) {
+  return value === null ? field !== 'typeId' && field !== 'amenities' : ANSWERS[field](value);
+}
+
+const filled = (value) => value !== null && value !== undefined && value !== '';
+const NEEDED = {
+  type: () => ['typeId'],
+  place: (l) => ['cityId', l.areaId ? 'areaId' : 'areaText'],
+  price: () => ['size', 'unit', 'price'],
+  details: (l) => (l.form === 'HOME' ? ['bhk'] : []),
+  more: () => [],
+  words: () => [],
+};
+/** What is still missing in one step, or (without a step) before the property can be sent. */
+export function listingMissing(listing, step) {
+  const steps = step ? [step] : listingSteps(listing.form);
+  return steps.flatMap((s) => NEEDED[s](listing).filter((field) => !filled(listing[field])));
+}
+/** The floor of a property is not above the top floor. */
+export function floorsFit(listing) {
+  return !filled(listing.floor) || !filled(listing.floors) || listing.floor <= listing.floors;
 }

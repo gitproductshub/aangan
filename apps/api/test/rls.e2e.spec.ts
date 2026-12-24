@@ -208,4 +208,14 @@ describe('database row-level security', () => {
     // Only a customer has such a row.
     await expect(database.run(member(alice), (db) => db.customerProfile.create({ data: { userId: alice.id } }))).rejects.toThrow();
   });
+
+  it('listings: only the owner and Super Admin; nobody adds one for somebody else, and an owner cannot make it Live', async () => {
+    const mine = await database.run(member(bob), (db) => db.listing.create({ data: { ownerId: bob.id } }));
+    const count = (by: DbActor) => database.run(by, (db) => db.listing.count({ where: { id: mine.id } }));
+    expect(await count(member(bob))).toBe(1);
+    expect(await count(member(alice))).toBe(0);
+    await expect(database.run(member(alice), (db) => db.listing.create({ data: { ownerId: bob.id } }))).rejects.toThrow();
+    expect((await database.run(member(alice), (db) => db.listing.updateMany({ where: { id: mine.id }, data: { bhk: 2 } }))).count).toBe(0);
+    await expect(database.run(member(bob), (db) => db.listing.update({ where: { id: mine.id }, data: { status: 'LIVE' } }))).rejects.toThrow();
+  });
 });

@@ -681,6 +681,69 @@ test('Customer: routes 401; the four questions and BUY / SELL / RENT in 3 langua
   expect(w.errors).toEqual([]);
 });
 
+// Phase 3.2: a property step by step and "My property".
+const NAMED = (en: string, hi: string, gu: string) => ({ en, hi, gu });
+const PROPERTY = {
+  id: ID, purpose: 'SELL', status: 'DRAFT', step: 'place', typeId: '01992000-0000-7000-8000-000000000101', type: NAMED('Flat', 'फ्लैट', 'ફ્લેટ'), form: 'HOME',
+  cityId: ID, city: NAMED('Junagadh', 'जूनागढ़', 'જૂનાગઢ'), areaId: null, areaText: 'Zanzarda Road', area: { en: 'Zanzarda Road', hi: null, gu: null }, address: 'B-402, Shanti Flats',
+  size: 1250, unit: 'SQFT', price: 4_567_890, bhk: 3, floor: 4, floors: 7, lift: true, parking: 1, maintenance: 1500, carpet: 900, builtUp: 1100, superBuiltUp: 1250,
+  facing: 'NORTH_EAST', vastu: true, possession: 'READY', ownership: 'FREEHOLD', gated: true, amenities: ['WATER', 'SECURITY', 'GARDEN'], school: 'Carmel School, 500 m', hospital: null,
+  description: 'Morning sun, well kept.', sentAt: null, updatedAt: '2026-12-25T05:00:00.000Z',
+};
+test('Property: routes 401; the six steps, my property and its page in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['my-listings', `my-listings/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['', `/${ID}/save`, `/${ID}/send`, `/${ID}/reopen`, `/${ID}/copy`, `/${ID}/remove`]) {
+    expect((await request.post(`${baseURL}/api/v1/my-listings${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/lists/CITY', [{ id: ID, ...PROPERTY.city, form: null }]);
+  await give('/lists/AREA?*', []);
+  await give('/lists/PROPERTY', [['101', 'HOME', PROPERTY.type], ['104', 'LAND', NAMED('Plot', 'प्लॉट', 'પ્લોટ')], ['107', 'SHOP', NAMED('Shop', 'दुकान', 'દુકાન')]].map(([n, form, names]) => ({ id: `01992000-0000-7000-8000-000000000${String(n)}`, form, ...(names as object) })));
+  await give('/my-listings', { id: ID });
+  await give('/my-listings?*', { items: [PROPERTY, { ...PROPERTY, id: '01992000-0000-7000-8000-00000000aa02', status: 'WAITING' }], total: 2 });
+  await give(`/my-listings/${ID}/save`, {});
+  const main = page.getByRole('main');
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${lang}-${theme}`;
+      const shot = async (name: string) => {
+        expect(await fits(), `${at} ${name}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`property-${info.project.name}-${at}-${name}.png`) });
+      };
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await give(`/my-listings/${ID}`, PROPERTY);
+      await page.goto('/app/listings');
+      await expect(main.locator('li a')).toHaveCount(2);
+      await shot('mine');
+      await main.locator('a[href="/app/listings/add"]').click();
+      await expect(main.locator('button[aria-pressed]')).toHaveCount(3);
+      await shot('step-1');
+      await main.locator('button[aria-pressed]').first().click();
+      const next = main.locator('section').first().locator('button').last();
+      for (const n of [2, 3, 4, 5, 6]) {
+        await expect(main.getByText(new RegExp(` ${n} / 6$`))).toBeVisible();
+        await shot(`step-${n}`);
+        await expect(next).toBeEnabled();
+        if (n < 6) await next.click();
+      }
+      await give(`/my-listings/${ID}`, { ...PROPERTY, status: 'WAITING', sentAt: PROPERTY.updatedAt });
+      await page.goto(`/app/listings/${ID}`);
+      await expect(main.getByText('B-402, Shanti Flats')).toBeVisible();
+      await shot('page');
+      await main.locator('button').last().click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 test('Dashboard: routes 401; every card and line leads to its page; the new bottom bar for every role; no console error', async ({ page, request, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
   for (const path of ['dashboard', 'dashboard/joined?from=2026-12-01&to=2026-12-02', 'todo', 'todo/counts', 'todo/day?day=2026-12-24', 'notes']) expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);

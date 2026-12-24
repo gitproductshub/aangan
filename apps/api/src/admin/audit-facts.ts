@@ -14,6 +14,10 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'auth.logout': null,
   'auth.logout_all': null,
   'admin.request': null,
+  // A member with their own property: no change in Aangan's settings or in an account.
+  'listing.send': null,
+  'listing.reopen': null,
+  'listing.remove': null,
   'member.merged': null,
   'system.test_account_cleared': null,
   'auth.register': 'accounts',

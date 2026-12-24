@@ -1,0 +1,102 @@
+import { applyDecorators } from '@nestjs/common';
+import { IsIn, IsOptional, ValidateBy, ValidateIf, type ValidationArguments } from 'class-validator';
+import { type Amenity, type AreaUnit, type Facing, listingAnswerOk, type ListingField, type ListingFields, type ListingStep, type Ownership, type Possession } from '@aangan/validation';
+import { CleanText, Trim } from '../common/validators.js';
+
+const STEPS: readonly ListingStep[] = ['type', 'place', 'price', 'details', 'more', 'words'];
+/** Left out = not changed, null = the answer was taken away. The rule of each answer is the one of the website. */
+const Answer = () =>
+  applyDecorators(
+    ValidateIf((_, value) => value !== undefined),
+    ValidateBy({ name: 'answer', validator: { validate: (value, args) => listingAnswerOk((args as ValidationArguments).property as ListingField, value), defaultMessage: () => 'answer' } }),
+  );
+
+/** Some answers of the steps of "Add property", saved while the member goes on. */
+export class ListingBody implements Partial<ListingFields> {
+  @IsOptional()
+  @IsIn(STEPS)
+  step?: ListingStep;
+
+  @Answer()
+  typeId?: string;
+
+  @Answer()
+  cityId?: string | null;
+
+  @Answer()
+  areaId?: string | null;
+
+  @CleanText()
+  @Answer()
+  areaText?: string | null;
+
+  @CleanText()
+  @Answer()
+  address?: string | null;
+
+  @Answer()
+  size?: number | null;
+
+  @Answer()
+  unit?: AreaUnit | null;
+
+  @Answer()
+  price?: number | null;
+
+  @Answer()
+  bhk?: number | null;
+
+  @Answer()
+  floor?: number | null;
+
+  @Answer()
+  floors?: number | null;
+
+  @Answer()
+  lift?: boolean | null;
+
+  @Answer()
+  parking?: number | null;
+
+  @Answer()
+  maintenance?: number | null;
+
+  @Answer()
+  carpet?: number | null;
+
+  @Answer()
+  builtUp?: number | null;
+
+  @Answer()
+  superBuiltUp?: number | null;
+
+  @Answer()
+  facing?: Facing | null;
+
+  @Answer()
+  vastu?: boolean | null;
+
+  @Answer()
+  possession?: Possession | null;
+
+  @Answer()
+  ownership?: Ownership | null;
+
+  @Answer()
+  gated?: boolean | null;
+
+  @Answer()
+  amenities?: Amenity[];
+
+  @CleanText()
+  @Answer()
+  school?: string | null;
+
+  @CleanText()
+  @Answer()
+  hospital?: string | null;
+
+  @Trim()
+  @Answer()
+  description?: string | null;
+}

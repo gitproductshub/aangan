@@ -5,6 +5,8 @@ export type ApiResult<T> =
   | { ok: true; data: T }
   | { ok: false; status: number; error: { code?: string; retryAfterSeconds?: number; attemptsLeft?: number } };
 
+/** A change of the member's own (or of Super Admin): these take the key, so they may be sent once more. */
+const TWICE = /^\/(account|admin|customer|my-listings)(\/|$)/;
 const SOFT = { 'X-Aangan-Answer': 'soft' };
 
 function isRefusal(data: unknown): data is { refused: true; statusCode: number; code?: string } {
@@ -44,7 +46,7 @@ export async function api<T>(path: string, init: { method?: 'GET' | 'POST'; body
   } catch {
     // The network dropped (phone between towers): one more try after a moment, with the same key. Only reads and the
     // member's own changes and Super Admin's (they take the key); a login step is never sent twice (a code is sent once).
-    if (method !== 'GET' && !path.startsWith('/account/') && !path.startsWith('/admin/') && !path.startsWith('/customer/')) return { ok: false, status: 0, error: { code: 'NETWORK' } };
+    if (method !== 'GET' && !TWICE.test(path)) return { ok: false, status: 0, error: { code: 'NETWORK' } };
     try {
       await new Promise((resolve) => setTimeout(resolve, 800));
       res = await send();
