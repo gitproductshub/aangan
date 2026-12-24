@@ -107,9 +107,9 @@ export class PhoneChangeService {
   }
 
   /** Waiting: the longest waiting first. Decided: the newest first. */
-  async list(by: AuthMember, input: ListQuery & { view?: PhoneChangeView }): Promise<ListPage<PhoneChangeRow>> {
+  async list(by: AuthMember, input: ListQuery & { view?: PhoneChangeView; only?: string }): Promise<ListPage<PhoneChangeRow>> {
     const waiting = input.view !== 'decided';
-    const where = waiting ? { status: 'WAITING', user: { status: { not: 'CLOSED' as const } } } : { status: { in: ['APPROVED', 'REFUSED'] } };
+    const where = waiting ? { ...(input.only ? { id: input.only } : {}), status: 'WAITING', user: { status: { not: 'CLOSED' as const } } } : { status: { in: ['APPROVED', 'REFUSED'] } };
     const now = new Date();
     return this.database.run(deciderActor(by, RIGHT), async (db) => {
       const page = await readListPage(

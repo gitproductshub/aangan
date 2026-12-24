@@ -20,7 +20,7 @@ export type DemoList = (typeof DEMO_LISTS)[number];
 export const DEMO_CHANGES = ['give', 'add', 'less', 'end', 'activate'] as const;
 export type DemoChange = (typeof DEMO_CHANGES)[number];
 /** "Ends soon" = in the next 3 days (P1 Demo). */
-const SOON_DAYS = 3;
+export const SOON_DAYS = 3;
 
 export interface DemoSummary {
   running: number;
@@ -125,9 +125,9 @@ export class DemoService {
     return this.demo.current();
   }
 
-  async members(admin: AuthMember, input: ListQuery & { list: DemoList; q?: string }): Promise<ListPage<DemoRow>> {
+  async members(admin: AuthMember, input: ListQuery & { list: DemoList; q?: string; only?: string }): Promise<ListPage<DemoRow>> {
     const now = new Date();
-    const where: Prisma.UserWhereInput = { AND: [listWhere(input.list, now), input.q ? memberSearch(this.config.hashSecret, input.q) : {}] };
+    const where: Prisma.UserWhereInput = { AND: [listWhere(input.list, now), input.only ? { id: input.only } : {}, input.q ? memberSearch(this.config.hashSecret, input.q) : {}] };
     return this.database.run(actorOf(admin), async (db) => {
       const page = await readListPage(
         admin.role,

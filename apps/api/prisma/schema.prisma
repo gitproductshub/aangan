@@ -124,6 +124,7 @@ model User {
   @@index([staffRoleId])
   @@index([suspendedUntil])
   @@index([status, demoEndsAt])
+  @@index([createdAt])
   @@map("users")
 }
 

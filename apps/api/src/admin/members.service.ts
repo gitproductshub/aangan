@@ -108,7 +108,7 @@ export interface ApprovedTogether {
 /** The four cards, the orange strip and the numbers on the role tabs (V5-33). */
 export interface MembersSummary {
   total: number;
-  /** Joined in the last 7 days. */
+  /** Joined in the last 7 days, today included (`weekStart`). */
   newThisWeek: number;
   /** In the approval queue (not the refused ones). */
   waiting: number;
@@ -122,6 +122,9 @@ export interface MembersSummary {
 
 const HISTORY = 20;
 export const DAY_MS = 24 * 60 * 60_000;
+const INDIA_MS = 5.5 * 60 * 60_000;
+/** "This week" = today and the 6 days before it, in India time: the same days as the chart on the dashboard. */
+export const weekStart = (now: Date) => new Date(Math.floor((now.getTime() + INDIA_MS) / DAY_MS) * DAY_MS - INDIA_MS - 6 * DAY_MS);
 const HISTORY_ACTIONS: AuditAction[] = [
   'member.approve',
   'member.reject',
@@ -247,11 +250,13 @@ export class MembersService {
     private readonly holds: HoldsService,
   ) {}
 
-  async list(admin: AuthMember, input: ListQuery & { role?: MemberRole; status?: StateFilter; q?: string }): Promise<MembersPage> {
+  async list(admin: AuthMember, input: ListQuery & { role?: MemberRole; status?: StateFilter; city?: string; q?: string }): Promise<MembersPage> {
     await this.holds.openDue();
     const now = new Date();
     const where: Prisma.UserWhereInput = {
       role: input.role ?? { in: [...MEMBER_ROLES] },
+      // As typed by the member: "junagadh" is Junagadh.
+      ...(input.city ? { city: { equals: input.city, mode: 'insensitive' as const } } : {}),
       AND: [input.status ? stateWhere(input.status, now) : {}, input.q ? memberSearch(this.config.hashSecret, input.q) : {}],
     };
     return this.database.run(actorOf(admin), async (db) => {
@@ -274,7 +279,7 @@ export class MembersService {
       const groups = await db.user.groupBy({ by: ['role', 'status'], where: { role }, _count: true });
       const queue = await db.user.aggregate({ where: QUEUE, _count: true, _min: { createdAt: true } });
       const flagged = await db.user.count({ where: { AND: [QUEUE, checkWhere('flagged')] } });
-      const newThisWeek = await db.user.count({ where: { role, createdAt: { gt: new Date(Date.now() - 7 * DAY_MS) } } });
+      const newThisWeek = await db.user.count({ where: { role, createdAt: { gte: weekStart(new Date()) } } });
       const sum = (pick: (g: (typeof groups)[number]) => boolean) => groups.filter(pick).reduce((n, g) => n + g._count, 0);
       return {
         total: sum(() => true),

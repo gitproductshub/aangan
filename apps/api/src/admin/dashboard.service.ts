@@ -1,0 +1,220 @@
+import { Injectable } from '@nestjs/common';
+import type { AuthMember } from '../auth/auth.service.js';
+import { DEMO_ROLES } from '../auth/demo-setting.service.js';
+import { HoldsService } from '../auth/holds.service.js';
+import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
+import { DatabaseService, type Db } from '../database/database.service.js';
+import { type AccountStatus, Prisma } from '../generated/prisma/client.js';
+import { AuditLogService, type AuditRow } from './audit-log.service.js';
+import { SOON_DAYS } from './demo.service.js';
+import { actorOf, DAY_MS, MEMBER_ROLES, type MemberListView, type MemberRole, ROW, view, weekStart } from './members.service.js';
+
+/** What can wait for Super Admin now. A later Part adds its own kind here (listings in Part 3, ... see DECISIONS.md). */
+export const TODO_KINDS = ['account', 'rera', 'phone', 'demo'] as const;
+export type TodoKind = (typeof TODO_KINDS)[number];
+
+/** One line of "To do today". */
+export interface TodoRow {
+  /** The item: the account, the RERA number or the phone change. */
+  id: string;
+  kind: TodoKind;
+  memberId: string;
+  fullName: string;
+  email: string;
+  role: MemberRole;
+  city: string | null;
+  /** Waiting since; for a demo: when it ends. */
+  at: string;
+}
+export interface TodoSummary {
+  counts: Record<TodoKind, number>;
+  /** The first lines of every kind, so a tab on the dashboard opens at once. */
+  first: TodoRow[];
+}
+export interface CityCount {
+  city: string;
+  members: number;
+}
+export interface Dashboard {
+  total: number;
+  newThisWeek: number;
+  active: number;
+  held: number;
+  demo: { running: number; ending: number; ended: number };
+  roles: Record<MemberRole, number>;
+  /** The biggest cities first; `otherCities` = everybody else. */
+  cities: CityCount[];
+  otherCities: number;
+  /** New members of the last 30 days (India time), oldest day first. */
+  joined: { day: string; members: number }[];
+  todo: TodoSummary;
+  newest: MemberListView[];
+  changes: AuditRow[];
+}
+
+/** Lines of every kind on the dashboard; "View all" opens the full list. */
+const FIRST_LINES = 6;
+const LATEST = 5;
+const CITIES = 50;
+const CHART_DAYS = 30;
+const ZONE = 'Asia/Kolkata';
+
+type Count = bigint;
+interface TodoSql extends Omit<TodoRow, 'at'> {
+  at: Date;
+}
+
+/**
+ * Everything that waits, as one list: first what waits for an answer (the longest waiting on top), then the demos that end in
+ * the next 3 days (the first to end on top). The same rules as Approvals, RERA numbers, Phone number changes and Demo.
+ */
+function todoSql(now: Date): Prisma.Sql {
+  const soon = new Date(now.getTime() + SOON_DAYS * DAY_MS);
+  return Prisma.sql`(
+    SELECT 'account' AS kind, 0 AS part, created_at AS at, id, id AS user_id
+      FROM users WHERE status = 'PENDING' AND rejected_at IS NULL AND role::text = ANY(${[...MEMBER_ROLES]})
+    UNION ALL
+    SELECT 'rera', 0, r.created_at, r.id, r.user_id
+      FROM rera_numbers r JOIN users u ON u.id = r.user_id AND u.status <> 'CLOSED' WHERE r.status = 'WAITING'
+    UNION ALL
+    SELECT 'phone', 0, p.created_at, p.id, p.user_id
+      FROM phone_changes p JOIN users u ON u.id = p.user_id AND u.status <> 'CLOSED' WHERE p.status = 'WAITING'
+    UNION ALL
+    SELECT 'demo', 1, demo_ends_at, id, id
+      FROM users WHERE status = 'DEMO' AND demo_ends_at > ${now} AND demo_ends_at <= ${soon} AND role::text = ANY(${[...DEMO_ROLES]})
+  )`;
+}
+const PERSON = Prisma.sql`u.full_name AS "fullName", u.email, u.role::text AS role, u.city`;
+const todoRow = (r: TodoSql): TodoRow => ({
+  id: r.id,
+  kind: r.kind,
+  memberId: r.memberId,
+  fullName: r.fullName,
+  email: r.email,
+  role: r.role,
+  city: r.city,
+  at: r.at.toISOString(),
+});
+
+/** Super Admin > Home (P1 Dashboard; Phase 2.7): the numbers of the platform and what waits today. Only real data. */
+@Injectable()
+export class DashboardService {
+  constructor(
+    private readonly database: DatabaseService,
+    private readonly holds: HoldsService,
+    private readonly audit: AuditLogService,
+  ) {}
+
+  /** The whole dashboard in one answer: a fixed number of small questions, whatever the number of members. */
+  async read(admin: AuthMember): Promise<Dashboard> {
+    await this.holds.openDue();
+    const now = new Date();
+    return this.database.run(actorOf(admin), async (db) => {
+      const numbers = await this.numbers(db, now);
+      return {
+        ...numbers,
+        ...(await this.cities(db, numbers.total)),
+        joined: await this.joined(db, now),
+        todo: await this.todoFirst(db, now),
+        newest: (await db.user.findMany({ where: { role: { in: [...MEMBER_ROLES] } }, orderBy: { id: 'desc' }, take: LATEST, select: ROW })).map((row) => ({
+          ...view(row, now),
+          email: row.email,
+        })),
+        changes: await this.audit.latest(db, LATEST),
+      };
+    });
+  }
+
+  /** "View all" of the to-do card: the same list, page by page. */
+  async todo(admin: AuthMember, input: ListQuery & { kind?: TodoKind }): Promise<ListPage<TodoRow>> {
+    const now = new Date();
+    const all = todoSql(now);
+    const kind = input.kind ? Prisma.sql`w.kind = ${input.kind}` : Prisma.sql`true`;
+    return this.database.run(actorOf(admin), async (db) => {
+      const page = await readListPage(
+        admin.role,
+        input,
+        'asc',
+        ({ where, orderBy, skip, take }) => {
+          const up = orderBy.id === 'asc';
+          const way = up ? Prisma.sql`ASC` : Prisma.sql`DESC`;
+          const from = where.id ? Prisma.sql`(w.part, w.at, w.id) ${up ? Prisma.sql`>` : Prisma.sql`<`} (${this.place(input.cursor ?? '')})` : Prisma.sql`true`;
+          return db.$queryRaw<TodoSql[]>`
+            SELECT w.id, w.kind, w.at, w.user_id AS "memberId", ${PERSON}
+            FROM ${all} w JOIN users u ON u.id = w.user_id
+            WHERE ${kind} AND ${from}
+            ORDER BY w.part ${way}, w.at ${way}, w.id ${way}
+            LIMIT ${take} OFFSET ${skip}`;
+        },
+        async () => {
+          const [row] = await db.$queryRaw<{ n: Count }[]>`SELECT count(*) AS n FROM ${all} w WHERE ${kind}`;
+          return Number(row?.n ?? 0);
+        },
+      );
+      return { ...page, items: page.items.map(todoRow) };
+    });
+  }
+
+  /** Where a line stands in the list, also when it was decided meanwhile (so "next page" still goes on from there). */
+  private place(id: string): Prisma.Sql {
+    return Prisma.sql`
+      SELECT CASE WHEN status = 'DEMO' THEN 1 ELSE 0 END, CASE WHEN status = 'DEMO' THEN demo_ends_at ELSE created_at END, id FROM users WHERE id = ${id}::uuid
+      UNION ALL SELECT 0, created_at, id FROM rera_numbers WHERE id = ${id}::uuid
+      UNION ALL SELECT 0, created_at, id FROM phone_changes WHERE id = ${id}::uuid`;
+  }
+
+  /** One reading of the members: every number card, the roles and the demo tab. The same rules as Members and Demo. */
+  private async numbers(db: Db, now: Date) {
+    const soon = new Date(now.getTime() + SOON_DAYS * DAY_MS);
+    const groups = await db.$queryRaw<{ role: MemberRole; status: AccountStatus; n: Count; fresh: Count; over: Count; ending: Count }[]>`
+      SELECT role::text AS role, status::text AS status, count(*) AS n,
+        count(*) FILTER (WHERE created_at >= ${weekStart(now)}) AS fresh,
+        count(*) FILTER (WHERE demo_ends_at <= ${now}) AS over,
+        count(*) FILTER (WHERE demo_ends_at > ${now} AND demo_ends_at <= ${soon}) AS ending
+      FROM users WHERE role::text = ANY(${[...MEMBER_ROLES]}) GROUP BY 1, 2`;
+    const sum = (pick: (g: (typeof groups)[number]) => boolean, of: 'n' | 'fresh' | 'over' | 'ending' = 'n') => groups.filter(pick).reduce((n, g) => n + Number(g[of]), 0);
+    const demo = (g: (typeof groups)[number]) => g.status === 'DEMO';
+    return {
+      total: sum(() => true),
+      newThisWeek: sum(() => true, 'fresh'),
+      active: sum((g) => g.status === 'ACTIVE'),
+      held: sum((g) => g.status === 'SUSPENDED' || g.status === 'BLOCKED'),
+      demo: { running: sum(demo) - sum(demo, 'over'), ending: sum(demo, 'ending'), ended: sum((g) => g.status === 'DEMO_EXPIRED') + sum(demo, 'over') },
+      roles: Object.fromEntries(MEMBER_ROLES.map((r) => [r, sum((g) => g.role === r)])) as Record<MemberRole, number>,
+    };
+  }
+
+  /** A city is typed by the member: "junagadh" and "Junagadh" are one city, written the way most people write it. */
+  private async cities(db: Db, total: number): Promise<Pick<Dashboard, 'cities' | 'otherCities'>> {
+    const rows = await db.$queryRaw<{ city: string; members: Count }[]>`
+      SELECT mode() WITHIN GROUP (ORDER BY city) AS city, count(*) AS members
+      FROM users WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND city IS NOT NULL
+      GROUP BY lower(city) ORDER BY 2 DESC, 1 LIMIT ${CITIES}`;
+    const cities = rows.map((r) => ({ city: r.city, members: Number(r.members) }));
+    return { cities, otherCities: total - cities.reduce((n, c) => n + c.members, 0) };
+  }
+
+  private async joined(db: Db, now: Date): Promise<Dashboard['joined']> {
+    const rows = await db.$queryRaw<{ day: string; members: Count }[]>`
+      WITH days AS (SELECT generate_series((${now}::timestamptz AT TIME ZONE ${ZONE})::date - ${CHART_DAYS - 1}::int, (${now}::timestamptz AT TIME ZONE ${ZONE})::date, interval '1 day')::date AS day),
+      new AS (
+        SELECT (created_at AT TIME ZONE ${ZONE})::date AS day, count(*) AS n FROM users
+        WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND created_at >= ${new Date(now.getTime() - CHART_DAYS * DAY_MS)} GROUP BY 1
+      )
+      SELECT to_char(days.day, 'YYYY-MM-DD') AS day, coalesce(new.n, 0) AS members FROM days LEFT JOIN new USING (day) ORDER BY 1`;
+    return rows.map((r) => ({ day: r.day, members: Number(r.members) }));
+  }
+
+  private async todoFirst(db: Db, now: Date): Promise<TodoSummary> {
+    const rows = await db.$queryRaw<(TodoSql & { n: Count })[]>`
+      SELECT w.id, w.kind, w.at, w.user_id AS "memberId", w.n, ${PERSON}
+      FROM (
+        SELECT t.*, count(*) OVER (PARTITION BY kind) AS n, row_number() OVER (PARTITION BY kind ORDER BY at, id) AS line FROM ${todoSql(now)} t
+      ) w JOIN users u ON u.id = w.user_id
+      WHERE w.line <= ${FIRST_LINES} ORDER BY w.part, w.at, w.id`;
+    return {
+      counts: Object.fromEntries(TODO_KINDS.map((k) => [k, Number(rows.find((r) => r.kind === k)?.n ?? 0)])) as Record<TodoKind, number>,
+      first: rows.map(todoRow),
+    };
+  }
+}

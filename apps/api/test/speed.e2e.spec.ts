@@ -19,6 +19,8 @@ const ADMIN_BUDGET_MS: Record<string, number> = {
   '/api/v1/admin/members/summary': 200,
   '/api/v1/admin/approvals': 200,
   '/api/v1/admin/approvals/summary': 200,
+  '/api/v1/admin/dashboard': 250,
+  '/api/v1/admin/todo': 200,
   '/api/v1/admin/policy': 200,
   '/api/v1/admin/policy/versions': 200,
 };

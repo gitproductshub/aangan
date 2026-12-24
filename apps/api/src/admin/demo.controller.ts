@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, MaxLength, Min, ValidateIf, ValidateNested } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, MaxLength, Min, ValidateIf, ValidateNested } from 'class-validator';
 import { LIMITS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DEMO_ROLES, DEMO_STARTS, type DemoRole, type DemoSetting, type DemoStart } from '../auth/demo-setting.service.js';
@@ -69,6 +69,11 @@ class DemoMembersQuery extends ListQuery {
   @IsString()
   @MaxLength(LIMITS.search)
   q?: string;
+
+  /** One member alone (a line of the dashboard's to-do list). */
+  @IsOptional()
+  @IsUUID()
+  only?: string;
 }
 
 class DemoChangeBody extends ReasonBody {
