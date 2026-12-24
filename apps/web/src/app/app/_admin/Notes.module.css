@@ -1,0 +1,221 @@
+/* "My notes" of Super Admin's Home (design-reference/superadmin-dashboard, photos 4 and 7). Phone first. Only design tokens. */
+.button {
+  position: relative;
+  width: var(--h-50);
+  height: var(--h-50);
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-16);
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: var(--shadowCard);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.button[aria-expanded='true'] {
+  border-color: var(--pickLine);
+  background: var(--soft);
+}
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--badge);
+  color: var(--badgeInk);
+  text-align: center;
+  font-size: var(--text-12);
+  line-height: 20px;
+  font-weight: var(--weight-heavy);
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0 6px 0 var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-16);
+  background: var(--card);
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-16);
+}
+.save {
+  height: var(--h-44);
+  flex-shrink: 0;
+  padding: 0 var(--space-14) 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: linear-gradient(145deg, var(--goA), var(--goB));
+  color: var(--goInk);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+.save:disabled {
+  opacity: 0.45;
+}
+.error {
+  margin: var(--space-10) 0 0;
+  color: var(--errorInk);
+  font-size: var(--text-13-5);
+}
+.none {
+  margin: 0;
+  padding: var(--space-28) 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--text-14);
+}
+.list {
+  max-height: min(46dvh, 420px);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-10) 0;
+}
+.note + .note {
+  border-top: 1px solid var(--lineSoft);
+}
+/* 44px to tap, 26px to see. */
+.circle {
+  width: var(--h-44);
+  height: var(--h-44);
+  flex-shrink: 0;
+  margin-left: -9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.circle > span {
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 2px solid var(--tickLine);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.circle[aria-checked='true'] > span {
+  border-color: var(--greenB);
+  background: var(--greenB);
+  color: var(--onTile);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-4) 0;
+}
+.words {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: var(--text-15);
+  line-height: 1.35;
+  font-weight: var(--weight-medium);
+}
+.when {
+  display: block;
+  margin-top: 1px;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.done .words {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.undo {
+  height: var(--h-44);
+  flex-shrink: 0;
+  padding: 0 var(--space-6);
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.foot {
+  margin: var(--space-6) calc(var(--space-16) * -1) calc(var(--space-16) * -1);
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--lineSoft);
+  background: var(--rowTint);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-13);
+}
+.foot > svg {
+  flex-shrink: 0;
+  color: var(--good);
+}
+@media (min-width: 1200px) {
+  .button {
+    width: var(--h-44);
+    height: var(--h-44);
+    border-radius: var(--radius-12);
+  }
+  .badge {
+    min-width: 18px;
+    height: 18px;
+    font-size: var(--text-11);
+    line-height: 18px;
+  }
+  .field {
+    border-radius: var(--radius-14);
+  }
+  .field input {
+    height: var(--h-44);
+    font-size: var(--text-13-5);
+  }
+  .save {
+    height: 34px;
+    border-radius: var(--radius-10);
+    font-size: var(--text-13);
+  }
+  .note {
+    padding: 7px 0;
+  }
+  .circle > span {
+    width: 21px;
+    height: 21px;
+  }
+  .circle {
+    margin-left: -11px;
+  }
+  .words {
+    font-size: var(--text-13-5);
+  }
+  .when {
+    font-size: var(--text-12);
+  }
+  .foot {
+    padding: var(--space-10) var(--space-16);
+    font-size: var(--text-12);
+  }
+}

@@ -12,7 +12,7 @@ export interface NoteView {
 }
 
 /** Open notes of one person: more would be a list, not a reminder. */
-export const MAX_NOTES = 100;
+const MAX_NOTES = 100;
 const PURPOSE = 'admin-note';
 
 /** "My notes" on Super Admin's Home (owner, 25/12/2026; Phase 2.8): only for the person who writes them; encrypted. */

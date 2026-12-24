@@ -1,0 +1,307 @@
+/* Calendar of Super Admin's Home (design-reference/superadmin-dashboard, photos 2, 3 and 7). Phone first. Only design tokens. */
+.pair {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-10);
+  margin-bottom: var(--space-14);
+}
+.which {
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--space-6) var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-16);
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+}
+.which small {
+  display: block;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.which span {
+  font-size: var(--text-16);
+  font-weight: var(--weight-bold);
+}
+.which[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--pickTint);
+  box-shadow: 0 0 0 3px var(--soft);
+}
+.arrow {
+  display: none;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-10);
+}
+.round {
+  width: var(--h-44);
+  height: var(--h-44);
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.round:first-child {
+  margin-right: auto;
+}
+.round:last-child {
+  margin-left: auto;
+}
+.round:disabled {
+  opacity: 0.35;
+}
+.choose {
+  min-width: 0;
+  height: var(--h-44);
+  padding: 0 var(--space-10) 0 var(--space-12);
+  border: 1px solid transparent;
+  border-radius: var(--radius-12);
+  background: var(--track);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+.choose[aria-expanded='true'] {
+  border-color: var(--pickLine);
+  background: var(--soft);
+  color: var(--primary);
+}
+.days {
+  /* Whole pixels per day, so no thin line shows between two days of the band. */
+  width: round(down, 100%, 7px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.weekday {
+  padding: var(--space-4) 0 var(--space-6);
+  text-align: center;
+  font-size: var(--text-12-5);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cell {
+  height: var(--h-44);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* The soft band from the first to the last day, round at both ends of every week. */
+.inside {
+  background: linear-gradient(var(--soft), var(--soft)) center / 100% 40px no-repeat;
+}
+.inside:nth-child(7n + 1) {
+  border-radius: var(--radius-22) 0 0 var(--radius-22);
+}
+.inside:nth-child(7n) {
+  border-radius: 0 var(--radius-22) var(--radius-22) 0;
+}
+.start {
+  background-position: right center;
+  background-size: 50% 40px;
+}
+.end {
+  background-position: left center;
+  background-size: 50% 40px;
+}
+.start:nth-child(7n),
+.end:nth-child(7n + 1) {
+  background: none;
+}
+.day {
+  width: 100%;
+  max-width: var(--h-44);
+  height: var(--h-44);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-15);
+  font-weight: var(--weight-medium);
+}
+.inside .day {
+  color: var(--infoInk);
+}
+.other,
+.day:disabled {
+  color: var(--placeholder);
+  opacity: 0.65;
+}
+.today {
+  box-shadow: inset 0 0 0 1px var(--pickLine);
+  color: var(--primary);
+}
+.day[aria-pressed='true'],
+.box[aria-pressed='true'],
+.show {
+  background: linear-gradient(145deg, var(--goA), var(--goB));
+  color: var(--goInk);
+  font-weight: var(--weight-heavy);
+  opacity: 1;
+}
+.day[aria-pressed='true'] {
+  width: 40px;
+  height: 40px;
+  box-shadow: none;
+}
+.months,
+.years {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.months .box {
+  height: 62px;
+}
+.years {
+  position: relative;
+  max-height: 272px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: var(--space-4);
+  scrollbar-width: thin;
+}
+.box {
+  height: 48px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-14);
+  background: var(--rowTint);
+  box-shadow: inset 0 0 0 1px var(--lineSoft);
+  color: var(--ink);
+  font-size: var(--text-15);
+  font-weight: var(--weight-medium);
+}
+.box[aria-pressed='true'] {
+  box-shadow: var(--shadowTeal);
+}
+.box:disabled {
+  color: var(--placeholder);
+  opacity: 0.65;
+}
+.foot {
+  display: flex;
+  gap: var(--space-10);
+  margin-top: var(--space-14);
+}
+.quiet,
+.show {
+  height: var(--h-50);
+  border-radius: var(--radius-14);
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+.quiet {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.show {
+  flex: 1.6;
+  border: 0;
+  box-shadow: var(--shadowTeal);
+}
+.show:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+@media (min-width: 1200px) {
+  .pair {
+    gap: var(--space-32);
+    margin-bottom: var(--space-12);
+  }
+  .which {
+    min-height: var(--h-46);
+    padding: var(--space-4) var(--space-12);
+    border-radius: var(--radius-14);
+  }
+  .which small {
+    font-size: var(--text-11);
+  }
+  .which span {
+    font-size: var(--text-14);
+  }
+  .arrow {
+    position: absolute;
+    display: block;
+    top: 50%;
+    left: 50%;
+    margin: -8px 0 0 -8px;
+    color: var(--muted);
+  }
+  .round {
+    width: 34px;
+    height: 34px;
+  }
+  .choose {
+    height: 34px;
+    font-size: var(--text-13-5);
+  }
+  .weekday {
+    font-size: var(--text-12);
+  }
+  .cell {
+    height: 37px;
+  }
+  .day {
+    height: 36px;
+    max-width: 36px;
+    font-size: var(--text-13-5);
+  }
+  .day[aria-pressed='true'] {
+    width: 34px;
+    height: 34px;
+  }
+  .day:hover:not(:disabled, [aria-pressed='true']) {
+    background: var(--soft);
+  }
+  .inside {
+    background-size: 100% 34px;
+  }
+  .start,
+  .end {
+    background-size: 50% 34px;
+  }
+  .months .box {
+    height: 50px;
+  }
+  .years {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-height: 232px;
+  }
+  .box {
+    height: 40px;
+    border-radius: var(--radius-12);
+    font-size: var(--text-13-5);
+  }
+  .foot {
+    margin-top: var(--space-10);
+    padding-top: var(--space-12);
+    border-top: 1px solid var(--lineSoft);
+  }
+  .quiet,
+  .show {
+    height: 38px;
+    border-radius: var(--radius-12);
+    font-size: var(--text-13-5);
+  }
+}

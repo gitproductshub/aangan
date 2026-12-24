@@ -8,13 +8,6 @@
   min-width: 0;
   max-width: 1480px;
 }
-/* The search box of Home, white and a little higher here. */
-.page > a:first-child:not(.back) {
-  flex: 0 0 auto;
-  height: var(--h-50);
-  margin: 0;
-  border-radius: var(--radius-16);
-}
 .back.back {
   align-self: flex-start;
   margin: calc(var(--space-10) * -1) 0 calc(var(--space-8) * -1);
@@ -64,6 +57,9 @@
   content: '';
   position: absolute;
   inset: -30px -40px -8px 0;
+}
+button.viewAll {
+  border: 0;
 }
 .viewAll {
   position: relative;
@@ -148,6 +144,61 @@
   background: var(--soft);
   color: var(--primary);
   font-weight: var(--weight-heavy);
+}
+/* "18/12/2026 - 24/12/2026": opens From - To. */
+.range {
+  position: relative;
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 var(--space-10) 0 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-11);
+  background: var(--card);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-12);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.range::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
+.range[aria-expanded='true'] {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--soft);
+}
+.rangeIcon {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rangeFull {
+  width: 100%;
+  height: var(--h-50);
+  margin-bottom: var(--space-8);
+  padding: 0 var(--space-14) 0 7px;
+  border-radius: var(--radius-14);
+  gap: var(--space-10);
+  font-size: var(--text-15);
+}
+.rangeFull .rangeIcon {
+  width: 35px;
+  height: 35px;
+  border-radius: var(--radius-10);
+}
+.rangeText {
+  flex: 1;
+  text-align: left;
 }
 .segFull {
   border-radius: 15px;
@@ -807,10 +858,6 @@
   .page {
     gap: var(--space-16);
   }
-  .page > a:first-child:not(.back) {
-    height: var(--h-44);
-    border-radius: var(--radius-12);
-  }
   .card {
     padding: var(--space-16) var(--space-18) var(--space-14);
   }
@@ -952,6 +999,15 @@
   }
   .third .head {
     gap: var(--space-6);
+  }
+  /* No room for both dates beside the title: a line of their own. */
+  .third .head:has(.range) {
+    flex-wrap: wrap;
+  }
+  .third .head:has(.range) .titles,
+  .third .range {
+    flex: 1 0 100%;
+    box-sizing: border-box;
   }
   .third .title {
     font-size: var(--text-16);

@@ -6,7 +6,9 @@ import {
   cleanPhoneInput,
   emailDomain,
   isEmail,
+  isDay,
   isIndianMobile,
+  isNote,
   isCity,
   isFullName,
   isBackupCode,
@@ -67,5 +69,12 @@ describe('shared validation schema', () => {
   it('only the 5 member roles can register (Common p3)', () => {
     for (const ok of ['customer', 'broker', 'builder', 'developer', 'vendor']) expect(isRegisterRole(ok)).toBe(true);
     for (const bad of ['super_admin', 'staff', 'SUPER_ADMIN', '', undefined]) expect(isRegisterRole(bad)).toBe(false);
+  });
+
+  it('a note and a day of the calendar (Phase 2.8)', () => {
+    for (const ok of ['x', 'कल मीटिंग', 'a'.repeat(LIMITS.note)]) expect(isNote(ok)).toBe(true);
+    for (const bad of ['', '  ', 'a'.repeat(LIMITS.note + 1), undefined]) expect(isNote(bad)).toBe(false);
+    for (const ok of ['2026-01-01', '2028-02-29', '2126-12-31']) expect(isDay(ok)).toBe(true);
+    for (const bad of ['2025-12-31', '2127-01-01', '2026-02-29', '2026-13-01', '24/12/2026', '', undefined]) expect(isDay(bad)).toBe(false);
   });
 });
