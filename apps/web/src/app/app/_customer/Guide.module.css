@@ -1,0 +1,309 @@
+/* The first-time questions of a customer (P5 Onboarding, Common p4): one question on one screen, big pictures, one big button.
+   Only design tokens. */
+.guide {
+  min-width: 0;
+  max-width: 760px;
+  box-sizing: border-box;
+  padding: var(--space-16);
+  border-radius: var(--radius-24);
+  border: 1px solid var(--lineSoft);
+  background: var(--card);
+  box-shadow: var(--shadowCard);
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.count {
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+  color: var(--primary);
+}
+.skip {
+  position: relative;
+  height: 32px;
+  padding: 0 var(--space-14);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+  color: var(--ink);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.skip::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+.bar {
+  margin-top: var(--space-10);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-6);
+}
+.bar span {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+}
+.bar .full {
+  background: linear-gradient(90deg, var(--goA), var(--goB));
+}
+.title {
+  margin: var(--space-18) 0 0;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.4px;
+  outline: none;
+}
+.sub {
+  margin: var(--space-4) 0 var(--space-16);
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.picture {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: var(--radius-16);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.words {
+  min-width: 0;
+  line-height: 1.35;
+}
+.words b,
+.words span {
+  display: block;
+}
+.words b {
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.words span {
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+
+/* ---------- 1: picture cards ---------- */
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.kind,
+.startAt {
+  position: relative;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-20);
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+}
+.kind {
+  padding: var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.kind .picture {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-14);
+}
+.kind:last-child {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+}
+.kind[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--pickTint);
+}
+.kind[aria-pressed='true'] .picture,
+.likely .picture {
+  background: linear-gradient(145deg, var(--tealA), var(--tealB));
+  color: var(--onTile);
+}
+.tick {
+  position: absolute;
+  top: var(--space-12);
+  right: var(--space-12);
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--tickLine);
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.kind[aria-pressed='true'] .tick {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--onBrand);
+}
+
+/* ---------- 2: city ---------- */
+.places {
+  margin-bottom: var(--space-16);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.place {
+  min-height: var(--h-44);
+  max-width: 100%;
+  padding: 0 var(--space-16) 0 var(--space-12);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+.place[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--soft);
+  color: var(--primary);
+}
+
+/* ---------- 3: phone ---------- */
+.phone {
+  padding: var(--space-22) var(--space-16) var(--space-10);
+  border-radius: var(--radius-20);
+  background: var(--dashSoft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-10);
+  text-align: center;
+}
+.phone b {
+  font-size: 1.375rem;
+  font-weight: var(--weight-heavy);
+  letter-spacing: 0.3px;
+}
+.other {
+  min-height: var(--h-44);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  color: var(--primary);
+}
+
+/* ---------- 4: where to start ---------- */
+.starts {
+  display: grid;
+  gap: var(--space-10);
+}
+.startAt {
+  min-height: 80px;
+  padding: var(--space-12) var(--space-14);
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+}
+.startAt .words {
+  flex: 1;
+}
+.startAt > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.likely {
+  border-color: var(--brand);
+  background: var(--pickTint);
+}
+.startAt:disabled {
+  opacity: 0.6;
+}
+.failed {
+  margin: var(--space-14) 0 0;
+}
+/* On a small phone the big button stays in reach above the bottom bar, also before scrolling. */
+.buttons {
+  position: sticky;
+  bottom: var(--barRoom);
+  margin-top: var(--space-6);
+  padding: var(--space-10) 0 0;
+  background: var(--card);
+  display: flex;
+  gap: var(--space-10);
+}
+.buttons .back {
+  flex: 1 1 0;
+}
+.buttons .next {
+  flex: 2 1 0;
+}
+@media (min-width: 900px) {
+  .guide {
+    margin: var(--space-10) auto 0;
+    padding: var(--space-28);
+  }
+  .title {
+    font-size: 1.75rem;
+  }
+  .sub {
+    font-size: var(--text-15);
+  }
+  .kinds {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .kind {
+    min-height: 168px;
+  }
+  .kind:last-child {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .kind:hover,
+  .startAt:hover:not(:disabled),
+  .place:hover {
+    border-color: var(--brand);
+  }
+  .starts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .startAt {
+    min-height: 168px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .startAt > svg {
+    position: absolute;
+    top: var(--space-16);
+    right: var(--space-14);
+  }
+  .buttons {
+    position: static;
+    margin-top: var(--space-14);
+    justify-content: space-between;
+  }
+  .buttons .back,
+  .buttons .next {
+    flex: 0 0 auto;
+    min-width: 170px;
+  }
+  .buttons > :only-child.next {
+    margin-left: auto;
+  }
+}

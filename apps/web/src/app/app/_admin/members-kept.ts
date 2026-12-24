@@ -1,3 +1,4 @@
+import type { CustomerKind } from '@aangan/validation';
 import type { MemberRole, StateFilter } from './member-types';
 import { FIRST, type Place } from './useList';
 
@@ -6,11 +7,13 @@ export interface MembersView {
   status: StateFilter | null;
   /** Only from a line of the dashboard. */
   city: string | null;
+  /** Only with the role Customer. */
+  kind: CustomerKind | null;
   text: string;
   q: string;
   place: Place;
 }
-export const NO_FILTER: MembersView = { role: null, status: null, city: null, text: '', q: '', place: FIRST };
+export const NO_FILTER: MembersView = { role: null, status: null, city: null, kind: null, text: '', q: '', place: FIRST };
 /** Filters that stand in the address (a card or line of the dashboard); `from` = that address, '' = no filter in it. */
 export interface MembersStart {
   from: string;

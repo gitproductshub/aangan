@@ -193,4 +193,19 @@ describe('database row-level security', () => {
     );
     expect(row?.current_user).toBe('aangan_app');
   });
+
+  it('customer start: every customer only their own answers; nobody writes for somebody else, also not Super Admin', async () => {
+    await database.run(member(bob), (db) => db.customerProfile.create({ data: { userId: bob.id, kinds: ['BUYER'] } }));
+    const count = (by: DbActor) => database.run(by, (db) => db.customerProfile.count({ where: { userId: bob.id } }));
+    expect(await count(member(bob))).toBe(1);
+    expect(await count(member(alice))).toBe(0);
+    const admin = await database.run(system, (db) => createUser(db, 'SUPER_ADMIN'));
+    expect(await count(member(admin))).toBe(1);
+    for (const by of [alice, admin]) {
+      const changed = await database.run(member(by), (db) => db.customerProfile.updateMany({ where: { userId: bob.id }, data: { mode: 'SELL' } }));
+      expect(changed.count).toBe(0);
+    }
+    // Only a customer has such a row.
+    await expect(database.run(member(alice), (db) => db.customerProfile.create({ data: { userId: alice.id } }))).rejects.toThrow();
+  });
 });

@@ -74,7 +74,7 @@ export function Shell({ children }: { children: ReactNode }) {
   /** A page that no line of the menu stands for. */
   const offMenu = onPlan || onAccount || onSearch || onTodo;
   const superAdmin = member.role === 'SUPER_ADMIN';
-  const soft = SOFT_PAGES.includes(pathname) || (superAdmin && pathname === '/app');
+  const soft = SOFT_PAGES.includes(pathname) || ((superAdmin || member.role === 'CUSTOMER') && pathname === '/app');
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, lists: messages.lists };

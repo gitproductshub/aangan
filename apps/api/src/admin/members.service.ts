@@ -1,4 +1,5 @@
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import type { CustomerKind } from '@aangan/validation';
 import { type AuditAction, type AuditEntry, writeAudit } from '../audit/audit.js';
 import { accountView } from '../auth/account-state.js';
 import { HoldsService, openAgain } from '../auth/holds.service.js';
@@ -76,6 +77,8 @@ export interface MemberDetail extends ApprovalView {
   phone: string | null;
   /** RERA badge (builder, developer): the number that has it, and the one that waits for a check. */
   rera: { verified: string | null; waiting: string | null };
+  /** Only a customer: what they came for (P1 "Customer ke prakaar"). */
+  kinds: string[];
   demoTotalDays: number | null;
   demoEndsAt: string | null;
   twoFactorOn: boolean;
@@ -250,13 +253,14 @@ export class MembersService {
     private readonly holds: HoldsService,
   ) {}
 
-  async list(admin: AuthMember, input: ListQuery & { role?: MemberRole; status?: StateFilter; city?: string; q?: string }): Promise<MembersPage> {
+  async list(admin: AuthMember, input: ListQuery & { role?: MemberRole; status?: StateFilter; city?: string; kind?: CustomerKind; q?: string }): Promise<MembersPage> {
     await this.holds.openDue();
     const now = new Date();
     const where: Prisma.UserWhereInput = {
       role: input.role ?? { in: [...MEMBER_ROLES] },
       // As typed by the member: "junagadh" is Junagadh.
       ...(input.city ? { city: { equals: input.city, mode: 'insensitive' as const } } : {}),
+      ...(input.kind ? { customerProfile: { is: { kinds: { has: input.kind } } } } : {}),
       AND: [input.status ? stateWhere(input.status, now) : {}, input.q ? memberSearch(this.config.hashSecret, input.q) : {}],
     };
     return this.database.run(actorOf(admin), async (db) => {
@@ -354,7 +358,7 @@ export class MembersService {
     return this.database.run(actorOf(admin), async (db) => {
       const user = await db.user.findFirst({
         where: { id, role: { in: [...MEMBER_ROLES] } },
-        select: { ...ROW, email: true, phoneEncrypted: true, twoFactorEnabledAt: true, mergedInto: { select: { id: true, fullName: true } } },
+        select: { ...ROW, email: true, phoneEncrypted: true, twoFactorEnabledAt: true, customerProfile: { select: { kinds: true } }, mergedInto: { select: { id: true, fullName: true } } },
       });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       const devices = await db.session.findMany({
@@ -379,6 +383,7 @@ export class MembersService {
         email: user.email,
         phone: user.phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', user.phoneEncrypted) : null,
         rera: { verified: rera.find((r) => r.status === 'VERIFIED')?.number ?? null, waiting: rera.find((r) => r.status === 'WAITING')?.number ?? null },
+        kinds: user.customerProfile?.kinds ?? [],
         demoTotalDays: state.demo?.totalDays ?? null,
         demoEndsAt: user.demoEndsAt?.toISOString() ?? null,
         demoDays: DemoSettingService.daysFor(setting, user.role, user.demoDaysOwn),

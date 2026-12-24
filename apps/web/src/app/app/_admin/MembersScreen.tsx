@@ -1,5 +1,6 @@
 'use client';
 
+import { CUSTOMER_KINDS } from '@aangan/validation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { EmptyState } from '../../../components/EmptyState';
@@ -60,6 +61,7 @@ export function MembersScreen({ start }: { start: MembersStart }) {
   if (view.role) params.set('role', view.role);
   if (view.status) params.set('status', view.status);
   if (view.city) params.set('city', view.city);
+  if (view.kind) params.set('kind', view.kind);
   if (view.q) params.set('q', view.q);
   const query = params.toString();
   const list = useList<MemberListRow>(`/admin/members${query ? `?${query}` : ''}`, view.place, (place) => setView((v) => ({ ...v, place })));
@@ -96,7 +98,7 @@ export function MembersScreen({ start }: { start: MembersStart }) {
 
       <div ref={panel} className={styles.panel}>
         <div className={styles.tools}>
-          <RoleTabs role={view.role} counts={summary} onRole={(role) => change({ role })} />
+          <RoleTabs role={view.role} counts={summary} onRole={(role) => change({ role, kind: null })} />
           <div className={styles.filterRow}>
             <SelectBox
               className={styles.status}
@@ -117,6 +119,16 @@ export function MembersScreen({ start }: { start: MembersStart }) {
             />
           </div>
           <SearchHelp text={view.text} />
+          {view.role === 'CUSTOMER' ? (
+            <SelectBox
+              className={styles.kind}
+              label={messages.customer.kindLabel}
+              text={`${messages.customer.kindLabel}: ${view.kind ? messages.customer.kindNames[view.kind] : t.all}`}
+              value={view.kind ?? ''}
+              options={[{ value: '', label: t.all }, ...CUSTOMER_KINDS.map((k) => ({ value: k, label: messages.customer.kindNames[k] }))]}
+              onChange={(v) => change({ kind: CUSTOMER_KINDS.find((k) => k === v) ?? null })}
+            />
+          ) : null}
           {view.city ? (
             <button type="button" className={styles.cityFilter} aria-label={`${t.clear}: ${view.city}`} onClick={() => change({ city: null })}>
               <Icon path={PIN} size={15} />

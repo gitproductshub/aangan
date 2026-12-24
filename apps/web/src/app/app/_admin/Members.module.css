@@ -209,6 +209,11 @@
   flex-shrink: 0;
   max-width: 46%;
 }
+/* Only customers: buyer, seller, rent, farmer, industry. */
+.kind {
+  align-self: flex-start;
+  max-width: 100%;
+}
 .search {
   flex: 1;
   min-width: 0;

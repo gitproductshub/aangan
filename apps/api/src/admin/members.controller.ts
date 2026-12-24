@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags, PickType } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
-import { LIMITS, PAGE_SIZES } from '@aangan/validation';
+import { CUSTOMER_KINDS, type CustomerKind, LIMITS, PAGE_SIZES } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -56,6 +56,11 @@ class MembersQuery extends SearchQuery {
   @CleanText()
   @IsCity()
   city?: string;
+
+  /** Customers who buy, sell, rent, farm, or look for industry (Phase 3.1). */
+  @IsOptional()
+  @IsIn(CUSTOMER_KINDS)
+  kind?: CustomerKind;
 }
 
 class ApprovalsQuery extends SearchQuery {
@@ -166,6 +171,7 @@ class MemberDetailResponse extends MemberResponse implements MemberDetail {
   email!: string;
   phone!: string | null;
   rera!: { verified: string | null; waiting: string | null };
+  kinds!: string[];
   demoTotalDays!: number | null;
   demoEndsAt!: string | null;
   demoDays!: number | null;
