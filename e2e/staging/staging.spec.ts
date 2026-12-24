@@ -481,7 +481,7 @@ test('Categories and cities, RERA numbers: routes 401, the screens open; no cons
   const w = watch(page, baseURL ?? '');
   const id = '00000000-0000-4000-8000-000000000000';
   for (const path of ['admin/lists?kind=CITY', `admin/lists/${id}`, 'admin/rera']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
-  for (const path of ['admin/lists', `admin/lists/${id}`, `admin/lists/${id}/remove`, `admin/lists/${id}/back`, `admin/rera/${id}/approve`, `admin/rera/${id}/refuse`, `admin/rera/${id}/remove`, 'account/rera/ask', 'account/rera/take-back']) {
+  for (const path of ['admin/lists', `admin/lists/${id}`, `admin/lists/${id}/remove`, `admin/lists/${id}/back`, `admin/rera/${id}/approve`, `admin/rera/${id}/refuse`, `admin/rera/${id}/remove`, `admin/rera/${id}/again`, 'account/rera/ask', 'account/rera/take-back']) {
     expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {} })).status(), path).toBe(401);
   }
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));

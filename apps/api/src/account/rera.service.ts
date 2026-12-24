@@ -38,6 +38,8 @@ export interface ReraRow {
   decidedAt: string | null;
   decidedBy: string | null;
   reason: string | null;
+  /** The badge was taken away and the member sent nothing since: it can be given back without asking the member. */
+  canGiveAgain: boolean;
 }
 
 /**
@@ -112,6 +114,8 @@ export class ReraService {
         where: { number: { in: page.items.map((r) => r.number) }, status: { in: ['WAITING', 'VERIFIED'] }, user: { status: { not: 'CLOSED' } } },
         select: { number: true, userId: true },
       });
+      const removed = page.items.filter((r) => r.status === 'REMOVED').map((r) => r.userId);
+      const newest = waiting ? [] : await db.reraNumber.findMany({ where: { userId: { in: removed }, status: { not: 'CANCELLED' } }, orderBy: [{ userId: 'asc' }, { id: 'desc' }], distinct: ['userId'], select: { id: true } });
       const deciders = await db.user.findMany({ where: { id: { in: page.items.flatMap((r) => r.decidedBy ?? []) } }, select: { id: true, fullName: true } });
       return {
         ...page,
@@ -128,6 +132,7 @@ export class ReraService {
           decidedAt: r.decidedAt?.toISOString() ?? null,
           decidedBy: deciders.find((u) => u.id === r.decidedBy)?.fullName ?? null,
           reason: r.reason,
+          canGiveAgain: r.status === 'REMOVED' && r.user.status !== 'CLOSED' && newest.some((n) => n.id === r.id),
         })),
       };
     });
@@ -138,9 +143,7 @@ export class ReraService {
     const userId = await this.database.run(deciderActor(by, RIGHT), async (db) => {
       const row = await db.reraNumber.findUnique({ where: { id } });
       if (!row) throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
-      await lock(db, `rera:${row.number}`);
-      const taken = await db.reraNumber.count({ where: { number: row.number, status: 'VERIFIED', userId: { not: row.userId }, user: { status: { not: 'CLOSED' } } } });
-      if (taken > 0) throw new AuthError('RERA_TAKEN', HttpStatus.CONFLICT);
+      await this.oneBadge(db, row);
       const now = new Date();
       await db.reraNumber.updateMany({ where: { userId: row.userId, status: 'VERIFIED' }, data: { status: 'REPLACED' } });
       const done = await db.reraNumber.updateMany({ where: { id, status: 'WAITING', user: { status: { not: 'CLOSED' } } }, data: { status: 'VERIFIED', decidedBy: by.userId, decidedAt: now } });
@@ -149,6 +152,29 @@ export class ReraService {
       return row.userId;
     });
     await this.decided(userId);
+  }
+
+  /** A badge that was taken away comes back (owner, 24/12/2026): a new line, so the old one with its reason stays as it was. */
+  async giveAgain(by: AuthMember, id: string): Promise<void> {
+    const userId = await this.database.run(deciderActor(by, RIGHT), async (db) => {
+      const row = await db.reraNumber.findUnique({ where: { id }, include: { user: { select: { status: true } } } });
+      if (row?.status !== 'REMOVED' || row.user.status === 'CLOSED') throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
+      await lock(db, `rera-ask:${row.userId}`);
+      const newest = await db.reraNumber.findFirst({ where: { userId: row.userId, status: { not: 'CANCELLED' } }, orderBy: { id: 'desc' }, select: { id: true } });
+      if (newest?.id !== id) throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
+      await this.oneBadge(db, row);
+      await db.reraNumber.create({ data: { userId: row.userId, number: row.number, status: 'VERIFIED', createdAt: row.createdAt, decidedBy: by.userId, decidedAt: new Date() } });
+      await writeAudit(db, { actorUserId: by.userId, actorRole: by.role, action: 'member.rera_give', entityType: 'user', entityId: row.userId, details: { to: row.number } });
+      return row.userId;
+    });
+    await this.decided(userId);
+  }
+
+  /** A number carries one badge only: refused while another open account has it. */
+  private async oneBadge(db: Db, row: { userId: string; number: string }): Promise<void> {
+    await lock(db, `rera:${row.number}`);
+    const taken = await db.reraNumber.count({ where: { number: row.number, status: 'VERIFIED', userId: { not: row.userId }, user: { status: { not: 'CLOSED' } } } });
+    if (taken > 0) throw new AuthError('RERA_TAKEN', HttpStatus.CONFLICT);
   }
 
   /** Not right: a waiting number gets no badge, or a badge is taken away. The member reads the reason. */

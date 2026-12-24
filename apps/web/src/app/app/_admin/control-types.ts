@@ -74,6 +74,7 @@ export interface PhoneChangeRow extends MemberRequest {
 export interface ReraRow extends MemberRequest {
   number: string;
   outcome: 'VERIFIED' | 'REFUSED' | 'REPLACED' | 'REMOVED' | null;
+  canGiveAgain: boolean;
 }
 export interface ListEntry {
   id: string;

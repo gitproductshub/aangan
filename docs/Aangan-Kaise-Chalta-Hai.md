@@ -545,6 +545,8 @@ kal ke liye "Today" / "Yesterday" aur samay.
   "Verified" badge dikhta hai.
 - "Refuse" me kaaran likho; member use padhta hai aur sahi number phir bhej sakta hai.
 - Galti se diya badge "Decided" > "Take badge away" se hatao (kaaran ke saath).
+- Badge galti se hat gaya? Usi card par "Give again" dabao: wahi number, badge wapas, builder ko kuch nahi karna. Builder khud bhi wahi
+  number dobara bhej sakta hai. Usne beech me naya number bheja ho to "Give again" nahi dikhta.
 - Member number badle to purana badge tab tak rehta hai jab tak naya approve na ho.
 - Wahi number kisi doosre account ne bhi bheja ho to laal line dikhti hai. Ek number par ek hi account ko badge milta hai.
 - Ek RERA par ek hi demo: wahi number doosre demo wale account par aaye to us member par laal nishaan aata hai. Demo apne aap nahi rukta,
@@ -554,7 +556,7 @@ kal ke liye "Today" / "Yesterday" aur samay.
 **Kaise check karein:**
 - Cities > Junagadh kholo, ek vistar jodo, naam badlo, "Take out" aur phir "Bring back" karo.
 - Builder test account se RERA number bhejo, Super Admin se approve karo: builder ki screen par badge bina refresh aana chahiye.
-- "Decided" me jaakar badge hatao: builder ko aapka kaaran dikhna chahiye.
+- "Decided" me jaakar badge hatao: builder ko aapka kaaran dikhna chahiye. Phir "Give again": badge wapas dikhna chahiye.
 
 ## 16. Super Admin: Search
 

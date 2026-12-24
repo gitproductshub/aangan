@@ -1273,10 +1273,19 @@ scheduled tasks are deleted. This permission is over.
 - Next, not started: a new look for every screen inside "Aangan control" (Demo, Phone number changes, RERA numbers, Categories and
   cities, Security, Staff, ...). He gives one photo for web and one for phone; building waits for them. Only the look, not the work.
 
+### Owner, 24/12/2026: RERA "Give again" (he left the choice to Claude Code: build it if it is useful)
+
+- Decision: built. A badge taken away by mistake comes back with one tap, the member does nothing. The other way stays too: the member
+  sends the same (or a new) number and it is approved.
+- Who: whoever may give and take the badge (Super Admin; staff with "Check RERA numbers"), with a fresh two-step code as for Approve.
+- The button stands only on the member's newest line, when that is "Taken away": not when a newer number waits or has the badge, not for
+  a closed account; refused when another account has the badge of this number.
+- A new line is written; the old one keeps its reason (history is never changed). In "Who changed what" it is "RERA badge given". No
+  database change.
+
 ## Suggestions (not approved, do not build)
 
-- (24/12/2026) RERA: a button "Give again" for Super Admin on a badge that was taken away. Today the builder / developer sends the same
-  number once more and it is approved again. Asked by the owner, waiting for his yes.
+- (none new on 24/12/2026: RERA "Give again" was approved and built, see above)
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code
   ("Not you? Lock"). Not in the PDF; waiting for the owner.

@@ -172,6 +172,39 @@ describe('Lists and RERA badge (e2e)', () => {
     expect((await post('account/rera/take-back', {}, c).expect(409)).body.code).toBe('RERA_GONE');
   });
 
+  it('RERA give again: the same number without the member; never with something newer or when another account has the badge', async () => {
+    const m = await builder();
+    const number = reraNo();
+    const give = async (n: string, who: Person) => {
+      await post('account/rera/ask', { number: n }, who).expect(204);
+      const { id } = await rowOf(who);
+      await post(`admin/rera/${id}/approve`).expect(204);
+      return id;
+    };
+    const id = await give(number, m);
+    expect((await post(`admin/rera/${id}/again`).expect(409)).body.code).toBe('RERA_GONE');
+    expect(await rowOf(m, 'decided')).toMatchObject({ row: { canGiveAgain: false } });
+    await post(`admin/rera/${id}/remove`, { reason: 'By mistake' }).expect(204);
+    expect(await rowOf(m, 'decided')).toMatchObject({ row: { outcome: 'REMOVED', canGiveAgain: true } });
+    // A number sent and taken back by the member changes nothing; a waiting one does.
+    await post('account/rera/ask', { number }, m).expect(204);
+    expect((await post(`admin/rera/${id}/again`).expect(409)).body.code).toBe('RERA_GONE');
+    await post('account/rera/take-back', {}, m).expect(204);
+    // Two taps at the same moment: one badge.
+    const both = await Promise.all([1, 2].map(() => post(`admin/rera/${id}/again`)));
+    expect(both.map((r) => r.status).sort()).toEqual([204, 409]);
+    expect(await reraOf(m)).toEqual({ verified: number, waiting: null, refused: null });
+    const rows = (await db.query('SELECT status, reason FROM rera_numbers WHERE user_id = $1 ORDER BY id', [m.id])).rows;
+    expect(rows).toEqual([{ status: 'REMOVED', reason: 'By mistake' }, { status: 'CANCELLED', reason: null }, { status: 'VERIFIED', reason: null }]);
+    expect((await get(`admin/members/${m.id}`).expect(200)).body.history[0]).toMatchObject({ action: 'member.rera_give' });
+
+    // Meanwhile another account got the badge of this number.
+    const last = (await rowOf(m, 'decided')).id;
+    await post(`admin/rera/${last}/remove`, { reason: 'Moved to the other firm' }).expect(204);
+    await give(number, await builder());
+    expect((await post(`admin/rera/${last}/again`).expect(409)).body.code).toBe('RERA_TAKEN');
+  });
+
   it('staff: only with the right "Check RERA numbers"; never the lists', async () => {
     const staff = async (key: string) => {
       const s = await memberWithSessions(db, config.hashSecret, { role: 'STAFF' });

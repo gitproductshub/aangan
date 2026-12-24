@@ -22,7 +22,9 @@ import { ReraNumber } from '../ReraNumber';
 import { ReasonDialog } from './ReasonDialog';
 import { FIRST, type Place, useList } from './useList';
 
-type Ask = 'approve' | 'refuse' | 'remove';
+type Ask = 'approve' | 'refuse' | 'remove' | 'again';
+/** Yes: no reason is asked. */
+const isYes = (what: Ask) => what === 'approve' || what === 'again';
 interface Outcome {
   tone: BadgeTone;
   text: string;
@@ -40,8 +42,8 @@ interface Kind<T> {
   strict?: boolean;
   outcome: (row: T) => Outcome | null;
   approveSub: (row: T) => string;
-  /** A decided request that can still be taken back. */
-  removable?: (row: T) => boolean;
+  /** What can still be done with a decided request. */
+  later?: (row: T) => 'remove' | 'again' | null;
 }
 
 /** Requests of members that Super Admin, or staff with the right, answers with yes or no: a card each, Waiting and Decided. */
@@ -64,6 +66,7 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
     approve: { button: c.approve, title: t.approveTitle, sub: kind.approveSub, done: c.approved },
     refuse: { button: c.refuse, title: t.refuseTitle, sub: () => c.refuseSub, done: c.refused },
     remove: { button: messages.rera.remove, title: messages.rera.removeTitle, sub: () => messages.rera.removeSub, done: messages.rera.removed },
+    again: { button: messages.rera.again, title: messages.rera.againTitle, sub: () => messages.rera.againSub, done: messages.rera.againDone },
   };
   return (
     <div className={demo.page}>
@@ -95,6 +98,7 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
           <ul className={demo.invites}>
             {list.items.map((r) => {
               const outcome = kind.outcome(r);
+              const later = kind.later?.(r);
               return (
                 <li key={r.id} className={demo.invite}>
                   <div className={demo.inviteHead}>
@@ -131,8 +135,8 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
                       {button(r, 'refuse', c.refuse)}
                       {button(r, 'approve', c.approve, kind.strict && r.otherAccount)}
                     </div>
-                  ) : kind.removable?.(r) ? (
-                    <div className={demo.inviteButtons}>{button(r, 'remove', messages.rera.remove)}</div>
+                  ) : later ? (
+                    <div className={demo.inviteButtons}>{button(r, later, words[later].button)}</div>
                   ) : null}
                 </li>
               );
@@ -146,9 +150,9 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
           title={fill(words[asking.what].title, { name: asking.row.fullName })}
           sub={words[asking.what].sub(asking.row)}
           button={words[asking.what].button}
-          noReason={asking.what === 'approve'}
-          danger={asking.what !== 'approve'}
-          send={(reason) => api(`/admin/${kind.path}/${asking.row.id}/${asking.what}`, { method: 'POST', body: asking.what === 'approve' ? {} : { reason } })}
+          noReason={isYes(asking.what)}
+          danger={!isYes(asking.what)}
+          send={(reason) => api(`/admin/${kind.path}/${asking.row.id}/${asking.what}`, { method: 'POST', body: isYes(asking.what) ? {} : { reason } })}
           onClose={() => setAsking(null)}
           onDone={() => {
             toast(words[asking.what].done);
@@ -194,7 +198,7 @@ export function ReraScreen() {
         under: true,
         outcome: (r) => (r.outcome ? { tone: RERA_TONE[r.outcome], text: t.outcome[r.outcome] } : null),
         approveSub: () => t.approveSub,
-        removable: (r) => r.outcome === 'VERIFIED',
+        later: (r) => (r.outcome === 'VERIFIED' ? 'remove' : r.canGiveAgain ? 'again' : null),
       }}
     />
   );
