@@ -39,6 +39,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   `design-reference/superadmin-members/` = Super Admin > Members, 4 photos (V5-33, 22 Dec 2026). Names and numbers in
   the photos are samples; the app shows real data.
   `design-reference/superadmin-approvals/` = Super Admin > Approvals, 4 photos (22 Dec 2026), web and phone.
+  `design-reference/superadmin-control/` = the screens of "Aangan control", 12 photos (24/12/2026), computer only (1200px and
+  wider, `ControlTable`); the phone keeps its cards until the owner sends phone photos.
   Members on a phone: all members as lines in ONE card, like the Approvals photo; on web Action = View / Review + a
   round arrow (no 3-dot menu). The email under the name (side menu, profile menu) is always ONE line, however long.
 - These are HTML/CSS sources (the `<x-dc>` template + inline styles + a script with data). Copy colours, fonts

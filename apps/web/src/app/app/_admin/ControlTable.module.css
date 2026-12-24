@@ -1,0 +1,306 @@
+/* "Aangan control" on a computer: one card with tabs, search or button, table and footer (design-reference/superadmin-control,
+   24/12/2026). On top of the table of Members; only design tokens. */
+/* Twice (here and below): these win over the sizes of Members on a computer, whatever file comes first. */
+.page.page {
+  gap: 0;
+  margin-top: -18px;
+}
+/* The search: a finer glass than on the phone. */
+.head > div:last-child svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+/* "< Settings" */
+.page > a:first-child {
+  gap: var(--space-8);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.page > a:first-child svg {
+  width: 14px;
+  height: 14px;
+}
+.card {
+  border-radius: var(--radius-18);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-14) var(--space-18);
+}
+/* A line under the head, unless the cards or a strip of the screen come first. */
+.head + .table,
+.head + .nothing {
+  border-top: 1px solid var(--line);
+}
+.title {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-bold);
+}
+.add {
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 var(--space-14);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: var(--brand);
+  color: var(--onBrand);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+.add:hover {
+  color: var(--onBrand);
+}
+.table.table td {
+  height: 56px;
+  font-size: var(--text-13);
+}
+.table.table th {
+  font-size: var(--text-10-5);
+}
+.table.table[data-action] tr > :last-child {
+  padding: 0 var(--space-10);
+}
+.mark.mark {
+  width: 37px;
+  height: 37px;
+}
+.mark + div > p:nth-child(2) {
+  font-size: var(--text-11);
+}
+.mark svg {
+  stroke-width: 1.75;
+}
+.square.square {
+  border-radius: var(--radius-11);
+}
+.name {
+  margin: 0;
+  font-size: var(--text-13-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-weight: var(--weight-bold);
+}
+.city {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.city svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-8);
+}
+.rowButton.rowButton {
+  min-width: 0;
+  padding: 0 var(--space-14);
+  font-size: var(--text-12-5);
+}
+.rowButton:disabled {
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.nothing {
+  padding: 54px var(--space-18);
+  text-align: center;
+}
+.nothingIcon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto var(--space-14);
+  border-radius: var(--radius-16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nothingTitle {
+  margin: 0;
+  font-size: var(--text-17);
+  font-weight: var(--weight-bold);
+}
+.nothingSub {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+/* Members gives its last column as little room as possible; here every column has its share. Twice, so it wins. */
+.table.table tr > :last-child {
+  width: auto;
+}
+.table.table:not([data-action]) tr > :last-child {
+  text-align: left;
+}
+/* Under the head of Demo: the four cards, then the name of the list with one line about it. */
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: 0 var(--space-18) var(--space-14);
+}
+/* The four cards of Demo are lower than those of Members, with the arrow in the middle. */
+.top > div > :is(a, button) {
+  position: relative;
+  gap: var(--space-12);
+  padding: 11px var(--space-14) 11px var(--space-12);
+  border-radius: var(--radius-14);
+}
+.top > div {
+  gap: var(--space-12);
+}
+.top > div > * > :first-child {
+  width: 38px;
+  height: 38px;
+}
+.top > div > * > :first-child svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+}
+/* The number */
+.top > div > * > :last-child > :nth-child(2) {
+  font-size: var(--text-21);
+}
+/* The arrow */
+.top > div > * > :last-child svg {
+  position: absolute;
+  top: calc(50% - 8px);
+  right: var(--space-14);
+}
+.top > div > [aria-pressed='true'] {
+  background: var(--pickTint);
+}
+.top + * {
+  border-top: 1px solid var(--line);
+}
+.listName {
+  margin: 0;
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+.listName b {
+  margin-right: var(--space-8);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+  color: var(--ink);
+}
+.body {
+  padding: var(--space-18);
+  border-top: 1px solid var(--line);
+}
+.date {
+  font-size: var(--text-12-5);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.fact {
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.code {
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.low.low td {
+  height: 50px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.low .mark.mark {
+  width: 34px;
+  height: 34px;
+}
+.other {
+  color: var(--chipInk);
+}
+.by {
+  margin: 0;
+  font-weight: var(--weight-medium);
+}
+.small {
+  margin: 2px 0 0;
+  font-size: var(--text-12);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.taken {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+  color: var(--errorInk);
+}
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  white-space: nowrap;
+}
+.change svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.change b,
+.rera {
+  font-weight: var(--weight-bold);
+}
+.link {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+.info {
+  margin: 0;
+  min-height: 35px;
+  padding: var(--space-8) var(--space-14);
+  border-radius: var(--radius-10);
+  background: var(--soft);
+  color: var(--infoInk);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-12-5);
+  font-weight: var(--weight-medium);
+}
+.info svg {
+  flex-shrink: 0;
+}
+/* The footer: a step that leads nowhere keeps its line, only its arrow is pale. */
+.page nav button:disabled {
+  opacity: 1;
+}
+.page nav button:disabled svg {
+  opacity: 0.45;
+}
+.page nav + * {
+  font-size: var(--text-12);
+}
+/* The smallest computers: a long name, email or note gives its room to the other columns. */
+@media (max-width: 1279px) {
+  .mark + div > p:nth-child(2) {
+    max-width: 150px;
+  }
+  .table.table :is(th, td):not(:first-child, :last-child) {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+  .name {
+    overflow-wrap: anywhere;
+  }
+}

@@ -1273,6 +1273,25 @@ scheduled tasks are deleted. This permission is over.
 - Next, not started: a new look for every screen inside "Aangan control" (Demo, Phone number changes, RERA numbers, Categories and
   cities, Security, Staff, ...). He gives one photo for web and one for phone; building waits for them. Only the look, not the work.
 
+### Owner, 24/12/2026: new design of "Aangan control" (his photos): built for the computer
+
+- He sent two ZIPs, "android" and "web", 12 photos each. The 12 android photos are the same files as the 12 web photos (byte for
+  byte, all of the computer). So the computer screens are built from the photos (`design-reference/superadmin-control/`); the phone
+  screens stay exactly as they were until he sends photos of a phone. Told to him.
+- Screens in the photos: Demo (Members, Invites), Phone number changes, RERA numbers (Waiting / Decided), Categories and cities (3
+  tabs), Staff (People, Roles), Super Admins. In the same style, without a photo of their own: Demo > Rules (inside the same card), the
+  waiting lists with people in them, the areas of a city. No photo, so not touched: Security, Who changed what, the page of one staff
+  role, Edit Terms & Privacy.
+- Only the look: same buttons, dialogs, rights and answers of the API as before.
+
+Technical choices:
+- One component for all: `_admin/ControlTable.tsx` (card with tabs + main button, table, "nothing here", footer with `ListFooter`).
+  Staff and Super Admins share `PeopleTable`.
+- From 1200px wide (`useControlTable`); smaller screens keep the cards of before. Checked at 1200, 1280, 1536, 1920.
+- The Action column is there only when a row has a button (as in the photos: decided phone numbers, used-up invites, only "You").
+- Column widths = the share they have in the photo; the first column takes the rest. Two new text sizes in the tokens (10.5 and 13.5).
+- In Hindi / Gujarati the first column of Categories is the name in that language; the other two languages are the columns.
+
 ### Owner, 24/12/2026: RERA "Give again" (he left the choice to Claude Code: build it if it is useful)
 
 - Decision: built. A badge taken away by mistake comes back with one tap, the member does nothing. The other way stays too: the member

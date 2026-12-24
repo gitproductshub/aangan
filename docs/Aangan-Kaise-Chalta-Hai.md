@@ -186,6 +186,9 @@ Upar gol profile button me do alag page hain, har role ke liye:
 
 **Settings me:**
 - Super Admin ko "Aangan control" sabse pehle dikhta hai (computer par baayein, phone par sabse upar). Theme uske baad.
+- Computer par Demo, Phone number changes, RERA numbers, Categories and cities, Staff aur Super Admins ek hi tarah dikhte hain: ek safed
+  card, upar baayein tab, daayein search ya "+" wala button, neeche table. Har line ke aakhir me "Action" me us line ke button hain; jis
+  list me kisi line ka koi kaam na bacha ho, wahan "Action" nahi dikhta. Phone par yahi cheezein card me dikhti hain.
 - Super Admin ke computer me baayein menu me Members ke neeche bhi "Settings" hai.
 
 - **Theme:** Light / Dark / Auto. **Text size:** Normal / Large. **Language:** English / Hindi / Gujarati.

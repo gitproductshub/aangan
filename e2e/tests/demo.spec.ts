@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
+import { lineOf, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 const ONE_LINE = async (box: import('@playwright/test').Locator) => {
   const lines = await box.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
@@ -75,8 +75,9 @@ test('@pr demo control: rules are saved with a look first; invite link opens the
   await dialog.getByLabel(/^Note/).fill(note);
   await dialog.getByRole('button', { name: 'Make invite' }).click();
   await expect(dialog).toBeHidden();
-  const card = page.getByRole('listitem').filter({ hasText: note });
-  await expect(card.getByText('Vendor · 15 days demo')).toBeVisible();
+  const card = lineOf(page, note);
+  // One line on a phone's card, two columns in the table of a computer.
+  await expect(card).toContainText(/Vendor · 15 days demo|Vendor15 days/);
   const code = ((await card.getByText(/^[A-Z2-9]{5} [A-Z2-9]{5}$/).textContent()) ?? '').replace(' ', '');
 
   // Somebody else, not logged in.

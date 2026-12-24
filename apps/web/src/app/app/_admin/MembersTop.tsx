@@ -12,7 +12,7 @@ export const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a
 export const CLOCK = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 2';
 const CHECK = 'M5 12l5 5l10-10';
 export const STOP = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M5.7 5.7l12.6 12.6';
-const ARROW = 'M5 12h14M13 6l6 6l-6 6';
+export const ARROW = 'M5 12h14M13 6l6 6l-6 6';
 
 /**
  * The four cards and, only while someone waits, the orange strip that opens Approvals (V5-33). A tap on a card shows its

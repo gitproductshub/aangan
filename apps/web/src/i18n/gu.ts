@@ -660,6 +660,25 @@ export const gu: Messages = {
     errLimit: 'આ મહિનાનો મફત અનુવાદ પૂરો થયો.',
     errTranslate: 'અનુવાદ થયો નહીં. પછી પ્રયાસ કરો.',
   },
+  // Column heads of the tables in "Aangan control" on a computer (design-reference/superadmin-control).
+  tables: {
+    code: 'ઇન્વાઇટ કોડ',
+    used: 'વપરાયા',
+    usedOf: '{n} માંથી {a}',
+    till: 'ક્યાં સુધી ચાલશે',
+    numbers: 'અત્યારનો અને નવો નંબર',
+    asked: 'ક્યારે માગ્યો',
+    decidedBy: 'કોણે નક્કી કર્યું',
+    kind: { PROPERTY: 'પ્રોપર્ટીનો પ્રકાર', VENDOR: 'વેન્ડર કેટેગરી', CITY: 'શહેર', AREA: 'વિસ્તાર' },
+    en: 'અંગ્રેજી',
+    hi: 'હિન્દી',
+    gu: 'ગુજરાતી',
+    areas: 'વિસ્તાર',
+    person: 'વ્યક્તિ',
+    since: 'ક્યારથી',
+    sees: 'શું દેખાશે',
+    rights: 'મંજૂરી',
+  },
   // Super Admin > Settings: his own pages (Part 2).
   control: {
     title: 'આંગન કંટ્રોલ',
