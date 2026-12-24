@@ -1278,6 +1278,7 @@ scheduled tasks are deleted. This permission is over.
 - He sent two ZIPs, "android" and "web", 12 photos each. The 12 android photos are the same files as the 12 web photos (byte for
   byte, all of the computer). So the computer screens are built from the photos (`design-reference/superadmin-control/`); the phone
   screens stay exactly as they were until he sends photos of a phone. Told to him.
+- He tested the computer screens himself and said OK (24/12/2026): locked.
 - Screens in the photos: Demo (Members, Invites), Phone number changes, RERA numbers (Waiting / Decided), Categories and cities (3
   tabs), Staff (People, Roles), Super Admins. In the same style, without a photo of their own: Demo > Rules (inside the same card), the
   waiting lists with people in them, the areas of a city. No photo, so not touched: Security, Who changed what, the page of one staff
