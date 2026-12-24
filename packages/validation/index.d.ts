@@ -26,6 +26,7 @@ export declare const LIMITS: Readonly<{
   address: number;
   nearby: number;
   description: number;
+  fileName: number;
   rupees: number;
   size: number;
   floors: number;
@@ -117,6 +118,10 @@ export declare const OWNERSHIPS: readonly Ownership[];
 export type Amenity = 'WATER' | 'POWER_BACKUP' | 'SECURITY' | 'CCTV' | 'GARDEN' | 'PLAY_AREA' | 'GYM' | 'POOL' | 'CLUB' | 'GAS';
 export declare const AMENITIES: readonly Amenity[];
 export declare const MOST_BHK: number;
+export interface Pin {
+  lat: number;
+  lng: number;
+}
 /** Everything the owner writes about a property; null = not answered. */
 export interface ListingFields {
   typeId: string | null;
@@ -124,6 +129,8 @@ export interface ListingFields {
   areaId: string | null;
   areaText: string | null;
   address: string | null;
+  /** Where it is on the map. */
+  pin: Pin | null;
   size: number | null;
   unit: AreaUnit | null;
   price: number | null;
@@ -149,7 +156,11 @@ export interface ListingFields {
 export type ListingField = keyof ListingFields;
 export declare const LISTING_FIELDS: readonly ListingField[];
 export declare function listingAnswerOk(field: ListingField, value: unknown): boolean;
-export type ListingStep = 'type' | 'place' | 'price' | 'details' | 'more' | 'words';
+export type ListingStep = 'type' | 'place' | 'price' | 'details' | 'more' | 'media' | 'words';
+export type FileKind = 'PHOTO' | 'VIDEO' | 'PDF';
+export declare const FILE_KINDS: readonly FileKind[];
+export declare const FILE_RULES: Readonly<Record<FileKind, Readonly<{ most: number; bytes: number }>>>;
+export declare const VIDEO_SECONDS: number;
 export declare const LISTING_DETAILS: Readonly<Record<PropertyForm, readonly ListingField[]>>;
 export declare const LISTING_MORE: Readonly<Record<PropertyForm, readonly ListingField[]>>;
 export declare function listingSteps(form: PropertyForm | null): ListingStep[];

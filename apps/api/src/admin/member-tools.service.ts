@@ -128,6 +128,7 @@ export class MemberToolsService {
       await db.user.update({ where: { id: otherId }, data: { status: 'CLOSED', mergedIntoId: id } });
       // The properties go along; the rest stays with the closed account.
       await db.listing.updateMany({ where: { ownerId: otherId }, data: { ownerId: id } });
+      await db.listingFile.updateMany({ where: { ownerId: otherId }, data: { ownerId: id } });
       await db.session.updateMany({ where: { userId: otherId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'merged' } });
       await writeAudit(db, [
         memberEntry(admin, 'member.merge', id, { reason, closedId: otherId }),

@@ -116,6 +116,7 @@ model User {
   adminNotes      AdminNote[]
   customerProfile CustomerProfile?
   listings Listing[]
+  files    ListingFile[]
   staffRole       StaffRole?            @relation(fields: [staffRoleId], references: [id], onDelete: Restrict)
   mergedInto      User?                 @relation("MergedAccounts", fields: [mergedIntoId], references: [id], onDelete: SetNull)
   mergedFrom      User[]                @relation("MergedAccounts")
@@ -265,13 +266,17 @@ model Listing {
   school           String?
   hospital         String?
   description      String?
+  /// The pin on the map: exactly there, so only the owner and Aangan see it.
+  lat              Decimal?  @db.Decimal(9, 6)
+  lng              Decimal?  @db.Decimal(9, 6)
   sentAt           DateTime? @map("sent_at") @db.Timestamptz(3)
   /// Taken away by the owner; the row stays.
   deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(3)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owner User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  files ListingFile[]
   type  ListEntry? @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
   city  ListEntry? @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
   area  ListEntry? @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
@@ -282,6 +287,33 @@ model Listing {
   @@index([cityId])
   @@index([areaId])
   @@map("listings")
+}
+
+/// A photo, video or PDF of a property; the file itself lies in the storage under this id.
+model ListingFile {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  listingId String    @map("listing_id") @db.Uuid
+  ownerId   String    @map("owner_id") @db.Uuid
+  /// PHOTO, VIDEO, PDF.
+  kind      String
+  /// The first photo is the cover.
+  position  Int
+  /// The name of a PDF as the member had it.
+  name      String?
+  bytes     Int
+  width     Int?
+  height    Int?
+  seconds   Int?
+  /// Taken away: the file is gone from the storage, the row stays.
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  owner   User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, kind, position])
+  @@index([ownerId, createdAt])
+  @@map("listing_files")
 }
 
 /// A member asks for another phone number; Super Admin or staff with the right decides (owner, 18 Dec 2026; Phase 2.5).

@@ -1,0 +1,60 @@
+import { readFile } from 'node:fs/promises';
+import sharp from 'sharp';
+
+/** The small server has little memory: one photo at a time, nothing kept. */
+sharp.cache(false);
+sharp.concurrency(1);
+
+const BIG = 1600;
+const SMALL = 480;
+/** More dots than any phone makes; a "bomb" file is refused before it is opened. */
+const MOST_PIXELS = 110_000_000;
+const FORMATS = new Set(['jpeg', 'png', 'webp']);
+
+export interface ReadyPhoto {
+  big: Buffer;
+  small: Buffer;
+  width: number;
+  height: number;
+}
+
+let logo: Promise<Buffer> | undefined;
+let last: Promise<unknown> = Promise.resolve();
+
+/**
+ * A photo as a member sent it -> two new WebP pictures (V5-24): turned the right way, smaller, with the Aangan logo, and without
+ * anything else that was in the file (GPS place, camera, hidden data). null = not a photo.
+ */
+export function readyPhoto(input: Buffer): Promise<ReadyPhoto | null> {
+  const mine = last.then(() => make(input).catch(() => null));
+  last = mine;
+  return mine;
+}
+
+async function make(input: Buffer): Promise<ReadyPhoto | null> {
+  const open = () => sharp(input, { limitInputPixels: MOST_PIXELS, failOn: 'error' });
+  if (!FORMATS.has((await open().metadata()).format ?? '')) return null;
+  const { data, info } = await open()
+    .rotate()
+    .resize(BIG, BIG, { fit: 'inside', withoutEnlargement: true })
+    .flatten({ background: '#ffffff' })
+    .toColourspace('srgb')
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const raw = { width: info.width, height: info.height, channels: info.channels };
+  logo ??= readFile(new URL('../../data/watermark.svg', import.meta.url));
+  const across = Math.round(Math.min(info.width * 0.24, 260));
+  const mark = across < 40 ? null : await sharp(await logo, { density: 200 }).resize({ width: across }).png().toBuffer();
+  const gap = Math.round(info.width * 0.02);
+  const high = mark ? ((await sharp(mark).metadata()).height ?? 0) : 0;
+  // With the logo the picture has a fourth channel; it is taken off again, and `raw` says three.
+  const marked = await sharp(data, { raw })
+    .composite(mark && high + gap < info.height ? [{ input: mark, left: info.width - across - gap, top: info.height - high - gap }] : [])
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+  const big = await sharp(marked, { raw }).webp({ quality: 76, effort: 1 }).toBuffer();
+  const small = await sharp(marked, { raw }).resize(SMALL, SMALL, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 70, effort: 1 }).toBuffer();
+  return { big, small, width: info.width, height: info.height };
+}

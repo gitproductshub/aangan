@@ -24,6 +24,8 @@ class ReadyResponse {
   google!: ProviderState;
   /** Last hourly check of the translation key; off = not set (never stops a deploy: only publishing a new text waits). */
   translation!: ProviderState;
+  /** Last hourly check of the photo storage; off = no keys (never stops a deploy: only adding photos waits). */
+  storage!: ProviderState;
 }
 
 @ApiTags('health')

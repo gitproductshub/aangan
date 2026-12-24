@@ -1,5 +1,11 @@
 import type { Messages } from '../../../i18n/en';
 
+/** Why a file did not go up. */
+export function fileText(code: string | undefined, messages: Messages): string {
+  const t = messages.property.files.wrong;
+  return code && code in t ? t[code as keyof typeof t] : t.other;
+}
+
 export function failText(code: string | undefined, messages: Messages): string {
   const t = messages.property;
   switch (code) {

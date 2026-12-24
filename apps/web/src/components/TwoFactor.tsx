@@ -17,7 +17,6 @@ export function TwoFactorKey({ secret, qrSvg }: { secret: string; qrSvg: string 
   return (
     <div className={styles.keyBox}>
       {/* The QR image comes from our own API as SVG text; shown as an image, so it cannot run anything. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className={styles.qr} alt={t.qrAlt} src={`data:image/svg+xml;utf8,${encodeURIComponent(qrSvg)}`} />
       <p className={styles.keyLabel}>{t.keyLabel}</p>
       <p className={styles.key}>{secret.replace(/(.{4})/g, '$1 ').trim()}</p>

@@ -33,6 +33,7 @@ const PUBLIC: Record<string, string> = {
   'POST auth/2fa/complete': 'needs the half-done-login cookie + authenticator code; wrong-code lock + rate limit',
   'POST auth/2fa/cancel': 'forgets the half-done-login cookie',
   'POST auth/lock': 'needs the signed 7-day link token from the email; rate limit',
+  'GET files/:id/:size': 'one photo / video / PDF: needs the signed link, which the API gives only to who may see it; 1-2 hours',
   'GET live/probe': 'proves the live line streams through the proxies (ready, then done after 3 s); no data',
 };
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];

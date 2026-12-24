@@ -37,11 +37,13 @@ function watch(page: Page, origin: string): Watch {
 test('API and website are Live with the same version, health ok', async ({ request, baseURL }) => {
   const ready = await request.get(`${baseURL}/api/v1/health/ready`);
   expect(ready.status()).toBe(200);
-  const body = (await ready.json()) as { status: string; database: string; version: string; captcha: string; email: string; translation: string };
+  const body = (await ready.json()) as { status: string; database: string; version: string; captcha: string; email: string; translation: string; storage: string };
   // Hourly provider check (owner rule 16 Dec): the live Turnstile and Brevo keys work.
   expect(body).toMatchObject({ status: 'ok', database: 'ok', captcha: 'ok', email: 'ok' });
   // Translation (Gemini): off until the owner has set the key; a key that is refused is a problem.
   expect(['ok', 'off']).toContain(body.translation);
+  // Photos, videos and PDFs: the storage takes our keys and our bucket is there (Phase 3.3).
+  expect(body.storage).toBe('ok');
   if (process.env.EXPECT_VERSION) expect(process.env.EXPECT_VERSION.startsWith(body.version)).toBe(true);
   expect((await request.get(`${baseURL}/favicon.ico`)).status()).toBe(200);
 });
@@ -681,22 +683,30 @@ test('Customer: routes 401; the four questions and BUY / SELL / RENT in 3 langua
   expect(w.errors).toEqual([]);
 });
 
-// Phase 3.2: a property step by step and "My property".
+// Phase 3.2 + 3.3: a property step by step with photos and the map, and "My property".
 const NAMED = (en: string, hi: string, gu: string) => ({ en, hi, gu });
+const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+const FILE = (n: number, kind: string) => ({ id: `01992000-0000-7000-8000-00000000bb0${n}`, kind, url: `data:image/png;base64,${PIXEL}`, small: kind === 'PHOTO' ? `data:image/png;base64,${PIXEL}` : null, name: kind === 'PDF' ? 'Dastavej 7-12 Shanti Flats B-402 ground floor.pdf' : null, bytes: 250_000, width: 1600, height: 1200, seconds: null });
 const PROPERTY = {
   id: ID, purpose: 'SELL', status: 'DRAFT', step: 'place', typeId: '01992000-0000-7000-8000-000000000101', type: NAMED('Flat', 'फ्लैट', 'ફ્લેટ'), form: 'HOME',
   cityId: ID, city: NAMED('Junagadh', 'जूनागढ़', 'જૂનાગઢ'), areaId: null, areaText: 'Zanzarda Road', area: { en: 'Zanzarda Road', hi: null, gu: null }, address: 'B-402, Shanti Flats',
   size: 1250, unit: 'SQFT', price: 4_567_890, bhk: 3, floor: 4, floors: 7, lift: true, parking: 1, maintenance: 1500, carpet: 900, builtUp: 1100, superBuiltUp: 1250,
   facing: 'NORTH_EAST', vastu: true, possession: 'READY', ownership: 'FREEHOLD', gated: true, amenities: ['WATER', 'SECURITY', 'GARDEN'], school: 'Carmel School, 500 m', hospital: null,
   description: 'Morning sun, well kept.', sentAt: null, updatedAt: '2026-12-25T05:00:00.000Z',
+  pin: { lat: 21.5222, lng: 70.4579 }, cover: null as string | null, files: [FILE(1, 'PHOTO'), FILE(2, 'PHOTO'), FILE(3, 'PHOTO'), FILE(4, 'PHOTO'), FILE(5, 'PDF')],
 };
-test('Property: routes 401; the six steps, my property and its page in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+test('Property: routes 401; the seven steps with photos and the map, my property and its page in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
   for (const path of ['my-listings', `my-listings/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
-  for (const path of ['', `/${ID}/save`, `/${ID}/send`, `/${ID}/reopen`, `/${ID}/copy`, `/${ID}/remove`]) {
+  for (const path of ['', `/${ID}/save`, `/${ID}/send`, `/${ID}/reopen`, `/${ID}/copy`, `/${ID}/remove`, `/${ID}/files?kind=PHOTO`, `/${ID}/files/order`, `/${ID}/files/${ID}/remove`]) {
     expect((await request.post(`${baseURL}/api/v1/my-listings${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   }
+  // A file opens only with its own link.
+  expect((await request.get(`${baseURL}/api/v1/files/${ID}/big`)).status()).toBe(400);
+  expect((await request.get(`${baseURL}/api/v1/files/${ID}/big?until=9999999999&sig=AAAA`)).status()).toBe(403);
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from(PIXEL, 'base64') }));
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give(`/my-listings/${ID}/files?kind=PHOTO`, FILE(6, 'PHOTO'));
   await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
@@ -704,7 +714,7 @@ test('Property: routes 401; the six steps, my property and its page in 3 languag
   await give('/lists/AREA?*', []);
   await give('/lists/PROPERTY', [['101', 'HOME', PROPERTY.type], ['104', 'LAND', NAMED('Plot', 'प्लॉट', 'પ્લોટ')], ['107', 'SHOP', NAMED('Shop', 'दुकान', 'દુકાન')]].map(([n, form, names]) => ({ id: `01992000-0000-7000-8000-000000000${String(n)}`, form, ...(names as object) })));
   await give('/my-listings', { id: ID });
-  await give('/my-listings?*', { items: [PROPERTY, { ...PROPERTY, id: '01992000-0000-7000-8000-00000000aa02', status: 'WAITING' }], total: 2 });
+  await give('/my-listings?*', { items: [PROPERTY, { ...PROPERTY, id: '01992000-0000-7000-8000-00000000aa02', status: 'WAITING', cover: FILE(1, 'PHOTO').small }], total: 2 });
   await give(`/my-listings/${ID}/save`, {});
   const main = page.getByRole('main');
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -727,15 +737,33 @@ test('Property: routes 401; the six steps, my property and its page in 3 languag
       await shot('step-1');
       await main.locator('button[aria-pressed]').first().click();
       const next = main.locator('section').first().locator('button').last();
-      for (const n of [2, 3, 4, 5, 6]) {
-        await expect(main.getByText(new RegExp(` ${n} / 6$`))).toBeVisible();
+      for (const n of [2, 3, 4, 5, 6, 7]) {
+        await expect(main.getByText(new RegExp(` ${n} / 7$`))).toBeVisible();
         await shot(`step-${n}`);
+        if (n === 2) {
+          await expect(main.locator('.leaflet-tile').first()).toBeVisible();
+          await main.locator('button[class*=setPin]').first().click();
+          await expect(page.getByRole('dialog').locator('.leaflet-tile').first()).toBeVisible();
+          await shot('map');
+          await page.getByRole('dialog').locator('button').last().click();
+          await expect(page.getByRole('dialog')).toHaveCount(0);
+        }
+        if (n === 6) {
+          await main.locator('input[type=file]').nth(1).setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(PIXEL, 'base64') });
+          await expect(main.locator('li[draggable]')).toHaveCount(5);
+          await main.locator('li[draggable] button').first().click();
+          await expect(page.getByRole('dialog').locator('img')).toBeVisible();
+          await shot('photo');
+          await page.goBack();
+          await expect(page.getByRole('dialog')).toHaveCount(0);
+        }
         await expect(next).toBeEnabled();
-        if (n < 6) await next.click();
+        if (n < 7) await next.click();
       }
       await give(`/my-listings/${ID}`, { ...PROPERTY, status: 'WAITING', sentAt: PROPERTY.updatedAt });
       await page.goto(`/app/listings/${ID}`);
       await expect(main.getByText('B-402, Shanti Flats')).toBeVisible();
+      await expect(main.locator('.leaflet-tile').first()).toBeAttached();
       await shot('page');
       await main.locator('button').last().click();
       await expect(page.getByRole('dialog')).toBeVisible();

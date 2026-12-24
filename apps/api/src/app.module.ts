@@ -20,6 +20,7 @@ import { AdminAuditInterceptor } from './audit/admin-audit.interceptor.js';
 import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor.js';
 import { LiveEventsModule } from './live/live-events.js';
 import { LiveModule } from './live/live.module.js';
+import { StorageModule } from './storage/storage.module.js';
 import { TranslationModule } from './translation/translation.module.js';
 
 @Module({})
@@ -34,6 +35,7 @@ export class AppModule {
         // Per IP + per logged-in session for every route; stricter per-IP limits on login / OTP (@RateLimit).
         ThrottlerModule.forRoot(throttlers(config)),
         DatabaseModule,
+        StorageModule,
         LiveEventsModule,
         OtpModule,
         AuthModule,

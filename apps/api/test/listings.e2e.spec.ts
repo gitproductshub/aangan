@@ -182,8 +182,10 @@ describe('My property (e2e)', () => {
   it('two accounts of one person merged: the properties go to the one that stays', async () => {
     const [admin, stays, goes] = [await make('SUPER_ADMIN'), await make(), await make()];
     const id = await start(FLAT, goes);
+    const file = randomUUID();
+    await db.query(`INSERT INTO listing_files (id, listing_id, owner_id, kind, position, bytes) VALUES ($1, $2, $3, 'PHOTO', 1, 1)`, [file, id, goes.id]);
     await post(`admin/members/${stays.id}/merge`, { otherId: goes.id, reason: 'Same person' }, admin).expect(204);
-    expect((await one(id, stays)).id).toBe(id);
+    expect((await one(id, stays)).files).toMatchObject([{ id: file }]);
   });
 
   it('the database itself: an owner cannot write for somebody else, and nothing incomplete can wait', async () => {

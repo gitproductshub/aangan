@@ -2,13 +2,14 @@ import { type ListingField, LISTING_DETAILS, LISTING_MORE, type PropertyForm } f
 import { Icon } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import styles from './Property.module.css';
-import { factsOf, type ListingFull, placeOf, priceOf, rateText, titleOf, typeIcon } from './property-types';
+import { factsOf, type ListingFull, photosOf, placeOf, priceOf, rateText, titleOf, typeIcon } from './property-types';
 import { PIN } from '../_admin/MemberRows';
 
 const askedOf = (form: PropertyForm | null): ListingField[] => ['size', ...LISTING_DETAILS[form ?? 'OTHER'], ...LISTING_MORE[form ?? 'OTHER']];
 
-/** The picture place of a property: its kind until photos come (Phase 3.3). */
-export function Picture({ listing, big = false }: { listing: Pick<ListingFull, 'typeId' | 'form'>; big?: boolean }) {
+/** The picture of a property: its first photo; without photos its kind. */
+export function Picture({ listing, big = false }: { listing: Pick<ListingFull, 'typeId' | 'form' | 'cover'>; big?: boolean }) {
+  if (listing.cover) return <img src={listing.cover} alt="" loading="lazy" className={big ? `${styles.photo} ${styles.pictureBig}` : styles.photo} />;
   return (
     <span className={big ? `${styles.picture} ${styles.pictureBig}` : styles.picture} aria-hidden="true">
       <Icon path={typeIcon(listing.typeId, listing.form)} size={big ? 64 : 38} strokeWidth={1.4} />
@@ -22,9 +23,10 @@ export function Preview({ listing }: { listing: ListingFull | null }) {
   const t = messages.property;
   const rate = listing ? rateText(listing, t) : null;
   const place = listing ? placeOf(listing, locale) : '';
+  const picture = listing ? { ...listing, cover: photosOf(listing)[0]?.small ?? null } : { typeId: null, form: null, cover: null };
   return (
     <section className={styles.card} aria-label={t.soFar}>
-      <Picture listing={listing ?? { typeId: null, form: null }} big />
+      <Picture listing={picture} big />
       <div className={styles.previewBody}>
         <p className={styles.soFar}>{t.soFar}</p>
         <p className={styles.title}>{listing ? titleOf(listing, t, locale) : t.nothingYet}</p>

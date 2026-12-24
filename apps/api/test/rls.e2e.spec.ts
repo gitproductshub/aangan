@@ -217,5 +217,10 @@ describe('database row-level security', () => {
     await expect(database.run(member(alice), (db) => db.listing.create({ data: { ownerId: bob.id } }))).rejects.toThrow();
     expect((await database.run(member(alice), (db) => db.listing.updateMany({ where: { id: mine.id }, data: { bhk: 2 } }))).count).toBe(0);
     await expect(database.run(member(bob), (db) => db.listing.update({ where: { id: mine.id }, data: { status: 'LIVE' } }))).rejects.toThrow();
+    // Its photos: the same, and nobody puts one into the property of somebody else.
+    const photo = (ownerId: string) => ({ data: { listingId: mine.id, ownerId, kind: 'PHOTO', position: 1, bytes: 1 } });
+    const { id } = await database.run(member(bob), (db) => db.listingFile.create(photo(bob.id)));
+    expect(await database.run(member(alice), (db) => db.listingFile.count({ where: { id } }))).toBe(0);
+    await expect(database.run(member(alice), (db) => db.listingFile.create(photo(alice.id)))).rejects.toThrow();
   });
 });

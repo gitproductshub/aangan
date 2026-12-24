@@ -196,6 +196,14 @@
   align-items: center;
   justify-content: center;
 }
+.photo {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  background: var(--track);
+  display: block;
+}
 .pictureBig {
   height: 168px;
 }
@@ -293,6 +301,9 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-12);
 }
+.item > img {
+  min-height: 148px;
+}
 .item {
   height: 100%;
   display: grid;
@@ -368,8 +379,12 @@
 .aboutCard {
   order: 2;
 }
-.lastCard {
+/* Video and papers. */
+.showCard {
   order: 3;
+}
+.lastCard {
+  order: 4;
 }
 .screenBody,
 .part {
@@ -410,6 +425,15 @@
   gap: var(--space-6);
   font-size: var(--text-12-5);
   color: var(--muted);
+}
+.toMaps {
+  min-height: var(--h-44);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  color: var(--primary);
 }
 .acts {
   margin-top: var(--space-14);

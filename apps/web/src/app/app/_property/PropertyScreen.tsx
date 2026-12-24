@@ -18,9 +18,13 @@ import { PIN } from '../_admin/MemberRows';
 import { useRefresh } from '../_admin/useRefresh';
 import { useMember } from '../member-context';
 import { AskCard } from './AskCard';
+import { Gallery } from './Gallery';
+import media from './Media.module.css';
+import { Papers } from './MediaStep';
+import { PinMap } from './PinBox';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
-import { type ListingFull, placeOf, priceOf, rateText, STATUS_TONE, titleOf } from './property-types';
+import { type ListingFull, photosOf, placeOf, priceOf, rateText, STATUS_TONE, titleOf } from './property-types';
 import { Facts, Picture } from './Preview';
 
 const PEN = 'M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4M13.5 6.5l4 4';
@@ -55,6 +59,9 @@ export function PropertyScreen({ id }: { id: string }) {
   const draft = listing.status === 'DRAFT';
   const edit = `/app/listings/${id}/edit`;
   const rate = rateText(listing, t);
+  const photos = photosOf(listing);
+  const video = listing.files.find((f) => f.kind === 'VIDEO');
+  const papers = listing.files.filter((f) => f.kind === 'PDF');
   const act = async <T,>(what: string, then: (data: T) => string, done?: string): Promise<string | null> => {
     const res = await api<T>(`/my-listings/${id}/${what}`, { method: 'POST', body: {} });
     if (!res.ok) return failText(res.error.code, messages);
@@ -73,7 +80,7 @@ export function PropertyScreen({ id }: { id: string }) {
     <div className={styles.screen}>
       <div className={styles.main}>
         <section className={styles.card} aria-label={titleOf(listing, t, locale)}>
-          <Picture listing={listing} big />
+          {photos.length > 0 ? <Gallery photos={photos} /> : <Picture listing={listing} big />}
           <div className={styles.screenBody}>
             <Badge tone={STATUS_TONE[listing.status]}>{t.status[listing.status]}</Badge>
             <h2 className={styles.screenTitle}>{titleOf(listing, t, locale)}</h2>
@@ -92,6 +99,12 @@ export function PropertyScreen({ id }: { id: string }) {
           <Facts listing={listing} />
           {listing.description ? <p className={styles.words}>{listing.description}</p> : null}
         </section>
+        {video ? (
+          <section className={`${styles.card} ${styles.part} ${styles.showCard}`}>
+            <h3 className={styles.partTitle}>{t.files.video}</h3>
+            <video src={video.url} controls playsInline preload="metadata" className={media.video} aria-label={t.files.video} />
+          </section>
+        ) : null}
       </div>
       <div className={styles.side}>
         <section className={`${styles.card} ${styles.part} ${styles.nowCard}`}>
@@ -110,10 +123,29 @@ export function PropertyScreen({ id }: { id: string }) {
             {button(BIN, t.remove, () => setAsking('remove'), styles.red)}
           </div>
         </section>
-        {listing.address ? (
+        {papers.length > 0 ? (
+          <section className={`${styles.card} ${styles.part} ${styles.showCard}`}>
+            <h3 className={styles.partTitle}>{t.files.papers}</h3>
+            <Papers list={papers} />
+            <p className={styles.private}>
+              <Icon path={LOCK} size={15} />
+              {t.files.papersHelp}
+            </p>
+          </section>
+        ) : null}
+        {listing.address || listing.pin ? (
           <section className={`${styles.card} ${styles.part} ${styles.lastCard}`}>
-            <h3 className={styles.partTitle}>{t.fields.address}</h3>
-            <p className={styles.nowText}>{listing.address}</p>
+            <h3 className={styles.partTitle}>{listing.address ? t.fields.address : t.map.title}</h3>
+            {listing.address ? <p className={styles.nowText}>{listing.address}</p> : null}
+            {listing.pin ? (
+              <>
+                <PinMap pin={listing.pin} />
+                <a className={styles.toMaps} href={`https://www.google.com/maps/search/?api=1&query=${listing.pin.lat},${listing.pin.lng}`} target="_blank" rel="noreferrer">
+                  {t.map.google}
+                  <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
+                </a>
+              </>
+            ) : null}
             <p className={styles.private}>
               <Icon path={LOCK} size={15} />
               {t.addressHelp}

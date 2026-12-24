@@ -70,6 +70,20 @@ export interface AppConfig {
    * come by themselves. null = no key yet: the English is saved, publishing a changed text waits.
    */
   translation: TranslationConfig | null;
+  /**
+   * Photos, videos and PDFs (Phase 3.3): any storage that speaks S3 (staging: Supabase Storage). null = no or half keys: the server
+   * runs, only files cannot be added; /health/ready says it (owner, 25 Dec 2026: this must never stop a deploy).
+   */
+  storage: StorageConfig | null;
+}
+
+export interface StorageConfig {
+  /** Without a slash at the end; the bucket is a part of the path. */
+  endpoint: string;
+  region: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  bucket: string;
 }
 
 export interface TranslationConfig {
@@ -232,6 +246,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     superAdminEmail: loadSuperAdminEmail(env),
     sentryDsn: loadSentryDsn(env),
     translation: loadTranslation(env, environment),
+    storage: loadStorage(env, environment),
   };
 }
 
@@ -240,6 +255,14 @@ function loadTranslation(env: NodeJS.ProcessEnv, environment: AppEnvironment): T
   const apiKey = env.GEMINI_API_KEY?.trim();
   if (!apiKey) return null;
   return { apiKey, url: (environment === 'development' && env.GEMINI_API_URL) || GEMINI_URL };
+}
+
+function loadStorage(env: NodeJS.ProcessEnv, environment: AppEnvironment): StorageConfig | null {
+  const [endpoint, region, accessKeyId, secretAccessKey] = ['S3_ENDPOINT', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'].map((n) => env[n]?.trim());
+  if (!endpoint || !region || !accessKeyId || !secretAccessKey || !URL.canParse(endpoint)) return null;
+  const { protocol } = new URL(endpoint);
+  if (protocol !== 'https:' && !(protocol === 'http:' && environment === 'development')) return null;
+  return { endpoint: endpoint.replace(/\/+$/, ''), region, accessKeyId, secretAccessKey, bucket: env.S3_BUCKET?.trim() || 'aangan-files' };
 }
 
 /** A Sentry DSN looks like https://<public key>@<host>/<project number>. Anything else stops the start. */

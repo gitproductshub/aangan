@@ -3,10 +3,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import pg from 'pg';
 import { SMTPServer } from 'smtp-server';
+import { FakeStorage } from '../apps/api/test/fake-storage';
 import { startFakeGoogle } from './fake-google';
 
 /** Port of the test mail catcher; the API in playwright.config.ts sends its emails here. */
 export const E2E_SMTP_PORT = 2526;
+/** Port of the stand-in for the S3 storage (photos, video, PDFs). */
+export const E2E_STORAGE_PORT = 2529;
 
 /**
  * Before the E2E tests: a local mail catcher (so the login tests can read the real email code), and Cloudflare
@@ -34,6 +37,8 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
 
   // Test-only stand-in for Google's account chooser (fake-google.ts): the real Google login flow of our app runs.
   const google = await startFakeGoogle();
+  const storage = new FakeStorage();
+  await storage.start(E2E_STORAGE_PORT);
 
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
@@ -45,6 +50,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
 
   return async () => {
     await new Promise<void>((resolve) => smtp.close(() => resolve()));
+    await storage.stop();
     await new Promise<void>((resolve) => google.close(() => resolve()));
   };
 }
