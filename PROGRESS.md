@@ -109,7 +109,7 @@ Part 2 ke phase (line number neeche ki Part 2 list ke):
 - 2.5 (bana, owner OK 24/12/2026; PR #116, staging f20057c, 96 / 96 pass) Staff roles / permissions + phone badalne ki approval: line 19, 20
 - 2.6 (bana, owner OK 24/12/2026; PR #117, staging 978feb4, 104 / 104 pass) Master data + RERA badge: line 18, 6
 - 2.7 (aakhri) Global search (bana, owner OK 24/12/2026; PR #118, staging d095f21, 108 / 108 pass), phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Dashboard owner ke ZIP se bana (24/12/2026; PR #135, staging df0c39a Live, 114 / 114 pass), owner OK 24/12/2026; leads, income, plans, complaints, tickets ke card Part 10 me.
-- 2.8 (owner haan 25/12/2026) Dashboard ki adhoori cheezein, owner ki photo se: My notes, calendar + hafte ki patti, From - To date range
+- 2.8 (bana, owner ka test baaki; owner haan 25/12/2026; PR #150, staging 1996132 Live, 116 / 116 pass) Dashboard ki adhoori cheezein, owner ki photo se: My notes, calendar + hafte ki patti, From - To date range
 - Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) Part 3 line 2 ke baad.
 
 ---
