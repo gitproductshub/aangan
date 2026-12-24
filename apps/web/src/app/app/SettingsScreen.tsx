@@ -72,52 +72,72 @@ export function SettingsScreen() {
       ] as const)
     : requests;
 
+  const themeCard = (
+    <section className={styles.card} aria-label={c.theme}>
+      <p className={styles.heading}>{c.theme}</p>
+      <OptionGroup
+        label={c.theme}
+        value={theme}
+        onChange={setTheme}
+        options={[
+          { value: "light", label: c.light },
+          { value: "dark", label: c.dark },
+          { value: "auto", label: c.auto },
+        ]}
+      />
+      <p className={styles.heading}>{c.textSize}</p>
+      <OptionGroup
+        label={c.textSize}
+        value={textSize}
+        onChange={setTextSize}
+        options={[
+          { value: "normal", label: c.textNormal },
+          { value: "large", label: c.textLarge },
+          { value: "xlarge", label: c.textXLarge },
+        ]}
+      />
+      <p className={styles.heading}>{c.language}</p>
+      <div className={styles.rows}>
+        {LOCALES.map((l) => (
+          <button
+            key={l}
+            type="button"
+            className={styles.row}
+            aria-pressed={l === locale}
+            onClick={() => setLocale(l)}
+          >
+            {LOCALE_NAMES[l].label}
+            <span className={styles.mark}>{l === locale ? "✓" : ""}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+  const controlCard =
+    control.length > 0 ? (
+      <section className={styles.card} aria-label={messages.control.title}>
+        <p className={styles.heading}>{messages.control.title}</p>
+        <div className={styles.rows}>
+          {control.map(([href, label]) => (
+            <Link key={href} href={href} className={`${styles.row} ${styles.link}`}>
+              {label}
+              <Icon path={CHEVRON} size={16} />
+            </Link>
+          ))}
+        </div>
+      </section>
+    ) : null;
+
+  // Super Admin (owner, 24/12/2026): "Aangan control" stands first and the theme card in its old place. Phone: control, legal,
+  // theme; everybody else keeps the order of before.
   return (
-    <div className={styles.wrap}>
+    <div className={`${styles.wrap} ${isAdmin ? styles.adminOrder : ""}`}>
       <div className={styles.col}>
-        <section className={styles.card} aria-label={c.theme}>
-          <p className={styles.heading}>{c.theme}</p>
-          <OptionGroup
-            label={c.theme}
-            value={theme}
-            onChange={setTheme}
-            options={[
-              { value: "light", label: c.light },
-              { value: "dark", label: c.dark },
-              { value: "auto", label: c.auto },
-            ]}
-          />
-          <p className={styles.heading}>{c.textSize}</p>
-          <OptionGroup
-            label={c.textSize}
-            value={textSize}
-            onChange={setTextSize}
-            options={[
-              { value: "normal", label: c.textNormal },
-              { value: "large", label: c.textLarge },
-              { value: "xlarge", label: c.textXLarge },
-            ]}
-          />
-          <p className={styles.heading}>{c.language}</p>
-          <div className={styles.rows}>
-            {LOCALES.map((l) => (
-              <button
-                key={l}
-                type="button"
-                className={styles.row}
-                aria-pressed={l === locale}
-                onClick={() => setLocale(l)}
-              >
-                {LOCALE_NAMES[l].label}
-                <span className={styles.mark}>{l === locale ? "✓" : ""}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+        {isAdmin ? controlCard : themeCard}
       </div>
       <div className={styles.col}>
         {canInstall ? (
-          <section className={styles.card} aria-label={messages.system.installTitle}>
+          <section className={`${styles.card} ${styles.install}`} aria-label={messages.system.installTitle}>
             <p className={styles.heading}>{messages.system.installTitle}</p>
             <p className={styles.sub}>{messages.system.installSub}</p>
             <Button fullWidth onClick={() => void installApp()}>
@@ -155,21 +175,9 @@ export function SettingsScreen() {
           </div>
         </section>
 
-        {control.length > 0 ? (
-          <section className={styles.card} aria-label={messages.control.title}>
-            <p className={styles.heading}>{messages.control.title}</p>
-            <div className={styles.rows}>
-              {control.map(([href, label]) => (
-                <Link key={href} href={href} className={`${styles.row} ${styles.link}`}>
-                  {label}
-                  <Icon path={CHEVRON} size={16} />
-                </Link>
-              ))}
-            </div>
-          </section>
-        ) : null}
+        {isAdmin ? themeCard : controlCard}
 
-        <section className={styles.card}>
+        <section className={`${styles.card} ${styles.out}`}>
           <button
             type="button"
             className={styles.logout}

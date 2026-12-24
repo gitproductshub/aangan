@@ -19,11 +19,11 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke nau hisse). Har p
 | Super Admin: members aur approval | ✅ Ban gaya, aapne test kiya |
 | Super Admin: member tools + backup codes | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
 | Super Admin: Terms / Privacy khud badalna | ✅ Ban gaya, aapne test karke OK kiya (23/12/2026) |
-| Super Admin: demo ka control + invite | 🧪 Ban gaya, aapka test baaki |
-| Super Admin: suraksha, doosra Super Admin, kisne kya badla | 🧪 Ban gaya, aapka test baaki |
-| Super Admin: staff, role, phone badalne ki approval | 🧪 Ban gaya, aapka test baaki |
-| Super Admin: category, shehar, RERA badge | 🧪 Ban gaya, aapka test baaki |
-| Super Admin: search | 🧪 Ban gaya, aapka test baaki |
+| Super Admin: demo ka control + invite | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
+| Super Admin: suraksha, doosra Super Admin, kisne kya badla | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
+| Super Admin: staff, role, phone badalne ki approval | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
+| Super Admin: category, shehar, RERA badge | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
+| Super Admin: search | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: dashboard | ⏳ Baaki (Part 2 chal raha hai) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
@@ -185,6 +185,8 @@ Upar gol profile button me do alag page hain, har role ke liye:
   delete ho hi nahi sakta.
 
 **Settings me:**
+- Super Admin ko "Aangan control" sabse pehle dikhta hai (computer par baayein, phone par sabse upar). Theme uske baad.
+- Super Admin ke computer me baayein menu me Members ke neeche bhi "Settings" hai.
 
 - **Theme:** Light / Dark / Auto. **Text size:** Normal / Large. **Language:** English / Hindi / Gujarati.
 - **Terms & Conditions, Privacy Policy** ke link. Login ho to unke neeche "Back to dashboard" aata hai (apne dashboard par),

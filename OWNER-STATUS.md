@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 8.6% complete**
+**Overall: 11.3% complete**
 
-`██░░░░░░░░░░░░░░░░░░` 8.6%
+`██░░░░░░░░░░░░░░░░░░` 11.3%
 
 Aakhri update: 24/12/2026
 
@@ -13,7 +13,7 @@ Aakhri update: 24/12/2026
 | # | Part | % | Status |
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
-| 2 | Super Admin (shuru ka) | 30% | 🔄 chal raha (pehle chaar hisse aapke OK, lock) |
+| 2 | Super Admin (shuru ka) | 63% | 🔄 chal raha (dashboard chhod kar sab hisse aapke OK, lock) |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
@@ -26,15 +26,16 @@ Aakhri update: 24/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye, aapka test baaki. Dashboard aapki photo ke baad.
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Dashboard aapki photo ke baad.
 
 ## Kya ban chuka hai
-- 🧪 24/12/2026 (aapka test baaki): Invite link kholne par sirf wahi role dikhta hai jo aapne chuna, pehle se chuna hua aur pakka.
-- 🧪 24/12/2026 (aapka test baaki): Search: Home par ek box, usse member (naam, phone, email, RERA number), staff, invite code, category aur shehar sab milta hai. Test: https://aangan-snowy.vercel.app/app/search
-- 🧪 24/12/2026 (aapka test baaki): Property ke type, vendor ke type, shehar aur vistar khud jodna / hataana; aur builder / developer ka RERA badge. Test: https://aangan-snowy.vercel.app/app/settings/lists aur https://aangan-snowy.vercel.app/app/settings/rera
-- 🧪 24/12/2026 (aapka test baaki): Staff: log jodna, unka role aur permission, naya role khud banana; aur member ka phone badalne ki request par aapki haan / na. Test: https://aangan-snowy.vercel.app/app/settings/staff
-- 🧪 24/12/2026 (aapka test baaki): Suraksha: role ke hisaab se two-step login zaroori karna, ek saath kitne device chalein, doosra Super Admin jodna, aur "Kisne kya badla" ka page. Test: https://aangan-snowy.vercel.app/app/settings/security
-- 🧪 24/12/2026 (aapka test baaki): Demo ka control: kiska demo chalu / khatam, ek member ke din badhana-ghatana, demo ON / OFF, role ke hisaab se din, invite link. Test: https://aangan-snowy.vercel.app/app/settings/demo
+- 🧪 24/12/2026 (aapka test baaki): Settings me "Aangan control" sabse pehle, theme uski purani jagah; computer ke side menu me Members ke neeche Settings. Test: https://aangan-snowy.vercel.app/app/settings
+- ✅ 24/12/2026 (aapne OK kiya): Invite link kholne par sirf wahi role dikhta hai jo aapne chuna, pehle se chuna hua aur pakka.
+- ✅ 24/12/2026 (aapne OK kiya): Search: Home par ek box, usse member (naam, phone, email, RERA number), staff, invite code, category aur shehar sab milta hai. Test: https://aangan-snowy.vercel.app/app/search
+- ✅ 24/12/2026 (aapne OK kiya): Property ke type, vendor ke type, shehar aur vistar khud jodna / hataana; aur builder / developer ka RERA badge. Test: https://aangan-snowy.vercel.app/app/settings/lists aur https://aangan-snowy.vercel.app/app/settings/rera
+- ✅ 24/12/2026 (aapne OK kiya): Staff: log jodna, unka role aur permission, naya role khud banana; aur member ka phone badalne ki request par aapki haan / na. Test: https://aangan-snowy.vercel.app/app/settings/staff
+- ✅ 24/12/2026 (aapne OK kiya): Suraksha: role ke hisaab se two-step login zaroori karna, ek saath kitne device chalein, doosra Super Admin jodna, aur "Kisne kya badla" ka page. Test: https://aangan-snowy.vercel.app/app/settings/security
+- ✅ 24/12/2026 (aapne OK kiya): Demo ka control: kiska demo chalu / khatam, ek member ke din badhana-ghatana, demo ON / OFF, role ke hisaab se din, invite link. Test: https://aangan-snowy.vercel.app/app/settings/demo
 - ✅ 23/12/2026: Super Admin / Staff ka 30 minute wala logout pakka: panel khula chhod kar chale jaao to 30 minute baad logout hota hi hai (pehle khuli screen khud ko chalu rakh sakti thi). Kaam karte, padhte ya likhte raho to logout nahi hota. Test: https://aangan-snowy.vercel.app/app/members
 - ✅ 23/12/2026: Terms / Privacy me har section par chuno: sirf English likho aur Hindi / Gujarati apne aap (Google key ke baad chalu), ya teeno bhasha khud likho; publish par chuno: sab dobara agree karein, ya chhota sudhar. Test: https://aangan-snowy.vercel.app/app/settings/policy
 - ✅ 23/12/2026: Terms aur Privacy aap khud badal sakte ho: teeno bhasha, pehle preview, phir publish; purane version hamesha rehte hain, sab members ko dobara agree karna hota hai. Test: https://aangan-snowy.vercel.app/app/settings/policy
@@ -87,12 +88,13 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Phase 2.7 ka dashboard (uski photo aap denge)
-2. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
-3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
+1. "Aangan control" ki saari screen ka naya design (web aur phone ki photo aap denge)
+2. Phase 2.7 ka dashboard (uski photo aap denge)
+3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
+4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA) aur 2.7 (Search) ka test: steps unki Testing PDF me. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+"Aangan control" ke naye design ki photo (web aur phone) bhejna, aur dashboard ki photo. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -112,12 +114,13 @@ Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA) aur
 - Har panel me kya ban gaya, kya baaki (har phase ke baad update): docs/Aangan-Kya-Bana-Kya-Baaki.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
 - Sudhar, Super Admin ka 30 minute logout: testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf
-- Invite link me ek hi role (aapka test baaki): testing/Testing-Guide-2026-12-24-invite-role.pdf
-- Phase 2.7 Search (aapka test baaki): testing/Testing-Guide-2026-12-24-phase-2.7-search.pdf
-- Phase 2.6 Category / shehar, RERA badge (aapka test baaki): testing/Testing-Guide-2026-12-24-phase-2.6-lists-rera.pdf
-- Phase 2.5 Staff, role, phone badalne ki approval (aapka test baaki): testing/Testing-Guide-2026-12-24-phase-2.5-staff.pdf
-- Phase 2.4 Suraksha, kisne kya badla, doosra Super Admin (aapka test baaki): testing/Testing-Guide-2026-12-24-phase-2.4-security.pdf
-- Phase 2.3 Demo ka control (aapka test baaki): testing/Testing-Guide-2026-12-24-phase-2.3-demo.pdf
+- Settings ki jagah (aapka test baaki): testing/Testing-Guide-2026-12-24-settings-order.pdf
+- Invite link me ek hi role: testing/Testing-Guide-2026-12-24-invite-role.pdf
+- Phase 2.7 Search: testing/Testing-Guide-2026-12-24-phase-2.7-search.pdf
+- Phase 2.6 Category / shehar, RERA badge: testing/Testing-Guide-2026-12-24-phase-2.6-lists-rera.pdf
+- Phase 2.5 Staff, role, phone badalne ki approval: testing/Testing-Guide-2026-12-24-phase-2.5-staff.pdf
+- Phase 2.4 Suraksha, kisne kya badla, doosra Super Admin: testing/Testing-Guide-2026-12-24-phase-2.4-security.pdf
+- Phase 2.3 Demo ka control: testing/Testing-Guide-2026-12-24-phase-2.3-demo.pdf
 - Phase 2.2b Terms / Privacy, translation apne aap ya khud (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2b-english-only.pdf
 - Phase 2.2a Terms / Privacy khud badalna (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2a-terms-privacy.pdf
 - Phase 2.2, aapke 4 badlav (OK 23/12/2026): testing/Testing-Guide-2026-12-23-phase-2.2-4-badlav.pdf

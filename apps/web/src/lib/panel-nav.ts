@@ -43,9 +43,11 @@ export const ADD_ICON: Record<AddItemId, string> = {
 };
 
 interface PanelDef {
-  /** Always 4 entries: Home, two role screens, Settings (bottom bar: 2 + Add + 1 + Menu; side menu: first 3). */
+  /** Always 4 entries: Home, two role screens, Settings (bottom bar: 2 + Add + 1 + Menu; side menu: first 3, see sideSettings). */
   nav: [SectionId, SectionId, SectionId, SectionId];
   add: AddItemId[];
+  /** Settings stands in the side menu of the computer too (Super Admin, owner 24/12/2026). */
+  sideSettings?: true;
 }
 
 export const PANELS: Record<AccountRole, PanelDef> = {
@@ -54,7 +56,7 @@ export const PANELS: Record<AccountRole, PanelDef> = {
   BUILDER: { nav: ['home', 'projects', 'enquiries', 'settings'], add: ['project', 'listing'] },
   DEVELOPER: { nav: ['home', 'projects', 'enquiries', 'settings'], add: ['project', 'listing'] },
   VENDOR: { nav: ['home', 'services', 'enquiries', 'settings'], add: ['service'] },
-  SUPER_ADMIN: { nav: ['home', 'approvals', 'members', 'settings'], add: ['member', 'ticket'] },
+  SUPER_ADMIN: { nav: ['home', 'approvals', 'members', 'settings'], add: ['member', 'ticket'], sideSettings: true },
   STAFF: { nav: ['home', 'tickets', 'members', 'settings'], add: ['ticket', 'member'] },
 };
 

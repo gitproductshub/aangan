@@ -23,6 +23,15 @@
     max-width: 560px;
   }
 }
+/* Super Admin on a phone: control, legal, theme, then the install card (only when the browser offers it) and Log out. */
+@media (max-width: 899.98px) {
+  .adminOrder .install {
+    order: 1;
+  }
+  .adminOrder .out {
+    order: 2;
+  }
+}
 .card {
   background: var(--card);
   border-radius: var(--radius-22);
