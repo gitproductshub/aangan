@@ -297,6 +297,11 @@ test('Demo: invite code page, admin routes 401, the three tabs open; no console 
   await give('/admin/demo/members?*', { items: [], total: 0, page: 1, pageSize: 20 });
   await give('/admin/demo/invites?*', { items: [], total: 0, page: 1, pageSize: 20 });
   await page.goto('/app/settings');
+  // Super Admin's order (owner, 24/12/2026): Aangan control, Legal, Theme.
+  await expect(page.getByRole('region', { name: 'Aangan control' })).toBeVisible();
+  const names = await page.getByRole('main').getByRole('region').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label')));
+  // The install card is there only when this browser offers it.
+  expect(names.filter((n) => ['Aangan control', 'Legal', 'Theme'].includes(n ?? ''))).toEqual(['Aangan control', 'Legal', 'Theme']);
   await page.getByRole('link', { name: 'Demo (free trial)' }).click();
   await expect(page.getByText('Members with a running demo come here.')).toBeVisible();
   await page.getByRole('button', { name: 'Rules' }).click();

@@ -1263,7 +1263,20 @@ scheduled tasks are deleted. This permission is over.
 - Somebody who has an account gets nothing from an invite link ("Email has an account. Log in."), and no use of it is counted. Explained
   to the owner; stays as it is.
 
+### Owner, 24/12/2026: OK for 2.3 to 2.7 (search), Settings order, new look of "Aangan control"
+
+- He tested Phase 2.3, 2.4, 2.5, 2.6, the Search of 2.7 and the invite with one role himself and said OK: locked.
+- Settings page of Super Admin, only places change. Computer: "Aangan control" in the left column (where the theme card was), the theme
+  card where the control card was (right, under Legal). Phone: control, Legal, theme. The install card (only when the browser offers
+  it) stands on a phone after the theme, above Log out. All other roles, staff too, keep the page of before.
+- Computer side menu of Super Admin: "Settings" under Members. Phone menu and the menus of the other roles stay.
+- Next, not started: a new look for every screen inside "Aangan control" (Demo, Phone number changes, RERA numbers, Categories and
+  cities, Security, Staff, ...). He gives one photo for web and one for phone; building waits for them. Only the look, not the work.
+
 ## Suggestions (not approved, do not build)
+
+- (24/12/2026) RERA: a button "Give again" for Super Admin on a badge that was taken away. Today the builder / developer sends the same
+  number once more and it is approved again. Asked by the owner, waiting for his yes.
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code
   ("Not you? Lock"). Not in the PDF; waiting for the owner.

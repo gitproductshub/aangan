@@ -15,7 +15,7 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 | Panel / hissa | Kul kaam | Ban gaye | Baaki |
 |---|---|---|---|
 | 1. Base: login, registration, settings | 36 | 28 | 8 |
-| 2. Super Admin (shuru ka hissa) | 27 | 8 | 19 |
+| 2. Super Admin (shuru ka hissa) | 27 | 17 | 10 |
 | 3. Customer panel | 41 | 0 | 41 |
 | 4. Public website | 24 | 0 | 24 |
 | 5. Broker panel | 34 | 0 | 34 |
@@ -30,7 +30,8 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 ## Banne ka order
 
 - Panel isi number se bante hain: 1, 2, 3 ... 12.
-- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** Phase 2.7, dashboard (aapki photo ke baad).
+- **Abhi:** Super Admin (shuru ka hissa). **Agla kaam:** "Aangan control" ki screen ka naya design, phir Phase 2.7
+  ka dashboard (dono aapki photo ke baad).
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
   har panel ka dashboard sabse aakhir me banta hai.
 
@@ -84,9 +85,9 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 
 ## 2. Super Admin (shuru ka hissa)
 
-**Kul 27 kaam: 8 ban gaye, 19 baaki**
+**Kul 27 kaam: 17 ban gaye, 10 baaki**
 
-### Ban gaya (8)
+### Ban gaya (17)
 
 1. Member ka email verify hai ya nahi, yeh dikhna
 2. Member ko Suspend / Block / Open again
@@ -96,49 +97,36 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 6. Har list me page number aur 10 / 20 / 50 / 100 records
 7. Terms / Privacy khud badalna: 3 bhasha, preview, purane version
 8. Terms / Privacy: sirf English likho ya teeno khud likho; publish par sabse dobara poochna ya chhota sudhar
+9. Demo ON / OFF poore Aangan ke liye, aur demo ke din
+10. Role ke hisaab se alag din; ek member ke din badhana, kam karna, band karna
+11. Demo invite link / code (link par sirf chuna hua role)
+12. Demo OFF ho to naya member approval ke liye ruke
+13. Role ke hisaab se 2FA ON / OFF aur device limit; doosra Super Admin jodna
+14. "Kisne kya badla" ka page
+15. Staff ke role (Manager, Support, Finance...) aur staff ki list; member ka phone badalne ki approval
+16. Category, shehar, vistar khud jodna / hataana
+17. RERA badge: member number daale, aap jaanch kar do
 
-### Baaki, isi order me (19)
+### Baaki, isi order me (10)
 
-### Phase 2.3: Demo
+### Phase 2.7: Dashboard (is hisse ka aakhri)
 
-1. Demo ON / OFF poore Aangan ke liye, aur demo ke din. **Bana, aapka test baaki**
-2. Role ke hisaab se alag din; ek member ke din badhana, kam karna, band karna. **Bana, aapka test baaki**
-3. Demo kab shuru ho, kitna access mile, khatam par kya ho. **Bana, aapka test baaki** (kam access wala hissa: aapse sawaal)
-4. Demo invite link / code. **Bana, aapka test baaki**
-5. Demo Manager: kiska chalu, kiska khatam hone wala, kitne paid bane. **Bana, aapka test baaki** (paid ki ginti payment ke saath)
-6. Demo OFF ho to naya member approval ke liye ruke. **Bana, aapka test baaki**
+1. Dashboard. **Iske liye aapse photo chahiye**
+2. "Aaj kya karna hai" card
 
-### Phase 2.4: Suraksha
+### Bane hue, bas ek tukda baaki
 
-7. Role ke hisaab se 2FA ON / OFF aur device limit. **Bana, aapka test baaki**
-8. "Kisne kya badla" ka page. **Bana, aapka test baaki**
-
-Isi phase me doosra Super Admin jodna bhi: **bana, aapka test baaki**.
-
-### Phase 2.5: Staff
-
-9. Staff ke role (Manager, Support, Finance...) aur staff ki list. **Bana, aapka test baaki**
-10. Naya role khud banana aur uski permission. **Bana, aapka test baaki** (baaki permission ka asar staff panel ke saath)
-
-Isi phase me member ka phone badalne ki approval bhi: **bana, aapka test baaki**.
-
-### Phase 2.6: Category aur shehar
-
-11. Category, shehar, vistar khud jodna / hataana. **Bana, aapka test baaki**
-12. RERA badge: member number daale, aap jaanch kar do. **Bana, aapka test baaki**
-
-### Phase 2.7: Search aur Dashboard (is hisse ka aakhri)
-
-13. Search: naam, phone, listing, kuch bhi. **Bana, aapka test baaki** (listing tab judegi jab listing banegi)
-14. Dashboard. **Iske liye aapse photo chahiye**
-15. "Aaj kya karna hai" card
+3. Demo kab shuru ho, kitna access mile, khatam par kya ho. **Aadha bana:** kab shuru aur khatam par kya, yeh bana; kam access wala hissa aapse sawaal
+4. Demo Manager: kiska chalu, kiska khatam hone wala, kitne paid bane. **Aadha bana:** paid ki ginti payment ke saath
+5. Naya role khud banana aur uski permission. **Aadha bana:** role aur permission bane; baaki permission ka asar staff panel ke saath
+6. Search: naam, phone, listing, kuch bhi. **Aadha bana:** listing tab judegi jab listing banegi
 
 ### Listing banne par (Customer panel ke saath)
 
-16. Nayi listing Approve / Reject
-17. Kai ek saath Approve / Reject / Block. **Aadha bana:** members ka ban gaya, listing ka baaki
-18. Member ko har device se logout, duplicate account band. **Aadha bana:** yeh dono ban gaye, listing ka owner badalna baaki
-19. Members ki list. **Aadha bana:** list, search, filter ban gaye; Customer ke prakaar (Buyer, Seller, Rent, Farmer, Industry) baaki
+7. Nayi listing Approve / Reject
+8. Kai ek saath Approve / Reject / Block. **Aadha bana:** members ka ban gaya, listing ka baaki
+9. Member ko har device se logout, duplicate account band. **Aadha bana:** yeh dono ban gaye, listing ka owner badalna baaki
+10. Members ki list. **Aadha bana:** list, search, filter ban gaye; Customer ke prakaar (Buyer, Seller, Rent, Farmer, Industry) baaki
 
 Super Admin ka baaki bada hissa aage **number 10** par hai.
 

@@ -189,7 +189,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         {who(false, false)}
         <nav className={styles.menu} aria-label={t.sideMenu}>
-          {def.nav.slice(0, 3).map(menuLink)}
+          {def.nav.slice(0, def.sideSettings ? 4 : 3).map(menuLink)}
         </nav>
         {trialCard}
         <div className={styles.sideSpacer} />

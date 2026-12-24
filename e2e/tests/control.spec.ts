@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { loginAsAdmin, randomPhone } from './panel-helpers';
+import { expect, type Page, test } from '@playwright/test';
+import { loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 const tagOf = (word: string) => `${word}${randomPhone().replace(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? 'a')}`;
 
@@ -83,4 +83,50 @@ test('@pr second Super Admin: added with an email only, access closed and opened
   const closed = page.getByRole('button', { name: /Access closed/ });
   if (await closed.isVisible()) await closed.click();
   await expect(page.getByText('Reason: Added by mistake')).toBeVisible();
+});
+
+// Owner, 24/12/2026: only the places of the cards change. Computer: Aangan control left, theme right under Legal, Settings in the
+// side menu. Phone: control, Legal, theme. Other roles keep the page of before.
+test('@pr Settings of Super Admin: Aangan control first, theme in its old place; Settings under Members on a computer', async ({ page, browser }, info) => {
+  const phone = info.project.name === 'phone';
+  const card = (p: Page, name: string) => p.getByRole('region', { name, exact: true });
+  const box = async (p: Page, name: string) => {
+    const b = await card(p, name).boundingBox();
+    if (!b) throw new Error(`no card ${name}`);
+    return b;
+  };
+  await loginAsAdmin(page);
+  await page.goto('/app');
+  const side = page.getByRole('navigation', { name: 'Menu', exact: true });
+  if (phone) {
+    await expect(side).toBeHidden();
+    await page.goto('/app/settings');
+  } else {
+    await expect(side.getByRole('link')).toHaveText(['Home', 'Approvals', 'Members', 'Settings']);
+    await side.getByRole('link', { name: 'Settings' }).click();
+    await expect(side.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
+  }
+  await expect(card(page, 'Aangan control')).toBeVisible();
+  const [control, legal, theme] = [await box(page, 'Aangan control'), await box(page, 'Legal'), await box(page, 'Theme')];
+  const out = await page.getByRole('main').getByRole('button', { name: 'Log out' }).boundingBox();
+  expect(legal.y).toBeLessThan(theme.y);
+  expect(theme.y).toBeLessThan(out?.y ?? 0);
+  if (phone) expect(control.y).toBeLessThan(legal.y);
+  else {
+    expect(control.x).toBeLessThan(theme.x);
+    expect(theme.x).toBe(legal.x);
+  }
+
+  const other = await browser.newContext(info.project.use);
+  const broker = await other.newPage();
+  await loginAs(broker, await seedMember('BROKER', 'ACTIVE'));
+  await broker.goto('/app/settings');
+  await expect(card(broker, 'Theme')).toBeVisible();
+  const [first, second] = [await box(broker, 'Theme'), await box(broker, 'Legal')];
+  if (phone) expect(first.y).toBeLessThan(second.y);
+  else {
+    expect(first.x).toBeLessThan(second.x);
+    await expect(broker.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveCount(3);
+  }
+  await other.close();
 });
