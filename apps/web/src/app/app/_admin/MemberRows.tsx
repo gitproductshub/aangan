@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { Badge } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
-import { initials } from '../../../lib/panel-nav';
+import { type AccountRole, initials } from '../../../lib/panel-nav';
 import { flagTexts, isWaiting, joinedText, type MemberListRow, type MemberRow, stateLabel, STATE_TONE } from './member-types';
 import queue from './Approvals.module.css';
 import styles from './Members.module.css';
@@ -109,9 +109,24 @@ export function MemberTable({ members, onOpen, select }: { members: MemberListRo
   );
 }
 
+/** The second line of a member on a phone: role as a pill, city with its pin. */
+export function RoleAndCity({ role, city }: { role: AccountRole; city: string | null }) {
+  const { messages } = usePreferences();
+  return (
+    <span className={styles.lineSub}>
+      <span className={styles.lineRole}>{messages.panel.role[role]}</span>
+      {city ? (
+        <span className={styles.lineCity}>
+          <Icon path={PIN} size={16} />
+          <span>{city}</span>
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 /** One member of the phone list: initials, name, role and city, and a third line (state or warning). */
 function LineText({ member, third }: { member: MemberRow; third: ReactNode }) {
-  const { messages } = usePreferences();
   return (
     <>
       <span className={`${styles.avatar} ${styles.square}`} aria-hidden="true">
@@ -119,15 +134,7 @@ function LineText({ member, third }: { member: MemberRow; third: ReactNode }) {
       </span>
       <span className={styles.whoText}>
         <span className={styles.lineName}>{member.fullName}</span>
-        <span className={styles.lineSub}>
-          <span className={styles.lineRole}>{messages.panel.role[member.role]}</span>
-          {member.city ? (
-            <span className={styles.lineCity}>
-              <Icon path={PIN} size={16} />
-              <span>{member.city}</span>
-            </span>
-          ) : null}
-        </span>
+        <RoleAndCity role={member.role} city={member.city} />
         {third}
       </span>
     </>

@@ -5,22 +5,20 @@ import { isInviteUses, LIMITS } from '@aangan/validation';
 import { Icon } from '../../../components/icons';
 import { Button } from '../../../components/Button';
 import { Badge, Chip } from '../../../components/Chip';
-import { EmptyState } from '../../../components/EmptyState';
-import { ListFooter } from '../../../components/ListFooter';
-import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
-import { SkeletonList } from '../../../components/Skeleton';
 import { TextField } from '../../../components/TextField';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
-import admin from './Admin.module.css';
+import { ControlLines } from './ControlLines';
+import lines from './ControlLines.module.css';
 import { AddButton, ControlCard, ControlTable, NameCell, RowButton, useControlTable } from './ControlTable';
 import control from './ControlTable.module.css';
 import { DaysPick } from './DaysPick';
 import styles from './Demo.module.css';
-import { DEMO_ROLES, type DemoRole, INVITE_TONE, type InviteRow, inviteText, roleName } from './demo-types';
+import { DEMO_ROLES, type DemoRole, type InviteRow, inviteText, roleName } from './demo-types';
+import { Fact, InfoCard, StateLine } from './InfoCard';
 import { days as daysText } from './member-types';
 import members from './Members.module.css';
 import { ReasonDialog } from './ReasonDialog';
@@ -71,7 +69,7 @@ function NewInvite({ onClose, onDone }: { onClose: () => void; onDone: (invite: 
 
 const TICKET = 'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 6.5v.01M14 10v.01M14 14v.01M14 17.5v.01';
 
-/** Demo invites (P1 Demo): each code with its link to copy (a card, on a computer a line); ended ones stay as a record. */
+/** Demo invites (P1 Demo): each code with its link to copy; ended ones stay as a record. */
 export function DemoInvites({ tabs }: { tabs?: ReactNode }) {
   const { messages, locale } = usePreferences();
   const wide = useControlTable();
@@ -80,6 +78,8 @@ export function DemoInvites({ tabs }: { tabs?: ReactNode }) {
   const [place, setPlace] = useState<Place>(FIRST);
   const [making, setMaking] = useState(false);
   const [ending, setEnding] = useState<InviteRow | null>(null);
+  /** Phone: the invite in the card. */
+  const [shown, setShown] = useState<InviteRow | null>(null);
   const list = useList<InviteRow>('/admin/demo/invites', place, setPlace);
   const copy = (invite: InviteRow) =>
     navigator.clipboard.writeText(`${window.location.origin}/invite?code=${invite.code}`).then(
@@ -111,6 +111,7 @@ export function DemoInvites({ tabs }: { tabs?: ReactNode }) {
           onClose={() => setEnding(null)}
           onDone={() => {
             setEnding(null);
+            setShown(null);
             void list.load();
           }}
         />
@@ -159,54 +160,57 @@ export function DemoInvites({ tabs }: { tabs?: ReactNode }) {
       </>
     );
   }
+  const stateOf = (i: InviteRow) => ({ tone: i.state === 'OPEN' ? ('ok' as const) : ('off' as const), text: t.inviteState[i.state] });
+  const ticket = <Icon path={TICKET} size={18} />;
   return (
     <>
-      <Button className={styles.new} onClick={() => setMaking(true)}>
-        {t.newInvite}
-      </Button>
-      {!list.items ? (
-        list.failed ? (
-          <LoadFailed onRetry={() => void list.load()} />
-        ) : (
-          <SkeletonList rows={3} label={messages.common.loading} />
-        )
-      ) : list.items.length === 0 ? (
-        <EmptyState title={t.noInvites} sub={t.newInviteSub} />
-      ) : (
-        <>
-          <ul className={styles.invites}>
-            {list.items.map((i) => (
-              <li key={i.id} className={styles.invite}>
-                <div className={styles.inviteHead}>
-                  <p className={styles.code}>{inviteText(i.code)}</p>
-                  <Badge tone={INVITE_TONE[i.state]}>{t.inviteState[i.state]}</Badge>
-                </div>
-                <p className={styles.gives}>{fill(t.gives, { r: roleName(messages, i.role), d: daysText(i.days, locale) })}</p>
-                <p className={styles.inviteSub}>
-                  {fill(t.used, { a: i.uses, n: i.maxUses })} · {fill(t.worksTill, { d: dateText(i.expiresAt) })}
-                  {i.note ? (
-                    <>
-                      <br />
-                      {i.note}
-                    </>
-                  ) : null}
-                </p>
-                {i.state === 'OPEN' ? (
-                  <div className={styles.inviteButtons}>
-                    <button type="button" className={admin.small} onClick={() => void copy(i)}>
-                      {t.copyLink}
-                    </button>
-                    <button type="button" className={admin.small} aria-label={`${t.endInvite}: ${inviteText(i.code)}`} onClick={() => setEnding(i)}>
-                      {t.endInvite}
-                    </button>
-                  </div>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          <ListFooter {...list.pager} />
-        </>
-      )}
+      <ControlLines
+        list={list}
+        add={<AddButton text={t.newInvite} onClick={() => setMaking(true)} />}
+        empty={{ icon: TICKET, title: t.noInvites, sub: t.newInviteSub }}
+        onOpen={setShown}
+        line={(i) => ({
+          mark: ticket,
+          name: inviteText(i.code),
+          code: true,
+          badge: stateOf(i),
+          sub: (
+            <span className={members.lineSub}>
+              <span className={members.lineRole}>{roleName(messages, i.role)}</span>
+              <span className={lines.beside}>{fill(t.gives, { d: daysText(i.days, locale) })}</span>
+            </span>
+          ),
+        })}
+      />
+      {shown && !ending ? (
+        <InfoCard
+          mark={ticket}
+          name={inviteText(shown.code)}
+          under={<StateLine {...stateOf(shown)} />}
+          facts={
+            <>
+              <Fact label={messages.admin.role}>{roleName(messages, shown.role)}</Fact>
+              <Fact label={t.demoDays}>{daysText(shown.days, locale)}</Fact>
+              <Fact label={messages.tables.used}>{fill(messages.tables.usedOf, { a: shown.uses, n: shown.maxUses })}</Fact>
+              <Fact label={messages.tables.till}>{dateText(shown.expiresAt)}</Fact>
+              {shown.note ? <Fact label={messages.tables.note}>{shown.note}</Fact> : null}
+            </>
+          }
+          buttons={
+            shown.state === 'OPEN'
+              ? [
+                  <Button key="end" variant="secondary" fullWidth onClick={() => setEnding(shown)}>
+                    {t.endInvite}
+                  </Button>,
+                  <Button key="copy" fullWidth onClick={() => void copy(shown)}>
+                    {t.copyLink}
+                  </Button>,
+                ]
+              : []
+          }
+          onClose={() => setShown(null)}
+        />
+      ) : null}
       {dialogs}
     </>
   );

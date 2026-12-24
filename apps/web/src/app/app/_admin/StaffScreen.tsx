@@ -5,11 +5,8 @@ import { type ReactNode, useCallback, useState } from 'react';
 import { isEmail, isFullName, LIMITS } from '@aangan/validation';
 import { Button } from '../../../components/Button';
 import { EmailField } from '../../../components/EmailField';
-import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
-import { ListFooter } from '../../../components/ListFooter';
 import { LoadFailed } from '../../../components/LoadFailed';
-import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SelectBox } from '../../../components/SelectBox';
 import { SkeletonList } from '../../../components/Skeleton';
@@ -18,19 +15,19 @@ import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { initials } from '../../../lib/panel-nav';
-import admin from './Admin.module.css';
 import { staffRoleName } from './audit-text';
 import { BackToSettings } from './BackToSettings';
 import { Choices } from './Choices';
-import { AddButton, AddText, ControlCard, ControlTable, NameCell, RowButton, useControlTable } from './ControlTable';
+import { ControlLines } from './ControlLines';
+import lines from './ControlLines.module.css';
+import { AddButton, AddText, ControlCard, ControlTable, ControlTabs, NameCell, RowButton, useControlTable } from './ControlTable';
 import control from './ControlTable.module.css';
 import styles from './Control.module.css';
 import type { StaffRole, TeamRow } from './control-types';
-import demo from './Demo.module.css';
 import members from './Members.module.css';
 import { PERSON } from './MembersTop';
 import { PeopleTable } from './PeopleTable';
-import { PersonCard } from './PersonCard';
+import { PersonLines } from './PersonLines';
 import { ReasonDialog } from './ReasonDialog';
 import { FIRST, type Place, useList } from './useList';
 import { useRefresh } from './useRefresh';
@@ -127,10 +124,13 @@ function People({ roles, reload, tabs }: { roles: StaffRole[]; reload: () => Pro
   const [place, setPlace] = useState<Place>(FIRST);
   const [adding, setAdding] = useState(false);
   const [managing, setManaging] = useState<TeamRow | null>(null);
+  /** Phone: the person in the card. */
+  const [shown, setShown] = useState<TeamRow | null>(null);
   const list = useList<TeamRow>('/admin/staff', place, setPlace);
   const done = (text: string) => {
     setAdding(false);
     setManaging(null);
+    setShown(null);
     toast(text);
     void list.load();
     void reload();
@@ -163,31 +163,19 @@ function People({ roles, reload, tabs }: { roles: StaffRole[]; reload: () => Pro
   }
   return (
     <>
-      <Button className={demo.new} onClick={() => setAdding(true)}>
-        {t.add}
-      </Button>
-      {!list.items ? (
-        list.failed ? (
-          <LoadFailed onRetry={() => void list.load()} />
-        ) : (
-          <SkeletonList rows={2} label={messages.common.loading} />
-        )
-      ) : list.items.length === 0 ? (
-        <EmptyState title={t.none} sub={t.noneSub} />
-      ) : (
-        <>
-          <ul className={demo.invites}>
-            {list.items.map((p) => (
-              <PersonCard key={p.id} person={p} role={roleOf(p)}>
-                <button type="button" className={admin.small} aria-label={`${t.manage}: ${p.fullName}`} onClick={() => setManaging(p)}>
-                  {t.manage}
-                </button>
-              </PersonCard>
-            ))}
-          </ul>
-          <ListFooter {...list.pager} />
-        </>
-      )}
+      <PersonLines
+        list={list}
+        add={<AddButton text={t.add} onClick={() => setAdding(true)} />}
+        empty={{ title: t.none, sub: t.noneSub }}
+        role={roleOf}
+        shown={managing ? null : shown}
+        onShow={setShown}
+        button={(p) => (
+          <Button key="manage" fullWidth onClick={() => setManaging(p)}>
+            {t.manage}
+          </Button>
+        )}
+      />
       {dialogs}
     </>
   );
@@ -196,17 +184,20 @@ function People({ roles, reload, tabs }: { roles: StaffRole[]; reload: () => Pro
 function Roles({ roles, tabs }: { roles: StaffRole[]; tabs: ReactNode }) {
   const { messages } = usePreferences();
   const t = messages.staff;
-  if (useControlTable()) {
+  const wide = useControlTable();
+  const name = (r: StaffRole) => staffRoleName(messages, r.key ?? r.name);
+  const list = { items: roles, failed: false, load: () => undefined };
+  const add = (
+    <Link href="/app/settings/staff/new" className={control.add}>
+      <AddText text={t.newRole} />
+    </Link>
+  );
+  if (wide) {
     const c = messages.tables;
-    const name = (r: StaffRole) => staffRoleName(messages, r.key ?? r.name);
     return (
       <ControlCard
         head={tabs}
-        right={
-          <Link href="/app/settings/staff/new" className={control.add}>
-            <AddText text={t.newRole} />
-          </Link>
-        }
+        right={add}
       >
         <div className={control.top}>
           <p className={control.info}>
@@ -215,7 +206,7 @@ function Roles({ roles, tabs }: { roles: StaffRole[]; tabs: ReactNode }) {
           </p>
         </div>
         <ControlTable
-          list={{ items: roles, failed: false, load: () => undefined }}
+          list={list}
           empty={{ icon: PERSON, title: t.none }}
           columns={[
             { label: t.role, cell: (r) => <NameCell mark={initials(name(r))} name={name(r)} /> },
@@ -237,29 +228,30 @@ function Roles({ roles, tabs }: { roles: StaffRole[]; tabs: ReactNode }) {
     );
   }
   return (
-    <>
-      <Link href="/app/settings/staff/new" className={demo.new}>
-        <Button fullWidth tabIndex={-1}>
-          {t.newRole}
-        </Button>
-      </Link>
-      <p className={demo.converted}>{t.ready}</p>
-      <ul className={demo.invites}>
-        {roles.map((r) => (
-          <li key={r.id}>
-            <Link href={`/app/settings/staff/${r.id}`} className={`${demo.invite} ${styles.roleCard}`}>
-              <span className={demo.inviteHead}>
-                <span className={styles.personName}>{staffRoleName(messages, r.key ?? r.name)}</span>
-                <Icon path={ICON.chevronRight} size={18} />
-              </span>
-              <span className={demo.inviteSub}>
-                {t.scopes[r.scope][0]} · {fill(t.count, { n: r.rights.length })} · {fill(t.people, { n: r.people })}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
+    <ControlLines
+      list={list}
+      add={add}
+      strip={
+        <p className={lines.strip}>
+          <Icon path={INFO} size={18} />
+          {t.ready}
+        </p>
+      }
+      empty={{ icon: PERSON, title: t.none }}
+      line={(r) => ({
+        mark: initials(name(r)),
+        name: name(r),
+        href: `/app/settings/staff/${r.id}`,
+        sub: (
+          <span className={members.lineSub}>
+            <span className={members.lineRole}>{t.scopes[r.scope][0]}</span>
+            <span className={lines.beside}>
+              {fill(t.count, { n: r.rights.length })} · {fill(t.people, { n: r.people })}
+            </span>
+          </span>
+        ),
+      })}
+    />
   );
 }
 
@@ -278,8 +270,7 @@ export function StaffScreen({ start }: { start: 'people' | 'roles' }) {
   useRefresh(load);
   const wide = useControlTable();
   const tabs = (
-    <OptionGroup
-      compact={wide}
+    <ControlTabs
       label={t.title}
       value={tab}
       onChange={setTab}
@@ -304,11 +295,9 @@ export function StaffScreen({ start }: { start: 'people' | 'roles' }) {
     );
   }
   return (
-    <div className={demo.page}>
+    <div className={lines.page}>
       <BackToSettings />
-      <div className={demo.tabs}>
-        {tabs}
-      </div>
+      {tabs}
       {open ?? waiting}
     </div>
   );

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { lineOf, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
+import { lineOf, openLine, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 const ONE_LINE = async (box: import('@playwright/test').Locator) => {
   const lines = await box.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
@@ -17,7 +17,7 @@ test('@pr demo control: a running demo gets more days, an ended one becomes Acti
   await expect(page).toHaveURL(/\/app\/settings\/demo$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Demo' }).filter({ visible: true })).toBeVisible();
   const search = page.getByRole('searchbox', { name: 'Search members' });
-  const openMember = (name: string) => page.getByRole('button', { name: new RegExp(`${tag} ${name}`) }).first().click();
+  const openMember = async (name: string) => (await openLine(page, lineOf(page, `${tag} ${name}`))).getByRole('button', { name: /^Change/ }).click();
 
   await page.getByRole('button', { name: /^Ends in 3 days/ }).click();
   await search.fill(tag);
@@ -73,12 +73,17 @@ test('@pr demo control: rules are saved with a look first; invite link opens the
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Vendor' }).click();
   await dialog.getByLabel(/^Note/).fill(note);
+  const made = page.waitForResponse((r) => r.url().endsWith('/admin/demo/invites') && r.request().method() === 'POST');
   await dialog.getByRole('button', { name: 'Make invite' }).click();
+  const { code } = (await (await made).json()) as { code: string };
   await expect(dialog).toBeHidden();
-  const card = lineOf(page, note);
-  // One line on a phone's card, two columns in the table of a computer.
-  await expect(card).toContainText(/Vendor · 15 days demo|Vendor15 days/);
-  const code = ((await card.getByText(/^[A-Z2-9]{5} [A-Z2-9]{5}$/).textContent()) ?? '').replace(' ', '');
+  const card = lineOf(page, `${code.slice(0, 5)} ${code.slice(5)}`);
+  // One line under the code on a phone, two columns in the table of a computer.
+  await expect(card).toContainText(/Vendor15 days/);
+  // The note is in the row on a computer, in the card of the invite on a phone.
+  const parts = await openLine(page, card);
+  await expect(parts.getByText(note)).toBeVisible();
+  if (parts !== card) await dialog.getByRole('button', { name: 'Close' }).click();
 
   // Somebody else, not logged in.
   const guest = await context.browser()!.newContext({ viewport: page.viewportSize() });
@@ -109,7 +114,7 @@ test('@pr demo control: rules are saved with a look first; invite link opens the
   await expect(other.getByText(/Your invite/)).toHaveCount(0);
   await guest.close();
 
-  await card.getByRole('button', { name: /^End/ }).click();
+  await (await openLine(page, card)).getByRole('button', { name: /^End/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'End' }).click();
   await expect(card.getByText('Ended')).toBeVisible();
 });

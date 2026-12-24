@@ -4,24 +4,21 @@ import { useState } from 'react';
 import { isEmail, isFullName, LIMITS } from '@aangan/validation';
 import { Button } from '../../../components/Button';
 import { EmailField } from '../../../components/EmailField';
-import { ListFooter } from '../../../components/ListFooter';
-import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
-import { SkeletonList } from '../../../components/Skeleton';
 import { TextField } from '../../../components/TextField';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
-import admin from './Admin.module.css';
 import { BackToSettings } from './BackToSettings';
 import type { TeamRow } from './control-types';
+import lines from './ControlLines.module.css';
 import { AddButton, ControlCard, RowButton, useControlTable } from './ControlTable';
 import control from './ControlTable.module.css';
 import demo from './Demo.module.css';
 import members from './Members.module.css';
 import { PERSON } from './MembersTop';
 import { PeopleTable } from './PeopleTable';
-import { PersonCard } from './PersonCard';
+import { PersonLines } from './PersonLines';
 import { ReasonDialog } from './ReasonDialog';
 import { FIRST, type Place, useList } from './useList';
 
@@ -65,6 +62,8 @@ export function TeamScreen() {
   const [place, setPlace] = useState<Place>(FIRST);
   const [adding, setAdding] = useState(false);
   const [changing, setChanging] = useState<TeamRow | null>(null);
+  /** Phone: the person in the card. */
+  const [shown, setShown] = useState<TeamRow | null>(null);
   const wide = useControlTable();
   const list = useList<TeamRow>('/admin/team', place, setPlace);
   const dialogs = (
@@ -89,6 +88,7 @@ export function TeamScreen() {
           onClose={() => setChanging(null)}
           onDone={() => {
             setChanging(null);
+            setShown(null);
             void list.load();
           }}
         />
@@ -112,33 +112,22 @@ export function TeamScreen() {
     );
   }
   return (
-    <div className={demo.page}>
+    <div className={lines.page}>
       <BackToSettings />
-      <Button className={demo.new} onClick={() => setAdding(true)}>
-        {t.add}
-      </Button>
-      {!list.items ? (
-        list.failed ? (
-          <LoadFailed onRetry={() => void list.load()} />
-        ) : (
-          <SkeletonList rows={2} label={messages.common.loading} />
-        )
-      ) : (
-        <>
-          <ul className={demo.invites}>
-            {list.items.map((p) => (
-              <PersonCard key={p.id} person={p}>
-                {p.me ? null : (
-                  <button type="button" className={admin.small} aria-label={`${p.open ? t.close : t.openAgain}: ${p.fullName}`} onClick={() => setChanging(p)}>
-                    {p.open ? t.close : t.openAgain}
-                  </button>
-                )}
-              </PersonCard>
-            ))}
-          </ul>
-          <ListFooter {...list.pager} />
-        </>
-      )}
+      <PersonLines
+        list={list}
+        add={<AddButton text={t.add} onClick={() => setAdding(true)} />}
+        empty={{ title: messages.admin.noneTitle }}
+        shown={changing ? null : shown}
+        onShow={setShown}
+        button={(p) =>
+          p.me ? null : (
+            <Button key="access" variant="secondary" fullWidth onClick={() => setChanging(p)}>
+              {p.open ? t.close : t.openAgain}
+            </Button>
+          )
+        }
+      />
       {dialogs}
     </div>
   );

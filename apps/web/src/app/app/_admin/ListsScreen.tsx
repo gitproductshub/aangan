@@ -4,12 +4,10 @@ import Link from 'next/link';
 import { type ReactNode, useCallback, useState } from 'react';
 import { cleanText, isEntryName, LIMITS, type ListKind } from '@aangan/validation';
 import { Button } from '../../../components/Button';
-import { Badge, Chip } from '../../../components/Chip';
+import { Badge } from '../../../components/Chip';
 import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
-import { ListFooter } from '../../../components/ListFooter';
 import { LoadFailed } from '../../../components/LoadFailed';
-import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { TextField } from '../../../components/TextField';
@@ -17,14 +15,14 @@ import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { initials } from '../../../lib/panel-nav';
-import settings from '../Settings.module.css';
 import admin from './Admin.module.css';
 import { BackToSettings } from './BackToSettings';
-import styles from './Control.module.css';
-import { AddButton, type Column, ControlCard, ControlTable, NameCell, RowButton, useControlTable } from './ControlTable';
+import { ControlLines } from './ControlLines';
+import lines from './ControlLines.module.css';
+import { AddButton, type Column, ControlCard, ControlTable, ControlTabs, NameCell, RowButton, useControlTable } from './ControlTable';
 import control from './ControlTable.module.css';
 import type { ListEntry } from './control-types';
-import demo from './Demo.module.css';
+import { Fact, InfoCard, StateLine } from './InfoCard';
 import members from './Members.module.css';
 import { ReasonDialog } from './ReasonDialog';
 import { FIRST, type Place, useList } from './useList';
@@ -88,9 +86,12 @@ function Entries({ kind, city, head }: { kind: ListKind; city?: string; head: Re
   const toast = useToast();
   const [place, setPlace] = useState<Place>(FIRST);
   const [open, setOpen] = useState<{ entry?: ListEntry; what: 'edit' | 'show' } | null>(null);
+  /** Phone: the name in the card. */
+  const [card, setCard] = useState<ListEntry | null>(null);
   const list = useList<ListEntry>(`/admin/lists?kind=${kind}${city ? `&parentId=${city}` : ''}`, place, setPlace);
   const done = () => {
     setOpen(null);
+    setCard(null);
     toast(messages.settings.saved);
     void list.load();
   };
@@ -175,64 +176,52 @@ function Entries({ kind, city, head }: { kind: ListKind; city?: string; head: Re
       </>
     );
   }
+  const letter = (e: ListEntry) => initials(nameOf(e)).slice(0, 1);
   return (
     <>
-      <Button className={demo.new} onClick={() => setOpen({ what: 'edit' })}>
-        {t.addTitle[kind]}
-      </Button>
-      {!list.items ? (
-        list.failed ? (
-          <LoadFailed onRetry={() => void list.load()} />
-        ) : (
-          <SkeletonList rows={5} label={messages.common.loading} />
-        )
-      ) : list.items.length === 0 ? (
-        <EmptyState title={t.none} sub={t.noneSub} />
-      ) : (
-        <>
-          <ul className={`${settings.card} ${styles.entries}`}>
-            {list.items.map((e) => {
-              const text = (
-                <span className={styles.entryText}>
-                  <span className={styles.entryName}>
-                    {nameOf(e)}
-                    {e.shown ? null : <Badge tone="bad">{t.out}</Badge>}
-                  </span>
-                  <span className={demo.inviteSub}>
-                    {LANGUAGES.filter((l) => l !== locale && e[l]).map((l) => e[l]).join(' · ')}
-                    {kind === 'CITY' ? (
-                      <span className={styles.entryAreas}>
-                        {fill(t.areas, { n: e.areas })}
-                        <Icon path={ICON.chevronRight} size={14} />
-                      </span>
-                    ) : null}
-                  </span>
-                </span>
-              );
-              return (
-                <li key={e.id} className={styles.entry}>
-                  {kind === 'CITY' ? (
-                    <Link href={`/app/settings/lists/${e.id}`} className={styles.entryLink}>
-                      {text}
-                    </Link>
-                  ) : (
-                    text
-                  )}
-                  <span className={admin.smalls}>
-                    <button type="button" className={admin.small} aria-label={`${t.edit}: ${nameOf(e)}`} onClick={() => setOpen({ entry: e, what: 'edit' })}>
-                      {t.edit}
-                    </button>
-                    <button type="button" className={admin.small} aria-label={`${e.shown ? t.remove : t.bring}: ${nameOf(e)}`} onClick={() => setOpen({ entry: e, what: 'show' })}>
-                      {e.shown ? t.remove : t.bring}
-                    </button>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <ListFooter {...list.pager} />
-        </>
-      )}
+      <ControlLines
+        list={list}
+        add={<AddButton text={t.addTitle[kind]} onClick={() => setOpen({ what: 'edit' })} />}
+        empty={{ icon: LIST, title: t.none, sub: t.noneSub }}
+        onOpen={setCard}
+        line={(e) => {
+          const others = LANGUAGES.flatMap((l) => (l !== locale && e[l] !== nameOf(e) && e[l]) || []).join(' · ');
+          return {
+            mark: letter(e),
+            name: nameOf(e),
+            badge: e.shown ? undefined : { tone: 'bad', text: t.out },
+            sub: others ? <p className={lines.small}>{others}</p> : null,
+            third:
+              kind === 'CITY' ? (
+                <Link href={`/app/settings/lists/${e.id}`} className={lines.areas} aria-label={`${nameOf(e)}: ${fill(t.areas, { n: e.areas })}`}>
+                  {fill(t.areas, { n: e.areas })}
+                  <Icon path={ICON.chevronRight} size={14} strokeWidth={2.4} />
+                </Link>
+              ) : null,
+          };
+        }}
+      />
+      {card && !open ? (
+        <InfoCard
+          mark={letter(card)}
+          name={nameOf(card)}
+          under={card.shown ? <p className={lines.small}>{messages.tables.kind[kind]}</p> : <StateLine tone="bad" text={t.out} />}
+          facts={LANGUAGES.map((l) => (
+            <Fact key={l} label={messages.tables[l]}>
+              {card[l] ?? '—'}
+            </Fact>
+          ))}
+          buttons={[
+            <Button key="show" variant="secondary" fullWidth onClick={() => setOpen({ entry: card, what: 'show' })}>
+              {card.shown ? t.remove : t.bring}
+            </Button>,
+            <Button key="edit" fullWidth onClick={() => setOpen({ entry: card, what: 'edit' })}>
+              {t.edit}
+            </Button>,
+          ]}
+          onClose={() => setCard(null)}
+        />
+      ) : null}
       {dialogs}
     </>
   );
@@ -244,7 +233,7 @@ export function ListsScreen({ start }: { start: ListKind }) {
   const t = messages.lists;
   const [kind, setKind] = useState<ListKind>(start);
   const wide = useControlTable();
-  const tabs = <OptionGroup compact label={t.title} value={kind} onChange={setKind} options={KINDS.map((k) => ({ value: k, label: t.kinds[k] }))} />;
+  const tabs = <ControlTabs label={t.title} value={kind} onChange={setKind} options={KINDS.map((k) => ({ value: k, label: t.kinds[k] }))} />;
   if (wide) {
     return (
       <div className={`${members.page} ${control.page}`}>
@@ -254,15 +243,9 @@ export function ListsScreen({ start }: { start: ListKind }) {
     );
   }
   return (
-    <div className={demo.page}>
+    <div className={lines.page}>
       <BackToSettings />
-      <div role="group" aria-label={t.title} className={styles.kinds}>
-        {KINDS.map((k) => (
-          <Chip key={k} selected={kind === k} onClick={() => setKind(k)}>
-            {t.kinds[k]}
-          </Chip>
-        ))}
-      </div>
+      {tabs}
       <Entries key={kind} kind={kind} head={null} />
     </div>
   );
@@ -283,7 +266,7 @@ export function AreasScreen({ city }: { city: string }) {
   const wide = useControlTable();
   const title = entry ? fill(t.areasOf, { name: entry[locale] ?? entry.en }) : '';
   return (
-    <div className={wide ? `${members.page} ${control.page}` : demo.page}>
+    <div className={wide ? `${members.page} ${control.page}` : lines.page}>
       <Link href="/app/settings/lists?show=cities" className={admin.back}>
         <Icon path={ICON.chevronLeft} size={18} />
         {t.kinds.CITY}

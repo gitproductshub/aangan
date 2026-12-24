@@ -375,22 +375,31 @@ test('Staff, roles, phone number changes: routes 401, the screens open; no conso
   });
   await page.goto('/app/settings');
   await page.getByRole('link', { name: 'Staff', exact: true }).click();
-  await page.getByRole('button', { name: 'Manage: Meena Joshi' }).click();
+  // A phone opens the card of the person first (owner's phone design, 24/12/2026).
+  const phone = (page.viewportSize()?.width ?? 1280) < 1200;
+  const act = async (what: string, name: string) => {
+    if (!phone) return page.getByRole('button', { name: `${what}: ${name}` }).click();
+    await page.getByRole('button', { name: `View: ${name}` }).click();
+    await page.getByRole('dialog').getByRole('button', { name: what }).click();
+  };
+  await act('Manage', 'Meena Joshi');
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Save' })).toBeDisabled();
   await page.keyboard.press('Escape');
+  // Back on the card of the person: X closes it.
+  if (phone) await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'Roles' }).click();
   await page.getByRole('link', { name: /Support Agent/ }).click();
   await page.getByRole('checkbox', { name: 'Tickets', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Save' })).toBeEnabled();
   await page.goto('/app/settings/phones');
-  await page.getByRole('button', { name: 'Refuse: Kiran Joshi' }).click();
+  await act('Refuse', 'Kiran Joshi');
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Refuse' })).toBeDisabled();
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });
 
-// Owner's design of 24/12/2026 (design-reference/superadmin-control): tables on a computer, the cards of before on a phone.
-test('Aangan control: tables with the right columns on a computer, cards on a phone; nothing wider than the screen', async ({ page, baseURL }, info) => {
+// Owner's design of 24/12/2026 (design-reference/superadmin-control): tables on a computer (…-control), lines of one card on a phone (…-control-phone).
+test('Aangan control: tables with the right columns on a computer; lines and the card in the middle on a phone; nothing wider than the screen', async ({ page, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
   const id = '00000000-0000-4000-8000-000000000000';
   const at = new Date().toISOString();
@@ -420,13 +429,21 @@ test('Aangan control: tables with the right columns on a computer, cards on a ph
     ['staff', ['Person', 'Role', 'Last used', 'Since', 'Status', 'Action']],
     ['team', ['Person', 'Last used', 'Since', 'Status', 'Action']],
   ];
+  // Phone: the buttons in the card, with X.
+  const PARTS: Record<string, number> = { demo: 2, phones: 3, rera: 3, lists: 3, staff: 2, team: 2 };
   const wide = info.project.name === 'desktop';
   for (const width of wide ? [1280, 1200] : [360]) {
     await page.setViewportSize({ width, height: 800 });
     for (const [path, columns] of SCREENS) {
       await page.goto(`/app/settings/${path}`);
       if (wide) await expect(page.getByRole('columnheader')).toHaveText(columns);
-      else await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
+      else {
+        await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1);
+        await page.getByRole('button', { name: /^View: / }).click();
+        await expect(page.getByRole('dialog').getByRole('button')).toHaveCount(PARTS[path] ?? 0);
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+      }
       await expect(page.getByRole('table')).toHaveCount(wide ? 1 : 0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} at ${width}`).toBe(true);
     }

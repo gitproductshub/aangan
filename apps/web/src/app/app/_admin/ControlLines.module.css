@@ -1,0 +1,276 @@
+/* "Aangan control" on a phone and a tablet: everything as lines of one card (design-reference/superadmin-control-phone,
+   24/12/2026). The line itself is the one of Members / Approvals; here only what these lists have more. Only design tokens. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+  min-width: 0;
+  max-width: 1480px;
+}
+/* "< Settings" stands close under the name of the page. */
+.page > a:first-child {
+  margin: calc(var(--space-18) * -1) 0 calc(var(--space-10) * -1);
+  gap: var(--space-8);
+  font-size: var(--text-16);
+  font-weight: var(--weight-bold);
+}
+.page > a:first-child svg {
+  width: 16px;
+  height: 16px;
+}
+.all {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+/* The main button; alone in the row it stays right. */
+.head > :is(a, button) {
+  margin-left: auto;
+  height: 44px;
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-14);
+  font-size: var(--text-15);
+}
+.count {
+  margin: 0;
+  padding: 0 2px;
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+}
+.below {
+  text-align: center;
+}
+.card {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border-radius: var(--radius-20);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.card > li + li {
+  border-top: 1px solid var(--line);
+}
+.line {
+  position: relative;
+}
+/* A little more air between its lines than in Members. */
+.line > div > * + * {
+  margin-top: var(--space-6);
+}
+.line > div > .small {
+  margin-top: var(--space-2);
+}
+.line > div > span:first-of-type {
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+}
+.line > div svg {
+  width: 14px;
+  height: 14px;
+}
+.go::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+/* A badge that has no room beside the name goes under it. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-8);
+}
+.name {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-8);
+  font-size: var(--text-16);
+  line-height: 1.35;
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}
+.code {
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 2px var(--space-10);
+  font-size: var(--text-12);
+  line-height: 1.4;
+  font-weight: var(--weight-medium);
+}
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.alert {
+  margin-bottom: 0;
+}
+/* The small grey line under a name (other languages, email), or beside a pill (days, rights). */
+.small {
+  margin: 2px 0 0;
+  font-size: var(--text-13);
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.beside {
+  white-space: nowrap;
+  min-width: 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+}
+/* An email is one line, also a long one. */
+.mail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.third {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-14);
+  line-height: 1.4;
+}
+.number {
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+/* "Areas: 1 >": a page of its own, so it lies over the finger area of the line. */
+.areas {
+  position: relative;
+  z-index: 1;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.areas::after {
+  content: '';
+  position: absolute;
+  inset: -8px -10px;
+}
+/* "Demo · 15 days left | Own days"; when "Own days" goes to a second line, its thin line is cut off. */
+.state {
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.state > * {
+  margin: 0;
+}
+.state > :first-child {
+  padding-right: var(--space-8);
+}
+.state > :nth-child(2) {
+  margin-left: -1px;
+  padding-left: var(--space-8);
+  border-left: 1px solid var(--line);
+  line-height: 1.35;
+}
+.strip {
+  margin: 0;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  /* The tint on the white of a card, not on the grey page. */
+  background: linear-gradient(var(--soft), var(--soft)), var(--card);
+  color: var(--primary);
+  display: flex;
+  gap: var(--space-10);
+  font-size: var(--text-13);
+  line-height: 1.55;
+  font-weight: var(--weight-medium);
+}
+.strip svg {
+  flex-shrink: 0;
+}
+/* ---------- Nothing in the list: a little bigger than on a computer ---------- */
+.empty > div > span {
+  width: 58px;
+  height: 58px;
+  margin-bottom: var(--space-20);
+  border-radius: var(--radius-18);
+}
+.empty svg {
+  width: 26px;
+  height: 26px;
+}
+.empty > div > p:nth-of-type(1) {
+  font-size: var(--text-18);
+}
+.empty > div > p:nth-of-type(2) {
+  font-size: var(--text-14);
+}
+/* The footer: a step that leads nowhere keeps its line, only its arrow is pale. */
+.foot {
+  margin-top: var(--space-4);
+}
+.foot nav button:disabled {
+  opacity: 1;
+}
+.foot nav button:disabled svg {
+  opacity: 0.45;
+}
+/* ---------- Demo: the four cards without their arrow, then the name of the list ---------- */
+.stats span span svg {
+  display: none;
+}
+.stats svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+}
+.stats > [aria-pressed='true'] {
+  background: var(--pickTint);
+}
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+.listName {
+  margin: 0 0 calc(var(--space-6) * -1);
+  padding: 0 2px;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.listName b {
+  display: block;
+  font-size: var(--text-17);
+  line-height: 1.35;
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+}
+@media (min-width: 900px) {
+  /* The footer shows the number itself there. */
+  .count {
+    display: none;
+  }
+}

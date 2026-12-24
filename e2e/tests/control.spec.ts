@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { lineOf, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
+import { lineOf, openLine, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 const tagOf = (word: string) => `${word}${randomPhone().replace(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? 'a')}`;
 
@@ -65,12 +65,13 @@ test('@pr second Super Admin: added with an email only, access closed and opened
     if (!(await card.isVisible())) await last.click({ timeout: 1_000 });
     await expect(card).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 10_000 });
-  await expect(card.getByText(/Not logged in yet/)).toBeVisible();
-  await card.getByRole('button', { name: 'Close access' }).click();
+  const parts = await openLine(page, card);
+  await expect(parts.getByText(/Not logged in yet/)).toBeVisible();
+  await parts.getByRole('button', { name: 'Close access' }).click();
   await dialog.getByLabel('Reason').fill('Added by mistake');
   await dialog.getByRole('button', { name: 'Close access' }).click();
   await expect(card.getByText('Access closed')).toBeVisible();
-  await card.getByRole('button', { name: 'Open access' }).click();
+  await (await openLine(page, card)).getByRole('button', { name: 'Open access' }).click();
   await dialog.getByLabel('Reason').fill('Works with us again');
   await dialog.getByRole('button', { name: 'Open access' }).click();
   await expect(card.getByText('Access open', { exact: true })).toBeVisible();

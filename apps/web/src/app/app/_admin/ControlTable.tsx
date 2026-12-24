@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { type ListPager, ListFooter } from '../../../components/ListFooter';
 import { Icon } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
+import { type Option, OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { useMedia } from '../../../lib/useMedia';
@@ -11,11 +12,16 @@ import styles from './ControlTable.module.css';
 import members from './Members.module.css';
 import { PIN } from './MemberRows';
 
-/** The screens of "Aangan control" on a computer (design-reference/superadmin-control). Smaller screens keep their cards. */
+/** The screens of "Aangan control" on a computer (design-reference/superadmin-control). Smaller screens: ControlLines. */
 export const useControlTable = () => useMedia('(min-width: 1200px)');
 
 const PLUS = 'M12 5v14M5 12h14';
 export const TICK = 'M5 12l5 5l10-10';
+
+/** The tabs of such a screen: small ones on a computer, a bar as wide as the screen on a phone. */
+export function ControlTabs<T extends string>(props: { label: string; options: Option<T>[]; value: T; onChange: (value: T) => void }) {
+  return <OptionGroup look={useControlTable() ? 'compact' : 'tabs'} {...props} />;
+}
 
 /** The one white card of such a screen: tabs (or a title) left, search or the main button right, then the list. */
 export function ControlCard({ head, right, children }: { head: ReactNode; right?: ReactNode; children: ReactNode }) {
@@ -82,8 +88,15 @@ export function CityCell({ city }: { city: string | null }) {
   );
 }
 
+export interface Empty {
+  icon: string;
+  /** Nothing to do is good news: green. */
+  good?: boolean;
+  title: string;
+  sub?: string;
+}
 /** Nothing in the list: a small picture, what it means, what to do. */
-function Nothing({ icon, good, title, sub }: { icon: string; good?: boolean; title: string; sub?: string }) {
+export function Nothing({ icon, good, title, sub }: Empty) {
   return (
     <div className={styles.nothing}>
       <span className={`${styles.nothingIcon} ${good ? members.ok : members.info}`}>
@@ -116,7 +129,7 @@ export function ControlTable<T extends { id: string }>({
   low?: boolean;
   columns: Column<T>[];
   action?: Column<T>;
-  empty: { icon: string; good?: boolean; title: string; sub?: string };
+  empty: Empty;
 }) {
   const { messages } = usePreferences();
   if (!list.items) {

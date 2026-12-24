@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { lineOf, firstTeamLogin, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
+import { lineOf, openLine, firstTeamLogin, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 const tagOf = (word: string) => `${word}${randomPhone().replace(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? 'a')}`;
 
@@ -22,8 +22,8 @@ test('@pr staff: own role, new person, their login opens only phone number chang
   await save.click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Save' }).click();
-  // A card on a phone; on a computer a row with a column for each of the three.
-  await expect(lineOf(page, role)).toContainText(/Company · Rights: 1 · People: 0|Company10$/);
+  // One line under the name on a phone; on a computer a column for each of the three.
+  await expect(lineOf(page, role)).toContainText(/CompanyRights: 1 · People: 0|Company10$/);
 
   await page.getByRole('button', { name: 'People' }).click();
   await page.getByRole('button', { name: 'Add staff' }).click();
@@ -62,7 +62,7 @@ test('@pr staff: own role, new person, their login opens only phone number chang
     await expect(card).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 10_000 });
   await expect(card.getByText(`+91 ${next.slice(0, 5)} ${next.slice(5)}`)).toBeVisible();
-  await card.getByRole('button', { name: /^Approve/ }).click();
+  await (await openLine(staff, card)).getByRole('button', { name: /^Approve/ }).click();
   await staff.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
   await expect(card).toBeHidden();
   await staff.getByRole('button', { name: 'Decided' }).click();
