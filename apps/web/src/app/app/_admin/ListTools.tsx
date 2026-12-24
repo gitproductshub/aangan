@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { cleanPhoneInput, isIndianMobile, LIMITS } from '@aangan/validation';
 import { FieldBox } from '../../../components/FieldBox';
-import { Icon } from '../../../components/icons';
+import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { MEMBER_ROLES, type MemberRole } from './member-types';
 import styles from './Members.module.css';
@@ -91,5 +91,16 @@ export function RoleTabs({ role, counts, onRole }: { role: MemberRole | null; co
       {tab(null, messages.admin.all, counts?.total)}
       {MEMBER_ROLES.map((r) => tab(r, messages.panel.role[r], counts?.roles[r]))}
     </div>
+  );
+}
+
+/** "Late only x": the list came from the to-do card of Home with only what waits a day or longer; a tap shows all. */
+export function LateChip({ onClear }: { onClear: () => void }) {
+  const m = useMessages();
+  return (
+    <button type="button" className={`${styles.cityFilter} ${styles.lateFilter}`} aria-label={`${m.admin.clear}: ${m.dash.lateOnly}`} onClick={onClear}>
+      {m.dash.lateOnly}
+      <Icon path={ICON.close} size={14} strokeWidth={2.4} />
+    </button>
   );
 }

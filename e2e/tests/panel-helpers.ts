@@ -112,7 +112,8 @@ export async function expectHome(page: Page, who: 'member' | 'superAdmin' = 'mem
   } else {
     await expect(title.filter({ visible: true })).toHaveText('Dashboard');
   }
-  if (who === 'superAdmin') await expect(page.getByRole('heading', { name: 'To do today' })).toBeVisible();
+  // Nothing waits: a phone shows "All done for today" in its place.
+  if (who === 'superAdmin') await expect(page.getByRole('heading', { name: /^(To do today|All done for today)$/ }).first()).toBeVisible();
 }
 
 /** Super Admin logs in: email code, then sets up the authenticator (first login). Returns the authenticator key. */

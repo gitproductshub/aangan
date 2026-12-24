@@ -19,6 +19,7 @@ import type { MemberRequest, PhoneChangeRow, ReraRow } from './control-types';
 import { Fact, InfoCard, type State, StateLine } from './InfoCard';
 import { RoleAndCity } from './MemberRows';
 import { STATE_TONE, whenText } from './member-types';
+import { LateChip } from './ListTools';
 import members from './Members.module.css';
 import { ARROW as ARROW_RIGHT, CLOCK } from './MembersTop';
 import { ReraNumber } from '../ReraNumber';
@@ -58,8 +59,14 @@ interface Parts<T> {
   status: (width: number) => Column<T>;
 }
 
+/** From the to-do card of Home: `open` = this request's card is open; `late` = on a phone only what waits a day or longer. */
+interface Start {
+  open?: string;
+  late?: boolean;
+}
+
 /** Requests of members that Super Admin, or staff with the right, answers with yes or no, Waiting and Decided: a table on a computer, lines on a phone. */
-function RequestsScreen<T extends MemberRequest>({ kind, open }: { kind: Kind<T>; open?: string }) {
+function RequestsScreen<T extends MemberRequest>({ kind, open, late }: { kind: Kind<T> } & Start) {
   const { messages } = usePreferences();
   const { t } = kind;
   const c = messages.phones;
@@ -71,8 +78,10 @@ function RequestsScreen<T extends MemberRequest>({ kind, open }: { kind: Kind<T>
   /** The request in the card: tapped on a phone, or named by the address (`open`, a line of the dashboard). */
   const [shown, setShown] = useState<T | null>(null);
   const wide = useControlTable();
+  const [lateOnly, setLateOnly] = useState(late);
+  const onlyLate = lateOnly && !wide && view === 'waiting';
   useOpenItem<T>(open ? `/admin/${kind.path}?only=${encodeURIComponent(open)}` : null, setShown);
-  const list = useList<T>(`/admin/${kind.path}?view=${view}`, place, setPlace);
+  const list = useList<T>(`/admin/${kind.path}?view=${view}${onlyLate ? '&late=1' : ''}`, place, setPlace);
   const words: Record<Ask, { button: string; title: string; sub: (row: T) => string; done: string }> = {
     approve: { button: c.approve, title: t.approveTitle, sub: kind.approveSub, done: c.approved },
     refuse: { button: c.refuse, title: t.refuseTitle, sub: () => c.refuseSub, done: c.refused },
@@ -235,6 +244,14 @@ function RequestsScreen<T extends MemberRequest>({ kind, open }: { kind: Kind<T>
     <div className={lines.page}>
       <BackToSettings />
       {tabs}
+      {onlyLate ? (
+        <LateChip
+          onClear={() => {
+            setLateOnly(false);
+            setPlace(FIRST);
+          }}
+        />
+      ) : null}
       <ControlLines
         list={list}
         empty={{ icon: view === 'decided' ? CLOCK : TICK, good: view === 'waiting', title: view === 'decided' ? c.noneDecided : c.none, sub: t.noneSub }}
@@ -263,11 +280,11 @@ const oldAndNew = (r: PhoneChangeRow) => (
   </span>
 );
 /** Another phone number for a member (owner, 18 Dec 2026; Phase 2.5). */
-export function PhoneChangesScreen({ open }: { open?: string }) {
+export function PhoneChangesScreen(start: Start) {
   const { phones: t, tables: c } = usePreferences().messages;
   return (
     <RequestsScreen<PhoneChangeRow>
-      open={open}
+      {...start}
       kind={{
         path: 'phone-changes',
         t,
@@ -295,11 +312,11 @@ export function PhoneChangesScreen({ open }: { open?: string }) {
 
 const RERA_TONE: Record<NonNullable<ReraRow['outcome']>, BadgeTone> = { VERIFIED: 'verified', REFUSED: 'bad', REPLACED: 'info', REMOVED: 'bad' };
 /** RERA numbers of builders and developers: checked by hand on the RERA site, then the badge (P1 Members; Phase 2.6). */
-export function ReraScreen({ open }: { open?: string }) {
+export function ReraScreen(start: Start) {
   const t = usePreferences().messages.rera;
   return (
     <RequestsScreen<ReraRow>
-      open={open}
+      {...start}
       kind={{
         path: 'rera',
         t,

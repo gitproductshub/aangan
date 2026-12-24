@@ -7,7 +7,7 @@ import { DemoSettingService } from '../auth/demo-setting.service.js';
 import { oldEmailsOf } from '../auth/retired-email.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { decryptText, keyedHash } from '../common/crypto.js';
-import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
+import { lateWhere, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import { type AccountStatus, Prisma } from '../generated/prisma/client.js';
@@ -298,10 +298,10 @@ export class MembersService {
    * The queue (P1 Demo, V5-21): accounts waiting for a decision. First the ones with a warning, then the ready ones; in
    * both groups the longest waiting first. `check` gives one group only.
    */
-  async approvals(admin: AuthMember, input: ListQuery & { role?: MemberRole; q?: string; check?: QueueCheck }): Promise<ApprovalsPage> {
+  async approvals(admin: AuthMember, input: ListQuery & { role?: MemberRole; q?: string; check?: QueueCheck; late?: '1' }): Promise<ApprovalsPage> {
     const now = new Date();
     const setting = await this.demo.current();
-    const filters: Prisma.UserWhereInput = { AND: [QUEUE, input.role ? { role: input.role } : {}, input.q ? memberSearch(this.config.hashSecret, input.q) : {}] };
+    const filters: Prisma.UserWhereInput = { AND: [QUEUE, lateWhere(input.late), input.role ? { role: input.role } : {}, input.q ? memberSearch(this.config.hashSecret, input.q) : {}] };
     const groups = input.check ? [input.check] : [...QUEUE_CHECKS];
     const where: Prisma.UserWhereInput = input.check ? { AND: [filters, checkWhere(input.check)] } : filters;
     return this.database.run(actorOf(admin), async (db) => {
@@ -336,9 +336,9 @@ export class MembersService {
     });
   }
 
-  async approvalsSummary(admin: AuthMember): Promise<ApprovalsSummary> {
+  async approvalsSummary(admin: AuthMember, late?: '1'): Promise<ApprovalsSummary> {
     return this.database.run(actorOf(admin), async (db) => {
-      const groups = await db.user.groupBy({ by: ['role'], where: QUEUE, _count: true });
+      const groups = await db.user.groupBy({ by: ['role'], where: { AND: [QUEUE, lateWhere(late)] }, _count: true });
       const of = (role: MemberRole) => groups.find((g) => g.role === role)?._count ?? 0;
       return {
         total: groups.reduce((n, g) => n + g._count, 0),

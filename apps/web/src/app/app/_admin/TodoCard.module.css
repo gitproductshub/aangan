@@ -1,0 +1,158 @@
+/* "To do today" on a phone, LOCKED photos of 24/12/2026 (sizes 1:1): one line of 66px per kind of work. */
+.card {
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--space-20) var(--space-18) var(--space-8);
+  border-radius: var(--radius-24);
+  border: 1px solid var(--lineSoft);
+  background: var(--card);
+  box-shadow: var(--shadowCard);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.head > div,
+.done > div {
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.4px;
+}
+.sub {
+  margin: 1px 0 0;
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.latePill {
+  position: relative;
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 var(--space-12) 0 var(--space-14);
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: var(--warnBg);
+  color: var(--warnInk);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+.latePill::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
+.latePill[aria-pressed='true'] {
+  border-color: currentColor;
+}
+.kinds {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kind {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--ink);
+}
+.kind:hover {
+  color: var(--ink);
+}
+.tile,
+.doneTile {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 15px;
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rest {
+  flex: 1;
+  min-width: 0;
+  min-height: 66px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+/* The line between two kinds starts under the title, not under the picture. */
+.kinds > li + li .rest {
+  border-top: 1px solid var(--lineSoft);
+}
+.rest > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+  opacity: 0.7;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+}
+.name,
+.who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name {
+  display: block;
+  font-size: var(--text-16);
+  line-height: 1.35;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.2px;
+}
+/* A long name gets shorter, the time after it always stays. */
+.under {
+  display: flex;
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.who {
+  min-width: 0;
+}
+.when {
+  flex-shrink: 0;
+  white-space: pre;
+}
+.under b {
+  color: var(--warnInk);
+  font-weight: var(--weight-bold);
+}
+.number {
+  flex-shrink: 0;
+  font-size: var(--text-21);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.5px;
+}
+.done {
+  padding-bottom: var(--space-20);
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+}
+.done .title {
+  font-size: var(--text-18);
+}
+.doneTile {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-16);
+  background: var(--okBg);
+  color: var(--good);
+}

@@ -12,15 +12,15 @@ import { useOpenItem } from './useOpenItem';
 /**
  * Super Admin > Approvals (P1 Demo, V5-21; LOCKED look of 22 Dec: design-reference/superadmin-approvals): accounts waiting
  * for a decision, the ones with a warning first, longest waiting on top. A computer and a phone have different layouts.
- * `open`: a member whose card is open at once.
+ * `open`: a member whose card is open at once. `late`: on a phone only those who wait a day or longer.
  */
-export function ApprovalsScreen({ open }: { open?: string }) {
+export function ApprovalsScreen({ open, late }: { open?: string; late?: boolean }) {
   const wide = useMedia('(min-width: 1200px)');
   const [member, setMember] = useState<MemberDetail | null>(null);
   useOpenItem<MemberDetail>(open ? `/admin/members/${encodeURIComponent(open)}` : null, setMember);
   return (
     <>
-      {wide ? <ApprovalsWeb /> : <ApprovalsPhone />}
+      {wide ? <ApprovalsWeb /> : <ApprovalsPhone late={late} />}
       {member ? (
         <ReviewCard
           member={member}

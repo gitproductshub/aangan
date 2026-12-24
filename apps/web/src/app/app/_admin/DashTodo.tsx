@@ -7,13 +7,14 @@ import { fill } from '../../../i18n/config';
 import { Nothing, TICK } from './ControlTable';
 import styles from './Dashboard.module.css';
 import { type DashboardData, type TodoKind, todoPage, todoTotal } from './dashboard-types';
-import { DashCard, FootLink, ViewAll } from './DashParts';
-import { TodoLines, TodoTable, TodoTabs } from './TodoList';
+import { DashCard, ViewAll } from './DashParts';
+import { TodoCard } from './TodoCard';
+import { TodoTable, TodoTabs } from './TodoList';
 
-/** Lines on the dashboard itself; the rest is behind "View all". */
-const LINES = { wide: 6, phone: 5 };
+/** Lines of the table on the dashboard itself; the rest is behind "View all". */
+const LINES = 6;
 
-/** "To do today": what waits for Super Admin, the longest waiting first. */
+/** "To do today": what waits for Super Admin. A computer: a table, the longest waiting first; a phone: one line per kind. */
 export function DashTodo({ todo, wide }: { todo: DashboardData['todo'] | null; wide: boolean }) {
   const { messages } = usePreferences();
   const t = messages.dash;
@@ -21,15 +22,16 @@ export function DashTodo({ todo, wide }: { todo: DashboardData['todo'] | null; w
   if (!todo) {
     return (
       <DashCard title={t.todo}>
-        <SkeletonList rows={LINES.phone} label={messages.common.loading} />
+        <SkeletonList rows={wide ? 5 : 3} label={messages.common.loading} />
       </DashCard>
     );
   }
+  if (!wide) return <TodoCard todo={todo} />;
   // The last one of a kind is done: its tab goes away.
   const kind = picked && todo.counts[picked] > 0 ? picked : null;
   const total = todoTotal(todo.counts);
   const count = kind ? todo.counts[kind] : total;
-  const rows = todo.first.filter((r) => !kind || r.kind === kind).slice(0, wide ? LINES.wide : LINES.phone);
+  const rows = todo.first.filter((r) => !kind || r.kind === kind).slice(0, LINES);
   if (total === 0) {
     return (
       <DashCard title={t.todo}>
@@ -39,22 +41,12 @@ export function DashTodo({ todo, wide }: { todo: DashboardData['todo'] | null; w
       </DashCard>
     );
   }
-  const all = { href: todoPage(kind), text: fill(t.viewAllN, { n: count }) };
-  if (!wide) {
-    return (
-      <DashCard title={t.todo} side={<span className={styles.count}>{total}</span>}>
-        <TodoTabs counts={todo.counts} value={kind} onChange={setPicked} chips />
-        <TodoLines rows={rows} />
-        <FootLink {...all} />
-      </DashCard>
-    );
-  }
   return (
     <section className={`${styles.card} ${styles.tableCard}`}>
       <div className={styles.tableHead}>
         <h2 className={styles.title}>{t.todo}</h2>
         <TodoTabs counts={todo.counts} value={kind} onChange={setPicked} />
-        <ViewAll {...all} />
+        <ViewAll href={todoPage(kind)} text={fill(t.viewAllN, { n: count })} />
       </div>
       <TodoTable rows={rows} />
     </section>

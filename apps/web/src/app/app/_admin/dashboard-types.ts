@@ -28,16 +28,22 @@ export interface DashboardData {
   otherCities: number;
   /** The last 30 days, today last; `day` = "2026-12-24" in India time. */
   joined: { day: string; members: number }[];
-  todo: { counts: TodoCounts; first: TodoRow[] };
+  /** `late`: waiting a day or longer; `oldest`: the longest waiting one of a kind, of the demos the first to end. */
+  todo: { counts: TodoCounts; late: TodoCounts; oldest: Record<TodoKind, string | null>; first: TodoRow[] };
   newest: MemberListRow[];
   changes: AuditRow[];
 }
 
 /** The page where this kind of work is done, and the same page with one item open. */
 const PAGE: Record<TodoKind, string> = { account: '/app/approvals', rera: '/app/settings/rera', phone: '/app/settings/phones', demo: '/app/settings/demo?show=ending' };
-export const todoPage = (kind: TodoKind | null) => (kind ? PAGE[kind] : '/app/todo');
+export const todoPage = (kind: TodoKind | null, late = false) => (kind ? `${PAGE[kind]}${late ? '?late=1' : ''}` : '/app/todo');
 export const todoItem = (row: TodoRow) => `${PAGE[row.kind]}${PAGE[row.kind].includes('?') ? '&' : '?'}open=${row.id}`;
 export const todoTotal = (counts: TodoCounts) => TODO_KINDS.reduce((n, k) => n + counts[k], 0);
 /** Waits a day or longer: orange. */
 export const isLate = (row: TodoRow) => row.kind !== 'demo' && Date.now() - new Date(row.at).getTime() >= 86_400_000;
+/** Midnights from now to this moment: 0 = today, 1 = tomorrow. */
+export function daysUntil(iso: string): number {
+  const midnight = (at: Date) => new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime();
+  return Math.round((midnight(new Date(iso)) - midnight(new Date())) / 86_400_000);
+}
 export const percent = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0);

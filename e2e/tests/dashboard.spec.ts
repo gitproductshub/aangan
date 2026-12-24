@@ -35,10 +35,26 @@ test('@pr dashboard: number cards and lines open the right page with the right f
     await expect(page.getByRole('heading', { name: 'To do today' })).toBeVisible();
   }
 
-  // The line of the to-do list opens this member's own card on Approvals.
-  await page.getByRole('link', { name: wide(page) ? `Review: ${word}` : new RegExp(word) }).first().click();
-  await expect(page).toHaveURL(/\/app\/approvals\?open=/);
-  await expect(page.getByRole('dialog')).toContainText(word);
+  if (wide(page)) {
+    // The line of the to-do list opens this member's own card on Approvals.
+    await page.getByRole('link', { name: `Review: ${word}` }).first().click();
+    await expect(page).toHaveURL(/\/app\/approvals\?open=/);
+    await expect(page.getByRole('dialog')).toContainText(word);
+    return;
+  }
+  // Phone: one line per kind of work, never one per person; "late" shows only what waits a day or longer.
+  const todo = card(page, 'To do today');
+  await expect(todo.getByText(word)).toHaveCount(0);
+  await expect(todo.getByRole('link', { name: /^View all/ })).toHaveCount(0);
+  await expect(todo.getByRole('link', { name: /^New accounts/ })).toHaveAttribute('href', '/app/approvals');
+  await todo.getByRole('button', { name: /^\d+ late$/ }).click();
+  await expect(todo.getByText(/things? (is|are) late/)).toBeVisible();
+  await todo.getByRole('link', { name: /^New accounts/ }).click();
+  await expect(page).toHaveURL(/\/app\/approvals\?late=1$/);
+  await expect(page.getByRole('main').getByText(word)).toBeVisible();
+  // The chip takes the filter away.
+  await page.getByRole('button', { name: 'Clear filters: Late only' }).click();
+  await expect(page.getByRole('button', { name: 'Clear filters: Late only' })).toHaveCount(0);
 });
 
 test('dashboard: tabs, chart, members by role / city / demo, latest', async ({ page }) => {
@@ -48,10 +64,14 @@ test('dashboard: tabs, chart, members by role / city / demo, latest', async ({ p
   await loginAsAdmin(page);
 
   const todo = card(page, 'To do today');
-  await todo.getByRole('button', { name: /^Demos/ }).click();
-  await expect(todo.getByRole('link', { name: /^View all/ })).toHaveAttribute('href', '/app/settings/demo?show=ending');
-  await todo.getByRole('button', { name: /^All/ }).click();
-  await expect(todo.getByRole('link', { name: /^View all/ })).toHaveAttribute('href', '/app/todo');
+  if (wide(page)) {
+    await todo.getByRole('button', { name: /^Demos/ }).click();
+    await expect(todo.getByRole('link', { name: /^View all/ })).toHaveAttribute('href', '/app/settings/demo?show=ending');
+    await todo.getByRole('button', { name: /^All/ }).click();
+    await expect(todo.getByRole('link', { name: /^View all/ })).toHaveAttribute('href', '/app/todo');
+  } else {
+    await expect(todo.getByRole('link', { name: /^Demos ending/ })).toHaveAttribute('href', '/app/settings/demo?show=ending');
+  }
 
   const chart = card(page, 'New members');
   await expect(chart.locator('table tr')).toHaveCount(7);

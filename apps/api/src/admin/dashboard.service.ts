@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DEMO_ROLES } from '../auth/demo-setting.service.js';
 import { HoldsService } from '../auth/holds.service.js';
-import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
+import { LATE_MS, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { type AccountStatus, Prisma } from '../generated/prisma/client.js';
 import { AuditLogService, type AuditRow } from './audit-log.service.js';
@@ -28,6 +28,10 @@ export interface TodoRow {
 }
 export interface TodoSummary {
   counts: Record<TodoKind, number>;
+  /** Of these: waiting a day or longer. A demo is never late. */
+  late: Record<TodoKind, number>;
+  /** The longest waiting one; of the demos the first to end. */
+  oldest: Record<TodoKind, string | null>;
   /** The first lines of every kind, so a tab on the dashboard opens at once. */
   first: TodoRow[];
 }
@@ -85,7 +89,8 @@ function todoSql(now: Date): Prisma.Sql {
   )`;
 }
 const PERSON = Prisma.sql`u.full_name AS "fullName", u.email, u.role::text AS role, u.city`;
-const countsOf = (rows: { kind: TodoKind; n: Count }[]) => Object.fromEntries(TODO_KINDS.map((k) => [k, Number(rows.find((r) => r.kind === k)?.n ?? 0)])) as Record<TodoKind, number>;
+const perKind = <R extends { kind: TodoKind }, T>(rows: R[], read: (row?: R) => T) => Object.fromEntries(TODO_KINDS.map((k) => [k, read(rows.find((r) => r.kind === k))])) as Record<TodoKind, T>;
+const countsOf = (rows: { kind: TodoKind; n: Count }[]) => perKind(rows, (r) => Number(r?.n ?? 0));
 const todoRow = (r: TodoSql): TodoRow => ({
   id: r.id,
   kind: r.kind,
@@ -214,14 +219,19 @@ export class DashboardService {
   }
 
   private async todoFirst(db: Db, now: Date): Promise<TodoSummary> {
-    const rows = await db.$queryRaw<(TodoSql & { n: Count })[]>`
-      SELECT w.id, w.kind, w.at, w.user_id AS "memberId", w.n, ${PERSON}
+    const rows = await db.$queryRaw<(TodoSql & { n: Count; late: Count })[]>`
+      SELECT w.id, w.kind, w.at, w.user_id AS "memberId", w.n, w.late, ${PERSON}
       FROM (
-        SELECT t.*, count(*) OVER (PARTITION BY kind) AS n, row_number() OVER (PARTITION BY kind ORDER BY at, id) AS line FROM ${todoSql(now)} t
+        SELECT t.*, count(*) OVER (PARTITION BY kind) AS n,
+          count(*) FILTER (WHERE part = 0 AND at <= ${new Date(now.getTime() - LATE_MS)}) OVER (PARTITION BY kind) AS late,
+          row_number() OVER (PARTITION BY kind ORDER BY at, id) AS line FROM ${todoSql(now)} t
       ) w JOIN users u ON u.id = w.user_id
       WHERE w.line <= ${FIRST_LINES} ORDER BY w.part, w.at, w.id`;
     return {
       counts: countsOf(rows),
+      late: perKind(rows, (r) => Number(r?.late ?? 0)),
+      // The first line of a kind is its oldest.
+      oldest: perKind(rows, (r) => r?.at.toISOString() ?? null),
       first: rows.map(todoRow),
     };
   }

@@ -44,6 +44,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   below 1200px (`ControlLines` + `InfoCard`): lines of one card, a tap opens a card in the middle with the facts and buttons.
   `design-reference/superadmin-dashboard/` = the Super Admin dashboard, 7 photos (24/12/2026), web and phone. Notes, calendar strip,
   free date range and the Listings card in them are NOT built; on a phone Home of every role starts with the greeting card: see DECISIONS.md "Dashboard: later cards".
+  "To do today" on a phone (his 4 photos of 24/12/2026, which show a real name and are never committed) = `TodoCard`: one line of 66px per KIND of
+  work, never one per person, no tabs, no "View all"; an orange "18 late" pill (late = a day or longer, a demo never). It wins over photo 5.
   Members on a phone: all members as lines in ONE card, like the Approvals photo; on web Action = View / Review + a
   round arrow (no 3-dot menu). The email under the name (side menu, profile menu) is always ONE line, however long.
 - These are HTML/CSS sources (the `<x-dc>` template + inline styles + a script with data). Copy colours, fonts

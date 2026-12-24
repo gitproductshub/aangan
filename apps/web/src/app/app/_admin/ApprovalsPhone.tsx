@@ -13,7 +13,7 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import styles from './Approvals.module.css';
 import { CHECK } from './DialogFrame';
-import { FILTER, MemberSearch, RoleTabs, SearchHelp } from './ListTools';
+import { FILTER, LateChip, MemberSearch, RoleTabs, SearchHelp } from './ListTools';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { type ApprovalsSummary, flagTexts, type MemberRole, type WaitingRow } from './member-types';
 import { ALERT, MemberLines } from './MemberRows';
@@ -28,29 +28,32 @@ type Check = 'flagged' | 'ready';
 interface View {
   role: MemberRole | null;
   check: Check | null;
+  /** Only who waits a day or longer (from the to-do card of Home). */
+  late: boolean;
   text: string;
   q: string;
   place: Place;
 }
-const EMPTY: View = { role: null, check: null, text: '', q: '', place: FIRST };
+const EMPTY: View = { role: null, check: null, late: false, text: '', q: '', place: FIRST };
 
 /** Phone and tablet: role chips, search, and everyone as lines of one card. "Select" turns the lines into tick boxes. */
-export function ApprovalsPhone() {
+export function ApprovalsPhone({ late = false }: { late?: boolean }) {
   const { messages } = usePreferences();
   const t = messages.admin;
-  const [view, setView] = useState<View>(EMPTY);
+  const [view, setView] = useState<View>({ ...EMPTY, late });
   const change = (next: Partial<View>) => setView((v) => ({ ...v, place: FIRST, ...next }));
   const [summary, setSummary] = useState<ApprovalsSummary | null>(null);
   const [picking, setPicking] = useState(false);
   const loadSummary = useCallback(async () => {
-    const res = await api<ApprovalsSummary>('/admin/approvals/summary');
+    const res = await api<ApprovalsSummary>(`/admin/approvals/summary${view.late ? '?late=1' : ''}`);
     if (res.ok) setSummary(res.data);
-  }, []);
+  }, [view.late]);
   useRefresh(loadSummary);
 
   const params = new URLSearchParams();
   if (view.role) params.set('role', view.role);
   if (view.check) params.set('check', view.check);
+  if (view.late) params.set('late', '1');
   if (view.q) params.set('q', view.q);
   const query = params.toString();
   const queue = useList<WaitingRow>(`/admin/approvals${query ? `?${query}` : ''}`, view.place, (place) => setView((v) => ({ ...v, place })));
@@ -89,6 +92,7 @@ export function ApprovalsPhone() {
             <MemberSearch text={view.text} q={view.q} placeholder={t.searchPh} onText={(text) => setView((v) => ({ ...v, text }))} onSearch={(q) => change({ q })} />
           </div>
           <SearchHelp text={view.text} />
+          {view.late ? <LateChip onClear={() => change({ late: false })} /> : null}
         </div>
 
         {!queue.items ? (

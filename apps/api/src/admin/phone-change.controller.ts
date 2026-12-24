@@ -6,12 +6,12 @@ import type { AuthMember } from '../auth/auth.service.js';
 import { OrStaffWith, Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
-import { type ListPage, ListQuery } from '../common/list-page.js';
+import { type ListPage, QueueQuery } from '../common/list-page.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { ReasonBody } from './members.controller.js';
 
-class PhoneChangesQuery extends ListQuery {
+class PhoneChangesQuery extends QueueQuery {
   /** The open ones (default) or the decided ones. */
   @IsOptional()
   @IsIn(PHONE_CHANGE_VIEWS)
