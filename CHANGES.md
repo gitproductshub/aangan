@@ -3,7 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
-24/12/2026 | Owner (bottom bar, greeting) | The bottom bar always keeps its full width; the arrow to the top has its own row above it. Greeting card: moving sunrise / sun / sunset / moon by the hour, on trial (he says if it stays). Live link par jaanch baaki | see git log
+24/12/2026 | Owner (bottom bar, greeting) | The bottom bar always keeps its full width; the arrow to the top has its own row above it. Greeting card: moving sunrise / sun / sunset / moon by the hour, on trial (he says if it stays). PR #139, website ebbd36a Live, 114 / 114 pass | see git log
 24/12/2026 | Owner rule (bottom bar, greeting) | After his look on the phone: greeting card of before is back on Super Admin's phone Home; bottom bar higher, only icons, small circle on the chosen tab, every role; the arrow to the top has its own place beside the bar. PR #137, website c4fefb5 Live, 114 / 114 pass | see git log
 24/12/2026 | 2.7 Dashboard | Super Admin's Home is the real dashboard from the owner's photos (web and phone, Light / Dark, 3 languages): to do today, number cards, new members, members by role / city / demo, newest members, who changed what; each opens the right page with its filter. Page "To do today" with the whole list. PR #135, staging df0c39a Live, 114 / 114 pass | see git log
 24/12/2026 | Owner rule (bottom bar) | The phone's bottom menu with its Plus has the new floating look on every screen for every role and user (CLAUDE.md section 3). Header and side menu stay | see git log
