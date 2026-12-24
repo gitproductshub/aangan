@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi ban gaye (25/12/2026, aapka test baaki).
-  Customer panel 3.1 bhi ban gaya (25/12/2026, aapka test baaki). **Agla kaam (aapka haan, 25/12/2026):** 3.2 se 3.5.
+  Customer panel 3.1 aur 3.2 bhi ban gaye (25/12/2026, aapka test baaki). **Agla kaam (aapka haan, 25/12/2026):** 3.3 se 3.5.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -148,18 +148,18 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 
 ### Property daalna
 
-3. Step by step property daalna, adhoora apne aap save
+3. Step by step property daalna, adhoora apne aap save. **Bana, aapka test baaki** (25/12/2026)
 4. Photo / video, map par jagah, price
 5. Photo ka order, cover photo, logo ka nishaan
 6. File ke niyam: sahi prakaar, size, virus jaanch
-7. Indian naap: vigha, guntha, sq ft; BHK, floor, lift, parking
-8. Carpet / built-up, disha, vastu, possession, najdik ke school
-9. Description me phone number ya link par rok
+7. Indian naap: vigha, guntha, sq ft; BHK, floor, lift, parking. **Bana, aapka test baaki** (25/12/2026)
+8. Carpet / built-up, disha, vastu, possession, najdik ke school. **Bana, aapka test baaki** (25/12/2026)
+9. Description me phone number ya link par rok. **Bana, aapka test baaki** (25/12/2026)
 10. Listing 60 din chale, phir renew ka reminder
 11. Har 15 din "abhi bhi available hai?" ka sawaal
 12. Sold / Rented ka nishaan
 13. Free listing ki limit, phir plan
-14. Bechne wala khud price aur status rakhe
+14. Bechne wala khud price aur status rakhe. **Aadha bana:** daam, address, jagah bana (25/12/2026, aapka test baaki); Available / Sold 3.4 me
 
 ### Kharidna aur kiraye par lena
 

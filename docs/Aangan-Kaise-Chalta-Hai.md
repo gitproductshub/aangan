@@ -27,6 +27,7 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke dus hisse). Har p
 | Super Admin: dashboard | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: dashboard me My notes, calendar, From - To | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Customer: pehli baar ke sawaal, BUY / SELL / RENT | ✅ Ban gaya, aapka test baaki (25/12/2026) |
+| Customer: property daalna, "My property" | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -693,7 +694,35 @@ page par bhi uska type likha hota hai.
 - Rent dabao, page refresh karo: Rent hi chuna rehna chahiye.
 - Super Admin me Members > Customer > Customer type > Farmer: woh customer dikhna chahiye. Industry chuno: nahi dikhna chahiye.
 
-## 19. Aage kya banega
+## 19. Customer: apni property daalna
+
+**Kahan se:** Home > Sell > "Add my property", ya neeche ka Plus > Listing, ya Listings > "Add property".
+
+**Step by step (6 step, jameen me 5):**
+1. Kya bechna hai: Flat, House, Plot, Shop ... ek photo jaisa button dabao. Yeh list Super Admin ki "Categories and cities" se aati hai.
+2. Kahan hai: shehar (aapka shehar pehle se chuna hota hai), vistar ya road, aur poora address. Poora address sirf malik aur Aangan dekhte hain.
+3. Size aur daam: sq ft, sq yard, sq metre, vigha, guntha, acre. Daam likhte hi "45 lakh" jaisa bhi dikhta hai.
+4. Aur jaankari: BHK, floor, parking, maintenance, lift, carpet / built-up size. Jo na pata ho chhod do.
+5. Kaam ki baatein: disha, vastu, tayyar ya ban rahi, malikana, society, suvidhayein, paas ka school / hospital. Bharna zaroori nahi.
+6. Do shabd likho, sab ek baar dekho (har hisse ke saamne "Change"), phir "Send to Aangan".
+
+**Niyam:**
+- Har jawab apne aap save hota hai. App band ho jaaye to wapas wahin se khulta hai. "Save and close" se kabhi bhi ruk sakte ho.
+- Phone ka Back pichhla step kholta hai, kuch mitata nahi.
+- Jo sab padhenge (vistar, vivaran, school, hospital) usme phone number, email ya link nahi likh sakte.
+- Sawaal property ke hisaab se badalte hain: plot me BHK aur floor nahi poochta.
+- Bhejne ke baad "Being checked" likha aata hai. Abhi use sirf malik dekhta hai. Aapki Approve / Reject screen Phase 3.4 me aati hai.
+- Ek member ki ek saath 20 se zyada adhoori property nahi ho sakti.
+
+**My property:** har property ka card: daam, naam, jagah, haal. Dabao to uska page: Continue ya Edit, Make a copy (usi building ke doosre flat
+ke liye), Delete. Bheji hui property Edit karo to woh wapas aapke paas aati hai aur dobara bhejni hoti hai.
+
+**Kaise check karein:**
+- Flat chuno, step 3 tak bharo, app band karo. Listings kholo: "Not finished" wali property wahin se chalni chahiye.
+- Vivaran me apna phone number likho: laal line aani chahiye aur Send band rehna chahiye.
+- Send dabao: "Aangan is checking it" aana chahiye.
+
+## 20. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
