@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | Back asks + Reset (staging) | PR #143, deployed with #144 (Render had stayed on the old version, DECISIONS.md): 140f0f8 Live, 114 / 114 pass on phone 360 and computer. Nightly test: the dashboard flow now searches its member by name (more than one page of waiting members there) | see git log
 24/12/2026 | Owner OK | Dashboard, bottom bar, greeting card, "To do today" on a phone: tested by the owner, OK, locked. Phase 2.7 is finished | see git log
 24/12/2026 | Owner rule (Back asks) | Every role, now and later: Back in the middle of work in a card, or on a page with changes not saved, asks "Cancel this work?"; No keeps everything, Yes closes only that card (page: goes back). Cards that only show are unchanged. A test enforces it for every new card (CLAUDE.md section 3) | see git log
 24/12/2026 | Owner rule (Reset to default) | Aangan control: "Reset to default" for two-step login, devices, demo rules and the 7 ready staff roles; it lists what goes back to what, then code + change log. Every later setting gets it too | see git log

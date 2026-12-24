@@ -51,6 +51,8 @@ test('@pr dashboard: number cards and lines open the right page with the right f
   await expect(todo.getByText(/things? (is|are) late/)).toBeVisible();
   await todo.getByRole('link', { name: /^New accounts/ }).click();
   await expect(page).toHaveURL(/\/app\/approvals\?late=1$/);
+  // By name: the nightly run has the many waiting members of the API tests in the same database, more than one page.
+  await page.getByRole('searchbox', { name: 'Search members' }).fill(word);
   await expect(page.getByRole('main').getByText(word)).toBeVisible();
   // The chip takes the filter away.
   await page.getByRole('button', { name: 'Clear filters: Late only' }).click();

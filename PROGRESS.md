@@ -85,7 +85,7 @@ Dashboard, owner ke 2 aur badlav (24/12/2026): neeche ki bar hamesha poori chaud
 
 Dashboard, owner ka ZIP "To do today, phone" + greeting card ka animation (24/12/2026): phone par har tarah ke kaam ki ek line, ginti, "late" wali narangi goli; greeting card me chidiya, patang, toot-te taare. Greeting card owner ko pasand hai, rahega. PR #141, 8ce8364 Live, 114 / 114 pass; owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-todo-phone.pdf`.
 
-Owner ke 2 badlav (24/12/2026): (1) kaam ke beech Back dabane par sawaal "Cancel this work?", har role, aage bhi (test khud pakadta hai); (2) Aangan control me "Reset to default" (two-step login, device, demo ke niyam, 7 staff role). Owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-back-asks-reset.pdf`.
+Owner ke 2 badlav (24/12/2026): (1) kaam ke beech Back dabane par sawaal "Cancel this work?", har role, aage bhi (test khud pakadta hai); (2) Aangan control me "Reset to default" (two-step login, device, demo ke niyam, 7 staff role). PR #143 aur #144, 140f0f8 Live (Render + Vercel), 114 / 114 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-back-asks-reset.pdf`.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).

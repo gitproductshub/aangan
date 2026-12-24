@@ -1431,6 +1431,7 @@ Technical choices:
 - PR #143 (3ebabbc): Render took the commit, but 30 minutes later the old version still answered; the website build then stopped, as
   planned, so the old website and the old API went on together. The same image builds and starts in the nightly Docker job, so the
   code is not the cause; Render's own log can only be read by the owner.
+- Result: PR #144 (140f0f8) went Live at once, API and website; staging 114 / 114. So probably a one-time failure at Render; its log was not read.
 - Way out without the owner: a small commit under `apps/api` (Render deploys again, the website waits for it again). Never merge a
   docs-only PR in between: it does not change the API, so the new website would be built at once against the old API.
 
