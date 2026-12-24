@@ -5,8 +5,8 @@ import styles from './BackToTop.module.css';
 import { Icon, ICON } from './icons';
 import { useMessages } from './PreferencesProvider';
 
-/** Shows an arrow after the page is scrolled 300px down; tap goes back to the top (Common p4). */
-export function BackToTop() {
+/** Shows an arrow after the page is scrolled 300px down; tap goes back to the top (Common p4). `floating`: above the panel's bottom bar on a phone. */
+export function BackToTop({ floating }: { floating?: boolean }) {
   const label = useMessages().common.backTop;
   const [show, setShow] = useState(false);
 
@@ -19,7 +19,7 @@ export function BackToTop() {
 
   if (!show) return null;
   return (
-    <div className={styles.holder}>
+    <div className={floating ? `${styles.holder} ${styles.floating}` : styles.holder}>
       <div className={styles.rail}>
         <button
           type="button"

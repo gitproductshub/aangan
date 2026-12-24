@@ -1,0 +1,142 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { Icon, ICON } from '../../../components/icons';
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { SkeletonList } from '../../../components/Skeleton';
+import { fill } from '../../../i18n/config';
+import styles from './Dashboard.module.css';
+import { type DashboardData, percent } from './dashboard-types';
+import { DashCard, Seg } from './DashParts';
+import { JoinedChart } from './JoinedChart';
+import { MEMBER_ROLES } from './member-types';
+
+/** New members of the last 7 or 30 days, today included. */
+export function DashJoined({ data, wide }: { data: DashboardData | null; wide: boolean }) {
+  const { messages } = usePreferences();
+  const t = messages.dash;
+  const [span, setSpan] = useState<'7' | '30'>('7');
+  const days = data?.joined.slice(-Number(span));
+  const total = days?.reduce((n, d) => n + d.members, 0) ?? 0;
+  const choice = (
+    <Seg
+      label={t.newMembers}
+      full={!wide}
+      value={span}
+      onChange={setSpan}
+      options={[
+        { value: '7', label: t.days7 },
+        { value: '30', label: t.days30 },
+      ]}
+    />
+  );
+  return (
+    <DashCard
+      third
+      title={t.newMembers}
+      sub={
+        <Link href="/app/members?all=1" prefetch={false} className={styles.subLink}>
+          {fill(t.joined, { n: data ? total : '–' })}
+          <Icon path={ICON.chevronRight} size={13} strokeWidth={2.4} />
+        </Link>
+      }
+      side={wide ? choice : undefined}
+    >
+      {wide ? null : choice}
+      {days ? <JoinedChart days={days} label={t.chart} /> : <div className={styles.chart} />}
+    </DashCard>
+  );
+}
+
+interface Bar {
+  key: string;
+  label: string;
+  n: number;
+  /** Where a tap goes; without it the line shows the other cities, or is only a number. */
+  href?: string;
+  more?: boolean;
+}
+/** Cities at first; the rest opens in the same card. */
+const CITIES = 4;
+
+/** Who the members are: by role, by city, and how the demos stand. A line opens those members. */
+export function DashMembers({ data: d, wide }: { data: DashboardData | null; wide: boolean }) {
+  const { messages } = usePreferences();
+  const t = messages.dash;
+  const [by, setBy] = useState<'role' | 'city' | 'demo'>('role');
+  const [allCities, setAllCities] = useState(false);
+  const demos = d ? d.demo.running + d.demo.ended : 0;
+  const total = by === 'demo' ? demos : (d?.total ?? 0);
+  const bars = (data: DashboardData): Bar[] => {
+    if (by === 'role') return MEMBER_ROLES.map((r) => ({ key: r, label: messages.panel.role[r], n: data.roles[r], href: `/app/members?role=${r}` }));
+    if (by === 'demo') {
+      const list = (show: 'running' | 'ending' | 'ended') => ({ key: show, label: messages.demo[show], n: data.demo[show], href: `/app/settings/demo?show=${show}` });
+      return [list('running'), list('ending'), list('ended')];
+    }
+    // One city more needs no "Other cities" line.
+    const few = !allCities && data.cities.length > CITIES + 1;
+    const shown = few ? data.cities.slice(0, CITIES) : data.cities;
+    const rest = data.total - shown.reduce((n, c) => n + c.members, 0);
+    return [
+      ...shown.map((c) => ({ key: c.city, label: c.city, n: c.members, href: `/app/members?city=${encodeURIComponent(c.city)}` })),
+      ...(rest > 0 ? [{ key: 'other', label: t.otherCities, n: rest, more: few }] : []),
+    ];
+  };
+  const rows = d ? bars(d) : null;
+  const most = Math.max(1, ...(rows ?? []).map((r) => r.n));
+  const tabs = (
+    <Seg
+      label={t.members}
+      full={!wide}
+      value={by}
+      onChange={setBy}
+      options={[
+        { value: 'role', label: messages.admin.role },
+        { value: 'city', label: messages.admin.city },
+        { value: 'demo', label: messages.admin.demoLabel },
+      ]}
+    />
+  );
+  return (
+    <DashCard third title={t.members} sub={fill(by === 'demo' ? t.demos : t.inTotal, { n: d ? total : '–' })} side={wide ? tabs : undefined}>
+      {wide ? null : tabs}
+      {!rows ? (
+        <SkeletonList rows={4} label={messages.common.loading} />
+      ) : (
+        <ul className={styles.bars}>
+          {rows.map((r) => {
+            const inside = (
+              <>
+                <span className={styles.barTop}>
+                  <span className={styles.barName}>{r.label}</span>
+                  <b>{r.n}</b>
+                  <span className={styles.barShare}>{percent(r.n, total)}%</span>
+                  {r.href || r.more ? <Icon path={r.more ? ICON.chevronDown : ICON.chevronRight} size={14} /> : <span className={styles.barNone} />}
+                </span>
+                <span className={styles.track}>
+                  <span style={{ width: `${(r.n / most) * 100}%` }} />
+                </span>
+              </>
+            );
+            return (
+              <li key={r.key}>
+                {r.href ? (
+                  <Link href={r.href} prefetch={false} className={styles.bar}>
+                    {inside}
+                  </Link>
+                ) : r.more ? (
+                  <button type="button" className={styles.bar} onClick={() => setAllCities(true)}>
+                    {inside}
+                  </button>
+                ) : (
+                  <div className={styles.bar}>{inside}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </DashCard>
+  );
+}

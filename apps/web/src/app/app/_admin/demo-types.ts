@@ -5,7 +5,8 @@ import type { MemberListRow } from './member-types';
 /** Answers of apps/api/src/admin/demo.controller.ts. */
 export const DEMO_ROLES = ['BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'] as const;
 export type DemoRole = (typeof DEMO_ROLES)[number];
-export type DemoList = 'running' | 'ending' | 'ended';
+export const DEMO_LISTS = ['running', 'ending', 'ended'] as const;
+export type DemoList = (typeof DEMO_LISTS)[number];
 
 export interface DemoSetting {
   enabled: boolean;

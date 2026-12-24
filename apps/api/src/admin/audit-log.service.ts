@@ -2,8 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { AuthMember } from '../auth/auth.service.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
-import { DatabaseService } from '../database/database.service.js';
-import type { AccountRole, Prisma } from '../generated/prisma/client.js';
+import { DatabaseService, type Db } from '../database/database.service.js';
+import type { AccountRole, AuditLog, Prisma } from '../generated/prisma/client.js';
 import { auditActions, type AuditFact, auditFacts, type AuditGroup } from './audit-facts.js';
 import { memberSearch } from '../search/member-search.js';
 import { actorOf } from './members.service.js';
@@ -51,24 +51,31 @@ export class AuditLogService {
         (args) => db.auditLog.findMany({ ...args, where: { AND: [where, args.where] } }),
         () => db.auditLog.count({ where }),
       );
-      const onOf = (row: (typeof page.items)[number]) => (row.entityType === 'user' && row.entityId !== row.actorUserId ? row.entityId : null);
-      const ids = new Set(page.items.flatMap((row) => [row.actorUserId, onOf(row)]).filter((id) => id !== null));
-      const found = await db.user.findMany({ where: { id: { in: [...ids] } }, select: { id: true, fullName: true, role: true } });
-      const people = new Map<string | null, AuditPerson>(found.map((p) => [p.id, p]));
+      return { ...page, items: await this.rows(db, page.items) };
+    });
+  }
+
+  /** The last changes, for the dashboard. */
+  async latest(db: Db, take: number): Promise<AuditRow[]> {
+    return this.rows(db, await db.auditLog.findMany({ where: { action: { in: auditActions() } }, orderBy: { id: 'desc' }, take }));
+  }
+
+  /** With the people of these rows, asked once. */
+  private async rows(db: Db, items: AuditLog[]): Promise<AuditRow[]> {
+    const onOf = (row: AuditLog) => (row.entityType === 'user' && row.entityId !== row.actorUserId ? row.entityId : null);
+    const ids = new Set(items.flatMap((row) => [row.actorUserId, onOf(row)]).filter((id) => id !== null));
+    const found = await db.user.findMany({ where: { id: { in: [...ids] } }, select: { id: true, fullName: true, role: true } });
+    const people = new Map<string | null, AuditPerson>(found.map((p) => [p.id, p]));
+    return items.map((row) => {
+      const reason = (row.details as { reason?: unknown } | null)?.reason;
       return {
-        ...page,
-        items: page.items.map((row) => {
-          const reason = (row.details as { reason?: unknown } | null)?.reason;
-          return {
-            id: row.id,
-            at: row.createdAt.toISOString(),
-            action: row.action,
-            by: people.get(row.actorUserId) ?? null,
-            on: people.get(onOf(row)) ?? null,
-            reason: typeof reason === 'string' ? reason : null,
-            facts: auditFacts(row.action, row.details),
-          };
-        }),
+        id: row.id,
+        at: row.createdAt.toISOString(),
+        action: row.action,
+        by: people.get(row.actorUserId) ?? null,
+        on: people.get(onOf(row)) ?? null,
+        reason: typeof reason === 'string' ? reason : null,
+        facts: auditFacts(row.action, row.details),
       };
     });
   }

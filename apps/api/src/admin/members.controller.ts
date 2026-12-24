@@ -7,7 +7,7 @@ import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { ListQuery } from '../common/list-page.js';
-import { CleanText, IsOtpCode, IsReason, IsSuspendDays } from '../common/validators.js';
+import { CleanText, IsCity, IsOtpCode, IsReason, IsSuspendDays } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import {
@@ -50,6 +50,12 @@ class MembersQuery extends SearchQuery {
   @IsOptional()
   @IsIn(STATE_FILTERS)
   status?: StateFilter;
+
+  /** Members of one city (a line of the dashboard). */
+  @IsOptional()
+  @CleanText()
+  @IsCity()
+  city?: string;
 }
 
 class ApprovalsQuery extends SearchQuery {

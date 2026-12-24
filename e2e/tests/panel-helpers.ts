@@ -102,15 +102,16 @@ export async function skipResendWait(email: string): Promise<void> {
   await db.end();
 }
 
-/** The panel Home is open: a computer shows the "Dashboard" title; a phone shows the greeting card (locked UI) with the name as the title. */
-export async function expectHome(page: Page): Promise<void> {
+/** The panel Home is open: a computer shows the "Dashboard" title; a phone shows the greeting card (locked UI) with the name as the title; Super Admin has the real dashboard (Phase 2.7) with its title on both. */
+export async function expectHome(page: Page, who: 'member' | 'superAdmin' = 'member'): Promise<void> {
   const phone = (page.viewportSize()?.width ?? 1280) < 900;
   const title = page.getByRole('heading', { level: 1 });
-  if (phone) {
+  if (phone && who === 'member') {
     await expect(title).toBeVisible();
     await expect(page.locator('p:visible', { hasText: /^Good (morning|afternoon|evening),$/ })).toBeVisible();
   } else {
-    await expect(title).toHaveText('Dashboard');
+    await expect(title.filter({ visible: true })).toHaveText('Dashboard');
+    if (who === 'superAdmin') await expect(page.getByRole('heading', { name: 'To do today' })).toBeVisible();
   }
 }
 

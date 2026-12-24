@@ -49,6 +49,7 @@ const show = (ui: React.ReactElement, member = admin, locale: 'en' | 'hi' | 'gu'
 function screenIs(kind: 'phone' | 'web'): void {
   window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: kind === 'web' && q.includes('min-width'), addEventListener: vi.fn(), removeEventListener: vi.fn() }));
 }
+const NO_START = { from: '', view: { role: null, status: null, city: null } };
 const isSummary = (url: string) => url === '/admin/members/summary';
 
 describe('Super Admin screens (Phase 2.1)', () => {
@@ -63,17 +64,17 @@ describe('Super Admin screens (Phase 2.1)', () => {
 
   it('staff see "Coming soon" on Members, a broker goes Home; no admin request is made', () => {
     const calls = serve(() => ({}));
-    show(<AdminOnly section="members"><MembersScreen /></AdminOnly>, { ...admin, role: 'STAFF' });
+    show(<AdminOnly section="members"><MembersScreen start={NO_START} /></AdminOnly>, { ...admin, role: 'STAFF' });
     expect(screen.getByText('Coming soon')).toBeTruthy();
     cleanup();
-    show(<AdminOnly section="members"><MembersScreen /></AdminOnly>, { ...admin, role: 'BROKER' });
+    show(<AdminOnly section="members"><MembersScreen start={NO_START} /></AdminOnly>, { ...admin, role: 'BROKER' });
     expect(replace).toHaveBeenCalledWith('/app');
     expect(calls).toEqual([]);
   });
 
   it('members: half a phone number is not searched (a hint says so); the full one is, without +91', async () => {
     const calls = serve(({ url }) => (isSummary(url) ? undefined : { items: [row('1')], nextCursor: null, total: 1 }));
-    show(<MembersScreen />);
+    show(<MembersScreen start={NO_START} />);
     await screen.findByText('Ramesh 1');
     const lists = () => calls.filter((c) => !isSummary(c.url));
     const box = screen.getByLabelText('Search members');
@@ -94,7 +95,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
   it('phone line: only name, role, city and state; the orange strip only while someone waits', async () => {
     let now: object = summary;
     serve(({ url }) => (isSummary(url) ? now : { items: [row('1', { flags: ['DEVICE_USED_DEMO'] })], nextCursor: null, total: 1 }));
-    show(<MembersScreen />);
+    show(<MembersScreen start={NO_START} />);
     const card = await screen.findByRole('button', { name: /Ramesh 1/ });
     expect(card.textContent).toBe('R1Ramesh 1BrokerJunagadhWaiting');
     expect(screen.queryByRole('link', { name: 'Review approvals' })).toBeNull();
@@ -107,7 +108,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
 
   it('a tap on a card shows its members: other filters off, as many as the card says; Waiting opens Approvals', async () => {
     const calls = serve(({ url }) => (isSummary(url) ? undefined : { items: [row('1')], nextCursor: null, total: 1 }));
-    show(<MembersScreen />);
+    show(<MembersScreen start={NO_START} />);
     await screen.findByText('Ramesh 1');
     Element.prototype.scrollIntoView = vi.fn();
     const last = () => calls.filter((c) => !isSummary(c.url)).at(-1)?.url;
@@ -128,7 +129,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
   it('table: Action has View / Review and the round arrow to the full page, no more menu', async () => {
     screenIs('web');
     serve(({ url }) => (isSummary(url) ? undefined : { items: [row('1'), row('2', { status: 'ACTIVE' })], nextCursor: null, total: 2 }));
-    show(<MembersScreen />);
+    show(<MembersScreen start={NO_START} />);
     await screen.findByRole('button', { name: 'Review: Ramesh 1' });
     expect(screen.getByRole('button', { name: 'View: Ramesh 2' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Full details: Ramesh 2' }).getAttribute('href')).toBe('/app/members/2');
@@ -140,7 +141,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
     const calls = serve(({ url }) =>
       isSummary(url) ? undefined : url.includes('?') ? { items, nextCursor: null, total: 3 } : { ...items[Number(url.at(-1)) - 1], phone: '+919876543210', email: 'ramesh@example.com' },
     );
-    show(<MembersScreen />);
+    show(<MembersScreen start={NO_START} />);
     for (const [id, waiting] of [['1', true], ['2', false], ['3', false]] as const) {
       fireEvent.click(await screen.findByRole('button', { name: new RegExp(`Ramesh ${id}`) }));
       await screen.findByText('+91 98765 43210');
@@ -155,7 +156,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
   it('page numbers and records per page: right places are asked, a new number starts at page 1 and is saved', async () => {
     screenIs('web');
     const calls = serve(({ url }) => (isSummary(url) ? undefined : { items: [row('a'), row('z')], nextCursor: 'z', total: 440 }));
-    show(<MembersScreen />);
+    show(<MembersScreen start={NO_START} />);
     await screen.findByText('Ramesh a');
     const last = () => calls.filter((c) => c.url.startsWith('/admin/members?')).at(-1)?.url;
     const go = async (name: string, url: string) => {
@@ -211,7 +212,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
     const createdAt = new Date(2026, 5, 7, 9, 5).toISOString();
     for (const lang of ['en', 'hi', 'gu'] as const) {
       serve(({ url }) => (isSummary(url) ? undefined : { items: [row('1', { createdAt })], nextCursor: null, total: 1 }));
-      show(<MembersScreen />, admin, lang);
+      show(<MembersScreen start={NO_START} />, admin, lang);
       await screen.findByText('07/06/2026');
       cleanup();
       serve(queue(() => [row('1', { createdAt })]));
@@ -293,7 +294,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
       const calls = serve(({ url }) =>
         url === '/admin/members/together' ? { done: 1, skipped: 1 } : isSummary(url) ? undefined : { items: rows, nextCursor: null, total: 3 },
       );
-      show(<MembersScreen />);
+      show(<MembersScreen start={NO_START} />);
       fireEvent.click(await screen.findByRole('button', { name: 'Select' }));
       // "Select all" and the two that can change.
       expect(screen.getAllByRole('checkbox')).toHaveLength(3);
@@ -316,7 +317,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
 
   it('Members > Select: "Reject" only when someone waits, and it counts only them', async () => {
     serve(({ url }) => (isSummary(url) ? undefined : { items: [row('1'), row('2', { status: 'ACTIVE' })], nextCursor: null, total: 2 }));
-    show(<MembersScreen />);
+    show(<MembersScreen start={NO_START} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Select' }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Ramesh 2/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Choose action' }));

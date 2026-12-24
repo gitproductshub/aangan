@@ -24,6 +24,7 @@ import { ARROW as ARROW_RIGHT, CLOCK } from './MembersTop';
 import { ReraNumber } from '../ReraNumber';
 import { ReasonDialog } from './ReasonDialog';
 import { FIRST, type Place, useList } from './useList';
+import { useOpenItem } from './useOpenItem';
 
 type Ask = 'approve' | 'refuse' | 'remove' | 'again';
 /** Yes: no reason is asked. */
@@ -58,7 +59,7 @@ interface Parts<T> {
 }
 
 /** Requests of members that Super Admin, or staff with the right, answers with yes or no, Waiting and Decided: a table on a computer, lines on a phone. */
-function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
+function RequestsScreen<T extends MemberRequest>({ kind, open }: { kind: Kind<T>; open?: string }) {
   const { messages } = usePreferences();
   const { t } = kind;
   const c = messages.phones;
@@ -67,9 +68,10 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
   const [view, setView] = useState<'waiting' | 'decided'>('waiting');
   const [place, setPlace] = useState<Place>(FIRST);
   const [asking, setAsking] = useState<{ row: T; what: Ask } | null>(null);
-  /** Phone: the request in the card. */
+  /** The request in the card: tapped on a phone, or named by the address (`open`, a line of the dashboard). */
   const [shown, setShown] = useState<T | null>(null);
   const wide = useControlTable();
+  useOpenItem<T>(open ? `/admin/${kind.path}?only=${encodeURIComponent(open)}` : null, setShown);
   const list = useList<T>(`/admin/${kind.path}?view=${view}`, place, setPlace);
   const words: Record<Ask, { button: string; title: string; sub: (row: T) => string; done: string }> = {
     approve: { button: c.approve, title: t.approveTitle, sub: kind.approveSub, done: c.approved },
@@ -106,6 +108,45 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
         setShown(null);
         void list.load();
       }}
+    />
+  ) : null;
+  const stateOf = (r: T): State => kind.outcome(r) ?? { tone: STATE_TONE[r.status], text: a.state[r.status] };
+  const cardButton = (row: T, what: Ask, main = false, off = false) => (
+    <Button key={what} variant={main ? 'primary' : 'secondary'} fullWidth disabled={off} onClick={() => setAsking({ row, what })}>
+      {words[what].button}
+    </Button>
+  );
+  const buttonsOf = (r: T) => {
+    const later = kind.later?.(r);
+    if (kind.outcome(r) === null) return [cardButton(r, 'refuse'), cardButton(r, 'approve', true, kind.strict && r.otherAccount)];
+    return later ? [cardButton(r, later, later === 'again')] : [];
+  };
+  const card = shown ? (
+    <InfoCard
+      mark={initials(shown.fullName)}
+      name={shown.fullName}
+      under={<StateLine {...stateOf(shown)} />}
+      who={shown}
+      alerts={shown.otherAccount ? [t.errTaken] : []}
+      facts={
+        <>
+          {kind.numbers(shown).map(([label, value]) => (
+            <Fact key={label} label={label}>
+              {value}
+            </Fact>
+          ))}
+          <Fact label={messages.tables.asked}>{whenText(a, shown.askedAt)}</Fact>
+          {shown.decidedAt ? (
+            <>
+              <Fact label={messages.tables.decidedBy}>{shown.decidedBy ?? '—'}</Fact>
+              <Fact label={c.decided}>{whenText(a, shown.decidedAt)}</Fact>
+            </>
+          ) : null}
+          {shown.reason ? <Fact label={a.reason}>{shown.reason}</Fact> : null}
+        </>
+      }
+      buttons={buttonsOf(shown)}
+      onClose={() => setShown(null)}
     />
   ) : null;
   if (wide) {
@@ -186,21 +227,10 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
             }}
           />
         </ControlCard>
-        {dialog}
+        {dialog ?? card}
       </div>
     );
   }
-  const stateOf = (r: T): State => kind.outcome(r) ?? { tone: STATE_TONE[r.status], text: a.state[r.status] };
-  const cardButton = (row: T, what: Ask, main = false, off = false) => (
-    <Button key={what} variant={main ? 'primary' : 'secondary'} fullWidth disabled={off} onClick={() => setAsking({ row, what })}>
-      {words[what].button}
-    </Button>
-  );
-  const buttonsOf = (r: T) => {
-    const later = kind.later?.(r);
-    if (kind.outcome(r) === null) return [cardButton(r, 'refuse'), cardButton(r, 'approve', true, kind.strict && r.otherAccount)];
-    return later ? [cardButton(r, later, later === 'again')] : [];
-  };
   return (
     <div className={lines.page}>
       <BackToSettings />
@@ -218,35 +248,7 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
           alert: r.otherAccount ? t.errTaken : undefined,
         })}
       />
-      {dialog ??
-        (shown ? (
-          <InfoCard
-            mark={initials(shown.fullName)}
-            name={shown.fullName}
-            under={<StateLine {...stateOf(shown)} />}
-            who={shown}
-            alerts={shown.otherAccount ? [t.errTaken] : []}
-            facts={
-              <>
-                {kind.numbers(shown).map(([label, value]) => (
-                  <Fact key={label} label={label}>
-                    {value}
-                  </Fact>
-                ))}
-                <Fact label={messages.tables.asked}>{whenText(a, shown.askedAt)}</Fact>
-                {shown.decidedAt ? (
-                  <>
-                    <Fact label={messages.tables.decidedBy}>{shown.decidedBy ?? '—'}</Fact>
-                    <Fact label={c.decided}>{whenText(a, shown.decidedAt)}</Fact>
-                  </>
-                ) : null}
-                {shown.reason ? <Fact label={a.reason}>{shown.reason}</Fact> : null}
-              </>
-            }
-            buttons={buttonsOf(shown)}
-            onClose={() => setShown(null)}
-          />
-        ) : null)}
+      {dialog ?? card}
     </div>
   );
 }
@@ -261,10 +263,11 @@ const oldAndNew = (r: PhoneChangeRow) => (
   </span>
 );
 /** Another phone number for a member (owner, 18 Dec 2026; Phase 2.5). */
-export function PhoneChangesScreen() {
+export function PhoneChangesScreen({ open }: { open?: string }) {
   const { phones: t, tables: c } = usePreferences().messages;
   return (
     <RequestsScreen<PhoneChangeRow>
+      open={open}
       kind={{
         path: 'phone-changes',
         t,
@@ -292,10 +295,11 @@ export function PhoneChangesScreen() {
 
 const RERA_TONE: Record<NonNullable<ReraRow['outcome']>, BadgeTone> = { VERIFIED: 'verified', REFUSED: 'bad', REPLACED: 'info', REMOVED: 'bad' };
 /** RERA numbers of builders and developers: checked by hand on the RERA site, then the badge (P1 Members; Phase 2.6). */
-export function ReraScreen() {
+export function ReraScreen({ open }: { open?: string }) {
   const t = usePreferences().messages.rera;
   return (
     <RequestsScreen<ReraRow>
+      open={open}
       kind={{
         path: 'rera',
         t,

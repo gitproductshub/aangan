@@ -50,14 +50,14 @@ test('back goes screen by screen; the last one asks; No stays logged in, Yes log
 
 test('Super Admin (two-step login): back on the dashboard asks; the login address opens the panel while logged in', { tag: '@pr' }, async ({ page }) => {
   await loginAsAdmin(page);
-  await expectHome(page);
+  await expectHome(page, 'superAdmin');
   await page.goBack();
   await expect(ask(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(ask(page)).toHaveCount(0);
   await page.goto('/login');
   await expect(page).toHaveURL(/\/app$/);
-  await expectHome(page);
+  await expectHome(page, 'superAdmin');
   await page.goBack();
   await expect(ask(page)).toBeVisible();
 });

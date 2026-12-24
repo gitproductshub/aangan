@@ -3,6 +3,8 @@ import { AccountModule } from '../account/account.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { AuditLogService } from './audit-log.service.js';
 import { ControlController } from './control.controller.js';
+import { DashboardController } from './dashboard.controller.js';
+import { DashboardService } from './dashboard.service.js';
 import { DemoController } from './demo.controller.js';
 import { DemoService } from './demo.service.js';
 import { MemberToolsController } from './member-tools.controller.js';
@@ -28,7 +30,7 @@ import { TeamService } from './team.service.js';
 /** Super Admin panel (Part 2). Every controller here: SessionGuard + RolesGuard + @Roles. */
 @Module({
   imports: [AuthModule, AccountModule, PolicyModule, TranslationModule],
-  controllers: [MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, StaffController, PhoneChangeController, ReraController, ListsController, SearchController],
-  providers: [MembersService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, AuditLogService, TeamService, StaffRolesService, ListsService, { provide: SearchService, useClass: PostgresSearch }],
+  controllers: [DashboardController, MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, StaffController, PhoneChangeController, ReraController, ListsController, SearchController],
+  providers: [DashboardService, MembersService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, AuditLogService, TeamService, StaffRolesService, ListsService, { provide: SearchService, useClass: PostgresSearch }],
 })
 export class AdminModule {}

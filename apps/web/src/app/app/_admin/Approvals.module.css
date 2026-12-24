@@ -50,10 +50,10 @@
 .warning svg {
   flex-shrink: 0;
 }
-/* Stays in sight above the bottom menu (and its raised Add button) while the list is long. */
+/* Stays in sight above the floating bottom menu while the list is long. */
 .approveBar {
   position: sticky;
-  bottom: 108px;
+  bottom: calc(var(--barRoom, 72px) + var(--space-10));
   z-index: 5;
   margin-top: var(--space-6);
   padding: var(--space-10) var(--space-10) var(--space-10) var(--space-18);

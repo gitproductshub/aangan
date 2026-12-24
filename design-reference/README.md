@@ -7,6 +7,9 @@ LOCKED UI. Do not change. See CLAUDE.md section 3.
 - superadmin-approvals/: Super Admin > Approvals, 4 photos (web Light, Android Light, Android Dark, Android Dark with
   Select on), locked 22 Dec 2026. "Namoona data" in the web photo is only a note on the sample.
 - superadmin-control/: the screens of Super Admin > Settings > "Aangan control" on a computer, 12 photos (24/12/2026): Demo,
-  Phone number changes, RERA numbers, Categories and cities, Staff, Super Admins. No phone photos yet.
+  Phone number changes, RERA numbers, Categories and cities, Staff, Super Admins.
+- superadmin-control-phone/: the same screens on a phone, 16 photos (24/12/2026).
+- superadmin-dashboard/: Super Admin's Home, 7 photos (24/12/2026), web and phone, with the floating bottom bar of every role. Not built from
+  them: notes, calendar, free date range, Listings (DECISIONS.md, "Dashboard: later cards" and "Suggestions").
 The HTML files are HTML + inline CSS inside an <x-dc> template; the script at the bottom holds the data and texts (en/hi/gu).
 Owner can share screenshots from the live demo link if a screen is unclear.

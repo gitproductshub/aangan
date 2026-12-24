@@ -7,21 +7,14 @@ import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { isSectionOf } from '../../lib/panel-nav';
-import { SearchLink } from './_admin/SearchLink';
+import { Dashboard } from './_admin/Dashboard';
 import { useMember } from './member-context';
 
-/** Home of the panel. The role's real screens are added part by part (Parts 2-10); until then a clear ready screen. */
+/** Home of the panel: Super Admin's dashboard; the dashboard of another role comes at the end of its Part (until then a clear ready screen). */
 export function PanelHome() {
   const t = usePreferences().messages.panel;
   const { role } = useMember();
-  const ready = <EmptyState title={t.homeTitle} sub={t.homeSub} />;
-  if (role !== 'SUPER_ADMIN') return ready;
-  return (
-    <>
-      <SearchLink />
-      {ready}
-    </>
-  );
+  return role === 'SUPER_ADMIN' ? <Dashboard /> : <EmptyState title={t.homeTitle} sub={t.homeSub} />;
 }
 
 /** A menu page that is not built yet: "Coming soon" (never a 404). A page that is not in this role's menu goes Home. */

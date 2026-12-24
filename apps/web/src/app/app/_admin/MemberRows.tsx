@@ -22,7 +22,7 @@ interface Select<T> {
 }
 
 /** Initials, name and email: the first column of a table. */
-export function MemberCell({ member }: { member: MemberListRow }) {
+export function MemberCell({ member }: { member: Pick<MemberListRow, 'fullName' | 'email'> }) {
   return (
     <>
       <span className={styles.avatar} aria-hidden="true">

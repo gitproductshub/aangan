@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsOptional } from 'class-validator';
+import { IsIn, IsOptional, IsUUID } from 'class-validator';
 import { RERA_VIEWS, type ReraRow, ReraService, type ReraView } from '../account/rera.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { OrStaffWith, Roles, RolesGuard } from '../auth/roles.guard.js';
@@ -16,6 +16,11 @@ class ReraQuery extends ListQuery {
   @IsOptional()
   @IsIn(RERA_VIEWS)
   view?: ReraView;
+
+  /** One open request alone (a line of the dashboard's to-do list). */
+  @IsOptional()
+  @IsUUID()
+  only?: string;
 }
 class ReraRowResponse implements ReraRow {
   id!: string;

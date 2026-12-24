@@ -12,6 +12,12 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  --page: var(--bg);
+  background: var(--page);
+}
+/* Quiet grey behind the white cards (Members, Approvals, Home of Super Admin: design-reference/superadmin-*). */
+.columnSoft {
+  --page: var(--wbg);
 }
 
 /* ---------- Side menu (web) ---------- */
@@ -386,10 +392,6 @@
   flex-grow: 1;
   padding: var(--space-6) var(--space-18) var(--space-28);
 }
-/* Quiet grey behind the white cards (Members and Approvals, design-reference/superadmin-*). */
-.mainSoft {
-  background: var(--wbg);
-}
 .mobTitle {
   margin: var(--space-4) 0 0;
   font-size: var(--text-26);
@@ -430,7 +432,8 @@
   margin-top: var(--space-18);
 }
 
-/* ---------- Bottom bar (phone) ---------- */
+/* ---------- Bottom bar (phone): the floating bar of every role and every page (owner, 24/12/2026;
+   design-reference/superadmin-dashboard, photos 5 and 6) ---------- */
 /* Fixed to the screen, not to the end of the page: on Android a page can be a little longer than the screen, and the bar
    then stood in the middle (owner, 24/12/2026). */
 .bottom {
@@ -439,62 +442,80 @@
   right: 0;
   bottom: 0;
   z-index: var(--z-rail);
+  padding: 0 var(--space-14) calc(var(--space-14) + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+.bottom > * {
+  pointer-events: auto;
+}
+/* The page fades away behind the bar. */
+.bottom::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(100% + 20px);
+  background: linear-gradient(to top, var(--page) 12%, transparent);
 }
 .bottomRoom {
   flex-shrink: 0;
-  height: 80px;
+  height: 72px;
 }
 .bnav {
   position: relative;
-  z-index: 2;
-  background: var(--nav);
-  border-top: 1px solid var(--line);
+  height: 58px;
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: end;
-  padding: var(--space-8) var(--space-4) var(--space-18);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 62px minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  padding: 0 5px;
+  border-radius: 29px;
+  border: 1.5px solid var(--barLine);
+  background: var(--barBg);
+  /* Only the plain name: with both written, the build keeps just the -webkit- one and Chrome shows no blur. */
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: var(--barShadow);
 }
 .tab {
-  background: transparent;
+  width: 100%;
+  height: var(--h-48);
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 var(--space-2);
   border: 0;
-  padding: 0;
+  border-radius: var(--radius-24);
+  background: transparent;
+  color: var(--muted);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-4);
+  justify-content: center;
+  gap: var(--space-2);
   font-size: var(--text-11);
-  font-weight: var(--weight-bold);
-  color: var(--muted);
+  line-height: 1.3;
+  font-weight: var(--weight-medium);
   text-decoration: none;
-  min-height: 44px;
+}
+.tab svg {
+  flex-shrink: 0;
+}
+.tabName {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tab[aria-current='page'] {
-  color: var(--primary);
-}
-.pill {
-  width: 56px;
-  height: 32px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.tab[aria-current='page'] .pill {
-  background: var(--pill);
-}
-.tabAdd {
+  background: var(--soft);
   color: var(--primary);
   font-weight: var(--weight-heavy);
 }
 .diamond {
-  width: 46px;
-  height: 46px;
-  margin: -26px 0 9px;
-  border-radius: 15px;
-  background: linear-gradient(135deg, var(--addA), var(--addB));
+  width: 37px;
+  height: 37px;
+  border-radius: var(--radius-11);
+  background: var(--brand);
   color: var(--onBrand);
-  border: 4px solid var(--nav);
-  box-sizing: content-box;
+  box-shadow: 0 6px 12px -5px rgba(0, 151, 167, 0.6);
   transform: rotate(45deg);
   display: flex;
   align-items: center;
@@ -502,6 +523,12 @@
 }
 .diamond svg {
   transform: rotate(-45deg);
+}
+/* An old phone browser makes the page as small as the keyboard leaves room: the bar would stand on the keyboard. */
+@media (max-width: 500px) and (max-height: 440px) {
+  .bottomNav.bottomNav {
+    display: none;
+  }
 }
 
 /* ---------- Add sheet + drawer (phone) ---------- */
@@ -650,6 +677,10 @@
   }
   .bottom {
     position: sticky;
+    padding: 0;
+  }
+  .bottom::before {
+    display: none;
   }
   .header {
     background: var(--card);
