@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | Owner rule, 3 fixes (staging) | API + web eb19efd Live; staging browser test 110 / 110 pass (phone 360 + desktop), the Google check is "ok" again; waits for the owner's test | PR #132 eb19efd
+
 24/12/2026 | Google check | The owner logged in with Google while the hourly check of the Google keys still said "fail": the login itself worked. The check asked Google only once an hour, so one lost answer stood as "fail" for an hour. Now a failed check is repeated after 5 minutes | see git log
 
 24/12/2026 | Owner rule (3 fixes) | (1) Phone: the bottom bar always stands at the end of the screen, Light and Dark (it could float higher on a page with little on it). (2) Whole platform, now and later: while a card, question, sheet or drawer is open the page behind does not scroll; it does again when it is closed (`useScrollLock`, a test enforces it). (3) Nothing is hidden from Super Admin: full phone numbers in Phone number changes > Decided, full emails in Members, Approvals, Demo, Search and "close duplicate", also of closed accounts; staff still see the shortened number in Decided. Testing PDF testing/Testing-Guide-2026-12-24-card-scroll-full-data.pdf | see git log
