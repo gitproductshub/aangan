@@ -659,6 +659,25 @@ export const en = {
     errLimit: 'Free limit of this month is over.',
     errTranslate: 'Translation failed. Try again later.',
   },
+  // Column heads of the tables in "Aangan control" on a computer (design-reference/superadmin-control).
+  tables: {
+    code: 'Invite code',
+    used: 'Used',
+    usedOf: '{a} of {n}',
+    till: 'Works till',
+    numbers: 'Now and new number',
+    asked: 'Asked',
+    decidedBy: 'Decided by',
+    kind: { PROPERTY: 'Property type', VENDOR: 'Vendor type', CITY: 'City', AREA: 'Area' },
+    en: 'English',
+    hi: 'Hindi',
+    gu: 'Gujarati',
+    areas: 'Areas',
+    person: 'Person',
+    since: 'Since',
+    sees: 'Can see',
+    rights: 'Rights',
+  },
   // Super Admin > Settings: his own pages (Part 2).
   control: {
     title: 'Aangan control',

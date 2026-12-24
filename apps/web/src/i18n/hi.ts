@@ -660,6 +660,25 @@ export const hi: Messages = {
     errLimit: 'इस महीने का मुफ़्त अनुवाद पूरा हो गया।',
     errTranslate: 'अनुवाद नहीं हुआ। बाद में कोशिश करें।',
   },
+  // Column heads of the tables in "Aangan control" on a computer (design-reference/superadmin-control).
+  tables: {
+    code: 'इनवाइट कोड',
+    used: 'इस्तेमाल',
+    usedOf: '{n} में से {a}',
+    till: 'कब तक चलेगा',
+    numbers: 'अभी का और नया नंबर',
+    asked: 'कब माँगा',
+    decidedBy: 'किसने तय किया',
+    kind: { PROPERTY: 'प्रॉपर्टी का प्रकार', VENDOR: 'वेंडर कैटेगरी', CITY: 'शहर', AREA: 'इलाका' },
+    en: 'अंग्रेज़ी',
+    hi: 'हिंदी',
+    gu: 'गुजराती',
+    areas: 'इलाके',
+    person: 'व्यक्ति',
+    since: 'कब से',
+    sees: 'क्या दिखेगा',
+    rights: 'अनुमति',
+  },
   // Super Admin > Settings: his own pages (Part 2).
   control: {
     title: 'आंगन कंट्रोल',

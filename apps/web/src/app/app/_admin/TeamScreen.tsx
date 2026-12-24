@@ -15,7 +15,12 @@ import { api } from '../../../lib/api';
 import admin from './Admin.module.css';
 import { BackToSettings } from './BackToSettings';
 import type { TeamRow } from './control-types';
+import { AddButton, ControlCard, RowButton, useControlTable } from './ControlTable';
+import control from './ControlTable.module.css';
 import demo from './Demo.module.css';
+import members from './Members.module.css';
+import { PERSON } from './MembersTop';
+import { PeopleTable } from './PeopleTable';
 import { PersonCard } from './PersonCard';
 import { ReasonDialog } from './ReasonDialog';
 import { FIRST, type Place, useList } from './useList';
@@ -60,7 +65,52 @@ export function TeamScreen() {
   const [place, setPlace] = useState<Place>(FIRST);
   const [adding, setAdding] = useState(false);
   const [changing, setChanging] = useState<TeamRow | null>(null);
+  const wide = useControlTable();
   const list = useList<TeamRow>('/admin/team', place, setPlace);
+  const dialogs = (
+    <>
+      {adding ? (
+        <AddDialog
+          onClose={() => setAdding(false)}
+          onDone={() => {
+            setAdding(false);
+            toast(t.added);
+            void list.load();
+          }}
+        />
+      ) : null}
+      {changing ? (
+        <ReasonDialog
+          title={fill(changing.open ? t.closeTitle : t.openTitle, { name: changing.fullName })}
+          sub={changing.open ? t.closeSub : t.openSub}
+          button={changing.open ? t.close : t.openAgain}
+          danger={changing.open}
+          send={(reason) => api(`/admin/team/${changing.id}/${changing.open ? 'close' : 'open'}`, { method: 'POST', body: { reason } })}
+          onClose={() => setChanging(null)}
+          onDone={() => {
+            setChanging(null);
+            void list.load();
+          }}
+        />
+      ) : null}
+    </>
+  );
+  if (wide) {
+    return (
+      <div className={`${members.page} ${control.page}`}>
+        <BackToSettings />
+        <ControlCard head={<h2 className={control.title}>{t.title}</h2>} right={<AddButton text={t.add} onClick={() => setAdding(true)} />}>
+          <PeopleTable
+            list={list}
+            empty={{ icon: PERSON, title: messages.admin.noneTitle }}
+            widths={{ last: 208, since: 192, status: 168 }}
+            action={(p) => (p.me ? null : <RowButton text={p.open ? t.close : t.openAgain} name={p.fullName} onClick={() => setChanging(p)} />)}
+          />
+        </ControlCard>
+        {dialogs}
+      </div>
+    );
+  }
   return (
     <div className={demo.page}>
       <BackToSettings />
@@ -89,30 +139,7 @@ export function TeamScreen() {
           <ListFooter {...list.pager} />
         </>
       )}
-      {adding ? (
-        <AddDialog
-          onClose={() => setAdding(false)}
-          onDone={() => {
-            setAdding(false);
-            toast(t.added);
-            void list.load();
-          }}
-        />
-      ) : null}
-      {changing ? (
-        <ReasonDialog
-          title={fill(changing.open ? t.closeTitle : t.openTitle, { name: changing.fullName })}
-          sub={changing.open ? t.closeSub : t.openSub}
-          button={changing.open ? t.close : t.openAgain}
-          danger={changing.open}
-          send={(reason) => api(`/admin/team/${changing.id}/${changing.open ? 'close' : 'open'}`, { method: 'POST', body: { reason } })}
-          onClose={() => setChanging(null)}
-          onDone={() => {
-            setChanging(null);
-            void list.load();
-          }}
-        />
-      ) : null}
+      {dialogs}
     </div>
   );
 }

@@ -1,11 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
-import { loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
+import { lineOf, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 const letters = () => randomPhone().replace(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? 'a');
 
 /** The newest entry is on the last page. */
 async function findLast(page: Page, text: string) {
-  const row = page.getByRole('listitem').filter({ hasText: text });
+  const row = lineOf(page, text);
   const last = page.getByRole('navigation').getByRole('button', { name: /^\d+$/ }).last();
   await expect(async () => {
     if (!(await row.isVisible())) await last.click({ timeout: 1_000 });
@@ -46,7 +46,7 @@ test('@pr categories and cities: a new city with an area, taken out and brought 
   await page.getByRole('button', { name: 'Add area' }).click();
   await dialog.getByLabel('English').fill('Station Road');
   await dialog.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Station Road' })).toBeVisible();
+  await expect(lineOf(page, 'Station Road')).toBeVisible();
   await page.getByRole('link', { name: 'Cities' }).click();
   await expect((await findLast(page, city)).getByText('Areas: 1')).toBeVisible();
 });
@@ -83,7 +83,7 @@ test('@pr RERA: a builder sends the number, Super Admin gives the badge, the bui
   await card.getByRole('button', { name: /^Give again/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Give again' }).click();
   await expect(builder.getByText('Verified', { exact: true })).toBeVisible();
-  const cards = page.getByRole('listitem').filter({ hasText: name });
+  const cards = lineOf(page, name);
   await expect(cards).toHaveCount(2);
   await expect(cards.first().getByText('Verified')).toBeVisible();
   await expect(cards.last().getByText('Taken away')).toBeVisible();

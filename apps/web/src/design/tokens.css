@@ -188,10 +188,12 @@
 
   /* Text sizes in rem, so "font size" (data-text) scales all text. 1rem = 16px at normal size. */
   --text-10: 0.625rem;
+  --text-10-5: 0.65625rem;
   --text-11: 0.6875rem;
   --text-12: 0.75rem;
   --text-12-5: 0.78125rem;
   --text-13: 0.8125rem;
+  --text-13-5: 0.84375rem;
   --text-14: 0.875rem;
   --text-15: 0.9375rem;
   --text-16: 1rem;

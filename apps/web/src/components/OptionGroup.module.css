@@ -23,3 +23,19 @@
   color: var(--ink);
   box-shadow: var(--shadow);
 }
+.compact {
+  flex-shrink: 0;
+  gap: 0;
+}
+.compact .option {
+  flex: none;
+  min-height: 32px;
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-10);
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.compact .option[aria-pressed='true'] {
+  font-weight: var(--weight-bold);
+}

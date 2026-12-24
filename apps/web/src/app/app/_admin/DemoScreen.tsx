@@ -12,6 +12,9 @@ import type { DemoOverview } from './demo-types';
 import { DemoInvites } from './DemoInvites';
 import { DemoMembers } from './DemoMembers';
 import { DemoRules } from './DemoRules';
+import { ControlCard, useControlTable } from './ControlTable';
+import control from './ControlTable.module.css';
+import members from './Members.module.css';
 import { useRefresh } from './useRefresh';
 
 /**
@@ -21,6 +24,7 @@ import { useRefresh } from './useRefresh';
 export function DemoScreen({ start }: { start: 'members' | 'invites' }) {
   const { messages } = usePreferences();
   const t = messages.demo;
+  const wide = useControlTable();
   const [tab, setTab] = useState<'members' | 'rules' | 'invites'>(start);
   const [overview, setOverview] = useState<DemoOverview | null>(null);
   const [failed, setFailed] = useState(false);
@@ -31,35 +35,53 @@ export function DemoScreen({ start }: { start: 'members' | 'invites' }) {
   }, []);
   useRefresh(load);
 
+  const tabs = (
+    <OptionGroup
+      compact={wide}
+      label={t.title}
+      value={tab}
+      onChange={setTab}
+      options={[
+        { value: 'members', label: t.tabMembers },
+        { value: 'rules', label: t.tabRules },
+        { value: 'invites', label: t.tabInvites },
+      ]}
+    />
+  );
+  const waiting = failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={5} label={messages.common.loading} />;
+  const rules = overview ? <DemoRules setting={overview.setting} onSaved={(setting) => setOverview({ ...overview, setting })} onApplied={load} /> : null;
+  if (wide) {
+    return (
+      <div className={`${members.page} ${control.page}`}>
+        <BackToSettings />
+        {tab === 'invites' ? (
+          <DemoInvites tabs={tabs} />
+        ) : overview && tab === 'members' ? (
+          <DemoMembers summary={overview.summary} onChanged={load} tabs={tabs} />
+        ) : (
+          <ControlCard head={tabs}>
+            <div className={control.body}>{rules ?? waiting}</div>
+          </ControlCard>
+        )}
+      </div>
+    );
+  }
   return (
     <div className={styles.page}>
       <div className={styles.top}>
         <BackToSettings />
         <div className={styles.tabs}>
-          <OptionGroup
-            label={t.title}
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: 'members', label: t.tabMembers },
-              { value: 'rules', label: t.tabRules },
-              { value: 'invites', label: t.tabInvites },
-            ]}
-          />
+          {tabs}
         </div>
       </div>
       {tab === 'invites' ? (
         <DemoInvites />
       ) : !overview ? (
-        failed ? (
-          <LoadFailed onRetry={() => void load()} />
-        ) : (
-          <SkeletonList rows={5} label={messages.common.loading} />
-        )
+        waiting
       ) : tab === 'members' ? (
         <DemoMembers summary={overview.summary} onChanged={load} />
       ) : (
-        <DemoRules setting={overview.setting} onSaved={(setting) => setOverview({ ...overview, setting })} onApplied={load} />
+        rules
       )}
     </div>
   );

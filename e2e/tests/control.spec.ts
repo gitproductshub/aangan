@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
+import { lineOf, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 const tagOf = (word: string) => `${word}${randomPhone().replace(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? 'a')}`;
 
@@ -60,7 +60,7 @@ test('@pr second Super Admin: added with an email only, access closed and opened
 
   // The newest one is on the last page.
   const last = page.getByRole('navigation').getByRole('button', { name: /^\d+$/ }).last();
-  const card = page.getByRole('listitem').filter({ hasText: name });
+  const card = lineOf(page, name);
   await expect(async () => {
     if (!(await card.isVisible())) await last.click({ timeout: 1_000 });
     await expect(card).toBeVisible({ timeout: 1_500 });

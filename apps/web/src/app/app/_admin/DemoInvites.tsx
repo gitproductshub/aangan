@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { isInviteUses, LIMITS } from '@aangan/validation';
+import { Icon } from '../../../components/icons';
 import { Button } from '../../../components/Button';
 import { Badge, Chip } from '../../../components/Chip';
 import { EmptyState } from '../../../components/EmptyState';
@@ -15,10 +16,13 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
 import admin from './Admin.module.css';
+import { AddButton, ControlCard, ControlTable, NameCell, RowButton, useControlTable } from './ControlTable';
+import control from './ControlTable.module.css';
 import { DaysPick } from './DaysPick';
 import styles from './Demo.module.css';
 import { DEMO_ROLES, type DemoRole, INVITE_TONE, type InviteRow, inviteText, roleName } from './demo-types';
 import { days as daysText } from './member-types';
+import members from './Members.module.css';
 import { ReasonDialog } from './ReasonDialog';
 import { FIRST, type Place, useList } from './useList';
 
@@ -65,9 +69,12 @@ function NewInvite({ onClose, onDone }: { onClose: () => void; onDone: (invite: 
   );
 }
 
-/** Demo invites (P1 Demo): each code as a card with its link to copy; ended ones stay as a record. */
-export function DemoInvites() {
+const TICKET = 'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 6.5v.01M14 10v.01M14 14v.01M14 17.5v.01';
+
+/** Demo invites (P1 Demo): each code with its link to copy (a card, on a computer a line); ended ones stay as a record. */
+export function DemoInvites({ tabs }: { tabs?: ReactNode }) {
   const { messages, locale } = usePreferences();
+  const wide = useControlTable();
   const t = messages.demo;
   const toast = useToast();
   const [place, setPlace] = useState<Place>(FIRST);
@@ -80,7 +87,78 @@ export function DemoInvites() {
       // Not allowed in this browser: the code on the card can still be read out or typed.
       () => toast(t.copyFail),
     );
-
+  const dialogs = (
+    <>
+      {making ? (
+        <NewInvite
+          onClose={() => setMaking(false)}
+          onDone={(invite) => {
+            setMaking(false);
+            setPlace(FIRST);
+            void list.load();
+            void copy(invite);
+          }}
+        />
+      ) : null}
+      {ending ? (
+        <ReasonDialog
+          title={t.endTitle}
+          sub={t.endSub}
+          button={t.endInvite}
+          danger
+          noReason
+          send={() => api(`/admin/demo/invites/${ending.id}/end`, { method: 'POST', body: {} })}
+          onClose={() => setEnding(null)}
+          onDone={() => {
+            setEnding(null);
+            void list.load();
+          }}
+        />
+      ) : null}
+    </>
+  );
+  if (wide) {
+    const c = messages.tables;
+    const a = messages.admin;
+    return (
+      <>
+        <ControlCard head={tabs} right={<AddButton text={t.newInvite} onClick={() => setMaking(true)} />}>
+          <ControlTable
+            list={list}
+            empty={{ icon: TICKET, title: t.noInvites, sub: t.newInviteSub }}
+            columns={[
+              { label: c.code, cell: (i) => <NameCell square mark={<Icon path={TICKET} size={18} />} name={<span className={control.code}>{inviteText(i.code)}</span>} sub={i.note} /> },
+              { label: a.role, width: 152, cell: (i) => <span className={members.role}>{roleName(messages, i.role)}</span> },
+              { label: t.title, width: 152, cell: (i) => <span className={control.fact}>{daysText(i.days, locale)}</span> },
+              { label: c.used, width: 152, cell: (i) => <span className={control.fact}>{fill(c.usedOf, { a: i.uses, n: i.maxUses })}</span> },
+              { label: c.till, width: 160, cell: (i) => <span className={control.date}>{dateText(i.expiresAt)}</span> },
+              {
+                label: a.status,
+                width: 128,
+                cell: (i) => (
+                  <Badge tone={i.state === 'OPEN' ? 'ok' : 'off'} className={members.dotted}>
+                    {t.inviteState[i.state]}
+                  </Badge>
+                ),
+              },
+            ]}
+            action={{
+              label: a.action,
+              width: 184,
+              cell: (i) =>
+                i.state === 'OPEN' ? (
+                  <>
+                    <RowButton text={t.copyLink} name={inviteText(i.code)} onClick={() => void copy(i)} />
+                    <RowButton text={t.endInvite} name={inviteText(i.code)} onClick={() => setEnding(i)} />
+                  </>
+                ) : null,
+            }}
+          />
+        </ControlCard>
+        {dialogs}
+      </>
+    );
+  }
   return (
     <>
       <Button className={styles.new} onClick={() => setMaking(true)}>
@@ -129,32 +207,7 @@ export function DemoInvites() {
           <ListFooter {...list.pager} />
         </>
       )}
-      {making ? (
-        <NewInvite
-          onClose={() => setMaking(false)}
-          onDone={(invite) => {
-            setMaking(false);
-            setPlace(FIRST);
-            void list.load();
-            void copy(invite);
-          }}
-        />
-      ) : null}
-      {ending ? (
-        <ReasonDialog
-          title={t.endTitle}
-          sub={t.endSub}
-          button={t.endInvite}
-          danger
-          noReason
-          send={() => api(`/admin/demo/invites/${ending.id}/end`, { method: 'POST', body: {} })}
-          onClose={() => setEnding(null)}
-          onDone={() => {
-            setEnding(null);
-            void list.load();
-          }}
-        />
-      ) : null}
+      {dialogs}
     </>
   );
 }

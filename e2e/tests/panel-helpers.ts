@@ -1,7 +1,7 @@
 import { createCipheriv, createHmac, hkdfSync, randomBytes, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import pg from 'pg';
 
 /** Log out from the panel: Profile menu -> Log out (works on phone and desktop). */
@@ -133,3 +133,6 @@ export async function firstTeamLogin(page: Page, email: string): Promise<string>
   await expect(page).toHaveURL(/\/app$/);
   return key;
 }
+
+/** One line of a list of "Aangan control": a card on a phone, a table row on a computer (owner's design, 24/12/2026). */
+export const lineOf = (page: Page, text: string): Locator => page.getByRole('listitem').or(page.getByRole('row')).filter({ hasText: text });

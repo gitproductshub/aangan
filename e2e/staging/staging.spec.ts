@@ -389,6 +389,52 @@ test('Staff, roles, phone number changes: routes 401, the screens open; no conso
   expect(w.errors).toEqual([]);
 });
 
+// Owner's design of 24/12/2026 (design-reference/superadmin-control): tables on a computer, the cards of before on a phone.
+test('Aangan control: tables with the right columns on a computer, cards on a phone; nothing wider than the screen', async ({ page, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  const id = '00000000-0000-4000-8000-000000000000';
+  const at = new Date().toISOString();
+  const list = (item: object) => ({ items: [item], total: 1, page: 1, pageSize: 20 });
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const who = { id, fullName: 'Rameshchandra Bhagvanjibhai Chudasama', role: 'DEVELOPER', status: 'ACTIVE', city: 'Surendranagar' };
+  await give('/auth/session', { member: { id, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/admin/demo', {
+    setting: { enabled: true, start: 'REGISTRATION', platformDays: 7, days: { BROKER: 7, BUILDER: 10, DEVELOPER: 10, VENDOR: 7 } },
+    summary: { running: 1, ending: 0, ended: 0, waiting: 0, hadDemo: 1, becameActive: 0 },
+  });
+  await give('/admin/demo/members?*', list({ ...who, status: 'DEMO', createdAt: at, demoDaysLeft: 365, suspendedUntil: null, emailVerified: true, phoneVerified: true, flags: [], rejected: false, emailMasked: 'rameshchandra•••@construction.example.com', demoEndsAt: at, ownDays: true }));
+  await give('/admin/phone-changes?*', list({ ...who, oldPhone: '+91 98123 45678', newPhone: '+91 98123 45679', askedAt: at, otherAccount: true, approved: null, decidedAt: null, decidedBy: null, reason: null }));
+  await give('/admin/rera?*', list({ ...who, number: 'PR/GJ/JUNAGADH/JUNAGADH/Others/RAA00001', askedAt: at, otherAccount: true, outcome: null, decidedAt: null, decidedBy: null, reason: null }));
+  await give('/admin/lists?*', list({ id, kind: 'PROPERTY', en: 'Bungalow', hi: 'बंगला', gu: 'બંગલો', shown: false, areas: 0 }));
+  await give('/admin/staff-roles', [{ id, key: 'support', name: 'Support Agent', scope: 'OWN', rights: ['members.phone'], people: 1 }]);
+  const person = { id, fullName: who.fullName, email: 'rameshchandra.chudasama@construction.example.com', open: true, twoFactorOn: false, lastSeenAt: null, createdAt: at, me: false, roleId: id };
+  await give('/admin/staff?*', list(person));
+  await give('/admin/team?*', list(person));
+  const SCREENS: [string, string[]][] = [
+    ['demo', ['Member', 'Role', 'City', 'Status', 'Demo ends', 'Action']],
+    ['phones', ['Member', 'Role', 'City', 'Now and new number', 'Asked', 'Status', 'Action']],
+    ['rera', ['Member', 'City', 'RERA number', 'Asked', 'Status', 'Action']],
+    ['lists', ['Property type', 'Hindi', 'Gujarati', 'Action']],
+    ['staff', ['Person', 'Role', 'Last used', 'Since', 'Status', 'Action']],
+    ['team', ['Person', 'Last used', 'Since', 'Status', 'Action']],
+  ];
+  const wide = info.project.name === 'desktop';
+  for (const width of wide ? [1280, 1200] : [360]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [path, columns] of SCREENS) {
+      await page.goto(`/app/settings/${path}`);
+      if (wide) await expect(page.getByRole('columnheader')).toHaveText(columns);
+      else await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
+      await expect(page.getByRole('table')).toHaveCount(wide ? 1 : 0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} at ${width}`).toBe(true);
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 1.12: security headers, request ID, live line through the Vercel proxy, idempotency.
 test('strict CSP with a fresh nonce on every page; request ID on API answers', async ({ request, baseURL }) => {
   const a = (await request.get(`${baseURL}/login`)).headers()['content-security-policy'] ?? '';

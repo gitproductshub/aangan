@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { firstTeamLogin, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
+import { lineOf, firstTeamLogin, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 const tagOf = (word: string) => `${word}${randomPhone().replace(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? 'a')}`;
 
@@ -22,7 +22,8 @@ test('@pr staff: own role, new person, their login opens only phone number chang
   await save.click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('link', { name: new RegExp(`${role}.*Company · Rights: 1 · People: 0`) })).toBeVisible();
+  // A card on a phone; on a computer a row with a column for each of the three.
+  await expect(lineOf(page, role)).toContainText(/Company · Rights: 1 · People: 0|Company10$/);
 
   await page.getByRole('button', { name: 'People' }).click();
   await page.getByRole('button', { name: 'Add staff' }).click();
@@ -54,7 +55,7 @@ test('@pr staff: own role, new person, their login opens only phone number chang
   await staff.goto('/app/settings');
   await expect(staff.getByRole('link', { name: 'Security' })).toHaveCount(0);
   await staff.getByRole('link', { name: /Phone number changes/ }).click();
-  const card = staff.getByRole('listitem').filter({ hasText: memberName });
+  const card = lineOf(staff, memberName);
   const last = staff.getByRole('navigation').getByRole('button', { name: /^\d+$/ }).last();
   await expect(async () => {
     if (!(await card.isVisible())) await last.click({ timeout: 1_000 });
