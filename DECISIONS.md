@@ -1254,6 +1254,15 @@ scheduled tasks are deleted. This permission is over.
   again at the load test at the end of Part 2 and in Part 12.
 - One question for the numbers, one for the open tab: always the same number of database questions, whatever is found.
 
+### Owner rule 24/12/2026: an invite link shows only its own role
+
+- Registration with a working demo invite shows only the card of its role, already chosen; nobody can change it, the other four are not
+  there. The two ticks go on as always. The clearing after 2 idle minutes keeps the role. Without an invite, or with one that is over:
+  the normal registration with all five roles, as before.
+- While the invite is asked for (page opened again) a grey line stands there, so the other roles never flash.
+- Somebody who has an account gets nothing from an invite link ("Email has an account. Log in."), and no use of it is counted. Explained
+  to the owner; stays as it is.
+
 ## Suggestions (not approved, do not build)
 
 - (23/12/2026) Email to the member when the Super Admin resets his two-step login, and when a login uses a backup code

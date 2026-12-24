@@ -450,8 +450,10 @@ kal ke liye "Today" / "Yesterday" aur samay.
 
 **Invites (link / code):**
 - "New invite": role, demo ke din, code kitne din chale, kitne log istemal karein, aur apne liye note. Banate hi link copy ho jaata hai.
-- Jisko link bhejo, use dikhta hai kaunsa role aur kitne din milenge, phir "Create account". Registration me role pehle se chuna aata
-  hai aur demo turant shuru hota hai, chahe Demo Off ho.
+- Jisko link bhejo, use dikhta hai kaunsa role aur kitne din milenge, phir "Create account". Registration me sirf wahi role dikhta hai,
+  pehle se chuna hua aur pakka; baaki role dikhte hi nahi. Demo turant shuru hota hai, chahe Demo Off ho.
+- Jiska account pehle se hai, use link se kuch nahi milta: "Email has an account. Log in." aata hai, aur login par uska purana account
+  waisa hi khulta hai. Use demo dena ho to Members me "More days" ya "Give the demo again".
 - Link na khule to aangan ki website par /invite kholkar code likh sakta hai.
 - Jisne pehle demo liya hua hai, woh invite se bhi Approvals me rukta hai (ek insaan = ek demo).
 - "End" = code band. Us se aaye members ka demo chalta rehta hai.
@@ -459,7 +461,7 @@ kal ke liye "Today" / "Yesterday" aur samay.
 **Kaise check karein:**
 - Members me kisi test member par tap, "More days" > 7 days > kaaran > Save. "Own days" aur nayi tareekh dikhni chahiye.
 - Rules me Off karke Save karo, naya test account banao: Approvals me aana chahiye. Phir wapas On karke Save.
-- Invite banao, link doosre phone ya incognito window me kholo: role aur din dikhne chahiye.
+- Invite banao, link doosre phone ya incognito window me kholo: role aur din dikhne chahiye. "Create account" dabao: sirf wahi ek role dikhna chahiye.
 
 ## 13. Super Admin: Suraksha, doosra Super Admin, kisne kya badla
 

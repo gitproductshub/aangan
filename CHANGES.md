@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | Owner rule (invite shows one role) | Registration from a demo invite link shows only the role of the invite, already chosen and fixed; the other roles and the warning "Your invite works only for" are gone. Normal registration unchanged. No API or database change; Testing PDF testing/Testing-Guide-2026-12-24-invite-role.pdf | see git log
+
 24/12/2026 | 2.7 Search (staging) | API + web d095f21 Live; staging browser test 108 / 108 pass (phone 360 + desktop); Testing PDF testing/Testing-Guide-2026-12-24-phase-2.7-search.pdf. The night permission of 24/12/2026 is used up: from now on every phase needs the owner's "haan" again | PR #118 d095f21
 
 24/12/2026 | 2.7 Search only | Super Admin: a search box on Home opens "Search": members (name, start of the email, all 10 digits of the phone, RERA number), Super Admins and staff, demo invites (code, note), categories, cities and areas in 3 languages. Tabs with a number, only for what was found; the search stays when a result is opened and one comes back. Behind the one SearchService (PostgreSQL now). No database change. The dashboard of 2.7 is not started (waits for the owner's photo) | see git log

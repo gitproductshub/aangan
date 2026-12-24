@@ -763,7 +763,7 @@ export const en = {
     title: 'You are invited',
     askTitle: 'Have an invite code?',
     gives: 'Your invite: {r}, {d} free demo',
-    otherRole: 'Your invite works only for: {r}',
+    fixedRole: 'This role comes with your invite.',
     sub: 'Create your account now. The demo starts by itself.',
     go: 'Create account',
     code: 'Invite code',

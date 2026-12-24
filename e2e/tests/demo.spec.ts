@@ -92,10 +92,18 @@ test('@pr demo control: rules are saved with a look first; invite link opens the
   await expect(other).toHaveURL(new RegExp(`/register\\?invite=${code}$`));
   await expect(other.getByRole('radio', { name: /^Vendor/ })).toHaveAttribute('aria-checked', 'true');
   await expect(other.getByRole('status').filter({ hasText: 'Your invite: Vendor' })).toBeVisible();
-  await other.getByRole('radio', { name: /^Broker/ }).click();
-  await expect(other.getByText('Your invite works only for: Vendor')).toBeVisible();
+  // Only the role of the invite is shown, and it stays chosen (owner rule 24/12/2026); both ticks go on to step 2.
+  await expect(other.getByRole('radio')).toHaveCount(1);
+  await other.getByRole('radio', { name: /^Vendor/ }).click();
+  await expect(other.getByRole('radio', { name: /^Vendor/ })).toHaveAttribute('aria-checked', 'true');
+  await other.reload();
+  await expect(other.getByRole('radio')).toHaveCount(1);
+  await other.getByRole('checkbox', { name: 'Terms & Conditions' }).click();
+  await other.getByRole('checkbox', { name: 'Privacy Policy' }).click();
+  await expect(other.getByRole('heading', { name: 'Your details' })).toBeVisible();
   // Without an invite the registration is as before.
   await other.goto('/register');
+  await expect(other.getByRole('radio')).toHaveCount(5);
   await expect(other.getByRole('radio', { name: /^Vendor/ })).toHaveAttribute('aria-checked', 'false');
   await expect(other.getByText(/Your invite/)).toHaveCount(0);
   await guest.close();
