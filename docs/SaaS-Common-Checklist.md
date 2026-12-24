@@ -233,12 +233,15 @@ Aangan, it is added here too (CLAUDE.md section 22).
 ## 15. Screens and UI
 
 - [ ] Locked designs are copied exactly (colours, fonts, spacing, radius, shadows, texts). New screens use the same
-  tokens and components and are shown to the owner as screenshots first.
+  tokens and components; their screenshots go in the Testing PDF.
 - [ ] One date format in the whole product (DD/MM/YYYY, digits only, same in every language), from one shared function; a test
   fails when a screen formats a date itself. The database and API keep ISO dates.
 - [ ] Screenshots at 390px, 360px and 1280px, light and dark, compared with the design after every screen.
 - [ ] Before a new screen think: who uses it, what job do they do here, what matters most; then choose card, table, form
   or chart. Never one layout copied everywhere. On a phone only the necessary information, the rest on tap.
+- [ ] Design every new screen yourself, computer and phone, finished the first time: learn from the screens the owner already
+  approved and keep a written list of what he likes. No plain "for now" version, no waiting for his pictures; really
+  unsure = one question with 2 choices.
 - [ ] Every list has page numbers and a records-per-page choice from one shared component; fixed choices, never "All";
   the server checks the limit; the choice is remembered per user; a new filter or count starts at page 1.
 - [ ] A panel's dashboard is built last, when its data exists: real numbers only, no card for an unbuilt feature.

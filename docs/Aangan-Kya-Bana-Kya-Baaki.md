@@ -31,7 +31,7 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 
 - Panel isi number se bante hain: 1, 2, 3 ... 12.
 - **Abhi:** Super Admin (shuru ka hissa). "Aangan control" ka naya design computer par ban gaya (aapne OK kiya, 24/12/2026).
-  **Agla kaam:** wahi design phone par, aur Phase 2.7 ka dashboard (dono aapki photo ke baad).
+  **Agla kaam:** wahi design phone par, aur Phase 2.7 ka dashboard (design main khud banaunga, photo nahi chahiye).
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
   har panel ka dashboard sabse aakhir me banta hai.
 
@@ -111,7 +111,7 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 
 ### Phase 2.7: Dashboard (is hisse ka aakhri)
 
-1. Dashboard. **Iske liye aapse photo chahiye**
+1. Dashboard
 2. "Aaj kya karna hai" card
 
 ### Bane hue, bas ek tukda baaki
