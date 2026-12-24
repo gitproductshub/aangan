@@ -113,6 +113,7 @@ model User {
   backupCodes     TwoFactorBackupCode[]
   phoneChanges    PhoneChange[]
   reraNumbers     ReraNumber[]
+  adminNotes      AdminNote[]
   staffRole       StaffRole?            @relation(fields: [staffRoleId], references: [id], onDelete: Restrict)
   mergedInto      User?                 @relation("MergedAccounts", fields: [mergedIntoId], references: [id], onDelete: SetNull)
   mergedFrom      User[]                @relation("MergedAccounts")
@@ -497,4 +498,18 @@ model TranslationUsage {
   characters Int
 
   @@map("translation_usage")
+}
+
+/// "My notes" on Super Admin's dashboard (Phase 2.8). Only its writer sees it (row-level security); the text is encrypted.
+model AdminNote {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  textEncrypted String    @map("text_encrypted")
+  /// The circle was ticked: the note is gone from the list.
+  doneAt        DateTime? @map("done_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, doneAt, id])
+  @@map("admin_notes")
 }

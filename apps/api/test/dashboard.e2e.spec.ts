@@ -182,8 +182,68 @@ describe('Super Admin dashboard (e2e)', () => {
     await get('phone-changes?only=1').expect(400);
   });
 
+  const indiaDay = (days: number) => new Date(Date.now() + 5.5 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
+
+  it('a day of the calendar: what came in on that day and still waits, and the demos that end on it (Phase 2.8)', async () => {
+    const came = await memberWithSessions(db, config.hashSecret, { role: 'BROKER', status: 'PENDING', name: `Came ${city}` });
+    // One minute after midnight in India: still the day before in UTC.
+    await set(came, `created_at = '${indiaDay(-40)}T00:01:00+05:30'`);
+    await set(people.later, `demo_ends_at = '${indiaDay(6)}T23:59:00+05:30'`);
+    const ids = async (day: string, kind = '') => (await get(`todo?limit=100&day=${day}${kind}`).expect(200)).body.items.map((l: Line) => l.id);
+    expect(await ids(indiaDay(-40))).toContain(came.id);
+    expect(await ids(indiaDay(-41))).not.toContain(came.id);
+    expect(await ids(indiaDay(-40), '&kind=rera')).toEqual([]);
+    expect(await ids(indiaDay(6), '&kind=demo')).toContain(people.later.id);
+    expect(await ids(indiaDay(5))).not.toContain(people.later.id);
+    const card = (await get(`todo/day?day=${indiaDay(-40)}`).expect(200)).body;
+    expect(card.counts.account).toBeGreaterThanOrEqual(1);
+    expect(card.first.map((l: Line) => l.id)).toContain(came.id);
+    expect((await get(`todo/counts?day=${indiaDay(-40)}`).expect(200)).body).toEqual(card.counts);
+    for (const bad of ['todo/day', 'todo/day?day=2026-02-30', 'todo?day=yesterday', 'todo/counts?day=1999-01-01']) await get(bad).expect(400);
+  });
+
+  it('new members from one day to another: every day, a long range per month (Phase 2.8)', async () => {
+    const range = async (from: string, to: string) => (await get(`dashboard/joined?from=${from}&to=${to}`).expect(200)).body;
+    const sum = (days: { members: number }[]) => days.reduce((n, d) => n + d.members, 0);
+    const one = await range(indiaDay(0), indiaDay(0));
+    expect(one).toMatchObject({ by: 'day', days: [{ day: indiaDay(0) }] });
+    const days = await range(indiaDay(-91), indiaDay(0));
+    expect(days.by).toBe('day');
+    expect(days.days).toHaveLength(92);
+    // The same members, once per day and once per month: the longer range has at least those.
+    const months = await range(indiaDay(-92), indiaDay(0));
+    expect(months.by).toBe('month');
+    expect(months.days.every((d: { day: string }) => d.day.endsWith('-01'))).toBe(true);
+    expect(months.days.length).toBeLessThanOrEqual(5);
+    expect(sum(months.days)).toBeGreaterThanOrEqual(sum(days.days));
+    for (const bad of ['', `?from=${indiaDay(0)}`, `?from=${indiaDay(0)}&to=${indiaDay(-1)}`, '?from=2026-13-01&to=2026-12-01']) await get(`dashboard/joined${bad}`).expect(400);
+  });
+
+  it('my notes: add, tick, undo; stored encrypted, only for the one who wrote it (Phase 2.8)', async () => {
+    const second = await memberWithSessions(db, config.hashSecret, { role: 'SUPER_ADMIN', name: 'Owner Two' });
+    const post = (path: string, body: object = {}, who = admin) => request(app.getHttpServer()).post(`/api/v1/admin/notes${path}`).set('Cookie', who.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).send(body);
+    await post('', { text: '  Call   the bank ' }).expect(204);
+    await post('', { text: 'कल मीटिंग है' }).expect(204);
+    const notes = async (who = admin) => (await get('notes', who).expect(200)).body as { id: string; text: string }[];
+    expect((await notes()).map((n) => n.text)).toEqual(['कल मीटिंग है', 'Call the bank']);
+    expect(await notes(second)).toEqual([]);
+    const id = (await notes())[1]?.id ?? '';
+    const saved = await db.query('SELECT text_encrypted FROM admin_notes WHERE id = $1', [id]);
+    expect(saved.rows[0].text_encrypted).not.toContain('bank');
+    await post(`/${id}/done`, {}, second).expect(404);
+    await post(`/${id}/done`).expect(204);
+    expect((await notes()).map((n) => n.text)).toEqual(['कल मीटिंग है']);
+    await post(`/${id}/back`).expect(204);
+    expect(await notes()).toHaveLength(2);
+    for (const text of ['', '   ', 'x'.repeat(201)]) await post('', { text }).expect(400);
+    await db.query(`INSERT INTO admin_notes (id, user_id, text_encrypted) SELECT gen_random_uuid(), $1, 'v1' FROM generate_series(1, 98)`, [admin.id]);
+    expect((await post('', { text: 'One too many' }).expect(409)).body.code).toBe('NOTES_FULL');
+    await get('notes', staff).expect(403);
+    await get('notes', people.rera).expect(403);
+  });
+
   it('only Super Admin; no N+1: the same number of questions with 12 members more', async () => {
-    for (const path of ['dashboard', 'todo', 'todo/counts']) {
+    for (const path of ['dashboard', 'dashboard/joined?from=2026-12-01&to=2026-12-02', 'todo', 'todo/counts', 'todo/day?day=2026-12-01']) {
       await get(path, people.rera).expect(403);
       await get(path, staff).expect(403);
       await request(app.getHttpServer()).get(`/api/v1/admin/${path}`).expect(401);

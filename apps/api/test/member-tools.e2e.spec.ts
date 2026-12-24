@@ -182,6 +182,7 @@ describe('Super Admin member tools (e2e)', () => {
     // stays, in MemberToolsService.merge, with a test), then add it to this list.
     const stays = {
       account_requests: 'requests of the closed account, kept as proof',
+      admin_notes: 'own notes of a Super Admin; Super Admin is never merged',
       consents: 'what that account agreed to, append-only',
       devices: 'logins of the closed account (ended)',
       idempotency_keys: 'expires by itself',

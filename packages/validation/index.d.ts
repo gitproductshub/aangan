@@ -17,6 +17,7 @@ export declare const LIMITS: Readonly<{
   roleName: number;
   listName: number;
   rera: number;
+  note: number;
   policyHeading: number;
   policyPoint: number;
   policyPoints: number;
@@ -59,6 +60,9 @@ export declare function isRoleName(value: unknown): boolean;
 export type ListKind = 'PROPERTY' | 'VENDOR' | 'CITY' | 'AREA';
 export declare const LIST_KINDS: readonly ListKind[];
 export declare function isEntryName(value: unknown): boolean;
+export declare function isNote(value: unknown): boolean;
+export declare const CALENDAR_YEARS: readonly [number, number];
+export declare function isDay(value: unknown): value is string;
 export declare const RERA_ROLES: readonly ['BUILDER', 'DEVELOPER'];
 export declare function cleanRera(value: unknown): string;
 export declare function isRera(value: unknown): boolean;

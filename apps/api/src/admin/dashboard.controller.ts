@@ -5,15 +5,47 @@ import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
+import { IsDay } from '../common/validators.js';
 import type { AuditRow } from './audit-log.service.js';
-import { type CityCount, type Dashboard, DashboardService, TODO_KINDS, type TodoKind, type TodoRow, type TodoSummary } from './dashboard.service.js';
+import { type CityCount, type Dashboard, DashboardService, type JoinedView, TODO_KINDS, type TodoKind, type TodoRow, type TodoSummary } from './dashboard.service.js';
 import { MemberListResponse } from './members.controller.js';
 import type { MemberRole } from './members.service.js';
 
 class TodoQuery extends ListQuery {
+  /** Only the work of this day (India time). */
+  @IsOptional()
+  @IsDay()
+  day?: string;
+
   @IsOptional()
   @IsIn(TODO_KINDS)
   kind?: TodoKind;
+}
+class DayQuery {
+  @IsOptional()
+  @IsDay()
+  day?: string;
+}
+class OneDayQuery {
+  @IsDay()
+  day!: string;
+}
+class RangeQuery {
+  @IsDay()
+  from!: string;
+
+  @IsDay()
+  to!: string;
+}
+class JoinedResponse implements JoinedView {
+  by!: JoinedView['by'];
+  days!: JoinedView['days'];
+}
+class TodoSummaryResponse implements TodoSummary {
+  counts!: TodoSummary['counts'];
+  late!: TodoSummary['late'];
+  oldest!: TodoSummary['oldest'];
+  first!: TodoRowResponse[];
 }
 class TodoRowResponse implements TodoRow {
   id!: string;
@@ -67,8 +99,22 @@ export class DashboardController {
 
   @Get('todo/counts')
   @ApiOkResponse({ type: TodoCountsResponse })
-  todoCounts(@CurrentMember() admin: AuthMember): Promise<Record<TodoKind, number>> {
-    return this.dashboard.todoCounts(admin);
+  todoCounts(@CurrentMember() admin: AuthMember, @Query() query: DayQuery): Promise<Record<TodoKind, number>> {
+    return this.dashboard.todoCounts(admin, query.day);
+  }
+
+  /** The to-do card for a day picked in the calendar. */
+  @Get('todo/day')
+  @ApiOkResponse({ type: TodoSummaryResponse })
+  todoDay(@CurrentMember() admin: AuthMember, @Query() query: OneDayQuery): Promise<TodoSummary> {
+    return this.dashboard.todoDay(admin, query.day);
+  }
+
+  /** New members from one day to another, for the chart. */
+  @Get('dashboard/joined')
+  @ApiOkResponse({ type: JoinedResponse })
+  joined(@CurrentMember() admin: AuthMember, @Query() query: RangeQuery): Promise<JoinedView> {
+    return this.dashboard.joinedBetween(admin, query.from, query.to);
   }
 
   @Get('todo')

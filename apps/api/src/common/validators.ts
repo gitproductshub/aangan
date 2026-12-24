@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanRera, cleanText, isBackupCode, isCity, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFullName, isIndianMobile, isInviteCode, isInviteUses, isOtp, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isSuspendDays } from '@aangan/validation';
+import { cleanRera, cleanText, isBackupCode, isCity, isDay, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isSuspendDays } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -79,3 +79,11 @@ export const IsPolicyEnglish = (options?: ValidationOptions) =>
 /** One section of the Terms / Privacy in all three languages (shape, sizes, no unknown fields). */
 export const IsPolicySection = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isPolicySection', validator: { validate: (v) => isPolicySection(v), defaultMessage: () => 'section' } }, options);
+
+/** A note on the dashboard: 1 to 200 characters. */
+export const IsNote = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isNote', validator: { validate: (v) => typeof v === 'string' && isNote(v), defaultMessage: () => 'text' } }, options);
+
+/** A day of the calendar, "2026-12-24". */
+export const IsDay = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isDay', validator: { validate: (v) => isDay(v), defaultMessage: () => 'day' } }, options);
