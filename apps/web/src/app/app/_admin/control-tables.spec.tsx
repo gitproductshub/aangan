@@ -1,9 +1,10 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithPrefs } from '../../../test-utils';
 import { type Member, MemberProvider } from '../member-context';
 import { ControlTable, RowButton } from './ControlTable';
 import { ListsScreen } from './ListsScreen';
+import { PhoneChangesScreen } from './RequestsScreen';
 import { TeamScreen } from './TeamScreen';
 
 const admin: Member = { id: 'a', fullName: 'Admin', email: 'a@example.com', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 };
@@ -16,7 +17,7 @@ const heads = () => screen.getAllByRole('columnheader').map((h) => h.textContent
 const person = (id: string, more: object = {}) => ({ id, fullName: `Ramesh ${id}`, email: `${id}@example.com`, open: true, twoFactorOn: true, lastSeenAt: null, createdAt: '2026-12-17T10:00:00Z', me: false, ...more });
 const city = { id: 'c1', kind: 'CITY', en: 'Junagadh', hi: 'जूनागढ़', gu: 'જૂનાગઢ', shown: true, areas: 3 };
 
-// Owner, 24/12/2026: "Aangan control" as tables on a computer; the phone keeps its cards.
+// Owner, 24/12/2026: "Aangan control" as tables on a computer; lines of one card on a phone.
 describe('Aangan control: tables on a computer', () => {
   beforeEach(() => screenIs(1280));
   afterEach(() => {
@@ -77,15 +78,50 @@ describe('Aangan control: tables on a computer', () => {
     expect(within(screen.getAllByRole('row')[1]!).getAllByRole('cell').slice(0, 3).map((c) => c.textContent)).toEqual(['जजूनागढ़', 'Junagadh', 'જૂનાગઢ']);
   });
 
-  it('a phone and a tablet keep the cards', async () => {
+  // Owner's phone photos, 24/12/2026: lines of one card; the buttons are in the card in the middle.
+  it('a phone and a tablet: one line each, a tap opens the card; areas is a page of its own', async () => {
     for (const width of [390, 1024]) {
       screenIs(width);
       serve([city]);
       show(<ListsScreen start="CITY" />);
-      await waitFor(() => expect(screen.getByText('Junagadh')).toBeTruthy());
+      await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1));
       expect(screen.queryByRole('table')).toBeNull();
-      expect(screen.getAllByRole('listitem')).toHaveLength(1);
+      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+      expect(screen.getByRole('link', { name: 'Junagadh: Areas: 3' })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'View: Junagadh' }));
+      const card = within(screen.getByRole('dialog', { name: 'Junagadh' }));
+      expect(card.getAllByRole('definition').map((d) => d.textContent)).toEqual(['Junagadh', 'जूनागढ़', 'જૂનાગઢ']);
+      // Edit, Cancel: back on the card; X: back on the list.
+      fireEvent.click(card.getByRole('button', { name: 'Edit' }));
+      expect(screen.getByRole('dialog', { name: 'Change name' })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      fireEvent.click(within(screen.getByRole('dialog', { name: 'Junagadh' })).getByRole('button', { name: 'Close' }));
+      expect(screen.queryByRole('dialog')).toBeNull();
       cleanup();
     }
+  });
+
+  it('a phone: the card of "You" has no button, another Super Admin can be closed', async () => {
+    screenIs(390);
+    serve([person('me', { me: true }), person('two')]);
+    show(<TeamScreen />);
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(2));
+    const buttons = (name: string) => {
+      fireEvent.click(screen.getByRole('button', { name: `View: ${name}` }));
+      const names = within(screen.getByRole('dialog', { name })).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+      return names;
+    };
+    expect(buttons('Ramesh me')).toEqual(['Close']);
+    expect(buttons('Ramesh two')).toEqual(['Close', 'Close access']);
+  });
+
+  it('a phone: nobody waits = the picture with its words, no page numbers', async () => {
+    screenIs(390);
+    serve([]);
+    show(<PhoneChangesScreen />);
+    await waitFor(() => expect(screen.getByText('No one is waiting')).toBeTruthy());
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.queryByRole('list')).toBeNull();
   });
 });

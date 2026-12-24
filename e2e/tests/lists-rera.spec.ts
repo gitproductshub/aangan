@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { lineOf, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
+import { lineOf, openLine, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 const letters = () => randomPhone().replace(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? 'a');
 
@@ -35,10 +35,10 @@ test('@pr categories and cities: a new city with an area, taken out and brought 
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();
   const row = await findLast(page, city);
-  await row.getByRole('button', { name: /^Take out/ }).click();
+  await (await openLine(page, row)).getByRole('button', { name: /^Take out/ }).click();
   await dialog.getByRole('button', { name: 'Take out' }).click();
   await expect(row.getByText('Taken out')).toBeVisible();
-  await row.getByRole('button', { name: /^Bring back/ }).click();
+  await (await openLine(page, row)).getByRole('button', { name: /^Bring back/ }).click();
   await dialog.getByRole('button', { name: 'Bring back' }).click();
   await expect(row.getByText('Taken out')).toBeHidden();
   await row.getByRole('link').click();
@@ -67,25 +67,25 @@ test('@pr RERA: a builder sends the number, Super Admin gives the badge, the bui
   await page.getByRole('link', { name: /^RERA numbers/ }).click();
   const card = await findLast(page, name);
   await expect(card.getByText(number)).toBeVisible();
-  await card.getByRole('button', { name: /^Approve/ }).click();
+  await (await openLine(page, card)).getByRole('button', { name: /^Approve/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
   await expect(card).toBeHidden();
   await expect(builder.getByText('Verified', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Decided' }).click();
-  await card.getByRole('button', { name: /^Take badge away/ }).click();
+  await (await openLine(page, card)).getByRole('button', { name: /^Take badge away/ }).click();
   await page.getByRole('dialog').getByLabel('Reason').fill('Registration ended');
   await page.getByRole('dialog').getByRole('button', { name: 'Take badge away' }).click();
   await expect(card.getByText('Taken away')).toBeVisible();
   await expect(builder.getByText('Not approved: Registration ended')).toBeVisible();
 
   // Taken away by mistake: given again without the builder (owner, 24/12/2026). The old line keeps its reason.
-  await card.getByRole('button', { name: /^Give again/ }).click();
+  await (await openLine(page, card)).getByRole('button', { name: /^Give again/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Give again' }).click();
   await expect(builder.getByText('Verified', { exact: true })).toBeVisible();
   const cards = lineOf(page, name);
   await expect(cards).toHaveCount(2);
   await expect(cards.first().getByText('Verified')).toBeVisible();
   await expect(cards.last().getByText('Taken away')).toBeVisible();
-  await expect(cards.last().getByRole('button')).toHaveCount(0);
+  await expect((await openLine(page, cards.last())).getByRole('button', { name: /^(Give again|Take badge away)/ })).toHaveCount(0);
 });

@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | Aangan control on a phone: new design | From the owner's 16 phone photos (design-reference/superadmin-control-phone): Demo, Phone number changes, RERA numbers, Categories and cities, Staff, Super Admins are lines of one card on a phone and tablet; a tap opens a card in the middle with the facts and the buttons. Only the look and one tap more; the computer is unchanged, no API or database change. The dashboard design comes from the owner. Testing PDF testing/Testing-Guide-2026-12-24-aangan-control-phone.pdf | see git log
+
 24/12/2026 | Owner rule (LOCKED) | Claude Code designs the UI of every new panel and functionality itself, web and phone, finished the first time, to fit the job of the screen; the owner sends no more photos / ZIPs (CLAUDE.md section 23). Also for the Super Admin dashboard and the phone screens of "Aangan control" | see git log
 
 24/12/2026 | Owner OK | New design of "Aangan control" on a computer: tested by the owner, OK, locked. Phone design waits for his phone photos | see git log

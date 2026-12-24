@@ -1,26 +1,23 @@
 'use client';
 
 import { type ReactNode, useState } from 'react';
+import { Button } from '../../../components/Button';
 import { Badge, type BadgeTone } from '../../../components/Chip';
-import { EmptyState } from '../../../components/EmptyState';
 import { Icon } from '../../../components/icons';
-import { ListFooter } from '../../../components/ListFooter';
-import { LoadFailed } from '../../../components/LoadFailed';
-import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
-import { SkeletonList } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/messages';
 import { api } from '../../../lib/api';
 import { initials } from '../../../lib/panel-nav';
-import admin from './Admin.module.css';
 import { BackToSettings } from './BackToSettings';
-import styles from './Control.module.css';
-import { CityCell, type Column, ControlCard, ControlTable, NameCell, RowButton, TICK, useControlTable } from './ControlTable';
+import { ControlLines } from './ControlLines';
+import lines from './ControlLines.module.css';
+import { CityCell, type Column, ControlCard, ControlTable, ControlTabs, NameCell, RowButton, TICK, useControlTable } from './ControlTable';
 import control from './ControlTable.module.css';
 import type { MemberRequest, PhoneChangeRow, ReraRow } from './control-types';
-import demo from './Demo.module.css';
+import { Fact, InfoCard, type State, StateLine } from './InfoCard';
+import { RoleAndCity } from './MemberRows';
 import { STATE_TONE, whenText } from './member-types';
 import members from './Members.module.css';
 import { ARROW as ARROW_RIGHT, CLOCK } from './MembersTop';
@@ -31,22 +28,18 @@ import { FIRST, type Place, useList } from './useList';
 type Ask = 'approve' | 'refuse' | 'remove' | 'again';
 /** Yes: no reason is asked. */
 const isYes = (what: Ask) => what === 'approve' || what === 'again';
-interface Outcome {
-  tone: BadgeTone;
-  text: string;
-}
 /** The words and lines that differ between a phone number and a RERA number. */
 interface Kind<T> {
   /** /admin/<path>, /admin/<path>/<id>/approve ... */
   path: string;
   t: Messages['phones'] | Messages['rera'];
-  /** The numbers on the card: label and value. */
+  /** The numbers in the card: label and value. */
   numbers: (row: T) => [string, ReactNode][];
-  /** Long numbers: under their label, not beside it. */
-  under?: boolean;
+  /** The same on one line of the phone's list. */
+  short: (row: T) => ReactNode;
   /** Another account has the number: approve stays off (else only the red line). */
   strict?: boolean;
-  outcome: (row: T) => Outcome | null;
+  outcome: (row: T) => State | null;
   approveSub: (row: T) => string;
   /** What can still be done with a decided request. */
   later?: (row: T) => 'remove' | 'again' | null;
@@ -64,7 +57,7 @@ interface Parts<T> {
   status: (width: number) => Column<T>;
 }
 
-/** Requests of members that Super Admin, or staff with the right, answers with yes or no, Waiting and Decided: a card each, a line on a computer. */
+/** Requests of members that Super Admin, or staff with the right, answers with yes or no, Waiting and Decided: a table on a computer, lines on a phone. */
 function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
   const { messages } = usePreferences();
   const { t } = kind;
@@ -74,13 +67,10 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
   const [view, setView] = useState<'waiting' | 'decided'>('waiting');
   const [place, setPlace] = useState<Place>(FIRST);
   const [asking, setAsking] = useState<{ row: T; what: Ask } | null>(null);
+  /** Phone: the request in the card. */
+  const [shown, setShown] = useState<T | null>(null);
   const wide = useControlTable();
   const list = useList<T>(`/admin/${kind.path}?view=${view}`, place, setPlace);
-  const button = (row: T, what: Ask, text: string, off = false) => (
-    <button type="button" className={admin.small} disabled={off} aria-label={`${text}: ${row.fullName}`} onClick={() => setAsking({ row, what })}>
-      {text}
-    </button>
-  );
   const words: Record<Ask, { button: string; title: string; sub: (row: T) => string; done: string }> = {
     approve: { button: c.approve, title: t.approveTitle, sub: kind.approveSub, done: c.approved },
     refuse: { button: c.refuse, title: t.refuseTitle, sub: () => c.refuseSub, done: c.refused },
@@ -88,8 +78,7 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
     again: { button: messages.rera.again, title: messages.rera.againTitle, sub: () => messages.rera.againSub, done: messages.rera.againDone },
   };
   const tabs = (
-    <OptionGroup
-      compact={wide}
+    <ControlTabs
       label={t.title}
       value={view}
       onChange={(v) => {
@@ -114,6 +103,7 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
       onDone={() => {
         toast(words[asking.what].done);
         setAsking(null);
+        setShown(null);
         void list.load();
       }}
     />
@@ -200,77 +190,76 @@ function RequestsScreen<T extends MemberRequest>({ kind }: { kind: Kind<T> }) {
       </div>
     );
   }
+  const stateOf = (r: T): State => kind.outcome(r) ?? { tone: STATE_TONE[r.status], text: a.state[r.status] };
+  const cardButton = (row: T, what: Ask, main = false, off = false) => (
+    <Button key={what} variant={main ? 'primary' : 'secondary'} fullWidth disabled={off} onClick={() => setAsking({ row, what })}>
+      {words[what].button}
+    </Button>
+  );
+  const buttonsOf = (r: T) => {
+    const later = kind.later?.(r);
+    if (kind.outcome(r) === null) return [cardButton(r, 'refuse'), cardButton(r, 'approve', true, kind.strict && r.otherAccount)];
+    return later ? [cardButton(r, later, later === 'again')] : [];
+  };
   return (
-    <div className={demo.page}>
+    <div className={lines.page}>
       <BackToSettings />
-      <div className={demo.tabs}>
-        {tabs}
-      </div>
-      {!list.items ? (
-        list.failed ? (
-          <LoadFailed onRetry={() => void list.load()} />
-        ) : (
-          <SkeletonList rows={2} label={messages.common.loading} />
-        )
-      ) : list.items.length === 0 ? (
-        <EmptyState title={view === 'waiting' ? c.none : c.noneDecided} sub={t.noneSub} />
-      ) : (
-        <>
-          <ul className={demo.invites}>
-            {list.items.map((r) => {
-              const outcome = kind.outcome(r);
-              const later = kind.later?.(r);
-              return (
-                <li key={r.id} className={demo.invite}>
-                  <div className={demo.inviteHead}>
-                    <p className={styles.personName}>{r.fullName}</p>
-                    <Badge tone={outcome?.tone ?? STATE_TONE[r.status]}>{outcome?.text ?? a.state[r.status]}</Badge>
-                  </div>
-                  <p className={demo.inviteSub}>{[messages.panel.role[r.role], r.city].filter(Boolean).join(' · ')}</p>
-                  <dl className={kind.under ? `${styles.numbers} ${styles.under}` : styles.numbers}>
-                    {kind.numbers(r).map(([label, value]) => (
-                      <div key={label}>
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {r.otherAccount ? <p className={demo.tooShort}>{t.errTaken}</p> : null}
-                  <p className={demo.inviteSub}>
-                    {fill(c.asked, { t: whenText(a, r.askedAt) })}
-                    {r.decidedAt ? (
-                      <>
-                        <br />
-                        {fill(c.by, { name: r.decidedBy ?? '', t: whenText(a, r.decidedAt) })}
-                      </>
-                    ) : null}
-                    {r.reason ? (
-                      <>
-                        <br />
-                        {fill(messages.activity.reason, { r: r.reason })}
-                      </>
-                    ) : null}
-                  </p>
-                  {outcome === null ? (
-                    <div className={styles.decide}>
-                      {button(r, 'refuse', c.refuse)}
-                      {button(r, 'approve', c.approve, kind.strict && r.otherAccount)}
-                    </div>
-                  ) : later ? (
-                    <div className={demo.inviteButtons}>{button(r, later, words[later].button)}</div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-          <ListFooter {...list.pager} />
-        </>
-      )}
-      {dialog}
+      {tabs}
+      <ControlLines
+        list={list}
+        empty={{ icon: view === 'decided' ? CLOCK : TICK, good: view === 'waiting', title: view === 'decided' ? c.noneDecided : c.none, sub: t.noneSub }}
+        onOpen={setShown}
+        line={(r) => ({
+          mark: initials(r.fullName),
+          name: r.fullName,
+          badge: stateOf(r),
+          sub: <RoleAndCity role={r.role} city={r.city} />,
+          third: <div className={lines.third}>{kind.short(r)}</div>,
+          alert: r.otherAccount ? t.errTaken : undefined,
+        })}
+      />
+      {dialog ??
+        (shown ? (
+          <InfoCard
+            mark={initials(shown.fullName)}
+            name={shown.fullName}
+            under={<StateLine {...stateOf(shown)} />}
+            who={shown}
+            alerts={shown.otherAccount ? [t.errTaken] : []}
+            facts={
+              <>
+                {kind.numbers(shown).map(([label, value]) => (
+                  <Fact key={label} label={label}>
+                    {value}
+                  </Fact>
+                ))}
+                <Fact label={messages.tables.asked}>{whenText(a, shown.askedAt)}</Fact>
+                {shown.decidedAt ? (
+                  <>
+                    <Fact label={messages.tables.decidedBy}>{shown.decidedBy ?? '—'}</Fact>
+                    <Fact label={c.decided}>{whenText(a, shown.decidedAt)}</Fact>
+                  </>
+                ) : null}
+                {shown.reason ? <Fact label={a.reason}>{shown.reason}</Fact> : null}
+              </>
+            }
+            buttons={buttonsOf(shown)}
+            onClose={() => setShown(null)}
+          />
+        ) : null)}
     </div>
   );
 }
 
+const oldAndNew = (r: PhoneChangeRow) => (
+  <span className={control.change}>
+    <span className={control.date}>{r.oldPhone}</span>
+    <span className={control.change}>
+      <Icon path={ARROW_RIGHT} size={14} />
+      <b>{r.newPhone}</b>
+    </span>
+  </span>
+);
 /** Another phone number for a member (owner, 18 Dec 2026; Phase 2.5). */
 export function PhoneChangesScreen() {
   const { phones: t, tables: c } = usePreferences().messages;
@@ -284,19 +273,14 @@ export function PhoneChangesScreen() {
           [t.now, r.oldPhone],
           [t.next, r.newPhone],
         ],
+        short: oldAndNew,
         outcome: (r) => (r.approved === null ? null : r.approved ? { tone: 'ok', text: t.approved } : { tone: 'bad', text: t.refused }),
         approveSub: (r) => fill(t.approveSub, { p: r.newPhone }),
         columns: (part) => [
           part.member(),
           part.role(112),
           part.city(136),
-          part.number(c.numbers, 264, (r) => (
-            <span className={control.change}>
-              <span className={control.date}>{r.oldPhone}</span>
-              <Icon path={ARROW_RIGHT} size={14} />
-              <b>{r.newPhone}</b>
-            </span>
-          )),
+          part.number(c.numbers, 264, oldAndNew),
           part.asked(128),
           ...part.decided(144),
           part.status(124),
@@ -316,7 +300,11 @@ export function ReraScreen() {
         path: 'rera',
         t,
         numbers: (r) => [[t.number, <ReraNumber key="n" value={r.number} />]],
-        under: true,
+        short: (r) => (
+          <span className={lines.number}>
+            <ReraNumber value={r.number} />
+          </span>
+        ),
         outcome: (r) => (r.outcome ? { tone: RERA_TONE[r.outcome], text: t.outcome[r.outcome] } : null),
         approveSub: () => t.approveSub,
         columns: (part) => [

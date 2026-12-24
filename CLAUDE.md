@@ -40,7 +40,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   the photos are samples; the app shows real data.
   `design-reference/superadmin-approvals/` = Super Admin > Approvals, 4 photos (22 Dec 2026), web and phone.
   `design-reference/superadmin-control/` = the screens of "Aangan control", 12 photos (24/12/2026), computer only (1200px and
-  wider, `ControlTable`). For the phone there is no photo: Claude Code designs it itself (section 23).
+  wider, `ControlTable`). `design-reference/superadmin-control-phone/` = the same screens on a phone, 16 photos (24/12/2026),
+  below 1200px (`ControlLines` + `InfoCard`): lines of one card, a tap opens a card in the middle with the facts and buttons.
   Members on a phone: all members as lines in ONE card, like the Approvals photo; on web Action = View / Review + a
   round arrow (no 3-dot menu). The email under the name (side menu, profile menu) is always ONE line, however long.
 - These are HTML/CSS sources (the `<x-dc>` template + inline styles + a script with data). Copy colours, fonts
@@ -189,7 +190,7 @@ Dashboard (owner rule 22 Dec): the dashboard of a panel is the LAST phase of tha
 a feature that is not built yet; when a later Part builds a feature, add its card then. Super Admin: first dashboard at the
 end of Part 2, the rest (leads, income, plans, complaints, tickets) in Part 10. A dashboard that is in the locked design is
 built exactly as it is; where there is none (Super Admin) Claude Code designs it itself (section 23, owner rule 24/12/2026;
-no photo is asked for or waited for).
+no photo is asked for or waited for). Only the Super Admin dashboard: the owner said on 24/12/2026 he gives its design himself; wait for it.
 
 ## 7. How every session works
 1. Read CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md.

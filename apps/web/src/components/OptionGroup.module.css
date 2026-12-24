@@ -39,3 +39,23 @@
 .compact .option[aria-pressed='true'] {
   font-weight: var(--weight-bold);
 }
+/* Phone: one white bar as wide as the screen; a long name gets more room than a short one. */
+.tabs {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-16);
+  background: var(--card);
+}
+.tabs .option {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-12);
+  font-weight: var(--weight-medium);
+}
+.tabs .option[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--primary);
+  font-weight: var(--weight-bold);
+  box-shadow: none;
+}

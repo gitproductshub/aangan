@@ -2,17 +2,16 @@
 
 import { useCallback, useState } from 'react';
 import { LoadFailed } from '../../../components/LoadFailed';
-import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
 import { BackToSettings } from './BackToSettings';
-import styles from './Demo.module.css';
 import type { DemoOverview } from './demo-types';
 import { DemoInvites } from './DemoInvites';
 import { DemoMembers } from './DemoMembers';
 import { DemoRules } from './DemoRules';
-import { ControlCard, useControlTable } from './ControlTable';
+import lines from './ControlLines.module.css';
+import { ControlCard, ControlTabs, useControlTable } from './ControlTable';
 import control from './ControlTable.module.css';
 import members from './Members.module.css';
 import { useRefresh } from './useRefresh';
@@ -36,8 +35,7 @@ export function DemoScreen({ start }: { start: 'members' | 'invites' }) {
   useRefresh(load);
 
   const tabs = (
-    <OptionGroup
-      compact={wide}
+    <ControlTabs
       label={t.title}
       value={tab}
       onChange={setTab}
@@ -67,13 +65,9 @@ export function DemoScreen({ start }: { start: 'members' | 'invites' }) {
     );
   }
   return (
-    <div className={styles.page}>
-      <div className={styles.top}>
-        <BackToSettings />
-        <div className={styles.tabs}>
-          {tabs}
-        </div>
-      </div>
+    <div className={lines.page}>
+      <BackToSettings />
+      {tabs}
       {tab === 'invites' ? (
         <DemoInvites />
       ) : !overview ? (

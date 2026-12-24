@@ -134,5 +134,12 @@ export async function firstTeamLogin(page: Page, email: string): Promise<string>
   return key;
 }
 
-/** One line of a list of "Aangan control": a card on a phone, a table row on a computer (owner's design, 24/12/2026). */
+/** Phone: a tap on the line opens the card with its buttons; a computer has them in the row. Returns where the buttons are. */
+export async function openLine(page: Page, row: Locator): Promise<Locator> {
+  if ((page.viewportSize()?.width ?? 1280) >= 1200) return row;
+  await row.getByRole('button', { name: /^View: / }).click();
+  return page.getByRole('dialog');
+}
+
+/** One line of a list of "Aangan control": a line of the card on a phone, a table row on a computer (owner's design, 24/12/2026). */
 export const lineOf = (page: Page, text: string): Locator => page.getByRole('listitem').or(page.getByRole('row')).filter({ hasText: text });
