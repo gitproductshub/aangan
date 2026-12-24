@@ -1186,6 +1186,8 @@ test steps; "Subah poochna hai" with our advice; the PR number of each phase; ne
 - PDFs (papers) are seen only by the owner and Aangan. The exact place on the map too; what others see comes with the public page (Part 4).
 - Map: OpenStreetMap with Leaflet, free and without a key. The pin stands still, the map moves under it. "Open in Google Maps" is a plain link.
 - A copy of a property takes the place on the map along, not the photos. Files can be changed only while the property is "Not finished".
+- Checked live on 25/12/2026: `storage: ok`, so his keys work and our bucket was made. A real photo from a real login is his test (a robot
+  cannot log in on staging).
 - Storage away or keys missing: the server runs on, `/health/ready` says `storage: fail / off`, adding a file says "Cannot be saved now".
 
 ## Phase 3.2, technical decisions (25/12/2026)

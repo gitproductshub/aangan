@@ -28,6 +28,7 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke dus hisse). Har p
 | Super Admin: dashboard me My notes, calendar, From - To | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Customer: pehli baar ke sawaal, BUY / SELL / RENT | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Customer: property daalna, "My property" | ✅ Ban gaya, aapka test baaki (25/12/2026) |
+| Customer: photo, video, PDF, map | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -698,13 +699,14 @@ page par bhi uska type likha hota hai.
 
 **Kahan se:** Home > Sell > "Add my property", ya neeche ka Plus > Listing, ya Listings > "Add property".
 
-**Step by step (6 step, jameen me 5):**
+**Step by step (7 step, jameen me 6):**
 1. Kya bechna hai: Flat, House, Plot, Shop ... ek photo jaisa button dabao. Yeh list Super Admin ki "Categories and cities" se aati hai.
 2. Kahan hai: shehar (aapka shehar pehle se chuna hota hai), vistar ya road, aur poora address. Poora address sirf malik aur Aangan dekhte hain.
 3. Size aur daam: sq ft, sq yard, sq metre, vigha, guntha, acre. Daam likhte hi "45 lakh" jaisa bhi dikhta hai.
 4. Aur jaankari: BHK, floor, parking, maintenance, lift, carpet / built-up size. Jo na pata ho chhod do.
 5. Kaam ki baatein: disha, vastu, tayyar ya ban rahi, malikana, society, suvidhayein, paas ka school / hospital. Bharna zaroori nahi.
-6. Do shabd likho, sab ek baar dekho (har hisse ke saamne "Change"), phir "Send to Aangan".
+6. Photo aur video: agla hissa (section 20) dekho.
+7. Do shabd likho, sab ek baar dekho (har hisse ke saamne "Change"), phir "Send to Aangan".
 
 **Niyam:**
 - Har jawab apne aap save hota hai. App band ho jaaye to wapas wahin se khulta hai. "Save and close" se kabhi bhi ruk sakte ho.
@@ -722,7 +724,36 @@ ke liye), Delete. Bheji hui property Edit karo to woh wapas aapke paas aati hai 
 - Vivaran me apna phone number likho: laal line aani chahiye aur Send band rehna chahiye.
 - Send dabao: "Aangan is checking it" aana chahiye.
 
-## 20. Aage kya banega
+## 20. Customer: photo, video, PDF aur map
+
+**Photo:** "Take a photo" camera kholta hai, "Choose photos" gallery (ek saath kai). Computer par photo kheench kar bhi chhod sakte ho.
+- Ek property me 15 photo tak. Pehli photo "Cover" hai: list me wahi dikhti hai.
+- Photo dabao: badi khulti hai. Wahan Move left / Move right, Make it the cover, Delete.
+- Har photo apne aap chhoti hoti hai, us par Aangan ka logo lagta hai, aur photo ke andar chhupi GPS jagah hat jaati hai.
+- Photo zaroori nahi hai; baad me bhi jod sakte ho.
+
+**Video:** ek video, 1 minute tak. Badi video phone par hi chhoti hoti hai (jitni lambi video, utna samay), page khula rakho.
+
+**Papers (PDF):** 3 tak, jaise dastavej. Yeh sirf malik aur Aangan dekhte hain, koi kharidar nahi.
+
+**Map:** "Where is it?" step me "Show it on the map". Pin beech me rehta hai, map ko khiskao. "Where I am now" phone ki jagah par le jaata hai.
+Jab tak road na dikhe Save band rehta hai. Pakki jagah sirf malik aur Aangan dekhte hain. Property ke page se "Open in Google Maps" bhi hai.
+
+**Niyam:**
+- File ka link 1 se 2 ghante me khatam ho jaata hai: kisi ko link bhej diya to baad me nahi khulega.
+- Galat file (photo nahi, bahut badi, 1 minute se lambi) par usi file ke saamne ek line me kaaran, "Try again" aur "Leave it out".
+- Property bhejne ke baad photo badalni ho to pehle Edit dabao.
+- "Make a copy" me photo saath nahi aati, map ki jagah aati hai.
+- Virus jaanch abhi nahi hai: muft server par nahi chal sakti. Apne server (Part 12) par lagegi. Tab tak photo naye sire se banti hai aur
+  khatarnak PDF roki jaati hai.
+- Muft storage kul 1 GB hai. Sabse zyada jagah video leti hai.
+
+**Kaise check karein:**
+- Phone se 3 photo daalo, teesri ko "Make it the cover" karo: Listings me wahi dikhni chahiye.
+- Photo badi karke dekho: neeche daayein Aangan ka logo.
+- Map par pin rakho, Save karo; property ke page par chhota map aur "Open in Google Maps".
+
+## 21. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
