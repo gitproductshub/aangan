@@ -353,6 +353,14 @@ test('Security, Super Admins, Who changed what: admin routes 401, the screens op
   expect(w.errors).toEqual([]);
 });
 
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 1200;
+/** A button of one line of "Aangan control": in the row on a computer, in the card of the line on a phone (owner's design, 24/12/2026). */
+async function act(page: Page, what: string, name: string): Promise<void> {
+  if (!isPhone(page)) return page.getByRole('button', { name: `${what}: ${name}` }).click();
+  await page.getByRole('button', { name: `View: ${name}` }).click();
+  await page.getByRole('dialog').getByRole('button', { name: what }).click();
+}
+
 // Phase 2.5: staff, staff roles, phone number changes: closed without a login; the screens open with answers given here.
 test('Staff, roles, phone number changes: routes 401, the screens open; no console error', async ({ page, request, baseURL }) => {
   const w = watch(page, baseURL ?? '');
@@ -375,24 +383,17 @@ test('Staff, roles, phone number changes: routes 401, the screens open; no conso
   });
   await page.goto('/app/settings');
   await page.getByRole('link', { name: 'Staff', exact: true }).click();
-  // A phone opens the card of the person first (owner's phone design, 24/12/2026).
-  const phone = (page.viewportSize()?.width ?? 1280) < 1200;
-  const act = async (what: string, name: string) => {
-    if (!phone) return page.getByRole('button', { name: `${what}: ${name}` }).click();
-    await page.getByRole('button', { name: `View: ${name}` }).click();
-    await page.getByRole('dialog').getByRole('button', { name: what }).click();
-  };
-  await act('Manage', 'Meena Joshi');
+  await act(page, 'Manage', 'Meena Joshi');
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Save' })).toBeDisabled();
   await page.keyboard.press('Escape');
-  // Back on the card of the person: X closes it.
-  if (phone) await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  // A phone is back on the card of the person: X closes it.
+  if (isPhone(page)) await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'Roles' }).click();
   await page.getByRole('link', { name: /Support Agent/ }).click();
   await page.getByRole('checkbox', { name: 'Tickets', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Save' })).toBeEnabled();
   await page.goto('/app/settings/phones');
-  await act('Refuse', 'Kiran Joshi');
+  await act(page, 'Refuse', 'Kiran Joshi');
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Refuse' })).toBeDisabled();
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
@@ -572,7 +573,7 @@ test('Categories and cities, RERA numbers: routes 401, the screens open; no cons
   await page.goto('/app/settings');
   await page.getByRole('link', { name: 'RERA numbers (1)' }).click();
   await expect(page.getByText('Another account sent it too.')).toBeVisible();
-  await page.getByRole('button', { name: 'Refuse: Kiran Builders' }).click();
+  await act(page, 'Refuse', 'Kiran Builders');
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Refuse' })).toBeDisabled();
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
