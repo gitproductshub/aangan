@@ -1,6 +1,6 @@
 # Aangan: kya ban gaya, kya baaki hai
 
-Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
+Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
 
 ## Yeh list kaise padhein
 
@@ -33,7 +33,9 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 - **Abhi:** Super Admin (shuru ka hissa). "Aangan control" ka naya design computer par ban gaya (aapne OK kiya, 24/12/2026);
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
-  **Agla kaam:** aapke "haan" ke baad Customer panel.
+  **Agla kaam (aapka haan, 25/12/2026):** dashboard me My notes, calendar, date picker; phir Customer panel 3.1 se 3.5.
+- Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
+  Industry, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
   har panel ka dashboard sabse aakhir me banta hai.
 

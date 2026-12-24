@@ -4,7 +4,7 @@
 
 `██░░░░░░░░░░░░░░░░░░` 11.3%
 
-Aakhri update: 24/12/2026
+Aakhri update: 25/12/2026
 
 **Har panel me kya ban gaya, kya baaki: [Aangan-Kya-Bana-Kya-Baaki.pdf](docs/Aangan-Kya-Bana-Kya-Baaki.pdf)**
 
@@ -26,11 +26,11 @@ Aakhri update: 24/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Uske baad aapke 2 badlav bane (Back par sawaal, Reset to default); aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Ab aapke "haan" par mere 2 sujhaav bhi ban gaye (dekhne wale card par Back, registration / login par sawaal): aapka test baaki.
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Uske baad aapke 2 badlav bane (Back par sawaal, Reset to default); aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Ab aapke "haan" par mere 2 sujhaav bhi ban gaye (dekhne wale card par Back, registration / login par sawaal); aapne 25/12/2026 ko OK kiya, ab lock hai. Aaj raat (25/12/2026): dashboard ki adhoori cheezein, phir Customer panel ke phase 3.1 se 3.4, samay bacha to 3.5.
 
 ## Kya ban chuka hai
-- 🧪 24/12/2026 (aapka test baaki): jis card me sirf dekhna hai, uspar Back dabane se sirf woh card band hota hai, page nahi jaata. Side menu aur Plus par bhi. Har role me. Test: https://aangan-snowy.vercel.app/app/members
-- 🧪 24/12/2026 (aapka test baaki): aadha bhara registration ya login ka code aa gaya ho, aur Back dab jaaye, to pehle poochta hai. Test: https://aangan-snowy.vercel.app/register
+- ✅ (aapne OK kiya, 25/12/2026): jis card me sirf dekhna hai, uspar Back dabane se sirf woh card band hota hai, page nahi jaata. Side menu aur Plus par bhi. Har role me. Test: https://aangan-snowy.vercel.app/app/members
+- ✅ (aapne OK kiya, 25/12/2026): aadha bhara registration ya login ka code aa gaya ho, aur Back dab jaaye, to pehle poochta hai. Test: https://aangan-snowy.vercel.app/register
 - ✅ (aapne OK kiya, 24/12/2026): kaam ke beech galti se Back dab jaaye to ab screen nahi jaati, pehle poochta hai "Cancel this work?". Har role me. Test: https://aangan-snowy.vercel.app/app/settings/demo
 - ✅ (aapne OK kiya, 24/12/2026): "Aangan control" me "Reset to default" button: Security, Demo ke Rules aur 7 staff role me. Test: https://aangan-snowy.vercel.app/app/settings/security
 - ✅ 24/12/2026: phone par "To do today" card aapki photo jaisa: har tarah ke kaam ki ek line, ginti ke saath, aur "late" wali narangi goli. Greeting card me ab chidiya, patang aur toot-te taare. Test (phone par): https://aangan-snowy.vercel.app/app
@@ -99,12 +99,12 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Part 3 Customer panel (aapke "haan" ke baad)
+1. Dashboard me My notes, calendar, date picker; phir Part 3 Customer panel, 10 chhote phase me (aapka "haan" 3.5 tak hai)
 2. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Dono naye sudhar (dekhne wale card par Back, registration / login par sawaal) test karke OK likhna, phir Part 3 ke liye "haan". Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+Subah raat ke phase test karna. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
