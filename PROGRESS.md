@@ -5,7 +5,7 @@ Overall: 11.3% done (24/12/2026)
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
-| 2 | Super Admin (basic) | 8% | 63% | `[######----]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; 2.3 se 2.6 aur 2.7 ka search poore, owner OK 24/12/2026; dashboard bana, owner ka test baaki |
+| 2 | Super Admin (basic) | 8% | 63% | `[######----]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; 2.3 se 2.7 (search, dashboard) poore, owner OK 24/12/2026. Baaki lines listing, staff panel aur payment ke saath |
 | 3 | Customer panel | 14% | 0% | `[----------]` | |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
@@ -77,20 +77,22 @@ Aangan control phone par (24/12/2026, owner ke 16 phone photo): wahi 6 screen ph
 
 Owner ke 3 sudhar (24/12/2026): phone ki neeche wali bar hamesha screen ke ant me (Light / Dark); card khula ho to peeche ki screen scroll nahi hoti (poora platform, aage ke liye bhi niyam); Super Admin ko phone aur email poore. Bana, PR #132, staging eb19efd Live, 110 / 110 pass; owner OK 24/12/2026, lock. Testing PDF `testing/Testing-Guide-2026-12-24-card-scroll-full-data.pdf`.
 
-2.7 Dashboard (24/12/2026, owner ka ZIP): Super Admin ka Home ab asli dashboard (Aaj kya karna hai, number card, naye members 7 / 30 din, role / shehar / demo, sabse naye members, kisne kya badla), "To do today" ka poora page, aur phone ki neeche wali nayi tairti bar har role aur har screen par. Tests pass (API 308 dono database, web 217, E2E phone + desktop). PR #135, staging df0c39a Live, 114 / 114 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-dashboard.pdf`.
+2.7 Dashboard (24/12/2026, owner ka ZIP): Super Admin ka Home ab asli dashboard (Aaj kya karna hai, number card, naye members 7 / 30 din, role / shehar / demo, sabse naye members, kisne kya badla), "To do today" ka poora page, aur phone ki neeche wali nayi tairti bar har role aur har screen par. Tests pass (API 308 dono database, web 217, E2E phone + desktop). PR #135, staging df0c39a Live, 114 / 114 pass; owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-dashboard.pdf`.
 
-Dashboard par owner ke 4 sudhar (24/12/2026): purana greeting card phone ke Home par wapas; neeche ki bar badi, sirf icon, chhota gol nishaan (har role); upar jaane wala arrow bar ke paas apni jagah par. PR #137, website c4fefb5 Live, 114 / 114 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-bottom-bar.pdf`.
+Dashboard par owner ke 4 sudhar (24/12/2026): purana greeting card phone ke Home par wapas; neeche ki bar badi, sirf icon, chhota gol nishaan (har role); upar jaane wala arrow bar ke paas apni jagah par. PR #137, website c4fefb5 Live, 114 / 114 pass; owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-bottom-bar.pdf`.
 
-Dashboard, owner ke 2 aur badlav (24/12/2026): neeche ki bar hamesha poori chaudai me, upar jaane wala arrow uske upar apni jagah me; greeting card me subah / dopahar / shaam / raat ka animation (pasand na aaye to nikalna hai). PR #139, website ebbd36a Live, 114 / 114 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-greeting-scene.pdf`.
+Dashboard, owner ke 2 aur badlav (24/12/2026): neeche ki bar hamesha poori chaudai me, upar jaane wala arrow uske upar apni jagah me; greeting card me subah / dopahar / shaam / raat ka animation (pasand na aaye to nikalna hai). PR #139, website ebbd36a Live, 114 / 114 pass; owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-greeting-scene.pdf`.
 
-Dashboard, owner ka ZIP "To do today, phone" + greeting card ka animation (24/12/2026): phone par har tarah ke kaam ki ek line, ginti, "late" wali narangi goli; greeting card me chidiya, patang, toot-te taare. Greeting card owner ko pasand hai, rahega. PR #141, 8ce8364 Live, 114 / 114 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-todo-phone.pdf`.
+Dashboard, owner ka ZIP "To do today, phone" + greeting card ka animation (24/12/2026): phone par har tarah ke kaam ki ek line, ginti, "late" wali narangi goli; greeting card me chidiya, patang, toot-te taare. Greeting card owner ko pasand hai, rahega. PR #141, 8ce8364 Live, 114 / 114 pass; owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-todo-phone.pdf`.
+
+Owner ke 2 badlav (24/12/2026): (1) kaam ke beech Back dabane par sawaal "Cancel this work?", har role, aage bhi (test khud pakadta hai); (2) Aangan control me "Reset to default" (two-step login, device, demo ke niyam, 7 staff role). Owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-back-asks-reset.pdf`.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 Sudhar (23/12/2026, owner haan): Super Admin / staff ka 30 minute idle logout pakka: khuli screen ki apni jaanch aur list refresh ab "use" nahi gini jaati; padhna / likhna gina jaata hai. Koi screen nahi badli. PR #111, Staging cac8a9c Live, 74 / 74 pass; owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf`
 
 ## Agla kya hai
-Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) poora, owner OK 23/12/2026. Phase 2.2b (translation apne aap ya khud) poora, owner OK 23/12/2026. Phase 2.3 (demo control) aur 2.4 (suraksha, change log, doosra Super Admin), 2.5 (staff, role, phone badalne ki approval), 2.6 (category / shehar, RERA badge), 2.7 ka search poore, owner OK 24/12/2026. "Aangan control" ka naya design computer par bana, owner OK 24/12/2026; phone par bhi bana, owner OK 24/12/2026. 2.7 ka dashboard bana, owner ka test baaki. Agla: owner ke OK aur "haan" ke baad Part 3 Customer panel.
+Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) poora, owner OK 23/12/2026. Phase 2.2b (translation apne aap ya khud) poora, owner OK 23/12/2026. Phase 2.3 (demo control) aur 2.4 (suraksha, change log, doosra Super Admin), 2.5 (staff, role, phone badalne ki approval), 2.6 (category / shehar, RERA badge), 2.7 ka search poore, owner OK 24/12/2026. "Aangan control" ka naya design computer par bana, owner OK 24/12/2026; phone par bhi bana, owner OK 24/12/2026. 2.7 ka dashboard bhi poora, owner OK 24/12/2026. Agla: owner ke "haan" ke baad Part 3 Customer panel.
 
 Dashboard ka niyam (owner 22/12/2026): har panel ka dashboard us Part ka AAKHRI phase hai, sirf asli data; jo feature bana nahi uska card nahi; aage ka Part feature banaye to uska card tab jode. Dashboard ke bina Part poora nahi.
 Har list me page number + records per page (V5-35, CLAUDE.md section 3); har naya screen V5-34 ke niyam se.
@@ -104,7 +106,7 @@ Part 2 ke phase (line number neeche ki Part 2 list ke):
 - 2.4 (bana, owner OK 24/12/2026; PR #115, staging 654e771, 88 / 88 pass) Security settings, audit log page, doosra Super Admin: line 21, 22
 - 2.5 (bana, owner OK 24/12/2026; PR #116, staging f20057c, 96 / 96 pass) Staff roles / permissions + phone badalne ki approval: line 19, 20
 - 2.6 (bana, owner OK 24/12/2026; PR #117, staging 978feb4, 104 / 104 pass) Master data + RERA badge: line 18, 6
-- 2.7 (aakhri) Global search (bana, owner OK 24/12/2026; PR #118, staging d095f21, 108 / 108 pass), phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Dashboard owner ke ZIP se bana (24/12/2026; PR #135, staging df0c39a Live, 114 / 114 pass), owner ka test baaki; leads, income, plans, complaints, tickets ke card Part 10 me.
+- 2.7 (aakhri) Global search (bana, owner OK 24/12/2026; PR #118, staging d095f21, 108 / 108 pass), phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Dashboard owner ke ZIP se bana (24/12/2026; PR #135, staging df0c39a Live, 114 / 114 pass), owner OK 24/12/2026; leads, income, plans, complaints, tickets ke card Part 10 me.
 - Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) Part 3 line 2 ke baad.
 
 ---
@@ -173,8 +175,8 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 ## Part 2: Super Admin (basic) - 17 / 27
 (Owner 19/12/2026: reserved purana email free karne ka button bhi yahan, line 23. Owner 18/12/2026: member ke phone badalne ki request ki approval screen yahan: 90 din me ek baar, purana number demo ke liye "use ho chuka", record + paid ka nishaan. PDF me nahi tha, owner ne jodha.)
 
-- [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard) (2.7: member wala hissa bana 24/12/2026, owner ka test baaki; listing Part 3, lead / income Part 10)
-- [ ] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard) (2.7: naye account, RERA, phone badalna, demo khatam: bana 24/12/2026, owner ka test baaki; listing Part 3, complaint Part 9 / 10)
+- [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard) (2.7: member wala hissa bana 24/12/2026, owner OK 24/12/2026; listing Part 3, lead / income Part 10)
+- [ ] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard) (2.7: naye account, RERA, phone badalna, demo khatam: bana 24/12/2026, owner OK 24/12/2026; listing Part 3, complaint Part 9 / 10)
 - [ ] 3. Global search: naam, phone, listing, kuch bhi (P1 Dashboard) (2.7: bana, owner OK 24/12/2026; listing us din judegi jab listing banegi, Part 3)
 - [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members) (2.1: list + role filter bana, 22/12/2026 se V5-33 wala design, owner OK 23/12/2026; Customer ke prakaar Part 3 ke baad)
 - [x] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members) (2.1: bana, owner OK 23/12/2026)

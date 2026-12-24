@@ -292,6 +292,7 @@ test('Demo: invite code page, admin routes 401, the three tabs open; no console 
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/admin/demo', {
     setting: { enabled: true, start: 'REGISTRATION', platformDays: 7, days: { BROKER: 7, BUILDER: 10, DEVELOPER: 10, VENDOR: 7 } },
+    defaults: { enabled: true, start: 'REGISTRATION', platformDays: 7, days: { BROKER: 7, BUILDER: 10, DEVELOPER: 10, VENDOR: 7 } },
     summary: { running: 0, ending: 0, ended: 0, waiting: 0, hadDemo: 0, becameActive: 0 },
   });
   await give('/admin/demo/members?*', { items: [], total: 0, page: 1, pageSize: 20 });
@@ -331,7 +332,11 @@ test('Security, Super Admins, Who changed what: admin routes 401, the screens op
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/admin/security', {
     twoFactor: { CUSTOMER: false, BROKER: false, BUILDER: false, DEVELOPER: false, VENDOR: false },
-    devices: { CUSTOMER: 2, BROKER: 1, BUILDER: 1, DEVELOPER: 1, VENDOR: 1 },
+    devices: { CUSTOMER: 2, BROKER: 3, BUILDER: 1, DEVELOPER: 1, VENDOR: 1 },
+    defaults: {
+      twoFactor: { CUSTOMER: false, BROKER: false, BUILDER: false, DEVELOPER: false, VENDOR: false },
+      devices: { CUSTOMER: 2, BROKER: 1, BUILDER: 1, DEVELOPER: 1, VENDOR: 1 },
+    },
   });
   await give('/admin/team?*', { items: [{ id, fullName: 'Ramesh Patel', email: 'admin@example.com', open: true, twoFactorOn: true, lastSeenAt: at, createdAt: at, me: true }], total: 1, nextCursor: null });
   await give('/admin/audit?*', {
@@ -343,6 +348,22 @@ test('Security, Super Admins, Who changed what: admin routes 401, the screens op
   await page.getByRole('link', { name: 'Security' }).click();
   await page.getByRole('switch', { name: 'Broker' }).click();
   await expect(page.getByRole('region', { name: 'Two-step login' }).getByRole('button', { name: 'Save' })).toBeEnabled();
+  // Owner, 24/12/2026: "Reset to default" says what goes back to what; Back in the middle of it asks, and the page stays.
+  await expect(page.getByText('These are the default settings.')).toHaveCount(1);
+  await page.getByRole('region', { name: 'Devices at the same time' }).getByRole('button', { name: 'Reset to default' }).click();
+  const reset = page.getByRole('dialog', { name: 'Reset to default?' });
+  await expect(reset.locator('dl > div')).toHaveCount(1);
+  const question = page.getByRole('alertdialog', { name: 'Cancel this work?' });
+  await page.goBack();
+  await question.getByRole('button', { name: 'No, continue' }).click();
+  await expect(reset).toBeVisible();
+  await page.goBack();
+  await question.getByRole('button', { name: 'Yes, cancel' }).click();
+  await expect(reset).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Broker' })).toHaveAttribute('aria-checked', 'true');
+  await page.goBack();
+  await question.getByRole('button', { name: 'Yes, cancel' }).click();
+  await expect(page).toHaveURL(/\/app\/settings$/);
   await page.goto('/app/settings/team');
   await expect(page.getByText('admin@example.com').last()).toBeVisible();
   await page.getByRole('button', { name: 'Add Super Admin' }).click();
@@ -374,7 +395,7 @@ test('Staff, roles, phone number changes: routes 401, the screens open; no conso
   await give('/auth/session', { member: { id, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
-  await give('/admin/staff-roles', [{ id, key: 'support', name: 'Support Agent', scope: 'OWN', rights: ['members.phone'], people: 1 }]);
+  await give('/admin/staff-roles', [{ id, key: 'support', name: 'Support Agent', scope: 'OWN', rights: ['members.phone'], people: 1, standard: { scope: 'OWN', rights: ['members.phone'] } }]);
   await give('/admin/staff?*', { items: [{ id, fullName: 'Meena Joshi', email: 'meena@example.com', open: true, twoFactorOn: true, lastSeenAt: at, createdAt: at, me: false, roleId: id }], total: 1, nextCursor: null });
   await give('/admin/phone-changes?*', {
     items: [{ id, fullName: 'Kiran Joshi', role: 'BROKER', status: 'ACTIVE', city: 'Junagadh', oldPhone: '+91 98123 45678', newPhone: '+91 98123 45679', askedAt: at, otherAccount: false, approved: null, decidedAt: null, decidedBy: null, reason: null }],
@@ -412,13 +433,14 @@ test('Aangan control: tables with the right columns on a computer; lines and the
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/admin/demo', {
     setting: { enabled: true, start: 'REGISTRATION', platformDays: 7, days: { BROKER: 7, BUILDER: 10, DEVELOPER: 10, VENDOR: 7 } },
+    defaults: { enabled: true, start: 'REGISTRATION', platformDays: 7, days: { BROKER: 7, BUILDER: 10, DEVELOPER: 10, VENDOR: 7 } },
     summary: { running: 1, ending: 0, ended: 0, waiting: 0, hadDemo: 1, becameActive: 0 },
   });
   await give('/admin/demo/members?*', list({ ...who, status: 'DEMO', createdAt: at, demoDaysLeft: 365, suspendedUntil: null, emailVerified: true, phoneVerified: true, flags: [], rejected: false, email: 'rameshchandra.bhagvanjibhai@constructioncompany.example.com', demoEndsAt: at, ownDays: true }));
   await give('/admin/phone-changes?*', list({ ...who, oldPhone: '+91 98123 45678', newPhone: '+91 98123 45679', askedAt: at, otherAccount: true, approved: null, decidedAt: null, decidedBy: null, reason: null }));
   await give('/admin/rera?*', list({ ...who, number: 'PR/GJ/JUNAGADH/JUNAGADH/Others/RAA00001', askedAt: at, otherAccount: true, outcome: null, decidedAt: null, decidedBy: null, reason: null }));
   await give('/admin/lists?*', list({ id, kind: 'PROPERTY', en: 'Bungalow', hi: 'बंगला', gu: 'બંગલો', shown: false, areas: 0 }));
-  await give('/admin/staff-roles', [{ id, key: 'support', name: 'Support Agent', scope: 'OWN', rights: ['members.phone'], people: 1 }]);
+  await give('/admin/staff-roles', [{ id, key: 'support', name: 'Support Agent', scope: 'OWN', rights: ['members.phone'], people: 1, standard: { scope: 'OWN', rights: ['members.phone'] } }]);
   const person = { id, fullName: who.fullName, email: 'rameshchandra.chudasama@construction.example.com', open: true, twoFactorOn: false, lastSeenAt: null, createdAt: at, me: false, roleId: id };
   await give('/admin/staff?*', list(person));
   await give('/admin/team?*', list(person));

@@ -116,6 +116,7 @@ class NewInviteBody implements NewInvite {
 
 class DemoOverviewResponse implements DemoOverview {
   setting!: DemoSettingBody;
+  defaults!: DemoSettingBody;
   summary!: DemoSummary;
 }
 class DemoRowResponse extends MemberListResponse implements DemoRow {

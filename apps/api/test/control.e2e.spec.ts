@@ -43,7 +43,17 @@ describe('Super Admin security, change log, more Super Admins (e2e)', () => {
   });
 
   it('starts exactly as before: no role must have two-step login; customer 2 devices, the others 1 + 1', async () => {
-    expect((await get('security').expect(200)).body).toEqual({ twoFactor: OFF, devices: DEVICES });
+    expect((await get('security').expect(200)).body).toEqual({ twoFactor: OFF, devices: DEVICES, defaults: { twoFactor: OFF, devices: DEVICES } });
+  });
+
+  it('"Reset to default" (owner, 24/12/2026): the starting values stay known after a change, and bring everything back', async () => {
+    await post('security/devices', { ...DEVICES, BROKER: 4 }).expect(204);
+    const changed = (await get('security').expect(200)).body;
+    expect([changed.devices.BROKER, changed.defaults.devices]).toEqual([4, DEVICES]);
+    await post('security/devices', changed.defaults.devices).expect(204);
+    expect((await get('security').expect(200)).body.devices).toEqual(DEVICES);
+    const row = (await get('audit?group=settings').expect(200)).body.items[0];
+    expect(row).toMatchObject({ action: 'security.device_limits.change', facts: [{ what: 'devices', role: 'BROKER', from: '4', to: '1' }] });
   });
 
   it('two-step login per role: fresh check, only the 5 member roles, works at the next login, is in the log', async () => {

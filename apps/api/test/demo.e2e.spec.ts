@@ -73,6 +73,14 @@ describe('Super Admin demo control (e2e)', () => {
   it('starts exactly as before: ON, at the registration, the days of the PDF', async () => {
     const res = await get('demo').expect(200);
     expect(res.body.setting).toEqual(START);
+    expect(res.body.defaults).toEqual(START);
+  });
+
+  it('"Reset to default" (owner, 24/12/2026): the starting rules stay known after a change, and bring everything back', async () => {
+    await post('demo/setting', { ...START, enabled: false, days: { ...START.days, BROKER: null } }).expect(200);
+    const { setting, defaults } = (await get('demo').expect(200)).body;
+    expect([setting.enabled, setting.days.BROKER, defaults]).toEqual([false, null, START]);
+    expect((await post('demo/setting', defaults).expect(200)).body).toEqual(START);
   });
 
   it('a value stored before Phase 2.3 (without start and platform days) still works', async () => {
@@ -91,7 +99,7 @@ describe('Super Admin demo control (e2e)', () => {
     }
     expect((await post('demo/setting', next).expect(200)).body).toEqual(next);
     expect(await daysLeft(old.id)).toBeCloseTo(6, 1);
-    const log = await db.query(`SELECT details FROM audit_logs WHERE action = 'demo.config.change' AND actor_user_id = $1`, [admin.id]);
+    const log = await db.query(`SELECT details FROM audit_logs WHERE action = 'demo.config.change' AND actor_user_id = $1 ORDER BY id DESC`, [admin.id]);
     expect(log.rows[0].details).toMatchObject({ from: START, to: next });
 
     // Demo starts at the approval: the new broker waits, then gets the 15 days of the platform.

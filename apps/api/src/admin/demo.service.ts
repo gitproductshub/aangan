@@ -3,7 +3,7 @@ import { LIMITS } from '@aangan/validation';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { newInviteCode } from '../auth/demo-invite.js';
-import { DEMO_ROLES, type DemoRole, type DemoSetting, DemoSettingService } from '../auth/demo-setting.service.js';
+import { DEFAULT_DEMO, DEMO_ROLES, type DemoRole, type DemoSetting, DemoSettingService } from '../auth/demo-setting.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { keyedHash } from '../common/crypto.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
@@ -33,6 +33,8 @@ export interface DemoSummary {
 }
 export interface DemoOverview {
   setting: DemoSetting;
+  /** How Aangan came, for "Reset to default". */
+  defaults: DemoSetting;
   summary: DemoSummary;
 }
 export interface DemoRow extends MemberListView {
@@ -115,7 +117,7 @@ export class DemoService {
         becameActive: await db.user.count({ where: { ...hadDemo, status: 'ACTIVE' } }),
       };
     });
-    return { setting, summary };
+    return { setting, defaults: DEFAULT_DEMO, summary };
   }
 
   /** New rules: for new members only. Demos that run now stay as they are (P1 Demo). */

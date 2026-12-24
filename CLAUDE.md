@@ -86,6 +86,17 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   card, question, sheet or drawer is open the screen behind it never scrolls; only a long card scrolls inside itself. When the
   last one is closed the page scrolls again, from the same place. Every component with `aria-modal` calls
   `useScrollLock()` (`apps/web/src/lib/useScrollLock.ts`; test `lib/scroll-lock.spec.ts` fails for one that does not).
+- Back in the middle of work asks first (owner rule 24/12/2026, every role, everything built so far AND later): while a card in which
+  work is done is open (reason, authenticator code, demo, add / edit, change email, delete ...), Back never leaves the screen and never
+  loses the work: it asks "Cancel this work?" (No = go on, everything typed stays; Yes = only that card closes). The same on a page
+  with changes that are not saved (Yes = back to the page before). A card that only shows something stays without a question.
+  How: `useUnfinished` (`apps/web/src/lib/unfinished.ts`); `DialogFrame` has it already, so build work cards with it. Before leaving
+  such a page by code, `await endUnfinished()`. `lib/unfinished.spec.tsx` fails for a new `aria-modal` component that neither asks nor
+  stands on its list of view-only cards. After a change to it run `e2e/tests/unfinished.spec.ts` and the real Back test (above).
+- Reset to default (owner rule 24/12/2026): every setting of "Aangan control" that has a starting value shows `ResetLine`
+  (`_admin/ResetToDefault.tsx`) under its Save: "These are the default settings." or the button "Reset to default", which first lists
+  what goes back to what, then authenticator code + change log like any save. The server gives the defaults (one place in the code,
+  never typed in the frontend). Every new setting in a later Part gets it too.
 - Bottom bar (owner, 24/12/2026, new look the same day): on a phone EVERY role and EVERY page has the floating bar of
   `design-reference/superadmin-dashboard` (Shell.tsx `.bnav`): rounded, see-through, 68px high, 14px from the sides and the end of the screen, ONLY icons
   (no names under them; the name is the `aria-label`), the chosen tab in a small soft circle, the Plus as a turned square inside the bar.

@@ -25,7 +25,7 @@ export type DemoSetting = {
  * Starting values until Super Admin changes them. From the PDF example (P1 Demo: "Builder 10, Broker 7, Vendor 7,
  * Customer: demo nahi"); Developer like Builder (projects).
  */
-const DEFAULT_DEMO: DemoSetting = {
+export const DEFAULT_DEMO: DemoSetting = {
   enabled: true,
   start: 'REGISTRATION',
   platformDays: 7,

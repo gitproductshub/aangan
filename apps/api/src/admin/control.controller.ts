@@ -13,7 +13,7 @@ import { AUDIT_GROUPS, type AuditFact, type AuditGroup } from './audit-facts.js'
 import { AuditLogService, type AuditPerson, type AuditRow } from './audit-log.service.js';
 import { ReasonBody } from './members.controller.js';
 import type { MemberRole } from './members.service.js';
-import { SecurityService, type SecuritySettings } from './security.service.js';
+import { SecurityService, type SecuritySettings, type SecurityView } from './security.service.js';
 import { type TeamRow, TeamService } from './team.service.js';
 
 class TwoFactorRolesBody implements Record<MemberRole, boolean> {
@@ -72,9 +72,12 @@ export class NewSuperAdminBody {
   email!: string;
 }
 
-class SecurityResponse implements SecuritySettings {
+class SecuritySettingsResponse implements SecuritySettings {
   twoFactor!: TwoFactorRolesBody;
   devices!: DeviceLimitsBody;
+}
+class SecurityResponse extends SecuritySettingsResponse implements SecurityView {
+  defaults!: SecuritySettingsResponse;
 }
 class AuditPersonResponse implements AuditPerson {
   id!: string;
@@ -132,7 +135,7 @@ export class ControlController {
 
   @Get('security')
   @ApiOkResponse({ type: SecurityResponse })
-  settings(): Promise<SecuritySettings> {
+  settings(): Promise<SecurityView> {
     return this.security.read();
   }
 

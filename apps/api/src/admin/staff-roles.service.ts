@@ -7,6 +7,7 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { actorOf, refuse } from './members.service.js';
+import { STAFF_ROLE_DEFAULTS, type StaffRoleStandard } from './staff-role-defaults.js';
 
 export interface StaffRoleInput {
   name: string;
@@ -19,6 +20,8 @@ export interface StaffRoleView extends StaffRoleInput {
   key: string | null;
   /** Staff accounts with this role. */
   people: number;
+  /** How Aangan came with this role; null = a role Super Admin made. */
+  standard: StaffRoleStandard | null;
 }
 
 /** Staff roles and their rights (P1 RBAC, Phase 2.5): the 7 roles of the PDF and the ones Super Admin makes. */
@@ -33,7 +36,7 @@ export class StaffRolesService {
   async list(admin: AuthMember): Promise<StaffRoleView[]> {
     return this.database.run(actorOf(admin), async (db) => {
       const roles = await db.staffRole.findMany({ orderBy: { id: 'asc' }, include: { _count: { select: { people: true } } } });
-      return roles.map((r) => ({ id: r.id, key: r.key, name: r.name, scope: r.scope as StaffScope, rights: r.rights as StaffRight[], people: r._count.people }));
+      return roles.map((r) => ({ id: r.id, key: r.key, name: r.name, scope: r.scope as StaffScope, rights: r.rights as StaffRight[], people: r._count.people, standard: STAFF_ROLE_DEFAULTS[r.key ?? ''] ?? null }));
     });
   }
 

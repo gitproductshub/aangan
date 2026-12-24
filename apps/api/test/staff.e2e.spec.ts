@@ -1,10 +1,12 @@
 import 'reflect-metadata';
 import { randomInt, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { INestApplication } from '@nestjs/common';
 import pg from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STAFF_RIGHTS } from '@aangan/validation';
+import { STAFF_ROLE_DEFAULTS } from '../src/admin/staff-role-defaults.js';
 import { createApp } from '../src/bootstrap.js';
 import { encryptText, keyedHash } from '../src/common/crypto.js';
 import { LiveEvents } from '../src/live/live-events.js';
@@ -64,6 +66,20 @@ describe('Staff roles and phone number changes (e2e)', () => {
     for (const r of named) for (const right of r.rights) expect(STAFF_RIGHTS).toContain(right);
     expect(named.flatMap((r) => r.rights).filter((r) => r === 'verify.documents' || r === 'members.view_as')).toEqual([]);
     expect(named.find((r) => r.key === 'analyst')?.rights).toEqual(['reports.view']);
+  });
+
+  it('"Reset to default" (owner, 24/12/2026): each role of the PDF knows how it came, exactly as the migration made it; an own role has none', async () => {
+    const sql = readFileSync(new URL('../prisma/migrations/20261224150000_staff_roles_phone_change/migration.sql', import.meta.url), 'utf8');
+    const made = [...sql.matchAll(/\('[0-9a-f-]{36}', '(\w+)', '[^']+', '(\w+)', ARRAY\[([^\]]*)\]\)/g)].map(([, key, scope, rights]) => [key, { scope, rights: (rights ?? '').split(',').map((r) => r.replaceAll("'", '')) }]);
+    expect(made).toHaveLength(7);
+    expect(Object.fromEntries(made)).toEqual(STAFF_ROLE_DEFAULTS);
+    type Role = { id: string; key: string | null; scope: string; rights: string[]; standard: { scope: string; rights: string[] } | null };
+    const roles = async () => (await get('admin/staff-roles').expect(200)).body as Role[];
+    for (const r of await roles()) expect(r.standard).toEqual(r.key ? STAFF_ROLE_DEFAULTS[r.key] : null);
+    const finance = (await roles()).find((r) => r.key === 'finance');
+    await post(`admin/staff-roles/${finance?.id}`, { name: 'Finance Manager', scope: 'OWN', rights: ['reports.view'] }).expect(204);
+    await post(`admin/staff-roles/${finance?.id}`, { name: 'Finance Manager', ...finance?.standard }).expect(204);
+    expect((await roles()).find((r) => r.key === 'finance')).toMatchObject(STAFF_ROLE_DEFAULTS.finance ?? {});
   });
 
   it('a new role: fresh check, own name, known rights only; changing it reaches its people at once and is in the log', async () => {

@@ -24,7 +24,7 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke dus hisse). Har p
 | Super Admin: staff, role, phone badalne ki approval | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: category, shehar, RERA badge | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: search | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
-| Super Admin: dashboard | ✅ Ban gaya, aapka test baaki (24/12/2026) |
+| Super Admin: dashboard | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -220,6 +220,18 @@ Upar gol profile button me do alag page hain, har role ke liye:
 - Sawaal khula ho aur aap Back dabao, ek baar ya jaldi jaldi kai baar, to sawaal wahin rehta hai. Sirf Yes ya No se hatega.
 - Kaise check karein: login karo > Settings kholo > Back (dashboard) > Back: sawaal aana chahiye. "No, stay" dabao: dashboard
   wahi rahe. Phir Back > "Yes, log out": login screen.
+
+**Kaam ke beech me Back (web aur Android app, har role):**
+
+- Koi aisa card khula ho jisme kaam ho raha hai (demo badalna, kaaran likhna, authenticator ka code, email badalna, kuch jodna ya
+  badalna) aur galti se Back dab jaaye, to screen nahi jaati. Sawaal aata hai: "Cancel this work?".
+- "No, continue" = kaam wahin se aage, jo likha tha woh bhi wahi. "Yes, cancel" = sirf woh card band, page wahi rehta hai.
+- Aise page par bhi jahan aapne kuch badla par Save nahi kiya (Security, Demo ke Rules, staff ka role, Manage account me naam / shehar).
+  Wahan "Yes, cancel" = pichhle page par, bina save kiye.
+- Jis card me sirf dekhna hai, wahan koi sawaal nahi aata. X ya "Cancel" dabane par card pehle jaisa turant band hota hai.
+- Backup codes screen par hon to Back se kuch nahi hota, kyunki woh ek hi baar dikhte hain.
+- Kaise check karein: Manage account > "Delete account" > Back: sawaal aana chahiye. "No, continue": card wahi. Phir Back > "Yes, cancel": card
+  band, page wahi.
 
 ## 5. Delete aur Lock ke baad kya hota hai
 
@@ -463,6 +475,8 @@ jaankari aur button hain (jaise "Change", "Approve", "Edit"). X se card band. Co
 - **Save karne se sirf naye members par asar hota hai.** Chalu demo waise hi rehte hain.
 - "Apply to running demos": chalu demo par bhi naye din lagane ke liye. Pehle ginti dikhti hai (kitno ke badhenge, kitno ke
   ghatenge), phir confirm. Kisi ka demo is se turant khatam nahi hota, aur "Own days" wale nahi badalte.
+- "Reset to default": niyam waise hi wapas jaise shuru me the: demo On, registration karte hi, All roles 7, Broker 7, Builder 10, Developer 10,
+  Vendor 7 din. Pehle dikhta hai kya badlega, phir haan. Yeh bhi sirf naye members par.
 
 **Invites (link / code):**
 - "New invite": role, demo ke din, code kitne din chale, kitne log istemal karein, aur apne liye note. Banate hi link copy ho jaata hai.
@@ -489,6 +503,9 @@ jaankari aur button hain (jaise "Change", "Approve", "Edit"). X se card band. Co
 - "Devices at the same time": ek member ek saath kitne device par login reh sakta hai (1 se 5). Customer me kul device, baaki role me
   itne phone + itne computer. Had se zyada par naya login ho to sabse purana (sabse kam chala) device logout hota hai.
 - Badlav "Save" aur authenticator code ke baad hi lagta hai, aur agli login se. Abhi koi logout nahi hota.
+- "Reset to default": bhool gaye ki shuru me kya tha? Yeh button dabao. Pehle list aati hai "abhi kya > default kya", phir haan karne par lagta
+  hai. Dono card ka apna button hai. Default: two-step login sab ka Off; Customer 2 device, baaki role 1 phone + 1 computer.
+- Sab default par ho to button ki jagah "These are the default settings." likha aata hai.
 
 **Super Admins:**
 - "Add Super Admin": naam aur email. Woh aadmi us email par aaye code se login karta hai, phir apna authenticator lagata hai. Koi
@@ -503,6 +520,7 @@ jaankari aur button hain (jaise "Change", "Approve", "Edit"). X se card band. Co
 - Is record ko koi badal ya mita nahi sakta, Super Admin bhi nahi. Purana email yahan nahi dikhta.
 
 **Kaise check karein:**
+- Security me Customer ke device 5 karke Save karo. Phir "Reset to default": "5 devices > 2 devices" dikhna chahiye; haan karo, wapas 2.
 - Security me Vendor ka switch On karke Save. Vendor test account se login: authenticator lagane ko kahega. Phir wapas Off + Save.
 - Apna doosra email Super Admins me jodo, us se login karo. Phir apne account se "Close access" karo: doosra turant logout hoga.
 - Who changed what kholo: abhi kiye sab kaam upar dikhne chahiye, kaaran ke saath.
@@ -521,6 +539,7 @@ jaankari aur button hain (jaise "Change", "Approve", "Edit"). X se card band. Co
 - 7 role pehle se bane hain: Admin / Manager, Team Lead, Support Agent, Verification Officer, Content / Marketing Manager, Finance
   Manager, Analyst. Role kholo to har permission ke saamne tick hai. "New role" se apna role bhi bana sakte ho.
 - "Whose work can they see": apna kaam, company (poori team ka), ya sab.
+- 7 pehle se bane role me "Reset to default" bhi hai: tick waise hi wapas jaise role bana tha. Aapke khud banaye role me yeh button nahi hota.
 - Abhi sirf "Approve phone number changes" wali permission kaam karti hai. Baaki permission save rehti hain aur staff panel ke saath
   (Part 9) chalu hongi.
 - Staff kabhi nahi kar sakta, chahe koi bhi role ho: broker ka private data dekhna, Master Control, role / plan / daam badalna, refund,

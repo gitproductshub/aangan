@@ -54,6 +54,34 @@ test('after "No", Back again asks again, also quickly', async ({ page }) => {
   await stillAsking(page, seen);
 });
 
+// Back in the middle of work (owner rule 24/12/2026): the card stays under its question, however often and fast.
+for (const [times, gap] of [[1, 0], [4, 900], [9, 100], [9, 40]] as const) {
+  test(`open card with work in it, Back ${times} times, ${gap} ms apart`, async ({ page }) => {
+    const seen = await loginWithGoogle(page);
+    await page.getByRole('button', { name: 'Profile' }).click();
+    await page.getByRole('menuitem', { name: 'Manage account' }).click();
+    await page.getByRole('button', { name: 'Delete account' }).click();
+    const card = page.getByRole('dialog', { name: 'Delete account' });
+    await expect(card).toBeVisible();
+    // One touch of a person in the card.
+    const box = (await card.getByLabel('Email').boundingBox())!;
+    const chrome = await page.evaluate(() => ({ x: window.screenX, y: window.screenY + window.outerHeight - window.innerHeight }));
+    execSync(`xdotool mousemove ${Math.round(chrome.x + box.x + 40)} ${Math.round(chrome.y + box.y + 10)} click 1`);
+    await sleep(200);
+    keys('alt+Left', times, gap);
+    await sleep(1200);
+    expect(seen.filter((url) => !/\/app\/account$/.test(url) && !/\/app$/.test(url))).toEqual([]);
+    await expect(page.getByRole('alertdialog', { name: 'Cancel this work?' })).toBeVisible();
+    await expect(page).toHaveURL(/\/app\/account$/);
+    await page.getByRole('button', { name: 'Yes, cancel' }).click();
+    await expect(card).toHaveCount(0);
+    await sleep(500);
+    // Nothing of the hold is left: one Back = the page before.
+    keys('alt+Left', 1, 0);
+    await expect(page).toHaveURL(/\/app$/);
+  });
+}
+
 // Android gives its Back button to a CloseWatcher. A computer has no such button: Escape is the same signal for the first
 // Back, and `requestClose()` for the next ones (Escape would also close the question).
 test.describe('Android', () => {
@@ -81,5 +109,34 @@ test.describe('Android', () => {
     expect(await page.evaluate(() => (window as unknown as { backs: number }).backs)).toBe(4);
     await page.getByRole('button', { name: 'No, stay' }).click();
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  });
+
+  test('Back three times in an open card with work in it', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { CloseWatcher: new () => { requestClose(): void }; back: () => void };
+      const Real = w.CloseWatcher;
+      const made: { requestClose(): void }[] = [];
+      w.back = () => made.at(-1)?.requestClose();
+      w.CloseWatcher = class extends Real {
+        constructor() {
+          super();
+          made.push(this);
+        }
+      };
+    });
+    await loginWithGoogle(page);
+    await page.getByRole('button', { name: 'Profile' }).click();
+    await page.getByRole('menuitem', { name: 'Manage account' }).click();
+    await page.getByRole('button', { name: 'Delete account' }).click();
+    const card = page.getByRole('dialog', { name: 'Delete account' });
+    await expect(card).toBeVisible();
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate(() => (window as unknown as { back: () => void }).back());
+      await sleep(250);
+    }
+    await expect(page.getByRole('alertdialog', { name: 'Cancel this work?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Yes, cancel' }).click();
+    await expect(card).toHaveCount(0);
+    await expect(page).toHaveURL(/\/app\/account$/);
   });
 });
