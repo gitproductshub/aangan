@@ -42,6 +42,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   `design-reference/superadmin-control/` = the screens of "Aangan control", 12 photos (24/12/2026), computer only (1200px and
   wider, `ControlTable`). `design-reference/superadmin-control-phone/` = the same screens on a phone, 16 photos (24/12/2026),
   below 1200px (`ControlLines` + `InfoCard`): lines of one card, a tap opens a card in the middle with the facts and buttons.
+  `design-reference/superadmin-dashboard/` = the Super Admin dashboard, 7 photos (24/12/2026), web and phone. Notes, calendar strip,
+  free date range and the Listings card in them are NOT built: see DECISIONS.md "Dashboard: later cards".
   Members on a phone: all members as lines in ONE card, like the Approvals photo; on web Action = View / Review + a
   round arrow (no 3-dot menu). The email under the name (side menu, profile menu) is always ONE line, however long.
 - These are HTML/CSS sources (the `<x-dc>` template + inline styles + a script with data). Copy colours, fonts
@@ -82,8 +84,11 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   card, question, sheet or drawer is open the screen behind it never scrolls; only a long card scrolls inside itself. When the
   last one is closed the page scrolls again, from the same place. Every component with `aria-modal` calls
   `useScrollLock()` (`apps/web/src/lib/useScrollLock.ts`; test `lib/scroll-lock.spec.ts` fails for one that does not).
-- Bottom bar (owner, 24/12/2026): on a phone Home / Approvals / Add / Members / Menu always stand at the end of the screen, Light and
-  Dark, also on a page with little on it (`position: fixed` + free room as high as the bar; full-height pages use `100dvh`).
+- Bottom bar (owner, 24/12/2026, new look the same day): on a phone EVERY role and EVERY page has the floating bar of
+  `design-reference/superadmin-dashboard` (Shell.tsx `.bnav`): rounded, see-through, 14px from the sides and the end of the screen, the
+  chosen tab in a soft pill, the Plus as a turned square inside the bar. Each role keeps its own tabs. It always stands at the end
+  of the screen, Light and Dark, also on a page with little on it (`position: fixed` + free room as high as the bar; full-height
+  pages use `100dvh`). What sticks to the bottom of a phone screen (toast, a save bar) stands above it with `var(--barRoom)`.
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or
   `data-field`, so on focus (tap, click, Tab) the whole rounded outer border turns --brand, never an inner square;
   the style lives only in design tokens + global.css (test `design/field-focus.spec.ts` enforces it). Autofill keeps the
@@ -199,8 +204,9 @@ Dashboard (owner rule 22 Dec): the dashboard of a panel is the LAST phase of tha
 "Your dashboard is ready" card goes away then. Without the dashboard the Part is not complete. Only real data; no card for
 a feature that is not built yet; when a later Part builds a feature, add its card then. Super Admin: first dashboard at the
 end of Part 2, the rest (leads, income, plans, complaints, tickets) in Part 10. A dashboard that is in the locked design is
-built exactly as it is; where there is none (Super Admin) Claude Code designs it itself (section 23, owner rule 24/12/2026;
-no photo is asked for or waited for). Only the Super Admin dashboard: the owner said on 24/12/2026 he gives its design himself; wait for it.
+built exactly as it is; where there is none Claude Code designs it itself (section 23, owner rule 24/12/2026;
+no photo is asked for or waited for). Super Admin's is built from the owner's photos (Phase 2.7); a Part that builds a feature adds
+its card there from the list in DECISIONS.md "Dashboard: later cards".
 
 ## 7. How every session works
 1. Read CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md.

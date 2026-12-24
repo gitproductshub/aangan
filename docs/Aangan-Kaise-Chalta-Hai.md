@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke nau hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke dus hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -24,7 +24,7 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke nau hisse). Har p
 | Super Admin: staff, role, phone badalne ki approval | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: category, shehar, RERA badge | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: search | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
-| Super Admin: dashboard | ⏳ Baaki (Part 2 chal raha hai) |
+| Super Admin: dashboard | ✅ Ban gaya, aapka test baaki (24/12/2026) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -128,8 +128,8 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 
 ![Computer par: side menu](owner-guide/img/07-home-desktop.jpg)
 
-- Phone par neeche 5 button (Home, apne kaam ka tab, Add, Listings, Menu); computer par baayein side menu. Har role ka
-  apna menu.
+- Phone par neeche ek gol kinare wali bar tairti hai: Home, apne kaam ka tab, beech me Plus, ek aur tab, Menu. Jo page khula hai uska
+  tab halke rang me dikhta hai. Yeh har role aur har screen par ek jaisi hai, bas tab apne-apne role ke. Computer par baayein side menu.
 - Upar: bhasha (English / Hindi / Gujarati), Light / Dark, notification ki ghanti, profile.
 - Demo wale account par "Demo: N days left" patti.
 - Jo page abhi bana nahi, woh "Coming soon" dikhata hai (kahin bhi 404 nahi).
@@ -589,8 +589,38 @@ jaankari aur button hain (jaise "Change", "Approve", "Edit"). X se card band. Co
 - Usi member ke phone ke 10 ank likho: wahi member aana chahiye.
 - "Junagadh" likho: shehar aur us shehar wale naam milne chahiye.
 
-## 17. Aage kya banega
+## 17. Super Admin: Dashboard
 
-- **Part 2 Super Admin (shuru ka) ka baaki hissa:** dashboard.
-- Phir Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
+**Kahan:** login karte hi Home. Sirf Super Admin ko dikhta hai. Sab number asli hain.
+
+**Aaj kya karna hai ("To do today"):**
+- Yahan sirf woh kaam aate hain jo aapke intezaar me hain: naya account, RERA number, phone number badalna, aur 3 din me khatam hone wala
+  demo. Sabse purana kaam sabse upar. Ek din ya zyada ho gaya ho to samay narangi dikhta hai.
+- Upar tab hain: All, New accounts, RERA, Phone, Demos. Jis tarah ka kaam 0 ho, uska tab nahi dikhta.
+- Line dabao: usi member ka card khul jaata hai, wahin Approve / Reject karo. Back se wapas dashboard.
+- "View all" se poori list khulti hai. Kuch bhi baaki na ho to "All done for today" likha aata hai.
+
+**Number card:** kul members (is hafte kitne naye), active, demo chalu (3 din me kitne khatam), suspended / blocked. Card dabao to Members usi
+filter ke saath khulta hai.
+
+**Naye members:** har din kitne jude, 7 din ya 30 din. Line par ungli rakho (computer par mouse) to us din ki tareekh aur ginti dikhti hai.
+
+**Members:** Role, City ya Demo ke hisaab se. Line dabao to wahi members khulte hain. City se kholo to upar shehar ka naam dikhta hai; us par
+dabao to filter hat jaata hai. Zyada shehar hon to "Other cities" dabao.
+
+**Sabse naye members aur "Who changed what":** computer par alag card, phone par ek card me do tab.
+
+- Koi naya account aaye ya koi staff kuch badle, to dashboard khud badal jaata hai, refresh nahi karna padta.
+- Listing, lead, income, plan, complaint ke card unke banne par isi dashboard me jud jaayenge.
+
+**Kaise check karein:**
+- Doosre phone se naya account banao: dashboard par "New accounts" ki ginti bina refresh badhni chahiye.
+- Uski line dabao, card me Approve karo, Back karo: woh line list se chali jaani chahiye.
+- "Demo running" card dabao: Members me sirf demo wale dikhne chahiye.
+- Members card me City > koi shehar dabao: sirf us shehar ke members dikhne chahiye.
+
+## 18. Aage kya banega
+
+- **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
+- Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

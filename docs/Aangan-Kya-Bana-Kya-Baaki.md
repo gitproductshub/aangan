@@ -31,7 +31,8 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 
 - Panel isi number se bante hain: 1, 2, 3 ... 12.
 - **Abhi:** Super Admin (shuru ka hissa). "Aangan control" ka naya design computer par ban gaya (aapne OK kiya, 24/12/2026);
-  phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). **Agla kaam:** Phase 2.7 ka dashboard (design aap de rahe ho).
+  phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi ban gaya, **aapka test baaki**.
+  **Agla kaam:** aapke OK aur "haan" ke baad Customer panel.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
   har panel ka dashboard sabse aakhir me banta hai.
 
@@ -111,8 +112,10 @@ Aakhri update: 24/12/2026. Har phase ke baad yeh list badalti hai.
 
 ### Phase 2.7: Dashboard (is hisse ka aakhri)
 
-1. Dashboard
-2. "Aaj kya karna hai" card
+1. Dashboard. **Bana, aapka test baaki:** members, demo, shehar, naye members, kisne kya badla. Listing ka card listing ke saath;
+   lead aur income Super Admin ke baaki hisse me
+2. "Aaj kya karna hai" card. **Bana, aapka test baaki:** naye account, RERA, phone badalna, 3 din me khatam hone wale demo. Listing aur
+   complaint unke banne par
 
 ### Bane hue, bas ek tukda baaki
 

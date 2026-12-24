@@ -13,7 +13,7 @@ Aakhri update: 24/12/2026
 | # | Part | % | Status |
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
-| 2 | Super Admin (shuru ka) | 63% | 🔄 chal raha (dashboard chhod kar sab hisse aapke OK, lock) |
+| 2 | Super Admin (shuru ka) | 63% | 🔄 chal raha (dashboard ban gaya, aapka test baaki; baaki sab aapke OK, lock) |
 | 3 | Customer panel | 0% | ⏳ baaki |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
@@ -26,9 +26,11 @@ Aakhri update: 24/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Dashboard baaki (design aap de rahe ho).
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me: aapka test baaki.
 
 ## Kya ban chuka hai
+- 🧪 24/12/2026 (aapka test baaki): Super Admin ka dashboard: Aaj kya karna hai, number card, naye members ka chart (7 / 30 din), role / shehar / demo ke hisaab se members, sabse naye members, kisne kya badla. Har card aur line sahi page kholti hai. Test: https://aangan-snowy.vercel.app/app
+- 🧪 24/12/2026 (aapka test baaki): phone ki neeche wali bar ka naya roop (Plus ke saath), har role aur har screen par. Test: https://aangan-snowy.vercel.app/app
 - ✅ 24/12/2026 (aapne OK kiya): 3 sudhar: phone par neeche wali bar hamesha screen ke ant me (Dark me bhi); card khula ho to peeche ki screen scroll nahi hoti; aapko (Super Admin) har phone number aur email poora dikhta hai. Test: https://aangan-snowy.vercel.app/app/settings/phones
 - ✅ 24/12/2026 (aapne OK kiya): "Aangan control" phone par, aapki 16 photo jaisa: ek card me saari line, line dabao to beech me card khulta hai jisme jaankari aur button hain. Test (phone par): https://aangan-snowy.vercel.app/app/settings
 - ✅ 24/12/2026 (aapne OK kiya): "Aangan control" ki screen ka naya design computer par, aapki 12 photo jaisa: Demo, Phone number changes, RERA numbers, Categories and cities, Staff, Super Admins. Test: https://aangan-snowy.vercel.app/app/settings
@@ -92,12 +94,12 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Phase 2.7 ka dashboard (design aap de rahe ho)
+1. Part 3 Customer panel (aapke OK aur "haan" ke baad)
 2. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Dashboard ka design aur "haan" bhejna (aapne kaha tha aap banwa rahe ho). Baaki kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+Dashboard aur neeche wali nayi bar test karke OK likhna, phir Part 3 ke liye "haan". Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -117,6 +119,7 @@ Dashboard ka design aur "haan" bhejna (aapne kaha tha aap banwa rahe ho). Baaki 
 - Har panel me kya ban gaya, kya baaki (har phase ke baad update): docs/Aangan-Kya-Bana-Kya-Baaki.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
 - Sudhar, Super Admin ka 30 minute logout: testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf
+- [Phase 2.7 Dashboard aur neeche wali nayi bar](testing/Testing-Guide-2026-12-24-phase-2.7-dashboard.pdf)
 - [Neeche wali bar, khula card, poora data (24/12/2026)](testing/Testing-Guide-2026-12-24-card-scroll-full-data.pdf)
 - "Aangan control" ka naya design (phone): testing/Testing-Guide-2026-12-24-aangan-control-phone.pdf
 - "Aangan control" ka naya design (computer): testing/Testing-Guide-2026-12-24-aangan-control-design.pdf

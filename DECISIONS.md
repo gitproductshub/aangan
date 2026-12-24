@@ -1349,7 +1349,47 @@ Technical choices:
 - A new line is written; the old one keeps its reason (history is never changed). In "Who changed what" it is "RERA badge given". No
   database change.
 
+### Owner, 24/12/2026: Phase 2.7, the Super Admin dashboard (his ZIP) and the new bottom bar
+
+- His "haan" and his design: `design-reference/superadmin-dashboard/` (7 photos). Names and numbers are samples. His message wins over
+  the note inside the ZIP.
+- Built: greeting, search box, "To do today" (new accounts, RERA, phone changes, demos ending in 3 days; a kind with 0 is not shown;
+  nothing at all = "All done for today"), 4 number cards, new members 7 / 30 days, members by role / city / demo, newest members, "Who
+  changed what". Every card and line opens the right page with the right filter, or with that one item open.
+- Bottom bar: his last words ask for the look of the photos for every role, user and screen, Plus included. This replaces the older bar
+  of `Panel-UI-LOCKED` on a phone. Header and side menu are not changed. Every role keeps its own tabs.
+- In the photos but not in the PDF, so NOT built (see "Suggestions"): "My notes", the calendar / week strip, the free From - To date
+  range. In place of the range: 7 days / 30 days, as he wrote.
+- Emails are shown in full (his rule of 24/12/2026), not with dots as in the photos.
+
+**Technical choices**
+- One question to the server for the page (`GET /admin/dashboard`), so it opens at once; a change anywhere refreshes it by the live
+  line (`useRefresh`). "This week" = today and the 6 days before, India time, the same as on Members. The to-do list with pages is
+  `/app/todo`.
+- "To do today" shows the longest waiting first, then the demos by their end. A day or longer = orange.
+- City of a member is free text until Part 3 uses the master list: cities are counted without looking at capitals; the 50 biggest come, the
+  others are one line.
+- Computer layout from 1200px, like the other pages of Super Admin; below it the phone layout.
+- The chart starts at 0, so a small change does not look big.
+
+### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
+
+Where: `Dashboard.tsx` (order of the cards), `DashParts.tsx` (`DashCard`, `Seg`, `ViewAll`, `FootLink`), `TODO_KINDS` for a new kind of
+work. A new card is one more row; nothing else has to move.
+
+| Card | Part | Design |
+|---|---|---|
+| Listings: "To do today" kind (new listing) | 3 | one more tab "Listings", work icon = house, button "Review" (photo 1) |
+| Listings card | 3 (rest with 4 and 5) | photo 1 / 5: between the 3 middle cards and "Newest members"; tabs All / Sell / Rent / Buy; 4 coloured boxes Live (green), Waiting for approval (orange), Expired (grey), Reported (red); By type (bars), Top areas (numbered lines + "Other areas"), Newest listings (picture square, price, state). Phone: 2 x 2 boxes, then tabs Newest / By type / Top areas |
+| Complaints and tickets: "To do today" kinds | 9 / 10 | one more tab each, same line |
+| Leads | 10 | a card like "New members": number, 7 / 30 days, line |
+| Income, plans, payments | 10 / 11 | a number card in the first row (then 2 rows of 4 on a computer) + a line chart card; "Payment received?" as a to-do kind |
+| Banners, events | 10 | a small list card like "Who changed what" |
+
 ## Suggestions (not approved, do not build)
+
+- (24/12/2026) From the owner's dashboard photos, not in the PDF: (1) "My notes" (a small note book on the dashboard), (2) a calendar /
+  week strip with the work of a chosen day, (3) a free From - To date range for "New members". The photos are kept; waiting for his yes.
 
 - (none new on 24/12/2026: RERA "Give again" was approved and built, see above)
 
