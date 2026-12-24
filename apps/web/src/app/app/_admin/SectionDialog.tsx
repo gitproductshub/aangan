@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import {
   cleanText,
   isPolicyEnglish,
@@ -95,10 +95,7 @@ export function SectionDialog({
     setBusy(true);
     setError(null);
     const res = await send(change, change === 'save' || change === 'add' ? body : {});
-    if (res.ok) {
-      leaving.current = null;
-      return onSaved(res.data);
-    }
+    if (res.ok) return onSaved(res.data);
     setBusy(false);
     setError(adminErrorText(messages, res));
   };
@@ -107,26 +104,15 @@ export function SectionDialog({
     if (ready && !busy) void go(section ? 'save' : 'add');
   };
 
-  // Taken away without a question (the login ended) while something was typed: it goes into the draft instead of being lost.
-  const leaving = useRef<(() => void) | null>(null);
-  useEffect(() => {
-    leaving.current = ready && changed && !busy ? () => void send(section ? 'save' : 'add', body) : null;
-  });
-  useEffect(() => () => leaving.current?.(), []);
-
-  const close = () => {
-    leaving.current = null;
-    onClose();
-  };
   const askClose = () => {
     if (asking) return;
     if (changed) setAsking(true);
-    else close();
+    else onClose();
   };
 
   return (
     <>
-      <DialogFrame title={section ? fill(t.section, { n: index + 1 }) : t.newSection} wide={way === 'own' ? 'languages' : 'text'} busy={busy} error={error} onClose={askClose} onLeave={close} leaveText={changed ? { title: t.leaveTitle, sub: t.leaveSub, stay: t.stay, leave: t.leave } : undefined} asking={asking}>
+      <DialogFrame title={section ? fill(t.section, { n: index + 1 }) : t.newSection} wide={way === 'own' ? 'languages' : 'text'} busy={busy} error={error} onClose={askClose} onLeave={onClose} leaveText={changed ? { title: t.leaveTitle, sub: t.leaveSub, stay: t.stay, leave: t.leave } : undefined} asking={asking}>
         <form onSubmit={submit} noValidate className={admin.stack}>
           <div className={styles.ways}>
             <Choices
@@ -212,7 +198,7 @@ export function SectionDialog({
           </div>
         </form>
       </DialogFrame>
-      {asking ? <ConfirmDialog title={t.leaveTitle} sub={t.leaveSub} stay={t.stay} leave={t.leave} onStay={() => setAsking(false)} onLeave={close} /> : null}
+      {asking ? <ConfirmDialog title={t.leaveTitle} sub={t.leaveSub} stay={t.stay} leave={t.leave} onStay={() => setAsking(false)} onLeave={onClose} /> : null}
     </>
   );
 }
