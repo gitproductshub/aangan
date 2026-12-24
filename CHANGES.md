@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | Owner rule (LOCKED) | Claude Code designs the UI of every new panel and functionality itself, web and phone, finished the first time, to fit the job of the screen; the owner sends no more photos / ZIPs (CLAUDE.md section 23). Also for the Super Admin dashboard and the phone screens of "Aangan control" | see git log
+
 24/12/2026 | Owner OK | New design of "Aangan control" on a computer: tested by the owner, OK, locked. Phone design waits for his phone photos | see git log
 
 24/12/2026 | Aangan control: new design (staging) | Web 6ae7e56 Live (API unchanged, 0dcc2e1); staging browser test 110 / 110 pass (phone 360 + desktop) | PR #126 6ae7e56

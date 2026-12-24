@@ -40,13 +40,13 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   the photos are samples; the app shows real data.
   `design-reference/superadmin-approvals/` = Super Admin > Approvals, 4 photos (22 Dec 2026), web and phone.
   `design-reference/superadmin-control/` = the screens of "Aangan control", 12 photos (24/12/2026), computer only (1200px and
-  wider, `ControlTable`); the phone keeps its cards until the owner sends phone photos.
+  wider, `ControlTable`). For the phone there is no photo: Claude Code designs it itself (section 23).
   Members on a phone: all members as lines in ONE card, like the Approvals photo; on web Action = View / Review + a
   round arrow (no 3-dot menu). The email under the name (side menu, profile menu) is always ONE line, however long.
 - These are HTML/CSS sources (the `<x-dc>` template + inline styles + a script with data). Copy colours, fonts
   (Plus Jakarta Sans + Noto Sans Devanagari/Gujarati), spacing, radius, shadows, texts and layouts exactly.
-- Screens that are not in the locked files: build them in the same design system (same tokens and components),
-  as simple as possible, and show the owner a screenshot before moving on.
+- Screens that are not in the locked files: Claude Code designs them itself, web AND phone, finished the first time
+  (section 23, LOCKED). Same design system (tokens and components); screenshots go in the Testing PDF.
 - Every new screen that is not in the locked files (owner rule 22 Dec, V5-34): as clean and premium as Members, but
   never the same layout copied everywhere. First think: which role is it for, what job do they do here, what is the most
   important information; then choose card, table, form or chart. On a phone a card shows only the necessary information,
@@ -188,7 +188,8 @@ Dashboard (owner rule 22 Dec): the dashboard of a panel is the LAST phase of tha
 "Your dashboard is ready" card goes away then. Without the dashboard the Part is not complete. Only real data; no card for
 a feature that is not built yet; when a later Part builds a feature, add its card then. Super Admin: first dashboard at the
 end of Part 2, the rest (leads, income, plans, complaints, tickets) in Part 10. A dashboard that is in the locked design is
-built exactly as it is; where there is none (Super Admin) the owner gives a photo, and building does not start without it.
+built exactly as it is; where there is none (Super Admin) Claude Code designs it itself (section 23, owner rule 24/12/2026;
+no photo is asked for or waited for).
 
 ## 7. How every session works
 1. Read CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md.
@@ -420,3 +421,28 @@ budget (Phase 1.12). Everything else is added Part by Part.
 4. Owner permission (owner rule 20 Dec): in the owner's documents and everything else, do only what he asked. Anything
    extra that he did not ask for (pictures, new sections, new files, new kinds of content) only after his yes. In doubt,
    ask him first in one line.
+
+## 23. UI khud design karo, pehli baar me poora (owner rule, 24/12/2026, LOCKED; wins over older lines above)
+Why: plain cards were built first, then he had to make photos / ZIPs and the screen was built a second time. That wasted his
+time. He will not send UI photos or ZIPs any more.
+1. For every panel and every functionality from now on Claude Code designs the UI itself, for web AND phone (Android), in the
+   SAME phase as the function. Never a plain "for now" version, never "send me a photo", never wait for one.
+2. Not one layout for all: each screen follows its role and its job (V5-34). First answer: who uses it, what do they do here,
+   what must they see first, what do they tap most. Then choose table, lines, cards, form, steps, chart or map.
+3. Before building, look at what he already approved, the nearest screen first: `design-reference/` (locked files and photos),
+   then the finished screens in `apps/web/src/app/app/`, then the owner entries in DECISIONS.md and CHANGES.md.
+4. What he likes (seen in his photos and in what he changed):
+   - Clean and premium: white cards on the light grey page, thin lines, round corners, much air, teal only for the main action
+     and what is chosen. Status = small pill with a dot (green good, orange waiting, red stopped, grey over).
+   - Computer: one card holds everything: small tabs left, search or the one main "+" button right, then a real table with
+     clear column names and a footer. Wide space is used; no stack of phone cards or full-width buttons on a computer.
+   - Numbers that matter as small cards on top, tappable, only where they help; an orange strip only when something waits.
+   - Phone: its own layout, not the squeezed table: one card with lines (mark, name, role pill, city with pin, state) and a
+     round arrow; only the necessary information, the rest on tap; chips and search on top; buttons easy to reach.
+   - Details and decisions open in a card in the middle: facts as label left / value right, two buttons side by side at the end.
+   - Role and city always separate; what can be tapped looks tappable; an empty list = icon + one line + what to do.
+   - Components that exist are used again (`ControlTable`, `StatCard`, `ListFooter`, `OptionGroup`, `ConfirmDialog`, ...).
+5. Self-check before "ho gaya": screenshots at 360, 390, 1200, 1280 and 1536, Light and Dark, en / hi / gu, long names, empty
+   list. Put them next to the nearest approved screen and ask: "Would he send this back?" If yes, make it better first.
+6. Really unsure after point 3: ask him ONE simple question with 2 choices and the recommendation first. Not for small things.
+7. Locked and approved screens stay as they are (section 3). When he corrects a design, add what was learned to point 4.

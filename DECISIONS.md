@@ -1293,6 +1293,16 @@ Technical choices:
 - Column widths = the share they have in the photo; the first column takes the rest. Two new text sizes in the tokens (10.5 and 13.5).
 - In Hindi / Gujarati the first column of Categories is the name in that language; the other two languages are the columns.
 
+### Owner rule 24/12/2026 (LOCKED): Claude Code designs every UI itself, he sends no more photos
+
+- His words, in short: plain cards were built first, then he made screenshots and the UI was built again; that wastes his time. From
+  now on, for every panel and every functionality, the UI for web and Android is designed by Claude Code itself, to fit the job of that
+  screen (not the same UI everywhere), learned from everything he approved so far. Unsure: look back at the approved screens; still
+  not clear: ask him one question.
+- Standing rule with the list of what he likes: CLAUDE.md section 23.
+- It replaces "he gives a photo" for the Super Admin dashboard (rules of 22 Dec and 24/12/2026) and for the phone screens of "Aangan
+  control". Both still start only after his "haan".
+
 ### Owner, 24/12/2026: RERA "Give again" (he left the choice to Claude Code: build it if it is useful)
 
 - Decision: built. A badge taken away by mistake comes back with one tap, the member does nothing. The other way stays too: the member

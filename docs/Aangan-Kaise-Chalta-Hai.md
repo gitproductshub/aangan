@@ -584,6 +584,6 @@ kal ke liye "Today" / "Yesterday" aur samay.
 
 ## 17. Aage kya banega
 
-- **Part 2 Super Admin (shuru ka) ka baaki hissa:** dashboard (aapki photo ke baad).
+- **Part 2 Super Admin (shuru ka) ka baaki hissa:** dashboard.
 - Phir Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

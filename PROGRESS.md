@@ -71,14 +71,14 @@ Settings ki jagah (owner, 24/12/2026): Super Admin ke Settings me "Aangan contro
 
 RERA "Give again" (owner haan, 24/12/2026): hataya hua badge ek tap me wapas. Bana, owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-24-rera-give-again.pdf`.
 
-Aangan control ka naya design (24/12/2026, owner ke 12 photo): Demo, Phone number changes, RERA numbers, Categories and cities, Staff, Super Admins computer par ek card + table; sirf look. Phone ki screen pehle jaisi (android wali photo web wali hi nikli; phone ki photo aane par). Bana, PR #126, staging 6ae7e56 Live, 110 / 110 pass; owner OK 24/12/2026, lock. Testing PDF `testing/Testing-Guide-2026-12-24-aangan-control-design.pdf`.
+Aangan control ka naya design (24/12/2026, owner ke 12 photo): Demo, Phone number changes, RERA numbers, Categories and cities, Staff, Super Admins computer par ek card + table; sirf look. Phone ki screen pehle jaisi (android wali photo web wali hi nikli; phone ka design Claude Code khud banayega). Bana, PR #126, staging 6ae7e56 Live, 110 / 110 pass; owner OK 24/12/2026, lock. Testing PDF `testing/Testing-Guide-2026-12-24-aangan-control-design.pdf`.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 Sudhar (23/12/2026, owner haan): Super Admin / staff ka 30 minute idle logout pakka: khuli screen ki apni jaanch aur list refresh ab "use" nahi gini jaati; padhna / likhna gina jaata hai. Koi screen nahi badli. PR #111, Staging cac8a9c Live, 74 / 74 pass; owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf`
 
 ## Agla kya hai
-Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) poora, owner OK 23/12/2026. Phase 2.2b (translation apne aap ya khud) poora, owner OK 23/12/2026. Phase 2.3 (demo control) aur 2.4 (suraksha, change log, doosra Super Admin), 2.5 (staff, role, phone badalne ki approval), 2.6 (category / shehar, RERA badge), 2.7 ka search poore, owner OK 24/12/2026. "Aangan control" ka naya design computer par bana, owner OK 24/12/2026; phone ka design phone ki photo aane par. Agla: 2.7 ka dashboard (owner ki photo aur "haan" ke baad).
+Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) poora, owner OK 23/12/2026. Phase 2.2b (translation apne aap ya khud) poora, owner OK 23/12/2026. Phase 2.3 (demo control) aur 2.4 (suraksha, change log, doosra Super Admin), 2.5 (staff, role, phone badalne ki approval), 2.6 (category / shehar, RERA badge), 2.7 ka search poore, owner OK 24/12/2026. "Aangan control" ka naya design computer par bana, owner OK 24/12/2026; Agla: "Aangan control" ka design phone par, phir 2.7 ka dashboard; dono ka design Claude Code khud banayega (owner rule 24/12/2026), har ek owner ke "haan" ke baad.
 
 Dashboard ka niyam (owner 22/12/2026): har panel ka dashboard us Part ka AAKHRI phase hai, sirf asli data; jo feature bana nahi uska card nahi; aage ka Part feature banaye to uska card tab jode. Dashboard ke bina Part poora nahi.
 Har list me page number + records per page (V5-35, CLAUDE.md section 3); har naya screen V5-34 ke niyam se.
@@ -92,7 +92,7 @@ Part 2 ke phase (line number neeche ki Part 2 list ke):
 - 2.4 (bana, owner OK 24/12/2026; PR #115, staging 654e771, 88 / 88 pass) Security settings, audit log page, doosra Super Admin: line 21, 22
 - 2.5 (bana, owner OK 24/12/2026; PR #116, staging f20057c, 96 / 96 pass) Staff roles / permissions + phone badalne ki approval: line 19, 20
 - 2.6 (bana, owner OK 24/12/2026; PR #117, staging 978feb4, 104 / 104 pass) Master data + RERA badge: line 18, 6
-- 2.7 (aakhri) Global search (bana, owner OK 24/12/2026; PR #118, staging d095f21, 108 / 108 pass), phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Shuru karne se pehle owner dashboard ki photo dega; leads, income, plans, complaints, tickets ke card Part 10 me.
+- 2.7 (aakhri) Global search (bana, owner OK 24/12/2026; PR #118, staging d095f21, 108 / 108 pass), phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Design Claude Code khud banayega (CLAUDE.md section 23), owner ke "haan" ke baad; leads, income, plans, complaints, tickets ke card Part 10 me.
 - Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) Part 3 line 2 ke baad.
 
 ---
