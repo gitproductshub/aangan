@@ -291,9 +291,17 @@
 .page nav + * {
   font-size: var(--text-12);
 }
-/* The smallest computers: a long email or note gives its room to the other columns. */
+/* The smallest computers: a long name, email or note gives its room to the other columns. */
 @media (max-width: 1279px) {
   .mark + div > p:nth-child(2) {
     max-width: 150px;
+  }
+  .table.table :is(th, td):not(:first-child, :last-child) {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+  .name,
+  .city {
+    overflow-wrap: anywhere;
   }
 }
