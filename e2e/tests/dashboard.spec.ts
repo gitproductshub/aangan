@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page, test } from '@playwright/test';
 import pg from 'pg';
-import { loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
+import { expectHome, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 const letters = () => randomPhone().replace(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? 'a');
 const wide = (page: Page) => (page.viewportSize()?.width ?? 1280) >= 1200;
@@ -22,7 +22,7 @@ test('@pr dashboard: number cards and lines open the right page with the right f
   await change(waiting, `UPDATE users SET created_at = now() - interval '400 days' WHERE id = $who`);
   await loginAsAdmin(page);
 
-  await expect(page.getByRole('heading', { level: 1 }).filter({ visible: true })).toHaveText('Dashboard');
+  await expectHome(page, 'superAdmin');
   await expect(page.getByText('Your dashboard is ready')).toHaveCount(0);
   // Nothing of later Parts, not even an empty card.
   await expect(page.locator('main').getByText(/listing|lead|income|payment|complaint|ticket|banner|event|coming soon/i)).toHaveCount(0);
@@ -94,6 +94,8 @@ test('dashboard: RERA, phone change and demo lines open that one item; staff and
   }
   await page.goto('/app/approvals?open=00000000-0000-4000-8000-000000000000');
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Leave the panel first: without its cookies it goes to /login by itself, in the middle of the next login.
+  await page.goto('about:blank');
   await page.context().clearCookies();
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
   expect((await page.request.get('/api/v1/admin/dashboard')).status()).toBe(403);

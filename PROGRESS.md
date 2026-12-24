@@ -79,6 +79,8 @@ Owner ke 3 sudhar (24/12/2026): phone ki neeche wali bar hamesha screen ke ant m
 
 2.7 Dashboard (24/12/2026, owner ka ZIP): Super Admin ka Home ab asli dashboard (Aaj kya karna hai, number card, naye members 7 / 30 din, role / shehar / demo, sabse naye members, kisne kya badla), "To do today" ka poora page, aur phone ki neeche wali nayi tairti bar har role aur har screen par. Tests pass (API 308 dono database, web 217, E2E phone + desktop). PR #135, staging df0c39a Live, 114 / 114 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-dashboard.pdf`.
 
+Dashboard par owner ke 4 sudhar (24/12/2026): purana greeting card phone ke Home par wapas; neeche ki bar badi, sirf icon, chhota gol nishaan (har role); upar jaane wala arrow bar ke paas apni jagah par. Live link par jaanch baaki; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-bottom-bar.pdf`.
+
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 Sudhar (23/12/2026, owner haan): Super Admin / staff ka 30 minute idle logout pakka: khuli screen ki apni jaanch aur list refresh ab "use" nahi gini jaati; padhna / likhna gina jaata hai. Koi screen nahi badli. PR #111, Staging cac8a9c Live, 74 / 74 pass; owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf`
