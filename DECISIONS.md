@@ -1321,6 +1321,8 @@ Technical choices:
 - A button in the card opens the same dialog as before; Cancel comes back to the card, done closes both.
 - The note of an invite stands only in its card (no room in the photo). A badge with no room beside the name goes under it (360px).
 - Tablets (900 to 1199px) get the same lines.
+- Small fix found on the way (`OneLine`, all screens): with "reduce motion" on, the size of a one-line text was measured too early and
+  went up and down for ever; now measured without a transition, again when a font comes late, and beside an icon it uses all the room.
 
 ### Owner, 24/12/2026: RERA "Give again" (he left the choice to Claude Code: build it if it is useful)
 

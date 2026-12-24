@@ -10,6 +10,8 @@ function useFit(ref: RefObject<HTMLElement | null>, content: ReactNode): void {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // "Reduce motion" gives everything a tiny transition (global.css): a new size would be measured too early, again and again.
+    el.style.setProperty('transition', 'none', 'important');
     const fit = () => {
       el.style.fontSize = '';
       let size = parseFloat(getComputedStyle(el).fontSize) || 13;
@@ -20,22 +22,27 @@ function useFit(ref: RefObject<HTMLElement | null>, content: ReactNode): void {
     };
     fit();
     void document.fonts?.ready.then(fit);
-    if (typeof ResizeObserver === 'undefined') return;
-    const watch = new ResizeObserver(fit);
-    watch.observe(el);
-    return () => watch.disconnect();
+    // A font that comes later makes the text wider without changing the size of the line: measure again.
+    document.fonts?.addEventListener?.('loadingdone', fit);
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    watch?.observe(el);
+    return () => {
+      document.fonts?.removeEventListener?.('loadingdone', fit);
+      watch?.disconnect();
+    };
   }, [ref, content]);
 }
 
 /**
  * Any other text that must stay on ONE line, however long (the email under the name in the side menu, owner 22 Dec): a
- * little smaller when needed, and "…" only when even the smallest size is too wide. `title` shows the whole text.
+ * little smaller when needed, and "…" only when even the smallest size is too wide. `title` shows the whole text. Beside an icon it takes all the room that
+ * is left (flexGrow): a box as wide as its own text would shrink with it, down to the smallest size.
  */
 export function OneLineText({ children, className }: { children: string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   useFit(ref, children);
   return (
-    <span ref={ref} title={children} className={className} style={{ display: 'block', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+    <span ref={ref} title={children} className={className} style={{ display: 'block', flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
       {children}
     </span>
   );
