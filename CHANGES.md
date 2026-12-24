@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | Back on view-only cards (staging) | PR #146 and #147, website 606da2f Live (API unchanged, 140f0f8); staging browser test 114 / 114 pass (phone 360 + computer) | see git log
 24/12/2026 | Back on view-only cards (fix) | Found by the test on the live link: with a keyboard on an Android phone, Escape closed two cards at once. Now only the card on top | see git log
 24/12/2026 | Owner OK | "Back asks" and "Reset to default": tested by the owner, OK, locked. Everything built until now is OK | see git log
 24/12/2026 | Owner rule (Back, 2 suggestions approved) | Every role, now and later: (1) Back on a card that only shows something, the side menu or the Plus sheet closes only that, the page stays; (2) Back in a half-filled registration ("Cancel registration?") and in the login card after the code went out ("Stop logging in?") asks first. Testing PDF testing/Testing-Guide-2026-12-24-back-cards-login.pdf | see git log
