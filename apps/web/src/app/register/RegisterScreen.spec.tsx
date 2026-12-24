@@ -44,6 +44,7 @@ describe('RegisterScreen', () => {
       check?: { emailTaken: boolean; emailReserved?: boolean; phoneTaken: boolean };
       checkDelay?: number;
       policy?: () => string;
+      invite?: () => Response;
     } = {},
   ) =>
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
@@ -51,6 +52,7 @@ describe('RegisterScreen', () => {
       calls.push({ url: u, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (u.endsWith('/captcha/config')) return json({ provider: 'off', siteKey: null });
       if (u.includes('/policy?locale=')) return json({ number: 3, version: opts.policy?.() ?? 'v3', publishedOn: '2026-12-23', terms: [{ heading: 'Who we are', points: ['One'] }], privacy: [{ heading: 'Your data', points: ['Two'] }] });
+      if (u.endsWith('/auth/invite')) return (opts.invite ?? (() => json({ code: 'INVITE_NOT_VALID' }, 404)))();
       if (u.endsWith('/auth/register/prefill')) return json({ email: opts.prefill ?? null });
       if (u.endsWith('/otp/email/send')) return json({ resendAfterSeconds: 30, expiresInSeconds: 300 });
       if (u.endsWith('/otp/email/verify')) return json({ proof: 'proof-123' });
@@ -107,6 +109,63 @@ describe('RegisterScreen', () => {
     expect(screen.getByRole('link', { name: 'Cancel registration' }).getAttribute('href')).toBe('/');
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('radio', { name: /Vendor/ }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  describe('with a demo invite (owner rule 24/12/2026)', () => {
+    beforeEach(() => window.history.replaceState(null, '', '/register?invite=ABCDEFGHJK'));
+    afterEach(() => {
+      vi.useRealTimers();
+      window.history.replaceState(null, '', '/register');
+    });
+    const vendor = () => json({ role: 'VENDOR', days: 15 });
+
+    it('only its role is shown, chosen; both boxes go on; the code goes with the registration', async () => {
+      let ended = true;
+      server({
+        prefill: 'meena@gmail.com',
+        invite: vendor,
+        register: () => {
+          if (!ended) return json({ id: 'u1' }, 201);
+          ended = false;
+          return json({ code: 'INVITE_NOT_VALID' }, 409);
+        },
+      });
+      renderWithPrefs(<RegisterScreen />);
+      // The other roles are never shown, also not while the invite is asked for.
+      expect(screen.queryAllByRole('radio')).toHaveLength(0);
+      await screen.findByText(/Your invite: Vendor, 15 days free demo/);
+      expect(screen.getAllByRole('radio').map((r) => r.getAttribute('aria-checked'))).toEqual(['true']);
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Terms & Conditions' }));
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Privacy Policy' }));
+      expect(await screen.findByText('Step 2 of 2')).toBeTruthy();
+      await screen.findByText('Email verified');
+      fillDetails();
+      fireEvent.click(screen.getByRole('button', { name: 'Continue to dashboard' }));
+      // Used up meanwhile: said once, then on without it and with the same role.
+      expect((await screen.findByRole('alert')).textContent).toBe('Invite is over. Press Continue.');
+      fireEvent.click(screen.getByRole('button', { name: 'Continue to dashboard' }));
+      await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));
+      const sent = calls.filter((c) => c.url.endsWith('/auth/register')).map((c) => [c.body?.role, c.body?.inviteCode]);
+      expect(sent).toEqual([['vendor', 'ABCDEFGHJK'], ['vendor', undefined]]);
+    });
+
+    it('cleared after 2 minutes: its role stays', async () => {
+      server({ invite: vendor });
+      vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+      renderWithPrefs(<RegisterScreen />);
+      await screen.findByText(/Your invite: Vendor/);
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Terms & Conditions' }));
+      act(() => vi.advanceTimersByTime(125_000));
+      expect(screen.getByRole('checkbox', { name: 'Terms & Conditions' }).getAttribute('aria-checked')).toBe('false');
+      expect(screen.getAllByRole('radio').map((r) => r.getAttribute('aria-checked'))).toEqual(['true']);
+    });
+
+    it('a code that does not work: the normal registration with all five roles', async () => {
+      server();
+      renderWithPrefs(<RegisterScreen />);
+      await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(5));
+      expect(screen.queryByText(/Your invite/)).toBeNull();
+    });
   });
 
   it('step 2: email code -> verified; full form -> account made -> dashboard', async () => {

@@ -243,6 +243,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-14);
 }
+.roles[hidden] {
+  display: none;
+}
 .role {
   text-align: left;
   border-radius: var(--radius-20);
@@ -599,5 +602,16 @@
     width: auto;
     height: 1px;
     margin: var(--space-14) 0 var(--space-12);
+  }
+  /* The one role of a demo invite: the whole row, icon | line | name, as on a phone. */
+  .role:only-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    min-height: 0;
+  }
+  .role:only-child:nth-child(odd) > :nth-child(2) {
+    width: 1px;
+    height: 100%;
+    margin: 0;
   }
 }

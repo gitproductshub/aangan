@@ -1,7 +1,7 @@
 /* Demo invite (P1 Demo, Phase 2.3): the line above the roles of the registration, and the parts of its own page that the
    card of the "Aap nahi the?" page does not have. */
 .strip {
-  margin: 0 0 var(--space-14);
+  margin: var(--space-14) 0 0;
   padding: var(--space-12) var(--space-14);
   border-radius: var(--radius-14);
   background: var(--okBg);
@@ -9,10 +9,6 @@
   font-size: var(--text-14);
   line-height: 1.4;
   font-weight: var(--weight-bold);
-}
-.other {
-  background: var(--warnBg);
-  color: var(--warnInk);
 }
 .form {
   display: flex;

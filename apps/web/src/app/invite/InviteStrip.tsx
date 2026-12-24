@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 import { cleanInviteInput, isInviteCode, type RegisterRole, REGISTER_ROLES } from '@aangan/validation';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { fill } from '../../i18n/config';
@@ -26,30 +26,34 @@ export async function askInvite(code: string): Promise<InviteOffer | { error: st
 export const inviteRole = (m: Messages, role: RegisterRole) => m.register.roles[REGISTER_ROLES.indexOf(role)]?.[0] ?? '';
 export const daysOf = (n: number, locale: string) => new Intl.NumberFormat(locale, { style: 'unit', unit: 'day', unitDisplay: 'long' }).format(n);
 
-/** Registration: the invite in the address (/register?invite=...), when it works. */
-export function useInvite(): { offer: InviteOffer | null; forget: () => void } {
+/** Registration: the invite in the address (/register?invite=...), when it works. `asking` = its answer is on the way. */
+export function useInvite(): { offer: InviteOffer | null; asking: boolean; forget: () => void } {
   const [offer, setOffer] = useState<InviteOffer | null>(null);
-  useEffect(() => {
+  const [asking, setAsking] = useState(false);
+  // Before the first paint: somebody with an invite never sees the other roles for a moment.
+  useLayoutEffect(() => {
     const code = cleanInviteInput(new URL(window.location.href).searchParams.get('invite'));
     if (!isInviteCode(code)) return;
     let active = true;
-    void askInvite(code).then((found) => active && !('error' in found) && setOffer(found));
+    setAsking(true);
+    void askInvite(code).then((found) => {
+      if (!active) return;
+      if (!('error' in found)) setOffer(found);
+      setAsking(false);
+    });
     return () => {
       active = false;
     };
   }, []);
-  return { offer, forget: useCallback(() => setOffer(null), []) };
+  return { offer, asking, forget: useCallback(() => setOffer(null), []) };
 }
 
-/** Only for somebody with an invite: what it gives, or that it is for another role than the one chosen. */
-export function InviteStrip({ offer, role }: { offer: InviteOffer; role: RegisterRole | null }) {
+/** Only for somebody with an invite: what it gives. */
+export function InviteStrip({ offer }: { offer: InviteOffer }) {
   const { messages, locale } = usePreferences();
-  const t = messages.invite;
-  const other = role !== null && role !== offer.role;
-  const values = { r: inviteRole(messages, offer.role), d: daysOf(offer.days, locale) };
   return (
-    <p className={`${styles.strip} ${other ? styles.other : ''}`} role="status">
-      {fill(other ? t.otherRole : t.gives, values)}
+    <p className={styles.strip} role="status">
+      {fill(messages.invite.gives, { r: inviteRole(messages, offer.role), d: daysOf(offer.days, locale) })}
     </p>
   );
 }

@@ -25,6 +25,7 @@ import { PolicyDialog } from '../../components/PolicyDialog';
 import { InviteStrip, useInvite } from '../invite/InviteStrip';
 import { usePolicy } from '../../lib/policy';
 import { usePreferences } from '../../components/PreferencesProvider';
+import { SkeletonList } from '../../components/Skeleton';
 import { TextField } from '../../components/TextField';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { fill } from '../../i18n/config';
@@ -91,7 +92,10 @@ export function RegisterScreen() {
   const [step, setStep] = useState<1 | 2>(1);
 
   // Step 1
-  const [role, setRole] = useState<RegisterRole | null>(null);
+  // Came with a demo invite of Super Admin (P1 Demo): only its role is shown, chosen and fixed (owner rule 24/12/2026).
+  const invite = useInvite();
+  const [picked, setPicked] = useState<RegisterRole | null>(null);
+  const role = invite.offer?.role ?? picked;
   const [agreeT, setAgreeT] = useState(false);
   const [agreeP, setAgreeP] = useState(false);
   const [consentErr, setConsentErr] = useState(false);
@@ -103,11 +107,6 @@ export function RegisterScreen() {
   const agreesTo = useRef<string | null>(null);
   if (policy.policy) agreesTo.current ??= policy.policy.version;
   const step1Ok = role !== null && agreeT && agreeP;
-  // Came with a demo invite of Super Admin (P1 Demo): its role is chosen already; without one nothing here is different.
-  const invite = useInvite();
-  useEffect(() => {
-    if (invite.offer) setRole((now) => now ?? invite.offer?.role ?? null);
-  }, [invite.offer]);
 
   // Step 2
   const [name, setName] = useState('');
@@ -345,7 +344,7 @@ export function RegisterScreen() {
         email: email.trim(),
         city,
         ...(proof ? { emailProof: proof.value } : {}),
-        ...(invite.offer && invite.offer.role === role ? { inviteCode: invite.offer.code } : {}),
+        ...(invite.offer ? { inviteCode: invite.offer.code } : {}),
       },
     });
     // A role whose 2FA Super Admin switched on: the account is made, the login asks for the authenticator code.
@@ -357,8 +356,11 @@ export function RegisterScreen() {
       setProof(null);
       setEmailFromLogin(null);
     }
-    // The invite ended or was used up meanwhile: the next Continue goes on without it.
-    if (res.error.code === 'INVITE_NOT_VALID') invite.forget();
+    // The invite ended or was used up meanwhile: the next Continue goes on without it, with the same role.
+    if (res.error.code === 'INVITE_NOT_VALID') {
+      setPicked(role);
+      invite.forget();
+    }
     if (res.error.code === 'POLICY_CHANGED') {
       void policy.load().then((now) => {
         agreesTo.current = now?.version ?? null;
@@ -378,11 +380,11 @@ export function RegisterScreen() {
 
   // Left half-filled (owner, 16 Dec): after a while with no tap or key everything is cleared, back to step 1, and the
   // email proven at login is forgotten too.
-  const filled = step === 2 || role !== null || agreeT || agreeP || name !== '' || phone !== '' || email !== '' || city !== '';
+  const filled = step === 2 || picked !== null || agreeT || agreeP || name !== '' || phone !== '' || email !== '' || city !== '';
   useIdleClear(filled && !creating && !verifying, sentAt, () => {
     void forgetTicket();
     setStep(1);
-    setRole(null);
+    setPicked(null);
     setAgreeT(false);
     setAgreeP(false);
     wasStep1Ok.current = false;
@@ -495,11 +497,12 @@ export function RegisterScreen() {
             <>
               <div className={styles.head}>
                 <h1 className={styles.title}>{t.who}</h1>
-                <p className={styles.sub}>{t.whoSub}</p>
+                <p className={styles.sub}>{invite.offer ? messages.invite.fixedRole : t.whoSub}</p>
               </div>
-              {invite.offer ? <InviteStrip offer={invite.offer} role={role} /> : null}
-              <div className={styles.roles} role="radiogroup" aria-label={t.who}>
-                {REGISTER_ROLES.map((id, i) => (
+              {invite.offer ? <InviteStrip offer={invite.offer} /> : null}
+              {invite.asking ? <SkeletonList rows={1} label={messages.common.loading} /> : null}
+              <div className={styles.roles} role="radiogroup" aria-label={t.who} hidden={invite.asking}>
+                {REGISTER_ROLES.map((id, i) => invite.offer && id !== invite.offer.role ? null : (
                   <button
                     key={id}
                     type="button"
@@ -507,7 +510,7 @@ export function RegisterScreen() {
                     aria-checked={role === id}
                     className={styles.role}
                     onClick={() => {
-                      setRole(id);
+                      setPicked(id);
                       setConsentErr(false);
                     }}
                   >
@@ -621,7 +624,7 @@ export function RegisterScreen() {
                       {t.roleFixed}
                     </span>
                   </div>
-                  <p className={styles.note}>{t.roleNote}</p>
+                  <p className={styles.note}>{invite.offer ? messages.invite.fixedRole : t.roleNote}</p>
                 </div>
 
                 <TextField

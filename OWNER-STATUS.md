@@ -29,6 +29,7 @@ Aakhri update: 24/12/2026
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye, aapka test baaki. Dashboard aapki photo ke baad.
 
 ## Kya ban chuka hai
+- 🧪 24/12/2026 (aapka test baaki): Invite link kholne par sirf wahi role dikhta hai jo aapne chuna, pehle se chuna hua aur pakka.
 - 🧪 24/12/2026 (aapka test baaki): Search: Home par ek box, usse member (naam, phone, email, RERA number), staff, invite code, category aur shehar sab milta hai. Test: https://aangan-snowy.vercel.app/app/search
 - 🧪 24/12/2026 (aapka test baaki): Property ke type, vendor ke type, shehar aur vistar khud jodna / hataana; aur builder / developer ka RERA badge. Test: https://aangan-snowy.vercel.app/app/settings/lists aur https://aangan-snowy.vercel.app/app/settings/rera
 - 🧪 24/12/2026 (aapka test baaki): Staff: log jodna, unka role aur permission, naya role khud banana; aur member ka phone badalne ki request par aapki haan / na. Test: https://aangan-snowy.vercel.app/app/settings/staff
@@ -111,6 +112,7 @@ Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA) aur
 - Har panel me kya ban gaya, kya baaki (har phase ke baad update): docs/Aangan-Kya-Bana-Kya-Baaki.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
 - Sudhar, Super Admin ka 30 minute logout: testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf
+- Invite link me ek hi role (aapka test baaki): testing/Testing-Guide-2026-12-24-invite-role.pdf
 - Phase 2.7 Search (aapka test baaki): testing/Testing-Guide-2026-12-24-phase-2.7-search.pdf
 - Phase 2.6 Category / shehar, RERA badge (aapka test baaki): testing/Testing-Guide-2026-12-24-phase-2.6-lists-rera.pdf
 - Phase 2.5 Staff, role, phone badalne ki approval (aapka test baaki): testing/Testing-Guide-2026-12-24-phase-2.5-staff.pdf

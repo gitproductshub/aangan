@@ -65,6 +65,8 @@ Naya dev PDF (points 25-35) docs/ me aa gaya.
 
 2.7 ka search (24/12/2026): Super Admin Home par search box > Search page: member (naam, email, poora phone, RERA number), Super Admin / staff, invite code, category / shehar / vistar; har kism ki ginti ke tab. Ek hi `SearchService` ke peeche. Tests pass (API dono database, web, E2E phone + desktop). Testing PDF `testing/Testing-Guide-2026-12-24-phase-2.7-search.pdf`; owner ka test baaki.
 
+Invite link = sirf uska role (owner rule 24/12/2026): bana, owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-invite-role.pdf`.
+
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 Sudhar (23/12/2026, owner haan): Super Admin / staff ka 30 minute idle logout pakka: khuli screen ki apni jaanch aur list refresh ab "use" nahi gini jaati; padhna / likhna gina jaata hai. Koi screen nahi badli. PR #111, Staging cac8a9c Live, 74 / 74 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf`

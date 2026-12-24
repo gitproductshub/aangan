@@ -277,6 +277,14 @@ test('Demo: invite code page, admin routes 401, the three tabs open; no console 
   await page.getByLabel('Invite code').fill('aaaaa bbbbb');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('This code does not work.')).toBeVisible();
+  // An invite link shows only its own role, chosen and fixed (owner rule 24/12/2026); without one all five.
+  await page.route('**/api/v1/auth/invite', (r) => r.fulfill({ json: { role: 'VENDOR', days: 15 } }));
+  await page.goto('/register?invite=ABCDEFGHJK');
+  await expect(page.getByText('Your invite: Vendor, 15 days free demo')).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveCount(1);
+  await expect(page.getByRole('radio', { name: /^Vendor/ })).toBeChecked();
+  await page.goto('/register');
+  await expect(page.getByRole('radio')).toHaveCount(5);
 
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   await give('/auth/session', { member: { id: '1', email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 } });
