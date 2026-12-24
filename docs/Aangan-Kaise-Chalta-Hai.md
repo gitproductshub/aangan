@@ -228,8 +228,13 @@ Upar gol profile button me do alag page hain, har role ke liye:
 - "No, continue" = kaam wahin se aage, jo likha tha woh bhi wahi. "Yes, cancel" = sirf woh card band, page wahi rehta hai.
 - Aise page par bhi jahan aapne kuch badla par Save nahi kiya (Security, Demo ke Rules, staff ka role, Manage account me naam / shehar).
   Wahan "Yes, cancel" = pichhle page par, bina save kiye.
-- Jis card me sirf dekhna hai, wahan koi sawaal nahi aata. X ya "Cancel" dabane par card pehle jaisa turant band hota hai.
+- Jis card me sirf dekhna hai (jaise member ka card, Terms), wahan koi sawaal nahi aata: Back se sirf woh card band hota hai, page
+  wahi rehta hai. Phone par side menu aur Plus wali patti bhi aise hi band hoti hai. X ya "Cancel" dabane par card pehle jaisa turant band hota hai.
 - Backup codes screen par hon to Back se kuch nahi hota, kyunki woh ek hi baar dikhte hain.
+- **Registration:** role chunne ya tick karne ke baad Back dabao to sawaal aata hai "Cancel registration?". "No, continue" = jo bhara tha sab
+  wahi. "Yes, cancel" = form khaali aur pichhla page. Kuch bhi nahi bhara to Back seedha peeche jaata hai.
+- **Login:** "Send OTP" ke baad Back dabao to sawaal aata hai "Stop logging in?". "No, stay" = code ka khaana wahi. Sirf email likha ho to
+  Back seedha peeche jaata hai.
 - Kaise check karein: Manage account > "Delete account" > Back: sawaal aana chahiye. "No, continue": card wahi. Phir Back > "Yes, cancel": card
   band, page wahi.
 

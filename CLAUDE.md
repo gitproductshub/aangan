@@ -89,10 +89,14 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Back in the middle of work asks first (owner rule 24/12/2026, every role, everything built so far AND later): while a card in which
   work is done is open (reason, authenticator code, demo, add / edit, change email, delete ...), Back never leaves the screen and never
   loses the work: it asks "Cancel this work?" (No = go on, everything typed stays; Yes = only that card closes). The same on a page
-  with changes that are not saved (Yes = back to the page before). A card that only shows something stays without a question.
+  with changes that are not saved (Yes = back to the page before). The same in a half-filled registration
+  ("Cancel registration?") and in the login card once a code went out ("Stop logging in?"): Yes = empty form, page before.
+  A card that only shows something (member card, Terms reader, side menu, Plus sheet): Back closes only that card, no question,
+  the page stays (owner, second rule of 24/12/2026): `useBackCloses(on, close)`; nothing may be typed in such a card.
   How: `useUnfinished` (`apps/web/src/lib/unfinished.ts`); `DialogFrame` has it already, so build work cards with it. Before leaving
-  such a page by code, `await endUnfinished()`. `lib/unfinished.spec.tsx` fails for a new `aria-modal` component that neither asks nor
-  stands on its list of view-only cards. After a change to it run `e2e/tests/unfinished.spec.ts` and the real Back test (above).
+  such a page by code, `await endUnfinished()` (links do it by themselves). A page outside the panel renders `UnfinishedGuard` itself.
+  `lib/unfinished.spec.tsx` fails for a new `aria-modal` component that does neither. After a change to it run
+  `e2e/tests/unfinished.spec.ts`, `back-cards.spec.ts` and the real Back test (above).
 - Reset to default (owner rule 24/12/2026): every setting of "Aangan control" that has a starting value shows `ResetLine`
   (`_admin/ResetToDefault.tsx`) under its Save: "These are the default settings." or the button "Reset to default", which first lists
   what goes back to what, then authenticator code + change log like any save. The server gives the defaults (one place in the code,

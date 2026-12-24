@@ -1428,6 +1428,21 @@ Technical choices:
   API route: the reset is a normal save of the defaults the server gives, with the same code and change log. Running demos and
   logged-in members are not touched, as with every save there.
 
+### Owner, 24/12/2026: OK for "Back asks" and "Reset to default"; his "haan" to both suggestions
+
+- He tested both and said OK: locked. Then he asked for the two suggestions (rule in CLAUDE.md section 3), every role, now and later:
+  1. **A card that only shows something: Back closes only that card**, without a question: member / request / list / invite cards, Terms and
+     Privacy reader (login, registration), side menu and Plus sheet on a phone. This replaces "leave view cards as they are" of the same day.
+     Not changed: the small profile menu and dropdowns (no card over the page).
+  2. **Registration and login ask too.** Registration: from the first role or tick on, "Cancel registration?". Login: from the moment the
+     code went out, "Stop logging in?" (words of the two-step card). Yes = the form is emptied and the page before opens; with no page
+     before, the empty form stands there. Only an email typed, or nothing at all, stays a normal Back. While the code is being
+     checked or the account is being made, Back does nothing.
+- Also in the browser: "Cancel registration", "Back to website" and the other links work at once, without a question: pressed on purpose.
+- How: the same hold as for work cards (`lib/unfinished.ts`), now with a way out to one fixed history entry, so quick Backs (tested to 40 ms
+  apart) never land too far. A link inside an open card or menu first takes the hold away and then goes on; else every tap in the side menu
+  would leave 10 steps in the history (Chrome keeps about 50).
+
 ### Render did not go Live with a merged version (24/12/2026)
 
 - PR #143 (3ebabbc): Render took the commit, but 30 minutes later the old version still answered; the website build then stopped, as
@@ -1453,8 +1468,6 @@ work. A new card is one more row; nothing else has to move.
 
 ## Suggestions (not approved, do not build)
 
-- (24/12/2026) (1) Back on a card that only shows could close just the card, not the screen (he said: leave view cards as they are).
-  (2) The same question on Back in a half-filled registration form and in the login card's code step.
 
 - (24/12/2026) From the owner's dashboard photos, not in the PDF: (1) "My notes" (a small note book on the dashboard), (2) a calendar /
   week strip with the work of a chosen day, (3) a free From - To date range for "New members". The photos are kept; waiting for his yes.
