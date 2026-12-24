@@ -3,6 +3,10 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+25/12/2026 | Owner OK | Everything built until now, also Back on view-only cards and the questions in registration / login: tested by the owner, OK, locked | see git log
+25/12/2026 | Owner rule (dashboard) | "My notes", calendar with week strip and free date range from his photos are approved (Phase 2.8). A tap on a day shows that day's work in "To do today" | see git log
+25/12/2026 | Owner rule (free listings) | A customer has 3 free listings; Super Admin can change the number | see git log
+25/12/2026 | Owner rule (one night) | "Haan" for 2.8, 3.1, 3.2, 3.3, 3.4 and, with time left, 3.5 in one go, with 10 rules (DECISIONS.md "Raat ki chhoot 25/12/2026"). Photo storage keys are in Render | see git log
 24/12/2026 | Back on view-only cards (staging) | PR #146 and #147, website 606da2f Live (API unchanged, 140f0f8); staging browser test 114 / 114 pass (phone 360 + computer) | see git log
 24/12/2026 | Back on view-only cards (fix) | Found by the test on the live link: with a keyboard on an Android phone, Escape closed two cards at once. Now only the card on top | see git log
 24/12/2026 | Owner OK | "Back asks" and "Reset to default": tested by the owner, OK, locked. Everything built until now is OK | see git log

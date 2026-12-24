@@ -1121,6 +1121,46 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
 - The order inside a panel that has not started is not decided yet; the list says so.
 
+## Raat ki chhoot 25/12/2026 (owner, ONLY this one night, only the chat that gets his prompt)
+
+He sleeps; his "haan" for this night covers, in this order, in one chat: **2.8, 3.1, 3.2, 3.3, 3.4**, and **3.5 only if there is time and
+credit left**. Then stop: 3.6 waits for his test, because search and contact stand on what these phases build. No "haan" and no new chat
+between these phases. From the morning message on, CLAUDE.md section 19 and section 14 point 5 count again. What each phase holds: the list
+"Part 3 ke phase" in PROGRESS.md.
+
+1. A phase starts only when the one before is complete: tests pass (both databases), every GitHub check green, merged with
+   `tools/merge-when-green.sh`, Live on Render and Vercel, full staging browser test passes, Testing PDF, PROGRESS, OWNER-STATUS, guide and
+   "Kya bana kya baaki" updated. No code of the next phase before that.
+2. His QA stays pending: nothing gets "[x]" without his OK; write "bana, owner ka test baaki".
+3. Build only what is in the PDF, DECISIONS.md or CHANGES.md. A business question does not stop the work: take the safest way and write it
+   under "Subah poochna hai (25/12/2026)" with the advice first. No new feature of our own.
+4. Screens he has said OK to stay as they are; 2.8 only adds to the dashboard what his photos show.
+5. Database: only add. Delete no old data, do not touch the members on staging, do not publish Terms, buy nothing.
+6. An error not fixed in 2 tries, or a check that stays red: do not merge that phase, stop there and write why. One exception: if only the photo
+   storage does not work (rule 7), leave out 3.3, write it down, and go on with 3.4 and 3.5.
+7. Photo storage: he put `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` into Render on 25/12/2026 (Supabase Storage, S3
+   protocol). Seen from here: only that the API started again and is healthy; the keys themselves are NOT tested yet. Our own code makes the
+   bucket(s). Wrong or missing keys must not stop the server or the deploy this night: `/health/ready` says `storage: ok / fail`, uploads
+   show a plain message. Free plan: 1 GB in all, 50 MB per file.
+8. Free things only (CLAUDE.md section 14): the map without a paid key; what the free server cannot carry (virus scanner) is written down
+   honestly as left, never as done.
+9. First an hourly scheduled task into this same chat ("kaam adhoora hai to files dekh kar wahin se aage badho") and a one-time one at 06:15
+   India time on 25/12/2026 ("limit wapas aa gayi hai, wahin se aage badho"; his 5-hour limit comes back at 06:10). Delete both when all is
+   done or when stopped by rule 6.
+10. When the chat gets summarised: first CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md and these rules again, then go on from there.
+
+Morning: ONE last message in simple Hinglish: which phases are complete, which one stopped and why; per phase what was built, test link, 3-5
+test steps; "Subah poochna hai" with our advice; the PR number of each phase; next job, model, new chat or this one, what is needed from him.
+
+### Owner, 25/12/2026: OK for everything; decisions for the night
+
+- He tested everything built so far, also Back on view-only cards and the questions in registration / login: OK, locked.
+- Dashboard: "My notes", calendar with the week strip, and the free From - To date range are approved (they were a suggestion). A tap on a day in the
+  calendar shows the work of that day in "To do today"; back on today = as now.
+- Free listings of one customer: **3** (P5 "tay ki hui limit"). Super Admin can change the number himself (Aangan control, with "Reset to
+  default", authenticator code and change log). Paid plans come in Part 11; until then a full limit says so in one plain line.
+- Order: the dashboard first (small, photos ready), then Part 3.
+
 ## Raat ki chhoot 24/12/2026 (owner, ONLY this one night, only this chat)
 
 Owner is asleep; his "haan" for this night covers Phase 2.3, 2.4, 2.5, 2.6 and of 2.7 ONLY the Search, in this order, in this one
@@ -1468,9 +1508,6 @@ work. A new card is one more row; nothing else has to move.
 
 ## Suggestions (not approved, do not build)
 
-
-- (24/12/2026) From the owner's dashboard photos, not in the PDF: (1) "My notes" (a small note book on the dashboard), (2) a calendar /
-  week strip with the work of a chosen day, (3) a free From - To date range for "New members". The photos are kept; waiting for his yes.
 
 - (none new on 24/12/2026: RERA "Give again" was approved and built, see above)
 

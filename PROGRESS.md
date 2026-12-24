@@ -87,14 +87,14 @@ Dashboard, owner ka ZIP "To do today, phone" + greeting card ka animation (24/12
 
 Owner ke 2 badlav (24/12/2026): (1) kaam ke beech Back dabane par sawaal "Cancel this work?", har role, aage bhi (test khud pakadta hai); (2) Aangan control me "Reset to default" (two-step login, device, demo ke niyam, 7 staff role). PR #143 aur #144, 140f0f8 Live (Render + Vercel), 114 / 114 pass; owner OK (24/12/2026), lock. Testing PDF `testing/Testing-Guide-2026-12-24-back-asks-reset.pdf`.
 
-Owner ke "haan" par 2 sujhaav (24/12/2026): (1) sirf dekhne wale card, side menu aur Plus par Back sirf usi ko band karta hai; (2) aadhe bhare registration aur login ke code par Back pehle poochta hai. Har role, aage bhi. PR #146 aur #147, website 606da2f Live (API wahi, 140f0f8), 114 / 114 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-back-cards-login.pdf`.
+Owner ke "haan" par 2 sujhaav (24/12/2026): (1) sirf dekhne wale card, side menu aur Plus par Back sirf usi ko band karta hai; (2) aadhe bhare registration aur login ke code par Back pehle poochta hai. Har role, aage bhi. PR #146 aur #147, website 606da2f Live (API wahi, 140f0f8), 114 / 114 pass; owner OK (25/12/2026), lock. Testing PDF `testing/Testing-Guide-2026-12-24-back-cards-login.pdf`.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
 Sudhar (23/12/2026, owner haan): Super Admin / staff ka 30 minute idle logout pakka: khuli screen ki apni jaanch aur list refresh ab "use" nahi gini jaati; padhna / likhna gina jaata hai. Koi screen nahi badli. PR #111, Staging cac8a9c Live, 74 / 74 pass; owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf`
 
 ## Agla kya hai
-Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) poora, owner OK 23/12/2026. Phase 2.2b (translation apne aap ya khud) poora, owner OK 23/12/2026. Phase 2.3 (demo control) aur 2.4 (suraksha, change log, doosra Super Admin), 2.5 (staff, role, phone badalne ki approval), 2.6 (category / shehar, RERA badge), 2.7 ka search poore, owner OK 24/12/2026. "Aangan control" ka naya design computer par bana, owner OK 24/12/2026; phone par bhi bana, owner OK 24/12/2026. 2.7 ka dashboard bhi poora, owner OK 24/12/2026. Agla: owner ke "haan" ke baad Part 3 Customer panel.
+Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) poora, owner OK 23/12/2026. Phase 2.2b (translation apne aap ya khud) poora, owner OK 23/12/2026. Phase 2.3 (demo control) aur 2.4 (suraksha, change log, doosra Super Admin), 2.5 (staff, role, phone badalne ki approval), 2.6 (category / shehar, RERA badge), 2.7 ka search poore, owner OK 24/12/2026. "Aangan control" ka naya design computer par bana, owner OK 24/12/2026; phone par bhi bana, owner OK 24/12/2026. 2.7 ka dashboard bhi poora, owner OK 24/12/2026. Agla (owner haan 25/12/2026, ek raat): 2.8, phir 3.1 se 3.4, samay bacha to 3.5 (DECISIONS.md "Raat ki chhoot 25/12/2026").
 
 Dashboard ka niyam (owner 22/12/2026): har panel ka dashboard us Part ka AAKHRI phase hai, sirf asli data; jo feature bana nahi uska card nahi; aage ka Part feature banaye to uska card tab jode. Dashboard ke bina Part poora nahi.
 Har list me page number + records per page (V5-35, CLAUDE.md section 3); har naya screen V5-34 ke niyam se.
@@ -109,6 +109,7 @@ Part 2 ke phase (line number neeche ki Part 2 list ke):
 - 2.5 (bana, owner OK 24/12/2026; PR #116, staging f20057c, 96 / 96 pass) Staff roles / permissions + phone badalne ki approval: line 19, 20
 - 2.6 (bana, owner OK 24/12/2026; PR #117, staging 978feb4, 104 / 104 pass) Master data + RERA badge: line 18, 6
 - 2.7 (aakhri) Global search (bana, owner OK 24/12/2026; PR #118, staging d095f21, 108 / 108 pass), phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Dashboard owner ke ZIP se bana (24/12/2026; PR #135, staging df0c39a Live, 114 / 114 pass), owner OK 24/12/2026; leads, income, plans, complaints, tickets ke card Part 10 me.
+- 2.8 (owner haan 25/12/2026) Dashboard ki adhoori cheezein, owner ki photo se: My notes, calendar + hafte ki patti, From - To date range
 - Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) Part 3 line 2 ke baad.
 
 ---
@@ -208,6 +209,18 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 ---
 
 ## Part 3: Customer panel - 0 / 41
+
+Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
+- 3.1 Shuruaat: BUY / SELL / RENT switch, onboarding: line 1, 2 (+ Part 2 line 4: customer ke prakaar)
+- 3.2 Property daalna, step by step: line 3, 7, 8, 9, 14
+- 3.3 Photo, video, PDF, map par jagah: line 4, 5, 6
+- 3.4 Approve se Live tak: Super Admin approve / reject, 60 din, 15 din ka sawaal, Sold, free limit 3, khud becho: line 10, 11, 12, 13, 26 (+ Part 2 ki listing wali line 1, 2, 3, 8, 9, 17 aur dashboard ka Listings card)
+- 3.5 Kiraye par dena, Kisan Mode, Industry: line 29, 32, 33
+- 3.6 Property dhoondhna: search, filter, property ka page, favorites: line 15, 16, 17, 18, 21
+- 3.7 Sampark: Call / WhatsApp, poochhtaachh, site visit, rozana limit: line 19, 20, 25, 39
+- 3.8 Madad: apni zaroorat, loan, shikayat + rating, rent agreement, referral, plan / help: line 22, 23, 24, 30, 36, 37
+- 3.9 Broker aur samjhaute: line 27, 28, 31, 34, 35 (broker ki taraf ka hissa Part 5 me poora)
+- 3.10 (aakhri) Offline, "Meri najdik", chhote sudhar, Customer ka dashboard: line 38, 40, 41
 
 **Mode aur onboarding**
 - [ ] 1. Upar BUY / SELL / RENT switch; ek login, ek dashboard (P5 Mode switch)
