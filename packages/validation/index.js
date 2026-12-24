@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, description: 1500, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -330,8 +330,18 @@ export const LISTING_MORE = Object.freeze(MORE);
 
 /** The steps of "Add property"; land has no floors or rooms, so it is one step shorter. */
 export function listingSteps(form) {
-  return ['type', 'place', 'price', ...(DETAILS[form]?.length === 0 ? [] : ['details']), 'more', 'words'];
+  return ['type', 'place', 'price', ...(DETAILS[form]?.length === 0 ? [] : ['details']), 'more', 'media', 'words'];
 }
+
+/** Files of one property (Common p3-4, V5-24 "Files"): how many of a kind, and how big one may be when it is sent. */
+export const FILE_RULES = Object.freeze({
+  PHOTO: Object.freeze({ most: 15, bytes: 20 * 1024 * 1024 }),
+  VIDEO: Object.freeze({ most: 1, bytes: 50 * 1024 * 1024 }),
+  PDF: Object.freeze({ most: 3, bytes: 10 * 1024 * 1024 }),
+});
+export const FILE_KINDS = Object.freeze(Object.keys(FILE_RULES));
+/** A video is one minute long at most. */
+export const VIDEO_SECONDS = 60;
 
 /** Rupees without paise: 1 to 999 crore. */
 function isRupees(value) {
@@ -367,12 +377,15 @@ const text = (most) => (value) => typeof value === 'string' && value.length <= m
 /** Everybody will read it: nothing to contact somebody in it. */
 const publicText = (most) => (value) => text(most)(value) && !hasContact(value);
 const id = (value) => typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+/** A place on the map, in India. */
+const isPin = (value) => typeof value === 'object' && value !== null && Object.keys(value).length === 2 && value.lat >= 6 && value.lat <= 38 && value.lng >= 68 && value.lng <= 98;
 const ANSWERS = {
   typeId: id,
   cityId: id,
   areaId: id,
   areaText: publicText(LIMITS.listName),
   address: text(LIMITS.address),
+  pin: isPin,
   size: isSize,
   unit: oneOf(AREA_UNITS),
   price: isRupees,
@@ -408,6 +421,7 @@ const NEEDED = {
   price: () => ['size', 'unit', 'price'],
   details: (l) => (l.form === 'HOME' ? ['bhk'] : []),
   more: () => [],
+  media: () => [],
   words: () => [],
 };
 /** What is still missing in one step, or (without a step) before the property can be sent. */

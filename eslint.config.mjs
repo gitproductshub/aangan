@@ -38,6 +38,8 @@ export default tseslint.config(
     rules: {
       ...nextPlugin.configs.recommended.rules,
       ...nextPlugin.configs['core-web-vitals'].rules,
+      // Photos of members come small from our own API behind links that end; Next's image service must not keep copies.
+      '@next/next/no-img-element': 'off',
     },
   },
   // The offline page's own script (a plain browser file, kept by the service worker).

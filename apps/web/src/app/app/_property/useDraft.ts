@@ -4,7 +4,7 @@ import { LISTING_FIELDS, type ListingField, type ListingFields, listingAnswerOk,
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../../lib/api';
 import { REFRESH_EVENT } from '../../../lib/live';
-import type { ListingFull } from './property-types';
+import type { ListingFile, ListingFull } from './property-types';
 
 /** So long after the last key the answers go to the server; after a failure, so long until the next try. */
 const WAIT_MS = 700;
@@ -77,5 +77,8 @@ export function useDraft(id: string) {
     };
   }, [flush]);
 
-  return { listing, failed, load, saved, change, flush };
+  /** Files are saved by their own requests; only what is shown changes here. */
+  const setFiles = useCallback((next: (files: ListingFile[]) => ListingFile[]) => setListing((l) => (l ? { ...l, files: next(l.files) } : l)), []);
+
+  return { listing, failed, load, saved, change, flush, setFiles };
 }

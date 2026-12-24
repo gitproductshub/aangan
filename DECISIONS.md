@@ -1170,7 +1170,23 @@ test steps; "Subah poochna hai" with our advice; the PR number of each phase; ne
 2. (3.1) Old customers (registered before today) also see the four short questions once, on their next visit; "Skip" closes them for
    ever. Advice: keep it so, else Super Admin never learns whether they buy, sell or rent.
 
-### Phase 3.2, technical decisions (25/12/2026)
+### Phase 3.3, technical decisions (25/12/2026)
+
+- Photos, video and PDFs lie in one private bucket behind the S3 adapter (`apps/api/src/storage`), Supabase Storage now, any S3 storage later.
+  Nobody opens the bucket itself: a file goes through our own address with a signed link that ends after 1 to 2 hours.
+- Limits per property: 15 photos (20 MB each as sent), 1 video (1 minute, 50 MB), 3 PDFs (10 MB). 150 files per member in 24 hours.
+  The free storage is 1 GB in all; a photo needs about 0.2 MB, so the videos fill it first.
+- A photo is always made new by the server: 1600 and 480 dots, WebP, Aangan logo at the bottom right, GPS place and camera data gone.
+- Video: the free server cannot recode one. The phone makes a big video smaller itself (720p) where the browser can; otherwise it goes as it is
+  up to 50 MB. The server checks that it is an MP4 / MOV of one minute at most and wipes the place data in it.
+- Virus scanner (V5-24): LEFT. It needs about 1 GB memory, the free server has half of it. Until the own server (Part 12): photos are made new,
+  a video is checked for its form, a PDF that runs something or carries other files is refused, and PDFs are seen only by the owner and Aangan.
+- PDFs (papers) are seen only by the owner and Aangan. The exact place on the map too; what others see comes with the public page (Part 4).
+- Map: OpenStreetMap with Leaflet, free and without a key. The pin stands still, the map moves under it. "Open in Google Maps" is a plain link.
+- A copy of a property takes the place on the map along, not the photos. Files can be changed only while the property is "Not finished".
+- Storage away or keys missing: the server runs on, `/health/ready` says `storage: fail / off`, adding a file says "Cannot be saved now".
+
+## Phase 3.2, technical decisions (25/12/2026)
 
 - Table `listings`: one row from the first tap on. A draft may have gaps; the database itself refuses a sent one that is not complete,
   and an owner can only write "draft" or "sent" (Live, refused, sold come with Phase 3.4). Deleted by the owner = `deleted_at`, the row stays.

@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { type AreaUnit, floorsFit, LISTING_DETAILS, LISTING_MORE, type ListingField, type ListingFields, listingMissing, type ListingPurpose, type ListingStep, type PropertyForm } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
@@ -8,7 +8,9 @@ import { type ListPage, type ListQuery, readListPage } from '../common/list-page
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { type ListingFile, listingFile, STILL_THERE } from './listing-files.js';
 import type { ListingBody } from './listing-body.js';
+import { mayAdd, refuse } from './listing-refusal.js';
 
 export type ListingStatus = 'DRAFT' | 'WAITING';
 export const LISTING_STATUSES: readonly ListingStatus[] = ['DRAFT', 'WAITING'];
@@ -32,28 +34,24 @@ export interface ListingLine {
   size: number | null;
   unit: AreaUnit | null;
   price: number | null;
+  /** The first photo, small: a link that works for an hour or two. */
+  cover: string | null;
   updatedAt: string;
 }
 export interface ListingFull extends ListingLine, ListingFields {
   step: ListingStep;
   sentAt: string | null;
+  files: ListingFile[];
 }
-
-type ListingErrorCode =
-  | 'LISTING_GONE'
-  /** It is not a draft (any more). */
-  | 'LISTING_SENT'
-  | 'LISTING_NOT_COMPLETE'
-  | 'LISTING_DRAFTS_FULL'
-  | 'LIST_ENTRY_GONE'
-  | 'ACCOUNT_NOT_ACTIVE';
-const refuse = (code: ListingErrorCode, status: HttpStatus) => new HttpException({ statusCode: status, code }, status);
 
 /** Drafts one member may have at a time: nobody needs more, and nothing can be flooded. */
 const MOST_DRAFTS = 20;
 const NAMES = { select: { nameEn: true, nameHi: true, nameGu: true } } as const;
+/** The cover, or everything that was added. */
+const COVER = { files: { where: { ...STILL_THERE, kind: 'PHOTO' }, orderBy: { position: 'asc' }, take: 1 } } as const satisfies Prisma.ListingInclude;
+const FILES = { files: { where: STILL_THERE, orderBy: { position: 'asc' } } } as const satisfies Prisma.ListingInclude;
 const ENTRIES = { type: { select: { ...NAMES.select, form: true } }, city: NAMES, area: NAMES } as const satisfies Prisma.ListingInclude;
-type Row = Prisma.ListingGetPayload<{ include: typeof ENTRIES }>;
+type Row = Prisma.ListingGetPayload<{ include: typeof ENTRIES & typeof FILES }>;
 
 /** "Apni property daalna" (Common p3, P5 Bechna; Phase 3.2): the member's own properties, from the first tap to "sent". */
 @Injectable()
@@ -70,10 +68,10 @@ export class MyListingsService {
         member.role,
         input,
         'desc',
-        ({ where: from, ...rest }) => db.listing.findMany({ where: { AND: [where, from] }, ...rest, include: ENTRIES }),
+        ({ where: from, ...rest }) => db.listing.findMany({ where: { AND: [where, from] }, ...rest, include: { ...ENTRIES, ...COVER } }),
         () => db.listing.count({ where }),
       );
-      return { ...page, items: page.items.map(line) };
+      return { ...page, items: page.items.map((row) => this.line(row)) };
     });
   }
 
@@ -95,7 +93,7 @@ export class MyListingsService {
     });
   }
 
-  async save(member: AuthMember, id: string, { step, address, ...body }: ListingBody): Promise<void> {
+  async save(member: AuthMember, id: string, { step, address, pin, ...body }: ListingBody): Promise<void> {
     mayAdd(member);
     await this.database.run(actorOf(member), async (db) => {
       const old = await this.own(db, member, id);
@@ -109,7 +107,7 @@ export class MyListingsService {
       const moved = cityId !== old.cityId && !body.areaId ? { areaId: null } : {};
       const { count } = await db.listing.updateMany({
         where: { id, ownerId: member.userId, status: 'DRAFT', deletedAt: null },
-        data: { ...body, ...moved, ...(step ? { step } : {}), ...(address === undefined ? {} : { addressEncrypted: address ? this.seal(address) : null }) },
+        data: { ...body, ...moved, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }), ...(step ? { step } : {}), ...(address === undefined ? {} : { addressEncrypted: address ? this.seal(address) : null }) },
       });
       if (count === 0) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
     });
@@ -163,7 +161,7 @@ export class MyListingsService {
 
   /** Only the member's own; anybody else's reads as "not there". */
   private async own(db: Db, member: AuthMember, id: string): Promise<Row> {
-    const row = await db.listing.findFirst({ where: { id, ownerId: member.userId, deletedAt: null }, include: ENTRIES });
+    const row = await db.listing.findFirst({ where: { id, ownerId: member.userId, deletedAt: null }, include: { ...ENTRIES, ...FILES } });
     if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
     return row;
   }
@@ -186,9 +184,30 @@ export class MyListingsService {
     return encryptText(this.config.hashSecret, 'listing-address', address);
   }
 
+  private line(row: Row): ListingLine {
+    return {
+      id: row.id,
+      purpose: row.purpose as ListingPurpose,
+      status: row.status as ListingStatus,
+      typeId: row.typeId,
+      type: row.type && names(row.type),
+      form: row.type && formOf(row),
+      city: row.city && names(row.city),
+      area: row.area ? names(row.area) : row.areaText ? { en: row.areaText, hi: null, gu: null } : null,
+      bhk: row.bhk,
+      size: number(row.size),
+      unit: row.unit as AreaUnit | null,
+      price: number(row.price),
+      cover: row.files[0]?.kind === 'PHOTO' ? listingFile(this.config.hashSecret, row.files[0]).small : null,
+      updatedAt: row.updatedAt.toISOString(),
+    };
+  }
+
   private full(row: Row): ListingFull {
     return {
-      ...line(row),
+      ...this.line(row),
+      files: row.files.map((file) => listingFile(this.config.hashSecret, file)),
+      pin: row.lat && row.lng ? { lat: Number(row.lat), lng: Number(row.lng) } : null,
       step: row.step as ListingStep,
       sentAt: row.sentAt?.toISOString() ?? null,
       cityId: row.cityId,
@@ -216,31 +235,9 @@ export class MyListingsService {
   }
 }
 
-/** A closed, waiting or ended account sees no panel; its requests are refused here too. */
-function mayAdd(member: AuthMember): void {
-  if (member.status !== 'ACTIVE' && member.status !== 'DEMO') throw refuse('ACCOUNT_NOT_ACTIVE', HttpStatus.FORBIDDEN);
-}
 const number = (value: { toString(): string } | null): number | null => (value === null ? null : Number(value));
 const names = (e: { nameEn: string; nameHi: string | null; nameGu: string | null }): Names => ({ en: e.nameEn, hi: e.nameHi, gu: e.nameGu });
 const formOf = (row: Row): PropertyForm => (row.type?.form ?? 'OTHER') as PropertyForm;
-
-function line(row: Row): ListingLine {
-  return {
-    id: row.id,
-    purpose: row.purpose as ListingPurpose,
-    status: row.status as ListingStatus,
-    typeId: row.typeId,
-    type: row.type && names(row.type),
-    form: row.type && formOf(row),
-    city: row.city && names(row.city),
-    area: row.area ? names(row.area) : row.areaText ? { en: row.areaText, hi: null, gu: null } : null,
-    bhk: row.bhk,
-    size: number(row.size),
-    unit: row.unit as AreaUnit | null,
-    price: number(row.price),
-    updatedAt: row.updatedAt.toISOString(),
-  };
-}
 
 /** Answers that were given for another kind of property before it was changed (a plot with 3 BHK): emptied. */
 function others(form: PropertyForm): Prisma.ListingUpdateManyMutationInput {

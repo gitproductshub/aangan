@@ -187,6 +187,7 @@ describe('Super Admin member tools (e2e)', () => {
       customer_profiles: 'what the closed account came for; the account that stays has its own answers',
       devices: 'logins of the closed account (ended)',
       idempotency_keys: 'expires by itself',
+      listing_files: 'moved with the properties (test in listings.e2e.spec.ts)',
       listings: 'moved to the account that stays (test in listings.e2e.spec.ts)',
       phone_changes: 'asked by the closed account; an open one cannot be approved any more',
       rera_numbers: 'the RERA number (and badge) of the closed account; the account that stays sends it again',

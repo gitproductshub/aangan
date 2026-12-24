@@ -1,9 +1,9 @@
 import { applyDecorators } from '@nestjs/common';
 import { IsIn, IsOptional, ValidateBy, ValidateIf, type ValidationArguments } from 'class-validator';
-import { type Amenity, type AreaUnit, type Facing, listingAnswerOk, type ListingField, type ListingFields, type ListingStep, type Ownership, type Possession } from '@aangan/validation';
+import { type Amenity, type AreaUnit, type Facing, listingAnswerOk, type ListingField, type ListingFields, type ListingStep, type Ownership, type Pin, type Possession } from '@aangan/validation';
 import { CleanText, Trim } from '../common/validators.js';
 
-const STEPS: readonly ListingStep[] = ['type', 'place', 'price', 'details', 'more', 'words'];
+const STEPS: readonly ListingStep[] = ['type', 'place', 'price', 'details', 'more', 'media', 'words'];
 /** Left out = not changed, null = the answer was taken away. The rule of each answer is the one of the website. */
 const Answer = () =>
   applyDecorators(
@@ -33,6 +33,9 @@ export class ListingBody implements Partial<ListingFields> {
   @CleanText()
   @Answer()
   address?: string | null;
+
+  @Answer()
+  pin?: Pin | null;
 
   @Answer()
   size?: number | null;

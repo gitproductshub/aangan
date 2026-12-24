@@ -7,6 +7,9 @@
  * Styles keep 'unsafe-inline': the locked UI uses style attributes, which a nonce cannot cover. Style injection
  * cannot run code, so the script rule is what protects the page.
  */
+/** The pictures of the map (OpenStreetMap, free and without a key). */
+export const MAP_TILES = 'https://tile.openstreetmap.org';
+
 export interface CspOptions {
   nonce: string;
   /** Development needs eval for React's debug stacks; production never. */
@@ -24,7 +27,7 @@ export function buildCsp({ nonce, dev, reportOrigin }: CspOptions): string {
     // Host names are a fallback for old browsers; modern ones follow the nonce + 'strict-dynamic'.
     'script-src': ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...CAPTCHA_SCRIPTS, ...(dev ? ["'unsafe-eval'"] : [])],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:'],
+    'img-src': ["'self'", 'data:', 'blob:', MAP_TILES],
     'font-src': ["'self'"],
     'connect-src': ["'self'", 'https://challenges.cloudflare.com', ...(reportOrigin ? [reportOrigin] : [])],
     'frame-src': CAPTCHA_FRAMES,

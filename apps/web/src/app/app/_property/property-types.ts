@@ -1,4 +1,4 @@
-import type { AreaUnit, ListingField, ListingFields, ListingPurpose, ListingStep, PropertyForm } from '@aangan/validation';
+import type { AreaUnit, FileKind, ListingField, ListingFields, ListingPurpose, ListingStep, PropertyForm } from '@aangan/validation';
 import { fill, type Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 import { numberText, priceText, rupees } from '../../../lib/money';
@@ -13,6 +13,19 @@ export interface Names {
 export interface Entry extends Names {
   id: string;
   form: PropertyForm | null;
+}
+/** A photo, the video or a PDF; its links work for an hour or two (apps/api/src/listings/listing-files.ts). */
+export interface ListingFile {
+  id: string;
+  kind: FileKind;
+  url: string;
+  /** Only a photo has a small one. */
+  small: string | null;
+  name: string | null;
+  bytes: number;
+  width: number | null;
+  height: number | null;
+  seconds: number | null;
 }
 export type ListingStatus = 'DRAFT' | 'WAITING';
 /** Answers of GET /my-listings and /my-listings/:id (apps/api/src/listings/my-listings.service.ts). */
@@ -29,12 +42,16 @@ export interface ListingLine {
   size: number | null;
   unit: AreaUnit | null;
   price: number | null;
+  /** The first photo, small. */
+  cover: string | null;
   updatedAt: string;
 }
 export interface ListingFull extends ListingLine, Omit<ListingFields, 'unit'> {
   step: ListingStep;
   sentAt: string | null;
+  files: ListingFile[];
 }
+export const photosOf = (l: Pick<ListingFull, 'files'>): ListingFile[] => l.files.filter((f) => f.kind === 'PHOTO');
 
 export const nameIn = (e: Names, locale: Locale): string => (locale === 'en' ? e.en : (e[locale] ?? e.en));
 export const STATUS_TONE: Record<ListingStatus, BadgeTone> = { DRAFT: 'off', WAITING: 'warn' };

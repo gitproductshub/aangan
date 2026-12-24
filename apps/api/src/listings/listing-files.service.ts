@@ -1,0 +1,159 @@
+import { randomUUID } from 'node:crypto';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { type Readable, Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { FILE_RULES, type FileKind, VIDEO_SECONDS } from '@aangan/validation';
+import { actorOf } from '../admin/members.service.js';
+import type { AuthMember } from '../auth/auth.service.js';
+import { APP_CONFIG, type AppConfig } from '../config.js';
+import { DatabaseService, type Db } from '../database/database.service.js';
+import { fileKey, type FileSize } from '../files/file-links.js';
+import { pdfIsSafe } from '../files/pdf.js';
+import { readyPhoto } from '../files/photo.js';
+import { cleanVideo } from '../files/video.js';
+import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
+import { type ListingFile, listingFile, STILL_THERE } from './listing-files.js';
+import { mayAdd, refuse } from './listing-refusal.js';
+
+/** Files one member may add in 24 hours (V5-24 abuse limits): ten properties full of photos. */
+const MOST_A_DAY = 150;
+const SIZES: Record<FileKind, readonly FileSize[]> = { PHOTO: ['big', 'small'], VIDEO: ['file'], PDF: ['file'] };
+
+type About = Pick<ListingFile, 'bytes' | 'width' | 'height' | 'seconds'>;
+
+/** Photos, one video and PDFs of a member's own property, while it is being written (Common p3-4, V5-24 "Files"; Phase 3.3). */
+@Injectable()
+export class ListingFilesService {
+  private readonly logger = new Logger('ListingFiles');
+
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(FILE_STORAGE) private readonly storage: FileStorage | null,
+    private readonly database: DatabaseService,
+  ) {}
+
+  async add(member: AuthMember, listingId: string, { kind, name }: { kind: FileKind; name?: string }, body: Readable & { headers: { 'content-length'?: string } }): Promise<ListingFile> {
+    mayAdd(member);
+    const storage = this.storage;
+    if (!storage) throw refuse('FILES_OFF', HttpStatus.SERVICE_UNAVAILABLE);
+    if (Number(body.headers['content-length'] ?? 0) > FILE_RULES[kind].bytes) throw refuse('FILE_TOO_BIG', HttpStatus.PAYLOAD_TOO_LARGE);
+    await this.database.run(actorOf(member), (db) => this.room(db, member, listingId, kind));
+    const id = randomUUID();
+    const about = await (kind === 'VIDEO' ? this.keepVideo(storage, id, body) : this.keepSmall(storage, id, kind, body));
+    try {
+      return await this.database.run(actorOf(member), async (db) => {
+        // Once more: several files come at the same time.
+        const last = await this.room(db, member, listingId, kind);
+        const row = await db.listingFile.create({ data: { id, listingId, ownerId: member.userId, kind, position: last + 1, name: kind === 'PDF' ? name || null : null, ...about } });
+        return listingFile(this.config.hashSecret, row);
+      });
+    } catch (error) {
+      await this.takeAway(id, kind);
+      throw error;
+    }
+  }
+
+  /** The photos in this order; the first one is the cover. Photos that are not named stay behind them. */
+  async order(member: AuthMember, listingId: string, ids: string[]): Promise<void> {
+    mayAdd(member);
+    await this.database.run(actorOf(member), async (db) => {
+      await this.draft(db, member, listingId);
+      const photos = await db.listingFile.findMany({ where: { ...STILL_THERE, listingId, kind: 'PHOTO' }, orderBy: { position: 'asc' }, select: { id: true } });
+      const have = photos.map((p) => p.id);
+      const next = [...ids.filter((id) => have.includes(id)), ...have.filter((id) => !ids.includes(id))];
+      await db.$executeRaw`UPDATE listing_files f SET position = n.at::int FROM unnest(${next}::uuid[]) WITH ORDINALITY AS n(id, at) WHERE f.id = n.id AND f.listing_id = ${listingId}::uuid`;
+    });
+  }
+
+  async remove(member: AuthMember, listingId: string, id: string): Promise<void> {
+    const file = await this.database.run(actorOf(member), async (db) => {
+      await this.draft(db, member, listingId);
+      const found = await db.listingFile.findFirst({ where: { ...STILL_THERE, id, listingId }, select: { kind: true } });
+      if (found) await db.listingFile.update({ where: { id }, data: { deletedAt: new Date() } });
+      return found;
+    });
+    if (file) await this.takeAway(id, file.kind as FileKind);
+  }
+
+  /** The member's own draft; held until the end, so two files at once cannot both take the last place. */
+  private async draft(db: Db, member: AuthMember, listingId: string): Promise<void> {
+    const [listing] = await db.$queryRaw<{ status: string }[]>`SELECT status FROM listings WHERE id = ${listingId}::uuid AND owner_id = ${member.userId}::uuid AND deleted_at IS NULL FOR UPDATE`;
+    if (!listing) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
+    if (listing.status !== 'DRAFT') throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
+  }
+
+  /** There is room for one more of this kind; gives the last place taken. */
+  private async room(db: Db, member: AuthMember, listingId: string, kind: FileKind): Promise<number> {
+    await this.draft(db, member, listingId);
+    const today = await db.listingFile.count({ where: { ownerId: member.userId, createdAt: { gt: new Date(Date.now() - 24 * 60 * 60_000) } } });
+    if (today >= MOST_A_DAY) throw refuse('FILES_TOO_MANY', HttpStatus.TOO_MANY_REQUESTS);
+    const { _count, _max } = await db.listingFile.aggregate({ where: { ...STILL_THERE, listingId, kind }, _count: true, _max: { position: true } });
+    if (_count >= FILE_RULES[kind].most) throw refuse('FILES_FULL', HttpStatus.CONFLICT);
+    return _max.position ?? 0;
+  }
+
+  private async keepSmall(storage: FileStorage, id: string, kind: 'PHOTO' | 'PDF', body: Readable): Promise<About> {
+    const parts: Buffer[] = [];
+    await pipeline(body, atMost(FILE_RULES[kind].bytes), async (source: AsyncIterable<Buffer>) => {
+      for await (const part of source) parts.push(part);
+    });
+    const file = Buffer.concat(parts);
+    if (kind === 'PDF') {
+      if (!pdfIsSafe(file)) throw refuse('FILE_NOT_PDF', HttpStatus.UNPROCESSABLE_ENTITY);
+      await this.put(storage, id, 'file', file, 'application/pdf', file.length);
+      return { bytes: file.length, width: null, height: null, seconds: null };
+    }
+    const photo = await readyPhoto(file);
+    if (!photo) throw refuse('FILE_NOT_PHOTO', HttpStatus.UNPROCESSABLE_ENTITY);
+    await Promise.all([this.put(storage, id, 'big', photo.big, 'image/webp', photo.big.length), this.put(storage, id, 'small', photo.small, 'image/webp', photo.small.length)]);
+    return { bytes: photo.big.length + photo.small.length, width: photo.width, height: photo.height, seconds: null };
+  }
+
+  /** A video goes over the disk: it is too big for the memory of a small server. */
+  private async keepVideo(storage: FileStorage, id: string, body: Readable): Promise<About> {
+    const folder = await mkdtemp(path.join(tmpdir(), 'aangan-video-'));
+    try {
+      const file = path.join(folder, 'video');
+      await pipeline(body, atMost(FILE_RULES.VIDEO.bytes), createWriteStream(file));
+      const video = await cleanVideo(file);
+      if (!video) throw refuse('FILE_NOT_VIDEO', HttpStatus.UNPROCESSABLE_ENTITY);
+      // Phones stop a little after the minute.
+      if (video.seconds > VIDEO_SECONDS + 1.5) throw refuse('VIDEO_TOO_LONG', HttpStatus.UNPROCESSABLE_ENTITY);
+      const bytes = (await stat(file)).size;
+      await this.put(storage, id, 'file', () => createReadStream(file), 'video/mp4', bytes);
+      return { bytes, width: null, height: null, seconds: Math.max(1, Math.round(video.seconds)) };
+    } finally {
+      await rm(folder, { recursive: true, force: true });
+    }
+  }
+
+  private async put(storage: FileStorage, id: string, size: FileSize, body: Buffer | (() => Readable), type: string, bytes: number): Promise<void> {
+    await storage.put(fileKey(id, size), body, { type, bytes }).catch((error: unknown) => {
+      this.logger.error(`SUPER ADMIN ALERT: a file could not be stored: ${error instanceof Error ? error.message : 'unknown error'}`);
+      throw refuse('FILES_OFF', HttpStatus.SERVICE_UNAVAILABLE);
+    });
+  }
+
+  /** Out of the storage. When that fails nobody can open it any more, because nobody gets a link. */
+  private async takeAway(id: string, kind: FileKind): Promise<void> {
+    for (const size of SIZES[kind]) {
+      await this.storage?.remove(fileKey(id, size)).catch((error: unknown) => this.logger.error(`File ${id} not removed: ${error instanceof Error ? error.message : 'unknown error'}`));
+    }
+  }
+}
+
+/** Stops at so many bytes, also when the sender said something else. */
+function atMost(bytes: number): Transform {
+  let had = 0;
+  return new Transform({
+    transform(part: Buffer, _, done) {
+      had += part.length;
+      if (had > bytes) done(refuse('FILE_TOO_BIG', HttpStatus.PAYLOAD_TOO_LARGE));
+      else done(null, part);
+    },
+  });
+}

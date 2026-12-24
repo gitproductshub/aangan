@@ -37,7 +37,15 @@ describe('loadConfig', () => {
       superAdminEmail: null,
       sentryDsn: null,
       translation: null,
+      storage: null,
     });
+  });
+
+  it('photo storage: all four settings or none is used, and it never stops the start', () => {
+    const keys = { S3_ENDPOINT: 'https://x.example.com/storage/v1/s3/', S3_REGION: 'ap-south-1', S3_ACCESS_KEY_ID: 'id', S3_SECRET_ACCESS_KEY: 'secret' };
+    expect(loadConfig({ ...DB, ...keys }).storage).toEqual({ endpoint: 'https://x.example.com/storage/v1/s3', region: 'ap-south-1', accessKeyId: 'id', secretAccessKey: 'secret', bucket: 'aangan-files' });
+    expect(loadConfig({ ...DB, ...keys, S3_REGION: '' }).storage).toBeNull();
+    expect(loadConfig({ ...DB, ...keys, S3_ENDPOINT: 'not an address' }).storage).toBeNull();
   });
 
   it('version policy: optional minimum build + switched-off versions, a wrong value stops the start', () => {

@@ -13,6 +13,7 @@ import { api } from '../../../lib/api';
 import { endUnfinished } from '../../../lib/unfinished';
 import guide from '../_customer/Guide.module.css';
 import { StepBack } from '../_customer/GuideBack';
+import { MediaStep } from './MediaStep';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
 import type { Entry } from './property-types';
@@ -21,6 +22,7 @@ import { LeaveBack } from './StepBack';
 import { answersOk, DetailsStep, MoreStep, PlaceStep, PriceStep, WordsStep } from './steps';
 import { TypeCards } from './TypeCards';
 import { useDraft } from './useDraft';
+import { useFiles } from './useFiles';
 import { WizardFrame } from './WizardFrame';
 
 /** The steps after the first tap (Common p3 "step by step, draft saved by itself"). It opens where the member stopped. */
@@ -29,7 +31,8 @@ export function EditProperty({ id }: { id: string }) {
   const t = messages.property;
   const router = useRouter();
   const toast = useToast();
-  const { listing, failed, load, saved, change, flush } = useDraft(id);
+  const { listing, failed, load, saved, change, flush, setFiles } = useDraft(id);
+  const files = useFiles(id, listing?.files ?? [], setFiles);
   const [types, setTypes] = useState<Entry[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,15 +62,17 @@ export function EditProperty({ id }: { id: string }) {
     setError(null);
     change(shown, answers);
   };
-  const inStep: Record<ListingStep, readonly ListingField[]> = { type: ['typeId'], place: ['cityId', 'areaId', 'areaText', 'address'], price: ['size', 'unit', 'price'], details: LISTING_DETAILS[form], more: LISTING_MORE[form], words: ['description'] };
+  const inStep: Record<ListingStep, readonly ListingField[]> = { type: ['typeId'], place: ['cityId', 'areaId', 'areaText', 'address', 'pin'], price: ['size', 'unit', 'price'], details: LISTING_DETAILS[form], more: LISTING_MORE[form], media: [], words: ['description'] };
   const missing = listingMissing({ ...listing, areaText: listing.areaText?.trim() || null }, step === 'words' ? undefined : step);
   const right = answersOk(listing, step === 'words' ? steps.flatMap((s) => inStep[s]) : inStep[step]);
   const ready = missing.length === 0 && right;
 
   const close = async () => {
     setBusy(true);
-    const ok = await flush();
+    const [ok, all] = await Promise.all([flush(), files.settled()]);
     setBusy(false);
+    // Shown there, with "Try again".
+    if (!all) return go('media');
     if (!ok) return setError(messages.customer.saveFail);
     toast(t.draftKept);
     await endUnfinished();
@@ -111,7 +116,7 @@ export function EditProperty({ id }: { id: string }) {
             </Button>
           ) : null}
           {step === 'words' ? (
-            <Button className={guide.next} disabled={!ready || busy} aria-busy={busy} onClick={() => void send()}>
+            <Button className={guide.next} disabled={!ready || busy || files.busy} aria-busy={busy} onClick={() => void send()}>
               {t.send}
             </Button>
           ) : (
@@ -128,9 +133,15 @@ export function EditProperty({ id }: { id: string }) {
       {step === 'price' ? <PriceStep listing={listing} set={set} /> : null}
       {step === 'details' ? <DetailsStep listing={listing} set={set} /> : null}
       {step === 'more' ? <MoreStep listing={listing} set={set} /> : null}
+      {step === 'media' ? <MediaStep list={listing.files} files={files} /> : null}
       {step === 'words' ? <WordsStep listing={listing} set={set} onGo={go} /> : null}
       {step === 'words' && !ready ? <p className={styles.hint}>{t.notComplete}</p> : null}
       {step === 'words' ? <p className={styles.hint}>{t.sendHint}</p> : null}
+      {files.busy && (busy || step === 'words') ? (
+        <p className={styles.hint} role="status">
+          {t.files.wait}
+        </p>
+      ) : null}
       {error ? <OneLine className={guide.failed}>{error}</OneLine> : null}
     </WizardFrame>
   );

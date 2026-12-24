@@ -7,14 +7,14 @@ export type ApiResult<T> =
 
 /** A change of the member's own (or of Super Admin): these take the key, so they may be sent once more. */
 const TWICE = /^\/(account|admin|customer|my-listings)(\/|$)/;
-const SOFT = { 'X-Aangan-Answer': 'soft' };
+export const SOFT = { 'X-Aangan-Answer': 'soft' };
 
-function isRefusal(data: unknown): data is { refused: true; statusCode: number; code?: string } {
+export function isRefusal(data: unknown): data is { refused: true; statusCode: number; code?: string } {
   return typeof data === 'object' && data !== null && (data as { refused?: unknown }).refused === true;
 }
 
 /** A random UUID v4, also where crypto.randomUUID is missing (plain http on a local network). */
-function newKey(): string {
+export function newKey(): string {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   const b = crypto.getRandomValues(new Uint8Array(16));
   b[6] = ((b[6] ?? 0) & 0x0f) | 0x40;

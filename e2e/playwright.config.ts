@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { FAKE_STORAGE_KEY } from '../apps/api/test/fake-storage';
 import { E2E_GOOGLE_CLIENT, E2E_GOOGLE_PORT, E2E_GOOGLE_SECRET } from './fake-google';
+import { E2E_STORAGE_PORT } from './global-setup';
 
 const CI = Boolean(process.env.CI);
 // Optional local browser path (CI installs its own Chromium).
@@ -63,6 +65,10 @@ export default defineConfig({
         GOOGLE_REDIRECT_URI: 'http://localhost:3000/api/v1/auth/google/callback',
         GOOGLE_AUTH_URL: `http://127.0.0.1:${E2E_GOOGLE_PORT}/auth`,
         GOOGLE_TOKEN_URL: `http://127.0.0.1:${E2E_GOOGLE_PORT}/token`,
+        S3_ENDPOINT: `http://127.0.0.1:${E2E_STORAGE_PORT}`,
+        S3_REGION: 'ap-south-1',
+        S3_ACCESS_KEY_ID: FAKE_STORAGE_KEY,
+        S3_SECRET_ACCESS_KEY: 'e2e-only',
         GEMINI_API_KEY: 'e2e-only-key',
         GEMINI_API_URL: `http://127.0.0.1:${E2E_GOOGLE_PORT}/gemini`,
       },

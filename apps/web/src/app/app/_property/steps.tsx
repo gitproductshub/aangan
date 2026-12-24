@@ -6,6 +6,7 @@ import {
   AREA_UNITS,
   cleanText,
   FACINGS,
+  FILE_KINDS,
   floorsFit,
   hasContact,
   LIMITS,
@@ -14,6 +15,7 @@ import {
   type ListingField,
   type ListingFields,
   listingAnswerOk,
+  type ListingStep,
   MOST_BHK,
   OWNERSHIPS,
   POSSESSIONS,
@@ -29,6 +31,7 @@ import { rupees } from '../../../lib/money';
 import { PIN } from '../_admin/MemberRows';
 import guide from '../_customer/Guide.module.css';
 import { NumberField, Pick, PickBox } from './fields';
+import { PinBox } from './PinBox';
 import styles from './Property.module.css';
 import { type Entry, factsOf, type ListingFull, nameIn, placeOf, priceOf, rateText, titleOf } from './property-types';
 
@@ -114,6 +117,7 @@ export function PlaceStep({ listing, set }: StepProps) {
         ) : null}
       </div>
       <TextArea label={t.address} rows={2} style={{ minHeight: 80 }} value={listing.address ?? ''} maxLength={LIMITS.address} autoComplete="off" help={t.addressHelp} onChange={(e) => set({ address: e.target.value || null })} />
+      <PinBox pin={listing.pin} city={listing.city?.en ?? null} onChange={(pin) => set({ pin })} />
     </div>
   );
 }
@@ -221,17 +225,18 @@ export function MoreStep({ listing, set }: StepProps) {
 }
 
 /** Last step: the description, and once more everything, each part with "Change". */
-export function WordsStep({ listing, set, onGo }: StepProps & { onGo: (step: 'type' | 'place' | 'price' | 'details' | 'more') => void }) {
+export function WordsStep({ listing, set, onGo }: StepProps & { onGo: (step: ListingStep) => void }) {
   const { messages, locale } = usePreferences();
   const t = messages.property;
   const form = listing.form ?? 'OTHER';
   const text = (fields: readonly ListingField[]) => factsOf(listing, fields, t).map((f) => `${f.label}: ${f.value}`);
   const parts = [
     { step: 'type', lines: [titleOf({ ...listing, bhk: null }, t, locale)] },
-    { step: 'place', lines: [placeOf(listing, locale), listing.address ?? ''] },
+    { step: 'place', lines: [placeOf(listing, locale), listing.address ?? '', listing.pin ? t.map.title : ''] },
     { step: 'price', lines: [listing.price ? rupees(listing.price) : '', ...text(['size'])] },
     ...(LISTING_DETAILS[form].length > 0 ? [{ step: 'details', lines: text(LISTING_DETAILS[form]) } as const] : []),
     { step: 'more', lines: text(LISTING_MORE[form]) },
+    { step: 'media', lines: FILE_KINDS.map((kind) => ({ kind, n: listing.files.filter((f) => f.kind === kind).length })).map(({ kind, n }) => (n > 0 ? fill(t.files.count[kind], { n }) : '')) },
   ] as const;
   return (
     <div className={styles.fields}>

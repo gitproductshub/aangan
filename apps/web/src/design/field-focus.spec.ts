@@ -31,12 +31,14 @@ describe('input focus (owner rule 15 Dec)', () => {
 
   it('every input, textarea and select is a [data-field] itself or sits inside a FieldBox', () => {
     const offenders: string[] = [];
-    for (const file of sources(root)) {
-      const text = readFileSync(file, 'utf8');
+    for (const source of sources(root)) {
+      const text = readFileSync(source, 'utf8');
       for (const m of text.matchAll(/<(input|textarea|select)\b[\s\S]*?(?:\/>|<\/(?:textarea|select)>)/g)) {
         const before = text.slice(0, m.index);
         const insideBox = before.lastIndexOf('<FieldBox') > before.lastIndexOf('</FieldBox>');
-        if (!/\bdata-field\b/.test(m[0]) && !insideBox) offenders.push(`${path.relative(root, file)}: ${m[0].slice(0, 40)}`);
+        // A hidden file input behind a button has no box of its own.
+        const file = /type="file"[\s\S]*\bhidden\b/.test(m[0]);
+        if (!/\bdata-field\b/.test(m[0]) && !insideBox && !file) offenders.push(`${path.relative(root, source)}: ${m[0].slice(0, 40)}`);
       }
     }
     expect(offenders).toEqual([]);
