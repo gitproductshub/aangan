@@ -166,6 +166,8 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] Free-trial abuse: remember phone, normalised email and device as keyed hashes (no foreign key, survives account
   deletion); a match = no automatic trial, flagged to admin.
 - [ ] Photos: strip GPS location. Private files: signed, expiring links. Uploads: type + size limits + virus scan.
+  Judge a file by its content, never by its name or type. Re-encode every photo on the server (hidden data gone, one size).
+  Storage behind one adapter; keys missing or wrong = the app runs on and says so in the health check.
 - [ ] Breach plan: emergency switch, rollback, tell users; notify within 72 hours where the law asks.
 
 ## 9. Web security

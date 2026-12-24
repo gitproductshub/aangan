@@ -6,7 +6,7 @@ Overall: 11.3% done (24/12/2026)
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 63% | `[######----]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; 2.3 se 2.7 (search, dashboard) poore, owner OK 24/12/2026. Baaki lines listing, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 0% | `[----------]` | 3.1, 3.2 bane 25/12/2026, owner ka test baaki (OK ke baad hi ginti me) |
+| 3 | Customer panel | 14% | 0% | `[----------]` | 3.1, 3.2, 3.3 bane 25/12/2026, owner ka test baaki (OK ke baad hi ginti me) |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
@@ -213,7 +213,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - 3.1 (bana, owner ka test baaki; PR #152, staging 6b1138e Live, 118 / 118 pass) Shuruaat: BUY / SELL / RENT switch, onboarding: line 1, 2 (+ Part 2 line 4: customer ke prakaar)
 - 3.2 (bana, owner ka test baaki; PR #154, staging 68e1f96 Live, 120 / 120 pass) Property daalna, step by step: line 3, 7, 8, 9, 14
-- 3.3 Photo, video, PDF, map par jagah: line 4, 5, 6
+- 3.3 (bana, owner ka test baaki; PR #156, staging b15008f Live, 120 / 120 pass) Photo, video, PDF, map par jagah: line 4, 5, 6
 - 3.4 Approve se Live tak: Super Admin approve / reject, 60 din, 15 din ka sawaal, Sold, free limit 3, khud becho: line 10, 11, 12, 13, 26 (+ Part 2 ki listing wali line 1, 2, 3, 8, 9, 17 aur dashboard ka Listings card)
 - 3.5 Kiraye par dena, Kisan Mode, Industry: line 29, 32, 33
 - 3.6 Property dhoondhna: search, filter, property ka page, favorites: line 15, 16, 17, 18, 21
@@ -228,9 +228,9 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 
 **Property daalna (common listing tools)**
 - [ ] 3. Step-by-step Add Property wizard, draft autosave, edit, duplicate (Common p3) (3.2: bana, owner ka test baaki)
-- [ ] 4. Photo / video upload (camera se seedha), Google Maps location, price (Common p3-4)
-- [ ] 5. Photo reorder, cover photo, logo watermark, photo + video compress (video 1 min), GPS location hatana (Common p3, V5-24)
-- [ ] 6. File niyam: sirf photo / video / PDF, size limit, virus scan, private files ke expiring signed link (V5-24 "Files")
+- [ ] 4. Photo / video upload (camera se seedha), Google Maps location, price (Common p3-4) (3.3: bana, owner ka test baaki)
+- [ ] 5. Photo reorder, cover photo, logo watermark, photo + video compress (video 1 min), GPS location hatana (Common p3, V5-24) (3.3: bana, owner ka test baaki)
+- [ ] 6. File niyam: sirf photo / video / PDF, size limit, virus scan, private files ke expiring signed link (V5-24 "Files") (3.3: niyam, private files, link bana, owner ka test baaki; virus scanner BAAKI, apne server par, Part 12)
 - [ ] 7. Indian details: area units (sq ft, sq yard, sq m, vigha, guntha, acre), BHK, floor, lift, parking, maintenance (Common p3) (3.2: bana, owner ka test baaki)
 - [ ] 8. Carpet / Built-up / Super built-up; disha + vastu; possession; ownership; gated society, suvidhayein, najdik school / hospital (Common p3) (3.2: bana, owner ka test baaki)
 - [ ] 9. Description me phone number / link par rok ya admin review (Common p3) (3.2: rok bani, owner ka test baaki)
