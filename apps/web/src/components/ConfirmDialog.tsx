@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useScrollLock } from '../lib/useScrollLock';
 import { Button } from './Button';
 import styles from './ConfirmDialog.module.css';
 
@@ -24,6 +25,7 @@ export function ConfirmDialog({
   onLeave: () => void;
 }) {
   const actions = useRef<HTMLDivElement>(null);
+  useScrollLock();
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;

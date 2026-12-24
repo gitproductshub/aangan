@@ -1325,6 +1325,20 @@ Technical choices:
 - Small fix found on the way (`OneLine`, all screens): with "reduce motion" on, the size of a one-line text was measured too early and
   went up and down for ever; now measured without a transition, again when a font comes late, and beside an icon it uses all the room.
 
+### Owner rules 24/12/2026: bottom bar, open card, nothing hidden from Super Admin
+- Bottom bar: his phone photos (Dark theme) show it about 30px above the end of the screen, the page scrolled by the same amount. It was
+  `sticky`, so it stood at the end of the PAGE; the page was `100vh` high, which on Android is taller than what is visible. It could
+  not be repeated in the test browser (Light and Dark are the same there), so the cause is worked out from the photos. Now it is
+  `fixed` to the screen, with free room as high as the bar, and full-height pages use `100dvh`: the length of the page and the theme have
+  no part in it any more.
+- Open card: one hook `useScrollLock` counts the open cards (a question can open over a card); the scrollbar's width stays free on a
+  computer, so nothing jumps. A unit test finds every component with a dialog.
+- Nothing hidden from Super Admin: "shortened" ends for his role in every list (V5-33 had the short email). The API field is now `email`.
+  Staff: Decided phone numbers stay shortened (they do not have to call any more). A member sees his own number shortened as before
+  (V5-24). A broker's private data (Broker panel, not built yet) still has the Master Control switch of the PDF: ask the owner in that
+  Part whether this rule replaces it.
+- Google check: a failed provider check is repeated after 5 minutes instead of an hour.
+
 ### Owner, 24/12/2026: RERA "Give again" (he left the choice to Claude Code: build it if it is useful)
 
 - Decision: built. A badge taken away by mistake comes back with one tap, the member does nothing. The other way stays too: the member

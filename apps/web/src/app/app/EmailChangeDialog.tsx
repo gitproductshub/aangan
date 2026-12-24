@@ -13,6 +13,7 @@ import { TextField } from "../../components/TextField";
 import { fill } from "../../i18n/config";
 import { api, type ApiResult } from "../../lib/api";
 import { otpErrorText } from "../../lib/otp-errors";
+import { useScrollLock } from "../../lib/useScrollLock";
 import styles from "./Settings.module.css";
 
 const MAIL = "M4 6h16v12H4zM4 7l8 6l8-6";
@@ -64,6 +65,7 @@ export function EmailChangeDialog({
     onClose();
   };
 
+  useScrollLock();
   useEffect(() => {
     closeRef.current?.focus();
   }, []);

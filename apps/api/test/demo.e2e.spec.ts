@@ -102,7 +102,7 @@ describe('Super Admin demo control (e2e)', () => {
     await post('demo/setting', START).expect(200);
   });
 
-  it('manager: running, ends in 3 days, ended; numbers; search; no contact data', async () => {
+  it('manager: running, ends in 3 days, ended; numbers; search; the full email, no phone and nothing internal', async () => {
     const tag = `Dem${randomUUID().slice(0, 8).replace(/[0-9]/g, 'x')}`;
     const long = await demo('BROKER', 1, 6, null, `${tag} Long`);
     const soon = await demo('VENDOR', 5, 2, 7, `${tag} Soon`);
@@ -111,7 +111,9 @@ describe('Super Admin demo control (e2e)', () => {
     expect((await list('running')).items.map((m: { id: string }) => m.id).sort()).toEqual([long.id, soon.id].sort());
     const ending = await list('ending');
     expect(ending).toMatchObject({ total: 1, items: [{ id: soon.id, demoDaysLeft: 2, ownDays: true }] });
-    expect(JSON.stringify(ending)).not.toMatch(/hash|encrypted|t-[0-9a-f-]{36}@/i);
+    // Only Super Admin opens this list: the email in full (owner rule 24/12/2026).
+    expect(ending.items[0].email).toBe(`t-${soon.id}@example.com`);
+    expect(JSON.stringify(ending)).not.toMatch(/hash|encrypted|"phone"/i);
     expect((await list('ended')).items).toMatchObject([{ id: over.id, status: 'DEMO_EXPIRED' }]);
     const { summary } = (await get('demo').expect(200)).body;
     expect(summary.running).toBeGreaterThanOrEqual(summary.ending);

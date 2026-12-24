@@ -168,9 +168,11 @@ describe('Staff roles and phone number changes (e2e)', () => {
     expect(state.waiting).toBeNull();
     expect(Math.round((Date.parse(state.nextAt) - Date.now()) / 86_400_000)).toBe(90);
     expect((await post('account/phone/ask', { phone: newPhone() }, member).expect(409)).body.code).toBe('PHONE_CHANGE_TOO_SOON');
-    // Decided: numbers no longer in full; who and when.
+    // Decided: Super Admin still sees the full numbers (owner rule 24/12/2026), staff only in part; who and when.
     const decided = (await rowOf(member, 'decided')).row;
-    expect(decided).toMatchObject({ approved: true, decidedBy: 'Meena Staff', newPhone: waiting });
+    expect(decided).toMatchObject({ approved: true, decidedBy: 'Meena Staff', oldPhone: `+91 ${member.phone.slice(0, 5)} ${member.phone.slice(5)}`, newPhone: `+91 ${phone.slice(0, 5)} ${phone.slice(5)}` });
+    const forStaff = (await get('admin/phone-changes?view=decided&limit=100&end=1', agent).expect(200)).body.items as { id: string; newPhone: string }[];
+    expect(forStaff.find((r) => r.id === id)?.newPhone).toBe(waiting);
     const log = (await get('admin/audit?group=members').expect(200)).body;
     expect(log.items[0]).toMatchObject({ action: 'member.phone_change', by: { id: agent.id, role: 'STAFF' }, on: { id: member.id } });
     expect(JSON.stringify(log)).not.toContain(phone);

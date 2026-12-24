@@ -12,7 +12,7 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { memberSearch } from '../search/member-search.js';
-import { actorOf, DAY_MS, emailOf, memberEntry, type MemberListView, QUEUE, refuse, ROW, view } from './members.service.js';
+import { actorOf, DAY_MS, memberEntry, type MemberListView, QUEUE, refuse, ROW, view } from './members.service.js';
 
 /** The lists of the Demo Manager (P1 Demo). Waiting members are in Approvals. */
 export const DEMO_LISTS = ['running', 'ending', 'ended'] as const;
@@ -140,7 +140,7 @@ export class DemoService {
         ...page,
         items: page.items.map((row) => ({
           ...view(row, now),
-          emailMasked: emailOf(row),
+          email: row.email,
           demoEndsAt: row.demoEndsAt?.toISOString() ?? null,
           ownDays: row.demoDaysOwn !== null,
         })),

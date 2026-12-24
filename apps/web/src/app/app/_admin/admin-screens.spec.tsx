@@ -27,7 +27,7 @@ const row = (id: string, more: object = {}) => ({
   flags: [],
   rejected: false,
   demoDays: 7,
-  emailMasked: 'ram•••@example.com',
+  email: 'ramesh@example.com',
   ...more,
 });
 
@@ -287,7 +287,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
   });
 
   it('Members > Select: tick boxes (none for a closed account), one action for all, only the ticked ones are sent', async () => {
-    const rows = [row('1'), row('2', { status: 'ACTIVE' }), row('3', { status: 'CLOSED', emailMasked: null })];
+    const rows = [row('1'), row('2', { status: 'ACTIVE' }), row('3', { status: 'CLOSED' })];
     for (const kind of ['phone', 'web'] as const) {
       screenIs(kind);
       const calls = serve(({ url }) =>

@@ -2,6 +2,7 @@
    Phone below 900px, web from 900px. The code box after "Send OTP" is the locked registration code box. */
 .root {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
   display: flex;

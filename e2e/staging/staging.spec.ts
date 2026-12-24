@@ -414,7 +414,7 @@ test('Aangan control: tables with the right columns on a computer; lines and the
     setting: { enabled: true, start: 'REGISTRATION', platformDays: 7, days: { BROKER: 7, BUILDER: 10, DEVELOPER: 10, VENDOR: 7 } },
     summary: { running: 1, ending: 0, ended: 0, waiting: 0, hadDemo: 1, becameActive: 0 },
   });
-  await give('/admin/demo/members?*', list({ ...who, status: 'DEMO', createdAt: at, demoDaysLeft: 365, suspendedUntil: null, emailVerified: true, phoneVerified: true, flags: [], rejected: false, emailMasked: 'rameshchandra•••@construction.example.com', demoEndsAt: at, ownDays: true }));
+  await give('/admin/demo/members?*', list({ ...who, status: 'DEMO', createdAt: at, demoDaysLeft: 365, suspendedUntil: null, emailVerified: true, phoneVerified: true, flags: [], rejected: false, email: 'rameshchandra.bhagvanjibhai@constructioncompany.example.com', demoEndsAt: at, ownDays: true }));
   await give('/admin/phone-changes?*', list({ ...who, oldPhone: '+91 98123 45678', newPhone: '+91 98123 45679', askedAt: at, otherAccount: true, approved: null, decidedAt: null, decidedBy: null, reason: null }));
   await give('/admin/rera?*', list({ ...who, number: 'PR/GJ/JUNAGADH/JUNAGADH/Others/RAA00001', askedAt: at, otherAccount: true, outcome: null, decidedAt: null, decidedBy: null, reason: null }));
   await give('/admin/lists?*', list({ id, kind: 'PROPERTY', en: 'Bungalow', hi: 'बंगला', gu: 'બંગલો', shown: false, areas: 0 }));
@@ -442,8 +442,16 @@ test('Aangan control: tables with the right columns on a computer; lines and the
         await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1);
         await page.getByRole('button', { name: /^View: / }).click();
         await expect(page.getByRole('dialog').getByRole('button')).toHaveCount(PARTS[path] ?? 0);
+        // The page behind an open card does not scroll (owner rule 24/12/2026).
+        const overflow = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY);
+        expect(await overflow()).toBe('hidden');
         await page.keyboard.press('Escape');
         await expect(page.getByRole('dialog')).toHaveCount(0);
+        expect(await overflow()).toBe('visible');
+        // The bottom bar stands at the end of the screen, also when the page is longer than its content (owner, 24/12/2026).
+        await page.evaluate(() => ((document.body.style.paddingBottom = '56px'), scrollTo(0, 9999)));
+        const bar = await page.getByRole('navigation', { name: 'Bottom menu' }).boundingBox();
+        expect(Math.round((bar?.y ?? 0) + (bar?.height ?? 0)), `${path}: bottom bar`).toBe(800);
       }
       await expect(page.getByRole('table')).toHaveCount(wide ? 1 : 0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} at ${width}`).toBe(true);

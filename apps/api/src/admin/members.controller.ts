@@ -109,7 +109,7 @@ class MemberResponse implements MemberView {
 }
 
 export class MemberListResponse extends MemberResponse implements MemberListView {
-  emailMasked!: string | null;
+  email!: string;
 }
 
 export class MembersResponse implements MembersPage {

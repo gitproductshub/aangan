@@ -95,7 +95,7 @@ export function DemoMembers({ summary: s, onChanged, tabs }: { summary: DemoOver
             columns={[
               {
                 label: a.member,
-                cell: (m) => <NameCell mark={initials(m.fullName)} name={m.fullName} sub={m.emailMasked ?? '—'} />,
+                cell: (m) => <NameCell mark={initials(m.fullName)} name={m.fullName} sub={m.email} />,
               },
               { label: a.role, width: 128, cell: (m) => <span className={styles.role}>{messages.panel.role[m.role]}</span> },
               { label: a.city, width: 160, cell: (m) => <CityCell city={m.city} /> },
@@ -157,7 +157,7 @@ export function DemoMembers({ summary: s, onChanged, tabs }: { summary: DemoOver
             who={shown}
             facts={
               <>
-                <Fact label={a.email}>{shown.emailMasked ?? '—'}</Fact>
+                <Fact label={a.email}>{shown.email}</Fact>
                 <Fact label={shown.status === 'DEMO' ? t.endsLabel : t.ended}>{shown.demoEndsAt ? dateText(shown.demoEndsAt) : '—'}</Fact>
                 {shown.ownDays ? <Fact label={messages.tables.days}>{t.ownDays}</Fact> : null}
               </>

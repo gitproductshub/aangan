@@ -147,7 +147,7 @@ describe('Super Admin members and approvals (e2e)', () => {
     expect([...all].sort()).toEqual([...ids].sort());
     expect((await get(`members?q=${tag}`).expect(200)).body.total).toBe(23);
     expect(Object.keys(first.body.items[0]).sort()).toEqual(
-      ['city', 'createdAt', 'demoDaysLeft', 'emailMasked', 'emailVerified', 'flags', 'fullName', 'id', 'phoneVerified', 'rejected', 'role', 'status', 'suspendedUntil'].sort(),
+      ['city', 'createdAt', 'demoDaysLeft', 'email', 'emailVerified', 'flags', 'fullName', 'id', 'phoneVerified', 'rejected', 'role', 'status', 'suspendedUntil'].sort(),
     );
 
     const phone = `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
@@ -247,12 +247,13 @@ describe('Super Admin members and approvals (e2e)', () => {
     expect((await get('members').expect(200)).body.total).toBe(after.total);
   });
 
-  it('list: the email only in short form, none for a closed account', async () => {
+  it('list: the full email for Super Admin, also of a closed account', async () => {
     const m = await add('BROKER');
     const read = async () => (await get(`members?q=t-${m.id}@`).expect(200)).body.items[0];
-    expect((await read()).emailMasked).toBe(`t-${m.id}`.slice(0, 6) + '•••@example.com');
+    expect((await read()).email).toBe(`t-${m.id}@example.com`);
     await db.query(`UPDATE users SET status = 'CLOSED' WHERE id = $1`, [m.id]);
-    expect((await read()).emailMasked).toBeNull();
+    // Nothing is hidden from Super Admin (owner rule 24/12/2026), also not of a closed account.
+    expect((await read()).email).toBe(`t-${m.id}@example.com`);
   });
 
   it('list: HELD = suspended and blocked together, as many as the card says', async () => {
@@ -376,8 +377,7 @@ describe('Super Admin members and approvals (e2e)', () => {
     expect([after.total - before.total, after.roles.BROKER - before.roles.BROKER, after.roles.BUILDER - before.roles.BUILDER]).toEqual([37, 19, 18]);
     expect(after.total).toBe((await get('approvals').expect(200)).body.total);
     const one = (await get(`approvals?q=${tag}`).expect(200)).body.items[0];
-    expect(one.emailMasked).toContain('•••@example.com');
-    expect(one).not.toHaveProperty('email');
+    expect(one.email).toMatch(/^[^•]+@example\.com$/);
     for (const bad of ['check=all', 'role=STAFF', 'status=ACTIVE']) await get(`approvals?${bad}`).expect(400);
   });
 

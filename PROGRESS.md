@@ -73,7 +73,9 @@ RERA "Give again" (owner haan, 24/12/2026): hataya hua badge ek tap me wapas. Ba
 
 Aangan control ka naya design (24/12/2026, owner ke 12 photo): Demo, Phone number changes, RERA numbers, Categories and cities, Staff, Super Admins computer par ek card + table; sirf look. Phone ka design alag kaam me bana (neeche). Bana, PR #126, staging 6ae7e56 Live, 110 / 110 pass; owner OK 24/12/2026, lock. Testing PDF `testing/Testing-Guide-2026-12-24-aangan-control-design.pdf`.
 
-Aangan control phone par (24/12/2026, owner ke 16 phone photo): wahi 6 screen phone aur tablet par ek card me line, line dabane par beech me card (jaankari + button). Computer aur API waise hi. Bana, PR #130, staging 595f1e3 Live, 108 / 110 pass (bacha 1 test, phone + computer: Google login ki key ki jaanch, is kaam se alag, dekha ja raha hai); owner OK 24/12/2026, lock. Testing PDF `testing/Testing-Guide-2026-12-24-aangan-control-phone.pdf`.
+Aangan control phone par (24/12/2026, owner ke 16 phone photo): wahi 6 screen phone aur tablet par ek card me line, line dabane par beech me card (jaankari + button). Computer aur API waise hi. Bana, PR #130, staging 595f1e3 Live, 108 / 110 pass (bacha 1 test, phone + computer: Google login ki key ki jaanch, is kaam se alag, login khud chal raha tha; jaanch ab fail par 5 minute me dobara hoti hai); owner OK 24/12/2026, lock. Testing PDF `testing/Testing-Guide-2026-12-24-aangan-control-phone.pdf`.
+
+Owner ke 3 sudhar (24/12/2026): phone ki neeche wali bar hamesha screen ke ant me (Light / Dark); card khula ho to peeche ki screen scroll nahi hoti (poora platform, aage ke liye bhi niyam); Super Admin ko phone aur email poore. Bana, owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-card-scroll-full-data.pdf`.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).

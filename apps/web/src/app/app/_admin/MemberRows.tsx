@@ -21,7 +21,7 @@ interface Select<T> {
   toggle: (member: T) => void;
 }
 
-/** Initials, name and short email: the first column of a table. */
+/** Initials, name and email: the first column of a table. */
 export function MemberCell({ member }: { member: MemberListRow }) {
   return (
     <>
@@ -30,7 +30,7 @@ export function MemberCell({ member }: { member: MemberListRow }) {
       </span>
       <div className={styles.whoText}>
         <p className={styles.whoName}>{member.fullName}</p>
-        <p className={styles.whoMail}>{member.emailMasked ?? '—'}</p>
+        <p className={styles.whoMail}>{member.email}</p>
       </div>
     </>
   );

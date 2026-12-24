@@ -83,3 +83,25 @@ test('Hindi: panel texts and the language button', async ({ page }, info) => {
   if (info.project.name === 'phone') await expect(page.locator('p:visible', { hasText: /^शुभ (प्रभात|दोपहर|संध्या),$/ })).toBeVisible();
   else await expect(page.getByRole('heading', { level: 1 })).toHaveText('डैशबोर्ड');
 });
+
+// Owner, 24/12/2026: on his phone the bottom bar stood in the middle of a page with little on it.
+test('phone: the bottom bar stays at the end of the screen, Light and Dark, also when the page is longer than its content', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phone only');
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
+  const bar = page.getByRole('navigation', { name: 'Bottom menu' });
+  const gap = async () => {
+    const box = await bar.boundingBox();
+    return Math.round((page.viewportSize()?.height ?? 0) - (box ? box.y + box.height : 0));
+  };
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+    await page.evaluate(() => scrollTo(0, 0));
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), `${theme}: nothing to scroll`).toBeLessThanOrEqual(0);
+    // Android can leave 56px below the page (the place of the browser's address bar).
+    await page.evaluate(() => (document.body.style.paddingBottom = '56px'));
+    await page.evaluate(() => scrollTo(0, 9999));
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    expect(await gap(), theme).toBe(0);
+    await page.evaluate(() => (document.body.style.paddingBottom = ''));
+  }
+});

@@ -57,15 +57,18 @@ test('members: search, filter, open, block with a reason and a fresh code; the m
   await page.getByLabel('Status', { exact: true }).selectOption('Active');
   await expect(row).toBeVisible();
   await noSideways(page);
-  // The list never shows the full email; a phone shows none of it.
-  await expect(row).not.toContainText(email);
-  await expect(row.getByText('•••@example.com')).toHaveCount(isPhone(page) ? 0 : 1);
+  // The full email in the table (nothing is hidden from Super Admin, owner rule 24/12/2026); a phone has it in the card.
+  await expect(row.getByText(email, { exact: true })).toHaveCount(isPhone(page) ? 0 : 1);
 
   const card = await openCard(page, name);
+  // The page behind an open card does not scroll; it does again when the card is closed (owner rule 24/12/2026).
+  const pageScrolls = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY !== 'hidden');
+  expect(await pageScrolls()).toBe(false);
   await expect(card.getByText(email)).toBeVisible();
   await expect(card.getByRole('button', { name: /Approve|Reject/ })).toHaveCount(0);
   await card.getByRole('button', { name: 'Close' }).click();
   await expect(card).toHaveCount(0);
+  expect(await pageScrolls()).toBe(true);
 
   // The account actions are on the full page: on a phone behind "Full details", on a computer behind the round arrow.
   if (isPhone(page)) await (await openCard(page, name)).getByRole('link', { name: 'Full details' }).click();

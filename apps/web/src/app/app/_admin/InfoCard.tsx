@@ -5,6 +5,7 @@ import type { BadgeTone } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import type { AccountRole } from '../../../lib/panel-nav';
+import { useScrollLock } from '../../../lib/useScrollLock';
 import { ALERT, PIN } from './MemberRows';
 import styles from './Members.module.css';
 
@@ -56,6 +57,7 @@ export function InfoCard({
 }) {
   const { messages } = usePreferences();
   const box = useRef<HTMLElement>(null);
+  useScrollLock();
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     box.current?.focus();

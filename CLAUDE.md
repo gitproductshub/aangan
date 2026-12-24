@@ -78,6 +78,12 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   Back while the question is open, change nothing. `BackGuard` in `AppGate` does it for every panel screen; /login opens the
   panel when already logged in. After any change to it run `e2e/tests/back-button.ui.spec.ts` (the browser's own Back: a
   robot's Back hides such bugs).
+- Open card = page behind stands still (owner rule 24/12/2026, whole platform, everything built so far AND later): while any
+  card, question, sheet or drawer is open the screen behind it never scrolls; only a long card scrolls inside itself. When the
+  last one is closed the page scrolls again, from the same place. Every component with `aria-modal` calls
+  `useScrollLock()` (`apps/web/src/lib/useScrollLock.ts`; test `lib/scroll-lock.spec.ts` fails for one that does not).
+- Bottom bar (owner, 24/12/2026): on a phone Home / Approvals / Add / Members / Menu always stand at the end of the screen, Light and
+  Dark, also on a page with little on it (`position: fixed` + free room as high as the bar; full-height pages use `100dvh`).
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or
   `data-field`, so on focus (tap, click, Tab) the whole rounded outer border turns --brand, never an inner square;
   the style lives only in design tokens + global.css (test `design/field-focus.spec.ts` enforces it). Autofill keeps the
@@ -133,6 +139,10 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Login: Google + Email OTP. No passwords. 2FA for Super Admin and staff.
 - Broker private data (diary, private property, contacts) is visible ONLY to that broker and Super Admin
   (and Super Admin only with the Master Control switch). Support/Staff NEVER.
+- Super Admin sees everything in full (owner rule 24/12/2026, now and in every later Part): never a shortened phone, email or any
+  other data of a member, in lists, cards, requests (waiting and decided) and search, also of a closed account. Staff keep the
+  shortened form where it is one. Not data of a member, so shown to nobody: codes (OTP), keys, secrets. The Master Control switch
+  for a broker's private data (line above) stays until the owner says otherwise.
 - Aangan takes no responsibility for any money between users. Aangan charges only for its own services:
   subscription, featured listing, promotion, banner, events. Show the "Aangan zimmedar nahi" line where the PDF says.
 - Agreement system (PDF V4): nothing is shared between members until both sides accept; proof goes to Super Admin;

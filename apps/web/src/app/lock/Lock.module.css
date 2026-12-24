@@ -1,6 +1,7 @@
 /* "Aap nahi the?" page: same shell as the Terms / Privacy page, a single card. */
 .root {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
 }
