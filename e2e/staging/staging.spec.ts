@@ -721,6 +721,8 @@ test('Property: routes 401; the six steps, my property and its page in 3 languag
       await expect(main.locator('li a')).toHaveCount(2);
       await shot('mine');
       await main.locator('a[href="/app/listings/add"]').click();
+      // The page before has three filter buttons of its own.
+      await page.waitForURL('**/app/listings/add');
       await expect(main.locator('button[aria-pressed]')).toHaveCount(3);
       await shot('step-1');
       await main.locator('button[aria-pressed]').first().click();

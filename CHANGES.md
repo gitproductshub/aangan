@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+25/12/2026 | 3.2 Customer: add a property | Six steps (kind, place, size + price, details, good to know, describe + check), saved by itself, opens where the member stopped; questions depend on the kind; no phone number, email or link in public texts; "My property" with cards, page, edit, copy, delete | PR #154, staging 68e1f96 Live, 120 / 120 pass
 25/12/2026 | 3.1 Customer: start | Customer's Home: the first time four short questions (what, city, phone, where to start; Skip, Back keeps the answers), then the BUY / SELL / RENT switch, remembered on every device, and "About me" with Change. Super Admin > Members: filter "Customer type" and the type on the member's page | PR #152, staging 6b1138e Live, 118 / 118 pass
 25/12/2026 | 2.8 Dashboard: the missing parts | From the owner's photos, web and phone, 3 languages, Light and Dark: "My notes" (write, tick, undo; only the writer sees them), calendar with the week strip (a tap on a day shows the work of that day in "To do today"), free From - To dates for "New members" | PR #150, staging 116 / 116 pass
 25/12/2026 | Owner OK | Everything built until now, also Back on view-only cards and the questions in registration / login: tested by the owner, OK, locked | see git log
