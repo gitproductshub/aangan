@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -162,6 +162,22 @@ export const LIST_KINDS = Object.freeze(['PROPERTY', 'VENDOR', 'CITY', 'AREA']);
 export function isEntryName(value) {
   const name = cleanText(value);
   return name.length >= 2 && name.length <= LIMITS.listName && /^[\p{L}\p{N}](?:[\p{L}\p{M}\p{N} .,'/&()-]|\u200c|\u200d)*$/u.test(name);
+}
+
+/** A note on Super Admin's dashboard: 1 to 200 characters. */
+export function isNote(value) {
+  const note = cleanText(value);
+  return note.length >= 1 && note.length <= LIMITS.note;
+}
+
+/** The years a calendar of a panel offers. */
+export const CALENDAR_YEARS = Object.freeze([2026, 2126]);
+/** A real day of those years, written "2026-12-24". */
+export function isDay(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const year = Number(value.slice(0, 4));
+  const at = new Date(`${value}T00:00:00Z`);
+  return year >= CALENDAR_YEARS[0] && year <= CALENDAR_YEARS[1] && !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === value;
 }
 
 /** Who has a RERA number on Aangan (P1 21, P2, P3). */

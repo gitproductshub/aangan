@@ -1,35 +1,65 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Icon, ICON } from '../../../components/icons';
+import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
+import { api } from '../../../lib/api';
+import { addDays, dayDate, todayDay } from '../../../lib/date';
+import { FromTo, type Range, type View } from './Calendar';
 import styles from './Dashboard.module.css';
 import { type DashboardData, percent } from './dashboard-types';
 import { DashCard, Seg } from './DashParts';
+import { CALENDAR, pickerTitle } from './DashTop';
 import { JoinedChart } from './JoinedChart';
 import { MEMBER_ROLES } from './member-types';
+import { PopCard } from './PopCard';
+import { useRefresh } from './useRefresh';
 
-/** New members of the last 7 or 30 days, today included. */
+interface Joined {
+  by: 'day' | 'month';
+  days: { day: string; members: number }[];
+}
+
+/** New members: the last 7 days, or the days chosen with "From - To" (photos 1, 2 and 7). */
 export function DashJoined({ data, wide }: { data: DashboardData | null; wide: boolean }) {
   const { messages } = usePreferences();
   const t = messages.dash;
-  const [span, setSpan] = useState<'7' | '30'>('7');
-  const days = data?.joined.slice(-Number(span));
-  const total = days?.reduce((n, d) => n + d.members, 0) ?? 0;
+  const button = useRef<HTMLButtonElement>(null);
+  const [chosen, setChosen] = useState<Range | null>(null);
+  const [answer, setAnswer] = useState<{ range: Range; joined: Joined } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [picking, setPicking] = useState<{ view: View; begun: boolean } | null>(null);
+  const load = useCallback(async () => {
+    if (!chosen) return;
+    const res = await api<Joined>(`/admin/dashboard/joined?from=${chosen.from}&to=${chosen.to}`);
+    setFailed(!res.ok);
+    if (res.ok) setAnswer({ range: chosen, joined: res.data });
+  }, [chosen]);
+  useRefresh(load);
+  const today = todayDay();
+  const range = chosen ?? { from: addDays(today, -6), to: today };
+  const joined: Joined | null = chosen ? (answer?.range === chosen ? answer.joined : null) : data ? { by: 'day', days: data.joined.slice(-7) } : null;
+  const total = joined?.days.reduce((n, d) => n + d.members, 0) ?? 0;
+  const close = useCallback(() => setPicking(null), []);
+  const show = (to: Range | null) => {
+    setFailed(false);
+    setChosen(to);
+    close();
+  };
   const choice = (
-    <Seg
-      label={t.newMembers}
-      full={!wide}
-      value={span}
-      onChange={setSpan}
-      options={[
-        { value: '7', label: t.days7 },
-        { value: '30', label: t.days30 },
-      ]}
-    />
+    <button ref={button} type="button" className={wide ? styles.range : `${styles.range} ${styles.rangeFull}`} aria-label={`${t.chooseDates}: ${dayDate(range.from)} – ${dayDate(range.to)}`} aria-expanded={picking !== null} onClick={() => setPicking({ view: 'days', begun: false })}>
+      <span className={styles.rangeIcon}>
+        <Icon path={CALENDAR} size={wide ? 14 : 17} />
+      </span>
+      <span className={styles.rangeText}>
+        {dayDate(range.from)} – {dayDate(range.to)}
+      </span>
+      <Icon path={ICON.chevronDown} size={14} />
+    </button>
   );
   return (
     <DashCard
@@ -37,14 +67,19 @@ export function DashJoined({ data, wide }: { data: DashboardData | null; wide: b
       title={t.newMembers}
       sub={
         <Link href="/app/members?all=1" prefetch={false} className={styles.subLink}>
-          {fill(t.joined, { n: data ? total : '–' })}
+          {fill(t.joined, { n: joined ? total : '–' })}
           <Icon path={ICON.chevronRight} size={13} strokeWidth={2.4} />
         </Link>
       }
       side={wide ? choice : undefined}
     >
       {wide ? null : choice}
-      {days ? <JoinedChart days={days} label={t.chart} /> : <div className={styles.chart} />}
+      {joined ? <JoinedChart days={joined.days} by={joined.by} label={t.chart} /> : failed ? <LoadFailed onRetry={() => void load()} /> : <div className={styles.chart} />}
+      {picking ? (
+        <PopCard title={pickerTitle(t, picking.view, true)} head={!wide} wide={wide} anchor={button} side="right" begun={picking.begun} onClose={close}>
+          <FromTo range={range} view={picking.view} onView={(view) => setPicking({ ...picking, view })} onBegin={() => setPicking({ ...picking, begun: true })} onShow={show} onClear={() => show(null)} />
+        </PopCard>
+      ) : null}
     </DashCard>
   );
 }

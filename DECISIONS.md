@@ -1161,6 +1161,24 @@ test steps; "Subah poochna hai" with our advice; the PR number of each phase; ne
   default", authenticator code and change log). Paid plans come in Part 11; until then a full limit says so in one plain line.
 - Order: the dashboard first (small, photos ready), then Part 3.
 
+- The two scheduled tasks of rule 9: `trig_018xvGyYx1BbYYhyxvJTzfhY` (every hour) and `trig_01M5BxSEtE3j4jg6hsucsGVt` (once, 06:15). Both are deleted at the end.
+
+### Subah poochna hai (25/12/2026): questions of the night, our advice first
+
+1. (2.8) A day tapped in the calendar shows: work that came in on that day and still waits, and demos that end on that day. Work already
+   finished is not shown again. Advice: keep it so ("Who changed what" has the finished work).
+
+### Phase 2.8, technical decisions (25/12/2026)
+
+- Notes: table `admin_notes`, only add; a ticked note keeps its row with `done_at` (nothing is deleted). The text is encrypted like phone
+  numbers, and the database itself shows a row only to its writer, also not to another Super Admin. At most 100 open notes and 200 letters each.
+- A day is a day in India (00:00 to 24:00), wherever the screen is. New members: every day up to 92 days, a longer range per month ("12/2026").
+- The photo has From - To in the place of the "7 days / 30 days" switch, so the switch is gone; without a choice the last 7 days show.
+- Days after today cannot be chosen in From - To. The calendar goes from 2026 to 2126, as in photo 3.
+- The small card under a button is one component, `PopCard` (computer: under the button; phone: in the middle): scroll lock, Back and
+  "Cancel this work?" are in it. Back asks only when something is typed or a new date is tapped.
+- On a computer of 1200 - 1439px the dates of "New members" stand on a line of their own under the title: beside it there is no room.
+
 ## Raat ki chhoot 24/12/2026 (owner, ONLY this one night, only this chat)
 
 Owner is asleep; his "haan" for this night covers Phase 2.3, 2.4, 2.5, 2.6 and of 2.7 ONLY the Search, in this order, in this one

@@ -12,7 +12,10 @@ async function change(email: string, sql: string, values: unknown[] = []): Promi
   await db.query(sql.replace('$who', `(SELECT id FROM users WHERE email = $1)`), [email, ...values]);
   await db.end();
 }
-const card = (page: Page, title: string) => page.locator('section', { has: page.getByRole('heading', { name: title, exact: true }) });
+const cardOf = (page: Page, title: string) => page.locator('section', { has: page.getByRole('heading', { name: title, exact: true }) });
+
+/** "26/12/2026" in India, so many days from now. */
+const indiaDay = (days: number) => new Date(Date.now() + 5.5 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10).split('-').reverse().join('/');
 
 // Phase 2.7: Super Admin's Home (P1 Dashboard; design-reference/superadmin-dashboard).
 test('@pr dashboard: number cards and lines open the right page with the right filter', async ({ page }) => {
@@ -43,7 +46,7 @@ test('@pr dashboard: number cards and lines open the right page with the right f
     return;
   }
   // Phone: one line per kind of work, never one per person; "late" shows only what waits a day or longer.
-  const todo = card(page, 'To do today');
+  const todo = cardOf(page, 'To do today');
   await expect(todo.getByText(word)).toHaveCount(0);
   await expect(todo.getByRole('link', { name: /^View all/ })).toHaveCount(0);
   await expect(todo.getByRole('link', { name: /^New accounts/ })).toHaveAttribute('href', '/app/approvals');
@@ -65,7 +68,7 @@ test('dashboard: tabs, chart, members by role / city / demo, latest', async ({ p
   await seedMember('BROKER', 'DEMO', 2, undefined, { name: `Soon ${word}` });
   await loginAsAdmin(page);
 
-  const todo = card(page, 'To do today');
+  const todo = cardOf(page, 'To do today');
   if (wide(page)) {
     await todo.getByRole('button', { name: /^Demos/ }).click();
     await expect(todo.getByRole('link', { name: /^View all/ })).toHaveAttribute('href', '/app/settings/demo?show=ending');
@@ -75,12 +78,21 @@ test('dashboard: tabs, chart, members by role / city / demo, latest', async ({ p
     await expect(todo.getByRole('link', { name: /^Demos ending/ })).toHaveAttribute('href', '/app/settings/demo?show=ending');
   }
 
-  const chart = card(page, 'New members');
+  const chart = cardOf(page, 'New members');
   await expect(chart.locator('table tr')).toHaveCount(7);
-  await chart.getByRole('button', { name: '30 days' }).click();
-  await expect(chart.locator('table tr')).toHaveCount(30);
+  // From - To: the first tap is From, the second To (Phase 2.8). One day alone, then the last 7 days again.
+  const today = indiaDay(0);
+  await chart.getByRole('button', { name: /^Choose dates/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: today, exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: today, exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Show' }).click();
+  await expect(chart.locator('table tr')).toHaveCount(1);
+  await expect(chart.locator('table tr')).toContainText(today);
+  await chart.getByRole('button', { name: /^Choose dates/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear' }).click();
+  await expect(chart.locator('table tr')).toHaveCount(7);
 
-  const members = card(page, 'Members');
+  const members = cardOf(page, 'Members');
   await members.getByRole('link', { name: /^Vendor/ }).click();
   await expect(page).toHaveURL(/members\?role=VENDOR$/);
   await page.goBack();
@@ -123,4 +135,52 @@ test('dashboard: RERA, phone change and demo lines open that one item; staff and
   expect((await page.request.get('/api/v1/admin/dashboard')).status()).toBe(403);
   await page.goto('/app/todo');
   await expect(page).toHaveURL(/\/app$/);
+});
+
+test('@pr dashboard: my notes (write, tick, undo; Back asks only while something is typed) and the work of one day', async ({ page }) => {
+  const word = `Dash ${letters()}`;
+  const day = indiaDay(3 - 1 / 24);
+  await seedMember('BROKER', 'DEMO', 3, undefined, { name: word });
+  await loginAsAdmin(page);
+
+  await page.getByRole('button', { name: 'My notes' }).click();
+  const card = page.getByRole('dialog', { name: 'My notes' });
+  await expect(card.getByText('No notes yet')).toBeVisible();
+  const field = card.getByRole('textbox', { name: /Write a note/ });
+  await field.fill(`Call ${word}`);
+  await page.goBack();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'No' }).click();
+  await expect(field).toHaveValue(`Call ${word}`);
+  await card.getByRole('button', { name: 'Save' }).click();
+  await expect(field).toHaveValue('');
+  const tick = card.getByRole('checkbox', { name: `Done: Call ${word}` });
+  await tick.click();
+  await expect(tick).toBeChecked();
+  await card.getByRole('button', { name: 'Undo' }).click();
+  await expect(tick).not.toBeChecked();
+  // Nothing typed: Back closes the card without a question, Home stays.
+  await page.goBack();
+  await expect(card).toHaveCount(0);
+  await expect(page).toHaveURL(/\/app$/);
+  await page.reload();
+  await page.getByRole('button', { name: 'My notes: 1' }).click();
+  await tick.click();
+  await expect(tick).toHaveCount(0, { timeout: 8000 });
+  await card.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('button', { name: 'My notes', exact: true })).toBeVisible();
+
+  // The demo ends in 3 days (less one hour): that day shows it, today's list is left as it is.
+  await page.locator('main button[aria-expanded]').nth(1).click();
+  const picker = page.getByRole('dialog');
+  if ((await picker.getByRole('button', { name: day, exact: true }).count()) === 0) await picker.getByRole('button', { name: 'Next month' }).click();
+  await picker.getByRole('button', { name: day, exact: true }).click();
+  const todo = cardOf(page, `To do on ${day}`);
+  await expect(todo).toBeVisible();
+  await todo.getByRole('link', { name: wide(page) ? /^View all/ : /^Demos ending/ }).click();
+  await expect(page).toHaveURL(/\/app\/todo\?day=\d{4}-\d{2}-\d{2}/);
+  await expect(page.getByRole('main').getByText(word)).toBeVisible();
+  await page.goBack();
+  await todo.getByRole('button', { name: 'Today' }).click();
+  await expect(page.getByRole('heading', { name: 'To do today' })).toBeVisible();
 });

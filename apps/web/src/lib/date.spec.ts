@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { en } from '../i18n/en';
 import { gu } from '../i18n/gu';
 import { hi } from '../i18n/hi';
-import { dateText, timeText } from './date';
+import { addDays, dateText, dayDate, mondayOf, monthName, timeText, todayDay, weekdayName } from './date';
 import { policyVersionText } from './policy';
 
 const src = path.join(__dirname, '..');
@@ -27,6 +27,21 @@ describe('dates (owner rule 22/12/2026: 17/12/2026 everywhere)', () => {
 
   it('no screen formats a date by itself: only lib/date.ts', () => {
     const own = files(src).filter((f) => /toLocale(Date|Time)?String\(|DateTimeFormat/.test(readFileSync(f, 'utf8')));
-    expect(own.map((f) => path.relative(src, f))).toEqual([]);
+    expect(own.map((f) => path.relative(src, f))).toEqual([path.join('lib', 'date.ts')]);
+  });
+
+  it('days of a calendar: over the end of a month and a year, weeks from Monday, names in every language', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2028-03-01', -1)).toBe('2028-02-29');
+    expect([mondayOf('2026-12-24'), mondayOf('2026-12-27'), mondayOf('2026-12-28')]).toEqual(['2026-12-21', '2026-12-21', '2026-12-28']);
+    expect(dayDate('2026-12-07')).toBe('07/12/2026');
+    expect([weekdayName('2026-12-24', 'en', 'long'), monthName('2026-12-24', 'en', 'short')]).toEqual(['Thursday', 'Dec']);
+    for (const locale of ['hi', 'gu']) expect(weekdayName('2026-12-24', locale, 'short') + monthName('2026-12-24', locale, 'long')).not.toMatch(/[a-z]/i);
+  });
+
+  it('today is the day in India, also when it is still yesterday in London', () => {
+    vi.useFakeTimers({ now: new Date('2026-12-24T18:31:00Z') });
+    expect(todayDay()).toBe('2026-12-25');
+    vi.useRealTimers();
   });
 });

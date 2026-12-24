@@ -632,16 +632,19 @@ const DASHBOARD = {
   changes: [{ id: ID, action: 'member.approve', at: longAgo, by: { id: ID, fullName: 'Ramesh Patel', role: 'SUPER_ADMIN' }, on: { id: ID, fullName: PERSON.fullName, role: 'DEVELOPER' }, details: [] }],
 };
 
+const NOTES = ['Call Shiv Electric about the demo', 'Think about the Uttarayan banner'].map((text, i) => ({ id: ID.replace(/0$/, String(i)), text, at: longAgo }));
+
 test('Dashboard: routes 401; every card and line leads to its page; the new bottom bar for every role; no console error', async ({ page, request, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
-  for (const path of ['dashboard', 'todo', 'todo/counts']) expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
+  for (const path of ['dashboard', 'dashboard/joined?from=2026-12-01&to=2026-12-02', 'todo', 'todo/counts', 'todo/day?day=2026-12-24', 'notes']) expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   const member = { id: ID, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] };
   await give('/auth/session', { member });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/admin/dashboard', DASHBOARD);
-  await give('/admin/todo/counts', DASHBOARD.todo.counts);
+  await give('/admin/notes', NOTES);
+  await give('/admin/todo/counts*', DASHBOARD.todo.counts);
   await give('/admin/todo?*', { items: DASHBOARD.todo.first, total: 11, nextCursor: null });
   await page.goto('/app');
   const main = page.getByRole('main');
@@ -656,8 +659,7 @@ test('Dashboard: routes 401; every card and line leads to its page; the new bott
     await expect(main.locator('li a[href="/app/approvals?late=1"]')).toHaveCount(1);
     await expect(main.locator('li a[href^="/app/settings/phones"]')).toHaveCount(0);
   }
-  await main.getByRole('button', { name: '30 days' }).click();
-  await expect(main.locator('caption + tbody tr')).toHaveCount(30);
+  await expect(main.locator('caption + tbody tr')).toHaveCount(7);
   await main.getByRole('button', { name: 'City' }).click();
   await expect(main.getByRole('link', { name: /^Junagadh/ })).toHaveAttribute('href', '/app/members?city=Junagadh');
   const narrow = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -693,6 +695,62 @@ test('Dashboard: routes 401; every card and line leads to its page; the new bott
   expect(w.errors).toEqual([]);
 });
 
+// Phase 2.8: My notes, the calendar with its week, From - To.
+test('Dashboard: my notes, a day of the calendar, From - To in 3 languages, Light and Dark; no console error', async ({ page, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/admin/dashboard', DASHBOARD);
+  await give('/admin/notes', NOTES);
+  await give('/admin/notes/*/done', {});
+  await give('/admin/todo/day?*', { ...DASHBOARD.todo, counts: { account: 1, rera: 0, phone: 0, demo: 0 }, first: DASHBOARD.todo.first.slice(0, 1) });
+  await give('/admin/dashboard/joined?*', { by: 'month', days: ['2026-10-01', '2026-11-01', '2026-12-01'].map((day, i) => ({ day, members: 20 + i })) });
+  // Notes, the day and From - To: the three buttons that open a small card, in this order.
+  const opens = page.locator('main button[aria-expanded]');
+  const card = page.getByRole('dialog');
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && [...document.querySelectorAll('[role=dialog]')].every((d) => d.getBoundingClientRect().left >= 0 && d.getBoundingClientRect().right <= window.innerWidth && d.scrollWidth <= d.clientWidth));
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light'], ['en', 'dark']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    await page.goto('/app');
+    await expect(opens).toHaveCount(3);
+    for (const [i, name] of ['notes', 'day', 'dates'].entries()) {
+      await opens.nth(i).scrollIntoViewIfNeeded();
+      await opens.nth(i).click();
+      await expect(card).toBeVisible();
+      if (name === 'notes') await expect(card.getByRole('checkbox')).toHaveCount(2);
+      expect(await fits(), `${name} ${lang} ${theme}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}-${lang}-${theme}.png`) });
+      await page.keyboard.press('Escape');
+      await expect(card).toHaveCount(0);
+    }
+  }
+  // Another day: its work, then back to today.
+  await opens.nth(1).click();
+  await card.getByRole('button', { name: 'Next month' }).click();
+  await card.getByRole('button', { name: /^15\// }).click();
+  await expect(page.getByRole('heading', { name: /^To do on 15\/\d{2}\/\d{4}$/ })).toBeVisible();
+  await expect(page.getByRole('main').locator('a[href^="/app/todo?day="]')).toHaveCount(1);
+  await page.getByRole('main').getByRole('button', { name: 'Today', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'To do today' })).toBeVisible();
+  await opens.nth(2).click();
+  await card.getByRole('button', { name: 'Month before' }).click();
+  await card.getByRole('button', { name: /^10\// }).click();
+  await card.getByRole('button', { name: /^20\// }).click();
+  await card.getByRole('button', { name: 'Show' }).click();
+  await expect(page.getByRole('main').getByText('63 joined')).toBeVisible();
+  await opens.nth(0).click();
+  await card.getByRole('checkbox').first().click();
+  await expect(card.getByRole('button', { name: 'Undo' })).toBeVisible();
+  // Nothing typed: Back closes only the card.
+  await page.goBack();
+  await expect(card).toHaveCount(0);
+  await expect(page).toHaveURL(/\/app$/);
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 test('Search: routes 401, the box on Home, tabs and results; no console error', async ({ page, request, baseURL }) => {
   const w = watch(page, baseURL ?? '');
   const id = '00000000-0000-4000-8000-000000000000';
@@ -702,6 +760,7 @@ test('Search: routes 401, the box on Home, tabs and results; no console error', 
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/admin/dashboard', DASHBOARD);
+  await give('/admin/notes', NOTES);
   await give('/admin/search?*', { members: 0, team: 1, invites: 0, lists: 1 });
   await give('/admin/search/team?*', { items: [{ id, fullName: 'Meena Joshi', role: 'STAFF', email: 'meena@example.com', open: true }], total: 1, nextCursor: null });
   await give('/admin/search/lists?*', { items: [{ id, kind: 'AREA', en: 'Station Road', hi: null, gu: null, shown: true, city: { id, en: 'Junagadh', hi: null, gu: null } }], total: 1, nextCursor: null });

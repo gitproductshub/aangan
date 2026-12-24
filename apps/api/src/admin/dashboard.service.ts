@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DEMO_ROLES } from '../auth/demo-setting.service.js';
 import { HoldsService } from '../auth/holds.service.js';
@@ -56,11 +56,19 @@ export interface Dashboard {
   changes: AuditRow[];
 }
 
+/** New members of a range: every day, or every month ("2026-12-01") when the range is long. */
+export interface JoinedView {
+  by: 'day' | 'month';
+  days: { day: string; members: number }[];
+}
+
 /** Lines of every kind on the dashboard; "View all" opens the full list. */
 const FIRST_LINES = 6;
 const LATEST = 5;
 const CITIES = 50;
 const CHART_DAYS = 30;
+/** A longer range is shown per month: more points than this cannot be told apart. */
+const MAX_DAYS = 92;
 const ZONE = 'Asia/Kolkata';
 
 type Count = bigint;
@@ -68,24 +76,36 @@ interface TodoSql extends Omit<TodoRow, 'at'> {
   at: Date;
 }
 
+/** The date in India, "2026-12-24". */
+const indiaDay = (at: Date) => new Date(at.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+/** One day in India: from its midnight to the next. */
+const dayStart = (day: string) => new Date(`${day}T00:00:00+05:30`);
+const between = (column: string, day?: string) => {
+  if (!day) return Prisma.sql`true`;
+  const from = dayStart(day);
+  return Prisma.sql`${Prisma.raw(column)} >= ${from} AND ${Prisma.raw(column)} < ${new Date(from.getTime() + DAY_MS)}`;
+};
+
 /**
  * Everything that waits, as one list: first what waits for an answer (the longest waiting on top), then the demos that end in
  * the next 3 days (the first to end on top). The same rules as Approvals, RERA numbers, Phone number changes and Demo.
+ * With a `day` (calendar, Phase 2.8): what came in on that day and still waits, and the demos that end on that day.
  */
-function todoSql(now: Date): Prisma.Sql {
+function todoSql(now: Date, day?: string): Prisma.Sql {
   const soon = new Date(now.getTime() + SOON_DAYS * DAY_MS);
+  const ending = day ? between('demo_ends_at', day) : Prisma.sql`demo_ends_at <= ${soon}`;
   return Prisma.sql`(
     SELECT 'account' AS kind, 0 AS part, created_at AS at, id, id AS user_id
-      FROM users WHERE status = 'PENDING' AND rejected_at IS NULL AND role::text = ANY(${[...MEMBER_ROLES]})
+      FROM users WHERE status = 'PENDING' AND rejected_at IS NULL AND role::text = ANY(${[...MEMBER_ROLES]}) AND ${between('created_at', day)}
     UNION ALL
     SELECT 'rera', 0, r.created_at, r.id, r.user_id
-      FROM rera_numbers r JOIN users u ON u.id = r.user_id AND u.status <> 'CLOSED' WHERE r.status = 'WAITING'
+      FROM rera_numbers r JOIN users u ON u.id = r.user_id AND u.status <> 'CLOSED' WHERE r.status = 'WAITING' AND ${between('r.created_at', day)}
     UNION ALL
     SELECT 'phone', 0, p.created_at, p.id, p.user_id
-      FROM phone_changes p JOIN users u ON u.id = p.user_id AND u.status <> 'CLOSED' WHERE p.status = 'WAITING'
+      FROM phone_changes p JOIN users u ON u.id = p.user_id AND u.status <> 'CLOSED' WHERE p.status = 'WAITING' AND ${between('p.created_at', day)}
     UNION ALL
     SELECT 'demo', 1, demo_ends_at, id, id
-      FROM users WHERE status = 'DEMO' AND demo_ends_at > ${now} AND demo_ends_at <= ${soon} AND role::text = ANY(${[...DEMO_ROLES]})
+      FROM users WHERE status = 'DEMO' AND demo_ends_at > ${now} AND ${ending} AND role::text = ANY(${[...DEMO_ROLES]})
   )`;
 }
 const PERSON = Prisma.sql`u.full_name AS "fullName", u.email, u.role::text AS role, u.city`;
@@ -120,7 +140,7 @@ export class DashboardService {
       return {
         ...numbers,
         ...(await this.cities(db, numbers.total)),
-        joined: await this.joined(db, now),
+        joined: await this.joined(db, indiaDay(new Date(now.getTime() - (CHART_DAYS - 1) * DAY_MS)), indiaDay(now)),
         todo: await this.todoFirst(db, now),
         newest: (await db.user.findMany({ where: { role: { in: [...MEMBER_ROLES] } }, orderBy: { id: 'desc' }, take: LATEST, select: ROW })).map((row) => ({
           ...view(row, now),
@@ -132,9 +152,9 @@ export class DashboardService {
   }
 
   /** "View all" of the to-do card: the same list, page by page. */
-  async todo(admin: AuthMember, input: ListQuery & { kind?: TodoKind }): Promise<ListPage<TodoRow>> {
+  async todo(admin: AuthMember, input: ListQuery & { kind?: TodoKind; day?: string }): Promise<ListPage<TodoRow>> {
     const now = new Date();
-    const all = todoSql(now);
+    const all = todoSql(now, input.day);
     const kind = input.kind ? Prisma.sql`w.kind = ${input.kind}` : Prisma.sql`true`;
     return this.database.run(actorOf(admin), async (db) => {
       const page = await readListPage(
@@ -162,10 +182,23 @@ export class DashboardService {
   }
 
   /** The numbers on the tabs of the full list. */
-  async todoCounts(admin: AuthMember): Promise<TodoSummary['counts']> {
+  async todoCounts(admin: AuthMember, day?: string): Promise<TodoSummary['counts']> {
     return this.database.run(actorOf(admin), async (db) =>
-      countsOf(await db.$queryRaw<{ kind: TodoKind; n: Count }[]>`SELECT w.kind, count(*) AS n FROM ${todoSql(new Date())} w GROUP BY 1`),
+      countsOf(await db.$queryRaw<{ kind: TodoKind; n: Count }[]>`SELECT w.kind, count(*) AS n FROM ${todoSql(new Date(), day)} w GROUP BY 1`),
     );
+  }
+
+  /** The to-do card for one day of the calendar. */
+  todoDay(admin: AuthMember, day: string): Promise<TodoSummary> {
+    return this.database.run(actorOf(admin), (db) => this.todoFirst(db, new Date(), day));
+  }
+
+  /** The chart for a free range, both days included. */
+  joinedBetween(admin: AuthMember, from: string, to: string): Promise<JoinedView> {
+    const days = (dayStart(to).getTime() - dayStart(from).getTime()) / DAY_MS + 1;
+    if (days < 1) throw new BadRequestException();
+    const by = days > MAX_DAYS ? 'month' : 'day';
+    return this.database.run(actorOf(admin), async (db) => ({ by, days: await this.joined(db, from, to, by) }));
   }
 
   /** Where a line stands in the list, also when it was decided meanwhile (so "next page" still goes on from there). */
@@ -207,24 +240,24 @@ export class DashboardService {
     return { cities, otherCities: total - cities.reduce((n, c) => n + c.members, 0) };
   }
 
-  private async joined(db: Db, now: Date): Promise<Dashboard['joined']> {
+  private async joined(db: Db, from: string, to: string, by: JoinedView['by'] = 'day'): Promise<Dashboard['joined']> {
     const rows = await db.$queryRaw<{ day: string; members: Count }[]>`
-      WITH days AS (SELECT generate_series((${now}::timestamptz AT TIME ZONE ${ZONE})::date - ${CHART_DAYS - 1}::int, (${now}::timestamptz AT TIME ZONE ${ZONE})::date, interval '1 day')::date AS day),
+      WITH days AS (SELECT generate_series(date_trunc(${by}, ${from}::date::timestamp), ${to}::date::timestamp, ('1 ' || ${by})::interval)::date AS day),
       new AS (
-        SELECT (created_at AT TIME ZONE ${ZONE})::date AS day, count(*) AS n FROM users
-        WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND created_at >= ${new Date(now.getTime() - CHART_DAYS * DAY_MS)} GROUP BY 1
+        SELECT date_trunc(${by}, created_at AT TIME ZONE ${ZONE})::date AS day, count(*) AS n FROM users
+        WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND created_at >= ${dayStart(from)} AND created_at < ${new Date(dayStart(to).getTime() + DAY_MS)} GROUP BY 1
       )
       SELECT to_char(days.day, 'YYYY-MM-DD') AS day, coalesce(new.n, 0) AS members FROM days LEFT JOIN new USING (day) ORDER BY 1`;
     return rows.map((r) => ({ day: r.day, members: Number(r.members) }));
   }
 
-  private async todoFirst(db: Db, now: Date): Promise<TodoSummary> {
+  private async todoFirst(db: Db, now: Date, day?: string): Promise<TodoSummary> {
     const rows = await db.$queryRaw<(TodoSql & { n: Count; late: Count })[]>`
       SELECT w.id, w.kind, w.at, w.user_id AS "memberId", w.n, w.late, ${PERSON}
       FROM (
         SELECT t.*, count(*) OVER (PARTITION BY kind) AS n,
           count(*) FILTER (WHERE part = 0 AND at <= ${new Date(now.getTime() - LATE_MS)}) OVER (PARTITION BY kind) AS late,
-          row_number() OVER (PARTITION BY kind ORDER BY at, id) AS line FROM ${todoSql(now)} t
+          row_number() OVER (PARTITION BY kind ORDER BY at, id) AS line FROM ${todoSql(now, day)} t
       ) w JOIN users u ON u.id = w.user_id
       WHERE w.line <= ${FIRST_LINES} ORDER BY w.part, w.at, w.id`;
     return {

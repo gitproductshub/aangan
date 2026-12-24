@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+25/12/2026 | 2.8 Dashboard: the missing parts | From the owner's photos, web and phone, 3 languages, Light and Dark: "My notes" (write, tick, undo; only the writer sees them), calendar with the week strip (a tap on a day shows the work of that day in "To do today"), free From - To dates for "New members" | see git log
 25/12/2026 | Owner OK | Everything built until now, also Back on view-only cards and the questions in registration / login: tested by the owner, OK, locked | see git log
 25/12/2026 | Owner rule (dashboard) | "My notes", calendar with week strip and free date range from his photos are approved (Phase 2.8). A tap on a day shows that day's work in "To do today" | see git log
 25/12/2026 | Owner rule (free listings) | A customer has 3 free listings; Super Admin can change the number | see git log

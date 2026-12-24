@@ -2,14 +2,13 @@
 
 import { type PointerEvent, useLayoutEffect, useRef, useState } from 'react';
 import { usePreferences } from '../../../components/PreferencesProvider';
-import { dateText } from '../../../lib/date';
+import { dayDate, todayDay, weekdayName } from '../../../lib/date';
 import styles from './Dashboard.module.css';
 
 type Day = { day: string; members: number };
 const TOP = 30;
 const BOTTOM = 30;
 const SIDE = 22;
-const noon = (day: string) => `${day}T12:00:00`;
 
 /** A smooth line that never swings below or above the real numbers (monotone cubic). */
 function smooth(p: { x: number; y: number }[]): string {
@@ -28,11 +27,12 @@ function smooth(p: { x: number; y: number }[]): string {
 }
 
 /**
- * New members per day (design-reference/superadmin-dashboard). A week: the number over every day. A month: only the highest
- * day and today, the others under the finger or the mouse. The same numbers stand in a hidden table for screen readers.
+ * New members per day (design-reference/superadmin-dashboard). A week: the number over every day. Longer: only the highest
+ * day and the last, the others under the finger or the mouse. A long range has one point per month, "12/2026". The same
+ * numbers stand in a hidden table for screen readers.
  */
-export function JoinedChart({ days, label }: { days: Day[]; label: string }) {
-  const { messages } = usePreferences();
+export function JoinedChart({ days, by, label }: { days: Day[]; by: 'day' | 'month'; label: string }) {
+  const { messages, locale } = usePreferences();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 326, h: 190 });
   const [near, setNear] = useState<number | null>(null);
@@ -48,16 +48,18 @@ export function JoinedChart({ days, label }: { days: Day[]; label: string }) {
 
   const week = days.length <= 7;
   const last = days.length - 1;
+  const nameOf = (day = '') => (by === 'month' ? dayDate(day).slice(3) : dayDate(day));
+  const today = by === 'day' && days[last]?.day === todayDay();
   const highest = Math.max(...days.map((d) => d.members));
   // An even top, so the line in the middle is a whole number too.
   const top = Math.max(2, highest + (highest % 2));
   const base = size.h - BOTTOM;
   const step = (size.w - 2 * SIDE) / Math.max(1, last);
-  const points = days.map((d, i) => ({ x: SIDE + i * step, y: base - (d.members / top) * (base - TOP) }));
+  const points = days.map((d, i) => ({ x: last === 0 ? size.w / 2 : SIDE + i * step, y: base - (d.members / top) * (base - TOP) }));
   const line = smooth(points);
   const peak = days.findIndex((d) => d.members === highest);
   const numbers = week ? days.map((_, i) => i) : [...new Set(highest > 0 && peak < last - 2 ? [peak, last] : [last])];
-  const names = week ? days.map((_, i) => i) : [0, Math.round(last / 2), last];
+  const names = week && (by === 'day' || last < 4) ? days.map((_, i) => i) : [0, Math.round(last / 2), last];
   const shown = near === null ? undefined : days[near];
   const find = (e: PointerEvent) => {
     const x = e.clientX - (box.current?.getBoundingClientRect().left ?? 0);
@@ -73,7 +75,7 @@ export function JoinedChart({ days, label }: { days: Day[]; label: string }) {
             <stop offset="1" stopColor="var(--brand)" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {week ? <rect className={styles.chartToday} x={size.w - 2 * SIDE + 1} y={0} width={2 * SIDE - 2} height={size.h} rx={12} /> : null}
+        {week && today ? <rect className={styles.chartToday} x={(points[last]?.x ?? 0) - SIDE + 1} y={0} width={2 * SIDE - 2} height={size.h} rx={12} /> : null}
         {[TOP, (TOP + base) / 2, base].map((y) => (
           <line key={y} className={styles.chartGrid} x1={0} x2={size.w} y1={y} y2={y} />
         ))}
@@ -87,15 +89,15 @@ export function JoinedChart({ days, label }: { days: Day[]; label: string }) {
           </text>
         ))}
         {names.map((i) => (
-          <text key={i} x={week || i > 0 ? points[i]?.x : 38} y={size.h - 9} className={i === last ? `${styles.chartName} ${styles.chartNow}` : styles.chartName}>
-            {i === last ? messages.admin.today : week ? messages.dash.weekdays[new Date(noon(days[i]?.day ?? '')).getDay()] : dateText(noon(days[i]?.day ?? ''))}
+          <text key={i} x={(week && by === 'day') || i > 0 ? points[i]?.x : Math.max(38, points[i]?.x ?? 0)} y={size.h - 9} className={i === last && today ? `${styles.chartName} ${styles.chartNow}` : styles.chartName}>
+            {i === last && today ? messages.admin.today : week && by === 'day' ? weekdayName(days[i]?.day ?? '', locale, 'short') : nameOf(days[i]?.day)}
           </text>
         ))}
       </svg>
       {shown && near !== null ? (
         <div className={styles.tip} style={{ left: Math.min(size.w - 64, Math.max(64, points[near]?.x ?? 0)) }}>
           <b>{shown.members}</b>
-          {dateText(noon(shown.day))}
+          {nameOf(shown.day)}
         </div>
       ) : null}
       <table className="visually-hidden">
@@ -103,7 +105,7 @@ export function JoinedChart({ days, label }: { days: Day[]; label: string }) {
         <tbody>
           {days.map((d) => (
             <tr key={d.day}>
-              <th scope="row">{dateText(noon(d.day))}</th>
+              <th scope="row">{nameOf(d.day)}</th>
               <td>{d.members}</td>
             </tr>
           ))}

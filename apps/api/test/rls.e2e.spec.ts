@@ -91,6 +91,17 @@ describe('database row-level security', () => {
     expect((await remove({ kind: 'member', userId: randomUUID(), role: 'SUPER_ADMIN' })).count).toBe(1);
   });
 
+  it('My notes: nobody else sees, changes or writes them, also no other Super Admin; none is ever deleted (Phase 2.8)', async () => {
+    const boss = await database.run(system, (db) => createUser(db, 'SUPER_ADMIN'));
+    const other: DbActor = { kind: 'member', userId: randomUUID(), role: 'SUPER_ADMIN' };
+    await database.run(member(boss), (db) => db.adminNote.create({ data: { userId: boss.id, textEncrypted: 'x' } }));
+    const seen = (as: DbActor) => database.run(as, (db) => db.adminNote.count({ where: { userId: boss.id } }));
+    expect([await seen(member(boss)), await seen(other), await seen(member(alice))]).toEqual([1, 0, 0]);
+    expect((await database.run(other, (db) => db.adminNote.updateMany({ where: { userId: boss.id }, data: { doneAt: new Date() } }))).count).toBe(0);
+    await expect(database.run(other, (db) => db.adminNote.create({ data: { userId: boss.id, textEncrypted: 'y' } }))).rejects.toThrow();
+    await expect(database.run(member(boss), (db) => db.adminNote.deleteMany({ where: { userId: boss.id } }))).rejects.toThrow();
+  });
+
   it('Terms / Privacy: everybody reads the published ones; only Super Admin adds one or sees the draft; nobody changes one', async () => {
     const boss: DbActor = { kind: 'member', userId: randomUUID(), role: 'SUPER_ADMIN' };
     const texts = { terms: [], privacy: [] };

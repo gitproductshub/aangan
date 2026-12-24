@@ -3,20 +3,24 @@
 import { useCallback, useEffect, useState } from 'react';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { api } from '../../../lib/api';
+import { todayDay } from '../../../lib/date';
 import { useMember } from '../member-context';
 import { useControlTable } from './ControlTable';
 import styles from './Dashboard.module.css';
-import type { DashboardData } from './dashboard-types';
+import type { DashboardData, TodoSummary } from './dashboard-types';
 import { DashChanges, DashLatest, DashNewest } from './DashLatest';
 import { DashJoined, DashMembers } from './DashMembers';
 import { DashNumbers } from './DashNumbers';
 import { DashTodo } from './DashTodo';
+import { DashTop } from './DashTop';
 import { newMembersVisit } from './members-kept';
-import { SearchLink } from './SearchLink';
 import { useRefresh } from './useRefresh';
 
 /** Coming back to Home shows the last numbers at once, then the new ones (this tab, this login only). */
 let kept: { adminId: string; data: DashboardData } | null = null;
+
+/** The day chosen in the calendar, also after a look at one of its items; a new morning starts with today. */
+let keptDay: { adminId: string; on: string; day: string } | null = null;
 
 /**
  * Super Admin > Home (P1 Dashboard; design-reference/superadmin-dashboard, 24/12/2026; Phase 2.7). One question to the server
@@ -36,12 +40,27 @@ export function Dashboard() {
     setData(res.data);
   }, [adminId]);
   useRefresh(load);
+  const today = todayDay();
+  const [picked, setPicked] = useState<string | null>(() => (keptDay?.adminId === adminId && keptDay.on === todayDay() ? keptDay.day : null));
+  const day = picked === today ? null : picked;
+  const [ofDay, setOfDay] = useState<{ day: string; todo: TodoSummary | null } | null>(null);
+  const loadDay = useCallback(async () => {
+    if (!day) return;
+    const res = await api<TodoSummary>(`/admin/todo/day?day=${day}`);
+    setOfDay((old) => (res.ok ? { day, todo: res.data } : old?.day === day && old.todo ? old : { day, todo: null }));
+  }, [day]);
+  useRefresh(loadDay);
+  const pick = (to: string) => {
+    keptDay = to === today ? null : { adminId, on: today, day: to };
+    setPicked(to === today ? null : to);
+  };
   useEffect(newMembersVisit, []);
 
+  const top = <DashTop wide={wide} day={day ?? today} onDay={pick} />;
   if (!data && failed) {
     return (
       <div className={styles.page}>
-        <SearchLink />
+        {top}
         <div className={styles.card}>
           <LoadFailed onRetry={() => void load()} />
         </div>
@@ -49,10 +68,11 @@ export function Dashboard() {
     );
   }
   const numbers = <DashNumbers data={data} />;
-  const todo = <DashTodo todo={data?.todo ?? null} wide={wide} />;
+  const now = ofDay && ofDay.day === day ? ofDay : null;
+  const todo = <DashTodo todo={day ? (now?.todo ?? null) : (data?.todo ?? null)} wide={wide} day={day} onToday={() => pick(today)} failed={now && !now.todo ? () => void loadDay() : undefined} />;
   return (
     <div className={styles.page}>
-      <SearchLink />
+      {top}
       {/* A computer shows the numbers first, a phone the work. */}
       {wide ? (
         <>

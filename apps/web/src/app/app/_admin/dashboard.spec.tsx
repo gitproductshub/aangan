@@ -2,10 +2,11 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithPrefs } from '../../../test-utils';
 import { type Member, MemberProvider } from '../member-context';
+import { addDays, dayDate, monthName, todayDay } from '../../../lib/date';
 import { Dashboard } from './Dashboard';
 import { type DashboardData, todoPage, type TodoKind } from './dashboard-types';
 
-const day = (n: number) => new Date(Date.UTC(2026, 10, 25 + n)).toISOString().slice(0, 10);
+const day = (n: number) => addDays(todayDay(), n - 29);
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 const line = (kind: TodoKind, i: number) => ({ id: `${kind}-${i}`, kind, memberId: `m-${kind}-${i}`, fullName: `${kind} person ${i}`, email: 'full.address@example.com', role: 'BROKER' as const, city: 'Junagadh', at: ago(2) });
 const data: DashboardData = {
@@ -24,9 +25,16 @@ const data: DashboardData = {
 };
 let admin = 0;
 const NONE = { account: 0, rera: 0, phone: 0, demo: 0 };
-const show = (answer: DashboardData, wide = false) => {
+/** What was asked of the server, and what it answers. */
+const asked: { path: string; method: string; body?: unknown }[] = [];
+const show = (answer: DashboardData, wide = false, others: (path: string) => unknown = () => undefined) => {
+  asked.length = 0;
   window.matchMedia = vi.fn().mockImplementation(() => ({ matches: wide, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify(answer)));
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+    const path = String(url).replace('/api/v1/admin/', '');
+    asked.push({ path, method: init?.method ?? 'GET', body: init?.body ? JSON.parse(String(init.body)) : undefined });
+    return new Response(JSON.stringify(others(path) ?? (path === 'notes' ? [] : answer)));
+  });
   const member: Member = { id: `admin-${++admin}`, fullName: 'Admin', email: 'a@example.com', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 };
   renderWithPrefs(<MemberProvider value={member}><Dashboard /></MemberProvider>, { locale: 'en' });
 };
@@ -104,5 +112,77 @@ describe('Super Admin dashboard (Phase 2.7)', () => {
     expect(screen.queryByText('Mangrol')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Other cities/ }));
     expect(screen.getByRole('link', { name: /^Mangrol/ })).toBeTruthy();
+  });
+
+  it('a day of the calendar shows the work of that day; "Today" goes back (Phase 2.8)', async () => {
+    const tomorrow = addDays(todayDay(), 1);
+    const one = { counts: { ...NONE, demo: 1 }, late: NONE, oldest: { account: null, rera: null, phone: null, demo: ago(-1) }, first: [{ ...line('demo', 7), at: ago(-1) }] };
+    show(data, true, (path) => (path === `todo/day?day=${tomorrow}` ? one : undefined));
+    await screen.findByRole('heading', { name: 'To do today' });
+    const week = () => screen.getByRole('group', { name: 'Days of the week' });
+    if (!within(week()).queryByRole('button', { name: new RegExp(dayDate(tomorrow)) })) fireEvent.click(screen.getByRole('button', { name: 'Next week' }));
+    fireEvent.click(within(week()).getByRole('button', { name: new RegExp(dayDate(tomorrow)) }));
+    expect(await screen.findByRole('heading', { name: `To do on ${dayDate(tomorrow)}` })).toBeTruthy();
+    expect(await screen.findByText('demo person 7')).toBeTruthy();
+    expect(screen.queryByText('account person 0')).toBeNull();
+    expect(screen.getByRole('link', { name: /^View all 1/ }).getAttribute('href')).toBe(`/app/todo?day=${tomorrow}`);
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }));
+    expect(screen.getByRole('heading', { name: 'To do today' })).toBeTruthy();
+    expect(screen.getByText('account person 0')).toBeTruthy();
+  });
+
+  it('picker of one day: month and year in their own grids, 2026 to 2126 (Phase 2.8)', async () => {
+    show(data);
+    fireEvent.click(await screen.findByRole('button', { name: monthName(todayDay(), 'en', 'long') }));
+    const card = within(screen.getByRole('dialog', { name: 'Choose day' }));
+    fireEvent.click(card.getByRole('button', { name: todayDay().slice(0, 4) }));
+    expect(screen.getByRole('dialog', { name: 'Choose year' })).toBeTruthy();
+    expect(card.getByRole('button', { name: '2126' })).toBeTruthy();
+    expect(card.queryByRole('button', { name: '2127' })).toBeNull();
+    fireEvent.click(card.getByRole('button', { name: '2030' }));
+    fireEvent.click(card.getByRole('button', { name: monthName(todayDay(), 'en', 'long') }));
+    fireEvent.click(card.getByRole('button', { name: 'Feb' }));
+    fireEvent.click(card.getByRole('button', { name: '28/02/2030' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(asked.map((a) => a.path)).toContain('todo/day?day=2030-02-28');
+  });
+
+  it('From - To: first tap From, second To, "Show" asks for these days, "Clear" = the last 7 days (Phase 2.8)', async () => {
+    const [from, to] = [`${todayDay().slice(0, 7)}-01`, todayDay()];
+    show(data, true, (path) => (path.startsWith('dashboard/joined') ? { by: 'day', days: [{ day: from, members: 41 }] } : undefined));
+    const button = await screen.findByRole('button', { name: `Choose dates: ${dayDate(day(23))} – ${dayDate(to)}` });
+    expect(await screen.findByText('8 joined')).toBeTruthy();
+    fireEvent.click(button);
+    const card = within(screen.getByRole('dialog'));
+    fireEvent.click(card.getByRole('button', { name: dayDate(from) }));
+    fireEvent.click(card.getByRole('button', { name: dayDate(to) }));
+    fireEvent.click(card.getByRole('button', { name: 'Show' }));
+    expect(await screen.findByText('41 joined')).toBeTruthy();
+    expect(asked.map((a) => a.path)).toContain(`dashboard/joined?from=${from}&to=${to}`);
+    fireEvent.click(screen.getByRole('button', { name: /^Choose dates/ }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Clear' }));
+    expect(screen.getByText('8 joined')).toBeTruthy();
+  });
+
+  it('My notes: the number on the button, write, tick with "Undo" (Phase 2.8)', async () => {
+    let notes = [{ id: 'n1', text: 'Call the bank', at: ago(1) }];
+    show(data, false, (path) => (path === 'notes' ? notes : undefined));
+    fireEvent.click(await screen.findByRole('button', { name: 'My notes: 1' }));
+    const card = within(screen.getByRole('dialog', { name: 'My notes' }));
+    const save = card.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(card.getByRole('textbox', { name: /Write a note/ }), { target: { value: 'Print cards' } });
+    notes = [{ id: 'n2', text: 'Print cards', at: ago(0) }, ...notes];
+    fireEvent.click(save);
+    expect(await card.findByText('Print cards')).toBeTruthy();
+    expect(asked).toContainEqual({ path: 'notes', method: 'POST', body: { text: 'Print cards' } });
+    notes = notes.slice(0, 1);
+    fireEvent.click(card.getByRole('checkbox', { name: 'Done: Call the bank' }));
+    expect(card.getByRole('checkbox', { name: 'Done: Call the bank' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('button', { name: 'My notes: 1' })).toBeTruthy();
+    notes = [...notes, { id: 'n1', text: 'Call the bank', at: ago(1) }];
+    fireEvent.click(card.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByRole('button', { name: 'My notes: 2' })).toBeTruthy();
+    expect(asked.map((a) => a.path)).toEqual(expect.arrayContaining(['notes/n1/done', 'notes/n1/back']));
   });
 });
