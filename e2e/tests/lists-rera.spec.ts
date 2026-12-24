@@ -78,4 +78,14 @@ test('@pr RERA: a builder sends the number, Super Admin gives the badge, the bui
   await page.getByRole('dialog').getByRole('button', { name: 'Take badge away' }).click();
   await expect(card.getByText('Taken away')).toBeVisible();
   await expect(builder.getByText('Not approved: Registration ended')).toBeVisible();
+
+  // Taken away by mistake: given again without the builder (owner, 24/12/2026). The old line keeps its reason.
+  await card.getByRole('button', { name: /^Give again/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Give again' }).click();
+  await expect(builder.getByText('Verified', { exact: true })).toBeVisible();
+  const cards = page.getByRole('listitem').filter({ hasText: name });
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first().getByText('Verified')).toBeVisible();
+  await expect(cards.last().getByText('Taken away')).toBeVisible();
+  await expect(cards.last().getByRole('button')).toHaveCount(0);
 });

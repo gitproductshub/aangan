@@ -30,6 +30,7 @@ class ReraRowResponse implements ReraRow {
   decidedAt!: string | null;
   decidedBy!: string | null;
   reason!: string | null;
+  canGiveAgain!: boolean;
 }
 class ReraPageResponse implements ListPage<ReraRow> {
   items!: ReraRowResponse[];
@@ -78,5 +79,14 @@ export class ReraController {
   async remove(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: ReasonBody): Promise<void> {
     await this.twoFactor.requireFresh(by);
     await this.rera.refuse(by, id, body.reason, 'VERIFIED');
+  }
+
+  /** Taken away by mistake: the badge comes back, the member does not have to send the number again. */
+  @Post(':id/again')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async again(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.twoFactor.requireFresh(by);
+    await this.rera.giveAgain(by, id);
   }
 }

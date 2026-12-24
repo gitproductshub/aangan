@@ -93,7 +93,7 @@ describe('Super Admin members and approvals (e2e)', () => {
       ['get', 'search?q=ramesh'],
       ...['members', 'team', 'invites', 'lists'].map((k): [string, string] => ['get', `search/${k}?q=ramesh`]),
       ['get', 'rera'],
-      ['post', `rera/${randomUUID()}/approve`, {}],
+      ...['approve', 'again'].map((a): [string, string, object] => ['post', `rera/${randomUUID()}/${a}`, {}]),
       ...['refuse', 'remove'].map((a): [string, string, object] => ['post', `rera/${randomUUID()}/${a}`, { reason: 'test reason' }]),
       ['get', 'lists?kind=CITY'],
       ['get', `lists/${randomUUID()}`],
