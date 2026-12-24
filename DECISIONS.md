@@ -1167,6 +1167,22 @@ test steps; "Subah poochna hai" with our advice; the PR number of each phase; ne
 
 1. (2.8) A day tapped in the calendar shows: work that came in on that day and still waits, and demos that end on that day. Work already
    finished is not shown again. Advice: keep it so ("Who changed what" has the finished work).
+2. (3.1) Old customers (registered before today) also see the four short questions once, on their next visit; "Skip" closes them for
+   ever. Advice: keep it so, else Super Admin never learns whether they buy, sell or rent.
+
+### Phase 3.1, technical decisions (25/12/2026)
+
+- Table `customer_profiles`, one row per customer: what they came for (one or more of Buyer, Seller, Rent, Farmer, Industry), the
+  chosen mode and when the questions were answered or skipped. The database lets only the customer write it; Super Admin and staff
+  with the right read it. The city stays in the account (one city, one place); a change of it goes into the change log.
+- PDF P5 "aap kaun ho, shehar, phone": three questions, the fourth is "Where do you want to start?" (PDF example "Step 2 / 4"). City and
+  phone come from the registration, so they are only confirmed. A phone change goes the approved way (Manage account).
+- Back in the questions opens the question before and keeps every answer, so it does not ask. "Change" on Home: Back asks only when
+  an answer was changed (rule "Back asks").
+- BUY / SELL / RENT is remembered on the server, so phone and computer show the same. Lines whose feature comes in a later phase say
+  "Coming soon" and are no link (CLAUDE.md section 18 point 3).
+- `GET /lists/:kind` gives the shown entries of Super Admin's lists (cities, areas, categories) to every logged-in member, for forms.
+- Super Admin > Members: the filter "Customer type" stands there only when the role Customer is chosen, so the approved screen is the same.
 
 ### Phase 2.8, technical decisions (25/12/2026)
 

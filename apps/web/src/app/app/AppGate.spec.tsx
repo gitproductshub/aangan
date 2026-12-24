@@ -33,6 +33,7 @@ function serve(member: Member | null, contact: Contact = { phone: '+919876543210
     if (String(url).endsWith('/auth/session')) return new Response(JSON.stringify({ member }));
     if (String(url).endsWith('/account/consent')) return new Response(JSON.stringify({ current: true, policyVersion: 'x' }));
     if (String(url).endsWith('/support/contact')) return new Response(JSON.stringify(contact));
+    if (String(url).endsWith('/customer/start')) return new Response(JSON.stringify({ guide: false, kinds: ['BUYER'], mode: 'BUY', city: 'Junagadh', phoneMasked: null }));
     return new Response(null, { status: 204 });
   });
   return urls;
@@ -90,6 +91,8 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     );
     const side = await screen.findByRole('navigation', { name: MESSAGES.en.panel.sideMenu });
     expect(Array.from(side.querySelectorAll('a')).map((a) => a.textContent)).toEqual(labels);
+    // A customer's Home is BUY / SELL / RENT (Phase 3.1).
+    if (role === 'CUSTOMER') expect(await screen.findByRole('group', { name: MESSAGES.en.customer.modeLabel })).toBeTruthy();
   });
 
   it('demo: "N days left" in the side card, header chip and phone banner, with a link to the plans', async () => {

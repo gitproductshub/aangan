@@ -114,6 +114,7 @@ model User {
   phoneChanges    PhoneChange[]
   reraNumbers     ReraNumber[]
   adminNotes      AdminNote[]
+  customerProfile CustomerProfile?
   staffRole       StaffRole?            @relation(fields: [staffRoleId], references: [id], onDelete: Restrict)
   mergedInto      User?                 @relation("MergedAccounts", fields: [mergedIntoId], references: [id], onDelete: SetNull)
   mergedFrom      User[]                @relation("MergedAccounts")
@@ -203,6 +204,24 @@ model StaffRole {
   people User[]
 
   @@map("staff_roles")
+}
+
+/// What a customer came for (P5 Onboarding) and the BUY / SELL / RENT mode of the panel (Phase 3.1).
+model CustomerProfile {
+  userId      String    @id @map("user_id") @db.Uuid
+  /// BUYER, SELLER, RENT, FARMER, INDUSTRY (CUSTOMER_KINDS of @aangan/validation).
+  kinds       String[]  @default([])
+  /// BUY, SELL, RENT.
+  mode        String    @default("BUY")
+  /// The first-time questions are answered or skipped; null = they are shown on Home.
+  guideOverAt DateTime? @map("guide_over_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([kinds], type: Gin)
+  @@map("customer_profiles")
 }
 
 /// A member asks for another phone number; Super Admin or staff with the right decides (owner, 18 Dec 2026; Phase 2.5).

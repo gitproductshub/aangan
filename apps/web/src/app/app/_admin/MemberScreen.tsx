@@ -122,6 +122,7 @@ export function MemberScreen({ id }: { id: string }) {
             <p className={settings.heading}>{t.account}</p>
             <dl className={styles.facts}>
               {line(t.joinedLabel, dateText(member.createdAt))}
+              {member.kinds.length > 0 ? line(messages.customer.kindLabel, member.kinds.map((k) => messages.customer.kindNames[k]).join(', ')) : null}
               {member.mergedInto
                 ? line(
                     t.mergedInto,

@@ -334,7 +334,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
     ...row('1', { status: 'ACTIVE' }),
     email: 'new@example.com',
     phone: null,
-    demoTotalDays: null,
+    kinds: [], demoTotalDays: null,
     demoEndsAt: null,
     twoFactorOn: true,
     devicesLoggedIn: 2,

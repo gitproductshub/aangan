@@ -3,6 +3,7 @@ import type { Messages } from '../../../i18n/messages';
 import type { BadgeTone } from '../../../components/Chip';
 import type { ApiResult } from '../../../lib/api';
 import { dateText, timeText } from '../../../lib/date';
+import type { CustomerKind } from '@aangan/validation';
 import type { AccountStatus } from '../../../lib/panel-nav';
 
 /** Answers of apps/api/src/admin/members.controller.ts. */
@@ -67,6 +68,8 @@ export interface MemberDetail extends MemberRow {
   email: string;
   phone: string | null;
   rera: { verified: string | null; waiting: string | null };
+  /** A customer: what they came for. */
+  kinds: CustomerKind[];
   demoTotalDays: number | null;
   demoEndsAt: string | null;
   twoFactorOn: boolean;

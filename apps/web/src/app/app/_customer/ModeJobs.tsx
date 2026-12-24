@@ -1,0 +1,78 @@
+import type { CustomerMode } from '@aangan/validation';
+import Link from 'next/link';
+import { Icon, ICON } from '../../../components/icons';
+import { useMessages } from '../../../components/PreferencesProvider';
+import styles from './Customer.module.css';
+import { MODE_ICON } from './customer-types';
+
+type Job = 'search' | 'saved' | 'need' | 'add' | 'mine' | 'asked' | 'searchRent' | 'addRent';
+const SEARCH = 'M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
+const PLUS = 'M12 5v14M5 12h14';
+const HEART = 'M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5 0 1 1 7.5 6.572';
+const NOTE = 'M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM9 8h6M9 12h6M9 16h3';
+const BUILDINGS = 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4';
+const TALK = 'M8 9h8M8 13h5M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z';
+/** `href` left out: that feature comes in a later phase of Part 3, so its line says so and is no link. */
+const JOBS: Record<Job, { icon: string; href?: string }> = {
+  search: { icon: SEARCH },
+  saved: { icon: HEART },
+  need: { icon: NOTE },
+  add: { icon: PLUS },
+  mine: { icon: BUILDINGS },
+  asked: { icon: TALK },
+  searchRent: { icon: SEARCH },
+  addRent: { icon: PLUS },
+};
+const OF_MODE: Record<CustomerMode, Job[]> = {
+  BUY: ['search', 'saved', 'need'],
+  SELL: ['add', 'mine', 'asked'],
+  RENT: ['searchRent', 'addRent', 'mine', 'asked'],
+};
+
+/** What a customer does in this mode: one card, the main work first. */
+export function ModeJobs({ mode }: { mode: CustomerMode }) {
+  const t = useMessages().customer;
+  const [title, sub] = t.heroes[mode];
+  return (
+    <section className={styles.card} aria-label={title}>
+      <div className={styles.hero}>
+        <div className={styles.heroText}>
+          <h2 className={styles.heroTitle}>{title}</h2>
+          <p className={styles.heroSub}>{sub}</p>
+        </div>
+        <span className={styles.heroMark}>
+          <Icon path={MODE_ICON[mode]} size={40} strokeWidth={1.5} />
+        </span>
+      </div>
+      <ul className={styles.jobs}>
+        {OF_MODE[mode].map((job) => {
+          const { icon, href } = JOBS[job];
+          const [name, hint] = t.jobs[job];
+          const inside = (
+            <>
+              <span className={styles.jobIcon}>
+                <Icon path={icon} size={21} strokeWidth={1.9} />
+              </span>
+              <span className={styles.jobText}>
+                <b>{name}</b>
+                <span>{hint}</span>
+              </span>
+              {href ? <Icon path={ICON.chevronRight} size={18} className={styles.go} /> : <span className={styles.soon}>{t.soon}</span>}
+            </>
+          );
+          return (
+            <li key={job}>
+              {href ? (
+                <Link href={href} className={styles.job}>
+                  {inside}
+                </Link>
+              ) : (
+                <div className={`${styles.job} ${styles.later}`}>{inside}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

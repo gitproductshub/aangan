@@ -223,6 +223,11 @@ export function isRegisterRole(value) {
   return REGISTER_ROLES.includes(value);
 }
 
+/** What a customer came for (P5 Onboarding "aap kaun ho"): one or more. Super Admin > Members filters by it. */
+export const CUSTOMER_KINDS = Object.freeze(['BUYER', 'SELLER', 'RENT', 'FARMER', 'INDUSTRY']);
+/** The switch on top of the customer's panel (P5 Mode switch). */
+export const CUSTOMER_MODES = Object.freeze(['BUY', 'SELL', 'RENT']);
+
 // Terms & Conditions / Privacy Policy (V3-2; Super Admin changes them himself, owner 23 Dec 2026). A text is a list of
 // sections; every section has the same three languages side by side: { en, hi, gu }, each { heading, points }.
 export const POLICY_DOCS = Object.freeze(['terms', 'privacy']);

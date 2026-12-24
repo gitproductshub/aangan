@@ -1,0 +1,73 @@
+'use client';
+
+import type { CustomerMode } from '@aangan/validation';
+import { useCallback, useState } from 'react';
+import { LoadFailed } from '../../../components/LoadFailed';
+import { useMessages } from '../../../components/PreferencesProvider';
+import { SkeletonList } from '../../../components/Skeleton';
+import { api } from '../../../lib/api';
+import { useRefresh } from '../_admin/useRefresh';
+import { useMember } from '../member-context';
+import { AboutMe } from './AboutMe';
+import styles from './Customer.module.css';
+import type { CustomerStart } from './customer-types';
+import { Guide } from './Guide';
+import { ModeJobs } from './ModeJobs';
+import { ModeSwitch } from './ModeSwitch';
+
+/** Coming back to Home shows it at once, then what is new (this tab, this login only). */
+let kept: { memberId: string; start: CustomerStart } | null = null;
+
+/**
+ * Home of a customer (P5 Mode switch, Onboarding; Phase 3.1): the first time four short questions, then the BUY / SELL / RENT
+ * switch with what can be done in that mode. The dashboard with real numbers is the last phase of Part 3.
+ */
+export function CustomerHome() {
+  const { id } = useMember();
+  const loading = useMessages().common.loading;
+  const [start, setStart] = useState<CustomerStart | null>(() => (kept?.memberId === id ? kept.start : null));
+  const [failed, setFailed] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const show = useCallback(
+    (next: CustomerStart) => {
+      kept = { memberId: id, start: next };
+      setStart(next);
+    },
+    [id],
+  );
+  const load = useCallback(async () => {
+    const res = await api<CustomerStart>('/customer/start');
+    setFailed(!res.ok);
+    if (res.ok) show(res.data);
+  }, [show]);
+  useRefresh(load);
+
+  if (!start) return <div className={styles.page}>{failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={3} label={loading} />}</div>;
+  if (start.guide || changing) {
+    return (
+      <Guide
+        start={start}
+        first={start.guide}
+        onClose={() => setChanging(false)}
+        onDone={(next) => {
+          show({ ...start, ...next, guide: false });
+          setChanging(false);
+        }}
+      />
+    );
+  }
+  // At once on the screen; the server remembers it for the next time and the other device.
+  const pick = (mode: CustomerMode) => {
+    show({ ...start, mode });
+    void api('/customer/mode', { method: 'POST', body: { mode } });
+  };
+  return (
+    <div className={styles.page}>
+      <ModeSwitch mode={start.mode} onPick={pick} />
+      <div className={styles.columns}>
+        <ModeJobs mode={start.mode} />
+        <AboutMe start={start} onChange={() => setChanging(true)} />
+      </div>
+    </div>
+  );
+}

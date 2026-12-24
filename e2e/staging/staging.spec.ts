@@ -634,6 +634,53 @@ const DASHBOARD = {
 
 const NOTES = ['Call Shiv Electric about the demo', 'Think about the Uttarayan banner'].map((text, i) => ({ id: ID.replace(/0$/, String(i)), text, at: longAgo }));
 
+// Phase 3.1: a customer's first-time questions and Home.
+const CUSTOMER = { guide: false, kinds: ['SELLER', 'FARMER'], mode: 'SELL', city: 'Junagadh', phoneMasked: '+91 98••••3210' };
+test('Customer: routes 401; the four questions and BUY / SELL / RENT in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['customer/start', 'lists/CITY']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['answers', 'skip', 'mode']) {
+    expect((await request.post(`${baseURL}/api/v1/customer/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/lists/CITY', [{ id: ID, en: 'Junagadh', hi: 'जूनागढ़', gu: 'જૂનાગઢ' }]);
+  await give('/customer/mode', {});
+  await give('/customer/answers', {});
+  const main = page.getByRole('main');
+  const picked = main.locator('[role=group] button[aria-pressed=true]');
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${lang}-${theme}`;
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await give('/customer/start', { ...CUSTOMER, guide: true });
+      await page.goto('/app');
+      const next = main.locator('section > div:last-child button').last();
+      await expect(picked).toHaveCount(2);
+      for (const n of [1, 2, 3]) {
+        await expect(main.getByText(new RegExp(` ${n} / 4$`))).toBeVisible();
+        expect(await fits(), `${at} question ${n}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`guide-${info.project.name}-${at}-${n}.png`) });
+        // The big button is in reach, never behind the bottom bar.
+        await next.click();
+      }
+      await main.locator('button:has(b)').nth(1).click();
+      await expect(picked).toHaveCount(1);
+      for (const [i, lines] of [3, 3, 4].entries()) {
+        await main.locator('[role=group] button').nth(i).click();
+        await expect(main.locator('section:has(h2) ul > li')).toHaveCount(lines);
+        expect(await fits(), `${at} mode ${i}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`customer-${info.project.name}-${at}-${i}.png`) });
+      }
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 test('Dashboard: routes 401; every card and line leads to its page; the new bottom bar for every role; no console error', async ({ page, request, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
   for (const path of ['dashboard', 'dashboard/joined?from=2026-12-01&to=2026-12-02', 'todo', 'todo/counts', 'todo/day?day=2026-12-24', 'notes']) expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
@@ -677,6 +724,7 @@ test('Dashboard: routes 401; every card and line leads to its page; the new bott
   await expect(main.locator('a[href*="?open="]')).toHaveCount(3);
   // The same floating bar for every role, 14px above the end of the screen.
   if (info.project.name !== 'desktop') {
+    await give('/customer/start', CUSTOMER);
     for (const role of ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'STAFF']) {
       await give('/auth/session', { member: { ...member, role, sessionKind: 'remembered' } });
       await page.goto('/app');

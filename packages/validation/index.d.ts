@@ -74,6 +74,10 @@ export declare function isInviteCode(value: unknown): boolean;
 export type RegisterRole = 'customer' | 'broker' | 'builder' | 'developer' | 'vendor';
 export declare const REGISTER_ROLES: readonly RegisterRole[];
 export declare function isRegisterRole(value: unknown): value is RegisterRole;
+export type CustomerKind = 'BUYER' | 'SELLER' | 'RENT' | 'FARMER' | 'INDUSTRY';
+export declare const CUSTOMER_KINDS: readonly CustomerKind[];
+export type CustomerMode = 'BUY' | 'SELL' | 'RENT';
+export declare const CUSTOMER_MODES: readonly CustomerMode[];
 export type PolicyDoc = 'terms' | 'privacy';
 export type PolicyLocale = 'en' | 'hi' | 'gu';
 /** One language of a section. */

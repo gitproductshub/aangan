@@ -184,6 +184,7 @@ describe('Super Admin member tools (e2e)', () => {
       account_requests: 'requests of the closed account, kept as proof',
       admin_notes: 'own notes of a Super Admin; Super Admin is never merged',
       consents: 'what that account agreed to, append-only',
+      customer_profiles: 'what the closed account came for; the account that stays has its own answers',
       devices: 'logins of the closed account (ended)',
       idempotency_keys: 'expires by itself',
       phone_changes: 'asked by the closed account; an open one cannot be approved any more',

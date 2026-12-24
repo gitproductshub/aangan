@@ -23,6 +23,8 @@ test('@pr dashboard: number cards and lines open the right page with the right f
   // Waiting for a year: the oldest of all, so it stands first on the to-do list.
   const waiting = await seedMember('BROKER', 'PENDING', undefined, undefined, { name: word });
   await change(waiting, `UPDATE users SET created_at = now() - interval '400 days' WHERE id = $who`);
+  // A second one: a phone writes the name when only one account waits.
+  await seedMember('BROKER', 'PENDING');
   await loginAsAdmin(page);
 
   await expectHome(page, 'superAdmin');
