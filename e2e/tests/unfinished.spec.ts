@@ -14,6 +14,8 @@ test('Super Admin: Back while the authenticator code of a demo change is asked',
   const name = `Zback${randomPhone().replace(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? 'a')}`;
   await seedMember('BROKER', 'DEMO', 2, undefined, { name });
   await loginAsAdmin(page);
+  // Home first: a panel opened anywhere else has that page as its last screen ("Log out?").
+  await expectHome(page, 'superAdmin');
   await page.goto('/app/settings');
   await page.getByRole('link', { name: 'Demo (free trial)' }).click();
   await page.getByRole('searchbox', { name: 'Search members' }).fill(name);
@@ -136,6 +138,28 @@ test('member: own cards ask too, with their own words where they have them', asy
   }
   await page.goBack();
   await expectHome(page);
+});
+
+test('log out, here or from another device, with work open: the login page opens and stays', async ({ page }) => {
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE', undefined, randomPhone()));
+  await page.goto('/app/account');
+  await page.getByLabel('Full name').fill('Suresh Shah');
+  await page.getByRole('button', { name: 'Profile' }).click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await expect(page).toHaveURL(/\/login/);
+  await page.waitForTimeout(1500);
+  await expect(page).toHaveURL(/\/login/);
+
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE', undefined, randomPhone()));
+  await page.goto('/app/account');
+  await page.getByRole('button', { name: 'Delete account' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  // Every device of this member is logged out; this screen notices it by itself.
+  await page.context().clearCookies();
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page).toHaveURL(/\/login/, { timeout: 45_000 });
+  await page.waitForTimeout(1500);
+  await expect(page).toHaveURL(/\/login/);
 });
 
 // "Reset to default" (owner, 24/12/2026).

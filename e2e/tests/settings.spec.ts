@@ -23,6 +23,8 @@ test('Manage account and Settings are two pages: profile, data request / theme, 
   await expect(save).toBeEnabled();
   await save.click();
   await expect(page.getByText('Saved')).toBeVisible();
+  // The browser is back on the entry of the page (lib/unfinished.ts); a robot reloads within the same few milliseconds.
+  await expect.poll(() => page.evaluate(() => (window.history.state as { aanganWork?: number }).aanganWork)).toBe(10);
   await page.reload();
   await expect(page.getByLabel('Full name')).toHaveValue('Suresh Shah');
 
