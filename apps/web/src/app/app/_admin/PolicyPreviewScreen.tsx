@@ -13,6 +13,7 @@ import { SkeletonList } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
+import { endUnfinished } from '../../../lib/unfinished';
 import settings from '../Settings.module.css';
 import admin from './Admin.module.css';
 import { AskAgain } from './AskAgain';
@@ -103,7 +104,7 @@ export function PolicyPreviewScreen() {
           }}
           onDone={(now) => {
             toast(fill(t.published, { n: now.number }));
-            router.replace('/app/settings/policy');
+            void endUnfinished().then(() => router.replace('/app/settings/policy'));
           }}
         >
           <AskAgain value={askAgain} onChange={setAskAgain} />

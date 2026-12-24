@@ -23,6 +23,7 @@ import { api } from "../../lib/api";
 import { holdLiveLogout } from "../../lib/live";
 import { otpErrorText } from "../../lib/otp-errors";
 import { useScrollLock } from "../../lib/useScrollLock";
+import { useUnfinished } from "../../lib/unfinished";
 import { EmailChangeDialog } from "./EmailChangeDialog";
 import { useMember } from "./member-context";
 import { type PhoneChange, PhoneRow } from "./PhoneRow";
@@ -105,12 +106,15 @@ export function AccountScreen() {
     return () => window.removeEventListener("aangan:profile", decided);
   }, []);
 
+  const changed =
+    profile !== null &&
+    (name.trim() !== profile.fullName || city.trim() !== (profile.city ?? ""));
+  useUnfinished(changed, "page", { hold: saving });
+
   if (!profile) return <SkeletonList rows={3} label={c.loading} />;
 
   const nameOk = isFullName(name);
   const cityOk = city.trim().length >= 2 && city.trim().length <= LIMITS.city;
-  const changed =
-    name.trim() !== profile.fullName || city.trim() !== (profile.city ?? "");
 
   const save = async () => {
     setSaving(true);
@@ -323,7 +327,12 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
   // Holds the live line's logout while "Delete request sent" is on screen; released when the dialog goes away.
   const hold = useRef<(() => void) | null>(null);
   useEffect(() => () => hold.current?.(), []);
+  const gone = () => {
+    hold.current?.();
+    void toLogin();
+  };
   useScrollLock();
+  useUnfinished(true, done ? gone : onClose, { hold: busy, over: done });
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -437,10 +446,7 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               className={styles.doneBtn}
-              onClick={() => {
-                hold.current?.();
-                void toLogin();
-              }}
+              onClick={gone}
             >
               {t.delOk}
             </button>

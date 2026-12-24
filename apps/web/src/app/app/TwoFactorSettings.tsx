@@ -9,6 +9,7 @@ import { BackupCodes, TwoFactorCode, TwoFactorKey } from '../../components/TwoFa
 import { fill } from '../../i18n/config';
 import { api } from '../../lib/api';
 import { loginErrorText } from '../../lib/login-errors';
+import { useUnfinished } from '../../lib/unfinished';
 import admin from './_admin/Admin.module.css';
 import styles from './Settings.module.css';
 
@@ -41,6 +42,10 @@ export function TwoFactorSettings({ enabled, forced, codesLeft, onChanged }: { e
     setCode('');
     setError(null);
   };
+
+  useUnfinished(mode !== 'idle', () => go('idle'), { hold: busy });
+  // The new backup codes stand here until "I have saved them": Back changes nothing, like at login.
+  useUnfinished(shown !== null, () => undefined, { hold: true });
 
   /** One request; its answer, or null after showing what went wrong. */
   const ask = async <T,>(path: string, body?: object): Promise<{ data: T } | null> => {

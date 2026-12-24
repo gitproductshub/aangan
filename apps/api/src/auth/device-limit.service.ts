@@ -9,12 +9,12 @@ const LIMIT_ROLES = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'] as 
 export type DeviceLimits = Record<(typeof LIMIT_ROLES)[number], number>;
 
 /** V5-23: customer 2 devices; business roles 1 phone + 1 computer. */
-const DEFAULTS: DeviceLimits = { CUSTOMER: 2, BROKER: 1, BUILDER: 1, DEVELOPER: 1, VENDOR: 1 };
+export const DEFAULT_DEVICES: DeviceLimits = { CUSTOMER: 2, BROKER: 1, BUILDER: 1, DEVELOPER: 1, VENDOR: 1 };
 
 function parseLimits(stored: unknown): DeviceLimits | null {
   if (typeof stored !== 'object' || stored === null) return null;
   const given = stored as Record<string, unknown>;
-  return Object.fromEntries(LIMIT_ROLES.map((r) => [r, isDeviceLimit(given[r]) ? given[r] : DEFAULTS[r]])) as DeviceLimits;
+  return Object.fromEntries(LIMIT_ROLES.map((r) => [r, isDeviceLimit(given[r]) ? given[r] : DEFAULT_DEVICES[r]])) as DeviceLimits;
 }
 
 /**
@@ -31,7 +31,7 @@ export class DeviceLimitService {
   }
 
   async current(): Promise<DeviceLimits> {
-    return (await this.setting.read()) ?? DEFAULTS;
+    return (await this.setting.read()) ?? DEFAULT_DEVICES;
   }
 
   async of(role: AccountRole): Promise<number> {

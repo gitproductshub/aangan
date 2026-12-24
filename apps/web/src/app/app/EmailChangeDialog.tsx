@@ -14,6 +14,7 @@ import { fill } from "../../i18n/config";
 import { api, type ApiResult } from "../../lib/api";
 import { otpErrorText } from "../../lib/otp-errors";
 import { useScrollLock } from "../../lib/useScrollLock";
+import { useUnfinished } from "../../lib/unfinished";
 import styles from "./Settings.module.css";
 
 const MAIL = "M4 6h16v12H4zM4 7l8 6l8-6";
@@ -66,6 +67,13 @@ export function EmailChangeDialog({
   };
 
   useScrollLock();
+  useUnfinished(true, step === "done" ? finish : onClose, {
+    hold: busy || asking,
+    over: step === "done",
+    text: halfWay
+      ? { title: t.emailStopT, sub: t.emailStopS, stay: t.emailStay, leave: t.emailStop }
+      : undefined,
+  });
   useEffect(() => {
     closeRef.current?.focus();
   }, []);

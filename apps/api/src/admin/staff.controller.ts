@@ -10,6 +10,7 @@ import { CleanText, IsRoleName } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { NewSuperAdminBody, TeamPageResponse } from './control.controller.js';
 import { ReasonBody } from './members.controller.js';
+import type { StaffRoleStandard } from './staff-role-defaults.js';
 import { type StaffRoleInput, StaffRolesService, type StaffRoleView } from './staff-roles.service.js';
 import { type TeamRow, TeamService } from './team.service.js';
 
@@ -35,6 +36,10 @@ class StaffRoleBody implements StaffRoleInput {
   @IsIn(STAFF_RIGHTS, { each: true })
   rights!: StaffRight[];
 }
+class StaffRoleStandardResponse implements StaffRoleStandard {
+  scope!: StaffScope;
+  rights!: StaffRight[];
+}
 class StaffRoleResponse implements StaffRoleView {
   id!: string;
   key!: string | null;
@@ -42,6 +47,7 @@ class StaffRoleResponse implements StaffRoleView {
   scope!: StaffScope;
   rights!: StaffRight[];
   people!: number;
+  standard!: StaffRoleStandardResponse | null;
 }
 
 /** Super Admin > Settings > Staff (P1 RBAC, Phase 2.5): staff accounts, their roles and rights. Only Super Admin, never staff. */

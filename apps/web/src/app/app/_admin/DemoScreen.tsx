@@ -47,7 +47,7 @@ export function DemoScreen({ start, show, open }: { start: 'members' | 'invites'
     />
   );
   const waiting = failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={5} label={messages.common.loading} />;
-  const rules = overview ? <DemoRules setting={overview.setting} onSaved={(setting) => setOverview({ ...overview, setting })} onApplied={load} /> : null;
+  const rules = overview ? <DemoRules setting={overview.setting} defaults={overview.defaults} onSaved={(setting) => setOverview({ ...overview, setting })} onApplied={load} /> : null;
   if (wide) {
     return (
       <div className={`${members.page} ${control.page}`}>

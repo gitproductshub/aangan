@@ -33,11 +33,13 @@ export function ConfirmDialog({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
+      // Only the question goes; the card under it does not hear this Escape.
+      e.stopPropagation();
       onStay();
     };
-    document.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey, true);
     return () => {
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey, true);
       opener?.focus();
     };
   }, [onStay]);

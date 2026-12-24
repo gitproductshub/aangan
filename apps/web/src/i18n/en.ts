@@ -1171,6 +1171,18 @@ export const en = {
     go: 'Continue',
     fail: 'Could not save. Try again.',
   },
+  reset: {
+    button: 'Reset to default',
+    title: 'Reset to default?',
+    same: 'These are the default settings.',
+    done: 'Default settings are back.',
+  },
+  unfinished: {
+    title: 'Cancel this work?',
+    sub: 'It is not finished. Nothing is saved yet.',
+    stay: 'No, continue',
+    leave: 'Yes, cancel',
+  },
   session: {
     logout: 'Log out',
     loggedOut: 'You are logged out.',

@@ -107,7 +107,7 @@ export function SectionDialog({
     if (ready && !busy) void go(section ? 'save' : 'add');
   };
 
-  // Left with the Back button while something was typed: it goes into the draft instead of being lost.
+  // Taken away without a question (the login ended) while something was typed: it goes into the draft instead of being lost.
   const leaving = useRef<(() => void) | null>(null);
   useEffect(() => {
     leaving.current = ready && changed && !busy ? () => void send(section ? 'save' : 'add', body) : null;
@@ -126,7 +126,7 @@ export function SectionDialog({
 
   return (
     <>
-      <DialogFrame title={section ? fill(t.section, { n: index + 1 }) : t.newSection} wide={way === 'own' ? 'languages' : 'text'} busy={busy} error={error} onClose={askClose}>
+      <DialogFrame title={section ? fill(t.section, { n: index + 1 }) : t.newSection} wide={way === 'own' ? 'languages' : 'text'} busy={busy} error={error} onClose={askClose} onLeave={close} leaveText={changed ? { title: t.leaveTitle, sub: t.leaveSub, stay: t.stay, leave: t.leave } : undefined} asking={asking}>
         <form onSubmit={submit} noValidate className={admin.stack}>
           <div className={styles.ways}>
             <Choices

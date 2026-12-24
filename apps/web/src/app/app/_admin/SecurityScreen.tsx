@@ -12,13 +12,15 @@ import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/messages';
 import { api } from '../../../lib/api';
+import { useUnfinished } from '../../../lib/unfinished';
 import settings from '../Settings.module.css';
 import { BackToSettings } from './BackToSettings';
 import styles from './Control.module.css';
-import type { SecuritySettings } from './control-types';
+import type { SecuritySettings, SecurityView } from './control-types';
 import demo from './Demo.module.css';
 import { MEMBER_ROLES, type MemberRole } from './member-types';
 import { ReasonDialog } from './ReasonDialog';
+import { ResetToDefault } from './ResetToDefault';
 import { useRefresh } from './useRefresh';
 
 const NUMBERS = Array.from({ length: LIMITS.devices }, (_, i) => i + 1);
@@ -32,18 +34,21 @@ export function SecurityScreen() {
   const { messages } = usePreferences();
   const t = messages.security;
   const toast = useToast();
-  const [saved, setSaved] = useState<SecuritySettings | null>(null);
+  const [saved, setSaved] = useState<SecurityView | null>(null);
   const [failed, setFailed] = useState(false);
   // null = nothing changed here: the screen shows what is saved.
   const [twoFactor, setTwoFactor] = useState<SecuritySettings['twoFactor'] | null>(null);
   const [devices, setDevices] = useState<SecuritySettings['devices'] | null>(null);
   const [asking, setAsking] = useState<'two-factor' | 'devices' | null>(null);
   const load = useCallback(async () => {
-    const res = await api<SecuritySettings>('/admin/security');
+    const res = await api<SecurityView>('/admin/security');
     setFailed(!res.ok);
     if (res.ok) setSaved(res.data);
   }, []);
   useRefresh(load);
+  const twoChanged = saved !== null && twoFactor !== null && MEMBER_ROLES.some((r) => twoFactor[r] !== saved.twoFactor[r]);
+  const devChanged = saved !== null && devices !== null && MEMBER_ROLES.some((r) => devices[r] !== saved.devices[r]);
+  useUnfinished(twoChanged || devChanged, 'page');
 
   if (!saved) {
     return (
@@ -55,9 +60,9 @@ export function SecurityScreen() {
   }
   const two = twoFactor ?? saved.twoFactor;
   const dev = devices ?? saved.devices;
-  const twoChanged = MEMBER_ROLES.some((r) => two[r] !== saved.twoFactor[r]);
-  const devChanged = MEMBER_ROLES.some((r) => dev[r] !== saved.devices[r]);
+  const { defaults } = saved;
   const role = messages.panel.role;
+  const onOff = (on: boolean) => (on ? t.on : t.off);
 
   return (
     <div className={demo.page}>
@@ -78,6 +83,15 @@ export function SecurityScreen() {
           <Button fullWidth className={demo.save} disabled={!twoChanged} onClick={() => setAsking('two-factor')}>
             {t.save}
           </Button>
+          <ResetToDefault
+            sub={t.twoSave}
+            lines={MEMBER_ROLES.filter((r) => saved.twoFactor[r] !== defaults.twoFactor[r]).map((r) => ({ label: role[r], now: onOff(saved.twoFactor[r]), standard: onOff(defaults.twoFactor[r]) }))}
+            send={() => api('/admin/security/two-factor', { method: 'POST', body: defaults.twoFactor })}
+            onDone={() => {
+              setSaved({ ...saved, twoFactor: defaults.twoFactor });
+              setTwoFactor(null);
+            }}
+          />
         </section>
         <section className={settings.card} aria-label={t.devHead}>
           <p className={settings.heading}>{t.devHead}</p>
@@ -104,6 +118,15 @@ export function SecurityScreen() {
           <Button fullWidth className={demo.save} disabled={!devChanged} onClick={() => setAsking('devices')}>
             {t.save}
           </Button>
+          <ResetToDefault
+            sub={t.devSave}
+            lines={MEMBER_ROLES.filter((r) => saved.devices[r] !== defaults.devices[r]).map((r) => ({ label: role[r], now: devicesText(t, r, saved.devices[r]), standard: devicesText(t, r, defaults.devices[r]) }))}
+            send={() => api('/admin/security/devices', { method: 'POST', body: defaults.devices })}
+            onDone={() => {
+              setSaved({ ...saved, devices: defaults.devices });
+              setDevices(null);
+            }}
+          />
         </section>
       </div>
       {asking ? (

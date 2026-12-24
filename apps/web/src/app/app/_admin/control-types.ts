@@ -8,6 +8,10 @@ export interface SecuritySettings {
   /** Customer: devices in all. The others: so many phones and so many computers. */
   devices: Record<MemberRole, number>;
 }
+export interface SecurityView extends SecuritySettings {
+  /** How Aangan came, for "Reset to default". */
+  defaults: SecuritySettings;
+}
 export interface AuditPerson {
   id: string;
   fullName: string;
@@ -51,6 +55,8 @@ export interface StaffRole {
   scope: StaffScope;
   rights: StaffRight[];
   people: number;
+  /** How Aangan came with this role; null = a role he made himself. */
+  standard: { scope: StaffScope; rights: StaffRight[] } | null;
 }
 /** Something a member asked for that Aangan answers with yes or no. */
 export interface MemberRequest {

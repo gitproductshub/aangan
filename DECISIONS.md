@@ -1407,6 +1407,25 @@ Technical choices:
   the lamps go on one after the other. Night: 3 falling stars one after the other, five-pointed, with 3 lines behind them; the small stars are
   five-pointed too. Everything flies high in the card and behind the text.
 
+### Owner, 24/12/2026: OK for the dashboard; Back in the middle of work asks; Reset to default
+
+- He tested everything built so far himself (dashboard, bottom bar, greeting card, "To do today" on a phone) and said OK: locked.
+- **Back in the middle of work** (rule in CLAUDE.md section 3), every role, now and later. He pressed Back by mistake at the
+  authenticator code and the whole screen went away. Now Back asks "Cancel this work?"; No = the card and everything typed stay.
+  - Asks: every card made with `DialogFrame`, Change email, Delete account; pages with changes not saved (Security, Demo rules, a staff
+    role, Manage account: name / city and the two-step steps). Backup codes on the screen: Back does nothing, they are shown only once.
+  - Always asks, also when nothing is typed yet: simple and the same everywhere. X, Cancel and Escape close at once, as before: they are
+    pressed on purpose.
+  - Unchanged, as he said: cards that only show (`InfoCard`, Terms / Privacy, menu, Plus sheet).
+  - How: a website cannot forbid Back. While work is open it lies on 10 steps of its own in the browser history; a Back takes one and the
+    question comes. Chrome skips steps made without a touch, and Android closes the app's top layer first (`CloseWatcher`): both are
+    handled, tested with the browser's own Back (1, 4 and 9 times, down to 40 ms apart). When the work ends the steps are taken away, so one Back =
+    one page again. Closing the tab or the app is not held.
+- **Reset to default** where a starting value exists: Security > two-step login, Security > devices, Demo > Rules, and the 7 staff roles of the
+  PDF. Own roles, lists (they have "Bring back") and Terms / Privacy (old versions, "Discard draft") have no default, so no button. No new
+  API route: the reset is a normal save of the defaults the server gives, with the same code and change log. Running demos and
+  logged-in members are not touched, as with every save there.
+
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 
 Where: `Dashboard.tsx` (order of the cards), `DashParts.tsx` (`DashCard`, `Seg`, `ViewAll`, `FootLink`), `TODO_KINDS` for a new kind of
@@ -1422,6 +1441,9 @@ work. A new card is one more row; nothing else has to move.
 | Banners, events | 10 | a small list card like "Who changed what" |
 
 ## Suggestions (not approved, do not build)
+
+- (24/12/2026) (1) Back on a card that only shows could close just the card, not the screen (he said: leave view cards as they are).
+  (2) The same question on Back in a half-filled registration form and in the login card's code step.
 
 - (24/12/2026) From the owner's dashboard photos, not in the PDF: (1) "My notes" (a small note book on the dashboard), (2) a calendar /
   week strip with the work of a chosen day, (3) a free From - To date range for "New members". The photos are kept; waiting for his yes.

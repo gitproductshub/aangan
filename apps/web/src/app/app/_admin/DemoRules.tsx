@@ -10,6 +10,7 @@ import { TextField } from '../../../components/TextField';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
+import { useUnfinished } from '../../../lib/unfinished';
 import settings from '../Settings.module.css';
 import { Choices } from './Choices';
 import { DAY_CHOICES } from './DaysPick';
@@ -18,6 +19,7 @@ import { DEMO_ROLES, type DemoRole, type DemoSetting, roleName } from './demo-ty
 import { DemoApplyDialog } from './DemoApplyDialog';
 import { days as daysText } from './member-types';
 import { ReasonDialog } from './ReasonDialog';
+import { type ResetLine, ResetToDefault } from './ResetToDefault';
 
 /** What the screen holds: undefined = a number that is not right (yet). */
 type Form = Omit<DemoSetting, 'platformDays' | 'days'> & { platformDays: number | undefined; days: Record<DemoRole, number | null | undefined> };
@@ -74,8 +76,8 @@ function DaysRow({ label, value, platform, onChange }: { label: string; value: n
 }
 
 /** The rules for new members (P1 Demo): ON / OFF, when a demo starts, how many days; and "Apply to running demos". */
-export function DemoRules({ setting, onSaved, onApplied }: { setting: DemoSetting; onSaved: (setting: DemoSetting) => void; onApplied: () => Promise<void> }) {
-  const { messages } = usePreferences();
+export function DemoRules({ setting, defaults, onSaved, onApplied }: { setting: DemoSetting; defaults: DemoSetting; onSaved: (setting: DemoSetting) => void; onApplied: () => Promise<void> }) {
+  const { messages, locale } = usePreferences();
   const t = messages.demo;
   const toast = useToast();
   // null = nothing changed here: the screen shows what is saved (also when it changed on another device).
@@ -87,6 +89,20 @@ export function DemoRules({ setting, onSaved, onApplied }: { setting: DemoSettin
   const change = (next: Partial<Form>) => setDraft({ ...form, ...next });
   const next = complete(form);
   const dirty = draft !== null && !same(draft, setting);
+  useUnfinished(dirty, 'page');
+  const done = (saved: DemoSetting) => {
+    setDraft(null);
+    setRound((n) => n + 1);
+    onSaved(saved);
+  };
+  const roleDays = (s: DemoSetting, role: DemoRole) => (s.days[role] === null ? fill(t.asPlatformDays, { d: daysText(s.platformDays, locale) }) : daysText(s.days[role], locale));
+  const line = (label: string, text: (s: DemoSetting) => string): ResetLine => ({ label, now: text(setting), standard: text(defaults) });
+  const back = [
+    line(t.mode, (s) => (s.enabled ? t.on : t.off)),
+    line(t.startHead, (s) => (s.start === 'APPROVAL' ? t.startApp : t.startReg)),
+    line(t.platform, (s) => daysText(s.platformDays, locale)),
+    ...DEMO_ROLES.map((role) => line(roleName(messages, role), (s) => roleDays(s, role))),
+  ].filter((l) => l.now !== l.standard);
 
   return (
     <div className={styles.columns}>
@@ -133,6 +149,7 @@ export function DemoRules({ setting, onSaved, onApplied }: { setting: DemoSettin
           <Button fullWidth className={styles.save} disabled={!dirty || !next} onClick={() => setSaving(true)}>
             {t.save}
           </Button>
+          <ResetToDefault<DemoSetting> sub={t.newOnly} lines={back} send={() => api('/admin/demo/setting', { method: 'POST', body: defaults })} onDone={done} />
           <p className={styles.note}>{t.newOnly}</p>
         </section>
         <section className={settings.card} aria-label={t.apply}>
@@ -154,10 +171,8 @@ export function DemoRules({ setting, onSaved, onApplied }: { setting: DemoSettin
           onClose={() => setSaving(false)}
           onDone={(saved) => {
             setSaving(false);
-            setDraft(null);
-            setRound((n) => n + 1);
             toast(messages.settings.saved);
-            onSaved(saved);
+            done(saved);
           }}
         />
       ) : null}

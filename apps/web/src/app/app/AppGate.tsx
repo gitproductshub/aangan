@@ -6,7 +6,7 @@ import { SkeletonList } from '../../components/Skeleton';
 import { api } from '../../lib/api';
 import { personActive } from '../../lib/activity';
 import { openLiveLine, REFRESH_EVENT } from '../../lib/live';
-import { BackGuard } from './BackGuard';
+import { BackGuard, UnfinishedGuard } from './BackGuard';
 import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
 import { BlockedScreen, ClosedScreen, ConsentScreen, ExpiredScreen, PendingScreen, SuspendedScreen } from './StateScreen';
@@ -116,6 +116,7 @@ export function AppGate({ children }: { children: ReactNode }) {
         {children}
       </MemberView>
       <BackGuard />
+      <UnfinishedGuard />
     </>
   );
 }

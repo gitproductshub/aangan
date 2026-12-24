@@ -1,0 +1,157 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+// First: it stands in for the Next.js router.
+import { renderWithPrefs } from '../test-utils';
+import { UnfinishedGuard } from '../app/app/BackGuard';
+import { MESSAGES } from '../i18n/messages';
+import { type LeaveText, useUnfinished } from './unfinished';
+
+// Owner rule 24/12/2026, every role: Back in the middle of work asks first; it never takes the screen away.
+
+const root = path.join(__dirname, '..');
+const sources = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) return sources(full);
+    return e.name.endsWith('.tsx') && !e.name.endsWith('.spec.tsx') ? [full] : [];
+  });
+/** Cards in which nothing is typed, chosen or decided. A new one comes here only with its reason. */
+const ONLY_SHOWS: Record<string, string> = {
+  'components/ConfirmDialog.tsx': 'is the question itself',
+  'components/PolicyDialog.tsx': 'Terms / Privacy to read',
+  'app/app/_admin/InfoCard.tsx': 'facts of one member or thing; its buttons open a card of their own',
+  'app/app/Shell.tsx': 'the menu and the Plus sheet',
+};
+
+const wait = () => act(() => new Promise((r) => setTimeout(r, 60)));
+const back = async () => {
+  await act(async () => window.history.back());
+  await wait();
+};
+const mark = () => (window.history.state as { aanganWork?: number } | null)?.aanganWork ?? null;
+
+function Card({ onClose, hold, over, text }: { onClose: () => void; hold?: boolean; over?: boolean; text?: LeaveText }) {
+  useUnfinished(true, onClose, { hold, over, text });
+  return <p>card</p>;
+}
+function Page(props: { hold?: boolean; over?: boolean; text?: LeaveText }) {
+  const [open, setOpen] = useState<'none' | 'one' | 'two'>('none');
+  return (
+    <>
+      <button onClick={() => setOpen('one')}>open</button>
+      <button onClick={() => setOpen('two')}>next card</button>
+      <button onClick={() => setOpen('none')}>done</button>
+      {open !== 'none' ? <Card key={open} onClose={() => setOpen('none')} {...props} /> : null}
+      <UnfinishedGuard />
+    </>
+  );
+}
+const press = async (name: string) => {
+  fireEvent.click(screen.getByRole('button', { name }));
+  await wait();
+};
+
+describe('Back in the middle of work (owner rule 24/12/2026)', () => {
+  afterEach(async () => {
+    cleanup();
+    await new Promise((r) => setTimeout(r, 60));
+  });
+
+  it('every component with a dialog asks on Back, or is on the reviewed list of cards that only show something', () => {
+    const dialogs = sources(root)
+      .map((file) => ({ file: path.relative(root, file), text: readFileSync(file, 'utf8') }))
+      .filter(({ text }) => /aria-modal/.test(text));
+    expect(dialogs.length).toBeGreaterThan(5);
+    expect(dialogs.filter(({ file, text }) => !ONLY_SHOWS[file] && !/\buseUnfinished\(/.test(text)).map(({ file }) => file)).toEqual([]);
+    expect(Object.keys(ONLY_SHOWS).filter((f) => !dialogs.some(({ file }) => file === f))).toEqual([]);
+  });
+
+  it.each(['en', 'hi', 'gu'] as const)('%s: asks; No keeps the card, Yes closes it, and the next Back is a normal one', async (locale) => {
+    const t = MESSAGES[locale].unfinished;
+    window.history.pushState({ before: true }, '');
+    window.history.pushState({ page: true }, '');
+    renderWithPrefs(<Page />, { locale });
+    await press('open');
+    expect(mark()).toBe(0);
+    await back();
+    expect(screen.getByRole('alertdialog', { name: t.title }).textContent).toContain(t.sub);
+    // Again, while it asks: nothing changes.
+    await back();
+    expect(screen.getAllByRole('alertdialog')).toHaveLength(1);
+    await press(t.stay);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByText('card')).toBeTruthy();
+    expect(mark()).toBe(0);
+    await back();
+    await press(t.leave);
+    expect(screen.queryByText('card')).toBeNull();
+    expect(window.history.state).toMatchObject({ page: true });
+    await back();
+    expect(window.history.state).toEqual({ before: true });
+  });
+
+  it('one card in the place of another keeps the hold; finished = the entry of the page is back', async () => {
+    window.history.pushState({ page: 2 }, '');
+    renderWithPrefs(<Page />);
+    await press('open');
+    const length = window.history.length;
+    await press('next card');
+    expect([mark(), window.history.length]).toEqual([0, length]);
+    await press('done');
+    expect(window.history.state).toMatchObject({ page: 2, aanganWork: 10 });
+  });
+
+  it('while a request is on its way Back changes nothing; when it is over it closes without a question; own words are used', async () => {
+    const view = renderWithPrefs(<Page hold />);
+    await press('open');
+    await back();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByText('card')).toBeTruthy();
+    view.unmount();
+    await wait();
+    const over = renderWithPrefs(<Page over />);
+    await press('open');
+    await back();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.queryByText('card')).toBeNull();
+    over.unmount();
+    renderWithPrefs(<Page text={{ title: 'Stop it?', sub: 'Gone.', stay: 'No', leave: 'Yes' }} />);
+    await press('open');
+    await back();
+    expect(screen.getByRole('alertdialog', { name: 'Stop it?' })).toBeTruthy();
+  });
+
+  it('a page with changes that are not saved: Yes goes to the page before', async () => {
+    window.history.pushState({ before: 3 }, '');
+    window.history.pushState({ page: 3 }, '');
+    const never = vi.fn();
+    function Form() {
+      useUnfinished(true, 'page');
+      return <UnfinishedGuard />;
+    }
+    renderWithPrefs(<Form />);
+    window.addEventListener('popstate', never);
+    await wait();
+    await back();
+    expect(never).not.toHaveBeenCalled();
+    await press(MESSAGES.en.unfinished.leave);
+    await waitFor(() => expect(window.history.state).toEqual({ before: 3 }));
+    expect(never).toHaveBeenCalledTimes(1);
+    window.removeEventListener('popstate', never);
+  });
+
+  it('left behind by a reload or a link: taken away without a question', async () => {
+    window.history.pushState({ page: 4 }, '');
+    const first = renderWithPrefs(<Page />);
+    await press('open');
+    window.history.pushState({ other: true }, '');
+    first.unmount();
+    renderWithPrefs(<Page />);
+    await back();
+    expect(window.history.state).toMatchObject({ page: 4, aanganWork: 10 });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+});

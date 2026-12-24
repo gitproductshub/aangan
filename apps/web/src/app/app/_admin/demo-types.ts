@@ -17,6 +17,8 @@ export interface DemoSetting {
 }
 export interface DemoOverview {
   setting: DemoSetting;
+  /** How Aangan came, for "Reset to default". */
+  defaults: DemoSetting;
   summary: { running: number; ending: number; ended: number; waiting: number; hadDemo: number; becameActive: number };
 }
 export interface DemoRow extends MemberListRow {

@@ -14,6 +14,7 @@ import { TextField } from '../../../components/TextField';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
+import { endUnfinished, useUnfinished } from '../../../lib/unfinished';
 import settings from '../Settings.module.css';
 import admin from './Admin.module.css';
 import { staffRoleName } from './audit-text';
@@ -22,10 +23,11 @@ import styles from './Control.module.css';
 import type { StaffRole } from './control-types';
 import demo from './Demo.module.css';
 import { ReasonDialog } from './ReasonDialog';
+import { ResetToDefault } from './ResetToDefault';
 import { TickBox } from './TickBox';
 
 const LIST = '/app/settings/staff?tab=roles';
-const EMPTY: Omit<StaffRole, 'id'> = { key: null, name: '', scope: 'OWN', rights: [], people: 0 };
+const EMPTY: Omit<StaffRole, 'id'> = { key: null, name: '', scope: 'OWN', rights: [], people: 0, standard: null };
 type Group = 'members' | 'listings' | 'verify' | 'support' | 'content' | 'money';
 const GROUP_OF: Record<string, Group> = { members: 'members', listings: 'listings', verify: 'verify', tickets: 'support', complaints: 'support', outreach: 'support', content: 'content', finance: 'money', reports: 'money' };
 const GROUPS: Group[] = ['members', 'support', 'listings', 'verify', 'content', 'money'];
@@ -57,6 +59,11 @@ export function StaffRoleScreen({ id }: { id: string }) {
     });
   }, [id, tries]);
 
+  const changed =
+    saved !== null &&
+    (cleanText(draft.name) !== saved.name || draft.scope !== saved.scope || draft.rights.length !== saved.rights.length || draft.rights.some((r) => !saved.rights.includes(r)));
+  useUnfinished(changed, 'page');
+
   const back = (
     <Link href={LIST} className={admin.back}>
       <Icon path={ICON.chevronLeft} size={18} />
@@ -71,9 +78,11 @@ export function StaffRoleScreen({ id }: { id: string }) {
       </div>
     );
   }
+  const onOff = (on: boolean) => (on ? messages.security.on : messages.security.off);
   const has = (r: StaffRight) => draft.rights.includes(r);
-  const changed = cleanText(draft.name) !== saved.name || draft.scope !== saved.scope || draft.rights.length !== saved.rights.length || draft.rights.some((r) => !saved.rights.includes(r));
   const nameOk = isRoleName(draft.name);
+  const { standard } = saved;
+  const effect = saved.people > 0 ? fill(t.saveSub, { n: saved.people }) : t.saveNobody;
   const title = saved.key ? staffRoleName(messages, saved.key) : id === 'new' ? t.newRole : saved.name;
 
   return (
@@ -121,19 +130,38 @@ export function StaffRoleScreen({ id }: { id: string }) {
           <Button fullWidth className={demo.save} disabled={!changed || !nameOk} onClick={() => setAsking(true)}>
             {t.save}
           </Button>
+          {standard ? (
+            <ResetToDefault
+              sub={effect}
+              lines={[
+                ...(saved.scope === standard.scope ? [] : [{ label: t.scope, now: t.scopes[saved.scope][0] ?? '', standard: t.scopes[standard.scope][0] ?? '' }]),
+                ...STAFF_RIGHTS.filter((r) => saved.rights.includes(r) !== standard.rights.includes(r)).map((r) => ({
+                  label: t.rights[r],
+                  now: onOff(saved.rights.includes(r)),
+                  standard: onOff(standard.rights.includes(r)),
+                })),
+              ]}
+              send={() => api(`/admin/staff-roles/${id}`, { method: 'POST', body: { name: saved.name, ...standard } })}
+              onDone={() => {
+                const now = { ...saved, ...standard };
+                setSaved(now);
+                setDraft(now);
+              }}
+            />
+          ) : null}
         </section>
       </div>
       {asking ? (
         <ReasonDialog
           title={t.saveTitle}
-          sub={saved.people > 0 ? fill(t.saveSub, { n: saved.people }) : t.saveNobody}
+          sub={effect}
           button={t.save}
           noReason
           send={() => api(id === 'new' ? '/admin/staff-roles' : `/admin/staff-roles/${id}`, { method: 'POST', body: { name: draft.name, scope: draft.scope, rights: draft.rights } })}
           onClose={() => setAsking(false)}
           onDone={() => {
             toast(messages.settings.saved);
-            router.push(LIST);
+            void endUnfinished().then(() => router.push(LIST));
           }}
         />
       ) : null}
