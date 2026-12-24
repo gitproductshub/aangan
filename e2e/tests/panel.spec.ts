@@ -107,25 +107,41 @@ test('phone: the bottom bar stays at the end of the screen, Light and Dark, also
   }
 });
 
-// Owner, 24/12/2026: the arrow to the top has its own place beside the bar, it never covers a card.
-test('phone: the arrow to the top stands beside the bottom bar, not on the page; every tab stays easy to tap', async ({ page }, info) => {
+// Owner, 24/12/2026: the bar never changes its width; the arrow to the top has a row of its own above it, never on a card.
+test('phone: the arrow to the top has its own row above the bottom bar; the bar keeps its full width', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone only');
   await page.setViewportSize({ width: 360, height: 740 });
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
   await page.goto('/app/settings');
-  await page.evaluate(() => (document.body.style.paddingBottom = '900px'));
-  await page.evaluate(() => scrollTo(0, 700));
+  // The panel itself, not the loading screen before it.
+  const nav = page.getByRole('navigation', { name: 'Bottom menu' });
+  await expect(nav).toBeVisible();
+  await page.evaluate(() => ((document.querySelector('main') as HTMLElement).style.paddingBottom = '900px'));
+  const before = (await nav.boundingBox())!;
+  await page.evaluate(() => scrollTo(0, 99999));
   const arrow = page.getByRole('button', { name: 'Back to top' });
   await expect(arrow).toBeVisible();
-  const nav = page.getByRole('navigation', { name: 'Bottom menu' });
+  expect(await nav.boundingBox()).toEqual(before);
   await expect(async () => {
-    const [a, b] = [(await arrow.boundingBox())!, (await nav.boundingBox())!];
-    expect(a.x).toBeGreaterThanOrEqual(b.x + b.width);
-    expect(a.x + a.width).toBeLessThanOrEqual(360 - 14 + 0.5);
-    expect(a.y).toBeGreaterThanOrEqual(b.y);
-    expect(a.y + a.height).toBeLessThanOrEqual(b.y + b.height);
+    await page.evaluate(() => scrollTo(0, 99999));
+    const box = (await arrow.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(before.y - 8);
+    // At the end of the page everything stands above the arrow.
+    expect(await page.evaluate(() => document.querySelector('main')!.getBoundingClientRect().bottom)).toBeLessThanOrEqual(box.y + 0.5);
   }).toPass();
   for (const tab of await nav.locator('a, button').all()) expect((await tab.boundingBox())!.width).toBeGreaterThanOrEqual(44);
   await arrow.click();
   await expect(arrow).toHaveCount(0);
+  expect(await nav.boundingBox()).toEqual(before);
+});
+
+// Owner, 24/12/2026: the sky in the greeting card follows the hour.
+test('phone: sunrise, high sun, sunset and moon in the greeting card', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phone only');
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
+  for (const [hour, scene] of [[8, 'morning'], [14, 'afternoon'], [18, 'evening'], [21, 'night']] as const) {
+    await page.addInitScript((h) => (Date.prototype.getHours = () => h), hour);
+    await page.goto('/app');
+    await expect(page.locator('[data-scene]')).toHaveAttribute('data-scene', scene);
+  }
 });

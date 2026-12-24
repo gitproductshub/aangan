@@ -443,8 +443,6 @@
   bottom: 0;
   z-index: var(--z-rail);
   --barHeight: 68px;
-  display: flex;
-  align-items: center;
   padding: 0 var(--space-14) calc(var(--space-14) + env(safe-area-inset-bottom, 0px));
   pointer-events: none;
 }
@@ -465,8 +463,6 @@
 }
 .bnav {
   position: relative;
-  flex: 1 1 0;
-  min-width: 0;
   height: var(--barHeight);
   box-sizing: border-box;
   display: grid;
@@ -679,7 +675,6 @@
   }
   .bottom {
     position: sticky;
-    display: block;
     padding: 0;
   }
   .bottom::before {
@@ -699,6 +694,7 @@
 
 /* Phone Home greeting card (locked: Panel-UI-LOCKED, the first card of Home on a phone). */
 .hello {
+  position: relative;
   background: var(--glassBg);
   border: 1.5px solid var(--glassLine);
   backdrop-filter: blur(16px);
@@ -722,6 +718,10 @@
   font-weight: var(--weight-heavy);
   flex-shrink: 0;
 }
+.helloAvatar,
+.helloText {
+  position: relative;
+}
 .helloText {
   flex-grow: 1;
   min-width: 0;
@@ -732,7 +732,8 @@
   color: var(--muted);
 }
 .helloName {
-  margin: 2px 0 0;
+  /* Free room for the sun or the moon. */
+  margin: 2px 42px 0 0;
   font-size: 1.375rem;
   line-height: 1.25;
   font-weight: var(--weight-heavy);

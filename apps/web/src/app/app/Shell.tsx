@@ -14,6 +14,7 @@ import { useToast } from '../../components/Toast';
 import { fill } from '../../i18n/config';
 import { ADD_ICON, initials, PANELS, SECTION_ICON, sectionPath, type SectionId } from '../../lib/panel-nav';
 import { useScrollLock } from '../../lib/useScrollLock';
+import { DayScene } from './DayScene';
 import { useMember } from './member-context';
 import styles from './Shell.module.css';
 import { useLogout } from './useLogout';
@@ -81,7 +82,13 @@ export function Shell({ children }: { children: ReactNode }) {
   const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
-  useEffect(() => setGreeting(hourGreeting()), []);
+  useEffect(() => {
+    const look = () => setGreeting(hourGreeting());
+    look();
+    // The panel can stay open for hours: the greeting follows the clock.
+    const timer = window.setInterval(look, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   // Phone: the bottom bar is fixed to the screen, so the page keeps free room as high as the bar (text size, back to top).
   useLayoutEffect(() => {
     const bar = barRef.current;
@@ -277,7 +284,9 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className={styles.mobOnly}>
             {current === 'home' && !offMenu ? (
               // Locked phone Home of every role: a glass card with the initials, "Good morning", the name and the role (Panel-UI-LOCKED).
+              // The sky at its right side follows the hour (owner, 24/12/2026).
               <div className={styles.hello}>
+                <DayScene />
                 <div className={styles.helloAvatar}>{initials(member.fullName)}</div>
                 <div className={styles.helloText}>
                   <p className={styles.helloSub}>{t.greet[greeting]},</p>
@@ -305,6 +314,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
         <div className={`${styles.bottomRoom} ${styles.mobOnly}`} style={{ height: barHeight }} aria-hidden="true" />
         <div ref={barRef} className={styles.bottom}>
+          <BackToTop floating />
           <nav className={`${styles.bnav} ${styles.bottomNav}`} aria-label={t.bottomMenu}>
             {def.nav.slice(0, 2).map(bottomTab)}
             <button type="button" className={styles.tab} aria-label={t.addNew} onClick={() => setAddOpen(true)}>
@@ -319,7 +329,6 @@ export function Shell({ children }: { children: ReactNode }) {
               </span>
             </button>
           </nav>
-          <BackToTop floating />
         </div>
       </div>
 

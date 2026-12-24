@@ -1382,6 +1382,16 @@ Technical choices:
   long page (PDF Common p4).
 - On a computer the strip of the arrow is blurred again as in the locked design (a build detail had switched the blur off).
 
+### Owner, 24/12/2026: arrow above the bar, and the sky in the greeting card
+
+- The arrow beside the bar (which made the bar narrower) was not what he meant. Now: the bar always keeps its full width; the arrow has its
+  own row above it. The page fades out above that row and keeps free room for it at its end.
+- Greeting card: a small moving picture at the right side, chosen by Claude Code at his wish: sunrise 5 - 12, high sun 12 - 17, sunset
+  17 - 19, moon and stars 19 - 5 (the phone's clock), with small houses in front. The text stays "Good evening" at night ("Good night" is a
+  goodbye). It is a trial: if he does not like it, take out `DayScene.tsx`, `DayScene.module.css` and the `--sky*` tokens.
+- It is in the greeting card of every role (one component). Only CSS, no picture file, nothing to load; it stands still with "reduce motion".
+- The greeting and the sky now follow the clock while the panel stays open (before: only at the moment of opening).
+
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 
 Where: `Dashboard.tsx` (order of the cards), `DashParts.tsx` (`DashCard`, `Seg`, `ViewAll`, `FootLink`), `TODO_KINDS` for a new kind of
