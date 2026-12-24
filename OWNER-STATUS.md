@@ -30,7 +30,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 
 ## Kya ban chuka hai
 - 🧪 24/12/2026 (aapka test baaki): Super Admin ka dashboard: Aaj kya karna hai, number card, naye members ka chart (7 / 30 din), role / shehar / demo ke hisaab se members, sabse naye members, kisne kya badla. Har card aur line sahi page kholti hai. Test: https://aangan-snowy.vercel.app/app
-- 🧪 24/12/2026 (aapka test baaki): phone ki neeche wali bar ka naya roop (Plus ke saath), har role aur har screen par. Test: https://aangan-snowy.vercel.app/app
+- 🧪 24/12/2026 (aapka test baaki): phone ki neeche wali bar ka naya roop (badi, sirf icon, Plus ke saath), har role aur har screen par; upar jaane wala arrow uske paas apni jagah par; Home par purana greeting card. Test: https://aangan-snowy.vercel.app/app
 - ✅ 24/12/2026 (aapne OK kiya): 3 sudhar: phone par neeche wali bar hamesha screen ke ant me (Dark me bhi); card khula ho to peeche ki screen scroll nahi hoti; aapko (Super Admin) har phone number aur email poora dikhta hai. Test: https://aangan-snowy.vercel.app/app/settings/phones
 - ✅ 24/12/2026 (aapne OK kiya): "Aangan control" phone par, aapki 16 photo jaisa: ek card me saari line, line dabao to beech me card khulta hai jisme jaankari aur button hain. Test (phone par): https://aangan-snowy.vercel.app/app/settings
 - ✅ 24/12/2026 (aapne OK kiya): "Aangan control" ki screen ka naya design computer par, aapki 12 photo jaisa: Demo, Phone number changes, RERA numbers, Categories and cities, Staff, Super Admins. Test: https://aangan-snowy.vercel.app/app/settings
@@ -119,6 +119,7 @@ Dashboard aur neeche wali nayi bar test karke OK likhna, phir Part 3 ke liye "ha
 - Har panel me kya ban gaya, kya baaki (har phase ke baad update): docs/Aangan-Kya-Bana-Kya-Baaki.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
 - Sudhar, Super Admin ka 30 minute logout: testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf
+- [Dashboard par aapke 4 sudhar: greeting card, neeche ki bar, arrow](testing/Testing-Guide-2026-12-24-phase-2.7-bottom-bar.pdf)
 - [Phase 2.7 Dashboard aur neeche wali nayi bar](testing/Testing-Guide-2026-12-24-phase-2.7-dashboard.pdf)
 - [Neeche wali bar, khula card, poora data (24/12/2026)](testing/Testing-Guide-2026-12-24-card-scroll-full-data.pdf)
 - "Aangan control" ka naya design (phone): testing/Testing-Guide-2026-12-24-aangan-control-phone.pdf

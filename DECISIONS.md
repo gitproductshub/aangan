@@ -1372,6 +1372,16 @@ Technical choices:
 - Computer layout from 1200px, like the other pages of Super Admin; below it the phone layout.
 - The chart starts at 0, so a small change does not look big.
 
+### Owner, 24/12/2026: 4 changes after he saw the dashboard on his phone (these win over the photos)
+
+- Greeting: the card from before (initials, "Good morning", name, role) is back on the phone Home of Super Admin, in place of the title
+  "Dashboard" + one line. On a computer the greeting in the header was never changed.
+- Bottom bar: higher (58 -> 68px), only icons, a small soft circle on the chosen tab. The names stay for screen readers. The whole
+  height of the bar can be tapped; at 360px with the arrow every tab is still 44px wide or more.
+- Back to top: beside the bar, so it never covers a card. Not in a row at the end of the page: then it could not be used halfway a
+  long page (PDF Common p4).
+- On a computer the strip of the arrow is blurred again as in the locked design (a build detail had switched the blur off).
+
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 
 Where: `Dashboard.tsx` (order of the cards), `DashParts.tsx` (`DashCard`, `Seg`, `ViewAll`, `FootLink`), `TODO_KINDS` for a new kind of

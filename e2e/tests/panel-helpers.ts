@@ -106,13 +106,13 @@ export async function skipResendWait(email: string): Promise<void> {
 export async function expectHome(page: Page, who: 'member' | 'superAdmin' = 'member'): Promise<void> {
   const phone = (page.viewportSize()?.width ?? 1280) < 900;
   const title = page.getByRole('heading', { level: 1 });
-  if (phone && who === 'member') {
-    await expect(title).toBeVisible();
+  if (phone) {
+    await expect(title.filter({ visible: true })).toBeVisible();
     await expect(page.locator('p:visible', { hasText: /^Good (morning|afternoon|evening),$/ })).toBeVisible();
   } else {
     await expect(title.filter({ visible: true })).toHaveText('Dashboard');
-    if (who === 'superAdmin') await expect(page.getByRole('heading', { name: 'To do today' })).toBeVisible();
   }
+  if (who === 'superAdmin') await expect(page.getByRole('heading', { name: 'To do today' })).toBeVisible();
 }
 
 /** Super Admin logs in: email code, then sets up the authenticator (first login). Returns the authenticator key. */

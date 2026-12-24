@@ -106,3 +106,26 @@ test('phone: the bottom bar stays at the end of the screen, Light and Dark, also
     await page.evaluate(() => (document.body.style.paddingBottom = ''));
   }
 });
+
+// Owner, 24/12/2026: the arrow to the top has its own place beside the bar, it never covers a card.
+test('phone: the arrow to the top stands beside the bottom bar, not on the page; every tab stays easy to tap', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phone only');
+  await page.setViewportSize({ width: 360, height: 740 });
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
+  await page.goto('/app/settings');
+  await page.evaluate(() => (document.body.style.paddingBottom = '900px'));
+  await page.evaluate(() => scrollTo(0, 700));
+  const arrow = page.getByRole('button', { name: 'Back to top' });
+  await expect(arrow).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'Bottom menu' });
+  await expect(async () => {
+    const [a, b] = [(await arrow.boundingBox())!, (await nav.boundingBox())!];
+    expect(a.x).toBeGreaterThanOrEqual(b.x + b.width);
+    expect(a.x + a.width).toBeLessThanOrEqual(360 - 14 + 0.5);
+    expect(a.y).toBeGreaterThanOrEqual(b.y);
+    expect(a.y + a.height).toBeLessThanOrEqual(b.y + b.height);
+  }).toPass();
+  for (const tab of await nav.locator('a, button').all()) expect((await tab.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+  await arrow.click();
+  await expect(arrow).toHaveCount(0);
+});

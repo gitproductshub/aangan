@@ -8,8 +8,8 @@
   justify-content: flex-end;
   padding: var(--space-8) var(--space-16);
   background: var(--railBg);
+  /* Only the plain name, see .bnav in Shell.module.css. */
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
 }
 .button {
@@ -23,21 +23,34 @@
   align-items: center;
   justify-content: center;
 }
-/* Phone panels: only the button, above the floating bottom bar; it takes no room of its own. */
+/* Phone panels: its own place beside the floating bottom bar, never on top of the page (owner, 24/12/2026). The bar gives it room. */
 @media (max-width: 899px) {
   .floating {
-    position: absolute;
-    right: var(--space-14);
-    bottom: 100%;
+    flex: 0 0 auto;
+    margin-left: var(--space-10);
+    animation: comeIn 0.22s ease-out;
   }
   .floating .rail {
-    padding: 0 0 var(--space-10);
+    padding: 0;
     background: none;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
     border: 0;
   }
   .floating .button {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
     box-shadow: var(--shadowTeal);
+  }
+}
+@keyframes comeIn {
+  from {
+    margin-right: -62px;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating {
+    animation: none;
   }
 }

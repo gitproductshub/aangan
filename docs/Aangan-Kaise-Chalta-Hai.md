@@ -128,8 +128,8 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 
 ![Computer par: side menu](owner-guide/img/07-home-desktop.jpg)
 
-- Phone par neeche ek gol kinare wali bar tairti hai: Home, apne kaam ka tab, beech me Plus, ek aur tab, Menu. Jo page khula hai uska
-  tab halke rang me dikhta hai. Yeh har role aur har screen par ek jaisi hai, bas tab apne-apne role ke. Computer par baayein side menu.
+- Phone par neeche ek gol kinare wali bar tairti hai, sirf icon: Home, apne kaam ka tab, beech me Plus, ek aur tab, Menu. Jo page
+  khula hai uske icon par halka gol nishaan hota hai. Page neeche khincho to bar ke paas upar jaane ka arrow aata hai. Yeh har role aur har screen par ek jaisi hai, bas tab apne-apne role ke. Computer par baayein side menu.
 - Upar: bhasha (English / Hindi / Gujarati), Light / Dark, notification ki ghanti, profile.
 - Demo wale account par "Demo: N days left" patti.
 - Jo page abhi bana nahi, woh "Coming soon" dikhata hai (kahin bhi 404 nahi).

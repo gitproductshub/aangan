@@ -43,7 +43,7 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   wider, `ControlTable`). `design-reference/superadmin-control-phone/` = the same screens on a phone, 16 photos (24/12/2026),
   below 1200px (`ControlLines` + `InfoCard`): lines of one card, a tap opens a card in the middle with the facts and buttons.
   `design-reference/superadmin-dashboard/` = the Super Admin dashboard, 7 photos (24/12/2026), web and phone. Notes, calendar strip,
-  free date range and the Listings card in them are NOT built: see DECISIONS.md "Dashboard: later cards".
+  free date range and the Listings card in them are NOT built; on a phone Home of every role starts with the greeting card: see DECISIONS.md "Dashboard: later cards".
   Members on a phone: all members as lines in ONE card, like the Approvals photo; on web Action = View / Review + a
   round arrow (no 3-dot menu). The email under the name (side menu, profile menu) is always ONE line, however long.
 - These are HTML/CSS sources (the `<x-dc>` template + inline styles + a script with data). Copy colours, fonts
@@ -85,8 +85,10 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   last one is closed the page scrolls again, from the same place. Every component with `aria-modal` calls
   `useScrollLock()` (`apps/web/src/lib/useScrollLock.ts`; test `lib/scroll-lock.spec.ts` fails for one that does not).
 - Bottom bar (owner, 24/12/2026, new look the same day): on a phone EVERY role and EVERY page has the floating bar of
-  `design-reference/superadmin-dashboard` (Shell.tsx `.bnav`): rounded, see-through, 14px from the sides and the end of the screen, the
-  chosen tab in a soft pill, the Plus as a turned square inside the bar. Each role keeps its own tabs. It always stands at the end
+  `design-reference/superadmin-dashboard` (Shell.tsx `.bnav`): rounded, see-through, 68px high, 14px from the sides and the end of the screen, ONLY icons
+  (no names under them; the name is the `aria-label`), the chosen tab in a small soft circle, the Plus as a turned square inside the bar.
+  Back to top stands beside the bar in its own place (the bar gets a little narrower), never on top of a card. Each role keeps its own
+  tabs. It always stands at the end
   of the screen, Light and Dark, also on a page with little on it (`position: fixed` + free room as high as the bar; full-height
   pages use `100dvh`). What sticks to the bottom of a phone screen (toast, a save bar) stands above it with `var(--barRoom)`.
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or

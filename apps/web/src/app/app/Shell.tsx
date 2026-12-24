@@ -192,10 +192,12 @@ export function Shell({ children }: { children: ReactNode }) {
     </button>
   );
 
+  // Icons only (owner, 24/12/2026); the name stays for screen readers.
   const bottomTab = (id: SectionId) => (
-    <Link key={id} href={sectionPath(id)} className={styles.tab} aria-current={current === id && !offMenu ? 'page' : undefined}>
-      <Icon path={SECTION_ICON[id]} size={20} strokeWidth={1.9} />
-      <span className={styles.tabName}>{label(id)}</span>
+    <Link key={id} href={sectionPath(id)} className={styles.tab} aria-label={label(id)} aria-current={current === id && !offMenu ? 'page' : undefined}>
+      <span className={styles.tabMark}>
+        <Icon path={SECTION_ICON[id]} size={24} strokeWidth={1.9} />
+      </span>
     </Link>
   );
 
@@ -273,8 +275,8 @@ export function Shell({ children }: { children: ReactNode }) {
 
         <main className={styles.main}>
           <div className={styles.mobOnly}>
-            {current === 'home' && !offMenu && !superAdmin ? (
-              // Locked phone Home: a glass card with the initials, "Good morning", the name and the role (Panel-UI-LOCKED).
+            {current === 'home' && !offMenu ? (
+              // Locked phone Home of every role: a glass card with the initials, "Good morning", the name and the role (Panel-UI-LOCKED).
               <div className={styles.hello}>
                 <div className={styles.helloAvatar}>{initials(member.fullName)}</div>
                 <div className={styles.helloText}>
@@ -303,20 +305,21 @@ export function Shell({ children }: { children: ReactNode }) {
 
         <div className={`${styles.bottomRoom} ${styles.mobOnly}`} style={{ height: barHeight }} aria-hidden="true" />
         <div ref={barRef} className={styles.bottom}>
-          <BackToTop floating />
           <nav className={`${styles.bnav} ${styles.bottomNav}`} aria-label={t.bottomMenu}>
             {def.nav.slice(0, 2).map(bottomTab)}
-            <button type="button" className={`${styles.tab} ${styles.tabAdd}`} aria-label={t.addNew} onClick={() => setAddOpen(true)}>
+            <button type="button" className={styles.tab} aria-label={t.addNew} onClick={() => setAddOpen(true)}>
               <span className={styles.diamond}>
-                <Icon path={PLUS} size={22} />
+                <Icon path={PLUS} size={24} />
               </span>
             </button>
             {def.nav.slice(2, 3).map(bottomTab)}
-            <button type="button" className={styles.tab} onClick={() => setDrawerOpen(true)}>
-              <Icon path={MENU_LINES} size={20} strokeWidth={1.9} />
-              <span className={styles.tabName}>{t.menu}</span>
+            <button type="button" className={styles.tab} aria-label={t.menu} onClick={() => setDrawerOpen(true)}>
+              <span className={styles.tabMark}>
+                <Icon path={MENU_LINES} size={24} strokeWidth={1.9} />
+              </span>
             </button>
           </nav>
+          <BackToTop floating />
         </div>
       </div>
 

@@ -649,7 +649,9 @@ test('Dashboard: routes 401; every card and line leads to its page; the new bott
       await give('/auth/session', { member: { ...member, role, sessionKind: 'remembered' } });
       await page.goto('/app');
       const bar = page.getByRole('navigation', { name: 'Bottom menu' });
-      await expect(bar.getByText('Home')).toBeVisible();
+      // Icons only: the names are for screen readers (owner, 24/12/2026).
+      await expect(bar.getByRole('link', { name: 'Home', exact: true })).toBeVisible();
+      expect((await bar.innerText()).trim(), role).toBe('');
       const box = await bar.boundingBox();
       expect(Math.round((box?.y ?? 0) + (box?.height ?? 0)), role).toBe(786);
       expect(Math.round(box?.x ?? 0), role).toBe(14);
