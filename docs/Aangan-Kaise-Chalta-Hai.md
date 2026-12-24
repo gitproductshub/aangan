@@ -435,11 +435,14 @@ kal ke liye "Today" / "Yesterday" aur samay.
 
 **Kahan:** Settings > "Aangan control" > "Demo (free trial)". Sirf Super Admin ko dikhta hai. Upar teen hisse: Members, Rules, Invites.
 
+**Phone par "Aangan control" ki har list:** ek card me saari line. Line par kahin bhi dabao: beech me card khulta hai jisme poori
+jaankari aur button hain (jaise "Change", "Approve", "Edit"). X se card band. Computer par wahi button seedha table me hain.
+
 **Members (kiska demo kaisa hai):**
 - Chaar card: Running now (abhi chalu), Ends in 3 days (3 din me khatam), Demo ended (khatam), Waiting approval (yeh Approvals
   kholta hai). Card dabao to neeche wahi members aate hain. Naam / email / phone se search bhi.
 - Neeche ek line batati hai ki demo wale kitne members ab Active hain.
-- Member par tap (computer par "Change"): More days (din badhao), Fewer days (din ghatao), End now (abhi band), Make Active (bina
+- Member par tap, phir "Change" (computer par seedha "Change"): More days (din badhao), Fewer days (din ghatao), End now (abhi band), Make Active (bina
   demo ke chalu). Khatam demo wale ko "Give the demo again" bhi. Din chunte hi dikhta hai demo kis tareekh tak chalega.
 - Har badlav me kaaran likhna zaroori hai, aur 5 minute se zyada ho gaye ho to authenticator ka code. Member ki history me likha
   jaata hai. Jiske din aapne khud badle, uske saamne "Own days" dikhta hai.
@@ -461,10 +464,10 @@ kal ke liye "Today" / "Yesterday" aur samay.
   waisa hi khulta hai. Use demo dena ho to Members me "More days" ya "Give the demo again".
 - Link na khule to aangan ki website par /invite kholkar code likh sakta hai.
 - Jisne pehle demo liya hua hai, woh invite se bhi Approvals me rukta hai (ek insaan = ek demo).
-- "End" = code band. Us se aaye members ka demo chalta rehta hai.
+- Phone par apna note aur kitni baar istemal hua: invite dabane par card me. "End" = code band. Us se aaye members ka demo chalta rehta hai.
 
 **Kaise check karein:**
-- Members me kisi test member par tap, "More days" > 7 days > kaaran > Save. "Own days" aur nayi tareekh dikhni chahiye.
+- Members me kisi test member par tap, "Change", "More days" > 7 days > kaaran > Save. "Own days" aur nayi tareekh dikhni chahiye.
 - Rules me Off karke Save karo, naya test account banao: Approvals me aana chahiye. Phir wapas On karke Save.
 - Invite banao, link doosre phone ya incognito window me kholo: role aur din dikhne chahiye. "Create account" dabao: sirf wahi ek role dikhna chahiye.
 
@@ -519,7 +522,7 @@ kal ke liye "Today" / "Yesterday" aur samay.
 - Member Manage account me apne phone ke saamne "Change" dabata hai aur naya number bhejta hai. Number turant nahi badalta.
 - Request yahan "Waiting" me aati hai; Settings ki line me ginti dikhti hai. Pehle naye number par call karke pakka karo, phir "Approve".
   "Refuse" me kaaran likho; member use padhta hai.
-- Naya number kisi doosre account ka ho to laal line dikhti hai aur Approve band rehta hai. Member ko yeh nahi bataya jaata.
+- Naya number kisi doosre account ka ho to chetavni dikhti hai (phone par narangi, computer par laal) aur Approve band rehta hai. Member ko yeh nahi bataya jaata.
 - 90 din me ek hi baar badal sakta hai. Purana number "use ho chuka" rehta hai: us se doosra free demo nahi milta.
 
 **Kaise check karein:**
@@ -538,7 +541,7 @@ kal ke liye "Today" / "Yesterday" aur samay.
 - "Add ..." se naya naam jodo. English zaroori hai; Hindi aur Gujarati khaali chhodo to wahan English naam dikhega.
 - "Edit" se naam badlo. "Take out" se naam naye form me nahi aayega; jis property par pehle se laga hai, us par rahega. Kuch bhi delete
   nahi hota, "Bring back" se wapas aata hai.
-- Shehar par dabao to uske vistar (area) khulte hain. Junagadh ke vistar abhi khaali hain, aap jod sakte ho.
+- Shehar ke neeche "Areas" dabao to uske vistar khulte hain. Junagadh ke vistar abhi khaali hain, aap jod sakte ho.
 - Ek hi naam do baar nahi judta.
 - Yeh list Part 3 se property ke form aur search me lagegi. Registration ka shehar abhi pehle jaisa hi hai.
 
@@ -548,16 +551,16 @@ kal ke liye "Today" / "Yesterday" aur samay.
   "Verified" badge dikhta hai.
 - "Refuse" me kaaran likho; member use padhta hai aur sahi number phir bhej sakta hai.
 - Galti se diya badge "Decided" > "Take badge away" se hatao (kaaran ke saath).
-- Badge galti se hat gaya? Usi card par "Give again" dabao: wahi number, badge wapas, builder ko kuch nahi karna. Builder khud bhi wahi
+- Badge galti se hat gaya? Wahi number kholo aur "Give again" dabao: wahi number, badge wapas, builder ko kuch nahi karna. Builder khud bhi wahi
   number dobara bhej sakta hai. Usne beech me naya number bheja ho to "Give again" nahi dikhta.
 - Member number badle to purana badge tab tak rehta hai jab tak naya approve na ho.
-- Wahi number kisi doosre account ne bhi bheja ho to laal line dikhti hai. Ek number par ek hi account ko badge milta hai.
+- Wahi number kisi doosre account ne bhi bheja ho to chetavni dikhti hai. Ek number par ek hi account ko badge milta hai.
 - Ek RERA par ek hi demo: wahi number doosre demo wale account par aaye to us member par laal nishaan aata hai. Demo apne aap nahi rukta,
   faisla aapka hai.
 - Staff me "Check RERA numbers" wali permission ho (jaise Verification Officer) to woh bhi yeh kaam kar sakta hai.
 
 **Kaise check karein:**
-- Cities > Junagadh kholo, ek vistar jodo, naam badlo, "Take out" aur phir "Bring back" karo.
+- Cities > Junagadh ka "Areas" kholo, ek vistar jodo, naam badlo, "Take out" aur phir "Bring back" karo.
 - Builder test account se RERA number bhejo, Super Admin se approve karo: builder ki screen par badge bina refresh aana chahiye.
 - "Decided" me jaakar badge hatao: builder ko aapka kaaran dikhna chahiye. Phir "Give again": badge wapas dikhna chahiye.
 

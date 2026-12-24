@@ -1303,6 +1303,25 @@ Technical choices:
 - It replaces "he gives a photo" for the Super Admin dashboard (rules of 22 Dec and 24/12/2026) and for the phone screens of "Aangan
   control". Both still start only after his "haan".
 
+### Owner, 24/12/2026: the phone design of "Aangan control" (his 16 photos), and the dashboard design comes from him
+
+- He gave the phone design himself after all ("isi ke according kar do"): 16 photos in `design-reference/superadmin-control-phone/`
+  (15 Dark, 1 Light). Built exactly from them; the computer (1200px and wider) stays as it is.
+- He also gives the design of the Super Admin dashboard (Phase 2.7) himself: do not start it before his design and his "haan". For
+  every other screen section 23 of CLAUDE.md stays as it is.
+- Without a photo, in the same style: waiting lists with people in them, the areas of a city, the cards of an invite, a phone
+  request, a staff person, a Super Admin and a city, Demo > Rules (only its tabs are new). Not touched: Security, Edit Terms &
+  Privacy, the page of one staff role, Who changed what (only its lines on a phone got their own spacing of Phase 2.4 back).
+- Different from the photos on purpose: "Namoona data" is only the mark of a sample; the frame of the panel (header, bottom bar) is
+  the locked one, with the order he chose on 23/12/2026 (Home, Approvals, Members), the photos show Members first. Told to him.
+
+Technical choices:
+- `_admin/ControlLines.tsx` (count + "Add" button, lines of one card, footer) and `_admin/InfoCard.tsx` (the card in the middle; the
+  review card of Approvals uses it too, same look). Staff and Super Admins share `PersonLines`. `PersonCard` is deleted.
+- A button in the card opens the same dialog as before; Cancel comes back to the card, done closes both.
+- The note of an invite stands only in its card (no room in the photo). A badge with no room beside the name goes under it (360px).
+- Tablets (900 to 1199px) get the same lines.
+
 ### Owner, 24/12/2026: RERA "Give again" (he left the choice to Claude Code: build it if it is useful)
 
 - Decision: built. A badge taken away by mistake comes back with one tap, the member does nothing. The other way stays too: the member
