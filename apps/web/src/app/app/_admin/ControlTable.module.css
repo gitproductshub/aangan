@@ -300,8 +300,7 @@
     padding-left: var(--space-6);
     padding-right: var(--space-6);
   }
-  .name,
-  .city {
+  .name {
     overflow-wrap: anywhere;
   }
 }
