@@ -1307,6 +1307,7 @@ Technical choices:
 
 - He gave the phone design himself after all ("isi ke according kar do"): 16 photos in `design-reference/superadmin-control-phone/`
   (15 Dark, 1 Light). Built exactly from them; the computer (1200px and wider) stays as it is.
+- He tested it on his phone and said OK (24/12/2026): locked.
 - He also gives the design of the Super Admin dashboard (Phase 2.7) himself: do not start it before his design and his "haan". For
   every other screen section 23 of CLAUDE.md stays as it is.
 - Without a photo, in the same style: waiting lists with people in them, the areas of a city, the cards of an invite, a phone
