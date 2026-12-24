@@ -3,7 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
-24/12/2026 | 2.7 Dashboard | Super Admin's Home is the real dashboard from the owner's photos (web and phone, Light / Dark, 3 languages): to do today, number cards, new members, members by role / city / demo, newest members, who changed what; each opens the right page with its filter. Page "To do today" with the whole list. PR #135, live link par jaanch baaki | see git log
+24/12/2026 | 2.7 Dashboard | Super Admin's Home is the real dashboard from the owner's photos (web and phone, Light / Dark, 3 languages): to do today, number cards, new members, members by role / city / demo, newest members, who changed what; each opens the right page with its filter. Page "To do today" with the whole list. PR #135, staging df0c39a Live, 114 / 114 pass | see git log
 24/12/2026 | Owner rule (bottom bar) | The phone's bottom menu with its Plus has the new floating look on every screen for every role and user (CLAUDE.md section 3). Header and side menu stay | see git log
 24/12/2026 | Not built (asked back) | From the dashboard photos, not in the PDF: My notes, calendar strip, free date range (DECISIONS.md, Suggestions). Cards of later Parts: list and design in DECISIONS.md "Dashboard: later cards" | see git log
 
