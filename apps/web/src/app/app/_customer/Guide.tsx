@@ -19,6 +19,8 @@ const PHONE = 'M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5-2.5l5 2v4a2 2 0 0 1-2 2a1
 const PIN = 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5z';
 const TICK = 'M5 12l5 5l10-10';
 const STEPS = 4;
+/** More cities than this are typed: the screen stays short. */
+const CHIPS = 8;
 
 interface Answers {
   step: number;
@@ -125,7 +127,7 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
         <>
           {places.length > 0 ? (
             <div role="group" aria-label={t.city} className={styles.places}>
-              {places.map((p) => (
+              {places.slice(0, CHIPS).map((p) => (
                 <button key={p.id} type="button" aria-pressed={p.en.toLowerCase() === city.toLowerCase()} className={styles.place} onClick={() => change({ city: p.en })}>
                   <Icon path={PIN} size={17} strokeWidth={1.9} />
                   {name(p)}

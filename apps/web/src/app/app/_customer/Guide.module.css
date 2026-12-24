@@ -241,8 +241,8 @@
 .buttons {
   position: sticky;
   bottom: var(--barRoom);
-  margin-top: var(--space-6);
-  padding: var(--space-10) 0 0;
+  margin: var(--space-6) 0 calc(-1 * var(--space-8));
+  padding: var(--space-10) 0 var(--space-8);
   background: var(--card);
   display: flex;
   gap: var(--space-10);
@@ -295,7 +295,8 @@
   }
   .buttons {
     position: static;
-    margin-top: var(--space-14);
+    margin: var(--space-14) 0 0;
+    padding: var(--space-10) 0 0;
     justify-content: space-between;
   }
   .buttons .back,
