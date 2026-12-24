@@ -803,7 +803,8 @@
     padding: 2px var(--space-6) 2px 5px;
   }
   .numberLabel {
-    font-size: var(--text-13);
+    font-size: var(--text-12-5);
+    white-space: nowrap;
   }
 }
 @media (min-width: 640px) {
