@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | Aangan control: new design (staging) | Web 6ae7e56 Live (API unchanged, 0dcc2e1); staging browser test 110 / 110 pass (phone 360 + desktop) | PR #126 6ae7e56
+
 24/12/2026 | Aangan control: new design (computer) | From the owner's 12 photos (design-reference/superadmin-control): Demo, Phone number changes, RERA numbers, Categories and cities, Staff, Super Admins are now one card with a table on a computer (1200px and wider). Only the look changed. The android photos were the same files as the web ones, so the phone screens stay as before until phone photos come. Testing PDF testing/Testing-Guide-2026-12-24-aangan-control-design.pdf | see git log
 
 24/12/2026 | Settings order (staging) | Web fe40f0d Live (API unchanged, d095f21); staging browser test 108 / 108 pass (phone 360 + desktop) | PR #122 fe40f0d

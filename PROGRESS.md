@@ -71,7 +71,7 @@ Settings ki jagah (owner, 24/12/2026): Super Admin ke Settings me "Aangan contro
 
 RERA "Give again" (owner haan, 24/12/2026): hataya hua badge ek tap me wapas. Bana, owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-24-rera-give-again.pdf`.
 
-Aangan control ka naya design (24/12/2026, owner ke 12 photo): Demo, Phone number changes, RERA numbers, Categories and cities, Staff, Super Admins computer par ek card + table; sirf look. Phone ki screen pehle jaisi (android wali photo web wali hi nikli; phone ki photo aane par). Bana, tests pass, owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-aangan-control-design.pdf`.
+Aangan control ka naya design (24/12/2026, owner ke 12 photo): Demo, Phone number changes, RERA numbers, Categories and cities, Staff, Super Admins computer par ek card + table; sirf look. Phone ki screen pehle jaisi (android wali photo web wali hi nikli; phone ki photo aane par). Bana, PR #126, staging 6ae7e56 Live, 110 / 110 pass; owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-aangan-control-design.pdf`.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
