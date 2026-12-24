@@ -36,4 +36,5 @@ EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
   CMD wget -qO- "http://127.0.0.1:${PORT}/api/v1/health" > /dev/null || exit 1
 # Apply pending database migrations (always backward-compatible, V5-19), then start.
+# When this start fails, Render keeps the old version and does not try again: a new commit under apps/api starts the next try.
 CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/main.js"]

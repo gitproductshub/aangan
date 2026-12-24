@@ -1426,6 +1426,14 @@ Technical choices:
   API route: the reset is a normal save of the defaults the server gives, with the same code and change log. Running demos and
   logged-in members are not touched, as with every save there.
 
+### Render did not go Live with a merged version (24/12/2026)
+
+- PR #143 (3ebabbc): Render took the commit, but 30 minutes later the old version still answered; the website build then stopped, as
+  planned, so the old website and the old API went on together. The same image builds and starts in the nightly Docker job, so the
+  code is not the cause; Render's own log can only be read by the owner.
+- Way out without the owner: a small commit under `apps/api` (Render deploys again, the website waits for it again). Never merge a
+  docs-only PR in between: it does not change the API, so the new website would be built at once against the old API.
+
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 
 Where: `Dashboard.tsx` (order of the cards), `DashParts.tsx` (`DashCard`, `Seg`, `ViewAll`, `FootLink`), `TODO_KINDS` for a new kind of
