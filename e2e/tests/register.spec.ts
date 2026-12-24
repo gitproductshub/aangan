@@ -139,8 +139,11 @@ test('one number = one account: a used number is told after the email is verifie
     await page.getByRole('button', { name: 'Send code' }).click();
     await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
     // Told right after the email is verified (owner, 16 Dec), with a way to Log in.
-    if (ok) await expect(page).toHaveURL(/\/app$/);
-    else await expect(page.getByRole('alert').filter({ hasText: 'Number' })).toHaveText(en.register.phoneTaken);
+    if (ok) {
+      await expect(page).toHaveURL(/\/app$/);
+      // The panel is really open before its cookies go: else its own way to /login crosses the next page.
+      await expectHome(page);
+    } else await expect(page.getByRole('alert').filter({ hasText: 'Number' })).toHaveText(en.register.phoneTaken);
   }
   await expect(page.getByRole('link', { name: en.register.goLogin })).toHaveAttribute('href', '/login');
   await page.getByLabel('Phone number').fill(phone());

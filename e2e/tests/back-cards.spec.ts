@@ -39,6 +39,11 @@ test('member card: Back closes only the card; its link opens the page, one Back 
   await page.goBack();
   await page.getByRole('button', { name: 'Yes, cancel' }).click();
   await expect(card.getByRole('button', { name: 'Reject' })).toBeVisible();
+  // Escape of a keyboard closes one card, never two at once.
+  await card.getByRole('button', { name: 'Reject' }).click();
+  await page.getByRole('dialog').getByLabel('Reason').press('Escape');
+  await page.waitForTimeout(300);
+  await expect(card.getByRole('button', { name: 'Reject' })).toBeVisible();
   await page.goBack();
   await expect(card).toHaveCount(0);
 

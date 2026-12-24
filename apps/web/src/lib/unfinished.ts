@@ -237,6 +237,16 @@ export function useUnfinishedQuestion(openPath: (path: string) => void): { quest
     return () => document.removeEventListener('click', onClick, true);
   }, [openPath]);
   // Android gives Back here first, also before the first touch and while the question is open.
-  useEffect(() => (open ? watchAndroidBack(ask) : undefined), [open]);
+  useEffect(() => {
+    if (!open) return;
+    // The Escape of a keyboard is not Back: the card on top hears it itself. Prevented, or Android would close the next card too.
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && e.preventDefault();
+    window.addEventListener('keydown', onKey, true);
+    const off = watchAndroidBack(ask);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      off();
+    };
+  }, [open]);
   return { question, stay, leave };
 }
