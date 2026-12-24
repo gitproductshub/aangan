@@ -33,7 +33,8 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
 - **Abhi:** Super Admin (shuru ka hissa). "Aangan control" ka naya design computer par ban gaya (aapne OK kiya, 24/12/2026);
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
-  **Agla kaam (aapka haan, 25/12/2026):** dashboard me My notes, calendar, date picker; phir Customer panel 3.1 se 3.5.
+  Dashboard me My notes, calendar aur From - To bhi ban gaye (25/12/2026, aapka test baaki).
+  **Agla kaam (aapka haan, 25/12/2026):** Customer panel 3.1 se 3.5.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -115,7 +116,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
 
 ### Phase 2.7: Dashboard (is hisse ka aakhri)
 
-1. Dashboard. **Aadha bana (aapne OK kiya):** members, demo, shehar, naye members, kisne kya badla. Listing ka card listing ke saath;
+1. Dashboard. **Aadha bana (aapne OK kiya):** members, demo, shehar, naye members, kisne kya badla. My notes, calendar, From - To: bana, aapka test baaki. Listing ka card listing ke saath;
    lead aur income Super Admin ke baaki hisse me
 2. "Aaj kya karna hai" card. **Aadha bana (aapne OK kiya):** naye account, RERA, phone badalna, 3 din me khatam hone wale demo. Listing aur
    complaint unke banne par

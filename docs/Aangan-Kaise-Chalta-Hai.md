@@ -25,6 +25,7 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke dus hisse). Har p
 | Super Admin: category, shehar, RERA badge | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: search | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: dashboard | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
+| Super Admin: dashboard me My notes, calendar, From - To | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Customer panel | ⏳ Baaki (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -638,7 +639,17 @@ jaankari aur button hain (jaise "Change", "Approve", "Edit"). X se card band. Co
 **Number card:** kul members (is hafte kitne naye), active, demo chalu (3 din me kitne khatam), suspended / blocked. Card dabao to Members usi
 filter ke saath khulta hai.
 
-**Naye members:** har din kitne jude, 7 din ya 30 din. Line par ungli rakho (computer par mouse) to us din ki tareekh aur ginti dikhti hai.
+**My notes:** upar note wala button, us par narangi ginti = kitne note khule hain. Dabao to card khulta hai: note likho, Save dabao. Kaam ho jaaye to
+gola dabao; note 5 second kata hua dikhta hai ("Undo" se wapas), phir chala jaata hai. Ek note 200 akshar tak, ek saath 100 note tak. Aapke note
+sirf aapko dikhte hain, doosre Super Admin ko bhi nahi. Kuch likha ho aur Back dab jaaye to pehle poochta hai.
+
+**Calendar:** aaj ka din aur poora hafta. Doosra hafta: phone par ungli se khiskao, computer par teer. Poora calendar (mahina, saal 2026 se 2126):
+phone par mahine ka naam, computer par tareekh dabao.
+- Kisi din par dabao: "To do" card me us din ka kaam aata hai, yaani us din aaya kaam jo abhi bhi baaki hai, aur us din khatam hone wale demo.
+- "Today" dabao to phir aaj ka poora kaam. Us din kuch na ho to "No work" likha aata hai.
+
+**Naye members:** har din kitne jude. Shuru me aakhri 7 din. Tareekh wala button dabao: pehla tap = From (kab se), doosra tap = To (kab tak), phir Show.
+Clear se phir aakhri 7 din. Lamba samay (3 mahine se zyada) chuno to chart mahine ke hisaab se dikhta hai. Line par ungli rakho (computer par mouse) to us din ki tareekh aur ginti dikhti hai.
 
 **Members:** Role, City ya Demo ke hisaab se. Line dabao to wahi members khulte hain. City se kholo to upar shehar ka naam dikhta hai; us par
 dabao to filter hat jaata hai. Zyada shehar hon to "Other cities" dabao.
@@ -651,6 +662,8 @@ dabao to filter hat jaata hai. Zyada shehar hon to "Other cities" dabao.
 **Kaise check karein:**
 - Doosre phone se naya account banao: dashboard par "New accounts" ki ginti bina refresh badhni chahiye.
 - Uski line dabao, Approve karo, Back karo: ginti ek kam honi chahiye; aakhri ho to line hi chali jaani chahiye.
+- Note likho, Save karo, gola dabao, Undo dabao: note wapas aana chahiye. Page refresh karo: note wahin hona chahiye.
+- Hafte me kal ka din dabao, phir "Today": pehle kal ka kaam, phir aaj ka sab.
 - "Demo running" card dabao: Members me sirf demo wale dikhne chahiye.
 - Members card me City > koi shehar dabao: sirf us shehar ke members dikhne chahiye.
 
