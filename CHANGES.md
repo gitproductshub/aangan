@@ -3,6 +3,8 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+24/12/2026 | Owner OK | The 3 fixes (bottom bar, page behind an open card, full phone and email for Super Admin): tested by the owner, OK, locked. Next: Super Admin dashboard, after his design and his "haan" | see git log
+
 24/12/2026 | Owner rule, 3 fixes (staging) | API + web eb19efd Live; staging browser test 110 / 110 pass (phone 360 + desktop), the Google check is "ok" again; waits for the owner's test | PR #132 eb19efd
 
 24/12/2026 | Google check | The owner logged in with Google while the hourly check of the Google keys still said "fail": the login itself worked. The check asked Google only once an hour, so one lost answer stood as "fail" for an hour. Now a failed check is repeated after 5 minutes | see git log
