@@ -121,6 +121,7 @@ test('photos, video, PDF and the map: added, put in order, seen, deleted', { tag
   await expect(page.getByRole('button', { name: 'Remove', exact: true })).toBeVisible();
   await next(page);
   await page.getByLabel('Size', { exact: true }).fill('1250');
+  await pick(page, 'Measured in', 'sq yard');
   await page.getByLabel('Your price').fill('4500000');
   await next(page);
   await heading(page, 'Good to know');
@@ -153,9 +154,9 @@ test('photos, video, PDF and the map: added, put in order, seen, deleted', { tag
   await card.getByRole('button', { name: 'Delete' }).click();
   await expect(tiles).toHaveCount(2);
 
-  await page.getByRole('region', { name: 'Video' }).locator('input[type=file]').setInputFiles({ name: 'v.mp4', mimeType: 'video/mp4', buffer: makeVideo(20) });
-  await expect(page.getByRole('region', { name: 'Video' }).locator('video')).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('region', { name: 'Papers (PDF)' }).locator('input[type=file]').setInputFiles({ name: 'Dastavej.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\ntrailer\n%%EOF\n') });
+  await page.getByRole('region', { name: 'Video', exact: true }).locator('input[type=file]').setInputFiles({ name: 'v.mp4', mimeType: 'video/mp4', buffer: makeVideo(20) });
+  await expect(page.getByRole('region', { name: 'Video', exact: true }).locator('video')).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('region', { name: 'Papers (PDF)', exact: true }).locator('input[type=file]').setInputFiles({ name: 'Dastavej.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\ntrailer\n%%EOF\n') });
   await expect(page.getByRole('link', { name: 'Open: Dastavej.pdf' })).toBeVisible();
   await next(page);
   await expect(page.getByText('Photos: 2 · Video · PDF: 1')).toBeVisible();

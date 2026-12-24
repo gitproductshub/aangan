@@ -52,16 +52,18 @@ export function MapView({ view, label, still = false, onMove }: { view: View; la
     // Its own report of a move comes back here: nothing to do then.
     if (now.getZoom() !== view.zoom || Math.abs(at.lat - view.lat) > 1e-6 || Math.abs(at.lng - view.lng) > 1e-6) now.setView([view.lat, view.lng], view.zoom);
   }, [view.lat, view.lng, view.zoom]);
+  // At once: while it still glides to one zoom, the map would not hear the next tap.
+  const zoom = (by: number) => map.current?.setZoom(map.current.getZoom() + by, { animate: false });
   return (
     <div className={`${styles.map} ${still ? styles.still : ''}`} role="group" aria-label={label}>
       <div ref={box} className={styles.mapBox} />
       {still ? null : (
         // Our own: the two of Leaflet are small links, and a link closes an open card.
         <div className={styles.zoom}>
-          <button type="button" aria-label={t.zoomIn} onClick={() => map.current?.zoomIn()}>
+          <button type="button" aria-label={t.zoomIn} onClick={() => zoom(1)}>
             <Icon path="M12 5v14M5 12h14" size={20} strokeWidth={2.4} />
           </button>
-          <button type="button" aria-label={t.zoomOut} onClick={() => map.current?.zoomOut()}>
+          <button type="button" aria-label={t.zoomOut} onClick={() => zoom(-1)}>
             <Icon path="M5 12h14" size={20} strokeWidth={2.4} />
           </button>
         </div>

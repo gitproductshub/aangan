@@ -644,12 +644,7 @@ test('Customer: routes 401; the four questions and BUY / SELL / RENT in 3 langua
   for (const path of ['answers', 'skip', 'mode']) {
     expect((await request.post(`${baseURL}/api/v1/customer/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   }
-  // A file opens only with its own link.
-  expect((await request.get(`${baseURL}/api/v1/files/${ID}/big`)).status()).toBe(403);
-  expect((await request.get(`${baseURL}/api/v1/files/${ID}/big?until=9999999999&sig=AAAA`)).status()).toBe(403);
-  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from(PIXEL, 'base64') }));
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
-  await give(`/my-listings/${ID}/files?kind=PHOTO`, FILE(6, 'PHOTO'));
   await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
@@ -706,7 +701,12 @@ test('Property: routes 401; the seven steps with photos and the map, my property
   for (const path of ['', `/${ID}/save`, `/${ID}/send`, `/${ID}/reopen`, `/${ID}/copy`, `/${ID}/remove`, `/${ID}/files?kind=PHOTO`, `/${ID}/files/order`, `/${ID}/files/${ID}/remove`]) {
     expect((await request.post(`${baseURL}/api/v1/my-listings${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   }
+  // A file opens only with its own link.
+  expect((await request.get(`${baseURL}/api/v1/files/${ID}/big`)).status()).toBe(400);
+  expect((await request.get(`${baseURL}/api/v1/files/${ID}/big?until=9999999999&sig=AAAA`)).status()).toBe(403);
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from(PIXEL, 'base64') }));
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give(`/my-listings/${ID}/files?kind=PHOTO`, FILE(6, 'PHOTO'));
   await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));

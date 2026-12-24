@@ -1169,6 +1169,8 @@ test steps; "Subah poochna hai" with our advice; the PR number of each phase; ne
    finished is not shown again. Advice: keep it so ("Who changed what" has the finished work).
 2. (3.1) Old customers (registered before today) also see the four short questions once, on their next visit; "Skip" closes them for
    ever. Advice: keep it so, else Super Admin never learns whether they buy, sell or rent.
+3. (3.3) Should a property need at least one photo before it can be sent to Aangan? Now: no, the step says that good photos bring more buyers.
+   Advice: keep it free for now; Super Admin sees a property without photos at the approval and can send it back.
 
 ### Phase 3.3, technical decisions (25/12/2026)
 
