@@ -40,7 +40,7 @@ export function MergeDialog({ member, onClose, onDone }: { member: MemberDetail;
       <ReasonDialog
         danger
         title={t.mergeTitle}
-        sub={fill(t.mergeSub, { o: `${other.fullName} (${other.emailMasked ?? '—'})`, name: `${member.fullName} (${member.email})` })}
+        sub={fill(t.mergeSub, { o: `${other.fullName} (${other.email})`, name: `${member.fullName} (${member.email})` })}
         button={t.mergeDo}
         send={(reason) => api(`/admin/members/${member.id}/merge`, { method: 'POST', body: { otherId: other.id, reason } })}
         onClose={onClose}
@@ -64,7 +64,7 @@ export function MergeDialog({ member, onClose, onDone }: { member: MemberDetail;
                 <button type="button" className={`${dialog.device} ${styles.result}`} onClick={() => setOther(m)}>
                   <span className={dialog.deviceText}>
                     <span className={`${dialog.deviceName} ${styles.resultLine}`}>{m.fullName}</span>
-                    <span className={`${dialog.deviceSub} ${styles.resultLine}`}>{[m.emailMasked, m.city].filter(Boolean).join(' · ')}</span>
+                    <span className={`${dialog.deviceSub} ${styles.resultLine}`}>{[m.email, m.city].filter(Boolean).join(' · ')}</span>
                   </span>
                   <Badge tone={STATE_TONE[m.status]}>{stateLabel(t, m, locale)}</Badge>
                 </button>

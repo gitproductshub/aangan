@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { type PolicySource, policyVersionText } from '../lib/policy';
+import { useScrollLock } from '../lib/useScrollLock';
 import { Icon, ICON } from './icons';
 import { LoadFailed } from './LoadFailed';
 import { usePreferences } from './PreferencesProvider';
@@ -29,17 +30,15 @@ export function PolicyDialog({
   const t = messages.login;
   const title = kind === 'terms' ? t.termsTitle : t.privTitle;
   const closeRef = useRef<HTMLButtonElement>(null);
+  useScrollLock();
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
       opener?.focus();
     };
   }, [onClose]);

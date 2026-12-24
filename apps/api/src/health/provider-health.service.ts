@@ -19,6 +19,8 @@ export interface ProviderHealth {
 }
 
 const HOUR = 60 * 60 * 1000;
+/** After a failed check: one lost request must not stand as "fail" for an hour (Google, 24/12/2026). */
+const AGAIN = 5 * 60 * 1000;
 
 /**
  * Owner rule (16 Dec): every hour the server checks the active captcha and email provider (and Google login) with our keys (the same
@@ -29,6 +31,7 @@ export class ProviderHealthService implements OnModuleDestroy {
   private readonly logger = new Logger('ProviderHealth');
   private last: ProviderHealth = { captcha: 'pending', email: 'pending', google: 'pending', translation: 'pending' };
   private timer: NodeJS.Timeout | undefined;
+  private stopped = false;
 
   constructor(
     private readonly captcha: CaptchaService,
@@ -42,15 +45,21 @@ export class ProviderHealthService implements OnModuleDestroy {
     return this.last;
   }
 
-  /** Called once the server listens (main.ts): checks now, then every hour. */
+  /** Called once the server listens (main.ts): checks now, then every hour; 5 minutes after a failure. */
   start(): void {
-    void this.check();
-    this.timer = setInterval(() => void this.check(), HOUR);
+    void this.round();
+  }
+
+  private async round(): Promise<void> {
+    const failed = await this.check().then((h) => Object.values(h).includes('fail'), () => true);
+    if (this.stopped) return;
+    this.timer = setTimeout(() => void this.round(), failed ? AGAIN : HOUR);
     this.timer.unref();
   }
 
   onModuleDestroy(): void {
-    clearInterval(this.timer);
+    this.stopped = true;
+    clearTimeout(this.timer);
   }
 
   async check(): Promise<ProviderHealth> {

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { BackToTop } from '../../components/BackToTop';
 import { IconButton } from '../../components/IconButton';
 import { Icon, ICON } from '../../components/icons';
@@ -13,6 +13,7 @@ import { ThemeToggle } from '../../components/ThemeToggle';
 import { useToast } from '../../components/Toast';
 import { fill } from '../../i18n/config';
 import { ADD_ICON, initials, PANELS, SECTION_ICON, sectionPath, type SectionId } from '../../lib/panel-nav';
+import { useScrollLock } from '../../lib/useScrollLock';
 import { useMember } from './member-context';
 import styles from './Shell.module.css';
 import { useLogout } from './useLogout';
@@ -59,6 +60,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const { logout, leaving } = useLogout();
   const [greeting, setGreeting] = useState<'morning' | 'afternoon' | 'evening'>('morning');
   const profileRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const [barHeight, setBarHeight] = useState<number>();
 
   const def = PANELS[member.role];
   const current: SectionId = (def.nav.find((id) => id !== 'home' && pathname.startsWith(sectionPath(id))) ?? 'home') as SectionId;
@@ -76,6 +79,16 @@ export function Shell({ children }: { children: ReactNode }) {
   const roleLabel = t.role[member.role];
 
   useEffect(() => setGreeting(hourGreeting()), []);
+  // Phone: the bottom bar is fixed to the screen, so the page keeps free room as high as the bar (text size, back to top).
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!bar || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setBarHeight(bar.offsetHeight);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(bar);
+    return () => watch.disconnect();
+  }, []);
   useEffect(() => {
     setProfileOpen(false);
     setAddOpen(false);
@@ -101,10 +114,9 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [profileOpen]);
 
   // Add sheet / drawer: page behind does not scroll; Escape closes.
+  useScrollLock(addOpen || drawerOpen);
   useEffect(() => {
     if (!addOpen && !drawerOpen) return;
-    const prev = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setAddOpen(false);
@@ -113,7 +125,6 @@ export function Shell({ children }: { children: ReactNode }) {
     };
     document.addEventListener('keydown', onKey);
     return () => {
-      document.documentElement.style.overflow = prev;
       document.removeEventListener('keydown', onKey);
     };
   }, [addOpen, drawerOpen]);
@@ -282,7 +293,8 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className={styles.content}>{children}</div>
         </main>
 
-        <div className={styles.bottom}>
+        <div className={`${styles.bottomRoom} ${styles.mobOnly}`} style={{ height: barHeight }} aria-hidden="true" />
+        <div ref={barRef} className={styles.bottom}>
           <BackToTop />
           <nav className={`${styles.bnav} ${styles.bottomNav}`} aria-label={t.bottomMenu}>
             {def.nav.slice(0, 2).map(bottomTab)}

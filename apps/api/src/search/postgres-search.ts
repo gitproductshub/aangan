@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { cleanInviteInput, cleanRera, type ListKind } from '@aangan/validation';
 import { inviteRow } from '../admin/demo.service.js';
-import { actorOf, emailOf, MEMBER_ROLES, ROW, view } from '../admin/members.service.js';
+import { actorOf, MEMBER_ROLES, ROW, view } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { type ListPage, type ListQuery, type ListRead, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -38,7 +38,7 @@ export class PostgresSearch extends SearchService {
         const where = this.members(q);
         const now = new Date();
         const found = await readListPage(by.role, page, 'desc', (a) => db.user.findMany({ ...at(a), where: { AND: [where, a.where] }, select: ROW }), () => db.user.count({ where }));
-        return { ...found, items: found.items.map((row) => ({ ...view(row, now), emailMasked: emailOf(row) })) };
+        return { ...found, items: found.items.map((row) => ({ ...view(row, now), email: row.email })) };
       },
       team: async (db) => {
         const where = this.team(q);

@@ -1,6 +1,7 @@
 /* Account state screens (pending, demo ended, blocked): same header and card look as the login screen (locked). */
 .root {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
   display: flex;

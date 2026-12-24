@@ -19,7 +19,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   const t = TEXTS[lang];
   return (
     <html lang={lang}>
-      <body style={{ margin: 0, minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, fontFamily: 'system-ui, sans-serif', background: '#fff', color: '#111a1e' }}>
+      <body style={{ margin: 0, minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, fontFamily: 'system-ui, sans-serif', background: '#fff', color: '#111a1e' }}>
         <main style={{ maxWidth: 420, width: '100%', textAlign: 'center', padding: '32px 20px', border: '1px dashed #e3eaee', borderRadius: 20 }}>
           <h1 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: 800 }}>{t.errorTitle}</h1>
           <p style={{ margin: '6px 0 0', fontSize: '.875rem', color: '#5f6f76' }}>{t.errorSub}</p>

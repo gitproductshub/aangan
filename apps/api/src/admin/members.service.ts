@@ -51,7 +51,7 @@ interface ApprovalView extends MemberView {
 }
 /** A row of the queue: with the short email, like the Members list. */
 export interface QueueView extends ApprovalView {
-  emailMasked: string | null;
+  email: string;
 }
 export interface MemberHistory {
   action: string;
@@ -88,9 +88,9 @@ export interface MemberDetail extends ApprovalView {
   /** What Super Admin (or the member's own lock link) did to this account, newest first. */
   history: MemberHistory[];
 }
-/** A row of the Members list: the email only as "rajesh•••@example.com" (V5-33); null for a closed account. */
+/** A row of the Members list: the full email, also of a closed account: nothing is hidden from Super Admin (owner rule 24/12/2026). */
 export interface MemberListView extends MemberView {
-  emailMasked: string | null;
+  email: string;
 }
 export type MembersPage = ListPage<MemberListView>;
 export type ApprovalsPage = ListPage<QueueView>;
@@ -221,14 +221,6 @@ export function view(row: Row, now: Date): MemberView {
   };
 }
 
-/** "rajesh•••@example.com": the first half of the name part (at most 6 letters), so a member is recognised, not readable. */
-function shortEmail(email: string): string {
-  const at = email.lastIndexOf('@');
-  return `${email.slice(0, Math.min(6, Math.max(1, Math.ceil(at / 2))))}•••${email.slice(at)}`;
-}
-
-export const emailOf = (row: Row) => (row.status === 'CLOSED' ? null : shortEmail(row.email));
-
 /** State filter in the database, with the same "a passed demo is expired" rule as accountView. */
 function stateWhere(state: StateFilter, now: Date): Prisma.UserWhereInput {
   if (state === 'HELD') return { status: { in: ['SUSPENDED', 'BLOCKED'] } };
@@ -270,7 +262,7 @@ export class MembersService {
         ({ where: from, ...rest }) => db.user.findMany({ where: { AND: [where, from] }, ...rest, select: ROW }),
         () => db.user.count({ where }),
       );
-      return { ...page, items: page.items.map((row) => ({ ...view(row, now), emailMasked: emailOf(row) })) };
+      return { ...page, items: page.items.map((row) => ({ ...view(row, now), email: row.email })) };
     });
   }
 
@@ -334,7 +326,7 @@ export class MembersService {
       );
       return {
         ...page,
-        items: page.items.map((row) => ({ ...view(row, now), emailMasked: emailOf(row), demoDays: DemoSettingService.daysFor(setting, row.role, row.demoDaysOwn) })),
+        items: page.items.map((row) => ({ ...view(row, now), email: row.email, demoDays: DemoSettingService.daysFor(setting, row.role, row.demoDaysOwn) })),
       };
     });
   }

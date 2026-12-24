@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import { Icon, ICON } from '../../../components/icons';
 import { OneLine } from '../../../components/OneLine';
 import { useMessages } from '../../../components/PreferencesProvider';
+import { useScrollLock } from '../../../lib/useScrollLock';
 import dialog from '../Settings.module.css';
 import styles from './Admin.module.css';
 
@@ -31,6 +32,7 @@ export function DialogFrame({
 }) {
   const close = useMessages().common.close;
   const box = useRef<HTMLElement>(null);
+  useScrollLock();
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     box.current?.querySelector<HTMLElement>('input, [data-first]')?.focus();

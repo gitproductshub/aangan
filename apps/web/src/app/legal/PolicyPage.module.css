@@ -1,6 +1,7 @@
 /* Public Terms / Privacy page: same look as the locked policy dialog, as a normal page (also linked from Settings). */
 .root {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
 }

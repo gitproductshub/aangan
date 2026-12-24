@@ -296,10 +296,12 @@ Sirf Super Admin ko dikhta hai. Koi aur role yeh page khole to apne Home par cha
   members" dabao.
 - Koi manjoori ka intezaar kar raha ho tabhi naarangi patti dikhti hai. Uska button Approvals page kholta hai.
 - Sab members, naya member sabse upar, sabse purana sabse neeche (aakhri page par). Super Admin aur staff is list me nahi aate.
-- Computer par table: naam, chhota email, role, shehar, haal, kab jude. Jo intezaar me hai uske saamne "Review", baaki
+- Computer par table: naam, poora email, role, shehar, haal, kab jude. Jo intezaar me hai uske saamne "Review", baaki
   par "View". Saath me gol teer (arrow) button: woh member ka poora page kholta hai (Suspend, Block, Open again, Call,
   History).
 - Phone par sab members ek hi card me, ek ke neeche ek: naam, role, shehar, haal. Poori line tap hoti hai.
+- Aapse kuch chhupa nahi: har member ka phone aur email poora dikhta hai, band (Closed) account ka bhi.
+- Koi bhi card khula ho to peeche ki screen apni jagah rukti hai; card band karte hi phir scroll hoti hai. Poori app me aisa hi hai.
 - Review / View / line dabane par screen ke beech me ek card khulta hai: role, shehar, shak ka kaaran, phone, email, kab
   register hua. Reject / Approve sirf intezaar wale member par. X dabane se kuch nahi badalta.
 - Phone par us card me sabse neeche "Full details" hai: wahan Suspend, Block, Call aur History milte hain.
@@ -523,6 +525,8 @@ jaankari aur button hain (jaise "Change", "Approve", "Edit"). X se card band. Co
 - Request yahan "Waiting" me aati hai; Settings ki line me ginti dikhti hai. Pehle naye number par call karke pakka karo, phir "Approve".
   "Refuse" me kaaran likho; member use padhta hai.
 - Naya number kisi doosre account ka ho to chetavni dikhti hai (phone par narangi, computer par laal) aur Approve band rehta hai. Member ko yeh nahi bataya jaata.
+- Aapko (Super Admin) purana aur naya number hamesha poora dikhta hai, "Waiting" aur "Decided" dono me. Staff ko "Decided" me number
+  beech se chhupa hua dikhta hai.
 - 90 din me ek hi baar badal sakta hai. Purana number "use ho chuka" rehta hai: us se doosra free demo nahi milta.
 
 **Kaise check karein:**

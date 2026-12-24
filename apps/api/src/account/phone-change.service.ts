@@ -35,7 +35,7 @@ export interface PhoneChangeRow {
   role: AccountRole;
   status: AccountStatus;
   city: string | null;
-  /** In full while it waits (the number has to be called), the middle hidden once it is decided. */
+  /** Always in full for Super Admin (owner rule 24/12/2026); for staff only while it waits (the number has to be called). */
   oldPhone: string;
   newPhone: string;
   askedAt: string;
@@ -126,7 +126,7 @@ export class PhoneChangeService {
       );
       const taken = waiting ? await db.user.findMany({ where: { phoneHash: { in: page.items.map((r) => r.newPhoneHash) } }, select: { phoneHash: true } }) : [];
       const deciders = await db.user.findMany({ where: { id: { in: page.items.flatMap((r) => r.decidedBy ?? []) } }, select: { id: true, fullName: true } });
-      const show = waiting ? fullPhone : maskPhone;
+      const show = waiting || by.role === 'SUPER_ADMIN' ? fullPhone : maskPhone;
       return {
         ...page,
         items: page.items.map((r) => ({

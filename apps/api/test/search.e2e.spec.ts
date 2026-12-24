@@ -62,7 +62,7 @@ describe('Global search (e2e)', () => {
       const found = await find('members', text);
       expect(found, text).toMatchObject({ total: 1, items: [{ id: member.id }] });
       expect(JSON.stringify(found)).not.toContain(phone);
-      expect(found.items[0]?.emailMasked).toMatch(/•••/);
+      expect(found.items[0]?.email).toMatch(/^[^•]+@/);
     }
     // Part of a phone number finds nothing instead of the wrong person.
     expect((await counts(phone.slice(0, 6))).members).toBe(0);

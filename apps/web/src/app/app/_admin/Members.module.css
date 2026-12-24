@@ -776,9 +776,8 @@
     font-size: var(--text-12);
     color: var(--muted);
     max-width: 230px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    /* A long email goes on in a second line: nothing is cut off for Super Admin (owner rule 24/12/2026). */
+    overflow-wrap: anywhere;
   }
   .role {
     display: inline-block;
@@ -883,6 +882,13 @@
   }
   .statLabel {
     white-space: nowrap;
+  }
+}
+@media (min-width: 1200px) and (max-width: 1279px) {
+  /* Little room: a long name goes on in a second line instead of pushing the buttons out. */
+  .whoName {
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 }
 /* Small phones (360px): the same look, a little tighter, so words stay whole and on one line. */

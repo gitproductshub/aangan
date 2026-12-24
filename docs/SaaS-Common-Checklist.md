@@ -1,6 +1,6 @@
 # SaaS Common Checklist (for any new product)
 
-Version 1, 19/12/2026 (last change 23/12/2026). Learned while building Aangan. Kept up to date: every time a new common rule is added in
+Version 1, 19/12/2026 (last change 24/12/2026). Learned while building Aangan. Kept up to date: every time a new common rule is added in
 Aangan, it is added here too (CLAUDE.md section 22).
 
 ## Owner ke liye (kaise use karein)
@@ -207,7 +207,7 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] Startup check: the server checks every required environment variable (missing, and wrong where the provider can
   tell); a problem fails the deploy and the log names the setting, never its value.
 - [ ] Health endpoints (`/health`, `/health/ready` with version, database and provider state); provider keys
-  checked hourly with an admin alert.
+  checked hourly (a failed check again after 5 minutes) with an admin alert.
 
 ## 13. Database
 
@@ -246,6 +246,10 @@ Aangan, it is added here too (CLAUDE.md section 22).
   the server checks the limit; the choice is remembered per user; a new filter or count starts at page 1.
 - [ ] A panel's dashboard is built last, when its data exists: real numbers only, no card for an unbuilt feature.
 - [ ] All texts in language files; light and dark theme everywhere.
+- [ ] While a card, question, sheet or drawer is open the page behind it never scrolls; it scrolls again when the last one is closed.
+  One shared hook that counts the open ones; a test fails for a dialog without it.
+- [ ] A phone's bottom bar is fixed to the screen (not sticky at the end of the page); full-height pages use `100dvh`, not only
+  `100vh`. Check a page with almost no content, light and dark.
 - [ ] Every input built with the shared field component: on focus the whole rounded border takes the brand colour;
   autofill keeps the theme colours.
 - [ ] Small necessary fixes are fine without asking (focus, loading state, clear errors, 44px tap areas); new

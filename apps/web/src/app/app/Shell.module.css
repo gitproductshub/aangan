@@ -3,6 +3,7 @@
 .root {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
 }
@@ -23,6 +24,7 @@
   top: 0;
   align-self: flex-start;
   height: 100vh;
+  height: 100dvh;
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -429,10 +431,18 @@
 }
 
 /* ---------- Bottom bar (phone) ---------- */
+/* Fixed to the screen, not to the end of the page: on Android a page can be a little longer than the screen, and the bar
+   then stood in the middle (owner, 24/12/2026). */
 .bottom {
-  position: sticky;
+  position: fixed;
+  left: 0;
+  right: 0;
   bottom: 0;
   z-index: var(--z-rail);
+}
+.bottomRoom {
+  flex-shrink: 0;
+  height: 80px;
 }
 .bnav {
   position: relative;
@@ -637,6 +647,9 @@
   .bottomNav,
   .mobOnly {
     display: none;
+  }
+  .bottom {
+    position: sticky;
   }
   .header {
     background: var(--card);

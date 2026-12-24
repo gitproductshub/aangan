@@ -22,6 +22,7 @@ import { ago } from "../../lib/ago";
 import { api } from "../../lib/api";
 import { holdLiveLogout } from "../../lib/live";
 import { otpErrorText } from "../../lib/otp-errors";
+import { useScrollLock } from "../../lib/useScrollLock";
 import { EmailChangeDialog } from "./EmailChangeDialog";
 import { useMember } from "./member-context";
 import { type PhoneChange, PhoneRow } from "./PhoneRow";
@@ -322,6 +323,7 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
   // Holds the live line's logout while "Delete request sent" is on screen; released when the dialog goes away.
   const hold = useRef<(() => void) | null>(null);
   useEffect(() => () => hold.current?.(), []);
+  useScrollLock();
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {

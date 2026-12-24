@@ -59,7 +59,23 @@ describe('hourly provider check (owner rule 16 Dec)', () => {
     const check = vi.spyOn(health, 'check');
     health.start();
     expect(check).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+    await vi.advanceTimersByTimeAsync(59 * 60 * 1000);
+    expect(check).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(60 * 1000);
+    expect(check).toHaveBeenCalledTimes(2);
+    health.onModuleDestroy();
+    await vi.advanceTimersByTimeAsync(2 * 60 * 60 * 1000);
+    expect(check).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
+  it('a failed check is repeated after 5 minutes, not after an hour', async () => {
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    vi.useFakeTimers();
+    const health = service('turnstile', 'ok', 'unreachable');
+    const check = vi.spyOn(health, 'check');
+    health.start();
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
     expect(check).toHaveBeenCalledTimes(2);
     health.onModuleDestroy();
     vi.useRealTimers();

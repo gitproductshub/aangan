@@ -1,6 +1,7 @@
 /* 404 and "something went wrong" screens: header like the other screens, one centred empty-state card, one big button. */
 .root {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
   display: flex;

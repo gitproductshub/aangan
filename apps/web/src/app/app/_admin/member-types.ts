@@ -26,9 +26,9 @@ export interface MemberRow {
   flags: string[];
   rejected: boolean;
 }
-/** A row of the Members list: the email only in short form, null for a closed account. */
+/** A row of the Members list: the full email (nothing is hidden from Super Admin, owner rule 24/12/2026). */
 export interface MemberListRow extends MemberRow {
-  emailMasked: string | null;
+  email: string;
 }
 export interface MembersSummary {
   total: number;
