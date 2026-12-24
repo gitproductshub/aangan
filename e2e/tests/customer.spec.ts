@@ -65,8 +65,12 @@ test('customer, first time: four questions, Back keeps the answers; Home in the 
   await expect(lineOf(admin, name)).toHaveCount(0);
   await kind('Farmer');
   await expect(lineOf(admin, name)).toBeVisible();
-  if ((admin.viewportSize()?.width ?? 1280) < 1200) await lineOf(admin, name).getByRole('button').first().click();
-  await admin.getByRole('link', { name: /^Full details/ }).click();
+  // A computer has the link in the row, a phone in the card that a tap opens.
+  if ((admin.viewportSize()?.width ?? 1280) >= 1200) await admin.getByRole('link', { name: `Full details: ${name}` }).click();
+  else {
+    await lineOf(admin, name).getByRole('button').first().click();
+    await admin.getByRole('dialog').getByRole('link', { name: /^Full details/ }).click();
+  }
   await expect(admin.getByText('Seller, Farmer')).toBeVisible();
   await context.close();
 });

@@ -241,8 +241,9 @@
 .buttons {
   position: sticky;
   bottom: var(--barRoom);
-  margin: var(--space-6) 0 calc(-1 * var(--space-8));
-  padding: var(--space-10) 0 var(--space-8);
+  /* A little wider than the cards, so their edges never show beside it. */
+  margin: var(--space-6) -2px calc(-1 * var(--space-8));
+  padding: var(--space-10) 2px var(--space-8);
   background: var(--card);
   display: flex;
   gap: var(--space-10);
