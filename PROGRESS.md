@@ -67,9 +67,9 @@ Naya dev PDF (points 25-35) docs/ me aa gaya.
 
 Invite link = sirf uska role (owner rule 24/12/2026): bana, owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-24-invite-role.pdf`.
 
-Settings ki jagah (owner, 24/12/2026): Super Admin ke Settings me "Aangan control" sabse pehle, theme uski purani jagah; computer ke side menu me Members ke neeche Settings. Sirf jagah badli. Bana, owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-settings-order.pdf`.
+Settings ki jagah (owner, 24/12/2026): Super Admin ke Settings me "Aangan control" sabse pehle, theme uski purani jagah; computer ke side menu me Members ke neeche Settings. Sirf jagah badli. Bana, owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-24-settings-order.pdf`.
 
-RERA "Give again" (owner haan, 24/12/2026): hataya hua badge ek tap me wapas. Bana, owner ka test baaki. Testing PDF `testing/Testing-Guide-2026-12-24-rera-give-again.pdf`.
+RERA "Give again" (owner haan, 24/12/2026): hataya hua badge ek tap me wapas. Bana, owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-24-rera-give-again.pdf`.
 
 Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
 (health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
