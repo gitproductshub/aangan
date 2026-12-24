@@ -23,29 +23,33 @@
   align-items: center;
   justify-content: center;
 }
-/* Phone panels: its own place beside the floating bottom bar, never on top of the page (owner, 24/12/2026). The bar gives it room. */
+/* Phone panels: a row of its own above the floating bottom bar (owner, 24/12/2026). The page ends above this row: nothing of it
+   shows behind the arrow. The row is part of the bar's height, so the end of the page keeps free room for it too. */
 @media (max-width: 899px) {
   .floating {
-    flex: 0 0 auto;
-    margin-left: var(--space-10);
-    animation: comeIn 0.22s ease-out;
+    z-index: auto;
+    animation: comeIn 0.2s ease-out;
+  }
+  .floating::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--space-10)) calc(-1 * var(--space-14)) -90px;
+    background: linear-gradient(to bottom, transparent, var(--page) var(--space-14));
   }
   .floating .rail {
-    padding: 0;
+    position: relative;
+    padding: 0 0 var(--space-10);
     background: none;
     backdrop-filter: none;
     border: 0;
   }
   .floating .button {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
     box-shadow: var(--shadowTeal);
   }
 }
 @keyframes comeIn {
   from {
-    margin-right: -62px;
     opacity: 0;
   }
 }

@@ -87,8 +87,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Bottom bar (owner, 24/12/2026, new look the same day): on a phone EVERY role and EVERY page has the floating bar of
   `design-reference/superadmin-dashboard` (Shell.tsx `.bnav`): rounded, see-through, 68px high, 14px from the sides and the end of the screen, ONLY icons
   (no names under them; the name is the `aria-label`), the chosen tab in a small soft circle, the Plus as a turned square inside the bar.
-  Back to top stands beside the bar in its own place (the bar gets a little narrower), never on top of a card. Each role keeps its own
-  tabs. It always stands at the end
+  The bar never moves or changes its width. Back to top has a row of its own ABOVE the bar, at the right: the page ends above that row, so
+  nothing ever shows behind the arrow, also halfway a page. Each role keeps its own tabs. It always stands at the end
   of the screen, Light and Dark, also on a page with little on it (`position: fixed` + free room as high as the bar; full-height
   pages use `100dvh`). What sticks to the bottom of a phone screen (toast, a save bar) stands above it with `var(--barRoom)`.
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or
