@@ -64,6 +64,10 @@ export type AuditAction =
   | 'list.change'
   | 'list.remove'
   | 'list.back'
+  // A member's own property (Phase 3.2).
+  | 'listing.send'
+  | 'listing.reopen'
+  | 'listing.remove'
   | 'demo.apply_all'
   | 'demo.invite_new'
   | 'demo.invite_end'

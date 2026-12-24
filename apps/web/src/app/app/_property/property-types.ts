@@ -1,0 +1,102 @@
+import type { AreaUnit, ListingField, ListingFields, ListingPurpose, ListingStep, PropertyForm } from '@aangan/validation';
+import { fill, type Locale } from '../../../i18n/config';
+import type { Messages } from '../../../i18n/en';
+import { numberText, priceText, rupees } from '../../../lib/money';
+import type { BadgeTone } from '../../../components/Chip';
+
+/** Names of an entry of Super Admin's lists. */
+export interface Names {
+  en: string;
+  hi: string | null;
+  gu: string | null;
+}
+export interface Entry extends Names {
+  id: string;
+  form: PropertyForm | null;
+}
+export type ListingStatus = 'DRAFT' | 'WAITING';
+/** Answers of GET /my-listings and /my-listings/:id (apps/api/src/listings/my-listings.service.ts). */
+export interface ListingLine {
+  id: string;
+  purpose: ListingPurpose;
+  status: ListingStatus;
+  typeId: string | null;
+  type: Names | null;
+  form: PropertyForm | null;
+  city: Names | null;
+  area: Names | null;
+  bhk: number | null;
+  size: number | null;
+  unit: AreaUnit | null;
+  price: number | null;
+  updatedAt: string;
+}
+export interface ListingFull extends ListingLine, Omit<ListingFields, 'unit'> {
+  step: ListingStep;
+  sentAt: string | null;
+}
+
+export const nameIn = (e: Names, locale: Locale): string => (locale === 'en' ? e.en : (e[locale] ?? e.en));
+export const STATUS_TONE: Record<ListingStatus, BadgeTone> = { DRAFT: 'off', WAITING: 'warn' };
+
+export const FORM_ICON: Record<PropertyForm, string> = {
+  HOME: 'M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
+  SHOP: 'M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4M5 21V10.85M19 21V10.85M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4',
+  LAND: 'M3 7l6-3l6 3l6-3v13l-6 3l-6-3l-6 3zM9 4v13M15 7v13',
+  FACTORY: 'M3 21h18M5 21V10l5 3.5V10l5 3.5V6l4 2v13M9 17.5h1M14 17.5h1',
+  OTHER: 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01',
+};
+/** The types Aangan starts with have their own picture; a new one of Super Admin has the one of its kind. */
+const TYPE_ICON: Record<string, string> = {
+  '101': 'M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16',
+  '102': FORM_ICON.HOME,
+  '103': 'M19 21V10M3 10l9-7l9 7M5 21V10M3 21h18M9 21v-7h6v7M9 10h6',
+  '104': 'M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2M9 12h6M12 9v6',
+  '105': FORM_ICON.LAND,
+  '106': 'M12 10a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3M12 14a6 6 0 0 1 6-6h3v1a6 6 0 0 1-6 6h-3M12 20V10',
+  '107': FORM_ICON.SHOP,
+  '108': 'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 12v.01M3 13a20 20 0 0 0 18 0',
+  '109': FORM_ICON.FACTORY,
+};
+export const typeIcon = (typeId: string | null, form: PropertyForm | null): string => TYPE_ICON[typeId?.startsWith('01992000-0000-7000-8000-0000000001') ? typeId.slice(-3) : ''] ?? FORM_ICON[form ?? 'OTHER'];
+
+/** "3 BHK Flat"; before a type is chosen just "Property". */
+export function titleOf(l: Pick<ListingLine, 'type' | 'bhk'>, t: Messages['property'], locale: Locale): string {
+  if (!l.type) return t.nothingYet;
+  const type = nameIn(l.type, locale);
+  return l.bhk ? `${fill(t.bhkOf, { n: l.bhk })} ${type}` : type;
+}
+/** "Zanzarda Road, Junagadh". */
+export const placeOf = (l: Pick<ListingLine, 'area' | 'city'>, locale: Locale): string => [l.area, l.city].flatMap((e) => (e ? [nameIn(e, locale)] : [])).join(', ');
+export const sizeText = (n: number, unit: AreaUnit | null, t: Messages['property']): string => (unit ? `${numberText(n)} ${t.units[unit]}` : numberText(n));
+export const priceOf = (l: Pick<ListingLine, 'price'>, messages: Messages): string => (l.price ? priceText(l.price, messages.money) : messages.property.priceOpen);
+/** "₹3,600 / sq ft". */
+export const rateText = (l: Pick<ListingLine, 'price' | 'size' | 'unit'>, t: Messages['property']): string | null =>
+  l.price && l.size && l.unit ? fill(t.rate, { p: rupees(l.price / l.size), u: t.units[l.unit] }) : null;
+
+/** Every answer as "label, value", in the order of the steps; what was not answered is left out. */
+export function factsOf(l: Partial<ListingFields>, asked: readonly ListingField[], t: Messages['property']): { field: ListingField; label: string; value: string }[] {
+  const size = (n: number | null | undefined) => (n ? sizeText(n, l.unit ?? null, t) : null);
+  const yes = (v: boolean | null | undefined) => (v === null || v === undefined ? null : v ? t.yes : t.no);
+  const value: Partial<Record<ListingField, string | null>> = {
+    size: size(l.size),
+    bhk: l.bhk ? fill(t.bhkOf, { n: l.bhk }) : null,
+    floor: l.floor === null || l.floor === undefined ? null : l.floor === 0 ? t.ground : String(l.floor),
+    floors: l.floors === null || l.floors === undefined ? null : String(l.floors),
+    lift: yes(l.lift),
+    parking: l.parking === null || l.parking === undefined ? null : l.parking === 0 ? t.no : String(l.parking),
+    maintenance: l.maintenance === null || l.maintenance === undefined ? null : l.maintenance === 0 ? t.no : fill(t.aMonth, { p: rupees(l.maintenance) }),
+    carpet: size(l.carpet),
+    builtUp: size(l.builtUp),
+    superBuiltUp: size(l.superBuiltUp),
+    facing: l.facing ? t.facings[l.facing] : null,
+    vastu: yes(l.vastu),
+    possession: l.possession ? t.possessions[l.possession] : null,
+    ownership: l.ownership ? t.ownerships[l.ownership] : null,
+    gated: yes(l.gated),
+    amenities: l.amenities?.length ? l.amenities.map((a) => t.amenity[a]).join(', ') : null,
+    school: l.school ?? null,
+    hospital: l.hospital ?? null,
+  };
+  return asked.flatMap((field) => (value[field] ? [{ field, label: t.fields[field], value: value[field] }] : []));
+}

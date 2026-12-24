@@ -1,0 +1,85 @@
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { IsIn, IsOptional, IsUUID } from 'class-validator';
+import { LISTING_PURPOSES, type ListingPurpose } from '@aangan/validation';
+import type { AuthMember } from '../auth/auth.service.js';
+import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
+import { type ListPage, ListQuery } from '../common/list-page.js';
+import { Idempotent } from '../idempotency/idempotency.interceptor.js';
+import { ListingBody } from './listing-body.js';
+import { LISTING_STATUSES, type ListingFull, type ListingLine, type ListingStatus, MyListingsService } from './my-listings.service.js';
+
+class MyListingsQuery extends ListQuery {
+  @IsOptional()
+  @IsIn(LISTING_STATUSES)
+  status?: ListingStatus;
+}
+class StartBody {
+  @IsIn(LISTING_PURPOSES)
+  purpose!: ListingPurpose;
+
+  @IsUUID()
+  typeId!: string;
+}
+
+/** A member's own properties (Phase 3.2: customers; the other roles in their own Parts). Every route works only on the member's own. */
+@ApiTags('my-listings')
+@Controller('my-listings')
+@UseGuards(SessionGuard, RolesGuard)
+@Roles('CUSTOMER')
+export class MyListingsController {
+  constructor(private readonly listings: MyListingsService) {}
+
+  @Get()
+  list(@CurrentMember() member: AuthMember, @Query() query: MyListingsQuery): Promise<ListPage<ListingLine>> {
+    return this.listings.list(member, query);
+  }
+
+  @Get(':id')
+  one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<ListingFull> {
+    return this.listings.one(member, id);
+  }
+
+  @Post()
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  start(@CurrentMember() member: AuthMember, @Body() body: StartBody): Promise<{ id: string }> {
+    return this.listings.start(member, body);
+  }
+
+  @Post(':id/save')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async save(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: ListingBody): Promise<void> {
+    await this.listings.save(member, id, body);
+  }
+
+  @Post(':id/send')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async send(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.listings.send(member, id);
+  }
+
+  @Post(':id/reopen')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async reopen(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.listings.reopen(member, id);
+  }
+
+  @Post(':id/copy')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  copy(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ id: string }> {
+    return this.listings.copy(member, id);
+  }
+
+  @Post(':id/remove')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.listings.remove(member, id);
+  }
+}

@@ -17,6 +17,11 @@ import {
   LIMITS,
   normalizeEmail,
   cleanText,
+  cleanNumberInput,
+  hasContact,
+  listingAnswerOk,
+  listingMissing,
+  listingSteps,
 } from '@aangan/validation';
 
 // The one validation schema (packages/validation) used by the web and the API (validation rule, V5-28).
@@ -76,5 +81,26 @@ describe('shared validation schema', () => {
     for (const bad of ['', '  ', 'a'.repeat(LIMITS.note + 1), undefined]) expect(isNote(bad)).toBe(false);
     for (const ok of ['2026-01-01', '2028-02-29', '2126-12-31']) expect(isDay(ok)).toBe(true);
     for (const bad of ['2025-12-31', '2127-01-01', '2026-02-29', '2026-13-01', '24/12/2026', '', undefined]) expect(isDay(bad)).toBe(false);
+  });
+});
+
+describe('property (Phase 3.2)', () => {
+  it('finds a phone number, email or link in a text everybody reads', () => {
+    for (const bad of ['98250 12345', '+91-98250-12345', '0 98250.12345', '(98250) 12345', '९८२५०१२३४५', 'me@mail.com', 'see www.x', 'aangan.in', 'https://x', 'wa.me/1', 'insta @my_home']) expect(hasContact(bad), bad).toBe(true);
+    for (const good of [null, '', '3 BHK, 1250 sq ft, 45,00,000', 'Built in 2015. In good order.', 'Survey no 9825/12', '24 x 7 water, 1.5 km from school']) expect(hasContact(good), String(good)).toBe(false);
+  });
+  it('number boxes keep digits only, also Hindi and Gujarati ones', () => {
+    expect(cleanNumberInput('45,00,000 ₹')).toBe('4500000');
+    expect(cleanNumberInput('૪૫')).toBe('45');
+    expect(cleanNumberInput('007')).toBe('7');
+    expect(cleanNumberInput('2.5.55', true)).toBe('2.55');
+    expect(cleanNumberInput('.5', true)).toBe('0.5');
+  });
+  it('steps and what is missing depend on the kind of property', () => {
+    expect(listingSteps('LAND')).not.toContain('details');
+    expect(listingMissing({ form: 'HOME', typeId: 'x', cityId: 'x', areaText: 'x', size: 1, unit: 'SQFT', price: 1 })).toEqual(['bhk']);
+    expect(listingMissing({ form: 'SHOP' }, 'place')).toEqual(['cityId', 'areaText']);
+    expect(listingAnswerOk('price', null)).toBe(true);
+    expect(listingAnswerOk('typeId', null)).toBe(false);
   });
 });

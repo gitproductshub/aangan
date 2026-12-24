@@ -95,7 +95,7 @@ describe('Customer panel start (e2e)', () => {
     await db.query(`INSERT INTO list_entries (id, kind, name_en, name_gu, hidden_at) VALUES ($1, 'CITY', $2, 'ગામ', NULL), ($3, 'CITY', $4, NULL, now())`, [id, `${city} A`, hidden, `${city} B`]);
     await db.query(`INSERT INTO list_entries (id, kind, parent_id, name_en) VALUES ($1, 'AREA', $2, 'Station Road')`, [randomUUID(), id]);
     const cities = (await get('lists/CITY', broker).expect(200)).body;
-    expect(cities).toContainEqual({ id, en: `${city} A`, hi: null, gu: 'ગામ' });
+    expect(cities).toContainEqual({ id, en: `${city} A`, hi: null, gu: 'ગામ', form: null });
     expect(cities.map((c: { id: string }) => c.id)).not.toContain(hidden);
     expect((await get(`lists/AREA?of=${id}`).expect(200)).body.map((a: { en: string }) => a.en)).toEqual(['Station Road']);
     expect((await get('lists/AREA').expect(200)).body).toEqual([]);

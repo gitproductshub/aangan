@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsUUID } from 'class-validator';
-import { LIST_KINDS, type ListKind } from '@aangan/validation';
+import { LIST_KINDS, type ListKind, type PropertyForm } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -12,6 +12,8 @@ class FormEntry {
   en!: string;
   hi!: string | null;
   gu!: string | null;
+  /** Property types: which questions are asked. */
+  form!: PropertyForm | null;
 }
 class WhichList {
   @IsIn(LIST_KINDS)
@@ -37,7 +39,7 @@ export class FormListsController {
   @ApiOkResponse({ type: [FormEntry] })
   async entries(@CurrentMember() member: AuthMember, @Param() { kind }: WhichList, @Query() { of }: OfCity): Promise<FormEntry[]> {
     const where = { kind, hiddenAt: null, parentId: kind === 'AREA' ? (of ?? null) : null };
-    const rows = await this.database.run(actorOf(member), (db) => db.listEntry.findMany({ where, orderBy: { id: 'asc' }, take: MOST, select: { id: true, nameEn: true, nameHi: true, nameGu: true } }));
-    return rows.map((e) => ({ id: e.id, en: e.nameEn, hi: e.nameHi, gu: e.nameGu }));
+    const rows = await this.database.run(actorOf(member), (db) => db.listEntry.findMany({ where, orderBy: { id: 'asc' }, take: MOST, select: { id: true, nameEn: true, nameHi: true, nameGu: true, form: true } }));
+    return rows.map((e) => ({ id: e.id, en: e.nameEn, hi: e.nameHi, gu: e.nameGu, form: kind === 'PROPERTY' ? ((e.form ?? 'OTHER') as PropertyForm) : null }));
   }
 }

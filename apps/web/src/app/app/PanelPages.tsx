@@ -9,6 +9,7 @@ import { usePreferences } from '../../components/PreferencesProvider';
 import { isSectionOf } from '../../lib/panel-nav';
 import { Dashboard } from './_admin/Dashboard';
 import { CustomerHome } from './_customer/CustomerHome';
+import { MyProperty } from './_property/MyProperty';
 import { useMember } from './member-context';
 
 /** Home of the panel: Super Admin's dashboard, the customer's BUY / SELL / RENT; the dashboard of another role comes at the end of its Part (until then a clear ready screen). */
@@ -32,6 +33,7 @@ export function PanelSection({ section }: { section: string }) {
   }, [known, router]);
 
   if (!known) return null;
+  if (section === 'listings' && member.role === 'CUSTOMER') return <MyProperty />;
   return (
     <EmptyState
       title={t.soonTitle}

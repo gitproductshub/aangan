@@ -1170,6 +1170,22 @@ test steps; "Subah poochna hai" with our advice; the PR number of each phase; ne
 2. (3.1) Old customers (registered before today) also see the four short questions once, on their next visit; "Skip" closes them for
    ever. Advice: keep it so, else Super Admin never learns whether they buy, sell or rent.
 
+### Phase 3.2, technical decisions (25/12/2026)
+
+- Table `listings`: one row from the first tap on. A draft may have gaps; the database itself refuses a sent one that is not complete,
+  and an owner can only write "draft" or "sent" (Live, refused, sold come with Phase 3.4). Deleted by the owner = `deleted_at`, the row stays.
+- Which questions are asked depends on the kind (home, shop / office, land, factory, other): column `form` of the property types. A type
+  that Super Admin adds himself asks the general questions. Answers of another kind are emptied when it is sent (a plot with 3 BHK).
+- Every answer is saved by itself (0.7 seconds after the last key, at each step, and when the page is left). So Back goes step by step
+  without a question; only when saving failed (no network) leaving the page asks first.
+- Only the kind, city, area, size, unit, price and (homes) BHK are needed. The city must be one of Super Admin's list; the area may be typed.
+- Full address: encrypted like phone numbers, seen only by the owner and Aangan (V3-3, V3-4).
+- A phone number (also with spaces or in Hindi / Gujarati digits), email or link in the area, description, school or hospital is refused
+  while typing and by the server. The PDF allows "blocked or admin review": blocked is the safe one.
+- "Edit" of a sent property takes it back (it asks first); it is checked again after sending. At most 20 unfinished ones per member.
+- Two accounts merged: the properties go to the account that stays.
+- "Available / under negotiation / sold" comes with Phase 3.4, because it means something only for a Live property. Photos: Phase 3.3.
+
 ### Phase 3.1, technical decisions (25/12/2026)
 
 - Table `customer_profiles`, one row per customer: what they came for (one or more of Buyer, Seller, Rent, Farmer, Industry), the
