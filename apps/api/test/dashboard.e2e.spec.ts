@@ -128,6 +128,7 @@ describe('Super Admin dashboard (e2e)', () => {
       expect(Math.abs(total - lines.length), kind).toBeLessThan(20);
     }
     const { todo } = (await get('dashboard').expect(200)).body;
+    expect(Object.keys((await get('todo/counts').expect(200)).body)).toEqual(Object.keys(pages));
     for (const kind of Object.keys(pages)) {
       const first = todo.first.filter((l: Line) => l.kind === kind);
       expect(first).toHaveLength(Math.min(6, todo.counts[kind]));
@@ -155,7 +156,7 @@ describe('Super Admin dashboard (e2e)', () => {
   });
 
   it('only Super Admin; no N+1: the same number of questions with 12 members more', async () => {
-    for (const path of ['dashboard', 'todo']) {
+    for (const path of ['dashboard', 'todo', 'todo/counts']) {
       await get(path, people.rera).expect(403);
       await get(path, staff).expect(403);
       await request(app.getHttpServer()).get(`/api/v1/admin/${path}`).expect(401);

@@ -30,6 +30,12 @@ class TodoPageResponse implements ListPage<TodoRow> {
   nextCursor!: string | null;
   total!: number;
 }
+class TodoCountsResponse implements Record<TodoKind, number> {
+  account!: number;
+  rera!: number;
+  phone!: number;
+  demo!: number;
+}
 class DashboardResponse implements Dashboard {
   total!: number;
   newThisWeek!: number;
@@ -57,6 +63,12 @@ export class DashboardController {
   @ApiOkResponse({ type: DashboardResponse })
   read(@CurrentMember() admin: AuthMember): Promise<Dashboard> {
     return this.dashboard.read(admin);
+  }
+
+  @Get('todo/counts')
+  @ApiOkResponse({ type: TodoCountsResponse })
+  todoCounts(@CurrentMember() admin: AuthMember): Promise<Record<TodoKind, number>> {
+    return this.dashboard.todoCounts(admin);
   }
 
   @Get('todo')

@@ -25,7 +25,7 @@ const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0
 const MENU_LINES = 'M4 6h16M4 12h16M4 18h16';
 const PLUS = 'M12 5v14M5 12h14';
 /** Pages with white cards on a quiet grey page (locked photos of 22 Dec). */
-const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/search', '/app/settings/demo', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/phones', '/app/settings/rera'];
+const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/search', '/app/settings/demo', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/phones', '/app/settings/rera', '/app/todo'];
 
 function Logo({ size = 20 }: { size?: number }) {
   return (
@@ -68,14 +68,17 @@ export function Shell({ children }: { children: ReactNode }) {
   const onPlan = pathname === '/app/plan';
   const onAccount = pathname === '/app/account';
   const onSearch = pathname === '/app/search';
+  const onTodo = pathname === '/app/todo';
   /** A page that no line of the menu stands for. */
-  const offMenu = onPlan || onAccount || onSearch;
+  const offMenu = onPlan || onAccount || onSearch || onTodo;
+  const superAdmin = member.role === 'SUPER_ADMIN';
+  const soft = SOFT_PAGES.includes(pathname) || (superAdmin && pathname === '/app');
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, lists: messages.lists };
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
-  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : adminPage ? adminPage.title : t.title[current];
-  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : adminPage ? adminPage.title : t.title[current];
+  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => setGreeting(hourGreeting()), []);
@@ -83,11 +86,18 @@ export function Shell({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const bar = barRef.current;
     if (!bar || typeof ResizeObserver === 'undefined') return;
-    const measure = () => setBarHeight(bar.offsetHeight);
+    const measure = () => {
+      setBarHeight(bar.offsetHeight);
+      // Messages at the bottom of the screen stand above the bar (Toast).
+      document.documentElement.style.setProperty('--barRoom', `${bar.offsetHeight}px`);
+    };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(bar);
-    return () => watch.disconnect();
+    return () => {
+      watch.disconnect();
+      document.documentElement.style.removeProperty('--barRoom');
+    };
   }, []);
   useEffect(() => {
     setProfileOpen(false);
@@ -184,10 +194,8 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const bottomTab = (id: SectionId) => (
     <Link key={id} href={sectionPath(id)} className={styles.tab} aria-current={current === id && !offMenu ? 'page' : undefined}>
-      <span className={styles.pill}>
-        <Icon path={SECTION_ICON[id]} size={22} strokeWidth={1.9} />
-      </span>
-      {label(id)}
+      <Icon path={SECTION_ICON[id]} size={20} strokeWidth={1.9} />
+      <span className={styles.tabName}>{label(id)}</span>
     </Link>
   );
 
@@ -207,7 +215,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {logoutButton}
       </aside>
 
-      <div className={styles.column}>
+      <div className={soft ? `${styles.column} ${styles.columnSoft}` : styles.column}>
         <header className={styles.header}>
           <div className={styles.hdrLeft}>
             <div>
@@ -263,9 +271,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className={SOFT_PAGES.includes(pathname) ? `${styles.main} ${styles.mainSoft}` : styles.main}>
+        <main className={styles.main}>
           <div className={styles.mobOnly}>
-            {current === 'home' && !offMenu ? (
+            {current === 'home' && !offMenu && !superAdmin ? (
               // Locked phone Home: a glass card with the initials, "Good morning", the name and the role (Panel-UI-LOCKED).
               <div className={styles.hello}>
                 <div className={styles.helloAvatar}>{initials(member.fullName)}</div>
@@ -295,21 +303,18 @@ export function Shell({ children }: { children: ReactNode }) {
 
         <div className={`${styles.bottomRoom} ${styles.mobOnly}`} style={{ height: barHeight }} aria-hidden="true" />
         <div ref={barRef} className={styles.bottom}>
-          <BackToTop />
+          <BackToTop floating />
           <nav className={`${styles.bnav} ${styles.bottomNav}`} aria-label={t.bottomMenu}>
             {def.nav.slice(0, 2).map(bottomTab)}
             <button type="button" className={`${styles.tab} ${styles.tabAdd}`} aria-label={t.addNew} onClick={() => setAddOpen(true)}>
               <span className={styles.diamond}>
-                <Icon path={PLUS} size={24} strokeWidth={2.8} />
+                <Icon path={PLUS} size={22} />
               </span>
-              {t.add}
             </button>
             {def.nav.slice(2, 3).map(bottomTab)}
             <button type="button" className={styles.tab} onClick={() => setDrawerOpen(true)}>
-              <span className={styles.pill}>
-                <Icon path={MENU_LINES} size={22} />
-              </span>
-              {t.menu}
+              <Icon path={MENU_LINES} size={20} strokeWidth={1.9} />
+              <span className={styles.tabName}>{t.menu}</span>
             </button>
           </nav>
         </div>

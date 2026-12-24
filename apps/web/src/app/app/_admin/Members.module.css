@@ -243,6 +243,28 @@
 .search input::-webkit-search-cancel-button {
   filter: grayscale(1);
 }
+/* "Junagadh x": the city of a line on the dashboard; a tap takes the filter away. */
+.cityFilter {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--brand);
+  background: var(--soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.cityFilter::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
 .help {
   margin: 0;
   font-size: var(--text-12-5);

@@ -85,6 +85,7 @@ function todoSql(now: Date): Prisma.Sql {
   )`;
 }
 const PERSON = Prisma.sql`u.full_name AS "fullName", u.email, u.role::text AS role, u.city`;
+const countsOf = (rows: { kind: TodoKind; n: Count }[]) => Object.fromEntries(TODO_KINDS.map((k) => [k, Number(rows.find((r) => r.kind === k)?.n ?? 0)])) as Record<TodoKind, number>;
 const todoRow = (r: TodoSql): TodoRow => ({
   id: r.id,
   kind: r.kind,
@@ -155,6 +156,13 @@ export class DashboardService {
     });
   }
 
+  /** The numbers on the tabs of the full list. */
+  async todoCounts(admin: AuthMember): Promise<TodoSummary['counts']> {
+    return this.database.run(actorOf(admin), async (db) =>
+      countsOf(await db.$queryRaw<{ kind: TodoKind; n: Count }[]>`SELECT w.kind, count(*) AS n FROM ${todoSql(new Date())} w GROUP BY 1`),
+    );
+  }
+
   /** Where a line stands in the list, also when it was decided meanwhile (so "next page" still goes on from there). */
   private place(id: string): Prisma.Sql {
     return Prisma.sql`
@@ -213,7 +221,7 @@ export class DashboardService {
       ) w JOIN users u ON u.id = w.user_id
       WHERE w.line <= ${FIRST_LINES} ORDER BY w.part, w.at, w.id`;
     return {
-      counts: Object.fromEntries(TODO_KINDS.map((k) => [k, Number(rows.find((r) => r.kind === k)?.n ?? 0)])) as Record<TodoKind, number>,
+      counts: countsOf(rows),
       first: rows.map(todoRow),
     };
   }

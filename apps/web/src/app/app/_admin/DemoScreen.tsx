@@ -6,7 +6,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
 import { BackToSettings } from './BackToSettings';
-import type { DemoOverview } from './demo-types';
+import type { DemoList, DemoOverview } from './demo-types';
 import { DemoInvites } from './DemoInvites';
 import { DemoMembers } from './DemoMembers';
 import { DemoRules } from './DemoRules';
@@ -18,9 +18,9 @@ import { useRefresh } from './useRefresh';
 
 /**
  * Super Admin > Settings > Demo (P1 Demo, Phase 2.3): who has a demo now and what to do with it, the rules for new
- * members, and the invite codes.
+ * members, and the invite codes. `show` / `open`: the list and the member of a line on the dashboard.
  */
-export function DemoScreen({ start }: { start: 'members' | 'invites' }) {
+export function DemoScreen({ start, show, open }: { start: 'members' | 'invites'; show?: DemoList; open?: string }) {
   const { messages } = usePreferences();
   const t = messages.demo;
   const wide = useControlTable();
@@ -55,7 +55,7 @@ export function DemoScreen({ start }: { start: 'members' | 'invites' }) {
         {tab === 'invites' ? (
           <DemoInvites tabs={tabs} />
         ) : overview && tab === 'members' ? (
-          <DemoMembers summary={overview.summary} onChanged={load} tabs={tabs} />
+          <DemoMembers summary={overview.summary} onChanged={load} tabs={tabs} show={show} open={open} />
         ) : (
           <ControlCard head={tabs}>
             <div className={control.body}>{rules ?? waiting}</div>
@@ -73,7 +73,7 @@ export function DemoScreen({ start }: { start: 'members' | 'invites' }) {
       ) : !overview ? (
         waiting
       ) : tab === 'members' ? (
-        <DemoMembers summary={overview.summary} onChanged={load} />
+        <DemoMembers summary={overview.summary} onChanged={load} show={show} open={open} />
       ) : (
         rules
       )}

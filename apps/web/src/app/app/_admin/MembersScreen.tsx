@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { EmptyState } from '../../../components/EmptyState';
-import { Icon } from '../../../components/icons';
+import { Icon, ICON } from '../../../components/icons';
 import { ListFooter } from '../../../components/ListFooter';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SelectBox } from '../../../components/SelectBox';
@@ -16,49 +16,39 @@ import queue from './Approvals.module.css';
 import { PICK } from './ApprovalsPhone';
 import { FILTER, MemberSearch, RoleTabs, SearchHelp } from './ListTools';
 import { LoadFailed } from '../../../components/LoadFailed';
-import { MEMBER_STATES, type MemberListRow, type MemberRow, type MemberRole, type MembersSummary, stateLabel, STATE_TONE, type StateFilter } from './member-types';
-import { MemberLines, MemberTable } from './MemberRows';
+import { type MemberListRow, type MemberRow, type MembersSummary, STATE_FILTERS, stateLabel, STATE_TONE, type StateFilter } from './member-types';
+import { MemberLines, MemberTable, PIN } from './MemberRows';
+import { keepMembers, keptMembers, type MembersStart, type MembersView, NO_FILTER } from './members-kept';
 import styles from './Members.module.css';
 import { MembersTop } from './MembersTop';
 import { ReviewCard } from './ReviewCard';
 import { TickBox } from './TickBox';
 import { TogetherDialog } from './TogetherDialog';
 import { useTicked } from './useApprovals';
-import { FIRST, type Place, useList } from './useList';
+import { FIRST, useList } from './useList';
 import { useRefresh } from './useRefresh';
 
-interface View {
-  role: MemberRole | null;
-  status: StateFilter | null;
-  text: string;
-  q: string;
-  place: Place;
-}
-const STATE_CHOICES: StateFilter[] = [...MEMBER_STATES, 'HELD'];
-const EMPTY: View = { role: null, status: null, text: '', q: '', place: FIRST };
 /** A closed account cannot be changed any more. */
 const canChange = (m: MemberRow) => m.status !== 'CLOSED';
-/** Filters and page stay while the admin opens a member and comes back (this tab, this login only). */
-let kept: { adminId: string; view: View } | null = null;
 
 /**
  * Super Admin > Members (P1 Members, V5-33; design-reference/superadmin-members): four cards, the orange strip when
  * someone waits, role tabs, status filter and search; a table on a computer, all members as lines of one card on a phone.
  * "Select" gives tick boxes for bulk actions (Phase 2.2); until then the screen is as in the photos.
  */
-export function MembersScreen() {
+export function MembersScreen({ start }: { start: MembersStart }) {
   const { messages, locale } = usePreferences();
   const t = messages.admin;
   const adminId = useMember().id;
   const wide = useMedia('(min-width: 1200px)');
   const roomy = useMedia('(min-width: 1400px)');
-  const [view, setView] = useState<View>(() => (kept?.adminId === adminId ? kept.view : EMPTY));
+  const [view, setView] = useState<MembersView>(() => keptMembers(adminId, start));
   const [summary, setSummary] = useState<MembersSummary | null>(null);
   const [open, setOpen] = useState<MemberListRow | null>(null);
   useEffect(() => {
-    kept = { adminId, view };
-  }, [adminId, view]);
-  const change = (next: Partial<View>) => setView((v) => ({ ...v, place: FIRST, ...next }));
+    keepMembers(adminId, start.from, view);
+  }, [adminId, start.from, view]);
+  const change = (next: Partial<MembersView>) => setView((v) => ({ ...v, place: FIRST, ...next }));
 
   const loadSummary = useCallback(async () => {
     const res = await api<MembersSummary>('/admin/members/summary');
@@ -69,6 +59,7 @@ export function MembersScreen() {
   const params = new URLSearchParams();
   if (view.role) params.set('role', view.role);
   if (view.status) params.set('status', view.status);
+  if (view.city) params.set('city', view.city);
   if (view.q) params.set('q', view.q);
   const query = params.toString();
   const list = useList<MemberListRow>(`/admin/members${query ? `?${query}` : ''}`, view.place, (place) => setView((v) => ({ ...v, place })));
@@ -78,10 +69,10 @@ export function MembersScreen() {
   // A card shows its members in the list below: every other filter is off, so the list has as many as the card says.
   const panel = useRef<HTMLDivElement>(null);
   const fromCard = (status: StateFilter | null) => {
-    setView({ ...EMPTY, status });
+    setView({ ...NO_FILTER, status });
     if (!wide) panel.current?.scrollIntoView({ behavior: 'smooth' });
   };
-  const noFilter = !view.role && !view.text;
+  const noFilter = !view.role && !view.text && !view.city;
   const shownRows = list.items ?? [];
   const [picking, setPicking] = useState(false);
   const [deciding, setDeciding] = useState(false);
@@ -113,8 +104,8 @@ export function MembersScreen() {
               label={t.status}
               text={wide ? fill(t.statusIs, { s: state ?? t.all }) : (state ?? t.status)}
               value={view.status ?? ''}
-              options={[{ value: '', label: t.all }, ...STATE_CHOICES.map((s) => ({ value: s, label: stateName(s) }))]}
-              onChange={(v) => change({ status: STATE_CHOICES.find((s) => s === v) ?? null })}
+              options={[{ value: '', label: t.all }, ...STATE_FILTERS.map((s) => ({ value: s, label: stateName(s) }))]}
+              onChange={(v) => change({ status: STATE_FILTERS.find((s) => s === v) ?? null })}
             />
             {wide ? pickButton : null}
             <MemberSearch
@@ -126,6 +117,13 @@ export function MembersScreen() {
             />
           </div>
           <SearchHelp text={view.text} />
+          {view.city ? (
+            <button type="button" className={styles.cityFilter} aria-label={`${t.clear}: ${view.city}`} onClick={() => change({ city: null })}>
+              <Icon path={PIN} size={15} />
+              {view.city}
+              <Icon path={ICON.close} size={14} strokeWidth={2.4} />
+            </button>
+          ) : null}
         </div>
 
         {!list.items ? (
@@ -138,7 +136,7 @@ export function MembersScreen() {
               title={t.noneTitle}
               sub={t.noneSub}
               action={
-                <Button size="md" onClick={() => setView(EMPTY)}>
+                <Button size="md" onClick={() => setView(NO_FILTER)}>
                   {t.clear}
                 </Button>
               }

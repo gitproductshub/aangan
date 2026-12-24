@@ -2,7 +2,8 @@
 .toast {
   position: fixed;
   left: 50%;
-  bottom: var(--space-24);
+  /* Above the bottom bar of the panels on a phone (Shell sets its height). */
+  bottom: calc(var(--barRoom, 0px) + var(--space-24));
   transform: translateX(-50%);
   background: var(--ink);
   color: var(--bg);

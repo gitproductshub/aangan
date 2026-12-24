@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/search'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/search', '/app/todo'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -448,10 +448,10 @@ test('Aangan control: tables with the right columns on a computer; lines and the
         await page.keyboard.press('Escape');
         await expect(page.getByRole('dialog')).toHaveCount(0);
         expect(await overflow()).toBe('visible');
-        // The bottom bar stands at the end of the screen, also when the page is longer than its content (owner, 24/12/2026).
+        // The floating bottom bar stands 14px above the end of the screen, also when the page is longer than its content (owner, 24/12/2026).
         await page.evaluate(() => ((document.body.style.paddingBottom = '56px'), scrollTo(0, 9999)));
         const bar = await page.getByRole('navigation', { name: 'Bottom menu' }).boundingBox();
-        expect(Math.round((bar?.y ?? 0) + (bar?.height ?? 0)), `${path}: bottom bar`).toBe(800);
+        expect(Math.round((bar?.y ?? 0) + (bar?.height ?? 0)), `${path}: bottom bar`).toBe(786);
       }
       await expect(page.getByRole('table')).toHaveCount(wide ? 1 : 0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} at ${width}`).toBe(true);
@@ -588,6 +588,77 @@ test('Categories and cities, RERA numbers: routes 401, the screens open; no cons
 });
 
 // Phase 2.7 (search only): closed without a login; Home > box > results with answers given here.
+// Phase 2.7: Super Admin's dashboard. The numbers are made up here (a robot cannot log in on staging); the page is the Live one.
+const ID = '00000000-0000-4000-8000-000000000000';
+const longAgo = new Date(Date.now() - 2 * 86_400_000).toISOString();
+const PERSON = { fullName: 'Rameshchandra Bhagvanjibhai Chudasama', email: 'rameshchandra.chudasama@construction.example.com', role: 'DEVELOPER', city: 'Surendranagar' };
+const DASHBOARD = {
+  total: 128,
+  newThisWeek: 18,
+  active: 86,
+  held: 3,
+  demo: { running: 24, ending: 4, ended: 6 },
+  roles: { CUSTOMER: 64, BROKER: 32, BUILDER: 13, DEVELOPER: 6, VENDOR: 13 },
+  cities: [{ city: 'Junagadh', members: 90 }, { city: 'Rajkot', members: 38 }],
+  otherCities: 0,
+  joined: Array.from({ length: 30 }, (_, i) => ({ day: new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10), members: (i * 7) % 5 })),
+  todo: { counts: { account: 6, rera: 3, phone: 2, demo: 0 }, first: (['account', 'rera', 'phone'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
+  newest: [{ id: ID, ...PERSON, status: 'PENDING', createdAt: longAgo, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], rejected: false, demoDays: 7 }],
+  changes: [{ id: ID, action: 'member.approve', at: longAgo, by: { id: ID, fullName: 'Ramesh Patel', role: 'SUPER_ADMIN' }, on: { id: ID, fullName: PERSON.fullName, role: 'DEVELOPER' }, details: [] }],
+};
+
+test('Dashboard: routes 401; every card and line leads to its page; the new bottom bar for every role; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['dashboard', 'todo', 'todo/counts']) expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const member = { id: ID, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] };
+  await give('/auth/session', { member });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/admin/dashboard', DASHBOARD);
+  await give('/admin/todo/counts', DASHBOARD.todo.counts);
+  await give('/admin/todo?*', { items: DASHBOARD.todo.first, total: 11, nextCursor: null });
+  await page.goto('/app');
+  const main = page.getByRole('main');
+  await expect(page.getByRole('heading', { name: 'To do today' })).toBeVisible();
+  await expect(main.getByRole('link', { name: /^Demo running/ })).toHaveAttribute('href', '/app/members?status=DEMO');
+  await expect(main.getByRole('link', { name: /^Suspended/ })).toHaveAttribute('href', '/app/members?status=HELD');
+  await expect(main.locator('a[href^="/app/approvals?open="]')).toHaveCount(1);
+  await expect(main.locator('a[href^="/app/settings/rera?open="]')).toHaveCount(1);
+  await expect(main.locator('a[href^="/app/settings/phones?open="]')).toHaveCount(1);
+  await main.getByRole('button', { name: '30 days' }).click();
+  await expect(main.locator('caption + tbody tr')).toHaveCount(30);
+  await main.getByRole('button', { name: 'City' }).click();
+  await expect(main.getByRole('link', { name: /^Junagadh/ })).toHaveAttribute('href', '/app/members?city=Junagadh');
+  const narrow = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await page.goto('/app');
+      await expect(main.locator('a[href^="/app/approvals?open="]')).toBeVisible();
+      expect(await narrow(), `${lang} ${theme}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`dashboard-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    }
+  }
+  await page.context().clearCookies();
+  await page.goto('/app/todo');
+  await expect(main.locator('a[href*="?open="]')).toHaveCount(3);
+  // The same floating bar for every role, 14px above the end of the screen.
+  if (info.project.name !== 'desktop') {
+    for (const role of ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'STAFF']) {
+      await give('/auth/session', { member: { ...member, role, sessionKind: 'remembered' } });
+      await page.goto('/app');
+      const bar = page.getByRole('navigation', { name: 'Bottom menu' });
+      await expect(bar.getByText('Home')).toBeVisible();
+      const box = await bar.boundingBox();
+      expect(Math.round((box?.y ?? 0) + (box?.height ?? 0)), role).toBe(786);
+      expect(Math.round(box?.x ?? 0), role).toBe(14);
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 test('Search: routes 401, the box on Home, tabs and results; no console error', async ({ page, request, baseURL }) => {
   const w = watch(page, baseURL ?? '');
   const id = '00000000-0000-4000-8000-000000000000';
@@ -596,6 +667,7 @@ test('Search: routes 401, the box on Home, tabs and results; no console error', 
   await give('/auth/session', { member: { id, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/admin/dashboard', DASHBOARD);
   await give('/admin/search?*', { members: 0, team: 1, invites: 0, lists: 1 });
   await give('/admin/search/team?*', { items: [{ id, fullName: 'Meena Joshi', role: 'STAFF', email: 'meena@example.com', open: true }], total: 1, nextCursor: null });
   await give('/admin/search/lists?*', { items: [{ id, kind: 'AREA', en: 'Station Road', hi: null, gu: null, shown: true, city: { id, en: 'Junagadh', hi: null, gu: null } }], total: 1, nextCursor: null });

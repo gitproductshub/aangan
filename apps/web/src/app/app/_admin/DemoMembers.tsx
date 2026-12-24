@@ -21,22 +21,24 @@ import styles from './Members.module.css';
 import { CLOCK, PERSON, STOP } from './MembersTop';
 import { StatCard } from './StatCard';
 import { FIRST, type Place, useList } from './useList';
+import { useOpenItem } from './useOpenItem';
 
-const HOURGLASS = 'M6.5 3h11M6.5 21h11M8 3v4l4 5l4-5V3M8 21v-4l4-5l4 5v4';
+export const HOURGLASS = 'M6.5 3h11M6.5 21h11M8 3v4l4 5l4-5V3M8 21v-4l4-5l4 5v4';
 
 /** Demo Manager (P1 Demo): running, ends in 3 days, ended; the waiting ones are in Approvals. A tap on a member changes his demo. `tabs`: a computer has them in this card. */
-export function DemoMembers({ summary: s, onChanged, tabs }: { summary: DemoOverview['summary']; onChanged: () => Promise<void>; tabs?: ReactNode }) {
+export function DemoMembers({ summary: s, onChanged, tabs, show: first = 'running', open: openId }: { summary: DemoOverview['summary']; onChanged: () => Promise<void>; tabs?: ReactNode; show?: DemoList; open?: string }) {
   const { messages, locale } = usePreferences();
   const t = messages.demo;
   const a = messages.admin;
   const wide = useControlTable();
-  const [which, setWhich] = useState<DemoList>('running');
+  const [which, setWhich] = useState<DemoList>(first);
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
   const [place, setPlace] = useState<Place>(FIRST);
   /** Phone: the member in the card; `open`: the one whose demo is changed. */
   const [shown, setShown] = useState<DemoRow | null>(null);
   const [open, setOpen] = useState<DemoRow | null>(null);
+  useOpenItem<DemoRow>(openId ? `/admin/demo/members?list=${first}&only=${encodeURIComponent(openId)}` : null, setOpen);
   const list = useList<DemoRow>(`/admin/demo/members?list=${which}${q ? `&q=${encodeURIComponent(q)}` : ''}`, place, setPlace);
   const show = (next: DemoList) => {
     setPlace(FIRST);

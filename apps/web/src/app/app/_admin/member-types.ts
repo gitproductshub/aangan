@@ -9,7 +9,8 @@ import type { AccountStatus } from '../../../lib/panel-nav';
 export type MemberRole = 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR';
 export const MEMBER_ROLES: MemberRole[] = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'];
 export type StateFilter = AccountStatus | 'HELD';
-export const MEMBER_STATES: AccountStatus[] = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', 'SUSPENDED', 'BLOCKED', 'CLOSED'];
+const MEMBER_STATES: AccountStatus[] = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', 'SUSPENDED', 'BLOCKED', 'CLOSED'];
+export const STATE_FILTERS: StateFilter[] = [...MEMBER_STATES, 'HELD'];
 
 export interface MemberRow {
   id: string;

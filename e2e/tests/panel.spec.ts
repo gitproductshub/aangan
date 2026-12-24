@@ -101,7 +101,8 @@ test('phone: the bottom bar stays at the end of the screen, Light and Dark, also
     await page.evaluate(() => (document.body.style.paddingBottom = '56px'));
     await page.evaluate(() => scrollTo(0, 9999));
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
-    expect(await gap(), theme).toBe(0);
+    // The floating bar stands 14px above the end of the screen (owner's photo, 24/12/2026).
+    expect(await gap(), theme).toBe(14);
     await page.evaluate(() => (document.body.style.paddingBottom = ''));
   }
 });
