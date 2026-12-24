@@ -26,7 +26,8 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke dus hisse). Har p
 | Super Admin: search | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: dashboard | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: dashboard me My notes, calendar, From - To | ✅ Ban gaya, aapka test baaki (25/12/2026) |
-| Customer panel | ⏳ Baaki (Part 3) |
+| Customer: pehli baar ke sawaal, BUY / SELL / RENT | ✅ Ban gaya, aapka test baaki (25/12/2026) |
+| Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
@@ -667,7 +668,32 @@ dabao to filter hat jaata hai. Zyada shehar hon to "Other cities" dabao.
 - "Demo running" card dabao: Members me sirf demo wale dikhne chahiye.
 - Members card me City > koi shehar dabao: sirf us shehar ke members dikhne chahiye.
 
-## 18. Aage kya banega
+## 18. Customer: Home aur pehli baar ke sawaal
+
+**Pehli baar:** customer login kare to Home par 4 chhote sawaal aate hain, ek screen par ek. Upar likha hota hai "Step 1 / 4".
+1. Aap kya karna chahte ho: Buy, Sell, Rent, Farming, Factory / godown. Ek ya zyada chun sakte ho.
+2. Kaunsa shehar: registration wala shehar pehle se bhara hota hai. List se chuno ya khud likho.
+3. Kya yeh aapka number hai: number aadha chhupa dikhta hai. Galat ho to "Change number" (Manage account khulta hai; wapas aao to sawaal
+   wahin se chalte hain).
+4. Kahan se shuru karna hai: Buy, Sell ya Rent. Dabate hi Home khul jaata hai.
+
+- "Skip" dabao to sawaal hamesha ke liye band. Back dabao to pichhla sawaal, jawab bana rehta hai.
+- Jo customer pehle se hain, unhe bhi yeh sawaal ek baar dikhte hain.
+
+**BUY / SELL / RENT:** Home par upar ek switch. Jo chuno, neeche wahi kaam dikhte hain. Aangan yaad rakhta hai, doosre phone ya computer par bhi.
+Jo kaam abhi nahi bana, uske saamne "Coming soon" likha hai.
+
+**About me:** aapke jawab. "Change" dabao to wahi sawaal phir khulte hain. Kuch badla ho aur Back dabao to pehle poochta hai.
+
+**Super Admin ko:** Members me role "Customer" chuno to "Customer type" ka filter aata hai (Buyer, Seller, Rent, Farmer, Industry). Member ke
+page par bhi uska type likha hota hai.
+
+**Kaise check karein:**
+- Naya customer account banao: 4 sawaal aane chahiye. Farming aur Sell chuno, aakhri me Sell dabao: Home "Sell" par khulna chahiye.
+- Rent dabao, page refresh karo: Rent hi chuna rehna chahiye.
+- Super Admin me Members > Customer > Customer type > Farmer: woh customer dikhna chahiye. Industry chuno: nahi dikhna chahiye.
+
+## 19. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
