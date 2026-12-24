@@ -81,9 +81,9 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     expect(button(/Payments/).textContent).toContain('Changed');
   });
 
-  it('closing with something typed asks first; leaving with Back keeps it in the draft', async () => {
+  it('closing with something typed asks first; only Save puts it into the draft', async () => {
     const calls = serve((c) => (c.url === '/admin/policy/draft' ? changedDraft(1) : undefined));
-    const { unmount } = show(<PolicyScreen />);
+    show(<PolicyScreen />);
     fireEvent.click(await screen.findByRole('button', { name: 'Add section' }));
     expect(screen.getByRole('dialog', { name: 'New section' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
@@ -103,7 +103,7 @@ describe('Super Admin: Terms / Privacy (Phase 2.2a)', () => {
     fireEvent.click(button('Add section'));
     pick(/Automatic/);
     type('Heading (English)', 'Refunds');
-    unmount();
+    fireEvent.click(button('Save'));
     await waitFor(() => expect(calls.find((c) => c.url === '/admin/policy/draft')?.body).toMatchObject({ change: 'add', doc: 'terms', english: { heading: 'Refunds', points: [] } }));
   });
 

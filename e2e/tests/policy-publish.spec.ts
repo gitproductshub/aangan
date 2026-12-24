@@ -157,7 +157,7 @@ test('Terms: change a section, preview, publish with a fresh code; the old versi
   await theirs.close();
 });
 
-test('Back in the middle of writing keeps the text in the draft; Discard brings the live text back', async ({ page }) => {
+test('Back in the middle of writing asks and loses nothing; Discard brings the live text back', async ({ page }) => {
   await sql('DELETE FROM policy_drafts');
   await loginAsAdmin(page);
   await page.goto('/app/settings');
@@ -165,11 +165,13 @@ test('Back in the middle of writing keeps the text in the draft; Discard brings 
   await page.getByRole('button', { name: 'Add section' }).click();
   await page.getByRole('radio', { name: /Automatic/ }).click();
   await page.getByLabel('Heading (English)').fill('Written, not saved');
-  const kept = page.waitForResponse((r) => r.url().endsWith('/admin/policy/draft'));
+  // Owner rule 24/12/2026: Back asks first (before: saved into the draft without a word, and the screen was gone).
   await page.goBack();
-  expect((await kept).ok()).toBe(true);
-  await expect(page).toHaveURL(/\/app\/settings$/);
-  await page.getByRole('link', { name: 'Edit Terms & Privacy' }).click();
+  await page.getByRole('alertdialog', { name: 'Close without saving?' }).getByRole('button', { name: 'No, keep writing' }).click();
+  await expect(page.getByLabel('Heading (English)')).toHaveValue('Written, not saved');
+  await expect(page).toHaveURL(/\/app\/settings\/policy$/);
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Written, not saved/ })).toBeVisible();
   await page.getByRole('button', { name: 'Discard changes' }).click();
   await page.getByRole('dialog', { name: 'Discard all changes?' }).getByRole('button', { name: 'Discard changes' }).click();

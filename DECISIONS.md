@@ -1416,6 +1416,8 @@ Technical choices:
     role, Manage account: name / city and the two-step steps). Backup codes on the screen: Back does nothing, they are shown only once.
   - Always asks, also when nothing is typed yet: simple and the same everywhere. X, Cancel and Escape close at once, as before: they are
     pressed on purpose.
+  - Terms / Privacy, writing a section: until now Back put the text into the draft without a word and left. Now it asks too ("Close without
+    saving?"), like X there. The old automatic save is removed; "Save" puts it into the draft as always.
   - Unchanged, as he said: cards that only show (`InfoCard`, Terms / Privacy, menu, Plus sheet).
   - How: a website cannot forbid Back. While work is open it lies on 10 steps of its own in the browser history; a Back takes one and the
     question comes. Chrome skips steps made without a touch, and Android closes the app's top layer first (`CloseWatcher`): both are
@@ -1431,6 +1433,7 @@ Technical choices:
 - PR #143 (3ebabbc): Render took the commit, but 30 minutes later the old version still answered; the website build then stopped, as
   planned, so the old website and the old API went on together. The same image builds and starts in the nightly Docker job, so the
   code is not the cause; Render's own log can only be read by the owner.
+- Result: PR #144 (140f0f8) went Live at once, API and website; staging 114 / 114. So probably a one-time failure at Render; its log was not read.
 - Way out without the owner: a small commit under `apps/api` (Render deploys again, the website waits for it again). Never merge a
   docs-only PR in between: it does not change the API, so the new website would be built at once against the old API.
 
