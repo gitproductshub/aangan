@@ -117,6 +117,7 @@ Dashboard ka design aur "haan" bhejna (aapne kaha tha aap banwa rahe ho). Baaki 
 - Har panel me kya ban gaya, kya baaki (har phase ke baad update): docs/Aangan-Kya-Bana-Kya-Baaki.pdf
 - Common checklist (naye product ke liye): docs/SaaS-Common-Checklist.pdf
 - Sudhar, Super Admin ka 30 minute logout: testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf
+- [Neeche wali bar, khula card, poora data (24/12/2026)](testing/Testing-Guide-2026-12-24-card-scroll-full-data.pdf)
 - "Aangan control" ka naya design (phone): testing/Testing-Guide-2026-12-24-aangan-control-phone.pdf
 - "Aangan control" ka naya design (computer): testing/Testing-Guide-2026-12-24-aangan-control-design.pdf
 - RERA "Give again": testing/Testing-Guide-2026-12-24-rera-give-again.pdf
