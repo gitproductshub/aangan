@@ -6,7 +6,7 @@ Overall: 11.3% done (24/12/2026)
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 63% | `[######----]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; 2.3 se 2.7 (search, dashboard) poore, owner OK 24/12/2026. Baaki lines listing, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 0% | `[----------]` | |
+| 3 | Customer panel | 14% | 0% | `[----------]` | 3.1 bana 25/12/2026, owner ka test baaki (OK ke baad hi ginti me) |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
@@ -110,7 +110,7 @@ Part 2 ke phase (line number neeche ki Part 2 list ke):
 - 2.6 (bana, owner OK 24/12/2026; PR #117, staging 978feb4, 104 / 104 pass) Master data + RERA badge: line 18, 6
 - 2.7 (aakhri) Global search (bana, owner OK 24/12/2026; PR #118, staging d095f21, 108 / 108 pass), phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Dashboard owner ke ZIP se bana (24/12/2026; PR #135, staging df0c39a Live, 114 / 114 pass), owner OK 24/12/2026; leads, income, plans, complaints, tickets ke card Part 10 me.
 - 2.8 (bana, owner ka test baaki; owner haan 25/12/2026; PR #150, staging 1996132 Live, 116 / 116 pass) Dashboard ki adhoori cheezein, owner ki photo se: My notes, calendar + hafte ki patti, From - To date range
-- Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) Part 3 line 2 ke baad.
+- Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) 3.1 me bane, owner ka test baaki.
 
 ---
 
@@ -181,7 +181,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard) (2.7: member wala hissa bana 24/12/2026, owner OK 24/12/2026; listing Part 3, lead / income Part 10)
 - [ ] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard) (2.7: naye account, RERA, phone badalna, demo khatam: bana 24/12/2026, owner OK 24/12/2026; listing Part 3, complaint Part 9 / 10)
 - [ ] 3. Global search: naam, phone, listing, kuch bhi (P1 Dashboard) (2.7: bana, owner OK 24/12/2026; listing us din judegi jab listing banegi, Part 3)
-- [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members) (2.1: list + role filter bana, 22/12/2026 se V5-33 wala design, owner OK 23/12/2026; Customer ke prakaar Part 3 ke baad)
+- [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members) (2.1: list + role filter bana, 22/12/2026 se V5-33 wala design, owner OK 23/12/2026; Customer ke prakaar 3.1 me bane, owner ka test baaki)
 - [x] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members) (2.1: bana, owner OK 23/12/2026)
 - [x] 6. RERA badge: member RERA number daale, admin check karke de (P1 Members) (2.6: bana, owner OK 24/12/2026)
 - [x] 7. Member ko active / suspend / block (P1 Members) (2.1: bana, owner OK 23/12/2026)
@@ -211,7 +211,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 ## Part 3: Customer panel - 0 / 41
 
 Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
-- 3.1 Shuruaat: BUY / SELL / RENT switch, onboarding: line 1, 2 (+ Part 2 line 4: customer ke prakaar)
+- 3.1 (bana, owner ka test baaki; PR #152, staging 6b1138e Live, 118 / 118 pass) Shuruaat: BUY / SELL / RENT switch, onboarding: line 1, 2 (+ Part 2 line 4: customer ke prakaar)
 - 3.2 Property daalna, step by step: line 3, 7, 8, 9, 14
 - 3.3 Photo, video, PDF, map par jagah: line 4, 5, 6
 - 3.4 Approve se Live tak: Super Admin approve / reject, 60 din, 15 din ka sawaal, Sold, free limit 3, khud becho: line 10, 11, 12, 13, 26 (+ Part 2 ki listing wali line 1, 2, 3, 8, 9, 17 aur dashboard ka Listings card)
@@ -223,8 +223,8 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - 3.10 (aakhri) Offline, "Meri najdik", chhote sudhar, Customer ka dashboard: line 38, 40, 41
 
 **Mode aur onboarding**
-- [ ] 1. Upar BUY / SELL / RENT switch; ek login, ek dashboard (P5 Mode switch)
-- [ ] 2. Onboarding: aap kaun ho, shehar, phone; pehli baar guided start "Step 2 / 4" + Skip (P5, Common p4)
+- [ ] 1. Upar BUY / SELL / RENT switch; ek login, ek dashboard (P5 Mode switch) (3.1: bana, owner ka test baaki)
+- [ ] 2. Onboarding: aap kaun ho, shehar, phone; pehli baar guided start "Step 2 / 4" + Skip (P5, Common p4) (3.1: bana, owner ka test baaki)
 
 **Property daalna (common listing tools)**
 - [ ] 3. Step-by-step Add Property wizard, draft autosave, edit, duplicate (Common p3)

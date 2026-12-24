@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi ban gaye (25/12/2026, aapka test baaki).
-  **Agla kaam (aapka haan, 25/12/2026):** Customer panel 3.1 se 3.5.
+  Customer panel 3.1 bhi ban gaya (25/12/2026, aapka test baaki). **Agla kaam (aapka haan, 25/12/2026):** 3.2 se 3.5.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -133,7 +133,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
 7. Nayi listing Approve / Reject
 8. Kai ek saath Approve / Reject / Block. **Aadha bana:** members ka ban gaya, listing ka baaki
 9. Member ko har device se logout, duplicate account band. **Aadha bana:** yeh dono ban gaye, listing ka owner badalna baaki
-10. Members ki list. **Aadha bana:** list, search, filter ban gaye; Customer ke prakaar (Buyer, Seller, Rent, Farmer, Industry) baaki
+10. Members ki list. **Aadha bana:** list, search, filter ban gaye; Customer ke prakaar (Buyer, Seller, Rent, Farmer, Industry): bana, aapka test baaki
 
 Super Admin ka baaki bada hissa aage **number 10** par hai.
 
@@ -143,8 +143,8 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 
 ### Shuruaat
 
-1. Upar BUY / SELL / RENT ka switch
-2. Pehli baar ki madad: aap kaun ho, shehar, phone
+1. Upar BUY / SELL / RENT ka switch. **Bana, aapka test baaki** (25/12/2026)
+2. Pehli baar ki madad: aap kaun ho, shehar, phone. **Bana, aapka test baaki** (25/12/2026)
 
 ### Property daalna
 
