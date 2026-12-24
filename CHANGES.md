@@ -5,6 +5,8 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 
 24/12/2026 | Settings order (staging) | Web fe40f0d Live (API unchanged, d095f21); staging browser test 108 / 108 pass (phone 360 + desktop) | PR #122 fe40f0d
 
+24/12/2026 | RERA "Give again" (staging) | API + web 0dcc2e1 Live; staging browser test 108 / 108 pass (phone 360 + desktop) | PR #123 0dcc2e1
+
 24/12/2026 | RERA "Give again" (owner yes) | RERA numbers > Decided: a badge that was taken away can be given back with one tap; the member does not have to send the number again. Testing PDF testing/Testing-Guide-2026-12-24-rera-give-again.pdf | see git log
 
 24/12/2026 | Owner OK | Phase 2.3, 2.4, 2.5, 2.6, Search of 2.7 and the invite with one role: tested by the owner, OK, locked. Part 2 = 17 / 27, Overall 11.3% | see git log
