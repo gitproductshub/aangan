@@ -11,6 +11,7 @@ import { LabelRow } from '../../components/LabelRow';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { OneLine } from '../../components/OneLine';
 import { PolicyDialog } from '../../components/PolicyDialog';
+import { UnfinishedGuard } from '../../components/UnfinishedGuard';
 import { usePolicy } from '../../lib/policy';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
@@ -18,6 +19,7 @@ import { fill } from '../../i18n/config';
 import { cleanOtpInput, isEmail, LIMITS, normalizeEmail } from '@aangan/validation';
 import { api } from '../../lib/api';
 import { dropLayers, forgetLayers } from '../../lib/back-guard';
+import { endUnfinished, leaveForm, useUnfinished } from '../../lib/unfinished';
 import { useIdleClear } from '../../lib/useIdleClear';
 import { loginErrorText } from '../../lib/login-errors';
 import { TwoFactorCard } from './TwoFactorCard';
@@ -232,9 +234,14 @@ export function LoginScreen({ halfDone = false }: { halfDone?: boolean }) {
       verifyingNow.current = false;
       setVerifying(false);
       setBusy(false);
+      // The next card has a hold on Back of its own.
+      await endUnfinished();
       return setTwoFactor(res.data.twoFactor);
     }
-    if (res.ok) return router.replace('/app');
+    if (res.ok) {
+      await endUnfinished();
+      return router.replace('/app');
+    }
     verifyingNow.current = false;
     setVerifying(false);
     setBusy(false);
@@ -266,7 +273,7 @@ export function LoginScreen({ halfDone = false }: { halfDone?: boolean }) {
   };
 
   // Left half-filled (owner, 16 Dec): after a while with no tap or key the card is empty again (not during a login).
-  useIdleClear((email !== '' || sentTo !== null || noAccount) && !verifying && !googleBusy, sentAt, () => {
+  const clear = () => {
     // The email proven here for Registration is forgotten too.
     if (noAccount) void api('/auth/register/forget', { method: 'POST' });
     setEmail('');
@@ -279,6 +286,14 @@ export function LoginScreen({ halfDone = false }: { halfDone?: boolean }) {
     setNoAccount(false);
     setWaitingCaptcha(false);
     setGoogleWaiting(false);
+  };
+  useIdleClear((email !== '' || sentTo !== null || noAccount) && !verifying && !googleBusy, sentAt, clear);
+
+  // Back while the code is on its way or half typed asks first (owner rule 24/12/2026); an empty card does not.
+  const two = messages.twoFactor;
+  useUnfinished(sentTo !== null && !noAccount && twoFactor === null, () => leaveForm(clear), {
+    hold: verifying,
+    text: { title: two.leaveTitle, sub: two.leaveSub, stay: two.leaveStay, leave: two.leaveYes },
   });
 
   return (
@@ -512,6 +527,7 @@ export function LoginScreen({ halfDone = false }: { halfDone?: boolean }) {
           onClose={closePolicy}
         />
       ) : null}
+      <UnfinishedGuard />
     </div>
   );
 }

@@ -109,6 +109,8 @@ export const en = {
     haveAcc: 'Have an account?',
     backSite: 'Back to website',
     cancelReg: 'Cancel registration',
+    leaveTitle: 'Cancel registration?',
+    leaveSub: 'What you filled in will be lost.',
     stepN: 'Step {n} of 2',
     rSteps: [['Choose your role', 'Role and consent'], ['Your details', 'Name, phone, email and city']],
     stHere: 'You are here',

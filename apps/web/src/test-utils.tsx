@@ -8,8 +8,9 @@ import type { Preferences } from './lib/preferences';
 
 export const refresh = vi.fn();
 export const replace = vi.fn();
+export const push = vi.fn();
 // Same object every render, like the real Next.js router.
-const router = { refresh, replace };
+const router = { refresh, replace, push };
 /** The page address the test pretends to be on (usePathname). */
 export const location = { pathname: '/app' };
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => location.pathname }));
