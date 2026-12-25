@@ -14,7 +14,7 @@ Aakhri update: 25/12/2026
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
 | 2 | Super Admin (shuru ka) | 76% | 🔄 chal raha (lock screen aur Switch panel bane, aapka test baaki; baaki sab hisse aapke OK, lock; bachi lines lead, complaint, staff panel aur payment ke saath) |
-| 3 | Customer panel | 29% | 🔄 chal raha (3.1 se 3.5a aapke OK; abhi 3.5b) |
+| 3 | Customer panel | 29% | 🔄 chal raha (3.1 se 3.5a aapke OK; 3.5b aapke test ke liye; abhi 3.6) |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
 | 6 | Builder panel | 0% | ⏳ baaki |
@@ -105,15 +105,16 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 18/12/2026: Suraksha pass (Phase 1.12): sakht CSP, request ID, audit log base, Sentry error alert (key ke baad), "ek kaam do baar nahi", bahar ki service par ek baar dobara koshish, CI me speed ki jaanch (phone par Slow 4G me page 1 second ke andar), aur Live sync (doosre device par turant logout). Test: https://aangan-snowy.vercel.app/login
 - ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 - ✅ 25/12/2026: Phase 2.9 (aapka test baaki): 30 minute kuch na karo to logout ki jagah **lock screen**, sirf authenticator code se khulti hai, wahi page wapas; aur **Switch panel**: Manage account se har role ka panel test khate se kholo. Test: https://aangan-snowy.vercel.app/app/account
+- ✅ 25/12/2026: Phase 3.5b (aapka test baaki): **map me search** (road, area, apartment), "Where I am now" ab kitne metre tak sahi hai yeh bhi batata hai, aur Super Admin me **Map provider** ka switch (Ola Maps / Google Maps / Free map). Test: https://aangan-snowy.vercel.app/app/settings/map
 
 ## Aage kya banega
-1. Phase 3.5b: map me search, sahi location, aur Super Admin me map company ka switch
-2. Phase 3.6 se 3.10: Customer panel poora (dhoondhna, sampark, madad, broker aur samjhaute, dashboard), ek ke baad ek
+1. Phase 3.6: property dhoondhna (search, filter, property ka page, pasand ki list)
+2. Phase 3.7 se 3.10: Customer panel poora (sampark, madad, broker aur samjhaute, dashboard), ek ke baad ek
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Abhi lamba kaam chal raha hai (3.5b se 3.10); poora hone par ek hi message aayega. Ola Maps ki free key banakar Render me daalo (steps chat me diye; na ho to free map se kaam chalega). Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+Abhi lamba kaam chal raha hai (3.6 se 3.10); poora hone par ek hi message aayega. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -129,6 +130,7 @@ Abhi lamba kaam chal raha hai (3.5b se 3.10); poora hone par ek hi message aayeg
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 3.5b Map me search, Map provider (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5b-map.pdf
 - Phase 2.9 Lock screen aur Switch panel (25/12/2026): testing/Testing-Guide-2026-12-25-phase-2.9-lock-switch-panel.pdf
 - Phase 3.5a Aapke test ke badlav (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5a-aapke-badlav.pdf
 - Phase 3.5a Aapki doosri list (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5a-doosri-list.pdf
