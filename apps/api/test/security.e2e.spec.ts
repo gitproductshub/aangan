@@ -37,6 +37,8 @@ const PUBLIC: Record<string, string> = {
   'GET site/home': 'start page of the public website: open properties of real members, own list of fields (site.e2e.spec.ts)',
   'GET site/properties': 'search of the public website: as site/home, 20 on a page',
   'GET site/places': 'cities and areas for the filters of the public website; Super Admin\'s lists',
+  'GET site/properties/:id': 'page of one open property: own list of fields, never the owner, address, pin or papers (site.e2e.spec.ts)',
+  'GET site/properties/:id/photo': 'the cover of an open property as a small JPEG, for the preview of a link',
   'GET site/map': 'map view of the public website: as site/properties, only circles of about 500 m, 200 at most',
   'GET site/map-look': 'which company draws the map; no data of anybody; the free amount of a company is guarded (map.service.ts)',
   'POST site/message': '"Contact us" of the website; captcha, 3 a day from one number, 50 a day in all',

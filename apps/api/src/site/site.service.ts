@@ -1,11 +1,17 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { buffer } from 'node:stream/consumers';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { PropertyForm } from '@aangan/validation';
 import type { ListPage, ListQuery } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
+import { fileKey } from '../files/file-links.js';
+import { previewPhoto } from '../files/photo.js';
+import { pageWhere } from '../listings/listing-life.js';
+import { refuse } from '../listings/listing-refusal.js';
 import { type Names, names } from '../listings/listing-view.js';
-import { type Near, nearOf, PUBLIC_LINE, publicLine, type PublicLine } from '../listings/open-view.js';
+import { type Near, nearOf, PUBLIC_FULL, PUBLIC_LINE, publicFull, type PublicFull, publicLine, type PublicLine } from '../listings/open-view.js';
 import { type PropertyFilter, PropertySearch } from '../search/property-search.js';
+import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 
 /** Who put it up: only the role, never the person. */
 type ListedBy = 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR' | 'STAFF' | 'SUPER_ADMIN';
@@ -25,6 +31,14 @@ export interface SiteFound extends ListPage<SiteLine> {
   types: SiteType[];
   city: Names | null;
   area: Names | null;
+}
+/** The page of one property (Phase 4.4). */
+export interface SiteProperty extends PublicFull {
+  by: ListedBy | null;
+  /** What it cost, the oldest first; empty as long as the price never changed. */
+  prices: { price: number; at: string }[];
+  /** "Similar properties". */
+  like: SiteLine[];
 }
 /** What a property is called on the map. */
 const PIN = ['id', 'purpose', 'typeId', 'form', 'type', 'area', 'city', 'bhk', 'price'] as const;
@@ -47,6 +61,9 @@ const NEWEST = 6;
 const MOST_TYPES = 100;
 const MOST_PLACES = 500;
 const MOST_PINS = 200;
+/** One row of the locked design. */
+const LIKE = 3;
+const MOST_PRICES = 6;
 
 const PLACE = { id: true, nameEn: true, nameHi: true, nameGu: true } as const;
 
@@ -57,6 +74,7 @@ export class SiteService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly search: PropertySearch,
+    @Inject(FILE_STORAGE) private readonly storage: FileStorage | null,
   ) {}
 
   home(who: DbActor): Promise<SiteHome> {
@@ -74,6 +92,28 @@ export class SiteService {
       };
       return { ...found, items: await this.lines(db, found.items.map((r) => r.id)), types: await this.types(db), city: nameOf(filter.cityId), area: nameOf(filter.areaId) };
     });
+  }
+
+  /** One property, open or sold not longer than 30 days ago (V3-6). */
+  one(who: DbActor, id: string): Promise<SiteProperty> {
+    return this.database.run(who, async (db) => {
+      const now = new Date();
+      const row = await db.listing.findFirst({ where: { id, ...pageWhere(now) }, ...PUBLIC_FULL });
+      if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
+      const full = publicFull(this.config.hashSecret, row, now);
+      const [by] = await db.$queryRaw<{ role: ListedBy }[]>`SELECT role FROM listings_by(ARRAY[${id}]::uuid[])`;
+      const prices = await db.listingPrice.findMany({ where: { listingId: id, purpose: row.purpose }, orderBy: [{ at: 'desc' }, { id: 'desc' }], take: MOST_PRICES, select: { price: true, at: true } });
+      const like = await this.search.like(db, { ...full, cityId: row.cityId }, LIKE, now);
+      return { ...full, by: by?.role ?? null, prices: prices.length > 1 ? prices.reverse().map((p) => ({ price: Number(p.price), at: p.at.toISOString() })) : [], like: await this.lines(db, like) };
+    });
+  }
+
+  /** The cover as a JPEG, for the preview of a link that somebody sent around. */
+  async preview(who: DbActor, id: string): Promise<Buffer> {
+    const cover = await this.database.run(who, (db) => db.listing.findFirst({ where: { id, ...pageWhere(new Date()) }, select: { files: PUBLIC_LINE.files } }));
+    const file = cover?.files[0] && (await this.storage?.get(fileKey(cover.files[0].id, 'big')));
+    if (!file) throw refuse('FILE_GONE', HttpStatus.NOT_FOUND);
+    return previewPhoto(await buffer(file.body));
   }
 
   /** Map view (Phase 4.3): the same search; properties of one square of about 500 m stand together, never at their own place. */

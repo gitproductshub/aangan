@@ -182,7 +182,7 @@ describe('finding a property (Phase 3.6)', () => {
     await show(<FoundPage id="l1" />);
     const url = new URL(screen.getByRole('link', { name: 'Share on WhatsApp' }).getAttribute('href') ?? '');
     expect(url.origin + url.pathname).toBe('https://wa.me/');
-    expect(url.searchParams.get('text')).toBe(`See this property on Aangan: 3 BHK Flat, ₹45 lakh, Zanzarda Road, Junagadh\n${window.location.origin}/app/find/l1`);
+    expect(url.searchParams.get('text')).toBe(`See this property on Aangan: 3 BHK Flat, ₹45 lakh, Zanzarda Road, Junagadh\n${window.location.origin}/property/l1`);
   });
 
   it('Lite mode: the map comes only after a tap (Phase 3.10)', async () => {

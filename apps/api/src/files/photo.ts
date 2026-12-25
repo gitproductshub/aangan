@@ -31,6 +31,13 @@ export function readyPhoto(input: Buffer): Promise<ReadyPhoto | null> {
   return mine;
 }
 
+/** One of our own photos for the preview of a link (WhatsApp, Facebook ...): a JPEG in the usual shape, because not every app shows WebP. */
+export function previewPhoto(big: Buffer): Promise<Buffer> {
+  const mine = last.then(() => sharp(big).resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 72 }).toBuffer());
+  last = mine.catch(() => null);
+  return mine;
+}
+
 async function make(input: Buffer): Promise<ReadyPhoto | null> {
   const open = () => sharp(input, { limitInputPixels: MOST_PIXELS, failOn: 'error' });
   if (!FORMATS.has((await open().metadata()).format ?? '')) return null;

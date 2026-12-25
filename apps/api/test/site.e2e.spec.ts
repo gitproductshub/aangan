@@ -20,6 +20,8 @@ interface Line {
   by: string | null;
 }
 const FLAT = '01992000-0000-7000-8000-000000000101';
+/** The page of one property: the fields of the line and these. */
+const PAGE = ['amenities', 'builtUp', 'carpet', 'description', 'facing', 'files', 'floor', 'floors', 'gated', 'hospital', 'lift', 'like', 'maintenance', 'near', 'ownership', 'parking', 'possession', 'power', 'prices', 'road', 'school', 'superBuiltUp', 'truck', 'vastu', 'water', 'zone'];
 /** Every field that somebody without a login may get of a property in a list. A new one is added here on purpose, or this file fails. */
 const LINE = ['area', 'bhk', 'by', 'city', 'confirmedAt', 'cover', 'deposit', 'form', 'furnishing', 'id', 'negotiating', 'price', 'purpose', 'size', 'sold', 'tenants', 'type', 'typeId', 'unit'];
 
@@ -288,6 +290,98 @@ describe('Public website (e2e)', () => {
     const look = (await http().get('/api/v1/site/map-look').expect(200)).body as Record<string, unknown>;
     expect(look.provider).toBe('free');
     await http().get('/api/v1/site/map-look?provider=google').expect(400);
+  });
+
+  // Phase 4.4
+  const page = (id: string, cookie = '') => http().get(`/api/v1/site/properties/${id}`).set('Cookie', cookie);
+
+  it('one property: all about it, but only the allowed fields', async () => {
+    const id = await put({ description: 'Bright flat.', school: 'School, 500 metres', hospital: 'Hospital, 1 km', amenities: ['WATER'] });
+    const [photo, video, pdf] = [await file(id, 'PHOTO'), await file(id, 'VIDEO'), await file(id, 'PDF')];
+    const other = await put({ price: 4_600_000 });
+    const res = await page(id).expect(200);
+    expect(res.headers['cache-control']).toBe('private, no-store');
+    expect(Object.keys(res.body).sort()).toEqual([...LINE, ...PAGE].sort());
+    expect(res.body).toMatchObject({ by: 'CUSTOMER', sold: false, floor: 2, amenities: ['WATER'], near: { lat: 21.525, lng: 70.46, metres: 500 }, description: 'Bright flat.', school: 'School, 500 metres', prices: [] });
+    expect(res.body.files.map((f: { id: string; name: string | null }) => [f.id, f.name])).toEqual([[photo, null], [video, null]]);
+    expect(res.body.like.map((l: Line) => l.id)).toEqual([other]);
+    expect(Object.keys(res.body.like[0]).sort()).toEqual(LINE);
+    const text = JSON.stringify(res.body);
+    for (const word of [owner.id, 'Ramesh', '@example.com', 'Shanti', '112/3', '21.52345', '70.4578', pdf, 'ownerId', 'address', 'survey', 'phone', 'email', 'broker']) expect(text, word).not.toContain(word);
+  });
+
+  it('sold: its page opens for 30 days with others like it; then, and whatever is not open, it is gone', async () => {
+    const [sold, like] = [await put({ status: 'SOLD', sold_at: ago(29) }), await put()];
+    const { body } = await page(sold).expect(200);
+    expect(body.sold).toBe(true);
+    expect(body.like.map((l: Line) => l.id)).toEqual([like]);
+    const shut = [
+      await put({ status: 'SOLD', sold_at: ago(31) }),
+      await put({ status: 'WAITING', approved_at: null, live_until: null, confirmed_at: null }),
+      await put({ confirmed_at: ago(19) }),
+      await put({ live_until: ago(1) }),
+      await put({ deleted_at: new Date() }),
+      randomUUID(),
+    ];
+    for (const id of shut) {
+      expect((await page(id).expect(404)).body.code).toBe('LISTING_GONE');
+      await http().get(`/api/v1/site/properties/${id}/photo`).expect(404);
+    }
+    await page('1').expect(400);
+    // The owner's account is closed: gone at once.
+    await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE id = $1`, [owner.id]);
+    await page(like).expect(404);
+    await db.query(`UPDATE users SET status = 'ACTIVE' WHERE id = $1`, [owner.id]);
+    await page(like).expect(200);
+  });
+
+  it('a test property opens only for a browser with an open test account, a real one never there', async () => {
+    const tester = (await db.query(`SELECT id FROM users WHERE is_test AND role = 'CUSTOMER' ORDER BY id LIMIT 1`)).rows[0].id as string;
+    const [real, test] = [await put(), await put({}, tester)];
+    for (const cookie of ['', buyer.cookies[0], admin.cookies[0]]) await page(test, cookie).expect(404);
+    const opened = await http().post('/api/v1/admin/test-panel/open').set('Cookie', admin.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).send({ id: tester }).expect(204);
+    const cookie = `${admin.cookies[0]}; ${String((opened.headers['set-cookie'] as unknown as string[])[0]).split(';')[0]}`;
+    await page(test, cookie).expect(200);
+    await page(real, cookie).expect(404);
+    // Its photo for link previews is for real ones only, whoever asks.
+    await file(test, 'PHOTO');
+    await http().get(`/api/v1/site/properties/${test}/photo`).set('Cookie', cookie).expect(404);
+  });
+
+  it('price history: from the day it went Live, each new price once; nobody but the database writes it', async () => {
+    const id = await put();
+    const price = (p: number) => db.query('UPDATE listings SET price = $2 WHERE id = $1', [id, p]);
+    await price(4_500_000);
+    expect((await page(id)).body.prices).toEqual([]);
+    await price(4_300_000);
+    await db.query('UPDATE listings SET floor = 3 WHERE id = $1', [id]);
+    expect((await page(id)).body.prices.map((p: { price: number }) => p.price)).toEqual([4_500_000, 4_300_000]);
+    // What it cost while it was written is not told.
+    await db.query(`UPDATE listings SET status = 'WAITING', price = 1 WHERE id = $1`, [id]);
+    await db.query(`UPDATE listings SET status = 'LIVE', price = 4300000 WHERE id = $1`, [id]);
+    expect((await page(id)).body.prices).toHaveLength(2);
+    const database = app.get(DatabaseService);
+    const visitor = { kind: 'visitor' } as const;
+    await expect(database.run(visitor, (d) => d.listingPrice.create({ data: { listingId: id, purpose: 'SELL', price: 1n } }))).rejects.toThrow();
+    const draft = await put({ status: 'WAITING', approved_at: null, live_until: null, confirmed_at: null });
+    await db.query(`INSERT INTO listing_prices (listing_id, purpose, price) VALUES ($1, 'SELL', 5)`, [draft]);
+    expect(await database.run(visitor, (d) => d.listingPrice.count({ where: { listingId: { in: [id, draft] } } }))).toBe(2);
+  });
+
+  it('three similar ones ask the database as often as one', async () => {
+    const id = await put();
+    await put();
+    const spy = vi.spyOn(pg.Client.prototype, 'query');
+    const count = async () => {
+      const before = spy.mock.calls.length;
+      await page(id).expect(200);
+      return spy.mock.calls.length - before;
+    };
+    await count();
+    const one = await count();
+    for (let i = 0; i < 3; i++) await file(await put(), 'PHOTO');
+    expect(await count()).toBe(one);
+    spy.mockRestore();
   });
 
   it('"Contact us": the message reaches Super Admin; captcha, right answers, 3 a day; nothing of it is kept', async () => {

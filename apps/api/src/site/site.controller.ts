@@ -1,5 +1,5 @@
 import type { ServerResponse } from 'node:http';
-import { Body, Controller, Get, Header, HttpCode, HttpStatus, Post, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req, Res } from '@nestjs/common';
 import { ApiTags, OmitType } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { CleanText, IsFullName, IsIndianMobile, IsSiteMessage, Trim } from '../common/validators.js';
@@ -9,7 +9,7 @@ import { MapService } from '../map/map.service.js';
 import type { MapLook } from '../map/map.types.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import { SiteMessagesService } from './site-messages.service.js';
-import { type SiteFound, type SiteHome, type SiteMap, type SitePlace, SiteService } from './site.service.js';
+import { type SiteFound, type SiteHome, type SiteMap, type SitePlace, type SiteProperty, SiteService } from './site.service.js';
 import { type SiteRequest, SiteWho } from './site-who.js';
 
 /** Always 20 on a page (V5-35), so nobody can ask for more. */
@@ -62,6 +62,23 @@ export class SiteController {
   async properties(@Query() query: SiteFindQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteFound> {
     const { filter, page } = readFind(query);
     return this.site.find(await this.who.of(req, res), filter, page);
+  }
+
+  /** The page of one property (Phase 4.4). */
+  @Get('properties/:id')
+  @Header('Cache-Control', 'private, no-store')
+  async one(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteProperty> {
+    return this.site.one(await this.who.of(req, res), id);
+  }
+
+  /** Its photo for WhatsApp and others, when somebody sends the link around: only of real, open properties. */
+  @Get('properties/:id/photo')
+  async photo(@Param('id', ParseUUIDPipe) id: string, @Res() res: ServerResponse): Promise<void> {
+    const picture = await this.site.preview({ kind: 'visitor' }, id);
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Content-Length', picture.length);
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.end(picture);
   }
 
   /** Map view (Phase 4.3): what the same search finds, each in its circle of about 500 m. */

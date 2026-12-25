@@ -1170,6 +1170,23 @@ Advice first; until his answer it is as the advice says.
 9. Google Maps on the website: everybody who opens the map counts against Google's free amount (we stop at 1,800 maps a month, then the free map takes over by itself).
    Advice: use Ola Maps or the free map for the website; both cost nothing.
 
+10. Who listed it: without a login only the role ("Customer", "Broker"), not the name the LOCKED design draws there. Name and number come after the login. Advice: leave it.
+11. "Price history" starts with the price at which the property went Live (for the ones that are Live already: today's price) and is shown only once the price has changed. Everybody
+    sees that a price went down or up. Advice: leave it, the PDF asks for it; if an owner does not want it, we can make a switch.
+12. A sold property has no Call or Save any more, only "This one is sold" and others like it. Advice: leave it.
+
+### Phase 4.4, technical decisions (25/12/2026)
+
+- `GET /site/properties/:id`: open, or sold within 30 days; everything else is 404 (also the page itself, so Google forgets it). Built field by field (`publicFull`), the test holds
+  the list. A number, an email or a link cannot be in the owner's words: 3.2 refuses it when he writes them.
+- Prices are kept by the database itself (`listing_prices`, trigger `listings_price_kept`): on going Live and with each new price while Live. The app can only read them.
+- The preview of a link (WhatsApp): title, price, place, and `GET /site/properties/:id/photo`, the cover as a small JPEG, because not every app shows WebP and our own links end
+  after 1-2 hours. Only real open properties; kept 5 minutes.
+- "Share" in the customer panel sends the public page now, so whoever gets it can see the property without a login.
+- Call, WhatsApp, Send enquiry, Save and Report lead to the property in the panel; the way through the login and back to it is the one of Phase 3.10 (`then.ts`, fixed list).
+- Compared with the LOCKED file (390 / 1280, rendered beside it). Different on purpose: no "Verified", all answers instead of six, map and price history as cards of the same look
+  (the PDF asks for them, the design does not draw them), Aangan's line about money under the contact card.
+
 ### Phase 4.3, technical decisions (25/12/2026)
 
 - `GET /site/map` asks the same search as the list, without pages: the first 200 in the chosen order, and how many there are. Each property stands at the middle of its square of
