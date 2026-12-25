@@ -104,8 +104,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Bottom bar (owner, 24/12/2026, new look the same day): on a phone EVERY role and EVERY page has the floating bar of
   `design-reference/superadmin-dashboard` (Shell.tsx `.bnav`): rounded, see-through, 68px high, 14px from the sides and the end of the screen, ONLY icons
   (no names under them; the name is the `aria-label`), the chosen tab in a small soft circle, the Plus as a turned square inside the bar.
-  The bar never moves or changes its width. Back to top has a row of its own ABOVE the bar, at the right: the page ends above that row, so
-  nothing ever shows behind the arrow, also halfway a page. Each role keeps its own tabs. It always stands at the end
+  The bar never moves or changes its width. Back to top stands ABOVE the bar, at the right. Owner, 25/12/2026 (wins over his words of
+  24/12): NO coloured strip, blur or fade beside or behind it, Light and Dark; only the round arrow is seen, the page shows through clearly. Each role keeps its own tabs. It always stands at the end
   of the screen, Light and Dark, also on a page with little on it (`position: fixed` + free room as high as the bar; full-height
   pages use `100dvh`). What sticks to the bottom of a phone screen (toast, a save bar) stands above it with `var(--barRoom)`.
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or
@@ -173,6 +173,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   records cannot be edited.
 - Payments (V5 points 17-18): one Payment Service with adapters UPI (QR), Razorpay, Cashfree; switch from Super Admin.
   UPI mode: member enters UTR -> plan 24-hour provisional -> Super Admin "Payment mila" makes it permanent.
+- Map (owner, 25/12/2026, Phase 3.5b): one Map Service with adapters Ola Maps / Google Maps / Free map; Super Admin switches the provider like Payment
+  and Captcha (authenticator code + change log), only one whose key is set; down or limit used up = Free map by itself. Keys only in Environment Variables.
 - OTP / messages (V5 point 20): one Messaging Service with adapters; Email OTP now over SMTP (V5 point 25).
   Code emails (owner rule 19 Dec): the code on ONE line on every phone (one unbroken number, also in the subject); no
   "double tap" hint (email apps allow no copy button).
