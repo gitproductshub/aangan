@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 16.4% complete** (aapke 2 naye kaam jude, isliye 16.8 se thoda kam)
+**Overall: 24.8% complete** (aapke QA OK ke baad 16.4 se badha)
 
-`███░░░░░░░░░░░░░░░░░` 16.4%
+`█████░░░░░░░░░░░░░░░` 24.8%
 
 Aakhri update: 25/12/2026
 
@@ -13,8 +13,8 @@ Aakhri update: 25/12/2026
 | # | Part | % | Status |
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
-| 2 | Super Admin (shuru ka) | 76% | 🔄 chal raha (lock screen aur Switch panel bane, aapka test baaki; baaki sab hisse aapke OK, lock; bachi lines lead, complaint, staff panel aur payment ke saath) |
-| 3 | Customer panel | 29% | 🔄 chal raha (3.1 se 3.5a aapke OK; 3.5b se 3.10 sab ban gaye, aapke test ke liye) |
+| 2 | Super Admin (shuru ka) | 83% | ✅ ho gaya, aapke OK, lock (bachi lines lead, complaint, staff panel aur payment ke saath) |
+| 3 | Customer panel | 85% | ✅ ho gaya, aapke OK, lock (bachi 6 lines website, broker aur payment ke saath) |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
 | 6 | Builder panel | 0% | ⏳ baaki |
@@ -26,7 +26,7 @@ Aakhri update: 25/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Uske baad aapke 2 badlav bane (Back par sawaal, Reset to default); aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Ab aapke "haan" par mere 2 sujhaav bhi ban gaye (dekhne wale card par Back, registration / login par sawaal); aapne 25/12/2026 ko OK kiya, ab lock hai. Aaj raat (25/12/2026): dashboard ki adhoori cheezein (Phase 2.8) ban gayi. Customer panel ke phase 3.1 se 3.5 bhi usi raat ban gaye; aapne 25/12/2026 ko sab test karke OK kiya. Uske baad aapke test ke badlav (Phase 3.5a) ban gaye, aapne 25/12/2026 ko test karke OK kiya, ab lock hai. 25/12/2026: 2.9 aur Customer panel ke baaki saare phase (3.5b se 3.10) ban gaye, aur aapke 25/12/2026 ke jawab wala kaam (3.10a) bhi; aapka test baaki.
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Uske baad aapke 2 badlav bane (Back par sawaal, Reset to default); aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Ab aapke "haan" par mere 2 sujhaav bhi ban gaye (dekhne wale card par Back, registration / login par sawaal); aapne 25/12/2026 ko OK kiya, ab lock hai. Aaj raat (25/12/2026): dashboard ki adhoori cheezein (Phase 2.8) ban gayi. Customer panel ke phase 3.1 se 3.5 bhi usi raat ban gaye; aapne 25/12/2026 ko sab test karke OK kiya. Uske baad aapke test ke badlav (Phase 3.5a) ban gaye, aapne 25/12/2026 ko test karke OK kiya, ab lock hai. 25/12/2026: 2.9 aur Customer panel ke baaki saare phase (3.5b se 3.10) ban gaye, aur aapke 25/12/2026 ke jawab wala kaam (3.10a) bhi; aapne 25/12/2026 ko sab test karke OK kiya, ab lock hai. Agla: Part 4 public website, aapki "haan" ke baad.
 
 ## Kya ban chuka hai
 - ✅ (aapne OK kiya, 25/12/2026): aapke test ke badlav, dono list: Add property ka naya aasaan form, "?" madad, video 4 minute + aapki setting, draft ka card Home par, kiraye wali property seedha dobara Live, Skip hata, upar jaane wala arrow saaf. Test: https://aangan-snowy.vercel.app/app/listings/add
@@ -104,22 +104,23 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 18/12/2026: Email badalna (Settings > Profile > Change): purane email par code, phir naye email par code; purane email par "Your email was changed" + lock button; naam / role / data wahi. Test: https://aangan-snowy.vercel.app/app/settings
 - ✅ 18/12/2026: Suraksha pass (Phase 1.12): sakht CSP, request ID, audit log base, Sentry error alert (key ke baad), "ek kaam do baar nahi", bahar ki service par ek baar dobara koshish, CI me speed ki jaanch (phone par Slow 4G me page 1 second ke andar), aur Live sync (doosre device par turant logout). Test: https://aangan-snowy.vercel.app/login
 - ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
-- ✅ 25/12/2026: Phase 2.9 (aapka test baaki): 30 minute kuch na karo to logout ki jagah **lock screen**, sirf authenticator code se khulti hai, wahi page wapas; aur **Switch panel**: Manage account se har role ka panel test khate se kholo. Test: https://aangan-snowy.vercel.app/app/account
-- ✅ 25/12/2026: Phase 3.5b (aapka test baaki): **map me search** (road, area, apartment), "Where I am now" ab kitne metre tak sahi hai yeh bhi batata hai, aur Super Admin me **Map provider** ka switch (Ola Maps / Google Maps / Free map). Test: https://aangan-snowy.vercel.app/app/settings/map
-- ✅ 25/12/2026: Phase 3.6 (aapka test baaki): **Search property** (kharidna / kiraye par lena, prakaar, vistar, budget, filter), property ka page, dil dabakar **Saved**, aur Recently viewed. Test: https://aangan-snowy.vercel.app/app/find
-- ✅ 25/12/2026: Phase 3.7 (aapka test baaki): **sampark** (Call, WhatsApp, Book a visit), **Enquiries** ka page, apna note, roz ki limit. Test: https://aangan-snowy.vercel.app/app/enquiries
-- ✅ 25/12/2026: Phase 3.8 (aapka test baaki): **madad** (apni zaroorat, home loan ki jaankari, rent agreement aur police form, dost bulao, plan, help), **fake property ki shikayat**, malik ko **star**. Test: https://aangan-snowy.vercel.app/app
-- ✅ 25/12/2026: Phase 3.9 (aapka test baaki): **broker se becho / kiraye do**, **samjhauta** (sharte, haan, badlaav, na, PDF), **"mere liye property daalo"** link se. Test: https://aangan-snowy.vercel.app/app
-- ✅ 25/12/2026: Phase 3.10 (aapka test baaki): Customer ka **dashboard**, **"Near me"** khoj, delete ke baad **Undo**, **bina internet** dekhi hui property, **Lite mode**, **Share on WhatsApp**. Test: https://aangan-snowy.vercel.app/app
-- ✅ 25/12/2026: Phase 3.10a (aapka test baaki): **samjhauton ka record** (Settings > Agreements, property delete ho to bhi rehta hai), **Customer 1 se 4 aur Broker 1, 2** test khate, **"Add test properties"** se 15 taiyaar property, aur har page par title ke paas **Back teer**. Test: https://aangan-snowy.vercel.app/app/switch-panel
+- ✅ (aapne OK kiya, 25/12/2026) Phase 2.9: 30 minute kuch na karo to logout ki jagah **lock screen**, sirf authenticator code se khulti hai, wahi page wapas; aur **Switch panel**: Manage account se har role ka panel test khate se kholo. Test: https://aangan-snowy.vercel.app/app/account
+- ✅ (aapne OK kiya, 25/12/2026) Phase 3.5b: **map me search** (road, area, apartment), "Where I am now" ab kitne metre tak sahi hai yeh bhi batata hai, aur Super Admin me **Map provider** ka switch (Ola Maps / Google Maps / Free map). Test: https://aangan-snowy.vercel.app/app/settings/map
+- ✅ (aapne OK kiya, 25/12/2026) Phase 3.6: **Search property** (kharidna / kiraye par lena, prakaar, vistar, budget, filter), property ka page, dil dabakar **Saved**, aur Recently viewed. Test: https://aangan-snowy.vercel.app/app/find
+- ✅ (aapne OK kiya, 25/12/2026) Phase 3.7: **sampark** (Call, WhatsApp, Book a visit), **Enquiries** ka page, apna note, roz ki limit. Test: https://aangan-snowy.vercel.app/app/enquiries
+- ✅ (aapne OK kiya, 25/12/2026) Phase 3.8: **madad** (apni zaroorat, home loan ki jaankari, rent agreement aur police form, dost bulao, plan, help), **fake property ki shikayat**, malik ko **star**. Test: https://aangan-snowy.vercel.app/app
+- ✅ (aapne OK kiya, 25/12/2026) Phase 3.9: **broker se becho / kiraye do**, **samjhauta** (sharte, haan, badlaav, na, PDF), **"mere liye property daalo"** link se. Test: https://aangan-snowy.vercel.app/app
+- ✅ (aapne OK kiya, 25/12/2026) Phase 3.10: Customer ka **dashboard**, **"Near me"** khoj, delete ke baad **Undo**, **bina internet** dekhi hui property, **Lite mode**, **Share on WhatsApp**. Test: https://aangan-snowy.vercel.app/app
+- ✅ (aapne OK kiya, 25/12/2026) Phase 3.10a: **samjhauton ka record** (Settings > Agreements, property delete ho to bhi rehta hai), **Customer 1 se 4 aur Broker 1, 2** test khate, **"Add test properties"** se 15 taiyaar property, aur har page par title ke paas **Back teer**. Test: https://aangan-snowy.vercel.app/app/switch-panel
 
 ## Aage kya banega
-1. Aapke test (2.9 aur 3.5b se 3.10a) ke badlav, phir Part 4: public website
+1. Part 4: public website, 6 phase (Home, search, map, property ka page, login ke baad sampark, speed)
+2. Phir Part 5: Broker panel
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-**Sirf test baaki hai:** Phase 2.9 aur 3.5b se 3.10a. Saare steps ek hi PDF me: testing/Testing-Guide-2026-12-25-phase-3.10a-poora-QA.pdf (chat me bhi). Launch se pehle rent agreement apne vakil ko dikhana. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+Part 4 (public website) shuru karne ki "haan" do. Launch se pehle rent agreement apne vakil ko dikhana. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
