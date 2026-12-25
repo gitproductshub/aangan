@@ -1261,6 +1261,33 @@ Details left to Claude Code:
 - A deleted draft: its photos, video and papers leave the storage at once; the empty row stays in the database, marked as deleted, like every
   deleted property (3.2), and nobody sees it. A property that was sent keeps its files as before.
 
+### Owner, 25/12/2026: 3.5a OK; ideas to discuss (Suggestions, NOT approved: build nothing before his "haan")
+
+3.5a (both lists) is tested and OK, locked. He wants one master prompt for the rest of the Customer panel (3.5b, 3.6 - 3.10, one after the other as in the
+night of 25/12/2026), and with it what he approves below. He asked to discuss first.
+
+1. **Lock instead of logout.** After 30 minutes without use Super Admin sees a lock screen and opens it with the authenticator code only. It would replace
+   V5-24 / V5-26 "always logged out after 30 minutes". Our advice: yes, with these limits: the lock is on the server (while locked every request is refused,
+   nothing of the page stays visible); 5 wrong codes = real logout; browser closed or 12 hours since the login = full login (email code + authenticator);
+   "Log out" on the lock screen; no backup codes there; opening it counts as a new check in the change log. The same for staff.
+2. **"Switch panel" for testing.** His idea: Super Admin opens Broker, Builder ... from Manage account and everything works for real, without 7 emails.
+   Looked at in the code: a user has ONE role, and server guards, row-level security, device limit, demo, counts and the change log all use it; one phone
+   = one account and one email = one account, so 7 roles need 7 of both today.
+   - Not this: Super Admin's own account changes its role. His properties and agreements would belong to Super Admin, and one mistake in a check would give
+     a broker screen admin power.
+   - Advice: six real accounts made by the server and marked "test" (one per role, no email, no phone, nobody can log in to them from outside). A tap opens
+     a separate session with only that role's rights, tied to his own login (it ends with it); banner "Testing as Broker" + "Back to Super Admin"; only
+     Super Admin, never staff; authenticator code; change log. It opens only marked accounts, never a real member. Test properties are seen only by test
+     accounts and do not count in the numbers; one tap empties them; the whole thing can be switched off at launch. Login and registration stay untouched.
+   - The panels of Broker, Builder, Developer, Vendor and Staff are empty until their Parts; now it helps for Customer and from 3.9 on (owner and broker).
+   - It is not "View as user" of the PDF (P1 Master Control, only looking, Part 10): that stays as planned.
+3. **Three plans: Free, Normal, Premium.** The number of free properties can already be changed by Super Admin (Aangan control > Listings, 3.4).
+   The PDF has plans with limits (properties, users, leads) for Builder, Broker and Developer in Part 11, and features per plan in Part 10.
+   Advice: per role three plans in one table that Super Admin fills in (price, days, properties, photos, video minutes, staff, leads, which features). Build it
+   in Part 11 with the payment, when the features exist. Never for money: approval, Verified / RERA, private data of others, and the fair turn of the
+   brokers (V3-5; only the 2 "Featured" places are paid).
+   Open question for him: is Free also for business roles after the demo? V5-22 says no (demo over = plan needed, listings hidden). Advice: keep V5-22.
+
 ### Phase 3.5a, technical decisions (25/12/2026)
 
 - Which questions are needed and which are extra stands in one place (`packages/validation`: `listingAsks`, `listingMissing`); the form, the line
