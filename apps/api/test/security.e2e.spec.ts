@@ -35,6 +35,7 @@ const PUBLIC: Record<string, string> = {
   'POST auth/unlock': 'lock screen: needs the locked login\'s own cookie + authenticator code; 5 tries, then logged out',
   'POST auth/lock': 'needs the signed 7-day link token from the email; rate limit',
   'GET files/:id/:size': 'one photo / video / PDF: needs the signed link, which the API gives only to who may see it; 1-2 hours',
+  'GET map/pictures/:z/:x/:y': 'one picture of the map: needs the signed address, which the API gives only after a login; 1-2 days',
   'GET live/probe': 'proves the live line streams through the proxies (ready, then done after 3 s); no data',
 };
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];

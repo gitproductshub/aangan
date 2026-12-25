@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import { FAKE_OLA_KEY, fakeMapsEnv } from '../apps/api/test/fake-maps';
 import { FAKE_STORAGE_KEY } from '../apps/api/test/fake-storage';
 import { E2E_GOOGLE_CLIENT, E2E_GOOGLE_PORT, E2E_GOOGLE_SECRET } from './fake-google';
-import { E2E_STORAGE_PORT } from './global-setup';
+import { E2E_MAPS_PORT, E2E_STORAGE_PORT } from './global-setup';
 
 const CI = Boolean(process.env.CI);
 // Optional local browser path (CI installs its own Chromium).
@@ -69,6 +70,9 @@ export default defineConfig({
         S3_REGION: 'ap-south-1',
         S3_ACCESS_KEY_ID: FAKE_STORAGE_KEY,
         S3_SECRET_ACCESS_KEY: 'e2e-only',
+        // Ola's key is set, Google's is not: both states are seen in Aangan control > Map.
+        OLA_MAPS_API_KEY: FAKE_OLA_KEY,
+        ...fakeMapsEnv(`http://127.0.0.1:${E2E_MAPS_PORT}`),
         GEMINI_API_KEY: 'e2e-only-key',
         GEMINI_API_URL: `http://127.0.0.1:${E2E_GOOGLE_PORT}/gemini`,
       },

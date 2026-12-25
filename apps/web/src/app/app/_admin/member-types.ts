@@ -183,6 +183,8 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.team.errEmail;
     case 'STAFF_ROLE_NAME_USED':
       return m.staff.errName;
+    case 'MAP_KEY_MISSING':
+      return m.maps.errKey;
     case 'LISTING_CHANGED':
       return m.listings.changed;
     case 'LISTING_GONE':

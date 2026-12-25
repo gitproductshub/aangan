@@ -4,12 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CaptchaService } from '../captcha/captcha.service.js';
 import type { KeyCheck } from '../common/key-check.js';
 import type { GoogleOAuth } from '../auth/google-oauth.js';
+import type { MapService } from '../map/map.service.js';
 import type { MessagingService } from '../messaging/messaging.service.js';
 import type { FileStorage } from '../storage/storage.types.js';
 import type { TranslationService } from '../translation/translation.service.js';
 import { ProviderHealthService } from './provider-health.service.js';
 
-const service = (captcha: 'turnstile' | 'off', captchaKey: KeyCheck, emailKey: KeyCheck | null, googleKey: KeyCheck | null = 'ok', translationKey: KeyCheck | null = null, storageKey: KeyCheck | null = null) =>
+const service = (captcha: 'turnstile' | 'off', captchaKey: KeyCheck, emailKey: KeyCheck | null, googleKey: KeyCheck | null = 'ok', translationKey: KeyCheck | null = null, storageKey: KeyCheck | null = null, mapKey: KeyCheck | null = null) =>
   new ProviderHealthService(
     {
       provider: async () => captcha,
@@ -22,6 +23,7 @@ const service = (captcha: 'turnstile' | 'off', captchaKey: KeyCheck, emailKey: K
     googleKey ? ({ checkKeys: async () => googleKey } as unknown as GoogleOAuth) : null,
     { adapter: translationKey && { checkKeys: async () => translationKey } } as unknown as TranslationService,
     storageKey && ({ checkKeys: async () => storageKey } as unknown as FileStorage),
+    { toCheck: async () => mapKey && { checkKeys: async () => mapKey } } as unknown as MapService,
   );
 
 describe('hourly provider check (owner rule 16 Dec)', () => {
@@ -29,19 +31,20 @@ describe('hourly provider check (owner rule 16 Dec)', () => {
 
   it('pending until the first check, then ok / ok', async () => {
     const health = service('turnstile', 'ok', 'ok');
-    expect(health.status()).toEqual({ captcha: 'pending', email: 'pending', google: 'pending', translation: 'pending', storage: 'pending' });
-    expect(await health.check()).toEqual({ captcha: 'ok', email: 'ok', google: 'ok', translation: 'off', storage: 'off' });
-    expect(health.status()).toEqual({ captcha: 'ok', email: 'ok', google: 'ok', translation: 'off', storage: 'off' });
+    expect(health.status()).toEqual({ captcha: 'pending', email: 'pending', google: 'pending', translation: 'pending', storage: 'pending', map: 'pending' });
+    expect(await health.check()).toEqual({ captcha: 'ok', email: 'ok', google: 'ok', translation: 'off', storage: 'off', map: 'off' });
+    expect(health.status()).toEqual({ captcha: 'ok', email: 'ok', google: 'ok', translation: 'off', storage: 'off', map: 'off' });
   });
 
   it('refused key or no provider = fail, with a Super Admin alert in the log (names only)', async () => {
     const error = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-    expect(await service('turnstile', 'wrong-keys', null, 'wrong-keys', 'wrong-keys', 'wrong-keys').check()).toEqual({
+    expect(await service('turnstile', 'wrong-keys', null, 'wrong-keys', 'wrong-keys', 'wrong-keys', 'unreachable').check()).toEqual({
       captcha: 'fail',
       email: 'fail',
       google: 'fail',
       translation: 'fail',
       storage: 'fail',
+      map: 'fail',
     });
     expect(error.mock.calls.map((c) => String(c[0]))).toEqual([
       'SUPER ADMIN ALERT: captcha provider check failed (key refused or not reachable)',
@@ -49,12 +52,13 @@ describe('hourly provider check (owner rule 16 Dec)', () => {
       'SUPER ADMIN ALERT: google provider check failed (key refused or not reachable)',
       'SUPER ADMIN ALERT: translation provider check failed (key refused or not reachable)',
       'SUPER ADMIN ALERT: storage provider check failed (key refused or not reachable)',
+      'SUPER ADMIN ALERT: map provider check failed (key refused or not reachable)',
     ]);
   });
 
   it('not reachable = fail; captcha switched off by Super Admin = off', async () => {
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-    expect(await service('off', 'ok', 'unreachable', null).check()).toEqual({ captcha: 'off', email: 'fail', google: 'off', translation: 'off', storage: 'off' });
+    expect(await service('off', 'ok', 'unreachable', null).check()).toEqual({ captcha: 'off', email: 'fail', google: 'off', translation: 'off', storage: 'off', map: 'off' });
   });
 
   it('start() checks at once and then every hour', async () => {

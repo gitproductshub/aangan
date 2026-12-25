@@ -1,0 +1,55 @@
+/* Aangan control > Map (Phase 3.5b). Phone: the companies, then the map to try; computer: side by side. Only design tokens. */
+.page {
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+.list {
+  margin: var(--space-14) 0;
+}
+.one {
+  width: 100%;
+}
+.one:disabled {
+  background: var(--page);
+  opacity: 0.75;
+}
+.name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.state {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.hint {
+  margin: 0 0 var(--space-14);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.resting {
+  margin: var(--space-12) 0 0;
+  padding: var(--space-10) var(--space-12);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-12);
+  background: var(--warnSoft);
+  color: var(--warnInk);
+  font-size: var(--text-13);
+  line-height: 1.45;
+}
+.tryIt {
+  position: relative;
+  margin-top: var(--space-14);
+}
+@media (min-width: 1200px) {
+  .page {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .tryIt > [role='group'] {
+    height: 420px;
+  }
+}

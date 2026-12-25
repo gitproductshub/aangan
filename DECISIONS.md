@@ -1159,6 +1159,30 @@ His questions for the end of this long job, our advice first. Until he answers, 
 2. (2.9) One test customer cannot send an inquiry to himself. Advice: a second test customer ("Test Buyer"), so that seller and buyer can both be tried.
 3. (2.9) Test accounts and real members see nothing of each other, in no direction. Advice: keep it so, also for the brokers (3.9).
 
+4. (3.5b) Google Maps wants a bank card for its key and sends a bill above its free amount. Advice: stay with the Free map or Ola Maps; Google only if he
+   wants it himself. Our own brake (1,800 opened maps and 4,500 searches a month) already stops below the free amount of Google.
+5. (3.5b) The free search is a gift of OpenStreetMap: one search a second for the whole website, no search while typing. Good for the start, not for many
+   members. Advice: put the Ola Maps key into Render before the launch and try it in Aangan control > Map.
+6. (3.5b) The free search wants to know which website asks. Now we send only a neutral name. Advice: allow our own website address there from the launch on
+   (`MAP_CLIENT_NAME` in Render), so that they can write to us instead of blocking us.
+
+### Phase 3.5b, technical decisions (25/12/2026)
+
+- One company draws the map and finds the places. Places of one company never stand on the map of another one (Google's terms), so when the search has
+  to fall back, the map falls back with it.
+- Ola: its key never reaches a browser. The pictures come through our server, with a signed address that the API gives only after a login and that ends
+  after 1 to 2 days. Google does not allow that way; its browser key is seen, therefore a key of its own, limited to our website and to the map pictures.
+- The free map takes over by itself: limit used up = 2 minutes, no answer 3 times in a row = 5 minutes, key refused = 10 minutes, then the company is
+  tried again. If only one phone gets no pictures, that phone alone changes to the free map. Every one is one line "SUPER ADMIN ALERT" in the log per hour.
+- Starts with the Free map: an Ola key that is only set changes nothing until Super Admin chooses it (authenticator code, change log).
+- A property keeps latitude and longitude, nothing else. Google allows to keep a place it found only for 30 days; the pin the member puts and moves himself is
+  his own. If Google is ever chosen, look at its terms again.
+- Free search: one question at a time for the whole server, an answer is kept for 30 days (keyed hash, so nobody can read who looked for what), at most a few
+  wait, others hear "many are searching now". With more than one server the pace has to go into Redis (Part 12).
+- NOT CHECKED, said honestly: from this machine neither Ola nor OpenStreetMap nor their documents can be reached. The addresses of Ola come from public
+  code of others, its free amount and "no card" from a page of others. The hourly check (`/api/v1/health/ready`, `map`) says ok only when the Ola key gives a
+  picture AND a search (for Google only the key of the map is checked, its searches cost). So whether "Zanzarda Road" and "Shantivan Apartment" are found is seen only by trying them in Aangan control > Map > "Try it here".
+
 ### Phase 2.9, technical decisions (25/12/2026)
 
 - The lock is not a flag: a Super Admin / staff login is locked when its last use is 30 minutes old. So nothing can forget to set it. Every route

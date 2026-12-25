@@ -26,6 +26,8 @@ class ReadyResponse {
   translation!: ProviderState;
   /** Last hourly check of the photo storage; off = no keys (never stops a deploy: only adding photos waits). */
   storage!: ProviderState;
+  /** Last hourly check of the map company with a key (its map and its search); off = only the free map. */
+  map!: ProviderState;
 }
 
 @ApiTags('health')

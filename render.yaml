@@ -74,6 +74,15 @@ services:
       # Optional: without it the server starts, only publishing a changed text waits.
       - key: GEMINI_API_KEY
         sync: false
+      # Map (Phase 3.5b): the free map needs no key. With a key, Super Admin can choose that company in "Aangan control > Map".
+      # Optional: without them the server starts. Google needs both: BROWSER_KEY limited to our website + "Map Tiles API",
+      # SERVER_KEY limited to "Places API (New)".
+      - key: OLA_MAPS_API_KEY
+        sync: false
+      - key: GOOGLE_MAPS_BROWSER_KEY
+        sync: false
+      - key: GOOGLE_MAPS_SERVER_KEY
+        sync: false
       # Photos, videos and PDFs (Phase 3.3): any storage that speaks S3, now Supabase Storage (Storage > S3 > Access keys).
       # Without them the server starts; adding a photo then says "Cannot be saved now". The bucket is made by itself.
       - key: S3_ENDPOINT

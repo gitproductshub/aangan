@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import pg from 'pg';
 import { SMTPServer } from 'smtp-server';
+import { FakeMaps } from '../apps/api/test/fake-maps';
 import { FakeStorage } from '../apps/api/test/fake-storage';
 import { startFakeGoogle } from './fake-google';
 
@@ -10,6 +11,8 @@ import { startFakeGoogle } from './fake-google';
 export const E2E_SMTP_PORT = 2526;
 /** Port of the stand-in for the S3 storage (photos, video, PDFs). */
 export const E2E_STORAGE_PORT = 2529;
+/** Port of the stand-in for Ola Maps, Google Maps and the free place search. */
+export const E2E_MAPS_PORT = 2530;
 
 /**
  * Before the E2E tests: a local mail catcher (so the login tests can read the real email code), and Cloudflare
@@ -39,6 +42,8 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   const google = await startFakeGoogle();
   const storage = new FakeStorage();
   await storage.start(E2E_STORAGE_PORT);
+  const maps = new FakeMaps();
+  await maps.start(E2E_MAPS_PORT);
 
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
@@ -51,6 +56,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   return async () => {
     await new Promise<void>((resolve) => smtp.close(() => resolve()));
     await storage.stop();
+    await maps.stop();
     await new Promise<void>((resolve) => google.close(() => resolve()));
   };
 }

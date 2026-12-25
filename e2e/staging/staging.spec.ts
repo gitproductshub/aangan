@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -714,16 +714,26 @@ const PROPERTY = {
   deposit: null as number | null, tenants: [] as string[], furnishing: null as string | null, survey: null as string | null, water: [] as string[], road: null as boolean | null, truck: null as boolean | null, power: null as number | null, zone: null as string | null,
   pin: { lat: 21.5222, lng: 70.4579 }, cover: null as string | null, files: [FILE(1, 'PHOTO'), FILE(2, 'PHOTO'), FILE(3, 'PHOTO'), FILE(4, 'PHOTO'), FILE(5, 'PDF')],
 };
+// The free map without its pictures (a robot is no visitor of OpenStreetMap), and one place its search finds.
+const FREE_LOOK = { provider: 'free', tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxZoom: 19, credits: null, typing: false };
+const drawMap = async (page: Page) => {
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from(PIXEL, 'base64') }));
+  for (const path of ['map', 'admin/map']) {
+    await page.route(`**/api/v1/${path}/look*`, (r) => r.fulfill({ json: FREE_LOOK }));
+    await page.route(`**/api/v1/${path}/search?*`, (r) => r.fulfill({ json: { provider: 'free', places: [{ name: 'Zanzarda Road', detail: 'Junagadh, Gujarat', lat: 21.5312, lng: 70.4461 }] } }));
+  }
+};
 test('Property: routes 401; the six steps with photos and the map, my property and its page in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
   for (const path of ['my-listings', `my-listings/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
   for (const path of ['', `/${ID}/save`, `/${ID}/send`, `/${ID}/again`, `/${ID}/reopen`, `/${ID}/copy`, `/${ID}/remove`, `/${ID}/files?kind=PHOTO`, `/${ID}/files/order`, `/${ID}/files/${ID}/remove`]) {
     expect((await request.post(`${baseURL}/api/v1/my-listings${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   }
-  // A file opens only with its own link.
+  // A file opens only with its own link; so does a picture of the map.
+  expect((await request.get(`${baseURL}/api/v1/map/pictures/12/2849/1797?until=9999999999&sig=AAAA`)).status()).toBe(403);
   expect((await request.get(`${baseURL}/api/v1/files/${ID}/big`)).status()).toBe(400);
   expect((await request.get(`${baseURL}/api/v1/files/${ID}/big?until=9999999999&sig=AAAA`)).status()).toBe(403);
-  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from(PIXEL, 'base64') }));
+  await drawMap(page);
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   await give(`/my-listings/${ID}/files?kind=PHOTO`, FILE(6, 'PHOTO'));
   await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
@@ -814,15 +824,15 @@ const NUMBERS = {
 };
 test('Listings: routes 401; the owner answers "still available?", Super Admin approves; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
-  for (const path of ['my-listings/summary', 'admin/listings?limit=10', `admin/listings/${ID}`, 'admin/listings/numbers', 'admin/listings/settings']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
-  for (const path of [...['available', 'deal', 'sold', 'price', 'renew'].map((x) => `my-listings/${ID}/${x}`), ...['approve', 'reject', 'owner'].map((x) => `admin/listings/${ID}/${x}`), 'admin/listings/together', 'admin/listings/settings', 'admin/listings/settings/video']) {
+  for (const path of ['my-listings/summary', 'admin/listings?limit=10', `admin/listings/${ID}`, 'admin/listings/numbers', 'admin/listings/settings', 'admin/map', 'map/look', 'map/search?q=Road&lat=21.5&lng=70.4&lang=en']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of [...['available', 'deal', 'sold', 'price', 'renew'].map((x) => `my-listings/${ID}/${x}`), ...['approve', 'reject', 'owner'].map((x) => `admin/listings/${ID}/${x}`), 'admin/listings/together', 'admin/listings/settings', 'admin/listings/settings/video', 'admin/map']) {
     expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   }
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   const as = (role: string) => give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role, status: 'ACTIVE', sessionKind: role === 'CUSTOMER' ? 'remembered' : 'admin', demo: null, rowsPerPage: 20, rights: [] } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
-  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from(PIXEL, 'base64') }));
+  await drawMap(page);
   const asked = { ...LISTED('LIVE'), ask: true, hiddenFrom: day(2) };
   await give('/my-listings/summary', { ...SUMMARY, counts: { ...SUMMARY.counts, LIVE: 1, SOLD: 1 }, used: 2, ask: [asked] });
   await give('/my-listings?*', { items: [asked, LISTED('SOLD')], total: 2 });
@@ -831,6 +841,7 @@ test('Listings: routes 401; the owner answers "still available?", Super Admin ap
   await give('/admin/listings?*', { items: ['WAITING', 'LIVE', 'EXPIRED'].map((status, i) => ({ ...LISTED(status), id: ID.replace(/0$/, String(i)) })), total: 3, nextCursor: null });
   await give('/admin/listings/numbers*', NUMBERS);
   await give(`/admin/listings/${ID}`, LISTED('WAITING'));
+  await give('/admin/map', { provider: 'ola', inUse: 'free', available: ['ola', 'free'], defaults: { provider: 'free' } });
   await give('/admin/listings/settings', { free: 5, videoMinutes: 10, defaults: { free: 3, videoMinutes: 4 } });
   const main = page.getByRole('main');
   const card = page.getByRole('dialog');
@@ -864,6 +875,13 @@ test('Listings: routes 401; the owner answers "still available?", Super Admin ap
       await expect(main.locator('select').first()).toHaveValue('5');
       await expect(main.locator('select').last()).toHaveValue('10');
       await shot('free');
+      await page.goto('/app/settings/map');
+      await expect(main.getByRole('radio')).toHaveCount(3);
+      await main.getByRole('searchbox').fill('Zanzarda');
+      await main.getByRole('searchbox').press('Enter');
+      await main.getByRole('button', { name: /^Zanzarda Road/ }).click();
+      await expect(main.locator('.leaflet-tile[src*="/17/"]').first()).toBeVisible();
+      await shot('map');
     }
   }
   expect(w.api).toEqual([]);
@@ -880,7 +898,7 @@ test('Rent, farm, industry: first tap by what I am, the questions of each, rente
   await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
-  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from(PIXEL, 'base64') }));
+  await drawMap(page);
   await give('/customer/start', { guide: false, kinds: ['FARMER', 'INDUSTRY'], mode: 'SELL', city: 'Junagadh', phoneMasked: '+91 98••••3210' });
   await give('/my-listings/summary', SUMMARY);
   await give('/lists/CITY', [{ id: ID, ...PROPERTY.city, form: null }]);

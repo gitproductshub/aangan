@@ -8,13 +8,17 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { PIN } from '../_admin/MemberRows';
 import styles from './Media.module.css';
 import property from './Property.module.css';
+import { useMap } from './useMap';
 
 // The map comes only when it is looked at.
 const MapView = dynamic(() => import('./MapView').then((m) => m.MapView), { ssr: false });
 const MapCard = dynamic(() => import('./MapCard').then((m) => m.MapCard), { ssr: false });
 
 /** The place on a small map that does not move. */
-export const PinMap = ({ pin }: { pin: Pin }) => <MapView view={{ ...pin, zoom: 16 }} label={usePreferences().messages.property.map.title} still />;
+export function PinMap({ pin }: { pin: Pin }) {
+  const { look, broken } = useMap();
+  return <MapView look={look} view={{ ...pin, zoom: 16 }} label={usePreferences().messages.property.map.title} still onBroken={broken} />;
+}
 
 /** "On the map" in the step Place: not needed, set and changed in a card. */
 export function PinBox({ pin, city, onChange }: { pin: Pin | null; city: string | null; onChange: (pin: Pin | null) => void }) {

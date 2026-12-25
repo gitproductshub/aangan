@@ -75,6 +75,28 @@ export interface AppConfig {
    * runs, only files cannot be added; /health/ready says it (owner, 25 Dec 2026: this must never stop a deploy).
    */
   storage: StorageConfig | null;
+  /** Map companies (Phase 3.5b). null = no key: the server runs, Super Admin only cannot choose that one. The free map needs none. */
+  maps: { ola: OlaMapsConfig | null; google: GoogleMapsConfig | null; free: FreeMapConfig };
+}
+
+export interface OlaMapsConfig {
+  apiKey: string;
+  url: string;
+}
+export interface GoogleMapsConfig {
+  /** Seen by the browser: in Google Cloud limited to our website and to the "Map Tiles API". */
+  browserKey: string;
+  /** Never leaves the server: limited to the "Places API (New)". */
+  serverKey: string;
+  tilesUrl: string;
+  placesUrl: string;
+}
+export interface FreeMapConfig {
+  /** Pictures, for the browser. */
+  tilesUrl: string;
+  searchUrl: string;
+  /** The free search wants to know which program asks. */
+  clientName: string;
 }
 
 export interface StorageConfig {
@@ -247,6 +269,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     sentryDsn: loadSentryDsn(env),
     translation: loadTranslation(env, environment),
     storage: loadStorage(env, environment),
+    maps: loadMaps(env, environment),
   };
 }
 
@@ -255,6 +278,18 @@ function loadTranslation(env: NodeJS.ProcessEnv, environment: AppEnvironment): T
   const apiKey = env.GEMINI_API_KEY?.trim();
   if (!apiKey) return null;
   return { apiKey, url: (environment === 'development' && env.GEMINI_API_URL) || GEMINI_URL };
+}
+
+/** OLA_MAPS_API_KEY; GOOGLE_MAPS_BROWSER_KEY + GOOGLE_MAPS_SERVER_KEY. All optional (owner, 25/12/2026: a missing key never stops a deploy). */
+function loadMaps(env: NodeJS.ProcessEnv, environment: AppEnvironment): AppConfig['maps'] {
+  // Other addresses only on a developer machine / in tests.
+  const at = (name: string, usual: string) => (environment === 'development' && env[name]) || usual;
+  const [ola, browserKey, serverKey] = ['OLA_MAPS_API_KEY', 'GOOGLE_MAPS_BROWSER_KEY', 'GOOGLE_MAPS_SERVER_KEY'].map((n) => env[n]?.trim());
+  return {
+    ola: ola ? { apiKey: ola, url: at('OLA_MAPS_URL', 'https://api.olamaps.io') } : null,
+    google: browserKey && serverKey ? { browserKey, serverKey, tilesUrl: at('GOOGLE_TILES_URL', 'https://tile.googleapis.com'), placesUrl: at('GOOGLE_PLACES_URL', 'https://places.googleapis.com') } : null,
+    free: { tilesUrl: 'https://tile.openstreetmap.org', searchUrl: at('FREE_SEARCH_URL', 'https://nominatim.openstreetmap.org'), clientName: env.MAP_CLIENT_NAME?.trim() || 'property-website-map/1.0' },
+  };
 }
 
 function loadStorage(env: NodeJS.ProcessEnv, environment: AppEnvironment): StorageConfig | null {
