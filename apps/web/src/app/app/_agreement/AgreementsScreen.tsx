@@ -115,7 +115,7 @@ export function AgreementsScreen({ start }: { start: AgreementTab | null }) {
                       {state(a)}
                     </span>
                     <span className={enquiry.lineSub}>{propertyText(a.property, messages, locale)}</span>
-                    <span className={enquiry.lineSub}>{[a.terms ? feeText(a.terms, t) : null, dateLine(a, t)].filter(Boolean).join('  ·  ')}</span>
+                    <span className={enquiry.lineSub}>{dateLine(a, t)}</span>
                   </span>
                   <Icon path={ICON.chevronRight} size={18} className={enquiry.go} />
                 </Link>

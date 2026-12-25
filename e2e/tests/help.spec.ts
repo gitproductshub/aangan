@@ -42,7 +42,7 @@ test('a requirement: said once, what fits opens in the search; changed, closed, 
   await expect(line).toContainText('4 BHK Flat to buy');
   await line.getByRole('link', { name: /Fits now: 1/ }).click();
   await page.waitForURL('**/app/find');
-  await expect(main(page).getByText('Found: 1')).toBeVisible();
+  await expect(main(page).getByText('Found: 1', { exact: true })).toBeVisible();
 
   await page.goto('/app/requirements');
   await line.getByRole('link', { name: 'Change' }).click();

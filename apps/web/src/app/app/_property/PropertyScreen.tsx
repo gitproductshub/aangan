@@ -110,7 +110,7 @@ export function PropertyScreen({ id }: { id: string }) {
     <>
       <PropertyView
         listing={listing}
-        state={<Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{unsent && !helping ? t.limit.chip : t.status[status]}</Badge>}
+        state={helping ? <Badge tone="info">{fill(messages.agreement.draft.forWho, { n: helping.name })}</Badge> : <Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{unsent ? t.limit.chip : t.status[status]}</Badge>}
         side={
           <>
             {helping ? null : <WithBroker listing={listing} />}

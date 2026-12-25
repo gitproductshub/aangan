@@ -2,7 +2,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { ListingPurpose, ReportReason } from '@aangan/validation';
 import { closeAgreements } from '../agreements/agreement-close.js';
 import type { AgreementKind, AgreementState } from '../agreements/agreement-state.js';
-import { agreementLine, type Terms } from '../agreements/agreement-view.js';
+import { agreementLine, countedTerms, type Terms, VERSIONS } from '../agreements/agreement-view.js';
 import { actorOf, type MemberRole, withTests } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -171,7 +171,7 @@ export class AdminListingsService {
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const { phoneEncrypted, ...owner } = row.owner;
       const reports = await db.listingReport.findMany({ where: { listingId: id, ...OPEN_REPORTS }, orderBy: { id: 'asc' }, take: MOST_REPORTS, select: { id: true, reason: true, note: true, createdAt: true, from: OWNER.owner } });
-      const agreements = await db.agreement.findMany({ where: { listingId: id }, orderBy: { id: 'desc' }, take: MOST_REPORTS, include: { versions: { orderBy: { no: 'desc' }, take: 1 } } });
+      const agreements = await db.agreement.findMany({ where: { listingId: id }, orderBy: { id: 'desc' }, take: MOST_REPORTS, include: VERSIONS });
       const now = new Date();
       return {
         ...listingFull(this.config.hashSecret, row, now),
@@ -179,8 +179,8 @@ export class AdminListingsService {
         approvedAt: row.approvedAt?.toISOString() ?? null,
         reports: reports.map((r) => ({ id: r.id, reason: r.reason as ReportReason, note: r.note, at: r.createdAt.toISOString(), by: { ...r.from, role: r.from.role as MemberRole } })),
         agreements: agreements.map((a) => {
-          const { number, kind, state, terms, at, validUntil } = agreementLine(a, a.fromId, null, now);
-          return { id: a.id, number, kind, state, terms, at, validUntil, from: a.fromName, to: a.toName };
+          const { number, kind, state, at, validUntil } = agreementLine(a, a.fromId, null, now);
+          return { id: a.id, number, kind, state, terms: countedTerms(a), at, validUntil, from: a.fromName, to: a.toName };
         }),
         test: row.isTest,
       };

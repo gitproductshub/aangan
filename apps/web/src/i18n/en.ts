@@ -1835,6 +1835,7 @@ export const en = {
       steps: ['You send the link.', 'The other person opens it, logs in and fills in the property.', 'You read everything here and say yes.', 'The property is in your name, and enquiries come to you.'],
     },
     offer: {
+      page: ['Add a property', 'For somebody you know'],
       title: 'Add a property for {n}',
       sub: 'You fill it in, {n} reads it and says yes. Then it belongs to {n}.',
       own: 'This is your own link',

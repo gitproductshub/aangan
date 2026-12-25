@@ -179,7 +179,8 @@ describe('Agreements (e2e)', () => {
   });
 
   it('a change of the terms: a new version, the other one answers; also while it is active the old terms count until both agree (V4-5, V4-6)', async () => {
-    const id = await send(await put());
+    const listing = await put();
+    const id = await send(listing);
     const two = { ...TERMS, feeKind: 'AMOUNT', fee: 60_000, words: null };
     await post(`agreements/${id}/counter`, broker, { no: 1, terms: two, ticks: TICKS }).expect(204);
     expect(await one(id, owner)).toMatchObject({ state: 'COUNTER', turn: 'ME', no: 2, terms: two, versions: [{ no: 2, mine: false }, { no: 1, mine: true, terms: TERMS }] });
@@ -189,10 +190,12 @@ describe('Agreements (e2e)', () => {
     const until = (await one(id, owner)).validUntil;
 
     await post(`agreements/${id}/counter`, owner, { no: 2, terms: { ...two, fee: 50_000 }, ticks: TICKS }).expect(204);
-    expect(await one(id, broker)).toMatchObject({ state: 'ACTIVE', turn: 'ME', agreedNo: 2, no: 3, validUntil: until, open: { address: 'B-402, Shanti Flats' } });
+    expect(await one(id, broker)).toMatchObject({ state: 'ACTIVE', turn: 'ME', agreedNo: 2, no: 3, validUntil: until, terms: { fee: 50_000 }, open: { address: 'B-402, Shanti Flats' } });
+    // Super Admin always sees the terms that count.
+    expect((await get(`admin/listings/${listing}`, admin).expect(200)).body.agreements).toMatchObject([{ id, state: 'ACTIVE', terms: { fee: 60_000 } }]);
     expect([await tab('waiting', broker), await tab('active', broker), await tab('sent', owner)]).toEqual([[id], [id], []]);
     await post(`agreements/${id}/reject`, broker, { no: 3, note: 'Too little for me' }).expect(204);
-    expect(await one(id, owner)).toMatchObject({ state: 'ACTIVE', turn: null, agreedNo: 2 });
+    expect(await one(id, owner)).toMatchObject({ state: 'ACTIVE', turn: null, agreedNo: 2, terms: { fee: 60_000 } });
     await post(`agreements/${id}/counter`, broker, { no: 3, terms: { ...two, days: 180 }, ticks: TICKS }).expect(204);
     await post(`agreements/${id}/withdraw`, broker, { no: 4 }).expect(204);
     await post(`agreements/${id}/counter`, broker, { no: 4, terms: { ...two, days: 180 }, ticks: TICKS }).expect(204);

@@ -1,5 +1,5 @@
 /* Agreements, "Sell with a broker", "Add a property for me" (V4; Phase 3.9). Own design (CLAUDE.md section 23): what to do now leads,
-   then the property, then the terms; on a computer two columns with the whole property under them. Only design tokens. */
+   then the property, then the terms; on a computer two columns: property left, terms right. Only design tokens. */
 .page,
 .form {
   min-width: 0;
@@ -10,8 +10,7 @@
   align-items: start;
 }
 .first,
-.second,
-.whole {
+.second {
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -211,6 +210,9 @@
 .head p {
   margin: 0;
 }
+.search {
+  margin-top: var(--space-14);
+}
 .brokerRow {
   min-height: 84px;
   box-sizing: border-box;
@@ -282,6 +284,15 @@
 }
 .linkActs > * {
   flex: 1 1 130px;
+  gap: var(--space-8);
+}
+/* In the card of a property, for Super Admin. */
+.names {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
 }
 .count {
   min-width: 22px;
@@ -301,9 +312,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-18);
   }
-  .whole {
-    order: 3;
-    grid-column: 1 / -1;
+  /* The whole property stands in its column: its own side column goes under it. */
+  .whole > :first-child {
+    grid-template-columns: minmax(0, 1fr);
   }
   .choose:hover {
     border-color: var(--brand);

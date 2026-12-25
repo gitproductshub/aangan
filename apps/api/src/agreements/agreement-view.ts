@@ -81,6 +81,12 @@ export function termsOf(v: VersionRow): Terms | null {
   return { feeKind: v.feeKind as FeeKind, fee: Number(v.fee), days: v.days, exclusive: v.exclusive, words: v.words };
 }
 
+/** The terms that count: those of both; before that the last ones that were sent. */
+export function countedTerms(a: AgreementRow): Terms | null {
+  const v = a.versions.find((x) => x.no === a.agreedNo) ?? a.versions[0];
+  return v ? termsOf(v) : null;
+}
+
 export function agreementLine(a: AgreementRow, userId: string, cover: string | null, now: Date): AgreementLine {
   const newest = a.versions[0];
   const mine = a.fromId === userId;
@@ -94,7 +100,8 @@ export function agreementLine(a: AgreementRow, userId: string, cover: string | n
     turn: turn === null ? null : turn === userId ? 'ME' : 'OTHER',
     other: mine ? a.toName : a.fromName,
     property: { ...(newest?.property as unknown as Glimpse), cover },
-    terms: newest ? termsOf(newest) : null,
+    // Somebody has to answer: what he is asked. Else what counts, never new terms that were refused.
+    terms: turn && newest ? termsOf(newest) : countedTerms(a),
     at: a.createdAt.toISOString(),
     answerBy: turn ? (a.answerBy?.toISOString() ?? null) : null,
     validUntil: a.validUntil?.toISOString() ?? null,

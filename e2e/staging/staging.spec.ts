@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -34,8 +34,12 @@ function watch(page: Page, origin: string): Watch {
   return w;
 }
 
-// The menu of a customer shows how many enquiries wait (Phase 3.7): the made-up members of these tests have none.
-test.beforeEach(({ page }) => page.route('**/api/v1/enquiries/numbers', (r) => r.fulfill({ json: { in: 0, out: 0 } })));
+// Menu and Home show how many enquiries (Phase 3.7) and agreements (3.9) wait: the made-up members of these tests have none, and no broker.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/enquiries/numbers', (r) => r.fulfill({ json: { in: 0, out: 0 } }));
+  await page.route('**/api/v1/agreements/numbers', (r) => r.fulfill({ json: { waiting: 0 } }));
+  await page.route('**/api/v1/my-listings/*/broker', (r) => r.fulfill({ json: { agreement: null } }));
+});
 
 test('API and website are Live with the same version, health ok', async ({ request, baseURL }) => {
   const ready = await request.get(`${baseURL}/api/v1/health/ready`);
@@ -679,8 +683,8 @@ test('Customer: routes 401; the four questions and BUY / SELL / RENT in 3 langua
       }
       await main.locator('button:has(b)').nth(1).click();
       await expect(picked).toHaveCount(1);
-      // BUY with the loan, RENT with the papers (Phase 3.8); SELL: a farmer also has "Sell farm land" (Phase 3.5).
-      for (const [i, lines] of [4, 4, 5].entries()) {
+      // BUY with the loan, RENT with the papers (Phase 3.8); SELL and RENT with a broker (Phase 3.9); SELL: a farmer also has "Sell farm land" (Phase 3.5).
+      for (const [i, lines] of [4, 6, 6].entries()) {
         await main.locator('[role=group] button').nth(i).click();
         await expect(main.locator('section:has(h2) ul > li')).toHaveCount(lines);
         expect(await fits(), `${at} mode ${i}`).toBe(true);
@@ -715,7 +719,7 @@ const PROPERTY = {
   facing: 'NORTH_EAST', vastu: true, possession: 'READY', ownership: 'FREEHOLD', gated: true, amenities: ['WATER', 'SECURITY', 'GARDEN'], school: 'Carmel School, 500 m', hospital: null,
   description: 'Morning sun, well kept.', sentAt: null as string | null, rejectReason: null as string | null, liveUntil: null as string | null, confirmedAt: null as string | null, negotiating: false, soldAt: null as string | null, ask: false, hiddenFrom: null as string | null, renew: false, updatedAt: '2026-12-25T05:00:00.000Z',
   deposit: null as number | null, tenants: [] as string[], furnishing: null as string | null, survey: null as string | null, water: [] as string[], road: null as boolean | null, truck: null as boolean | null, power: null as number | null, zone: null as string | null,
-  pin: { lat: 21.5222, lng: 70.4579 }, cover: null as string | null, files: [FILE(1, 'PHOTO'), FILE(2, 'PHOTO'), FILE(3, 'PHOTO'), FILE(4, 'PHOTO'), FILE(5, 'PDF')],
+  pin: { lat: 21.5222, lng: 70.4579 }, helping: null, cover: null as string | null, files: [FILE(1, 'PHOTO'), FILE(2, 'PHOTO'), FILE(3, 'PHOTO'), FILE(4, 'PHOTO'), FILE(5, 'PDF')],
 };
 // The free map without its pictures (a robot is no visitor of OpenStreetMap), and one place its search finds.
 const FREE_LOOK = { provider: 'free', tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxZoom: 19, credits: null, typing: false };
@@ -820,7 +824,7 @@ test('Property: routes 401; the six steps with photos and the map, my property a
 
 // Phase 3.4: approve / reject up to Live, "still available?", Sold, how many are free.
 const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
-const LISTED = (status: string) => ({ ...PROPERTY, status, sentAt: longAgo, liveUntil: day(40), confirmedAt: day(-4), hiddenFrom: day(11), approvedAt: day(-20), reports: [], owner: { id: ID, ...PERSON, role: 'CUSTOMER', phone: '+919825012345' } });
+const LISTED = (status: string) => ({ ...PROPERTY, status, sentAt: longAgo, liveUntil: day(40), confirmedAt: day(-4), hiddenFrom: day(11), approvedAt: day(-20), reports: [], agreements: [] as object[], owner: { id: ID, ...PERSON, role: 'CUSTOMER', phone: '+919825012345' } });
 const NUMBERS = {
   ...NO_LISTINGS, counts: { ...NO_LISTINGS.counts, LIVE: 9, WAITING: 2, EXPIRED: 4 }, total: 15, reported: 1, purposes: { SELL: 9, RENT: 0 }, fresh: 3, oldestWaitingAt: longAgo,
   types: [{ id: ID, name: PROPERTY.type, n: 9 }], areas: [{ id: ID, name: NAMED('Zanzarda Road', 'ज़ांज़रडा रोड', 'ઝાંઝરડા રોડ'), n: 6 }], otherAreas: 3, newest: [LISTED('WAITING')],
@@ -1182,6 +1186,95 @@ test('Help: routes 401; every page of Phase 3.8 in 3 languages, Light and Dark; 
       await expect(main.getByText('He said so on the phone')).toBeVisible();
       expect(await fits(), `reports ${at}`).toBe(true);
       await page.screenshot({ path: info.outputPath(`reports-${at}.png`), fullPage: true });
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 3.9: agreements, "Sell with a broker", "Add a property for me"; a broker's Home; the record for Super Admin.
+test('Agreements: routes 401; every page of Phase 3.9 in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.setTimeout(240_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['agreements', 'agreements/numbers', 'agreements/line', `agreements/${ID}`, `brokers?listingId=${ID}`, `my-listings/${ID}/broker`, 'helping', 'helping/ABCDEFGH']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['agreements', ...['accept', 'counter', 'reject', 'withdraw', 'end'].map((what) => `agreements/${ID}/${what}`), `my-listings/${ID}/to-owner`, 'helping', `helping/${ID}/stop`, 'helping/ABCDEFGH/start']) {
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (role: string) => give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role, status: 'ACTIVE', sessionKind: role === 'SUPER_ADMIN' ? 'admin' : 'remembered', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/customer/start', CUSTOMER);
+  await give('/lists/PROPERTY', [{ id: PROPERTY.typeId, ...PROPERTY.type, form: 'FLAT' }]);
+  await give('/my-listings/summary', { counts: {}, used: 2, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 });
+  await give('/enquiries/numbers', { in: 1, out: 0 });
+  await give('/agreements/numbers', { waiting: 1 });
+  await drawMap(page);
+  const line = {
+    en: 'Aangan only keeps the record of this agreement. The money is between the two of you. Aangan is not responsible for any payment, loss or dispute.',
+    hi: 'आंगन सिर्फ इस समझौते का रिकॉर्ड रखता है। पैसों का लेन-देन आप दोनों के बीच है।',
+    gu: 'આંગન ફક્ત આ કરારનો રેકોર્ડ રાખે છે. પૈસાની લેવડ-દેવડ તમારા બંને વચ્ચે છે.',
+  };
+  await give('/agreements/line', line);
+  const terms = { feeKind: 'PERCENT', fee: 1.5, days: 90, exclusive: false, words: 'Visits only on Sunday. The key is with the guard.' };
+  const { purpose, form, type, city, bhk, size, unit, price } = PROPERTY;
+  const soon = new Date(Date.now() + 6 * 86_400_000).toISOString();
+  const asked = { id: ID, number: 'AG-00007', kind: 'OWNER_BROKER', state: 'PENDING', mine: false, turn: 'ME', other: 'Meena Shah', property: { purpose, form, type, city, area: NAMED('Moti Baug', 'मोती बाग', 'મોતી બાગ'), bhk, size, unit, price, cover: null }, terms, at: longAgo, answerBy: soon, validUntil: null };
+  const act = (what: string, mine: boolean) => ({ what, no: 1, mine, at: longAgo, note: null, termsAt: longAgo, moneyAt: longAgo });
+  const full = { ...asked, no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: longAgo, terms }], acts: [act('SENT', false)], me: 'Bharat Properties and Land Consultants', acceptedAt: null, endedAt: null, line, phone: null, open: null, listingId: null };
+  await give('/agreements?*', { items: [asked, { ...asked, id: ID.replace(/0$/, '1'), state: 'ACTIVE', turn: null, answerBy: null, validUntil: soon }], total: 2 });
+  await give('/my-listings?*', { items: [{ ...PROPERTY, status: 'LIVE' }], total: 1 });
+  await give(`/my-listings/${ID}`, { ...PROPERTY, status: 'LIVE' });
+  await give(`/my-listings/${ID}/broker`, { agreement: null });
+  await give('/brokers?*', { items: ['Bharat Properties and Land Consultants', 'Girnar Estate'].map((name, i) => ({ pick: `p${i}`, name, city: 'Junagadh', verified: i === 0, since: longAgo })), more: true, seed: 3 });
+  await give('/helping', [
+    { id: ID, code: 'ABCDEFGH', state: 'OPEN', helper: null, until: soon, agreementId: null },
+    { id: ID.replace(/0$/, '1'), code: 'BCDEFGHJ', state: 'SENT', helper: 'Kiran Vyas', until: soon, agreementId: ID },
+  ]);
+  await give('/helping/ABCDEFGH', { owner: 'Meena Shah', state: 'OPEN', listingId: null });
+  await give(`/admin/listings/${ID}`, { ...LISTED('LIVE'), agreements: [{ id: ID, number: 'AG-00007', kind: 'OWNER_BROKER', state: 'ACTIVE', from: 'Meena Shah', to: 'Bharat Properties', terms, at: longAgo, validUntil: soon }] });
+  const main = page.getByRole('main');
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  const ask = `/agreements/${ID}`;
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${info.project.name}-${lang}-${theme}`;
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      const see = async (path: string, name: string, shows: string) => {
+        await page.goto(`/app/${path}`);
+        await expect(main.locator(shows).first(), `${name} ${at}`).toBeVisible();
+        expect(await fits(), `${name} ${at}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`${name}-${at}.png`), fullPage: true });
+      };
+      await as('BROKER');
+      await give(ask, full);
+      await see('', 'broker-home', 'a[href="/app/agreements"]');
+      await see('agreements', 'agreements', `a[href="/app/agreements/${ID}"]`);
+      await see(`agreements/${ID}`, 'asked', 'ol li');
+      // Accept is off until both boxes are ticked.
+      await main.locator('section').first().getByRole('button').first().click();
+      const card = page.getByRole('dialog');
+      const yes = card.getByRole('button').last();
+      await expect(yes).toBeDisabled();
+      for (const n of [0, 1]) await card.getByRole('checkbox').nth(n).click();
+      await expect(yes).toBeEnabled();
+      await page.screenshot({ path: info.outputPath(`accept-${at}.png`) });
+      await give(ask, { ...full, state: 'ACTIVE', turn: null, answerBy: null, validUntil: soon, agreedNo: 1, acts: [act('SENT', false), act('ACCEPTED', true)], phone: '+919800000000', open: { ...PROPERTY, status: 'LIVE' } });
+      await page.goto('/app');
+      await see(`agreements/${ID}`, 'active', 'a[href="tel:+919800000000"]');
+      await as('CUSTOMER');
+      await see('with-broker', 'which', `a[href="/app/with-broker/${ID}"]`);
+      await see(`with-broker/${ID}`, 'brokers', 'ul button');
+      await main.locator('ul button').first().click();
+      await expect(main.locator('textarea')).toBeVisible();
+      expect(await fits(), `terms ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`terms-${at}.png`), fullPage: true });
+      await see('add-for', 'add-for', 'a[href^="https://wa.me/"]');
+      await see('add-for/ABCDEFGH', 'offer', '[role=group] button');
+      await as('SUPER_ADMIN');
+      await page.goto(`/app/listings/${ID}`);
+      await expect(main.getByText(/AG-00007/)).toBeVisible();
+      expect(await fits(), `record ${at}`).toBe(true);
     }
   }
   expect(w.api).toEqual([]);

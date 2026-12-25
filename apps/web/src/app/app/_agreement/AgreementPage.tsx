@@ -164,7 +164,11 @@ export function AgreementPage({ id }: { id: string }) {
           </div>
           {a.phone ? <PhoneLinks phone={a.phone} words={fill(t.toBroker, { n: a.number, w: what })} /> : null}
         </section>
-        {a.open ? null : (
+        {a.open ? (
+          <div className={styles.whole}>
+            <PropertyView listing={a.open} state={null} side={null} />
+          </div>
+        ) : (
           <section className={`${property.card} ${styles.glimpse}`} aria-label={t.glimpse}>
             <span className={enquiry.shot}>
               <Picture listing={{ ...a.property, typeId: null }} />
@@ -178,11 +182,6 @@ export function AgreementPage({ id }: { id: string }) {
           </section>
         )}
       </div>
-      {a.open ? (
-        <div className={styles.whole}>
-          <PropertyView listing={a.open} state={null} side={null} />
-        </div>
-      ) : null}
       <div className={styles.second}>
         {active && a.turn && newest ? terms(t.termsNew, newest) : null}
         {active && agreed ? terms(a.turn ? t.termsNow : t.terms, agreed) : newest ? terms(t.terms, agreed ?? newest) : null}
@@ -203,7 +202,7 @@ export function AgreementPage({ id }: { id: string }) {
           onClose={() => setAsking(null)}
         />
       ) : null}
-      {asking === 'change' && newest ? <ChangeCard agreement={a} start={newest} send={(next, ticks) => act('counter', { no: seen, terms: next, ticks }, t.done.countered)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'change' && a.terms ? <ChangeCard agreement={a} start={a.terms} send={(next, ticks) => act('counter', { no: seen, terms: next, ticks }, t.done.countered)} onClose={() => setAsking(null)} /> : null}
       {asking === 'reject' ? <NoteCard title={t.noAsk.title} sub={fill(t.noAsk.sub, { n: a.other })} label={t.noAsk.note} button={t.reject} send={(note) => act('reject', { no: seen, ...(note && { note }) }, t.done.rejected)} onClose={() => setAsking(null)} /> : null}
       {asking === 'end' ? <NoteCard needed title={t.endAsk.title} sub={fill(t.endAsk.sub, { n: a.mine ? a.other : a.me })} label={t.endAsk.note} button={t.end} send={(reason) => act('end', { reason }, t.done.ended)} onClose={() => setAsking(null)} /> : null}
       {asking === 'withdraw' ? <NoteCard title={t.backAsk.title} sub={fill(t.backAsk.sub, { n: a.other })} button={t.withdraw} send={() => act('withdraw', { no: seen }, t.done.withdrawn)} onClose={() => setAsking(null)} /> : null}

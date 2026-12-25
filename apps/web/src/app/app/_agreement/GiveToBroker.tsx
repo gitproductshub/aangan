@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Badge } from '../../../components/Chip';
 import { EmptyState } from '../../../components/EmptyState';
@@ -139,10 +139,7 @@ export function GiveToBroker({ id }: { id: string }) {
   if (!broker) {
     return (
       <div className={styles.form}>
-        <div className={styles.first}>
-          {which}
-          <Brokers listingId={id} onPick={setBroker} />
-        </div>
+        <Brokers listingId={id} which={which} onPick={setBroker} />
       </div>
     );
   }
@@ -191,7 +188,7 @@ export function GiveToBroker({ id }: { id: string }) {
 }
 
 /** Ten brokers of the city in another order every time, then "Show more"; or any broker by name. */
-function Brokers({ listingId, onPick }: { listingId: string; onPick: (broker: Broker) => void }) {
+function Brokers({ listingId, which, onPick }: { listingId: string; which: ReactNode; onPick: (broker: Broker) => void }) {
   const { messages } = usePreferences();
   const t = messages.agreement.pick;
   const [text, setText] = useState('');
@@ -219,46 +216,53 @@ function Brokers({ listingId, onPick }: { listingId: string; onPick: (broker: Br
     return () => window.clearTimeout(timer);
   }, [load, asked]);
   return (
-    <section className={property.card} aria-label={t.brokers}>
-      <div className={styles.head}>
-        <h2 className={property.partTitle}>{t.brokers}</h2>
-        <p className={styles.small}>{t.brokersSub}</p>
-        <TextField label={t.search} type="search" value={text} maxLength={60} autoComplete="off" onChange={(e) => setText(e.target.value)} />
+    <>
+      <div className={styles.first}>
+        {which}
+        <section className={`${property.card} ${property.part}`}>
+          <h2 className={property.partTitle}>{t.brokers}</h2>
+          <p className={property.nowText}>{t.brokersSub}</p>
+          <div className={styles.search}>
+            <TextField label={t.search} type="search" value={text} maxLength={60} autoComplete="off" onChange={(e) => setText(e.target.value)} />
+          </div>
+        </section>
       </div>
-      {!shown ? (
-        failed ? (
-          <LoadFailed onRetry={() => void load(null)} />
+      <section className={property.card} aria-label={t.brokers}>
+        {!shown ? (
+          failed ? (
+            <LoadFailed onRetry={() => void load(null)} />
+          ) : (
+            <SkeletonList rows={4} label={messages.common.loading} />
+          )
+        ) : shown.items.length === 0 ? (
+          <Nothing icon={PAPER} title={t.noBroker} sub={asked ? undefined : t.noBrokerSub} />
         ) : (
-          <SkeletonList rows={4} label={messages.common.loading} />
-        )
-      ) : shown.items.length === 0 ? (
-        <Nothing icon={PAPER} title={t.noBroker} sub={asked ? undefined : t.noBrokerSub} />
-      ) : (
-        <ul className={styles.list} aria-busy={busy}>
-          {shown.items.map((b) => (
-            <li key={b.pick} className={styles.brokerRow}>
-              <span className={enquiry.face} aria-hidden="true">
-                {initials(b.name)}
-              </span>
-              <div>
-                <b>{b.name}</b>
-                <span className={styles.small}>{[b.city, fill(t.since, { d: dateText(b.since) })].filter(Boolean).join('  ·  ')}</span>
-                {b.verified ? <Badge tone="verified">{t.checked}</Badge> : null}
-              </div>
-              <button type="button" className={styles.choose} aria-label={`${t.choose}: ${b.name}`} onClick={() => onPick(b)}>
-                {t.choose}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {shown?.more ? (
-        <div className={styles.more}>
-          <Button fullWidth variant="secondary" disabled={busy} aria-busy={busy} onClick={() => void load({ page: shown.page + 1, seed: shown.seed, before: shown.items })}>
-            {t.more}
-          </Button>
-        </div>
-      ) : null}
-    </section>
+          <ul className={styles.list} aria-busy={busy}>
+            {shown.items.map((b) => (
+              <li key={b.pick} className={styles.brokerRow}>
+                <span className={enquiry.face} aria-hidden="true">
+                  {initials(b.name)}
+                </span>
+                <div>
+                  <b>{b.name}</b>
+                  <span className={styles.small}>{[b.city, fill(t.since, { d: dateText(b.since) })].filter(Boolean).join('  ·  ')}</span>
+                  {b.verified ? <Badge tone="verified">{t.checked}</Badge> : null}
+                </div>
+                <button type="button" className={styles.choose} aria-label={`${t.choose}: ${b.name}`} onClick={() => onPick(b)}>
+                  {t.choose}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {shown?.more ? (
+          <div className={styles.more}>
+            <Button fullWidth variant="secondary" disabled={busy} aria-busy={busy} onClick={() => void load({ page: shown.page + 1, seed: shown.seed, before: shown.items })}>
+              {t.more}
+            </Button>
+          </div>
+        ) : null}
+      </section>
+    </>
   );
 }
