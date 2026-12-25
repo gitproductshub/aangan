@@ -10,7 +10,6 @@ import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/messages';
 import { api } from '../../../lib/api';
 import { initials } from '../../../lib/panel-nav';
-import { BackToSettings } from './BackToSettings';
 import { ControlLines } from './ControlLines';
 import lines from './ControlLines.module.css';
 import { CityCell, type Column, ControlCard, ControlTable, ControlTabs, NameCell, RowButton, TICK, useControlTable } from './ControlTable';
@@ -163,7 +162,6 @@ function RequestsScreen<T extends MemberRequest>({ kind, open, late }: { kind: K
     const decided = view === 'decided';
     return (
       <div className={`${members.page} ${control.page}`}>
-        <BackToSettings />
         <ControlCard head={tabs}>
           <ControlTable
             list={list}
@@ -242,7 +240,6 @@ function RequestsScreen<T extends MemberRequest>({ kind, open, late }: { kind: K
   }
   return (
     <div className={lines.page}>
-      <BackToSettings />
       {tabs}
       {onlyLate ? (
         <LateChip

@@ -5,6 +5,12 @@ import { type Member, MemberProvider } from '../member-context';
 import { SwitchPanelScreen } from './SwitchPanelScreen';
 
 const admin: Member = { id: 'admin-1', fullName: 'Admin', email: 'a@example.com', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 };
+const accounts = [
+  { id: 'c1', role: 'CUSTOMER', name: 'Test Customer 1' },
+  { id: 'c2', role: 'CUSTOMER', name: 'Test Customer 2' },
+  { id: 'b1', role: 'BROKER', name: 'Test Broker 1' },
+  { id: 's1', role: 'STAFF', name: 'Test Staff' },
+];
 let on = true;
 let sent: { path: string; body: unknown }[];
 const show = async () => {
@@ -32,9 +38,10 @@ describe('Switch panel (Phase 2.9)', () => {
         sent.push({ path, body });
         if (path.endsWith('/open')) return new Response(JSON.stringify({ refused: true, statusCode: 403, code: 'TWO_FACTOR_REQUIRED' }));
         if (path.endsWith('/switch')) on = body.on;
+        if (path.endsWith('/fill')) return new Response(JSON.stringify({ properties: 15 }));
         return new Response(null, { status: 204 });
       }
-      return new Response(JSON.stringify(path === '/test-panel' ? { on, defaults: { on: true } } : { items: [], total: 0 }));
+      return new Response(JSON.stringify(path === '/test-panel' ? { on, defaults: { on: true }, accounts } : { items: [], total: 0 }));
     });
   });
   afterEach(() => {
@@ -42,16 +49,17 @@ describe('Switch panel (Phase 2.9)', () => {
     vi.restoreAllMocks();
   });
 
-  it('six panels; what is not built yet says so; opening asks first, then for the authenticator code', async () => {
+  it('every test account with what it is good for; what is not built yet says so; opening asks first, then for the authenticator code', async () => {
     await show();
-    expect(screen.getAllByText('Coming soon')).toHaveLength(5);
+    expect(screen.getAllByText('Coming soon')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: /^Customer 2/ }).textContent).toContain('Buys: searches and asks');
     expect(screen.getByText('No test property')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Empty' })).toBeNull();
     expect(screen.getByText('These are the default settings.')).toBeTruthy();
-    await tap(/^Broker/);
+    await tap(/^Broker 1/);
     expect(sent).toEqual([]);
     await tap('Open panel');
-    expect(sent).toEqual([{ path: '/test-panel/open', body: { role: 'BROKER' } }]);
+    expect(sent).toEqual([{ path: '/test-panel/open', body: { id: 'b1' } }]);
     expect(screen.getByLabelText('6-digit code')).toBeTruthy();
   });
 
@@ -60,11 +68,21 @@ describe('Switch panel (Phase 2.9)', () => {
     await tap(/Use Switch panel/, 'switch');
     await tap('Turn off');
     expect(sent.at(-1)).toEqual({ path: '/test-panel/switch', body: { on: false } });
-    expect(screen.getByRole('button', { name: /^Customer/ })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: /^Customer 1/ })).toHaveProperty('disabled', true);
     await tap('Reset to default');
     fireEvent.click(screen.getAllByRole('button', { name: 'Reset to default' }).at(-1)!);
     await act(async () => {});
     expect(sent.at(-1)).toEqual({ path: '/test-panel/switch', body: { on: true } });
-    expect(screen.getByRole('button', { name: /^Customer/ })).toHaveProperty('disabled', false);
+    expect(screen.getByRole('button', { name: /^Customer 1/ })).toHaveProperty('disabled', false);
+  });
+
+  it('"Add test properties" asks once and says how many came', async () => {
+    await show();
+    await tap('Add test properties');
+    expect(sent).toEqual([]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add test properties' }).at(-1)!);
+    await act(async () => {});
+    expect(sent.at(-1)?.path).toBe('/test-panel/fill');
+    expect(screen.getByText('15 test properties added')).toBeTruthy();
   });
 });

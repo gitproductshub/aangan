@@ -18,7 +18,7 @@ import { LiveEvents } from '../live/live-events.js';
 import { AANGAN_LINE, type Lang } from './aangan-line.js';
 import { settleAgreements } from './agreement-close.js';
 import { type AgreementKind, agreementState, type AgreementTab, answerUntil, tabWhere, turnOf, validUntil } from './agreement-state.js';
-import { type AgreementFull, type AgreementLine, agreementLine, type AgreementRow, glimpse, type Terms, termsOf, VERSIONS } from './agreement-view.js';
+import { type AgreementFull, type AgreementLine, agreementLine, agreementRecord, type AgreementRow, glimpse, RECORD, type Terms, VERSIONS } from './agreement-view.js';
 import { BrokersService } from './brokers.service.js';
 
 /** The two boxes: how many seconds ago each was ticked, and in which language Aangan's line stood there. */
@@ -65,7 +65,7 @@ export class AgreementsService {
         ({ where: from, ...rest }) => db.agreement.findMany({ where: { AND: [where, from] }, ...rest, include: { versions: { ...VERSIONS.versions, take: 1 } } }),
         () => db.agreement.count({ where }),
       );
-      const covers = await this.covers(db, found.items.map((a) => a.listingId));
+      const covers = await coversOf(db, this.config.hashSecret, found.items.map((a) => a.listingId));
       return { ...found, items: found.items.map((a) => agreementLine(a, member.userId, covers.get(a.listingId) ?? null, now)) };
     });
   }
@@ -80,32 +80,16 @@ export class AgreementsService {
     mayAdd(member);
     const now = new Date();
     return this.database.run(marketOf(member), async (db) => {
-      const row = await db.agreement.findFirst({ where: { id, OR: [{ fromId: member.userId }, { toId: member.userId }] }, include: { ...VERSIONS, events: { orderBy: { id: 'asc' } } } });
+      const row = await db.agreement.findFirst({ where: { id, OR: [{ fromId: member.userId }, { toId: member.userId }] }, include: RECORD });
       if (!row) throw refuse('AGREEMENT_GONE', HttpStatus.NOT_FOUND);
-      const covers = await this.covers(db, [row.listingId]);
-      const line = agreementLine(row, member.userId, covers.get(row.listingId) ?? null, now);
+      const covers = await coversOf(db, this.config.hashSecret, [row.listingId]);
+      const record = agreementRecord(row, member.userId, covers.get(row.listingId) ?? null, now);
       const [phone] = await db.$queryRaw<{ sealed: string | null }[]>`SELECT agreement_phone(${id}::uuid) AS sealed`;
       const own = await db.listing.findFirst({ where: { id: row.listingId, ownerId: member.userId, deletedAt: null }, select: { id: true } });
       return {
-        ...line,
-        no: row.lastNo,
-        agreedNo: row.agreedNo,
-        versions: row.versions.map((v) => ({ no: v.no, mine: v.byId === member.userId, at: v.createdAt.toISOString(), terms: termsOf(v) })),
-        acts: row.events.map((e) => ({
-          what: e.what,
-          no: e.no,
-          mine: e.byId && e.byId === member.userId,
-          at: e.at.toISOString(),
-          note: e.note,
-          termsAt: e.termsAt?.toISOString() ?? null,
-          moneyAt: e.moneyAt?.toISOString() ?? null,
-        })) as AgreementFull['acts'],
-        me: line.mine ? row.fromName : row.toName,
-        acceptedAt: row.acceptedAt?.toISOString() ?? null,
-        endedAt: row.endedAt?.toISOString() ?? null,
-        line: AANGAN_LINE,
+        ...record,
         phone: phone?.sealed ? decryptText(this.config.hashSecret, 'phone', phone.sealed) : null,
-        open: line.mine || !(line.state === 'ACTIVE' || (line.kind === 'FOR_OWNER' && line.state === 'PENDING')) ? null : await this.shared(db, row, now),
+        open: record.mine || !(record.state === 'ACTIVE' || (record.kind === 'FOR_OWNER' && record.state === 'PENDING')) ? null : await this.shared(db, row, now),
         listingId: own?.id ?? null,
       };
     });
@@ -264,12 +248,13 @@ export class AgreementsService {
     return row && { ...listingFull(this.config.hashSecret, row, now), helping: null };
   }
 
-  /** The first photo of these properties, as far as this member may see it: one question for all. */
-  private async covers(db: Db, ids: string[]): Promise<Map<string, string | null>> {
-    if (ids.length === 0) return new Map();
-    const files = await db.listingFile.findMany({ where: { ...STILL_THERE, listingId: { in: ids }, kind: 'PHOTO' }, orderBy: { position: 'desc' } });
-    return new Map(files.map((f) => [f.listingId, listingFile(this.config.hashSecret, f).small]));
-  }
+}
+
+/** The first photo of these properties, as far as this person may see it: one question for all. */
+export async function coversOf(db: Db, hashSecret: string, ids: string[]): Promise<Map<string, string | null>> {
+  if (ids.length === 0) return new Map();
+  const files = await db.listingFile.findMany({ where: { ...STILL_THERE, listingId: { in: ids }, kind: 'PHOTO' }, orderBy: { position: 'desc' } });
+  return new Map(files.map((f) => [f.listingId, listingFile(hashSecret, f).small]));
 }
 
 /** Both ticks with their time, and the words of Aangan that stood there. */

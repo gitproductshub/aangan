@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useState } from 'react';
+import { Button } from '../../../components/Button';
 import { Badge } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
 import { ListFooter } from '../../../components/ListFooter';
@@ -16,8 +16,7 @@ import { type AccountRole, SECTION_ICON } from '../../../lib/panel-nav';
 import { ROLE_ICONS } from '../../../lib/role-icons';
 import { endUnfinished } from '../../../lib/unfinished';
 import settings from '../Settings.module.css';
-import { openAnew } from '../TestBar';
-import admin from './Admin.module.css';
+import { openAnew, testName } from '../TestBar';
 import { Nothing } from './ControlTable';
 import type { AdminListingLine } from './listing-types';
 import { ListingLines } from './ListingsScreen';
@@ -29,20 +28,26 @@ import { useRefresh } from './useRefresh';
 
 type TestRole = Exclude<AccountRole, 'SUPER_ADMIN'>;
 /** `ready`: its panel is built. The others open too: menu, account and settings, the rest "Coming soon". */
-const PANEL_CARDS: { role: TestRole; icon: string; ready: boolean }[] = [
-  { role: 'CUSTOMER', icon: ROLE_ICONS.customer, ready: true },
-  { role: 'BROKER', icon: ROLE_ICONS.broker, ready: false },
-  { role: 'BUILDER', icon: ROLE_ICONS.builder, ready: false },
-  { role: 'DEVELOPER', icon: ROLE_ICONS.developer, ready: false },
-  { role: 'VENDOR', icon: ROLE_ICONS.vendor, ready: false },
-  { role: 'STAFF', icon: SECTION_ICON.tickets, ready: false },
-];
+const PANEL_CARDS: Record<TestRole, { icon: string; ready: boolean }> = {
+  CUSTOMER: { icon: ROLE_ICONS.customer, ready: true },
+  BROKER: { icon: ROLE_ICONS.broker, ready: false },
+  BUILDER: { icon: ROLE_ICONS.builder, ready: false },
+  DEVELOPER: { icon: ROLE_ICONS.developer, ready: false },
+  VENDOR: { icon: ROLE_ICONS.vendor, ready: false },
+  STAFF: { icon: SECTION_ICON.tickets, ready: false },
+};
+interface Account {
+  id: string;
+  role: TestRole;
+  name: string;
+}
 
 interface State {
   on: boolean;
   defaults: { on: boolean };
+  accounts: Account[];
 }
-type Asking = { what: 'open'; role: TestRole } | { what: 'empty' } | { what: 'switch' };
+type Asking = { what: 'open'; account: Account } | { what: 'empty' } | { what: 'fill' } | { what: 'switch' };
 
 /** Super Admin > Manage account > Switch panel (owner, 25/12/2026; Phase 2.9): every panel for real, as its marked test account. */
 export function SwitchPanelScreen() {
@@ -60,45 +65,42 @@ export function SwitchPanelScreen() {
   useRefresh(load);
   const [place, setPlace] = useState(FIRST);
   const list = useList<AdminListingLine>('/admin/listings?test=1', place, setPlace);
-  const back = (
-    <Link href="/app/account" className={admin.back}>
-      <Icon path={ICON.chevronLeft} size={18} />
-      {messages.panel.title.account}
-    </Link>
-  );
   if (!state) {
     return (
       <>
-        {back}
         {failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />}
       </>
     );
   }
-  const { on, defaults } = state;
+  const { on, defaults, accounts } = state;
   const word = (value: boolean) => (value ? messages.security.on : messages.security.off);
   const close = () => setAsking(null);
   const change = (value: boolean) => api('/admin/test-panel/switch', { method: 'POST', body: { on: value } });
-  const roleName = (role: TestRole) => messages.panel.role[role];
+  const nameOf = ({ role, name }: Account) => testName(messages, role, name);
+  /** What this one is good for: "Buys: searches and asks". */
+  const hintOf = (a: Account) => (a.role === 'CUSTOMER' || a.role === 'BROKER' ? t.hints[a.role][accounts.filter((x) => x.role === a.role).indexOf(a)] : undefined);
 
   return (
     <>
-      {back}
       <div className={styles.page}>
         <section className={`${settings.card} ${styles.all}`} aria-label={t.choose}>
           <p className={settings.heading}>{t.choose}</p>
           <p className={settings.sub}>{t.chooseSub}</p>
           <ul className={styles.roles}>
-            {PANEL_CARDS.map(({ role, icon, ready }) => (
-              <li key={role}>
-                <button type="button" className={styles.role} disabled={!on} onClick={() => setAsking({ what: 'open', role })}>
+            {accounts.map((account) => (
+              <li key={account.id}>
+                <button type="button" className={styles.role} disabled={!on} onClick={() => setAsking({ what: 'open', account })}>
                   <span className={styles.icon}>
-                    <Icon path={icon} size={22} strokeWidth={1.9} />
+                    <Icon path={PANEL_CARDS[account.role].icon} size={22} strokeWidth={1.9} />
                   </span>
                   <span className={styles.text}>
-                    <span className={styles.name}>{roleName(role)}</span>
-                    <Badge tone={ready ? 'ok' : 'off'} className={styles.state}>
-                      {ready ? t.ready : t.soon}
-                    </Badge>
+                    <span className={styles.name}>{nameOf(account)}</span>
+                    {hintOf(account) ? <span className={styles.hint}>{hintOf(account)}</span> : null}
+                    {PANEL_CARDS[account.role].ready ? null : (
+                      <Badge tone="off" className={styles.state}>
+                        {t.soon}
+                      </Badge>
+                    )}
                   </span>
                   <span className={styles.go}>
                     <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
@@ -114,12 +116,15 @@ export function SwitchPanelScreen() {
               <p className={settings.heading}>{t.props}</p>
               <p className={settings.sub}>{t.propsSub}</p>
             </div>
-            {list.total > 0 ? (
+            {list.items && list.total > 0 ? (
               <button type="button" className={styles.empty} onClick={() => setAsking({ what: 'empty' })}>
                 {t.empty}
               </button>
             ) : null}
           </div>
+          <Button variant="secondary" fullWidth onClick={() => setAsking({ what: 'fill' })}>
+            {t.fill}
+          </Button>
           {!list.items ? (
             list.failed ? (
               <LoadFailed onRetry={() => void list.load()} />
@@ -151,13 +156,28 @@ export function SwitchPanelScreen() {
 
       {asking?.what === 'open' ? (
         <ReasonDialog
-          title={fill(t.ask, { role: roleName(asking.role) })}
+          title={fill(t.ask, { role: nameOf(asking.account) })}
           sub={t.askSub}
           button={t.open}
           noReason
-          send={() => api('/admin/test-panel/open', { method: 'POST', body: { role: asking.role } })}
+          send={() => api('/admin/test-panel/open', { method: 'POST', body: { id: asking.account.id } })}
           onClose={close}
           onDone={() => void endUnfinished().then(() => openAnew('/app'))}
+        />
+      ) : null}
+      {asking?.what === 'fill' ? (
+        <ReasonDialog
+          title={t.fillAsk}
+          sub={t.fillSub}
+          button={t.fill}
+          noReason
+          send={() => api<{ properties: number }>('/admin/test-panel/fill', { method: 'POST' })}
+          onClose={close}
+          onDone={({ properties }) => {
+            close();
+            toast(properties > 0 ? fill(t.filled, { n: properties }) : t.filledNone);
+            void list.load();
+          }}
         />
       ) : null}
       {asking?.what === 'empty' ? (

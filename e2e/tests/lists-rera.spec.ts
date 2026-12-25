@@ -47,7 +47,7 @@ test('@pr categories and cities: a new city with an area, taken out and brought 
   await dialog.getByLabel('English').fill('Station Road');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(lineOf(page, 'Station Road')).toBeVisible();
-  await page.getByRole('link', { name: 'Cities' }).click();
+  await page.getByRole('button', { name: 'Go back' }).click();
   await expect((await findLast(page, city)).getByText('Areas: 1')).toBeVisible();
 });
 

@@ -1,0 +1,171 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Button } from '../../../components/Button';
+import { Badge } from '../../../components/Chip';
+import { EmptyState } from '../../../components/EmptyState';
+import { Icon, ICON } from '../../../components/icons';
+import { LoadFailed } from '../../../components/LoadFailed';
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { SkeletonList } from '../../../components/Skeleton';
+import { fill } from '../../../i18n/config';
+import { api } from '../../../lib/api';
+import { dateText } from '../../../lib/date';
+import { initials } from '../../../lib/panel-nav';
+import agreement from '../_agreement/Agreement.module.css';
+import { dateLine, propertyText, STATE_TONE } from '../_agreement/agreement-types';
+import { AgreementSheet } from '../_agreement/AgreementSheet';
+import { Story } from '../_agreement/Story';
+import { AanganLine } from '../_agreement/SureCard';
+import { TermList } from '../_agreement/TermList';
+import enquiry from '../_enquiry/Enquiry.module.css';
+import find from '../_find/Find.module.css';
+import help from '../_help/Help.module.css';
+import { Picture } from '../_property/Preview';
+import property from '../_property/Property.module.css';
+import { priceOf, sizeText } from '../_property/property-types';
+import { Fact } from './InfoCard';
+import members from './Members.module.css';
+import { RoleAndCity } from './MemberRows';
+import type { RecordFull, RecordPerson } from './record-types';
+import styles from './Records.module.css';
+import { useRefresh } from './useRefresh';
+
+/** One record for Super Admin: who, which property, all terms, what happened. Nothing here can be changed. */
+export function RecordScreen({ id }: { id: string }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.records;
+  const a = messages.agreement;
+  const [record, setRecord] = useState<RecordFull | null>(null);
+  const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
+  const load = useCallback(async () => {
+    const res = await api<RecordFull>(`/admin/agreements/${id}`);
+    setFailed(res.ok ? null : res.status === 404 || res.status === 400 ? 'gone' : 'load');
+    if (res.ok) setRecord(res.data);
+  }, [id]);
+  useRefresh(load);
+  if (failed === 'gone')
+    return (
+      <EmptyState
+        title={a.gone}
+        sub={t.goneSub}
+        action={
+          <Link href="/app/agreements" className={find.goFind}>
+            {t.title}
+          </Link>
+        }
+      />
+    );
+  if (!record) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
+
+  const { from, to, listing } = record;
+  const broker = record.kind === 'OWNER_BROKER';
+  return (
+    <div className={agreement.page}>
+      <div className={agreement.first}>
+        <section className={`${property.card} ${property.part}`} aria-label={record.number}>
+          <div className={agreement.top}>
+            <span className={styles.marks}>
+              <Badge tone={STATE_TONE[record.state]}>{a.states[record.state]}</Badge>
+              {record.test ? <Badge tone="warn">{messages.switchPanel.tag}</Badge> : null}
+            </span>
+            <span>{record.number}</span>
+          </div>
+          <h2 className={agreement.title}>{fill(broker ? t.line : t.lineHelp, { a: from.fullName, b: to.fullName })}</h2>
+          <p className={property.nowText}>{dateLine(record, a)}</p>
+        </section>
+        <div className={styles.people}>
+          <Person who={from} label={broker ? a.owner : t.helper} test={record.test} />
+          <Person who={to} label={broker ? a.broker : a.owner} test={record.test} />
+        </div>
+        <section className={`${property.card} ${property.part} ${styles.property}`} aria-label={a.glimpse}>
+          <div className={enquiry.person}>
+            <span className={enquiry.shot}>
+              <Picture listing={{ ...record.property, typeId: null }} />
+            </span>
+            <span className={agreement.glimpseText}>
+              <b>{propertyText(record.property, messages, locale)}</b>
+              <span className={enquiry.price}>{priceOf(record.property, messages)}</span>
+              {record.property.size ? <span className={agreement.small}>{sizeText(record.property.size, record.property.unit, messages.property)}</span> : null}
+            </span>
+          </div>
+          {listing.address ? (
+            <dl>
+              <Fact label={t.address}>{listing.address}</Fact>
+            </dl>
+          ) : null}
+          {listing.deletedAt ? <p className={styles.note}>{fill(t.deleted, { d: dateText(listing.deletedAt) })}</p> : null}
+          {listing.there ? (
+            <Link href={`/app/listings/${listing.id}`} prefetch={false} className={property.act}>
+              {t.open}
+              <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
+            </Link>
+          ) : null}
+        </section>
+      </div>
+      <div className={agreement.second}>
+        {record.versions.map((v) =>
+          v.terms ? (
+            <section key={v.no} className={`${property.card} ${property.part}`}>
+              <h3 className={property.partTitle}>{v.no === record.agreedNo ? t.agreed : fill(t.asked, { n: v.no, d: dateText(v.at) })}</h3>
+              <TermList terms={v.terms} />
+            </section>
+          ) : null,
+        )}
+        <AanganLine text={record.line[locale]} />
+        <Story agreement={record} me={record.me} />
+        <Button fullWidth variant="secondary" onClick={() => window.print()}>
+          {a.print}
+        </Button>
+      </div>
+      {/* The same record beside the app: the only thing a printer gets (Help.module.css). */}
+      {typeof document === 'undefined'
+        ? null
+        : createPortal(
+            <div className={help.printed}>
+              <AgreementSheet agreement={record} helper={t.helper} />
+            </div>,
+            document.body,
+          )}
+    </div>
+  );
+}
+
+/** One side in full. A tap opens the member; a test account has no page there. */
+function Person({ who, label, test }: { who: RecordPerson; label: string; test: boolean }) {
+  const { messages } = usePreferences();
+  const inside = (
+    <>
+      <div className={enquiry.person}>
+        <span className={enquiry.face} aria-hidden="true">
+          {initials(who.fullName)}
+        </span>
+        <div>
+          <p className={enquiry.role}>{label}</p>
+          <h3 className={enquiry.name}>{who.fullName}</h3>
+        </div>
+      </div>
+      <span className={styles.job}>
+        <RoleAndCity role={who.role} city={who.city} />
+      </span>
+      <dl className={members.facts}>
+        {who.phone ? <Fact label={messages.admin.phone}>{who.phone}</Fact> : null}
+        {test ? null : <Fact label={messages.admin.email}>{who.email}</Fact>}
+      </dl>
+      {who.closed ? <Badge tone="off">{messages.records.closed}</Badge> : null}
+    </>
+  );
+  return (
+    <section className={`${property.card} ${property.part}`} aria-label={label}>
+      {test ? (
+        inside
+      ) : (
+        <Link href={`/app/members/${who.id}`} prefetch={false} className={styles.person}>
+          {inside}
+        </Link>
+      )}
+    </section>
+  );
+}

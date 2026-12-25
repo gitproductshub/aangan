@@ -1,7 +1,7 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { pageSizeFor } from '@aangan/validation';
 import { writeAudit } from '../audit/audit.js';
-import { keyedHash, randomToken } from '../common/crypto.js';
+import { encryptText, keyedHash, randomToken } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import type { AccountRole } from '../generated/prisma/client.js';
@@ -12,9 +12,15 @@ import { AuthError } from './auth.errors.js';
 import type { AuthMember } from './auth.service.js';
 import { TwoFactorService } from './two-factor.service.js';
 
-/** The panels "Switch panel" can open: one test account each (made by the migration, never by the app). */
+/** The panels "Switch panel" can open; a panel that is built has several test accounts (made by migrations, never by the app). */
 export const TEST_ROLES = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'STAFF'] as const satisfies readonly AccountRole[];
-export type TestRole = (typeof TEST_ROLES)[number];
+type TestRole = (typeof TEST_ROLES)[number];
+export interface TestAccount {
+  id: string;
+  role: TestRole;
+  /** "Test Customer 1" */
+  name: string;
+}
 /** On until Super Admin switches it off (at the launch). */
 export const SWITCH_PANEL_ON = true;
 
@@ -48,18 +54,26 @@ export class TestPanelService {
     await this.setting.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, next, await this.on());
   }
 
-  /** Opens the test account of this role; gives the token for its cookie. */
-  async open(admin: AuthMember, role: TestRole): Promise<string> {
+  /** Everybody who can be opened, in the order of the panels. */
+  async accounts(): Promise<TestAccount[]> {
+    const rows = await this.database.run(SYSTEM, (db) => db.user.findMany({ where: { isTest: true }, orderBy: { fullName: 'asc' }, select: { id: true, role: true, fullName: true } }));
+    return TEST_ROLES.flatMap((role) => rows.filter((r) => r.role === role).map((r) => ({ id: r.id, role, name: r.fullName })));
+  }
+
+  /** Opens this test account; gives the token for its cookie. */
+  async open(admin: AuthMember, id: string): Promise<string> {
     // The route already lets in only a real Super Admin; asked once more where the session is made.
     if (admin.role !== 'SUPER_ADMIN' || admin.status !== 'ACTIVE' || admin.test) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
     if (!(await this.on())) throw new AuthError('TEST_OFF', HttpStatus.CONFLICT);
     await this.twoFactor.requireFresh(admin);
     const token = randomToken();
     const now = new Date();
+    await this.numbers();
     const { version } = await this.policy.live();
     await this.database.run(SYSTEM, async (db) => {
       const own = await db.session.findUniqueOrThrow({ where: { id: admin.sessionId }, select: { expiresAt: true, device: { select: { kind: true, label: true, fingerprintHash: true } } } });
-      const test = await db.user.findFirstOrThrow({ where: { isTest: true, role }, select: { id: true } });
+      const test = await db.user.findFirst({ where: { isTest: true, id }, select: { id: true, role: true } });
+      if (!test) throw new AuthError('NOT_ALLOWED', HttpStatus.NOT_FOUND);
       // A device of its own: the checks against a second free demo compare devices, and must not find the Super Admin's.
       const fingerprintHash = keyedHash(this.config.hashSecret, 'test-device', own.device.fingerprintHash);
       const device = await db.device.upsert({
@@ -76,11 +90,22 @@ export class TestPanelService {
       await db.session.create({
         data: { userId: test.id, deviceId: device.id, parentSessionId: admin.sessionId, tokenHash: this.hash(token), rememberMe: false, createdAt: now, lastSeenAt: now, expiresAt: own.expiresAt },
       });
-      await writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.open', entityType: 'user', entityId: test.id, details: { role } });
+      await writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.open', entityType: 'user', entityId: test.id, details: { role: test.role } });
     });
     // His other tabs change with this one: the login of a browser is one.
     this.live.tell(admin.userId, 'session');
     return token;
+  }
+
+  /**
+   * Call and WhatsApp can be tried too: each test account shows a number that nobody in India can have (a mobile number never starts with 0),
+   * so no stranger is ever called. No hash of it is kept: it is not a login and is found by no search.
+   */
+  async numbers(): Promise<void> {
+    await this.database.run(SYSTEM, async (db) => {
+      const without = await db.user.findMany({ where: { isTest: true, phoneEncrypted: null }, select: { id: true } });
+      for (const { id } of without) await db.user.update({ where: { id }, data: { phoneEncrypted: encryptText(this.config.hashSecret, 'phone', `+9100000000${id.slice(-2)}`) } });
+    });
   }
 
   /** The test account behind the test cookie of this Super Admin, or null: ended, somebody else's, switched off. */

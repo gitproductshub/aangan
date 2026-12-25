@@ -1367,6 +1367,60 @@ test('Agreements: routes 401; every page of Phase 3.9 in 3 languages, Light and 
   expect(w.errors).toEqual([]);
 });
 
+// After Phase 3.10 (owner, 25/12/2026): the records of agreements for Super Admin, several test accounts, "Add test properties", the arrow beside the title.
+test('Records of agreements, test accounts, the arrow: routes 401, 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.setTimeout(150_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['admin/agreements', 'admin/agreements/numbers', `admin/agreements/${ID}`, 'admin/test-panel']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['admin/test-panel/fill', 'admin/test-panel/open']) expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  const names = ['Test Customer 1', 'Test Customer 2', 'Test Broker 1', 'Test Staff'];
+  await give('/admin/test-panel', { on: true, defaults: { on: true }, accounts: names.map((name, i) => ({ id: ID.replace(/0$/, String(i)), name, role: name.split(' ')[1]?.toUpperCase() })) });
+  await give('/admin/listings?*', { items: [], total: 0 });
+  const terms = { feeKind: 'PERCENT', fee: 1.5, days: 90, exclusive: false, words: 'Visits only on Sunday. The key is with the guard.' };
+  const { purpose, form, type, city, bhk, size, unit, price } = PROPERTY;
+  const [from, to] = ['Meena Harshadbhai Chudasama', 'Bharat Properties and Land Consultants'];
+  const row = { id: ID, number: 'AG-00007', kind: 'OWNER_BROKER', state: 'ENDED', mine: true, turn: null, from, other: to, property: { purpose, form, type, city, area: NAMED('Moti Baug', 'मोती बाग', 'મોતી બાગ'), bhk, size, unit, price, cover: null }, terms, at: longAgo, answerBy: null, validUntil: null };
+  const person = (fullName: string, role: string) => ({ id: ID, fullName, role, city: 'Junagadh', email: 'somebody.with.a.long.name@example.com', phone: '+919800000000', closed: false });
+  await give('/admin/agreements?*', { items: [row], total: 1 });
+  await give('/admin/agreements/numbers', { waiting: 0, active: 0, old: 1, total: 1 });
+  await give(`/admin/agreements/${ID}`, {
+    ...row, no: 1, agreedNo: 1, versions: [{ no: 1, mine: true, at: longAgo, terms }], me: from, acceptedAt: longAgo, endedAt: longAgo, line: { en: 'Aangan only keeps the record.', hi: 'आंगन सिर्फ रिकॉर्ड रखता है।', gu: 'આંગન ફક્ત રેકોર્ડ રાખે છે.' },
+    acts: [{ what: 'SENT', no: 1, mine: true, at: longAgo, note: null, termsAt: longAgo, moneyAt: longAgo }, { what: 'ENDED', no: 1, mine: null, at: longAgo, note: 'PROPERTY_REMOVED', termsAt: null, moneyAt: null }],
+    from: person(from, 'CUSTOMER'), to: person(to, 'BROKER'), listing: { id: ID, there: false, deletedAt: longAgo, address: 'B-402, Shanti Flats, Moti Baug' }, test: false,
+  });
+  const main = page.getByRole('main');
+  const arrow = page.locator('main, header').locator('button:has(+ div h1)').filter({ visible: true });
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${info.project.name}-${lang}-${theme}`;
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      const see = async (path: string, name: string, shows: string) => {
+        await expect(main.getByText(shows).first(), `${name} ${at}`).toBeVisible();
+        await expect(arrow, `${name} ${at}`).toHaveCount(1);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${at}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`${name}-${at}.png`), fullPage: true });
+        expect(new URL(page.url()).pathname).toBe(`/app/${path}`);
+      };
+      await page.goto('/app/switch-panel');
+      await expect(main.locator('ul button')).toHaveCount(4);
+      await see('switch-panel', 'switch', '2');
+      await page.goto('/app/agreements');
+      await see('agreements', 'records', from);
+      await main.locator(`a[href="/app/agreements/${ID}"]`).click();
+      await see(`agreements/${ID}`, 'record', 'B-402, Shanti Flats, Moti Baug');
+      await expect(main.getByText('+919800000000')).toHaveCount(2);
+      await arrow.click();
+      await see('agreements', 'records-again', from);
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 2.8: My notes, the calendar with its week, From - To.
 test('Dashboard: my notes, a day of the calendar, From - To in 3 languages, Light and Dark; no console error', async ({ page, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');

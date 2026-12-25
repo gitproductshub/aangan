@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { Icon, ICON } from '../../../components/icons';
 import { ListFooter } from '../../../components/ListFooter';
@@ -9,7 +8,6 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
 import { dayDate } from '../../../lib/date';
-import admin from './Admin.module.css';
 import { Nothing, TICK, useControlTable } from './ControlTable';
 import styles from './Dashboard.module.css';
 import type { TodoCounts, TodoKind, TodoRow } from './dashboard-types';
@@ -41,10 +39,6 @@ export function TodoScreen({ day: asked, kind: startKind }: { /** One day of the
   const Rows = wide ? TodoTable : TodoLines;
   return (
     <div className={styles.page}>
-      <Link href="/app" className={`${admin.back} ${styles.back}`}>
-        <Icon path={ICON.chevronLeft} size={18} />
-        {messages.panel.title.home}
-      </Link>
       {day ? (
         <button
           type="button"

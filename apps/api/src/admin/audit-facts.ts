@@ -19,6 +19,7 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'test.open': 'team',
   'test.close': 'team',
   'test.empty': 'team',
+  'test.fill': 'team',
   'test.switch.change': 'settings',
   // A member with their own property: no change in Aangan's settings or in an account.
   'listing.send': null,
@@ -187,6 +188,7 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       add('owner', d.from, d.to);
       break;
     case 'test.empty':
+    case 'test.fill':
       add('properties', null, d.properties);
       break;
     case 'test.switch.change':

@@ -1,12 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { cleanText, isRoleName, LIMITS, STAFF_RIGHTS, STAFF_SCOPES, type StaffRight } from '@aangan/validation';
 import { Button } from '../../../components/Button';
 import { EmptyState } from '../../../components/EmptyState';
-import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
@@ -16,7 +14,6 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { endUnfinished, useUnfinished } from '../../../lib/unfinished';
 import settings from '../Settings.module.css';
-import admin from './Admin.module.css';
 import { staffRoleName } from './audit-text';
 import { Choices } from './Choices';
 import styles from './Control.module.css';
@@ -64,16 +61,9 @@ export function StaffRoleScreen({ id }: { id: string }) {
     (cleanText(draft.name) !== saved.name || draft.scope !== saved.scope || draft.rights.length !== saved.rights.length || draft.rights.some((r) => !saved.rights.includes(r)));
   useUnfinished(changed, 'page');
 
-  const back = (
-    <Link href={LIST} className={admin.back}>
-      <Icon path={ICON.chevronLeft} size={18} />
-      {t.title}
-    </Link>
-  );
   if (!saved) {
     return (
       <div className={demo.page}>
-        {back}
         {state === 'failed' ? <LoadFailed onRetry={() => setTries((n) => n + 1)} /> : state === 'gone' ? <EmptyState title={t.gone} sub={messages.admin.changed} /> : <SkeletonList rows={5} label={messages.common.loading} />}
       </div>
     );
@@ -87,7 +77,6 @@ export function StaffRoleScreen({ id }: { id: string }) {
 
   return (
     <div className={demo.page}>
-      {back}
       <div className={demo.columns}>
         <div className={demo.column}>
           <section className={settings.card} aria-label={title}>

@@ -44,7 +44,8 @@ export interface AgreementAct {
   termsAt: string | null;
   moneyAt: string | null;
 }
-export interface AgreementFull extends AgreementLine {
+/** The record as one side reads it. */
+export interface AgreementRecord extends AgreementLine {
   no: number;
   agreedNo: number | null;
   versions: { no: number; mine: boolean; at: string; terms: Terms | null }[];
@@ -53,6 +54,8 @@ export interface AgreementFull extends AgreementLine {
   acceptedAt: string | null;
   endedAt: string | null;
   line: Record<Locale, string>;
+}
+export interface AgreementFull extends AgreementRecord {
   phone: string | null;
   open: ListingFull | null;
   listingId: string | null;

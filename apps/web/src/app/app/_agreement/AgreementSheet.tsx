@@ -3,11 +3,11 @@ import { fill } from '../../../i18n/config';
 import { dateText, timeText } from '../../../lib/date';
 import help from '../_help/Help.module.css';
 import { priceOf } from '../_property/property-types';
-import { type AgreementFull, propertyText, termRows } from './agreement-types';
+import { type AgreementRecord, propertyText, termRows } from './agreement-types';
 import { noteOf, whoDid } from './Story';
 
 /** The record on paper (V4-4 "both have a copy as PDF"): always black on white. */
-export function AgreementSheet({ agreement: a }: { agreement: AgreementFull }) {
+export function AgreementSheet({ agreement: a, helper }: { agreement: AgreementRecord; helper?: string }) {
   const { messages, locale } = usePreferences();
   const t = messages.agreement;
   const at = (iso: string) => `${dateText(iso)}, ${timeText(iso)}`;
@@ -15,7 +15,7 @@ export function AgreementSheet({ agreement: a }: { agreement: AgreementFull }) {
   const broker = a.kind === 'OWNER_BROKER';
   const rows: [string, string][] = [
     [t.states[a.state], a.state === 'ACTIVE' && a.validUntil ? fill(t.runsTo, { d: dateText(a.validUntil) }) : at(a.endedAt ?? a.acceptedAt ?? a.at)],
-    [broker ? t.owner : t.helper, from],
+    [broker ? t.owner : (helper ?? t.helper), from],
     [broker ? t.broker : t.owner, to],
     [t.glimpse, `${propertyText(a.property, messages, locale)}, ${priceOf(a.property, messages)}`],
   ];

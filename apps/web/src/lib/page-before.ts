@@ -1,0 +1,21 @@
+import { pageBefore } from './back-guard';
+import { askFirst } from './unfinished';
+
+/** Pages whose address does not say where they belong. */
+const PARENTS: Record<string, string> = { '/app/switch-panel': '/app/account' };
+
+/** Where this page belongs: "/app/members/1" to "/app/members". */
+export function parentOf(path: string): string {
+  if (path.startsWith('/app/add-for/')) return '/app';
+  if (path.startsWith('/app/settings/lists/')) return '/app/settings/lists?show=cities';
+  if (path.startsWith('/app/settings/staff/')) return '/app/settings/staff?tab=roles';
+  return PARENTS[path] ?? (path.split('/').slice(0, -1).join('/') || '/app');
+}
+
+/**
+ * The arrow beside the title (owner, 25/12/2026): to the page before, like Back of the phone; work that is not saved asks first. The first
+ * page of this visit (opened from a link) has none before it: then to the page it belongs to.
+ */
+export function goBack(path: string, open: (path: string) => void): void {
+  askFirst(() => (pageBefore() ? window.history.back() : open(parentOf(path))));
+}

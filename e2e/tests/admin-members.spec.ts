@@ -112,7 +112,7 @@ test('members: search, filter, open, block with a reason and a fresh code; the m
   await theirs.close();
 
   // Back to the list: the search and the filter are still there.
-  await page.getByRole('link', { name: 'All members' }).click();
+  await page.getByRole('button', { name: 'Go back' }).click();
   await expect(page.getByRole('searchbox', { name: 'Search members' })).toHaveValue(name);
   await expect(rowOf(page, name)).toBeVisible();
 });

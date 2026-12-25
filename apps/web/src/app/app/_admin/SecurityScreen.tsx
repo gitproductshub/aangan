@@ -14,7 +14,6 @@ import type { Messages } from '../../../i18n/messages';
 import { api } from '../../../lib/api';
 import { useUnfinished } from '../../../lib/unfinished';
 import settings from '../Settings.module.css';
-import { BackToSettings } from './BackToSettings';
 import styles from './Control.module.css';
 import type { SecuritySettings, SecurityView } from './control-types';
 import demo from './Demo.module.css';
@@ -53,7 +52,6 @@ export function SecurityScreen() {
   if (!saved) {
     return (
       <div className={demo.page}>
-        <BackToSettings />
         {failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={5} label={messages.common.loading} />}
       </div>
     );
@@ -66,7 +64,6 @@ export function SecurityScreen() {
 
   return (
     <div className={demo.page}>
-      <BackToSettings />
       <div className={demo.columns}>
         <section className={settings.card} aria-label={t.twoHead}>
           <p className={settings.heading}>{t.twoHead}</p>

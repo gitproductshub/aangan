@@ -7,8 +7,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AccountController } from '../src/account/account.controller.js';
 import { TEST_ROLES } from '../src/auth/test-panel.service.js';
 import { createApp } from '../src/bootstrap.js';
-import { keyedHash } from '../src/common/crypto.js';
+import { decryptText, keyedHash } from '../src/common/crypto.js';
 import { DatabaseService } from '../src/database/database.service.js';
+import { TEST_PROPERTIES } from '../src/listings/test-properties.js';
+import { FAKE_STORAGE_KEY, FakeStorage } from './fake-storage.js';
 import { memberWithSessions } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
@@ -22,6 +24,7 @@ describe('Switch panel (e2e)', () => {
   let db: pg.Client;
   let secret: string;
   let admin: Person;
+  const storage = new FakeStorage();
 
   const http = () => request(app.getHttpServer());
   const get = (path: string, cookie: string) => http().get(`/api/v1/${path}`).set('Cookie', cookie);
@@ -30,13 +33,13 @@ describe('Switch panel (e2e)', () => {
   const make = (role: string, more: object = {}) => memberWithSessions(db, secret, { role, ...more });
   /** Opens the test account of a role; gives the cookies of that browser. */
   const open = async (role: string, who = admin) => {
-    const res = await post('admin/test-panel/open', own(who), { role }).expect(204);
+    const res = await post('admin/test-panel/open', own(who), { id: await testId(role) }).expect(204);
     const set = String((res.headers['set-cookie'] as unknown as string[])[0]);
     expect(set).toMatch(/^aangan_test=[A-Za-z0-9_-]{20,}; Path=\/; HttpOnly; SameSite=Lax$/);
     return `${own(who)}; ${set.split(';')[0]}`;
   };
   const me = async (cookie: string) => (await get('auth/session', cookie).expect(200)).body.member;
-  const testId = async (role: string) => (await db.query('SELECT id FROM users WHERE is_test AND role = $1', [role])).rows[0].id as string;
+  const testId = async (role: string) => (await db.query('SELECT id FROM users WHERE is_test AND role = $1 ORDER BY id LIMIT 1', [role])).rows[0].id as string;
   const wait = async (cookie: string) => {
     const { id } = (await post('my-listings', cookie, { purpose: 'SELL', typeId: FLAT }).expect(200)).body;
     await post(`my-listings/${id}/save`, cookie, { cityId: CITY, areaText: 'Zanzarda Road', size: 1000, unit: 'SQFT', price: 4_500_000, bhk: 3, floor: 2, floors: 4, possession: 'READY' }).expect(204);
@@ -45,7 +48,7 @@ describe('Switch panel (e2e)', () => {
   };
 
   beforeAll(async () => {
-    const config = testConfig({ RATE_LIMIT_PER_ACCOUNT: '100000', RATE_LIMIT_PER_IP: '100000' });
+    const config = testConfig({ RATE_LIMIT_PER_ACCOUNT: '100000', RATE_LIMIT_PER_IP: '100000', S3_ENDPOINT: await storage.start(), S3_REGION: 'ap-south-1', S3_ACCESS_KEY_ID: FAKE_STORAGE_KEY, S3_SECRET_ACCESS_KEY: 'test-only' });
     secret = config.hashSecret;
     app = await createApp(config);
     await app.init();
@@ -59,11 +62,15 @@ describe('Switch panel (e2e)', () => {
     await db.query(`DELETE FROM platform_settings WHERE key = 'security.switch_panel'`);
     await db.end();
     await app.close();
+    await storage.stop();
   });
 
-  it('six marked accounts, without phone, Google or a real email', async () => {
+  it('marked accounts, without phone, Google or a real email; several where the panel is built', async () => {
     const { rows } = await db.query('SELECT role, email, status, phone_hash, google_subject_hash FROM users WHERE is_test ORDER BY id');
-    expect(rows.map((r) => r.role)).toEqual([...TEST_ROLES]);
+    expect([...new Set(rows.map((r) => r.role))]).toEqual([...TEST_ROLES]);
+    const { accounts } = (await get('admin/test-panel', own()).expect(200)).body;
+    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Builder', 'Test Developer', 'Test Vendor', 'Test Staff']);
+    expect(Object.keys(accounts[0]).sort()).toEqual(['id', 'name', 'role']);
     for (const r of rows) expect(r).toMatchObject({ status: 'ACTIVE', phone_hash: null, google_subject_hash: null, email: expect.stringMatching(/@test\.aangan\.invalid$/) });
   });
 
@@ -76,9 +83,10 @@ describe('Switch panel (e2e)', () => {
     expect((await db.query('SELECT count(*)::int AS n FROM consents WHERE user_id = $1', [who.id])).rows[0].n).toBe(2);
     // No admin right while testing.
     for (const path of ['admin/members?limit=20', 'admin/dashboard', 'admin/audit', 'admin/listings', 'admin/listings/numbers', 'admin/security', 'admin/team', 'admin/test-panel', `admin/members/${admin.id}`]) await get(path, cookie).expect(403);
-    await post('admin/test-panel/open', cookie, { role: 'STAFF' }).expect(403);
+    await post('admin/test-panel/open', cookie, { id: await testId('STAFF') }).expect(403);
     await post('admin/test-panel/switch', cookie, { on: true }).expect(403);
     await post('admin/test-panel/empty', cookie).expect(403);
+    await post('admin/test-panel/fill', cookie).expect(403);
     await post('admin/2fa/confirm', cookie, { code: '123456' }).expect(403);
     const res = await post('auth/test/end', cookie).expect(204);
     expect(String(res.headers['set-cookie'])).toContain('aangan_test=;');
@@ -96,25 +104,25 @@ describe('Switch panel (e2e)', () => {
     for (const role of ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'STAFF']) {
       const who = await make(role);
       await get('admin/test-panel', own(who)).expect(403);
-      await post('admin/test-panel/open', own(who), { role: 'BROKER' }).expect(403);
+      await post('admin/test-panel/open', own(who), { id: await testId('BROKER') }).expect(403);
     }
     // Also staff with every right there is.
     const all = await db.query(`INSERT INTO staff_roles (id, name, rights, updated_at) SELECT gen_random_uuid(), 'All ' || gen_random_uuid(), ARRAY(SELECT DISTINCT unnest(rights) FROM staff_roles), now() RETURNING id`);
     const staff = await make('STAFF');
     await db.query('UPDATE users SET staff_role_id = $2 WHERE id = $1', [staff.id, all.rows[0].id]);
-    await post('admin/test-panel/open', own(staff), { role: 'BROKER' }).expect(403);
-    await post('admin/test-panel/open', own(await make('SUPER_ADMIN', { status: 'SUSPENDED' })), { role: 'BROKER' }).expect(403);
-    await http().post('/api/v1/admin/test-panel/open').send({ role: 'BROKER' }).expect(401);
-    await post('admin/test-panel/open', own(await make('SUPER_ADMIN', { lastSeenMinutesAgo: 31 })), { role: 'BROKER' }).expect(423);
+    await post('admin/test-panel/open', own(staff), { id: await testId('BROKER') }).expect(403);
+    await post('admin/test-panel/open', own(await make('SUPER_ADMIN', { status: 'SUSPENDED' })), { id: await testId('BROKER') }).expect(403);
+    await http().post('/api/v1/admin/test-panel/open').send({ id: await testId('BROKER') }).expect(401);
+    await post('admin/test-panel/open', own(await make('SUPER_ADMIN', { lastSeenMinutesAgo: 31 })), { id: await testId('BROKER') }).expect(423);
   });
 
   it('needs a fresh authenticator check; only a role, never an account', async () => {
     await db.query(`UPDATE sessions SET two_factor_verified_at = now() - interval '6 minutes' WHERE id = $1`, [admin.sessionIds[0]]);
-    for (const [path, body] of [['open', { role: 'BROKER' }], ['switch', { on: false }], ['empty', {}]] as const) {
+    for (const [path, body] of [['open', { id: await testId('BROKER') }], ['switch', { on: false }], ['empty', {}], ['fill', {}]] as const) {
       expect((await post(`admin/test-panel/${path}`, own(), body).expect(403)).body.code).toBe('TWO_FACTOR_REQUIRED');
     }
     const real = await make('BROKER');
-    for (const body of [{ role: 'SUPER_ADMIN' }, { role: real.id }, { userId: real.id }, { role: 'BROKER', userId: real.id }, {}]) await post('admin/test-panel/open', own(), body).expect(400);
+    for (const body of [{ role: 'SUPER_ADMIN' }, { id: 'BROKER' }, { userId: real.id }, { id: await testId('BROKER'), userId: real.id }, {}]) await post('admin/test-panel/open', own(), body).expect(400);
   });
 
   it('the database itself refuses a test session for a real member, and any other session for a test account', async () => {
@@ -196,8 +204,8 @@ describe('Switch panel (e2e)', () => {
     const cookie = await open('VENDOR');
     await post('admin/test-panel/switch', own(), { on: false }).expect(204);
     await get('auth/me', cookie).expect(409);
-    expect((await post('admin/test-panel/open', own(), { role: 'VENDOR' }).expect(409)).body.code).toBe('TEST_OFF');
-    expect((await get('admin/test-panel', own()).expect(200)).body).toEqual({ on: false, defaults: { on: true } });
+    expect((await post('admin/test-panel/open', own(), { id: await testId('VENDOR') }).expect(409)).body.code).toBe('TEST_OFF');
+    expect((await get('admin/test-panel', own()).expect(200)).body).toMatchObject({ on: false, defaults: { on: true } });
     await post('admin/test-panel/switch', own(), { on: true }).expect(204);
     await open('VENDOR');
     // Only his own lines: other test files leave lines in this database too.
@@ -232,11 +240,11 @@ describe('Switch panel (e2e)', () => {
     expect(await ids('&test=1')).toContain(id);
     expect(await ids('&test=1')).not.toContain(realId);
     const members = (await get('admin/members?limit=100&q=Test%20Customer', own()).expect(200)).body.items as { fullName: string }[];
-    expect(members.filter((m) => m.fullName === 'Test Customer')).toEqual([]);
+    expect(members.filter((m) => m.fullName === 'Test Customer 1')).toEqual([]);
     await get(`admin/members/${await testId('CUSTOMER')}`, own()).expect(404);
     await post(`admin/members/${await testId('CUSTOMER')}/block`, own(), { reason: 'Only to try it out' }).expect((r) => expect(r.status).toBeGreaterThanOrEqual(400));
     // By its own link: marked, and it can be decided.
-    expect((await get(`admin/listings/${id}`, own()).expect(200)).body).toMatchObject({ test: true, owner: { fullName: 'Test Customer' } });
+    expect((await get(`admin/listings/${id}`, own()).expect(200)).body).toMatchObject({ test: true, owner: { fullName: 'Test Customer 1' } });
     expect((await get(`admin/listings/${realId}`, own()).expect(200)).body.test).toBe(false);
     await post(`admin/listings/${id}/approve`, own()).expect(204);
     expect((await get(`my-listings/${id}`, customer).expect(200)).body.status).toBe('LIVE');
@@ -252,5 +260,41 @@ describe('Switch panel (e2e)', () => {
     expect(await ids('&test=1')).toEqual([]);
     expect(await ids('&status=WAITING')).toContain(realId);
     expect((await db.query('SELECT deleted_at FROM listings WHERE id = $1', [id])).rows[0].deleted_at).not.toBeNull();
+  });
+  it('"Add test properties": every kind and state, with pictures, only for test accounts; twice adds nothing twice', async () => {
+    await post('admin/test-panel/empty', own()).expect(200);
+    const before = (await get('admin/listings/numbers', own()).expect(200)).body;
+    expect((await post('admin/test-panel/fill', own()).expect(200)).body).toEqual({ properties: TEST_PROPERTIES.length });
+    expect((await post('admin/test-panel/fill', own()).expect(200)).body).toEqual({ properties: 0 });
+    const { items } = (await get('admin/listings?test=1&limit=100', own()).expect(200)).body as { items: { id: string; status: string; purpose: string; complete: boolean; cover: string | null; owner: { fullName: string } }[] };
+    expect(items).toHaveLength(TEST_PROPERTIES.length);
+    expect(items.every((l) => l.complete)).toBe(true);
+    const count = (status: string) => items.filter((l) => l.status === status).length;
+    expect({ LIVE: count('LIVE'), WAITING: count('WAITING'), SOLD: count('SOLD'), REJECTED: count('REJECTED') }).toEqual({ LIVE: 10, WAITING: 2, SOLD: 2, REJECTED: 1 });
+    expect(items.filter((l) => l.cover).length).toBe(14);
+    expect((await get('admin/listings/numbers', own()).expect(200)).body.counts).toEqual(before.counts);
+
+    // "Test Customer 1" sells and has one free place left; "Test Customer 2" finds them, a real member finds none.
+    const seller = await open('CUSTOMER');
+    const mine = (await get('my-listings?limit=20', seller).expect(200)).body.items as { id: string; purpose: string }[];
+    expect(mine.map((l) => l.purpose)).toEqual(['RENT', 'SELL']);
+    const [two] = (await db.query(`SELECT id FROM users WHERE full_name = 'Test Customer 2' AND is_test`)).rows;
+    const set = String(((await post('admin/test-panel/open', own(), { id: two.id }).expect(204)).headers['set-cookie'] as unknown as string[])[0]);
+    const buyer = `${own()}; ${set.split(';')[0]}`;
+    const found = (await get('properties?purpose=SELL&limit=50', buyer).expect(200)).body.items as { id: string }[];
+    expect(found.map((l) => l.id)).toEqual(expect.arrayContaining([mine[1]?.id]));
+    const real = await make('CUSTOMER');
+    for (const id of [real.id, admin.id, randomUUID()]) await post('admin/test-panel/open', own(), { id }).expect(404);
+    const theirs = (await get('properties?purpose=SELL&limit=50', own(real)).expect(200)).body.items as { id: string }[];
+    expect(theirs.filter((l) => items.some((i) => i.id === l.id))).toEqual([]);
+    // Call and WhatsApp have a number, which nobody can have.
+    const { rows } = await db.query('SELECT phone_encrypted, phone_hash FROM users WHERE is_test');
+    expect(new Set(rows.map((r) => decryptText(secret, 'phone', r.phone_encrypted))).size).toBe(rows.length);
+    for (const r of rows) {
+      expect(decryptText(secret, 'phone', r.phone_encrypted)).toMatch(/^\+9100000000\d\d$/);
+      expect(r.phone_hash).toBeNull();
+    }
+    const items2 = (await get('admin/audit?limit=20', own()).expect(200)).body.items.filter((r: { by: { id: string } | null; action: string }) => r.by?.id === admin.id && r.action === 'test.fill');
+    expect(items2).toMatchObject([{ facts: [{ what: 'properties', to: String(TEST_PROPERTIES.length) }] }]);
   });
 });

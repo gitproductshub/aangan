@@ -12,7 +12,6 @@ import { fill } from '../../../i18n/config';
 import { timeText } from '../../../lib/date';
 import { useMedia } from '../../../lib/useMedia';
 import { actionText, byDay, detailLines } from './audit-text';
-import { BackToSettings } from './BackToSettings';
 import styles from './Control.module.css';
 import type { AuditPerson, AuditRow } from './control-types';
 import demo from './Demo.module.css';
@@ -73,7 +72,6 @@ export function ActivityScreen() {
 
   return (
     <div className={demo.page}>
-      <BackToSettings />
       <div className={members.panel}>
         <div className={members.tools}>
           <div className={`${members.filterRow} ${styles.filters}`}>

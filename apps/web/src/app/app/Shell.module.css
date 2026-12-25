@@ -393,6 +393,18 @@
   flex-grow: 1;
   padding: var(--space-6) var(--space-18) var(--space-28);
 }
+/* The arrow and the title; Home has neither. */
+.mobHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+.mobHead > div {
+  min-width: 0;
+}
+.goBack {
+  flex-shrink: 0;
+}
 .mobTitle {
   margin: var(--space-4) 0 0;
   font-size: var(--text-26);

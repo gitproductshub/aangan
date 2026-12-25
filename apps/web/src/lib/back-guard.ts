@@ -61,6 +61,14 @@ export function layLayers(guard: Guard): boolean {
   return true;
 }
 
+/** Is there a page of this visit before the one that is open? Also false in an old browser, which cannot look at its history. */
+export function pageBefore(): boolean {
+  const n = nav();
+  const highest = sessionStorage.getItem(storeName('panel'))?.split(' ')[1];
+  const first = n?.entries().find((e) => e.key === highest)?.index;
+  return first !== undefined && n!.currentEntry!.index > first + 1;
+}
+
 /** A new visit (the login screen): the next panel screen lays its own layers. */
 export function forgetLayers(guard: Guard): void {
   sessionStorage.removeItem(storeName(guard));

@@ -4,8 +4,9 @@ import { loginAs, loginAsAdmin, logOut, randomPhone, seedMember } from './panel-
 // "Switch panel" (owner, 25/12/2026; Phase 2.9): Super Admin opens every panel as its marked test account.
 
 const session = (page: Page) => page.evaluate(async () => (await (await fetch('/api/v1/auth/session')).json()) as { member: { role: string; test?: boolean } | null });
+/** "Customer 1", "Vendor": the name on its card. */
 const open = async (page: Page, role: string) => {
-  await page.getByRole('region', { name: 'Choose a panel' }).getByRole('button', { name: new RegExp(`^${role}`) }).click();
+  await page.getByRole('region', { name: 'Choose a test account' }).getByRole('button', { name: new RegExp(`^${role}`) }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Open panel' }).click();
   await expect(page.getByRole('region', { name: 'Switch panel', exact: true })).toContainText(`Testing: ${role}`);
 };
@@ -15,7 +16,7 @@ test('Super Admin: from Manage account to the customer panel as a test account, 
   await page.goto('/app/account');
   await page.getByRole('link', { name: 'Open a panel as a test account' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Switch panel' }).filter({ visible: true })).toBeVisible();
-  await open(page, 'Customer');
+  await open(page, 'Customer 1');
   await expect(page).toHaveURL(/\/app$/);
   expect((await session(page)).member).toMatchObject({ role: 'CUSTOMER', test: true });
 
@@ -31,7 +32,7 @@ test('Super Admin: from Manage account to the customer panel as a test account, 
 
   await page.getByRole('button', { name: 'Back to Super Admin' }).click();
   await expect(page).toHaveURL(/\/app\/switch-panel$/);
-  await expect(page.getByRole('region', { name: 'Choose a panel' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Choose a test account' })).toBeVisible();
   expect((await session(page)).member).toMatchObject({ role: 'SUPER_ADMIN' });
   await expect(page.getByRole('region', { name: 'Switch panel', exact: true })).toHaveCount(0);
 });
@@ -39,16 +40,34 @@ test('Super Admin: from Manage account to the customer panel as a test account, 
 test('Switch panel: the other five panels open too; off = closed, and back to default; logging out while testing ends everything', async ({ page }) => {
   await loginAsAdmin(page);
   await page.goto('/app/switch-panel');
-  for (const role of ['Broker', 'Builder', 'Developer', 'Vendor', 'Staff']) {
+  for (const role of ['Broker 1', 'Builder', 'Developer', 'Vendor', 'Staff']) {
     await open(page, role);
     await expect(page.getByText('Your dashboard is ready').first()).toBeVisible();
     await page.getByRole('button', { name: 'Back to Super Admin' }).click();
-    await expect(page.getByRole('region', { name: 'Choose a panel' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Choose a test account' })).toBeVisible();
   }
   await open(page, 'Vendor');
   await logOut(page);
   await page.goto('/app');
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test('"Add test properties": there at once, a second test customer finds them, and call shows a number that calls nobody', async ({ page }) => {
+  await loginAsAdmin(page);
+  await page.goto('/app/switch-panel');
+  const props = page.getByRole('region', { name: 'Test properties' });
+  await props.getByRole('button', { name: 'Add test properties' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Add test properties' }).click();
+  await expect(page.getByText(/test properties added|All of them are there already/)).toBeVisible();
+  await expect(props.getByRole('listitem').filter({ hasText: 'Test Customer 4' }).first()).toBeVisible();
+  await open(page, 'Customer 2');
+  await page.goto('/app/find?for=SELL&q=Khamdhrol');
+  const plot = page.getByRole('main').getByRole('link', { name: /Khamdhrol Road/ }).first();
+  await expect(plot).toBeVisible();
+  await plot.click();
+  await expect(page.getByRole('main').getByText('Test property 5.', { exact: false }).first()).toBeVisible();
+  await page.goto('/app/account');
+  await expect(page.getByText(/its number calls nobody/)).toBeVisible();
 });
 
 test('a member finds no Switch panel, also not by its address', async ({ page }) => {

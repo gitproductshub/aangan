@@ -12,9 +12,10 @@ export const FILTER = 'M4 6h16M7 12h10M10 18h4';
 export const SEARCH = 'M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
 
 const isNumber = (text: string) => /^[+\d\s-]+$/.test(text.trim());
-/** What is really searched: 2+ letters; a number only when all 10 digits are there (part of a phone cannot be found). */
-function searchFor(text: string): string {
+/** What is really searched: 2+ letters; a number only when all 10 digits are there (part of a phone cannot be found), or `paper`: the number on an agreement. */
+function searchFor(text: string, paper = false): string {
   const q = text.trim();
+  if (paper && /^\d{1,6}$/.test(q)) return q;
   if (isNumber(q)) return isIndianMobile(cleanPhoneInput(q)) ? cleanPhoneInput(q) : '';
   return q.length >= 2 ? q : '';
 }
@@ -27,6 +28,7 @@ export function MemberSearch({
   className,
   autoFocus,
   label,
+  paper,
   onText,
   onSearch,
 }: {
@@ -37,12 +39,14 @@ export function MemberSearch({
   autoFocus?: boolean;
   /** For a screen reader; "Search members" when left out. */
   label?: string;
+  /** A short number is searched too: that of an agreement. */
+  paper?: boolean;
   onText: (text: string) => void;
   onSearch: (q: string) => void;
 }) {
   const t = useMessages().admin;
   useEffect(() => {
-    const next = searchFor(text);
+    const next = searchFor(text, paper);
     if (next === q) return;
     const id = window.setTimeout(() => onSearch(next), 350);
     return () => window.clearTimeout(id);
@@ -68,11 +72,11 @@ export function MemberSearch({
 }
 
 /** Only while a phone number is half typed: part of a number finds nothing. */
-export function SearchHelp({ text }: { text: string }) {
+export function SearchHelp({ text, paper }: { text: string; paper?: boolean }) {
   const t = useMessages().admin;
   return (
     <p id="member-search-help" className={styles.help} aria-live="polite">
-      {isNumber(text) && !searchFor(text) ? t.searchHelp : ''}
+      {isNumber(text) && !searchFor(text, paper) ? t.searchHelp : ''}
     </p>
   );
 }

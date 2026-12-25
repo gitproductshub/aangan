@@ -320,3 +320,8 @@
     border-color: var(--brand);
   }
 }
+.recordLink,
+.recordLink:hover {
+  display: block;
+  color: var(--ink);
+}

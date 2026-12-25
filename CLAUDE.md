@@ -82,6 +82,10 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   Back while the question is open, change nothing. `BackGuard` in `AppGate` does it for every panel screen; /login opens the
   panel when already logged in. After any change to it run `e2e/tests/back-button.ui.spec.ts` (the browser's own Back: a
   robot's Back hides such bugs).
+- Arrow beside the title (owner rule 25/12/2026, every role, everything built so far AND later): every panel page except Home has the round
+  arrow left of its title, phone and computer: `BackArrow`, already in `Shell`, so a new page or panel gets it by itself. It goes to the page
+  before; unsaved work asks first; the first page of a visit goes to the page it belongs to (`parentOf` in `lib/page-before.ts`: a new address
+  whose parent is not simply the part before the last "/" is added there). Never build a "back" link of your own into a page (`back-arrow.spec.ts`).
 - Open card = page behind stands still (owner rule 24/12/2026, whole platform, everything built so far AND later): while any
   card, question, sheet or drawer is open the screen behind it never scrolls; only a long card scrolls inside itself. When the
   last one is closed the page scrolls again, from the same place. Every component with `aria-modal` calls
@@ -175,7 +179,7 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Aangan takes no responsibility for any money between users. Aangan charges only for its own services:
   subscription, featured listing, promotion, banner, events. Show the "Aangan zimmedar nahi" line where the PDF says.
 - Agreement system (PDF V4): nothing is shared between members until both sides accept; proof goes to Super Admin;
-  records cannot be edited.
+  records cannot be edited or deleted. Super Admin > Agreements keeps each one for good, also when the property or an account is gone (owner, 25/12/2026).
 - Payments (V5 points 17-18): one Payment Service with adapters UPI (QR), Razorpay, Cashfree; switch from Super Admin.
   UPI mode: member enters UTR -> plan 24-hour provisional -> Super Admin "Payment mila" makes it permanent.
 - Map (owner, 25/12/2026, Phase 3.5b): one Map Service with adapters Ola Maps / Google Maps / Free map; Super Admin switches the provider like Payment
@@ -201,7 +205,9 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   closes (max 1 day). Super Admin and staff: 30 minutes without use = lock screen
   (owner, 25/12/2026, Phase 2.9; wins over V5-24): only the authenticator code opens it; full login after 12 hours, 5 wrong codes or a closed browser. Remember me has no effect.
   "Switch panel" (Phase 2.9, `/app/switch-panel`): Super Admin tests a role only through marked test accounts (`users.is_test`), never by changing a role, never a real
-  member's account. Test and real data never meet (row-level security); a new table or list of a later Part keeps to it, and a panel that is built becomes "Ready" there.
+  member's account. Test accounts and test properties (owner, 25/12/2026, standing permission, never ask again): a panel that gets built brings as
+  many test accounts as trying it needs (a migration; the number shown is one nobody can have) and every new kind of property or state goes into
+  `listings/test-properties.ts` ("Add test properties"). Test and real data never meet (row-level security); a new table or list of a later Part keeps to it, and a panel that is built becomes "Ready" there.
   N is never hard-coded: Super Admin > Master Control > Security > "Login session" (7 / 15 / 30 or any number), with
   2FA confirm + change log; the new value applies from the next login / refresh. Device lock (V5-23) stays as it is.
 - Login method (owner rule 15 Dec, V5 point 27): Super Admin > Settings > Login aur OTP > "Login method" Email / Phone /

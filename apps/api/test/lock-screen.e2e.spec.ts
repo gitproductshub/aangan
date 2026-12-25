@@ -52,7 +52,7 @@ describe('Lock screen (e2e)', () => {
       expect(res.headers['set-cookie']).toBeUndefined();
     }
     await post('account/logout-all', who).expect(423);
-    await post('admin/test-panel/open', who, { role: 'BROKER' }).expect(423);
+    await post('admin/test-panel/open', who, { id: who.id }).expect(423);
     await post('admin/2fa/confirm', who, { code: who.code() }).expect(423);
     // Who it is: only the name; nothing else of the account.
     expect((await get('auth/session', who).expect(200)).body).toEqual({ member: null, locked: { fullName: 'Ramesh Patel' } });

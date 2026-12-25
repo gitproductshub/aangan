@@ -5,7 +5,6 @@ import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
-import { BackToSettings } from './BackToSettings';
 import type { DemoList, DemoOverview } from './demo-types';
 import { DemoInvites } from './DemoInvites';
 import { DemoMembers } from './DemoMembers';
@@ -51,7 +50,6 @@ export function DemoScreen({ start, show, open }: { start: 'members' | 'invites'
   if (wide) {
     return (
       <div className={`${members.page} ${control.page}`}>
-        <BackToSettings />
         {tab === 'invites' ? (
           <DemoInvites tabs={tabs} />
         ) : overview && tab === 'members' ? (
@@ -66,7 +64,6 @@ export function DemoScreen({ start, show, open }: { start: 'members' | 'invites'
   }
   return (
     <div className={lines.page}>
-      <BackToSettings />
       {tabs}
       {tab === 'invites' ? (
         <DemoInvites />

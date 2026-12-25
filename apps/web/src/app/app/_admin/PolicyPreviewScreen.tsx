@@ -1,12 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { POLICY_DOCS, policyReady } from '@aangan/validation';
 import { Button } from '../../../components/Button';
 import { EmptyState } from '../../../components/EmptyState';
-import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
@@ -40,10 +38,6 @@ export function PolicyPreviewScreen() {
 
   const page = (children: React.ReactNode) => (
     <div className={admin.page}>
-      <Link href="/app/settings/policy" className={admin.back}>
-        <Icon path={ICON.chevronLeft} size={18} />
-        {t.title}
-      </Link>
       {children}
     </div>
   );

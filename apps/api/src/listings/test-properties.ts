@@ -1,0 +1,44 @@
+import type { ListingPurpose } from '@aangan/validation';
+import type { Prisma } from '../generated/prisma/client.js';
+
+/** The lists as they come with the first migration (20261224180000, 20261225300000). */
+const entry = (n: number) => `01992000-0000-7000-8000-000000000${n}`;
+const [FLAT, HOUSE, BUNGALOW, PLOT, FARM, SHOP, OFFICE, FACTORY, GODOWN] = [101, 102, 103, 104, 106, 107, 108, 109, 110].map(entry) as [string, string, string, string, string, string, string, string, string];
+const JUNAGADH = entry(301);
+
+/** Pictures in data/test-photos: drawn for this, so nobody's real home is shown. */
+export type TestPhoto = 'flats' | 'tower' | 'house' | 'bungalow' | 'plot' | 'farm' | 'shop' | 'office' | 'factory' | 'living' | 'bedroom' | 'kitchen';
+export interface TestProperty {
+  /** Of which test customer: "Test Customer 1" sells and has a free place left, 4 has all the others. */
+  owner: 1 | 4;
+  /** ASK = Live, and "still available?" is asked now. */
+  as: 'LIVE' | 'ASK' | 'WAITING' | 'LATE' | 'REJECTED' | 'SOLD';
+  photos: TestPhoto[];
+  area: string;
+  pin: [number, number];
+  data: Omit<Prisma.ListingUncheckedCreateInput, 'ownerId' | 'price' | 'purpose' | 'description'> & { purpose: ListingPurpose; price: number; description: string };
+}
+const inCity = { cityId: JUNAGADH, step: 'words' } as const;
+const home = { ...inCity, unit: 'SQFT', lift: true, parking: 1, amenities: ['WATER', 'SECURITY'] };
+
+/**
+ * What "Add test properties" (Switch panel) puts in: every kind, for sale and on rent, in every state, so each screen that is built can be
+ * tried (owner, 25/12/2026). A later Part adds here what its screens need. The description is how one is found again: never twice the same.
+ */
+export const TEST_PROPERTIES: TestProperty[] = [
+  { owner: 1, as: 'LIVE', photos: ['flats', 'living', 'bedroom', 'kitchen'], area: 'Zanzarda Road', pin: [21.5342, 70.4431], data: { ...home, typeId: FLAT, purpose: 'SELL', size: 1250, price: 4_500_000, bhk: 3, floor: 2, floors: 5, possession: 'READY', facing: 'EAST', ownership: 'FREEHOLD', gated: true, school: 'School, 500 metres', hospital: 'Hospital, 1 km', description: 'Test property 1. A bright flat with a balcony, close to the main road.' } },
+  { owner: 1, as: 'LIVE', photos: ['tower', 'bedroom', 'living'], area: 'Joshipura', pin: [21.5391, 70.4498], data: { ...home, typeId: FLAT, purpose: 'RENT', size: 900, price: 12_000, deposit: 25_000, bhk: 2, floor: 3, floors: 7, furnishing: 'SEMI', tenants: ['FAMILY', 'BACHELOR'], maintenance: 800, description: 'Test property 2. On rent, near the bus stand, water all day.' } },
+  { owner: 4, as: 'LIVE', photos: ['house', 'living', 'kitchen'], area: 'Talav Darwaja', pin: [21.5189, 70.4622], data: { ...home, lift: null, typeId: HOUSE, purpose: 'SELL', size: 1800, price: 8_500_000, bhk: 4, floors: 2, possession: 'READY', facing: 'NORTH', vastu: true, description: 'Test property 3. A house of its own with a small garden in front.' } },
+  { owner: 4, as: 'LIVE', photos: ['bungalow', 'living', 'bedroom', 'kitchen'], area: 'Girnar Road', pin: [21.5256, 70.4803], data: { ...home, lift: null, typeId: BUNGALOW, purpose: 'SELL', size: 3200, price: 16_000_000, bhk: 5, floors: 2, possession: 'READY', facing: 'NORTH_EAST', parking: 2, gated: true, amenities: ['WATER', 'GARDEN', 'CCTV', 'POWER_BACKUP'], description: 'Test property 4. A bungalow with a view of Girnar and room for two cars.' } },
+  { owner: 4, as: 'LIVE', photos: ['plot'], area: 'Khamdhrol Road', pin: [21.5478, 70.4567], data: { ...inCity, typeId: PLOT, purpose: 'SELL', size: 200, unit: 'SQYD', price: 3_200_000, facing: 'WEST', ownership: 'FREEHOLD', gated: true, description: 'Test property 5. A corner plot, the road in front is 12 metres wide.' } },
+  { owner: 4, as: 'LIVE', photos: ['farm'], area: 'Vadal Road', pin: [21.5702, 70.4889], data: { ...inCity, typeId: FARM, purpose: 'SELL', size: 5, unit: 'VIGHA', price: 7_500_000, water: ['BOREWELL', 'WELL'], road: true, description: 'Test property 6. Farm land with water, the road goes up to the field.' } },
+  { owner: 4, as: 'ASK', photos: ['shop'], area: 'M G Road', pin: [21.5203, 70.4571], data: { ...inCity, typeId: SHOP, purpose: 'RENT', size: 320, unit: 'SQFT', price: 18_000, deposit: 60_000, floor: 0, floors: 3, furnishing: 'SEMI', description: 'Test property 7. A shop on the main road, many people pass by.' } },
+  { owner: 4, as: 'LIVE', photos: ['office'], area: 'Moti Baug', pin: [21.5131, 70.4488], data: { ...inCity, typeId: OFFICE, purpose: 'SELL', size: 650, unit: 'SQFT', price: 2_800_000, floor: 1, floors: 4, lift: true, parking: 1, possession: 'READY', description: 'Test property 8. An office on the first floor, ready to work in.' } },
+  { owner: 4, as: 'LIVE', photos: ['factory'], area: 'GIDC', pin: [21.5012, 70.4297], data: { ...inCity, typeId: FACTORY, purpose: 'RENT', size: 6000, unit: 'SQFT', price: 60_000, deposit: 180_000, zone: 'GIDC', power: 75, truck: true, water: ['PIPELINE'], description: 'Test property 9. A factory shed, a truck comes to the gate.' } },
+  { owner: 4, as: 'LIVE', photos: ['factory'], area: 'Dolatpara', pin: [21.5561, 70.4402], data: { ...inCity, typeId: GODOWN, purpose: 'RENT', size: 2500, unit: 'SQFT', price: 22_000, deposit: 50_000, zone: 'NA', truck: true, description: 'Test property 10. A dry godown near the highway.' } },
+  { owner: 4, as: 'SOLD', photos: ['tower', 'kitchen'], area: 'Zanzarda Road', pin: [21.5328, 70.4419], data: { ...home, typeId: FLAT, purpose: 'SELL', size: 620, price: 1_800_000, bhk: 1, floor: 1, floors: 4, possession: 'READY', description: 'Test property 11. A small flat for a start. It is sold.' } },
+  { owner: 4, as: 'SOLD', photos: ['house', 'bedroom'], area: 'Joshipura', pin: [21.5401, 70.4512], data: { ...home, lift: null, typeId: HOUSE, purpose: 'RENT', size: 1000, price: 9_500, deposit: 20_000, bhk: 2, floors: 1, furnishing: 'UNFURNISHED', tenants: ['FAMILY'], description: 'Test property 12. A house on rent. Somebody lives in it now.' } },
+  { owner: 4, as: 'WAITING', photos: ['flats', 'living'], area: 'Timbawadi', pin: [21.5067, 70.4408], data: { ...home, typeId: FLAT, purpose: 'SELL', size: 2100, price: 9_800_000, bhk: 4, floor: 5, floors: 6, possession: 'BUILDING', description: 'Test property 13. A big flat in a new building. It waits for the check.' } },
+  { owner: 4, as: 'LATE', photos: ['plot'], area: 'Bilkha Road', pin: [21.5098, 70.4752], data: { ...inCity, typeId: PLOT, purpose: 'SELL', size: 150, unit: 'SQYD', price: 1_900_000, facing: 'SOUTH', description: 'Test property 14. A plot that waits longer than a day.' } },
+  { owner: 4, as: 'REJECTED', photos: [], area: 'Girnar Road', pin: [21.5249, 70.4781], data: { ...home, typeId: FLAT, purpose: 'RENT', size: 800, price: 8_000, deposit: 15_000, bhk: 2, floor: 1, floors: 3, furnishing: 'UNFURNISHED', tenants: ['FAMILY'], description: 'Test property 15. It was sent back, because it has no photos.' } },
+];
