@@ -68,14 +68,15 @@ export function DashListings({ wide }: { wide: boolean }) {
   if (!d) body = failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
   else if (d.total === 0) body = <Nothing icon={SECTION_ICON.listings} title={t.noneYet} />;
   else {
-    const box = (tone: string | undefined, icon: string, show: 'LIVE' | 'WAITING' | 'EXPIRED' | 'REPORTED', label: ReactNode, sub: string) => (
+    const box = (tone: string | undefined, icon: string, show: 'LIVE' | 'WAITING' | 'EXPIRED' | 'REPORTED', label: string, sub: string, long?: string) => (
       <Link href={to({ show })} prefetch={false} className={`${styles.box} ${tone}`}>
         <span className={styles.tile}>
           <Icon path={icon} size={20} strokeWidth={2} />
         </span>
         <span className={styles.boxText}>
           <b>{show === 'REPORTED' ? d.reported : d.counts[show]}</b>
-          <span className={styles.boxLabel}>{label}</span>
+          <span className={long ? `${styles.boxLabel} ${styles.short}` : styles.boxLabel}>{label}</span>
+          {long ? <span className={`${styles.boxLabel} ${styles.long}`}>{long}</span> : null}
           <span className={styles.boxSub}>{sub}</span>
         </span>
         <Icon path={ICON.chevronRight} size={15} strokeWidth={2.2} />
@@ -157,14 +158,7 @@ export function DashListings({ wide }: { wide: boolean }) {
       <>
         <div className={styles.boxes}>
           {box(styles.live, TICK, 'LIVE', t.state.LIVE, fill(t.fresh, { n: d.fresh }))}
-          {box(styles.waits, CLOCK, 'WAITING', wide ? (
-              <>
-                <span className={styles.short}>{t.state.WAITING}</span>
-                <span className={styles.long4}>{t.waitingLong}</span>
-              </>
-            ) : (
-              t.state.WAITING
-            ), d.oldestWaitingAt ? fill(messages.dash.oldestIs, { t: waitedText(d.oldestWaitingAt, locale) }) : t.noneWaiting)}
+          {box(styles.waits, CLOCK, 'WAITING', t.state.WAITING, d.oldestWaitingAt ? fill(messages.dash.oldestIs, { t: waitedText(d.oldestWaitingAt, locale) }) : t.noneWaiting, wide ? t.waitingLong : undefined)}
           {box(styles.over, OVER, 'EXPIRED', t.state.EXPIRED, t.renewable)}
           {box(styles.reported, FLAG, 'REPORTED', t.reported, t.reportedSub)}
         </div>

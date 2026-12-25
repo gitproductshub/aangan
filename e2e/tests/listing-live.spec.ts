@@ -24,6 +24,8 @@ test('listing: Super Admin does not approve, then approves; the owner sees it wi
   await expect(main(page).getByText(/new listings? (is|are) waiting/)).toBeVisible();
   await page.goto('/app/listings?show=WAITING');
   await page.getByRole('searchbox').fill(owner);
+  // The answer of the search, not the list from before it.
+  await expect(main(page).getByText('Showing 1–1 of 1').first()).toBeVisible();
   const found = main(page).getByRole('link', { name: /3 BHK Flat/ });
   await expect(found).toHaveCount(1);
   await found.click();

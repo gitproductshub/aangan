@@ -1714,7 +1714,7 @@ export const en = {
       kindMissing: 'Choose the kind',
       cityMissing: 'Choose the city',
       minWrong: '"From" is more than "Up to"',
-      wordsWrong: 'Remove the phone number, email or link.',
+      wordsWrong: 'Remove number, email or link.',
       save: 'Save requirement',
     },
     report: {

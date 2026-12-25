@@ -1175,6 +1175,31 @@ His questions for the end of this long job, our advice first. Until he answers, 
 10. (3.7) One member may contact 10 owners a day and send 5 properties a day for approval. Advice: 10 and 5; he can change both in Aangan control > Listings.
 11. (3.7) The number of the owner opens only after the buyer's own name and number went to him, both at once (V3-4). No number is ever half shown. Advice: keep it so.
 12. (3.7) News about an enquiry or a visit is seen inside the app (a small number at "Enquiries"). Push and email come in Part 10. Advice: keep the order.
+13. (3.8) What are the points for an invited friend worth? Advice: later one free "featured" place for a property, never money. Now: 100 points per friend
+    are only counted, and the page says honestly that it will be told soon.
+14. (3.8) A customer may have 5 open requirements at a time. Advice: 5; enough for a family, too few for a hidden broker.
+15. (3.8) Stars for an owner without written words, shown from 3 people on. Advice: keep it so until Super Admin can check texts (Part 10).
+16. (3.8) A reported property stays up until Super Admin looks. Advice: keep it so; later perhaps "hide by itself after 3 different members".
+17. (3.8) The words of the rent agreement are a draft of ours. Advice: before launch let your own lawyer read it once, also in Hindi and Gujarati.
+
+### Phase 3.8, technical decisions (25/12/2026)
+
+- A requirement asks the same things as the search and uses the same search, so "Fits now: 12" and the list behind it are always equal. Needed: kind, city
+  and a budget; everything else is open. Nobody but the member himself reads it now; brokers who offer something for it come in 3.9 and Part 5.
+- Kept, never deleted: "Close" puts a requirement away, "Open again" brings it back.
+- Report: one member, one report per property, at most 10 a day. The owner never learns who said it. A report hides nothing by itself (else a rival could
+  take down a good property): Super Admin sees it on his Home, under Listings > Reported and on the property, with who and why, then takes it down or says
+  "All fine, it stays" (change log). A member said "sold" and Super Admin agrees = "Take down" with a reason.
+- Stars only from somebody who really asked the owner; one per owner, can be changed. Others see the average from 3 people on, never who gave them, never with
+  fewer, because then the owner could guess. No free text: ready words only, until there is moderation (Part 10).
+- Invite: a code of 10 letters and digits in the link, no name in it. Registration looks the same as before; a wrong or old code is left out silently, so
+  nobody can try which codes exist. Points count only when the friend did something real (an enquiry or a property that was approved), and not
+  from the same device. The database counts them each time from what happened, so there is no number that somebody could change.
+- Rent agreement and police form: written only on the screen, nothing goes to the server, nothing is kept; the phone prints it or saves a PDF. "DRAFT" stands on
+  the agreement. No amount of stamp duty and no official form is given, because they change; the steps say who to ask.
+- Loan: what to do and what to keep ready, then Call / WhatsApp to Aangan. No bank is named and no interest is given; Aangan arranges no loan.
+- Help: ready questions and answers + Call / WhatsApp. Tickets and small videos are Part 9. Plan for a customer: how many free places are used;
+  paid plans come with Part 11.
 
 ### Phase 3.7, technical decisions (25/12/2026)
 
@@ -1444,7 +1469,7 @@ customers, V5-22 stays for business roles.
   and expired ones do not. A smaller number set by Super Admin takes nothing down.
 - Change owner: only to a customer with an open account, with reason and authenticator code, in the change log.
 - Super Admin's Listings page is opened from Home, Approvals, Search and Settings; the side menu stays as he approved it.
-- The Listings card has no "Reported" box (reports: 3.8), no Buy tab (requirements: 3.8); Sell / Rent tabs come when there are both.
+- The Listings card has no "Reported" box (reports: BUILT in 3.8), no Buy tab (with the brokers' side of requirements, Part 5); Sell / Rent tabs come when there are both.
 - Live properties are not yet seen by buyers: search is 3.6, the public page Part 4. The "Sold" page of 30 days comes with them.
 
 ### Phase 3.3, technical decisions (25/12/2026)
@@ -1845,7 +1870,7 @@ work. A new card is one more row; nothing else has to move.
 | Card | Part | Design |
 |---|---|---|
 | Listings: "To do today" kind (new listing), BUILT 25/12/2026 | 3 | computer: one more tab "Listings", work icon = house, button "Review" (photo 1); phone: one more line "New listings" |
-| Listings card, BUILT 25/12/2026 without Reported and Buy | 3 (rest with 4 and 5) | photo 1 / 5: between the 3 middle cards and "Newest members"; tabs All / Sell / Rent / Buy; 4 coloured boxes Live (green), Waiting for approval (orange), Expired (grey), Reported (red); By type (bars), Top areas (numbered lines + "Other areas"), Newest listings (picture square, price, state). Phone: 2 x 2 boxes, then tabs Newest / By type / Top areas |
+| Listings card, BUILT 25/12/2026, Reported in 3.8, without Buy | 3 (rest with 4 and 5) | photo 1 / 5: between the 3 middle cards and "Newest members"; tabs All / Sell / Rent / Buy; 4 coloured boxes Live (green), Waiting for approval (orange), Expired (grey), Reported (red); By type (bars), Top areas (numbered lines + "Other areas"), Newest listings (picture square, price, state). Phone: 2 x 2 boxes, then tabs Newest / By type / Top areas |
 | Complaints and tickets: "To do today" kinds | 9 / 10 | one more tab each, same line |
 | Leads | 10 | a card like "New members": number, 7 / 30 days, line |
 | Income, plans, payments | 10 / 11 | a number card in the first row (then 2 rows of 4 on a computer) + a line chart card; "Payment received?" as a to-do kind |
