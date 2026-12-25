@@ -7,7 +7,7 @@ Overall: 24.8% done (25/12/2026)
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
 | 3 | Customer panel | 14% | 85% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 6 lines: virus scanner (Part 12), website par Sold (Part 4), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
-| 4 | Public Website | 12% | 0% | `[----------]` | Chal raha hai: 4.1 se 4.3 bana, owner ka test baaki (poore Part ke baad ek saath) |
+| 4 | Public Website | 12% | 0% | `[----------]` | Chal raha hai: 4.1 se 4.4 bana, owner ka test baaki (poore Part ke baad ek saath) |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
@@ -242,7 +242,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - [x] 9. Description me phone number / link par rok ya admin review (Common p3) (3.2: rok bani, owner OK 25/12/2026)
 - [x] 10. Listing validity (60 din), renew reminder, auto-expire (Common p3, V3-7) (3.4: bana, owner OK 25/12/2026; yaad dilana app ke andar, push / email Part 10)
 - [x] 11. Har 15 din "Kya ye property abhi bhi available hai?" (Haan / Bik gayi); jawab na aaye to hide; "Last confirm: X din pehle" (V3-7) (3.4: bana, owner OK 25/12/2026)
-- [ ] 12. Sold / Rented mark: search se turant hatna; 30 din "Sold" page + "Isi jaisi property" (V3-6) (3.4 Sold, 3.5 Rented: bana, owner OK 25/12/2026; 30 din ka "Sold" page 3.6 me bana, owner OK 25/12/2026; public website par Part 4)
+- [ ] 12. Sold / Rented mark: search se turant hatna; 30 din "Sold" page + "Isi jaisi property" (V3-6) (3.4 Sold, 3.5 Rented: bana, owner OK 25/12/2026; 30 din ka "Sold" page 3.6 me bana, owner OK 25/12/2026; public website par 4.4: bana, owner ka test baaki)
 - [ ] 13. Free listing ek tay limit tak; limit puri hone par paid plan upgrade (P5 Bechna) (3.4: bana, owner OK 25/12/2026; paid plan Part 11) (3.5a: draft kaaran ke saath, Home par card: bana, owner OK 25/12/2026)
 - [x] 14. Seller: khud price, address + location, status Available / Offer under negotiation / Sold (P5 Bechna) (3.2: price, address + location bana, owner OK 25/12/2026; status 3.4 me bana)
 
@@ -304,10 +304,10 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [ ] 5. Search by budget, shehar, vistar, pincode, rajya, jilla, taluka, gaam (Web Search) (4.2: pincode sirf tab mile jab malik ne pate me likha ho; rajya, jilla, taluka doosre shehar ke saath)
 - [ ] 6. List view + Map view (lazy load), sort (newest, price, verified pehle), pagination (Web Search) (4.3: bana, owner ka test baaki)
 - [ ] 7. Sirf Public + approved + expire nahi hui listing dikhe (V3-3) (4.2: bana, owner ka test baaki)
-- [ ] 8. Property detail: gallery (swipe, zoom), video, location, price, details, Call + WhatsApp, share, similar, price history (Web Search)
-- [ ] 9. Detail page par Aangan line (keemat, token, booking, kiraya, deposit buyer-seller ke beech) (V4-7)
+- [ ] 8. Property detail: gallery (swipe, zoom), video, location, price, details, Call + WhatsApp, share, similar, price history (Web Search) (4.4: bana, owner ka test baaki)
+- [ ] 9. Detail page par Aangan line (keemat, token, booking, kiraya, deposit buyer-seller ke beech) (V4-7) (4.4: bana, owner ka test baaki)
 - [ ] 10. Number aur poora pata seedha nahi (call masking); Call / WhatsApp par login phir lead (V3-3, V3-4)
-- [ ] 11. Sold listing: 30 din "Sold" tag + "Isi jaisi property", phir page band; "Last confirm: X din pehle" (V3-6, V3-7)
+- [ ] 11. Sold listing: 30 din "Sold" tag + "Isi jaisi property", phir page band; "Last confirm: X din pehle" (V3-6, V3-7) (4.4: bana, owner ka test baaki)
 - [ ] 12. Purani listing chhodne wale ki listing search me neeche (V3-7) (4.2: bana, owner ka test baaki)
 - [ ] 13. Project detail page (builder) (Web Search)
 - [ ] 14. Land / Township listing (Web Search) (4.2: jameen bani; township Part 7 me)
