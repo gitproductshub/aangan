@@ -200,7 +200,8 @@ describe('Switch panel (e2e)', () => {
     expect((await get('admin/test-panel', own()).expect(200)).body).toEqual({ on: false, defaults: { on: true } });
     await post('admin/test-panel/switch', own(), { on: true }).expect(204);
     await open('VENDOR');
-    const { items } = (await get('admin/audit?limit=10', own()).expect(200)).body;
+    // Only his own lines: other test files leave lines in this database too.
+    const items = (await get('admin/audit?limit=20', own()).expect(200)).body.items.filter((r: { by: { id: string } | null }) => r.by?.id === admin.id);
     expect(items[0]).toMatchObject({ action: 'test.open', by: { id: admin.id }, on: { fullName: 'Test Vendor' } });
     expect(items[1]).toMatchObject({ action: 'test.switch.change', facts: [{ what: 'switchPanel', from: 'false', to: 'true' }] });
   });

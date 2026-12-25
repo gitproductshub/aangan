@@ -77,7 +77,8 @@ describe('Lock screen (e2e)', () => {
     expect(Date.now() - now.two_factor_verified_at.getTime()).toBeLessThan(10_000);
     expect(now.unlock_failures).toBe(0);
     expect(await log(who)).toEqual(['auth.unlock']);
-    const shown = (await get('admin/audit?limit=10', who).expect(200)).body.items;
+    // Only his own lines: other test files leave lines in this database too.
+    const shown = (await get('admin/audit?limit=20', who).expect(200)).body.items.filter((r: { by: { id: string } | null }) => r.by?.id === who.id);
     expect(shown[0]).toMatchObject({ action: 'auth.unlock', by: { id: who.id } });
     // The other login of the same account stays locked.
     await get('auth/me', who, who.cookies[1]).expect(423);
