@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi ban gaye (25/12/2026, aapka test baaki).
-  Customer panel 3.1 se 3.4 bhi ban gaye (25/12/2026, aapka test baaki). **Agla kaam (aapka haan, 25/12/2026):** 3.5.
+  Customer panel 3.1 se 3.5 bhi ban gaye (25/12/2026, aapka test baaki). **Agla kaam:** 3.6 dhoondhna, aapke test aur haan ke baad.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -157,7 +157,7 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 9. Description me phone number ya link par rok. **Bana, aapka test baaki** (25/12/2026)
 10. Listing 60 din chale, phir renew ka reminder. **Bana, aapka test baaki** (25/12/2026)
 11. Har 15 din "abhi bhi available hai?" ka sawaal. **Bana, aapka test baaki** (25/12/2026)
-12. Sold / Rented ka nishaan. **Aadha bana:** Sold bana (25/12/2026, aapka test baaki); Rented 3.5 me, bika hua page website ke saath
+12. Sold / Rented ka nishaan. **Aadha bana:** Sold aur Rented bana (25/12/2026, aapka test baaki); bika hua page website ke saath
 13. Free listing ki limit, phir plan. **Aadha bana:** 3 free ki limit bani (25/12/2026, aapka test baaki); plan payment ke saath
 14. Bechne wala khud price aur status rakhe. **Bana, aapka test baaki** (25/12/2026)
 
@@ -180,14 +180,14 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 26. Khud becho: lead seedha malik ko. **Aadha bana:** apni property apne naam se Live (25/12/2026, aapka test baaki); lead 3.7 me
 27. "Broker se becho / kiraye do"
 28. Malik aur broker ka samjhauta
-29. Kiraya, deposit, kise dena hai
+29. Kiraya, deposit, kise dena hai. **Bana, aapka test baaki** (25/12/2026)
 30. Rent agreement aur police verification ki madad
 31. Broker ke through rent deal
 
 ### Kisan aur Industry
 
-32. Kisan Mode: kheti jameen, survey number, 7/12, paani
-33. Industry: factory, godown, bijli load, zone
+32. Kisan Mode: kheti jameen, survey number, 7/12, paani. **Aadha bana:** bechna bana (25/12/2026, aapka test baaki); kharidna 3.6 me
+33. Industry: factory, godown, bijli load, zone. **Bana, aapka test baaki** (25/12/2026)
 
 ### Baaki
 

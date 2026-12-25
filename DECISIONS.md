@@ -1176,6 +1176,22 @@ test steps; "Subah poochna hai" with our advice; the PR number of each phase; ne
 5. (3.4) A new price on a Live property is shown at once, without a new approval; every other edit goes to approval again. Advice: keep it so.
 6. (3.4) "Still available?" and "Renew" are shown inside the app only (Home and My property). Email and phone messages come with the
    notifications in Part 10. Advice: keep it so.
+7. (3.5) The survey number of farm land is seen only by the owner and Aangan, not by buyers; the same for the 7/12 PDF. Advice: keep it private,
+   it leads to the owner's name; the owner can show it in person.
+
+### Phase 3.5, technical decisions (25/12/2026)
+
+- Every kind of property has a form that decides its questions; two new forms: FARM (farm land) and ESTATE (industrial land). One place says which
+  question belongs to which form and purpose (`packages/validation`: `listingDetails`, `listingMore`, `listingNotAsked`); website and server use it.
+- "Godown" and "Industrial land" are new entries of the property list (the PDF names them: P5 Kharidna, P5 Industry). The migration adds them only if
+  they are not there; nothing that exists is changed except that "Farm" gets its own form.
+- On rent: homes, shop, office, factory, godown, industrial land and other. Plot, land and farm land are only sold (the PDF names no rent for them).
+- "Rented" is the same state in the database as "Sold", with purpose RENT; the word on the screen follows the purpose.
+- A rent listing needs a deposit (0 = none) and, for a home, at least one of Family / Bachelor / Company. The database refuses a sent one without deposit.
+- Turning sell into rent (or back) clears price and deposit: a sale price is never shown as a rent.
+- The survey number is encrypted like the address. Electricity load is in HP, the unit used on the bills of small factories.
+- Kisan Mode is not a separate app: the same steps with the fewest questions and bigger buttons (56px, two in a line).
+- Rent agreement, e-stamp, police verification (3.8) and a rent deal through a broker (3.9) stay in their phases.
 
 ### Phase 3.4, technical decisions (25/12/2026)
 

@@ -30,6 +30,7 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke dus hisse). Har p
 | Customer: property daalna, "My property" | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Customer: photo, video, PDF, map | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Property: approve se Live, Sold, free limit | ✅ Ban gaya, aapka test baaki (25/12/2026) |
+| Customer: kiraye par dena, Kisan, factory / godown | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -787,7 +788,38 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 - Daam badlo, "Offer in talks" dabao, phir "Mark as sold".
 - 3 property bhej kar chauthi bhejo: rukni chahiye.
 
-## 22. Aage kya banega
+## 22. Kiraye par dena, Kisan Mode, factory aur godown
+
+**Shuruaat:** "Add property" ke pehle step me upar do bade button: "Sell" aur "Give on rent". Neeche property ke prakaar.
+- Jisne pehle sawaal me "Farming" chuna, use kheti jameen sabse upar dikhti hai; jisne "Factory, godown" chuna, use factory, godown, industrial land.
+- Home par bhi unke liye apni line: "Sell farm land" aur "Factory, godown, land". RENT dabane par "Give on rent".
+- Plot, jameen aur khet sirf bechne ke liye hain, kiraye par nahi.
+- Beech me "Sell" se "Give on rent" karo to purana daam hat jaata hai aur kiraya naya poochta hai.
+
+**Kiraye par dena**
+- Mahine ka kiraya aur deposit (0 = deposit nahi). Dono zaroori.
+- Ghar ke liye "For whom": Family, Bachelor, Company; ek se zyada chun sakte hain, kam se kam ek zaroori.
+- Furnished / Semi-furnished / Unfurnished.
+- Live hone ke baad sab kuch bechne jaisa: 60 din, har 15 din ka sawaal, "Offer in talks". "Change rent" me kiraya aur deposit dono. "Rented out" dabane par hat jaati hai.
+
+**Kisan Mode (kheti jameen)**
+- Sirf 6 chhote step, bade button, kam sawaal.
+- Naap sirf vigha, guntha, acre. Paani: borewell, kuan, nahar, sirf baarish. Khet tak raasta: haan / nahi.
+- Survey number (zaroori nahi): sirf malik aur Aangan dekhte hain. 7/12 ki PDF photo wale step me, woh bhi sirf malik aur Aangan dekhte hain.
+
+**Factory, godown, industrial land**
+- Zone (NA, GIDC, Industrial zone), paani, truck gate tak aata hai ya nahi, bijli ka load (HP), built-up.
+- "Godown" aur "Industrial land" prakaar ki list me naye jude hain. Settings > Aangan control > Lists me naam badal ya chhupa sakte ho.
+
+**Super Admin:** Listings me kiraya "a month" ke saath dikhta hai, prakaar ke neeche "Rent" ya "Sell"; tab "Sold / rented". Survey number bhi dikhta hai.
+
+**Kaise check karein:**
+- Add property > "Give on rent" > Flat: kiraya 12000, deposit 30000, Family. Bhejo, Super Admin se Approve karo.
+- Customer me "Change rent" se 13000 karo, phir "Rented out" dabao.
+- Add property > Farm: 5 vigha, Borewell, raasta Yes, survey number. Super Admin me survey number dikhna chahiye.
+- Add property > Godown > "Give on rent": bijli load aur zone bharo.
+
+## 23. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
