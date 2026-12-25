@@ -2,23 +2,26 @@
 
 import {
   AMENITIES,
-  type Amenity,
-  AREA_UNITS,
   cleanText,
   FACINGS,
   FILE_KINDS,
   floorsFit,
+  FURNISHINGS,
   hasContact,
   LIMITS,
-  LISTING_DETAILS,
-  LISTING_MORE,
   type ListingField,
   type ListingFields,
   listingAnswerOk,
+  listingDetails,
+  listingMore,
   type ListingStep,
   MOST_BHK,
   OWNERSHIPS,
   POSSESSIONS,
+  TENANTS,
+  unitsOf,
+  waterOf,
+  ZONES,
 } from '@aangan/validation';
 import { useEffect, useState } from 'react';
 import { Icon, ICON } from '../../../components/icons';
@@ -30,10 +33,10 @@ import { api } from '../../../lib/api';
 import { rupees } from '../../../lib/money';
 import { PIN } from '../_admin/MemberRows';
 import guide from '../_customer/Guide.module.css';
-import { NumberField, Pick, PickBox } from './fields';
+import { NumberField, Pick, PickMany } from './fields';
 import { PinBox } from './PinBox';
 import styles from './Property.module.css';
-import { type Entry, factsOf, type ListingFull, nameIn, placeOf, priceOf, rateText, titleOf } from './property-types';
+import { depositOf, type Entry, factsOf, type ListingFull, nameIn, placeOf, priceOf, rateText, titleOf, wordsFor } from './property-types';
 
 export interface StepProps {
   listing: ListingFull;
@@ -124,13 +127,14 @@ export function PlaceStep({ listing, set }: StepProps) {
 
 export function PriceStep({ listing, set }: StepProps) {
   const { messages } = usePreferences();
-  const t = messages.property;
+  const t = wordsFor(messages.property, listing);
   const rate = rateText(listing, t);
   const priceOk = listing.price !== null && listingAnswerOk('price', listing.price);
+  const depositOk = listing.deposit !== null && listingAnswerOk('deposit', listing.deposit);
   return (
     <div className={styles.fields}>
       <NumberField label={t.fields.size} value={listing.size} decimals digits={8} onChange={(size) => set({ size })} error={listing.size && listingAnswerOk('size', listing.size) ? undefined : t.needSize} />
-      <Pick label={t.unit} value={listing.unit} options={AREA_UNITS.map((u) => ({ value: u, label: t.units[u] }))} onChange={(unit) => unit && set({ unit })} />
+      <Pick label={t.unit} big={listing.form === 'FARM'} value={listing.unit} options={unitsOf(listing.form).map((u) => ({ value: u, label: t.units[u] }))} onChange={(unit) => unit && set({ unit })} />
       <NumberField
         label={t.price}
         prefix="₹"
@@ -140,46 +144,57 @@ export function PriceStep({ listing, set }: StepProps) {
         help={priceOk ? [priceOf(listing, messages), rate].filter(Boolean).join('  ·  ') : t.priceHelp}
         error={priceOk ? undefined : t.needPrice}
       />
+      {listing.purpose === 'RENT' ? <NumberField label={t.fields.deposit} prefix="₹" value={listing.deposit} digits={10} onChange={(deposit) => set({ deposit })} help={t.depositHelp} error={depositOk ? undefined : t.needDeposit} /> : null}
     </div>
   );
 }
 
+/** What is asked depends on the kind of property, and on sold or given on rent (listingDetails). */
 export function DetailsStep({ listing, set }: StepProps) {
   const { messages } = usePreferences();
   const t = messages.property;
-  const asked = LISTING_DETAILS[listing.form ?? 'OTHER'];
-  const whole = (field: 'floor' | 'floors' | 'parking' | 'maintenance', digits: number, more: { help?: string; error?: string; prefix?: string } = {}) =>
+  const asked = listingDetails(listing);
+  const whole = (field: 'floor' | 'floors' | 'parking' | 'maintenance' | 'power', digits: number, more: { help?: string; error?: string; prefix?: string } = {}) =>
     asked.includes(field) ? (
       <NumberField key={field} label={t.fields[field]} digits={digits} value={listing[field]} onChange={(v) => set({ [field]: v })} {...more} error={more.error ?? (listingAnswerOk(field, listing[field]) ? undefined : fill(t.atMost, { n: LIMITS.parking }))} />
     ) : null;
   const size = (field: 'carpet' | 'builtUp' | 'superBuiltUp') => (asked.includes(field) ? <NumberField key={field} label={t.fields[field]} decimals digits={8} value={listing[field]} onChange={(v) => set({ [field]: v })} error={listingAnswerOk(field, listing[field]) ? undefined : t.needSize} /> : null);
+  const sizes = [size('carpet'), size('builtUp'), size('superBuiltUp')];
+  const named = <T extends string>(values: readonly T[], names: Record<T, string>) => values.map((value) => ({ value, label: names[value] }));
   return (
     <div className={styles.fields}>
+      {asked.includes('tenants') ? <PickMany label={t.fields.tenants} hint={listing.tenants.length ? t.needMany : t.needTenants} options={named(TENANTS, t.tenant)} value={listing.tenants} onChange={(tenants) => set({ tenants })} /> : null}
+      {asked.includes('furnishing') ? <Pick label={t.fields.furnishing} value={listing.furnishing} options={named(FURNISHINGS, t.furnishings)} onChange={(furnishing) => set({ furnishing })} /> : null}
       {asked.includes('bhk') ? <Pick label={t.fields.bhk} value={listing.bhk} options={Array.from({ length: MOST_BHK }, (_, i) => ({ value: i + 1, label: String(i + 1) }))} onChange={(bhk) => set({ bhk })} /> : null}
+      {asked.includes('zone') ? <Pick label={t.fields.zone} value={listing.zone} options={named(ZONES, t.zones)} onChange={(zone) => set({ zone })} /> : null}
+      {asked.includes('water') ? <PickMany label={t.fields.water} big={listing.form === 'FARM'} hint={t.needMany} options={named(waterOf(listing.form), t.waters)} value={listing.water} onChange={(water) => set({ water })} /> : null}
+      {asked.includes('road') ? <YesNo field="road" listing={listing} set={set} /> : null}
+      {asked.includes('truck') ? <YesNo field="truck" listing={listing} set={set} /> : null}
       <div className={styles.pair}>
         {whole('floor', 2, { help: t.floorHelp, error: floorsFit(listing) ? undefined : t.floorHigh })}
         {whole('floors', 2)}
+        {whole('power', 5, { help: t.parkingHelp })}
         {whole('parking', 2, { help: t.parkingHelp })}
         {whole('maintenance', 7, { prefix: '₹', help: t.monthly })}
       </div>
       {asked.includes('lift') ? <YesNo field="lift" listing={listing} set={set} /> : null}
-      <div>
-        <p className={styles.pickLabel}>{t.sizes}</p>
-        <p className={styles.hint}>{listing.unit ? fill(t.sizesHelp, { u: t.units[listing.unit] }) : null}</p>
-        <div className={`${styles.pair} ${styles.three} ${styles.under}`}>
-          {size('carpet')}
-          {size('builtUp')}
-          {size('superBuiltUp')}
+      {asked.includes('survey') ? <TextField label={t.surveyLabel} placeholder={t.surveyPh} value={listing.survey ?? ''} maxLength={LIMITS.survey} autoComplete="off" help={t.addressHelp} onChange={(e) => set({ survey: e.target.value || null })} /> : null}
+      {sizes.some(Boolean) ? (
+        <div>
+          <p className={styles.pickLabel}>{t.sizes}</p>
+          <p className={styles.hint}>{listing.unit ? fill(t.sizesHelp, { u: t.units[listing.unit] }) : null}</p>
+          <div className={`${styles.pair} ${styles.three} ${styles.under}`}>{sizes}</div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }
-function YesNo({ field, listing, set }: StepProps & { field: 'lift' | 'vastu' | 'gated' }) {
+function YesNo({ field, listing, set }: StepProps & { field: 'lift' | 'vastu' | 'gated' | 'road' | 'truck' }) {
   const t = usePreferences().messages.property;
   return (
     <Pick
       label={t.fields[field]}
+      big={field === 'road'}
       value={listing[field]}
       options={[
         { value: true, label: t.yes },
@@ -192,8 +207,7 @@ function YesNo({ field, listing, set }: StepProps & { field: 'lift' | 'vastu' | 
 
 export function MoreStep({ listing, set }: StepProps) {
   const t = usePreferences().messages.property;
-  const asked = LISTING_MORE[listing.form ?? 'OTHER'];
-  const toggle = (a: Amenity) => set({ amenities: AMENITIES.filter((x) => (x === a) !== listing.amenities.includes(x)) });
+  const asked = listingMore(listing);
   const near = (field: 'school' | 'hospital') =>
     asked.includes(field) ? (
       <TextField key={field} label={t.fields[field]} placeholder={t.nearPh[field]} value={listing[field] ?? ''} maxLength={LIMITS.nearby} autoComplete="off" onChange={(e) => set({ [field]: e.target.value || null })} error={hasContact(listing[field]) ? t.noContact : undefined} />
@@ -202,20 +216,12 @@ export function MoreStep({ listing, set }: StepProps) {
     <div className={styles.fields}>
       <Pick label={t.fields.facing} value={listing.facing} options={FACINGS.map((f) => ({ value: f, label: t.facings[f] }))} onChange={(facing) => set({ facing })} />
       {asked.includes('possession') ? <Pick label={t.fields.possession} value={listing.possession} options={POSSESSIONS.map((p) => ({ value: p, label: t.possessions[p] }))} onChange={(possession) => set({ possession })} /> : null}
-      <Pick label={t.fields.ownership} value={listing.ownership} options={OWNERSHIPS.map((o) => ({ value: o, label: t.ownerships[o] }))} onChange={(ownership) => set({ ownership })} />
+      {asked.includes('ownership') ? <Pick label={t.fields.ownership} value={listing.ownership} options={OWNERSHIPS.map((o) => ({ value: o, label: t.ownerships[o] }))} onChange={(ownership) => set({ ownership })} /> : null}
       <div className={styles.pair}>
         {asked.includes('vastu') ? <YesNo field="vastu" listing={listing} set={set} /> : null}
         {asked.includes('gated') ? <YesNo field="gated" listing={listing} set={set} /> : null}
       </div>
-      {asked.includes('amenities') ? (
-        <PickBox label={t.fields.amenities}>
-          {AMENITIES.map((a) => (
-            <button key={a} type="button" aria-pressed={listing.amenities.includes(a)} className={styles.pick} onClick={() => toggle(a)}>
-              {t.amenity[a]}
-            </button>
-          ))}
-        </PickBox>
-      ) : null}
+      {asked.includes('amenities') ? <PickMany label={t.fields.amenities} options={AMENITIES.map((a) => ({ value: a, label: t.amenity[a] }))} value={listing.amenities} onChange={(amenities) => set({ amenities })} /> : null}
       <div className={styles.pair}>
         {near('school')}
         {near('hospital')}
@@ -227,15 +233,15 @@ export function MoreStep({ listing, set }: StepProps) {
 /** Last step: the description, and once more everything, each part with "Change". */
 export function WordsStep({ listing, set, onGo }: StepProps & { onGo: (step: ListingStep) => void }) {
   const { messages, locale } = usePreferences();
-  const t = messages.property;
-  const form = listing.form ?? 'OTHER';
+  const t = wordsFor(messages.property, listing);
+  const [details, more] = [listingDetails(listing), listingMore(listing)];
   const text = (fields: readonly ListingField[]) => factsOf(listing, fields, t).map((f) => `${f.label}: ${f.value}`);
   const parts = [
-    { step: 'type', lines: [titleOf({ ...listing, bhk: null }, t, locale)] },
+    { step: 'type', lines: [titleOf({ ...listing, bhk: null }, t, locale), t.purposes[listing.purpose]] },
     { step: 'place', lines: [placeOf(listing, locale), listing.address ?? '', listing.pin ? t.map.title : ''] },
-    { step: 'price', lines: [listing.price ? rupees(listing.price) : '', ...text(['size'])] },
-    ...(LISTING_DETAILS[form].length > 0 ? [{ step: 'details', lines: text(LISTING_DETAILS[form]) } as const] : []),
-    { step: 'more', lines: text(LISTING_MORE[form]) },
+    { step: 'price', lines: [listing.price ? (listing.purpose === 'RENT' ? priceOf(listing, messages) : rupees(listing.price)) : '', depositOf(listing, t) ?? '', ...text(['size'])] },
+    ...(details.length > 0 ? [{ step: 'details', lines: text(details) } as const] : []),
+    ...(more.length > 0 ? [{ step: 'more', lines: text(more) } as const] : []),
     { step: 'media', lines: FILE_KINDS.map((kind) => ({ kind, n: listing.files.filter((f) => f.kind === kind).length })).map(({ kind, n }) => (n > 0 ? fill(t.files.count[kind], { n }) : '')) },
   ] as const;
   return (

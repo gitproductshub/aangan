@@ -147,19 +147,19 @@ export async function openLine(page: Page, row: Locator): Promise<Locator> {
 export const lineOf = (page: Page, text: string): Locator => page.getByRole('listitem').or(page.getByRole('row')).filter({ hasText: text });
 
 /** A property of this member, straight in the database; `daysLive` = how long ago it was approved. */
-export async function seedListing(email: string, more: { status?: 'DRAFT' | 'WAITING' | 'LIVE' | 'REJECTED' | 'SOLD'; daysLive?: number; typeId?: string; bhk?: number | null; area?: string; price?: number; reason?: string } = {}): Promise<string> {
+export async function seedListing(email: string, more: { status?: 'DRAFT' | 'WAITING' | 'LIVE' | 'REJECTED' | 'SOLD'; daysLive?: number; typeId?: string; bhk?: number | null; area?: string; price?: number; reason?: string; rent?: boolean } = {}): Promise<string> {
   const id = randomUUID();
   const status = more.status ?? 'WAITING';
   const live = status === 'LIVE' || status === 'SOLD';
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
   await db.query(
-    `INSERT INTO listings (id, owner_id, purpose, type_id, city_id, area_text, size, unit, price, bhk, step, status, sent_at, approved_at, live_until, confirmed_at, sold_at, reject_reason, updated_at)
-     SELECT $1, u.id, 'SELL', $3::uuid, '01992000-0000-7000-8000-000000000301', $4, 1250, 'SQFT', $5, $6, 'words', $7, now() - make_interval(days => $8),
+    `INSERT INTO listings (id, owner_id, purpose, type_id, city_id, area_text, size, unit, price, bhk, step, status, sent_at, approved_at, live_until, confirmed_at, sold_at, reject_reason, updated_at, deposit, tenants, furnishing)
+     SELECT $1, u.id, CASE WHEN $11 THEN 'RENT' ELSE 'SELL' END, $3::uuid, '01992000-0000-7000-8000-000000000301', $4, 1250, 'SQFT', $5, $6, 'words', $7, now() - make_interval(days => $8),
        CASE WHEN $9 THEN now() - make_interval(days => $8) END, CASE WHEN $9 THEN now() + make_interval(days => 60 - $8) END, CASE WHEN $9 THEN now() - make_interval(days => $8) END,
-       CASE WHEN $7 = 'SOLD' THEN now() END, $10, now()
+       CASE WHEN $7 = 'SOLD' THEN now() END, $10, now(), CASE WHEN $11 THEN 30000 END, CASE WHEN $11 THEN ARRAY['FAMILY'] ELSE ARRAY[]::text[] END, CASE WHEN $11 THEN 'SEMI' END
      FROM users u WHERE u.email = $2`,
-    [id, email, more.typeId ?? '01992000-0000-7000-8000-000000000101', more.area ?? 'Zanzarda Road', more.price ?? 4_500_000, more.bhk === undefined ? 3 : more.bhk, status, more.daysLive ?? 0, live, more.reason ?? null],
+    [id, email, more.typeId ?? '01992000-0000-7000-8000-000000000101', more.area ?? 'Zanzarda Road', more.price ?? (more.rent ? 12_000 : 4_500_000), more.bhk === undefined ? 3 : more.bhk, status, more.daysLive ?? 0, live, more.reason ?? null, more.rent ?? false],
   );
   await db.end();
   return id;

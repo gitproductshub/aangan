@@ -1,6 +1,6 @@
 'use client';
 
-import { LISTING_DETAILS, LISTING_MORE, type ListingField, listingMissing, type ListingStep, listingSteps } from '@aangan/validation';
+import { firstUnit, listingDetails, type ListingField, listingMissing, listingMore, type ListingPurpose, type ListingStep, listingSteps, purposeFits } from '@aangan/validation';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '../../../components/Button';
@@ -16,7 +16,7 @@ import { StepBack } from '../_customer/GuideBack';
 import { MediaStep } from './MediaStep';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
-import type { Entry } from './property-types';
+import { type Entry, wordsFor } from './property-types';
 import { Preview } from './Preview';
 import { LeaveBack } from './StepBack';
 import { answersOk, DetailsStep, MoreStep, PlaceStep, PriceStep, WordsStep } from './steps';
@@ -25,15 +25,19 @@ import { useDraft } from './useDraft';
 import { useFiles } from './useFiles';
 import { WizardFrame } from './WizardFrame';
 
+/** The price of a sale is not the rent of a month: it is asked again (the server does the same). */
+const turnTo = (purpose: ListingPurpose) => ({ purpose, price: null, deposit: null });
+
 /** The steps after the first tap (Common p3 "step by step, draft saved by itself"). It opens where the member stopped. */
 export function EditProperty({ id }: { id: string }) {
   const messages = useMessages();
-  const t = messages.property;
   const router = useRouter();
   const toast = useToast();
   const { listing, failed, load, saved, change, flush, setFiles } = useDraft(id);
   const files = useFiles(id, listing?.files ?? [], setFiles);
   const [types, setTypes] = useState<Entry[] | null>(null);
+  /** Turned to rent while the kind that is chosen is only sold: nothing is changed until another kind is tapped. */
+  const [turned, setTurned] = useState<ListingPurpose | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const page = `/app/listings/${id}`;
@@ -48,9 +52,10 @@ export function EditProperty({ id }: { id: string }) {
   if (failed === 'load') return <LoadFailed onRetry={() => void load()} />;
   if (!listing || elsewhere) return <SkeletonList rows={4} label={messages.common.loading} />;
 
-  const form = listing.form ?? 'OTHER';
-  const steps = listingSteps(form);
-  const step = steps.includes(listing.step) ? listing.step : 'more';
+  const t = wordsFor(messages.property, listing);
+  const steps = listingSteps(listing);
+  // A step that this kind does not have: the next one.
+  const step = steps.includes(listing.step) ? listing.step : listing.step === 'details' && steps.includes('more') ? 'more' : 'media';
   const at = steps.indexOf(step);
   const go = (to: ListingStep | undefined) => {
     if (!to) return;
@@ -62,10 +67,11 @@ export function EditProperty({ id }: { id: string }) {
     setError(null);
     change(shown, answers);
   };
-  const inStep: Record<ListingStep, readonly ListingField[]> = { type: ['typeId'], place: ['cityId', 'areaId', 'areaText', 'address', 'pin'], price: ['size', 'unit', 'price'], details: LISTING_DETAILS[form], more: LISTING_MORE[form], media: [], words: ['description'] };
+  const inStep: Record<ListingStep, readonly ListingField[]> = { type: ['typeId'], place: ['cityId', 'areaId', 'areaText', 'address', 'pin'], price: ['size', 'unit', 'price', 'deposit'], details: listingDetails(listing), more: listingMore(listing), media: [], words: ['description'] };
   const missing = listingMissing({ ...listing, areaText: listing.areaText?.trim() || null }, step === 'words' ? undefined : step);
   const right = answersOk(listing, step === 'words' ? steps.flatMap((s) => inStep[s]) : inStep[step]);
-  const ready = missing.length === 0 && right;
+  const purpose = turned ?? listing.purpose;
+  const ready = missing.length === 0 && right && !(step === 'type' && turned);
 
   const close = async () => {
     setBusy(true);
@@ -91,12 +97,25 @@ export function EditProperty({ id }: { id: string }) {
     setError(failText(res?.error.code, messages));
   };
   const pickType = (type: Entry) => {
-    change({ type, form: type.form, step: 'place' }, { typeId: type.id, step: 'place' });
+    const form = type.form ?? 'OTHER';
+    // "3 vigha" of a flat, or 900 sq ft of a farm: said again.
+    const unit = firstUnit(form);
+    const measured = unit && unit !== firstUnit(listing.form ?? 'OTHER') && unit !== listing.unit ? { unit, size: null } : {};
+    change({ type, form: type.form, step: 'place' }, { typeId: type.id, step: 'place', ...measured, ...(turned ? turnTo(turned) : {}) });
+    setTurned(null);
+    void flush();
+  };
+  const turn = (to: ListingPurpose) => {
+    setError(null);
+    if (to === listing.purpose) return setTurned(null);
+    if (!purposeFits(to, listing.form ?? 'OTHER')) return setTurned(to);
+    change({}, turnTo(to));
     void flush();
   };
 
   return (
     <WizardFrame
+      kind={{ form: listing.form, purpose: step === 'type' ? purpose : listing.purpose }}
       step={step}
       steps={steps}
       close={t.saveClose}
@@ -128,12 +147,12 @@ export function EditProperty({ id }: { id: string }) {
       }
     >
       {at > 0 ? <StepBack key={step} onBack={() => go(steps[at - 1])} /> : <LeaveBack notSaved={saved === 'failed'} />}
-      {step === 'type' ? <TypeCards types={types} value={listing.typeId} onPick={pickType} /> : null}
+      {step === 'type' ? <TypeCards purpose={purpose} onPurpose={turn} types={types} value={listing.typeId} onPick={pickType} /> : null}
       {step === 'place' ? <PlaceStep listing={listing} set={set} /> : null}
       {step === 'price' ? <PriceStep listing={listing} set={set} /> : null}
       {step === 'details' ? <DetailsStep listing={listing} set={set} /> : null}
       {step === 'more' ? <MoreStep listing={listing} set={set} /> : null}
-      {step === 'media' ? <MediaStep list={listing.files} files={files} /> : null}
+      {step === 'media' ? <MediaStep listing={listing} list={listing.files} files={files} /> : null}
       {step === 'words' ? <WordsStep listing={listing} set={set} onGo={go} /> : null}
       {step === 'words' && !ready ? <p className={styles.hint}>{t.notComplete}</p> : null}
       {step === 'words' ? <p className={styles.hint}>{t.sendHint}</p> : null}

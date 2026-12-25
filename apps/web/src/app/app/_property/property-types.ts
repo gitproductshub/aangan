@@ -1,4 +1,4 @@
-import type { AreaUnit, FileKind, ListingField, ListingFields, ListingPurpose, ListingStep, PropertyForm } from '@aangan/validation';
+import { type AreaUnit, type FileKind, type ListingField, type ListingFields, type ListingKind, type ListingPurpose, type ListingStep, type PropertyForm, TENANTS } from '@aangan/validation';
 import { fill, type Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 import { numberText, priceText, rupees } from '../../../lib/money';
@@ -74,6 +74,27 @@ export interface ListingFull extends ListingLine, Omit<ListingFields, 'unit'> {
 }
 export const photosOf = (l: Pick<ListingFull, 'files'>): ListingFile[] => l.files.filter((f) => f.kind === 'PHOTO');
 
+type Words = Messages['property'];
+type Turned = Words['rent'] | Words['farm'];
+/** Words that differ, one level deep, over the usual ones; made once per language. */
+const turned = new WeakMap<Turned, Words>();
+function over(t: Words, other: Turned): Words {
+  let words = turned.get(other);
+  if (!words) {
+    const change = Object.entries(other).map(([key, value]) => {
+      const usual = t[key as keyof Words];
+      return [key, typeof value === 'object' && typeof usual === 'object' ? { ...usual, ...value } : value];
+    });
+    words = { ...t, ...Object.fromEntries(change) } as Words;
+    turned.set(other, words);
+  }
+  return words;
+}
+/** "Rent", "rented" where it is given on rent, and the short way of farm land; else the usual words. */
+export function wordsFor(t: Words, { form, purpose }: ListingKind): Words {
+  return purpose === 'RENT' ? over(t, t.rent) : form === 'FARM' ? over(t, t.farm) : t;
+}
+
 export const nameIn = (e: Names, locale: Locale): string => (locale === 'en' ? e.en : (e[locale] ?? e.en));
 export const STATUS_TONE: Record<ListingStatus, BadgeTone> = { DRAFT: 'off', WAITING: 'warn', LIVE: 'ok', HIDDEN: 'warn', EXPIRED: 'off', REJECTED: 'bad', SOLD: 'info' };
 
@@ -81,7 +102,9 @@ export const FORM_ICON: Record<PropertyForm, string> = {
   HOME: 'M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
   SHOP: 'M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4M5 21V10.85M19 21V10.85M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4',
   LAND: 'M3 7l6-3l6 3l6-3v13l-6 3l-6-3l-6 3zM9 4v13M15 7v13',
+  FARM: 'M12 10a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3M12 14a6 6 0 0 1 6-6h3v1a6 6 0 0 1-6 6h-3M12 20V10',
   FACTORY: 'M3 21h18M5 21V10l5 3.5V10l5 3.5V6l4 2v13M9 17.5h1M14 17.5h1',
+  ESTATE: 'M3 21h18M4 21V8l5-3v16M9 9h7a2 2 0 0 1 2 2v10M13 13h1M13 17h1M20 21v-6',
   OTHER: 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01',
 };
 /** The types Aangan starts with have their own picture; a new one of Super Admin has the one of its kind. */
@@ -91,10 +114,12 @@ const TYPE_ICON: Record<string, string> = {
   '103': 'M19 21V10M3 10l9-7l9 7M5 21V10M3 21h18M9 21v-7h6v7M9 10h6',
   '104': 'M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2M9 12h6M12 9v6',
   '105': FORM_ICON.LAND,
-  '106': 'M12 10a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3M12 14a6 6 0 0 1 6-6h3v1a6 6 0 0 1-6 6h-3M12 20V10',
+  '106': FORM_ICON.FARM,
   '107': FORM_ICON.SHOP,
   '108': 'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 12v.01M3 13a20 20 0 0 0 18 0',
   '109': FORM_ICON.FACTORY,
+  '110': 'M3 21V8l9-4l9 4v13M13 13h4v8H7v-6h6M13 21v-9a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3',
+  '111': FORM_ICON.ESTATE,
 };
 export const typeIcon = (typeId: string | null, form: PropertyForm | null): string => TYPE_ICON[typeId?.startsWith('01992000-0000-7000-8000-0000000001') ? typeId.slice(-3) : ''] ?? FORM_ICON[form ?? 'OTHER'];
 
@@ -107,10 +132,18 @@ export function titleOf(l: Pick<ListingLine, 'type' | 'bhk'>, t: Messages['prope
 /** "Zanzarda Road, Junagadh". */
 export const placeOf = (l: Pick<ListingLine, 'area' | 'city'>, locale: Locale): string => [l.area, l.city].flatMap((e) => (e ? [nameIn(e, locale)] : [])).join(', ');
 export const sizeText = (n: number, unit: AreaUnit | null, t: Messages['property']): string => (unit ? `${numberText(n)} ${t.units[unit]}` : numberText(n));
-export const priceOf = (l: Pick<ListingLine, 'price'>, messages: Messages): string => (l.price ? priceText(l.price, messages.money) : messages.property.priceOpen);
+/** "₹45 lakh"; on rent "₹12,000 a month". */
+export function priceOf(l: Pick<ListingLine, 'price' | 'purpose'>, messages: Messages): string {
+  const t = messages.property;
+  const rent = l.purpose === 'RENT';
+  if (!l.price) return rent ? t.rent.priceOpen : t.priceOpen;
+  return rent ? fill(t.aMonth, { p: rupees(l.price) }) : priceText(l.price, messages.money);
+}
+/** "Deposit ₹50,000", on rent. */
+export const depositOf = (l: Pick<ListingFull, 'deposit' | 'purpose'>, t: Words): string | null => (l.purpose === 'RENT' && l.deposit ? fill(t.depositOf, { p: rupees(l.deposit) }) : null);
 /** "₹3,600 / sq ft". */
-export const rateText = (l: Pick<ListingLine, 'price' | 'size' | 'unit'>, t: Messages['property']): string | null =>
-  l.price && l.size && l.unit ? fill(t.rate, { p: rupees(l.price / l.size), u: t.units[l.unit] }) : null;
+export const rateText = (l: Pick<ListingLine, 'price' | 'size' | 'unit' | 'purpose'>, t: Messages['property']): string | null =>
+  l.price && l.size && l.unit && l.purpose === 'SELL' ? fill(t.rate, { p: rupees(l.price / l.size), u: t.units[l.unit] }) : null;
 
 /** Every answer as "label, value", in the order of the steps; what was not answered is left out. */
 export function factsOf(l: Partial<ListingFields>, asked: readonly ListingField[], t: Messages['property']): { field: ListingField; label: string; value: string }[] {
@@ -135,6 +168,14 @@ export function factsOf(l: Partial<ListingFields>, asked: readonly ListingField[
     amenities: l.amenities?.length ? l.amenities.map((a) => t.amenity[a]).join(', ') : null,
     school: l.school ?? null,
     hospital: l.hospital ?? null,
+    tenants: l.tenants?.length ? TENANTS.filter((who) => l.tenants?.includes(who)).map((who) => t.tenant[who]).join(', ') : null,
+    furnishing: l.furnishing ? t.furnishings[l.furnishing] : null,
+    survey: l.survey ?? null,
+    water: l.water?.length ? l.water.map((w) => t.waters[w]).join(', ') : null,
+    road: yes(l.road),
+    truck: yes(l.truck),
+    power: l.power === null || l.power === undefined ? null : l.power === 0 ? t.no : fill(t.powerOf, { n: numberText(l.power) }),
+    zone: l.zone ? t.zones[l.zone] : null,
   };
   return asked.flatMap((field) => (value[field] ? [{ field, label: t.fields[field], value: value[field] }] : []));
 }

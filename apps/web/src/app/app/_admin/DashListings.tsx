@@ -10,7 +10,6 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
-import { rupees } from '../../../lib/money';
 import { SECTION_ICON } from '../../../lib/panel-nav';
 import { useMember } from '../member-context';
 import { nameIn, typeIcon } from '../_property/property-types';
@@ -19,7 +18,7 @@ import dash from './Dashboard.module.css';
 import { percent } from './dashboard-types';
 import { Seg, ViewAll } from './DashParts';
 import styles from './Listings.module.css';
-import { ADMIN_TONE, areaOf, type ListingNumbers, nameOf } from './listing-types';
+import { ADMIN_TONE, areaOf, fullPrice, type ListingNumbers, nameOf, stateText } from './listing-types';
 import { waitedText } from './member-types';
 import { CLOCK } from './MembersTop';
 import { useRefresh } from './useRefresh';
@@ -142,9 +141,9 @@ export function DashListings({ wide }: { wide: boolean }) {
                   <span className={styles.newArea}>{areaOf(l, messages, locale)}</span>
                 </span>
                 <span className={styles.newEnd}>
-                  {l.price ? rupees(l.price) : '—'}
+                  {fullPrice(l, messages)}
                   <Badge tone={ADMIN_TONE[l.status]} className={styles.state}>
-                    {t.state[l.status]}
+                    {stateText(l, messages)}
                   </Badge>
                 </span>
               </Link>

@@ -1,14 +1,16 @@
 'use client';
 
-import type { ListingStep } from '@aangan/validation';
+import type { ListingKind, ListingStep } from '@aangan/validation';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import guide from '../_customer/Guide.module.css';
 import styles from './Property.module.css';
+import { wordsFor } from './property-types';
 
 /** One step of "Add property": which step, one question, big buttons in reach (the look of the first-time questions). */
 export function WizardFrame({
+  kind,
   step,
   steps,
   close,
@@ -19,6 +21,8 @@ export function WizardFrame({
   aside,
   buttons,
 }: {
+  /** The words of the questions depend on it. */
+  kind: ListingKind;
   step: ListingStep;
   steps: readonly ListingStep[];
   close: string;
@@ -32,7 +36,7 @@ export function WizardFrame({
   buttons?: ReactNode;
 }) {
   const messages = useMessages();
-  const [title, sub] = messages.property.steps[step];
+  const [title, sub] = wordsFor(messages.property, kind).steps[step];
   const at = steps.indexOf(step) + 1;
   // The next question starts at its title, also for a screen reader.
   const heading = useRef<HTMLHeadingElement>(null);

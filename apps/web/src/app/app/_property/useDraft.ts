@@ -1,6 +1,6 @@
 'use client';
 
-import { LISTING_FIELDS, type ListingField, type ListingFields, listingAnswerOk, type ListingStep } from '@aangan/validation';
+import { LISTING_FIELDS, type ListingField, type ListingFields, listingAnswerOk, type ListingPurpose, type ListingStep } from '@aangan/validation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../../lib/api';
 import { REFRESH_EVENT } from '../../../lib/live';
@@ -10,7 +10,7 @@ import type { ListingFile, ListingFull } from './property-types';
 const WAIT_MS = 700;
 const AGAIN_MS = 5000;
 type Saved = 'saved' | 'saving' | 'failed';
-type Waiting = Partial<ListingFields> & { step?: ListingStep };
+type Waiting = Partial<ListingFields> & { step?: ListingStep; purpose?: ListingPurpose };
 
 /** What the server takes; an answer that is not right yet stays on the screen with its hint and is not sent. */
 const fit = (body: Waiting): Waiting => Object.fromEntries(Object.entries(body).filter(([key, value]) => !LISTING_FIELDS.includes(key as ListingField) || listingAnswerOk(key as ListingField, value)));

@@ -698,6 +698,7 @@ const PROPERTY = {
   size: 1250, unit: 'SQFT', price: 4_567_890, bhk: 3, floor: 4, floors: 7, lift: true, parking: 1, maintenance: 1500, carpet: 900, builtUp: 1100, superBuiltUp: 1250,
   facing: 'NORTH_EAST', vastu: true, possession: 'READY', ownership: 'FREEHOLD', gated: true, amenities: ['WATER', 'SECURITY', 'GARDEN'], school: 'Carmel School, 500 m', hospital: null,
   description: 'Morning sun, well kept.', sentAt: null as string | null, rejectReason: null as string | null, liveUntil: null as string | null, confirmedAt: null as string | null, negotiating: false, soldAt: null as string | null, ask: false, hiddenFrom: null as string | null, renew: false, updatedAt: '2026-12-25T05:00:00.000Z',
+  deposit: null as number | null, tenants: [] as string[], furnishing: null as string | null, survey: null as string | null, water: [] as string[], road: null as boolean | null, truck: null as boolean | null, power: null as number | null, zone: null as string | null,
   pin: { lat: 21.5222, lng: 70.4579 }, cover: null as string | null, files: [FILE(1, 'PHOTO'), FILE(2, 'PHOTO'), FILE(3, 'PHOTO'), FILE(4, 'PHOTO'), FILE(5, 'PDF')],
 };
 test('Property: routes 401; the seven steps with photos and the map, my property and its page in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
@@ -722,6 +723,7 @@ test('Property: routes 401; the seven steps with photos and the map, my property
   await give('/my-listings?*', { items: [PROPERTY, { ...PROPERTY, id: '01992000-0000-7000-8000-00000000aa02', status: 'WAITING', cover: FILE(1, 'PHOTO').small }], total: 2 });
   await give(`/my-listings/${ID}/save`, {});
   await give('/my-listings/summary', SUMMARY);
+  await give('/customer/start', { guide: false, kinds: ['SELLER'], mode: 'SELL', city: 'Junagadh', phoneMasked: null });
   const main = page.getByRole('main');
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   for (const lang of ['en', 'hi', 'gu']) {
@@ -739,9 +741,10 @@ test('Property: routes 401; the seven steps with photos and the map, my property
       await main.locator('a[href="/app/listings/add"]').click();
       // The page before has three filter buttons of its own.
       await page.waitForURL('**/app/listings/add');
-      await expect(main.locator('button[aria-pressed]')).toHaveCount(3);
+      // Sell / Give on rent, then the three types.
+      await expect(main.locator('button[aria-pressed]')).toHaveCount(5);
       await shot('step-1');
-      await main.locator('button[aria-pressed]').first().click();
+      await main.locator('button[aria-pressed]').nth(2).click();
       const next = main.locator('section').first().locator('button').last();
       for (const n of [2, 3, 4, 5, 6, 7]) {
         await expect(main.getByText(new RegExp(` ${n} / 7$`))).toBeVisible();
@@ -838,6 +841,60 @@ test('Listings: routes 401; the owner answers "still available?", Super Admin ap
       await page.goto('/app/settings/listings');
       await expect(main.locator('select')).toHaveValue('5');
       await shot('free');
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 3.5: on rent, farm land, godown and industrial land.
+const ON_RENT = { ...LISTED('LIVE'), purpose: 'RENT', price: 12_500, deposit: 30_000, tenants: ['FAMILY', 'COMPANY'], furnishing: 'SEMI', ask: true, hiddenFrom: day(2), ownership: null };
+const FARM = { ...PROPERTY, form: 'FARM', typeId: '01992000-0000-7000-8000-000000000106', type: NAMED('Farm', 'खेत', 'ખેતર'), size: 5.5, unit: 'VIGHA', price: 6_000_000, bhk: null, amenities: [], water: ['BOREWELL', 'CANAL'], road: true, survey: '142/2' };
+const GODOWN = { ...PROPERTY, purpose: 'RENT', form: 'FACTORY', typeId: '01992000-0000-7000-8000-000000000110', type: NAMED('Godown', 'गोदाम', 'ગોડાઉન'), price: 60_000, deposit: 200_000, bhk: null, water: ['PIPELINE'], power: 100, zone: 'INDUSTRIAL', truck: true };
+test('Rent, farm, industry: first tap by what I am, the questions of each, rented; 3 languages, Light and Dark; no console error', async ({ page, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from(PIXEL, 'base64') }));
+  await give('/customer/start', { guide: false, kinds: ['FARMER', 'INDUSTRY'], mode: 'SELL', city: 'Junagadh', phoneMasked: '+91 98••••3210' });
+  await give('/my-listings/summary', SUMMARY);
+  await give('/lists/CITY', [{ id: ID, ...PROPERTY.city, form: null }]);
+  await give('/lists/AREA?*', []);
+  await give('/lists/PROPERTY', [PROPERTY, FARM, GODOWN].map((l) => ({ id: l.typeId, form: l.form, ...l.type })));
+  await give(`/my-listings/${ID}/save`, {});
+  const main = page.getByRole('main');
+  const types = main.locator('button[aria-pressed]');
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${lang}-${theme}`;
+      const shot = async (name: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${at} ${name}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`rent-${info.project.name}-${at}-${name}.png`) });
+      };
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await page.goto('/app/listings/add');
+      await expect(types).toHaveCount(5);
+      await expect(types.nth(2)).toContainText(FARM.type[lang as 'en']);
+      await shot('kinds');
+      // Farm land is not given on rent.
+      await types.nth(1).click();
+      await expect(types).toHaveCount(4);
+      await expect(types.nth(2)).toContainText(GODOWN.type[lang as 'en']);
+      for (const [name, listing, step] of [['farm-price', FARM, 'price'], ['farm', FARM, 'details'], ['godown', GODOWN, 'details'], ['rent-price', { ...ON_RENT, status: 'DRAFT' }, 'price'], ['rent', { ...ON_RENT, status: 'DRAFT' }, 'details']] as const) {
+        await give(`/my-listings/${ID}`, { ...listing, step });
+        await page.goto(`/app/listings/${ID}/edit`);
+        await expect(main.getByText(new RegExp(` ${step === 'price' ? 3 : 4} / ${listing.form === 'FARM' ? 6 : 7}$`))).toBeVisible();
+        await expect(main.locator('section').first().locator('button').last()).toBeEnabled();
+        await shot(name);
+      }
+      for (const [name, listing, text] of [['page-live', ON_RENT, '₹12,500'], ['page-rented', { ...ON_RENT, status: 'SOLD', ask: false, soldAt: longAgo }, '₹12,500'], ['page-farm', { ...FARM, status: 'WAITING', sentAt: longAgo }, '142/2'], ['page-godown', { ...GODOWN, status: 'WAITING', sentAt: longAgo }, '100 HP']] as const) {
+        await give(`/my-listings/${ID}`, listing);
+        await page.goto(`/app/listings/${ID}`);
+        await expect(main.getByText(text).first()).toBeVisible();
+        await shot(name);
+      }
     }
   }
   expect(w.api).toEqual([]);

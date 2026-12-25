@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsOptional, IsUUID } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsUUID, ValidateIf } from 'class-validator';
 import { LISTING_PURPOSES, type ListingPurpose } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
@@ -30,6 +30,11 @@ class StartBody {
 class PriceBody {
   @IsRupees()
   price!: number;
+
+  /** Only on rent; 0 = none. */
+  @ValidateIf((body: PriceBody) => body.deposit !== undefined && body.deposit !== 0)
+  @IsRupees()
+  deposit?: number;
 }
 class DealBody {
   @IsBoolean()
@@ -130,7 +135,7 @@ export class MyListingsController {
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async price(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: PriceBody): Promise<void> {
-    await this.live.price(member, id, body.price);
+    await this.live.price(member, id, body);
   }
 
   @Post(':id/renew')

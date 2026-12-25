@@ -5,10 +5,10 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { TextField } from '../../../components/TextField';
 import styles from './Property.module.css';
 
-/** Tap to choose, tap again to take it away: big enough for a thumb. */
-export function Pick<T extends string | number | boolean>({ label, options, value, onChange }: { label: string; options: readonly { value: T; label: string }[]; value: T | null; onChange: (value: T | null) => void }) {
+/** Tap to choose, tap again to take it away: big enough for a thumb. `big`: the wide buttons of farm land (P5 Kisan Mode). */
+export function Pick<T extends string | number | boolean>({ label, options, value, onChange, big }: { label: string; big?: boolean; options: readonly { value: T; label: string }[]; value: T | null; onChange: (value: T | null) => void }) {
   return (
-    <PickBox label={label}>
+    <PickBox label={label} big={big}>
       {options.map((o) => (
         <button key={String(o.value)} type="button" aria-pressed={o.value === value} className={styles.pick} onClick={() => onChange(o.value === value ? null : o.value)}>
           {o.label}
@@ -17,11 +17,24 @@ export function Pick<T extends string | number | boolean>({ label, options, valu
     </PickBox>
   );
 }
-export function PickBox({ label, children }: { label: string; children: ReactNode }) {
+/** Tap as many as are true. */
+export function PickMany<T extends string>({ label, hint, options, value, onChange, big }: { label: string; hint?: string; big?: boolean; options: readonly { value: T; label: string }[]; value: readonly T[]; onChange: (value: T[]) => void }) {
+  return (
+    <PickBox label={label} hint={hint} big={big}>
+      {options.map((o) => (
+        <button key={o.value} type="button" aria-pressed={value.includes(o.value)} className={styles.pick} onClick={() => onChange(options.map((x) => x.value).filter((x) => (x === o.value) !== value.includes(x)))}>
+          {o.label}
+        </button>
+      ))}
+    </PickBox>
+  );
+}
+function PickBox({ label, hint, big, children }: { label: string; hint?: string; big?: boolean; children: ReactNode }) {
   return (
     <div>
       <p className={styles.pickLabel}>{label}</p>
-      <div role="group" aria-label={label} className={styles.picks}>
+      {hint ? <p className={styles.hint}>{hint}</p> : null}
+      <div role="group" aria-label={label} className={big ? `${styles.picks} ${styles.bigPicks}` : styles.picks}>
         {children}
       </div>
     </div>

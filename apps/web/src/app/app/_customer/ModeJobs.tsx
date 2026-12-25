@@ -1,11 +1,11 @@
-import type { CustomerMode } from '@aangan/validation';
+import type { CustomerKind, CustomerMode } from '@aangan/validation';
 import Link from 'next/link';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
 import styles from './Customer.module.css';
-import { MODE_ICON } from './customer-types';
+import { KIND_ICON, MODE_ICON } from './customer-types';
 
-type Job = 'search' | 'saved' | 'need' | 'add' | 'mine' | 'asked' | 'searchRent' | 'addRent';
+type Job = 'search' | 'saved' | 'need' | 'add' | 'mine' | 'asked' | 'searchRent' | 'addRent' | 'addFarm' | 'addWorks';
 const SEARCH = 'M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
 const PLUS = 'M12 5v14M5 12h14';
 const HEART = 'M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5 0 1 1 7.5 6.572';
@@ -21,7 +21,9 @@ const JOBS: Record<Job, { icon: string; href?: string }> = {
   mine: { icon: BUILDINGS, href: '/app/listings' },
   asked: { icon: TALK },
   searchRent: { icon: SEARCH },
-  addRent: { icon: PLUS },
+  addRent: { icon: PLUS, href: '/app/listings/add?for=RENT' },
+  addFarm: { icon: KIND_ICON.FARMER, href: '/app/listings/add' },
+  addWorks: { icon: KIND_ICON.INDUSTRY, href: '/app/listings/add' },
 };
 const OF_MODE: Record<CustomerMode, Job[]> = {
   BUY: ['search', 'saved', 'need'],
@@ -29,10 +31,14 @@ const OF_MODE: Record<CustomerMode, Job[]> = {
   RENT: ['searchRent', 'addRent', 'mine', 'asked'],
 };
 
+/** A farmer and somebody with a factory first see their own way in (P5 Kisan Mode, Industry). */
+const OWN: Partial<Record<CustomerKind, Job>> = { FARMER: 'addFarm', INDUSTRY: 'addWorks' };
+
 /** What a customer does in this mode: one card, the main work first. */
-export function ModeJobs({ mode }: { mode: CustomerMode }) {
+export function ModeJobs({ mode, kinds }: { mode: CustomerMode; kinds: CustomerKind[] }) {
   const t = useMessages().customer;
   const [title, sub] = t.heroes[mode];
+  const jobs = [...(mode === 'SELL' ? kinds.flatMap((k) => OWN[k] ?? []) : []), ...OF_MODE[mode]];
   return (
     <section className={styles.card} aria-label={title}>
       <div className={styles.hero}>
@@ -45,7 +51,7 @@ export function ModeJobs({ mode }: { mode: CustomerMode }) {
         </span>
       </div>
       <ul className={styles.jobs}>
-        {OF_MODE[mode].map((job) => {
+        {jobs.map((job) => {
           const { icon, href } = JOBS[job];
           const [name, hint] = t.jobs[job];
           const inside = (

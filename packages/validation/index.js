@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -299,15 +299,30 @@ export function samePolicy(a, b) {
 
 // ---------- Property (Common p3, P5 Bechna; Phase 3.2) ----------
 /** What is asked about a property depends on its kind; a type that Super Admin added himself is OTHER. */
-export const PROPERTY_FORMS = Object.freeze(['HOME', 'SHOP', 'LAND', 'FACTORY', 'OTHER']);
-/** "Give on rent" joins with Phase 3.5. */
-export const LISTING_PURPOSES = Object.freeze(['SELL']);
+export const PROPERTY_FORMS = Object.freeze(['HOME', 'SHOP', 'LAND', 'FARM', 'FACTORY', 'ESTATE', 'OTHER']);
+export const LISTING_PURPOSES = Object.freeze(['SELL', 'RENT']);
+/** A plot and farm land are only sold (P5: on rent are home, flat, shop, office; factory, godown and industrial land either way). */
+const RENT_FORMS = Object.freeze(['HOME', 'SHOP', 'FACTORY', 'ESTATE', 'OTHER']);
+export const purposeFits = (purpose, form) => purpose !== 'RENT' || RENT_FORMS.includes(form);
 export const AREA_UNITS = Object.freeze(['SQFT', 'SQYD', 'SQM', 'VIGHA', 'GUNTHA', 'ACRE']);
+/** Farm land is said in these here (P5 Farmer). */
+const FARM_UNITS = Object.freeze(['VIGHA', 'GUNTHA', 'ACRE']);
+export const unitsOf = (form) => (form === 'FARM' ? FARM_UNITS : AREA_UNITS);
+/** What stands there before the owner says anything; a plot is measured in many ways, so nothing. */
+export const firstUnit = (form) => (form === 'FARM' ? 'VIGHA' : form === 'LAND' || form === 'ESTATE' ? null : 'SQFT');
 export const FACINGS = Object.freeze(['EAST', 'WEST', 'NORTH', 'SOUTH', 'NORTH_EAST', 'NORTH_WEST', 'SOUTH_EAST', 'SOUTH_WEST']);
 export const POSSESSIONS = Object.freeze(['READY', 'BUILDING']);
 export const OWNERSHIPS = Object.freeze(['FREEHOLD', 'LEASEHOLD', 'SOCIETY']);
 export const AMENITIES = Object.freeze(['WATER', 'POWER_BACKUP', 'SECURITY', 'CCTV', 'GARDEN', 'PLAY_AREA', 'GYM', 'POOL', 'CLUB', 'GAS']);
 export const MOST_BHK = 10;
+/** On rent (P5 Rent dena): to whom, and how furnished. */
+export const TENANTS = Object.freeze(['FAMILY', 'BACHELOR', 'COMPANY']);
+export const FURNISHINGS = Object.freeze(['FURNISHED', 'SEMI', 'UNFURNISHED']);
+/** Where the water comes from (P5 Farmer, Industry). */
+const WATER = Object.freeze({ FARM: Object.freeze(['BOREWELL', 'WELL', 'CANAL', 'RAIN']), WORKS: Object.freeze(['BOREWELL', 'PIPELINE', 'TANKER']) });
+export const waterOf = (form) => (form === 'FARM' ? WATER.FARM : WATER.WORKS);
+/** Papers of industrial land (P5 Industry). */
+export const ZONES = Object.freeze(['NA', 'GIDC', 'INDUSTRIAL']);
 
 /** The details asked in the step "details" and "more", per kind of property. */
 const AREAS = ['carpet', 'builtUp', 'superBuiltUp'];
@@ -315,22 +330,42 @@ const DETAILS = {
   HOME: ['bhk', 'floor', 'floors', 'lift', 'parking', 'maintenance', ...AREAS],
   SHOP: ['floor', 'floors', 'lift', 'parking', 'maintenance', ...AREAS],
   LAND: [],
-  FACTORY: ['parking', 'builtUp'],
+  FARM: ['survey', 'water', 'road'],
+  FACTORY: ['builtUp', 'power', 'water', 'zone', 'truck', 'parking'],
+  ESTATE: ['zone', 'power', 'water', 'truck'],
   OTHER: ['floor', 'floors', 'lift', 'parking', 'maintenance', ...AREAS],
 };
 const MORE = {
   HOME: ['facing', 'vastu', 'possession', 'ownership', 'gated', 'amenities', 'school', 'hospital'],
   SHOP: ['facing', 'possession', 'ownership', 'amenities'],
   LAND: ['facing', 'ownership', 'gated', 'school', 'hospital'],
+  FARM: [],
   FACTORY: ['facing', 'possession', 'ownership'],
+  ESTATE: ['facing', 'ownership'],
   OTHER: ['facing', 'vastu', 'possession', 'ownership', 'gated', 'amenities', 'school', 'hospital'],
 };
-export const LISTING_DETAILS = Object.freeze(DETAILS);
-export const LISTING_MORE = Object.freeze(MORE);
+/** Asked first when it is given on rent; who owns it and when it is ready says nothing to a tenant. */
+const RENT_FIRST = { HOME: ['tenants', 'furnishing'], SHOP: ['furnishing'], FACTORY: [], ESTATE: [], OTHER: ['tenants', 'furnishing'] };
+const ONLY_SOLD = ['possession', 'ownership'];
+/** The answers of the step "details" and of "more", for this kind of property. */
+export function listingDetails({ form, purpose }) {
+  const kind = form ?? 'OTHER';
+  return purpose === 'RENT' ? [...(RENT_FIRST[kind] ?? []), ...DETAILS[kind]] : DETAILS[kind];
+}
+export function listingMore({ form, purpose }) {
+  const all = MORE[form ?? 'OTHER'];
+  return purpose === 'RENT' ? all.filter((field) => !ONLY_SOLD.includes(field)) : all;
+}
+/** Answers of another kind of property or purpose, given before it was changed: they are emptied when it is sent. */
+export function listingNotAsked(listing) {
+  const asked = new Set([...listingDetails(listing), ...listingMore(listing), ...(listing.purpose === 'RENT' ? ['deposit'] : [])]);
+  const every = [...Object.values(DETAILS), ...Object.values(MORE), ...Object.values(RENT_FIRST), ['deposit']].flat();
+  return [...new Set(every)].filter((field) => !asked.has(field));
+}
 
-/** The steps of "Add property"; land has no floors or rooms, so it is one step shorter. */
-export function listingSteps(form) {
-  return ['type', 'place', 'price', ...(DETAILS[form]?.length === 0 ? [] : ['details']), 'more', 'media', 'words'];
+/** The steps of "Add property": a step without questions is left out (a plot has no rooms, farm land has the fewest questions). */
+export function listingSteps(listing) {
+  return ['type', 'place', 'price', ...(listingDetails(listing).length > 0 ? ['details'] : []), ...(listingMore(listing).length > 0 ? ['more'] : []), 'media', 'words'];
 }
 
 /** Files of one property (Common p3-4, V5-24 "Files"): how many of a kind, and how big one may be when it is sent. */
@@ -381,6 +416,7 @@ const yesNo = (value) => typeof value === 'boolean';
 const text = (most) => (value) => typeof value === 'string' && value.length <= most;
 /** Everybody will read it: nothing to contact somebody in it. */
 const publicText = (most) => (value) => text(most)(value) && !hasContact(value);
+const someOf = (values) => (value) => Array.isArray(value) && new Set(value).size === value.length && value.every(oneOf(values));
 const id = (value) => typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 /** A place on the map, in India. */
 const isPin = (value) => typeof value === 'object' && value !== null && Object.keys(value).length === 2 && value.lat >= 6 && value.lat <= 38 && value.lng >= 68 && value.lng <= 98;
@@ -394,6 +430,7 @@ const ANSWERS = {
   size: isSize,
   unit: oneOf(AREA_UNITS),
   price: isRupees,
+  deposit: (value) => value === 0 || isRupees(value),
   bhk: whole(1, MOST_BHK),
   floor: whole(0, LIMITS.floors),
   floors: whole(0, LIMITS.floors),
@@ -408,30 +445,40 @@ const ANSWERS = {
   possession: oneOf(POSSESSIONS),
   ownership: oneOf(OWNERSHIPS),
   gated: yesNo,
-  amenities: (value) => Array.isArray(value) && new Set(value).size === value.length && value.every(oneOf(AMENITIES)),
+  amenities: someOf(AMENITIES),
   school: publicText(LIMITS.nearby),
   hospital: publicText(LIMITS.nearby),
   description: publicText(LIMITS.description),
+  tenants: someOf(TENANTS),
+  furnishing: oneOf(FURNISHINGS),
+  survey: text(LIMITS.survey),
+  water: someOf([...new Set([...WATER.FARM, ...WATER.WORKS])]),
+  road: yesNo,
+  truck: yesNo,
+  power: whole(0, LIMITS.power),
+  zone: oneOf(ZONES),
 };
+/** Several answers at once: "nothing chosen" is an empty list, never null. */
+export const LISTING_LISTS = Object.freeze(['amenities', 'tenants', 'water']);
 export const LISTING_FIELDS = Object.freeze(Object.keys(ANSWERS));
-/** One answer about a property may be kept. null = no answer (the kind of property and the amenities always have one). */
+/** One answer about a property may be kept. null = no answer (the kind of property always has one, a list is empty). */
 export function listingAnswerOk(field, value) {
-  return value === null ? field !== 'typeId' && field !== 'amenities' : ANSWERS[field](value);
+  return value === null ? field !== 'typeId' && !LISTING_LISTS.includes(field) : ANSWERS[field](value);
 }
 
-const filled = (value) => value !== null && value !== undefined && value !== '';
+const filled = (value) => value !== null && value !== undefined && value !== '' && !(Array.isArray(value) && value.length === 0);
 const NEEDED = {
   type: () => ['typeId'],
   place: (l) => ['cityId', l.areaId ? 'areaId' : 'areaText'],
-  price: () => ['size', 'unit', 'price'],
-  details: (l) => (l.form === 'HOME' ? ['bhk'] : []),
+  price: (l) => ['size', 'unit', 'price', ...(l.purpose === 'RENT' ? ['deposit'] : [])],
+  details: (l) => (l.form === 'HOME' ? [...(l.purpose === 'RENT' ? ['tenants'] : []), 'bhk'] : []),
   more: () => [],
   media: () => [],
   words: () => [],
 };
 /** What is still missing in one step, or (without a step) before the property can be sent. */
 export function listingMissing(listing, step) {
-  const steps = step ? [step] : listingSteps(listing.form);
+  const steps = step ? [step] : listingSteps(listing);
   return steps.flatMap((s) => NEEDED[s](listing).filter((field) => !filled(listing[field])));
 }
 /** The floor of a property is not above the top floor. */

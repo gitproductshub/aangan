@@ -25,6 +25,8 @@ export declare const LIMITS: Readonly<{
   policySections: number;
   address: number;
   nearby: number;
+  survey: number;
+  power: number;
   description: number;
   fileName: number;
   rupees: number;
@@ -106,12 +108,19 @@ export declare function isPolicySection(section: unknown): section is PolicySect
 export declare function policyReady(texts: PolicyTexts): boolean;
 export declare function samePolicySection(a: PolicySection, b: PolicySection): boolean;
 export declare function samePolicy(a: PolicyTexts, b: PolicyTexts): boolean;
-export type PropertyForm = 'HOME' | 'SHOP' | 'LAND' | 'FACTORY' | 'OTHER';
+export type PropertyForm = 'HOME' | 'SHOP' | 'LAND' | 'FARM' | 'FACTORY' | 'ESTATE' | 'OTHER';
 export declare const PROPERTY_FORMS: readonly PropertyForm[];
 export type ListingPurpose = 'SELL' | 'RENT';
 export declare const LISTING_PURPOSES: readonly ListingPurpose[];
+/** The kind of property, and whether it is sold or given on rent: what is asked depends on both. */
+export interface ListingKind {
+  form: PropertyForm | null;
+  purpose: ListingPurpose;
+}
+export declare function purposeFits(purpose: ListingPurpose, form: PropertyForm): boolean;
 export type AreaUnit = 'SQFT' | 'SQYD' | 'SQM' | 'VIGHA' | 'GUNTHA' | 'ACRE';
-export declare const AREA_UNITS: readonly AreaUnit[];
+export declare function unitsOf(form: PropertyForm | null): readonly AreaUnit[];
+export declare function firstUnit(form: PropertyForm): AreaUnit | null;
 export type Facing = 'EAST' | 'WEST' | 'NORTH' | 'SOUTH' | 'NORTH_EAST' | 'NORTH_WEST' | 'SOUTH_EAST' | 'SOUTH_WEST';
 export declare const FACINGS: readonly Facing[];
 export type Possession = 'READY' | 'BUILDING';
@@ -121,6 +130,14 @@ export declare const OWNERSHIPS: readonly Ownership[];
 export type Amenity = 'WATER' | 'POWER_BACKUP' | 'SECURITY' | 'CCTV' | 'GARDEN' | 'PLAY_AREA' | 'GYM' | 'POOL' | 'CLUB' | 'GAS';
 export declare const AMENITIES: readonly Amenity[];
 export declare const MOST_BHK: number;
+export type Tenant = 'FAMILY' | 'BACHELOR' | 'COMPANY';
+export declare const TENANTS: readonly Tenant[];
+export type Furnishing = 'FURNISHED' | 'SEMI' | 'UNFURNISHED';
+export declare const FURNISHINGS: readonly Furnishing[];
+export type Water = 'BOREWELL' | 'WELL' | 'CANAL' | 'RAIN' | 'PIPELINE' | 'TANKER';
+export declare function waterOf(form: PropertyForm | null): readonly Water[];
+export type Zone = 'NA' | 'GIDC' | 'INDUSTRIAL';
+export declare const ZONES: readonly Zone[];
 export interface Pin {
   lat: number;
   lng: number;
@@ -136,7 +153,10 @@ export interface ListingFields {
   pin: Pin | null;
   size: number | null;
   unit: AreaUnit | null;
+  /** Rupees; on rent: a month. */
   price: number | null;
+  /** Only on rent; 0 = none. */
+  deposit: number | null;
   bhk: number | null;
   floor: number | null;
   floors: number | null;
@@ -155,6 +175,18 @@ export interface ListingFields {
   school: string | null;
   hospital: string | null;
   description: string | null;
+  tenants: Tenant[];
+  furnishing: Furnishing | null;
+  /** Survey number of farm land: only the owner and Aangan see it, like the address. */
+  survey: string | null;
+  water: Water[];
+  /** A road goes up to the farm. */
+  road: boolean | null;
+  /** A truck comes to the gate. */
+  truck: boolean | null;
+  /** Electricity load in HP. */
+  power: number | null;
+  zone: Zone | null;
 }
 export type ListingField = keyof ListingFields;
 export declare const LISTING_FIELDS: readonly ListingField[];
@@ -164,10 +196,12 @@ export type FileKind = 'PHOTO' | 'VIDEO' | 'PDF';
 export declare const FILE_KINDS: readonly FileKind[];
 export declare const FILE_RULES: Readonly<Record<FileKind, Readonly<{ most: number; bytes: number }>>>;
 export declare const VIDEO_SECONDS: number;
-export declare const LISTING_DETAILS: Readonly<Record<PropertyForm, readonly ListingField[]>>;
-export declare const LISTING_MORE: Readonly<Record<PropertyForm, readonly ListingField[]>>;
-export declare function listingSteps(form: PropertyForm | null): ListingStep[];
-export declare function listingMissing(listing: Partial<ListingFields> & { form: PropertyForm | null }, step?: ListingStep): ListingField[];
+export declare const LISTING_LISTS: readonly ListingField[];
+export declare function listingDetails(listing: ListingKind): readonly ListingField[];
+export declare function listingMore(listing: ListingKind): readonly ListingField[];
+export declare function listingNotAsked(listing: ListingKind): ListingField[];
+export declare function listingSteps(listing: ListingKind): ListingStep[];
+export declare function listingMissing(listing: Partial<ListingFields> & ListingKind, step?: ListingStep): ListingField[];
 export declare function floorsFit(listing: Pick<ListingFields, 'floor' | 'floors'>): boolean;
 export declare function cleanNumberInput(value: unknown, decimals?: boolean): string;
 export declare function hasContact(value: unknown): boolean;

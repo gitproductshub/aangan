@@ -1,11 +1,12 @@
-import { type ListingField, LISTING_DETAILS, LISTING_MORE, type PropertyForm } from '@aangan/validation';
+import { type ListingField, listingDetails, type ListingKind, listingMore } from '@aangan/validation';
 import { Icon } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import styles from './Property.module.css';
-import { factsOf, type ListingFull, photosOf, placeOf, priceOf, rateText, titleOf, typeIcon } from './property-types';
+import { depositOf, factsOf, type ListingFull, photosOf, placeOf, priceOf, rateText, titleOf, typeIcon } from './property-types';
 import { PIN } from '../_admin/MemberRows';
 
-const askedOf = (form: PropertyForm | null): ListingField[] => ['size', ...LISTING_DETAILS[form ?? 'OTHER'], ...LISTING_MORE[form ?? 'OTHER']];
+/** What everybody may read; the survey number stands with the address. */
+const askedOf = (kind: ListingKind): ListingField[] => ['size', ...listingDetails(kind).filter((field) => field !== 'survey'), ...listingMore(kind)];
 
 /** The picture of a property: its first photo; without photos its kind. */
 export function Picture({ listing, big = false }: { listing: Pick<ListingFull, 'typeId' | 'form' | 'cover'>; big?: boolean }) {
@@ -21,7 +22,7 @@ export function Picture({ listing, big = false }: { listing: Pick<ListingFull, '
 export function Preview({ listing }: { listing: ListingFull | null }) {
   const { messages, locale } = usePreferences();
   const t = messages.property;
-  const rate = listing ? rateText(listing, t) : null;
+  const rate = listing ? (rateText(listing, t) ?? depositOf(listing, t)) : null;
   const place = listing ? placeOf(listing, locale) : '';
   const picture = listing ? { ...listing, cover: photosOf(listing)[0]?.small ?? null } : { typeId: null, form: null, cover: null };
   return (
@@ -48,9 +49,9 @@ export function Preview({ listing }: { listing: ListingFull | null }) {
   );
 }
 
-export function Facts({ listing, only }: { listing: ListingFull; only?: readonly ListingField[] }) {
+export function Facts({ listing }: { listing: ListingFull }) {
   const t = usePreferences().messages.property;
-  const facts = factsOf(listing, only ?? askedOf(listing.form), t);
+  const facts = factsOf(listing, askedOf(listing), t);
   if (facts.length === 0) return null;
   return (
     <dl className={styles.facts}>

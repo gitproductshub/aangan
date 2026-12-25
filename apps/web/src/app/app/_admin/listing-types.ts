@@ -1,7 +1,8 @@
 import type { ListingPurpose } from '@aangan/validation';
 import type { BadgeTone } from '../../../components/Chip';
-import type { Locale } from '../../../i18n/config';
+import { fill, type Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
+import { rupees } from '../../../lib/money';
 import { type ListingFull, type ListingLine, type ListingStatus, nameIn, type Names, sizeText, titleOf } from '../_property/property-types';
 import type { MemberRole } from './member-types';
 
@@ -45,5 +46,9 @@ export const ADMIN_TONE: Record<ListingStatus, BadgeTone> = { DRAFT: 'off', WAIT
 
 /** "3 BHK Flat", "Shop, 250 sq ft". */
 export const nameOf = (l: ListingLine, m: Messages, locale: Locale): string => [titleOf(l, m.property, locale), l.bhk || !l.size ? '' : sizeText(l.size, l.unit, m.property)].filter(Boolean).join(', ');
+/** How it stands; one that was on rent is "Rented". */
+export const stateText = (l: Pick<ListingLine, 'status' | 'purpose'>, m: Messages): string => (l.status === 'SOLD' && l.purpose === 'RENT' ? m.listings.rentedOn : m.listings.state[l.status]);
+/** The whole number: "₹45,00,000", on rent "₹12,000 a month". */
+export const fullPrice = (l: Pick<ListingLine, 'price' | 'purpose'>, m: Messages): string => (!l.price ? '—' : l.purpose === 'RENT' ? fill(m.property.aMonth, { p: rupees(l.price) }) : rupees(l.price));
 /** "Zanzarda Road · Sell". */
 export const areaOf = (l: ListingLine, m: Messages, locale: Locale): string => [l.area ?? l.city].flatMap((e) => (e ? [nameIn(e, locale)] : [])).concat(m.listings.purpose[l.purpose]).join(' · ');
