@@ -56,6 +56,7 @@ test('Super Admin: tries a company, chooses it, every map changes; back to defau
   await loginAsAdmin(page);
   await page.goto('/app/settings');
   await page.getByRole('main').getByRole('link', { name: 'Map', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Map' }).filter({ visible: true })).toBeVisible();
   const box = page.getByRole('main').getByRole('region', { name: 'Map provider' });
   await expect(box.getByRole('radio', { name: /Google Maps/ })).toBeDisabled();
   await box.getByRole('radio', { name: /Ola Maps/ }).click();
