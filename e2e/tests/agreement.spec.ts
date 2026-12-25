@@ -123,3 +123,28 @@ test('add a property for me: the link, the helper writes it, the owner says yes 
   await expect(main(owner.page).getByText(/Bilkha Road/).first()).toBeVisible();
   await owner.page.context().close();
 });
+
+test('Super Admin keeps the record of a deleted property: found by its number, both people in full', { tag: '@pr' }, async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  const firm = `Record ${randomUUID().slice(0, 6)}`;
+  const broker = await person(browser, page, 'BROKER', firm);
+  const owner = await person(browser, page, 'CUSTOMER', 'Meena Shah');
+  const listingId = await seedListing(owner.email, { status: 'LIVE' });
+  const write = (path: string, data: object) => owner.page.request.post(`/api/v1/${path}`, { data, headers: { 'Idempotency-Key': randomUUID() } });
+  const brokers = await (await owner.page.request.get(`/api/v1/brokers?listingId=${listingId}&q=${encodeURIComponent(firm)}`)).json();
+  const sent = await write('agreements', { listingId, pick: brokers.items[0].pick, terms: { feeKind: 'PERCENT', fee: 2, days: 60, exclusive: false, words: null }, ticks: { terms: 3, money: 2, lang: 'en' } });
+  expect(sent.ok(), await sent.text()).toBe(true);
+  expect((await write(`my-listings/${listingId}/remove`, {})).ok()).toBe(true);
+
+  await loginAsAdmin(page);
+  await page.goto('/app/settings');
+  await main(page).getByRole('link', { name: 'Agreements', exact: true }).click();
+  await main(page).getByRole('searchbox').fill(firm);
+  await main(page).getByRole('listitem').or(page.getByRole('row')).filter({ hasText: firm }).getByRole('link', { name: /AG-\d+/ }).click();
+  await expect(main(page).getByRole('heading', { name: `Meena Shah sent it to ${firm}` })).toBeVisible();
+  for (const text of [owner.email, broker.email, `+91${owner.phone.slice(-10)}`]) await expect(main(page).getByText(text)).toBeVisible();
+  await expect(main(page).getByText(/^The property was deleted on \d\d\/\d\d\/\d{4}\. This record stays\.$/)).toBeVisible();
+  await expect(main(page).getByRole('link', { name: 'Open the property' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
+  await expect(main(page).getByRole('searchbox')).toHaveValue(firm);
+});

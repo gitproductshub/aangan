@@ -1150,9 +1150,36 @@ questions with our advice; the PR number of each phase; next job, model, new cha
 
 Rule 9: the hourly task is `trig_01DmyzBAW7TumhWediyK8yMM`.
 
+### Owner, 25/12/2026: his answers after the Customer panel ("haan" to everything as advised)
+
+1. All 26 questions of the list below: **as advised** ("jaisi tumhari salah hai waise hi"). The list stays as the record of what was asked. What still has to be done:
+   - Before the launch: Ola Maps key (5), our own website address for the free map (6), his lawyer reads the rent agreement (17).
+   - Google Maps is not used (4).
+2. Points for invited friends (13), to be built with Featured and plans in Part 11, until then they are only counted. Never money. 100 points per friend:
+   - Customer: 3 friends (300 points) = one property 7 days "Featured".
+   - Broker, Builder, Developer, Vendor: 5 friends (500 points) = 7 free days of the plan.
+   The numbers get a place in Aangan control with "Reset to default", like every setting.
+3. Records of agreements: they stay for ever as his proof in a quarrel, also when the property is deleted or an account is closed. New: Super Admin > Settings >
+   Aangan control > Agreements. "Export as a file" and settings come in Part 10; print / save as PDF works now.
+4. Test accounts and test properties: standing permission, as many as needed, "never ask me again". They are real rows with a mark; only test accounts and
+   Super Admin see them. Rule in CLAUDE.md section 5.
+5. The arrow beside the title on every page of every panel except Home, now and in every later panel. Rule in CLAUDE.md section 3.
+6. A member's own property stays visible in his search, with the words "Your own property" (as built).
+7. Server: Hostinger KVM 2 in Mumbai as planned (not AWS, not a bigger KVM at the start). It starts with a fresh, empty database: only the lists, the outline of the
+   Terms and the test accounts come by themselves (migrations); nobody's test data goes along. The site of today stays as the test site.
+
+How it was built:
+- `users_test_role_key` (one test account per role) is gone; accounts are opened by their id. Customer 1 sells, 2 buys, 3 is empty, 4 owns the other test properties (so 1 to 3
+  keep free places); Broker 1 and 2.
+- Number of a test account: `+91 00000000NN`. A mobile number in India starts with 6 to 9, so it can belong to nobody. No hash is kept: no login, no search finds it.
+- Test properties are written as their owner (row-level security allows nothing else), then decided by the system. Pictures are drawings of our own in `apps/api/data/test-photos`.
+  "Add test properties" adds only the missing ones (known by their description); it needs a fresh authenticator check and stands in the change log.
+- `GET admin/agreements...` only reads; there is no route that changes a record.
+- The small links "< Settings", "< All members" and the like on Super Admin's pages are gone: the arrow does their work.
+
 ### Baad me poochna hai (Customer panel)
 
-His questions for the end of this long job, our advice first. Until he answers, the advice is what is built.
+ANSWERED 25/12/2026: all as advised (see above). His questions for the end of this long job, our advice first.
 
 1. (2.9) Something typed but not saved is gone when the lock screen comes. Advice: keep it so, because nothing of the page may stay behind the lock. An added
    property saves itself, so nothing of it is lost.

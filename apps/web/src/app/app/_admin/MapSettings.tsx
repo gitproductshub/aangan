@@ -15,7 +15,6 @@ import { MapSearch } from '../_property/MapSearch';
 import type { View } from '../_property/MapView';
 import { JUNAGADH, type MapProvider, useMap } from '../_property/useMap';
 import settings from '../Settings.module.css';
-import { BackToSettings } from './BackToSettings';
 import styles from './MapSettings.module.css';
 import policy from './Policy.module.css';
 import { ReasonDialog } from './ReasonDialog';
@@ -60,7 +59,6 @@ export function MapSettings() {
   };
   return (
     <>
-      <BackToSettings />
       <div className={styles.page}>
         <section className={settings.card} aria-label={t.which}>
           <p className={settings.heading}>{t.which}</p>

@@ -15,7 +15,6 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { useUnfinished } from '../../../lib/unfinished';
 import settings from '../Settings.module.css';
-import { BackToSettings } from './BackToSettings';
 import look from './Listings.module.css';
 import { ReasonDialog } from './ReasonDialog';
 import { ResetToDefault } from './ResetToDefault';
@@ -46,7 +45,6 @@ export function ListingSettings() {
   const { defaults } = setting;
   return (
     <>
-      <BackToSettings />
       <div className={look.limits}>
         <NumberSetting
           title={t.limitTitle}

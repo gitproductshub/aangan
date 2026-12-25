@@ -15,8 +15,8 @@ import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { initials } from '../../../lib/panel-nav';
+import { useTabInAddress } from '../../../lib/useTabInAddress';
 import admin from './Admin.module.css';
-import { BackToSettings } from './BackToSettings';
 import { ControlLines } from './ControlLines';
 import lines from './ControlLines.module.css';
 import { AddButton, type Column, ControlCard, ControlTable, ControlTabs, NameCell, RowButton, useControlTable } from './ControlTable';
@@ -228,23 +228,21 @@ function Entries({ kind, city, head }: { kind: ListKind; city?: string; head: Re
 }
 
 /** Super Admin > Settings > Categories and cities (P1 Master data, V3-1; Phase 2.6). A city opens its areas. */
-export function ListsScreen({ start }: { start: ListKind }) {
+export function ListsScreen() {
   const { messages } = usePreferences();
   const t = messages.lists;
-  const [kind, setKind] = useState<ListKind>(start);
+  const [kind, setKind] = useTabInAddress<ListKind>('show', 'PROPERTY', { VENDOR: 'vendors', CITY: 'cities' });
   const wide = useControlTable();
   const tabs = <ControlTabs label={t.title} value={kind} onChange={setKind} options={KINDS.map((k) => ({ value: k, label: t.kinds[k] }))} />;
   if (wide) {
     return (
       <div className={`${members.page} ${control.page}`}>
-        <BackToSettings />
         <Entries key={kind} kind={kind} head={tabs} />
       </div>
     );
   }
   return (
     <div className={lines.page}>
-      <BackToSettings />
       {tabs}
       <Entries key={kind} kind={kind} head={null} />
     </div>
@@ -267,10 +265,6 @@ export function AreasScreen({ city }: { city: string }) {
   const title = entry ? fill(t.areasOf, { name: entry[locale] ?? entry.en }) : '';
   return (
     <div className={wide ? `${members.page} ${control.page}` : lines.page}>
-      <Link href="/app/settings/lists?show=cities" className={admin.back}>
-        <Icon path={ICON.chevronLeft} size={18} />
-        {t.kinds.CITY}
-      </Link>
       {entry ? (
         <>
           {wide ? null : <h2 className={admin.headName}>{title}</h2>}

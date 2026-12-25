@@ -1,0 +1,94 @@
+/* Super Admin > Agreements (owner, 25/12/2026): the records as proof. Lists as Members and Listings, one record as the page of both sides. Only design tokens. */
+.search {
+  width: 270px;
+}
+.tests {
+  position: relative;
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+.tests::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.tests[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--soft);
+  color: var(--primary);
+}
+/* Under the one who sent it: "> Bharat Properties". */
+.two {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-14);
+  color: var(--ink);
+}
+.two b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-bold);
+}
+.two svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-bold);
+}
+.marks {
+  display: flex;
+  gap: var(--space-8);
+}
+/* The two people beside each other on a tablet; on a computer the page has two columns already. */
+.people {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.person {
+  display: block;
+}
+.person,
+.person:hover {
+  color: var(--ink);
+}
+.job {
+  display: block;
+  margin-top: var(--space-10);
+}
+.note {
+  margin: 0;
+  padding: var(--space-10) var(--space-12);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-12);
+  background: var(--warnSoft);
+  font-size: var(--text-13);
+  line-height: 1.45;
+}
+.property {
+  display: grid;
+  gap: var(--space-12);
+}
+.property dl {
+  margin: 0;
+}
+@media (min-width: 600px) and (max-width: 999px) {
+  .people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

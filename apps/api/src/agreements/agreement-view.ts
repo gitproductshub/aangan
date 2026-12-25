@@ -81,7 +81,7 @@ type VersionRow = AgreementRow['versions'][number];
 
 const numberText = (n: number): string => `AG-${String(n).padStart(5, '0')}`;
 export const glimpse = (l: ListingLine): Glimpse => ({ purpose: l.purpose, form: l.form, type: l.type, city: l.city, area: l.area, bhk: l.bhk, size: l.size, unit: l.unit, price: l.price });
-export function termsOf(v: VersionRow): Terms | null {
+function termsOf(v: VersionRow): Terms | null {
   if (v.feeKind === null || v.fee === null || v.days === null || v.exclusive === null) return null;
   return { feeKind: v.feeKind as FeeKind, fee: Number(v.fee), days: v.days, exclusive: v.exclusive, words: v.words };
 }

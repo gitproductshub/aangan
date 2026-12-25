@@ -145,11 +145,27 @@ function onPop(e: PopStateEvent): void {
   ask();
 }
 
-const stay = (): void => publish(null);
+/** What "Yes" does after the work on the page is given up, when it was not Back that asked. */
+let then: (() => void) | null = null;
+/** Leaves this page by a button: at once, or after "Yes" when something on it is not saved. */
+export function askFirst(go: () => void): void {
+  // The layers of a card that has just closed go first.
+  if (works.length === 0) return settling ? void settling.then(go) : go();
+  ask();
+  then = state.question ? go : null;
+}
+
+const stay = (): void => {
+  then = null;
+  publish(null);
+};
 function leave(): void {
   const work = works.at(-1);
+  const go = then;
+  then = null;
   publish(null);
   if (!work) return;
+  if (go) return void endUnfinished().then(go);
   if (work.current.leave !== 'page') return work.current.leave();
   works.pop();
   publish(null);

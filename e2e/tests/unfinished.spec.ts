@@ -82,6 +82,8 @@ test('a card closed with Cancel, a reload, and a link in the middle leave no dea
   // Changed, not saved, and away by a link: then Back twice = this page, then the page before it.
   await page.getByRole('link', { name: 'Security' }).click();
   await page.getByRole('switch', { name: 'Vendor' }).click();
+  // Phone: the link stands in the side menu.
+  if (page.viewportSize()!.width < 900) await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('link', { name: 'Settings' }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/app\/settings$/);
   await page.goBack();

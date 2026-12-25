@@ -92,7 +92,7 @@ export class HelpingService {
     if (offer.state !== 'OPEN' && offer.state !== 'MINE') throw refuse('HELP_GONE', HttpStatus.CONFLICT);
     // Nobody but the owner and Aangan may read a link that is not taken yet, so the server itself gives it to the first one.
     const { count } = await this.database.run(SYSTEM, (db) => db.helperLink.updateMany({ where: { code, closedAt: null, listingId: null, OR: [{ helperId: null }, { helperId: member.userId }] }, data: { helperId: member.userId } }));
-    if (count === 0) throw refuse('HELP_GONE', HttpStatus.CONFLICT);
+    if (count === 0) return this.made(member, code);
     const { id } = await this.listings.start(member, input);
     const ownerId = await this.database.run(actorOf(member), async (db) => {
       const { count: set } = await db.helperLink.updateMany({ where: { code, helperId: member.userId, listingId: null, closedAt: null }, data: { listingId: id } });
@@ -101,12 +101,17 @@ export class HelpingService {
     if (!ownerId) {
       // Two taps at the same moment: the other one made it.
       await this.listings.remove(member, id);
-      const mine = await this.look(member, code);
-      if (!mine.listingId) throw refuse('HELP_GONE', HttpStatus.CONFLICT);
-      return { id: mine.listingId };
+      return this.made(member, code);
     }
     this.live.tell(ownerId, 'agreements');
     return { id };
+  }
+
+  /** The property a second tap finds already made by the first one; none = the link is over, or somebody else has it. */
+  private async made(member: AuthMember, code: string): Promise<{ id: string }> {
+    const { listingId } = await this.look(member, code);
+    if (!listingId) throw refuse('HELP_GONE', HttpStatus.CONFLICT);
+    return { id: listingId };
   }
 }
 

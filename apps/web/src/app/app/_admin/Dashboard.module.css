@@ -8,10 +8,6 @@
   min-width: 0;
   max-width: 1480px;
 }
-.back.back {
-  align-self: flex-start;
-  margin: calc(var(--space-10) * -1) 0 calc(var(--space-8) * -1);
-}
 
 /* ---------- One white card ---------- */
 .card {

@@ -15,8 +15,8 @@ import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { initials } from '../../../lib/panel-nav';
+import { useTabInAddress } from '../../../lib/useTabInAddress';
 import { staffRoleName } from './audit-text';
-import { BackToSettings } from './BackToSettings';
 import { Choices } from './Choices';
 import { ControlLines } from './ControlLines';
 import lines from './ControlLines.module.css';
@@ -256,10 +256,10 @@ function Roles({ roles, tabs }: { roles: StaffRole[]; tabs: ReactNode }) {
 }
 
 /** Super Admin > Settings > Staff (P1 RBAC, Phase 2.5): the people, and what each staff role may do. */
-export function StaffScreen({ start }: { start: 'people' | 'roles' }) {
+export function StaffScreen() {
   const { messages } = usePreferences();
   const t = messages.staff;
-  const [tab, setTab] = useState(start);
+  const [tab, setTab] = useTabInAddress<'people' | 'roles'>('tab', 'people', { roles: 'roles' });
   const [roles, setRoles] = useState<StaffRole[] | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
@@ -285,7 +285,6 @@ export function StaffScreen({ start }: { start: 'people' | 'roles' }) {
   if (wide) {
     return (
       <div className={`${members.page} ${control.page}`}>
-        <BackToSettings />
         {open ?? (
           <ControlCard head={tabs}>
             <div className={control.body}>{waiting}</div>
@@ -296,7 +295,6 @@ export function StaffScreen({ start }: { start: 'people' | 'roles' }) {
   }
   return (
     <div className={lines.page}>
-      <BackToSettings />
       {tabs}
       {open ?? waiting}
     </div>

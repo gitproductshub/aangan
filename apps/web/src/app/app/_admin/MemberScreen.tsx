@@ -5,7 +5,6 @@ import { type ReactNode, useCallback, useState } from 'react';
 import { Badge } from '../../../components/Chip';
 import { Button } from '../../../components/Button';
 import { EmptyState } from '../../../components/EmptyState';
-import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
@@ -38,16 +37,9 @@ export function MemberScreen({ id }: { id: string }) {
   }, [id]);
   useRefresh(load);
 
-  const back = (
-    <Link href="/app/members" className={styles.back}>
-      <Icon path={ICON.chevronLeft} size={18} />
-      {t.back}
-    </Link>
-  );
   if (problem === 'missing' || !member) {
     return (
       <div className={styles.page}>
-        {back}
         {problem === 'missing' ? <EmptyState title={t.notFound} /> : problem ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />}
       </div>
     );
@@ -65,7 +57,6 @@ export function MemberScreen({ id }: { id: string }) {
 
   return (
     <div className={styles.page}>
-      {back}
       <div className={settings.wrap}>
         <div className={settings.col}>
           <section className={settings.card} aria-label={member.fullName}>

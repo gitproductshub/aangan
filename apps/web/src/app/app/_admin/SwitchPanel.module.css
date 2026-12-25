@@ -12,6 +12,9 @@
   min-width: 0;
 }
 /* Phone: the properties as wide as their card, a line and not a second frame around them. */
+.props > button {
+  margin: var(--space-14) 0;
+}
 .props > ul {
   margin: 0 calc(-1 * var(--space-18));
   border-width: 1px 0;
@@ -66,6 +69,11 @@
   font-size: var(--text-16);
   line-height: 1.35;
   font-weight: var(--weight-bold);
+}
+.hint {
+  font-size: var(--text-13);
+  line-height: 1.4;
+  color: var(--muted);
 }
 .state {
   display: inline-flex;

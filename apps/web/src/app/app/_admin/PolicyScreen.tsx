@@ -41,16 +41,9 @@ export function PolicyScreen() {
   const [removing, setRemoving] = useState<number | null>(null);
   const [discarding, setDiscarding] = useState(false);
 
-  const back = (
-    <Link href="/app/settings" className={admin.back}>
-      <Icon path={ICON.chevronLeft} size={18} />
-      {messages.panel.title.settings}
-    </Link>
-  );
   if (!view || !texts) {
     return (
       <div className={admin.page}>
-        {back}
         {failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={5} label={messages.common.loading} />}
       </div>
     );
@@ -68,7 +61,6 @@ export function PolicyScreen() {
 
   return (
     <div className={admin.page}>
-      {back}
       <div className={styles.columns}>
         <section className={`${settings.card} ${styles.status}`} aria-label={fill(t.live, { n: live.number })}>
           <div className={styles.statusHead}>

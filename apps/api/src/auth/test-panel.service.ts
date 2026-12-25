@@ -14,7 +14,7 @@ import { TwoFactorService } from './two-factor.service.js';
 
 /** The panels "Switch panel" can open; a panel that is built has several test accounts (made by migrations, never by the app). */
 export const TEST_ROLES = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'STAFF'] as const satisfies readonly AccountRole[];
-export type TestRole = (typeof TEST_ROLES)[number];
+type TestRole = (typeof TEST_ROLES)[number];
 export interface TestAccount {
   id: string;
   role: TestRole;

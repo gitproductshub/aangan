@@ -1,10 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import type { PolicyTexts } from '@aangan/validation';
 import { EmptyState } from '../../../components/EmptyState';
-import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
@@ -27,10 +25,6 @@ export function PolicyVersionScreen({ id }: { id: string }) {
   useEffect(() => void load(), [load]);
   return (
     <div className={admin.page}>
-      <Link href="/app/settings/policy" className={admin.back}>
-        <Icon path={ICON.chevronLeft} size={18} />
-        {t.title}
-      </Link>
       {version ? (
         <PolicyReader version={version} texts={version.texts} />
       ) : problem === 'missing' ? (

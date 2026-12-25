@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderWithPrefs } from '../../../test-utils';
+import { location, renderWithPrefs } from '../../../test-utils';
 import { type Member, MemberProvider } from '../member-context';
 import { ControlTable, RowButton } from './ControlTable';
 import { ListsScreen } from './ListsScreen';
@@ -19,8 +19,12 @@ const city = { id: 'c1', kind: 'CITY', en: 'Junagadh', hi: 'जूनागढ�
 
 // Owner, 24/12/2026: "Aangan control" as tables on a computer; lines of one card on a phone.
 describe('Aangan control: tables on a computer', () => {
-  beforeEach(() => screenIs(1280));
+  beforeEach(() => {
+    screenIs(1280);
+    location.search = '?show=cities';
+  });
   afterEach(() => {
+    location.search = '';
     cleanup();
     vi.restoreAllMocks();
   });
@@ -68,12 +72,12 @@ describe('Aangan control: tables on a computer', () => {
 
   it('cities: the name in the language of the screen, the other two as columns, areas as a link', async () => {
     serve([city]);
-    show(<ListsScreen start="CITY" />);
+    show(<ListsScreen />);
     await waitFor(() => expect(heads()).toEqual(['City', 'Hindi', 'Gujarati', 'Areas', 'Action']));
     expect(screen.getByRole('link', { name: 'Junagadh: Areas: 3' }).getAttribute('href')).toBe('/app/settings/lists/c1');
     cleanup();
     serve([city]);
-    show(<ListsScreen start="CITY" />, 'hi');
+    show(<ListsScreen />, 'hi');
     await waitFor(() => expect(screen.getAllByRole('columnheader')).toHaveLength(5));
     expect(within(screen.getAllByRole('row')[1]!).getAllByRole('cell').slice(0, 3).map((c) => c.textContent)).toEqual(['जजूनागढ़', 'Junagadh', 'જૂનાગઢ']);
   });
@@ -83,7 +87,7 @@ describe('Aangan control: tables on a computer', () => {
     for (const width of [390, 1024]) {
       screenIs(width);
       serve([city]);
-      show(<ListsScreen start="CITY" />);
+      show(<ListsScreen />);
       await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1));
       expect(screen.queryByRole('table')).toBeNull();
       expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();

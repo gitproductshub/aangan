@@ -18,7 +18,6 @@ import record from '../_agreement/Agreement.module.css';
 import { feeText, STATE_TONE } from '../_agreement/agreement-types';
 import styles from '../_property/Property.module.css';
 import { Act, PropertyView } from '../_property/PropertyView';
-import admin from './Admin.module.css';
 import { TICK } from './ControlTable';
 import { Fact } from './InfoCard';
 import { type Decision, DecideDialog, OwnerDialog } from './ListingDialogs';
@@ -47,16 +46,9 @@ export function ListingScreen({ id }: { id: string }) {
   }, [id]);
   useRefresh(load);
   const test = listing?.test === true;
-  const back = (
-    <Link href={test ? '/app/switch-panel' : '/app/listings'} className={admin.back}>
-      <Icon path={ICON.chevronLeft} size={18} />
-      {test ? messages.switchPanel.title : t.back}
-    </Link>
-  );
   if (failed === 'gone') {
     return (
       <>
-        {back}
         <EmptyState title={t.gone} sub={t.noneSub} />
       </>
     );
@@ -85,7 +77,6 @@ export function ListingScreen({ id }: { id: string }) {
   ];
   return (
     <>
-      {back}
       <PropertyView
         listing={listing}
         state={<Badge tone={ADMIN_TONE[status]}>{stateText(listing, messages)}</Badge>}
@@ -146,12 +137,14 @@ export function ListingScreen({ id }: { id: string }) {
                 <ul className={record.links}>
                   {listing.agreements.map((a) => (
                     <li key={a.id}>
+                      <Link href={`/app/agreements/${a.id}`} prefetch={false} className={record.recordLink} aria-label={`${messages.agreement.one}: ${a.number}`}>
                       <div className={record.linkTop}>
                         <span>{[a.number, dateText(a.at)].join('  ·  ')}</span>
                         <Badge tone={STATE_TONE[a.state]}>{messages.agreement.states[a.state]}</Badge>
                       </div>
                       <p className={record.names}>{fill(messages.agreement.record.sub, { a: a.from, b: a.to })}</p>
                       {a.terms ? <p className={record.small}>{[feeText(a.terms, messages.agreement), fill(messages.agreement.daysOf, { n: a.terms.days })].join('  ·  ')}</p> : null}
+                      </Link>
                     </li>
                   ))}
                 </ul>

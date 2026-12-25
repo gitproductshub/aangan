@@ -355,9 +355,11 @@ describe('Agreements (e2e)', () => {
     expect((await get(`helping/${code}`, helper).expect(200)).body).toEqual({ owner: 'Meena Shah', state: 'OPEN', listingId: null });
     await get(`helping/${code}`, broker).expect(403);
     await post(`helping/${code}/start`, owner, { purpose: 'SELL', typeId: FLAT }).expect(409);
-    const [a, b] = await Promise.all([0, 1].map(() => post(`helping/${code}/start`, helper, { purpose: 'SELL', typeId: FLAT })));
-    expect([a?.status, b?.status]).toEqual([201, 201]);
-    expect(a?.body.id).toBe(b?.body.id);
+    // Quick taps, one shortly after the other: every one gets the same property, whoever was first.
+    const taps = await Promise.all([0, 0, 4, 8, 12, 20].map(async (ms) => { await new Promise((r) => setTimeout(r, ms)); return post(`helping/${code}/start`, helper, { purpose: 'SELL', typeId: FLAT }); }));
+    expect(taps.map((t) => t.status)).toEqual(taps.map(() => 201));
+    const a = taps[0];
+    expect(new Set(taps.map((t) => t.body.id)).size).toBe(1);
     const listing = a?.body.id as string;
     const third = await make('Third Person');
     expect((await get(`helping/${code}`, third).expect(200)).body).toEqual({ owner: '', state: 'GONE', listingId: null });

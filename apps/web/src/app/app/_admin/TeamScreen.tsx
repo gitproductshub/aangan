@@ -9,7 +9,6 @@ import { TextField } from '../../../components/TextField';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
-import { BackToSettings } from './BackToSettings';
 import type { TeamRow } from './control-types';
 import lines from './ControlLines.module.css';
 import { AddButton, ControlCard, RowButton, useControlTable } from './ControlTable';
@@ -98,7 +97,6 @@ export function TeamScreen() {
   if (wide) {
     return (
       <div className={`${members.page} ${control.page}`}>
-        <BackToSettings />
         <ControlCard head={<h2 className={control.title}>{t.title}</h2>} right={<AddButton text={t.add} onClick={() => setAdding(true)} />}>
           <PeopleTable
             list={list}
@@ -113,7 +111,6 @@ export function TeamScreen() {
   }
   return (
     <div className={lines.page}>
-      <BackToSettings />
       <PersonLines
         list={list}
         add={<AddButton text={t.add} onClick={() => setAdding(true)} />}
