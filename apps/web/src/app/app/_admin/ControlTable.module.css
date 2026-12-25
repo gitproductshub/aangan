@@ -304,3 +304,6 @@
     overflow-wrap: anywhere;
   }
 }
+.nothingAction {
+  margin-top: var(--space-14);
+}

@@ -1,10 +1,12 @@
 'use client';
 
-import { LIMITS, type ListingPurpose, purposeFits, SEARCH_SORTS, searchMore, type SearchMore, type SearchSort } from '@aangan/validation';
+import { LIMITS, type ListingPurpose, NEAR_KM, purposeFits, SEARCH_SORTS, searchMore, type SearchMore, type SearchSort } from '@aangan/validation';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Chip, ChipGroup } from '../../../components/Chip';
 import { FieldBox } from '../../../components/FieldBox';
 import { Icon, ICON } from '../../../components/icons';
+import { OneLine } from '../../../components/OneLine';
 import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SelectBox } from '../../../components/SelectBox';
@@ -14,15 +16,21 @@ import { Nothing } from '../_admin/ControlTable';
 import { FILTER, SEARCH } from '../_admin/ListTools';
 import { PIN } from '../_admin/MemberRows';
 import { FIRST } from '../_admin/useList';
+import guide from '../_customer/Guide.module.css';
 import { type Entry, nameIn, typeIcon } from '../_property/property-types';
+import { useWhereIAm } from '../_property/useWhereIAm';
 import { useMember } from '../member-context';
-import { BUDGET, findPath, isNarrow, moreAnswers, moreCount, noWish, type Wish, withPurpose, withType } from './find-types';
+import { BUDGET, findPath, isNarrow, moreAnswers, moreCount, NEAR_START_KM, noWish, type Wish, withPurpose, withType } from './find-types';
 import styles from './Find.module.css';
 import { type FindView, keepFind, keptFind } from './kept';
 import { Results } from './Results';
 import { useLists } from './useLists';
 
 const ALL = 'ALL';
+const HERE = 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14';
+/** About 100 metres: more is not needed to look around, and the server gets no more. */
+const rough = (n: number) => Math.round(n * 1000) / 1000;
+const nearOff = (w: Wish): Wish => ({ ...w, near: null, sort: w.sort === 'NEAR' ? 'NEW' : w.sort });
 
 /** Finding a property (P5 Kharidna, Rent; Phase 3.6): buy or rent, the kind, where, the budget, and more only when it is wanted. */
 export function FindScreen({ purpose }: { purpose: ListingPurpose }) {
@@ -37,6 +45,20 @@ export function FindScreen({ purpose }: { purpose: ListingPurpose }) {
   const { wish, text } = view;
   const { types, cities, areas } = useLists(wish.cityId, view.cityKnown ? null : (cityId) => patch({ cityKnown: true, wish: { ...wish, cityId } }));
   const rent = wish.purpose === 'RENT';
+  // "Near me" (Common p4): the place of the phone, only while this search is open; it is not kept.
+  const here = useWhereIAm((at) => {
+    const [lat, lng] = [rough(at.lat), rough(at.lng)];
+    setView((v) => {
+      const { near } = v.wish;
+      if (near && near.lat === lat && near.lng === lng) return v;
+      return { ...v, place: FIRST, cityKnown: true, wish: { ...v.wish, near: { lat, lng, km: near?.km ?? NEAR_START_KM }, sort: near ? v.wish.sort : 'NEAR' } };
+    });
+  });
+  const toggleNear = () => {
+    if (!wish.near && !here.asking) return here.ask();
+    here.stop();
+    if (wish.near) change(nearOff);
+  };
 
   // The search starts by itself a moment after the last letter.
   useEffect(() => {
@@ -79,7 +101,10 @@ export function FindScreen({ purpose }: { purpose: ListingPurpose }) {
     change({ more: now === value ? rest : { ...rest, [key]: value } });
   };
   const n = moreCount(wish);
-  const clear = () => setView((v) => ({ ...v, text: '', place: FIRST, wish: { ...noWish(wish.purpose), cityId: wish.cityId, sort: wish.sort } }));
+  const clear = () => {
+    here.stop();
+    setView((v) => ({ ...v, text: '', place: FIRST, wish: { ...noWish(wish.purpose), cityId: wish.cityId, sort: nearOff(wish).sort } }));
+  };
 
   const typeButton = (e: Entry | null) => (
     <button key={e?.id ?? ALL} type="button" aria-pressed={wish.typeId === (e?.id ?? null)} className={styles.type} onClick={() => change((w) => withType(w, e))}>
@@ -112,8 +137,17 @@ export function FindScreen({ purpose }: { purpose: ListingPurpose }) {
           {[null, ...types.filter((e) => purposeFits(wish.purpose, e.form ?? 'OTHER'))].map(typeButton)}
         </div>
         <div className={styles.picks}>
-          <SelectBox className={styles.pick} label={p.city} icon={PIN} text={nameOf(cities, wish.cityId, t.allCities)} value={wish.cityId ?? ALL} options={picks(cities, t.allCities)} onChange={(v) => change({ cityId: idOf(v), areaId: null })} />
-          {areas.length > 0 ? <SelectBox className={styles.pick} label={t.area} text={nameOf(areas, wish.areaId, t.allAreas)} value={wish.areaId ?? ALL} options={picks(areas, t.allAreas)} onChange={(v) => change({ areaId: idOf(v) })} /> : null}
+          <button type="button" aria-pressed={wish.near !== null} aria-busy={here.asking} className={`${styles.more} ${styles.nearMe}`} onClick={toggleNear}>
+            <Icon path={HERE} size={17} strokeWidth={1.9} />
+            {here.asking && !wish.near ? t.nearAsking : t.nearMe}
+            {wish.near ? <Icon path={ICON.close} size={15} strokeWidth={2.4} /> : null}
+          </button>
+          {wish.near ? (
+            <SelectBox className={styles.pick} label={t.howFar} icon={PIN} text={fill(t.within, { n: wish.near.km })} value={String(wish.near.km)} options={NEAR_KM.map((km) => ({ value: String(km), label: fill(t.within, { n: km }) }))} onChange={(v) => change((w) => ({ ...w, near: w.near && { ...w.near, km: Number(v) } }))} />
+          ) : (
+            <SelectBox className={styles.pick} label={p.city} icon={PIN} text={nameOf(cities, wish.cityId, t.allCities)} value={wish.cityId ?? ALL} options={picks(cities, t.allCities)} onChange={(v) => change({ cityId: idOf(v), areaId: null })} />
+          )}
+          {areas.length > 0 && !wish.near ? <SelectBox className={styles.pick} label={t.area} text={nameOf(areas, wish.areaId, t.allAreas)} value={wish.areaId ?? ALL} options={picks(areas, t.allAreas)} onChange={(v) => change({ areaId: idOf(v) })} /> : null}
           {budget('min')}
           {budget('max')}
           {asked.length > 0 ? (
@@ -124,6 +158,7 @@ export function FindScreen({ purpose }: { purpose: ListingPurpose }) {
             </button>
           ) : null}
         </div>
+        {here.problem && !wish.near ? <OneLine className={guide.failed}>{here.problem === 'denied' ? p.map.denied : p.map.noPlace}</OneLine> : null}
         {view.open && asked.length > 0 ? (
           <div className={styles.moreBox}>
             {asked.map((key) => (
@@ -156,12 +191,21 @@ export function FindScreen({ purpose }: { purpose: ListingPurpose }) {
                   {t.clear}
                 </button>
               ) : null}
-              <SelectBox className={styles.sort} label={t.sortBy} text={t.sorts[wish.sort]} value={wish.sort} options={SEARCH_SORTS.map((s) => ({ value: s, label: t.sorts[s] }))} onChange={(v) => change({ sort: v as SearchSort })} />
+              <SelectBox className={styles.sort} label={t.sortBy} text={t.sorts[wish.sort]} value={wish.sort} options={SEARCH_SORTS.filter((s) => s !== 'NEAR' || wish.near).map((s) => ({ value: s, label: t.sorts[s] }))} onChange={(v) => change({ sort: v as SearchSort })} />
             </div>
           )}
           empty={
             <div className={`${styles.card} ${styles.none}`}>
-              <Nothing icon={SEARCH} title={t.none} sub={isNarrow(wish) ? t.noneSub : t.noneYet} />
+              <Nothing icon={SEARCH} title={wish.near ? t.nearNone : t.none} sub={wish.near ? t.nearNoneSub : isNarrow(wish) ? t.noneSub : t.noneYet} />
+              {isNarrow(wish) ? (
+                <button type="button" className={styles.goFind} onClick={wish.near ? () => (here.stop(), change(nearOff)) : clear}>
+                  {wish.near ? t.wholeCity : t.clear}
+                </button>
+              ) : (
+                <Link href="/app/requirements/add" className={styles.goFind}>
+                  {messages.help.need.add}
+                </Link>
+              )}
             </div>
           }
         />

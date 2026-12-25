@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
+import { REFRESH_EVENT } from '../../../lib/live';
 import { renderWithPrefs } from '../../../test-utils';
 import { type Member, MemberProvider } from '../member-context';
 import { Drafts } from './Drafts';
@@ -42,7 +43,7 @@ describe('a property of the member while it is Live (Phase 3.4)', () => {
     mocked.mockImplementation(async (path, init) => {
       if (init?.method === 'POST') {
         sent.push({ path, body: init.body });
-        return { ok: true, data: (path.endsWith('/again') ? { status: 'LIVE' } : path.endsWith('/send') ? { status: 'WAITING' } : undefined) as never };
+        return { ok: true, data: (path.endsWith('/again') ? { status: 'LIVE' } : path.endsWith('/send') ? { status: 'WAITING' } : path.endsWith('/remove') ? { undo: true } : undefined) as never };
       }
       return { ok: true, data: (path === '/my-listings/summary' ? summary : path.startsWith('/my-listings?') ? { items: [listing], total: 1 } : listing) as never };
     });
@@ -167,5 +168,13 @@ describe('a property of the member while it is Live (Phase 3.4)', () => {
     expect(sent.at(-1)?.path).toBe('/my-listings/l1/remove');
     expect(reload).toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
+    // "Undo" for some seconds (Phase 3.10): it comes back, and the open screens hear it.
+    const heard = vi.fn();
+    window.addEventListener(REFRESH_EVENT, heard);
+    await tap('Undo');
+    expect(sent.at(-1)?.path).toBe('/my-listings/l1/restore');
+    expect(screen.getByText('It is back')).toBeTruthy();
+    expect(heard).toHaveBeenCalledOnce();
+    window.removeEventListener(REFRESH_EVENT, heard);
   });
 });

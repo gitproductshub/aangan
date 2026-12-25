@@ -115,12 +115,19 @@ export function useFiles(id: string, files: readonly ListingFile[], show: (chang
     show((all) => all.filter((f) => f.id !== file.id));
     return null;
   };
+  /** "Undo" of `remove`: back where it stood. */
+  const restore = async (file: ListingFile, at: number): Promise<string | null> => {
+    const res = await api<ListingFile>(`/my-listings/${id}/files/${file.id}/restore`, { method: 'POST', body: {} });
+    if (!res.ok) return res.error.code ?? 'NETWORK';
+    show((all) => (all.some((f) => f.id === file.id) ? all : [...all.slice(0, at), res.data, ...all.slice(at)]));
+    return null;
+  };
   /** Waits until everything went out; false = something did not. */
   const settled = async (): Promise<boolean> => {
     const before = wrong.current;
     await line.current;
     return wrong.current === before;
   };
-  return { jobs, busy, minutes, add, again, drop, order, remove, settled };
+  return { jobs, busy, minutes, add, again, drop, order, remove, restore, settled };
 }
 export type Files = ReturnType<typeof useFiles>;

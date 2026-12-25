@@ -34,13 +34,13 @@ interface View {
 let kept: { key: string; view: View } | null = null;
 
 /** "Poochhtaachh" (P5 Bechna, Kiraye pe dena): who asked about my property, and what I asked about myself. */
-export function EnquiriesScreen({ property }: { property: string | null }) {
+export function EnquiriesScreen({ property, asked: startOut = false }: { property: string | null; /** Opened for what the member asked himself. */ asked?: boolean }) {
   const { messages, locale } = usePreferences();
   const t = messages.enquiry;
   const wide = useControlTable();
   const { id, role } = useMember();
   const key = `${id} ${property}`;
-  const [view, setView] = useState<View>(() => (kept?.key === key ? kept.view : { side: 'in', status: null, property, place: FIRST }));
+  const [view, setView] = useState<View>(() => (kept?.key === key && !startOut ? kept.view : { side: startOut ? 'out' : 'in', status: null, property, place: FIRST }));
   useEffect(() => {
     kept = { key, view };
   }, [key, view]);
@@ -96,7 +96,22 @@ export function EnquiriesScreen({ property }: { property: string | null }) {
   const mark = (e: EnquiryLine) => (side === 'out' && e.property ? <span className={styles.fill}><Picture listing={e.property} /></span> : initials(e.name ?? '?'));
   const [lead, second] = side === 'in' ? [who, what] : [what, who];
   const narrowed = status !== null || view.property !== null;
-  const empty = side === 'out' ? { icon: TALK, title: t.noOut, sub: t.noOutSub } : narrowed ? { icon: TALK, title: t.noInState, sub: t.noInStateSub } : { icon: TALK, title: t.noIn, sub: t.noInSub };
+  const go = (href: string, text: string) => (
+    <Link href={href} className={find.goFind}>
+      {text}
+    </Link>
+  );
+  const all = (
+    <button type="button" className={find.goFind} onClick={() => change({ status: null, property: null })}>
+      {t.showAll}
+    </button>
+  );
+  const empty =
+    side === 'out'
+      ? { icon: TALK, title: t.noOut, sub: t.noOutSub, action: go('/app/find', messages.find.title) }
+      : narrowed
+        ? { icon: TALK, title: t.noInState, sub: t.noInStateSub, action: all }
+        : { icon: TALK, title: t.noIn, sub: t.noInSub, action: role === 'BROKER' ? undefined : go('/app/listings/add', messages.property.add) };
   const reply = side === 'in' ? <ReplyCard /> : null;
 
   if (wide) {
@@ -146,11 +161,6 @@ export function EnquiriesScreen({ property }: { property: string | null }) {
       ) : list.items.length === 0 ? (
         <div className={`${find.card} ${find.none}`}>
           <Nothing {...empty} />
-          {side === 'out' ? (
-            <Link href="/app/find" className={find.goFind}>
-              {messages.find.title}
-            </Link>
-          ) : null}
         </div>
       ) : (
         <>

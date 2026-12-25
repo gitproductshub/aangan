@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MESSAGES } from '../../i18n/messages';
 import { location, renderWithPrefs, replace } from '../../test-utils';
@@ -34,6 +34,7 @@ function serve(member: Member | null, contact: Contact = { phone: '+919876543210
     if (String(url).endsWith('/account/consent')) return new Response(JSON.stringify({ current: true, policyVersion: 'x' }));
     if (String(url).endsWith('/support/contact')) return new Response(JSON.stringify(contact));
     if (String(url).endsWith('/my-listings/summary')) return new Response(JSON.stringify({ counts: {}, used: 0, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 }));
+    if (String(url).endsWith('/customer/home')) return new Response(null, { status: 500 });
     if (String(url).endsWith('/customer/start')) return new Response(JSON.stringify({ guide: false, kinds: ['BUYER'], mode: 'BUY', city: 'Junagadh', phoneMasked: null }));
     return new Response(null, { status: 204 });
   });
@@ -94,6 +95,27 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     expect(Array.from(side.querySelectorAll('a')).map((a) => a.textContent)).toEqual(labels);
     // A customer's Home is BUY / SELL / RENT (Phase 3.1).
     if (role === 'CUSTOMER') expect(await screen.findByRole('group', { name: MESSAGES.en.customer.modeLabel })).toBeTruthy();
+  });
+
+  it('no internet: a member stays on the page he is on; Super Admin does not', async () => {
+    for (const [role, sessionKind, stays] of [['CUSTOMER', 'remembered', true], ['SUPER_ADMIN', 'admin', false]] as const) {
+      replace.mockClear();
+      serve({ ...base, role, sessionKind });
+      renderWithPrefs(
+        <AppGate>
+          <p>The page</p>
+        </AppGate>,
+      );
+      await screen.findByText('The page');
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('no internet'));
+      await act(async () => {
+        window.dispatchEvent(new Event('focus'));
+        await new Promise((done) => setTimeout(done, 1000));
+      });
+      expect(replace.mock.calls).toEqual(stays ? [] : [['/login']]);
+      expect(Boolean(screen.queryByText('The page'))).toBe(true);
+      cleanup();
+    }
   });
 
   it('demo: "N days left" in the side card, header chip and phone banner, with a link to the plans', async () => {

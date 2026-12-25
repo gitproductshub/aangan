@@ -207,6 +207,49 @@ a.job:hover b {
   font-weight: var(--weight-bold);
   overflow-wrap: anywhere;
 }
+/* ---------- Dashboard (Phase 3.10): a title with "See all" over a list ---------- */
+.partHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-10);
+}
+.partHead h2 {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+}
+.partHead > a {
+  min-height: var(--h-44);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.partHead > ul {
+  width: 100%;
+}
+.card > .partHead {
+  padding-top: var(--space-8);
+}
+.card > .partHead > h2 {
+  padding-left: var(--space-16);
+}
+.card > .partHead > a {
+  padding-right: var(--space-16);
+}
+.newest {
+  min-width: 0;
+}
+.newest h2 {
+  font-size: var(--text-18);
+}
+
 @media (min-width: 1200px) {
   .page {
     gap: var(--space-18);

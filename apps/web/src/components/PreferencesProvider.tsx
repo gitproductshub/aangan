@@ -6,14 +6,17 @@ import type { Locale } from '../i18n/config';
 import type { Messages } from '../i18n/messages';
 import { COOKIE, savePreference, type Preferences, type TextSize, type Theme } from '../lib/preferences';
 
-interface PreferencesValue extends Preferences {
+interface PreferencesValue extends Omit<Preferences, 'lite'> {
   messages: Messages;
   /** The theme really shown now: 'auto' is resolved from the phone / computer setting. */
   shownTheme: 'light' | 'dark';
   switching: boolean;
+  /** Less data: chosen here, or "Data saver" of the phone. */
+  lite: boolean;
   setLocale: (locale: Locale) => void;
   setTheme: (theme: Theme) => void;
   setTextSize: (size: TextSize) => void;
+  setLite: (on: boolean) => void;
 }
 
 const Ctx = createContext<PreferencesValue | null>(null);
@@ -44,6 +47,10 @@ export function PreferencesProvider({
   const [theme, setThemeState] = useState<Theme>(initial.theme);
   const [textSize, setTextSizeState] = useState<TextSize>(initial.textSize);
   const [locale, setLocaleState] = useState<Locale>(initial.locale);
+  const [chosen, setChosen] = useState<boolean | null>(initial.lite);
+  const [saver, setSaver] = useState(false);
+  useEffect(() => setSaver((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true), []);
+  const lite = chosen ?? saver;
   const systemDark = useSystemDark();
 
   // Language: save, then the server draws the whole page again in the new language (menus, forms, messages).
@@ -69,6 +76,11 @@ export function PreferencesProvider({
     setTextSizeState(next);
   }, []);
 
+  const setLite = useCallback((on: boolean) => {
+    savePreference(COOKIE.lite, on ? '1' : '0');
+    setChosen(on);
+  }, []);
+
   const value = useMemo<PreferencesValue>(
     () => ({
       locale,
@@ -77,11 +89,13 @@ export function PreferencesProvider({
       messages,
       shownTheme: theme === 'auto' ? (systemDark ? 'dark' : 'light') : theme,
       switching,
+      lite,
       setLocale,
       setTheme,
       setTextSize,
+      setLite,
     }),
-    [locale, theme, textSize, messages, systemDark, switching, setLocale, setTheme, setTextSize],
+    [locale, theme, textSize, messages, systemDark, switching, lite, setLocale, setTheme, setTextSize, setLite],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

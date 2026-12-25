@@ -31,7 +31,7 @@ export function AgreementsScreen({ start }: { start: AgreementTab | null }) {
   const { messages, locale } = usePreferences();
   const t = messages.agreement;
   const wide = useControlTable();
-  const key = useMember().id;
+  const { id: key, role } = useMember();
   const [view, setView] = useState<View>(() => (start ? { tab: start, place: FIRST } : kept?.key === key ? kept.view : { tab: 'waiting', place: FIRST }));
   useEffect(() => {
     kept = { key, view };
@@ -44,7 +44,11 @@ export function AgreementsScreen({ start }: { start: AgreementTab | null }) {
   );
   const state = (a: AgreementLine) => <Badge tone={a.turn === 'ME' ? 'warn' : STATE_TONE[a.state]}>{a.turn === 'ME' ? t.yourTurn : t.states[a.state]}</Badge>;
   const terms = (a: AgreementLine) => (a.terms ? feeText(a.terms, t) : a.mine ? '—' : t.helper);
-  const empty = { icon: PAPER, title: t.none[tab], sub: t.noneSub };
+  const empty = { icon: PAPER, title: t.none[tab], sub: t.noneSub, action: role === 'CUSTOMER' ? (
+    <Link href="/app/with-broker" className={find.goFind}>
+      {messages.customer.jobs.withBroker[0]}
+    </Link>
+  ) : undefined };
 
   if (wide) {
     const columns: Column<AgreementLine>[] = [

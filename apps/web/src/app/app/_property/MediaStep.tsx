@@ -17,6 +17,7 @@ import { type ListingFile, wordsFor } from './property-types';
 import { PhotoCard } from './PhotoCard';
 import property from './Property.module.css';
 import type { Files, Job } from './useFiles';
+import { useFileRemoved } from './useUndo';
 
 const CAMERA = 'M5 7h1a2 2 0 0 0 2-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2M9 13a3 3 0 1 0 6 0a3 3 0 0 0-6 0';
 const PICTURES = 'M15 8h.01M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 16l4.5-4.5a2 2 0 0 1 2.8 0L16 16M14 14l1.2-1.2a2 2 0 0 1 2.8 0L20 15';
@@ -31,6 +32,7 @@ export function MediaStep({ listing, list, files, minutes }: { listing: ListingK
   const t = wordsFor(messages.property, listing).files;
   const [open, setOpen] = useState<string | null>(null);
   const [asking, setAsking] = useState<ListingFile | null>(null);
+  const removed = useFileRemoved(files.restore);
   const [note, setNote] = useState<string | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
   const of = (kind: FileKind) => list.filter((f) => f.kind === kind);
@@ -152,6 +154,7 @@ export function MediaStep({ listing, list, files, minutes }: { listing: ListingK
           yes={async () => {
             const wrong = await files.remove(asking);
             if (wrong) return fileText(wrong, messages);
+            removed(asking, list.indexOf(asking));
             setAsking(null);
             setOpen(null);
             return null;

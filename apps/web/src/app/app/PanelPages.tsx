@@ -32,9 +32,9 @@ export function PropertyPageOf({ id }: { id: string }) {
 }
 
 /** Enquiries: the customer's, and a broker's about the properties that owners gave him (Phase 3.9); the other roles in their own Parts, until then "Coming soon". */
-export function EnquiriesPageOf({ property }: { property: string | null }) {
+export function EnquiriesPageOf({ property, asked }: { property: string | null; asked: boolean }) {
   const { role } = useMember();
-  return role === 'CUSTOMER' || role === 'BROKER' ? <EnquiriesScreen key={property} property={property} /> : <PanelSection section="enquiries" />;
+  return role === 'CUSTOMER' || role === 'BROKER' ? <EnquiriesScreen key={property} property={property} asked={asked && role === 'CUSTOMER'} /> : <PanelSection section="enquiries" />;
 }
 
 /** A menu page that is not built yet: "Coming soon" (never a 404). A page that is not in this role's menu goes Home. */

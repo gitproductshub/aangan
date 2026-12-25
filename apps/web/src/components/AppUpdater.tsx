@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { watchInstall } from '../lib/install';
 import { compareVersion, OWN_VERSION, type AppVersion, type VersionPolicy } from '../lib/app-version';
+import { KEPT } from '../lib/kept';
 import { usePreferences } from './PreferencesProvider';
 import { useToast } from './Toast';
 
@@ -68,7 +69,7 @@ export function AppUpdater() {
       // A fresh start: old files are dropped, the page comes new from the server.
       try {
         const keys = await caches.keys();
-        await Promise.all(keys.map((key) => caches.delete(key)));
+        await Promise.all(keys.filter((key) => key !== KEPT).map((key) => caches.delete(key)));
       } catch {
         /* no cache support: the reload below is enough */
       }

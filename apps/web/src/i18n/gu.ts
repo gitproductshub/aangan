@@ -3,6 +3,8 @@ import type { Messages } from './en';
 // Gujarati texts. Same keys as en.ts. Texts that exist in the locked UI are copied from it.
 export const gu: Messages = {
   common: {
+    undo: 'પાછું લાવો',
+    undone: 'પાછી આવી ગઈ',
     language: 'ભાષા',
     theme: 'થીમ',
     light: 'લાઇટ',
@@ -575,6 +577,9 @@ export const gu: Messages = {
     home: 'વેબસાઇટ પર જાઓ',
   },
   settings: {
+    lite: 'Lite મોડ',
+    liteLess: 'ઓછો ડેટા વાપરો',
+    liteSub: 'ફોટા નાના. નકશો અને વીડિયો ટેપ કરવાથી ખુલશે.',
     profile: 'પ્રોફાઇલ',
     name: 'પૂરું નામ',
     city: 'શહેર',
@@ -1470,6 +1475,8 @@ export const gu: Messages = {
   },
   // Customer panel (Part 3): the first-time questions and the BUY / SELL / RENT Home (Phase 3.1).
   customer: {
+    /** The numbers and short lists of Home (Phase 3.10). */
+    board: { title: 'મારા આંકડા', newSale: 'ખરીદવા માટે નવી', newRent: 'ભાડાની નવી', week: '{c}, છેલ્લા 7 દિવસ', weekAll: 'છેલ્લા 7 દિવસ', liveSale: 'મારી ચાલુ પ્રોપર્ટી', liveRent: 'મારી ચાલુ (ભાડું)', inCheck: '{n} ની તપાસ ચાલે છે', seen: 'ખરીદનાર જોઈ શકે છે', enquiries: 'નવી પૂછપરછ', answer: 'તમારા જવાબની રાહ', allAnswered: 'કંઈ બાકી નથી', saved: 'સેવ કરેલી', savedSub: 'જે તમને ગમી', fits: 'મારી જરૂરની', needs: 'ખુલ્લી જરૂરિયાત: {n}', noNeeds: 'શું જોઈએ તે કહો', asked: 'મેં પૂછ્યું', askedSub: 'જે માલિકોને પૂછ્યું', waits: 'તમારી રાહ: {n}', checking: 'તપાસમાં', checkingSub: 'Aangan જુએ છે', free: 'ખાલી મફત જગ્યા', freeOf: '{m} મફતમાંથી', all: 'બધું જુઓ', visits: 'આગળની વિઝિટ', latest: 'નવી પૂછપરછ', newIn: '{c} માં નવી', newAll: 'નવી પ્રોપર્ટી' },
     modeLabel: 'ખરીદો, વેચો કે ભાડું',
     modes: { BUY: 'ખરીદો', SELL: 'વેચો', RENT: 'ભાડું' },
     step: 'સ્ટેપ {n} / {total}',
@@ -1528,6 +1535,17 @@ export const gu: Messages = {
   money: { lakh: '₹{n} લાખ', crore: '₹{n} કરોડ' },
   /** Finding a property (Phase 3.6). */
   find: {
+    nearMe: 'મારી નજીક',
+    nearAsking: 'તમને શોધીએ છીએ…',
+    howFar: 'કેટલે દૂર',
+    within: '{n} કિમીની અંદર',
+    away: '{n} કિમી દૂર',
+    nearNone: 'તમારી નજીક હજી કંઈ નથી',
+    nearNoneSub: 'વધુ દૂર સુધી જુઓ, કે આખા શહેરમાં. અહીં ફક્ત એ જ પ્રોપર્ટી મળે છે જે નકશા પર બતાવી છે.',
+    wholeCity: 'આખા શહેરમાં શોધો',
+    share: 'WhatsApp પર મોકલો',
+    shareText: 'Aangan પર આ પ્રોપર્ટી જુઓ: {w}',
+    showMap: 'નકશો બતાવો',
     title: 'પ્રોપર્ટી શોધો',
     sub: 'ઘર, દુકાન, પ્લોટ અને જમીન',
     one: 'પ્રોપર્ટી',
@@ -1553,7 +1571,7 @@ export const gu: Messages = {
     clear: 'ફિલ્ટર હટાવો',
     count: 'મળી: {n}',
     sortBy: 'ક્રમ',
-    sorts: { NEW: 'નવી પહેલાં', CHEAP: 'ઓછી કિંમત પહેલાં', DEAR: 'વધુ કિંમત પહેલાં' },
+    sorts: { NEW: 'નવી પહેલાં', CHEAP: 'ઓછી કિંમત પહેલાં', DEAR: 'વધુ કિંમત પહેલાં', NEAR: 'સૌથી નજીક પહેલાં' },
     none: 'કંઈ મળ્યું નહીં',
     noneSub: 'બીજો વિસ્તાર કે વધુ કિંમત પસંદ કરીને જુઓ.',
     noneYet: 'અહીં હજી કંઈ નથી. થોડા દિવસ પછી જુઓ કે બીજું શહેર પસંદ કરો.',
@@ -1582,6 +1600,7 @@ export const gu: Messages = {
   },
   // Call, WhatsApp, enquiries and visits (V3-4, P5; Phase 3.7).
   enquiry: {
+    showAll: 'બધું બતાવો',
     one: 'પૂછપરછ',
     oneSub: 'એકબીજા સાથે સીધી વાત કરો',
     /** The same, when the owner gave it to a broker (Phase 3.9). */
@@ -2136,7 +2155,7 @@ export const gu: Messages = {
       before: 'પાછલો ફોટો',
       after: 'આગલો ફોટો',
       remove: 'કાઢી નાખો',
-      removeAsk: { title: 'આ ફાઇલ કાઢી નાખવી છે?', sub: 'તે હંમેશા માટે જતી રહેશે.' },
+      removeAsk: { title: 'આ ફાઇલ કાઢી નાખવી છે?', sub: 'તે આ પ્રોપર્ટીમાંથી જતી રહેશે.' },
       video: 'વીડિયો',
       videoHelp: '{m} મિનિટ અને {mb} MB સુધી.',
       videoLong: 'વીડિયો જેટલો લાંબો, તેટલો ઓછો સ્પષ્ટ.',
@@ -2374,7 +2393,7 @@ export const gu: Messages = {
     editAsk: { title: 'આ પ્રોપર્ટી બદલવી છે?', sub: 'તે તમારી પાસે પાછી આવશે. પૂરું થાય એટલે ફરી મોકલો.', live: 'Aangan ફરી તપાસે ત્યાં સુધી ખરીદનાર જોશે નહીં.' },
     copyAsk: { title: 'કોપી બનાવવી છે?', sub: 'આ જ જવાબો સાથે એક નવી. એ જ બિલ્ડિંગના બીજા ફ્લેટ માટે સારી. ફોટા કોપી થતા નથી.' },
     removeAsk: { title: 'આ પ્રોપર્ટી કાઢી નાખવી છે?', sub: 'તે તમારી યાદીમાંથી જતી રહેશે.' },
-    draftAsk: { title: 'આ ડ્રાફ્ટ કાઢી નાખવો છે?', sub: 'તે ફોટા સાથે પૂરેપૂરો જતો રહેશે. તમે ફરી શરૂઆતથી મૂકી શકો છો.' },
+    draftAsk: { title: 'આ ડ્રાફ્ટ કાઢી નાખવો છે?', sub: 'તે ફોટા સાથે પૂરેપૂરો જતો રહેશે.' },
     copied: 'કોપી બની ગઈ',
     removed: 'કાઢી નાખી',
     tenant: { FAMILY: 'પરિવાર', BACHELOR: 'બેચલર', COMPANY: 'કંપની' },

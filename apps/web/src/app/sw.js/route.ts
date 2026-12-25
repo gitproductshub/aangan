@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
  * The service worker (V5-19). Its text changes with every build, so the phone sees a new worker at once.
  * It keeps only the files that never change (hashed JS / CSS / fonts / icons) and the offline page with its script.
  * Pages and API answers are never kept: they hold private data and must always be fresh from the server.
- * A new version deletes the old caches.
+ * A new version deletes the old caches; the properties a customer keeps for "no internet" (lib/kept.ts) stay.
  */
 const SCRIPT = `
 const VERSION = ${JSON.stringify(OWN_VERSION.version)};
@@ -21,7 +21,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key.startsWith('aangan-static-')).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });

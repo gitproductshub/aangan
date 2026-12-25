@@ -17,7 +17,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => 
 
 /** Renders a component the way the app does: with language / theme preferences and toasts. */
 export function renderWithPrefs(ui: ReactElement, prefs: Partial<Preferences> = {}) {
-  const initial: Preferences = { locale: 'en', theme: 'light', textSize: 'normal', ...prefs };
+  const initial: Preferences = { locale: 'en', theme: 'light', textSize: 'normal', lite: null, ...prefs };
   return render(
     <PreferencesProvider initial={initial} messages={MESSAGES[initial.locale]}>
       <ToastProvider>{ui}</ToastProvider>

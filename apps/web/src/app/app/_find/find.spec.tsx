@@ -152,4 +152,44 @@ describe('finding a property (Phase 3.6)', () => {
     expect(screen.getByRole('link', { name: 'Search property' }).getAttribute('href')).toBe('/app/find');
     startFind('RENT');
   });
+
+  it('near me: the place of the phone (about 100 metres), nearest first, further away or off again; no place = one line says why (Phase 3.10)', async () => {
+    let answer: (at: object) => void = () => undefined;
+    let refuse: (e: object) => void = () => undefined;
+    const geolocation = { watchPosition: (ok: typeof answer, no: typeof refuse) => ((answer = ok), (refuse = no), 1), clearWatch: vi.fn() };
+    vi.stubGlobal('navigator', Object.assign(Object.create(window.navigator), { geolocation }));
+    items = [{ ...line, away: 2.6 }];
+    await show(<FindScreen purpose="SELL" />);
+    await tap('Near me');
+    await act(async () => refuse({ code: 1 }));
+    expect(screen.getByText('Allow "Location" in your browser first.')).toBeTruthy();
+    await tap('Near me');
+    await act(async () => answer({ coords: { latitude: 21.52224, longitude: 70.45788, accuracy: 10 } }));
+    expect(last()).toBe('/properties?purpose=SELL&lat=21.522&lng=70.458&km=10&sort=NEAR&limit=20');
+    expect(screen.getByText('2.6 km away')).toBeTruthy();
+    expect(screen.queryByLabelText('City')).toBeNull();
+    items = [];
+    await pick('How far', '25');
+    expect(last()).toContain('km=25');
+    expect(screen.getByText('Nothing near you yet')).toBeTruthy();
+    await tap('Search the whole city');
+    expect(last()).toBe(`/properties?purpose=SELL&cityId=${CITY}&limit=20`);
+    expect(screen.getByRole('link', { name: 'New requirement' }).getAttribute('href')).toBe('/app/requirements/add');
+    vi.unstubAllGlobals();
+  });
+
+  it('share on WhatsApp: what, price, place and the link, nothing about the owner (Phase 3.10)', async () => {
+    await show(<FoundPage id="l1" />);
+    const url = new URL(screen.getByRole('link', { name: 'Share on WhatsApp' }).getAttribute('href') ?? '');
+    expect(url.origin + url.pathname).toBe('https://wa.me/');
+    expect(url.searchParams.get('text')).toBe(`See this property on Aangan: 3 BHK Flat, ₹45 lakh, Zanzarda Road, Junagadh\n${window.location.origin}/app/find/l1`);
+  });
+
+  it('Lite mode: the map comes only after a tap (Phase 3.10)', async () => {
+    const member: Member = { id: 'lite', fullName: 'Kiran Vyas', email: 'kiran@example.com', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'browser', demo: null };
+    renderWithPrefs(<MemberProvider value={member}><FoundPage id="l1" /></MemberProvider>, { locale: 'en', lite: true });
+    await act(async () => {});
+    await tap('Show the map');
+    expect(screen.queryByRole('button', { name: 'Show the map' })).toBeNull();
+  });
 });

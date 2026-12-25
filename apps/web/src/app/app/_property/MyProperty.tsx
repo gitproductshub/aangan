@@ -62,7 +62,7 @@ export function MyProperty() {
             </button>
           ))}
         </div>
-        {items?.length || tab !== 'ALL' ? add : null}
+        {items?.length ? add : null}
       </div>
       {!items ? (
         list.failed ? (
@@ -73,7 +73,7 @@ export function MyProperty() {
       ) : items.length === 0 ? (
         <div className={`${styles.card} ${styles.none}`}>
           <Nothing icon={FORM_ICON.OTHER} title={tab === 'ALL' ? t.none : t.noneHere} sub={tab === 'ALL' ? t.noneSub : undefined} />
-          {tab === 'ALL' ? add : null}
+          {add}
         </div>
       ) : (
         <>

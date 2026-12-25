@@ -14,3 +14,21 @@
   z-index: var(--z-toast);
   max-width: calc(100% - 32px);
 }
+.withUndo {
+  width: max-content;
+  padding: var(--space-4) var(--space-6) var(--space-4) var(--space-20);
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.undo {
+  min-height: var(--h-44);
+  padding: 0 var(--space-14);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: var(--brand);
+  color: var(--onBrand);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  white-space: nowrap;
+}

@@ -94,9 +94,11 @@ export interface Empty {
   good?: boolean;
   title: string;
   sub?: string;
+  /** The big button: what to do now. */
+  action?: ReactNode;
 }
 /** Nothing in the list: a small picture, what it means, what to do. */
-export function Nothing({ icon, good, title, sub }: Empty) {
+export function Nothing({ icon, good, title, sub, action }: Empty) {
   return (
     <div className={styles.nothing}>
       <span className={`${styles.nothingIcon} ${good ? members.ok : members.info}`}>
@@ -104,6 +106,7 @@ export function Nothing({ icon, good, title, sub }: Empty) {
       </span>
       <p className={styles.nothingTitle}>{title}</p>
       {sub ? <p className={styles.nothingSub}>{sub}</p> : null}
+      {action ? <div className={styles.nothingAction}>{action}</div> : null}
     </div>
   );
 }
