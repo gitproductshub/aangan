@@ -81,7 +81,7 @@ export function ContactCard({ listingId, asked, children }: { listingId: string;
             setVisiting(asking === 'visit');
             setAsking(null);
             setEnquiry(done);
-            toast(t.opened);
+            if (asking === 'number') toast(t.opened);
           }}
         />
       ) : null}

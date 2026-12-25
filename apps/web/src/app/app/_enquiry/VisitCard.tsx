@@ -6,7 +6,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
-import { weekdayName } from '../../../lib/date';
+import { indiaTime, weekdayName } from '../../../lib/date';
 import { ADD_ICON } from '../../../lib/panel-nav';
 import { TICK } from '../_admin/ControlTable';
 import { AskCard } from '../_property/AskCard';
@@ -57,7 +57,7 @@ export function VisitCard({ enquiry: e, start = false, onChanged }: { enquiry: E
       <h3 className={property.partTitle}>{e.side === 'out' ? t.title : t.titleIn}</h3>
       {next ? (
         <p className={`${styles.when} ${next.state === 'AGREED' ? styles.fixed : ''}`}>
-          <small>{weekdayName(new Date(Date.parse(next.at) + 5.5 * 3_600_000).toISOString().slice(0, 10), locale, 'long')}</small>
+          <small>{weekdayName(indiaTime(next.at).day, locale, 'long')}</small>
           <b>{visitText(next.at)}</b>
         </p>
       ) : null}

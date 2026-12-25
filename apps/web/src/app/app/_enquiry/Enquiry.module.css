@@ -263,6 +263,21 @@
   display: flex;
   overflow: hidden;
 }
+.fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  display: flex;
+  overflow: hidden;
+}
+.fill > * {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.fill svg {
+  margin: auto;
+}
 .shot > * {
   width: 100%;
   height: 100%;
@@ -289,8 +304,7 @@
   gap: var(--space-8);
 }
 .lineTop b,
-.lineSub,
-.cut {
+.lineSub {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;

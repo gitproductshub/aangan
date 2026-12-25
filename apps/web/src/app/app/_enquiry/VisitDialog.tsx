@@ -5,7 +5,7 @@ import { isVisitTime, VISIT_HOURS, visitAt } from '@aangan/validation';
 import { Button } from '../../../components/Button';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { api } from '../../../lib/api';
-import { addDays, dayDate, timeText, todayDay, weekdayName } from '../../../lib/date';
+import { addDays, dayDate, indiaTime, todayDay, weekdayName } from '../../../lib/date';
 import { DialogFrame } from '../_admin/DialogFrame';
 import { wrongText } from './enquiry-types';
 import styles from './Enquiry.module.css';
@@ -58,7 +58,7 @@ export function VisitDialog({ id, title, onClose, onDone }: { id: string; title:
       <div role="group" aria-label={t.hour} className={styles.hours}>
         {hours.map((h) => (
           <button key={h} type="button" className={styles.hour} aria-pressed={h === hour} onClick={() => setHour(h)}>
-            {timeText(`${day}T${String(h).padStart(2, '0')}:00:00`)}
+            {indiaTime(visitAt(day, h)).time}
           </button>
         ))}
       </div>

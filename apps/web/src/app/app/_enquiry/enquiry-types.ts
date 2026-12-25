@@ -2,7 +2,7 @@ import type { EnquirySide, EnquiryState } from '@aangan/validation';
 import type { BadgeTone } from '../../../components/Chip';
 import type { Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
-import { dateText, timeText } from '../../../lib/date';
+import { dayDate, indiaTime } from '../../../lib/date';
 import type { OpenLine } from '../_find/find-types';
 import { placeOf, titleOf, wordsFor } from '../_property/property-types';
 
@@ -33,7 +33,10 @@ export interface EnquiryFull extends EnquiryLine {
 export const STATE_TONE: Record<EnquiryState, BadgeTone> = { NEW: 'warn', CONTACTED: 'ok', CLOSED: 'off' };
 export const VISIT_TONE: Record<Visit['state'], BadgeTone> = { ASKED: 'warn', AGREED: 'ok', OFF: 'off' };
 /** "27/12/2026, 11:00" */
-export const visitText = (at: string): string => `${dateText(at)}, ${timeText(at)}`;
+export function visitText(at: string): string {
+  const { day, time } = indiaTime(at);
+  return `${dayDate(day)}, ${time}`;
+}
 /** Still ahead: over or off, its chip says nothing any more. */
 export const isAhead = (visit: Visit | null): visit is Visit => visit !== null && visit.state !== 'OFF' && Date.parse(visit.at) > Date.now();
 /** "3 BHK Flat, Zanzarda Road, Junagadh" */

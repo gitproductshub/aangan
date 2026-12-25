@@ -91,7 +91,7 @@ export function EnquiriesScreen({ property }: { property: string | null }) {
   const what = (e: EnquiryLine) => (e.property ? whatOf(e.property, messages, locale) : t.noProperty);
   const who = (e: EnquiryLine) => e.name ?? t.away;
   /** For the owner the person leads, for who asked the property. */
-  const mark = (e: EnquiryLine) => (side === 'out' && e.property ? <Picture listing={e.property} /> : initials(e.name ?? '?'));
+  const mark = (e: EnquiryLine) => (side === 'out' && e.property ? <span className={styles.fill}><Picture listing={e.property} /></span> : initials(e.name ?? '?'));
   const [lead, second] = side === 'in' ? [who, what] : [what, who];
   const narrowed = status !== null || view.property !== null;
   const empty = side === 'out' ? { icon: TALK, title: t.noOut, sub: t.noOutSub } : narrowed ? { icon: TALK, title: t.noInState, sub: t.noInStateSub } : { icon: TALK, title: t.noIn, sub: t.noInSub };
@@ -107,10 +107,10 @@ export function EnquiriesScreen({ property }: { property: string | null }) {
           </Link>
         ),
       },
-      { label: side === 'in' ? t.property : t.owner, width: side === 'in' ? 400 : 220, cell: (e) => <span className={styles.cut}>{second(e)}</span> },
-      { label: t.visitWord, width: 180, cell: (e) => (isAhead(e.visit) ? visitText(e.visit.at) : '—') },
-      { label: messages.admin.status, width: 150, cell: (e) => state(e) ?? '—' },
-      { label: t.since, width: 120, cell: (e) => dateText(e.at) },
+      { label: side === 'in' ? t.property : t.owner, width: side === 'in' ? 300 : 200, cell: second },
+      { label: t.visitWord, width: 160, cell: (e) => (isAhead(e.visit) ? visitText(e.visit.at) : '—') },
+      { label: messages.admin.status, width: 130, cell: (e) => state(e) ?? '—' },
+      { label: t.since, width: 110, cell: (e) => dateText(e.at) },
       {
         label: messages.admin.view,
         width: 70,

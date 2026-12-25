@@ -17,6 +17,11 @@ const at = (day: string) => new Date(`${day}T00:00:00Z`);
 const named = (day: string, locale: string, part: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...part, timeZone: 'UTC' }).format(at(day));
 /** Today in India, where Aangan works, wherever the screen is. */
 export const todayDay = (): string => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+/** A meeting at a place: day and hour in India, also on a phone in another country. */
+export function indiaTime(iso: string): { day: string; time: string } {
+  const there = new Date(Date.parse(iso) + 5.5 * 3_600_000).toISOString();
+  return { day: there.slice(0, 10), time: there.slice(11, 16) };
+}
 export function addDays(day: string, n: number): string {
   const to = at(day);
   to.setUTCDate(to.getUTCDate() + n);

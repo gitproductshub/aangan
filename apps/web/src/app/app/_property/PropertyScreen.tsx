@@ -151,9 +151,9 @@ export function PropertyScreen({ id }: { id: string }) {
                 {up ? <Act icon={RUPEE} text={t.newPrice} onClick={() => setAsking('price')} /> : null}
                 {status === 'DRAFT' || status === 'REJECTED' || status === 'SOLD' ? null : editButton}
                 {status === 'DRAFT' || status === 'WAITING' ? null : (
-                  <Link href={`/app/enquiries?property=${id}`} className={styles.act}>
+                  <Link href={`/app/enquiries?property=${id}`} className={styles.act} aria-label={messages.enquiry.ofThis}>
                     <Icon path={TALK} size={18} strokeWidth={1.9} />
-                    {messages.enquiry.ofThis}
+                    {messages.panel.title.enquiries}
                   </Link>
                 )}
                 <Act icon={TWO} text={t.copy} onClick={() => setAsking('copy')} />

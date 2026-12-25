@@ -1172,6 +1172,23 @@ His questions for the end of this long job, our advice first. Until he answers, 
    in time again (V3-7 says "again and again", no number). Advice: 3.
 9. (3.6) No filter for size, because a vigha is not the same everywhere. Advice: keep it so. "Verified first" comes with the brokers and builders (Part 5 / 6),
    only they have the RERA badge.
+10. (3.7) One member may contact 10 owners a day and send 5 properties a day for approval. Advice: 10 and 5; he can change both in Aangan control > Listings.
+11. (3.7) The number of the owner opens only after the buyer's own name and number went to him, both at once (V3-4). No number is ever half shown. Advice: keep it so.
+12. (3.7) News about an enquiry or a visit is seen inside the app (a small number at "Enquiries"). Push and email come in Part 10. Advice: keep the order.
+
+### Phase 3.7, technical decisions (25/12/2026)
+
+- "Lead" of the PDF = one line in the table `enquiries` per property and person, whatever was tapped first (Call, WhatsApp or visit). Asking again opens the same one.
+- The database itself decides who the two people are (trigger) and shows an enquiry only to them (row-level security). Name and number come from one
+  database function that answers only between the two. The buyer never gets status, note or "opened" in an answer.
+- Before an enquiry: login, then the captcha (V5-25), then the number of the day (V5-24), then name and number go both ways. Calls and WhatsApp are the
+  phone's own (`tel:`, `wa.me`); no company in between, nothing is paid. "Call masking" = no number before the enquiry; hidden calls through a company cost money.
+- A visit: one proposes a full hour from 08:00 to 19:00 within 30 days, the other says yes, no or another time. Always Indian time, also on a phone abroad.
+- The owner tapping Call or WhatsApp moves "New" to "Contacted" by itself. His note is stored encrypted, nobody else reads it, also not the buyer.
+- A closed or blocked account: name and number are gone for the other one, the line stays. Two accounts put together or a property given to another
+  owner by Super Admin: its enquiries go along.
+- The numbers of a day start at midnight in India. Super Admin: Aangan control > Listings, authenticator code + change log + Reset to default.
+- Super Admin's own list of leads is Part 10 (PROGRESS, "Super Admin rest"). Broker, Builder, Developer, Vendor get their enquiries in their own Parts.
 
 ### Phase 3.6, technical decisions (25/12/2026)
 
