@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, Customer panel ke 5 hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke 6 hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -34,6 +34,7 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Property: approve se Live, Sold, free limit | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: kiraye par dena, Kisan, factory / godown | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: aapke test ke badlav (naya aasaan form, madad, draft card, video ka samay) | ✅ Ban gaya, aapne OK kiya |
+| Customer: property dhoondhna, Saved, haal me dekhi | ✅ Ban gaya, aapka test baaki |
 | Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -917,7 +918,32 @@ Settings > Aangan control > Map.
 
 ---
 
-## 25. Aage kya banega
+## 25. Customer: property dhoondhna aur Saved
+
+Home > BUY > "Search property", ya Home > RENT > "Take on rent". Pasand ki hui: Home > BUY > "Saved property".
+
+**Kaise chalta hai:**
+- Upar chuno: Buy ya Take on rent. Neeche photo wale button se prakaar: Flat, House, Plot, Farm, Shop...
+- "Area or road" me naam likho, search apne aap hoti hai. Shehar pehle se aapka apna hota hai, badal sakte ho.
+- Budget: "Price from" aur "Price up to". "More filters" me sirf woh sawaal jo us prakaar par lagte hain: BHK, taiyaar ya ban rahi; kiraye par
+  furniture aur Family / Bachelor.
+- Order: nayi pehle, sasti pehle, ya mehngi pehle. Property kholkar Back dabao to wahi search wapas milti hai.
+- Property ka page: photo, video, daam, saari jaankari, "Last confirmed ... days ago", lagbhag jagah ka map, aur "Others like it".
+- Dil dabao = Saved. "Recently viewed" me jo aapne khola woh apne aap aata hai.
+
+**Niyam:**
+- Dikhti sirf Live property hai. Malik ka naam, poora pata, survey number, PDF aur map ki bilkul sahi jagah kabhi nahi dikhti; map par sirf
+  lagbhag 500 metre ka gola.
+- Bik gayi ya kiraye par chali gayi: search se turant hat jaati hai, par uska page 30 din khulta hai "Sold" ke saath.
+- Jis malik ka account band ya suspend hai uski property nahi dikhti.
+- Jo malik baar baar "Still available?" ka jawab nahi deta (3 baar), uski property neeche aati hai, jab tak woh samay par jawab na de.
+- Call aur WhatsApp agle hisse (3.7) me.
+
+**Kaise check karein:** Switch panel > Customer se test property daalo, Super Admin se approve karo, phir Customer me "Search property" kholo.
+
+---
+
+## 26. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.

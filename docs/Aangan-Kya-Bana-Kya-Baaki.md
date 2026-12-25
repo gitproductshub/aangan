@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 (lock screen, Switch panel) bana, aapka test baaki. 3.5b (map) bhi bana, aapka test baaki. **Abhi:** 3.6, phir 3.7 se 3.10.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 (lock screen, Switch panel) bana, aapka test baaki. 3.5b (map) aur 3.6 (search) bhi bane, aapka test baaki. **Abhi:** 3.7, phir 3.8 se 3.10.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -158,19 +158,19 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 9. Description me phone number ya link par rok. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 10. Listing 60 din chale, phir renew ka reminder. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 11. Har 15 din "abhi bhi available hai?" ka sawaal. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
-12. Sold / Rented ka nishaan. **Aadha bana:** Sold aur Rented bana (25/12/2026, aapne OK kiya); bika hua page website ke saath
+12. Sold / Rented ka nishaan. **Aadha bana:** Sold aur Rented bana (25/12/2026, aapne OK kiya); "Sold" page 30 din (3.6) bana, aapka test baaki; website par Part 4 me
 13. Free listing ki limit, phir plan. **Aadha bana:** 3 free ki limit bani (25/12/2026, aapne OK kiya); plan payment ke saath
 14. Bechne wala khud price aur status rakhe. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 
 ### Kharidna aur kiraye par lena
 
-15. Kharidna: ghar, flat, dukan, office, jameen, plot, godown
-16. Search: budget, shehar, vistar
-17. Kiraye ki search: furnished, family / bachelor
-18. Photo, video, location dekhna
+15. Kharidna: ghar, flat, dukan, office, jameen, plot, godown. ✅ **Bana, aapka test baaki** (3.6)
+16. Search: budget, shehar, vistar. ✅ **Bana, aapka test baaki** (3.6)
+17. Kiraye ki search: furnished, family / bachelor. ✅ **Bana, aapka test baaki** (3.6)
+18. Photo, video, location dekhna. ✅ **Bana, aapka test baaki** (3.6)
 19. Call / WhatsApp: login ke baad hi number khule
 20. Site visit booking
-21. Favorites aur pehle dekhi hui
+21. Favorites aur pehle dekhi hui. ✅ **Bana, aapka test baaki** (3.6)
 22. Apni zaroorat post karna
 23. Loan ki jaankari
 24. Fake listing ki shikayat; rating aur review
@@ -187,7 +187,7 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 
 ### Kisan aur Industry
 
-32. Kisan Mode: kheti jameen, survey number, 7/12, paani. **Aadha bana:** bechna bana (25/12/2026, aapne OK kiya); kharidna 3.6 me
+32. Kisan Mode: kheti jameen, survey number, 7/12, paani. **Aadha bana:** bechna bana (25/12/2026, aapne OK kiya); kharidna bhi bana (3.6), aapka test baaki
 33. Industry: factory, godown, bijli load, zone. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 
 ### Baaki
