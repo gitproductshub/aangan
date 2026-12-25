@@ -224,4 +224,20 @@ describe('Files of my property (e2e)', () => {
     expect([answer.status, answer.body.code]).toEqual([503, 'FILES_OFF']);
     await without.close();
   });
+
+  // Phase 4.4: what WhatsApp shows of a link to the public page.
+  it('the cover as a small JPEG for the preview of a link, only while the property is open', async () => {
+    const id = await start();
+    await add(id, 'PHOTO', await photo()).expect(200);
+    const url = `/api/v1/site/properties/${id}/photo`;
+    await open(url).expect(404);
+    await db.query(`UPDATE listings SET status = 'LIVE', city_id = (SELECT id FROM list_entries WHERE kind = 'CITY' LIMIT 1), area_text = 'Zanzarda Road', size = 1000, unit = 'SQFT', price = 4500000, bhk = 3, floor = 2, floors = 4, possession = 'READY', sent_at = now(), approved_at = now(), live_until = now() + interval '9 days', confirmed_at = now() WHERE id = $1`, [id]);
+    const res = await open(url).expect(200);
+    expect(res.headers['content-type']).toBe('image/jpeg');
+    expect(res.headers['cache-control']).toBe('public, max-age=300');
+    expect(await sharp(res.body as Buffer).metadata()).toMatchObject({ format: 'jpeg', width: 1200, height: 630 });
+    expect((res.body as Buffer).length).toBeLessThan(300_000);
+    await db.query(`UPDATE listings SET deleted_at = now() WHERE id = $1`, [id]);
+    await open(url).expect(404);
+  });
 });

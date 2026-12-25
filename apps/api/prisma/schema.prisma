@@ -349,6 +349,7 @@ model Listing {
   seen       SeenListing[]
   reports    ListingReport[]
   agreements Agreement[]
+  prices     ListingPrice[]
   /// Somebody writes this draft for its owner (Phase 3.9).
   helper     HelperLink?
   type       ListEntry?      @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
@@ -362,6 +363,20 @@ model Listing {
   @@index([cityId])
   @@index([areaId])
   @@map("listings")
+}
+
+/// What a property cost, and since when ("Price history", Phase 4.4). Only the database writes it: on going Live and with each new price.
+model ListingPrice {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  purpose   String
+  price     BigInt
+  at        DateTime @default(now()) @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, at(sort: Desc)])
+  @@map("listing_prices")
 }
 
 /// One person asked about one property (V3-4; Phase 3.7): both see each other's name and number then. The database writes to_id and is_test.

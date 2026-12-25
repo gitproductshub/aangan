@@ -189,6 +189,11 @@ test('Super Admin with an open test account sees the test properties on the webs
   await expect(other.getByText('Real Road').first()).toBeVisible();
   const real = await other.locator('a[href^="/property/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(real.filter((href) => tests.includes(href))).toEqual([]);
+  // The page of a test property opens here and nowhere else (Phase 4.4).
+  await page.goto(tests[0] as string);
+  await expect(page.getByRole('link', { name: 'Send enquiry' })).toBeVisible();
+  expect((await other.goto(tests[0] as string))?.status()).toBe(404);
+  await expect(other.getByRole('heading', { level: 1 })).toHaveText('This property is not open any more');
   await other.close();
 });
 
@@ -224,4 +229,47 @@ test('map view: prices on the map, several in one place as one pin; property and
   await expect(map.getByRole('button', { name: /₹33 L$/ })).toBeVisible();
   await page.getByRole('button', { name: 'List', exact: true }).click();
   await expect(page.locator('a[href^="/property/"]')).toHaveCount(4);
+});
+
+// Phase 4.4
+test('page of a property: from the list and back to it; no word about the owner; Call asks for the login and then opens the same property', { tag: '@pr' }, async ({ page }) => {
+  const phone = randomPhone();
+  const owner = await seedMember('CUSTOMER', 'ACTIVE', undefined, phone, { name: 'Hansaben Vaghela' });
+  const area = `Page ${randomPhone().slice(-6)}`;
+  const id = await seedListing(owner, { status: 'LIVE', daysLive: 3, area, price: 4_500_000, at: [21.551234, 70.401234] });
+  const results = `/properties?for=SELL&q=${encodeURIComponent(area)}`;
+  await page.goto(results);
+  await seen(page);
+  await page.locator(`a[href="/property/${id}"]`).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`3 BHK Flat, ${area}`);
+  await expect(page.getByText('Last confirmed 3 days ago')).toBeVisible();
+  await expect(page.getByText('Somewhere in this circle. The exact place is not shown.')).toBeVisible();
+  await expect(page).toHaveTitle(`3 BHK Flat, ${area} · ₹45 L | Aangan`);
+  await page.getByRole('link', { name: 'Back to results' }).click();
+  await expect(page).toHaveURL(results);
+  // As WhatsApp reads a link that was sent around; and nothing hidden in the page.
+  const html = await (await page.request.get(`/property/${id}`)).text();
+  expect(html).toMatch(new RegExp(`property="og:title" content="3 BHK Flat, ${area} · ₹45 L"`));
+  for (const word of ['Hansaben', phone, owner, '21.5512', '70.4012']) expect(html).not.toContain(word);
+
+  await page.goto(`/property/${id}`);
+  await page.getByRole('link', { name: 'Call', exact: true }).click();
+  await expect(page).toHaveURL(/\/login/);
+  await loginAs(page, await seedMember('CUSTOMER', 'ACTIVE'));
+  await expect(page).toHaveURL(new RegExp(`/app/find/${id}$`));
+});
+
+test('sold: the page still opens and shows others like it; what is not open any more says so and leads to the list', async ({ page }) => {
+  const owner = await seedMember('CUSTOMER', 'ACTIVE');
+  const id = await seedListing(owner, { status: 'SOLD', daysLive: 5, area: 'Sold Road' });
+  await seedListing(owner, { status: 'LIVE', daysLive: 0, area: 'Other Road', price: 4_600_000 });
+  await page.goto(`/property/${id}`);
+  await seen(page);
+  await expect(page.getByRole('heading', { name: 'This one is sold' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Call', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Similar properties' }).getByRole('link').first()).toBeVisible();
+  const waiting = await seedListing(owner, { status: 'WAITING', area: 'Waiting Road' });
+  expect((await page.goto(`/property/${waiting}`))?.status()).toBe(404);
+  await page.getByRole('link', { name: 'See properties' }).click();
+  await expect(page).toHaveURL(/\/properties$/);
 });

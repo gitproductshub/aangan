@@ -45,17 +45,23 @@ export interface Near {
   metres: number;
 }
 type Private = 'address' | 'survey' | 'pin' | 'cityId' | 'areaId' | 'areaText';
-export interface OpenFull extends OpenLine, Omit<ListingFields, Private | keyof OpenLine> {
+interface Answers extends Omit<ListingFields, Private | keyof PublicLine> {
   files: ListingFile[];
   near: Near | null;
 }
+export interface OpenFull extends OpenLine, Answers {}
+/** One property without a login (Phase 4.4). */
+export interface PublicFull extends PublicLine, Answers {}
 
 const savedBy = (userId: string) => ({ saved: { where: { userId }, select: { id: true } } }) as const;
 /** The two sealed answers do not even leave the database. */
 const SEALED = { addressEncrypted: true, surveyEncrypted: true } as const;
 export const openLineOf = (userId: string) => ({ omit: SEALED, include: { ...LINE, ...savedBy(userId) } }) as const satisfies Prisma.ListingFindManyArgs;
-export const openFullOf = (userId: string) => ({ omit: SEALED, include: { ...FULL, files: { ...FULL.files, where: { ...STILL_THERE, kind: { in: ['PHOTO', 'VIDEO'] } } }, ...savedBy(userId) } }) as const satisfies Prisma.ListingFindManyArgs;
-type OpenRow = Omit<ListingRow, keyof typeof SEALED> & { saved: { id: string }[] };
+const SHOWN = { ...FULL, files: { ...FULL.files, where: { ...STILL_THERE, kind: { in: ['PHOTO', 'VIDEO'] } } } } as const satisfies Prisma.ListingInclude;
+export const openFullOf = (userId: string) => ({ omit: SEALED, include: { ...SHOWN, ...savedBy(userId) } }) as const satisfies Prisma.ListingFindManyArgs;
+export const PUBLIC_FULL = { omit: SEALED, include: SHOWN } as const satisfies Prisma.ListingFindManyArgs;
+type FullRow = Omit<ListingRow, keyof typeof SEALED>;
+type OpenRow = FullRow & { saved: { id: string }[] };
 
 const number = (value: { toString(): string } | null): number | null => (value === null ? null : Number(value));
 
@@ -114,10 +120,14 @@ const kmBetween = (a: Place, b: Place): number => Math.round(Math.hypot((a.lat -
 
 export const nearOf = ({ lat, lng }: Pick<OpenRow, 'lat' | 'lng'>): Near | null => (lat && lng ? { lat: square(lat), lng: square(lng), metres: 500 } : null);
 
-export function openFull(secret: string, userId: string, row: OpenRow, now: Date): OpenFull {
+export const openFull = (secret: string, userId: string, row: OpenRow, now: Date): OpenFull => ({ ...openLine(secret, userId, row), ...answers(secret, row, now) });
+
+/** His own words hold no number, email or link: nobody can write one there (`hasContact`). */
+export const publicFull = (secret: string, row: FullRow, now: Date): PublicFull => ({ ...publicLine(secret, row), ...answers(secret, row, now) });
+
+function answers(secret: string, row: FullRow, now: Date): Answers {
   const all = listingFull(secret, { ...row, addressEncrypted: null, surveyEncrypted: null }, now);
   return {
-    ...openLine(secret, userId, row),
     files: row.files.map((file) => ({ ...listingFile(secret, file), name: null })),
     near: nearOf(row),
     floor: all.floor,

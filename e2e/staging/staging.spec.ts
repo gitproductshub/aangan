@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/property/00000000-0000-7000-8000-000000000001', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH'];
+const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -159,7 +159,7 @@ test('website: search, kind, order, rent, More filters; 20 on a page; wrong ques
 });
 
 // Phase 4.3: the map. Its pictures come from OpenStreetMap or the company Super Admin chose.
-test('website: map view with real pictures; only circles of 500 m; wrong questions refused; no console error', async ({ page, request, baseURL }) => {
+test('website: map view; only circles of 500 m; wrong questions refused; no console error', async ({ page, request, baseURL }) => {
   const api = `${baseURL}/api/v1/site`;
   const res = await request.get(`${api}/map?purpose=SELL`);
   expect(res.status()).toBe(200);
@@ -182,6 +182,42 @@ test('website: map view with real pictures; only circles of 500 m; wrong questio
   }
   await page.getByRole('button', { name: 'List', exact: true }).click();
   await expect(page).not.toHaveURL(/view=map/);
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 4.4: the page of a property. Only looks: nothing is written.
+test('website: page of a property; no owner, address, pin or paper in it; its photo for WhatsApp; gone = 404; no console error', async ({ page, request, baseURL }) => {
+  const api = `${baseURL}/api/v1/site/properties`;
+  const nobody = '00000000-0000-7000-8000-000000000001';
+  const gone = await request.get(`${api}/${nobody}`);
+  expect([gone.status(), ((await gone.json()) as { code: string }).code]).toEqual([404, 'LISTING_GONE']);
+  expect((await request.get(`${api}/1`)).status()).toBe(400);
+  expect((await request.get(`${api}/${nobody}/photo`)).status()).toBe(404);
+  expect((await request.get(`${baseURL}/property/${nobody}`)).status()).toBe(404);
+  const { items } = (await (await request.get(`${api}?purpose=SELL`)).json()) as { items: { id: string; cover: string | null }[] };
+  const w = watch(page, baseURL ?? '');
+  for (const { id, cover } of items.slice(0, 2)) {
+    const res = await request.get(`${api}/${id}`);
+    expect(res.headers()['cache-control']).toContain('no-store');
+    const body = (await res.json()) as { files: { kind: string }[]; near: { metres: number } | null };
+    for (const secret of ['ownerId', 'owner', 'name', 'phone', 'email', 'address', 'pincode', 'lat', 'lng', 'pin', 'survey', 'broker', 'asked']) expect(Object.keys(body)).not.toContain(secret);
+    expect(body.files.filter((f) => f.kind === 'PDF')).toEqual([]);
+    await page.goto(`/property/${id}`);
+    await expect(page.getByRole('link', { name: 'Send enquiry' })).toHaveAttribute('href', `/app/find/${id}`);
+    await expect(page.getByText('Name and number after you log in')).toBeVisible();
+    if (body.near) await expect(page.locator('.leaflet-container')).toBeVisible();
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /./);
+    if (!cover) continue;
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `${baseURL}/api/v1/site/properties/${id}/photo`);
+    const photo = await request.get(`${api}/${id}/photo`);
+    expect([photo.status(), photo.headers()['content-type']]).toEqual([200, 'image/jpeg']);
+    await page.getByRole('button', { name: 'Photo 1' }).first().click();
+    await page.getByRole('button', { name: 'Make bigger' }).click();
+    await expect(page.getByRole('button', { name: 'Make smaller' })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });
