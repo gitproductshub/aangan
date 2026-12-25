@@ -109,6 +109,9 @@ Aangan, it is added here too (CLAUDE.md section 22).
   normalised), the first code stays good; only "Resend" sends again.
 - [ ] Settings (how the app looks) and Manage account (profile, email, devices, 2FA, data, delete) are two pages. The owner /
   admin account never shows Delete account, and the server refuses it.
+- [ ] Every page except Home has a visible back arrow beside its title, from the one page frame (never built per page): to the page before, asks when
+  work is not saved, and never out of the app when the page was opened from a link.
+- [ ] Several marked test accounts per role and one button that adds ready test data of every state; real users never see them, no number counts them.
 - [ ] Back button: inside the app it goes screen by screen; on the last screen it asks "Log out?" and never shows the login page
   to someone who is logged in. The login page opens the app when a session is alive. Test it with the browser's own Back
   button too: a robot's Back does not follow the browser's rule of skipping history entries.

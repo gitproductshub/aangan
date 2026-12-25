@@ -6,7 +6,7 @@ Overall: 16.4% done (25/12/2026)
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 76% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner ka test baaki. Baaki lines lead, complaint, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. 3.5b (map), 3.6 (search), 3.7 (sampark), 3.8 (madad), 3.9 (broker, samjhaute), 3.10 (najdik, Undo, bina internet, dashboard) bane, owner ka test baaki |
+| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. 3.5b (map), 3.6 (search), 3.7 (sampark), 3.8 (madad), 3.9 (broker, samjhaute), 3.10 (najdik, Undo, bina internet, dashboard), 3.10a (record page, test khate, Back teer) bane, owner ka test baaki |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
@@ -226,6 +226,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - 3.8 (bana, owner ka test baaki; PR #177, staging 8097238 Live, 166 / 166 pass) Madad: apni zaroorat, loan, shikayat + rating, rent agreement, referral, plan / help: line 22, 23, 24, 30, 36, 37
 - 3.9 (bana, owner ka test baaki; PR #179, staging f971a48 Live, 180 / 180 pass) Broker aur samjhaute: line 27, 28, 31, 34, 35 (broker ki taraf ka hissa Part 5 me poora)
 - 3.10 (aakhri; bana, owner ka test baaki; PR #181, staging bc105da Live, 182 / 182 pass) Offline, "Meri najdik", chhote sudhar, Customer ka dashboard: line 38, 40, 41
+- 3.10a (bana, owner ka test baaki; PR #183, staging bed1fb1 Live, 184 / 184 pass) Uske 25/12/2026 ke jawab: samjhaute ka record page (Part 10 line 19 ka pehla hissa), 6 test khate aur 15 test property, title ke paas Back teer har panel me
 
 **Mode aur onboarding**
 - [x] 1. Upar BUY / SELL / RENT switch; ek login, ek dashboard (P5 Mode switch) (3.1: bana, owner OK 25/12/2026)
@@ -501,7 +502,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - [ ] 16a. Super Admin khud naya member jode: role, naam, phone, email, shehar (owner 23/12/2026; PDF me nahi tha, owner ne jodha). Banane se PEHLE owner ko poora tareeka samjhao aur uski haan lo (DECISIONS.md)
 - [ ] 17. Khatarnak kaam par confirm + wajah + dobara 2FA (P1 Master Control, V5-24)
 - [ ] 18. "Broker Private Data dekhna" switch (shuru se OFF; broker chunna; kaaran + 2FA + audit) (V3-10)
-- [ ] 19. Samjhauta record page (search, filter, timeline, PDF), settings (jawab ki avadhi, Aangan line 3 bhasha), har type ON/OFF (V4-6)
+- [ ] 19. Samjhauta record page (search, filter, timeline, PDF), settings (jawab ki avadhi, Aangan line 3 bhasha), har type ON/OFF (V4-6) (3.10a: record page, search, timeline, print / PDF bana, owner ka test baaki; settings, ON/OFF BAAKI)
 - [ ] 20. Aangan ki apni property: Saved (draft), publish / network / ek broker, bulk, unpublish (V4-9)
 - [ ] 21. Support settings: categories, priority, SLA, samay, numbers, ready replies, staff limits, escalation (P1 Support settings)
 - [ ] 22. Rate limit settings + blocked IP (P1 Security)
