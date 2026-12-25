@@ -6,7 +6,7 @@ Overall: 11.3% done (24/12/2026)
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 63% | `[######----]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; 2.3 se 2.7 (search, dashboard) poore, owner OK 24/12/2026. Baaki lines listing, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 0% | `[----------]` | 3.1, 3.2, 3.3 bane 25/12/2026, owner ka test baaki (OK ke baad hi ginti me) |
+| 3 | Customer panel | 14% | 0% | `[----------]` | 3.1 se 3.4 bane 25/12/2026, owner ka test baaki (OK ke baad hi ginti me) |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
@@ -178,15 +178,15 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 ## Part 2: Super Admin (basic) - 17 / 27
 (Owner 19/12/2026: reserved purana email free karne ka button bhi yahan, line 23. Owner 18/12/2026: member ke phone badalne ki request ki approval screen yahan: 90 din me ek baar, purana number demo ke liye "use ho chuka", record + paid ka nishaan. PDF me nahi tha, owner ne jodha.)
 
-- [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard) (2.7: member wala hissa bana 24/12/2026, owner OK 24/12/2026; listing Part 3, lead / income Part 10)
-- [ ] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard) (2.7: naye account, RERA, phone badalna, demo khatam: bana 24/12/2026, owner OK 24/12/2026; listing Part 3, complaint Part 9 / 10)
-- [ ] 3. Global search: naam, phone, listing, kuch bhi (P1 Dashboard) (2.7: bana, owner OK 24/12/2026; listing us din judegi jab listing banegi, Part 3)
+- [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard) (2.7: member wala hissa bana 24/12/2026, owner OK 24/12/2026; listing Part 3, lead / income Part 10) (Phase 3.4: Listings card 3.4 me bana, owner ka test baaki)
+- [ ] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard) (2.7: naye account, RERA, phone badalna, demo khatam: bana 24/12/2026, owner OK 24/12/2026; listing Part 3, complaint Part 9 / 10) (Phase 3.4: nayi listing 3.4 me bani, owner ka test baaki)
+- [ ] 3. Global search: naam, phone, listing, kuch bhi (P1 Dashboard) (2.7: bana, owner OK 24/12/2026; listing us din judegi jab listing banegi, Part 3) (Phase 3.4: listing 3.4 me bani, owner ka test baaki)
 - [ ] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members) (2.1: list + role filter bana, 22/12/2026 se V5-33 wala design, owner OK 23/12/2026; Customer ke prakaar 3.1 me bane, owner ka test baaki)
 - [x] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members) (2.1: bana, owner OK 23/12/2026)
 - [x] 6. RERA badge: member RERA number daale, admin check karke de (P1 Members) (2.6: bana, owner OK 24/12/2026)
 - [x] 7. Member ko active / suspend / block (P1 Members) (2.1: bana, owner OK 23/12/2026)
-- [ ] 8. Bulk actions: kai members ya listing ek saath approve / reject / block (P1 Members) (2.1: Approvals me "Approve selected" bana; 2.2: Members me kai ek saath Reject / Suspend / Block bana 23/12/2026, owner OK 23/12/2026; listing Part 3)
-- [ ] 9. Force logout, session reset, saare device logout; duplicate account merge; listing ka owner badalna (P1 Members, V5-23) (2.2: logout, sab device logout, duplicate merge bana 23/12/2026, owner OK 23/12/2026; listing ka owner Part 3)
+- [ ] 8. Bulk actions: kai members ya listing ek saath approve / reject / block (P1 Members) (2.1: Approvals me "Approve selected" bana; 2.2: Members me kai ek saath Reject / Suspend / Block bana 23/12/2026, owner OK 23/12/2026; listing Part 3) (Phase 3.4: listing ka approve / reject 3.4 me bana, owner ka test baaki)
+- [ ] 9. Force logout, session reset, saare device logout; duplicate account merge; listing ka owner badalna (P1 Members, V5-23) (2.2: logout, sab device logout, duplicate merge bana 23/12/2026, owner OK 23/12/2026; listing ka owner Part 3) (Phase 3.4: listing ka owner badalna 3.4 me bana, owner ka test baaki)
 - [x] 10. Demo Mode ON / OFF poore platform ke liye; default din 3/7/10/15/30/custom (P1 Demo) (2.3: bana, owner OK 24/12/2026)
 - [x] 11. Role-wise demo din; ek member ke liye alag din (do, badhao, kam karo, band karo, Active karo); priority member > role > global (P1 Demo) (2.3: bana, owner OK 24/12/2026)
 - [ ] 12. Demo kab shuru (registration / approval), full ya limited access; khatam par lock ya read-only; default badle to sirf naye par, Bulk apply preview + confirm (P1 Demo) (2.3: kab shuru, sirf naye par, Bulk apply: bana, owner OK 24/12/2026; khatam par plan screen, V5-22; "limited access" aur "read-only" ka sawaal owner se)
@@ -194,7 +194,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [ ] 14. Demo Manager: chalu, 3 din me khatam, expired, pending; demo se paid conversion (P1 Demo) (2.3: bana, owner OK 24/12/2026; asli paid ginti Part 11 ke saath, abhi "demo ke baad Active")
 - [x] 15. Demo OFF ho to naya member Pending + approval queue (P1 Demo) (2.1: approval queue bani; ON / OFF switch 2.3 me) (2.3: ON / OFF switch bana, owner OK 24/12/2026)
 - [x] 16. Shak wala account (ek demo niyam): approval list me laal nishaan + kaaran, faisla Super Admin ka (V5-21) (2.1: bana, owner OK 23/12/2026)
-- [ ] 17. Listing approval queue (manjoor / namanjoor); naye member ki listing approval ke baad live (P1 Listing)
+- [ ] 17. Listing approval queue (manjoor / namanjoor); naye member ki listing approval ke baad live (P1 Listing) (3.4: bana, owner ka test baaki)
 - [x] 18. Master data: category, shehar, vistar, vendor category add / hataana bina code badle (Junagadh pehla shehar) (P1 Master data, V3-1) (2.6: bana, owner OK 24/12/2026; form aur search in list ko Part 3 se lenge)
 - [x] 19. Staff roles (Admin/Manager, Verification Officer, Support Agent, Content/Marketing, Finance, Analyst) + staff users ki list aur management (P1 RBAC) (2.5: bana, owner OK 24/12/2026; saath me phone badalne ki approval)
 - [ ] 20. Naye role khud banana, har role ko permission, data scope apna / company / sab (P1 RBAC) (2.5: bana, owner OK 24/12/2026; scope aur baaki permission ka asar staff panel ke saath, Part 9)
@@ -214,7 +214,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - 3.1 (bana, owner ka test baaki; PR #152, staging 6b1138e Live, 118 / 118 pass) Shuruaat: BUY / SELL / RENT switch, onboarding: line 1, 2 (+ Part 2 line 4: customer ke prakaar)
 - 3.2 (bana, owner ka test baaki; PR #154, staging 68e1f96 Live, 120 / 120 pass) Property daalna, step by step: line 3, 7, 8, 9, 14
 - 3.3 (bana, owner ka test baaki; PR #156, staging b15008f Live, 120 / 120 pass) Photo, video, PDF, map par jagah: line 4, 5, 6
-- 3.4 Approve se Live tak: Super Admin approve / reject, 60 din, 15 din ka sawaal, Sold, free limit 3, khud becho: line 10, 11, 12, 13, 26 (+ Part 2 ki listing wali line 1, 2, 3, 8, 9, 17 aur dashboard ka Listings card)
+- 3.4 (bana, owner ka test baaki; PR #158, staging eb18a0b Live, 128 / 128 pass) Approve se Live tak: Super Admin approve / reject, 60 din, 15 din ka sawaal, Sold, free limit 3, khud becho: line 10, 11, 12, 13, 26 (+ Part 2 ki listing wali line 1, 2, 3, 8, 9, 17 aur dashboard ka Listings card)
 - 3.5 Kiraye par dena, Kisan Mode, Industry: line 29, 32, 33
 - 3.6 Property dhoondhna: search, filter, property ka page, favorites: line 15, 16, 17, 18, 21
 - 3.7 Sampark: Call / WhatsApp, poochhtaachh, site visit, rozana limit: line 19, 20, 25, 39
@@ -234,11 +234,11 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - [ ] 7. Indian details: area units (sq ft, sq yard, sq m, vigha, guntha, acre), BHK, floor, lift, parking, maintenance (Common p3) (3.2: bana, owner ka test baaki)
 - [ ] 8. Carpet / Built-up / Super built-up; disha + vastu; possession; ownership; gated society, suvidhayein, najdik school / hospital (Common p3) (3.2: bana, owner ka test baaki)
 - [ ] 9. Description me phone number / link par rok ya admin review (Common p3) (3.2: rok bani, owner ka test baaki)
-- [ ] 10. Listing validity (60 din), renew reminder, auto-expire (Common p3, V3-7)
-- [ ] 11. Har 15 din "Kya ye property abhi bhi available hai?" (Haan / Bik gayi); jawab na aaye to hide; "Last confirm: X din pehle" (V3-7)
-- [ ] 12. Sold / Rented mark: search se turant hatna; 30 din "Sold" page + "Isi jaisi property" (V3-6)
-- [ ] 13. Free listing ek tay limit tak; limit puri hone par paid plan upgrade (P5 Bechna)
-- [ ] 14. Seller: khud price, address + location, status Available / Offer under negotiation / Sold (P5 Bechna) (3.2: price, address + location bana, owner ka test baaki; status Live property ke saath 3.4 me)
+- [ ] 10. Listing validity (60 din), renew reminder, auto-expire (Common p3, V3-7) (3.4: bana, owner ka test baaki; yaad dilana app ke andar, push / email Part 10)
+- [ ] 11. Har 15 din "Kya ye property abhi bhi available hai?" (Haan / Bik gayi); jawab na aaye to hide; "Last confirm: X din pehle" (V3-7) (3.4: bana, owner ka test baaki)
+- [ ] 12. Sold / Rented mark: search se turant hatna; 30 din "Sold" page + "Isi jaisi property" (V3-6) (3.4: Sold bana, owner ka test baaki; Rented 3.5; 30 din ka "Sold" page public website ke saath, 3.6 / Part 4)
+- [ ] 13. Free listing ek tay limit tak; limit puri hone par paid plan upgrade (P5 Bechna) (3.4: bana, owner ka test baaki; paid plan Part 11)
+- [ ] 14. Seller: khud price, address + location, status Available / Offer under negotiation / Sold (P5 Bechna) (3.2: price, address + location bana, owner ka test baaki; status 3.4 me bana)
 
 **Kharidna aur Kiraya lena**
 - [ ] 15. Buy: ghar, flat, bungalow, dukan, office, kheti jameen, plot, industrial jameen, godown (P5 Kharidna)
@@ -254,7 +254,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 
 **Bechna / Kiraye pe dena**
 - [ ] 25. Kharidar / kirayedar ki poochhtaachh dekhna + seedha sampark; status New / Contacted / Closed, notes, auto-reply, spam limit (P5 Bechna, Common p3)
-- [ ] 26. Khud becho: approve ke baad Public, lead seedha malik ko (V3-5)
+- [ ] 26. Khud becho: approve ke baad Public, lead seedha malik ko (V3-5) (3.4: khud daalna, approve, Live bana, owner ka test baaki; lead 3.7 me)
 - [ ] 27. "Broker se becho / kiraye do": sirf city + area ke broker, 10 per page, rotation, top 2 Featured, hide niyam, naam se search (V3-5, V4-8)
 - [ ] 28. Malik -> Broker samjhauta (brokerage, validity, exclusive, shartein) (V4-2)
 - [ ] 29. Rent dena: deposit + rent, kise dena (family / bachelor / company), status Available / Rent pe di (P5 Rent dena)

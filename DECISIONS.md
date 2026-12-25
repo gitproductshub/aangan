@@ -1171,6 +1171,23 @@ test steps; "Subah poochna hai" with our advice; the PR number of each phase; ne
    ever. Advice: keep it so, else Super Admin never learns whether they buy, sell or rent.
 3. (3.3) Should a property need at least one photo before it can be sent to Aangan? Now: no, the step says that good photos bring more buyers.
    Advice: keep it free for now; Super Admin sees a property without photos at the approval and can send it back.
+4. (3.4) After "Still available?" the owner has 3 days to answer; then the property hides itself until he says yes. The PDF names no number.
+   Advice: keep 3 days.
+5. (3.4) A new price on a Live property is shown at once, without a new approval; every other edit goes to approval again. Advice: keep it so.
+6. (3.4) "Still available?" and "Renew" are shown inside the app only (Home and My property). Email and phone messages come with the
+   notifications in Part 10. Advice: keep it so.
+
+### Phase 3.4, technical decisions (25/12/2026)
+
+- Stored are only the decisions and their dates. "Expired" and "Hidden" are worked out from the dates at every question, so no job has to run at
+  midnight and a sleeping free server forgets nothing (`apps/api/src/listings/listing-life.ts`: 60 / 15 / 3 / 7 days in one place).
+- The database itself refuses that an owner makes his property Live or changes it (except the price) while it is Live (trigger `listings_decided`).
+- A free place is taken under a lock per member, so two taps at once never get one place too many. Waiting and Live count; drafts, refused, sold
+  and expired ones do not. A smaller number set by Super Admin takes nothing down.
+- Change owner: only to a customer with an open account, with reason and authenticator code, in the change log.
+- Super Admin's Listings page is opened from Home, Approvals, Search and Settings; the side menu stays as he approved it.
+- The Listings card has no "Reported" box (reports: 3.8), no Buy tab (requirements: 3.8); Sell / Rent tabs come when there are both.
+- Live properties are not yet seen by buyers: search is 3.6, the public page Part 4. The "Sold" page of 30 days comes with them.
 
 ### Phase 3.3, technical decisions (25/12/2026)
 
@@ -1569,8 +1586,8 @@ work. A new card is one more row; nothing else has to move.
 
 | Card | Part | Design |
 |---|---|---|
-| Listings: "To do today" kind (new listing) | 3 | computer: one more tab "Listings", work icon = house, button "Review" (photo 1); phone: one more line "New listings" |
-| Listings card | 3 (rest with 4 and 5) | photo 1 / 5: between the 3 middle cards and "Newest members"; tabs All / Sell / Rent / Buy; 4 coloured boxes Live (green), Waiting for approval (orange), Expired (grey), Reported (red); By type (bars), Top areas (numbered lines + "Other areas"), Newest listings (picture square, price, state). Phone: 2 x 2 boxes, then tabs Newest / By type / Top areas |
+| Listings: "To do today" kind (new listing), BUILT 25/12/2026 | 3 | computer: one more tab "Listings", work icon = house, button "Review" (photo 1); phone: one more line "New listings" |
+| Listings card, BUILT 25/12/2026 without Reported and Buy | 3 (rest with 4 and 5) | photo 1 / 5: between the 3 middle cards and "Newest members"; tabs All / Sell / Rent / Buy; 4 coloured boxes Live (green), Waiting for approval (orange), Expired (grey), Reported (red); By type (bars), Top areas (numbered lines + "Other areas"), Newest listings (picture square, price, state). Phone: 2 x 2 boxes, then tabs Newest / By type / Top areas |
 | Complaints and tickets: "To do today" kinds | 9 / 10 | one more tab each, same line |
 | Leads | 10 | a card like "New members": number, 7 / 30 days, line |
 | Income, plans, payments | 10 / 11 | a number card in the first row (then 2 rows of 4 on a computer) + a line chart card; "Payment received?" as a to-do kind |

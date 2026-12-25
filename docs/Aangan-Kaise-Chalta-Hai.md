@@ -29,6 +29,7 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke dus hisse). Har p
 | Customer: pehli baar ke sawaal, BUY / SELL / RENT | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Customer: property daalna, "My property" | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Customer: photo, video, PDF, map | ✅ Ban gaya, aapka test baaki (25/12/2026) |
+| Property: approve se Live, Sold, free limit | ✅ Ban gaya, aapka test baaki (25/12/2026) |
 | Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -753,7 +754,40 @@ Jab tak road na dikhe Save band rehta hai. Pakki jagah sirf malik aur Aangan dek
 - Photo badi karke dekho: neeche daayein Aangan ka logo.
 - Map par pin rakho, Save karo; property ke page par chhota map aur "Open in Google Maps".
 
-## 21. Aage kya banega
+## 21. Property: Approve se Live, Sold, free limit
+
+**Raasta:** Customer "Send to Aangan" dabata hai > aapke paas "Waiting" > aap Approve karo to 60 din "Live"; Reject karo to kaaran likhna zaroori,
+customer ko wahi kaaran dikhta hai, woh theek karke dobara bhejta hai.
+
+**Super Admin: kahan dekhein**
+- Home par "Listings" card: kitni Live, kitni ruki, kitni khatam; type aur area ke hisaab se; sabse nayi. Har number dabane par wahi list khulti hai.
+- "To do today" me "New listings". Approvals page ke upar narangi patti, sirf jab koi listing ruki ho.
+- Listings page: All, Waiting, Live, Hidden, Expired, Not approved, Sold; search type, area ya malik ke naam se.
+- "Select" se kai ek saath Approve ya Reject (ek hi kaaran sabko).
+- Ek listing kholo: photo, papers, malik ka poora email aur phone. "Change owner" se property doosre customer ke naam (kaaran + authenticator code).
+- Live property bhi kaaran likh kar hata sakte ho.
+- Sab kuch "Who changed what" me likha jaata hai.
+
+**Customer: Live hone ke baad**
+- "Available" ya "Offer in talks" (sauda chal raha hai) ek tap me.
+- "Change price": naya daam turant, dobara approval nahi. Baaki kuch badla to dobara approval.
+- "Mark as sold": property hat jaati hai, uski free jagah khaali.
+- Har 15 din "Still available?": "Yes, available" ya "It is sold". 3 din jawab na aaye to property chhup jaati hai; ek tap se wapas.
+- 60 din khatam hone se 7 din pehle "Renew 60 days". Renew par dobara approval nahi lagta.
+- Yeh sawaal Home aur My property dono par sabse upar dikhte hain. Email / phone par sandesh Part 10 me.
+
+**Free limit:** ek customer ki 3 property ek saath (Waiting + Live). Adhoori, bika hui, khatam aur reject wali nahi gini jaati. Bhar jaaye to saaf line aati hai.
+Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to default" ke saath. Number kam karne se koi Live property nahi hat-ti.
+
+**Abhi:** Live property kharidaron ko abhi nahi dikhti; dhoondhne wali screen Phase 3.6 aur website Part 4 me.
+
+**Kaise check karein:**
+- Customer se property bhejo; Super Admin me Reject karo (kaaran likho). Customer ko kaaran dikhe.
+- Theek karke dobara bhejo, Approve karo: customer ki screen par apne aap "It is Live" aaye.
+- Daam badlo, "Offer in talks" dabao, phir "Mark as sold".
+- 3 property bhej kar chauthi bhejo: rukni chahiye.
+
+## 22. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.

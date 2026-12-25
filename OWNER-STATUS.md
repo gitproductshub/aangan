@@ -14,7 +14,7 @@ Aakhri update: 25/12/2026
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
 | 2 | Super Admin (shuru ka) | 63% | 🔄 chal raha (sab hisse aapke OK, lock; bachi lines listing, staff panel aur payment ke saath) |
-| 3 | Customer panel | 0% | 🔄 chal raha (3.1, 3.2, 3.3 bane, aapka test baaki; % aapke OK ke baad badhega) |
+| 3 | Customer panel | 0% | 🔄 chal raha (3.1 se 3.4 bane, aapka test baaki; % aapke OK ke baad badhega) |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
 | 6 | Builder panel | 0% | ⏳ baaki |
@@ -29,6 +29,7 @@ Aakhri update: 25/12/2026
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Uske baad aapke 2 badlav bane (Back par sawaal, Reset to default); aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Ab aapke "haan" par mere 2 sujhaav bhi ban gaye (dekhne wale card par Back, registration / login par sawaal); aapne 25/12/2026 ko OK kiya, ab lock hai. Aaj raat (25/12/2026): dashboard ki adhoori cheezein (Phase 2.8) ban gayi, aapka test baaki. Ab Customer panel ke phase 3.1 se 3.4, samay bacha to 3.5.
 
 ## Kya ban chuka hai
+- 🟡 25/12/2026 (bana, aapka test baaki): property ki manjoori: aap Approve / Reject karo, phir 60 din Live; customer se har 15 din "abhi available hai?", Sold, daam badalna, 3 free jagah. Dashboard par Listings card. Test: https://aangan-snowy.vercel.app/app/listings
 - 🟡 25/12/2026 (bana, aapka test baaki): property me photo, video, PDF aur map par jagah; photo par Aangan ka logo, order aur cover khud chuno. Test: https://aangan-snowy.vercel.app/app/listings
 - 🟡 25/12/2026 (bana, aapka test baaki): Customer apni property step by step daal sakta hai, apne aap save hoti hai; "My property" me list, badalna, copy, hataana. Test: https://aangan-snowy.vercel.app/app/listings
 - 🟡 25/12/2026 (bana, aapka test baaki): Customer ka Home: pehli baar 4 chhote sawaal, phir BUY / SELL / RENT switch. Super Admin > Members me Customer chuno to "Customer type" ka filter. Test: https://aangan-snowy.vercel.app/app
@@ -124,6 +125,7 @@ Subah raat ke phase test karna. Photo rakhne ki key aapne Render me daal di (25/
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 3.4 Approve se Live, Sold, free limit (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.4-listing-live.pdf
 - Phase 3.3 Photo, video, PDF, map (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.3-photos-map.pdf
 - Phase 3.2 Property daalna (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.2-add-property.pdf
 - Phase 3.1 Customer ki shuruaat (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.1-customer-start.pdf
