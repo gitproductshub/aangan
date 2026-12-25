@@ -1194,6 +1194,30 @@ His questions for the end of this long job, our advice first. Until he answers, 
 24. (3.9) The link "Add a property for me" works 7 days, for one person who has a customer account; 5 open links at a time. Brokers and Support as helpers come with
     their panels (Part 5, Part 9). Advice: keep it so.
 
+25. (3.10) "No internet" keeps the last 30 properties a customer opened or saved, for 30 days, only when he logged in with "Remember me"; the phone
+    number of an owner is never kept. Advice: keep it so; a stolen phone then shows nothing private.
+26. (3.10) "Undo" stands 8 seconds on the screen. When a broker or helper agreement ended with the delete there is no Undo (the other side was already
+    told). Advice: keep it so.
+
+### Phase 3.10, technical decisions (25/12/2026)
+
+- **Near me**: the place of the phone is asked only after a tap, rounded to about 100 metres, sent only with the search, never stored or logged. The
+  distance is measured to the middle of the rounded square of the property (0.005 degrees), never to its pin: asking from several places cannot find the
+  house. 2 / 5 / 10 / 25 km, start 10; order "Nearest first" exists only then. A property without a place on the map is not found this way; the empty
+  screen says so.
+- **Undo**: the server takes a property back for 10 minutes, the screen offers it for 8 seconds. Files of a deleted property or a deleted photo leave the
+  storage only after that (a timer every minute, works after a restart, more than one server at a time). Restore needs a free place again. No Undo when an
+  agreement or helper link was ended by the delete.
+- **No internet**: the service worker still keeps no page and no API answer. The app itself writes a ready-to-read copy (text + 5 small photos) of what was
+  opened or saved into its own browser cache; `public/offline.js` shows it. Only what every buyer sees; gone with Log out, another member, or when the server
+  says "not logged in". Without internet a member stays on his page instead of being sent to the login card; Super Admin and staff as before.
+- **Lite mode** is a setting of the device (cookie) for every role; until it is chosen it follows the phone's own data saver. Small photos, map and video
+  after a tap, no photos in the offline copy.
+- **Share on WhatsApp** = the open wa.me link with type, price, area and the page; no provider, no owner's name. The page asks for the login first and then
+  opens (`_agreement/then.ts`, a fixed list of addresses); the public page comes with Part 4.
+- **Dashboard** (`GET /customer/home`, one request): four numbers per mode, next visits, newest enquiries, newest properties of the member's city; only what
+  is built, no empty card. Finished parts of Home stay as they were, only the numbers are above and the lists below them.
+
 ### Phase 3.9, technical decisions (25/12/2026)
 
 - The agreement engine was planned for Part 5 (line of 15/12/2026). It is built now, because rule 8 of the long job wants the customer's side with the real server

@@ -156,7 +156,7 @@ describe('Customer Home', () => {
     expect(within(screen.getByRole('region', { name: 'New in Junagadh' })).getAllByRole('listitem')).toHaveLength(1);
     await tap('Sell');
     expect(numbers()).toEqual([
-      ['My property up11 being checked', '/app/listings'],
+      ['My property up1Buyers can see it', '/app/listings'],
       ['New enquiries2Wait for your answer', '/app/enquiries'],
       ['Being checked1Aangan looks at it', '/app/listings'],
       ['Free places3Of 3 for free', '/app/listings/add'],

@@ -143,7 +143,7 @@ export function FindScreen({ purpose }: { purpose: ListingPurpose }) {
             {wish.near ? <Icon path={ICON.close} size={15} strokeWidth={2.4} /> : null}
           </button>
           {wish.near ? (
-            <SelectBox className={styles.pick} label={t.howFar} icon={PIN} text={fill(t.within, { n: wish.near.km })} value={String(wish.near.km)} options={NEAR_KM.map((km) => ({ value: String(km), label: fill(t.within, { n: km }) }))} onChange={(v) => change((w) => ({ ...w, near: w.near && { ...w.near, km: Number(v) } }))} />
+            <SelectBox className={styles.pick} label={t.howFar} icon={PIN} text={fill(t.km, { n: wish.near.km })} value={String(wish.near.km)} options={NEAR_KM.map((km) => ({ value: String(km), label: fill(t.within, { n: km }) }))} onChange={(v) => change((w) => ({ ...w, near: w.near && { ...w.near, km: Number(v) } }))} />
           ) : (
             <SelectBox className={styles.pick} label={p.city} icon={PIN} text={nameOf(cities, wish.cityId, t.allCities)} value={wish.cityId ?? ALL} options={picks(cities, t.allCities)} onChange={(v) => change({ cityId: idOf(v), areaId: null })} />
           )}
@@ -186,7 +186,7 @@ export function FindScreen({ purpose }: { purpose: ListingPurpose }) {
               <p className={styles.howMany} aria-live="polite">
                 {fill(t.count, { n: total })}
               </p>
-              {isNarrow(wish) ? (
+              {isNarrow(wish) && (total > 0 || wish.near) ? (
                 <button type="button" className={styles.clear} onClick={clear}>
                   {t.clear}
                 </button>

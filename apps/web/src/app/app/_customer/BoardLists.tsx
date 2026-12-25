@@ -36,7 +36,7 @@ export function BoardPeople({ mode, board }: { mode: CustomerMode; board: Board 
   const t = messages.customer.board;
   const e = messages.enquiry;
   if (!board) return null;
-  const line = (l: EnquiryLine, sub: string, badge: ReactNode) => (
+  const line = (l: EnquiryLine, when: string, badge: ReactNode) => (
     <li key={l.id}>
       <Link href={`/app/enquiries/${l.id}`} className={enquiry.line}>
         <span className={enquiry.shot} aria-hidden="true">
@@ -44,10 +44,10 @@ export function BoardPeople({ mode, board }: { mode: CustomerMode; board: Board 
         </span>
         <span className={enquiry.lineText}>
           <span className={enquiry.lineTop}>
-            <b>{sub}</b>
+            <b>{l.name ?? e.away}</b>
             {badge}
           </span>
-          <span className={enquiry.lineSub}>{l.name ?? e.away}</span>
+          <span className={enquiry.lineSub}>{when}</span>
           <span className={enquiry.lineSub}>{l.property ? whatOf(l.property, messages, locale) : e.noProperty}</span>
         </span>
         <Icon path={ICON.chevronRight} size={18} className={enquiry.go} />

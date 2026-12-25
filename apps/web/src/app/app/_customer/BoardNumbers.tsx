@@ -34,7 +34,7 @@ export function BoardNumbers({ mode, board: b, summary }: { mode: CustomerMode; 
   const fresh = (purpose: 'SELL' | 'RENT'): Card => ({ tone: 'info', icon: SPARK, label: purpose === 'RENT' ? t.newRent : t.newSale, value: b?.fresh[purpose], sub: where, href: purpose === 'RENT' ? '/app/find?for=RENT' : '/app/find', onClick: () => startFind(purpose) });
   const mine = (purpose: 'SELL' | 'RENT'): Card => {
     const waiting = b?.mine[purpose].waiting;
-    return { tone: 'ok', icon: FORM_ICON.OTHER, label: purpose === 'RENT' ? t.liveRent : t.liveSale, value: b?.mine[purpose].live, sub: waiting ? fill(t.inCheck, { n: waiting }) : t.seen, href: '/app/listings' };
+    return { tone: 'ok', icon: FORM_ICON.OTHER, label: purpose === 'RENT' ? t.liveRent : t.liveSale, value: b?.mine[purpose].live, sub: waiting && purpose === 'RENT' ? fill(t.inCheck, { n: waiting }) : t.seen, href: '/app/listings' };
   };
   const enquiries: Card = { tone: b?.waiting.in ? 'warn' : 'info', icon: TALK, label: t.enquiries, value: b?.waiting.in, sub: b?.waiting.in ? t.answer : t.allAnswered, waits: Boolean(b?.waiting.in), href: '/app/enquiries' };
   const saved: Card = { tone: 'info', icon: HEART, label: t.saved, value: b?.saved, sub: t.savedSub, href: '/app/saved' };

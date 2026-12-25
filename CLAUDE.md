@@ -100,6 +100,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Forms with many questions (owner, 25/12/2026, from Phase 3.5a): one subject per small card with a question as its heading, plain words, red star =
   needed, everything else open below without a star (never behind a fold, his word of 25/12/2026: else nobody fills it in), a "?" with help for this
   step. The card with "Missing: ...", Back and Next stands at the END of the page; it never sticks to the screen and never lies over a question.
+- Delete with Undo and empty lists (Common p4, built in Phase 3.10, every panel): a member's own delete asks once, then the message has "Undo" (`useToast(text, undo)`;
+  the server can take it back); an empty list has one line and the big button for what to do now (`EmptyState`, `Nothing` with `action`).
 - Reset to default (owner rule 24/12/2026): every setting of "Aangan control" that has a starting value shows `ResetLine`
   (`_admin/ResetToDefault.tsx`) under its Save: "These are the default settings." or the button "Reset to default", which first lists
   what goes back to what, then authenticator code + change log like any save. The server gives the defaults (one place in the code,

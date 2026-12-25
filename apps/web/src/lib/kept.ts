@@ -54,7 +54,8 @@ export const keepProperty = (of: string, property: KeptProperty, photos: readonl
   next(async () => {
     const cache = await caches.open(KEPT);
     let n = 0;
-    for (const url of photos.slice(0, MOST_PHOTOS)) {
+    // Only from our own address, where the photos live.
+    for (const url of photos.filter((p) => new URL(p, window.location.href).origin === window.location.origin).slice(0, MOST_PHOTOS)) {
       const res = await fetch(url).catch(() => null);
       if (res?.ok) await cache.put(photoKey(property.id, n++), res);
     }

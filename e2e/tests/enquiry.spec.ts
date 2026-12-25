@@ -35,7 +35,7 @@ test('contact with an owner: the number opens after the enquiry, the owner sees 
   await buyer.getByRole('button', { name: 'Send this time' }).click();
   await expect(card.getByText('Ramesh Patel')).toBeVisible();
   await expect(card.getByRole('link', { name: 'Call' })).toHaveAttribute('href', `tel:+91${phone}`);
-  await expect(card.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', new RegExp(`^https://wa\\.me/91${phone}\\?text=.*Zanzarda`));
+  await expect(card.getByRole('link', { name: 'WhatsApp', exact: true })).toHaveAttribute('href', new RegExp(`^https://wa\\.me/91${phone}\\?text=.*Zanzarda`));
   await expect(main(buyer).getByText('Waiting for an answer from Ramesh Patel.')).toBeVisible();
 
   await loginAs(page, email);
@@ -76,7 +76,7 @@ test('words for everybody who asks; the enquiries of one property; the status fi
 
   const buyer = await other(browser, page, 'Meera Joshi');
   await buyer.goto(`/app/find/${id}`);
-  await main(buyer).getByRole('button', { name: 'WhatsApp' }).click();
+  await main(buyer).getByRole('button', { name: 'WhatsApp', exact: true }).click();
   await expect(buyer.getByRole('button', { name: 'Show the number' })).toBeEnabled({ timeout: 20_000 });
   await buyer.getByRole('button', { name: 'Show the number' }).click();
   await expect(main(buyer).getByText('Please call after 6.')).toBeVisible();

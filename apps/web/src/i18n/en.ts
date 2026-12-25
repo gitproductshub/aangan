@@ -1538,6 +1538,7 @@ export const en = {
     nearMe: 'Near me',
     nearAsking: 'Looking for you…',
     howFar: 'How far',
+    km: '{n} km',
     within: 'Within {n} km',
     away: '{n} km away',
     nearNone: 'Nothing near you yet',

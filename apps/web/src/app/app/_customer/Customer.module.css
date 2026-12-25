@@ -249,6 +249,26 @@ a.job:hover b {
 .newest h2 {
   font-size: var(--text-18);
 }
+/* On a phone one row to push sideways; the next card looks in, so it is seen that there is more. */
+@media (max-width: 899px) {
+  .newest ul {
+    margin: 0 calc(-1 * var(--space-16));
+    padding: var(--space-4) var(--space-16) var(--space-16);
+    width: calc(100% + 2 * var(--space-16));
+    box-sizing: border-box;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 var(--space-16);
+    scrollbar-width: none;
+  }
+  .newest li {
+    width: 78%;
+    max-width: 320px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+}
 
 @media (min-width: 1200px) {
   .page {

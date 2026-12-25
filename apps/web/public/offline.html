@@ -24,6 +24,7 @@
   button:focus-visible, a:focus-visible { outline:2px solid var(--brand); outline-offset:3px; }
   /* What this phone has kept: lines, and one property. */
   #list, #one { width:100%; max-width:560px; }
+  body:has(#list > *, #one > *) { justify-content:flex-start; }
   #list:empty, #one:empty { display:none; }
   .now { margin:0 4px; font-size:1.0625rem; font-weight:800; color:var(--ink); }
   h2 { margin:18px 4px 8px; font-size:.875rem; font-weight:700; color:var(--muted); }
@@ -31,6 +32,7 @@
   .lines li + li { border-top:1px solid var(--line); }
   .line { min-height:84px; padding:12px 14px; display:flex; align-items:center; gap:12px; color:var(--ink); text-decoration:none; }
   .shot { width:64px; height:64px; flex-shrink:0; border-radius:14px; background:var(--soft); overflow:hidden; }
+  .shot:empty { background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300a5b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01'/%3E%3C/svg%3E") center/26px no-repeat; }
   .shot img { width:100%; height:100%; object-fit:cover; display:block; }
   .words { flex:1; min-width:0; overflow-wrap:anywhere; }
   .words b, .words span, .words small { display:block; line-height:1.4; }

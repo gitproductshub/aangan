@@ -1538,6 +1538,7 @@ export const hi: Messages = {
     nearMe: 'मेरे नज़दीक',
     nearAsking: 'आपको ढूँढ रहे हैं…',
     howFar: 'कितनी दूर',
+    km: '{n} किमी',
     within: '{n} किमी के अंदर',
     away: '{n} किमी दूर',
     nearNone: 'आपके पास अभी कुछ नहीं',

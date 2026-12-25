@@ -1538,6 +1538,7 @@ export const gu: Messages = {
     nearMe: 'મારી નજીક',
     nearAsking: 'તમને શોધીએ છીએ…',
     howFar: 'કેટલે દૂર',
+    km: '{n} કિમી',
     within: '{n} કિમીની અંદર',
     away: '{n} કિમી દૂર',
     nearNone: 'તમારી નજીક હજી કંઈ નથી',

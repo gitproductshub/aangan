@@ -101,7 +101,7 @@ function show() {
   body.appendChild(make('h1', '', one.title));
   body.appendChild(make('p', '', one.place));
   body.appendChild(make('p', 'price', one.price));
-  body.appendChild(make('p', 'asof', t[0] + '. ' + t[4].replace('{d}', day(one.at))));
+  body.appendChild(make('p', 'asof', t[0] + (lang === 'hi' ? '। ' : '. ') + t[4].replace('{d}', day(one.at))));
   var facts = make('dl');
   one.facts.forEach(function (f) {
     var row = make('div');
