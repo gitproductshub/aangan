@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -33,6 +33,9 @@ function watch(page: Page, origin: string): Watch {
   page.on('pageerror', (err) => w.errors.push(`page error: ${err.message.slice(0, 200)}`));
   return w;
 }
+
+// The menu of a customer shows how many enquiries wait (Phase 3.7): the made-up members of these tests have none.
+test.beforeEach(({ page }) => page.route('**/api/v1/enquiries/numbers', (r) => r.fulfill({ json: { in: 0, out: 0 } })));
 
 test('API and website are Live with the same version, health ok', async ({ request, baseURL }) => {
   const ready = await request.get(`${baseURL}/api/v1/health/ready`);
@@ -842,7 +845,7 @@ test('Listings: routes 401; the owner answers "still available?", Super Admin ap
   await give('/admin/listings/numbers*', NUMBERS);
   await give(`/admin/listings/${ID}`, LISTED('WAITING'));
   await give('/admin/map', { provider: 'ola', inUse: 'free', available: ['ola', 'free'], defaults: { provider: 'free' } });
-  await give('/admin/listings/settings', { free: 5, videoMinutes: 10, defaults: { free: 3, videoMinutes: 4 } });
+  await give('/admin/listings/settings', { free: 5, videoMinutes: 10, perDay: { listings: 5, enquiries: 10 }, defaults: { free: 3, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 } } });
   const main = page.getByRole('main');
   const card = page.getByRole('dialog');
   for (const lang of ['en', 'hi', 'gu']) {
@@ -1024,7 +1027,7 @@ test('Finding: routes 401; search, property page and saved ones in 3 languages, 
   await give('/lists/AREA?*', [{ id: ID, en: 'Moti Baug', hi: 'मोती बाग', gu: 'મોતી બાગ', form: null }]);
   await give('/lists/PROPERTY', [{ id: PROPERTY.typeId, ...PROPERTY.type, form: 'FLAT' }]);
   await drawMap(page);
-  const one = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, confirmedAt: longAgo, cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 4) };
+  const one = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, asked: null, confirmedAt: longAgo, cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 4) };
   const list = { items: [one, { ...one, id: ID.replace(/0$/, '1'), sold: true, saved: true }, { ...one, id: ID.replace(/0$/, '2'), cover: null, negotiating: true }], total: 3 };
   await give('/properties?*', list);
   await give('/properties/saved?*', list);
@@ -1055,6 +1058,58 @@ test('Finding: routes 401; search, property page and saved ones in 3 languages, 
       await expect(main.locator('li a')).toHaveCount(3);
       expect(await fits(), `saved ${at}`).toBe(true);
       await page.screenshot({ path: info.outputPath(`saved-${at}.png`) });
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 3.7: contact with an owner, the enquiries, a visit.
+test('Enquiries: routes 401; the list, one enquiry, contact and a visit in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['enquiries?side=in', 'enquiries/numbers', 'enquiries/auto-reply', `enquiries/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const at = new Date(`${new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10)}T05:30:00.000Z`).toISOString();
+  const posts: [string, object][] = [['', { listingId: ID }], ['/auto-reply', { text: 'x' }], [`/${ID}/opened`, {}], [`/${ID}/status`, { status: 'CLOSED' }], [`/${ID}/note`, { text: 'x' }], [`/${ID}/visit`, { at }], [`/${ID}/visit/answer`, { at, yes: true }]];
+  for (const [path, data] of posts) expect((await request.post(`${baseURL}/api/v1/enquiries${path}`, { data, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/customer/start', CUSTOMER);
+  await drawMap(page);
+  const home = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, confirmedAt: longAgo, cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 4) };
+  const one = { id: ID, side: 'in', at: longAgo, name: 'Venkataramanan Krishnamoorthy', property: home, visit: { at, state: 'ASKED', mine: false }, status: 'NEW', fresh: false, phone: '+919800000000', note: null, autoReply: null };
+  await give('/enquiries?*', { items: [one, { ...one, id: ID.replace(/0$/, '1'), name: 'Meera Joshi', visit: null, fresh: true }, { ...one, id: ID.replace(/0$/, '2'), name: null, property: null, visit: null, status: 'CLOSED' }], total: 3 });
+  await give('/enquiries/numbers', { in: 2, out: 1 });
+  await give('/enquiries/auto-reply', { text: 'Please call after 6.' });
+  await give(`/enquiries/${ID}`, one);
+  await give(`/properties/${ID}/seen`, {});
+  await give(`/properties/${ID}`, { ...home, asked: ID, near: { lat: 21.52, lng: 70.46, metres: 500 }, like: [] });
+  const main = page.getByRole('main');
+  const card = page.getByRole('dialog');
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && [...document.querySelectorAll('[role=dialog]')].every((d) => d.getBoundingClientRect().left >= 0 && d.getBoundingClientRect().right <= window.innerWidth && d.scrollWidth <= d.clientWidth));
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${info.project.name}-${lang}-${theme}`;
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await page.goto('/app/enquiries');
+      const lines = main.locator('a[href^="/app/enquiries/"]');
+      await expect(lines.first()).toBeVisible();
+      expect(await fits(), `enquiries ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`enquiries-${at}.png`) });
+      await lines.first().click();
+      await page.waitForURL(`**/app/enquiries/${ID}`);
+      await expect(main.getByText('+91 98000 00000')).toBeVisible();
+      await expect(main.locator('textarea')).toBeVisible();
+      expect(await fits(), `enquiry ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`enquiry-${at}.png`), fullPage: true });
+      await page.goto(`/app/find/${ID}`);
+      await expect(main.locator('a[href^="https://wa.me/919800000000"]')).toBeVisible();
+      // The visit: "another time" opens days and hours.
+      await main.locator('section').filter({ hasText: /\d{4}, 11:00/ }).getByRole('button').nth(1).click();
+      await expect(card.getByRole('group').first()).toBeVisible();
+      expect(await fits(), `visit ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`visit-${at}.png`) });
     }
   }
   expect(w.api).toEqual([]);

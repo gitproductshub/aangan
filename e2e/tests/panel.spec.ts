@@ -114,8 +114,8 @@ test('the arrow to the top has its own row after the end of the page; the bottom
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
   await page.goto('/app/settings');
   const nav = page.getByRole('navigation', { name: 'Bottom menu' });
-  // The panel itself, not the loading screen before it.
-  await expect(page.locator('main')).toBeVisible();
+  // The panel itself, not the loading screen before it (that one has a main too).
+  await expect(page.getByRole('main').getByText('Text size')).toBeVisible();
   // A computer has no bottom bar.
   const bar = async () => (phone ? await nav.boundingBox() : null);
   const before = await bar();

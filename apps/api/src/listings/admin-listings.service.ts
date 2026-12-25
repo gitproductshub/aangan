@@ -229,6 +229,8 @@ export class AdminListingsService {
       const { count } = await db.listing.updateMany({ where: { id, ownerId: row.ownerId, deletedAt: null }, data: { ownerId: memberId } });
       if (count === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       await db.listingFile.updateMany({ where: { listingId: id }, data: { ownerId: memberId } });
+      // Who asked about it now asks the new owner; his own enquiry about it, if he had one, stays as it was.
+      await db.enquiry.updateMany({ where: { listingId: id, fromId: { not: memberId } }, data: { toId: memberId } });
       await writeAudit(db, {
         actorUserId: admin.userId,
         actorRole: admin.role,

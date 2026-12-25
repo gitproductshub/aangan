@@ -186,6 +186,7 @@ describe('Super Admin member tools (e2e)', () => {
       consents: 'what that account agreed to, append-only',
       customer_profiles: 'what the closed account came for; the account that stays has its own answers',
       devices: 'logins of the closed account (ended)',
+      enquiries: 'moved with the properties and to the one who asked (test in enquiries.e2e.spec.ts)',
       idempotency_keys: 'expires by itself',
       listing_files: 'moved with the properties (test in listings.e2e.spec.ts)',
       listings: 'moved to the account that stays (test in listings.e2e.spec.ts)',

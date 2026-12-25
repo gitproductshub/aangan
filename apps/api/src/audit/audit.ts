@@ -90,6 +90,8 @@ export type AuditAction =
   | 'listing.owner'
   | 'listing.free_number.change'
   | 'listing.video_minutes.change'
+  | 'listing.per_day.change'
+  | 'enquiry.per_day.change'
   | 'demo.apply_all'
   | 'demo.invite_new'
   | 'demo.invite_end'

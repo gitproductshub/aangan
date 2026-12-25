@@ -1,0 +1,180 @@
+'use client';
+
+import { ENQUIRY_STATES, type EnquirySide, type EnquiryState } from '@aangan/validation';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { Badge, Chip, ChipGroup } from '../../../components/Chip';
+import { Icon, ICON } from '../../../components/icons';
+import { ListFooter } from '../../../components/ListFooter';
+import { LoadFailed } from '../../../components/LoadFailed';
+import { OptionGroup } from '../../../components/OptionGroup';
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { SkeletonList } from '../../../components/Skeleton';
+import { dateText } from '../../../lib/date';
+import { initials } from '../../../lib/panel-nav';
+import { type Column, ControlCard, ControlTable, NameCell, Nothing, useControlTable } from '../_admin/ControlTable';
+import { FIRST, type Place, useList } from '../_admin/useList';
+import { TALK } from '../_customer/ModeJobs';
+import find from '../_find/Find.module.css';
+import { useMember } from '../member-context';
+import { Picture } from '../_property/Preview';
+import { type EnquiryLine, isAhead, STATE_TONE, VISIT_TONE, visitText, whatOf } from './enquiry-types';
+import styles from './Enquiry.module.css';
+import { ReplyCard } from './ReplyCard';
+import { useEnquiryNumbers } from './useEnquiryNumbers';
+
+interface View {
+  side: EnquirySide;
+  status: EnquiryState | null;
+  /** Only the enquiries for this property of the member. */
+  property: string | null;
+  place: Place;
+}
+/** Coming back from one enquiry shows the same list (this tab of the browser, this login). */
+let kept: { key: string; view: View } | null = null;
+
+/** "Poochhtaachh" (P5 Bechna, Kiraye pe dena): who asked about my property, and what I asked about myself. */
+export function EnquiriesScreen({ property }: { property: string | null }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.enquiry;
+  const wide = useControlTable();
+  const key = `${useMember().id} ${property}`;
+  const [view, setView] = useState<View>(() => (kept?.key === key ? kept.view : { side: 'in', status: null, property, place: FIRST }));
+  useEffect(() => {
+    kept = { key, view };
+  }, [key, view]);
+  const change = (next: Partial<View>) => setView((v) => ({ ...v, place: FIRST, ...next }));
+  const numbers = useEnquiryNumbers(true);
+  const { side, status } = view;
+  const asked = new URLSearchParams({ side, ...(status && { status }), ...(view.property && { listingId: view.property }) });
+  const list = useList<EnquiryLine>(`/enquiries?${asked}`, view.place, (place) => setView((v) => ({ ...v, place })));
+
+  const withNumber = (text: string, n: number | undefined) => (n ? `${text} (${n})` : text);
+  const tabs = (
+    <OptionGroup
+      label={t.which}
+      look={wide ? 'compact' : 'tabs'}
+      options={[
+        { value: 'in', label: withNumber(t.inTab, numbers?.in) },
+        { value: 'out', label: withNumber(t.outTab, numbers?.out) },
+      ]}
+      value={side}
+      onChange={(next: EnquirySide) => change({ side: next, status: null, property: null })}
+    />
+  );
+  const filters =
+    side === 'in' ? (
+      <div className={styles.filters}>
+        <ChipGroup label={t.status}>
+          {[null, ...ENQUIRY_STATES].map((s) => (
+            <Chip key={s ?? 'all'} selected={status === s} onClick={() => change({ status: s })}>
+              {s ? t.states[s] : t.all}
+            </Chip>
+          ))}
+          {view.property ? (
+            <Chip selected aria-label={`${messages.admin.clear}: ${t.oneProperty}`} onClick={() => change({ property: null })}>
+              {t.oneProperty}
+              <Icon path={ICON.close} size={14} strokeWidth={2.4} />
+            </Chip>
+          ) : null}
+        </ChipGroup>
+      </div>
+    ) : null;
+  const state = (e: EnquiryLine) =>
+    isAhead(e.visit) ? (
+      <Badge tone={VISIT_TONE[e.visit.state]}>{t.visit.chip[e.visit.state]}</Badge>
+    ) : e.fresh ? (
+      <Badge tone="warn">{t.fresh}</Badge>
+    ) : e.status ? (
+      <Badge tone={STATE_TONE[e.status]}>{t.states[e.status]}</Badge>
+    ) : null;
+  const what = (e: EnquiryLine) => (e.property ? whatOf(e.property, messages, locale) : t.noProperty);
+  const who = (e: EnquiryLine) => e.name ?? t.away;
+  /** For the owner the person leads, for who asked the property. */
+  const mark = (e: EnquiryLine) => (side === 'out' && e.property ? <span className={styles.fill}><Picture listing={e.property} /></span> : initials(e.name ?? '?'));
+  const [lead, second] = side === 'in' ? [who, what] : [what, who];
+  const narrowed = status !== null || view.property !== null;
+  const empty = side === 'out' ? { icon: TALK, title: t.noOut, sub: t.noOutSub } : narrowed ? { icon: TALK, title: t.noInState, sub: t.noInStateSub } : { icon: TALK, title: t.noIn, sub: t.noInSub };
+  const reply = side === 'in' ? <ReplyCard /> : null;
+
+  if (wide) {
+    const columns: Column<EnquiryLine>[] = [
+      {
+        label: side === 'in' ? t.person : t.property,
+        cell: (e) => (
+          <Link href={`/app/enquiries/${e.id}`} className={styles.cellLink}>
+            <NameCell square={side === 'out'} mark={mark(e)} name={lead(e)} />
+          </Link>
+        ),
+      },
+      { label: side === 'in' ? t.property : t.owner, width: side === 'in' ? 300 : 200, cell: second },
+      { label: t.visitWord, width: 160, cell: (e) => (isAhead(e.visit) ? visitText(e.visit.at) : '—') },
+      { label: messages.admin.status, width: 130, cell: (e) => state(e) ?? '—' },
+      { label: t.since, width: 110, cell: (e) => dateText(e.at) },
+      {
+        label: messages.admin.view,
+        width: 70,
+        cell: (e) => (
+          <Link href={`/app/enquiries/${e.id}`} className={styles.arrow} aria-label={`${t.one}: ${lead(e)}`}>
+            <Icon path={ICON.chevronRight} size={16} strokeWidth={2.2} />
+          </Link>
+        ),
+      },
+    ];
+    return (
+      <div className={styles.page}>
+        {reply}
+        <ControlCard head={tabs} right={filters}>
+          <ControlTable list={list} columns={columns} empty={empty} />
+        </ControlCard>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.page}>
+      {tabs}
+      {reply}
+      {filters}
+      {!list.items ? (
+        list.failed ? (
+          <LoadFailed onRetry={() => void list.load()} />
+        ) : (
+          <SkeletonList rows={4} label={messages.common.loading} />
+        )
+      ) : list.items.length === 0 ? (
+        <div className={`${find.card} ${find.none}`}>
+          <Nothing {...empty} />
+          {side === 'out' ? (
+            <Link href="/app/find" className={find.goFind}>
+              {messages.find.title}
+            </Link>
+          ) : null}
+        </div>
+      ) : (
+        <>
+          <ul className={`${find.card} ${styles.lines}`}>
+            {list.items.map((e) => (
+              <li key={e.id}>
+                <Link href={`/app/enquiries/${e.id}`} className={styles.line}>
+                  <span className={side === 'out' ? styles.shot : styles.face} aria-hidden="true">
+                    {mark(e)}
+                  </span>
+                  <span className={styles.lineText}>
+                    <span className={styles.lineTop}>
+                      <b>{lead(e)}</b>
+                      {state(e)}
+                    </span>
+                    <span className={styles.lineSub}>{second(e)}</span>
+                    <span className={styles.lineSub}>{isAhead(e.visit) ? visitText(e.visit.at) : dateText(e.at)}</span>
+                  </span>
+                  <Icon path={ICON.chevronRight} size={18} className={styles.go} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ListFooter {...list.pager} />
+        </>
+      )}
+    </div>
+  );
+}

@@ -126,11 +126,14 @@ export class MemberToolsService {
       if (other.status === 'ACTIVE' && kept.status !== 'ACTIVE') throw refuse('MERGE_OTHER_ACTIVE', HttpStatus.CONFLICT);
       const now = new Date();
       await db.user.update({ where: { id: otherId }, data: { status: 'CLOSED', mergedIntoId: id } });
-      // The properties and what was saved go along; the rest stays with the closed account.
+      // The properties, what was saved and the enquiries go along; the rest stays with the closed account.
       await db.listing.updateMany({ where: { ownerId: otherId }, data: { ownerId: id } });
       await db.listingFile.updateMany({ where: { ownerId: otherId }, data: { ownerId: id } });
       const saved = await db.savedListing.findMany({ where: { userId: otherId }, orderBy: { id: 'asc' }, select: { listingId: true } });
       await db.savedListing.createMany({ data: saved.map(({ listingId }) => ({ userId: id, listingId })), skipDuplicates: true });
+      // The enquiries too, with their visits; one that both accounts sent stays with the closed one.
+      await db.enquiry.updateMany({ where: { toId: otherId, fromId: { not: id } }, data: { toId: id } });
+      await db.enquiry.updateMany({ where: { fromId: otherId, toId: { not: id }, listing: { enquiries: { none: { fromId: id } } } }, data: { fromId: id } });
       await db.session.updateMany({ where: { userId: otherId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'merged' } });
       await writeAudit(db, [
         memberEntry(admin, 'member.merge', id, { reason, closedId: otherId }),

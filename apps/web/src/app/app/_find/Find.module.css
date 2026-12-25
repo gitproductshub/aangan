@@ -378,3 +378,9 @@
     grid-template-rows: 180px 1fr;
   }
 }
+/* The owner, and the visit under it. */
+.contact {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-14);
+}

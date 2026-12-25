@@ -96,11 +96,12 @@ export function AppGate({ children }: { children: ReactNode }) {
   }, [toLogin]);
 
   // Live sync (CLAUDE.md section 20): open while logged in; a "session" / "account" event = ask the server again;
-  // "approvals" (Super Admin) / "listings" (a member's property was decided) = the open list refreshes itself.
+  // "approvals" (Super Admin) / "listings" (a member's property was decided) /
+  // "enquiries" (somebody asked, a visit) = the open list refreshes itself.
   useEffect(() => {
     if (!loggedIn) return;
     const close = openLiveLine(
-      (event) => window.dispatchEvent(new Event(event === 'approvals' || event === 'listings' ? REFRESH_EVENT : 'aangan:profile')),
+      (event) => window.dispatchEvent(new Event(event === 'session' || event === 'account' ? 'aangan:profile' : REFRESH_EVENT)),
       (working) => {
         live.current = working;
       },

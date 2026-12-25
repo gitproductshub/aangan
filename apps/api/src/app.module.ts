@@ -11,6 +11,7 @@ import { MessagingModule } from './messaging/messaging.module.js';
 import { AccountModule } from './account/account.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { CustomerModule } from './customer/customer.module.js';
+import { EnquiriesModule } from './enquiries/enquiries.module.js';
 import { ListingsModule } from './listings/listings.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
@@ -44,6 +45,7 @@ export class AppModule {
         AdminModule,
         CustomerModule,
         ListingsModule,
+        EnquiriesModule,
         MapModule,
         CaptchaModule,
         MessagingModule,

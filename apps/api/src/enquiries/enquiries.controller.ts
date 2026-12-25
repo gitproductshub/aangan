@@ -1,0 +1,137 @@
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { ENQUIRY_SIDES, ENQUIRY_STATES, type EnquirySide, type EnquiryState, LIMITS } from '@aangan/validation';
+import type { AuthMember } from '../auth/auth.service.js';
+import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
+import { type ListPage, ListQuery } from '../common/list-page.js';
+import { CleanText, IsVisitTime } from '../common/validators.js';
+import { Idempotent } from '../idempotency/idempotency.interceptor.js';
+import { EnquiriesService, type EnquiryFull, type EnquiryLine, type EnquiryNumbers } from './enquiries.service.js';
+
+class AskBody {
+  @IsUUID()
+  listingId!: string;
+
+  /** Token from the captcha widget (V5-25: enquiry). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(4096)
+  captchaToken?: string;
+}
+class EnquiriesQuery extends ListQuery {
+  @IsIn(ENQUIRY_SIDES)
+  side!: EnquirySide;
+
+  @IsOptional()
+  @IsIn(ENQUIRY_STATES)
+  status?: EnquiryState;
+
+  @IsOptional()
+  @IsUUID()
+  listingId?: string;
+}
+class StatusBody {
+  @IsIn(ENQUIRY_STATES)
+  status!: EnquiryState;
+}
+/** Empty = none. */
+class TextBody {
+  @CleanText()
+  @IsString()
+  @MaxLength(LIMITS.note)
+  text!: string;
+}
+class VisitBody {
+  @IsVisitTime()
+  at!: string;
+}
+class AnswerBody {
+  /** The time that was on the screen: another one was proposed meanwhile = nothing happens. */
+  @IsString()
+  @MaxLength(30)
+  at!: string;
+
+  @IsBoolean()
+  yes!: boolean;
+}
+
+/** Enquiries of both sides (customers; the other roles in their own Parts). */
+@ApiTags('enquiries')
+@Controller('enquiries')
+@UseGuards(SessionGuard, RolesGuard)
+@Roles('CUSTOMER')
+export class EnquiriesController {
+  constructor(private readonly enquiries: EnquiriesService) {}
+
+  /** Call / WhatsApp / visit: after this both see each other's name and number (V3-4). */
+  @Post()
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  ask(@CurrentMember() member: AuthMember, @Body() { listingId, captchaToken }: AskBody): Promise<EnquiryFull> {
+    return this.enquiries.ask(member, listingId, captchaToken);
+  }
+
+  @Get()
+  list(@CurrentMember() member: AuthMember, @Query() { side, status, listingId, ...page }: EnquiriesQuery): Promise<ListPage<EnquiryLine>> {
+    return this.enquiries.list(member, { side, status, listingId }, page);
+  }
+
+  @Get('numbers')
+  numbers(@CurrentMember() member: AuthMember): Promise<EnquiryNumbers> {
+    return this.enquiries.numbers(member);
+  }
+
+  @Get('auto-reply')
+  autoReply(@CurrentMember() member: AuthMember): Promise<{ text: string | null }> {
+    return this.enquiries.autoReply(member);
+  }
+
+  @Post('auto-reply')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async setAutoReply(@CurrentMember() member: AuthMember, @Body() { text }: TextBody): Promise<void> {
+    await this.enquiries.setAutoReply(member, text);
+  }
+
+  @Get(':id')
+  one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<EnquiryFull> {
+    return this.enquiries.one(member, id);
+  }
+
+  @Post(':id/opened')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async opened(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.enquiries.opened(member, id);
+  }
+
+  @Post(':id/status')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async status(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { status }: StatusBody): Promise<void> {
+    await this.enquiries.setStatus(member, id, status);
+  }
+
+  @Post(':id/note')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async note(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { text }: TextBody): Promise<void> {
+    await this.enquiries.setNote(member, id, text);
+  }
+
+  @Post(':id/visit')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async visit(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { at }: VisitBody): Promise<void> {
+    await this.enquiries.propose(member, id, new Date(at));
+  }
+
+  @Post(':id/visit/answer')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async answer(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { at, yes }: AnswerBody): Promise<void> {
+    await this.enquiries.answer(member, id, new Date(at), yes);
+  }
+}

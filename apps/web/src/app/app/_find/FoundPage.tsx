@@ -17,6 +17,7 @@ import { confirmedText, wordsFor } from '../_property/property-types';
 import { PropertyFacts } from '../_property/PropertyView';
 import property from '../_property/Property.module.css';
 import { useMap } from '../_property/useMap';
+import { ContactCard } from '../_enquiry/ContactCard';
 import type { OpenPage } from './find-types';
 import styles from './Find.module.css';
 import { FoundCard } from './FoundCard';
@@ -62,39 +63,51 @@ export function FoundPage({ id }: { id: string }) {
     );
   if (!listing) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
   const t = wordsFor(messages.property, listing);
+  const confirmed = listing.confirmedAt ? (
+    <p className={styles.confirmed}>
+      <Icon path={TICK} size={16} strokeWidth={2.4} />
+      {confirmedText(listing.confirmedAt, t)}
+    </p>
+  ) : null;
   return (
     <div className={styles.onePage}>
       <div className={property.screen}>
         <PropertyFacts listing={listing} state={listing.sold ? <Badge tone="bad">{t.status.SOLD}</Badge> : null} />
         <div className={property.side}>
-          <section className={`${property.card} ${property.part} ${property.nowCard}`}>
-            {listing.sold ? (
-              <>
-                <h3 className={property.partTitle}>{listing.purpose === 'RENT' ? f.rentedTitle : f.soldTitle}</h3>
-                <p className={property.nowText}>{f.soldSub}</p>
-              </>
-            ) : (
-              <>
-                <h3 className={property.partTitle}>{listing.mine ? f.mine : f.contact}</h3>
-                <p className={property.nowText}>{listing.mine ? f.mineSub : f.contactSoon}</p>
-                {listing.confirmedAt ? (
-                  <p className={styles.confirmed}>
-                    <Icon path={TICK} size={16} strokeWidth={2.4} />
-                    {confirmedText(listing.confirmedAt, t)}
-                  </p>
-                ) : null}
-              </>
-            )}
-            <div className={styles.oneActs}>
-              {listing.mine ? (
-                <Link href={`/app/listings/${id}`} className={styles.goFind}>
-                  {f.openMine}
-                </Link>
+          {listing.mine || (listing.sold && !listing.asked) ? (
+            <section className={`${property.card} ${property.part} ${property.nowCard}`}>
+              {listing.sold ? (
+                <>
+                  <h3 className={property.partTitle}>{listing.purpose === 'RENT' ? f.rentedTitle : f.soldTitle}</h3>
+                  <p className={property.nowText}>{f.soldSub}</p>
+                </>
               ) : (
-                <SaveButton id={id} saved={listing.saved} />
+                <>
+                  <h3 className={property.partTitle}>{f.mine}</h3>
+                  <p className={property.nowText}>{f.mineSub}</p>
+                  {confirmed}
+                </>
               )}
+              <div className={styles.oneActs}>
+                {listing.mine ? (
+                  <Link href={`/app/listings/${id}`} className={styles.goFind}>
+                    {f.openMine}
+                  </Link>
+                ) : (
+                  <SaveButton id={id} saved={listing.saved} />
+                )}
+              </div>
+            </section>
+          ) : (
+            <div className={`${styles.contact} ${property.nowCard}`}>
+              <ContactCard listingId={id} asked={listing.asked}>
+                {listing.sold ? <p className={property.nowText}>{listing.purpose === 'RENT' ? f.rentedTitle : f.soldTitle}</p> : confirmed}
+                <div className={styles.oneActs}>
+                  <SaveButton id={id} saved={listing.saved} />
+                </div>
+              </ContactCard>
             </div>
-          </section>
+          )}
           {listing.near ? (
             <section className={`${property.card} ${property.part} ${property.lastCard}`}>
               <h3 className={property.partTitle}>{f.near}</h3>

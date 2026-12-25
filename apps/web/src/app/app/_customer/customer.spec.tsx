@@ -91,10 +91,10 @@ describe('Customer Home', () => {
   it('the switch changes the page at once and is remembered; what is not built yet is no link', async () => {
     start = { ...FRESH, guide: false, kinds: ['BUYER'] };
     await open();
+    for (const line of screen.getAllByText('Coming soon')) expect(line.closest('a')).toBeNull();
     await tap('Rent');
     expect(saved).toEqual([{ path: '/customer/mode', body: { mode: 'RENT' } }]);
     expect(screen.getByRole('heading', { name: 'Rent made simple' })).toBeTruthy();
-    for (const line of screen.getAllByText('Coming soon')) expect(line.closest('a')).toBeNull();
     // "Change" opens the same questions; Cancel changes nothing.
     await tap('Change');
     expect(screen.getByRole('button', { name: /^Buy/ }).getAttribute('aria-pressed')).toBe('true');

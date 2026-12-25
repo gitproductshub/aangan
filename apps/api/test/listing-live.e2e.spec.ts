@@ -286,7 +286,7 @@ describe('A property goes Live (e2e)', () => {
 
   it('Super Admin changes the number of free places: authenticator, change log, default known', async () => {
     const boss = await make('SUPER_ADMIN');
-    expect((await get('admin/listings/settings', boss).expect(200)).body).toEqual({ free: 3, videoMinutes: 4, defaults: { free: 3, videoMinutes: 4 } });
+    expect((await get('admin/listings/settings', boss).expect(200)).body).toEqual({ free: 3, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 }, defaults: { free: 3, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 } } });
     for (const free of [0, 51, 1.5, '4']) await post('admin/listings/settings', boss, { free }).expect(400);
     await db.query(`UPDATE sessions SET two_factor_verified_at = now() - interval '6 minutes' WHERE user_id = $1`, [boss.id]);
     expect((await post('admin/listings/settings', boss, { free: 4 }).expect(403)).body.code).toBe('TWO_FACTOR_REQUIRED');

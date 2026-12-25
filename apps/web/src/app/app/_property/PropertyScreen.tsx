@@ -16,6 +16,7 @@ import { dateText } from '../../../lib/date';
 import { endUnfinished } from '../../../lib/unfinished';
 import { TICK } from '../_admin/ControlTable';
 import { useRefresh } from '../_admin/useRefresh';
+import { TALK } from '../_customer/ModeJobs';
 import { useMember } from '../member-context';
 import { AskCard } from './AskCard';
 import { BIN } from './DeleteDraft';
@@ -149,6 +150,12 @@ export function PropertyScreen({ id }: { id: string }) {
                 {up || status === 'EXPIRED' ? <Act icon={TICK} text={t.markSold} first={!listing.ask && !listing.renew} onClick={() => setAsking('sold')} /> : null}
                 {up ? <Act icon={RUPEE} text={t.newPrice} onClick={() => setAsking('price')} /> : null}
                 {status === 'DRAFT' || status === 'REJECTED' || status === 'SOLD' ? null : editButton}
+                {status === 'DRAFT' || status === 'WAITING' ? null : (
+                  <Link href={`/app/enquiries?property=${id}`} className={styles.act} aria-label={messages.enquiry.ofThis}>
+                    <Icon path={TALK} size={18} strokeWidth={1.9} />
+                    {messages.panel.title.enquiries}
+                  </Link>
+                )}
                 <Act icon={TWO} text={t.copy} onClick={() => setAsking('copy')} />
                 <Act icon={BIN} text={t.remove} red onClick={() => setAsking('remove')} />
               </div>

@@ -9,6 +9,8 @@ type ListingErrorCode =
   | 'LISTING_DRAFTS_FULL'
   /** All free places of the customer are used. */
   | 'LISTING_PLACES_FULL'
+  /** So many were sent today already (V5-24). */
+  | 'LISTING_DAY_FULL'
   /** Decided, sold or over meanwhile: this can not be done with it now. */
   | 'LISTING_CHANGED'
   /** Super Admin gives it to an account that cannot have one. */
@@ -16,6 +18,13 @@ type ListingErrorCode =
   | 'LIST_ENTRY_GONE'
   /** A plot or farm land is not given on rent. */
   | 'LISTING_NOT_ON_RENT'
+  | 'ENQUIRY_GONE'
+  /** The own property. */
+  | 'ENQUIRY_OWN'
+  /** So many asked today already (V5-24). */
+  | 'ENQUIRY_DAY_FULL'
+  /** The other one did something with the visit meanwhile. */
+  | 'VISIT_CHANGED'
   | 'ACCOUNT_NOT_ACTIVE'
   /** The storage does not work now. */
   | 'FILES_OFF'

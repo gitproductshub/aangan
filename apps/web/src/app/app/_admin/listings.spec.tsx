@@ -42,7 +42,7 @@ describe('Super Admin > Listings (Phase 3.4)', () => {
         sent.push({ path, body: JSON.parse(String(init.body)) });
         return new Response(JSON.stringify({ done: 2, skipped: 0 }));
       }
-      return new Response(JSON.stringify(path.startsWith('/numbers') ? numbers : path === '/settings' ? { free: 5, videoMinutes: 4, defaults: { free: 3, videoMinutes: 4 } } : path.startsWith('/l1') ? line(1) : { items: [line(1), line(2), line(3, 'LIVE')], total: 3 }));
+      return new Response(JSON.stringify(path.startsWith('/numbers') ? numbers : path === '/settings' ? { free: 5, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 }, defaults: { free: 3, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 } } } : path.startsWith('/l1') ? line(1) : { items: [line(1), line(2), line(3, 'LIVE')], total: 3 }));
     });
   });
   afterEach(() => {

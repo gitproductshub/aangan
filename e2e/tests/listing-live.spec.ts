@@ -141,4 +141,14 @@ test('Super Admin: several at once, the Listings card of Home, how many are free
   await expect(card(page)).toContainText('4 minutes');
   await card(page).getByRole('button', { name: 'Reset to default' }).click();
   await expect(video.getByText('These are the default settings.')).toBeVisible();
+
+  // Numbers of one day (V5-24, Phase 3.7): properties sent and owners contacted.
+  const day = main(page).getByRole('region', { name: 'Enquiries in one day' });
+  await day.getByLabel('Per member and day').selectOption('20');
+  await day.getByRole('button', { name: 'Save', exact: true }).click();
+  await card(page).getByRole('button', { name: 'Save' }).click();
+  await day.getByRole('button', { name: 'Reset to default' }).click();
+  await expect(card(page)).toContainText('10 enquiries');
+  await card(page).getByRole('button', { name: 'Reset to default' }).click();
+  await expect(day.getByText('These are the default settings.')).toBeVisible();
 });

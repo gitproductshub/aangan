@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -411,6 +411,25 @@ export const videoFits = (seconds, minutes) => seconds <= minutes * 60 + 1.5;
 /** How many properties a customer may have up for free at the same time (P5 Bechna; Super Admin's number). */
 export function isFreeListings(value) {
   return Number.isInteger(value) && value >= 1 && value <= LIMITS.freeListings;
+}
+
+/** How often something may be done in one day (V5-24: properties sent, enquiries; Super Admin's numbers). */
+export function isPerDay(value) {
+  return Number.isInteger(value) && value >= 1 && value <= LIMITS.perDay;
+}
+
+// Enquiries (V3-4; Phase 3.7): how far the owner is with one; which side of it somebody looks at.
+export const ENQUIRY_STATES = Object.freeze(['NEW', 'CONTACTED', 'CLOSED']);
+export const ENQUIRY_SIDES = Object.freeze(['in', 'out']);
+/** A visit is on a full hour from 8:00 to 19:00 in India, from the next hour on to 30 days ahead. */
+export const VISIT_HOURS = Object.freeze([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+export const VISIT_DAYS = 30;
+/** "2026-12-27" and 11 (India) as a moment. */
+export const visitAt = (day, hour) => new Date(`${day}T${String(hour).padStart(2, '0')}:00:00+05:30`).toISOString();
+export function isVisitTime(value, now = Date.now()) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:30:00(\.000)?Z$/.test(value)) return false;
+  const at = Date.parse(value);
+  return at > now && at <= now + VISIT_DAYS * 86_400_000 && VISIT_HOURS.includes(new Date(at + 5.5 * 3_600_000).getUTCHours());
 }
 
 /** Rupees without paise: 1 to 999 crore. */

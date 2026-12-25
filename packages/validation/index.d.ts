@@ -35,6 +35,7 @@ export declare const LIMITS: Readonly<{
   parking: number;
   freeListings: number;
   videoMinutes: number;
+  perDay: number;
 }>;
 /** Records on one page of a list (V5-35): the choices of a role; `null` = the public website (always 20). */
 export declare const PAGE_SIZE: number;
@@ -59,6 +60,16 @@ export declare function isSuspendDays(value: unknown): boolean;
 export declare function isDemoDays(value: unknown): boolean;
 export declare function isDeviceLimit(value: unknown): boolean;
 export declare function isFreeListings(value: unknown): value is number;
+export declare function isPerDay(value: unknown): value is number;
+export type EnquiryState = 'NEW' | 'CONTACTED' | 'CLOSED';
+export declare const ENQUIRY_STATES: readonly EnquiryState[];
+/** in = somebody asked about my property; out = I asked. */
+export type EnquirySide = 'in' | 'out';
+export declare const ENQUIRY_SIDES: readonly EnquirySide[];
+export declare const VISIT_HOURS: readonly number[];
+export declare const VISIT_DAYS: number;
+export declare function visitAt(day: string, hour: number): string;
+export declare function isVisitTime(value: unknown, now?: number): boolean;
 export declare function isRupees(value: unknown): value is number;
 /** What a staff role may do (P1 RBAC, P7). */
 export type StaffRight =

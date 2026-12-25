@@ -8,13 +8,13 @@ import { pageWhere } from './listing-life.js';
 import { mayAdd, refuse } from './listing-refusal.js';
 import { openFull, type OpenFull, openFullOf, openLine, type OpenLine, openLineOf } from './open-view.js';
 
-export type OpenPage = OpenFull & { like: OpenLine[] };
+export type OpenPage = OpenFull & { like: OpenLine[]; /** This member asked about it already: his enquiry. */ asked: string | null };
 /** The two lists of a member's own: saved ones, and looked at. */
 export type OwnList = 'saved' | 'seen';
 /** "Properties like this one". */
 const LIKE = 4;
 
-const marketOf = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role, market: true });
+export const marketOf = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role, market: true });
 
 /** Finding a property (P5 Kharidna, Rent; Phase 3.6): the search, one property, the saved ones and the ones looked at. */
 @Injectable()
@@ -40,7 +40,8 @@ export class PropertiesService {
       const row = await db.listing.findFirst({ where: { id, ...pageWhere(now) }, ...openFullOf(member.userId) });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const full = openFull(this.config.hashSecret, member.userId, row, now);
-      return { ...full, like: await this.lines(db, member, await this.search.like(db, { ...full, cityId: row.cityId }, LIKE, now)) };
+      const asked = await db.enquiry.findFirst({ where: { listingId: id, fromId: member.userId }, select: { id: true } });
+      return { ...full, asked: asked?.id ?? null, like: await this.lines(db, member, await this.search.like(db, { ...full, cityId: row.cityId }, LIKE, now)) };
     });
   }
 

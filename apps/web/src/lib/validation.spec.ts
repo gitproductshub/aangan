@@ -25,6 +25,10 @@ import {
   listingNotAsked,
   listingSteps,
   purposeFits,
+  isPerDay,
+  isVisitTime,
+  VISIT_HOURS,
+  visitAt,
 } from '@aangan/validation';
 
 // The one validation schema (packages/validation) used by the web and the API (validation rule, V5-28).
@@ -115,5 +119,15 @@ describe('property (Phase 3.2)', () => {
     expect(listingSteps({ form: 'FARM', purpose: 'SELL' })).toEqual(['type', 'place', 'price', 'details', 'media', 'words']);
     expect([purposeFits('RENT', 'FARM'), purposeFits('RENT', 'LAND'), purposeFits('RENT', 'FACTORY'), purposeFits('SELL', 'FARM')]).toEqual([false, false, true, true]);
     expect(listingAnswerOk('typeId', null)).toBe(false);
+  });
+  it('a visit is a full hour of the day in Indian time, soon, never in the past; numbers of one day are 1 to 99', () => {
+    const now = Date.parse('2026-12-25T06:00:00Z'); // 11:30 in India
+    expect(new Date(visitAt('2026-12-26', 11)).toISOString()).toBe('2026-12-26T05:30:00.000Z');
+    expect(VISIT_HOURS.filter((h) => isVisitTime(visitAt('2026-12-25', h), now))[0]).toBeGreaterThanOrEqual(12);
+    expect(isVisitTime(visitAt('2026-12-26', 11), now)).toBe(true);
+    expect(isVisitTime('2026-12-26T05:45:00.000Z', now)).toBe(false);
+    expect(isVisitTime(visitAt('2026-12-24', 11), now)).toBe(false);
+    expect(isVisitTime(visitAt('2027-03-01', 11), now)).toBe(false);
+    expect([0, 1, 99, 100, 2.5].map((n) => isPerDay(n))).toEqual([false, true, true, false, false]);
   });
 });

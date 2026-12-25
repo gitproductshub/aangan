@@ -55,56 +55,58 @@ enum ConsentDocument {
 }
 
 model User {
-  id                       String        @id @default(uuid(7)) @db.Uuid
+  id                       String         @id @default(uuid(7)) @db.Uuid
   role                     AccountRole
-  status                   AccountStatus @default(PENDING)
-  fullName                 String        @map("full_name")
+  status                   AccountStatus  @default(PENDING)
+  fullName                 String         @map("full_name")
   /// Email as entered, lower-cased.
-  email                    String        @unique
+  email                    String         @unique
   /// Gmail dots / plus removed, so variants count as one person (V5-21).
-  emailNormalized          String        @unique @map("email_normalized")
-  emailVerifiedAt          DateTime?     @map("email_verified_at") @db.Timestamptz(3)
+  emailNormalized          String         @unique @map("email_normalized")
+  emailVerifiedAt          DateTime?      @map("email_verified_at") @db.Timestamptz(3)
   /// Keyed hash of the Google account id ("sub"), set on the first Google login (Phase 1.6).
-  googleSubjectHash        String?       @unique @map("google_subject_hash")
+  googleSubjectHash        String?        @unique @map("google_subject_hash")
   /// Keyed hash of the +91 number: one number = one account (V5-20), lookup without decrypting.
-  phoneHash                String?       @unique @map("phone_hash")
+  phoneHash                String?        @unique @map("phone_hash")
   /// Encrypted +91 number (V5-24).
-  phoneEncrypted           String?       @map("phone_encrypted")
-  phoneVerifiedAt          DateTime?     @map("phone_verified_at") @db.Timestamptz(3)
+  phoneEncrypted           String?        @map("phone_encrypted")
+  phoneVerifiedAt          DateTime?      @map("phone_verified_at") @db.Timestamptz(3)
   /// City as typed at registration (Master data cities come with Super Admin, Part 2).
   city                     String?
   /// End of the free demo (V5-21, P1 Demo); null = no demo (customer, pending, paid).
-  demoEndsAt               DateTime?     @map("demo_ends_at") @db.Timestamptz(3)
+  demoEndsAt               DateTime?      @map("demo_ends_at") @db.Timestamptz(3)
   /// Start of the demo when Super Admin gave it later; null = the account's creation (registration).
-  demoStartedAt            DateTime?     @map("demo_started_at") @db.Timestamptz(3)
+  demoStartedAt            DateTime?      @map("demo_started_at") @db.Timestamptz(3)
   /// Demo days of this one member (P1 Demo: one member > role > platform); null = the days of the role.
-  demoDaysOwn              Int?          @map("demo_days_own") @db.SmallInt
+  demoDaysOwn              Int?           @map("demo_days_own") @db.SmallInt
   /// Super Admin refused in the approval queue: still PENDING, but out of the queue (can be approved later).
-  rejectedAt               DateTime?     @map("rejected_at") @db.Timestamptz(3)
+  rejectedAt               DateTime?      @map("rejected_at") @db.Timestamptz(3)
   /// The state before Suspend / Block; opening the account again gives it back.
   statusBeforeHold         AccountStatus? @map("status_before_hold")
   /// Suspended for some days (owner, 23 Dec 2026): opens by itself then; null = until Super Admin opens it.
-  suspendedUntil           DateTime?     @map("suspended_until") @db.Timestamptz(3)
+  suspendedUntil           DateTime?      @map("suspended_until") @db.Timestamptz(3)
   /// Why the demo did not start by itself (V5-21 "shak wala account"), e.g. DEVICE_USED; Super Admin decides.
-  reviewFlags              String[]      @default([]) @map("review_flags")
+  reviewFlags              String[]       @default([]) @map("review_flags")
   /// Encrypted authenticator secret (2FA, V5-23).
-  twoFactorSecretEncrypted String?       @map("two_factor_secret_encrypted")
-  twoFactorEnabledAt       DateTime?     @map("two_factor_enabled_at") @db.Timestamptz(3)
+  twoFactorSecretEncrypted String?        @map("two_factor_secret_encrypted")
+  twoFactorEnabledAt       DateTime?      @map("two_factor_enabled_at") @db.Timestamptz(3)
   /// Time step (30 s) of the last accepted authenticator code: the same code cannot be used twice.
-  twoFactorLastStep        Int?          @map("two_factor_last_step")
+  twoFactorLastStep        Int?           @map("two_factor_last_step")
   /// Wrong authenticator codes in a row; 5 = locked for 15 minutes (twoFactorLockedUntil).
-  twoFactorFailures        Int           @default(0) @map("two_factor_failures")
-  twoFactorLockedUntil     DateTime?     @map("two_factor_locked_until") @db.Timestamptz(3)
+  twoFactorFailures        Int            @default(0) @map("two_factor_failures")
+  twoFactorLockedUntil     DateTime?      @map("two_factor_locked_until") @db.Timestamptz(3)
   /// Duplicate account (P1 Members, Phase 2.2): this account was closed and merged into that one.
-  mergedIntoId             String?       @map("merged_into_id") @db.Uuid
+  mergedIntoId             String?        @map("merged_into_id") @db.Uuid
   /// Records on one page of a list, as this member chose (V5-35); null = 20.
-  rowsPerPage              Int?          @map("rows_per_page") @db.SmallInt
+  rowsPerPage              Int?           @map("rows_per_page") @db.SmallInt
   /// Only for STAFF: which staff role (rights) this person has.
-  staffRoleId              String?       @map("staff_role_id") @db.Uuid
+  staffRoleId              String?        @map("staff_role_id") @db.Uuid
   /// One of the six test accounts of "Switch panel" (Phase 2.9): made by a migration, no email, no phone, nobody can log in to it.
-  isTest                   Boolean       @default(false) @map("is_test")
-  createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt                DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  isTest                   Boolean        @default(false) @map("is_test")
+  /// The member's own words to everybody whose enquiry reached him (Phase 3.7).
+  autoReply                String?        @map("auto_reply")
+  createdAt                DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   devices         Device[]
   sessions        Session[]
@@ -117,10 +119,12 @@ model User {
   reraNumbers     ReraNumber[]
   adminNotes      AdminNote[]
   customerProfile CustomerProfile?
-  listings Listing[]
-  files    ListingFile[]
-  savedListings SavedListing[]
-  seenListings  SeenListing[]
+  listings        Listing[]
+  files           ListingFile[]
+  savedListings   SavedListing[]
+  asked           Enquiry[]             @relation("asked")
+  askedBy         Enquiry[]             @relation("askedBy")
+  seenListings    SeenListing[]
   staffRole       StaffRole?            @relation(fields: [staffRoleId], references: [id], onDelete: Restrict)
   mergedInto      User?                 @relation("MergedAccounts", fields: [mergedIntoId], references: [id], onDelete: SetNull)
   mergedFrom      User[]                @relation("MergedAccounts")
@@ -320,13 +324,14 @@ model Listing {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owner User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  files ListingFile[]
-  saved SavedListing[]
-  seen  SeenListing[]
-  type  ListEntry? @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
-  city  ListEntry? @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
-  area  ListEntry? @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
+  owner     User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  files     ListingFile[]
+  saved     SavedListing[]
+  enquiries Enquiry[]
+  seen      SeenListing[]
+  type      ListEntry?     @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
+  city      ListEntry?     @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
+  area      ListEntry?     @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
 
   @@index([ownerId, deletedAt, id])
   @@index([status, id])
@@ -335,6 +340,37 @@ model Listing {
   @@index([cityId])
   @@index([areaId])
   @@map("listings")
+}
+
+/// One person asked about one property (V3-4; Phase 3.7): both see each other's name and number then. The database writes to_id and is_test.
+model Enquiry {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  listingId     String    @map("listing_id") @db.Uuid
+  fromId        String    @map("from_id") @db.Uuid
+  toId          String    @map("to_id") @db.Uuid
+  /// NEW, CONTACTED, CLOSED: how far the owner is with it.
+  status        String    @default("NEW")
+  /// The owner's own note, only for him.
+  noteEncrypted String?   @map("note_encrypted")
+  openedAt      DateTime? @map("opened_at") @db.Timestamptz(3)
+  visitAt       DateTime? @map("visit_at") @db.Timestamptz(3)
+  /// ASKED, AGREED, OFF.
+  visitState    String?   @map("visit_state")
+  /// FROM, TO: who proposed this time; the other one answers.
+  visitBy       String?   @map("visit_by")
+  isTest        Boolean   @default(false) @map("is_test")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  from    User    @relation("asked", fields: [fromId], references: [id], onDelete: Cascade)
+  to      User    @relation("askedBy", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, fromId])
+  @@index([fromId, id])
+  @@index([toId, status, id])
+  @@index([fromId, createdAt])
+  @@map("enquiries")
 }
 
 /// A property that a member saved (P5 Kharidna, "Favorite"; Phase 3.6). The newest has the biggest id.
@@ -432,13 +468,13 @@ model ListEntry {
   updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   /// Property types: which questions are asked (PROPERTY_FORMS); null = a type Super Admin added himself (OTHER).
-  form      String?
+  form String?
 
-  parent ListEntry?  @relation("areas", fields: [parentId], references: [id], onDelete: Restrict)
-  areas  ListEntry[] @relation("areas")
-  listingsOfType Listing[] @relation("type")
-  listingsInCity Listing[] @relation("city")
-  listingsInArea Listing[] @relation("area")
+  parent         ListEntry?  @relation("areas", fields: [parentId], references: [id], onDelete: Restrict)
+  areas          ListEntry[] @relation("areas")
+  listingsOfType Listing[]   @relation("type")
+  listingsInCity Listing[]   @relation("city")
+  listingsInArea Listing[]   @relation("area")
 
   @@index([kind, parentId, id])
   @@index([parentId])
