@@ -345,73 +345,8 @@
 .steps > .hint {
   padding: 0 var(--space-4);
 }
-.moreBox {
-  min-width: 0;
-}
-.moreHead {
-  width: 100%;
-  min-height: 64px;
-  padding: var(--space-12) var(--space-16);
-  color: var(--ink);
-  display: flex;
-  align-items: center;
-  gap: var(--space-10);
-  text-align: left;
-}
-.moreText {
-  flex: 1;
-  min-width: 0;
-}
-.moreText > * {
-  display: block;
-}
-.moreText b {
-  font-size: var(--text-15);
-  line-height: 1.35;
-  font-weight: var(--weight-heavy);
-}
-.moreText span {
-  font-size: var(--text-12-5);
-  color: var(--muted);
-}
-.filled {
-  flex-shrink: 0;
-  padding: 3px var(--space-10);
-  border-radius: var(--radius-pill);
-  background: var(--soft);
-  color: var(--primary);
-  font-size: var(--text-12);
-  font-weight: var(--weight-heavy);
-}
-.moreMark {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--chip);
-  color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.2s;
-}
-.moreMark[data-open] {
-  transform: rotate(180deg);
-}
-.moreCards {
-  margin-top: var(--space-12);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-12);
-}
-.moreCards[hidden] {
-  display: none;
-}
-/* What is still missing and the buttons: always in reach of the thumb, above the bottom bar. */
+/* What is still missing and the buttons: at the end of the page, it never comes up over the questions (owner, 25/12/2026). */
 .foot {
-  position: sticky;
-  bottom: calc(var(--barRoom) + var(--space-8));
-  z-index: 2;
   padding: var(--space-12);
   display: grid;
   gap: var(--space-8);
@@ -489,15 +424,17 @@
   gap: var(--space-10);
 }
 .draft {
-  padding: var(--space-12) var(--space-14);
+  padding: var(--space-12) var(--space-10) var(--space-12) var(--space-12);
   border-color: var(--warnLine);
 }
 .draftLink {
+  flex: 1;
+  min-width: 0;
   min-height: 48px;
   color: var(--ink);
   display: flex;
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-8);
 }
 .draftText {
   flex: 1;
@@ -532,6 +469,32 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+/* The way to the draft, and beside it the bin. */
+.draftRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.binButton {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--errorInk);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.itemBox {
+  position: relative;
+}
+.itemBox > .itemBin {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-8);
 }
 .draft .act {
   width: 100%;

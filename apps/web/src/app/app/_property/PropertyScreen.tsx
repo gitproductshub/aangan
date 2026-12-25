@@ -18,6 +18,7 @@ import { TICK } from '../_admin/ControlTable';
 import { useRefresh } from '../_admin/useRefresh';
 import { useMember } from '../member-context';
 import { AskCard } from './AskCard';
+import { BIN } from './DeleteDraft';
 import { PriceCard } from './PriceCard';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
@@ -28,7 +29,6 @@ import { REDO, StillThereCard, useMySummary, useOwnerAct } from './StillThere';
 
 const PEN = 'M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4M13.5 6.5l4 4';
 const TWO = 'M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2';
-const BIN = 'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3';
 const RUPEE = 'M18 5H7h3a4 4 0 0 1 0 8H7l6 6M7 9h11';
 
 type Asking = 'edit' | 'again' | 'copy' | 'remove' | 'sold' | 'price';
@@ -159,7 +159,7 @@ export function PropertyScreen({ id }: { id: string }) {
       />
       {asking === 'edit' ? <AskCard title={t.editAsk.title} sub={up ? `${t.editAsk.sub} ${t.editAsk.live}` : t.editAsk.sub} button={editWord} yes={() => act('reopen', () => edit)} onClose={() => setAsking(null)} /> : null}
       {asking === 'copy' ? <AskCard {...t.copyAsk} button={t.copy} yes={() => act<{ id: string }>('copy', (d) => `/app/listings/${d.id}/edit`, t.copied)} onClose={() => setAsking(null)} /> : null}
-      {asking === 'remove' ? <AskCard danger {...t.removeAsk} button={t.remove} yes={() => act('remove', () => '/app/listings', t.removed)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'remove' ? <AskCard danger {...(status === 'DRAFT' ? t.draftAsk : t.removeAsk)} button={t.remove} yes={() => act('remove', () => '/app/listings', t.removed)} onClose={() => setAsking(null)} /> : null}
       {asking === 'sold' ? <AskCard {...t.soldAsk} button={t.markSold} yes={() => stay('sold', t.soldDone)} onClose={() => setAsking(null)} /> : null}
       {asking === 'again' ? <PriceCard listing={listing} again={{ other: () => setAsking('edit') }} send={again} onClose={() => setAsking(null)} /> : null}
       {asking === 'price' ? <PriceCard listing={listing} send={(next) => stay('price', t.priceDone, next)} onClose={() => setAsking(null)} /> : null}

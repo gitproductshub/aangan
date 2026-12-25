@@ -31,7 +31,7 @@ import { NumberField } from './fields';
 import { PinBox } from './PinBox';
 import styles from './Property.module.css';
 import { depositOf, type Entry, factsOf, type ListingFull, nameIn, placeOf, priceOf, rateText, titleOf, type Words, wordsFor } from './property-types';
-import { isFilled, MoreQuestions, Needed } from './questions';
+import { MoreQuestions, Needed } from './questions';
 
 export interface StepProps {
   listing: ListingFull;
@@ -125,16 +125,15 @@ export function PlaceStep({ listing, set }: StepProps) {
           </div>
         ) : null}
       </Ask>
-      <MoreQuestions listing={listing} set={set} fields={more.filter((f) => f !== 'address' && f !== 'pin')} filled={[listing.address, listing.pin].filter(isFilled).length}>
-        <Ask title={t.fields.address}>
-          <div className={styles.bare}>
-            <TextArea label={t.fields.address} rows={2} style={{ minHeight: 80 }} value={listing.address ?? ''} maxLength={LIMITS.address} autoComplete="off" help={t.addressHelp} onChange={(e) => set({ address: e.target.value || null })} />
-          </div>
-        </Ask>
-        <Ask title={t.map.title}>
-          <PinBox pin={listing.pin} city={listing.city?.en ?? null} onChange={(pin) => set({ pin })} />
-        </Ask>
-      </MoreQuestions>
+      <Ask title={t.fields.address}>
+        <div className={styles.bare}>
+          <TextArea label={t.fields.address} rows={2} style={{ minHeight: 80 }} value={listing.address ?? ''} maxLength={LIMITS.address} autoComplete="off" help={t.addressHelp} onChange={(e) => set({ address: e.target.value || null })} />
+        </div>
+      </Ask>
+      <Ask title={t.map.title}>
+        <PinBox pin={listing.pin} city={listing.city?.en ?? null} onChange={(pin) => set({ pin })} />
+      </Ask>
+      <MoreQuestions listing={listing} set={set} fields={more.filter((f) => f !== 'address' && f !== 'pin')} />
     </>
   );
 }
@@ -234,22 +233,20 @@ export function WordsStep({ listing, set, onGo }: StepProps & { onGo: (step: Lis
           })}
         </ul>
       </Ask>
-      <MoreQuestions listing={listing} set={set} fields={[]} filled={listing.description ? 1 : 0}>
-        <Ask title={t.fields.description}>
-          <div className={styles.bare}>
-            <TextArea
-              label={t.fields.description}
-              placeholder={t.descriptionPh}
-              rows={5}
-              value={listing.description ?? ''}
-              maxLength={LIMITS.description}
-              help={t.descriptionHelp}
-              error={hasContact(listing.description) ? t.noContact : undefined}
-              onChange={(e) => set({ description: e.target.value || null })}
-            />
-          </div>
-        </Ask>
-      </MoreQuestions>
+      <Ask title={t.fields.description}>
+        <div className={styles.bare}>
+          <TextArea
+            label={t.fields.description}
+            placeholder={t.descriptionPh}
+            rows={5}
+            value={listing.description ?? ''}
+            maxLength={LIMITS.description}
+            help={t.descriptionHelp}
+            error={hasContact(listing.description) ? t.noContact : undefined}
+            onChange={(e) => set({ description: e.target.value || null })}
+          />
+        </div>
+      </Ask>
     </>
   );
 }

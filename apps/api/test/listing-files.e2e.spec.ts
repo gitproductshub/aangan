@@ -94,6 +94,17 @@ describe('Files of my property (e2e)', () => {
     expect((await db.query('SELECT deleted_at FROM listing_files WHERE id = $1', [ids[2]])).rows[0].deleted_at).not.toBeNull();
   });
 
+  it('a deleted draft takes its files out of the storage', async () => {
+    const id = await start();
+    const file = (await add(id, 'PHOTO', await photo(300, 200)).expect(200)).body.id as string;
+    const there = () => [...storage.files.keys()].filter((k) => k.includes(file)).length;
+    expect(there()).toBe(2);
+    await post(`/${id}/remove`).expect(204);
+    expect(there()).toBe(0);
+    expect((await db.query('SELECT deleted_at FROM listing_files WHERE id = $1', [file])).rows[0].deleted_at).not.toBeNull();
+    await post(`/${id}/remove`).expect(404);
+  });
+
   it('a video of 4 minutes at most (or what Super Admin says), without the place where it was made; a part of it can be asked for', async () => {
     const id = await start();
     await add(id, 'VIDEO', makeVideo(243)).expect(422, { statusCode: 422, code: 'VIDEO_TOO_LONG' });

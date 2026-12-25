@@ -11,6 +11,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { FreeListingsService, placeOpen, takePlace } from './free-listings.service.js';
 import type { ListingBody } from './listing-body.js';
 import { goesLive, type ListingState, stateWhere, UNDECIDED } from './listing-life.js';
+import { ListingFilesService } from './listing-files.service.js';
 import { mayAdd, refuse } from './listing-refusal.js';
 import { FULL, isComplete, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 
@@ -26,6 +27,7 @@ export class MyListingsService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly free: FreeListingsService,
+    private readonly files: ListingFilesService,
   ) {}
 
   async list(member: AuthMember, input: ListQuery & { status?: ListingState }): Promise<ListPage<ListingLine>> {
@@ -136,13 +138,16 @@ export class MyListingsService {
     });
   }
 
-  /** Taken away by the owner; the row stays in the database. */
+  /** Taken away by the owner; the row stays in the database. The files of a draft leave the storage too: nobody needs them any more. */
   async remove(member: AuthMember, id: string): Promise<void> {
-    await this.database.run(actorOf(member), async (db) => {
-      await ownListing(db, member, id);
-      const { count } = await db.listing.updateMany({ where: { id, ownerId: member.userId, deletedAt: null }, data: { deletedAt: new Date() } });
-      if (count > 0) await ownerLog(db, member, 'listing.remove', id);
+    const wasDraft = await this.database.run(actorOf(member), async (db) => {
+      const { status } = await ownListing(db, member, id);
+      const { count } = await db.listing.updateMany({ where: { id, ownerId: member.userId, status, deletedAt: null }, data: { deletedAt: new Date() } });
+      if (count === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      await ownerLog(db, member, 'listing.remove', id);
+      return status === 'DRAFT';
     });
+    if (wasDraft) await this.files.removeAll(member, id);
   }
 
   /** Only what was rented out keeps what was approved: a sold one may have another owner now, everything else was changed on purpose. */

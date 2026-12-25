@@ -8,7 +8,6 @@ const customer = async (page: Page) => loginAs(page, await seedMember('CUSTOMER'
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true }).click();
 const saved = (page: Page) => expect(page.getByRole('status').filter({ hasText: /^Saved$/ })).toBeVisible();
-const more = (page: Page) => page.getByRole('button', { name: /^More information/ }).click();
 const pick = (page: Page, group: string, name: string) => page.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click();
 
 test('property: added step by step, comes back where it stopped, sent, changed, copied, deleted', { tag: '@pr' }, async ({ page }) => {
@@ -22,7 +21,6 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   // The city of the registration stands there.
   await expect(page.getByRole('group', { name: 'City', exact: true }).getByRole('button', { name: 'Junagadh' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByLabel('Area or road').fill('Zanzarda Road');
-  await more(page);
   await page.getByRole('textbox', { name: 'Full address' }).fill('B-402, Shanti Flats');
   await next(page);
   await heading(page, 'Size and price');
@@ -65,7 +63,6 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   await expect(page.getByText('Higher than the building.').or(page.getByText('Not right yet: Floors in all')).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
   await page.getByLabel('Number of floors').fill('22');
-  await more(page);
   await pick(page, 'Facing', 'East');
   await pick(page, 'What is there', 'Gym');
   await next(page);
@@ -73,7 +70,6 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   await heading(page, 'Photos and video');
   await next(page);
   await heading(page, 'Check and send');
-  await more(page);
   await page.getByRole('textbox', { name: 'Description' }).fill('Call 98250 12345');
   await expect(page.getByText('Remove the phone number, email or link.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Send to Aangan' })).toBeDisabled();
@@ -104,6 +100,43 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   await expect(card).toHaveCount(1);
 });
 
+// Owner, 25/12/2026: his test on the phone. The buttons lay over the questions, the arrow on a card, and a draft could not be deleted.
+test('the form: every question open, buttons and arrow at the end and on nothing; a draft is deleted from Home and from the list', { tag: '@pr' }, async ({ page }) => {
+  await customer(page);
+  const draft = async () => {
+    await page.goto('/app/listings/add');
+    await page.getByRole('button', { name: 'Flat', exact: true }).click();
+    await heading(page, 'Where is it?');
+  };
+  await draft();
+  for (const name of ['Full address', 'What is nearby']) await heading(page, name);
+  const foot = page.locator('[class*=_foot]').last();
+  const arrow = page.getByRole('button', { name: 'Back to top' });
+  await expect(foot).toContainText('Missing: Area');
+  await expect(foot).not.toBeInViewport();
+  await page.evaluate(() => scrollTo(0, 99999));
+  await expect(foot).toBeInViewport({ ratio: 1 });
+  await expect(arrow).toBeInViewport({ ratio: 1 });
+  const [end, top] = [(await foot.boundingBox())!, (await arrow.boundingBox())!];
+  expect(top.y).toBeGreaterThanOrEqual(end.y + end.height);
+
+  await page.goto('/app/listings');
+  await page.getByRole('button', { name: /^Delete: / }).click();
+  await page.getByRole('dialog', { name: 'Delete this draft?' }).getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText('No property yet')).toBeVisible();
+
+  await draft();
+  await page.request.post('/api/v1/customer/answers', { headers: { 'Idempotency-Key': crypto.randomUUID() }, data: { kinds: ['SELLER'], city: 'Junagadh', mode: 'SELL' } });
+  await page.goto('/app');
+  const list = page.getByRole('list', { name: 'Not sent yet' });
+  await list.getByRole('button', { name: /^Delete: / }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await expect(list).toBeVisible();
+  await list.getByRole('button', { name: /^Delete: / }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(list).toHaveCount(0);
+});
+
 test('photos, video, PDF and the map: added, put in order, seen, deleted', { tag: '@pr' }, async ({ page }) => {
   test.setTimeout(60_000);
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -124,7 +157,6 @@ test('photos, video, PDF and the map: added, put in order, seen, deleted', { tag
   await page.getByRole('button', { name: 'Plot', exact: true }).click();
   await heading(page, 'Where is it?');
   await page.getByLabel('Area or road').fill('Zanzarda Road');
-  await more(page);
 
   // The pin: only near enough to see the roads.
   await page.getByRole('button', { name: 'Show it on the map' }).click();

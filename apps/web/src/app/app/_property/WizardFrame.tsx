@@ -1,7 +1,7 @@
 'use client';
 
 import type { ListingKind, ListingStep } from '@aangan/validation';
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { OneLine } from '../../../components/OneLine';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
@@ -13,7 +13,7 @@ import { wordsFor } from './property-types';
 
 /**
  * One step of "Add property". The first step is one card with pictures. From the second on (owner, 25/12/2026) every subject has a small
- * card of its own; what is still missing and the buttons stand in a card at the end, in reach of the thumb.
+ * card of its own; what is still missing and the buttons stand in a card at the end of the page and never over a question.
  */
 export function WizardFrame({
   kind,
@@ -121,38 +121,15 @@ export function WizardFrame({
           <div className={`${styles.card} ${styles.stepHead}`}>{top}</div>
           {children}
           {notes}
-          <Foot>
+          <div className={`${styles.card} ${styles.foot}`}>
             {error}
             {why}
             <div className={styles.footButtons}>{buttons}</div>
-          </Foot>
+          </div>
         </section>
       )}
       <aside className={styles.aside}>{aside}</aside>
       {help ? <HelpCard kind={kind} step={step} onClose={() => setHelp(false)} /> : null}
-    </div>
-  );
-}
-
-/** On a phone it stands on the bottom bar; the arrow "back to top" then stands above it (BackToTop.module.css). */
-function Foot({ children }: { children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const foot = box.current;
-    const root = document.documentElement;
-    if (!foot || typeof ResizeObserver === 'undefined') return;
-    const watch = new ResizeObserver(() => root.style.setProperty('--footRoom', `${foot.offsetHeight + 16}px`));
-    watch.observe(foot);
-    root.dataset.foot = '';
-    return () => {
-      watch.disconnect();
-      delete root.dataset.foot;
-      root.style.removeProperty('--footRoom');
-    };
-  }, []);
-  return (
-    <div ref={box} className={`${styles.card} ${styles.foot}`}>
-      {children}
     </div>
   );
 }

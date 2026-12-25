@@ -8,7 +8,6 @@ const heading = (page: Page, name: string) => expect(page.getByRole('heading', {
 const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true }).click();
 const tap = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name, exact: true }).click();
 const pick = (page: Page, group: string, name: string) => page.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click();
-const more = (page: Page) => page.getByRole('button', { name: /^More information/ }).click();
 const main = (page: Page) => page.getByRole('main');
 // The first-time questions, already answered.
 const iAm = (page: Page, kinds: string[]) => page.request.post('/api/v1/customer/answers', { data: { kinds, city: 'Junagadh', mode: 'SELL' }, headers: { 'Idempotency-Key': randomUUID() } });
@@ -46,7 +45,6 @@ test('give on rent: from Home to sent, then Live: new rent and deposit, rented',
   await pick(page, 'To whom do you give it?', 'Family');
   await pick(page, 'To whom do you give it?', 'Company');
   await pick(page, 'Is there furniture in it?', 'Some furniture');
-  await more(page);
   await expect(main(page).getByRole('group', { name: 'Ownership' })).toHaveCount(0);
   await next(page);
   await next(page);
@@ -104,7 +102,6 @@ test('farm land: a farmer sees it first, five short steps with big buttons; Supe
   await pick(page, 'Where does the water come from?', 'Borewell');
   await pick(page, 'Where does the water come from?', 'Canal');
   await pick(page, 'Is there a road up to the farm?', 'Yes');
-  await more(page);
   await page.getByRole('textbox', { name: 'Survey number' }).fill('142/2');
   await next(page);
   await heading(page, 'Photos and 7/12');
@@ -130,11 +127,9 @@ test('godown on rent, industrial land sold: load, water, zone, truck; sell turne
   await next(page);
   await page.getByLabel('Size', { exact: true }).fill('5000');
   await page.getByLabel('Your price').fill('9000000');
-  await more(page);
   await page.getByRole('textbox', { name: 'Built-up area' }).fill('4200');
   await next(page);
   await pick(page, 'What kind of zone is it?', 'GIDC');
-  await more(page);
   await pick(page, 'Water', 'Pipeline');
   await pick(page, 'Truck comes to the gate', 'Yes');
   await page.getByLabel('Electricity load (HP)').fill('100');
@@ -161,7 +156,6 @@ test('godown on rent, industrial land sold: load, water, zone, truck; sell turne
   await page.getByLabel('Size', { exact: true }).fill('2');
   await page.getByLabel('Measured in').selectOption({ label: 'acre' });
   await page.getByLabel('Your price').fill('21000000');
-  await more(page);
   await pick(page, 'Kind of zone', 'Industrial zone');
   await expect(page.getByText('Sizes in the papers')).toHaveCount(0);
 });

@@ -152,4 +152,20 @@ describe('a property of the member while it is Live (Phase 3.4)', () => {
     expect(screen.getByText('Not finished yet')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Send to Aangan' })).toHaveLength(1);
   });
+
+  it('a draft is deleted from its card on Home, after one question', async () => {
+    const reload = vi.fn(async () => undefined);
+    summary = { ...summary, drafts: [{ ...listing, complete: false }] };
+    await show(<Drafts summary={summary} reload={reload} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Delete: / }));
+    const card = within(screen.getByRole('dialog', { name: 'Delete this draft?' }));
+    fireEvent.click(card.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(sent).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: /^Delete: / }));
+    await act(async () => fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' })));
+    expect(sent.at(-1)?.path).toBe('/my-listings/l1/remove');
+    expect(reload).toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
 });

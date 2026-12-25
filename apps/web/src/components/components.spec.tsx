@@ -239,16 +239,16 @@ describe('Toast', () => {
 });
 
 describe('BackToTop', () => {
-  it('appears after scrolling down and goes back to the top', () => {
+  it('stands at the end of a long page only and goes back to the top', () => {
     window.scrollTo = vi.fn();
     renderWithPrefs(<BackToTop />);
     expect(screen.queryByRole('button', { name: 'Back to top' })).toBeNull();
-    Object.defineProperty(window, 'scrollY', { value: 500, configurable: true });
+    Object.defineProperty(document.documentElement, 'scrollHeight', { value: window.innerHeight + 500, configurable: true });
     act(() => {
-      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('resize'));
     });
     fireEvent.click(screen.getByRole('button', { name: 'Back to top' }));
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
-    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    Reflect.deleteProperty(document.documentElement, 'scrollHeight');
   });
 });

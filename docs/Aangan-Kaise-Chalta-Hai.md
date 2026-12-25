@@ -136,9 +136,10 @@ Privacy ke do alag box, dono khud tick karne padte hain (pehle se tick nahi hote
 ![Computer par: side menu](owner-guide/img/07-home-desktop.jpg)
 
 - Phone par neeche ek gol kinare wali bar tairti hai, sirf icon: Home, apne kaam ka tab, beech me Plus, ek aur tab, Menu. Jo page
-  khula hai uske icon par halka gol nishaan hota hai. Page neeche khincho to bar ke upar, apni alag jagah me,
-  upar jaane ka arrow aata hai.
-- Phone ke Home par greeting card: Good morning / afternoon / evening, naam aur role. Daayin taraf samay ke hisaab se chitra chalta hai:
+  khula hai uske icon par halka gol nishaan hota hai. Lambe page ke bilkul end me, content ke baad aur bar ke upar,
+  upar jaane ka arrow apni alag jagah me hota hai; woh kabhi kisi cheez ke upar nahi aata.
+- Phone ke Home par greeting card: naam, role aur samay ke hisaab se Good morning (subah 5 se), Good afternoon (12 se), Good evening (5 se),
+  Good night (raat 9 se), Late night (raat 12 se 5). Computer par yahi upar likha hota hai. Daayin taraf samay ke hisaab se chitra chalta hai:
   - Subah 5 se 7: ugta sooraj, kohra, 2 chidiya. 7 se 12: sooraj aur 3 chidiya, jo udti hain, chali jaati hain, phir aati hain.
   - 12 se 5: upar sooraj, chalte baadal aur chhat ke upar patang. Shaam 5 se 7: dhalta sooraj, ghar lautti chidiya, gharon ki batti ek-ek karke jalti hai.
   - Raat 7 se 5: chaand aur taare, beech-beech me taara toot kar girta hai.
@@ -714,8 +715,8 @@ page par bhi uska type likha hota hai.
 
 **Form kaise samjhein:**
 - Har sawaal apne chhote card me. Laal taare wala sawaal zaroori hai.
-- Baaki sab "More information (not necessary)" ke andar band hai; dabao to khulta hai.
-- "Next" band ho to uske upar ek line batati hai ki kya baaki hai, jaise "Missing: Area".
+- Baaki sawaal bhi wahin khule card me hain, bina taare ke; jo pata na ho chhod do.
+- Back / Next page ke bilkul end me hain. "Next" band ho to uske upar ek line batati hai ki kya khaali hai, jaise "Missing: Area".
 - Har step me upar "?" button: sirf usi step ki madad. App ki bhasha me khulta hai, andar English / Hindi / Gujarati badal sakte ho.
 
 **Kya zaroori hai (shehar, vistar, size, daam ke alawa):**
@@ -732,6 +733,8 @@ page par bhi uska type likha hota hai.
 - Bhejne ke baad "Being checked" likha aata hai. Abhi use sirf malik dekhta hai. Aapki Approve / Reject screen Phase 3.4 me aati hai.
 - Ek member ki ek saath 20 se zyada adhoori property nahi ho sakti.
 - Jo property abhi bheji nahi gayi, uska card Home par sabse upar dikhta hai, narangi nishaan ke saath, jab tak bhejo ya hatao nahi (section 21).
+- Draft hatana: Home ya My property par uske card ka laal dustbin dabao, phir "Delete". Property photo ke saath poori tarah chali jaati hai; phir
+  se shuru se daal sakte ho.
 
 **My property:** har property ka card: daam, naam, jagah, haal. Dabao to uska page: Continue ya Edit, Make a copy (usi building ke doosre flat
 ke liye), Delete. Bheji hui property Edit karo to woh wapas aapke paas aati hai aur dobara bhejni hoti hai.
@@ -742,6 +745,7 @@ ke liye), Delete. Bheji hui property Edit karo to woh wapas aapke paas aati hai 
 - "?" dabao, phir andar Gujarati dabao: madad Gujarati me aani chahiye.
 - Vivaran me apna phone number likho: laal line aani chahiye aur Send band rehna chahiye.
 - Send dabao: "Aangan is checking it" aana chahiye.
+- Ek draft banao, Home par uske card ka dustbin dabao, Delete: card chala jaana chahiye, My property se bhi.
 
 ## 20. Customer: photo, video, PDF aur map
 

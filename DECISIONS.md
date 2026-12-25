@@ -1244,6 +1244,23 @@ test steps; "Subah poochna hai" with our advice; the PR number of each phase; ne
 24. The arrow "back to top": no coloured strip, blur or fade beside or behind it, Light and Dark; only the arrow, the page shows through clearly.
 
 
+### Owner, 25/12/2026: his test of 3.5a, second list
+
+He sent 3 photos of his phone. It wins over points 2, 3 and 24 of the list above.
+1. The card with "Missing: ...", Back and Next lay over the questions while scrolling. It stays at the end of the page, never comes up.
+2. The fold "More information (not necessary)" goes away: "nobody would fill it in". The same cards, unchanged, are always open below the needed ones.
+3. A draft can be deleted completely: a bin on its card on Home and in "My property", one question first. Then the member can start again.
+4. The arrow "back to top" lay on a card. It has a place of its own, always: between the end of the page and the bottom bar.
+5. The greeting follows the clock: Good morning, afternoon, evening, night, and "Late night". (At 2 at night it said "Good morning".)
+
+Details left to Claude Code:
+- Hours (the phone's clock): late night 0 - 5, morning 5 - 12, afternoon 12 - 17, evening 17 - 21, night 21 - 24. This wins over "the text stays 'Good
+  evening' at night" (24/12/2026). The little sky keeps its own hours.
+- Arrow: the only way never to lie on anything and to have no strip either is to stand after the end of the page. So it is seen at the end, not in the
+  middle of a long page. The same on a computer.
+- A deleted draft: its photos, video and papers leave the storage at once; the empty row stays in the database, marked as deleted, like every
+  deleted property (3.2), and nobody sees it. A property that was sent keeps its files as before.
+
 ### Phase 3.5a, technical decisions (25/12/2026)
 
 - Which questions are needed and which are extra stands in one place (`packages/validation`: `listingAsks`, `listingMissing`); the form, the line
