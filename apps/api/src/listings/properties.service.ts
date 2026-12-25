@@ -31,7 +31,7 @@ export class PropertiesService {
     mayAdd(member);
     return this.database.run(marketOf(member), async (db) => {
       const found = await this.search.find(db, member.role, filter, page, new Date());
-      return { ...found, items: await this.lines(db, member, found.items.map((r) => r.id)) };
+      return { ...found, items: await this.lines(db, member, found.items.map((r) => r.id), filter.near) };
     });
   }
 
@@ -89,9 +89,9 @@ export class PropertiesService {
   }
 
   /** The properties of these ids, in this order. */
-  private async lines(db: Db, member: AuthMember, ids: string[]): Promise<OpenLine[]> {
+  async lines(db: Db, member: AuthMember, ids: string[], from?: PropertyFilter['near']): Promise<OpenLine[]> {
     if (ids.length === 0) return [];
     const rows = await db.listing.findMany({ where: { id: { in: ids } }, ...openLineOf(member.userId) });
-    return ids.flatMap((id) => rows.filter((r) => r.id === id).map((r) => openLine(this.config.hashSecret, member.userId, r)));
+    return ids.flatMap((id) => rows.filter((r) => r.id === id).map((r) => openLine(this.config.hashSecret, member.userId, r, from)));
   }
 }

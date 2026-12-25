@@ -250,12 +250,14 @@ describe('My property (e2e)', () => {
     expect(await one(copy, who)).toMatchObject({ status: 'DRAFT', step: 'type', bhk: 3, address: 'House 5', sentAt: null });
     expect((await get('my-listings?status=WAITING', who).expect(200)).body.items.map((l: { id: string }) => l.id)).toEqual([id]);
     expect((await get('my-listings', who).expect(200)).body.items.map((l: { id: string }) => l.id)).toEqual([copy, id]);
-    await post(`my-listings/${copy}/remove`, {}, who).expect(204);
+    expect((await post(`my-listings/${copy}/remove`, {}, who).expect(200)).body).toEqual({ undo: true });
     await get(`my-listings/${copy}`, who).expect(404);
     expect((await row(copy)).deleted_at).not.toBeNull();
     for (let i = 0; i < 20; i++) await start(FLAT, who);
     expect((await post('my-listings', { purpose: 'SELL', typeId: FLAT }, who).expect(409)).body.code).toBe('LISTING_DRAFTS_FULL');
     expect((await post(`my-listings/${id}/copy`, {}, who).expect(409)).body.code).toBe('LISTING_DRAFTS_FULL');
+    // "Undo" needs a free place like any other draft.
+    expect((await post(`my-listings/${copy}/restore`, {}, who).expect(409)).body.code).toBe('LISTING_DRAFTS_FULL');
     await get('my-listings?limit=100', who).expect(400);
   });
 

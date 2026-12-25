@@ -6,5 +6,5 @@ import { EnquiriesController } from './enquiries.controller.js';
 import { EnquiriesService } from './enquiries.service.js';
 
 /** Call, WhatsApp, enquiries and visits (V3-4, V3-5; Phase 3.7). */
-@Module({ imports: [AuthModule, CaptchaModule, ListingsModule], controllers: [EnquiriesController], providers: [EnquiriesService] })
+@Module({ imports: [AuthModule, CaptchaModule, ListingsModule], controllers: [EnquiriesController], providers: [EnquiriesService], exports: [EnquiriesService] })
 export class EnquiriesModule {}

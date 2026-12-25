@@ -58,4 +58,12 @@ export class ListingFilesController {
   async remove(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Param('file', ParseUUIDPipe) file: string): Promise<void> {
     await this.files.remove(member, id, file);
   }
+
+  /** "Undo", for some minutes. */
+  @Post(':file/restore')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  restore(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Param('file', ParseUUIDPipe) file: string): Promise<ListingFile> {
+    return this.files.restore(member, id, file);
+  }
 }

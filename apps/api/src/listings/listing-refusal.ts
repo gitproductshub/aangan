@@ -53,6 +53,8 @@ type ListingErrorCode =
   | 'ACCOUNT_NOT_ACTIVE'
   /** The storage does not work now. */
   | 'FILES_OFF'
+  /** "Undo" came too late. */
+  | 'FILE_GONE'
   | 'FILES_FULL'
   | 'FILES_TOO_MANY'
   | 'FILE_TOO_BIG'

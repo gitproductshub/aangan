@@ -7,5 +7,5 @@ import { ReportsService } from './reports.service.js';
 import { RequirementsService } from './requirements.service.js';
 
 /** Requirements, reports and "Invite friends" of a customer (Phase 3.8). */
-@Module({ imports: [AuthModule, ListingsModule], controllers: [HelpController], providers: [RequirementsService, ReportsService, ReferralService] })
+@Module({ imports: [AuthModule, ListingsModule], controllers: [HelpController], providers: [RequirementsService, ReportsService, ReferralService], exports: [RequirementsService] })
 export class HelpModule {}

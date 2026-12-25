@@ -7,6 +7,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/bootstrap.js';
 import { fileLink } from '../src/files/file-links.js';
+import { GoneFilesService } from '../src/listings/gone-files.service.js';
 import { FAKE_STORAGE_KEY, FakeStorage } from './fake-storage.js';
 import { makeVideo, PLACE } from './make-video.js';
 import { memberWithSessions } from './session-helpers.js';
@@ -78,7 +79,7 @@ describe('Files of my property (e2e)', () => {
     await open(fileLink(secret, randomUUID(), 'big')).expect(404);
   });
 
-  it('photos come in order, the first one is the cover; another order; a removed one is gone from the storage too', async () => {
+  it('photos come in order, the first one is the cover; another order; a removed one comes back with "Undo", else it leaves the storage', async () => {
     const id = await start();
     const ids: string[] = [];
     for (let i = 0; i < 3; i++) ids.push((await add(id, 'PHOTO', await photo(300, 200)).expect(200)).body.id);
@@ -90,16 +91,38 @@ describe('Files of my property (e2e)', () => {
     expect(list.body.items.find((l: { id: string }) => l.id === id).cover).toContain(`/files/${ids[2]}/small?`);
     await post(`/${id}/files/${ids[2]}/remove`).expect(204);
     expect(await order()).toEqual([ids[0], ids[1]]);
-    expect([...storage.files.keys()].filter((k) => k.includes(ids[2]!))).toEqual([]);
-    expect((await db.query('SELECT deleted_at FROM listing_files WHERE id = $1', [ids[2]])).rows[0].deleted_at).not.toBeNull();
+    const kept = () => [...storage.files.keys()].filter((k) => k.includes(ids[2]!)).length;
+    await app.get(GoneFilesService).takeOld();
+    expect(kept()).toBe(2);
+    await post(`/${id}/files/${ids[2]}/restore`, other).expect(404);
+    expect((await post(`/${id}/files/${ids[2]}/restore`).expect(200)).body).toMatchObject({ id: ids[2], kind: 'PHOTO' });
+    expect(await order()).toEqual([ids[2], ids[0], ids[1]]);
+    await post(`/${id}/files/${ids[2]}/remove`).expect(204);
+    await db.query(`UPDATE listing_files SET deleted_at = now() - interval '11 minutes' WHERE id = $1`, [ids[2]]);
+    // The storage does not answer: the next time.
+    storage.broken = 500;
+    await app.get(GoneFilesService).takeOld();
+    storage.broken = null;
+    expect(kept()).toBe(2);
+    await post(`/${id}/files/${ids[2]}/restore`).expect(404, { statusCode: 404, code: 'FILE_GONE' });
+    await app.get(GoneFilesService).takeOld();
+    expect(kept()).toBe(0);
+    expect((await db.query('SELECT in_storage FROM listing_files WHERE id = $1', [ids[2]])).rows[0].in_storage).toBe(false);
   });
 
-  it('a deleted draft takes its files out of the storage', async () => {
+  it('a deleted draft comes back with "Undo"; some minutes later its files leave the storage', async () => {
     const id = await start();
     const file = (await add(id, 'PHOTO', await photo(300, 200)).expect(200)).body.id as string;
     const there = () => [...storage.files.keys()].filter((k) => k.includes(file)).length;
     expect(there()).toBe(2);
-    await post(`/${id}/remove`).expect(204);
+    await post(`/${id}/remove`).expect(200, { undo: true });
+    await post(`/${id}/restore`, other).expect(404);
+    await post(`/${id}/restore`).expect(204);
+    expect((await one(id)).files.map((f: { id: string }) => f.id)).toEqual([file]);
+    await post(`/${id}/remove`).expect(200, { undo: true });
+    await db.query(`UPDATE listings SET deleted_at = now() - interval '11 minutes', undo_until = now() - interval '1 minute' WHERE id = $1`, [id]);
+    await post(`/${id}/restore`).expect(404);
+    await app.get(GoneFilesService).takeOld();
     expect(there()).toBe(0);
     expect((await db.query('SELECT deleted_at FROM listing_files WHERE id = $1', [file])).rows[0].deleted_at).not.toBeNull();
     await post(`/${id}/remove`).expect(404);

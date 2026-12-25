@@ -247,6 +247,39 @@ describe('Finding a property (e2e)', () => {
     await expect(service.one(as(tester), id)).rejects.toThrow();
   });
 
+  it('near me: nearest first, only inside the circle, page by page; the distance is to the square, never to the pin (Phase 3.10)', async () => {
+    await clean();
+    const at = (lat: number, lng: number, more = {}) => put({ lat, lng, ...more });
+    const [far, close, middle] = [await at(21.6, 70.4579), await at(21.5231, 70.4582), await at(21.545, 70.4579)];
+    await at(21.9, 70.4579);
+    await at(0, 0, { lat: null, lng: null });
+    const near = (km: number, more = '') => find(`&lat=21.522&lng=70.458&km=${km}&sort=NEAR${more}`) as Promise<{ items: { id: string; away: number }[]; total: number }>;
+    expect((await near(10)).items.map((l) => [l.id, l.away])).toEqual([[close, 0.4], [middle, 2.6], [far, 8.7]]);
+    expect((await near(5)).items.map((l) => l.id)).toEqual([close, middle]);
+    expect((await near(2)).total).toBe(1);
+    for (const l of (await find()).items) expect(l).not.toHaveProperty('away');
+    // Two pins in one square look the same from everywhere.
+    const twin = await at(21.5249, 70.4599);
+    const same = (await near(2)).items;
+    expect(same.map((l) => l.id).sort()).toEqual([close, twin].sort());
+    expect(new Set(same.map((l) => l.away)).size).toBe(1);
+    // Page by page, there and back.
+    const all: string[] = [];
+    for (let i = 0; i < 24; i++) await at(21.522 + i / 1000, 70.458);
+    let page = (await get(`properties?purpose=SELL&cityId=${city}&lat=21.522&lng=70.458&km=25&sort=NEAR&limit=10`).expect(200)).body;
+    const first = page.items.map((l: { id: string }) => l.id);
+    all.push(...first);
+    while (page.nextCursor) {
+      page = (await get(`properties?purpose=SELL&cityId=${city}&lat=21.522&lng=70.458&km=25&sort=NEAR&limit=10&cursor=${page.nextCursor}`).expect(200)).body;
+      all.push(...page.items.map((l: { id: string }) => l.id));
+    }
+    expect(all).toHaveLength(28);
+    expect(new Set(all).size).toBe(28);
+    for (const wrong of ['&lat=21.5', '&lat=21.5&lng=70.4', '&lat=21.5&lng=70.4&km=3', '&lat=21.52221&lng=70.4&km=5', '&lat=x&lng=70.4&km=5', '&lat=1&lng=70.4&km=5']) await get(`properties?purpose=SELL${wrong}`).expect(400);
+    // Without a place "nearest" is the normal order.
+    expect((await find('&sort=NEAR')).total).toBe(30);
+  });
+
   it('a page of 50 asks the database as often as a page of 10 (no N+1)', async () => {
     await clean();
     for (let i = 0; i < 30; i++) await file(await put(), 'PHOTO');

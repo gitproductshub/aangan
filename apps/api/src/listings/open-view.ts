@@ -31,6 +31,8 @@ export interface OpenLine {
   /** This member saved it; it is his own. */
   saved: boolean;
   mine: boolean;
+  /** "Near me": so many km from there, about. */
+  away?: number;
 }
 /** Somewhere in this circle. */
 interface Near {
@@ -53,7 +55,7 @@ type OpenRow = Omit<ListingRow, keyof typeof SEALED> & { saved: { id: string }[]
 
 const number = (value: { toString(): string } | null): number | null => (value === null ? null : Number(value));
 
-export function openLine(secret: string, userId: string, row: OpenRow): OpenLine {
+export function openLine(secret: string, userId: string, row: OpenRow, from?: Place): OpenLine {
   return {
     id: row.id,
     purpose: row.purpose as ListingPurpose,
@@ -75,12 +77,23 @@ export function openLine(secret: string, userId: string, row: OpenRow): OpenLine
     negotiating: row.negotiating,
     saved: row.saved.length > 0,
     mine: row.ownerId === userId,
+    ...(from && row.lat && row.lng ? { away: kmBetween(from, { lat: square(row.lat), lng: square(row.lng) }) } : {}),
   };
 }
 
 /** About 500 m: the middle of a square of the map, so the real place cannot be read from it. */
-const SQUARE = 0.005;
+export const SQUARE = 0.005;
 const square = (value: { toString(): string }): number => Number((Math.round(Number(value) / SQUARE) * SQUARE).toFixed(3));
+
+interface Place {
+  lat: number;
+  lng: number;
+}
+/** Km of one degree: north to south, and east to west so far from the equator. Good enough for some km. */
+export const DEGREE_KM = 111.2;
+export const lngKm = (lat: number): number => DEGREE_KM * Math.cos((lat * Math.PI) / 180);
+/** One decimal; the square is not more exact. */
+const kmBetween = (a: Place, b: Place): number => Math.round(Math.hypot((a.lat - b.lat) * DEGREE_KM, (a.lng - b.lng) * lngKm(a.lat)) * 10) / 10;
 
 export function openFull(secret: string, userId: string, row: OpenRow, now: Date): OpenFull {
   const all = listingFull(secret, { ...row, addressEncrypted: null, surveyEncrypted: null }, now);

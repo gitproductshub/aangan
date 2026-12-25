@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
-import { type Furnishing, FURNISHINGS, LIMITS, LISTING_PURPOSES, type ListingPurpose, type Possession, POSSESSIONS, SEARCH_BHK, SEARCH_SORTS, type SearchSort, type Tenant, TENANTS, type Zone, ZONES } from '@aangan/validation';
+import { IsBoolean, IsIn, IsNumber, IsOptional, IsString, IsUUID, Max, MaxLength, Min, ValidateIf } from 'class-validator';
+import { type Furnishing, FURNISHINGS, LIMITS, LISTING_PURPOSES, type ListingPurpose, NEAR_KM, type Possession, POSSESSIONS, SEARCH_BHK, SEARCH_SORTS, type SearchSort, type Tenant, TENANTS, type Zone, ZONES } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -11,6 +11,8 @@ import { CleanText, IsRupees } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import type { OpenLine } from './open-view.js';
 import { type OpenPage, PropertiesService } from './properties.service.js';
+
+const asksNear = ({ lat, lng, km }: FindQuery) => lat !== undefined || lng !== undefined || km !== undefined;
 
 class FindQuery extends ListQuery {
   @IsIn(LISTING_PURPOSES)
@@ -72,6 +74,26 @@ class FindQuery extends ListQuery {
   @IsOptional()
   @IsIn(SEARCH_SORTS)
   sort?: SearchSort;
+
+  /** "Near me": the three belong together. The screen rounds the place to about 100 m; it is not kept and not written down. */
+  @ValidateIf(asksNear)
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(6)
+  @Max(38)
+  lat?: number;
+
+  @ValidateIf(asksNear)
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(68)
+  @Max(98)
+  lng?: number;
+
+  @ValidateIf(asksNear)
+  @Type(() => Number)
+  @IsIn(NEAR_KM)
+  km?: number;
 }
 class SaveBody {
   @IsBoolean()
@@ -87,8 +109,8 @@ export class PropertiesController {
   constructor(private readonly properties: PropertiesService) {}
 
   @Get()
-  find(@CurrentMember() member: AuthMember, @Query() { limit, cursor, back, skip, end, road, ...filter }: FindQuery): Promise<ListPage<OpenLine>> {
-    return this.properties.find(member, { ...filter, road: road === '1' }, { limit, cursor, back, skip, end });
+  find(@CurrentMember() member: AuthMember, @Query() { limit, cursor, back, skip, end, road, lat, lng, km, ...filter }: FindQuery): Promise<ListPage<OpenLine>> {
+    return this.properties.find(member, { ...filter, road: road === '1', near: lat !== undefined && lng !== undefined && km !== undefined ? { lat, lng, km } : undefined }, { limit, cursor, back, skip, end });
   }
 
   @Get('saved')

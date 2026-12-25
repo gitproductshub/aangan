@@ -21,7 +21,19 @@ export interface PropertyFilter {
   zone?: Zone;
   /** Only with a road up to the farm. */
   road?: boolean;
+  /** "Near me" (Common p4; Phase 3.10): at most so many km from here. */
+  near?: Near;
+  /** Up since then. */
+  since?: Date;
+  /** Not the ones of this member. */
+  othersThan?: string;
+  /** NEAR only counts with `near`. */
   sort?: SearchSort;
+}
+export interface Near {
+  lat: number;
+  lng: number;
+  km: number;
 }
 /** The property others are compared with. */
 export interface Likeness {
@@ -40,6 +52,10 @@ export abstract class PropertySearch {
   abstract find(db: Db, role: string, filter: PropertyFilter, page: ListQuery, now: Date): Promise<ListPage<{ id: string }>>;
   /** How many open properties each of these finds, in one question however many they are. */
   abstract count(db: Db, wanted: readonly { id: string; filter: PropertyFilter }[], now: Date): Promise<Map<string, number>>;
+  /** How many fit at least one of these. */
+  abstract countAny(db: Db, wanted: readonly PropertyFilter[], now: Date): Promise<number>;
+  /** The first few in their order. */
+  abstract first(db: Db, filter: PropertyFilter, most: number, now: Date): Promise<string[]>;
   /** The nearest in kind and price in the same city, the best first. */
   abstract like(db: Db, one: Likeness, most: number, now: Date): Promise<string[]>;
 }
