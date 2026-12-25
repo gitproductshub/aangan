@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5 bhi (aapne OK kiya, 25/12/2026). **Agla kaam:** 3.5a (aapke test ke badlav), phir 3.5b (map), phir 3.6.
+  Customer panel 3.1 se 3.5 bhi (aapne OK kiya, 25/12/2026). 3.5a (aapke test ke badlav) ban gaya, aapka test baaki. **Agla kaam:** 3.5b (map), phir 3.6.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -139,13 +139,13 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 ### Shuruaat
 
 1. Upar BUY / SELL / RENT ka switch. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
-2. Pehli baar ki madad: aap kaun ho, shehar, phone. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); badlav 3.5a me (Skip hatana, phone se Back)
+2. Pehli baar ki madad: aap kaun ho, shehar, phone. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); 3.5a ke badlav (Skip hata, phone se Back) bane, aapka test baaki
 
 ### Property daalna
 
-3. Step by step property daalna, adhoora apne aap save. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); form ka naya aasaan dhaancha 3.5a me
+3. Step by step property daalna, adhoora apne aap save. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); form ka naya aasaan dhaancha (3.5a) bana, aapka test baaki
 4. Photo / video, map par jagah, price. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); map me search aur map company ka switch 3.5b me
-5. Photo ka order, cover photo, logo ka nishaan. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); video 4 minute 3.5a me
+5. Photo ka order, cover photo, logo ka nishaan. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); video 4 minute + aapki setting (3.5a) bane, aapka test baaki
 6. File ke niyam: sahi prakaar, size, virus jaanch. **Aadha bana:** prakaar, size, private link bana (25/12/2026, aapne OK kiya); virus jaanch apne server par (Part 12)
 7. Indian naap: vigha, guntha, sq ft; BHK, floor, lift, parking. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 8. Carpet / built-up, disha, vastu, possession, najdik ke school. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
