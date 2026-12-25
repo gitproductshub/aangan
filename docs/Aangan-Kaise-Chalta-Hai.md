@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, Customer panel ke 5 hisse aur aapke test ke badlav). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, Customer panel ke 5 hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -26,6 +26,7 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, Customer
 | Super Admin: search | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: dashboard | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: dashboard me My notes, calendar, From - To | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Super Admin: lock screen aur Switch panel | ✅ Ban gaya, aapka test baaki |
 | Customer: pehli baar ke sawaal, BUY / SELL / RENT | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: property daalna, "My property" | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: photo, video, PDF, map | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
@@ -70,7 +71,7 @@ Aangan me password nahi hai. Login sirf do tareeke se: **email par aaya 6 ank ka
 - Ek email par ek ghante me 10 code (sirf woh gine jaate hain jo kabhi sahi nahi daale gaye).
 - 5 baar galat code = 15 minute ruko.
 - "Remember me" tick = 7 din tak logged in (har use par phir 7 din). Tick nahi = browser band hote hi logout.
-- Super Admin aur staff: 30 minute kuch na karo to apne aap logout, aur hamesha 2-step check (authenticator app ka code).
+- Super Admin aur staff: 30 minute kuch na karo to lock screen (section 23), aur hamesha 2-step check (authenticator app ka code).
   Tap, likhna, scroll karna ya screen par wapas aana = kaam. Panel khula chhod kar chale jaana = kaam nahi, chahe list
   khud nayi hoti rahe. Remember me ka in dono par asar nahi.
   **Kaise check karein:** Super Admin se login karo, Members khula chhodo, 32 minute kuch mat chhuo. Wapas aakar screen par
@@ -850,7 +851,47 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 - Add property > Farm: 5 vigha, Borewell, raasta Yes, survey number. Super Admin me survey number dikhna chahiye.
 - Add property > Godown > "Give on rent": bijli load aur zone bharo.
 
-## 23. Aage kya banega
+## 23. Super Admin: Lock screen aur Switch panel
+
+### Lock screen
+
+**Kaise chalta hai:**
+- 30 minute tak kuch na karo (na tap, na likhna, na scroll) to logout nahi hota: poori screen ki jagah "Aangan is locked"
+  aata hai. Peeche ka page dikhta nahi aur server bhi koi jaankari nahi deta.
+- Authenticator app ka 6 ank ka code daalo: wahi page phir khul jaata hai. Email code nahi maangta.
+- Yahi niyam staff ke liye bhi hai. Baaki members (customer, broker ...) ke liye kuch nahi badla.
+
+**Niyam:**
+- 5 baar galat code = sach me logout. Kitne mauke bache, yeh likha aata hai.
+- Backup code yahan nahi chalta. Phone kho gaya ho to "Log out" dabao aur poora login karo; wahan backup code chalta hai.
+- Login ke 12 ghante baad, ya browser band karne par, poora login (email code + authenticator).
+- Lock khulna "Who changed what" me likha jaata hai.
+- Jo likha tha par save nahi kiya, woh lock ke baad nahi bachta. (Property ka form apne aap save hota hai, woh bachta hai.)
+
+### Switch panel
+
+**Kaise chalta hai:**
+1. Manage account > "Switch panel" > "Open a panel as a test account".
+2. Role chuno: Customer, Broker, Builder, Developer, Vendor ya Staff. "Ready" = panel bana hua hai; "Coming soon" = khulta hai,
+   par abhi khaali hai.
+3. Authenticator code daalo (abhi abhi daala ho to nahi poochhta). Us role ka panel khul jaata hai, sach me kaam karta hai.
+4. Sabse upar narangi patti hai: "Testing: Customer" aur "Back to Super Admin". Usse aap apne panel me wapas aate ho.
+
+**Niyam:**
+- Yeh 6 khate sirf test ke hain: na email, na phone, bahar se koi inme login nahi kar sakta. Kisi asli member ka khata isse kabhi
+  nahi khulta.
+- Test ke waqt aapke paas sirf us role ke adhikar hote hain, Super Admin ke nahi.
+- Test khate se daali property sirf test khate dekhte hain. Asli members ko nahi dikhti, kisi ginti me nahi aati. Approve karne ke
+  liye: Switch panel > "Test properties" > property kholo. "Empty" dabao to sab test property hat jaati hain.
+- "Log out" dabaya to aap poore bahar ho jaate ho, sirf test khate se nahi.
+- "Use Switch panel" ka button launch ke waqt band kar dena: phir koi test khata nahi khulta.
+
+**Kaise check karein:** Manage account se Customer panel kholo, ek property daalo, wapas aao, "Test properties" me use approve karo.
+Phir Members aur Dashboard dekho: ginti nahi badli.
+
+---
+
+## 24. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
