@@ -6,7 +6,7 @@ Overall: 16.4% done (25/12/2026)
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 76% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner ka test baaki. Baaki lines lead, complaint, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. 3.5b (map) bana, owner ka test baaki. ABHI: 3.6, phir 3.7 se 3.10 ek saath |
+| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. 3.5b (map) aur 3.6 (search) bane, owner ka test baaki. ABHI: 3.7, phir 3.8 se 3.10 ek saath |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
@@ -221,7 +221,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - 3.5 (bana, owner OK 25/12/2026; PR #160, staging ab9407b Live, 130 / 130 pass) Kiraye par dena, Kisan Mode, Industry: line 29, 32, 33
 - 3.5a (bana, owner OK 25/12/2026; PR #163, staging af5f31c Live, 130 / 130 pass; owner ki list: DECISIONS.md "Owner, 25/12/2026: his test of the night"): Add property form naya dhaancha, "?" madad, video 4 minute + Super Admin setting, free limit / draft ka card, kiraye wali seedha Live, Skip hatana, arrow transparent: line 2, 3, 5, 13. Doosri list (25/12/2026, phone test ke baad; PR #165, staging a434aed Live, 130 / 130 pass; DECISIONS.md "his test of 3.5a, second list"): saare sawaal khule, Next / Back aur arrow page ke ant me, draft poora hatao, samay se greeting
 - 3.5b (bana, owner ka test baaki; PR #171, staging 50a745b Live, 134 / 134 pass) Map: search bar, sahi location, Super Admin me "Map provider" switch (Ola Maps / Google / Free): line 4. Owner se: Ola Maps ki key (bina key Free map chalta hai)
-- 3.6 Property dhoondhna: search, filter, property ka page, favorites: line 15, 16, 17, 18, 21
+- 3.6 (bana, owner ka test baaki; PR #173, staging 60705ce Live, 142 / 142 pass) Property dhoondhna: search, filter, property ka page, favorites, haal me dekhi: line 15, 16, 17, 18, 21 (+ 12 ka "Sold" page, 32 ka kharidna)
 - 3.7 Sampark: Call / WhatsApp, poochhtaachh, site visit, rozana limit: line 19, 20, 25, 39
 - 3.8 Madad: apni zaroorat, loan, shikayat + rating, rent agreement, referral, plan / help: line 22, 23, 24, 30, 36, 37
 - 3.9 Broker aur samjhaute: line 27, 28, 31, 34, 35 (broker ki taraf ka hissa Part 5 me poora)
@@ -241,18 +241,18 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - [x] 9. Description me phone number / link par rok ya admin review (Common p3) (3.2: rok bani, owner OK 25/12/2026)
 - [x] 10. Listing validity (60 din), renew reminder, auto-expire (Common p3, V3-7) (3.4: bana, owner OK 25/12/2026; yaad dilana app ke andar, push / email Part 10)
 - [x] 11. Har 15 din "Kya ye property abhi bhi available hai?" (Haan / Bik gayi); jawab na aaye to hide; "Last confirm: X din pehle" (V3-7) (3.4: bana, owner OK 25/12/2026)
-- [ ] 12. Sold / Rented mark: search se turant hatna; 30 din "Sold" page + "Isi jaisi property" (V3-6) (3.4 Sold, 3.5 Rented: bana, owner OK 25/12/2026; 30 din ka "Sold" page public website ke saath, 3.6 / Part 4)
+- [ ] 12. Sold / Rented mark: search se turant hatna; 30 din "Sold" page + "Isi jaisi property" (V3-6) (3.4 Sold, 3.5 Rented: bana, owner OK 25/12/2026; 30 din ka "Sold" page 3.6 me bana, owner ka test baaki; public website par Part 4)
 - [ ] 13. Free listing ek tay limit tak; limit puri hone par paid plan upgrade (P5 Bechna) (3.4: bana, owner OK 25/12/2026; paid plan Part 11) (3.5a: draft kaaran ke saath, Home par card: bana, owner OK 25/12/2026)
 - [x] 14. Seller: khud price, address + location, status Available / Offer under negotiation / Sold (P5 Bechna) (3.2: price, address + location bana, owner OK 25/12/2026; status 3.4 me bana)
 
 **Kharidna aur Kiraya lena**
-- [ ] 15. Buy: ghar, flat, bungalow, dukan, office, kheti jameen, plot, industrial jameen, godown (P5 Kharidna)
-- [ ] 16. Search: budget, shehar, vistar (+ filters, sort) (P5 Kharidna, Common p4)
-- [ ] 17. Rent search: budget, Furnished / Semi / Unfurnished, Family / Bachelor filter (P5 Rent)
-- [ ] 18. Photo, video, location dekhna (P5 Kharidna)
+- [ ] 15. Buy: ghar, flat, bungalow, dukan, office, kheti jameen, plot, industrial jameen, godown (P5 Kharidna) (3.6: bana, owner ka test baaki)
+- [ ] 16. Search: budget, shehar, vistar (+ filters, sort) (P5 Kharidna, Common p4) (3.6: bana, owner ka test baaki)
+- [ ] 17. Rent search: budget, Furnished / Semi / Unfurnished, Family / Bachelor filter (P5 Rent) (3.6: bana, owner ka test baaki)
+- [ ] 18. Photo, video, location dekhna (P5 Kharidna) (3.6: bana, owner ka test baaki)
 - [ ] 19. Call / WhatsApp: pehle login, phir inquiry -> daalne wale ke panel me Lead, phir number khulta hai (call masking) (V3-4, Common p3)
 - [ ] 20. Site visit booking (P5 Kharidna, P5 Rent dena)
-- [ ] 21. Favorites, recently viewed (P5 Kharidna, Common p4)
+- [ ] 21. Favorites, recently viewed (P5 Kharidna, Common p4) (3.6: bana, owner ka test baaki)
 - [ ] 22. Apni requirement post karna + My Requirements (P5 Kharidna, Common p3)
 - [ ] 23. Loan ki suvidha: sirf jaankari / sampark + Aangan line (P5 Kharidna, V4-7)
 - [ ] 24. Fake listing report (naya kaaran "Ye property bik chuki hai"); rating aur review (Common p3, V3-7)
@@ -267,7 +267,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - [ ] 31. Broker ke through rent deal (P5 Rent dena)
 
 **Kisan Mode aur Industry**
-- [ ] 32. Kisan Mode: kheti jameen kharid-vechan, survey number + 7/12 PDF, paani ka source, road access, vigha/guntha/acre, sabse kam fields bada button (P5 Farmer) (3.5: bana, owner OK 25/12/2026; kharidna 3.6 me)
+- [ ] 32. Kisan Mode: kheti jameen kharid-vechan, survey number + 7/12 PDF, paani ka source, road access, vigha/guntha/acre, sabse kam fields bada button (P5 Farmer) (3.5: bana, owner OK 25/12/2026; kharidna 3.6 me bana, owner ka test baaki)
 - [x] 33. Industry: factory / godown / jameen, plot / shed size, built-up, bijli load, paani, NA / GIDC / zone, bechna ya kiraya, truck access (P5 Industry) (3.5: bana, owner OK 25/12/2026)
 
 **Baaki**

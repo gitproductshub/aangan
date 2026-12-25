@@ -14,7 +14,7 @@ Aakhri update: 25/12/2026
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
 | 2 | Super Admin (shuru ka) | 76% | 🔄 chal raha (lock screen aur Switch panel bane, aapka test baaki; baaki sab hisse aapke OK, lock; bachi lines lead, complaint, staff panel aur payment ke saath) |
-| 3 | Customer panel | 29% | 🔄 chal raha (3.1 se 3.5a aapke OK; 3.5b aapke test ke liye; abhi 3.6) |
+| 3 | Customer panel | 29% | 🔄 chal raha (3.1 se 3.5a aapke OK; 3.5b aur 3.6 aapke test ke liye; abhi 3.7) |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
 | 6 | Builder panel | 0% | ⏳ baaki |
@@ -106,10 +106,11 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 - ✅ 25/12/2026: Phase 2.9 (aapka test baaki): 30 minute kuch na karo to logout ki jagah **lock screen**, sirf authenticator code se khulti hai, wahi page wapas; aur **Switch panel**: Manage account se har role ka panel test khate se kholo. Test: https://aangan-snowy.vercel.app/app/account
 - ✅ 25/12/2026: Phase 3.5b (aapka test baaki): **map me search** (road, area, apartment), "Where I am now" ab kitne metre tak sahi hai yeh bhi batata hai, aur Super Admin me **Map provider** ka switch (Ola Maps / Google Maps / Free map). Test: https://aangan-snowy.vercel.app/app/settings/map
+- ✅ 25/12/2026: Phase 3.6 (aapka test baaki): **Search property** (kharidna / kiraye par lena, prakaar, vistar, budget, filter), property ka page, dil dabakar **Saved**, aur Recently viewed. Test: https://aangan-snowy.vercel.app/app/find
 
 ## Aage kya banega
-1. Phase 3.6: property dhoondhna (search, filter, property ka page, pasand ki list)
-2. Phase 3.7 se 3.10: Customer panel poora (sampark, madad, broker aur samjhaute, dashboard), ek ke baad ek
+1. Phase 3.7: sampark (Call, WhatsApp, poochhtaachh, site visit, roz ki limit)
+2. Phase 3.8 se 3.10: Customer panel poora (madad, broker aur samjhaute, dashboard), ek ke baad ek
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
@@ -131,6 +132,7 @@ Abhi lamba kaam chal raha hai (3.6 se 3.10); poora hone par ek hi message aayega
 
 ## Testing PDF
 - Phase 3.5b Map me search, Map provider (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5b-map.pdf
+- Phase 3.6 Property dhoondhna, Saved (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.6-find.pdf
 - Phase 2.9 Lock screen aur Switch panel (25/12/2026): testing/Testing-Guide-2026-12-25-phase-2.9-lock-switch-panel.pdf
 - Phase 3.5a Aapke test ke badlav (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5a-aapke-badlav.pdf
 - Phase 3.5a Aapki doosri list (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5a-doosri-list.pdf
