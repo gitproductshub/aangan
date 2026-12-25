@@ -6,7 +6,7 @@ Overall: 16.4% done (25/12/2026)
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 76% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner ka test baaki. Baaki lines lead, complaint, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. 3.5b (map), 3.6 (search), 3.7 (sampark), 3.8 (madad) bane, owner ka test baaki. ABHI: 3.9, phir 3.10 |
+| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. 3.5b (map), 3.6 (search), 3.7 (sampark), 3.8 (madad), 3.9 (broker, samjhaute) bane, owner ka test baaki. ABHI: 3.10 |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
@@ -224,7 +224,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - 3.6 (bana, owner ka test baaki; PR #173, staging 60705ce Live, 142 / 142 pass) Property dhoondhna: search, filter, property ka page, favorites, haal me dekhi: line 15, 16, 17, 18, 21 (+ 12 ka "Sold" page, 32 ka kharidna)
 - 3.7 (bana, owner ka test baaki; PR #175, staging 6b5c30c Live, 148 / 148 pass) Sampark: Call / WhatsApp, poochhtaachh, site visit, rozana limit: line 19, 20, 25, 39 (+ 26 ka lead)
 - 3.8 (bana, owner ka test baaki; PR #177, staging 8097238 Live, 166 / 166 pass) Madad: apni zaroorat, loan, shikayat + rating, rent agreement, referral, plan / help: line 22, 23, 24, 30, 36, 37
-- 3.9 Broker aur samjhaute: line 27, 28, 31, 34, 35 (broker ki taraf ka hissa Part 5 me poora)
+- 3.9 (bana, owner ka test baaki; PR #179, staging f971a48 Live, 180 / 180 pass) Broker aur samjhaute: line 27, 28, 31, 34, 35 (broker ki taraf ka hissa Part 5 me poora)
 - 3.10 (aakhri) Offline, "Meri najdik", chhote sudhar, Customer ka dashboard: line 38, 40, 41
 
 **Mode aur onboarding**
@@ -260,19 +260,19 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 **Bechna / Kiraye pe dena**
 - [ ] 25. Kharidar / kirayedar ki poochhtaachh dekhna + seedha sampark; status New / Contacted / Closed, notes, auto-reply, spam limit (P5 Bechna, Common p3) (3.7: bana, owner ka test baaki)
 - [ ] 26. Khud becho: approve ke baad Public, lead seedha malik ko (V3-5) (3.4: khud daalna, approve, Live bana, owner OK 25/12/2026; lead 3.7 me bana, owner ka test baaki)
-- [ ] 27. "Broker se becho / kiraye do": sirf city + area ke broker, 10 per page, rotation, top 2 Featured, hide niyam, naam se search (V3-5, V4-8)
-- [ ] 28. Malik -> Broker samjhauta (brokerage, validity, exclusive, shartein) (V4-2)
+- [ ] 27. "Broker se becho / kiraye do": sirf city + area ke broker, 10 per page, rotation, top 2 Featured, hide niyam, naam se search (V3-5, V4-8) (3.9: bana, owner ka test baaki; area se chunna Part 5, Featured Part 11)
+- [ ] 28. Malik -> Broker samjhauta (brokerage, validity, exclusive, shartein) (V4-2) (3.9: bana, owner ka test baaki)
 - [x] 29. Rent dena: deposit + rent, kise dena (family / bachelor / company), status Available / Rent pe di (P5 Rent dena) (3.5: bana, owner OK 25/12/2026)
 - [ ] 30. Rent agreement + e-stamp madad, tenant police verification form, Aangan line (P5 Rent dena, V4-7) (3.8: bana, owner ka test baaki)
-- [ ] 31. Broker ke through rent deal (P5 Rent dena)
+- [ ] 31. Broker ke through rent deal (P5 Rent dena) (3.9: bana, owner ka test baaki)
 
 **Kisan Mode aur Industry**
 - [ ] 32. Kisan Mode: kheti jameen kharid-vechan, survey number + 7/12 PDF, paani ka source, road access, vigha/guntha/acre, sabse kam fields bada button (P5 Farmer) (3.5: bana, owner OK 25/12/2026; kharidna 3.6 me bana, owner ka test baaki)
 - [x] 33. Industry: factory / godown / jameen, plot / shed size, built-up, bijli load, paani, NA / GIDC / zone, bechna ya kiraya, truck access (P5 Industry) (3.5: bana, owner OK 25/12/2026)
 
 **Baaki**
-- [ ] 34. "Mere liye listing daalo" (broker / parivaar) + malik ki pushti samjhauta (P5 Extra, V4-2)
-- [ ] 35. "Mere samjhaute": Intezaar / Bheje hue / Chaalu / Purane (V4-6)
+- [ ] 34. "Mere liye listing daalo" (broker / parivaar) + malik ki pushti samjhauta (P5 Extra, V4-2) (3.9: bana, owner ka test baaki)
+- [ ] 35. "Mere samjhaute": Intezaar / Bheje hue / Chaalu / Purane (V4-6) (3.9: bana, owner ka test baaki)
 - [ ] 36. Referral reward points (Common p3) (3.8: bana, owner ka test baaki)
 - [ ] 37. Profile aur Settings, Plan upgrade, Help (P5 Extra) (3.8: bana, owner ka test baaki)
 - [ ] 38. PWA: offline me pehle dekhi aur save ki property, "Meri najdik" search, WhatsApp share, Lite mode (Common p4)

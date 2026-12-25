@@ -14,7 +14,7 @@ Aakhri update: 25/12/2026
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
 | 2 | Super Admin (shuru ka) | 76% | 🔄 chal raha (lock screen aur Switch panel bane, aapka test baaki; baaki sab hisse aapke OK, lock; bachi lines lead, complaint, staff panel aur payment ke saath) |
-| 3 | Customer panel | 29% | 🔄 chal raha (3.1 se 3.5a aapke OK; 3.5b se 3.8 aapke test ke liye; abhi 3.9) |
+| 3 | Customer panel | 29% | 🔄 chal raha (3.1 se 3.5a aapke OK; 3.5b se 3.9 aapke test ke liye; abhi 3.10) |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
 | 6 | Builder panel | 0% | ⏳ baaki |
@@ -109,15 +109,15 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 25/12/2026: Phase 3.6 (aapka test baaki): **Search property** (kharidna / kiraye par lena, prakaar, vistar, budget, filter), property ka page, dil dabakar **Saved**, aur Recently viewed. Test: https://aangan-snowy.vercel.app/app/find
 - ✅ 25/12/2026: Phase 3.7 (aapka test baaki): **sampark** (Call, WhatsApp, Book a visit), **Enquiries** ka page, apna note, roz ki limit. Test: https://aangan-snowy.vercel.app/app/enquiries
 - ✅ 25/12/2026: Phase 3.8 (aapka test baaki): **madad** (apni zaroorat, home loan ki jaankari, rent agreement aur police form, dost bulao, plan, help), **fake property ki shikayat**, malik ko **star**. Test: https://aangan-snowy.vercel.app/app
+- ✅ 25/12/2026: Phase 3.9 (aapka test baaki): **broker se becho / kiraye do**, **samjhauta** (sharte, haan, badlaav, na, PDF), **"mere liye property daalo"** link se. Test: https://aangan-snowy.vercel.app/app
 
 ## Aage kya banega
-1. Phase 3.9: broker aur samjhaute
-2. Phase 3.10: offline, "Meri najdik", Customer ka dashboard
+1. Phase 3.10: offline, "Meri najdik", Customer ka dashboard
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Abhi lamba kaam chal raha hai (3.9 aur 3.10); poora hone par ek hi message aayega. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+Abhi lamba kaam chal raha hai (3.10); poora hone par ek hi message aayega. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -136,6 +136,7 @@ Abhi lamba kaam chal raha hai (3.9 aur 3.10); poora hone par ek hi message aayeg
 - Phase 3.5b Map me search, Map provider (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5b-map.pdf
 - Phase 3.6 Property dhoondhna, Saved (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.6-find.pdf
 - Phase 3.7 Call, WhatsApp, poochhtaachh, site visit (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.7-contact.pdf
+- Phase 3.9 Broker aur samjhaute (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.9-agreements.pdf
 - Phase 3.8 Madad, shikayat, star (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.8-help.pdf
 - Phase 2.9 Lock screen aur Switch panel (25/12/2026): testing/Testing-Guide-2026-12-25-phase-2.9-lock-switch-panel.pdf
 - Phase 3.5a Aapke test ke badlav (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5a-aapke-badlav.pdf
