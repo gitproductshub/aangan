@@ -32,7 +32,7 @@ test('a new property is on the start page, without a word about its owner; the s
   await expect(card).toContainText('₹45 L');
   await expect(card).toContainText('Listed by Customer');
   const html = await (await page.request.get('/')).text();
-  for (const secret of ['Hansaben', phone, owner]) expect(html).not.toContain(secret);
+  for (const word of ['Hansaben', phone, owner]) expect(html).not.toContain(word);
   await page.getByRole('button', { name: 'Rent', exact: true }).click();
   await page.getByLabel('City or area').fill('Zanzarda');
   await page.getByLabel('Property type').selectOption({ label: 'Shop' });

@@ -1490,7 +1490,7 @@ export const en = {
     sent: 'Your message has reached us',
     sentSub: 'We will call you on the number you gave.',
     another: 'Write another message',
-    dayFull: 'Enough messages today. Try tomorrow.',
+    dayFull: 'Too many today. Try tomorrow.',
     notSent: 'Not sent. Please try again soon.',
     call: 'Call',
     whatsapp: 'WhatsApp',
