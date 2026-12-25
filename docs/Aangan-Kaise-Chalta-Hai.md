@@ -39,6 +39,7 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Customer: apni zaroorat, loan, rent ke kaagaz, dost bulao, shikayat, star, plan, help | ✅ Ban gaya, aapka test baaki |
 | Customer: broker se becho, samjhaute, mere liye property daalo | ✅ Ban gaya, aapka test baaki |
 | Customer: dashboard, Near me, Undo, bina internet, Lite mode, share | ✅ Ban gaya, aapka test baaki |
+| Super Admin: samjhauton ka record; test khate, test property; Back teer | ✅ Ban gaya, aapka test baaki |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
@@ -881,22 +882,26 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 
 **Kaise chalta hai:**
 1. Manage account > "Switch panel" > "Open a panel as a test account".
-2. Role chuno: Customer, Broker, Builder, Developer, Vendor ya Staff. "Ready" = panel bana hua hai; "Coming soon" = khulta hai,
-   par abhi khaali hai.
+2. Test khata chuno:
+   - Customer 1: bechta hai (2 property pehle se). Customer 2: khareedta hai. Customer 3: khaali, naye member jaisa. Customer 4: baaki saari test property iske naam.
+   - Broker 1 aur Broker 2: samjhauta aur poochhtaachh ke liye.
+   - Builder, Developer, Vendor, Staff: khulte hain, panel "Coming soon".
 3. Authenticator code daalo (abhi abhi daala ho to nahi poochhta). Us role ka panel khul jaata hai, sach me kaam karta hai.
-4. Sabse upar narangi patti hai: "Testing: Customer" aur "Back to Super Admin". Usse aap apne panel me wapas aate ho.
+4. Sabse upar narangi patti hai: "Testing: Customer 1" aur "Back to Super Admin". Usse aap apne panel me wapas aate ho.
+
+**Taiyaar test property:** "Add test properties" dabao: 15 property ek saath aati hain, photo ke saath. Flat, ghar, bungalow, plot, kheti, dukaan, office, factory,
+godown; bechne aur kiraye wali; Live, jaanch me, der se atki, reject hui, bik gayi. Dobara dabao to sirf jo kam hain wahi aati hain. "Empty" sab hata deta hai.
 
 **Niyam:**
-- Yeh 6 khate sirf test ke hain: na email, na phone, bahar se koi inme login nahi kar sakta. Kisi asli member ka khata isse kabhi
-  nahi khulta.
+- Yeh khate sirf test ke hain: na email, na apna login. Kisi asli member ka khata isse kabhi nahi khulta.
+- Inka number +91 00000 se shuru hota hai. Aisa number kisi ka nahi hota, isliye call kisi ko nahi lagti.
 - Test ke waqt aapke paas sirf us role ke adhikar hote hain, Super Admin ke nahi.
-- Test khate se daali property sirf test khate dekhte hain. Asli members ko nahi dikhti, kisi ginti me nahi aati. Approve karne ke
-  liye: Switch panel > "Test properties" > property kholo. "Empty" dabao to sab test property hat jaati hain.
+- Test property sirf test khate aur aap dekhte ho. Asli members ko nahi dikhti, kisi ginti me nahi aati.
 - "Log out" dabaya to aap poore bahar ho jaate ho, sirf test khate se nahi.
 - "Use Switch panel" ka button launch ke waqt band kar dena: phir koi test khata nahi khulta.
+- Naya panel banega to uske test khate aur test property bhi saath aayenge.
 
-**Kaise check karein:** Manage account se Customer panel kholo, ek property daalo, wapas aao, "Test properties" me use approve karo.
-Phir Members aur Dashboard dekho: ginti nahi badli.
+**Kaise check karein:** "Add test properties" dabao, Customer 2 kholo, "Search property" me sab dikhni chahiye. Wapas aakar Members aur Dashboard dekho: ginti nahi badli.
 
 ---
 
@@ -1036,11 +1041,11 @@ Sharton me number, email ya link likha nahi ja sakta.
 2. Woh login karke property bharta hai aur "Send to ..." dabata hai.
 3. Aapke paas "Your answer" aata hai. Sab padho, "Accept" dabao. Property aapke naam, phir Aangan ki jaanch. Likhne wale ki free jagah nahi lagti.
 
-**Super Admin:** property ke page par "Agreements" card: kaun, kis sharte par, chalu ya band. Khojne wala alag record page Part 10 me.
+**Super Admin:** property ke page par "Agreements" card: kaun, kis sharte par, chalu ya band. Saare record ek jagah: hissa 30.
 
 **Kaise check karein** (Switch panel ke test Customer aur test Broker se):
 - Customer: property Live ho to "Sell with a broker" > test Broker > 2% > bhejo. Broker panel kholo: Home par 1 dikhna chahiye, number kahin nahi.
-- Broker "Accept" kare: ab dono taraf property poori khulni chahiye. (Test accounts ka phone number nahi hota.)
+- Broker "Accept" kare: ab dono taraf property poori khulni chahiye. (Test khate ka number kisi ko nahi lagta.)
 - "End it" karo: broker ko property ka pata nahi dikhna chahiye.
 
 ---
@@ -1078,7 +1083,24 @@ Broker ke saath samjhauta delete se band hua ho to Undo nahi aata, kyunki broker
 
 ---
 
-## 30. Aage kya banega
+## 30. Super Admin: samjhauton ka record, aur Back teer
+
+**Samjhauton ka record** (Settings > Aangan control > Agreements):
+- Har samjhauta yahan hamesha rehta hai: jhagde me aapka saboot. Property delete ho jaaye ya khata band ho jaaye, record phir bhi rehta hai.
+- Upar tabs: All, Waiting, Active, Over. Khoj: AG number, naam, email ya phone se.
+- Record kholo: dono taraf ke log (naam, role, sheher, poora phone aur email), property, sharte aur unke purane roop, kisne kab kya kiya, kaunsa tick kab lagaya.
+- "Print or save as PDF" se kaagaz nikal jaata hai.
+- Ise koi badal ya mita nahi sakta, aap bhi nahi. Test khaton ke samjhaute alag rehte hain: "Test accounts" dabao.
+
+**Back teer:** Home chhod kar har page par, title ke baayin taraf gol teer. Phone aur computer dono par, har role me, aage banne wale panel me bhi apne aap.
+- Pichhle page par le jaata hai. Koi kaam adhoora ho to pehle poochta hai.
+- Page seedha link se khola ho to us page ke upar wale page par jaata hai, Aangan se bahar kabhi nahi.
+
+**Kaise check karein:** ek samjhauta banao (hissa 28), phir property delete karo: record Settings > Agreements me rehna chahiye.
+
+---
+
+## 31. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapka test baaki. Aage: public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.

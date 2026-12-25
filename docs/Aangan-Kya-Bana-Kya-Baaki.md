@@ -433,7 +433,7 @@ Baad me, abhi nahi: app ke andar chat.
 17. Super Admin khud naya member jode. **Banane se pehle poora tareeka aapko samjhaunga**
 18. Khatarnak kaam par wajah aur 2FA
 19. Broker ka private data dekhne ka switch (shuru se OFF)
-20. Samjhaute ka record aur settings
+20. Samjhaute ka record aur settings. **Aadha bana:** record page ban gaya, aapka test baaki; settings baaki
 21. Aangan ki apni property
 22. Support ki settings
 23. Limit ki settings aur blocked IP

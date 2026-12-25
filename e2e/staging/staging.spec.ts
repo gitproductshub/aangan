@@ -268,7 +268,7 @@ test('Super Admin: Terms / Privacy screens open: section, preview, old version; 
   await page.getByRole('button', { name: 'Publish version 3' }).click();
   await expect(page.getByRole('radio', { name: /All members agree again/ })).toBeChecked();
   await page.keyboard.press('Escape');
-  await page.getByRole('link', { name: 'Terms & Privacy' }).click();
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await page.getByRole('link', { name: /^Version 2 ·/ }).click();
   await expect(page.getByRole('heading', { name: '2. Money' })).toBeVisible();
   expect(w.api).toEqual([]);
