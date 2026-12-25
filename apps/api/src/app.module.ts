@@ -15,6 +15,7 @@ import { EnquiriesModule } from './enquiries/enquiries.module.js';
 import { AgreementsModule } from './agreements/agreements.module.js';
 import { HelpModule } from './help/help.module.js';
 import { ListingsModule } from './listings/listings.module.js';
+import { SiteModule } from './site/site.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
 import { SupportController } from './support/support.controller.js';
@@ -50,6 +51,7 @@ export class AppModule {
         EnquiriesModule,
         HelpModule,
         AgreementsModule,
+        SiteModule,
         MapModule,
         CaptchaModule,
         MessagingModule,

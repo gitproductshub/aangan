@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('website opens', { tag: '@pr' }, async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aangan');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find your home, plot, land or shop');
 });
 
 test('API health answers on /api/v1', { tag: '@pr' }, async ({ request }) => {

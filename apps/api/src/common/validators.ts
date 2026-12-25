@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanRera, cleanText, isBackupCode, isCity, isDay, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
+import { cleanRera, cleanText, isBackupCode, isCity, isDay, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSiteMessage, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -99,6 +99,10 @@ export const IsPolicyEnglish = (options?: ValidationOptions) =>
 /** One section of the Terms / Privacy in all three languages (shape, sizes, no unknown fields). */
 export const IsPolicySection = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isPolicySection', validator: { validate: (v) => isPolicySection(v), defaultMessage: () => 'section' } }, options);
+
+/** A message from "Contact us": 3 to 1000 characters. */
+export const IsSiteMessage = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isSiteMessage', validator: { validate: (v) => isSiteMessage(v), defaultMessage: () => 'text' } }, options);
 
 /** A note on the dashboard: 1 to 200 characters. */
 export const IsNote = (options?: ValidationOptions) =>

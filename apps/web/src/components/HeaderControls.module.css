@@ -58,3 +58,63 @@
   color: var(--primary);
   font-weight: var(--weight-heavy);
 }
+/* Website header (Website-LOCKED.dc.html): 38px buttons, the menu under them at the end of the header's row. */
+.lang.s38 {
+  height: 38px;
+  padding: 0 9px;
+  border-radius: 19px;
+  gap: 5px;
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.theme {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wrap:has(> .site) {
+  position: static;
+}
+.menu.site {
+  top: 50px;
+  border-radius: var(--radius-16);
+}
+.menu.wide {
+  width: 200px;
+}
+.menuTitle {
+  margin: var(--space-6) var(--space-10);
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+  color: var(--muted);
+}
+.withIcon {
+  justify-content: flex-start;
+  gap: var(--space-10);
+}
+.withIcon > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.withIcon > span:first-of-type {
+  flex-grow: 1;
+  text-align: left;
+}
+.onComputer {
+  display: none;
+}
+@media (min-width: 900px) {
+  .onPhone {
+    display: none;
+  }
+  .onComputer {
+    display: block;
+  }
+}

@@ -1150,6 +1150,31 @@ What each phase holds: "Part 4 ke phase" in PROGRESS.md. When 4.6 is done, or wh
 13. When the chat gets summarised: first CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md and these rules again, then go on from there.
 14. At the end ONE message in simple Roman Hinglish: very simple QA steps, phase by phase (4.1 to 4.6), as after 3.10a; also as one Testing PDF.
 
+Rule 12: the hourly task is `trig_01SZkqiRUZbgSWKLZatREpUf`.
+
+### Baad me poochna hai (Public website)
+
+Advice first; until his answer it is as the advice says.
+1. Bottom bar of the website on a phone: as in the LOCKED website (names under the icons, white, at the edge), not the floating bar of the panels. Advice: leave it.
+2. "Support: 10 am - 7 pm, Mon - Sat" is from the LOCKED design; it is shown only because a support number is set. Advice: is the time right? If not, say the right one.
+3. "Contact us" sends the message by email to the Super Admins (name, number, message). Advice: leave it; from Part 9 it becomes a ticket for the support team.
+4. "Verified" on a property card is left out: nobody checks a property's papers yet, so the word would not be true. Advice: comes with the checked profiles (Part 5, 6).
+5. "Featured properties" is called "New properties" until Part 11. Budgets for rent (not in the design): under 10,000 / 10,000 - 25,000 / above 25,000. Advice: leave both.
+
+### Phase 4.1, technical decisions (25/12/2026)
+
+- A visitor is an actor of his own in the database (`app.visitor`, policies `listings_visitor`, `listing_files_visitor`): he can read only Live, public, not expired
+  properties of open real accounts, whatever the code asks. `listings_by()` says only the ROLE of the owner. The public answer is built field by field (`publicLine`)
+  and a test holds the list of allowed fields. PostgreSQL only, so it runs on both databases.
+- `SiteWho` decides who asks: a visitor, or the open test account of Switch panel (rule 8), then the test properties come instead. Every answer is private / no-store.
+- The start page is made on the server (properties are in the first HTML); if the API is asleep the page opens at once and asks again by itself.
+- "Contact us": captcha, 3 messages a day from one number, 50 a day in all; kept in `site_messages` (only the system can read it).
+- `X-Robots-Tag: noindex, nofollow` on every page until `SITE_INDEX=on` is set in the hosting at the launch; the panels never get into Google.
+- Cookies: Aangan has only needed ones, so one line with OK (once), no choice that would mean nothing.
+- Look: compared with the LOCKED file rendered beside our pages (same fonts), sizes measured in the browser. Different on purpose: no ads (Part 10 / 11), phone field with +91
+  and "Send" grey until all is right (section 3, Validation), no sample names, no "Verified".
+- Properties and the page of a property say "Coming soon" until 4.2 / 4.4.
+
 ## Lamba kaam: Customer panel poora (owner, 25/12/2026, ONLY the chat that gets his master prompt)
 
 His "haan" covers, in this order, in one chat: **2.9, 3.5b, 3.6, 3.7, 3.8, 3.9, 3.10**. No new "haan" and no new chat between them; then stop: Part 4 waits

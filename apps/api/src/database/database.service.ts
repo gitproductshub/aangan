@@ -11,6 +11,8 @@ export type DbActor =
   /** `tests`: Super Admin asks for the rows of the test accounts too ("Switch panel"); without it nobody ever sees them. */
   /** `market`: this request looks for a property, so it also reads the open ones of other owners (Phase 3.6). */
   | { kind: 'member'; userId: string; role: AccountRole; tests?: boolean; market?: boolean }
+  /** Somebody on the website without a login (Part 4): reads only open properties of real members, writes nothing. */
+  | { kind: 'visitor' }
   /** Trusted server flows before a member is known (login lookup, background jobs). Give a reason. */
   | { kind: 'system'; reason: string };
 
@@ -47,13 +49,15 @@ export class DatabaseService implements OnModuleDestroy {
     const system = actor.kind === 'system' ? 'on' : '';
     const tests = actor.kind === 'member' && actor.tests ? 'on' : '';
     const market = actor.kind === 'member' && actor.market ? 'on' : '';
+    const visitor = actor.kind === 'visitor' ? 'on' : '';
     return this.client.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT set_config('role', 'aangan_app', true),
         set_config('app.user_id', ${userId}, true),
         set_config('app.role', ${role}, true),
         set_config('app.system', ${system}, true),
         set_config('app.tests', ${tests}, true),
-        set_config('app.market', ${market}, true)`;
+        set_config('app.market', ${market}, true),
+        set_config('app.visitor', ${visitor}, true)`;
       return work(tx);
     });
   }

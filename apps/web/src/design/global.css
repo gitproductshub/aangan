@@ -16,6 +16,16 @@ body {
   color: var(--ink);
   font-family: var(--font);
 }
+/* The website's bar on a phone: strips and messages stand above it, and above its arrow. */
+@media (max-width: 899px) {
+  body:has([data-site-bar]) {
+    --siteBar: 75px;
+    --barRoom: var(--siteBar);
+  }
+  body:has([data-site-rail]) {
+    --siteBar: 138px;
+  }
+}
 a {
   color: var(--link);
   text-decoration: none;

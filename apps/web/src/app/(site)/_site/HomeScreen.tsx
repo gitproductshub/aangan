@@ -1,0 +1,38 @@
+'use client';
+
+import Link from 'next/link';
+import { Icon, ICON } from '../../../components/icons';
+import { useMessages } from '../../../components/PreferencesProvider';
+import { PropertyCard } from './PropertyCard';
+import { SearchBox } from './SearchBox';
+import styles from './Site.module.css';
+import type { SiteHome } from './site-types';
+import { useAnswer } from './useAnswer';
+
+/** Start page of the website: the search box and the newest properties. Without a property the second part is not there. */
+export function HomeScreen({ initial }: { initial: SiteHome | null }) {
+  const t = useMessages().site;
+  const home = useAnswer(initial, '/site/home');
+  return (
+    <div className={`${styles.wrap} ${styles.homePage}`}>
+      <SearchBox types={home?.types ?? []} />
+      {home?.newest.length ? (
+        <section aria-labelledby="newest">
+          <div className={styles.listHead}>
+            <h2 id="newest">{t.newest}</h2>
+            <Link href="/properties">{t.seeAll}</Link>
+          </div>
+          <div className={styles.cards}>
+            {home.newest.map((line, i) => (
+              <PropertyCard key={line.id} line={line} eager={i === 0} />
+            ))}
+          </div>
+          <Link href="/properties" className={styles.more}>
+            {t.viewMore}
+            <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
+          </Link>
+        </section>
+      ) : null}
+    </div>
+  );
+}

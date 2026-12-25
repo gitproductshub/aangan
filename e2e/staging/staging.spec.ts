@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH'];
+const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/property/00000000-0000-7000-8000-000000000001', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -101,6 +101,31 @@ test('support contact: answers 200 with phone and whatsapp (a number or null)', 
   expect(res.status()).toBe(200);
   const body = (await res.json()) as { phone: string | null; whatsapp: string | null };
   for (const value of [body.phone, body.whatsapp]) expect(value === null || /^\+91[6-9]\d{9}$/.test(value)).toBe(true);
+});
+
+// Phase 4.1, the public website: the answer has only what everybody may see; "Contact us" refuses a wrong message (none is sent).
+test('website: newest properties without a word about the owner, not for Google yet, Contact us refuses a wrong message', async ({ page, request, baseURL }) => {
+  const res = await request.get(`${baseURL}/api/v1/site/home`);
+  expect(res.status()).toBe(200);
+  expect(res.headers()['cache-control']).toContain('no-store');
+  const body = (await res.json()) as { newest: Record<string, unknown>[]; types: unknown[] };
+  expect(body.types.length).toBeGreaterThan(0);
+  for (const line of body.newest) for (const secret of ['ownerId', 'owner', 'phone', 'email', 'address', 'lat', 'lng', 'survey', 'surveyNo']) expect(Object.keys(line)).not.toContain(secret);
+  expect((await request.get(`${baseURL}/`)).headers()['x-robots-tag']).toContain('noindex');
+  expect((await request.post(`${baseURL}/api/v1/site/message`, { data: { name: 'R2', phone: '123', text: '', captchaToken: 'x' } })).status()).toBe(400);
+  const w = watch(page, baseURL ?? '');
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find your home, plot, land or shop');
+  await expect(page.getByRole('heading', { name: 'New properties' })).toHaveCount(body.newest.length ? 1 : 0);
+  const menu = page.getByRole('navigation', { name: 'Main menu' }).filter({ visible: true });
+  for (const [link, title] of [['Explore', 'Why Aangan'], ['Directory', 'Directory'], ['About', 'About Aangan'], ['Properties', 'Properties']] as const) {
+    await menu.getByRole('link', { name: link }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+  }
+  await page.goto('/about');
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeDisabled();
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
 });
 
 for (const path of PAGES) {

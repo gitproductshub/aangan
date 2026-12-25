@@ -89,10 +89,10 @@ describe('Idempotency keys (e2e)', () => {
     const body = { fullName: 'Suresh Shah', city: 'Rajkot' };
     await http().post('/api/v1/account/profile').set('Cookie', m.cookies[0] ?? '').set('Idempotency-Key', key).send(body).expect(204);
     // The same key with the same request does nothing new even if the data changed meanwhile.
-    await admin.query(`UPDATE users SET full_name = 'Changed Elsewhere' WHERE id = $1`, [m.id]);
+    await admin.query(`UPDATE users SET full_name = 'Changed By Another' WHERE id = $1`, [m.id]);
     await http().post('/api/v1/account/profile').set('Cookie', m.cookies[0] ?? '').set('Idempotency-Key', key).send(body).expect(204);
     const user = await admin.query(`SELECT full_name FROM users WHERE id = $1`, [m.id]);
-    expect(user.rows[0].full_name).toBe('Changed Elsewhere');
+    expect(user.rows[0].full_name).toBe('Changed By Another');
   });
 
   it('a failed first try frees the key; a wrong key is refused; another route with the same key is refused', async () => {

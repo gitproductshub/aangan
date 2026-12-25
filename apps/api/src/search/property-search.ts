@@ -56,6 +56,8 @@ export abstract class PropertySearch {
   abstract countAny(db: Db, wanted: readonly PropertyFilter[], now: Date): Promise<number>;
   /** The first few in their order. */
   abstract first(db: Db, filter: PropertyFilter, most: number, now: Date): Promise<string[]>;
+  /** The newest of all, to buy and on rent (start page of the website). */
+  abstract newest(db: Db, most: number, now: Date): Promise<string[]>;
   /** The nearest in kind and price in the same city, the best first. */
   abstract like(db: Db, one: Likeness, most: number, now: Date): Promise<string[]>;
 }

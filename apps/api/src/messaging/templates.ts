@@ -96,7 +96,7 @@ const OTP_WORDS: Record<OtpEmailKind, Record<Locale, OtpWords>> = {
  * Band colour per job: login = brand teal, registration = green, delete = red, new device = orange, email change code
  * to the old email = purple, to the new email = blue, "your email was changed" alert = magenta.
  */
-const KIND_COLOR: Record<OtpEmailKind | 'DEVICE' | 'EMAIL_CHANGED', string> = {
+const KIND_COLOR: Record<OtpEmailKind | 'DEVICE' | 'EMAIL_CHANGED' | 'SITE', string> = {
   LOGIN: '#00838F',
   REGISTER: '#2E7D32',
   ACCOUNT_DELETE: '#C62828',
@@ -104,6 +104,7 @@ const KIND_COLOR: Record<OtpEmailKind | 'DEVICE' | 'EMAIL_CHANGED', string> = {
   EMAIL_CHANGE_NEW: '#1565C0',
   DEVICE: '#E65100',
   EMAIL_CHANGED: '#AD1457',
+  SITE: '#00838F',
 };
 /** Light background of the warning box, per band colour. */
 const WARN_BG: Partial<Record<OtpEmailKind, string>> = { ACCOUNT_DELETE: '#FDECEA', EMAIL_CHANGE_OLD: '#F3E5F5' };
@@ -214,6 +215,21 @@ export function emailChangedEmail(to: string, newEmailMasked: string, lockUrl: s
     )
     .join('');
   return { to, subject: CHANGED_TEXT.en.subject, text, html: frame('en', color, CHANGED_TEXT.en.subject, blocks) };
+}
+
+export interface SiteMessage {
+  name: string;
+  /** With +91. */
+  phone: string;
+  text: string;
+}
+/** "Contact us" of the website, for Super Admin. The words are a stranger's: always escaped, never in the subject. */
+export function siteMessageEmail(to: string, { name, phone, text }: SiteMessage): EmailMessage {
+  const title = 'Message from the website';
+  const row = (label: string, value: string) => `<p style="margin:0 0 4px;font-size:12.5px;color:#5F6F76">${label}</p><p style="margin:0 0 14px;font-size:15px;font-weight:700">${value}</p>`;
+  const inner = `${row('Name', escapeHtml(name))}${row('Phone', `<a href="tel:${escapeHtml(phone)}" style="color:#00838F">${escapeHtml(phone)}</a>`)}
+<p style="margin:0 0 4px;font-size:12.5px;color:#5F6F76">Message</p><p style="margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap">${escapeHtml(text)}</p>`;
+  return { to, subject: `Aangan: ${title.toLowerCase()}`, text: `${title}\n\nName: ${name}\nPhone: ${phone}\n\n${text}\n`, html: frame('en', KIND_COLOR.SITE, title, inner) };
 }
 
 function escapeHtml(value: string): string {

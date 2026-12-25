@@ -1,0 +1,335 @@
+/* "About Aangan" and "Contact us" of the website: every size from Website-LOCKED.dc.html. */
+.split {
+  display: grid;
+  gap: var(--space-20);
+  grid-template-columns: minmax(0, 1fr);
+}
+.about {
+  border-radius: var(--radius-24);
+  border: 1px solid var(--line);
+  background: var(--card);
+  overflow: hidden;
+}
+.aboutHead {
+  padding: var(--space-18);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  background: var(--brand);
+  color: var(--onBrand);
+}
+.aboutMark {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  background: var(--verifiedBg);
+  color: var(--verifiedInk);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.aboutHead h1 {
+  margin: 0;
+  font-size: var(--text-23);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.4px;
+}
+.about > p {
+  margin: 0;
+  padding: var(--space-16) var(--space-18) var(--space-18);
+  font-size: var(--text-15);
+  line-height: 1.7;
+  color: var(--chipInk);
+}
+.howMark {
+  display: none;
+}
+.howHead h2 {
+  margin: var(--space-28) 0 var(--space-12);
+  font-size: var(--text-20);
+  font-weight: var(--weight-heavy);
+}
+.how ol {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  list-style: none;
+}
+.how li {
+  min-width: 0;
+  padding: var(--space-14) var(--space-16);
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+  border-radius: var(--radius-16);
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.number {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--brand);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.how h3 {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.how li p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+
+.contact {
+  align-self: start;
+  min-width: 0;
+  padding: var(--space-18);
+  border-radius: var(--radius-22);
+  background: var(--card);
+  border: 1px solid var(--line);
+  /* "Contact us" of the footer comes here: not under the header. */
+  scroll-margin-top: 130px;
+}
+.contact h2 {
+  margin: 0;
+  font-size: var(--text-20);
+  font-weight: var(--weight-heavy);
+}
+.timeWeb {
+  display: none;
+}
+.timePhone {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: var(--space-10);
+  padding: var(--space-8) var(--space-10);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  border-radius: var(--radius-10);
+  background: var(--soft);
+  border: 1px solid var(--brand);
+  color: var(--primary);
+  font-size: var(--text-12);
+  line-height: 1.4;
+  font-weight: var(--weight-heavy);
+}
+.timePhone svg {
+  flex-shrink: 0;
+}
+.form {
+  margin-top: var(--space-14);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.form label {
+  font-size: var(--text-13);
+}
+.form input {
+  height: var(--h-48);
+  border-radius: var(--radius-12);
+  font-size: var(--text-15);
+}
+.form span:has(+ input) {
+  height: var(--h-48);
+  border-radius: var(--radius-12);
+  font-size: var(--text-15);
+}
+.form textarea {
+  height: 102px;
+  min-height: 102px;
+  border-radius: var(--radius-12);
+  font-size: var(--text-15);
+}
+.error p {
+  margin: 0;
+  padding: var(--space-10) var(--space-12);
+  border-radius: var(--radius-12);
+  background: var(--alertBg);
+  border: 1px solid var(--alertLine);
+  color: var(--errorInk);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.send {
+  height: var(--h-48);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: var(--brand);
+  color: var(--onBrand);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.send:disabled {
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.direct {
+  margin-top: var(--space-12);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+.direct a {
+  height: var(--h-44);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-12);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.sent {
+  margin-top: var(--space-14);
+  padding: var(--space-22) var(--space-16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border-radius: var(--radius-16);
+  background: var(--soft);
+}
+.sent > span {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sent strong {
+  margin-top: var(--space-12);
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.sent p {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-13);
+  color: var(--chipInk);
+}
+.sent button {
+  margin-top: var(--space-10);
+  min-height: var(--h-44);
+  padding: 0 var(--space-12);
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: var(--space-28);
+  }
+  .aboutHead {
+    padding: var(--space-22) var(--space-28);
+    gap: var(--space-16);
+  }
+  .aboutMark {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-16);
+  }
+  .aboutHead h1 {
+    font-size: var(--text-30);
+    letter-spacing: -0.6px;
+  }
+  .about > p {
+    padding: var(--space-24) var(--space-28) 26px;
+    font-size: var(--text-17);
+    line-height: 1.8;
+  }
+  .how {
+    margin-top: var(--space-24);
+    padding: var(--space-24) var(--space-28) var(--space-28);
+    border-radius: var(--radius-24);
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  .howHead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  .howMark {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    background: var(--soft);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .howHead h2 {
+    margin: 0;
+    font-size: var(--text-24);
+    letter-spacing: -0.4px;
+  }
+  .how ol {
+    margin-top: var(--space-20);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-16);
+  }
+  .how li {
+    padding: var(--space-22) var(--space-20);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-16);
+    border-radius: var(--radius-20);
+    background: var(--soft);
+  }
+  .number {
+    width: 48px;
+    height: 48px;
+    border: 0;
+    background: var(--brand);
+    color: var(--onBrand);
+    font-size: var(--text-20);
+  }
+  .how h3 {
+    font-size: var(--text-18);
+  }
+  .how li p {
+    margin-top: var(--space-6);
+    font-size: var(--text-14);
+    line-height: 1.55;
+  }
+  .contact {
+    scroll-margin-top: 90px;
+  }
+  .timeWeb {
+    display: block;
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-13);
+    color: var(--muted);
+  }
+  .timePhone {
+    display: none;
+  }
+}

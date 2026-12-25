@@ -3,7 +3,8 @@
   position: fixed;
   left: var(--space-12);
   right: var(--space-12);
-  bottom: var(--space-12);
+  /* The website has a bar at the end of a phone's screen (global.css). */
+  bottom: calc(var(--siteBar, 0px) + var(--space-12));
   z-index: 40;
   max-width: 520px;
   margin: 0 auto;
@@ -49,4 +50,8 @@
   font-weight: var(--weight-bold);
   cursor: pointer;
   border-radius: var(--radius-pill);
+}
+/* One strip at a time: first the one about cookies. */
+body:has([data-site-notice]) .bar {
+  display: none;
 }

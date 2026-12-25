@@ -17,6 +17,8 @@ export function proxy(request: NextRequest) {
   headers.set('Content-Security-Policy', csp);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set('Content-Security-Policy', csp);
+  // Google may list the website only from the launch on (SITE_INDEX=on in the live hosting); the panels never.
+  if (process.env.SITE_INDEX !== 'on' || request.nextUrl.pathname.startsWith('/app')) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return response;
 }
 
