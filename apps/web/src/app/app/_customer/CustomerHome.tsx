@@ -7,6 +7,7 @@ import { useMessages } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
 import { useRefresh } from '../_admin/useRefresh';
+import { StillThere, useMySummary } from '../_property/StillThere';
 import { useMember } from '../member-context';
 import { AboutMe } from './AboutMe';
 import styles from './Customer.module.css';
@@ -41,6 +42,7 @@ export function CustomerHome() {
     if (res.ok) show(res.data);
   }, [show]);
   useRefresh(load);
+  const { summary, reload } = useMySummary();
 
   if (!start) return <div className={styles.page}>{failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={3} label={loading} />}</div>;
   if (start.guide || changing) {
@@ -64,6 +66,7 @@ export function CustomerHome() {
   return (
     <div className={styles.page}>
       <ModeSwitch mode={start.mode} onPick={pick} />
+      <StillThere summary={summary} reload={reload} />
       <div className={styles.columns}>
         <ModeJobs mode={start.mode} />
         <AboutMe start={start} onChange={() => setChanging(true)} />

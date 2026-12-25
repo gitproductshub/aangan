@@ -3,10 +3,11 @@ import type { ListKind } from '@aangan/validation';
 import type { InviteRow } from '../admin/demo.service.js';
 import type { MemberListView } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
+import type { AdminListingLine } from '../listings/admin-listings.service.js';
 import type { ListPage, ListQuery } from '../common/list-page.js';
 
-/** What the global search looks through. A listing joins as one more kind when listings exist (Part 3). */
-export type SearchKind = 'members' | 'team' | 'invites' | 'lists';
+/** What the global search looks through. */
+export type SearchKind = 'members' | 'listings' | 'team' | 'invites' | 'lists';
 
 /** Super Admins and staff. */
 export interface TeamHit {
@@ -28,6 +29,7 @@ export interface ListHit {
 }
 export interface SearchHits {
   members: MemberListView;
+  listings: AdminListingLine;
   team: TeamHit;
   invites: InviteRow;
   lists: ListHit;

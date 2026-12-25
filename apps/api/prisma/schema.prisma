@@ -232,7 +232,8 @@ model Listing {
   ownerId          String    @map("owner_id") @db.Uuid
   /// SELL, RENT.
   purpose          String    @default("SELL")
-  /// DRAFT (being written), WAITING (sent, Aangan checks it).
+  /// DRAFT (being written), WAITING (sent, Aangan checks it), LIVE, REJECTED, SOLD. Expired and hidden come from the dates
+  /// (listings/listing-life.ts).
   status           String    @default("DRAFT")
   /// The step the owner was on.
   step             String    @default("type")
@@ -270,6 +271,15 @@ model Listing {
   lat              Decimal?  @db.Decimal(9, 6)
   lng              Decimal?  @db.Decimal(9, 6)
   sentAt           DateTime? @map("sent_at") @db.Timestamptz(3)
+  approvedAt       DateTime? @map("approved_at") @db.Timestamptz(3)
+  liveUntil        DateTime? @map("live_until") @db.Timestamptz(3)
+  /// The owner's last "yes, still available" (V3-7).
+  confirmedAt      DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  /// "Offer under negotiation" (P5 Bechna).
+  negotiating      Boolean   @default(false)
+  soldAt           DateTime? @map("sold_at") @db.Timestamptz(3)
+  /// Why Aangan refused it; stays readable while the owner puts it right.
+  rejectReason     String?   @map("reject_reason")
   /// Taken away by the owner; the row stays.
   deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(3)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -283,6 +293,7 @@ model Listing {
 
   @@index([ownerId, deletedAt, id])
   @@index([status, id])
+  @@index([status, liveUntil])
   @@index([typeId])
   @@index([cityId])
   @@index([areaId])

@@ -19,12 +19,13 @@ const data: DashboardData = {
   cities: ['Junagadh', 'Rajkot', 'Veraval', 'Keshod', 'Una', 'Mangrol'].map((city, i) => ({ city, members: 20 - i })),
   otherCities: 0,
   joined: Array.from({ length: 30 }, (_, i) => ({ day: day(i), members: i % 3 })),
-  todo: { counts: { account: 8, rera: 0, phone: 1, demo: 0 }, late: { account: 6, rera: 0, phone: 1, demo: 0 }, oldest: { account: ago(2), rera: null, phone: ago(2), demo: null }, first: [...Array.from({ length: 6 }, (_, i) => line('account', i)), line('phone', 0)] },
+  todo: { counts: { account: 8, listing: 0, rera: 0, phone: 1, demo: 0 }, late: { account: 6, listing: 0, rera: 0, phone: 1, demo: 0 }, oldest: { account: ago(2), listing: null, rera: null, phone: ago(2), demo: null }, first: [...Array.from({ length: 6 }, (_, i) => line('account', i)), line('phone', 0)] },
   newest: [],
   changes: [],
 };
 let admin = 0;
-const NONE = { account: 0, rera: 0, phone: 0, demo: 0 };
+const NONE = { account: 0, listing: 0, rera: 0, phone: 0, demo: 0 };
+const NO_LISTINGS = { counts: {}, total: 0, purposes: { SELL: 0, RENT: 0 }, fresh: 0, oldestWaitingAt: null, types: [], otherTypes: 0, areas: [], otherAreas: 0, newest: [] };
 /** What was asked of the server, and what it answers. */
 const asked: { path: string; method: string; body?: unknown }[] = [];
 const show = (answer: DashboardData, wide = false, others: (path: string) => unknown = () => undefined) => {
@@ -33,7 +34,7 @@ const show = (answer: DashboardData, wide = false, others: (path: string) => unk
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
     const path = String(url).replace('/api/v1/admin/', '');
     asked.push({ path, method: init?.method ?? 'GET', body: init?.body ? JSON.parse(String(init.body)) : undefined });
-    return new Response(JSON.stringify(others(path) ?? (path === 'notes' ? [] : answer)));
+    return new Response(JSON.stringify(others(path) ?? (path === 'notes' ? [] : path.startsWith('listings/numbers') ? NO_LISTINGS : answer)));
   });
   const member: Member = { id: `admin-${++admin}`, fullName: 'Admin', email: 'a@example.com', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 };
   renderWithPrefs(<MemberProvider value={member}><Dashboard /></MemberProvider>, { locale: 'en' });
@@ -57,7 +58,7 @@ describe('Super Admin dashboard (Phase 2.7)', () => {
   });
 
   it('nothing waits: "All done for today", no tabs, no lines', async () => {
-    const empty = { ...data, todo: { counts: NONE, late: NONE, oldest: { account: null, rera: null, phone: null, demo: null }, first: [] } };
+    const empty = { ...data, todo: { counts: NONE, late: NONE, oldest: { account: null, listing: null, rera: null, phone: null, demo: null }, first: [] } };
     show(empty, true);
     expect(await screen.findByText('New work comes here by itself.')).toBeTruthy();
     expect(screen.queryByRole('group', { name: 'To do today' })).toBeNull();
@@ -75,7 +76,7 @@ describe('Super Admin dashboard (Phase 2.7)', () => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 3);
     const demo = { ...line('demo', 0), fullName: 'Vendor Test', at: tomorrow.toISOString() };
-    show({ ...data, todo: { counts: { ...NONE, demo: 1 }, late: NONE, oldest: { account: null, rera: null, phone: null, demo: demo.at }, first: [demo] } });
+    show({ ...data, todo: { counts: { ...NONE, demo: 1 }, late: NONE, oldest: { account: null, listing: null, rera: null, phone: null, demo: demo.at }, first: [demo] } });
     expect(await screen.findByText('1 thing is waiting')).toBeTruthy();
     expect(lines()).toEqual([['Demos endingVendor Test, in 3 days1', '/app/settings/demo?show=ending']]);
   });
@@ -83,9 +84,9 @@ describe('Super Admin dashboard (Phase 2.7)', () => {
   it('phone with 200 items: one line per kind, the oldest late kind first, demos last; the pill shows only the late ones', async () => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const at = { account: ago(2), rera: ago(3), phone: ago(0.1), demo: tomorrow.toISOString() };
+    const at = { account: ago(2), listing: null, rera: ago(3), phone: ago(0.1), demo: tomorrow.toISOString() };
     const first = (['rera', 'account', 'phone', 'demo'] as const).map((kind) => ({ ...line(kind, 0), at: at[kind] }));
-    show({ ...data, todo: { counts: { account: 150, rera: 22, phone: 10, demo: 18 }, late: { account: 12, rera: 1, phone: 0, demo: 0 }, oldest: at, first } });
+    show({ ...data, todo: { counts: { account: 150, listing: 0, rera: 22, phone: 10, demo: 18 }, late: { account: 12, listing: 0, rera: 1, phone: 0, demo: 0 }, oldest: at, first } });
     expect(await screen.findByText('200 things are waiting')).toBeTruthy();
     expect(screen.queryByText(/View all 200/)).toBeNull();
     expect(lines()).toEqual([
@@ -116,7 +117,7 @@ describe('Super Admin dashboard (Phase 2.7)', () => {
 
   it('a day of the calendar shows the work of that day; "Today" goes back (Phase 2.8)', async () => {
     const tomorrow = addDays(todayDay(), 1);
-    const one = { counts: { ...NONE, demo: 1 }, late: NONE, oldest: { account: null, rera: null, phone: null, demo: ago(-1) }, first: [{ ...line('demo', 7), at: ago(-1) }] };
+    const one = { counts: { ...NONE, demo: 1 }, late: NONE, oldest: { account: null, listing: null, rera: null, phone: null, demo: ago(-1) }, first: [{ ...line('demo', 7), at: ago(-1) }] };
     show(data, true, (path) => (path === `todo/day?day=${tomorrow}` ? one : undefined));
     await screen.findByRole('heading', { name: 'To do today' });
     const week = () => screen.getByRole('group', { name: 'Days of the week' });

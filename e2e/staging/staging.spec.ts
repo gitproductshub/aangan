@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/search', '/app/todo'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -629,10 +629,14 @@ const DASHBOARD = {
   cities: [{ city: 'Junagadh', members: 90 }, { city: 'Rajkot', members: 38 }],
   otherCities: 0,
   joined: Array.from({ length: 30 }, (_, i) => ({ day: new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10), members: (i * 7) % 5 })),
-  todo: { counts: { account: 6, rera: 3, phone: 2, demo: 0 }, late: { account: 4, rera: 1, phone: 0, demo: 0 }, oldest: { account: longAgo, rera: longAgo, phone: longAgo, demo: null }, first: (['account', 'rera', 'phone'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
+  todo: { counts: { account: 6, listing: 2, rera: 3, phone: 2, demo: 0 }, late: { account: 4, listing: 0, rera: 1, phone: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, phone: longAgo, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
   newest: [{ id: ID, ...PERSON, status: 'PENDING', createdAt: longAgo, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], rejected: false, demoDays: 7 }],
   changes: [{ id: ID, action: 'member.approve', at: longAgo, by: { id: ID, fullName: 'Ramesh Patel', role: 'SUPER_ADMIN' }, on: { id: ID, fullName: PERSON.fullName, role: 'DEVELOPER' }, details: [] }],
 };
+
+// The Listings card of Home has its own numbers (Phase 3.4).
+const NO_LISTINGS = { counts: { DRAFT: 0, WAITING: 0, LIVE: 0, HIDDEN: 0, EXPIRED: 0, REJECTED: 0, SOLD: 0 }, total: 0, purposes: { SELL: 0, RENT: 0 }, fresh: 0, oldestWaitingAt: null, types: [], otherTypes: 0, areas: [], otherAreas: 0, newest: [] };
+const SUMMARY = { counts: { ...NO_LISTINGS.counts, DRAFT: 1, WAITING: 1 }, used: 1, most: 3, ask: [] as unknown[], renew: [] as unknown[] };
 
 const NOTES = ['Call Shiv Electric about the demo', 'Think about the Uttarayan banner'].map((text, i) => ({ id: ID.replace(/0$/, String(i)), text, at: longAgo }));
 
@@ -650,6 +654,7 @@ test('Customer: routes 401; the four questions and BUY / SELL / RENT in 3 langua
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/lists/CITY', [{ id: ID, en: 'Junagadh', hi: 'जूनागढ़', gu: 'જૂનાગઢ' }]);
   await give('/customer/mode', {});
+  await give('/my-listings/summary', SUMMARY);
   await give('/customer/answers', {});
   const main = page.getByRole('main');
   const picked = main.locator('[role=group] button[aria-pressed=true]');
@@ -692,7 +697,7 @@ const PROPERTY = {
   cityId: ID, city: NAMED('Junagadh', 'जूनागढ़', 'જૂનાગઢ'), areaId: null, areaText: 'Zanzarda Road', area: { en: 'Zanzarda Road', hi: null, gu: null }, address: 'B-402, Shanti Flats',
   size: 1250, unit: 'SQFT', price: 4_567_890, bhk: 3, floor: 4, floors: 7, lift: true, parking: 1, maintenance: 1500, carpet: 900, builtUp: 1100, superBuiltUp: 1250,
   facing: 'NORTH_EAST', vastu: true, possession: 'READY', ownership: 'FREEHOLD', gated: true, amenities: ['WATER', 'SECURITY', 'GARDEN'], school: 'Carmel School, 500 m', hospital: null,
-  description: 'Morning sun, well kept.', sentAt: null, updatedAt: '2026-12-25T05:00:00.000Z',
+  description: 'Morning sun, well kept.', sentAt: null as string | null, rejectReason: null as string | null, liveUntil: null as string | null, confirmedAt: null as string | null, negotiating: false, soldAt: null as string | null, ask: false, hiddenFrom: null as string | null, renew: false, updatedAt: '2026-12-25T05:00:00.000Z',
   pin: { lat: 21.5222, lng: 70.4579 }, cover: null as string | null, files: [FILE(1, 'PHOTO'), FILE(2, 'PHOTO'), FILE(3, 'PHOTO'), FILE(4, 'PHOTO'), FILE(5, 'PDF')],
 };
 test('Property: routes 401; the seven steps with photos and the map, my property and its page in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
@@ -716,6 +721,7 @@ test('Property: routes 401; the seven steps with photos and the map, my property
   await give('/my-listings', { id: ID });
   await give('/my-listings?*', { items: [PROPERTY, { ...PROPERTY, id: '01992000-0000-7000-8000-00000000aa02', status: 'WAITING', cover: FILE(1, 'PHOTO').small }], total: 2 });
   await give(`/my-listings/${ID}/save`, {});
+  await give('/my-listings/summary', SUMMARY);
   const main = page.getByRole('main');
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   for (const lang of ['en', 'hi', 'gu']) {
@@ -774,6 +780,70 @@ test('Property: routes 401; the seven steps with photos and the map, my property
   expect(w.errors).toEqual([]);
 });
 
+// Phase 3.4: approve / reject up to Live, "still available?", Sold, how many are free.
+const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
+const LISTED = (status: string) => ({ ...PROPERTY, status, sentAt: longAgo, liveUntil: day(40), confirmedAt: day(-4), hiddenFrom: day(11), approvedAt: day(-20), owner: { id: ID, ...PERSON, role: 'CUSTOMER', phone: '+919825012345' } });
+const NUMBERS = {
+  ...NO_LISTINGS, counts: { ...NO_LISTINGS.counts, LIVE: 9, WAITING: 2, EXPIRED: 4 }, total: 15, purposes: { SELL: 9, RENT: 0 }, fresh: 3, oldestWaitingAt: longAgo,
+  types: [{ id: ID, name: PROPERTY.type, n: 9 }], areas: [{ id: ID, name: NAMED('Zanzarda Road', 'ज़ांज़रडा रोड', 'ઝાંઝરડા રોડ'), n: 6 }], otherAreas: 3, newest: [LISTED('WAITING')],
+};
+test('Listings: routes 401; the owner answers "still available?", Super Admin approves; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['my-listings/summary', 'admin/listings?limit=10', `admin/listings/${ID}`, 'admin/listings/numbers', 'admin/listings/settings']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of [...['available', 'deal', 'sold', 'price', 'renew'].map((x) => `my-listings/${ID}/${x}`), ...['approve', 'reject', 'owner'].map((x) => `admin/listings/${ID}/${x}`), 'admin/listings/together', 'admin/listings/settings']) {
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (role: string) => give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role, status: 'ACTIVE', sessionKind: role === 'CUSTOMER' ? 'remembered' : 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from(PIXEL, 'base64') }));
+  const asked = { ...LISTED('LIVE'), ask: true, hiddenFrom: day(2) };
+  await give('/my-listings/summary', { ...SUMMARY, counts: { ...SUMMARY.counts, LIVE: 1, SOLD: 1 }, used: 2, ask: [asked] });
+  await give('/my-listings?*', { items: [asked, LISTED('SOLD')], total: 2 });
+  await give(`/my-listings/${ID}`, asked);
+  await give(`/my-listings/${ID}/available`, {});
+  await give('/admin/listings?*', { items: ['WAITING', 'LIVE', 'EXPIRED'].map((status, i) => ({ ...LISTED(status), id: ID.replace(/0$/, String(i)) })), total: 3, nextCursor: null });
+  await give('/admin/listings/numbers*', NUMBERS);
+  await give(`/admin/listings/${ID}`, LISTED('WAITING'));
+  await give('/admin/listings/settings', { free: 5, defaults: { free: 3 } });
+  const main = page.getByRole('main');
+  const card = page.getByRole('dialog');
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${lang}-${theme}`;
+      const shot = async (name: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${at} ${name}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`listings-${info.project.name}-${at}-${name}.png`) });
+      };
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await as('CUSTOMER');
+      await page.goto('/app/listings');
+      await expect(main.locator('section h3').first()).toBeVisible();
+      await shot('mine');
+      await page.goto(`/app/listings/${ID}`);
+      await expect(main.getByText('B-402, Shanti Flats')).toBeVisible();
+      await shot('live');
+      await as('SUPER_ADMIN');
+      await page.goto('/app/listings');
+      await expect(main.locator(`a[href^="/app/listings/${ID.slice(0, 8)}"]`)).toHaveCount(3);
+      await shot('all');
+      await page.goto(`/app/listings/${ID}`);
+      await expect(main.getByText('+919825012345')).toBeVisible();
+      await shot('one');
+      await main.locator('button').last().click();
+      await expect(card).toBeVisible();
+      await shot('owner');
+      await page.keyboard.press('Escape');
+      await page.goto('/app/settings/listings');
+      await expect(main.locator('select')).toHaveValue('5');
+      await shot('free');
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 test('Dashboard: routes 401; every card and line leads to its page; the new bottom bar for every role; no console error', async ({ page, request, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
   for (const path of ['dashboard', 'dashboard/joined?from=2026-12-01&to=2026-12-02', 'todo', 'todo/counts', 'todo/day?day=2026-12-24', 'notes']) expect((await request.get(`${baseURL}/api/v1/admin/${path}`)).status(), path).toBe(401);
@@ -784,6 +854,7 @@ test('Dashboard: routes 401; every card and line leads to its page; the new bott
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/admin/dashboard', DASHBOARD);
   await give('/admin/notes', NOTES);
+  await give('/admin/listings/numbers*', NUMBERS);
   await give('/admin/todo/counts*', DASHBOARD.todo.counts);
   await give('/admin/todo?*', { items: DASHBOARD.todo.first, total: 11, nextCursor: null });
   await page.goto('/app');
@@ -791,6 +862,9 @@ test('Dashboard: routes 401; every card and line leads to its page; the new bott
   await expect(page.getByRole('heading', { name: 'To do today' })).toBeVisible();
   await expect(main.getByRole('link', { name: /^Demo running/ })).toHaveAttribute('href', '/app/members?status=DEMO');
   await expect(main.getByRole('link', { name: /^Suspended/ })).toHaveAttribute('href', '/app/members?status=HELD');
+  // The Listings card: numbers, types and areas open the filtered list (Phase 3.4).
+  for (const query of ['show=LIVE', 'show=WAITING', 'show=EXPIRED']) await expect(main.locator(`a[href="/app/listings?${query}"]`).last()).toBeVisible();
+  await expect(main.getByRole('link', { name: /^3 BHK Flat/ })).toHaveAttribute('href', `/app/listings/${ID}`);
   // A computer: one line per item; a phone: one line per kind of work.
   const wide = info.project.name === 'desktop';
   for (const path of ['/app/approvals', '/app/settings/rera', '/app/settings/phones']) await expect(main.locator(wide ? `a[href^="${path}?open="]` : `li a[href="${path}"]`)).toHaveCount(1);
@@ -815,9 +889,11 @@ test('Dashboard: routes 401; every card and line leads to its page; the new bott
   await page.context().clearCookies();
   await page.goto('/app/todo');
   await expect(main.locator('a[href*="?open="]')).toHaveCount(3);
+  await expect(main.locator(`a[href^="/app/listings/"]`)).toHaveCount(1);
   // The same floating bar for every role, 14px above the end of the screen.
   if (info.project.name !== 'desktop') {
     await give('/customer/start', CUSTOMER);
+    await give('/my-listings/summary', SUMMARY);
     for (const role of ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'STAFF']) {
       await give('/auth/session', { member: { ...member, role, sessionKind: 'remembered' } });
       await page.goto('/app');
@@ -845,8 +921,9 @@ test('Dashboard: my notes, a day of the calendar, From - To in 3 languages, Ligh
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/admin/dashboard', DASHBOARD);
   await give('/admin/notes', NOTES);
+  await give('/admin/listings/numbers*', NUMBERS);
   await give('/admin/notes/*/done', {});
-  await give('/admin/todo/day?*', { ...DASHBOARD.todo, counts: { account: 1, rera: 0, phone: 0, demo: 0 }, first: DASHBOARD.todo.first.slice(0, 1) });
+  await give('/admin/todo/day?*', { ...DASHBOARD.todo, counts: { account: 1, listing: 0, rera: 0, phone: 0, demo: 0 }, first: DASHBOARD.todo.first.slice(0, 1) });
   await give('/admin/dashboard/joined?*', { by: 'month', days: ['2026-10-01', '2026-11-01', '2026-12-01'].map((day, i) => ({ day, members: 20 + i })) });
   // Notes, the day and From - To: the three buttons that open a small card, in this order.
   const opens = page.locator('main button[aria-expanded]');
@@ -895,19 +972,23 @@ test('Dashboard: my notes, a day of the calendar, From - To in 3 languages, Ligh
 test('Search: routes 401, the box on Home, tabs and results; no console error', async ({ page, request, baseURL }) => {
   const w = watch(page, baseURL ?? '');
   const id = '00000000-0000-4000-8000-000000000000';
-  for (const path of ['', '/members', '/team', '/invites', '/lists']) expect((await request.get(`${baseURL}/api/v1/admin/search${path}?q=ramesh`)).status(), path).toBe(401);
+  for (const path of ['', '/members', '/listings', '/team', '/invites', '/lists']) expect((await request.get(`${baseURL}/api/v1/admin/search${path}?q=ramesh`)).status(), path).toBe(401);
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   await give('/auth/session', { member: { id, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/admin/dashboard', DASHBOARD);
   await give('/admin/notes', NOTES);
-  await give('/admin/search?*', { members: 0, team: 1, invites: 0, lists: 1 });
+  await give('/admin/listings/numbers*', NUMBERS);
+  await give('/admin/search?*', { members: 0, listings: 1, team: 1, invites: 0, lists: 1 });
+  await give('/admin/search/listings?*', { items: [LISTED('WAITING')], total: 1, nextCursor: null });
   await give('/admin/search/team?*', { items: [{ id, fullName: 'Meena Joshi', role: 'STAFF', email: 'meena@example.com', open: true }], total: 1, nextCursor: null });
   await give('/admin/search/lists?*', { items: [{ id, kind: 'AREA', en: 'Station Road', hi: null, gu: null, shown: true, city: { id, en: 'Junagadh', hi: null, gu: null } }], total: 1, nextCursor: null });
   await page.goto('/app');
   await page.getByRole('link', { name: 'Name, phone, email, RERA, city...' }).click();
   await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('station');
+  await expect(page.getByRole('main').locator(`a[href="/app/listings/${ID}"]`)).toBeVisible();
+  await page.getByRole('button', { name: /^Team/ }).click();
   await expect(page.getByRole('link', { name: /Meena Joshi/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Members/ })).toHaveCount(0);
   await page.getByRole('button', { name: /^Categories, cities/ }).click();

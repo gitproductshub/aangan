@@ -34,7 +34,7 @@ describe('Customer Home', () => {
         saved.push({ path, body: init.body });
         return { ok: true, data: {} as never };
       }
-      return { ok: true, data: (path === '/lists/CITY' ? [{ id: '1', en: 'Junagadh', hi: null, gu: null }] : start) as never };
+      return { ok: true, data: (path === '/lists/CITY' ? [{ id: '1', en: 'Junagadh', hi: null, gu: null }] : path === '/my-listings/summary' ? { counts: {}, used: 0, most: 3, ask: [], renew: [] } : start) as never };
     });
   });
   afterEach(cleanup);

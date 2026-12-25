@@ -9,6 +9,7 @@ import { useControlTable } from './ControlTable';
 import styles from './Dashboard.module.css';
 import type { DashboardData, TodoSummary } from './dashboard-types';
 import { DashChanges, DashLatest, DashNewest } from './DashLatest';
+import { DashListings } from './DashListings';
 import { DashJoined, DashMembers } from './DashMembers';
 import { DashNumbers } from './DashNumbers';
 import { DashTodo } from './DashTodo';
@@ -24,7 +25,7 @@ let keptDay: { adminId: string; on: string; day: string } | null = null;
 
 /**
  * Super Admin > Home (P1 Dashboard; design-reference/superadmin-dashboard, 24/12/2026; Phase 2.7). One question to the server
- * for the whole page. Cards of later Parts (listings, leads, income, ...) are added here when their feature is built: the
+ * for the whole page, one more for the Listings card. Cards of later Parts (leads, income, ...) are added here when their feature is built: the
  * list and the design are in DECISIONS.md.
  */
 export function Dashboard() {
@@ -83,6 +84,7 @@ export function Dashboard() {
             <DashMembers data={data} wide />
             <DashChanges data={data} />
           </div>
+          <DashListings wide />
           <DashNewest data={data} />
         </>
       ) : (
@@ -91,6 +93,7 @@ export function Dashboard() {
           {numbers}
           <DashJoined data={data} wide={false} />
           <DashMembers data={data} wide={false} />
+          <DashListings wide={false} />
           <DashLatest data={data} />
         </>
       )}

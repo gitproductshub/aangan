@@ -43,7 +43,7 @@ function Under({ kind, n, todo }: { kind: TodoKind; n: number; todo: TodoSummary
 
 /**
  * "To do today" on a phone (LOCKED by the owner's photos, 24/12/2026): one line per kind of work, never one per person, so
- * the card stays as high with 2,000 waiting items as with 4. A later Part adds its kind to TODO_KINDS (New listings, ...).
+ * the card stays as high with 2,000 waiting items as with 4. A later Part adds its kind to TODO_KINDS.
  * Another day of the calendar: only the work of that day, "Today" goes back.
  */
 export function TodoCard({ todo, day = null, back = null }: { todo: TodoSummary; day?: string | null; back?: ReactNode }) {

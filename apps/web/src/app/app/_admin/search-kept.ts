@@ -1,4 +1,4 @@
-export const SEARCH_KINDS = ['members', 'team', 'invites', 'lists'] as const;
+export const SEARCH_KINDS = ['members', 'listings', 'team', 'invites', 'lists'] as const;
 export type SearchKind = (typeof SEARCH_KINDS)[number];
 
 export interface SearchView {

@@ -1,0 +1,413 @@
+/* Super Admin > Listings and the Listings card of Home (Phase 3.4). The lists use the styles of Members and Approvals. */
+.photo {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.search {
+  width: 250px;
+}
+.right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+}
+.first {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  min-width: 0;
+}
+.first > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+.strong {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-bold);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.empty {
+  border-radius: var(--radius-20);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.state {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.state::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.decide > span {
+  flex: 1;
+}
+.top,
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.where {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.bottom {
+  margin-top: var(--space-4);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.bottom b {
+  flex-shrink: 0;
+  font-size: var(--text-15);
+  color: var(--ink);
+}
+.bottom > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- One listing ---------- */
+.owner {
+  margin: var(--space-12) 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--ink);
+}
+.owner:hover {
+  color: var(--ink);
+}
+.long {
+  overflow-wrap: anywhere;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+
+/* ---------- Home: the Listings card (photos 1 and 5) ---------- */
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+  margin: var(--space-10) 0 var(--space-14);
+}
+.boxes > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.box {
+  min-width: 0;
+  min-height: 70px;
+  box-sizing: border-box;
+  padding: var(--space-12);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.boxText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.boxText b {
+  font-size: 1.375rem;
+  line-height: 1.15;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.5px;
+}
+.boxLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-14);
+  line-height: 1.35;
+  font-weight: var(--weight-medium);
+}
+.boxSub {
+  display: none;
+}
+.box svg {
+  flex-shrink: 0;
+}
+.tile {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-12);
+  color: var(--onTile);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.live,
+.live:hover {
+  background: linear-gradient(110deg, var(--okBg), var(--okSoft));
+  color: var(--good);
+}
+.live .tile {
+  background: linear-gradient(145deg, var(--greenA), var(--greenB));
+}
+.waits,
+.waits:hover {
+  background: linear-gradient(110deg, var(--warnBg), var(--warnSoft));
+  color: var(--warnInk);
+}
+.waits .tile {
+  background: linear-gradient(145deg, var(--orangeA), var(--orangeB));
+}
+.over,
+.over:hover {
+  background: linear-gradient(110deg, var(--track), var(--greySoft));
+  color: var(--muted);
+}
+.over .tile {
+  background: linear-gradient(145deg, var(--greyA), var(--greyB));
+}
+.over b,
+.over .boxLabel {
+  color: var(--ink);
+}
+.parts {
+  min-width: 0;
+}
+.partTitle {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list > li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.area,
+.new {
+  min-height: 57px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--ink);
+}
+.area:hover,
+.new:hover {
+  color: var(--ink);
+}
+.area svg {
+  color: var(--muted);
+}
+.area b {
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+}
+.number {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.areaName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-15);
+  font-weight: var(--weight-medium);
+}
+.rest .number {
+  background: var(--track);
+  color: var(--muted);
+}
+.rest .areaName {
+  color: var(--muted);
+}
+.new {
+  min-height: 72px;
+}
+.kind {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.kind[data-form='LAND'] {
+  background: var(--okBg);
+  color: var(--good);
+}
+.kind[data-form='SHOP'] {
+  background: var(--warnBg);
+  color: var(--warnInk);
+}
+.kind[data-form='FACTORY'],
+.kind[data-form='OTHER'] {
+  background: var(--track);
+  color: var(--muted);
+}
+.newText {
+  flex: 1;
+  min-width: 0;
+}
+.newText > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.newName {
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+.newArea {
+  margin-top: 2px;
+  font-size: var(--text-13-5);
+  color: var(--muted);
+}
+.newEnd {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-4);
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+
+@media (min-width: 1200px) {
+  .boxes > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  .boxes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-14);
+    margin: 0;
+    padding: var(--space-4) var(--space-18) var(--space-18);
+    border-bottom: 1px solid var(--lineSoft);
+  }
+  .box {
+    min-height: 66px;
+    padding: var(--space-14);
+    gap: var(--space-12);
+  }
+  .tile {
+    width: 37px;
+    height: 37px;
+  }
+  .boxText {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-10);
+    align-items: center;
+  }
+  .boxText b {
+    grid-row: span 2;
+    font-size: 1.5rem;
+  }
+  .boxLabel {
+    align-self: end;
+    font-weight: var(--weight-bold);
+  }
+  .boxSub {
+    display: block;
+    align-self: start;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-12);
+  }
+  .thirds {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .thirds > .parts {
+    padding: var(--space-18);
+  }
+  .thirds > .parts + .parts {
+    border-left: 1px solid var(--lineSoft);
+  }
+  .thirds .area {
+    min-height: 47px;
+  }
+  .thirds .new {
+    min-height: 57px;
+  }
+  .thirds .kind {
+    width: 41px;
+    height: 41px;
+  }
+  .thirds .newName,
+  .thirds .areaName,
+  .thirds .newEnd {
+    font-size: var(--text-14);
+  }
+  .thirds .newArea {
+    font-size: var(--text-12);
+  }
+}
+
+/* Over the members' queue; on a phone only what waits. */
+.strip {
+  margin-bottom: var(--space-20);
+}
+@media (max-width: 599px) {
+  .strip p + p {
+    display: none;
+  }
+}
+.limit {
+  max-width: 560px;
+}
+.limitForm {
+  margin: var(--space-14) 0;
+  display: grid;
+  gap: var(--space-14);
+}
+.toAll {
+  margin-top: var(--space-14);
+}
+.openLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

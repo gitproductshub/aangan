@@ -15,6 +15,8 @@ import type { Locale } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { initials } from '../../../lib/panel-nav';
 import { useMember } from '../member-context';
+import { ListingLines } from './ListingsScreen';
+import type { AdminListingLine } from './listing-types';
 import { INVITE_TONE, type InviteRow, inviteText } from './demo-types';
 import { MemberSearch, SearchHelp } from './ListTools';
 import { MemberLines, PIN } from './MemberRows';
@@ -107,6 +109,13 @@ function Found({ kind, q }: { kind: SearchKind; q: string }) {
       </Results>
     );
   }
+  if (kind === 'listings') {
+    return (
+      <Results<AdminListingLine> kind={kind} q={q}>
+        {(items) => <ListingLines listings={items} />}
+      </Results>
+    );
+  }
   if (kind === 'team') {
     return (
       <Results<TeamHit> kind={kind} q={q}>
@@ -177,9 +186,9 @@ function Found({ kind, q }: { kind: SearchKind; q: string }) {
 }
 
 /**
- * Super Admin's global search (P1 Dashboard; Phase 2.7): one box for members (name, email, full phone, RERA number), Super
- * Admins and staff, demo invites, categories and cities. The kinds that found something stand as tabs with their
- * number; the first one is open. Listings join as one more tab when they exist (Part 3).
+ * Super Admin's global search (P1 Dashboard; Phase 2.7): one box for members (name, email, full phone, RERA number),
+ * their listings (type, area, owner), Super Admins and staff, demo invites, categories and cities. The kinds that found something stand as tabs with their
+ * number; the first one is open.
  */
 export function SearchScreen() {
   const { messages } = usePreferences();

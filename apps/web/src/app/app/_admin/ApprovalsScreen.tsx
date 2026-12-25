@@ -5,6 +5,7 @@ import { REFRESH_EVENT } from '../../../lib/live';
 import { useMedia } from '../../../lib/useMedia';
 import { ApprovalsPhone } from './ApprovalsPhone';
 import { ApprovalsWeb } from './ApprovalsWeb';
+import { ListingsStrip } from './ListingsStrip';
 import type { MemberDetail } from './member-types';
 import { ReviewCard } from './ReviewCard';
 import { useOpenItem } from './useOpenItem';
@@ -20,6 +21,7 @@ export function ApprovalsScreen({ open, late }: { open?: string; late?: boolean 
   useOpenItem<MemberDetail>(open ? `/admin/members/${encodeURIComponent(open)}` : null, setMember);
   return (
     <>
+      <ListingsStrip />
       {wide ? <ApprovalsWeb /> : <ApprovalsPhone late={late} />}
       {member ? (
         <ReviewCard

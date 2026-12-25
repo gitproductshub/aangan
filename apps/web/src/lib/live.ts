@@ -1,6 +1,6 @@
 /** Events the server sends on the live line (apps/api/src/live/live-events.ts). */
-export type LiveEvent = 'session' | 'account' | 'approvals';
-const EVENTS: LiveEvent[] = ['session', 'account', 'approvals'];
+export type LiveEvent = 'session' | 'account' | 'approvals' | 'listings';
+const EVENTS: LiveEvent[] = ['session', 'account', 'approvals', 'listings'];
 
 /** Window event: the open list / page should ask the server again (live event, back to the app, or the 30-second check). */
 export const REFRESH_EVENT = 'aangan:refresh';

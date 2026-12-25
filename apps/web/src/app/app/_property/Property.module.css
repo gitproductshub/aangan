@@ -438,7 +438,14 @@
 .acts {
   margin-top: var(--space-14);
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-10);
+}
+/* The main button has the whole line; so has the last one when it would stand alone. */
+.acts > .first,
+.acts:has(.first) > :last-child:nth-child(even),
+.acts:not(:has(.first)) > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 .act {
   min-height: 48px;
@@ -469,9 +476,109 @@
   color: var(--muted);
 }
 
+/* ---------- While it is Live (Phase 3.4) ---------- */
+.talks {
+  margin-top: var(--space-10);
+}
+.why {
+  margin: var(--space-12) 0 0;
+  padding: var(--space-10) var(--space-12);
+  border-radius: var(--radius-12);
+  border: 1px solid var(--warnLine);
+  background: var(--warnSoft);
+  font-size: var(--text-14);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.why b {
+  display: block;
+  font-size: var(--text-12-5);
+  color: var(--warnInk);
+}
+.dealRow {
+  margin-top: var(--space-14);
+}
+.priceForm {
+  margin-top: var(--space-14);
+  display: grid;
+  gap: var(--space-16);
+}
+.stills {
+  display: grid;
+  gap: var(--space-12);
+}
+.still {
+  border-color: var(--warnLine);
+  background: var(--warnSoft);
+}
+.stillHead {
+  display: flex;
+  gap: var(--space-12);
+}
+.stillMark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-12);
+  background: var(--warnBg);
+  color: var(--warnInk);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stillText {
+  flex: 1;
+  min-width: 0;
+}
+.stillText .nowText {
+  margin-top: 2px;
+  color: var(--warnInk);
+}
+.stillName {
+  position: relative;
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+}
+.stillName::after {
+  content: '';
+  position: absolute;
+  inset: -11px 0;
+}
+.stillActs {
+  margin-top: var(--space-12);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--space-10);
+}
+.stillActs .act {
+  padding: 0 var(--space-8);
+  font-size: var(--text-14);
+}
+.countRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+}
+.places {
+  margin: 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+}
+
 @media (min-width: 700px) {
   .three {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stills {
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   }
   .items {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -485,6 +592,10 @@
   }
   .head > a {
     min-height: var(--h-44);
+  }
+  .head .tabs {
+    flex: 0 1 auto;
+    min-width: 0;
   }
   .type:hover:not(:disabled),
   .pick:hover,

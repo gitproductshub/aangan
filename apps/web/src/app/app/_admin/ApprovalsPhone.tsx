@@ -15,7 +15,7 @@ import styles from './Approvals.module.css';
 import { CHECK } from './DialogFrame';
 import { FILTER, LateChip, MemberSearch, RoleTabs, SearchHelp } from './ListTools';
 import { LoadFailed } from '../../../components/LoadFailed';
-import { type ApprovalsSummary, flagTexts, type MemberRole, type WaitingRow } from './member-types';
+import { type ApprovalsSummary, flagTexts, isReady, type MemberRole, type WaitingRow } from './member-types';
 import { ALERT, MemberLines } from './MemberRows';
 import list from './Members.module.css';
 import { TickBox } from './TickBox';
@@ -58,7 +58,7 @@ export function ApprovalsPhone({ late = false }: { late?: boolean }) {
   const query = params.toString();
   const queue = useList<WaitingRow>(`/admin/approvals${query ? `?${query}` : ''}`, view.place, (place) => setView((v) => ({ ...v, place })));
   const rows = queue.items ?? [];
-  const tick = useTicked(rows);
+  const tick = useTicked(rows, isReady);
   const stop = () => {
     setPicking(false);
     tick.clear();

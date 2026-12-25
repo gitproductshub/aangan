@@ -11,6 +11,11 @@ export function failText(code: string | undefined, messages: Messages): string {
   switch (code) {
     case 'LISTING_DRAFTS_FULL':
       return t.draftsFull;
+    case 'LISTING_PLACES_FULL':
+      return t.placesFull;
+    case 'LISTING_CHANGED':
+    case 'LISTING_GONE':
+      return t.changedMeanwhile;
     case 'LISTING_NOT_COMPLETE':
       return t.notComplete;
     case 'LIST_ENTRY_GONE':

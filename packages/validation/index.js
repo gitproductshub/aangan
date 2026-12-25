@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -343,8 +343,13 @@ export const FILE_KINDS = Object.freeze(Object.keys(FILE_RULES));
 /** A video is one minute long at most. */
 export const VIDEO_SECONDS = 60;
 
+/** How many properties a customer may have up for free at the same time (P5 Bechna; Super Admin's number). */
+export function isFreeListings(value) {
+  return Number.isInteger(value) && value >= 1 && value <= LIMITS.freeListings;
+}
+
 /** Rupees without paise: 1 to 999 crore. */
-function isRupees(value) {
+export function isRupees(value) {
   return Number.isInteger(value) && value >= 1 && value <= LIMITS.rupees;
 }
 /** A size with at most two decimals (2.5 vigha). */

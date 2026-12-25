@@ -120,7 +120,7 @@ describe('Super Admin dashboard (e2e)', () => {
   });
 
   it('the counts are those of the pages where the work is done, and one kind alone', async () => {
-    const pages = { account: 'approvals', rera: 'rera', phone: 'phone-changes', demo: 'demo/members?list=ending' };
+    const pages = { account: 'approvals', listing: 'listings?status=WAITING', rera: 'rera', phone: 'phone-changes', demo: 'demo/members?list=ending' };
     for (const [kind, page] of Object.entries(pages)) {
       const lines = await allTodo(kind);
       expect(lines.every((l) => l.kind === kind)).toBe(true);
@@ -248,7 +248,7 @@ describe('Super Admin dashboard (e2e)', () => {
       await get(path, staff).expect(403);
       await request(app.getHttpServer()).get(`/api/v1/admin/${path}`).expect(401);
     }
-    await get('todo?kind=listing').expect(400);
+    await get('todo?kind=lead').expect(400);
     await get('todo?limit=15').expect(400);
     const asked = async (path: string) => {
       const spy = vi.spyOn(pg.Client.prototype, 'query');

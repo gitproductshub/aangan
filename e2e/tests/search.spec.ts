@@ -28,7 +28,8 @@ test('@pr search: from Home, a member by name and by phone; back keeps the searc
   await expect(page.getByRole('button', { name: `Kiran ${word}` })).toBeVisible();
 
   await box.fill('junagadh');
-  await expect(page.getByRole('button', { name: /^Categories, cities/ })).toHaveAttribute('aria-pressed', 'true');
+  // Listings in Junagadh come first when there are any (Phase 3.4).
+  await page.getByRole('button', { name: /^Categories, cities/ }).click();
   await page.getByRole('link', { name: /^Junagadh/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Areas of Junagadh' })).toBeVisible();
 

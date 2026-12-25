@@ -30,7 +30,7 @@ test('@pr dashboard: number cards and lines open the right page with the right f
   await expectHome(page, 'superAdmin');
   await expect(page.getByText('Your dashboard is ready')).toHaveCount(0);
   // Nothing of later Parts, not even an empty card.
-  await expect(page.locator('main').getByText(/listing|lead|income|payment|complaint|ticket|banner|event|coming soon/i)).toHaveCount(0);
+  await expect(page.locator('main').getByText(/lead|income|payment|complaint|ticket|banner|event|coming soon/i)).toHaveCount(0);
 
   for (const [name, status] of [['Active members', 'Active'], ['Demo running', 'Demo'], ['Suspended / blocked', 'Suspended / blocked'], ['Total members', 'All']] as const) {
     await page.getByRole('link', { name: new RegExp(`^${name}`) }).click();

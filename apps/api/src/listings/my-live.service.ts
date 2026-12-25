@@ -1,0 +1,101 @@
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { actorOf } from '../admin/members.service.js';
+import type { AuthMember } from '../auth/auth.service.js';
+import { APP_CONFIG, type AppConfig } from '../config.js';
+import { DatabaseService, type Db } from '../database/database.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { FreeListingsService, placesUsed, takePlace } from './free-listings.service.js';
+import { askWhere, liveUntil, type ListingState, mayRenew, perState, renewWhere, stateOf, stateSql } from './listing-life.js';
+import { mayAdd, refuse } from './listing-refusal.js';
+import { LINE, type ListingLine, listingLine } from './listing-view.js';
+import { ownerLog, ownListing } from './my-listings.service.js';
+
+export interface MySummary {
+  /** How many stand in every state, for the tabs. */
+  counts: Record<ListingState, number>;
+  /** Free places: used, and how many there are (null = no number for this role). */
+  used: number;
+  most: number | null;
+  /** "Still available?" is open for these. */
+  ask: ListingLine[];
+  /** These end in a week, or are over: "Renew". */
+  renew: ListingLine[];
+}
+/** More questions at a time than this nobody reads; the next ones come when these are answered. */
+const MOST_ASKED = 10;
+
+/** What an owner does with a property that is Live (P5 Bechna, V3-6, V3-7; Phase 3.4). */
+@Injectable()
+export class MyLiveService {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly database: DatabaseService,
+    private readonly free: FreeListingsService,
+  ) {}
+
+  async summary(member: AuthMember): Promise<MySummary> {
+    const most = await this.free.of(member);
+    const now = new Date();
+    const mine = { ownerId: member.userId, deletedAt: null };
+    return this.database.run(actorOf(member), async (db) => {
+      const rows = (where: Prisma.ListingWhereInput, orderBy: Prisma.ListingOrderByWithRelationInput) => db.listing.findMany({ where: { ...mine, ...where }, orderBy, take: MOST_ASKED, include: LINE });
+      const counts = await db.$queryRaw<{ state: ListingState; n: bigint }[]>`SELECT ${stateSql(now)} AS state, count(*) AS n FROM listings l WHERE l.owner_id = ${member.userId}::uuid AND l.deleted_at IS NULL GROUP BY 1`;
+      const line = (row: Parameters<typeof listingLine>[1]) => listingLine(this.config.hashSecret, row, now);
+      return {
+        counts: perState(counts),
+        used: await placesUsed(db, member.userId),
+        most,
+        ask: (await rows(askWhere(now), { confirmedAt: 'asc' })).map(line),
+        renew: (await rows(renewWhere(now), { liveUntil: 'asc' })).map(line),
+      };
+    });
+  }
+
+  /** "Yes, still available": for the next 15 days; a hidden one is seen again. */
+  available(member: AuthMember, id: string): Promise<void> {
+    return this.change(member, id, ['LIVE', 'HIDDEN'], () => ({ confirmedAt: new Date() }), (db) => ownerLog(db, member, 'listing.available', id));
+  }
+
+  /** "Offer under negotiation", or available for everybody again. */
+  deal(member: AuthMember, id: string, on: boolean): Promise<void> {
+    return this.change(member, id, ['LIVE', 'HIDDEN'], () => ({ negotiating: on }), (db) => ownerLog(db, member, 'listing.deal', id, { on }));
+  }
+
+  /** Sold: gone from every list at once (V3-6). */
+  sold(member: AuthMember, id: string): Promise<void> {
+    return this.change(member, id, ['LIVE', 'HIDDEN', 'EXPIRED'], () => ({ status: 'SOLD', soldAt: new Date(), negotiating: false }), (db) => ownerLog(db, member, 'listing.sold', id));
+  }
+
+  /** The owner's own price: the only thing of a Live property that changes without a new check. */
+  price(member: AuthMember, id: string, price: number): Promise<void> {
+    return this.change(member, id, ['LIVE', 'HIDDEN'], () => ({ price }), (db, old) => ownerLog(db, member, 'listing.price', id, { from: old, to: price }));
+  }
+
+  /** 60 more days from today, in the last week or after the end; one that is over needs a free place again. */
+  async renew(member: AuthMember, id: string): Promise<void> {
+    const most = await this.free.of(member);
+    await this.change(member, id, ['LIVE', 'HIDDEN', 'EXPIRED'], (now) => ({ liveUntil: liveUntil(now), confirmedAt: now }), (db) => ownerLog(db, member, 'listing.renew', id), most);
+  }
+
+  /** `places`: only for "Renew". */
+  private async change(
+    member: AuthMember,
+    id: string,
+    from: ListingState[],
+    data: (now: Date) => Prisma.ListingUpdateManyMutationInput,
+    log: (db: Db, oldPrice: number) => Promise<void>,
+    places?: number | null,
+  ): Promise<void> {
+    mayAdd(member);
+    const now = new Date();
+    await this.database.run(actorOf(member), async (db) => {
+      const row = await ownListing(db, member, id);
+      const state = stateOf(row, now);
+      if (!from.includes(state) || (places !== undefined && !mayRenew(row, now))) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      if (places !== undefined && state === 'EXPIRED') await takePlace(db, member, places);
+      const { count } = await db.listing.updateMany({ where: { id, ownerId: member.userId, status: 'LIVE', deletedAt: null }, data: data(now) });
+      if (count === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      await log(db, Number(row.price));
+    });
+  }
+}
