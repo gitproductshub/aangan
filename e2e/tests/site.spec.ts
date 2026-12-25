@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
-import { loginAs, loginAsAdmin, randomPhone, seedListing, seedMember } from './panel-helpers';
+import { codeFor, loginAs, loginAsAdmin, randomPhone, seedListing, seedMember } from './panel-helpers';
 
 // The public website (Part 4; design: Website-LOCKED.dc.html).
 const wide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900;
@@ -256,7 +257,53 @@ test('page of a property: from the list and back to it; no word about the owner;
   await page.getByRole('link', { name: 'Call', exact: true }).click();
   await expect(page).toHaveURL(/\/login/);
   await loginAs(page, await seedMember('CUSTOMER', 'ACTIVE'));
+  // Straight on: the card for the number, then the owner's number (Phase 4.5).
   await expect(page).toHaveURL(new RegExp(`/app/find/${id}$`));
+  const show = page.getByRole('dialog', { name: 'Contact the owner' }).getByRole('button', { name: 'Show the number' });
+  await expect(show).toBeEnabled({ timeout: 20_000 });
+  await show.click();
+  await expect(page.getByRole('main').getByRole('link', { name: 'Call' })).toHaveAttribute('href', `tel:+91${phone}`);
+
+  // Logged in, the website says so, still without the number; Save works right there; both stand in "Saved" and "Recently viewed".
+  await page.goto(`/property/${id}`);
+  await expect(page.getByText('You have asked. The number is open for you.')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(phone);
+  await page.getByRole('button', { name: '♡ Save' }).click();
+  await expect(page.getByRole('button', { name: '♥ Saved' })).toBeVisible();
+  await page.goto('/app/saved');
+  await expect(page.locator(`main a[href="/app/find/${id}"]`)).toBeVisible();
+  await page.getByRole('button', { name: 'Recently viewed' }).click();
+  await expect(page.locator(`main a[href="/app/find/${id}"]`)).toBeVisible();
+});
+
+test('Call without an account: registration, and then the same property with the card for the number', { tag: '@pr' }, async ({ page }) => {
+  const id = await seedListing(await seedMember('CUSTOMER', 'ACTIVE'), { status: 'LIVE', area: 'Register Road' });
+  await page.goto(`/property/${id}`);
+  await page.getByRole('link', { name: 'Call', exact: true }).click();
+  const ready = page.waitForResponse(/\/api\/v1\/auth\/register\/prefill/);
+  await page.getByRole('link', { name: 'Create account' }).click();
+  await ready;
+  await page.getByRole('radio', { name: /Customer/ }).click();
+  await page.getByRole('checkbox', { name: 'Terms & Conditions' }).click();
+  await page.getByRole('checkbox', { name: 'Privacy Policy' }).click();
+  const email = `e2e-call-${randomUUID()}@example.com`;
+  await page.getByLabel('Full name').fill('Nita Raval');
+  await page.getByLabel('Phone number').fill(randomPhone());
+  await page.getByLabel('City').fill('Junagadh');
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await page.getByLabel('Enter the 6-digit code').fill(await codeFor(email));
+  await expect(page).toHaveURL(new RegExp(`/app/find/${id}$`));
+  await expect(page.getByRole('dialog', { name: 'Contact the owner' })).toBeVisible();
+});
+
+test('the own property on the website: no Call, only the way to "My property"', async ({ page }) => {
+  const email = await seedMember('CUSTOMER', 'ACTIVE');
+  const id = await seedListing(email, { status: 'LIVE', area: 'Own Road' });
+  await loginAs(page, email);
+  await page.goto(`/property/${id}`);
+  await expect(page.getByRole('link', { name: 'Open in My property' })).toHaveAttribute('href', `/app/listings/${id}`);
+  await expect(page.getByRole('link', { name: 'Call', exact: true })).toHaveCount(0);
 });
 
 test('sold: the page still opens and shows others like it; what is not open any more says so and leads to the list', async ({ page }) => {

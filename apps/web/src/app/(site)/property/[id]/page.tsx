@@ -5,7 +5,7 @@ import { fill } from '../../../../i18n/config';
 import { MESSAGES } from '../../../../i18n/messages';
 import { priceText, rupees } from '../../../../lib/money';
 import { getPreferences } from '../../../../lib/preferences.server';
-import { readProperty } from '../../../../lib/site.server';
+import { loggedIn, readProperty } from '../../../../lib/site.server';
 import { placeOf, sizeText } from '../../../app/_property/property-types';
 import { PropertyScreen } from '../../_site/PropertyScreen';
 import { headOf } from '../../_site/site-links';
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** The page of one property (Phase 4.4): open to everybody, also from a link that was sent around. */
 export default async function PropertyPage({ params }: Props) {
   const { id } = await params;
-  const listing = await readProperty(id);
+  const [listing, known] = [await readProperty(id), await loggedIn()];
   if (listing === 'gone') notFound();
-  return <PropertyScreen key={id} id={id} initial={listing} />;
+  return <PropertyScreen key={id} id={id} initial={listing} loggedIn={known} />;
 }

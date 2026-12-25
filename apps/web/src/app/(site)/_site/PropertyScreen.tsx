@@ -13,6 +13,7 @@ import { UnfinishedGuard } from '../../../components/UnfinishedGuard';
 import { fill } from '../../../i18n/config';
 import { dateText } from '../../../lib/date';
 import { priceText, rupees } from '../../../lib/money';
+import { rememberTap, type Tap } from '../../app/_agreement/then';
 import { ShareLink } from '../../app/_find/ShareLink';
 import { MapOnTap } from '../../app/_property/MapOnTap';
 import type { Around } from '../../app/_property/MapView';
@@ -26,6 +27,7 @@ import { SitePhotos } from './SitePhotos';
 import { headOf } from './site-links';
 import type { SiteProperty } from './site-types';
 import { useAnswer } from './useAnswer';
+import { useOwn } from './useOwn';
 
 const MapView = dynamic(() => import('../../app/_property/MapView').then((m) => m.MapView), { ssr: false });
 
@@ -84,9 +86,10 @@ function Part({ icon, title, children }: { icon: string; title: string; children
 }
 
 /** The page of one property without a login (Website-LOCKED.dc.html; Phase 4.4). Who it belongs to is told only after the login. */
-export function PropertyScreen({ id, initial }: { id: string; initial: SiteProperty | null }) {
+export function PropertyScreen({ id, initial, loggedIn }: { id: string; initial: SiteProperty | null; loggedIn: boolean }) {
   const { messages, locale } = usePreferences();
   const { data: listing, failed, gone, again } = useAnswer(initial, `/site/properties/${id}`);
+  const { own, save } = useOwn(id, loggedIn);
   if (gone) return <PropertyGone />;
   if (!listing) return <div className={`${site.wrap} ${site.page}`}>{failed ? <LoadFailed onRetry={again} /> : <SkeletonList rows={5} label={messages.common.loading} />}</div>;
 
@@ -97,7 +100,8 @@ export function PropertyScreen({ id, initial }: { id: string; initial: SitePrope
   const under = [rent || !listing.price ? null : rupees(listing.price), rateText(listing, t), depositOf(listing, t)].filter(Boolean).join('  ·  ');
   const facts = factsOf(listing, listingFacts(listing), t).filter((e) => e.field !== 'amenities');
   const by = listing.by && (listing.by === 'STAFF' || listing.by === 'SUPER_ADMIN' ? 'AANGAN' : listing.by);
-  const inside = `/app/find/${id}`;
+  // In the panel, after the login if need be, it goes on with what was tapped here.
+  const go = (tap: Tap) => ({ href: `/app/find/${id}`, prefetch: false, onClick: () => rememberTap(id, tap) });
   return (
     <div className={`${site.wrap} ${styles.page}`}>
       <Link href="/properties" className={styles.back} onClick={backToResults} prefetch={false}>
@@ -201,6 +205,14 @@ export function PropertyScreen({ id, initial }: { id: string; initial: SitePrope
                   {s.one.seeMore}
                 </Link>
               </>
+            ) : own?.mine ? (
+              <>
+                <h2>{f.mine}</h2>
+                <p className={styles.note}>{f.mineSub}</p>
+                <Link href={`/app/listings/${id}`} prefetch={false} className={styles.ask}>
+                  {f.openMine}
+                </Link>
+              </>
             ) : (
               <>
                 <div className={styles.person}>
@@ -210,33 +222,37 @@ export function PropertyScreen({ id, initial }: { id: string; initial: SitePrope
                   <div>
                     <p>{s.one.by}</p>
                     <p>{by === 'AANGAN' ? 'Aangan' : by ? messages.panel.role[by] : null}</p>
-                    <span>{s.one.nameLater}</span>
+                    {loggedIn ? null : <span>{s.one.nameLater}</span>}
                   </div>
                 </div>
                 <hr />
                 <div className={styles.two}>
-                  <Link href={inside} prefetch={false} className={styles.call}>
+                  <Link {...go('number')} className={styles.call}>
                     <Icon path={CALL} size={18} />
                     {s.call}
                   </Link>
-                  <Link href={inside} prefetch={false} className={styles.whatsapp}>
+                  <Link {...go('number')} className={styles.whatsapp}>
                     <Icon path={WHATSAPP} size={18} />
                     {s.whatsapp}
                   </Link>
                 </div>
-                <p className={styles.note}>{s.one.maskNote}</p>
-                <Link href={inside} prefetch={false} className={styles.ask}>
-                  {s.one.enquire}
+                <p className={styles.note}>{own?.asked ? s.one.asked : s.one.maskNote}</p>
+                <Link {...go('number')} className={styles.ask}>
+                  {own?.asked ? messages.enquiry.openNumber : s.one.enquire}
                 </Link>
                 <div className={`${styles.two} ${styles.less}`}>
-                  <Link href={inside} prefetch={false}>
-                    ♡ {s.one.save}
-                  </Link>
+                  {own ? (
+                    <button type="button" aria-pressed={own.saved} onClick={save}>
+                      {own.saved ? `♥ ${f.isSaved}` : `♡ ${s.one.save}`}
+                    </button>
+                  ) : (
+                    <Link {...go('save')}>♡ {s.one.save}</Link>
+                  )}
                   <ShareLink listing={listing} className="">
                     {s.one.share}
                   </ShareLink>
                 </div>
-                <Link href={inside} prefetch={false} className={styles.report}>
+                <Link {...go('report')} className={styles.report}>
                   {s.one.report}
                 </Link>
               </>

@@ -5,6 +5,7 @@ import { renderWithPrefs } from '../../../test-utils';
 import { type Member, MemberProvider } from '../member-context';
 import { findPath, noWish, type OpenLine, withPurpose, withType } from './find-types';
 import { FindScreen } from './FindScreen';
+import { rememberTap } from '../_agreement/then';
 import { FoundPage } from './FoundPage';
 import { startFind } from './kept';
 import { SavedScreen } from './SavedScreen';
@@ -140,6 +141,26 @@ describe('finding a property (Phase 3.6)', () => {
     mocked.mockResolvedValue({ ok: false, status: 404, error: { code: 'LISTING_GONE' } } as never);
     await show(<FoundPage id="l1" />);
     expect(screen.getByText('This property is not open any more')).toBeTruthy();
+  });
+
+  it('tapped on the website before the login: the number card, the report or the heart goes on by itself, once', async () => {
+    page = { ...page, asked: null };
+    rememberTap('l1', 'number');
+    await show(<FoundPage id="l1" />);
+    expect(screen.getByRole('dialog', { name: 'Contact the owner' })).toBeTruthy();
+    cleanup();
+    await show(<FoundPage id="l1" />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    cleanup();
+    rememberTap('l1', 'report');
+    await show(<FoundPage id="l1" />);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    cleanup();
+    sent = [];
+    rememberTap('l1', 'save');
+    await show(<FoundPage id="l1" />);
+    expect(sent).toContainEqual({ path: '/properties/l1/save', body: { on: true } });
+    expect(screen.getByRole('button', { name: 'Saved' })).toBeTruthy();
   });
 
   it('saved ones and the ones looked at; an empty list says what to do', async () => {
