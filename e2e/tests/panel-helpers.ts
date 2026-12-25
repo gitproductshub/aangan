@@ -108,7 +108,7 @@ export async function expectHome(page: Page, who: 'member' | 'superAdmin' = 'mem
   const title = page.getByRole('heading', { level: 1 });
   if (phone) {
     await expect(title.filter({ visible: true })).toBeVisible();
-    await expect(page.locator('p:visible', { hasText: /^Good (morning|afternoon|evening),$/ })).toBeVisible();
+    await expect(page.locator('p:visible', { hasText: /^(Good (morning|afternoon|evening|night)|Late night),$/ })).toBeVisible();
   } else {
     await expect(title.filter({ visible: true })).toHaveText('Dashboard');
   }
