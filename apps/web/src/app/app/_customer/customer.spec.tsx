@@ -1,15 +1,23 @@
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
 import { renderWithPrefs } from '../../../test-utils';
 import { type Member, MemberProvider } from '../member-context';
 import { CustomerHome } from './CustomerHome';
 import type { CustomerStart } from './customer-types';
+import type { OpenLine } from '../_find/find-types';
+import type { Board } from './useBoard';
 
 vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
 const mocked = vi.mocked(api);
 
 const FRESH: CustomerStart = { guide: true, kinds: [], mode: 'BUY', city: 'Junagadh', phoneMasked: '+91 98••••3210' };
+const LINE: OpenLine = {
+  id: 'l1', purpose: 'SELL', sold: false, typeId: 't', type: { en: 'Flat', hi: null, gu: null }, form: 'FLAT', city: { en: 'Junagadh', hi: null, gu: null }, area: null, bhk: 3, size: null, unit: null, price: 4_500_000,
+  deposit: null, furnishing: null, tenants: [], cover: null, confirmedAt: null, negotiating: false, saved: false, mine: false,
+};
+const BOARD: Board = { city: { en: 'Junagadh', hi: null, gu: null }, fresh: { SELL: 4, RENT: 2 }, newest: { SELL: [], RENT: [] }, saved: 3, needs: { open: 0, fits: 0 }, mine: { SELL: { live: 1, waiting: 1 }, RENT: { live: 0, waiting: 0 } }, waiting: { in: 2, out: 0 }, asked: 1, visits: [], latest: [] };
+let board: Board;
 let start: CustomerStart;
 let saved: { path: string; body: unknown }[];
 /** Every test has its own member, so nothing kept by one shows in the next. */
@@ -28,13 +36,14 @@ describe('Customer Home', () => {
   beforeEach(() => {
     window.scrollTo = vi.fn();
     start = { ...FRESH };
+    board = BOARD;
     saved = [];
     mocked.mockImplementation(async (path, init) => {
       if (init?.method === 'POST') {
         saved.push({ path, body: init.body });
         return { ok: true, data: {} as never };
       }
-      return { ok: true, data: (path === '/lists/CITY' ? [{ id: '1', en: 'Junagadh', hi: null, gu: null }] : path === '/my-listings/summary' ? { counts: {}, used: 0, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 } : start) as never };
+      return { ok: true, data: (path === '/lists/CITY' ? [{ id: '1', en: 'Junagadh', hi: null, gu: null }] : path === '/my-listings/summary' ? { counts: {}, used: 0, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 } : path === '/customer/home' ? board : start) as never };
     });
   });
   afterEach(cleanup);
@@ -123,5 +132,38 @@ describe('Customer Home', () => {
       expect(screen.getByRole('button', { name: /^Farming/ }).getAttribute('aria-pressed')).toBe('true');
       cleanup();
     }
+  });
+
+  it('the dashboard: other numbers in every mode, each opens what is behind it; the next visit and who asked (Phase 3.10)', async () => {
+    start = { ...FRESH, guide: false };
+    const people = { at: '2026-12-24T10:00:00.000Z', property: LINE, broker: false };
+    board = {
+      ...BOARD,
+      newest: { SELL: [LINE], RENT: [] },
+      visits: [{ ...people, id: 'e1', side: 'out', name: 'Meena Shah', visit: { at: new Date(Date.now() + 86_400_000).toISOString(), state: 'AGREED', mine: true }, status: null, fresh: false }],
+      latest: [{ ...people, id: 'e2', side: 'in', name: 'Ravi Vyas', visit: null, status: 'NEW', fresh: true }],
+    };
+    await open();
+    const numbers = () => within(screen.getByRole('region', { name: 'My numbers' })).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);
+    expect(numbers()).toEqual([
+      ['New to buy4Junagadh, last 7 days', '/app/find'],
+      ['Saved3What you liked', '/app/saved'],
+      ['Fits my need0Say what you need', '/app/requirements/add'],
+      ['I asked1Owners you asked', '/app/enquiries?side=out'],
+    ]);
+    expect(within(screen.getByRole('region', { name: 'Next visits' })).getByText('Meena Shah')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Newest enquiries' })).toBeNull();
+    expect(within(screen.getByRole('region', { name: 'New in Junagadh' })).getAllByRole('listitem')).toHaveLength(1);
+    await tap('Sell');
+    expect(numbers()).toEqual([
+      ['My property up1Buyers can see it', '/app/listings'],
+      ['New enquiries2Wait for your answer', '/app/enquiries'],
+      ['Being checked1Aangan looks at it', '/app/listings'],
+      ['Free places3Of 3 for free', '/app/listings/add'],
+    ]);
+    expect(within(screen.getByRole('region', { name: 'Newest enquiries' })).getByText('Ravi Vyas')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'New in Junagadh' })).toBeNull();
+    await tap('Rent');
+    expect(numbers().map(([text]) => text)).toEqual(['New on rent2Junagadh, last 7 days', 'My rent property up0Buyers can see it', 'New enquiries2Wait for your answer', 'Saved3What you liked']);
   });
 });

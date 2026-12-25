@@ -47,7 +47,17 @@ export function AddForOwner({ code }: { code: string }) {
   }, [code]);
   useEffect(() => void load(), [load]);
   if (!offer) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={3} label={messages.common.loading} />;
-  if (offer.state === 'GONE') return <EmptyState title={t.gone} sub={t.goneSub} />;
+  if (offer.state === 'GONE') return (
+      <EmptyState
+        title={t.gone}
+        sub={t.goneSub}
+        action={
+          <Link href="/app" className={find.goFind}>
+            {messages.panel.soonBack}
+          </Link>
+        }
+      />
+    );
   if (offer.state === 'OWN' || offer.listingId)
     return (
       <EmptyState

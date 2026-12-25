@@ -236,6 +236,24 @@ describe('Toast', () => {
     expect(screen.getByRole('status').textContent).toBe('');
     vi.useRealTimers();
   });
+  it('with "Undo" it stays 8 seconds; the button does it once and takes the message away (Phase 3.10)', () => {
+    vi.useFakeTimers();
+    const undo = vi.fn();
+    function Remover() {
+      const toast = useToast();
+      return <Button onClick={() => toast('Deleted', undo)}>Delete</Button>;
+    }
+    renderWithPrefs(<Remover />);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    act(() => vi.advanceTimersByTime(TOAST_MS + 10));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(undo).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    act(() => vi.advanceTimersByTime(8_010));
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    vi.useRealTimers();
+  });
 });
 
 describe('BackToTop', () => {

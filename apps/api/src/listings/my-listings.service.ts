@@ -10,9 +10,9 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { FreeListingsService, placeOpen, takePlace } from './free-listings.service.js';
+import { UNDO_MS } from './gone-files.service.js';
 import type { ListingBody } from './listing-body.js';
 import { goesLive, type ListingState, markLow, stateWhere, UNDECIDED } from './listing-life.js';
-import { ListingFilesService } from './listing-files.service.js';
 import { mayAdd, refuse } from './listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
 import { PerDayService, today } from './per-day.service.js';
@@ -30,7 +30,6 @@ export class MyListingsService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly free: FreeListingsService,
-    private readonly files: ListingFilesService,
     private readonly perDay: PerDayService,
     private readonly events: LiveEvents,
   ) {}
@@ -147,20 +146,42 @@ export class MyListingsService {
     });
   }
 
-  /** Taken away by the owner; the row stays in the database. The files of a draft leave the storage too: nobody needs them any more. A broker who had it loses it at once. */
-  async remove(member: AuthMember, id: string): Promise<void> {
-    const { wasDraft, others } = await this.database.run(actorOf(member), async (db) => {
+  /**
+   * Taken away by the owner; the row stays in the database. The files of a draft leave the storage a little later (GoneFilesService). A broker who
+   * had it loses it at once: what was ended for somebody else has no "Undo".
+   */
+  async remove(member: AuthMember, id: string): Promise<{ undo: boolean }> {
+    const { undo, others } = await this.database.run(actorOf(member), async (db) => {
       const { status } = await ownListing(db, member, id);
       if (await ownerReads(db, id)) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
       const { count } = await db.listing.updateMany({ where: { id, ownerId: member.userId, status, deletedAt: null }, data: { deletedAt: new Date() } });
       if (count === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       await ownerLog(db, member, 'listing.remove', id);
       // Written for somebody: his link can be used once more.
-      await db.helperLink.updateMany({ where: { listingId: id }, data: { listingId: null, agreementId: null } });
-      return { wasDraft: status === 'DRAFT', others: await closeAgreements(db, [id], 'PROPERTY_REMOVED') };
+      const links = await db.helperLink.updateMany({ where: { listingId: id }, data: { listingId: null, agreementId: null } });
+      const others = await closeAgreements(db, [id], 'PROPERTY_REMOVED');
+      const undo = links.count === 0 && others.length === 0;
+      if (undo) await db.listing.updateMany({ where: { id, ownerId: member.userId }, data: { undoUntil: new Date(Date.now() + UNDO_MS) } });
+      return { others, undo };
     });
     for (const who of others) this.events.tell(who, 'agreements');
-    if (wasDraft) await this.files.removeAll(member, id);
+    return { undo };
+  }
+
+  /** "Undo" of `remove`: as it was, when its place is still free. */
+  async restore(member: AuthMember, id: string): Promise<void> {
+    mayAdd(member);
+    const most = await this.free.of(member);
+    await this.database.run(actorOf(member), async (db) => {
+      const now = new Date();
+      const where = { id, ownerId: member.userId, deletedAt: { not: null }, undoUntil: { gt: now } };
+      const row = await db.listing.findFirst({ where, select: { status: true, liveUntil: true } });
+      if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
+      if (row.status === 'DRAFT') await this.roomForDraft(db, member);
+      else if (row.status === 'WAITING' || (row.status === 'LIVE' && row.liveUntil && row.liveUntil > now)) await takePlace(db, member, most);
+      const { count } = await db.listing.updateMany({ where, data: { deletedAt: null, undoUntil: null } });
+      if (count > 0) await ownerLog(db, member, 'listing.restore', id);
+    });
   }
 
   /** Only what was rented out keeps what was approved: a sold one may have another owner now, everything else was changed on purpose. */

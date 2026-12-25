@@ -385,7 +385,8 @@ export function listingNotAsked(listing) {
 }
 
 /** Finding a property (P5 Kharidna, Rent; Phase 3.6): the orders, and the bedrooms one can ask for (the last one: or more). */
-export const SEARCH_SORTS = Object.freeze(['NEW', 'CHEAP', 'DEAR']);
+export const SEARCH_SORTS = Object.freeze(['NEW', 'CHEAP', 'DEAR', 'NEAR']);
+export const NEAR_KM = Object.freeze([2, 5, 10, 25]);
 export const SEARCH_BHK = Object.freeze([1, 2, 3, 4]);
 /** "More filters": only what is asked about this kind of property is offered; without a kind what fits homes. */
 const SEARCH_MORE = ['bhk', 'tenants', 'furnishing', 'possession', 'zone', 'road'];

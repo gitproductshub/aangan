@@ -213,8 +213,10 @@ export declare function videoFits(seconds: number, minutes: number): boolean;
 export declare const LISTING_LISTS: readonly ListingField[];
 export declare function listingAsks(listing: ListingKind, step: ListingStep): { need: ListingField[]; more: ListingField[] };
 export declare function listingFacts(listing: ListingKind): ListingField[];
-export type SearchSort = 'NEW' | 'CHEAP' | 'DEAR';
+export type SearchSort = 'NEW' | 'CHEAP' | 'DEAR' | 'NEAR';
 export declare const SEARCH_SORTS: readonly SearchSort[];
+/** "Near me": at most so many km away. */
+export declare const NEAR_KM: readonly number[];
 export declare const SEARCH_BHK: readonly number[];
 export type SearchMore = 'bhk' | 'tenants' | 'furnishing' | 'possession' | 'zone' | 'road';
 export declare function searchMore(listing: ListingKind): SearchMore[];

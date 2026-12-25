@@ -1,6 +1,7 @@
 'use client';
 
 import { hasContact, isNeedNote, isRupees, LIMITS, type ListingPurpose, MOST_NEEDS, purposeFits, searchMore } from '@aangan/validation';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../../components/Button';
@@ -19,6 +20,7 @@ import { priceText, rupees } from '../../../lib/money';
 import { endUnfinished, useUnfinished } from '../../../lib/unfinished';
 import { PIN } from '../_admin/MemberRows';
 import { moreAnswers, noWish, type Wish, withPurpose, withType } from '../_find/find-types';
+import find from '../_find/Find.module.css';
 import { useLists } from '../_find/useLists';
 import { Ask, Star } from '../_property/Ask';
 import { NumberField, Pick } from '../_property/fields';
@@ -38,7 +40,16 @@ export function EditNeed({ id }: { id: string }) {
     if (res.ok) setNeed(res.data);
   }, [id]);
   useEffect(() => void load(), [load]);
-  if (failed === 'gone') return <EmptyState title={messages.help.wrong.GONE} />;
+  if (failed === 'gone') return (
+      <EmptyState
+        title={messages.help.wrong.GONE}
+        action={
+          <Link href="/app/requirements" className={find.goFind}>
+            {messages.help.pages.requirements[0]}
+          </Link>
+        }
+      />
+    );
   if (!need) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
   return <NeedForm need={need} />;
 }

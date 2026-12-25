@@ -7,6 +7,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { rupees } from '../../../lib/money';
 import { PIN } from '../_admin/MemberRows';
 import { Gallery } from './Gallery';
+import { MapOnTap } from './MapOnTap';
 import media from './Media.module.css';
 import { Papers } from './MediaStep';
 import { PinMap } from './PinBox';
@@ -18,7 +19,7 @@ const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
 
 /** What everybody sees of a property: photos, price, all answers, the video. `state` stands over its name. */
 export function PropertyFacts({ listing, state }: { listing: Shown; state: ReactNode }) {
-  const { messages, locale } = usePreferences();
+  const { messages, locale, lite } = usePreferences();
   const t = wordsFor(messages.property, listing);
   const rate = rateText(listing, t);
   const photos = photosOf(listing);
@@ -53,7 +54,7 @@ export function PropertyFacts({ listing, state }: { listing: Shown; state: React
       {video ? (
         <section className={`${styles.card} ${styles.part} ${styles.showCard}`}>
           <h3 className={styles.partTitle}>{t.files.video}</h3>
-          <video src={video.url} controls playsInline preload="metadata" className={media.video} aria-label={t.files.video} />
+          <video src={video.url} controls playsInline preload={lite ? 'none' : 'metadata'} className={media.video} aria-label={t.files.video} />
         </section>
       ) : null}
     </div>
@@ -86,7 +87,9 @@ export function PropertyView({ listing, state, side }: { listing: ListingFull; s
             {listing.survey ? <p className={styles.nowText}>{listing.address ? `${t.fields.survey}: ${listing.survey}` : listing.survey}</p> : null}
             {listing.pin ? (
               <>
-                <PinMap pin={listing.pin} />
+                <MapOnTap>
+                  <PinMap pin={listing.pin} />
+                </MapOnTap>
                 <a className={styles.toMaps} href={`https://www.google.com/maps/search/?api=1&query=${listing.pin.lat},${listing.pin.lng}`} target="_blank" rel="noreferrer">
                   {t.map.google}
                   <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />

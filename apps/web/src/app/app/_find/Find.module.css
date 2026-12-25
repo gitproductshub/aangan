@@ -310,6 +310,7 @@
 .oneActs {
   margin-top: var(--space-14);
   display: grid;
+  gap: var(--space-10);
 }
 .oneActs button {
   width: 100%;
@@ -383,4 +384,17 @@
   min-width: 0;
   display: grid;
   gap: var(--space-14);
+}
+/* "Near me": chosen = filled softly, with a cross to end it. */
+.nearMe[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--soft);
+}
+button.goFind {
+  border: 0;
+}
+.away {
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+  white-space: nowrap;
 }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge } from '../../../components/Chip';
 import { EmptyState } from '../../../components/EmptyState';
 import { Icon } from '../../../components/icons';
@@ -10,12 +10,14 @@ import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
+import { changeKept } from '../../../lib/kept';
 import { TICK } from '../_admin/ControlTable';
 import { useRefresh } from '../_admin/useRefresh';
 import type { Around } from '../_property/MapView';
 import { confirmedText, wordsFor } from '../_property/property-types';
 import { PropertyFacts } from '../_property/PropertyView';
 import property from '../_property/Property.module.css';
+import { MapOnTap } from '../_property/MapOnTap';
 import { useMap } from '../_property/useMap';
 import { ContactCard } from '../_enquiry/ContactCard';
 import { OwnerStars } from '../_help/RateCard';
@@ -24,6 +26,8 @@ import type { OpenPage } from './find-types';
 import styles from './Find.module.css';
 import { FoundCard } from './FoundCard';
 import { SaveButton } from './Heart';
+import { ShareLink } from './ShareLink';
+import { useKeep } from './useKeep';
 
 const MapView = dynamic(() => import('../_property/MapView').then((m) => m.MapView), { ssr: false });
 
@@ -39,11 +43,19 @@ export function FoundPage({ id }: { id: string }) {
   const f = messages.find;
   const [listing, setListing] = useState<OpenPage | null>(null);
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
+  const { keep } = useKeep();
+  const first = useRef(true);
   const load = useCallback(async () => {
     const res = await api<OpenPage>(`/properties/${id}`);
     setFailed(res.ok ? null : res.status === 404 || res.status === 400 ? 'gone' : 'load');
-    if (res.ok) setListing(res.data);
-  }, [id]);
+    if (res.ok) {
+      setListing(res.data);
+      void keep(res.data);
+    } else if (res.status === 404) void changeKept(id, null);
+    // Without internet the offline page shows what this phone has kept of it.
+    else if (res.status === 0 && !navigator.onLine && first.current) window.location.reload();
+    first.current = false;
+  }, [id, keep]);
   useRefresh(load);
   // On top of "Recently viewed"; the own ones are not listed there.
   const known = listing !== null && !listing.mine;
@@ -92,9 +104,12 @@ export function FoundPage({ id }: { id: string }) {
               )}
               <div className={styles.oneActs}>
                 {listing.mine ? (
-                  <Link href={`/app/listings/${id}`} className={styles.goFind}>
-                    {f.openMine}
-                  </Link>
+                  <>
+                    <Link href={`/app/listings/${id}`} className={styles.goFind}>
+                      {f.openMine}
+                    </Link>
+                    {listing.sold ? null : <ShareLink listing={listing} />}
+                  </>
                 ) : (
                   <SaveButton id={id} saved={listing.saved} />
                 )}
@@ -107,6 +122,7 @@ export function FoundPage({ id }: { id: string }) {
                 {listing.rating && !listing.broker ? <OwnerStars rating={listing.rating} /> : null}
                 <div className={styles.oneActs}>
                   <SaveButton id={id} saved={listing.saved} />
+                  {listing.sold ? null : <ShareLink listing={listing} />}
                 </div>
               </ContactCard>
             </div>
@@ -114,7 +130,9 @@ export function FoundPage({ id }: { id: string }) {
           {listing.near ? (
             <section className={`${property.card} ${property.part} ${property.lastCard}`}>
               <h3 className={property.partTitle}>{f.near}</h3>
-              <NearMap near={listing.near} />
+              <MapOnTap>
+                <NearMap near={listing.near} />
+              </MapOnTap>
               <p className={property.nowText}>{f.nearHelp}</p>
             </section>
           ) : null}

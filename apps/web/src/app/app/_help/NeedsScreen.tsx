@@ -75,7 +75,7 @@ export function NeedsScreen() {
             }}
           />
         </div>
-        {full ? <p className={styles.quiet}>{fill(messages.help.wrong.FULL, { n: MOST_NEEDS })}</p> : list.items?.length || !open ? add : null}
+        {full ? <p className={styles.quiet}>{fill(messages.help.wrong.FULL, { n: MOST_NEEDS })}</p> : list.items?.length ? add : null}
       </div>
       {!list.items ? (
         list.failed ? (
@@ -86,7 +86,7 @@ export function NeedsScreen() {
       ) : list.items.length === 0 ? (
         <div className={`${find.card} ${find.none}`}>
           <Nothing icon={SEARCH} title={open ? t.none : t.noneClosed} sub={open ? t.noneSub : undefined} />
-          {open ? add : null}
+          {full ? null : add}
         </div>
       ) : (
         <>

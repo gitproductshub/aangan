@@ -39,6 +39,8 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/enquiries/numbers', (r) => r.fulfill({ json: { in: 0, out: 0 } }));
   await page.route('**/api/v1/agreements/numbers', (r) => r.fulfill({ json: { waiting: 0 } }));
   await page.route('**/api/v1/my-listings/*/broker', (r) => r.fulfill({ json: { agreement: null } }));
+  // The numbers of a customer's Home (Phase 3.10).
+  await page.route('**/api/v1/customer/home', (r) => r.fulfill({ json: NO_BOARD }));
 });
 
 test('API and website are Live with the same version, health ok', async ({ request, baseURL }) => {
@@ -647,6 +649,8 @@ const SUMMARY = { counts: { ...NO_LISTINGS.counts, DRAFT: 1, WAITING: 1 }, used:
 
 const NOTES = ['Call Shiv Electric about the demo', 'Think about the Uttarayan banner'].map((text, i) => ({ id: ID.replace(/0$/, String(i)), text, at: longAgo }));
 
+const NO_BOARD = { city: null, fresh: { SELL: 0, RENT: 0 }, newest: { SELL: [] as unknown[], RENT: [] as unknown[] }, saved: 0, needs: { open: 0, fits: 0 }, mine: { SELL: { live: 0, waiting: 0 }, RENT: { live: 0, waiting: 0 } }, waiting: { in: 0, out: 0 }, asked: 0, visits: [] as unknown[], latest: [] as unknown[] };
+
 // Phase 3.1: a customer's first-time questions and Home.
 const CUSTOMER = { guide: false, kinds: ['SELLER', 'FARMER'], mode: 'SELL', city: 'Junagadh', phoneMasked: '+91 98••••3210' };
 test('Customer: routes 401; the four questions and BUY / SELL / RENT in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
@@ -1033,6 +1037,8 @@ test('Finding: routes 401; search, property page and saved ones in 3 languages, 
   await drawMap(page);
   const one = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, asked: null, confirmedAt: longAgo, cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 4) };
   const list = { items: [one, { ...one, id: ID.replace(/0$/, '1'), sold: true, saved: true }, { ...one, id: ID.replace(/0$/, '2'), cover: null, negotiating: true }], total: 3 };
+  // What is saved is kept for "no internet" (Phase 3.10): it asks for each one.
+  await give('/properties/*', { ...one, saved: true, near: null, like: [] });
   await give('/properties?*', list);
   await give('/properties/saved?*', list);
   await give('/properties/seen?*', list);
@@ -1064,6 +1070,86 @@ test('Finding: routes 401; search, property page and saved ones in 3 languages, 
       await page.screenshot({ path: info.outputPath(`saved-${at}.png`) });
     }
   }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 3.10: the dashboard, near me, Lite mode, share, and what the phone keeps for "no internet".
+test('Customer dashboard, near me, no internet, Lite mode: routes 401; 3 languages, Light and Dark; no console error', async ({ page, context, request, baseURL }, info) => {
+  test.setTimeout(150_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['customer/home', 'properties?purpose=SELL&lat=21.522&lng=70.458&km=10']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of [`${ID}/restore`, `${ID}/files/${ID}/restore`]) expect((await request.post(`${baseURL}/api/v1/my-listings/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const member = { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 };
+  await give('/auth/session', { member });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/customer/start', { ...CUSTOMER, mode: 'BUY' });
+  await give('/customer/mode', {});
+  await give('/my-listings/summary', SUMMARY);
+  await give('/lists/CITY', [{ id: ID, ...PROPERTY.city, form: null }]);
+  await give('/lists/AREA?*', []);
+  await give('/lists/PROPERTY', [{ id: PROPERTY.typeId, ...PROPERTY.type, form: 'FLAT' }]);
+  await drawMap(page);
+  const one = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, asked: null, confirmedAt: longAgo, cover: null, files: [] };
+  const lines = [1, 2, 3, 4].map((n) => ({ ...one, id: ID.replace(/0$/, String(n)), negotiating: n === 2, saved: n === 3 }));
+  const person = { side: 'in', at: longAgo, name: 'Harshadbhai Chandravadanbhai Vaghasiya', property: one, visit: null, status: 'NEW', fresh: true, broker: false };
+  await give('/customer/home', {
+    ...NO_BOARD, city: PROPERTY.city, fresh: { SELL: 128, RENT: 14 }, newest: { SELL: lines, RENT: lines }, saved: 3, needs: { open: 2, fits: 41 }, waiting: { in: 2, out: 1 }, asked: 5,
+    visits: [{ ...person, id: ID, visit: { at: new Date(Date.now() + 2 * 86_400_000).toISOString(), state: 'AGREED', mine: true } }], latest: [{ ...person, id: ID }, { ...person, id: ID.replace(/0$/, '1'), fresh: false, status: 'CONTACTED' }],
+  });
+  await give('/properties/*', { ...one, near: { lat: 21.52, lng: 70.46, metres: 500 }, like: [] });
+  await give('/properties?*', { items: lines.map((l, i) => ({ ...l, away: i + 0.6 })), total: 4 });
+  await give(`/properties/${ID}/seen`, {});
+  await context.grantPermissions(['geolocation'], { origin: baseURL });
+  await context.setGeolocation({ latitude: 21.5222, longitude: 70.4579, accuracy: 20 });
+  const main = page.getByRole('main');
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  await page.goto('/app');
+  await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.state);
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${info.project.name}-${lang}-${theme}`;
+      await context.addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await page.goto('/app');
+      for (const [i, visits] of [1, 1, 1].entries()) {
+        await main.locator('[role=group] button').nth(i).click();
+        await expect(main.locator('section > a:has(svg)')).toHaveCount(4);
+        await expect(main.locator('a[href^="/app/enquiries/"]')).toHaveCount(visits + (i === 0 ? 0 : 2));
+        await expect(main.locator('a[href^="/app/find/"]')).toHaveCount(i === 1 ? 0 : 4);
+        expect(await fits(), `dashboard ${at} ${i}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`dashboard-${at}-${i}.png`), fullPage: true });
+      }
+      await page.goto('/app/find');
+      const near = main.locator('button[aria-busy]');
+      if ((await near.getAttribute('aria-pressed')) !== 'true') await near.click();
+      await expect(near).toHaveAttribute('aria-pressed', 'true');
+      await expect(main.locator('li a')).toHaveCount(4);
+      expect(await fits(), `near ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`near-${at}.png`) });
+      await page.goto(`/app/find/${ID}`);
+      await expect(main.locator('a[href^="https://wa.me/?text="]')).toBeVisible();
+      await expect.poll(() => page.evaluate(() => caches.has('aangan-kept'))).toBe(true);
+      await page.waitForLoadState('networkidle');
+      // No internet: the copy of this property, at the same address; back online the real page.
+      const seen = w.errors.length;
+      await context.setOffline(true);
+      await page.goto(`/app/find/${ID}`).catch(() => undefined);
+      await expect(page.locator('article h1')).toBeVisible();
+      expect(await fits(), `offline ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`offline-${at}.png`) });
+      await context.setOffline(false);
+      await expect(main.locator('a[href^="https://wa.me/?text="]')).toBeVisible({ timeout: 20_000 });
+      // "Failed to fetch" while there is no internet is the browser's own line.
+      w.errors.splice(seen);
+    }
+  }
+  await page.goto('/app/settings');
+  await main.getByRole('switch').click();
+  await page.screenshot({ path: info.outputPath(`lite-${info.project.name}.png`), fullPage: true });
+  await page.goto(`/app/find/${ID}`);
+  await expect(main.locator('.leaflet-container')).toHaveCount(0);
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

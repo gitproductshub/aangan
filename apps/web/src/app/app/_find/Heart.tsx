@@ -8,6 +8,7 @@ import { api } from '../../../lib/api';
 import { failText } from '../_property/property-errors';
 import { Act } from '../_property/PropertyView';
 import styles from './Find.module.css';
+import { useKeep } from './useKeep';
 
 export const HEART = 'M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5 0 1 1 7.5 6.572';
 
@@ -15,6 +16,7 @@ export const HEART = 'M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5
 function useSaved(id: string, saved: boolean) {
   const { messages } = usePreferences();
   const toast = useToast();
+  const { saved: keepSaved } = useKeep();
   const [mine, setMine] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const on = mine ?? saved;
@@ -24,7 +26,8 @@ function useSaved(id: string, saved: boolean) {
     setMine(!on);
     const res = await api(`/properties/${id}/save`, { method: 'POST', body: { on: !on } });
     setBusy(false);
-    if (!res.ok) setMine(on);
+    if (res.ok) void keepSaved(id, !on);
+    else setMine(on);
     toast(res.ok ? (on ? messages.find.unsaved : messages.find.savedToast) : failText(res.error.code, messages));
   };
   return { on, toggle: () => void toggle() };

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Badge } from '../../../components/Chip';
 import { Icon } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { fill } from '../../../i18n/config';
 import { PIN } from '../_admin/MemberRows';
 import { Picture } from '../_property/Preview';
 import { confirmedText, depositOf, placeOf, priceOf, rateText, sizeText, titleOf, wordsFor } from '../_property/property-types';
@@ -31,7 +32,15 @@ export function FoundCard({ listing: l }: { listing: OpenLine }) {
           <span className={styles.foundTitle}>{title}</span>
           <span className={styles.foundPlace}>
             <Icon path={PIN} size={15} />
-            <span>{place}</span>
+            <span>
+              {place}
+              {l.away === undefined ? null : (
+                <>
+                  {' · '}
+                  <span className={styles.away}>{fill(messages.find.away, { n: l.away < 10 ? Math.max(0.5, l.away) : Math.round(l.away) })}</span>
+                </>
+              )}
+            </span>
           </span>
           <span className={styles.foundFacts}>{facts.join('  ·  ')}</span>
           <span className={styles.foundFoot}>{l.sold ? null : l.mine ? <b>{messages.find.mine}</b> : l.confirmedAt ? confirmedText(l.confirmedAt, t) : null}</span>

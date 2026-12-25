@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { SkeletonList } from '../../components/Skeleton';
 import { api } from '../../lib/api';
+import { dropKept, keptIds } from '../../lib/kept';
 import { LOCK_AFTER_MS, longIdle, personActive } from '../../lib/activity';
 import { openLiveLine, REFRESH_EVENT } from '../../lib/live';
 import { UnfinishedGuard } from '../../components/UnfinishedGuard';
@@ -14,7 +15,7 @@ import { Shell } from './Shell';
 import { BlockedScreen, ClosedScreen, ConsentScreen, ExpiredScreen, PendingScreen, SuspendedScreen } from './StateScreen';
 import styles from './StateScreen.module.css';
 import { TestBar } from './TestBar';
-import { THEN } from './_agreement/then';
+import { rememberThen } from './_agreement/then';
 import { useToLogin } from './useToLogin';
 
 interface Session {
@@ -50,6 +51,10 @@ export function AppGate({ children }: { children: ReactNode }) {
   const loggedIn = member !== null;
   const admin = member?.sessionKind === 'admin';
   const hideIfAway = useRef(() => {});
+  const inside = useRef(false);
+  useEffect(() => {
+    inside.current = loggedIn && !admin;
+  }, [loggedIn, admin]);
   useEffect(() => {
     hideIfAway.current = () => admin && Date.now() - answered.current >= LOCK_AFTER_MS && setAway(true);
   }, [admin]);
@@ -59,11 +64,14 @@ export function AppGate({ children }: { children: ReactNode }) {
     const check = () =>
       void api<Session>('/auth/session').then((res) => {
         if (!active) return;
+        // No internet: the page stays as it is, and is asked again. Super Admin and staff never stay without an answer.
+        if (!res.ok && res.status === 0 && inside.current) return;
         const who = res.ok ? res.data.member : null;
         if (who) {
           answered.current = Date.now();
           setLocked(undefined);
           setMember(who);
+          void keptIds(who.id);
           void api<Omit<Consent, 'of'>>('/account/consent').then((c) => {
             if (active && c.ok && typeof c.data.current === 'boolean') setConsent({ ...c.data, of: who.id });
           });
@@ -71,8 +79,8 @@ export function AppGate({ children }: { children: ReactNode }) {
           setLocked(res.data.locked);
           setMember(null);
         } else {
-          // The link "Add a property for me" (Phase 3.9) opens again after the login (CustomerHome).
-          if (window.location.pathname.startsWith('/app/add-for/')) window.sessionStorage.setItem(THEN, window.location.pathname);
+          if (res.ok) void dropKept();
+          rememberThen();
           void toLogin();
         }
         setAway(false);

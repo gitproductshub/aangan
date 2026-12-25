@@ -112,9 +112,17 @@ export class MyListingsController {
 
   @Post(':id/remove')
   @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  remove(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ undo: boolean }> {
+    return this.listings.remove(member, id);
+  }
+
+  /** "Undo", for some minutes. */
+  @Post(':id/restore')
+  @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    await this.listings.remove(member, id);
+  async restore(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.listings.restore(member, id);
   }
 
   @Post(':id/available')

@@ -6,6 +6,7 @@ import { Button } from "../../components/Button";
 import { Icon } from "../../components/icons";
 import { OptionGroup } from "../../components/OptionGroup";
 import { usePreferences } from "../../components/PreferencesProvider";
+import { Switch } from "../../components/Switch";
 import { LOCALE_NAMES, LOCALES } from "../../i18n/config";
 import { api } from "../../lib/api";
 import { installApp, useCanInstall } from "../../lib/install";
@@ -30,7 +31,7 @@ const withCount = (label: string, n: number) => (n > 0 ? `${label} (${n})` : lab
 const CHEVRON = "M9 6l6 6l-6 6";
 
 /**
- * Settings (Common p3-4, V5-27/28): how the app looks on this device: theme (Light / Dark / Auto), text size, language,
+ * Settings (Common p3-4, V5-27/28): how the app looks on this device: theme (Light / Dark / Auto), text size, Lite mode (less data), language,
  * install; Terms / Privacy and Log out. The member's own account is in Manage account (owner, 23/12/2026). Locked look
  * from Panel-UI-LOCKED (tabSettings); the extra parts use the same card, rows and buttons.
  */
@@ -45,6 +46,8 @@ export function SettingsScreen() {
     setTheme,
     textSize,
     setTextSize,
+    lite,
+    setLite,
     locale,
     setLocale,
   } = usePreferences();
@@ -98,6 +101,9 @@ export function SettingsScreen() {
           { value: "xlarge", label: c.textXLarge },
         ]}
       />
+      <p className={styles.heading}>{t.lite}</p>
+      <Switch label={t.liteLess} on={lite} onText={messages.security.on} offText={messages.security.off} onChange={setLite} />
+      <p className={styles.sub}>{t.liteSub}</p>
       <p className={styles.heading}>{c.language}</p>
       <div className={styles.rows}>
         {LOCALES.map((l) => (

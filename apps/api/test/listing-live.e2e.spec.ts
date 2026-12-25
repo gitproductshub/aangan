@@ -205,11 +205,28 @@ describe('A property goes Live (e2e)', () => {
       await post(`my-listings/${id}/reopen`, who).expect(204);
       await post(`my-listings/${id}/save`, who, RENT).expect(204);
       expect((await post(`my-listings/${id}/send`, who).expect(200)).body).toEqual({ status: 'WAITING' });
-      await post(`my-listings/${id}/remove`, who).expect(204);
+      await post(`my-listings/${id}/remove`, who).expect(200);
     };
     await changed((id) => post(`my-listings/${id}/save`, who, { furnishing: 'FURNISHED' }).expect(204));
     await changed((id) => post(`my-listings/${id}/save`, who, { address: 'B-403' }).expect(204));
     await changed((id) => db.query(`INSERT INTO listing_files (id, listing_id, owner_id, kind, position, bytes) VALUES ($1, $2, $3, 'PHOTO', 1, 1)`, [randomUUID(), id, who.id]));
+  });
+
+  it('deleted and "Undo": Live again as it was, only when its place is still free (Phase 3.10)', async () => {
+    const who = await make();
+    const id = await sent(who);
+    await post(`admin/listings/${id}/approve`, admin).expect(204);
+    const before = await one(id, who);
+    expect((await post(`my-listings/${id}/remove`, who).expect(200)).body).toEqual({ undo: true });
+    await post(`my-listings/${id}/restore`, await make()).expect(404);
+    await post(`my-listings/${id}/restore`, who).expect(204);
+    expect(await one(id, who)).toEqual({ ...before, updatedAt: expect.any(String) });
+    await post(`my-listings/${id}/restore`, who).expect(404);
+    await post(`my-listings/${id}/remove`, who).expect(200);
+    for (let i = 0; i < 3; i++) await sent(who);
+    expect((await post(`my-listings/${id}/restore`, who).expect(409)).body.code).toBe('LISTING_PLACES_FULL');
+    const { rows } = await db.query(`SELECT action FROM audit_logs WHERE entity_id = $1`, [id]);
+    expect(rows.map((r) => r.action)).toContain('listing.restore');
   });
 
   it('rented out, but no free place: a complete draft, Live when it is sent later; a sold one is always checked', async () => {
@@ -219,7 +236,7 @@ describe('A property goes Live (e2e)', () => {
     expect((await post(`my-listings/${id}/again`, who, { price: 12_500, deposit: 0 }).expect(200)).body).toEqual({ status: 'DRAFT' });
     expect((await summary(who)).drafts).toMatchObject([{ id, complete: true, price: 12_500 }]);
     expect((await post(`my-listings/${id}/send`, who).expect(409)).body.code).toBe('LISTING_PLACES_FULL');
-    await post(`my-listings/${others[0]}/remove`, who).expect(204);
+    await post(`my-listings/${others[0]}/remove`, who).expect(200);
     expect((await post(`my-listings/${id}/send`, who).expect(200)).body).toEqual({ status: 'LIVE' });
 
     await post(`admin/listings/${others[1]}/approve`, admin).expect(204);

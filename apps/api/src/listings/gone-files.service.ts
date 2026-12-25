@@ -1,0 +1,74 @@
+import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import type { FileKind } from '@aangan/validation';
+import { DatabaseService } from '../database/database.service.js';
+import { fileKey, type FileSize } from '../files/file-links.js';
+import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
+
+const MINUTE = 60_000;
+/** "Undo" stands on the screen for some seconds; the server gives it these minutes. */
+export const UNDO_MS = 10 * MINUTE;
+export const undoSince = (now = Date.now()): Date => new Date(now - UNDO_MS);
+/** So many files at a time; the rest a minute later. */
+const AT_ONCE = 50;
+const SIZES: Record<FileKind, readonly FileSize[]> = { PHOTO: ['big', 'small'], VIDEO: ['file'], PDF: ['file'] };
+
+/**
+ * Files that were deleted, alone or with their draft, leave the storage when "Undo" is over (Common p4; Phase 3.10). Looked at every minute;
+ * what a sleeping server or a storage that does not answer left behind is taken the next time. Until then nobody gets a link to them.
+ */
+@Injectable()
+export class GoneFilesService implements OnModuleDestroy {
+  private readonly logger = new Logger('GoneFiles');
+  private timer: NodeJS.Timeout | undefined;
+
+  constructor(
+    @Inject(FILE_STORAGE) private readonly storage: FileStorage | null,
+    private readonly database: DatabaseService,
+  ) {}
+
+  /** Called once the server listens (main.ts). */
+  start(): void {
+    this.timer = setInterval(() => void this.takeOld().catch(() => this.logger.warn('deleted files could not be looked at')), MINUTE);
+    this.timer.unref();
+  }
+
+  onModuleDestroy(): void {
+    clearInterval(this.timer);
+  }
+
+  async takeOld(): Promise<void> {
+    if (!this.storage) return;
+    const before = undoSince();
+    const files = await this.database.run({ kind: 'system', reason: 'deleted files' }, (db) =>
+      db.listingFile.findMany({
+        where: { inStorage: true, OR: [{ deletedAt: { lte: before } }, { listing: { status: 'DRAFT', deletedAt: { lte: before } } }] },
+        select: { id: true, kind: true },
+        take: AT_ONCE,
+      }),
+    );
+    await this.take(files);
+  }
+
+  /** Out of the storage now. One that could not be reached is tried again by `takeOld`. */
+  async take(files: { id: string; kind: string }[]): Promise<void> {
+    if (files.length === 0) return;
+    const left = await Promise.all(files.map(async (f) => ((await this.takeAway(f.id, f.kind as FileKind)) ? [f.id] : [])));
+    const ids = left.flat();
+    if (ids.length === 0) return;
+    await this.database.run({ kind: 'system', reason: 'deleted files' }, async (db) => {
+      await db.listingFile.updateMany({ where: { id: { in: ids }, deletedAt: null }, data: { deletedAt: new Date() } });
+      await db.listingFile.updateMany({ where: { id: { in: ids } }, data: { inStorage: false } });
+    });
+  }
+
+  /** True = it is gone. */
+  async takeAway(id: string, kind: FileKind): Promise<boolean> {
+    try {
+      for (const size of SIZES[kind]) await this.storage?.remove(fileKey(id, size));
+      return true;
+    } catch (error) {
+      this.logger.error(`File ${id} not removed: ${error instanceof Error ? error.message : 'unknown error'}`);
+      return false;
+    }
+  }
+}

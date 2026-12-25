@@ -3,6 +3,8 @@ import type { Messages } from './en';
 // Hindi texts. Same keys as en.ts. Texts that exist in the locked UI are copied from it.
 export const hi: Messages = {
   common: {
+    undo: 'वापस लाएँ',
+    undone: 'वापस आ गई',
     language: 'भाषा',
     theme: 'थीम',
     light: 'लाइट',
@@ -575,6 +577,9 @@ export const hi: Messages = {
     home: 'वेबसाइट पर जाएं',
   },
   settings: {
+    lite: 'Lite मोड',
+    liteLess: 'कम डेटा खर्च करें',
+    liteSub: 'फ़ोटो छोटी। नक्शा और वीडियो टैप करने पर खुलेंगे।',
     profile: 'प्रोफ़ाइल',
     name: 'पूरा नाम',
     city: 'शहर',
@@ -1470,6 +1475,8 @@ export const hi: Messages = {
   },
   // Customer panel (Part 3): the first-time questions and the BUY / SELL / RENT Home (Phase 3.1).
   customer: {
+    /** The numbers and short lists of Home (Phase 3.10). */
+    board: { title: 'मेरे नंबर', newSale: 'खरीदने के लिए नई', newRent: 'किराये की नई', week: '{c}, पिछले 7 दिन', weekAll: 'पिछले 7 दिन', liveSale: 'मेरी चालू प्रॉपर्टी', liveRent: 'मेरी चालू (किराया)', inCheck: '{n} की जाँच हो रही है', seen: 'खरीदार देख सकते हैं', enquiries: 'नई पूछताछ', answer: 'आपके जवाब का इंतज़ार', allAnswered: 'कुछ बाकी नहीं', saved: 'सेव की हुई', savedSub: 'जो आपको पसंद आई', fits: 'मेरी ज़रूरत की', needs: 'खुली ज़रूरतें: {n}', noNeeds: 'बताएँ क्या चाहिए', asked: 'मैंने पूछा', askedSub: 'जिन मालिकों से पूछा', waits: 'आपका इंतज़ार: {n}', checking: 'जाँच में', checkingSub: 'Aangan देख रहा है', free: 'खाली मुफ़्त जगह', freeOf: '{m} मुफ़्त में से', all: 'सब देखें', visits: 'अगली विज़िट', latest: 'नई पूछताछ', newIn: '{c} में नई', newAll: 'नई प्रॉपर्टी' },
     modeLabel: 'खरीदें, बेचें या किराया',
     modes: { BUY: 'खरीदें', SELL: 'बेचें', RENT: 'किराया' },
     step: 'स्टेप {n} / {total}',
@@ -1528,6 +1535,18 @@ export const hi: Messages = {
   money: { lakh: '₹{n} लाख', crore: '₹{n} करोड़' },
   /** Finding a property (Phase 3.6). */
   find: {
+    nearMe: 'मेरे नज़दीक',
+    nearAsking: 'आपको ढूँढ रहे हैं…',
+    howFar: 'कितनी दूर',
+    km: '{n} किमी',
+    within: '{n} किमी के अंदर',
+    away: '{n} किमी दूर',
+    nearNone: 'आपके पास अभी कुछ नहीं',
+    nearNoneSub: 'और दूर तक देखें, या पूरे शहर में। यहाँ सिर्फ़ वही प्रॉपर्टी मिलती है जो नक्शे पर दिखाई गई है।',
+    wholeCity: 'पूरे शहर में खोजें',
+    share: 'WhatsApp पर भेजें',
+    shareText: 'Aangan पर यह प्रॉपर्टी देखें: {w}',
+    showMap: 'नक्शा दिखाएँ',
     title: 'प्रॉपर्टी खोजें',
     sub: 'घर, दुकान, प्लॉट और ज़मीन',
     one: 'प्रॉपर्टी',
@@ -1553,7 +1572,7 @@ export const hi: Messages = {
     clear: 'फ़िल्टर हटाएँ',
     count: 'मिली: {n}',
     sortBy: 'क्रम',
-    sorts: { NEW: 'नई पहले', CHEAP: 'कम कीमत पहले', DEAR: 'ज़्यादा कीमत पहले' },
+    sorts: { NEW: 'नई पहले', CHEAP: 'कम कीमत पहले', DEAR: 'ज़्यादा कीमत पहले', NEAR: 'सबसे पास पहले' },
     none: 'कुछ नहीं मिला',
     noneSub: 'दूसरा इलाका या ज़्यादा कीमत चुनकर देखें।',
     noneYet: 'यहाँ अभी कुछ नहीं है। थोड़े दिन बाद देखें या दूसरा शहर चुनें।',
@@ -1582,6 +1601,7 @@ export const hi: Messages = {
   },
   // Call, WhatsApp, enquiries and visits (V3-4, P5; Phase 3.7).
   enquiry: {
+    showAll: 'सब दिखाएँ',
     one: 'पूछताछ',
     oneSub: 'आपस में सीधे बात करें',
     /** The same, when the owner gave it to a broker (Phase 3.9). */
@@ -2136,7 +2156,7 @@ export const hi: Messages = {
       before: 'पिछली फ़ोटो',
       after: 'अगली फ़ोटो',
       remove: 'हटाएँ',
-      removeAsk: { title: 'यह फ़ाइल हटाएँ?', sub: 'यह हमेशा के लिए हट जाएगी।' },
+      removeAsk: { title: 'यह फ़ाइल हटाएँ?', sub: 'यह इस प्रॉपर्टी से हट जाएगी।' },
       video: 'वीडियो',
       videoHelp: '{m} मिनट और {mb} MB तक।',
       videoLong: 'वीडियो जितना लंबा, उतना कम साफ़।',
@@ -2374,7 +2394,7 @@ export const hi: Messages = {
     editAsk: { title: 'यह प्रॉपर्टी बदलें?', sub: 'यह आपके पास वापस आएगी। पूरा होने पर फिर से भेजें।', live: 'Aangan के दोबारा जाँचने तक खरीदार इसे नहीं देखेंगे।' },
     copyAsk: { title: 'कॉपी बनाएँ?', sub: 'इन्हीं जवाबों के साथ एक नई। उसी बिल्डिंग के दूसरे फ्लैट के लिए अच्छी। फ़ोटो कॉपी नहीं होतीं।' },
     removeAsk: { title: 'यह प्रॉपर्टी हटाएँ?', sub: 'यह आपकी लिस्ट से चली जाएगी।' },
-    draftAsk: { title: 'यह ड्राफ़्ट हटाएँ?', sub: 'यह फ़ोटो के साथ पूरी तरह हट जाएगा। आप फिर से शुरू से डाल सकते हैं।' },
+    draftAsk: { title: 'यह ड्राफ़्ट हटाएँ?', sub: 'यह फ़ोटो के साथ पूरी तरह हट जाएगा।' },
     copied: 'कॉपी बन गई',
     removed: 'हटा दी',
     tenant: { FAMILY: 'परिवार', BACHELOR: 'बैचलर', COMPANY: 'कंपनी' },

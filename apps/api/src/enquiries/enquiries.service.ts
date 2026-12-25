@@ -117,11 +117,29 @@ export class EnquiriesService {
 
   async numbers(member: AuthMember): Promise<EnquiryNumbers> {
     mayAdd(member);
+    return this.database.run(marketOf(member), (db) => this.waiting(db, member));
+  }
+
+  private async waiting(db: Db, member: AuthMember): Promise<EnquiryNumbers> {
     const asked = (by: 'FROM' | 'TO') => ({ visitState: 'ASKED', visitBy: by, visitAt: { gt: new Date() } });
-    return this.database.run(marketOf(member), async (db) => ({
+    return {
       in: await db.enquiry.count({ where: { toId: member.userId, OR: [{ status: 'NEW', openedAt: null }, asked('FROM')] } }),
       out: await db.enquiry.count({ where: { fromId: member.userId, ...asked('TO') } }),
-    }));
+    };
+  }
+
+  /** For Home: what waits, the next visits of both sides, and who asked last. */
+  async forHome(db: Db, member: AuthMember, most: number, now: Date): Promise<{ waiting: EnquiryNumbers; asked: number; visits: EnquiryLine[]; latest: EnquiryLine[] }> {
+    const visits = await db.enquiry.findMany({
+      where: { OR: [{ fromId: member.userId }, { toId: member.userId }], visitAt: { gt: now }, visitState: { in: ['ASKED', 'AGREED'] } },
+      orderBy: [{ visitAt: 'asc' }, { id: 'asc' }],
+      take: most,
+      select: ROW,
+    });
+    const latest = await db.enquiry.findMany({ where: { toId: member.userId, status: { not: 'CLOSED' } }, orderBy: { id: 'desc' }, take: most, select: ROW });
+    const lines = (await this.lines(db, member, [...visits, ...latest.filter((l) => !visits.some((v) => v.id === l.id))])).map(({ line }) => line);
+    const of = (rows: Row[]) => rows.flatMap((r) => lines.filter((l) => l.id === r.id));
+    return { waiting: await this.waiting(db, member), asked: await db.enquiry.count({ where: { fromId: member.userId } }), visits: of(visits), latest: of(latest) };
   }
 
   async one(member: AuthMember, id: string): Promise<EnquiryFull> {

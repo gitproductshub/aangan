@@ -8,7 +8,7 @@ import { AddForOwner } from './AddForOwner';
 import { AgreementPage } from './AgreementPage';
 import type { AgreementFull } from './agreement-types';
 import { GiveToBroker } from './GiveToBroker';
-import { THEN, takeThen } from './then';
+import { takeThen } from './then';
 
 vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
 const mocked = vi.mocked(api);
@@ -175,11 +175,13 @@ describe('agreements (V4, Phase 3.9)', () => {
     expect(screen.getByText('This link does not work any more')).toBeTruthy();
   });
 
-  it('after the login only this one kind of link opens again, once', () => {
-    window.sessionStorage.setItem(THEN, '/app/add-for/ABCDEFGH');
+  it('after the login only the two kinds of links that people send open again, once', () => {
+    window.sessionStorage.setItem('aangan:then', '/app/add-for/ABCDEFGH');
     expect([takeThen(), takeThen()]).toEqual(['/app/add-for/ABCDEFGH', null]);
-    for (const bad of ['//evil.example', '/app/settings', '/app/add-for/../settings']) {
-      window.sessionStorage.setItem(THEN, bad);
+    window.sessionStorage.setItem('aangan:then', '/app/find/01992000-0000-7000-8000-000000000101');
+    expect(takeThen()).toBe('/app/find/01992000-0000-7000-8000-000000000101');
+    for (const bad of ['//evil.example', '/app/find/../settings', '/app/settings', '/app/add-for/../settings']) {
+      window.sessionStorage.setItem('aangan:then', bad);
       expect(takeThen()).toBeNull();
     }
   });

@@ -76,6 +76,7 @@ export type AuditAction =
   | 'listing.send'
   | 'listing.reopen'
   | 'listing.remove'
+  | 'listing.restore'
   // ... while it is Live (Phase 3.4).
   | 'listing.price'
   | 'listing.available'

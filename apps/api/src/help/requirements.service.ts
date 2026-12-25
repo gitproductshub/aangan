@@ -59,6 +59,12 @@ export class RequirementsService {
     });
   }
 
+  /** For Home: how many are open, and how many properties fit at least one of them. */
+  async forHome(db: Db, member: AuthMember, now: Date): Promise<{ open: number; fits: number }> {
+    const rows = await db.requirement.findMany({ where: { userId: member.userId, closedAt: null }, include: ENTRIES });
+    return { open: rows.length, fits: await this.search.countAny(db, rows.map(filterOf), now) };
+  }
+
   async one(member: AuthMember, id: string): Promise<Need> {
     mayAdd(member);
     return this.database.run(marketOf(member), async (db) => {

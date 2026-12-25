@@ -18,13 +18,13 @@ import { pdfIsSafe } from '../files/pdf.js';
 import { readyPhoto } from '../files/photo.js';
 import { cleanVideo } from '../files/video.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
+import { GoneFilesService, undoSince } from './gone-files.service.js';
 import { type ListingFile, listingFile, STILL_THERE } from './listing-files.js';
 import { mayAdd, refuse } from './listing-refusal.js';
 import { VideoMinutesService } from './video-minutes.service.js';
 
 /** Files one member may add in 24 hours (V5-24 abuse limits): ten properties full of photos. */
 const MOST_A_DAY = 150;
-const SIZES: Record<FileKind, readonly FileSize[]> = { PHOTO: ['big', 'small'], VIDEO: ['file'], PDF: ['file'] };
 
 type About = Pick<ListingFile, 'bytes' | 'width' | 'height' | 'seconds'>;
 
@@ -38,6 +38,7 @@ export class ListingFilesService {
     @Inject(FILE_STORAGE) private readonly storage: FileStorage | null,
     private readonly database: DatabaseService,
     private readonly minutes: VideoMinutesService,
+    private readonly gone: GoneFilesService,
   ) {}
 
   async add(member: AuthMember, listingId: string, { kind, name }: { kind: FileKind; name?: string }, body: Readable & { headers: { 'content-length'?: string } }): Promise<ListingFile> {
@@ -56,7 +57,7 @@ export class ListingFilesService {
         return listingFile(this.config.hashSecret, row);
       });
     } catch (error) {
-      await this.takeAway(id, kind);
+      await this.gone.takeAway(id, kind);
       throw error;
     }
   }
@@ -73,21 +74,30 @@ export class ListingFilesService {
     });
   }
 
+  /** Nobody sees it any more; it leaves the storage when "Undo" is over. */
   async remove(member: AuthMember, listingId: string, id: string): Promise<void> {
-    const file = await this.database.run(actorOf(member), async (db) => {
+    await this.database.run(actorOf(member), async (db) => {
       await this.draft(db, member, listingId);
-      const found = await db.listingFile.findFirst({ where: { ...STILL_THERE, id, listingId }, select: { kind: true } });
-      if (found) await db.listingFile.update({ where: { id }, data: { deletedAt: new Date() } });
-      return found;
+      await db.listingFile.updateMany({ where: { ...STILL_THERE, id, listingId }, data: { deletedAt: new Date() } });
     });
-    if (file) await this.takeAway(id, file.kind as FileKind);
   }
 
-  /** Every file of a draft that was just deleted. */
-  async removeAll(member: AuthMember, listingId: string): Promise<void> {
-    await this.removeOf(actorOf(member), { listingId, ownerId: member.userId });
+  /** "Undo": back in its old place. */
+  async restore(member: AuthMember, listingId: string, id: string): Promise<ListingFile> {
+    mayAdd(member);
+    return this.database.run(actorOf(member), async (db) => {
+      await this.draft(db, member, listingId);
+      const file = await db.listingFile.findFirst({ where: { id, listingId, inStorage: true, OR: [STILL_THERE, { deletedAt: { gt: undoSince() } }] } });
+      if (!file) throw refuse('FILE_GONE', HttpStatus.NOT_FOUND);
+      if (file.deletedAt) {
+        if ((await db.listingFile.count({ where: { ...STILL_THERE, listingId, kind: file.kind } })) >= FILE_RULES[file.kind as FileKind].most) throw refuse('FILES_FULL', HttpStatus.CONFLICT);
+        await db.listingFile.update({ where: { id }, data: { deletedAt: null } });
+      }
+      return listingFile(this.config.hashSecret, file);
+    });
   }
 
+  /** At once, without "Undo": the properties of the test accounts. */
   async removeOf(actor: DbActor, of: Prisma.ListingFileWhereInput): Promise<void> {
     const files = await this.database.run(actor, async (db) => {
       const mine = { ...STILL_THERE, ...of };
@@ -95,7 +105,7 @@ export class ListingFilesService {
       if (found.length > 0) await db.listingFile.updateMany({ where: mine, data: { deletedAt: new Date() } });
       return found;
     });
-    await Promise.all(files.map((file) => this.takeAway(file.id, file.kind as FileKind)));
+    await this.gone.take(files);
   }
 
   /** The member's own draft; held until the end, so two files at once cannot both take the last place. */
@@ -154,13 +164,6 @@ export class ListingFilesService {
       this.logger.error(`SUPER ADMIN ALERT: a file could not be stored: ${error instanceof Error ? error.message : 'unknown error'}`);
       throw refuse('FILES_OFF', HttpStatus.SERVICE_UNAVAILABLE);
     });
-  }
-
-  /** Out of the storage. When that fails nobody can open it any more, because nobody gets a link. */
-  private async takeAway(id: string, kind: FileKind): Promise<void> {
-    for (const size of SIZES[kind]) {
-      await this.storage?.remove(fileKey(id, size)).catch((error: unknown) => this.logger.error(`File ${id} not removed: ${error instanceof Error ? error.message : 'unknown error'}`));
-    }
   }
 }
 

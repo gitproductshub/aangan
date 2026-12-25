@@ -42,7 +42,7 @@ export function StatCard({
     </>
   );
   return href ? (
-    <Link href={href} className={styles.stat}>
+    <Link href={href} className={styles.stat} onClick={onClick}>
       {inside}
     </Link>
   ) : (

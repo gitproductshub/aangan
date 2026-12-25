@@ -335,6 +335,8 @@ model Listing {
   low              Boolean   @default(false)
   /// Taken away by the owner; the row stays.
   deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(3)
+  /// "Undo" of the owner works until then; null = there is none (Phase 3.10).
+  undoUntil DateTime? @map("undo_until") @db.Timestamptz(3)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -647,8 +649,10 @@ model ListingFile {
   width     Int?
   height    Int?
   seconds   Int?
-  /// Taken away: the file is gone from the storage, the row stays.
+  /// Taken away: nobody gets a link any more, the row stays.
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  /// The file itself is still kept: some minutes longer than the row says, for "Undo" (Phase 3.10).
+  inStorage Boolean   @default(true) @map("in_storage")
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)

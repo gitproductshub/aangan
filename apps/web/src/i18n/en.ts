@@ -2,6 +2,8 @@
 // Texts that exist in the locked UI are copied from it word for word.
 export const en = {
   common: {
+    undo: 'Undo',
+    undone: 'It is back',
     language: 'Language',
     theme: 'Theme',
     light: 'Light',
@@ -575,6 +577,9 @@ export const en = {
     home: 'Go to website',
   },
   settings: {
+    lite: 'Lite mode',
+    liteLess: 'Use less data',
+    liteSub: 'Small photos. The map and the video open when you tap them.',
     profile: 'Profile',
     name: 'Full name',
     city: 'City',
@@ -1470,6 +1475,8 @@ export const en = {
   },
   // Customer panel (Part 3): the first-time questions and the BUY / SELL / RENT Home (Phase 3.1).
   customer: {
+    /** The numbers and short lists of Home (Phase 3.10). */
+    board: { title: 'My numbers', newSale: 'New to buy', newRent: 'New on rent', week: '{c}, last 7 days', weekAll: 'Last 7 days', liveSale: 'My property up', liveRent: 'My rent property up', inCheck: '{n} being checked', seen: 'Buyers can see it', enquiries: 'New enquiries', answer: 'Wait for your answer', allAnswered: 'Nothing waits', saved: 'Saved', savedSub: 'What you liked', fits: 'Fits my need', needs: 'Open requirements: {n}', noNeeds: 'Say what you need', asked: 'I asked', askedSub: 'Owners you asked', waits: 'Waits for you: {n}', checking: 'Being checked', checkingSub: 'Aangan looks at it', free: 'Free places', freeOf: 'Of {m} for free', all: 'See all', visits: 'Next visits', latest: 'Newest enquiries', newIn: 'New in {c}', newAll: 'New property' },
     modeLabel: 'Buy, sell or rent',
     modes: { BUY: 'Buy', SELL: 'Sell', RENT: 'Rent' },
     step: 'Step {n} / {total}',
@@ -1528,6 +1535,18 @@ export const en = {
   money: { lakh: '₹{n} lakh', crore: '₹{n} crore' },
   /** Finding a property (Phase 3.6). */
   find: {
+    nearMe: 'Near me',
+    nearAsking: 'Looking for you…',
+    howFar: 'How far',
+    km: '{n} km',
+    within: 'Within {n} km',
+    away: '{n} km away',
+    nearNone: 'Nothing near you yet',
+    nearNoneSub: 'Look further away, or in the whole city. Only property that is shown on the map is found here.',
+    wholeCity: 'Search the whole city',
+    share: 'Share on WhatsApp',
+    shareText: 'See this property on Aangan: {w}',
+    showMap: 'Show the map',
     title: 'Search property',
     sub: 'Homes, shops, plots and land',
     one: 'Property',
@@ -1553,7 +1572,7 @@ export const en = {
     clear: 'Clear filters',
     count: 'Found: {n}',
     sortBy: 'Order',
-    sorts: { NEW: 'Newest first', CHEAP: 'Lowest price first', DEAR: 'Highest price first' },
+    sorts: { NEW: 'Newest first', CHEAP: 'Lowest price first', DEAR: 'Highest price first', NEAR: 'Nearest first' },
     none: 'Nothing found',
     noneSub: 'Try another area, or a wider price.',
     noneYet: 'Nothing here yet. Look again soon, or choose another city.',
@@ -1582,6 +1601,7 @@ export const en = {
   },
   // Call, WhatsApp, enquiries and visits (V3-4, P5; Phase 3.7).
   enquiry: {
+    showAll: 'Show all',
     one: 'Enquiry',
     oneSub: 'Talk to each other directly',
     /** The same, when the owner gave it to a broker (Phase 3.9). */
@@ -2137,7 +2157,7 @@ export const en = {
       before: 'Photo before',
       after: 'Next photo',
       remove: 'Delete',
-      removeAsk: { title: 'Delete this file?', sub: 'It is gone for good.' },
+      removeAsk: { title: 'Delete this file?', sub: 'It goes away from this property.' },
       video: 'Video',
       videoHelp: 'Up to {m} minutes and {mb} MB.',
       videoLong: 'The longer the video, the less clear it gets.',
@@ -2376,7 +2396,7 @@ export const en = {
     editAsk: { title: 'Edit this property?', sub: 'It comes back to you. When you are done, send it again.', live: 'Buyers do not see it until Aangan has checked it again.' },
     copyAsk: { title: 'Make a copy?', sub: 'A new one with the same answers. Good for another flat in the same building. Photos are not copied.' },
     removeAsk: { title: 'Delete this property?', sub: 'It goes away from your list.' },
-    draftAsk: { title: 'Delete this draft?', sub: 'It goes away completely, with its photos. You can start again from the beginning.' },
+    draftAsk: { title: 'Delete this draft?', sub: 'It goes away completely, with its photos.' },
     copied: 'Copy made',
     removed: 'Deleted',
     tenant: { FAMILY: 'Family', BACHELOR: 'Bachelor', COMPANY: 'Company' },

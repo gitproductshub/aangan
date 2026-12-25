@@ -4,7 +4,8 @@ import { type ListPage, type ListQuery, readListPage } from '../common/list-page
 import type { Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { openSql } from '../listings/listing-life.js';
-import { type Likeness, type PropertyFilter, PropertySearch } from './property-search.js';
+import { DEGREE_KM, lngKm, SQUARE } from '../listings/open-view.js';
+import { type Likeness, type Near, type PropertyFilter, PropertySearch } from './property-search.js';
 
 const { sql } = Prisma;
 type Sql = Prisma.Sql;
@@ -19,7 +20,11 @@ interface Place {
  * The orders, each with "what comes after this one". An owner who again and again does not say if a property is still available stands
  * lower (V3-7), but only in the usual order: who asked for the cheapest gets the cheapest.
  */
-const ORDERS: Record<NonNullable<PropertyFilter['sort']>, { by: (turned: boolean) => Sql; after: (p: Place, turned: boolean) => Sql }> = {
+interface Order {
+  by: (turned: boolean) => Sql;
+  after: (p: Place, turned: boolean) => Sql;
+}
+const ORDERS: Record<Exclude<NonNullable<PropertyFilter['sort']>, 'NEAR'>, Order> = {
   NEW: {
     by: (turned) => (turned ? sql`l.low DESC, l.approved_at ASC, l.id ASC` : sql`l.low ASC, l.approved_at DESC, l.id DESC`),
     after: (p, turned) =>
@@ -32,6 +37,21 @@ const ORDERS: Record<NonNullable<PropertyFilter['sort']>, { by: (turned: boolean
 };
 const byPrice = (p: Place, up: boolean): Sql => (up ? sql`(l.price, l.id) > (${p.price}::bigint, ${p.id}::uuid)` : sql`(l.price, l.id) < (${p.price}::bigint, ${p.id}::uuid)`);
 
+/**
+ * Km from here to the middle of the square that a buyer sees on the map (open-view.ts), never to the real pin: also from the order and from
+ * who is in and who is out nobody can work out the exact place.
+ */
+const away = (n: Near, l: Sql): Sql =>
+  sql`sqrt(power((round(${l}.lat / ${SQUARE}::numeric) * ${SQUARE}::numeric - ${n.lat}::numeric)::float8 * ${DEGREE_KM}::float8, 2) + power((round(${l}.lng / ${SQUARE}::numeric) * ${SQUARE}::numeric - ${n.lng}::numeric)::float8 * ${lngKm(n.lat)}::float8, 2))`;
+const nearest = (n: Near): Order => ({
+  by: (turned) => (turned ? sql`${away(n, sql`l`)} DESC, l.id DESC` : sql`${away(n, sql`l`)} ASC, l.id ASC`),
+  after: (p, turned) => {
+    const it = sql`(SELECT ${away(n, sql`x`)} FROM listings x WHERE x.id = ${p.id}::uuid)`;
+    return turned ? sql`(${away(n, sql`l`)}, l.id) < (${it}, ${p.id}::uuid)` : sql`(${away(n, sql`l`)}, l.id) > (${it}, ${p.id}::uuid)`;
+  },
+});
+const orderOf = ({ sort = 'NEW', near }: PropertyFilter): Order => (sort !== 'NEAR' ? ORDERS[sort] : near ? nearest(near) : ORDERS.NEW);
+
 /** For LIKE: what the member typed, never a pattern of its own. */
 const has = (q: string) => `%${q.replace(/[\\%_]/g, '\\$&')}%`;
 
@@ -39,7 +59,7 @@ const has = (q: string) => `%${q.replace(/[\\%_]/g, '\\$&')}%`;
 export class PostgresPropertySearch extends PropertySearch {
   async find(db: Db, role: string, filter: PropertyFilter, page: ListQuery, now: Date): Promise<ListPage<{ id: string }>> {
     const where = Prisma.join(conditions(filter, now), ' AND ');
-    const order = ORDERS[filter.sort ?? 'NEW'];
+    const order = orderOf(filter);
     return readListPage(
       role,
       page,
@@ -63,6 +83,18 @@ export class PostgresPropertySearch extends PropertySearch {
     const each = wanted.map(({ id, filter }) => sql`SELECT ${id} AS id, (SELECT count(*) FROM listings l WHERE ${Prisma.join(conditions(filter, now), ' AND ')}) AS n`);
     const rows = await db.$queryRaw<{ id: string; n: bigint }[]>`${Prisma.join(each, ' UNION ALL ')}`;
     return new Map(rows.map((r) => [r.id, Number(r.n)]));
+  }
+
+  async countAny(db: Db, wanted: readonly PropertyFilter[], now: Date): Promise<number> {
+    if (wanted.length === 0) return 0;
+    const each = wanted.map((filter) => sql`(${Prisma.join(conditions(filter, now), ' AND ')})`);
+    const [row] = await db.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n FROM listings l WHERE ${Prisma.join(each, ' OR ')}`;
+    return Number(row?.n ?? 0);
+  }
+
+  async first(db: Db, filter: PropertyFilter, most: number, now: Date): Promise<string[]> {
+    const rows = await db.$queryRaw<{ id: string }[]>`SELECT l.id FROM listings l WHERE ${Prisma.join(conditions(filter, now), ' AND ')} ORDER BY ${orderOf(filter).by(false)} LIMIT ${most}`;
+    return rows.map((r) => r.id);
   }
 
   async like(db: Db, one: Likeness, most: number, now: Date): Promise<string[]> {
@@ -92,6 +124,13 @@ function conditions(f: PropertyFilter, now: Date): Sql[] {
   add(f.possession, () => sql`l.possession = ${f.possession}`);
   add(f.zone, () => sql`l.zone = ${f.zone}`);
   if (f.road) all.push(sql`l.road`);
+  add(f.othersThan, () => sql`l.owner_id <> ${f.othersThan}::uuid`);
+  add(f.since, () => sql`l.approved_at > ${f.since}`);
+  if (f.near) {
+    // The box is a little bigger than the circle, for the index; the circle decides.
+    const [lat, lng] = [f.near.km / DEGREE_KM + SQUARE, f.near.km / lngKm(f.near.lat) + SQUARE];
+    all.push(sql`l.lat BETWEEN ${f.near.lat - lat}::numeric AND ${f.near.lat + lat}::numeric AND l.lng BETWEEN ${f.near.lng - lng}::numeric AND ${f.near.lng + lng}::numeric AND ${away(f.near, sql`l`)} <= ${f.near.km}::float8`);
+  }
   if (f.q) {
     const q = has(f.q);
     all.push(sql`(l.area_text ILIKE ${q} OR EXISTS (SELECT 1 FROM list_entries e WHERE e.id IN (l.area_id, l.city_id, l.type_id) AND (e.name_en ILIKE ${q} OR e.name_hi ILIKE ${q} OR e.name_gu ILIKE ${q})))`);

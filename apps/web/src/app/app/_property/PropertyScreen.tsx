@@ -18,6 +18,7 @@ import { TICK } from '../_admin/ControlTable';
 import { useRefresh } from '../_admin/useRefresh';
 import { TALK } from '../_customer/ModeJobs';
 import { useMember } from '../member-context';
+import { ShareLink } from '../_find/ShareLink';
 import { SendToOwner } from '../_agreement/SendToOwner';
 import { WithBroker } from '../_agreement/WithBroker';
 import { AskCard } from './AskCard';
@@ -29,6 +30,7 @@ import { confirmedText, isFull, type ListingFull, type ListingStatus, type Sent,
 import { Act, PropertyView } from './PropertyView';
 import { helpingText, SEND, useSend } from './Drafts';
 import { REDO, StillThereCard, useMySummary, useOwnerAct } from './StillThere';
+import { useRemoved } from './useUndo';
 
 const PEN = 'M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4M13.5 6.5l4 4';
 const TWO = 'M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2';
@@ -45,6 +47,7 @@ export function PropertyScreen({ id }: { id: string }) {
   const { messages } = usePreferences();
   const router = useRouter();
   const toast = useToast();
+  const removed = useRemoved();
   const customer = useMember().role === 'CUSTOMER';
   const [listing, setListing] = useState<ListingFull | null>(null);
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
@@ -166,6 +169,7 @@ export function PropertyScreen({ id }: { id: string }) {
                     {messages.panel.title.enquiries}
                   </Link>
                 )}
+                {status === 'LIVE' ? <ShareLink listing={listing} /> : null}
                 {helping ? null : <Act icon={TWO} text={t.copy} onClick={() => setAsking('copy')} />}
                 {helping?.state === 'SENT' ? null : <Act icon={BIN} text={t.remove} red onClick={() => setAsking('remove')} />}
               </div>
@@ -176,7 +180,7 @@ export function PropertyScreen({ id }: { id: string }) {
       {asking === 'owner' && helping ? <SendToOwner id={id} owner={helping.name} onDone={async () => (setAsking(null), await load())} onClose={() => setAsking(null)} /> : null}
       {asking === 'edit' ? <AskCard title={t.editAsk.title} sub={up ? `${t.editAsk.sub} ${t.editAsk.live}` : t.editAsk.sub} button={editWord} yes={() => act('reopen', () => edit)} onClose={() => setAsking(null)} /> : null}
       {asking === 'copy' ? <AskCard {...t.copyAsk} button={t.copy} yes={() => act<{ id: string }>('copy', (d) => `/app/listings/${d.id}/edit`, t.copied)} onClose={() => setAsking(null)} /> : null}
-      {asking === 'remove' ? <AskCard danger {...(status === 'DRAFT' ? t.draftAsk : t.removeAsk)} button={t.remove} yes={() => act('remove', () => '/app/listings', t.removed)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'remove' ? <AskCard danger {...(status === 'DRAFT' ? t.draftAsk : t.removeAsk)} button={t.remove} yes={() => act<{ undo: boolean }>('remove', (d) => (removed(id, d.undo), '/app/listings'))} onClose={() => setAsking(null)} /> : null}
       {asking === 'sold' ? <AskCard {...t.soldAsk} button={t.markSold} yes={() => stay('sold', t.soldDone)} onClose={() => setAsking(null)} /> : null}
       {asking === 'again' ? <PriceCard listing={listing} again={{ other: () => setAsking('edit') }} send={again} onClose={() => setAsking(null)} /> : null}
       {asking === 'price' ? <PriceCard listing={listing} send={(next) => stay('price', t.priceDone, next)} onClose={() => setAsking(null)} /> : null}

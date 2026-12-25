@@ -293,7 +293,8 @@ describe('Agreements (e2e)', () => {
       await accept(id, broker).expect(200);
       ids.push(id);
     }
-    await post(`my-listings/${gone}/remove`, owner).expect(204);
+    expect((await post(`my-listings/${gone}/remove`, owner).expect(200)).body).toEqual({ undo: false });
+    await post(`my-listings/${gone}/restore`, owner).expect(404);
     await post(`admin/listings/${moved}/owner`, admin, { memberId: buyer.id, reason: 'It is his' }).expect(204);
     expect(await one(ids[0] ?? '', broker)).toMatchObject({ state: 'ENDED', open: null, acts: [{}, {}, { what: 'ENDED', mine: null, note: 'PROPERTY_REMOVED' }] });
     expect(await one(ids[1] ?? '', broker)).toMatchObject({ state: 'ENDED', open: null, acts: [{}, {}, { mine: null, note: 'OWNER_CHANGED' }] });
@@ -374,7 +375,8 @@ describe('Agreements (e2e)', () => {
     await post(`helping/${mine.id}/stop`, owner).expect(204);
     expect((await get(`my-listings/${draft}`, helper).expect(200)).body.helping).toMatchObject({ state: 'CLOSED' });
     expect((await post(`my-listings/${draft}/send`, helper)).status).toBe(409);
-    await post(`my-listings/${draft}/remove`, helper).expect(204);
+    expect((await post(`my-listings/${draft}/remove`, helper).expect(200)).body).toEqual({ undo: false });
+    await post(`my-listings/${draft}/restore`, helper).expect(404);
     const made = await Promise.all(Array.from({ length: 6 }, () => post('helping', owner)));
     expect(made.map((r) => r.status).sort()).toEqual([201, 201, 201, 201, 201, 409]);
   });

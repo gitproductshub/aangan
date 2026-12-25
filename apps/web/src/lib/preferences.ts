@@ -8,13 +8,15 @@ export type Theme = (typeof THEMES)[number];
 const TEXT_SIZES = ['normal', 'large', 'xlarge'] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
-export const COOKIE = { lang: 'aangan_lang', theme: 'aangan_theme', text: 'aangan_text' } as const;
+export const COOKIE = { lang: 'aangan_lang', theme: 'aangan_theme', text: 'aangan_text', lite: 'aangan_lite' } as const;
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 export interface Preferences {
   locale: Locale;
   theme: Theme;
   textSize: TextSize;
+  /** Less data (Common p4; Phase 3.10); null = not chosen, then as the phone itself is set. */
+  lite: boolean | null;
 }
 
 function pick<T extends string>(list: readonly T[], value: unknown, fallback: T): T {
@@ -24,10 +26,12 @@ function pick<T extends string>(list: readonly T[], value: unknown, fallback: T)
 /** Reads preferences from cookie values; anything unknown falls back to the default. */
 export function readPreferences(get: (name: string) => string | undefined): Preferences {
   const lang = get(COOKIE.lang);
+  const lite = get(COOKIE.lite);
   return {
     locale: isLocale(lang) ? lang : DEFAULT_LOCALE,
     theme: pick(THEMES, get(COOKIE.theme), 'light'),
     textSize: pick(TEXT_SIZES, get(COOKIE.text), 'normal'),
+    lite: lite === '1' ? true : lite === '0' ? false : null,
   };
 }
 
