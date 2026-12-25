@@ -8,7 +8,8 @@ import { FreeListingsService, placesUsed, takePlace } from './free-listings.serv
 import { askWhere, liveUntil, type ListingState, mayRenew, perState, renewWhere, stateOf, stateSql } from './listing-life.js';
 import { mayAdd, refuse } from './listing-refusal.js';
 import { LINE, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
-import { ownerLog, ownListing } from './my-listings.service.js';
+import { MOST_DRAFTS, ownerLog, ownListing } from './my-listings.service.js';
+import { VideoMinutesService } from './video-minutes.service.js';
 
 export interface MySummary {
   /** How many stand in every state, for the tabs. */
@@ -20,6 +21,10 @@ export interface MySummary {
   ask: ListingLine[];
   /** These end in a week, or are over: "Renew". */
   renew: ListingLine[];
+  /** Not sent yet: every one has a card on Home until it is sent or deleted (owner, 25/12/2026). */
+  drafts: ListingLine[];
+  /** How long a video may be. */
+  videoMinutes: number;
 }
 /** More questions at a time than this nobody reads; the next ones come when these are answered. */
 const MOST_ASKED = 10;
@@ -31,14 +36,15 @@ export class MyLiveService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly free: FreeListingsService,
+    private readonly video: VideoMinutesService,
   ) {}
 
   async summary(member: AuthMember): Promise<MySummary> {
-    const most = await this.free.of(member);
+    const [most, videoMinutes] = await Promise.all([this.free.of(member), this.video.current()]);
     const now = new Date();
     const mine = { ownerId: member.userId, deletedAt: null };
     return this.database.run(actorOf(member), async (db) => {
-      const rows = (where: Prisma.ListingWhereInput, orderBy: Prisma.ListingOrderByWithRelationInput) => db.listing.findMany({ where: { ...mine, ...where }, orderBy, take: MOST_ASKED, include: LINE });
+      const rows = (where: Prisma.ListingWhereInput, orderBy: Prisma.ListingOrderByWithRelationInput, take = MOST_ASKED) => db.listing.findMany({ where: { ...mine, ...where }, orderBy, take, include: LINE });
       const counts = await db.$queryRaw<{ state: ListingState; n: bigint }[]>`SELECT ${stateSql(now)} AS state, count(*) AS n FROM listings l WHERE l.owner_id = ${member.userId}::uuid AND l.deleted_at IS NULL GROUP BY 1`;
       const line = (row: Parameters<typeof listingLine>[1]) => listingLine(this.config.hashSecret, row, now);
       return {
@@ -47,6 +53,8 @@ export class MyLiveService {
         most,
         ask: (await rows(askWhere(now), { confirmedAt: 'asc' })).map(line),
         renew: (await rows(renewWhere(now), { liveUntil: 'asc' })).map(line),
+        drafts: (await rows({ status: 'DRAFT' }, { updatedAt: 'desc' }, MOST_DRAFTS)).map(line),
+        videoMinutes,
       };
     });
   }

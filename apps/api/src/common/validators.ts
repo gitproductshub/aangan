@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanRera, cleanText, isBackupCode, isCity, isDay, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSuspendDays } from '@aangan/validation';
+import { cleanRera, cleanText, isBackupCode, isCity, isDay, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSuspendDays, isVideoMinutes } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -54,6 +54,10 @@ export const IsDeviceLimit = (options?: ValidationOptions) =>
 /** 1 to 50 free listings of one customer. */
 export const IsFreeListings = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isFreeListings', validator: { validate: (v) => isFreeListings(v), defaultMessage: () => 'listings' } }, options);
+
+/** 1 to 60 minutes of a video. */
+export const IsVideoMinutes = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isVideoMinutes', validator: { validate: (v) => isVideoMinutes(v), defaultMessage: () => 'minutes' } }, options);
 
 /** A price: whole rupees. */
 export const IsRupees = (options?: ValidationOptions) =>

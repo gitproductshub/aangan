@@ -35,8 +35,11 @@ export class FreeListingsService {
 export const placesUsed = (db: Db, ownerId: string): Promise<number> => db.listing.count({ where: { ownerId, deletedAt: null, ...placeWhere(new Date()) } });
 
 /** Before one more goes up: is a free place open? One at a time per member, so two taps never take the last place twice. */
-export async function takePlace(db: Db, member: AuthMember, most: number | null): Promise<void> {
-  if (most === null) return;
+export async function placeOpen(db: Db, member: AuthMember, most: number | null): Promise<boolean> {
+  if (most === null) return true;
   await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`listing-places:${member.userId}`}, 0))`;
-  if ((await placesUsed(db, member.userId)) >= most) throw refuse('LISTING_PLACES_FULL', HttpStatus.CONFLICT);
+  return (await placesUsed(db, member.userId)) < most;
+}
+export async function takePlace(db: Db, member: AuthMember, most: number | null): Promise<void> {
+  if (!(await placeOpen(db, member, most))) throw refuse('LISTING_PLACES_FULL', HttpStatus.CONFLICT);
 }

@@ -9,7 +9,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService } from '../database/database.service.js';
 
 export interface CustomerStart {
-  /** The first-time questions are still to be answered (or skipped). */
+  /** The first-time questions are still to be answered; also for who skipped them before 25/12/2026. */
   guide: boolean;
   kinds: CustomerKind[];
   mode: CustomerMode;
@@ -33,7 +33,7 @@ export class CustomerService {
     const own = user.customerProfile;
     const phone = user.phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', user.phoneEncrypted) : null;
     return {
-      guide: !own?.guideOverAt,
+      guide: !own?.guideOverAt || own.kinds.length === 0,
       kinds: (own?.kinds ?? []) as CustomerKind[],
       mode: (own?.mode ?? 'BUY') as CustomerMode,
       city: user.city,
@@ -51,16 +51,7 @@ export class CustomerService {
     });
   }
 
-  /** "Skip": the questions do not come again; what was answered before stays. */
-  async skip(member: AuthMember): Promise<void> {
-    await this.save(member, { guideOverAt: new Date() });
-  }
-
   async setMode(member: AuthMember, mode: CustomerMode): Promise<void> {
-    await this.save(member, { mode });
-  }
-
-  private async save(member: AuthMember, data: { mode?: CustomerMode; guideOverAt?: Date }): Promise<void> {
-    await this.database.run(actorOf(member), (db) => db.customerProfile.upsert({ where: { userId: member.userId }, create: { userId: member.userId, ...data }, update: data }));
+    await this.database.run(actorOf(member), (db) => db.customerProfile.upsert({ where: { userId: member.userId }, create: { userId: member.userId, mode }, update: { mode } }));
   }
 }

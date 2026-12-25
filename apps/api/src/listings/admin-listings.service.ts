@@ -11,7 +11,7 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { memberSearch } from '../search/member-search.js';
-import { liveUntil, type ListingState, perState, stateSql, stateWhere } from './listing-life.js';
+import { goesLive, type ListingState, perState, stateSql, stateWhere } from './listing-life.js';
 import { refuse } from './listing-refusal.js';
 import { FULL, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type Names, names } from './listing-view.js';
 
@@ -179,8 +179,8 @@ export class AdminListingsService {
         where: { id: { in: ids }, ...THERE, status: { in: what === 'approve' ? ['WAITING'] : ['WAITING', 'LIVE'] } },
         data:
           what === 'approve'
-            ? { status: 'LIVE', approvedAt: now, liveUntil: liveUntil(now), confirmedAt: now, negotiating: false, rejectReason: null }
-            : { status: 'REJECTED', rejectReason: reason, liveUntil: null, confirmedAt: null, negotiating: false },
+            ? goesLive(now)
+            : { status: 'REJECTED', rejectReason: reason, approvedLook: null, liveUntil: null, confirmedAt: null, negotiating: false },
         select: { id: true, ownerId: true, bhk: true, areaText: true, type: { select: { nameEn: true } }, area: { select: { nameEn: true } } },
       });
       if (rows.length > 0) {

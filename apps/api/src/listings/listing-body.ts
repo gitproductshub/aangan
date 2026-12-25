@@ -20,7 +20,8 @@ import {
 } from '@aangan/validation';
 import { CleanText, Trim } from '../common/validators.js';
 
-const STEPS: readonly ListingStep[] = ['type', 'place', 'price', 'details', 'more', 'media', 'words'];
+/** "more" was a step of its own until Phase 3.5a: an app that is still open from before may say it. */
+const STEPS = ['type', 'place', 'price', 'details', 'more', 'media', 'words'];
 /** Left out = not changed, null = the answer was taken away. The rule of each answer is the one of the website. */
 const Answer = () =>
   applyDecorators(

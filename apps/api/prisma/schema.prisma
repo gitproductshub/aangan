@@ -287,6 +287,8 @@ model Listing {
   lng              Decimal?  @db.Decimal(9, 6)
   sentAt           DateTime? @map("sent_at") @db.Timestamptz(3)
   approvedAt       DateTime? @map("approved_at") @db.Timestamptz(3)
+  /// What Aangan approved, as a fingerprint without price and deposit; the database writes and checks it (migration 20261225400000).
+  approvedLook     String?   @map("approved_look")
   liveUntil        DateTime? @map("live_until") @db.Timestamptz(3)
   /// The owner's last "yes, still available" (V3-7).
   confirmedAt      DateTime? @map("confirmed_at") @db.Timestamptz(3)

@@ -23,10 +23,12 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'listing.deal': null,
   'listing.sold': null,
   'listing.renew': null,
+  'listing.again': null,
   'listing.approve': 'listings',
   'listing.reject': 'listings',
   'listing.owner': 'listings',
   'listing.free_number.change': 'settings',
+  'listing.video_minutes.change': 'settings',
   'member.merged': null,
   'system.test_account_cleared': null,
   'auth.register': 'accounts',
@@ -95,7 +97,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry' | 'property' | 'owner' | 'freeListings';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -172,6 +174,9 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       break;
     case 'listing.free_number.change':
       add('freeListings', d.from, d.to);
+      break;
+    case 'listing.video_minutes.change':
+      add('videoMinutes', d.from, d.to);
       break;
     case 'team.staff_add':
     case 'team.staff_role':
