@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke 8 hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke 9 hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -37,6 +37,7 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Customer: property dhoondhna, Saved, haal me dekhi | ✅ Ban gaya, aapka test baaki |
 | Customer: Call, WhatsApp, poochhtaachh, site visit | ✅ Ban gaya, aapka test baaki |
 | Customer: apni zaroorat, loan, rent ke kaagaz, dost bulao, shikayat, star, plan, help | ✅ Ban gaya, aapka test baaki |
+| Customer: broker se becho, samjhaute, mere liye property daalo | ✅ Ban gaya, aapka test baaki |
 | Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -1009,7 +1010,42 @@ hai, aur woh bhi 3 logon ke baad. Kisne diya, yeh kisi ko nahi dikhta.
 
 ---
 
-## 28. Aage kya banega
+## 28. Broker se becho, samjhaute, mere liye property daalo
+
+**Broker se becho / kiraye do** (Home > SELL ya RENT, ya apni Live property ke page par "Choose a broker"):
+1. Property chuno (sirf Live wali).
+2. Broker chuno: aapke sheher ke 10 broker, har baar alag kram me, taaki sabko barabar mauka mile. "Show more" se aur. Naam se kisi ko bhi dhoondh sakte ho.
+3. Sharte bharo: kitni brokerage (% ya rupaye), kitne din, sirf broker bechega ya malik bhi, aur kuch likhna ho to.
+4. Aakhri baar dekho: Aangan ki line ("Aangan zimmedar nahi") aur 2 tick. Dono tick ke bina button band rehta hai.
+
+**Broker ko kya dikhta hai:** haan se pehle sirf jhalak (photo, kism, area, daam, sharte). Pura pata aur number dono taraf tabhi khulte hain jab broker haan kare.
+Sharton me number, email ya link likha nahi ja sakta.
+
+**Jawab:** broker ke paas 7 din. "Accept", "Ask for a change" (nayi sharte, phir malik ka jawab) ya "Say no". Jawab se pehle malik "Take back" kar sakta hai.
+
+**Chaalu samjhauta:**
+- Naye khareedar ko broker ka naam aur number milta hai, malik ka nahi. Broker ko poochhtaachh apne Home > "Enquiries" me dikhti hai.
+- "Change the terms": purani sharte tab tak chalti hain jab tak dono haan na kahein.
+- "End it": koi bhi kaaran likh kar band kar sakta hai. Pata aur number turant band, naye khareedar wapas malik ke paas. Record rehta hai.
+- Ek property ek samay par ek hi broker ke paas.
+
+**Mere samjhaute** (Home > "My agreements"): For you (aapka jawab chahiye), Sent, Active, Old. Andar: sharte, kisne kab kya kiya, "Print or save as PDF".
+
+**Mere liye property daalo** (Home > SELL > "Somebody adds it for me"):
+1. "Make a link" dabao, beta / padosi ko WhatsApp par bhejo. Link 7 din chalta hai.
+2. Woh login karke property bharta hai aur "Send to ..." dabata hai.
+3. Aapke paas "Your answer" aata hai. Sab padho, "Accept" dabao. Property aapke naam, phir Aangan ki jaanch. Likhne wale ki free jagah nahi lagti.
+
+**Super Admin:** property ke page par "Agreements" card: kaun, kis sharte par, chalu ya band. Khojne wala alag record page Part 10 me.
+
+**Kaise check karein** (Switch panel ke test Customer aur test Broker se):
+- Customer: property Live ho to "Sell with a broker" > test Broker > 2% > bhejo. Broker panel kholo: Home par 1 dikhna chahiye, number kahin nahi.
+- Broker "Accept" kare: ab dono taraf property poori khulni chahiye. (Test accounts ka phone number nahi hota.)
+- "End it" karo: broker ko property ka pata nahi dikhna chahiye.
+
+---
+
+## 29. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.

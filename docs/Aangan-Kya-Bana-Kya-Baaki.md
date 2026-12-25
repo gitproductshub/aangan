@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 (lock screen, Switch panel) bana, aapka test baaki. 3.5b (map), 3.6 (search), 3.7 (sampark) aur 3.8 (madad) bhi bane, aapka test baaki. **Abhi:** 3.9, phir 3.10.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 (lock screen, Switch panel) bana, aapka test baaki. 3.5b (map), 3.6 (search), 3.7 (sampark), 3.8 (madad) aur 3.9 (broker, samjhaute) bhi bane, aapka test baaki. **Abhi:** 3.10.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -179,11 +179,11 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 
 25. Kharidar / kirayedar ki poochhtaachh dekhna. ✅ **Bana, aapka test baaki** (3.7)
 26. Khud becho: lead seedha malik ko. **Aadha bana:** apni property apne naam se Live (25/12/2026, aapne OK kiya); lead bhi seedha aapko (3.7), aapka test baaki
-27. "Broker se becho / kiraye do"
-28. Malik aur broker ka samjhauta
+27. "Broker se becho / kiraye do". ✅ **Bana, aapka test baaki** (3.9)
+28. Malik aur broker ka samjhauta. ✅ **Bana, aapka test baaki** (3.9)
 29. Kiraya, deposit, kise dena hai. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 30. Rent agreement aur police verification ki madad. ✅ **Bana, aapka test baaki** (3.8)
-31. Broker ke through rent deal
+31. Broker ke through rent deal. ✅ **Bana, aapka test baaki** (3.9)
 
 ### Kisan aur Industry
 
@@ -192,8 +192,8 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 
 ### Baaki
 
-34. "Mere liye listing daalo" (broker ya parivaar)
-35. Mere samjhaute
+34. "Mere liye listing daalo" (broker ya parivaar). ✅ **Bana, aapka test baaki** (3.9)
+35. Mere samjhaute. ✅ **Bana, aapka test baaki** (3.9)
 36. Referral points. ✅ **Bana, aapka test baaki** (3.8)
 37. Profile, plan upgrade, Help. ✅ **Bana, aapka test baaki** (3.8)
 38. Internet na ho to bhi pehle dekhi hui property; "Meri najdik"
