@@ -676,7 +676,8 @@ test('Customer: routes 401; the four questions and BUY / SELL / RENT in 3 langua
       }
       await main.locator('button:has(b)').nth(1).click();
       await expect(picked).toHaveCount(1);
-      for (const [i, lines] of [3, 3, 4].entries()) {
+      // SELL: a farmer also has "Sell farm land" (Phase 3.5).
+      for (const [i, lines] of [3, 4, 4].entries()) {
         await main.locator('[role=group] button').nth(i).click();
         await expect(main.locator('section:has(h2) ul > li')).toHaveCount(lines);
         expect(await fits(), `${at} mode ${i}`).toBe(true);

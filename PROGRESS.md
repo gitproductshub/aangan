@@ -6,7 +6,7 @@ Overall: 11.3% done (24/12/2026)
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 63% | `[######----]` | 2.1, 2.2, 2.2a, 2.2b poore, owner OK 23/12/2026; 2.3 se 2.7 (search, dashboard) poore, owner OK 24/12/2026. Baaki lines listing, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 0% | `[----------]` | 3.1 se 3.4 bane 25/12/2026, owner ka test baaki (OK ke baad hi ginti me) |
+| 3 | Customer panel | 14% | 0% | `[----------]` | 3.1 se 3.5 bane 25/12/2026, owner ka test baaki (OK ke baad hi ginti me) |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
@@ -215,7 +215,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - 3.2 (bana, owner ka test baaki; PR #154, staging 68e1f96 Live, 120 / 120 pass) Property daalna, step by step: line 3, 7, 8, 9, 14
 - 3.3 (bana, owner ka test baaki; PR #156, staging b15008f Live, 120 / 120 pass) Photo, video, PDF, map par jagah: line 4, 5, 6
 - 3.4 (bana, owner ka test baaki; PR #158, staging eb18a0b Live, 128 / 128 pass) Approve se Live tak: Super Admin approve / reject, 60 din, 15 din ka sawaal, Sold, free limit 3, khud becho: line 10, 11, 12, 13, 26 (+ Part 2 ki listing wali line 1, 2, 3, 8, 9, 17 aur dashboard ka Listings card)
-- 3.5 Kiraye par dena, Kisan Mode, Industry: line 29, 32, 33
+- 3.5 (bana, owner ka test baaki; PR #160, staging ab9407b Live, 130 / 130 pass) Kiraye par dena, Kisan Mode, Industry: line 29, 32, 33
 - 3.6 Property dhoondhna: search, filter, property ka page, favorites: line 15, 16, 17, 18, 21
 - 3.7 Sampark: Call / WhatsApp, poochhtaachh, site visit, rozana limit: line 19, 20, 25, 39
 - 3.8 Madad: apni zaroorat, loan, shikayat + rating, rent agreement, referral, plan / help: line 22, 23, 24, 30, 36, 37
@@ -236,7 +236,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - [ ] 9. Description me phone number / link par rok ya admin review (Common p3) (3.2: rok bani, owner ka test baaki)
 - [ ] 10. Listing validity (60 din), renew reminder, auto-expire (Common p3, V3-7) (3.4: bana, owner ka test baaki; yaad dilana app ke andar, push / email Part 10)
 - [ ] 11. Har 15 din "Kya ye property abhi bhi available hai?" (Haan / Bik gayi); jawab na aaye to hide; "Last confirm: X din pehle" (V3-7) (3.4: bana, owner ka test baaki)
-- [ ] 12. Sold / Rented mark: search se turant hatna; 30 din "Sold" page + "Isi jaisi property" (V3-6) (3.4: Sold bana, owner ka test baaki; Rented 3.5; 30 din ka "Sold" page public website ke saath, 3.6 / Part 4)
+- [ ] 12. Sold / Rented mark: search se turant hatna; 30 din "Sold" page + "Isi jaisi property" (V3-6) (3.4 Sold, 3.5 Rented: bana, owner ka test baaki; 30 din ka "Sold" page public website ke saath, 3.6 / Part 4)
 - [ ] 13. Free listing ek tay limit tak; limit puri hone par paid plan upgrade (P5 Bechna) (3.4: bana, owner ka test baaki; paid plan Part 11)
 - [ ] 14. Seller: khud price, address + location, status Available / Offer under negotiation / Sold (P5 Bechna) (3.2: price, address + location bana, owner ka test baaki; status 3.4 me bana)
 
@@ -257,13 +257,13 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - [ ] 26. Khud becho: approve ke baad Public, lead seedha malik ko (V3-5) (3.4: khud daalna, approve, Live bana, owner ka test baaki; lead 3.7 me)
 - [ ] 27. "Broker se becho / kiraye do": sirf city + area ke broker, 10 per page, rotation, top 2 Featured, hide niyam, naam se search (V3-5, V4-8)
 - [ ] 28. Malik -> Broker samjhauta (brokerage, validity, exclusive, shartein) (V4-2)
-- [ ] 29. Rent dena: deposit + rent, kise dena (family / bachelor / company), status Available / Rent pe di (P5 Rent dena)
+- [ ] 29. Rent dena: deposit + rent, kise dena (family / bachelor / company), status Available / Rent pe di (P5 Rent dena) (3.5: bana, owner ka test baaki)
 - [ ] 30. Rent agreement + e-stamp madad, tenant police verification form, Aangan line (P5 Rent dena, V4-7)
 - [ ] 31. Broker ke through rent deal (P5 Rent dena)
 
 **Kisan Mode aur Industry**
-- [ ] 32. Kisan Mode: kheti jameen kharid-vechan, survey number + 7/12 PDF, paani ka source, road access, vigha/guntha/acre, sabse kam fields bada button (P5 Farmer)
-- [ ] 33. Industry: factory / godown / jameen, plot / shed size, built-up, bijli load, paani, NA / GIDC / zone, bechna ya kiraya, truck access (P5 Industry)
+- [ ] 32. Kisan Mode: kheti jameen kharid-vechan, survey number + 7/12 PDF, paani ka source, road access, vigha/guntha/acre, sabse kam fields bada button (P5 Farmer) (3.5: bana, owner ka test baaki; kharidna 3.6 me)
+- [ ] 33. Industry: factory / godown / jameen, plot / shed size, built-up, bijli load, paani, NA / GIDC / zone, bechna ya kiraya, truck access (P5 Industry) (3.5: bana, owner ka test baaki)
 
 **Baaki**
 - [ ] 34. "Mere liye listing daalo" (broker / parivaar) + malik ki pushti samjhauta (P5 Extra, V4-2)

@@ -14,7 +14,7 @@ Aakhri update: 25/12/2026
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
 | 2 | Super Admin (shuru ka) | 63% | 🔄 chal raha (sab hisse aapke OK, lock; bachi lines listing, staff panel aur payment ke saath) |
-| 3 | Customer panel | 0% | 🔄 chal raha (3.1 se 3.4 bane, aapka test baaki; % aapke OK ke baad badhega) |
+| 3 | Customer panel | 0% | 🔄 chal raha (3.1 se 3.5 bane, aapka test baaki; % aapke OK ke baad badhega) |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
 | 6 | Builder panel | 0% | ⏳ baaki |
@@ -26,9 +26,10 @@ Aakhri update: 25/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Uske baad aapke 2 badlav bane (Back par sawaal, Reset to default); aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Ab aapke "haan" par mere 2 sujhaav bhi ban gaye (dekhne wale card par Back, registration / login par sawaal); aapne 25/12/2026 ko OK kiya, ab lock hai. Aaj raat (25/12/2026): dashboard ki adhoori cheezein (Phase 2.8) ban gayi, aapka test baaki. Ab Customer panel ke phase 3.1 se 3.4, samay bacha to 3.5.
+Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Uske baad aapke 2 badlav bane (Back par sawaal, Reset to default); aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Ab aapke "haan" par mere 2 sujhaav bhi ban gaye (dekhne wale card par Back, registration / login par sawaal); aapne 25/12/2026 ko OK kiya, ab lock hai. Aaj raat (25/12/2026): dashboard ki adhoori cheezein (Phase 2.8) ban gayi, aapka test baaki. Customer panel ke phase 3.1 se 3.5 bhi usi raat ban gaye, aapka test baaki. Ab aapke test ka intezaar; uske baad 3.6.
 
 ## Kya ban chuka hai
+- 🟡 25/12/2026 (bana, aapka test baaki): kiraye par dena (kiraya, deposit, kise dena), Kisan ke liye kheti jameen ke chhote aasaan step, aur factory / godown / industrial jameen. Test: https://aangan-snowy.vercel.app/app/listings/add
 - 🟡 25/12/2026 (bana, aapka test baaki): property ki manjoori: aap Approve / Reject karo, phir 60 din Live; customer se har 15 din "abhi available hai?", Sold, daam badalna, 3 free jagah. Dashboard par Listings card. Test: https://aangan-snowy.vercel.app/app/listings
 - 🟡 25/12/2026 (bana, aapka test baaki): property me photo, video, PDF aur map par jagah; photo par Aangan ka logo, order aur cover khud chuno. Test: https://aangan-snowy.vercel.app/app/listings
 - 🟡 25/12/2026 (bana, aapka test baaki): Customer apni property step by step daal sakta hai, apne aap save hoti hai; "My property" me list, badalna, copy, hataana. Test: https://aangan-snowy.vercel.app/app/listings
@@ -104,12 +105,12 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Part 3 Customer panel, 10 chhote phase me (aapka "haan" 3.5 tak hai)
+1. Part 3 Customer panel, 10 chhote phase me (3.1 se 3.5 bane; 3.6 "Property dhoondhna" aapke test aur "haan" ke baad)
 2. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Subah raat ke phase test karna. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+Raat ke 6 phase test karna: 2.8, 3.1, 3.2, 3.3, 3.4, 3.5 (steps har phase ki Testing PDF me), aur 7 chhote sawaalon ka jawab (DECISIONS.md "Subah poochna hai"; meri salah: sab waise hi rehne do). Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -125,6 +126,7 @@ Subah raat ke phase test karna. Photo rakhne ki key aapne Render me daal di (25/
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 3.5 Kiraya, Kisan, Industry (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5-kiraya-kisan-industry.pdf
 - Phase 3.4 Approve se Live, Sold, free limit (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.4-listing-live.pdf
 - Phase 3.3 Photo, video, PDF, map (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.3-photos-map.pdf
 - Phase 3.2 Property daalna (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.2-add-property.pdf
