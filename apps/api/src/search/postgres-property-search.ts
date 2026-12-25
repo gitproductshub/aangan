@@ -5,6 +5,7 @@ import type { Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { openSql } from '../listings/listing-life.js';
 import { DEGREE_KM, lngKm, SQUARE } from '../listings/open-view.js';
+import { pincodeIn, placeWords } from '../listings/pincode.js';
 import { type Likeness, type Near, type PropertyFilter, PropertySearch } from './property-search.js';
 
 const { sql } = Prisma;
@@ -57,7 +58,7 @@ const has = (q: string) => `%${q.replace(/[\\%_]/g, '\\$&')}%`;
 
 @Injectable()
 export class PostgresPropertySearch extends PropertySearch {
-  async find(db: Db, role: string, filter: PropertyFilter, page: ListQuery, now: Date): Promise<ListPage<{ id: string }>> {
+  async find(db: Db, role: string | null, filter: PropertyFilter, page: ListQuery, now: Date): Promise<ListPage<{ id: string }>> {
     const where = Prisma.join(conditions(filter, now), ' AND ');
     const order = orderOf(filter);
     return readListPage(
@@ -136,9 +137,11 @@ function conditions(f: PropertyFilter, now: Date): Sql[] {
     const [lat, lng] = [f.near.km / DEGREE_KM + SQUARE, f.near.km / lngKm(f.near.lat) + SQUARE];
     all.push(sql`l.lat BETWEEN ${f.near.lat - lat}::numeric AND ${f.near.lat + lat}::numeric AND l.lng BETWEEN ${f.near.lng - lng}::numeric AND ${f.near.lng + lng}::numeric AND ${away(f.near, sql`l`)} <= ${f.near.km}::float8`);
   }
-  if (f.q) {
-    const q = has(f.q);
-    all.push(sql`(l.area_text ILIKE ${q} OR EXISTS (SELECT 1 FROM list_entries e WHERE e.id IN (l.area_id, l.city_id, l.type_id) AND (e.name_en ILIKE ${q} OR e.name_hi ILIKE ${q} OR e.name_gu ILIKE ${q})))`);
+  // Every word has to be there, somewhere: "Zanzarda, Junagadh", or the pincode of the address.
+  for (const word of placeWords(f.q ?? '')) {
+    const q = has(word);
+    const code = pincodeIn(word);
+    all.push(sql`(l.area_text ILIKE ${q} ${code ? sql`OR l.pincode = ${code}` : Prisma.empty} OR EXISTS (SELECT 1 FROM list_entries e WHERE e.id IN (l.area_id, l.city_id, l.type_id) AND (e.name_en ILIKE ${q} OR e.name_hi ILIKE ${q} OR e.name_gu ILIKE ${q})))`);
   }
   return all;
 }

@@ -67,7 +67,8 @@ export interface ListRead {
 
 /** Reads one page of a list ordered by id (UUID v7 = time order). `read` and `count` get the list's own filters added by the caller. */
 export async function readListPage<Row extends { id: string }>(
-  role: string,
+  /** null = nobody is logged in (public website: always 20). */
+  role: string | null,
   query: ListQuery,
   order: 'asc' | 'desc',
   read: (args: ListRead) => Promise<Row[]>,

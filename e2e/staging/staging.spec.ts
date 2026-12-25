@@ -118,12 +118,42 @@ test('website: newest properties without a word about the owner, not for Google 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find your home, plot, land or shop');
   await expect(page.getByRole('heading', { name: 'New properties' })).toHaveCount(body.newest.length ? 1 : 0);
   const menu = page.getByRole('navigation', { name: 'Main menu' }).filter({ visible: true });
-  for (const [link, title] of [['Explore', 'Why Aangan'], ['Directory', 'Directory'], ['About', 'About Aangan'], ['Properties', 'Properties']] as const) {
+  for (const [link, title] of [['Explore', 'Why Aangan'], ['Directory', 'Directory'], ['About', 'About Aangan'], ['Properties', 'properties for Buy']] as const) {
     await menu.getByRole('link', { name: link }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
   }
   await page.goto('/about');
   await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeDisabled();
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 4.2: search and list. Only questions: nothing is written.
+test('website: search, kind, order, rent, More filters; 20 on a page; wrong questions refused; no console error', async ({ page, request, baseURL }) => {
+  const api = `${baseURL}/api/v1/site/properties`;
+  const res = await request.get(`${api}?purpose=SELL`);
+  expect(res.status()).toBe(200);
+  expect(res.headers()['cache-control']).toContain('no-store');
+  const body = (await res.json()) as { items: Record<string, unknown>[]; total: number };
+  expect(body.items.length).toBe(Math.min(20, body.total));
+  for (const line of body.items) for (const secret of ['ownerId', 'owner', 'phone', 'email', 'address', 'pincode', 'lat', 'lng', 'survey']) expect(Object.keys(line)).not.toContain(secret);
+  for (const wrong of ['purpose=SELL&limit=100', 'purpose=GIFT', 'purpose=SELL&ownerId=1']) expect((await request.get(`${api}?${wrong}`)).status()).toBe(400);
+  expect((await request.get(`${api}?purpose=SELL&q=Junagadh%20362001`)).status()).toBe(200);
+  expect(((await (await request.get(`${baseURL}/api/v1/site/places`)).json()) as unknown[]).length).toBeGreaterThan(0);
+  const w = watch(page, baseURL ?? '');
+  await page.goto('/properties');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('properties for Buy');
+  await page.getByLabel('Sort').selectOption({ label: 'Price: low to high' });
+  await expect(page).toHaveURL(/sort=CHEAP/);
+  await page.getByRole('group', { name: 'Property type' }).getByRole('button', { name: 'Flat', exact: true }).dispatchEvent('click');
+  await expect(page).toHaveURL(/type=/);
+  await page.getByRole('button', { name: 'More filters' }).click();
+  const card = page.getByRole('dialog', { name: 'More filters' });
+  await card.getByLabel('City or area').fill('zzzz');
+  await card.getByRole('button', { name: 'Show', exact: true }).click();
+  await expect(page.getByText('Nothing found')).toBeVisible();
+  await page.getByRole('button', { name: 'Rent', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('properties for Rent');
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

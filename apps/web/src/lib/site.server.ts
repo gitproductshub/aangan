@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import type { Contact, SiteHome } from '../app/(site)/_site/site-types';
+import type { Contact, SiteFound, SiteHome } from '../app/(site)/_site/site-types';
 
 /** The page never waits longer for the API; the browser asks again then. */
 const WAIT_MS = 3000;
@@ -34,5 +34,6 @@ async function load<T>(path: string, init: RequestInit): Promise<T | null> {
 }
 
 export const readHome = () => ask<SiteHome>('/site/home');
+export const readFound = (path: string) => ask<SiteFound>(path);
 /** Aangan's own numbers; the same for everybody, so five minutes old is good enough. */
 export const readContact = () => load<Contact>('/support/contact', { next: { revalidate: 300 } } as RequestInit);

@@ -23,7 +23,7 @@ const EMPTY = { name: '', phone: '', text: '' };
 /** "Contact us": the message goes to Aangan by email. Call and WhatsApp only where Aangan has set its numbers. */
 export function ContactCard({ initial }: { initial: Contact | null }) {
   const { site: t, otp, register } = useMessages();
-  const contact = useAnswer(initial, '/support/contact');
+  const { data: contact } = useAnswer(initial, '/support/contact');
   const [form, setForm] = useState(EMPTY);
   const [left, setLeft] = useState<Partial<Record<keyof typeof EMPTY, boolean>>>({});
   const [token, setToken] = useState<string | null>(null);

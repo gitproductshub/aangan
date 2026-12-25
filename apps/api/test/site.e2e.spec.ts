@@ -9,6 +9,7 @@ import { createApp } from '../src/bootstrap.js';
 import { encryptText } from '../src/common/crypto.js';
 import { DatabaseService } from '../src/database/database.service.js';
 import { MessagingService } from '../src/messaging/messaging.service.js';
+import { PincodesService } from '../src/listings/pincodes.service.js';
 import { MESSAGES_PER_PHONE } from '../src/site/site-messages.service.js';
 import { memberWithSessions } from './session-helpers.js';
 import { testConfig } from './test-config.js';
@@ -148,6 +149,94 @@ describe('Public website (e2e)', () => {
     const count = async () => {
       const before = spy.mock.calls.length;
       await home();
+      return spy.mock.calls.length - before;
+    };
+    await count();
+    const one = await count();
+    for (let i = 0; i < 6; i++) await file(await put(), 'PHOTO');
+    expect(await count()).toBe(one);
+    spy.mockRestore();
+  });
+
+  // Phase 4.2
+  const find = async (query: string, cookie = '') => (await http().get(`/api/v1/site/properties?${query}`).set('Cookie', cookie).expect(200)).body as { items: Line[]; total: number; nextCursor: string | null; types: { id: string }[]; city: { en: string } | null; area: unknown };
+  const ids = async (query: string) => (await find(`cityId=${city}&${query}`)).items.map((l) => l.id);
+
+  it('search: buy or rent, place, budget, kind, order; only open ones; who does not answer stands lower', async () => {
+    const [a, b, c] = [await put({ approved_at: soon(1), price: 3_000_000 }), await put({ approved_at: soon(2), price: 9_000_000, area_text: 'Moti Baug', bhk: 2 }), await put({ approved_at: soon(3), price: 5_000_000, low: true })];
+    const rent = await put({ purpose: 'RENT', price: 12_000, deposit: 0 });
+    for (const shut of [{ status: 'WAITING', approved_at: null, live_until: null, confirmed_at: null }, { confirmed_at: ago(19) }, { live_until: ago(1) }, { status: 'SOLD', sold_at: ago(1) }, { deleted_at: new Date() }]) await put(shut);
+    expect(await ids('purpose=SELL')).toEqual([b, a, c]);
+    expect(await ids('purpose=RENT')).toEqual([rent]);
+    expect(await ids('purpose=SELL&sort=CHEAP')).toEqual([a, c, b]);
+    expect(await ids('purpose=SELL&sort=DEAR')).toEqual([b, c, a]);
+    expect(await ids('purpose=SELL&min=4000000&max=6000000')).toEqual([c]);
+    expect(await ids('purpose=SELL&q=moti')).toEqual([b]);
+    expect(await ids('purpose=SELL&bhk=2')).toEqual([b]);
+    expect(await ids(`purpose=SELL&typeId=${FLAT}`)).toHaveLength(3);
+    // Every word has to be there, somewhere: the area and the city.
+    expect(await ids(`purpose=SELL&q=${encodeURIComponent('Baug, Testpur')}`)).toEqual([b]);
+    expect(await ids(`purpose=SELL&q=${encodeURIComponent('Baug Rajkot')}`)).toEqual([]);
+    const answer = await find(`cityId=${city}&purpose=SELL`);
+    expect(answer).toMatchObject({ total: 3, nextCursor: null, area: null });
+    expect(answer.city?.en).toContain('Testpur');
+    expect(answer.types.map((t) => t.id)).toContain(FLAT);
+  });
+
+  it('search by pincode: out of the sealed address, also of older properties; the answer does not show it', async () => {
+    const old = await put({ address_encrypted: encryptText(secret, 'listing-address', 'Block 7, Shanti Flats, 362 001') });
+    const other = await put({ address_encrypted: encryptText(secret, 'listing-address', 'Block 8, Shanti Flats') });
+    expect(await ids('purpose=SELL&q=362001')).toEqual([]);
+    expect(await app.get(PincodesService).fill()).toBeGreaterThanOrEqual(2);
+    expect(await app.get(PincodesService).fill()).toBe(0);
+    expect(await ids('purpose=SELL&q=362001')).toEqual([old]);
+    expect(await ids('purpose=SELL&q=Zanzarda%20362001')).toEqual([old]);
+    expect((await db.query('SELECT pincode FROM listings WHERE id = $1', [other])).rows[0].pincode).toBe('');
+    expect(JSON.stringify(await find(`cityId=${city}&purpose=SELL&q=362001`))).not.toMatch(/362001|pincode|Shanti/);
+  });
+
+  it('always 20 on a page, forward and back; nobody can ask for more; only the allowed fields', async () => {
+    const all: string[] = [];
+    for (let i = 0; i < 23; i++) all.unshift(await put({ approved_at: soon(i) }));
+    const first = await find(`cityId=${city}&purpose=SELL`);
+    expect(first.items.map((l) => l.id)).toEqual(all.slice(0, 20));
+    expect(first.total).toBe(23);
+    const second = await find(`cityId=${city}&purpose=SELL&cursor=${first.nextCursor}`);
+    expect(second.items.map((l) => l.id)).toEqual(all.slice(20));
+    expect((await find(`cityId=${city}&purpose=SELL&cursor=${second.items[0]?.id}&back=1`)).items.map((l) => l.id)).toEqual(all.slice(0, 20));
+    for (const wrong of ['purpose=SELL&limit=100', 'purpose=GIFT', 'purpose=SELL&min=-1', 'purpose=SELL&cityId=1', `purpose=SELL&q=${'x'.repeat(81)}`, 'purpose=SELL&ownerId=1', 'purpose=SELL&lat=21.5']) await http().get(`/api/v1/site/properties?${wrong}`).expect(400);
+    for (const line of first.items) expect(Object.keys(line).sort()).toEqual(LINE);
+    const text = JSON.stringify(first);
+    for (const word of [owner.id, 'Ramesh', 'Shanti', '112/3', '21.52', '70.45', 'address', 'survey', '"lat"', 'phone', 'email', 'pincode']) expect(text, word).not.toContain(word);
+  });
+
+  it('near me: the nearest first, by the square of the map and never by the pin', async () => {
+    const [near, far] = [await put({ approved_at: soon(1) }), await put({ approved_at: soon(2), lat: 21.56, lng: 70.457891 })];
+    await put({ lat: 22.3, lng: 70.8 });
+    const answer = await find(`cityId=${city}&purpose=SELL&lat=21.52&lng=70.455&km=10&sort=NEAR`);
+    expect(answer.items.map((l) => l.id)).toEqual([near, far]);
+    expect(JSON.stringify(answer)).not.toMatch(/21\.5|70\.4/);
+  });
+
+  it('cities and areas for the filters: only names that are shown', async () => {
+    const area = randomUUID();
+    const hidden = randomUUID();
+    await db.query(`INSERT INTO list_entries (id, kind, parent_id, name_en, updated_at, hidden_at) VALUES ($1, 'AREA', $3, 'Moti Baug', now(), null), ($2, 'AREA', $3, 'Old name', now(), now())`, [area, hidden, city]);
+    const cities = (await http().get('/api/v1/site/places').expect(200)).body as { id: string }[];
+    expect(cities.map((c) => c.id)).toContain(city);
+    expect((await http().get(`/api/v1/site/places?of=${city}`).expect(200)).body).toEqual([{ id: area, en: 'Moti Baug', hi: null, gu: null }]);
+    await db.query('DELETE FROM list_entries WHERE parent_id = $1', [city]);
+  });
+
+  it('search: test and real properties never meet, and 20 properties ask the database as often as one', async () => {
+    const tester = (await db.query(`SELECT id FROM users WHERE is_test AND role = 'CUSTOMER' ORDER BY id LIMIT 1`)).rows[0].id as string;
+    const [real, test] = [await put(), await put({}, tester)];
+    for (const cookie of ['', buyer.cookies[0], admin.cookies[0]]) expect((await find(`cityId=${city}&purpose=SELL`, cookie)).items.map((l) => l.id)).toEqual([real]);
+    expect(test).not.toBe(real);
+    const spy = vi.spyOn(pg.Client.prototype, 'query');
+    const count = async () => {
+      const before = spy.mock.calls.length;
+      await ids('purpose=SELL');
       return spy.mock.calls.length - before;
     };
     await count();

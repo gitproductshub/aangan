@@ -11,7 +11,7 @@ import { listPath, searchPath } from './site-links';
 /** "Explore": why Aangan, what one can do here and what is in it for professionals (Website-LOCKED.dc.html). */
 export function ExploreScreen({ loggedIn }: { loggedIn: boolean }) {
   const t = useMessages().site;
-  const wants = [searchPath('SELL'), listPath(loggedIn), searchPath('RENT')];
+  const wants = [searchPath({ purpose: 'SELL' }), listPath(loggedIn), searchPath({ purpose: 'RENT' })];
   const next = <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />;
   const tick = <Icon path={SITE_ICON.tick} size={12} strokeWidth={3} />;
   return (

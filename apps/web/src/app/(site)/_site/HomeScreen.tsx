@@ -12,7 +12,7 @@ import { useAnswer } from './useAnswer';
 /** Start page of the website: the search box and the newest properties. Without a property the second part is not there. */
 export function HomeScreen({ initial }: { initial: SiteHome | null }) {
   const t = useMessages().site;
-  const home = useAnswer(initial, '/site/home');
+  const { data: home } = useAnswer(initial, '/site/home');
   return (
     <div className={`${styles.wrap} ${styles.homePage}`}>
       <SearchBox types={home?.types ?? []} />
