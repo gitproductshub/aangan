@@ -656,6 +656,25 @@ model TranslationUsage {
   @@map("translation_usage")
 }
 
+/// Answers of the free map search, kept for 30 days (its rules ask for it). `id` is a keyed hash: what was looked for is not in here.
+model MapSearch {
+  id        String   @id
+  places    Json
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("map_searches")
+}
+
+/// Maps opened and searches at Google per month: we stop below its free amount.
+model MapUsage {
+  month    String @id
+  opened   Int
+  searched Int
+
+  @@map("map_usage")
+}
+
 /// "My notes" on Super Admin's dashboard (Phase 2.8). Only its writer sees it (row-level security); the text is encrypted.
 model AdminNote {
   id            String    @id @default(uuid(7)) @db.Uuid

@@ -78,6 +78,7 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'demo.config.change': 'demo',
   'security.captcha_provider.change': 'settings',
   'login.email_provider.change': 'settings',
+  'map.provider.change': 'settings',
   'login.method.change': 'settings',
   'security.login_session.change': 'settings',
   'security.two_factor_roles.change': 'settings',
@@ -103,7 +104,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'switchPanel' | 'properties';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'switchPanel' | 'properties' | 'mapProvider';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -183,6 +184,9 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       break;
     case 'test.switch.change':
       add('switchPanel', d.from ?? true, d.to);
+      break;
+    case 'map.provider.change':
+      add('mapProvider', d.from, d.to);
       break;
     case 'listing.free_number.change':
       add('freeListings', d.from, d.to);

@@ -21,6 +21,7 @@ import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor.js
 import { LiveEventsModule } from './live/live-events.js';
 import { LiveModule } from './live/live.module.js';
 import { StorageModule } from './storage/storage.module.js';
+import { MapModule } from './map/map.module.js';
 import { TranslationModule } from './translation/translation.module.js';
 
 @Module({})
@@ -43,6 +44,7 @@ export class AppModule {
         AdminModule,
         CustomerModule,
         ListingsModule,
+        MapModule,
         CaptchaModule,
         MessagingModule,
         LiveModule,

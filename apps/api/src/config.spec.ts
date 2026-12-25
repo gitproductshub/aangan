@@ -38,7 +38,14 @@ describe('loadConfig', () => {
       sentryDsn: null,
       translation: null,
       storage: null,
+      maps: { ola: null, google: null, free: { tilesUrl: 'https://tile.openstreetmap.org', searchUrl: 'https://nominatim.openstreetmap.org', clientName: 'property-website-map/1.0' } },
     });
+  });
+
+  it('map keys: each company alone, Google only with both, other addresses only in development (Phase 3.5b)', () => {
+    const keys = { OLA_MAPS_API_KEY: ' o ', GOOGLE_MAPS_BROWSER_KEY: 'b', GOOGLE_MAPS_SERVER_KEY: 's', OLA_MAPS_URL: 'http://127.0.0.1:1' };
+    expect(loadConfig({ ...DB, ...keys }).maps).toMatchObject({ ola: { apiKey: 'o', url: 'http://127.0.0.1:1' }, google: { browserKey: 'b', serverKey: 's', tilesUrl: 'https://tile.googleapis.com' } });
+    expect(loadConfig({ ...DB, GOOGLE_MAPS_BROWSER_KEY: 'b' }).maps).toMatchObject({ ola: null, google: null });
   });
 
   it('photo storage: all four settings or none is used, and it never stops the start', () => {

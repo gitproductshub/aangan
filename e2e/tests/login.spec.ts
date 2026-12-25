@@ -309,6 +309,7 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
     lists: ['errName'],
     invite: ['wrong'],
     property: ['draftsFull', 'placesFull', 'changedMeanwhile', 'notComplete', 'notOnRent', 'entryGone', 'pickKind'],
+    maps: ['errKey'],
     otp: ['wrong', 'expired', 'tooSoon', 'hourly', 'locked', 'tooMany', 'captcha', 'unavailable', 'network', 'checkEmail', 'disposable'],
   } as const;
   for (const [locale, m] of Object.entries(MESSAGES)) {

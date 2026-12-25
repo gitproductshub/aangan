@@ -408,6 +408,131 @@
 }
 
 /* ---------- The map ---------- */
+.finder {
+  position: relative;
+  margin-top: var(--space-10);
+}
+/* The places found lie over the map, so nothing below them jumps. */
+.find {
+  position: relative;
+  z-index: 1;
+  margin-bottom: var(--space-10);
+}
+.findLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.findRow {
+  height: 50px;
+  padding: 0 3px 0 var(--space-14);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  display: flex;
+  align-items: center;
+}
+.findRow input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-16);
+  appearance: none;
+}
+.findRow input::-webkit-search-cancel-button {
+  display: none;
+}
+.findRow button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-12);
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.findRow .findGo {
+  background: var(--soft);
+  color: var(--primary);
+}
+.findGo[aria-disabled='true'] {
+  opacity: 0.5;
+}
+.found {
+  position: absolute;
+  inset: calc(100% + var(--space-6)) 0 auto;
+  max-height: 270px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  box-shadow: var(--shadowCard);
+}
+.foundLine {
+  margin: 0;
+  padding: var(--space-14);
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.found ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.found li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.found button {
+  width: 100%;
+  min-height: 54px;
+  padding: var(--space-8) var(--space-14);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  text-align: left;
+}
+.found svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.found span {
+  min-width: 0;
+}
+.found b,
+.found small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.found b {
+  font-size: var(--text-14);
+}
+.found small {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.around {
+  stroke: var(--brand);
+  stroke-width: 1.5;
+  fill: var(--brand);
+  fill-opacity: 0.14;
+}
 .map {
   position: relative;
   height: min(46vh, 340px);

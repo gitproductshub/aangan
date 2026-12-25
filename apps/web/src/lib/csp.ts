@@ -7,8 +7,10 @@
  * Styles keep 'unsafe-inline': the locked UI uses style attributes, which a nonce cannot cover. Style injection
  * cannot run code, so the script rule is what protects the page.
  */
-/** The pictures of the map (OpenStreetMap, free and without a key). */
+/** The pictures of the free map (OpenStreetMap, without a key). Those of Ola Maps come through our own address. */
 export const MAP_TILES = 'https://tile.openstreetmap.org';
+/** Pictures of Google Maps and the names of their sources, when Super Admin chooses it (Phase 3.5b). */
+const GOOGLE_TILES = 'https://tile.googleapis.com';
 
 export interface CspOptions {
   nonce: string;
@@ -27,9 +29,9 @@ export function buildCsp({ nonce, dev, reportOrigin }: CspOptions): string {
     // Host names are a fallback for old browsers; modern ones follow the nonce + 'strict-dynamic'.
     'script-src': ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...CAPTCHA_SCRIPTS, ...(dev ? ["'unsafe-eval'"] : [])],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:', MAP_TILES],
+    'img-src': ["'self'", 'data:', 'blob:', MAP_TILES, GOOGLE_TILES],
     'font-src': ["'self'"],
-    'connect-src': ["'self'", 'https://challenges.cloudflare.com', ...(reportOrigin ? [reportOrigin] : [])],
+    'connect-src': ["'self'", 'https://challenges.cloudflare.com', GOOGLE_TILES, ...(reportOrigin ? [reportOrigin] : [])],
     'frame-src': CAPTCHA_FRAMES,
     'worker-src': ["'self'"],
     'manifest-src': ["'self'"],

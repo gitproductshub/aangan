@@ -3,6 +3,7 @@ import { GOOGLE_OAUTH } from '../auth/auth.controller.js';
 import type { GoogleOAuth } from '../auth/google-oauth.js';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import type { KeyCheck } from '../common/key-check.js';
+import { MapService } from '../map/map.service.js';
 import { MessagingService } from '../messaging/messaging.service.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 import { TranslationService } from '../translation/translation.service.js';
@@ -19,6 +20,8 @@ export interface ProviderHealth {
   translation: ProviderState;
   /** Photos, videos, PDFs; off = no keys set. */
   storage: ProviderState;
+  /** The map company with a key; off = none, only the free map. */
+  map: ProviderState;
 }
 
 const HOUR = 60 * 60 * 1000;
@@ -32,7 +35,7 @@ const AGAIN = 5 * 60 * 1000;
 @Injectable()
 export class ProviderHealthService implements OnModuleDestroy {
   private readonly logger = new Logger('ProviderHealth');
-  private last: ProviderHealth = { captcha: 'pending', email: 'pending', google: 'pending', translation: 'pending', storage: 'pending' };
+  private last: ProviderHealth = { captcha: 'pending', email: 'pending', google: 'pending', translation: 'pending', storage: 'pending', map: 'pending' };
   private timer: NodeJS.Timeout | undefined;
   private stopped = false;
 
@@ -42,6 +45,7 @@ export class ProviderHealthService implements OnModuleDestroy {
     @Inject(GOOGLE_OAUTH) private readonly google: GoogleOAuth | null,
     private readonly translation: TranslationService,
     @Inject(FILE_STORAGE) private readonly storage: FileStorage | null,
+    private readonly maps: MapService,
   ) {}
 
   /** Last result, for GET /health/ready (never asks the providers itself, so the health check stays fast). */
@@ -67,14 +71,15 @@ export class ProviderHealthService implements OnModuleDestroy {
   }
 
   async check(): Promise<ProviderHealth> {
-    const [captcha, email, google, translation, storage] = await Promise.all([
+    const [captcha, email, google, translation, storage, map] = await Promise.all([
       this.checkCaptcha(),
       this.checkEmail(),
       this.google ? toState(this.google.checkKeys()) : Promise.resolve<ProviderState>('off'),
       this.translation.adapter ? toState(this.translation.adapter.checkKeys()) : Promise.resolve<ProviderState>('off'),
       this.storage ? toState(this.storage.checkKeys()) : Promise.resolve<ProviderState>('off'),
+      this.checkMap(),
     ]);
-    this.last = { captcha, email, google, translation, storage };
+    this.last = { captcha, email, google, translation, storage, map };
     for (const [name, state] of Object.entries(this.last)) {
       if (state === 'fail') this.logger.error(`SUPER ADMIN ALERT: ${name} provider check failed (key refused or not reachable)`);
     }
@@ -86,6 +91,11 @@ export class ProviderHealthService implements OnModuleDestroy {
     if (id === 'off') return 'off';
     const adapter = this.captcha.configuredAdapters().find((a) => a.id === id);
     return adapter ? toState(adapter.checkKeys()) : 'fail';
+  }
+
+  private async checkMap(): Promise<ProviderState> {
+    const adapter = await this.maps.toCheck().catch(() => null);
+    return adapter ? toState(adapter.checkKeys()) : 'off';
   }
 
   private async checkEmail(): Promise<ProviderState> {
