@@ -285,7 +285,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 ---
 
 ## Part 4: Public Website - 0 / 24
-Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Website-LOCKED.dc.html`; tay 25/12/2026, owner ki "haan" baaki):
+Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Website-LOCKED.dc.html`; tay 25/12/2026, owner ki "haan" 25/12/2026, saare 6 ek saath; rules: DECISIONS.md "Raat ka kaam: Part 4 public website"):
 - 4.1 Home aur dhaancha: header, footer, bhasha, theme, bade picture-button, 3 kaaran, search box, nayi property, How it works, About, Contact, cookie: line 1, 2, 18, 19, 20, 21
 - 4.2 Search aur list: Kharidna / Kiraya, budget, shehar, vistar, pincode, "Aur filter", sort, page number, sirf Live wali, chhodi hui neeche: line 4, 5, 7, 12, 14 (jameen) + 6 ki list
 - 4.3 Map view: map par property (andaazan jagah, 500 m), list / map ka switch: line 6
