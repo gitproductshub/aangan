@@ -42,7 +42,8 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Super Admin: samjhauton ka record; test khate, test property; Back teer | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Website: Home, Explore, Directory, About, Contact us | ✅ Ban gaya, aapka test baaki |
 | Website: search aur list | ✅ Ban gaya, aapka test baaki |
-| Website: map, property ka page, login ke baad sampark | 🔄 Chal raha hai (Part 4) |
+| Website: map | ✅ Ban gaya, aapka test baaki |
+| Website: property ka page, login ke baad sampark | 🔄 Chal raha hai (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1137,7 +1138,23 @@ Website > Properties (https://aangan-snowy.vercel.app/properties), bina login ke
 
 ---
 
-## 33. Aage kya banega
+## 33. Website: map
+
+Properties page par **List / Map** ka button. Map wahi property dikhata hai jo list me hain (Buy / Rent, prakaar, daam, sab filter chalte hain).
+
+- **Har property apne daam ke saath** map par khadi hai. Daam dabao: property khulti hai.
+- **Kai property paas-paas** hon to ek hi nishaan banta hai, jaise "5 properties". Dabao: map paas jaata hai; ek hi jagah ki hon to unki list khulti hai.
+- **Pakki jagah kabhi nahi:** sirf lagbhag 500 m ka ghera. Asli jagah server se bahar hi nahi jaati.
+- Jis property ke malik ne map par jagah nahi daali, woh sirf list me hai; map ke neeche yeh likha aata hai.
+- Ek baar me 200 tak property. Usse zyada hon to filter lagane ko kehta hai.
+- **Near me** ke saath aapki jagah laal bindu se dikhti hai.
+- Map kis company ka ho, woh aap Super Admin > Map provider se badalte ho; panel aur website dono me wahi.
+
+**Kaise check karein:** Properties kholo, Map dabao, + aur - dabao, ek daam dabao, phir Back: map wahin milna chahiye. List dabao: list wapas.
+
+---
+
+## 34. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Aage: public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
