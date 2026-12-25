@@ -1636,7 +1636,7 @@ export const hi: Messages = {
     moreSub: 'जो पता न हो उसे छोड़ दें।',
     filledIn: '{n} भरे',
     missing: 'अभी बाकी: {w}',
-    missingMore: 'अभी बाकी: {w} और {n} और',
+    missingMore: 'अभी बाकी: {w}, {n} और',
     notRight: 'अभी सही नहीं: {w}',
     pickKind: 'कौन सी प्रॉपर्टी है, वह चुनें।',
     help: 'इस स्टेप की मदद',

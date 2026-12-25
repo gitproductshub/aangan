@@ -136,7 +136,7 @@ export function EditProperty({ id }: { id: string }) {
       left={left}
       notes={
         <>
-          {isFull(summary) && (step === 'type' || step === 'words') ? <PlacesFull most={summary.most} /> : null}
+          {isFull(summary) && step === 'type' ? <PlacesFull most={summary.most} /> : null}
           {step === 'words' && ready ? <p className={styles.hint}>{listing.again ? t.againHint : t.sendHint}</p> : null}
           {files.busy && (busy || step === 'words') ? (
             <p className={styles.hint} role="status">
@@ -171,6 +171,8 @@ export function EditProperty({ id }: { id: string }) {
       {step === 'price' ? <PriceStep listing={listing} set={set} /> : null}
       {step === 'details' ? <DetailsStep listing={listing} set={set} /> : null}
       {step === 'media' ? <MediaStep listing={listing} list={listing.files} files={files} minutes={summary?.videoMinutes ?? null} /> : null}
+      {/* Seen before the button is tapped: it will stay a draft. */}
+      {step === 'words' && isFull(summary) ? <PlacesFull most={summary.most} /> : null}
       {step === 'words' ? <WordsStep listing={listing} set={set} onGo={go} /> : null}
     </WizardFrame>
   );
