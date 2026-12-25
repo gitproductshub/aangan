@@ -33,6 +33,7 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'listing.approve': 'listings',
   'listing.reject': 'listings',
   'listing.owner': 'listings',
+  'listing.reports_done': 'listings',
   'listing.free_number.change': 'settings',
   'listing.video_minutes.change': 'settings',
   'listing.per_day.change': 'settings',
@@ -175,6 +176,9 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       break;
     case 'listing.approve':
     case 'listing.reject':
+      add('property', null, d.property);
+      break;
+    case 'listing.reports_done':
       add('property', null, d.property);
       break;
     case 'listing.owner':

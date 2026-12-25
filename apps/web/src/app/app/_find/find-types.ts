@@ -1,4 +1,6 @@
-import { type Furnishing, type ListingFields, type ListingPurpose, type Possession, type PropertyForm, purposeFits, searchMore, type SearchMore, type SearchSort, type Tenant, type Zone } from '@aangan/validation';
+import { type Furnishing, FURNISHINGS, type ListingFields, type ListingPurpose, type Possession, POSSESSIONS, type PropertyForm, purposeFits, SEARCH_BHK, searchMore, type SearchMore, type SearchSort, type Tenant, TENANTS, type Zone, ZONES } from '@aangan/validation';
+import { fill } from '../../../i18n/config';
+import type { Messages } from '../../../i18n/en';
 import type { Around } from '../_property/MapView';
 import type { Entry, ListingLine, Shown } from '../_property/property-types';
 
@@ -12,6 +14,10 @@ export interface OpenLine extends Pick<ListingLine, 'id' | 'purpose' | 'typeId' 
 }
 export interface OpenPage extends OpenLine, Omit<Shown, keyof OpenLine> {
   near: Around | null;
+  /** Stars of the owner, from three ratings on. */
+  rating: { stars: number; n: number } | null;
+  /** This member said that something is wrong with it. */
+  reported: boolean;
   /** This member's enquiry about it. */
   asked: string | null;
   like: OpenLine[];
@@ -61,3 +67,12 @@ export function findPath({ purpose, q, cityId, areaId, typeId, min, max, more, s
   const asked = { purpose, q, cityId, areaId, typeId, min, max, ...rest, tenant: tenants, road: road && '1', sort: sort === 'NEW' ? null : sort };
   return `/properties?${new URLSearchParams(Object.entries(asked).flatMap(([key, value]) => (value ? [[key, String(value)]] : [])))}`;
 }
+/** The answers of every "more" question. */
+export const moreAnswers = ({ find: t, property: p }: Messages): Record<SearchMore, [string | number | true, string][]> => ({
+  bhk: SEARCH_BHK.map((n) => [n, n === SEARCH_BHK.at(-1) ? fill(t.bhkMore, { n }) : fill(p.bhkOf, { n })]),
+  tenants: TENANTS.map((v) => [v, p.tenant[v]]),
+  furnishing: FURNISHINGS.map((v) => [v, p.furnishings[v]]),
+  possession: POSSESSIONS.map((v) => [v, p.possessions[v]]),
+  zone: ZONES.map((v) => [v, p.zones[v]]),
+  road: [[true, p.yes]],
+});

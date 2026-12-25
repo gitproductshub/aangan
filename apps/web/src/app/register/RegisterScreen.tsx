@@ -23,6 +23,7 @@ import { OneLine } from '../../components/OneLine';
 import { PhoneField } from '../../components/PhoneField';
 import { PolicyDialog } from '../../components/PolicyDialog';
 import { UnfinishedGuard } from '../../components/UnfinishedGuard';
+import { useFriendCode } from '../invite/useFriendCode';
 import { InviteStrip, useInvite } from '../invite/InviteStrip';
 import { usePolicy } from '../../lib/policy';
 import { ROLE_ICONS } from '../../lib/role-icons';
@@ -88,6 +89,8 @@ export function RegisterScreen() {
   // Step 1
   // Came with a demo invite of Super Admin (P1 Demo): only its role is shown, chosen and fixed (owner rule 24/12/2026).
   const invite = useInvite();
+  // Came with "Invite friends" of a member (Phase 3.8): nothing on the screen changes.
+  const friend = useFriendCode();
   const [picked, setPicked] = useState<RegisterRole | null>(null);
   const role = invite.offer?.role ?? picked;
   const [agreeT, setAgreeT] = useState(false);
@@ -339,6 +342,7 @@ export function RegisterScreen() {
         city,
         ...(proof ? { emailProof: proof.value } : {}),
         ...(invite.offer ? { inviteCode: invite.offer.code } : {}),
+        ...(friend.current ? { referralCode: friend.current } : {}),
       },
     });
     // A role whose 2FA Super Admin switched on: the account is made, the login asks for the authenticator code.

@@ -12,7 +12,7 @@ import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { useToast } from '../../components/Toast';
 import { fill } from '../../i18n/config';
-import { ADD_ICON, initials, PANELS, SECTION_ICON, sectionPath, type SectionId } from '../../lib/panel-nav';
+import { ADD_ICON, type AddItemId, initials, PANELS, SECTION_ICON, sectionPath, type SectionId } from '../../lib/panel-nav';
 import { useBackCloses } from '../../lib/unfinished';
 import { useScrollLock } from '../../lib/useScrollLock';
 import { DayScene, type Greeting, greetingAt } from './DayScene';
@@ -27,6 +27,9 @@ const BELL = 'M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-
 const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
 const MENU_LINES = 'M4 6h16M4 12h16M4 18h16';
 const PLUS = 'M12 5v14M5 12h14';
+/** Help of a customer (Phase 3.8), and where the things of his Plus are added. */
+const HELP_PAGES = ['requirements', 'loan', 'papers', 'friends', 'help'] as const;
+const ADD_PAGE: Partial<Record<AddItemId, string>> = { listing: '/app/listings/add', requirement: '/app/requirements/add' };
 /** Pages with white cards on a quiet grey page (locked photos of 22 Dec). */
 const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/search', '/app/settings/demo', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/phones', '/app/settings/rera', '/app/todo', '/app/switch-panel'];
 /** Super Admin's listings: a page and one listing, without a line in the menu. */
@@ -75,20 +78,22 @@ export function Shell({ children }: { children: ReactNode }) {
   const onListings = superAdmin && LISTINGS.test(pathname);
   const onFind = /^\/app\/find(\/|$)/.test(pathname);
   const onSaved = pathname === '/app/saved';
+  const helpPage = customer ? HELP_PAGES.find((page) => pathname === `/app/${page}` || pathname.startsWith(`/app/${page}/`)) : undefined;
+  const onNeed = helpPage === 'requirements' && pathname !== '/app/requirements';
   /** A page that no line of the menu stands for. */
-  const offMenu = onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onSwitch;
+  const offMenu = helpPage !== undefined || onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onSwitch;
   const onEnquiry = customer && /^\/app\/enquiries\/./.test(pathname);
   const numbers = useEnquiryNumbers(customer);
   /** So many things wait on this page: a small number at its icon. */
   const waiting = (id: SectionId) => (id === 'enquiries' && numbers ? (numbers.in ?? 0) + (numbers.out ?? 0) : 0);
   const onAdd = /^\/app\/listings\/(add|[^/]+\/edit)$/.test(pathname);
-  const soft = SOFT_PAGES.includes(pathname) || (superAdmin && (pathname === '/app' || onListings)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || pathname.startsWith('/app/listings')));
+  const soft = SOFT_PAGES.includes(pathname) || (superAdmin && (pathname === '/app' || onListings)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || onPlan || helpPage !== undefined || pathname.startsWith('/app/listings')));
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, lists: messages.lists, listings: { title: messages.listings.title, sub: messages.listings.limitTitle }, map: { title: messages.maps.title, sub: messages.maps.which } };
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
-  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onListings ? messages.listings.title : onFind ? (pathname === '/app/find' ? messages.find.title : messages.find.one) : onSaved ? messages.find.savedTitle : onEnquiry ? messages.enquiry.one : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current];
-  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onListings ? messages.listings.sub : onFind ? messages.find.sub : onSaved ? messages.find.savedSub : onEnquiry ? messages.enquiry.oneSub : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onListings ? messages.listings.title : onFind ? (pathname === '/app/find' ? messages.find.title : messages.find.one) : onSaved ? messages.find.savedTitle : onEnquiry ? messages.enquiry.one : onNeed ? (pathname.endsWith('/add') ? messages.help.need.add : messages.help.need.change) : helpPage ? messages.help.pages[helpPage][0] : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current];
+  const sub = onPlan ? (customer ? messages.help.plan[1] : t.sub.plan) : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onListings ? messages.listings.sub : onFind ? messages.find.sub : onSaved ? messages.find.savedSub : onEnquiry ? messages.enquiry.oneSub : helpPage ? messages.help.pages[helpPage][1] : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => {
@@ -374,8 +379,9 @@ export function Shell({ children }: { children: ReactNode }) {
                   </>
                 );
                 // The other things that can be added are built in their own phase.
-                return id === 'listing' && member.role === 'CUSTOMER' ? (
-                  <Link key={id} href="/app/listings/add" className={styles.addItem}>
+                const href = customer ? ADD_PAGE[id] : undefined;
+                return href ? (
+                  <Link key={id} href={href} className={styles.addItem}>
                     {inside}
                   </Link>
                 ) : (

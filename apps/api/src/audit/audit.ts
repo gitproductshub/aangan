@@ -88,6 +88,8 @@ export type AuditAction =
   | 'listing.approve'
   | 'listing.reject'
   | 'listing.owner'
+  // Reported by members, looked at, stays up (Phase 3.8).
+  | 'listing.reports_done'
   | 'listing.free_number.change'
   | 'listing.video_minutes.change'
   | 'listing.per_day.change'

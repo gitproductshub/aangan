@@ -12,6 +12,7 @@ import { AccountModule } from './account/account.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { CustomerModule } from './customer/customer.module.js';
 import { EnquiriesModule } from './enquiries/enquiries.module.js';
+import { HelpModule } from './help/help.module.js';
 import { ListingsModule } from './listings/listings.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
@@ -46,6 +47,7 @@ export class AppModule {
         CustomerModule,
         ListingsModule,
         EnquiriesModule,
+        HelpModule,
         MapModule,
         CaptchaModule,
         MessagingModule,

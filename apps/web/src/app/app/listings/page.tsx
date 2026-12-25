@@ -9,7 +9,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Que
   const query = await searchParams;
   const [show, purpose] = [one(query.show), one(query.purpose)];
   const start = {
-    show: SENT_STATES.find((s) => s === show) ?? null,
+    show: show === 'REPORTED' ? ('REPORTED' as const) : (SENT_STATES.find((s) => s === show) ?? null),
     purpose: LISTING_PURPOSES.find((p) => p === purpose) ?? null,
     typeId: one(query.type) ?? null,
     areaId: one(query.area) ?? null,

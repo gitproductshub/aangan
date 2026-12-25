@@ -29,7 +29,7 @@ import { useTicked } from './useApprovals';
 import { FIRST, type Place, useList } from './useList';
 import { useRefresh } from './useRefresh';
 
-type Show = (typeof SENT_STATES)[number] | null;
+type Show = (typeof SENT_STATES)[number] | 'REPORTED' | null;
 /** What the address asks for: lines of the dashboard open the same list with their own filter. */
 export interface ListingsStart {
   show: Show;
@@ -73,7 +73,7 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
   useRefresh(loadNumbers);
 
   const { show, purpose, typeId, areaId, late, q } = view;
-  const params = new URLSearchParams({ ...(show && { status: show }), ...(purpose && { purpose }), ...(typeId && { typeId }), ...(areaId && { areaId }), ...(late && { late: '1' }), ...(q && { q }) }).toString();
+  const params = new URLSearchParams({ ...(show === 'REPORTED' ? { reported: '1' } : show && { status: show }), ...(purpose && { purpose }), ...(typeId && { typeId }), ...(areaId && { areaId }), ...(late && { late: '1' }), ...(q && { q }) }).toString();
   const list = useList<AdminListingLine>(`/admin/listings${params ? `?${params}` : ''}`, view.place, (place) => setView((v) => ({ ...v, place })));
   const rows = list.items ?? [];
   const [picking, setPicking] = useState(false);
@@ -97,6 +97,7 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
       {tab(null, messages.admin.all, numbers?.total)}
       {/* Only what there is, the queue always. */}
       {SENT_STATES.filter((s) => s === 'WAITING' || s === 'LIVE' || s === show || numbers?.counts[s]).map((s) => tab(s, s === 'SOLD' ? t.soldTab : t.state[s], numbers?.counts[s]))}
+      {show === 'REPORTED' || numbers?.reported ? tab('REPORTED', t.reported, numbers?.reported) : null}
     </div>
   );
   const search = <MemberSearch text={view.text} q={q} label={messages.search.title} placeholder={t.searchPh} className={wide ? look.search : undefined} onText={(text) => setView((v) => ({ ...v, text }))} onSearch={(next) => change({ q: next })} />;
@@ -188,7 +189,16 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
       ),
     },
     { label: t.price, width: 150, cell: (l) => <span className={look.strong}>{fullPrice(l, messages)}</span> },
-    { label: messages.admin.status, width: 150, cell: (l) => <State listing={l} /> },
+    {
+      label: messages.admin.status,
+      width: 150,
+      cell: (l) => (
+        <div className={look.states}>
+          <State listing={l} />
+          <Reports n={l.reports} />
+        </div>
+      ),
+    },
     { label: t.since, width: 150, cell: (l) => (l.sentAt ? whenText(messages.admin, l.sentAt) : '—') },
   ];
   if (wide) {
@@ -266,6 +276,16 @@ function State({ listing: l }: { listing: AdminListingLine }) {
   );
 }
 
+/** "Reported: 2". */
+function Reports({ n }: { n: number }) {
+  const t = usePreferences().messages.listings;
+  return n > 0 ? (
+    <Badge tone="bad" className={look.state}>
+      {fill(t.reportedN, { n })}
+    </Badge>
+  ) : null;
+}
+
 /** Phone: picture, what and where, whose it is, the price and how it stands. The whole line opens it, or ticks it. */
 export function ListingLines({ listings, select }: { listings: AdminListingLine[]; select?: { can: (l: AdminListingLine) => boolean; has: (l: AdminListingLine) => boolean; toggle: (l: AdminListingLine) => void } }) {
   const { messages, locale } = usePreferences();
@@ -284,6 +304,7 @@ export function ListingLines({ listings, select }: { listings: AdminListingLine[
           <b>{fullPrice(l, messages)}</b>
           <span>{l.owner.fullName}</span>
         </span>
+        <Reports n={l.reports} />
       </span>
       {end}
     </>

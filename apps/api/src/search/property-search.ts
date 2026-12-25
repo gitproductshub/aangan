@@ -38,6 +38,8 @@ export interface Likeness {
  */
 export abstract class PropertySearch {
   abstract find(db: Db, role: string, filter: PropertyFilter, page: ListQuery, now: Date): Promise<ListPage<{ id: string }>>;
+  /** How many open properties each of these finds, in one question however many they are. */
+  abstract count(db: Db, wanted: readonly { id: string; filter: PropertyFilter }[], now: Date): Promise<Map<string, number>>;
   /** The nearest in kind and price in the same city, the best first. */
   abstract like(db: Db, one: Likeness, most: number, now: Date): Promise<string[]>;
 }

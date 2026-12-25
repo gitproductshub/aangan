@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
-import { ENQUIRY_SIDES, ENQUIRY_STATES, type EnquirySide, type EnquiryState, LIMITS } from '@aangan/validation';
+import { ArrayMaxSize, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { ENQUIRY_SIDES, ENQUIRY_STATES, type EnquirySide, type EnquiryState, LIMITS, type RatingPoint, ratingPoints } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -55,6 +55,16 @@ class AnswerBody {
 
   @IsBoolean()
   yes!: boolean;
+}
+class RateBody {
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  stars!: number;
+
+  @IsIn([...ratingPoints(5), ...ratingPoints(1)], { each: true })
+  @ArrayMaxSize(3)
+  points!: RatingPoint[];
 }
 
 /** Enquiries of both sides (customers; the other roles in their own Parts). */
@@ -133,5 +143,13 @@ export class EnquiriesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async answer(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { at, yes }: AnswerBody): Promise<void> {
     await this.enquiries.answer(member, id, new Date(at), yes);
+  }
+
+  /** Only the one who asked (Common p3 "Rating"). */
+  @Post(':id/rating')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async rate(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { stars, points }: RateBody): Promise<void> {
+    await this.enquiries.rate(member, id, stars, points);
   }
 }

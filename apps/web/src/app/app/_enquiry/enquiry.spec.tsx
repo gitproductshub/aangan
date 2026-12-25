@@ -17,7 +17,7 @@ vi.mock('../../../components/Captcha', () => ({ Captcha: ({ onToken }: { onToken
 const mocked = vi.mocked(api);
 const DAY = 86_400_000;
 const flat = { id: 'l1', purpose: 'SELL', sold: false, typeId: 't', type: { id: '', en: 'Flat', hi: null, gu: null }, form: 'FLAT', city: { id: '', en: 'Junagadh', hi: null, gu: null }, area: { id: '', en: 'Zanzarda Road', hi: null, gu: null }, bhk: 3, size: 1250, unit: 'SQFT', price: 4_500_000, deposit: null, furnishing: null, tenants: [], cover: null, confirmedAt: null, negotiating: false, saved: false, mine: false } as unknown as OpenLine;
-const base: EnquiryFull = { id: 'e1', side: 'out', at: new Date(Date.now() - DAY).toISOString(), name: 'Meera Joshi', property: flat, visit: null, status: null, fresh: false, phone: '+919876543210', note: null, autoReply: 'Call after 6.' };
+const base: EnquiryFull = { id: 'e1', side: 'out', at: new Date(Date.now() - DAY).toISOString(), name: 'Meera Joshi', property: flat, visit: null, status: null, fresh: false, phone: '+919876543210', note: null, autoReply: 'Call after 6.', rating: null };
 let one: EnquiryFull;
 let lines: EnquiryFull[];
 let asked: string[];

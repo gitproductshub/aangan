@@ -13,6 +13,7 @@ import { AuthError } from './auth.errors.js';
 import { AuthService, type DeviceInfo, LOGIN_USER, type LoginResult, type TwoFactorPending } from './auth.service.js';
 import { type InviteOffer, openInvite, takeInvite } from './demo-invite.js';
 import { DemoSettingService } from './demo-setting.service.js';
+import { friendCame } from './referral.js';
 import { type RegistrationTicket, ticketMatches } from './registration-ticket.js';
 import { retiredEmailHash, retiredEmailOwner } from './retired-email.js';
 
@@ -29,6 +30,8 @@ export interface RegisterInput {
   emailProof?: string;
   /** Demo invite of Super Admin (P1 Demo), when the person came with one. */
   inviteCode?: string;
+  /** "Invite friends" of another member (Phase 3.8). */
+  referralCode?: string;
   /** Ticket from a login that proved this email but found no account (cookie). */
   ticket: RegistrationTicket | null;
   device: DeviceInfo;
@@ -187,6 +190,7 @@ export class RegistrationService {
           { userId: created.id, document: 'PRIVACY', version: input.policyVersion, acceptedAt: now },
         ],
       });
+      if (input.referralCode) await friendCame(db, input.referralCode, created.id, deviceHash);
       if (status === 'DEMO') await db.demoGrant.create({ data: { userId: created.id, phoneHash, emailHash, deviceHash } });
       await writeAudit(db, {
           actorUserId: created.id,

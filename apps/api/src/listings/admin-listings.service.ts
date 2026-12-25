@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { ListingPurpose } from '@aangan/validation';
+import type { ListingPurpose, ReportReason } from '@aangan/validation';
 import { actorOf, type MemberRole, withTests } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -25,10 +25,22 @@ interface ListingOwner {
 }
 export interface AdminListingLine extends ListingLine {
   owner: ListingOwner;
+  /** So many members said that something is wrong with it, and nobody looked yet. */
+  reports: number;
+}
+/** One "something is wrong with this property" (Common p3, V3-7; Phase 3.8). Its owner never sees who said it. */
+interface Report {
+  id: string;
+  reason: ReportReason;
+  note: string | null;
+  at: string;
+  by: ListingOwner;
 }
 export interface AdminListingFull extends ListingFull {
   owner: ListingOwner & { phone: string | null };
   approvedAt: string | null;
+  /** Nobody looked at these yet, the oldest first. */
+  reports: Report[];
   /** Of a test account ("Switch panel"). */
   test: boolean;
 }
@@ -41,6 +53,7 @@ export interface AdminListingFilter {
   q?: string;
   /** Waiting a day or longer. */
   late?: '1';
+  reported?: '1';
   /** The properties of the test accounts, and only those; without it none of them. */
   test?: '1';
 }
@@ -51,6 +64,8 @@ export interface ListingNumbers {
   total: number;
   /** Live now, per purpose. */
   purposes: Record<ListingPurpose, number>;
+  /** Up, and somebody says that something is wrong with it. */
+  reported: number;
   /** Went Live in the last 7 days. */
   fresh: number;
   oldestWaitingAt: string | null;
@@ -69,6 +84,12 @@ export interface Decided {
 export type Decision = 'approve' | 'reject';
 
 const OWNER = { owner: { select: { id: true, fullName: true, email: true, role: true, city: true } } } as const satisfies Prisma.ListingInclude;
+const OPEN_REPORTS = { outcome: null } as const satisfies Prisma.ListingReportWhereInput;
+const REPORTS = { _count: { select: { reports: { where: OPEN_REPORTS } } } } as const satisfies Prisma.ListingInclude;
+/** A sold one, or one that its owner is changing, is not up: nothing to do about its reports. */
+const REPORTED = { status: 'LIVE', reports: { some: OPEN_REPORTS } } as const satisfies Prisma.ListingWhereInput;
+/** More than these say nothing new. */
+const MOST_REPORTS = 20;
 /** Nothing of a closed account: its owner is gone. */
 const THERE = { deletedAt: null, owner: { status: { not: 'CLOSED' } } } as const satisfies Prisma.ListingWhereInput;
 const NEWEST = 5;
@@ -96,7 +117,7 @@ export class AdminListingsService {
   /** The waiting ones: the first one first. All others: the newest first. */
   async list(admin: AuthMember, input: ListQuery & AdminListingFilter): Promise<ListPage<AdminListingLine>> {
     const now = new Date();
-    const { status, purpose, typeId, areaId, q, late, test } = input;
+    const { status, purpose, typeId, areaId, q, late, reported, test } = input;
     const where: Prisma.ListingWhereInput = {
       AND: [
         THERE,
@@ -105,6 +126,7 @@ export class AdminListingsService {
         { purpose, typeId },
         areaId === 'other' ? { areaId: null } : { areaId },
         q ? listingSearch(this.config.hashSecret, q) : {},
+        reported ? REPORTED : {},
         late ? { sentAt: { lte: new Date(now.getTime() - LATE_MS) } } : {},
       ],
     };
@@ -121,7 +143,7 @@ export class AdminListingsService {
       admin.role,
       input,
       order,
-      ({ where: from, ...rest }) => db.listing.findMany({ where: { AND: [where, from] }, ...rest, include: { ...LINE, ...OWNER } }),
+      ({ where: from, ...rest }) => db.listing.findMany({ where: { AND: [where, from] }, ...rest, include: { ...LINE, ...OWNER, ...REPORTS } }),
       () => db.listing.count({ where }),
     );
     return { ...page, items: page.items.map((row) => this.line(row, now)) };
@@ -132,10 +154,12 @@ export class AdminListingsService {
       const row = await db.listing.findFirst({ where: { id, ...THERE }, include: { ...FULL, owner: { select: { ...OWNER.owner.select, phoneEncrypted: true } } } });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const { phoneEncrypted, ...owner } = row.owner;
+      const reports = await db.listingReport.findMany({ where: { listingId: id, ...OPEN_REPORTS }, orderBy: { id: 'asc' }, take: MOST_REPORTS, select: { id: true, reason: true, note: true, createdAt: true, from: OWNER.owner } });
       return {
         ...listingFull(this.config.hashSecret, row, new Date()),
         owner: { ...owner, role: owner.role as MemberRole, phone: phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', phoneEncrypted) : null },
         approvedAt: row.approvedAt?.toISOString() ?? null,
+        reports: reports.map((r) => ({ id: r.id, reason: r.reason as ReportReason, note: r.note, at: r.createdAt.toISOString(), by: { ...r.from, role: r.from.role as MemberRole } })),
         test: row.isTest,
       };
     });
@@ -163,11 +187,13 @@ export class AdminListingsService {
         return { list, other: counts.LIVE - list.reduce((n, r) => n + r.n, 0) };
       };
       const [types, areas] = [await top('type_id'), await top('area_id')];
-      const newest = await db.listing.findMany({ where: { ...THERE, purpose, status: { not: 'DRAFT' } }, orderBy: { id: 'desc' }, take: NEWEST, include: { ...LINE, ...OWNER } });
+      const newest = await db.listing.findMany({ where: { ...THERE, purpose, status: { not: 'DRAFT' } }, orderBy: { id: 'desc' }, take: NEWEST, include: { ...LINE, ...OWNER, ...REPORTS } });
+      const reported = await db.listing.count({ where: { ...THERE, purpose, ...REPORTED } });
       return {
         counts,
         total: Object.values(counts).reduce((a, b) => a + b, 0) - counts.DRAFT,
         purposes: { SELL: live('SELL'), RENT: live('RENT') },
+        reported,
         fresh: mine.reduce((n, g) => n + (g.state === 'LIVE' ? Number(g.fresh) : 0), 0),
         oldestWaitingAt: waiting.length > 0 ? new Date(Math.min(...waiting)).toISOString() : null,
         types: types.list,
@@ -192,6 +218,7 @@ export class AdminListingsService {
         select: { id: true, ownerId: true, bhk: true, areaText: true, type: { select: { nameEn: true } }, area: { select: { nameEn: true } } },
       });
       if (rows.length > 0) {
+        await this.lookedAt(db, rows.map((r) => r.id), what === 'approve' ? 'KEPT' : 'DOWN', now);
         if (what === 'approve') await markLow(db, [...new Set(rows.map((r) => r.ownerId))], now);
         await writeAudit(
           db,
@@ -216,6 +243,22 @@ export class AdminListingsService {
   /** One property: decided meanwhile = said so. */
   async decideOne(admin: AuthMember, id: string, what: Decision, reason: string | null): Promise<void> {
     if ((await this.decide(admin, [id], what, reason)).done === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+  }
+
+  /** Members said that something is wrong with it: looked at, it stays up. */
+  async reportsDone(admin: AuthMember, id: string): Promise<void> {
+    await this.database.run(withTests(admin), async (db) => {
+      const row = await db.listing.findFirst({ where: { id, ...THERE }, select: { ownerId: true, bhk: true, areaText: true, type: { select: { nameEn: true } }, area: { select: { nameEn: true } } } });
+      if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
+      if ((await this.lookedAt(db, [id], 'KEPT', new Date())) === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      await writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'listing.reports_done', entityType: 'user', entityId: row.ownerId, details: { listingId: id, property: titleOf(row) } });
+    });
+    this.live.tell(admin.userId, 'approvals');
+  }
+
+  /** The open reports of these properties are answered: taken down, or it stays. */
+  private async lookedAt(db: Db, ids: string[], outcome: 'DOWN' | 'KEPT', now: Date): Promise<number> {
+    return (await db.listingReport.updateMany({ where: { listingId: { in: ids }, ...OPEN_REPORTS }, data: { outcome, doneAt: now } })).count;
   }
 
   /** "Listing ka owner badalna" (P1 Members): with its files, to another open customer account. */
@@ -257,8 +300,8 @@ export class AdminListingsService {
     return gone.length;
   }
 
-  private line(row: Prisma.ListingGetPayload<{ include: typeof LINE & typeof OWNER }>, now: Date): AdminListingLine {
-    return { ...listingLine(this.config.hashSecret, row, now), owner: { ...row.owner, role: row.owner.role as MemberRole } };
+  private line(row: Prisma.ListingGetPayload<{ include: typeof LINE & typeof OWNER & typeof REPORTS }>, now: Date): AdminListingLine {
+    return { ...listingLine(this.config.hashSecret, row, now), reports: row._count.reports, owner: { ...row.owner, role: row.owner.role as MemberRole } };
   }
 }
 

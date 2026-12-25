@@ -432,6 +432,20 @@ export function isVisitTime(value, now = Date.now()) {
   return at > now && at <= now + VISIT_DAYS * 86_400_000 && VISIT_HOURS.includes(new Date(at + 5.5 * 3_600_000).getUTCHours());
 }
 
+// Help of the customer (Phase 3.8).
+/** How many things one member may look for at the same time ("My requirements"). */
+export const MOST_NEEDS = 5;
+/** What a member adds in his own words to a requirement: others will read it, so nothing to contact him in it. */
+export function isNeedNote(value) {
+  return typeof value === 'string' && value.length <= LIMITS.note && !hasContact(value);
+}
+/** Why a property is reported (Common p3; V3-7 "already sold"). OTHER needs words. */
+export const REPORT_REASONS = Object.freeze(['SOLD', 'FAKE', 'WRONG', 'OTHER']);
+/** The ready words of a rating: other ones for four or five stars than for fewer. */
+export const ratingPoints = (stars) => (stars >= 4 ? RATED_GOOD : RATED_BAD);
+const RATED_GOOD = Object.freeze(['QUICK', 'POLITE', 'AS_SAID']);
+const RATED_BAD = Object.freeze(['SLOW', 'RUDE', 'NOT_AS_SAID']);
+
 /** Rupees without paise: 1 to 999 crore. */
 export function isRupees(value) {
   return Number.isInteger(value) && value >= 1 && value <= LIMITS.rupees;

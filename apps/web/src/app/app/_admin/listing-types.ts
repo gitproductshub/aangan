@@ -1,4 +1,4 @@
-import type { ListingPurpose } from '@aangan/validation';
+import type { ListingPurpose, ReportReason } from '@aangan/validation';
 import type { BadgeTone } from '../../../components/Chip';
 import { fill, type Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
@@ -16,12 +16,22 @@ interface ListingOwner {
 }
 export interface AdminListingLine extends ListingLine {
   owner: ListingOwner;
+  /** Open reports of members (Phase 3.8). */
+  reports: number;
+}
+interface AdminReport {
+  id: string;
+  reason: ReportReason;
+  note: string | null;
+  at: string;
+  by: ListingOwner;
 }
 export interface AdminListingFull extends ListingFull {
   owner: ListingOwner & { phone: string | null };
   approvedAt: string | null;
   /** Of a test account (Phase 2.9). */
   test: boolean;
+  reports: AdminReport[];
 }
 interface Counted {
   id: string;
@@ -31,6 +41,8 @@ interface Counted {
 export interface ListingNumbers {
   counts: Record<ListingStatus, number>;
   total: number;
+  /** Properties with open reports. */
+  reported: number;
   purposes: Record<ListingPurpose, number>;
   fresh: number;
   oldestWaitingAt: string | null;

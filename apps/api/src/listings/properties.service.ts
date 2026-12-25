@@ -3,12 +3,13 @@ import type { AuthMember } from '../auth/auth.service.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { type PropertyFilter, PropertySearch } from '../search/property-search.js';
 import { pageWhere } from './listing-life.js';
 import { mayAdd, refuse } from './listing-refusal.js';
 import { openFull, type OpenFull, openFullOf, openLine, type OpenLine, openLineOf } from './open-view.js';
 
-export type OpenPage = OpenFull & { like: OpenLine[]; /** This member asked about it already: his enquiry. */ asked: string | null };
+export type OpenPage = OpenFull & { like: OpenLine[]; /** This member asked about it already: his enquiry. */ asked: string | null; /** He said that something is wrong with it. */ reported: boolean; /** Stars of the person who put it up, from three ratings on. */ rating: { stars: number; n: number } | null };
 /** The two lists of a member's own: saved ones, and looked at. */
 export type OwnList = 'saved' | 'seen';
 /** "Properties like this one". */
@@ -41,7 +42,9 @@ export class PropertiesService {
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const full = openFull(this.config.hashSecret, member.userId, row, now);
       const asked = await db.enquiry.findFirst({ where: { listingId: id, fromId: member.userId }, select: { id: true } });
-      return { ...full, asked: asked?.id ?? null, like: await this.lines(db, member, await this.search.like(db, { ...full, cityId: row.cityId }, LIKE, now)) };
+      const reported = await db.listingReport.count({ where: { listingId: id, fromId: member.userId } });
+      const [stars] = await db.$queryRaw<{ stars: Prisma.Decimal; n: bigint }[]>`SELECT * FROM owner_rating(${id}::uuid)`;
+      return { ...full, asked: asked?.id ?? null, reported: reported > 0, rating: stars ? { stars: Number(stars.stars), n: Number(stars.n) } : null, like: await this.lines(db, member, await this.search.like(db, { ...full, cityId: row.cityId }, LIKE, now)) };
     });
   }
 

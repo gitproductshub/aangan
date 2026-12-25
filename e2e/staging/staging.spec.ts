@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -820,9 +820,9 @@ test('Property: routes 401; the six steps with photos and the map, my property a
 
 // Phase 3.4: approve / reject up to Live, "still available?", Sold, how many are free.
 const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
-const LISTED = (status: string) => ({ ...PROPERTY, status, sentAt: longAgo, liveUntil: day(40), confirmedAt: day(-4), hiddenFrom: day(11), approvedAt: day(-20), owner: { id: ID, ...PERSON, role: 'CUSTOMER', phone: '+919825012345' } });
+const LISTED = (status: string) => ({ ...PROPERTY, status, sentAt: longAgo, liveUntil: day(40), confirmedAt: day(-4), hiddenFrom: day(11), approvedAt: day(-20), reports: [], owner: { id: ID, ...PERSON, role: 'CUSTOMER', phone: '+919825012345' } });
 const NUMBERS = {
-  ...NO_LISTINGS, counts: { ...NO_LISTINGS.counts, LIVE: 9, WAITING: 2, EXPIRED: 4 }, total: 15, purposes: { SELL: 9, RENT: 0 }, fresh: 3, oldestWaitingAt: longAgo,
+  ...NO_LISTINGS, counts: { ...NO_LISTINGS.counts, LIVE: 9, WAITING: 2, EXPIRED: 4 }, total: 15, reported: 1, purposes: { SELL: 9, RENT: 0 }, fresh: 3, oldestWaitingAt: longAgo,
   types: [{ id: ID, name: PROPERTY.type, n: 9 }], areas: [{ id: ID, name: NAMED('Zanzarda Road', 'ज़ांज़रडा रोड', 'ઝાંઝરડા રોડ'), n: 6 }], otherAreas: 3, newest: [LISTED('WAITING')],
 };
 test('Listings: routes 401; the owner answers "still available?", Super Admin approves; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
@@ -1078,7 +1078,7 @@ test('Enquiries: routes 401; the list, one enquiry, contact and a visit in 3 lan
   await give('/customer/start', CUSTOMER);
   await drawMap(page);
   const home = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, confirmedAt: longAgo, cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 4) };
-  const one = { id: ID, side: 'in', at: longAgo, name: 'Venkataramanan Krishnamoorthy', property: home, visit: { at, state: 'ASKED', mine: false }, status: 'NEW', fresh: false, phone: '+919800000000', note: null, autoReply: null };
+  const one = { id: ID, side: 'in', at: longAgo, name: 'Venkataramanan Krishnamoorthy', property: home, visit: { at, state: 'ASKED', mine: false }, status: 'NEW', fresh: false, phone: '+919800000000', note: null, autoReply: null, rating: null };
   await give('/enquiries?*', { items: [one, { ...one, id: ID.replace(/0$/, '1'), name: 'Meera Joshi', visit: null, fresh: true }, { ...one, id: ID.replace(/0$/, '2'), name: null, property: null, visit: null, status: 'CLOSED' }], total: 3 });
   await give('/enquiries/numbers', { in: 2, out: 1 });
   await give('/enquiries/auto-reply', { text: 'Please call after 6.' });
@@ -1110,6 +1110,78 @@ test('Enquiries: routes 401; the list, one enquiry, contact and a visit in 3 lan
       await expect(card.getByRole('group').first()).toBeVisible();
       expect(await fits(), `visit ${at}`).toBe(true);
       await page.screenshot({ path: info.outputPath(`visit-${at}.png`) });
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 3.8: requirements, loan, rent papers, invite friends, help, plan, report, stars; reports for Super Admin.
+test('Help: routes 401; every page of Phase 3.8 in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.setTimeout(180_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['requirements', `requirements/${ID}`, 'referral', 'admin/listings?reported=1']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['requirements', `requirements/${ID}`, `requirements/${ID}/open`, 'reports', `enquiries/${ID}/rating`, `admin/listings/${ID}/reports-done`]) {
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (role: string) => give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role, status: 'ACTIVE', sessionKind: role === 'CUSTOMER' ? 'remembered' : 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/customer/start', CUSTOMER);
+  await give('/lists/CITY', [{ id: ID, ...PROPERTY.city, form: null }]);
+  await give('/lists/AREA?*', [{ id: ID, en: 'Moti Baug', hi: 'मोती बाग', gu: 'મોતી બાગ', form: null }]);
+  await give('/lists/PROPERTY', [{ id: PROPERTY.typeId, ...PROPERTY.type, form: 'FLAT' }]);
+  await give('/support/contact', { phone: '+919800000000', whatsapp: '+919800000000' });
+  await give('/my-listings/summary', { counts: {}, used: 2, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 });
+  await give('/referral', { code: 'ABCDEFGHJK', each: 100, joined: 3, waiting: 100, points: 200 });
+  await drawMap(page);
+  const need = { id: ID, purpose: 'SELL', typeId: PROPERTY.typeId, cityId: ID, areaId: ID, min: null, max: 4_500_000, bhk: 3, furnishing: null, tenant: null, possession: 'READY', zone: null, road: false, note: 'Near a school', type: PROPERTY.type, form: 'FLAT', city: PROPERTY.city, area: NAMED('Moti Baug', 'मोती बाग', 'મોતી બાગ'), open: true, at: longAgo, found: 12 };
+  await give('/requirements?*', { items: [need, { ...need, id: ID.replace(/0$/, '1'), purpose: 'RENT', max: 12_000, found: 0 }], total: 2 });
+  const home = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, asked: ID, reported: false, rating: { stars: 4.3, n: 3 }, confirmedAt: longAgo, cover: null, files: [] };
+  await give(`/enquiries/${ID}`, { id: ID, side: 'out', at: longAgo, name: 'Ramesh Patel', property: home, visit: null, status: null, fresh: false, phone: '+919800000000', note: null, autoReply: null, rating: { stars: 4, points: ['POLITE'] } });
+  await give(`/properties/${ID}/seen`, {});
+  await give(`/properties/${ID}`, { ...home, near: { lat: 21.52, lng: 70.46, metres: 500 }, like: [] });
+  await give(`/admin/listings/${ID}`, { ...LISTED('LIVE'), reports: [{ id: ID, reason: 'SOLD', note: 'He said so on the phone', at: longAgo, by: { id: ID, ...PERSON, role: 'CUSTOMER' } }] });
+  await give('/admin/listings?*', { items: [{ ...LISTED('LIVE'), reports: 2 }], total: 1 });
+  await give('/admin/listings/numbers*', NUMBERS);
+  const main = page.getByRole('main');
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${info.project.name}-${lang}-${theme}`;
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await as('CUSTOMER');
+      const pages: [string, string, string][] = [
+        ['requirements', 'requirements', 'li a[href="/app/find"]'],
+        ['requirements/add', 'new', 'textarea'],
+        ['loan', 'loan', 'ol li'],
+        ['papers', 'papers', 'article'],
+        ['friends', 'friends', 'a[href^="https://wa.me/"]'],
+        ['help', 'help', 'details'],
+        ['plan', 'plan', 'a[href^="tel:"]'],
+        [`enquiries/${ID}`, 'stars', 'button[data-on]'],
+        [`find/${ID}`, 'found', 'button[aria-haspopup="dialog"]'],
+      ];
+      for (const [path, name, shows] of pages) {
+        await page.goto(`/app/${path}`);
+        await expect(main.locator(shows).first(), `${name} ${at}`).toBeVisible();
+        expect(await fits(), `${name} ${at}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`${name}-${at}.png`), fullPage: true });
+      }
+      // Something wrong here?
+      await main.locator('button[aria-haspopup="dialog"]').last().click();
+      await page.getByRole('dialog').getByRole('group').getByRole('button').first().click();
+      await expect(page.getByRole('dialog').getByRole('textbox')).toBeVisible();
+      await page.screenshot({ path: info.outputPath(`report-${at}.png`) });
+      await as('SUPER_ADMIN');
+      await page.goto('/app/listings?show=REPORTED');
+      await expect(main.locator(`a[href="/app/listings/${ID}"]`).first()).toBeVisible();
+      expect(await fits(), `reported ${at}`).toBe(true);
+      await page.goto(`/app/listings/${ID}`);
+      await expect(main.getByText('He said so on the phone')).toBeVisible();
+      expect(await fits(), `reports ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`reports-${at}.png`), fullPage: true });
     }
   }
   expect(w.api).toEqual([]);

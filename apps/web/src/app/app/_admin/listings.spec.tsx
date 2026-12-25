@@ -12,11 +12,11 @@ const line = (n: number, status = 'WAITING') => ({
   id: `l${n}`, purpose: 'SELL', status, typeId: null, type: { en: 'Flat', hi: null, gu: null }, form: 'HOME', city: { en: 'Junagadh', hi: null, gu: null }, area: { en: 'Zanzarda Road', hi: null, gu: null },
   bhk: n, size: 1000, unit: 'SQFT', price: 4_500_000, cover: null, updatedAt: '2026-12-25T00:00:00Z', sentAt: '2026-12-24T00:00:00Z', liveUntil: null, confirmedAt: null, negotiating: false, soldAt: null, ask: false, hiddenFrom: null, renew: false,
   owner: { id: 'm1', fullName: 'Kiran Vyas', email: 'kiran.vyas@example.com', role: 'CUSTOMER', city: 'Junagadh', phone: '+919825012345' },
-  files: [], amenities: [], description: null, rejectReason: null, approvedAt: null, address: null, pin: null,
+  files: [], amenities: [], description: null, rejectReason: null, approvedAt: null, address: null, pin: null, reports: 0,
 });
 const area = (n: number) => ({ id: `a${n}`, name: { en: `Area ${n}`, hi: null, gu: null }, n });
 const numbers = {
-  counts: { DRAFT: 0, WAITING: 2, LIVE: 9, HIDDEN: 0, EXPIRED: 4, REJECTED: 0, SOLD: 0 }, total: 15, purposes: { SELL: 9, RENT: 0 }, fresh: 3, oldestWaitingAt: new Date(Date.now() - 22 * 3_600_000).toISOString(),
+  counts: { DRAFT: 0, WAITING: 2, LIVE: 9, HIDDEN: 0, EXPIRED: 4, REJECTED: 0, SOLD: 0 }, total: 15, reported: 1, purposes: { SELL: 9, RENT: 0 }, fresh: 3, oldestWaitingAt: new Date(Date.now() - 22 * 3_600_000).toISOString(),
   types: [{ id: 't1', name: { en: 'Flat', hi: null, gu: null }, n: 7 }], otherTypes: 2, areas: [area(5), area(2)], otherAreas: 2, newest: [1, 2, 3, 4, 5].map((n) => line(n)),
 };
 let sent: { path: string; body: unknown }[];
@@ -31,18 +31,20 @@ const tap = async (name: string | RegExp, box: Pick<typeof screen, 'getByRole'> 
   fireEvent.click(box.getByRole(role, { name }));
   await act(async () => {});
 };
+let reports: unknown[] = [];
 const START = { show: 'WAITING', purpose: null, typeId: null, areaId: null, late: false } as const;
 
 describe('Super Admin > Listings (Phase 3.4)', () => {
   beforeEach(() => {
     sent = [];
+    reports = [];
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       const path = String(url).replace('/api/v1/admin/listings', '');
       if (init?.method === 'POST') {
         sent.push({ path, body: JSON.parse(String(init.body)) });
         return new Response(JSON.stringify({ done: 2, skipped: 0 }));
       }
-      return new Response(JSON.stringify(path.startsWith('/numbers') ? numbers : path === '/settings' ? { free: 5, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 }, defaults: { free: 3, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 } } } : path.startsWith('/l1') ? line(1) : { items: [line(1), line(2), line(3, 'LIVE')], total: 3 }));
+      return new Response(JSON.stringify(path.startsWith('/numbers') ? numbers : path === '/settings' ? { free: 5, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 }, defaults: { free: 3, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 } } } : path.startsWith('/l1') ? { ...line(1), reports } : { items: [line(1), line(2), line(3, 'LIVE')], total: 3 }));
     });
   });
   afterEach(() => {
@@ -50,11 +52,12 @@ describe('Super Admin > Listings (Phase 3.4)', () => {
     vi.restoreAllMocks();
   });
 
-  it('Home card: numbers open the filtered list; no Reported box and no Sell / Rent tabs yet; phone = three tabs', async () => {
+  it('Home card: numbers open the filtered list; no Sell / Rent tabs for only one of them; phone = three tabs', async () => {
     await show(<DashListings wide />, true);
     expect(screen.getByText('9 live now, 15 in total')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Waiting for approval/ }).getAttribute('href')).toBe('/app/listings?show=WAITING');
     expect(screen.getByText('Oldest 22 hours')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Reported/ }).getAttribute('href')).toBe('/app/listings?show=REPORTED');
     expect(screen.getByRole('link', { name: /^Flat/ }).getAttribute('href')).toBe('/app/listings?show=LIVE&type=t1');
     expect(screen.getByRole('link', { name: /Other areas/ }).getAttribute('href')).toBe('/app/listings?show=LIVE&area=other');
     expect(screen.getAllByRole('link', { name: /BHK Flat/ })).toHaveLength(5);
@@ -94,6 +97,17 @@ describe('Super Admin > Listings (Phase 3.4)', () => {
     fireEvent.change(card.getByRole('textbox'), { target: { value: 'Photos are not clear' } });
     await tap('Reject', card);
     expect(sent).toEqual([{ path: '/l1/reject', body: { reason: 'Photos are not clear' } }]);
+  });
+
+  it('reports of members (Phase 3.8): who and why; "all fine" closes them after a question', async () => {
+    reports = [{ id: 'r1', reason: 'SOLD', note: 'He told me on the phone', at: '2026-12-25T06:00:00Z', by: { id: 'm2', fullName: 'Meera Joshi', email: 'm@example.com', role: 'CUSTOMER', city: null } }];
+    await show(<ListingScreen id="l1" />);
+    expect(screen.getByText('It is already sold or rented')).toBeTruthy();
+    expect(screen.getByText('He told me on the phone')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Said by Meera Joshi, 25/12/2026' }).getAttribute('href')).toBe('/app/members/m2');
+    await tap('All fine, it stays');
+    await tap('All fine, it stays', within(screen.getByRole('dialog')));
+    expect(sent).toEqual([{ path: '/l1/reports-done', body: {} }]);
   });
 
   it('free listings: another number is checked; "Reset to default" shows what goes back', async () => {

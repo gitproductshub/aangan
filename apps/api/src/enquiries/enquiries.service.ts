@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { EnquirySide, EnquiryState } from '@aangan/validation';
+import { type EnquirySide, type EnquiryState, type RatingPoint, ratingPoints } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import { CaptchaUnavailableError } from '../captcha/captcha.types.js';
@@ -43,6 +43,8 @@ export interface EnquiryFull extends EnquiryLine {
   note: string | null;
   /** The owner's words to everybody who asks. */
   autoReply: string | null;
+  /** What this member said about the owner; only for the one who asked. */
+  rating: { stars: number; points: RatingPoint[] } | null;
 }
 /** What waits for this member: new enquiries and visits to answer. */
 export interface EnquiryNumbers {
@@ -125,11 +127,13 @@ export class EnquiriesService {
       const [found] = row ? await this.lines(db, member, [row]) : [];
       if (!row || !found) throw refuse('ENQUIRY_GONE', HttpStatus.NOT_FOUND);
       const { line, person } = found;
+      const rating = line.side === 'out' ? await db.rating.findUnique({ where: { fromId_toId: { fromId: member.userId, toId: row.toId } }, select: { stars: true, points: true } }) : null;
       return {
         ...line,
         phone: person?.phone_encrypted ? decryptText(this.config.hashSecret, 'phone', person.phone_encrypted) : null,
         note: line.side === 'in' && row.noteEncrypted ? decryptText(this.config.hashSecret, 'enquiry-note', row.noteEncrypted) : null,
         autoReply: person?.auto_reply ?? null,
+        rating: rating && { stars: rating.stars, points: rating.points as RatingPoint[] },
       };
     });
   }
@@ -166,6 +170,18 @@ export class EnquiriesService {
         data: { visitState: yes ? 'AGREED' : 'OFF' },
       }),
     );
+  }
+
+  /** Stars for the owner, by somebody who asked him (Common p3; Phase 3.8). Said again = the new one counts. */
+  async rate(member: AuthMember, id: string, stars: number, points: RatingPoint[]): Promise<void> {
+    mayAdd(member);
+    const said = { stars, points: ratingPoints(stars).filter((p) => points.includes(p)) };
+    await this.database.run(marketOf(member), async (db) => {
+      const row = await db.enquiry.findFirst({ where: { id, fromId: member.userId }, select: { toId: true } });
+      if (!row) throw refuse('ENQUIRY_GONE', HttpStatus.NOT_FOUND);
+      const people = { fromId: member.userId, toId: row.toId };
+      await db.rating.upsert({ where: { fromId_toId: people }, create: { ...people, ...said }, update: said });
+    });
   }
 
   async autoReply(member: AuthMember): Promise<{ text: string | null }> {

@@ -223,3 +223,9 @@ export declare function listingMissing(listing: Partial<ListingFields> & Listing
 export declare function floorsFit(listing: Pick<ListingFields, 'floor' | 'floors'>): boolean;
 export declare function cleanNumberInput(value: unknown, decimals?: boolean): string;
 export declare function hasContact(value: unknown): boolean;
+export declare const MOST_NEEDS: number;
+export declare function isNeedNote(value: unknown): boolean;
+export type ReportReason = 'SOLD' | 'FAKE' | 'WRONG' | 'OTHER';
+export declare const REPORT_REASONS: readonly ReportReason[];
+export type RatingPoint = 'QUICK' | 'POLITE' | 'AS_SAID' | 'SLOW' | 'RUDE' | 'NOT_AS_SAID';
+export declare function ratingPoints(stars: number): readonly RatingPoint[];

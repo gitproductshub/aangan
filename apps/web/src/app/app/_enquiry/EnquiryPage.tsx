@@ -20,6 +20,7 @@ import { initials } from '../../../lib/panel-nav';
 import { useUnfinished } from '../../../lib/unfinished';
 import { useRefresh } from '../_admin/useRefresh';
 import find from '../_find/Find.module.css';
+import { RateCard } from '../_help/RateCard';
 import { Picture } from '../_property/Preview';
 import property from '../_property/Property.module.css';
 import { priceOf } from '../_property/property-types';
@@ -96,7 +97,7 @@ export function EnquiryPage({ id }: { id: string }) {
         ) : (
           <p className={`${property.card} ${property.part} ${styles.quiet}`}>{t.noProperty}</p>
         )}
-        {mine ? <OwnerPart enquiry={enquiry} onChanged={load} /> : null}
+        {mine ? <OwnerPart enquiry={enquiry} onChanged={load} /> : enquiry.name === null ? null : <RateCard enquiryId={id} rating={enquiry.rating} onChanged={load} />}
         <p className={styles.quiet}>{t.outside}</p>
       </div>
     </div>
