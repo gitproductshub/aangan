@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 16.8% complete**
+**Overall: 16.4% complete** (aapke 2 naye kaam jude, isliye 16.8 se thoda kam)
 
-`███░░░░░░░░░░░░░░░░░` 16.8%
+`███░░░░░░░░░░░░░░░░░` 16.4%
 
 Aakhri update: 25/12/2026
 
@@ -13,7 +13,7 @@ Aakhri update: 25/12/2026
 | # | Part | % | Status |
 |---|------|---|--------|
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
-| 2 | Super Admin (shuru ka) | 81% | 🔄 chal raha (sab hisse aapke OK, lock; bachi lines lead, complaint, staff panel aur payment ke saath) |
+| 2 | Super Admin (shuru ka) | 76% | 🔄 chal raha (2 naye kaam jude: lock screen, Switch panel; sab hisse aapke OK, lock; bachi lines lead, complaint, staff panel aur payment ke saath) |
 | 3 | Customer panel | 29% | 🔄 chal raha (3.1 se 3.5a aapke OK; agla 3.5b) |
 | 4 | Public website | 0% | ⏳ baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
@@ -106,14 +106,14 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Aapka jawab: Super Admin lock, "Switch panel", 3 plan (DECISIONS.md me likha hai; banega aapke haan ke baad)
+1. Phase 2.9: Super Admin ka lock screen (logout ki jagah) aur "Switch panel" (ek login se har panel test karo)
 2. Phase 3.5b: map me search, sahi location, aur Super Admin me map company ka switch
-3. Phase 3.6: property dhoondhna; uske baad Customer panel ke 3.7 se 3.10
+3. Phase 3.6 se 3.10: Customer panel poora (dhoondhna, sampark, madad, broker aur samjhaute, dashboard), ek ke baad ek
 4. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 5. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Chat me poochhe gaye sawaalon ka jawab do. 3.5b (map) ke waqt Ola Maps ka free account banana hoga; steps main dunga. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+Master prompt nayi chat me bhejo. Ola Maps ki free key banakar Render me daalo (steps chat me diye; na ho to free map se kaam chalega). Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,

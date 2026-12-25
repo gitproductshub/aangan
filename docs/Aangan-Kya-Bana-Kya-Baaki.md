@@ -15,7 +15,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
 | Panel / hissa | Kul kaam | Ban gaye | Baaki |
 |---|---|---|---|
 | 1. Base: login, registration, settings | 36 | 28 | 8 |
-| 2. Super Admin (shuru ka hissa) | 27 | 22 | 5 |
+| 2. Super Admin (shuru ka hissa) | 29 | 22 | 7 |
 | 3. Customer panel | 41 | 12 | 29 |
 | 4. Public website | 24 | 0 | 24 |
 | 5. Broker panel | 34 | 0 | 34 |
@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). **Agla kaam:** 3.5b (map), phir 3.6.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). **Agla kaam:** 2.9 (lock screen, Switch panel), phir 3.5b (map), phir 3.6 se 3.10.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -90,7 +90,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
 
 ## 2. Super Admin (shuru ka hissa)
 
-**Kul 27 kaam: 22 ban gaye, 5 baaki**
+**Kul 29 kaam: 22 ban gaye, 7 baaki**
 
 ### Ban gaya (22)
 
@@ -117,7 +117,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
 21. Member ko har device se logout, duplicate account band, listing ka owner badalna
 22. Members ki list, role aur Customer ke prakaar (Buyer, Seller, Rent, Farmer, Industry) ke saath
 
-### Baaki, isi order me (5)
+### Baaki, isi order me (7)
 
 ### Phase 2.7: Dashboard (is hisse ka aakhri)
 
@@ -130,6 +130,12 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
 3. Demo kab shuru ho, kitna access mile, khatam par kya ho. **Aadha bana:** kab shuru aur khatam par kya, yeh bana; kam access wala hissa aapse sawaal
 4. Demo Manager: kiska chalu, kiska khatam hone wala, kitne paid bane. **Aadha bana:** paid ki ginti payment ke saath
 5. Naya role khud banana aur uski permission. **Aadha bana:** role aur permission bane; baaki permission ka asar staff panel ke saath
+
+### Phase 2.9: aapke kehne par jude (25/12/2026), agla kaam
+
+6. 30 minute baad logout ki jagah lock screen, sirf authenticator code se khule
+7. "Switch panel": ek login se har role ka panel test karna
+
 Super Admin ka baaki bada hissa aage **number 10** par hai.
 
 ## 3. Customer panel
