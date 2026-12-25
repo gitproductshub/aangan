@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke 7 hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke 8 hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -36,6 +36,7 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Customer: aapke test ke badlav (naya aasaan form, madad, draft card, video ka samay) | ✅ Ban gaya, aapne OK kiya |
 | Customer: property dhoondhna, Saved, haal me dekhi | ✅ Ban gaya, aapka test baaki |
 | Customer: Call, WhatsApp, poochhtaachh, site visit | ✅ Ban gaya, aapka test baaki |
+| Customer: apni zaroorat, loan, rent ke kaagaz, dost bulao, shikayat, star, plan, help | ✅ Ban gaya, aapka test baaki |
 | Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -973,7 +974,42 @@ dabaye. Pehle wale ke "Enquiries" me naam aur number aana chahiye.
 
 ---
 
-## 27. Aage kya banega
+## 27. Customer: madad (zaroorat, loan, rent ke kaagaz, dost, shikayat, star, plan, help)
+
+**Apni zaroorat** (Home > BUY > "What I need", ya beech ka + button):
+- Ek baar batao: kya chahiye, kis sheher aur area me, kitna budget. Baaki sab apni marzi se.
+- Har zaroorat ke card par "Fits now: 12" likha aata hai. Dabao to wahi property dikhti hain. Kuch na mile to "Search wider".
+- "Change" se badlo, "Close" se hatao, "Closed" me jaakar "Open again" se wapas laao. Ek saath 5 zaroorat khuli reh sakti hain.
+
+**Home loan** (Home > BUY > "Home loan"): kis kram me kya karna hai, kaunse kaagaz taiyaar rakhne hain, aur Aangan ko Call / WhatsApp. Faisla bank ka hai.
+
+**Rent ke kaagaz** (Home > RENT > "Rent papers"):
+- "Rent agreement" aur "Police form for the tenant". Bharte hi neeche asli kaagaz ban kar dikhta hai; "Print or save as PDF".
+- Jo likha woh sirf usi screen par rehta hai, Aangan kuch nahi rakhta. Page band kiya to gaya.
+- Neeche likha hai: vakil ko dikhao, e-stamp kahan se lo, police station me kya do.
+
+**Dost bulao** (Home > "Invite friends"): apna link WhatsApp par bhejo. Dost register kare aur sach me istemaal kare (poochhtaachh ya apni property),
+to 100 point. Usi phone se bane doosre khate par point nahi. Point ka kya milega, yeh aap baad me tay karoge.
+
+**Shikayat** (property ke page par sabse neeche "Something wrong here?"):
+- Bik chuki hai, nakli hai, daam ya photo galat, kuch aur. Malik ko kabhi pata nahi chalta kisne bataya.
+- Shikayat se property apne aap nahi hatti. Super Admin ko Home par laal "Reported" dikhta hai. Property khol kar dekho kisne kya kaha, phir "Take down"
+  ya "All fine, it stays".
+- Ek member ek din me 10 shikayat, ek property par ek hi.
+
+**Star:** jisne malik se sach me poochha, wahi 1 se 5 star de sakta hai (Enquiries > "I asked" > property). Doosron ko sirf sab ka milakar average dikhta
+hai, aur woh bhi 3 logon ke baad. Kisne diya, yeh kisi ko nahi dikhta.
+
+**Plan aur Help:** Plan me kitni property free me daal sakte ho aur kitni daali. Help me aam sawaal ke jawab aur Aangan ka number.
+
+**Kaise check karein:**
+- Zaroorat: "What I need" > "New requirement" > Flat, budget > Save. "Fits now" dabao.
+- Shikayat: kisi aur ki property kholo > "Something wrong here?" > bhejo. Super Admin ke Home par "Reported" me 1 aana chahiye.
+- Rent papers: naam likho, neeche kaagaz me turant dikhna chahiye. Print dabao.
+
+---
+
+## 28. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
