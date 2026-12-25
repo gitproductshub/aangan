@@ -177,7 +177,7 @@ describe('Account settings (e2e)', () => {
     const { AccountService } = await import('../src/account/account.service.js');
     const svc = app.get(AccountService);
     await expect(
-      svc.deleteAccount({ sessionId: randomUUID(), userId: id, role: 'STAFF', status: 'ACTIVE', fullName: 'S', email: address, sessionKind: 'admin', demo: null, suspendedUntil: null, rowsPerPage: 20, rights: [] }, { phone, email: address, proof: 'x' }),
+      svc.deleteAccount({ sessionId: randomUUID(), userId: id, role: 'STAFF', status: 'ACTIVE', fullName: 'S', email: address, sessionKind: 'admin', demo: null, suspendedUntil: null, rowsPerPage: 20, rights: [], test: null }, { phone, email: address, proof: 'x' }),
     ).rejects.toMatchObject({ code: 'DELETE_NOT_ALLOWED' });
   });
 });

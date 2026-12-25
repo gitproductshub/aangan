@@ -25,6 +25,7 @@ import { PolicyDialog } from '../../components/PolicyDialog';
 import { UnfinishedGuard } from '../../components/UnfinishedGuard';
 import { InviteStrip, useInvite } from '../invite/InviteStrip';
 import { usePolicy } from '../../lib/policy';
+import { ROLE_ICONS } from '../../lib/role-icons';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { SkeletonList } from '../../components/Skeleton';
 import { TextField } from '../../components/TextField';
@@ -44,15 +45,6 @@ const SITE = 'M3 12l9-8l9 8M5 10v10h14V10';
 const CHECK = 'M5 12l5 5l10-10';
 const SHIELD = 'M12 3l7 3v6c0 4.5-3 7.5-7 9c-4-1.5-7-4.5-7-9V6zM9 12l2 2l4-4';
 const LOCK = 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4';
-/** Role icons, in REGISTER_ROLES order (locked roleIcons). */
-const ROLE_ICONS: Record<RegisterRole, string> = {
-  customer: HOUSE,
-  broker: 'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13a20 20 0 0 0 18 0',
-  builder: 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01',
-  developer: 'M3 20h18M5 20l4-9l4 5l3-4l3 8M9 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
-  vendor:
-    'M3 21h18M3 7l2-4h14l2 4zM3 7v1a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0V7M5 21V11M19 21V11M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4',
-};
 
 type Failure = Extract<ApiResult<unknown>, { ok: false }>;
 

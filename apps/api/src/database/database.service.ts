@@ -8,7 +8,8 @@ export type Db = Prisma.TransactionClient;
 
 /** Who is acting. Row-level security in the database uses this (see the security_rls migration). */
 export type DbActor =
-  | { kind: 'member'; userId: string; role: AccountRole }
+  /** `tests`: Super Admin asks for the rows of the test accounts too ("Switch panel"); without it nobody ever sees them. */
+  | { kind: 'member'; userId: string; role: AccountRole; tests?: boolean }
   /** Trusted server flows before a member is known (login lookup, background jobs). Give a reason. */
   | { kind: 'system'; reason: string };
 
@@ -43,11 +44,13 @@ export class DatabaseService implements OnModuleDestroy {
     const userId = actor.kind === 'member' ? actor.userId : '';
     const role = actor.kind === 'member' ? actor.role : '';
     const system = actor.kind === 'system' ? 'on' : '';
+    const tests = actor.kind === 'member' && actor.tests ? 'on' : '';
     return this.client.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT set_config('role', 'aangan_app', true),
         set_config('app.user_id', ${userId}, true),
         set_config('app.role', ${role}, true),
-        set_config('app.system', ${system}, true)`;
+        set_config('app.system', ${system}, true),
+        set_config('app.tests', ${tests}, true)`;
       return work(tx);
     });
   }

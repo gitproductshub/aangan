@@ -38,7 +38,7 @@ function startStream(res: StreamResponse): void {
 /**
  * Live line (Server-Sent Events, owner rule 17 Dec, CLAUDE.md section 20): the logged-in screen keeps this open; the
  * server writes an event name when something changed (see live-events.ts). Only for the member's own events; no data.
- * Opening it does not count as use of the login (an admin's 30-minute idle logout still works).
+ * Opening it does not count as use of the login (an admin's lock after 30 minutes still comes).
  */
 @ApiTags('live')
 @Controller('live')
@@ -83,7 +83,7 @@ export class LiveController {
       closed = true;
       clearInterval(ping);
       clearTimeout(lifetime);
-      unsubscribe();
+      for (const stop of unsubscribe) stop();
       res.end();
     };
     const send = (event: LiveEvent) => {
@@ -94,7 +94,9 @@ export class LiveController {
         void this.auth.isSessionLive(member.sessionId).then((live) => !live && close(), () => close());
       }
     };
-    const unsubscribe = this.live.bus.subscribe(member.userId, send);
+    const unsubscribe = [this.live.bus.subscribe(member.userId, send)];
+    // A test session ("Switch panel") ends with the login of its Super Admin.
+    if (member.test) unsubscribe.push(this.live.bus.subscribe(member.test.adminId, (event) => event === 'session' && send(event)));
     const ping = setInterval(() => !closed && res.write(': ping\n\n'), PING_MS);
     const lifetime = setTimeout(close, MAX_LINE_MS);
     req.once('close', close);

@@ -196,9 +196,10 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   wrong where the provider can tell); missing / wrong = the deploy fails and the log names the setting, never its value.
 - Login session (owner rule 15 Dec, V5 point 26): "Remember me" ticked = stays logged in, sliding (every use gives the
   full period again), N days without use = logged out (N default 7). Not ticked = logged out when the browser / app
-  closes (max 1 day). Super Admin and staff: always 30 minutes idle logout (V5-24), Remember me has no effect;
-  from Phase 2.9 (owner, 25/12/2026) a lock screen instead: authenticator code only opens it, full login after 12 hours, 5 wrong codes or a closed browser.
-  "Switch panel" (Phase 2.9): Super Admin tests a role only through marked test accounts, never by changing a role, never a real member's account.
+  closes (max 1 day). Super Admin and staff: 30 minutes without use = lock screen
+  (owner, 25/12/2026, Phase 2.9; wins over V5-24): only the authenticator code opens it; full login after 12 hours, 5 wrong codes or a closed browser. Remember me has no effect.
+  "Switch panel" (Phase 2.9, `/app/switch-panel`): Super Admin tests a role only through marked test accounts (`users.is_test`), never by changing a role, never a real
+  member's account. Test and real data never meet (row-level security); a new table or list of a later Part keeps to it, and a panel that is built becomes "Ready" there.
   N is never hard-coded: Super Admin > Master Control > Security > "Login session" (7 / 15 / 30 or any number), with
   2FA confirm + change log; the new value applies from the next login / refresh. Device lock (V5-23) stays as it is.
 - Login method (owner rule 15 Dec, V5 point 27): Super Admin > Settings > Login aur OTP > "Login method" Email / Phone /

@@ -27,7 +27,7 @@ const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0
 const MENU_LINES = 'M4 6h16M4 12h16M4 18h16';
 const PLUS = 'M12 5v14M5 12h14';
 /** Pages with white cards on a quiet grey page (locked photos of 22 Dec). */
-const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/search', '/app/settings/demo', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/phones', '/app/settings/rera', '/app/todo'];
+const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/search', '/app/settings/demo', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/phones', '/app/settings/rera', '/app/todo', '/app/switch-panel'];
 /** Super Admin's listings: a page and one listing, without a line in the menu. */
 const LISTINGS = /^\/app\/listings(\/|$)/;
 
@@ -68,18 +68,19 @@ export function Shell({ children }: { children: ReactNode }) {
   const onAccount = pathname === '/app/account';
   const onSearch = pathname === '/app/search';
   const onTodo = pathname === '/app/todo';
+  const onSwitch = pathname === '/app/switch-panel';
   const superAdmin = member.role === 'SUPER_ADMIN';
   const onListings = superAdmin && LISTINGS.test(pathname);
   /** A page that no line of the menu stands for. */
-  const offMenu = onPlan || onAccount || onSearch || onTodo || onListings;
+  const offMenu = onPlan || onAccount || onSearch || onTodo || onListings || onSwitch;
   const onAdd = /^\/app\/listings\/(add|[^/]+\/edit)$/.test(pathname);
   const soft = SOFT_PAGES.includes(pathname) || (superAdmin && (pathname === '/app' || onListings)) || (member.role === 'CUSTOMER' && (pathname === '/app' || pathname.startsWith('/app/listings')));
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, lists: messages.lists, listings: { title: messages.listings.title, sub: messages.listings.limitTitle } };
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
-  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onListings ? messages.listings.title : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current];
-  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onListings ? messages.listings.sub : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onListings ? messages.listings.title : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current];
+  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onListings ? messages.listings.sub : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => {
@@ -163,7 +164,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className={styles.avatarBig}>{initials(member.fullName)}</div>
       <div className={styles.whoText}>
         <p className={styles.whoName}>{member.fullName}</p>
-        <OneLineText className={styles.whoEmail}>{member.email}</OneLineText>
+        {/* A test account (Switch panel) has none. */}
+        <OneLineText className={styles.whoEmail}>{member.email || messages.switchPanel.account}</OneLineText>
         {chip ? <span className={styles.roleChip}>{roleLabel}</span> : null}
       </div>
     </div>

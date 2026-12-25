@@ -42,10 +42,11 @@ export function ListingScreen({ id }: { id: string }) {
     if (res.ok) setListing(res.data);
   }, [id]);
   useRefresh(load);
+  const test = listing?.test === true;
   const back = (
-    <Link href="/app/listings" className={admin.back}>
+    <Link href={test ? '/app/switch-panel' : '/app/listings'} className={admin.back}>
       <Icon path={ICON.chevronLeft} size={18} />
-      {t.back}
+      {test ? messages.switchPanel.title : t.back}
     </Link>
   );
   if (failed === 'gone') {
@@ -58,6 +59,17 @@ export function ListingScreen({ id }: { id: string }) {
   }
   if (!listing) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
   const { owner, status } = listing;
+  const whose = (
+    <>
+      <span className={`${members.avatar} ${members.square}`} aria-hidden="true">
+        {initials(owner.fullName)}
+      </span>
+      <span className={members.whoText}>
+        <span className={members.lineName}>{owner.fullName}</span>
+        <RoleAndCity role={owner.role} city={owner.city} />
+      </span>
+    </>
+  );
   const waits = status === 'WAITING';
   const live = status === 'LIVE' || status === 'HIDDEN' || status === 'EXPIRED';
   const dates: [string, string | null][] = [
@@ -76,22 +88,26 @@ export function ListingScreen({ id }: { id: string }) {
         side={
           <section className={`${styles.card} ${styles.part} ${styles.nowCard}`}>
             <h3 className={styles.partTitle}>{t.owner}</h3>
-            <Link href={`/app/members/${owner.id}`} prefetch={false} className={look.owner} aria-label={`${t.openMember}: ${owner.fullName}`}>
-              <span className={`${members.avatar} ${members.square}`} aria-hidden="true">
-                {initials(owner.fullName)}
-              </span>
-              <span className={members.whoText}>
-                <span className={members.lineName}>{owner.fullName}</span>
-                <RoleAndCity role={owner.role} city={owner.city} />
-              </span>
-              <span className={members.go}>
-                <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
-              </span>
-            </Link>
+            {test ? (
+              // A test account (Switch panel): no member page, no email, and nobody else can own it.
+              <div className={look.owner}>
+                {whose}
+                <Badge tone="warn">{messages.switchPanel.tag}</Badge>
+              </div>
+            ) : (
+              <Link href={`/app/members/${owner.id}`} prefetch={false} className={look.owner} aria-label={`${t.openMember}: ${owner.fullName}`}>
+                {whose}
+                <span className={members.go}>
+                  <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
+                </span>
+              </Link>
+            )}
             <dl className={members.facts}>
-              <Fact label={messages.admin.email}>
-                <span className={look.long}>{owner.email}</span>
-              </Fact>
+              {test ? null : (
+                <Fact label={messages.admin.email}>
+                  <span className={look.long}>{owner.email}</span>
+                </Fact>
+              )}
               {owner.phone ? <Fact label={messages.admin.phone}>{owner.phone}</Fact> : null}
               {dates.map(([label, at]) =>
                 at ? (
@@ -115,7 +131,7 @@ export function ListingScreen({ id }: { id: string }) {
                 </>
               ) : null}
               {live ? <Act icon={STOP} text={t.down} red onClick={() => setOpen('reject')} /> : null}
-              <Act icon={SWAP} text={t.newOwner} onClick={() => setOpen('owner')} />
+              {test ? null : <Act icon={SWAP} text={t.newOwner} onClick={() => setOpen('owner')} />}
             </div>
           </section>
         }
@@ -127,7 +143,7 @@ export function ListingScreen({ id }: { id: string }) {
           onClose={() => setOpen(null)}
           onDone={() => {
             // From the queue: on to the next one that waits.
-            if (waits) void endUnfinished().then(() => router.push('/app/listings?show=WAITING'));
+            if (waits) void endUnfinished().then(() => router.push(test ? '/app/switch-panel' : '/app/listings?show=WAITING'));
             else {
               setOpen(null);
               void load();

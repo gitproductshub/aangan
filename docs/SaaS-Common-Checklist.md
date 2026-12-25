@@ -67,8 +67,13 @@ Aangan, it is added here too (CLAUDE.md section 22).
 
 - [ ] Passwordless: Google login + email one-time code. Phone / SMS code through the same messaging adapter when the
   owner switches it on. Login method (email / phone / both) is an admin setting.
-- [ ] Admin and staff accounts always have 2FA (authenticator app) and a 30-minute idle logout. Other roles: 2FA per
+- [ ] Admin and staff accounts always have 2FA (authenticator app) and, after 30 idle minutes, a lock (next lines). Other roles: 2FA per
   role is an admin switch; when off, a member may switch it on himself.
+- [ ] Idle lock instead of idle logout: decided on the server from the time of the last use (no flag that can be forgotten); every
+  route refuses while locked, except unlock and log out; the page is taken away, not covered. Only the authenticator code
+  opens it, 5 wrong codes or 12 hours since the login = full login.
+- [ ] To try every role: marked test accounts opened by the owner's own login (tied to it, ends with it), never a changed role and
+  never a real member's account; a bar on every screen says so; test and real data are kept apart by the database.
 - [ ] Idle logout counts only a person (tap, key, scroll, coming back). Requests an open screen sends by itself (polling,
   live refresh) are marked and never renew the session; reading / typing without requests is reported as use.
 - [ ] 2FA recovery from day one: 10 one-time backup codes shown once at setup (stored only hashed, Copy button, save as PDF / TXT made in the browser, "I have saved

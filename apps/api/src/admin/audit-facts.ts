@@ -14,6 +14,12 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'auth.logout': null,
   'auth.logout_all': null,
   'admin.request': null,
+  'auth.unlock': 'team',
+  'auth.unlock_failed': 'team',
+  'test.open': 'team',
+  'test.close': 'team',
+  'test.empty': 'team',
+  'test.switch.change': 'settings',
   // A member with their own property: no change in Aangan's settings or in an account.
   'listing.send': null,
   'listing.reopen': null,
@@ -97,7 +103,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'switchPanel' | 'properties';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -171,6 +177,12 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'listing.owner':
       add('property', null, d.property);
       add('owner', d.from, d.to);
+      break;
+    case 'test.empty':
+      add('properties', null, d.properties);
+      break;
+    case 'test.switch.change':
+      add('switchPanel', d.from ?? true, d.to);
       break;
     case 'listing.free_number.change':
       add('freeListings', d.from, d.to);

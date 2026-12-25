@@ -1,0 +1,145 @@
+/* Super Admin > Manage account > Switch panel (Phase 2.9). Phone: the six panels as lines of one card (like Members);
+   computer: three in a row, the test properties and the switch below. Only design tokens. */
+.page {
+  margin-top: var(--space-14);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  align-items: start;
+  max-width: 1480px;
+}
+.page > * {
+  min-width: 0;
+}
+/* Phone: the properties as wide as their card, a line and not a second frame around them. */
+.props > ul {
+  margin: 0 calc(-1 * var(--space-18));
+  border-width: 1px 0;
+  border-radius: 0;
+}
+.foot {
+  margin-top: var(--space-12);
+}
+.roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roles > li + li {
+  border-top: 1px solid var(--line);
+}
+.role {
+  width: 100%;
+  min-height: 74px;
+  padding: var(--space-12) 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+  text-align: left;
+}
+.role:disabled {
+  opacity: 0.55;
+}
+.icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.name {
+  font-size: var(--text-16);
+  line-height: 1.35;
+  font-weight: var(--weight-bold);
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.state::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.go {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.settingSub {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-14);
+}
+.empty {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 var(--space-14);
+  border: 1px solid var(--badBorder);
+  border-radius: var(--radius-12);
+  background: transparent;
+  color: var(--errorInk);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+@media (min-width: 900px) {
+  .roles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
+  }
+  .roles > li + li {
+    border-top: 0;
+  }
+  .role {
+    padding: var(--space-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+  }
+  .role:hover:enabled {
+    border-color: var(--brand);
+  }
+}
+@media (min-width: 1200px) {
+  .page {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .all {
+    grid-column: 1 / -1;
+  }
+  .roles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,5 +1,5 @@
 /**
- * Is a person really using this screen? (V5-24: Super Admin and staff are logged out after 30 minutes without use.)
+ * Is a person really using this screen? (Super Admin and staff are locked after 30 minutes without use, Phase 2.9.)
  * The screen also asks the server things by itself (30-second check, live events, list refresh); that is not use.
  * A tap, a key, typing, scrolling, opening the page or coming back to it is use.
  */
@@ -21,4 +21,12 @@ if (typeof window !== 'undefined') {
 /** Did the person do something on this screen in the last minute? */
 export function personActive(): boolean {
   return Date.now() - lastSign < ACTIVE_MS;
+}
+
+/** Super Admin / staff: so long without use and the server locks the login (SESSION_RULES.adminIdleMs). */
+export const LOCK_AFTER_MS = 30 * 60_000;
+
+/** Nothing was done here for so long that the login should be locked now: time to ask. */
+export function longIdle(): boolean {
+  return Date.now() - lastSign >= LOCK_AFTER_MS;
 }

@@ -1148,6 +1148,33 @@ CLAUDE.md section 19 and section 14 point 5 count again.
 At the end ONE message in simple Hinglish: which phases are complete, which one stopped and why; per phase what was built, test link, 3-5 test steps; the
 questions with our advice; the PR number of each phase; next job, model, new chat or this one, what is needed from him.
 
+Rule 9: the hourly task is `trig_01DmyzBAW7TumhWediyK8yMM`.
+
+### Baad me poochna hai (Customer panel)
+
+His questions for the end of this long job, our advice first. Until he answers, the advice is what is built.
+
+1. (2.9) Something typed but not saved is gone when the lock screen comes. Advice: keep it so, because nothing of the page may stay behind the lock. An added
+   property saves itself, so nothing of it is lost.
+2. (2.9) One test customer cannot send an inquiry to himself. Advice: a second test customer ("Test Buyer"), so that seller and buyer can both be tried.
+3. (2.9) Test accounts and real members see nothing of each other, in no direction. Advice: keep it so, also for the brokers (3.9).
+
+### Phase 2.9, technical decisions (25/12/2026)
+
+- The lock is not a flag: a Super Admin / staff login is locked when its last use is 30 minutes old. So nothing can forget to set it. Every route
+  answers 423 `LOCKED`, only log out and unlock are allowed (tests go over the routes). Requests the screen sends by itself are no use, as before.
+- 12 hours after the login it ends for good, also when it was used all the time. Before, 30 minutes without use ended it and there was no other end.
+- The website throws the page away when it is locked (not only a cover over it). After the computer slept for more than 30 minutes nothing is shown until
+  the server has said how it stands.
+- Test accounts: a mark in the database (`users.is_test`) that no code can set or take away (trigger); the database also refuses a test session for a
+  real member and any other session for a test account. Their emails end in `.invalid`, which no mail server in the world delivers to.
+- While testing, the browser has two cookies: his own login and the test session, which counts only together with that very login. Ended, locked, logged
+  out, switched off = the test session is over at once. An old test cookie is refused, the request is never done as Super Admin.
+- Test and real are kept apart by row-level security (`app_tests()`), not by each query: a forgotten filter shows nothing instead of too much.
+- The first opening agrees to the Terms / Privacy for the test account, like a registration. A new version asks it again, so that can be tried too.
+- What an email, a phone or a login of its own needs (change email, two-step login, data request, delete, log out everywhere, RERA) is closed for a test
+  account: it has none.
+
 ## Raat ki chhoot 25/12/2026 (owner, ONLY this one night, only the chat that gets his prompt)
 
 He sleeps; his "haan" for this night covers, in this order, in one chat: **2.8, 3.1, 3.2, 3.3, 3.4**, and **3.5 only if there is time and

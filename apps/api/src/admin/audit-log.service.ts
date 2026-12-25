@@ -6,7 +6,7 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import type { AccountRole, AuditLog, Prisma } from '../generated/prisma/client.js';
 import { auditActions, type AuditFact, auditFacts, type AuditGroup } from './audit-facts.js';
 import { memberSearch } from '../search/member-search.js';
-import { actorOf } from './members.service.js';
+import { withTests } from './members.service.js';
 
 export interface AuditPerson {
   id: string;
@@ -37,7 +37,8 @@ export class AuditLogService {
   ) {}
 
   async list(admin: AuthMember, input: ListQuery & { group?: AuditGroup; q?: string }): Promise<ListPage<AuditRow>> {
-    return this.database.run(actorOf(admin), async (db) => {
+    // With the test accounts: "opened the test panel of ..." names them.
+    return this.database.run(withTests(admin), async (db) => {
       const where: Prisma.AuditLogWhereInput = { action: { in: auditActions(input.group) } };
       if (input.q) {
         const people = await db.user.findMany({ where: memberSearch(this.config.hashSecret, input.q), orderBy: { id: 'desc' }, take: PEOPLE, select: { id: true } });

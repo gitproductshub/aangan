@@ -1,20 +1,29 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { SkeletonList } from '../../components/Skeleton';
 import { api } from '../../lib/api';
-import { personActive } from '../../lib/activity';
+import { LOCK_AFTER_MS, longIdle, personActive } from '../../lib/activity';
 import { openLiveLine, REFRESH_EVENT } from '../../lib/live';
 import { UnfinishedGuard } from '../../components/UnfinishedGuard';
 import { BackGuard } from './BackGuard';
+import { LockScreen } from './LockScreen';
 import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
 import { BlockedScreen, ClosedScreen, ConsentScreen, ExpiredScreen, PendingScreen, SuspendedScreen } from './StateScreen';
 import styles from './StateScreen.module.css';
+import { TestBar } from './TestBar';
 import { useToLogin } from './useToLogin';
 
+interface Session {
+  member: Member | null;
+  /** Super Admin / staff after 30 minutes without use (Phase 2.9): whose lock screen. */
+  locked?: { fullName: string };
+}
 interface Consent {
+  /** Whose answer it is: another member can come in the same tab ("Switch panel"). */
+  of: string;
   current: boolean;
   policyVersion: string;
 }
@@ -23,32 +32,45 @@ interface Consent {
  * Everything under /app: asks the server who is logged in (from the browser, so a "Remember me" cookie renews, owner
  * rule 15 Dec) and shows the right thing for the account state (Common p3, V5-22):
  * Active / Demo = the panel of the role; Pending = wait screen; Demo ended = plan screen; Suspended / Blocked = block
- * screen. Not logged in = login screen. The server decides again on every request; this only picks the screen.
+ * screen. Super Admin / staff after 30 minutes = lock screen, and nothing of the page stays. Not logged in = login screen. The server decides again on every request; this only picks the screen.
  */
 export function AppGate({ children }: { children: ReactNode }) {
   const { messages } = usePreferences();
   const toLogin = useToLogin();
   const [member, setMember] = useState<Member | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [locked, setLocked] = useState<Session['locked']>();
+  // The computer slept for longer than the lock takes: nothing is shown until the server has said how it stands.
+  const [away, setAway] = useState(false);
+  const answered = useRef(0);
   // Terms / Privacy agreed to at the live version (V3-2); a changed policy asks again before the panel.
   const [consent, setConsent] = useState<Consent | null>(null);
   // Live line working (events reach this screen at once): the 30-second check is then not needed.
   const live = useRef(false);
   const loggedIn = member !== null;
   const admin = member?.sessionKind === 'admin';
+  const hideIfAway = useRef(() => {});
+  useEffect(() => {
+    hideIfAway.current = () => admin && Date.now() - answered.current >= LOCK_AFTER_MS && setAway(true);
+  }, [admin]);
 
   useEffect(() => {
     let active = true;
     const check = () =>
-      void api<{ member: Member | null }>('/auth/session').then((res) => {
+      void api<Session>('/auth/session').then((res) => {
         if (!active) return;
-        if (res.ok && res.data.member) {
-          setMember(res.data.member);
-          void api<Consent>('/account/consent').then((c) => {
-            if (active && c.ok && typeof c.data.current === 'boolean') setConsent(c.data);
+        const who = res.ok ? res.data.member : null;
+        if (who) {
+          answered.current = Date.now();
+          setLocked(undefined);
+          setMember(who);
+          void api<Omit<Consent, 'of'>>('/account/consent').then((c) => {
+            if (active && c.ok && typeof c.data.current === 'boolean') setConsent({ ...c.data, of: who.id });
           });
+        } else if (res.ok && res.data.locked) {
+          setLocked(res.data.locked);
+          setMember(null);
         } else void toLogin();
-        setChecked(true);
+        setAway(false);
       });
     check();
     // Settings changed the name: show the new one in the header and menu.
@@ -57,6 +79,7 @@ export function AppGate({ children }: { children: ReactNode }) {
     // without it, the screen finds out within half a minute, and at once when the person comes back to it (owner, 17 Dec).
     const recheck = () => {
       if (document.visibilityState === 'hidden') return;
+      hideIfAway.current();
       check();
       window.dispatchEvent(new Event(REFRESH_EVENT));
     };
@@ -88,20 +111,24 @@ export function AppGate({ children }: { children: ReactNode }) {
     };
   }, [loggedIn]);
 
-  // Super Admin / staff: 30 minutes without use = logged out (V5-24). Work that sends nothing (reading, typing a long
-  // text) is use too, so the server is told while the person is active. Without the live line the check above does it.
+  // Super Admin / staff: 30 minutes without use = locked (Phase 2.9). Work that sends nothing (reading, typing a long
+  // text) is use too, so the server is told while the person is active; and once nobody was here for so long, it is asked
+  // whether to lock. Without the live line the check above does it.
   useEffect(() => {
     if (!admin) return;
     const timer = window.setInterval(() => {
-      if (!live.current || !personActive()) return;
-      void api<{ member: Member | null }>('/auth/session').then((res) => {
+      if (!live.current || (!personActive() && !longIdle())) return;
+      hideIfAway.current();
+      void api<Session>('/auth/session').then((res) => {
+        if (res.ok && res.data.member) answered.current = Date.now();
+        setAway(false);
         if (res.ok && !res.data.member) window.dispatchEvent(new Event('aangan:profile'));
       });
     }, 30_000);
     return () => window.clearInterval(timer);
   }, [admin]);
 
-  if (!member || !checked) {
+  if (!locked && (!member || away)) {
     return (
       <div className={styles.root} data-surface="panel">
         <main className={styles.main}>
@@ -113,9 +140,17 @@ export function AppGate({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <MemberView member={member} consent={consent} onConsent={() => consent && setConsent({ ...consent, current: true })}>
-        {children}
-      </MemberView>
+      {locked ? (
+        <LockScreen name={locked.fullName} />
+      ) : member ? (
+        // Another member in the same tab: everything starts anew.
+        <Fragment key={member.id}>
+          {member.test ? <TestBar role={member.role} /> : null}
+          <MemberView member={member} consent={consent?.of === member.id ? consent : null} onConsent={() => consent && setConsent({ ...consent, current: true })}>
+            {children}
+          </MemberView>
+        </Fragment>
+      ) : null}
       <BackGuard />
       <UnfinishedGuard />
     </>

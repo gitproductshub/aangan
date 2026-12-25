@@ -16,6 +16,8 @@ import { testConfig } from './test-config.js';
 // point 6). A new changing route fails here until it is @Idempotent() or listed.
 const NOT_IDEMPOTENT: Record<string, string> = {
   'POST auth/logout': 'ends the session: a repeat gets 401 (nothing done twice)',
+  'POST auth/test/end': 'ends the test session: a repeat finds none',
+  'POST admin/test-panel/open': 'the answer sets a new cookie; a repeat only takes the place of the one before',
   'POST account/logout-all': 'ends every session: a repeat gets 401',
   'POST account/delete': 'closes the account and ends every session: a repeat gets 401',
   'POST account/2fa/start': 'answer holds a new authenticator key (never stored in plain); a repeat only makes a new key',

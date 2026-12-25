@@ -10,7 +10,8 @@ import { FILE_RULES, type FileKind, videoFits } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
-import { DatabaseService, type Db } from '../database/database.service.js';
+import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { fileKey, type FileSize } from '../files/file-links.js';
 import { pdfIsSafe } from '../files/pdf.js';
 import { readyPhoto } from '../files/photo.js';
@@ -83,8 +84,12 @@ export class ListingFilesService {
 
   /** Every file of a draft that was just deleted. */
   async removeAll(member: AuthMember, listingId: string): Promise<void> {
-    const files = await this.database.run(actorOf(member), async (db) => {
-      const mine = { ...STILL_THERE, listingId, ownerId: member.userId };
+    await this.removeOf(actorOf(member), { listingId, ownerId: member.userId });
+  }
+
+  async removeOf(actor: DbActor, of: Prisma.ListingFileWhereInput): Promise<void> {
+    const files = await this.database.run(actor, async (db) => {
+      const mine = { ...STILL_THERE, ...of };
       const found = await db.listingFile.findMany({ where: mine, select: { id: true, kind: true } });
       if (found.length > 0) await db.listingFile.updateMany({ where: mine, data: { deletedAt: new Date() } });
       return found;

@@ -51,6 +51,11 @@ class AdminListingsQuery extends QueueQuery {
   @IsString()
   @MaxLength(LIMITS.search)
   q?: string;
+
+  /** The properties of the test accounts ("Switch panel"). */
+  @IsOptional()
+  @IsIn(['1'])
+  test?: '1';
 }
 class TogetherBody {
   @IsUUID(undefined, { each: true })

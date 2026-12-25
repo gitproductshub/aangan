@@ -20,6 +20,8 @@ export interface AdminListingLine extends ListingLine {
 export interface AdminListingFull extends ListingFull {
   owner: ListingOwner & { phone: string | null };
   approvedAt: string | null;
+  /** Of a test account (Phase 2.9). */
+  test: boolean;
 }
 interface Counted {
   id: string;

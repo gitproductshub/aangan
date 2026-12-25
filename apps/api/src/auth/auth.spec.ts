@@ -3,7 +3,7 @@ import { loadConfig } from '../config.js';
 import { accountView } from './account-state.js';
 import { buildCookie, cookieNames, readCookie } from './cookies.js';
 import { deviceKind, deviceLabel } from './device.js';
-import { parseLoginSessionSetting, sessionEnd, sessionKind, shouldTouch } from './session.rules.js';
+import { parseLoginSessionSetting, isLocked, sessionEnd, sessionKind, shouldTouch } from './session.rules.js';
 
 const H = 60 * 60_000;
 const DAY = 24 * H;
@@ -12,7 +12,7 @@ describe('login session rules (owner rule 15 Dec, V5 point 26)', () => {
   const t0 = new Date('2026-12-15T10:00:00Z');
   const later = new Date(t0.getTime() + 3 * DAY);
 
-  it('Remember me slides by the Super Admin number of days; not ticked = 1 day from login; admin = 30 min idle', () => {
+  it('Remember me slides by the Super Admin number of days; not ticked = 1 day from login; admin = 12 hours, locked after 30 minutes', () => {
     expect(sessionKind('BROKER', true)).toBe('remembered');
     expect(sessionKind('CUSTOMER', false)).toBe('browser');
     expect(sessionKind('SUPER_ADMIN', true)).toBe('admin');
@@ -21,7 +21,10 @@ describe('login session rules (owner rule 15 Dec, V5 point 26)', () => {
     expect(sessionEnd('remembered', t0, later, 7).getTime()).toBe(later.getTime() + 7 * DAY);
     expect(sessionEnd('remembered', t0, later, 30).getTime()).toBe(later.getTime() + 30 * DAY);
     expect(sessionEnd('browser', t0, later, 7).getTime()).toBe(t0.getTime() + DAY);
-    expect(sessionEnd('admin', t0, later, 7).getTime()).toBe(later.getTime() + 30 * 60_000);
+    expect(sessionEnd('admin', t0, later, 7).getTime()).toBe(t0.getTime() + 12 * H);
+    expect(isLocked('admin', t0, new Date(t0.getTime() + 30 * 60_000 - 1))).toBe(false);
+    expect(isLocked('admin', t0, new Date(t0.getTime() + 30 * 60_000))).toBe(true);
+    for (const kind of ['remembered', 'browser'] as const) expect(isLocked(kind, t0, new Date(t0.getTime() + 20 * H))).toBe(false);
   });
 
   it('renews a used session at most hourly (admin: every minute); never the 1-day one', () => {

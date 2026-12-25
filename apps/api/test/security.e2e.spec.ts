@@ -32,6 +32,7 @@ const PUBLIC: Record<string, string> = {
   'GET auth/2fa': 'needs the half-done-login cookie; answers step null without it',
   'POST auth/2fa/complete': 'needs the half-done-login cookie + authenticator code; wrong-code lock + rate limit',
   'POST auth/2fa/cancel': 'forgets the half-done-login cookie',
+  'POST auth/unlock': 'lock screen: needs the locked login\'s own cookie + authenticator code; 5 tries, then logged out',
   'POST auth/lock': 'needs the signed 7-day link token from the email; rate limit',
   'GET files/:id/:size': 'one photo / video / PDF: needs the signed link, which the API gives only to who may see it; 1-2 hours',
   'GET live/probe': 'proves the live line streams through the proxies (ready, then done after 3 s); no data',
@@ -48,6 +49,7 @@ describe('Deny by default (security audit)', () => {
 
   it('every route has the login check or is on the reviewed public list', () => {
     const open: string[] = [];
+    const whileLocked: string[] = [];
     for (const module of app.get(ModulesContainer).values()) {
       for (const { metatype } of module.controllers.values()) {
         if (!metatype) continue;
@@ -58,12 +60,15 @@ describe('Deny by default (security audit)', () => {
           const method = Reflect.getMetadata(METHOD_METADATA, handler) as number | undefined;
           if (method === undefined) continue;
           const guards: unknown[] = [...classGuards, ...(Reflect.getMetadata(GUARDS_METADATA, handler) ?? [])];
-          if (guards.includes(SessionGuard)) continue;
           const sub = String(Reflect.getMetadata(PATH_METADATA, handler) ?? '');
-          open.push(`${METHODS[method] ?? method} ${[base, sub].filter((x) => x && x !== '/').join('/')}`);
+          const route = `${METHODS[method] ?? method} ${[base, sub].filter((x) => x && x !== '/').join('/')}`;
+          if (Reflect.getMetadata('aangan:allowLocked', handler) ?? Reflect.getMetadata('aangan:allowLocked', metatype)) whileLocked.push(route);
+          if (!guards.includes(SessionGuard)) open.push(route);
         }
       }
     }
+    // On the lock screen (Phase 2.9) works "Log out" and nothing else of what needs a login.
+    expect(whileLocked).toEqual(['POST auth/logout']);
     expect(open.filter((r) => !(r in PUBLIC))).toEqual([]);
     // The list itself stays honest: no entry for a route that no longer exists.
     expect(Object.keys(PUBLIC).filter((r) => !open.includes(r))).toEqual([]);

@@ -29,11 +29,12 @@ import { SecurityService } from './security.service.js';
 import { StaffController } from './staff.controller.js';
 import { StaffRolesService } from './staff-roles.service.js';
 import { TeamService } from './team.service.js';
+import { TestPanelController } from './test-panel.controller.js';
 
 /** Super Admin panel (Part 2). Every controller here: SessionGuard + RolesGuard + @Roles. */
 @Module({
   imports: [AuthModule, AccountModule, PolicyModule, TranslationModule, ListingsModule],
-  controllers: [DashboardController, NotesController, MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, StaffController, PhoneChangeController, ReraController, ListsController, SearchController],
+  controllers: [DashboardController, NotesController, MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, StaffController, PhoneChangeController, ReraController, ListsController, SearchController, TestPanelController],
   providers: [DashboardService, NotesService, MembersService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, AuditLogService, TeamService, StaffRolesService, ListsService, { provide: SearchService, useClass: PostgresSearch }],
 })
 export class AdminModule {}

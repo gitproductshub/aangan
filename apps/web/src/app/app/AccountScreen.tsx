@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   isEmail,
@@ -64,8 +65,9 @@ export function AccountScreen() {
   const { messages, locale } = usePreferences();
   const t = messages.settings;
   const c = messages.common;
-  const { role } = useMember();
-  const canDelete = role !== "SUPER_ADMIN" && role !== "STAFF";
+  // `test`: a test account (Switch panel) has no email, phone, login or number of its own to change; the server refuses it too.
+  const { role, test } = useMember();
+  const canDelete = !test && role !== "SUPER_ADMIN" && role !== "STAFF";
   const toLogin = useToLogin();
   const toast = useToast();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -171,28 +173,32 @@ export function AccountScreen() {
               onBlur={() => setTouched((v) => ({ ...v, city: true }))}
               error={touched.city && !cityOk ? t.cityHint : undefined}
             />
-            <div className={styles.emailRow}>
-              <p className={styles.fixed}>
-                {t.email}
-                <strong>{profile.email}</strong>
-              </p>
-              <button
-                type="button"
-                className={styles.change}
-                aria-label={t.emailTitle}
-                onClick={() => setEmailOpen(true)}
-              >
-                {t.emailChange}
-              </button>
-            </div>
-            {profile.phoneMasked ? (
+            {test ? (
+              <p className={styles.note}>{messages.switchPanel.accountNote}</p>
+            ) : (
+              <div className={styles.emailRow}>
+                <p className={styles.fixed}>
+                  {t.email}
+                  <strong>{profile.email}</strong>
+                </p>
+                <button
+                  type="button"
+                  className={styles.change}
+                  aria-label={t.emailTitle}
+                  onClick={() => setEmailOpen(true)}
+                >
+                  {t.emailChange}
+                </button>
+              </div>
+            )}
+            {profile.phoneMasked && !test ? (
               <PhoneRow
                 phone={profile.phoneMasked}
                 change={profile.phoneChange}
                 onChanged={load}
               />
             ) : null}
-            {profile.rera ? (
+            {profile.rera && !test ? (
               <ReraRow rera={profile.rera} onChanged={load} />
             ) : null}
             <Button
@@ -206,63 +212,69 @@ export function AccountScreen() {
           </div>
         </section>
 
-        <section className={styles.card} aria-label={t.data}>
-          <p className={styles.heading}>{t.data}</p>
-          <p className={styles.sub}>
-            {profile.dataRequestOpen ? t.dataPending : t.dataSub}
-          </p>
-          <Button
-            variant="outline"
-            size="md"
-            fullWidth
-            disabled={busy || profile.dataRequestOpen}
-            onClick={() => void requestData()}
-          >
-            {t.dataBtn}
-          </Button>
-        </section>
+        {role === "SUPER_ADMIN" ? <SwitchPanelCard /> : null}
+
+        {test ? null : (
+          <section className={styles.card} aria-label={t.data}>
+            <p className={styles.heading}>{t.data}</p>
+            <p className={styles.sub}>
+              {profile.dataRequestOpen ? t.dataPending : t.dataSub}
+            </p>
+            <Button
+              variant="outline"
+              size="md"
+              fullWidth
+              disabled={busy || profile.dataRequestOpen}
+              onClick={() => void requestData()}
+            >
+              {t.dataBtn}
+            </Button>
+          </section>
+        )}
       </div>
       <div className={styles.col}>
-        <section className={styles.card} aria-label={t.devices}>
-          <p className={styles.heading}>{t.devices}</p>
-          <p className={styles.sub}>{t.devicesSub}</p>
-          <div className={styles.rows}>
-            {devices.map((d) => (
-              <div key={d.id} className={styles.device}>
-                <div className={styles.deviceText}>
-                  <p className={styles.deviceName}>
-                    {d.label ||
-                      (d.kind === "PHONE" ? t.kindPhone : t.kindComputer)}
-                  </p>
-                  <p className={styles.deviceSub}>
-                    {d.kind === "PHONE" ? t.kindPhone : t.kindComputer} ·{" "}
-                    {fill(t.lastUsed, {
-                      t: ago(d.lastSeenAt, locale) || t.justNow,
-                    })}
-                  </p>
+        {test ? null : (
+          <section className={styles.card} aria-label={t.devices}>
+            <p className={styles.heading}>{t.devices}</p>
+            <p className={styles.sub}>{t.devicesSub}</p>
+            <div className={styles.rows}>
+              {devices.map((d) => (
+                <div key={d.id} className={styles.device}>
+                  <div className={styles.deviceText}>
+                    <p className={styles.deviceName}>
+                      {d.label ||
+                        (d.kind === "PHONE" ? t.kindPhone : t.kindComputer)}
+                    </p>
+                    <p className={styles.deviceSub}>
+                      {d.kind === "PHONE" ? t.kindPhone : t.kindComputer} ·{" "}
+                      {fill(t.lastUsed, {
+                        t: ago(d.lastSeenAt, locale) || t.justNow,
+                      })}
+                    </p>
+                  </div>
+                  {d.current ? (
+                    <span className={styles.badge}>{t.thisDevice}</span>
+                  ) : null}
                 </div>
-                {d.current ? (
-                  <span className={styles.badge}>{t.thisDevice}</span>
-                ) : null}
-              </div>
-            ))}
-          </div>
-          <Button
-            variant="outline"
-            size="md"
-            fullWidth
-            className={styles.gap}
-            disabled={busy}
-            onClick={() => void logoutAll()}
-          >
-            {t.logoutAll}
-          </Button>
-          <p className={styles.sub} style={{ margin: "8px 0 0" }}>
-            {t.logoutAllSub}
-          </p>
-        </section>
+              ))}
+            </div>
+            <Button
+              variant="outline"
+              size="md"
+              fullWidth
+              className={styles.gap}
+              disabled={busy}
+              onClick={() => void logoutAll()}
+            >
+              {t.logoutAll}
+            </Button>
+            <p className={styles.sub} style={{ margin: "8px 0 0" }}>
+              {t.logoutAllSub}
+            </p>
+          </section>
+        )}
 
-        {profile.twoFactor ? (
+        {profile.twoFactor && !test ? (
           <TwoFactorSettings
             enabled={profile.twoFactor.enabled}
             forced={profile.twoFactor.forced}
@@ -306,6 +318,21 @@ export function AccountScreen() {
         />
       ) : null}
     </div>
+  );
+}
+
+/** Super Admin: opens every panel as its test account (owner, 25/12/2026; Phase 2.9). */
+function SwitchPanelCard() {
+  const t = usePreferences().messages.switchPanel;
+  return (
+    <section className={styles.card} aria-label={t.title}>
+      <p className={styles.heading}>{t.title}</p>
+      <p className={styles.sub}>{t.linkSub}</p>
+      <Link href="/app/switch-panel" className={`${styles.row} ${styles.link}`}>
+        {t.link}
+        <Icon path={ICON.chevronRight} size={16} />
+      </Link>
+    </section>
   );
 }
 
@@ -452,59 +479,59 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
             </button>
           </div>
         ) : (
-          <div className={styles.dBody}>
-            <p className={styles.warn}>{t.delWarn}</p>
-            <p className={styles.how}>{t.delHow}</p>
-            <PhoneField label={t.phone} value={phone} onChange={setPhone} />
-            <div className={styles.sendRow}>
-              <EmailField label={t.email} value={email} onChange={setEmail} />
-              <button
-                type="button"
-                className={styles.send}
-                data-ready={emailOk && token !== null && resendIn <= 0}
-                disabled={busy || !emailOk || token === null || resendIn > 0}
-                onClick={() => void send()}
-              >
-                {resendIn > 0
-                  ? fill(messages.otp.resendIn, { s: resendIn })
-                  : sent
-                    ? messages.otp.resend
-                    : t.sendCode}
-              </button>
-            </div>
-            <Captcha onToken={setToken} resetKey={captchaKey} />
-            {sent ? (
-              <div className={styles.codeBox}>
-                <TextField
-                  label={t.enterCode}
-                  value={code}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  placeholder="••••••"
-                  help={t.codeSentTo}
-                  onChange={(e) =>
-                    setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
-                  }
-                />
+            <div className={styles.dBody}>
+              <p className={styles.warn}>{t.delWarn}</p>
+              <p className={styles.how}>{t.delHow}</p>
+              <PhoneField label={t.phone} value={phone} onChange={setPhone} />
+              <div className={styles.sendRow}>
+                <EmailField label={t.email} value={email} onChange={setEmail} />
+                <button
+                  type="button"
+                  className={styles.send}
+                  data-ready={emailOk && token !== null && resendIn <= 0}
+                  disabled={busy || !emailOk || token === null || resendIn > 0}
+                  onClick={() => void send()}
+                >
+                  {resendIn > 0
+                    ? fill(messages.otp.resendIn, { s: resendIn })
+                    : sent
+                      ? messages.otp.resend
+                      : t.sendCode}
+                </button>
               </div>
-            ) : null}
-            {error ? <OneLine>{error}</OneLine> : null}
-            <div className={styles.actions}>
-              <button type="button" className={styles.cancel} onClick={onClose}>
-                {t.delCancel}
-              </button>
-              <button
-                type="button"
-                className={styles.delete}
-                data-ready={ready}
-                disabled={busy || !ready}
-                onClick={() => void remove()}
-              >
-                {t.delBtn}
-              </button>
+              <Captcha onToken={setToken} resetKey={captchaKey} />
+              {sent ? (
+                <div className={styles.codeBox}>
+                  <TextField
+                    label={t.enterCode}
+                    value={code}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    placeholder="••••••"
+                    help={t.codeSentTo}
+                    onChange={(e) =>
+                      setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
+                  />
+                </div>
+              ) : null}
+              {error ? <OneLine>{error}</OneLine> : null}
+              <div className={styles.actions}>
+                <button type="button" className={styles.cancel} onClick={onClose}>
+                  {t.delCancel}
+                </button>
+                <button
+                  type="button"
+                  className={styles.delete}
+                  data-ready={ready}
+                  disabled={busy || !ready}
+                  onClick={() => void remove()}
+                >
+                  {t.delBtn}
+                </button>
+              </div>
             </div>
-          </div>
         )}
       </section>
     </div>

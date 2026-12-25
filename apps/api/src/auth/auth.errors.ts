@@ -3,6 +3,16 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 /** Stable codes; the website shows the right sentence in the member's language. */
 export type AuthErrorCode =
   | 'NOT_LOGGED_IN'
+  /** Super Admin / staff after 30 minutes without use: only the authenticator code opens the login again (Phase 2.9). */
+  | 'LOCKED'
+  /** 5 wrong codes on the lock screen: logged out. */
+  | 'UNLOCK_ENDED'
+  /** "Switch panel": the test session is over; this request was not done as somebody else. */
+  | 'TEST_OVER'
+  /** This cannot be done with a test account (its email, phone, two-step login, delete ...). */
+  | 'TEST_ACCOUNT'
+  /** "Switch panel" is switched off. */
+  | 'TEST_OFF'
   /** Logged in, but this role may not use the route (roles.guard.ts). */
   | 'NOT_ALLOWED'
   | 'ACCOUNT_NOT_FOUND'
@@ -60,7 +70,8 @@ export class AuthError extends HttpException {
   constructor(
     readonly code: AuthErrorCode,
     status: HttpStatus,
+    extra: { attemptsLeft?: number } = {},
   ) {
-    super({ statusCode: status, code }, status);
+    super({ statusCode: status, code, ...extra }, status);
   }
 }
