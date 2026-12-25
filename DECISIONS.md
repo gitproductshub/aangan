@@ -1121,6 +1121,33 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
 - The order inside a panel that has not started is not decided yet; the list says so.
 
+## Lamba kaam: Customer panel poora (owner, 25/12/2026, ONLY the chat that gets his master prompt)
+
+His "haan" covers, in this order, in one chat: **2.9, 3.5b, 3.6, 3.7, 3.8, 3.9, 3.10**. No new "haan" and no new chat between them; then stop: Part 4 waits
+for his test. What each phase holds: the lists "Part 2" (line 28, 29) and "Part 3 ke phase" in PROGRESS.md. When 3.10 is done, or when stopped by rule 5,
+CLAUDE.md section 19 and section 14 point 5 count again.
+
+1. A phase starts only when the one before is complete: tests pass (both databases), every GitHub check green, merged with `tools/merge-when-green.sh`,
+   Live on Render and Vercel, full staging browser test passes, Testing PDF, PROGRESS, OWNER-STATUS, guide and "Kya bana kya baaki" updated. No code of the
+   next phase before that.
+2. His QA stays pending: nothing gets "[x]" without his OK; write "bana, owner ka test baaki".
+3. Build only what is in the PDF, DECISIONS.md or CHANGES.md. A business question does not stop the work: take the safest way and write it under
+   "Baad me poochna hai (Customer panel)" with the advice first. No new feature of our own. Screens he said OK to stay as they are.
+4. Database: only add. Delete no old data, do not touch the members on staging (2.9 only adds its marked test accounts), do not publish Terms, buy nothing.
+5. An error not fixed in 2 tries, or a check that stays red: do not merge that phase, stop there and write why. Exception 3.5b: without the Ola key, or if
+   Ola does not answer, finish it with the Free map and the switch, write what is left, go on.
+6. Ola Maps key: `OLA_MAPS_API_KEY` in Render (he may put it there any time; missing = the server still starts, Ola cannot be chosen in the switch). What a
+   browser sees of a key is limited to our own domain. This container may not reach Ola: then check on staging, or ask him to allow the host.
+7. 2.9 is security work: tests first for "a normal member, staff, or a locked session can never open it", "never a real member's account", "no admin right
+   while testing", "ends with the admin's login". Login and registration stay byte for byte as they are for all others.
+8. What needs the broker's own panel (3.9) is built on the customer's side with the real server part, so a broker's answer works; the rest of the broker's
+   screens is Part 5 and is written down as left.
+9. First an hourly scheduled task into the same chat ("kaam adhoora hai to files dekh kar wahin se aage badho"); delete it when all is done or stopped.
+10. When the chat gets summarised: first CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md and these rules again, then go on from there.
+
+At the end ONE message in simple Hinglish: which phases are complete, which one stopped and why; per phase what was built, test link, 3-5 test steps; the
+questions with our advice; the PR number of each phase; next job, model, new chat or this one, what is needed from him.
+
 ## Raat ki chhoot 25/12/2026 (owner, ONLY this one night, only the chat that gets his prompt)
 
 He sleeps; his "haan" for this night covers, in this order, in one chat: **2.8, 3.1, 3.2, 3.3, 3.4**, and **3.5 only if there is time and
@@ -1261,10 +1288,11 @@ Details left to Claude Code:
 - A deleted draft: its photos, video and papers leave the storage at once; the empty row stays in the database, marked as deleted, like every
   deleted property (3.2), and nobody sees it. A property that was sent keeps its files as before.
 
-### Owner, 25/12/2026: 3.5a OK; ideas to discuss (Suggestions, NOT approved: build nothing before his "haan")
+### Owner, 25/12/2026: 3.5a OK; lock screen, "Switch panel", three plans: APPROVED as advised (his "haan" of 25/12/2026)
 
 3.5a (both lists) is tested and OK, locked. He wants one master prompt for the rest of the Customer panel (3.5b, 3.6 - 3.10, one after the other as in the
-night of 25/12/2026), and with it what he approves below. He asked to discuss first.
+night of 25/12/2026), and with it what he approves below. He asked to discuss first, then said yes to all of our advice: points 1 and 2 = Phase 2.9, point 3 = Part 11 (features per plan: Part 10); Free is only for
+customers, V5-22 stays for business roles.
 
 1. **Lock instead of logout.** After 30 minutes without use Super Admin sees a lock screen and opens it with the authenticator code only. It would replace
    V5-24 / V5-26 "always logged out after 30 minutes". Our advice: yes, with these limits: the lock is on the server (while locked every request is refused,
@@ -1286,7 +1314,7 @@ night of 25/12/2026), and with it what he approves below. He asked to discuss fi
    Advice: per role three plans in one table that Super Admin fills in (price, days, properties, photos, video minutes, staff, leads, which features). Build it
    in Part 11 with the payment, when the features exist. Never for money: approval, Verified / RERA, private data of others, and the fair turn of the
    brokers (V3-5; only the 2 "Featured" places are paid).
-   Open question for him: is Free also for business roles after the demo? V5-22 says no (demo over = plan needed, listings hidden). Advice: keep V5-22.
+   Free is only for customers. Business roles: demo over = plan needed, listings hidden (V5-22 stays; his yes).
 
 ### Phase 3.5a, technical decisions (25/12/2026)
 

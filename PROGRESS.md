@@ -1,12 +1,12 @@
 # PROGRESS
 
-Overall: 16.8% done (25/12/2026)
+Overall: 16.4% done (25/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
-| 2 | Super Admin (basic) | 8% | 81% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. Agla: 3.5b (map), phir 3.6 |
+| 2 | Super Admin (basic) | 8% | 76% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2 naye kaam jude (owner haan 25/12/2026): Phase 2.9, AGLA KAAM. Baaki lines lead, complaint, staff panel aur payment ke saath |
+| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. 2.9 ke baad: 3.5b (map), phir 3.6 se 3.10 ek saath |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
@@ -175,7 +175,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 2: Super Admin (basic) - 22 / 27
+## Part 2: Super Admin (basic) - 22 / 29
 (Owner 19/12/2026: reserved purana email free karne ka button bhi yahan, line 23. Owner 18/12/2026: member ke phone badalne ki request ki approval screen yahan: 90 din me ek baar, purana number demo ke liye "use ho chuka", record + paid ka nishaan. PDF me nahi tha, owner ne jodha.)
 
 - [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard) (2.7: member wala hissa bana 24/12/2026, owner OK 24/12/2026; listing Part 3, lead / income Part 10) (Phase 3.4: Listings card 3.4 me bana, owner OK 25/12/2026)
@@ -205,6 +205,8 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 25. Page number + ek page par 10 / 20 / 50 / 100 record, yaad rahe, server bhi jaanche (V5-35) (2.1: Members + Approvals me bana, owner OK 23/12/2026; baaki panel apne Part me)
 - [x] 26. Terms / Privacy Super Admin khud badle: 3 bhasha, preview, purane version ka record, members se dobara sahmati (2.2a, owner OK 23/12/2026)
 - [x] 27. Terms / Privacy: Super Admin sirf English likhe (Hindi / Gujarati apne aap) ya teeno bhasha khud likhe; publish par dobara poochna ya chhota sudhar (owner haan 23/12/2026; 2.2b, owner OK 23/12/2026; asli Google translation key aane par jaanchi jaayegi)
+- [ ] 28. Super Admin aur staff: 30 minute baad logout ki jagah lock screen, sirf authenticator code se khule; 12 ghante / 5 galat code / browser band = poora login (owner haan 25/12/2026; Phase 2.9)
+- [ ] 29. "Switch panel": Super Admin har role ka panel nishaan wale test account se asli tarah chalaye, bina 7 email ke; launch par band ho sake (owner haan 25/12/2026; Phase 2.9)
 
 ---
 
@@ -217,7 +219,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - 3.4 (bana, owner OK 25/12/2026; PR #158, staging eb18a0b Live, 128 / 128 pass) Approve se Live tak: Super Admin approve / reject, 60 din, 15 din ka sawaal, Sold, free limit 3, khud becho: line 10, 11, 12, 13, 26 (+ Part 2 ki listing wali line 1, 2, 3, 8, 9, 17 aur dashboard ka Listings card)
 - 3.5 (bana, owner OK 25/12/2026; PR #160, staging ab9407b Live, 130 / 130 pass) Kiraye par dena, Kisan Mode, Industry: line 29, 32, 33
 - 3.5a (bana, owner OK 25/12/2026; PR #163, staging af5f31c Live, 130 / 130 pass; owner ki list: DECISIONS.md "Owner, 25/12/2026: his test of the night"): Add property form naya dhaancha, "?" madad, video 4 minute + Super Admin setting, free limit / draft ka card, kiraye wali seedha Live, Skip hatana, arrow transparent: line 2, 3, 5, 13. Doosri list (25/12/2026, phone test ke baad; PR #165, staging a434aed Live, 130 / 130 pass; DECISIONS.md "his test of 3.5a, second list"): saare sawaal khule, Next / Back aur arrow page ke ant me, draft poora hatao, samay se greeting
-- 3.5b (AGLA KAAM) Map: search bar, sahi location, Super Admin me "Map provider" switch (Ola Maps / Google / Free): line 4. Owner se: Ola Maps ki key
+- 3.5b (2.9 ke baad) Map: search bar, sahi location, Super Admin me "Map provider" switch (Ola Maps / Google / Free): line 4. Owner se: Ola Maps ki key
 - 3.6 Property dhoondhna: search, filter, property ka page, favorites: line 15, 16, 17, 18, 21
 - 3.7 Sampark: Call / WhatsApp, poochhtaachh, site visit, rozana limit: line 19, 20, 25, 39
 - 3.8 Madad: apni zaroorat, loan, shikayat + rating, rent agreement, referral, plan / help: line 22, 23, 24, 30, 36, 37
@@ -522,7 +524,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 
 ## Part 11: Payment system - 0 / 14
 
-- [ ] 1. Subscription plans + limits (Builder / Broker / Developer alag; listing, user, lead) (P1 Plan)
+- [ ] 1. Subscription plans + limits (Builder / Broker / Developer alag; listing, user, lead) (P1 Plan) (owner haan 25/12/2026: har role ke 3 plan Free / Normal / Premium, Super Admin khud bhare; Free sirf Customer)
 - [ ] 2. Ek Payment Service + adapters UPI (QR), Razorpay, Cashfree (teeno pehle din se) (V5-17)
 - [ ] 3. Super Admin > Settings > Payment (locked screen): tareeka, provider, keys, Test / Live, "Rs 1 test", Save (V5-17, design-reference)
 - [ ] 4. Keys encrypted, **** dikhen; sirf Super Admin + 2FA; har badlav record (V5-17)
