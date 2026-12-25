@@ -191,3 +191,37 @@ test('Super Admin with an open test account sees the test properties on the webs
   expect(real.filter((href) => tests.includes(href))).toEqual([]);
   await other.close();
 });
+
+// Phase 4.3
+test('map view: prices on the map, several in one place as one pin; property and Back; the exact place is nowhere', { tag: '@pr' }, async ({ page }) => {
+  const owner = await seedMember('CUSTOMER', 'ACTIVE');
+  const area = `Map ${randomPhone().slice(-6)}`;
+  const alone = await seedListing(owner, { status: 'LIVE', daysLive: 0, area, price: 3_300_000, at: [21.551234, 70.401234] });
+  await seedListing(owner, { status: 'LIVE', daysLive: 0, area, price: 4_100_000, at: [21.501234, 70.481234] });
+  await seedListing(owner, { status: 'LIVE', daysLive: 0, area, price: 4_200_000, at: [21.501987, 70.481987] });
+  await seedListing(owner, { status: 'LIVE', daysLive: 0, area, price: 4_300_000 });
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }));
+  await page.goto(`/properties?for=SELL&q=${encodeURIComponent(area)}`);
+  await seen(page);
+  const answer = page.waitForResponse((r) => r.url().includes('/api/v1/site/map?'));
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  const text = await (await answer).text();
+  for (const secret of ['21.5512', '70.4012', '21.501', '70.481', 'ownerId', 'address', 'phone']) expect(text).not.toContain(secret);
+  const map = page.getByRole('group', { name: 'Map', exact: true });
+  await expect(map.getByText('About 500 m around; not the exact place.')).toBeVisible();
+  await expect(page.getByText('3 of 4 have a place on the map. The list shows all of them.')).toBeVisible();
+  await expect(page).toHaveURL(/view=map$/);
+  // Two in one place: a card with both; Back closes only the card.
+  await map.getByRole('button', { name: '2 properties' }).click();
+  const card = page.getByRole('dialog', { name: '2 properties' });
+  await expect(card.getByRole('link')).toHaveCount(2);
+  await page.goBack();
+  await expect(card).toBeHidden();
+  await expect(page).toHaveURL(/view=map$/);
+  await map.getByRole('button', { name: /₹33 L$/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/property/${alone}$`));
+  await page.goBack();
+  await expect(map.getByRole('button', { name: /₹33 L$/ })).toBeVisible();
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await expect(page.locator('a[href^="/property/"]')).toHaveCount(4);
+});

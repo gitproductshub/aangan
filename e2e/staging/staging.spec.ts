@@ -158,6 +158,34 @@ test('website: search, kind, order, rent, More filters; 20 on a page; wrong ques
   expect(w.errors).toEqual([]);
 });
 
+// Phase 4.3: the map. Its pictures come from OpenStreetMap or the company Super Admin chose.
+test('website: map view with real pictures; only circles of 500 m; wrong questions refused; no console error', async ({ page, request, baseURL }) => {
+  const api = `${baseURL}/api/v1/site`;
+  const res = await request.get(`${api}/map?purpose=SELL`);
+  expect(res.status()).toBe(200);
+  expect(res.headers()['cache-control']).toContain('no-store');
+  const body = (await res.json()) as { placed: number; spots: { lat: number; lng: number; metres: number; items: Record<string, unknown>[] }[] };
+  for (const spot of body.spots) {
+    // The middle of a square of 0.005 degrees, never a pin.
+    for (const n of [spot.lat, spot.lng]) expect(Math.abs(n * 200 - Math.round(n * 200))).toBeLessThan(1e-6);
+    expect(spot.metres).toBe(500);
+    for (const line of spot.items) expect(Object.keys(line).sort()).toEqual(['area', 'bhk', 'city', 'form', 'id', 'price', 'purpose', 'type', 'typeId']);
+  }
+  for (const wrong of ['purpose=SELL&limit=1000', 'purpose=SELL&ownerId=1']) expect((await request.get(`${api}/map?${wrong}`)).status()).toBe(400);
+  const total = ((await (await request.get(`${api}/properties?purpose=SELL`)).json()) as { total: number }).total;
+  const w = watch(page, baseURL ?? '');
+  await page.goto('/properties?for=SELL&view=map');
+  await expect(page.getByRole('button', { name: 'Map', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  if (total) {
+    await expect(page.locator('.leaflet-container')).toBeVisible();
+    if (body.spots.length) await expect(page.locator('.leaflet-marker-icon button').first()).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await expect(page).not.toHaveURL(/view=map/);
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 for (const path of PAGES) {
   test(`${path}: loads, no 404 links, no failed API call, no console error`, async ({ page, request, baseURL }) => {
     const origin = baseURL ?? '';

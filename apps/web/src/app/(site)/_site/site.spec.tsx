@@ -4,10 +4,12 @@ import { api } from '../../../lib/api';
 import { location, push, renderWithPrefs, replace } from '../../../test-utils';
 import { ContactCard } from './ContactCard';
 import { HomeScreen } from './HomeScreen';
+import { groupPins } from './map-pins';
 import { ListScreen } from './ListScreen';
+import { SpotCard } from './SpotCard';
 import { PropertyCard } from './PropertyCard';
 import { SiteHeader } from './SiteHeader';
-import { foundPath, readSearch, searchPath } from './site-links';
+import { foundPath, mapPath, readSearch, searchPath } from './site-links';
 import type { SiteLine } from './site-types';
 
 vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
@@ -187,5 +189,36 @@ describe('list of properties', () => {
     show({ search: { purpose: 'SELL', near: 10 } });
     expect(await screen.findByText('Location is off, so we are showing all places.')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Zanzarda Road/ })).toBeTruthy();
+  });
+});
+
+describe('map view', () => {
+  const pin = (id: string, price = 4_500_000) => ({ id, purpose: 'SELL' as const, typeId: FLAT, form: 'FLAT' as const, type: line.type, area: line.area, city: line.city, bhk: 3, price });
+  const spot = (lng: number, ...ids: string[]) => ({ lat: 21.525, lng, metres: 500, items: ids.map((id) => pin(id)) });
+
+  it('its address, and the question without pages', () => {
+    const { search, at } = readSearch({ for: 'RENT', view: 'map', bhk: '2' });
+    expect(searchPath(search, at)).toBe('/properties?for=RENT&bhk=2&view=map');
+    expect(mapPath(search)).toBe('/site/map?purpose=RENT&bhk=2');
+    expect(foundPath(search)).toBe('/site/properties?purpose=RENT&bhk=2');
+    expect(readSearch({ view: 'list' }).search.map).toBeUndefined();
+  });
+
+  it('places that lie on each other become one pin, far ones their own', () => {
+    const [a, b, c] = [spot(70.455, 'a'), spot(70.46, 'b'), spot(70.5, 'c')];
+    const at = (scale: number) => (s: { lng: number }) => ({ x: s.lng * scale, y: 0 });
+    expect(groupPins([a, b, c], at(5000))).toEqual([[a, b], [c]]);
+    expect(groupPins([a, b, c], at(50_000))).toEqual([[a], [b], [c]]);
+    expect(groupPins([], at(1))).toEqual([]);
+  });
+
+  it('several in one place: a card with each of them; Escape closes it', () => {
+    const close = vi.fn();
+    renderWithPrefs(<SpotCard items={[pin('a'), pin('b', 5_100_000)]} onClose={close} />);
+    expect(screen.getByRole('dialog', { name: '2 properties' })).toBeTruthy();
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/property/a', '/property/b']);
+    expect(screen.getByText('₹51 L')).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(close).toHaveBeenCalled();
   });
 });

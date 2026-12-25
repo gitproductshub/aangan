@@ -246,6 +246,50 @@ describe('Public website (e2e)', () => {
     spy.mockRestore();
   });
 
+  // Phase 4.3
+  it('map view: the same search, each in its circle of about 500 m; never the pin, the address or who the owner is', async () => {
+    const [a, b, c] = [await put({ approved_at: soon(3) }), await put({ approved_at: soon(2), lat: 21.523999, lng: 70.456001, price: 3_000_000 }), await put({ approved_at: soon(1), lat: 21.56, area_text: 'Moti Baug' })];
+    await put({ lat: null, lng: null });
+    await put({ status: 'WAITING', approved_at: null, live_until: null, confirmed_at: null });
+    await file(a, 'PDF');
+    const tester = (await db.query(`SELECT id FROM users WHERE is_test AND role = 'CUSTOMER' ORDER BY id LIMIT 1`)).rows[0].id as string;
+    await put({}, tester);
+    const onMap = async (query: string) => (await http().get(`/api/v1/site/map?cityId=${city}&${query}`).expect(200)).body as { placed: number; spots: { lat: number; lng: number; metres: number; items: { id: string }[] }[] };
+    const answer = await onMap('purpose=SELL');
+    expect(answer.placed).toBe(3);
+    // Two neighbours stand at one place: the middle of the square.
+    expect(answer.spots.map(({ items, ...at }) => ({ ...at, ids: items.map((l) => l.id) }))).toEqual([{ lat: 21.525, lng: 70.46, metres: 500, ids: [a] }, { lat: 21.525, lng: 70.455, metres: 500, ids: [b] }, { lat: 21.56, lng: 70.46, metres: 500, ids: [c] }]);
+    for (const spot of answer.spots) for (const item of spot.items) expect(Object.keys(item).sort()).toEqual(['area', 'bhk', 'city', 'form', 'id', 'price', 'purpose', 'type', 'typeId']);
+    const text = JSON.stringify(answer);
+    for (const word of [owner.id, 'Ramesh', 'Shanti', '112/3', '21.523', '70.457', '70.456', 'address', 'survey', 'phone', 'email', 'pincode']) expect(text, word).not.toContain(word);
+    expect((await onMap('purpose=SELL&max=3500000')).spots.flatMap((s) => s.items.map((l) => l.id))).toEqual([b]);
+    expect((await onMap('purpose=SELL&lat=21.52&lng=70.455&km=2')).placed).toBe(2);
+    expect(await onMap('purpose=RENT')).toEqual({ placed: 0, spots: [] });
+    for (const wrong of ['purpose=SELL&limit=1000', 'purpose=SELL&cursor=1', 'purpose=GIFT']) await http().get(`/api/v1/site/map?${wrong}`).expect(400);
+    const spy = vi.spyOn(pg.Client.prototype, 'query');
+    const count = async () => {
+      const before = spy.mock.calls.length;
+      await onMap('purpose=SELL');
+      return spy.mock.calls.length - before;
+    };
+    const three = await count();
+    for (let i = 0; i < 5; i++) await put({ lat: 21.5 + i / 50 });
+    expect(await count()).toBe(three);
+    spy.mockRestore();
+  });
+
+  it('map view: 200 at most, and it says how many there are; who draws the map is open to everybody', async () => {
+    const mark = await put();
+    const columns = 'owner_id, purpose, status, type_id, city_id, area_text, size, unit, price, lat, lng, sent_at, live_until, confirmed_at, updated_at';
+    await db.query(`INSERT INTO listings (id, approved_at, ${columns}) SELECT gen_random_uuid(), now() + n * interval '1 minute', ${columns} FROM listings, generate_series(1, 200) n WHERE id = $1`, [mark]);
+    const answer = (await http().get(`/api/v1/site/map?cityId=${city}&purpose=SELL`).expect(200)).body as { placed: number; spots: { items: unknown[] }[] };
+    expect(answer.placed).toBe(201);
+    expect(answer.spots.flatMap((s) => s.items)).toHaveLength(200);
+    const look = (await http().get('/api/v1/site/map-look').expect(200)).body as Record<string, unknown>;
+    expect(look.provider).toBe('free');
+    await http().get('/api/v1/site/map-look?provider=google').expect(400);
+  });
+
   it('"Contact us": the message reaches Super Admin; captcha, right answers, 3 a day; nothing of it is kept', async () => {
     const phone = `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
     const body = { name: 'Kiran Vyas', phone, text: 'I want to sell my shop.\nPlease call me <b>today</b>.' };

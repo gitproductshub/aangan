@@ -44,7 +44,7 @@ export class MapSearchQuery {
   lang!: Locale;
 }
 /** "free" = the pictures of the chosen company do not come on this phone. */
-class InsteadQuery {
+export class InsteadQuery {
   @IsOptional()
   @IsIn(['free'])
   provider?: 'free';

@@ -31,6 +31,8 @@ export interface SiteSearch {
   /** "Near me", so many km. The place itself is never in the address of the page. */
   near?: number;
   sort?: SearchSort;
+  /** Shown on the map (Phase 4.3). */
+  map?: true;
 }
 /** Which page: its number is only for the eye; the list goes on from the property that was last (`after`) or first (`before`). */
 export interface SitePage {
@@ -44,9 +46,9 @@ const write = (path: string, all: Record<string, string | number | null | undefi
   `${path}?${new URLSearchParams(Object.entries(all).flatMap(([key, value]) => (value ? [[key, String(value)]] : [])))}`;
 
 /** The address of a search: only what was chosen. */
-export function searchPath({ purpose, q, type, city, area, min, max, more = {}, near, sort }: SiteSearch, { page, after, before }: SitePage = {}): string {
+export function searchPath({ purpose, q, type, city, area, min, max, more = {}, near, sort, map }: SiteSearch, { page, after, before }: SitePage = {}): string {
   const { tenants, road, ...rest } = more;
-  return write('/properties', { for: purpose, q, type, city, area, min, max, ...rest, tenant: tenants, road: road && '1', near: near === NEAR_START ? '1' : near, sort: sort === 'NEW' ? null : sort, page, after, before });
+  return write('/properties', { for: purpose, q, type, city, area, min, max, ...rest, tenant: tenants, road: road && '1', near: near === NEAR_START ? '1' : near, sort: sort === 'NEW' ? null : sort, view: map && 'map', page, after, before });
 }
 
 /** The question to the API. `here`: the place of the phone, rounded to about 100 m; without it "near me" does not count yet. */
@@ -56,6 +58,9 @@ export function foundPath({ purpose, q, type, city, area, min, max, more = {}, n
   const order = sort ?? (near && here ? 'NEAR' : null);
   return write('/site/properties', { purpose, q, typeId: type, ...place, min, max, ...rest, tenant: tenants, road: road && '1', sort: order === 'NEW' || (order === 'NEAR' && !(near && here)) ? null : order, cursor: after ?? before, back: before && !after ? '1' : null });
 }
+
+/** The same question for the map. */
+export const mapPath = (search: SiteSearch, here: { lat: number; lng: number } | null = null): string => foundPath(search, {}, here).replace('/properties', '/map');
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 type Params = Record<string, string | string[] | undefined>;
@@ -83,6 +88,7 @@ export function readSearch(params: Params): { search: SiteSearch; at: SitePage }
       more: Object.fromEntries(Object.entries(more).filter(([, value]) => value !== undefined)),
       near: one('near') === '1' ? NEAR_START : among('near', NEAR_KM),
       sort: among('sort', SEARCH_SORTS),
+      map: one('view') === 'map' ? true : undefined,
     },
     at: (after || before) && Number.isInteger(page) && page > 1 && page < 1_000_000 ? { page, after, before } : {},
   };

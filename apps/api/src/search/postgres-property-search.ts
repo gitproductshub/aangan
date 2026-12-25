@@ -132,6 +132,7 @@ function conditions(f: PropertyFilter, now: Date): Sql[] {
   if (f.road) all.push(sql`l.road`);
   add(f.othersThan, () => sql`l.owner_id <> ${f.othersThan}::uuid`);
   add(f.since, () => sql`l.approved_at > ${f.since}`);
+  if (f.placed) all.push(sql`l.lat IS NOT NULL AND l.lng IS NOT NULL`);
   if (f.near) {
     // The box is a little bigger than the circle, for the index; the circle decides.
     const [lat, lng] = [f.near.km / DEGREE_KM + SQUARE, f.near.km / lngKm(f.near.lat) + SQUARE];

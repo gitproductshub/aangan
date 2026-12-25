@@ -1167,6 +1167,20 @@ Advice first; until his answer it is as the advice says.
 8. Order "Verified first" of the LOCKED design is left out (question 4); "Price: high to low" stands there, as in the panel. "More filters" is one button beside the order,
    because the LOCKED page has no place for it. Advice: leave both.
 
+9. Google Maps on the website: everybody who opens the map counts against Google's free amount (we stop at 1,800 maps a month, then the free map takes over by itself).
+   Advice: use Ola Maps or the free map for the website; both cost nothing.
+
+### Phase 4.3, technical decisions (25/12/2026)
+
+- `GET /site/map` asks the same search as the list, without pages: the first 200 in the chosen order, and how many there are. Each property stands at the middle of its square of
+  about 500 m (`nearOf`, as in 3.6) with nine fields; two neighbours therefore stand at one place.
+- `GET /site/map-look` = `map/look` without a login (Super Admin's switch, free map by itself).
+- Pins as in the LOCKED file: the price. What would lie on each other at this zoom is one pin ("5 properties"): a tap goes nearer, and at one place a card lists them.
+- `view=map` in the address: Back from a property and a shared link open the map again; the map stands where it was left.
+- Leaflet and the map are loaded only when somebody taps "Map"; the wheel of the mouse keeps scrolling the page. The line of the LOCKED file about its sample map gave way
+  to "About 500 m around; not the exact place."
+- The pictures of the map are one hook now (`useTiles`), used by the panels and the website.
+
 ### Phase 4.2, technical decisions (25/12/2026)
 
 - `GET /site/properties` asks the same `PropertySearch` as the customer panel (`FindQuery` is shared), always 20 on a page (another `limit` = 400), as the visitor of 4.1.

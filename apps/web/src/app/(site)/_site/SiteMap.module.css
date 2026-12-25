@@ -1,0 +1,228 @@
+/* Map view of the website: size, pins and note from Website-LOCKED.dc.html; circles, zoom buttons and the card are our own design. */
+.map {
+  position: relative;
+  height: 460px;
+  margin-top: var(--space-16);
+  overflow: hidden;
+  border-radius: var(--radius-22);
+  border: 1px solid var(--line);
+  background: var(--mapBg);
+  isolation: isolate;
+}
+.box {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  font: inherit;
+}
+.box :global(.leaflet-control-attribution) {
+  font-size: 11px;
+}
+.around {
+  stroke: var(--brand);
+  stroke-width: 1.5;
+  fill: var(--brand);
+  fill-opacity: 0.14;
+}
+.me {
+  stroke: #fff;
+  stroke-width: 3;
+  fill: var(--badLine);
+  fill-opacity: 1;
+}
+.spot {
+  overflow: visible;
+}
+/* The end of the pin stands on the middle of its circle. */
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  height: 30px;
+  padding: 0 var(--space-10);
+  border-radius: 15px;
+  border: 2px solid var(--card);
+  background: var(--onBrand);
+  color: #fff;
+  font-family: inherit;
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* A finger needs more than 30px. */
+.pin::after {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
+}
+.pin:hover,
+.pin:focus-visible {
+  background: var(--primary);
+}
+.note {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 30px;
+  z-index: 600;
+  width: fit-content;
+  padding: 6px var(--space-10);
+  border-radius: var(--radius-10);
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+  pointer-events: none;
+}
+.wait {
+  position: absolute;
+  inset: 0;
+  z-index: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-20);
+  background: var(--mapBg);
+}
+.wait > p,
+.words {
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.words {
+  margin-top: var(--space-10);
+}
+@media (min-width: 900px) {
+  .note {
+    bottom: 14px;
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  padding: var(--space-16);
+  background: var(--backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card {
+  width: 100%;
+  max-width: 480px;
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  border-radius: var(--radius-24);
+  background: var(--card);
+  color: var(--ink);
+}
+.card:focus {
+  outline: none;
+}
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-16);
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.head > div {
+  flex: 1;
+  min-width: 0;
+}
+.head h2 {
+  margin: 0;
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+}
+.head p {
+  margin: 2px 0 0;
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+.mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-12);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.close {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-16);
+}
+.lines li + li {
+  border-top: 1px solid var(--line);
+}
+.lines a {
+  min-height: 64px;
+  padding: var(--space-10) 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--ink);
+  text-decoration: none;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text span + span {
+  font-size: var(--text-13);
+  font-weight: 500;
+  color: var(--muted);
+}
+.price {
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  color: var(--primary);
+  white-space: nowrap;
+}
+.round {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
