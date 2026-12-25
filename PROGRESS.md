@@ -7,7 +7,7 @@ Overall: 24.8% done (25/12/2026)
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
 | 3 | Customer panel | 14% | 85% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 6 lines: virus scanner (Part 12), website par Sold (Part 4), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
-| 4 | Public Website | 12% | 0% | `[----------]` | Chal raha hai: 4.1 se 4.2 bana, owner ka test baaki (poore Part ke baad ek saath) |
+| 4 | Public Website | 12% | 0% | `[----------]` | Chal raha hai: 4.1 se 4.3 bana, owner ka test baaki (poore Part ke baad ek saath) |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
@@ -302,7 +302,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [ ] 3. Home: Super Admin control wale banner, events, featured listing (Web Home)
 - [ ] 4. Bada search box + filters: Kharidna / Kiraya, shehar, budget, type; "Aur filter" (Web Search) (4.2: bana, owner ka test baaki)
 - [ ] 5. Search by budget, shehar, vistar, pincode, rajya, jilla, taluka, gaam (Web Search) (4.2: pincode sirf tab mile jab malik ne pate me likha ho; rajya, jilla, taluka doosre shehar ke saath)
-- [ ] 6. List view + Map view (lazy load), sort (newest, price, verified pehle), pagination (Web Search) (4.2: list, sort aur page number bane; map 4.3 me)
+- [ ] 6. List view + Map view (lazy load), sort (newest, price, verified pehle), pagination (Web Search) (4.3: bana, owner ka test baaki)
 - [ ] 7. Sirf Public + approved + expire nahi hui listing dikhe (V3-3) (4.2: bana, owner ka test baaki)
 - [ ] 8. Property detail: gallery (swipe, zoom), video, location, price, details, Call + WhatsApp, share, similar, price history (Web Search)
 - [ ] 9. Detail page par Aangan line (keemat, token, booking, kiraya, deposit buyer-seller ke beech) (V4-7)
