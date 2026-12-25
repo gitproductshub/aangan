@@ -28,12 +28,13 @@ CREATE UNIQUE INDEX "seen_listings_user_id_listing_id_key" ON "seen_listings"("u
 CREATE INDEX "seen_listings_user_id_id_idx" ON "seen_listings"("user_id", "id");
 CREATE INDEX "seen_listings_listing_id_idx" ON "seen_listings"("listing_id");
 
--- Only the member writes; read by the member and, like every row of a member, by Super Admin.
+-- Only the member writes (Super Admin only when two accounts of one person are merged); read by the member and, like every row of a
+-- member, by Super Admin.
 GRANT SELECT, INSERT, DELETE ON saved_listings, seen_listings TO aangan_app;
 ALTER TABLE saved_listings ENABLE ROW LEVEL SECURITY, FORCE ROW LEVEL SECURITY;
 ALTER TABLE seen_listings ENABLE ROW LEVEL SECURITY, FORCE ROW LEVEL SECURITY;
 CREATE POLICY saved_listings_read ON saved_listings FOR SELECT TO aangan_app USING (app_can_access_user(user_id));
-CREATE POLICY saved_listings_insert ON saved_listings FOR INSERT TO aangan_app WITH CHECK (user_id = app_user_id());
+CREATE POLICY saved_listings_insert ON saved_listings FOR INSERT TO aangan_app WITH CHECK (app_can_access_user(user_id));
 CREATE POLICY saved_listings_delete ON saved_listings FOR DELETE TO aangan_app USING (user_id = app_user_id());
 CREATE POLICY seen_listings_read ON seen_listings FOR SELECT TO aangan_app USING (app_can_access_user(user_id));
 CREATE POLICY seen_listings_insert ON seen_listings FOR INSERT TO aangan_app WITH CHECK (user_id = app_user_id());

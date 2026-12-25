@@ -33,7 +33,7 @@ export interface OpenLine {
   mine: boolean;
 }
 /** Somewhere in this circle. */
-export interface Near {
+interface Near {
   lat: number;
   lng: number;
   metres: number;

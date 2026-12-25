@@ -108,7 +108,7 @@
 }
 .more {
   min-height: var(--h-44);
-  padding: 0 var(--space-14);
+  padding: 0 var(--space-8);
   border: 1px solid var(--line);
   border-radius: var(--radius-12);
   background: var(--card);
@@ -120,6 +120,9 @@
   font-size: var(--text-14);
   font-weight: var(--weight-bold);
   white-space: nowrap;
+}
+.more svg {
+  flex-shrink: 0;
 }
 .picks > .more:last-child:nth-child(odd) {
   grid-column: 1 / -1;

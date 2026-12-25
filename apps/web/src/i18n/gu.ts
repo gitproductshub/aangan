@@ -1519,7 +1519,7 @@ export const gu: Messages = {
     area: 'વિસ્તાર',
     allCities: 'બધાં શહેર',
     allAreas: 'બધા વિસ્તાર',
-    budgetFrom: 'કિંમત થી',
+    budgetFrom: 'કિંમતથી',
     budgetTo: 'કિંમત સુધી',
     anyPrice: 'કોઈ પણ કિંમત',
     from: '{p} થી',

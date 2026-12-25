@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel'];
+const PAGES = ['/', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -1004,6 +1004,57 @@ test('Dashboard: routes 401; every card and line leads to its page; the new bott
       const box = await bar.boundingBox();
       expect(Math.round((box?.y ?? 0) + (box?.height ?? 0)), role).toBe(786);
       expect(Math.round(box?.x ?? 0), role).toBe(14);
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 3.6: finding a property, its page for a buyer, saved ones.
+test('Finding: routes 401; search, property page and saved ones in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['properties?purpose=SELL', `properties/${ID}`, 'properties/saved', 'properties/seen']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['save', 'seen']) expect((await request.post(`${baseURL}/api/v1/properties/${ID}/${path}`, { data: { on: true }, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/customer/start', CUSTOMER);
+  await give('/lists/CITY', [{ id: ID, ...PROPERTY.city, form: null }]);
+  await give('/lists/AREA?*', [{ id: ID, en: 'Moti Baug', hi: 'मोती बाग', gu: 'મોતી બાગ', form: null }]);
+  await give('/lists/PROPERTY', [{ id: PROPERTY.typeId, ...PROPERTY.type, form: 'FLAT' }]);
+  await drawMap(page);
+  const one = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, confirmedAt: longAgo, cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 4) };
+  const list = { items: [one, { ...one, id: ID.replace(/0$/, '1'), sold: true, saved: true }, { ...one, id: ID.replace(/0$/, '2'), cover: null, negotiating: true }], total: 3 };
+  await give('/properties?*', list);
+  await give('/properties/saved?*', list);
+  await give('/properties/seen?*', list);
+  await give(`/properties/${ID}/save`, {});
+  await give(`/properties/${ID}/seen`, {});
+  await give(`/properties/${ID}`, { ...one, near: { lat: 21.52, lng: 70.46, metres: 500 }, like: list.items.slice(1) });
+  const main = page.getByRole('main');
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${info.project.name}-${lang}-${theme}`;
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await page.goto('/app/find');
+      await expect(main.locator('li a')).toHaveCount(3);
+      await main.locator('button[aria-expanded]').click();
+      expect(await fits(), `find ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`find-${at}.png`) });
+      await main.locator('li button[aria-pressed]').first().click();
+      await expect(main.locator('li button[aria-pressed]').first()).toHaveAttribute('aria-pressed', 'true');
+      await main.locator('li a').first().click();
+      await page.waitForURL(`**/app/find/${ID}`);
+      await expect(main.locator('.leaflet-container')).toBeVisible();
+      expect(await fits(), `one ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`found-${at}.png`), fullPage: true });
+      await page.goto('/app/saved');
+      await main.locator('[role=group] button').nth(1).click();
+      await expect(main.locator('li a')).toHaveCount(3);
+      expect(await fits(), `saved ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`saved-${at}.png`) });
     }
   }
   expect(w.api).toEqual([]);

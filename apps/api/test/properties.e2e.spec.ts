@@ -189,6 +189,16 @@ describe('Finding a property (e2e)', () => {
     await post(`properties/${a}/save`, buyer, { on: true }).expect(404);
   });
 
+  it('two accounts of one person merged: what was saved goes along, nothing twice', async () => {
+    await clean();
+    const [stays, goes] = [await make(), await make()];
+    const [a, b] = [await put(), await put()];
+    await post(`properties/${a}/save`, stays, { on: true }).expect(204);
+    for (const id of [a, b]) await post(`properties/${id}/save`, goes, { on: true }).expect(204);
+    await post(`admin/members/${stays.id}/merge`, admin, { otherId: goes.id, reason: 'Same person' }).expect(204);
+    expect((await get('properties/saved', stays).expect(200)).body.items.map((l: { id: string }) => l.id)).toEqual([b, a]);
+  });
+
   it('an owner whose account is not open is not found; open again, his properties are back', async () => {
     await clean();
     const gone = await make();
