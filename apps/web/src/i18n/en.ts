@@ -1654,7 +1654,7 @@ export const en = {
     gone: 'This enquiry is not there any more',
     goneSub: 'Look in the list of your enquiries.',
     wrong: {
-      DAY_FULL: 'Enough for today. Ask again tomorrow.',
+      DAY_FULL: 'Enough for today. Ask tomorrow.',
       CLOSED: 'This property is not open any more.',
       OWN: 'This is your own property.',
       CHANGED: 'It changed just now. Look again.',
@@ -1941,7 +1941,7 @@ export const en = {
     fix: 'Put it right',
     places: '{n} of {m} free places in use',
     placesFull: 'No free place left. Delete one first.',
-    dayFull: 'Enough sent for today. Send it tomorrow.',
+    dayFull: 'Enough for today. Send tomorrow.',
     changedMeanwhile: 'Something changed. Look again.',
     show: 'Which property',
     add: 'Add property',

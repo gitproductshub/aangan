@@ -80,7 +80,7 @@ describe('contact with an owner (V3-4, Phase 3.7)', () => {
     await tap('WhatsApp');
     await tap('I am human');
     await tap('Show the number');
-    expect(screen.getByRole('alert').textContent).toBe('Enough for today. Ask again tomorrow.');
+    expect(screen.getByRole('alert').textContent).toBe('Enough for today. Ask tomorrow.');
     expect((screen.getByRole('button', { name: 'Show the number' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
