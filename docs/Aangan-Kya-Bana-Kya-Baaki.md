@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi ban gaye (25/12/2026, aapka test baaki).
-  Customer panel 3.1, 3.2 aur 3.3 bhi ban gaye (25/12/2026, aapka test baaki). **Agla kaam (aapka haan, 25/12/2026):** 3.4 aur 3.5.
+  Customer panel 3.1 se 3.4 bhi ban gaye (25/12/2026, aapka test baaki). **Agla kaam (aapka haan, 25/12/2026):** 3.5.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -116,23 +116,23 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
 
 ### Phase 2.7: Dashboard (is hisse ka aakhri)
 
-1. Dashboard. **Aadha bana (aapne OK kiya):** members, demo, shehar, naye members, kisne kya badla. My notes, calendar, From - To: bana, aapka test baaki. Listing ka card listing ke saath;
+1. Dashboard. **Aadha bana (aapne OK kiya):** members, demo, shehar, naye members, kisne kya badla. My notes, calendar, From - To: bana, aapka test baaki. Listing ka card bhi bana, aapka test baaki;
    lead aur income Super Admin ke baaki hisse me
-2. "Aaj kya karna hai" card. **Aadha bana (aapne OK kiya):** naye account, RERA, phone badalna, 3 din me khatam hone wale demo. Listing aur
-   complaint unke banne par
+2. "Aaj kya karna hai" card. **Aadha bana (aapne OK kiya):** naye account, RERA, phone badalna, 3 din me khatam hone wale demo. Nayi listing bhi bani, aapka test
+   baaki; complaint uske banne par
 
 ### Bane hue, bas ek tukda baaki
 
 3. Demo kab shuru ho, kitna access mile, khatam par kya ho. **Aadha bana:** kab shuru aur khatam par kya, yeh bana; kam access wala hissa aapse sawaal
 4. Demo Manager: kiska chalu, kiska khatam hone wala, kitne paid bane. **Aadha bana:** paid ki ginti payment ke saath
 5. Naya role khud banana aur uski permission. **Aadha bana:** role aur permission bane; baaki permission ka asar staff panel ke saath
-6. Search: naam, phone, listing, kuch bhi. **Aadha bana:** listing tab judegi jab listing banegi
+6. Search: naam, phone, listing, kuch bhi. Listing bhi judi. **Bana, aapka test baaki** (25/12/2026)
 
 ### Listing banne par (Customer panel ke saath)
 
-7. Nayi listing Approve / Reject
-8. Kai ek saath Approve / Reject / Block. **Aadha bana:** members ka ban gaya, listing ka baaki
-9. Member ko har device se logout, duplicate account band. **Aadha bana:** yeh dono ban gaye, listing ka owner badalna baaki
+7. Nayi listing Approve / Reject. **Bana, aapka test baaki** (25/12/2026)
+8. Kai ek saath Approve / Reject / Block. Members ka ban gaya; listing ka bhi. **Bana, aapka test baaki** (25/12/2026)
+9. Member ko har device se logout, duplicate account band. Yeh dono ban gaye; listing ka owner badalna bhi. **Bana, aapka test baaki** (25/12/2026)
 10. Members ki list. **Aadha bana:** list, search, filter ban gaye; Customer ke prakaar (Buyer, Seller, Rent, Farmer, Industry): bana, aapka test baaki
 
 Super Admin ka baaki bada hissa aage **number 10** par hai.
@@ -155,11 +155,11 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 7. Indian naap: vigha, guntha, sq ft; BHK, floor, lift, parking. **Bana, aapka test baaki** (25/12/2026)
 8. Carpet / built-up, disha, vastu, possession, najdik ke school. **Bana, aapka test baaki** (25/12/2026)
 9. Description me phone number ya link par rok. **Bana, aapka test baaki** (25/12/2026)
-10. Listing 60 din chale, phir renew ka reminder
-11. Har 15 din "abhi bhi available hai?" ka sawaal
-12. Sold / Rented ka nishaan
-13. Free listing ki limit, phir plan
-14. Bechne wala khud price aur status rakhe. **Aadha bana:** daam, address, jagah bana (25/12/2026, aapka test baaki); Available / Sold 3.4 me
+10. Listing 60 din chale, phir renew ka reminder. **Bana, aapka test baaki** (25/12/2026)
+11. Har 15 din "abhi bhi available hai?" ka sawaal. **Bana, aapka test baaki** (25/12/2026)
+12. Sold / Rented ka nishaan. **Aadha bana:** Sold bana (25/12/2026, aapka test baaki); Rented 3.5 me, bika hua page website ke saath
+13. Free listing ki limit, phir plan. **Aadha bana:** 3 free ki limit bani (25/12/2026, aapka test baaki); plan payment ke saath
+14. Bechne wala khud price aur status rakhe. **Bana, aapka test baaki** (25/12/2026)
 
 ### Kharidna aur kiraye par lena
 
@@ -177,7 +177,7 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 ### Bechna aur kiraye par dena
 
 25. Kharidar / kirayedar ki poochhtaachh dekhna
-26. Khud becho: lead seedha malik ko
+26. Khud becho: lead seedha malik ko. **Aadha bana:** apni property apne naam se Live (25/12/2026, aapka test baaki); lead 3.7 me
 27. "Broker se becho / kiraye do"
 28. Malik aur broker ka samjhauta
 29. Kiraya, deposit, kise dena hai
