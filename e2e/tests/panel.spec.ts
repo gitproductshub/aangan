@@ -116,7 +116,9 @@ test('the arrow to the top has its own row after the end of the page; the bottom
   const nav = page.getByRole('navigation', { name: 'Bottom menu' });
   // The panel itself, not the loading screen before it.
   await expect(page.locator('main')).toBeVisible();
-  const before = await nav.boundingBox();
+  // A computer has no bottom bar.
+  const bar = async () => (phone ? await nav.boundingBox() : null);
+  const before = await bar();
   await page.evaluate(() => ((document.querySelector('main') as HTMLElement).style.paddingBottom = '900px'));
   const arrow = page.getByRole('button', { name: 'Back to top' });
   await expect(arrow).toBeVisible();
@@ -131,7 +133,7 @@ test('the arrow to the top has its own row after the end of the page; the bottom
     expect(box.y + box.height).toBeLessThanOrEqual(before!.y - 8);
     for (const tab of await nav.locator('a, button').all()) expect((await tab.boundingBox())!.width).toBeGreaterThanOrEqual(44);
   }
-  expect(await nav.boundingBox()).toEqual(before);
+  expect(await bar()).toEqual(before);
   await arrow.click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });

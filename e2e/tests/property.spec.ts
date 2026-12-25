@@ -110,7 +110,7 @@ test('the form: every question open, buttons and arrow at the end and on nothing
   };
   await draft();
   for (const name of ['Full address', 'What is nearby']) await heading(page, name);
-  const foot = page.locator('[class*=_foot]').last();
+  const foot = page.locator('main [class*=_foot]').first();
   const arrow = page.getByRole('button', { name: 'Back to top' });
   await expect(foot).toContainText('Missing: Area');
   await expect(foot).not.toBeInViewport();
