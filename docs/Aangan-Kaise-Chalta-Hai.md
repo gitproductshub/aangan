@@ -26,20 +26,20 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Super Admin: search | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: dashboard | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: dashboard me My notes, calendar, From - To | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
-| Super Admin: lock screen aur Switch panel | ✅ Ban gaya, aapka test baaki |
+| Super Admin: lock screen aur Switch panel | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: pehli baar ke sawaal, BUY / SELL / RENT | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: property daalna, "My property" | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: photo, video, PDF, map | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
-| Map: search, sahi location, map company ka switch | ✅ Ban gaya, aapka test baaki |
+| Map: search, sahi location, map company ka switch | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Property: approve se Live, Sold, free limit | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: kiraye par dena, Kisan, factory / godown | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: aapke test ke badlav (naya aasaan form, madad, draft card, video ka samay) | ✅ Ban gaya, aapne OK kiya |
-| Customer: property dhoondhna, Saved, haal me dekhi | ✅ Ban gaya, aapka test baaki |
-| Customer: Call, WhatsApp, poochhtaachh, site visit | ✅ Ban gaya, aapka test baaki |
-| Customer: apni zaroorat, loan, rent ke kaagaz, dost bulao, shikayat, star, plan, help | ✅ Ban gaya, aapka test baaki |
-| Customer: broker se becho, samjhaute, mere liye property daalo | ✅ Ban gaya, aapka test baaki |
-| Customer: dashboard, Near me, Undo, bina internet, Lite mode, share | ✅ Ban gaya, aapka test baaki |
-| Super Admin: samjhauton ka record; test khate, test property; Back teer | ✅ Ban gaya, aapka test baaki |
+| Customer: property dhoondhna, Saved, haal me dekhi | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Customer: Call, WhatsApp, poochhtaachh, site visit | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Customer: apni zaroorat, loan, rent ke kaagaz, dost bulao, shikayat, star, plan, help | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Customer: broker se becho, samjhaute, mere liye property daalo | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Customer: dashboard, Near me, Undo, bina internet, Lite mode, share | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Super Admin: samjhauton ka record; test khate, test property; Back teer | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
@@ -1103,5 +1103,5 @@ Broker ke saath samjhauta delete se band hua ho to Undo nahi aata, kyunki broker
 ## 31. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
-- Customer panel poora ban gaya, aapka test baaki. Aage: public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
+- Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Aage: public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.
