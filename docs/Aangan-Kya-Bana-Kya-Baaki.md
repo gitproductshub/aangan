@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). **Agla kaam:** 2.9 (lock screen, Switch panel), phir 3.5b (map), phir 3.6 se 3.10.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 (lock screen, Switch panel) bana, aapka test baaki. **Abhi:** 3.5b (map), phir 3.6 se 3.10.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -60,7 +60,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
 10. Email par code bhejna (SMS ka sirf dhaancha)
 11. Code ke niyam: 6 ank, 5 minute, galat code par rok
 12. Login: Google ya email code
-13. Remember me: 7 din; Super Admin / Staff 30 minute kuch na karein to logout
+13. Remember me: 7 din; Super Admin / Staff 30 minute kuch na karein to lock screen (2.9 se)
 14. Login ka tareeka chunne ka niyam: Email / Phone / Dono (abhi Email)
 15. Registration, 2 step me
 16. Ek account = ek role
@@ -131,10 +131,10 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
 4. Demo Manager: kiska chalu, kiska khatam hone wala, kitne paid bane. **Aadha bana:** paid ki ginti payment ke saath
 5. Naya role khud banana aur uski permission. **Aadha bana:** role aur permission bane; baaki permission ka asar staff panel ke saath
 
-### Phase 2.9: aapke kehne par jude (25/12/2026), agla kaam
+### Phase 2.9: aapke kehne par jude (25/12/2026)
 
-6. 30 minute baad logout ki jagah lock screen, sirf authenticator code se khule
-7. "Switch panel": ek login se har role ka panel test karna
+6. 30 minute baad logout ki jagah lock screen, sirf authenticator code se khule. **Bana, aapka test baaki**
+7. "Switch panel": ek login se har role ka panel test karna. **Bana, aapka test baaki**
 
 Super Admin ka baaki bada hissa aage **number 10** par hai.
 

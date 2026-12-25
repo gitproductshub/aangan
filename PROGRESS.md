@@ -5,8 +5,8 @@ Overall: 16.4% done (25/12/2026)
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
-| 2 | Super Admin (basic) | 8% | 76% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2 naye kaam jude (owner haan 25/12/2026): Phase 2.9, AGLA KAAM. Baaki lines lead, complaint, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. 2.9 ke baad: 3.5b (map), phir 3.6 se 3.10 ek saath |
+| 2 | Super Admin (basic) | 8% | 76% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner ka test baaki. Baaki lines lead, complaint, staff panel aur payment ke saath |
+| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. ABHI: 3.5b (map), phir 3.6 se 3.10 ek saath |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
@@ -110,6 +110,7 @@ Part 2 ke phase (line number neeche ki Part 2 list ke):
 - 2.6 (bana, owner OK 24/12/2026; PR #117, staging 978feb4, 104 / 104 pass) Master data + RERA badge: line 18, 6
 - 2.7 (aakhri) Global search (bana, owner OK 24/12/2026; PR #118, staging d095f21, 108 / 108 pass), phir Dashboard + "Aaj kya karna hai": line 3, 1, 2. Dashboard owner ke ZIP se bana (24/12/2026; PR #135, staging df0c39a Live, 114 / 114 pass), owner OK 24/12/2026; leads, income, plans, complaints, tickets ke card Part 10 me.
 - 2.8 (bana, owner OK 25/12/2026; PR #150, staging 1996132 Live, 116 / 116 pass) Dashboard ki adhoori cheezein, owner ki photo se: My notes, calendar + hafte ki patti, From - To date range
+- 2.9 (bana, owner ka test baaki; PR #169, staging e143960 Live, 132 / 132 pass) Lock screen (30 minute, authenticator code) + Switch panel (6 test account): line 28, 29
 - Listing wali line (17, bulk listing, listing ka owner) listing ke saath (Part 3); Customer ke Buyer / Seller / Rent / Farmer / Industry (line 4) 3.1 me bane, owner OK 25/12/2026.
 
 ---
@@ -205,8 +206,8 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 25. Page number + ek page par 10 / 20 / 50 / 100 record, yaad rahe, server bhi jaanche (V5-35) (2.1: Members + Approvals me bana, owner OK 23/12/2026; baaki panel apne Part me)
 - [x] 26. Terms / Privacy Super Admin khud badle: 3 bhasha, preview, purane version ka record, members se dobara sahmati (2.2a, owner OK 23/12/2026)
 - [x] 27. Terms / Privacy: Super Admin sirf English likhe (Hindi / Gujarati apne aap) ya teeno bhasha khud likhe; publish par dobara poochna ya chhota sudhar (owner haan 23/12/2026; 2.2b, owner OK 23/12/2026; asli Google translation key aane par jaanchi jaayegi)
-- [ ] 28. Super Admin aur staff: 30 minute baad logout ki jagah lock screen, sirf authenticator code se khule; 12 ghante / 5 galat code / browser band = poora login (owner haan 25/12/2026; Phase 2.9)
-- [ ] 29. "Switch panel": Super Admin har role ka panel nishaan wale test account se asli tarah chalaye, bina 7 email ke; launch par band ho sake (owner haan 25/12/2026; Phase 2.9)
+- [ ] 28. Super Admin aur staff: 30 minute baad logout ki jagah lock screen, sirf authenticator code se khule; 12 ghante / 5 galat code / browser band = poora login (owner haan 25/12/2026; 2.9: bana, owner ka test baaki)
+- [ ] 29. "Switch panel": Super Admin har role ka panel nishaan wale test account se asli tarah chalaye, bina 7 email ke; launch par band ho sake (owner haan 25/12/2026; 2.9: bana, owner ka test baaki)
 
 ---
 
