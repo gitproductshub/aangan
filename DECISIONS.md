@@ -1121,6 +1121,35 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
 - The order inside a panel that has not started is not decided yet; the list says so.
 
+## Raat ka kaam: Part 4 public website (owner, 25/12/2026, ONLY the chat that gets his master prompt)
+
+His "haan" covers, in this order, in one chat: **4.1, 4.2, 4.3, 4.4, 4.5, 4.6**. No new "haan" and no new chat between them; then stop: Part 5 waits for his test.
+What each phase holds: "Part 4 ke phase" in PROGRESS.md. When 4.6 is done, or when stopped by rule 5, CLAUDE.md section 19 and section 14 point 5 count again.
+
+1. A phase starts only when the one before is complete: tests pass (both databases), every GitHub check green, merged with `tools/merge-when-green.sh`,
+   Live on Render and Vercel, full staging browser test passes, Testing PDF, PROGRESS, OWNER-STATUS, guide and "Kya bana kya baaki" updated. No code of the
+   next phase before that.
+2. His QA stays pending: nothing gets "[x]" without his OK; write "bana, owner ka test baaki".
+3. Build only what is in the PDF, DECISIONS.md or CHANGES.md. A business question does not stop the work: take the safest way and write it under
+   "Baad me poochna hai (Public website)" with the advice first. No new feature of our own. Screens he said OK to stay as they are.
+4. Database: only add. Delete no old data, do not touch the real members on staging, do not publish Terms, buy nothing.
+5. An error not fixed in 2 tries, or a check that stays red: do not merge that phase, stop there and write why.
+6. The website is LOCKED: `design-reference/Website-LOCKED.dc.html`, phone below 900px, web from 900px, 0.1% rule of CLAUDE.md section 3. Its sample properties,
+   names and numbers are never shown. What has no data yet (banner, events, projects, vendors, profiles, featured) is not shown, or its link says "Jald aa raha
+   hai"; no empty box. Where the design has "Featured", until Part 11 the newest real properties stand there under an honest heading; none = the section is away.
+7. Without login a visitor never gets, also not hidden in the page or the API answer: the owner's name, number, email, full address, exact pin, survey number,
+   PDFs, internal ids of members. The public answers have their own list of allowed fields, and a test for it. Place = area and the circle of 500 m, as in 3.6.
+8. Test and real data never meet: a visitor or a real member sees only real Live property. Only a browser in which a test account of Switch panel is open sees
+   the test properties on the website, so that the owner can try it. Such an answer is never put into a cache that others get.
+9. Login and registration stay as they are. After them the member comes back to the same property: only addresses of our own website from a fixed list, never
+   an address a visitor can put in (no open redirect). The enquiry, the daily limit and the captcha of 3.7 are used again, not built a second time.
+10. Cached pages keep the strict CSP. A property that is sold, taken down, expired or whose owner is blocked goes from the website and its cache at once. While we
+    are on the test link, search engines stay shut out (noindex); what Google needs is built and is switched on by an Environment Variable at the launch.
+11. Company details on Contact: only what he gave; missing = that line is not shown, and it is written down under "Aapko kya karna hai". Nothing made up.
+12. First an hourly scheduled task into the same chat ("kaam adhoora hai to files dekh kar wahin se aage badho"); delete it when all is done or stopped.
+13. When the chat gets summarised: first CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md and these rules again, then go on from there.
+14. At the end ONE message in simple Roman Hinglish: very simple QA steps, phase by phase (4.1 to 4.6), as after 3.10a; also as one Testing PDF.
+
 ## Lamba kaam: Customer panel poora (owner, 25/12/2026, ONLY the chat that gets his master prompt)
 
 His "haan" covers, in this order, in one chat: **2.9, 3.5b, 3.6, 3.7, 3.8, 3.9, 3.10**. No new "haan" and no new chat between them; then stop: Part 4 waits
