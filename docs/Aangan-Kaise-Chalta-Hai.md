@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke 6 hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke 7 hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -35,6 +35,7 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Customer: kiraye par dena, Kisan, factory / godown | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: aapke test ke badlav (naya aasaan form, madad, draft card, video ka samay) | ✅ Ban gaya, aapne OK kiya |
 | Customer: property dhoondhna, Saved, haal me dekhi | ✅ Ban gaya, aapka test baaki |
+| Customer: Call, WhatsApp, poochhtaachh, site visit | ✅ Ban gaya, aapka test baaki |
 | Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -937,13 +938,42 @@ Home > BUY > "Search property", ya Home > RENT > "Take on rent". Pasand ki hui: 
 - Bik gayi ya kiraye par chali gayi: search se turant hat jaati hai, par uska page 30 din khulta hai "Sold" ke saath.
 - Jis malik ka account band ya suspend hai uski property nahi dikhti.
 - Jo malik baar baar "Still available?" ka jawab nahi deta (3 baar), uski property neeche aati hai, jab tak woh samay par jawab na de.
-- Call aur WhatsApp agle hisse (3.7) me.
+- Malik se sampark: agla hissa (26) dekho.
 
 **Kaise check karein:** Switch panel > Customer se test property daalo, Super Admin se approve karo, phir Customer me "Search property" kholo.
 
 ---
 
-## 26. Aage kya banega
+## 26. Customer: Call, WhatsApp, poochhtaachh aur site visit
+
+Property ke page par "Contact the owner". Saari poochhtaachh: menu me "Enquiries".
+
+**Kharidar ke liye:**
+- "Call", "WhatsApp" ya "Book a visit" dabao. Ek chhoti jaanch (robot nahi ho), phir "Show the number".
+- Ek hi waqt par dono taraf khulta hai: malik ko aapka naam aur number, aapko malik ka naam aur number. Ek baar khula to khula rehta hai.
+- WhatsApp me property ka naam aur link pehle se likha aata hai.
+- Visit: din aur ghanta chuno (subah 8 se shaam 7, 30 din tak), malik haan kahta hai, mana karta hai, ya doosra samay deta hai.
+
+**Malik ke liye:**
+- "Enquiries" ke icon par chhota number = itni nayi poochhtaachh ya visit jawab ke intezaar me.
+- "For my property" me kaun, kaunsi property, visit, aur haal: New, Contacted, Closed. Call ya WhatsApp dabate hi New apne aap Contacted ho jaata hai.
+- "My note" sirf aapko dikhta hai, poochhne wale ko kabhi nahi.
+- "My words to everybody who asks": ek baar likho (jaise "shaam 6 ke baad call karein"), har poochhne wala number ke saath yeh padhta hai.
+- "I asked" me jo aapne khud doosron se poochha.
+
+**Niyam:**
+- Poochhtaachh se pehle number kabhi nahi dikhta, aadha bhi nahi. Doosra koi member yeh poochhtaachh nahi dekh sakta.
+- Ek member ek din me 10 malikon se sampark kar sakta hai aur 5 property bhej sakta hai. Dono number Super Admin badal sakta hai:
+  Aangan control > Listings (authenticator code lagta hai).
+- Kisi ka khata band ho jaaye to uska naam aur number doosre ko dikhna band.
+- Aap dono ke beech ke paise ki zimmedaari Aangan ki nahi hai, yeh page par likha hai.
+
+**Kaise check karein:** do alag customer chahiye (do phone ya do browser). Ek property Live kare, doosra "Search property" se use kholkar "Call"
+dabaye. Pehle wale ke "Enquiries" me naam aur number aana chahiye.
+
+---
+
+## 27. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
