@@ -1,16 +1,14 @@
-/* Back-to-top rail from the locked UI: sticky at the bottom, blurred bar, 46px brand button. */
+/* Back to top (owner, 25/12/2026): only the arrow, 46px, at the right. No strip, blur or fade beside or behind it, Light and Dark:
+   the page shows through clearly and can be tapped there. */
 .holder {
   position: relative;
   z-index: 1;
-}
-.rail {
+  padding: var(--space-8) var(--space-16);
   display: flex;
   justify-content: flex-end;
-  padding: var(--space-8) var(--space-16);
-  background: var(--railBg);
-  /* Only the plain name, see .bnav in Shell.module.css. */
-  backdrop-filter: blur(14px);
-  border-top: 1px solid var(--line);
+}
+.holder.holder {
+  pointer-events: none;
 }
 .button {
   width: var(--h-46);
@@ -19,33 +17,24 @@
   border: 0;
   background: var(--brand);
   color: var(--onBrand);
+  box-shadow: var(--shadowTeal);
+  pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-/* Phone panels: a row of its own above the floating bottom bar (owner, 24/12/2026). The page ends above this row: nothing of it
-   shows behind the arrow. The row is part of the bar's height, so the end of the page keeps free room for it too. */
+/* Phone panels: a row of its own above the floating bottom bar. The row is part of the bar's height, so the end of the page keeps
+   free room for the arrow too. */
 @media (max-width: 899px) {
   .floating {
-    z-index: auto;
+    padding: 0 0 var(--space-10);
     animation: comeIn 0.2s ease-out;
   }
-  .floating::before {
-    content: '';
+  /* A page with its own buttons standing on the bar (WizardFrame): the arrow stands above those. */
+  :global([data-foot]) .floating {
     position: absolute;
-    z-index: -1;
-    inset: calc(-1 * var(--space-10)) calc(-1 * var(--space-14)) -90px;
-    background: linear-gradient(to bottom, transparent, var(--page) var(--space-14));
-  }
-  .floating .rail {
-    position: relative;
-    padding: 0 0 var(--space-10);
-    background: none;
-    backdrop-filter: none;
-    border: 0;
-  }
-  .floating .button {
-    box-shadow: var(--shadowTeal);
+    right: var(--space-14);
+    bottom: calc(100% + var(--footRoom, 0px));
   }
 }
 @keyframes comeIn {

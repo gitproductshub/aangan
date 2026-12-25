@@ -24,6 +24,7 @@ const QUESTION = 'components/ConfirmDialog.tsx';
 const ONLY_SHOWS: Record<string, string> = {
   'components/PolicyDialog.tsx': 'Terms / Privacy to read',
   'app/app/_admin/InfoCard.tsx': 'facts of one member or thing; its buttons open a card of their own',
+  'app/app/_property/HelpCard.tsx': 'the help of one step of "Add property"',
   'app/app/_property/PhotoCard.tsx': 'one photo, big; Delete opens a card of its own',
   'app/app/Shell.tsx': 'the menu and the Plus sheet',
 };

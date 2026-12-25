@@ -15,12 +15,14 @@ export function PropertyCard({ listing }: { listing: ListingLine }) {
   const t = wordsFor(messages.property, listing);
   const title = titleOf(listing, t, locale);
   const place = placeOf(listing, locale);
+  const unsent = listing.status === 'DRAFT' && listing.complete;
+  const state = unsent ? t.limit.chip : t.status[listing.status];
   return (
-    <Link href={`/app/listings/${listing.id}`} className={`${styles.card} ${styles.item}`} aria-label={`${title}, ${t.status[listing.status]}`}>
+    <Link href={`/app/listings/${listing.id}`} className={`${styles.card} ${styles.item}`} aria-label={`${title}, ${state}`}>
       <Picture listing={listing} />
       <span className={styles.itemBody}>
-        <Badge tone={STATUS_TONE[listing.status]} className={styles.state}>
-          {t.status[listing.status]}
+        <Badge tone={unsent ? 'warn' : STATUS_TONE[listing.status]} className={styles.state}>
+          {state}
         </Badge>
         <b className={styles.itemPrice}>{priceOf(listing, messages)}</b>
         <span className={styles.itemTitle}>{title}</span>

@@ -20,19 +20,17 @@ export function BackToTop({ floating }: { floating?: boolean }) {
   if (!show) return null;
   return (
     <div className={floating ? `${styles.holder} ${styles.floating}` : styles.holder}>
-      <div className={styles.rail}>
-        <button
-          type="button"
-          className={styles.button}
-          aria-label={label}
-          onClick={() => {
-            const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
-          }}
-        >
-          <Icon path={ICON.arrowUp} size={21} strokeWidth={2.2} />
-        </button>
-      </div>
+      <button
+        type="button"
+        className={styles.button}
+        aria-label={label}
+        onClick={() => {
+          const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+        }}
+      >
+        <Icon path={ICON.arrowUp} size={21} strokeWidth={2.2} />
+      </button>
     </div>
   );
 }

@@ -1,12 +1,9 @@
-import { type ListingField, listingDetails, type ListingKind, listingMore } from '@aangan/validation';
+import { listingFacts } from '@aangan/validation';
 import { Icon } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import styles from './Property.module.css';
 import { depositOf, factsOf, type ListingFull, photosOf, placeOf, priceOf, rateText, titleOf, typeIcon } from './property-types';
 import { PIN } from '../_admin/MemberRows';
-
-/** What everybody may read; the survey number stands with the address. */
-const askedOf = (kind: ListingKind): ListingField[] => ['size', ...listingDetails(kind).filter((field) => field !== 'survey'), ...listingMore(kind)];
 
 /** The picture of a property: its first photo; without photos its kind. */
 export function Picture({ listing, big = false }: { listing: Pick<ListingFull, 'typeId' | 'form' | 'cover'>; big?: boolean }) {
@@ -51,7 +48,7 @@ export function Preview({ listing }: { listing: ListingFull | null }) {
 
 export function Facts({ listing }: { listing: ListingFull }) {
   const t = usePreferences().messages.property;
-  const facts = factsOf(listing, askedOf(listing), t);
+  const facts = factsOf(listing, listingFacts(listing), t);
   if (facts.length === 0) return null;
   return (
     <dl className={styles.facts}>

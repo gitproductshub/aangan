@@ -5,10 +5,20 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { TextField } from '../../../components/TextField';
 import styles from './Property.module.css';
 
+/** `bare`: the heading of the card asks the question already, so the label is only for a screen reader. */
+interface Named {
+  label: string;
+  bare?: boolean;
+}
+interface Option<T> {
+  value: T;
+  label: string;
+}
+
 /** Tap to choose, tap again to take it away: big enough for a thumb. `big`: the wide buttons of farm land (P5 Kisan Mode). */
-export function Pick<T extends string | number | boolean>({ label, options, value, onChange, big }: { label: string; big?: boolean; options: readonly { value: T; label: string }[]; value: T | null; onChange: (value: T | null) => void }) {
+export function Pick<T extends string | number | boolean>({ options, value, onChange, ...box }: Named & { big?: boolean; options: readonly Option<T>[]; value: T | null; onChange: (value: T | null) => void }) {
   return (
-    <PickBox label={label} big={big}>
+    <PickBox {...box}>
       {options.map((o) => (
         <button key={String(o.value)} type="button" aria-pressed={o.value === value} className={styles.pick} onClick={() => onChange(o.value === value ? null : o.value)}>
           {o.label}
@@ -18,9 +28,9 @@ export function Pick<T extends string | number | boolean>({ label, options, valu
   );
 }
 /** Tap as many as are true. */
-export function PickMany<T extends string>({ label, hint, options, value, onChange, big }: { label: string; hint?: string; big?: boolean; options: readonly { value: T; label: string }[]; value: readonly T[]; onChange: (value: T[]) => void }) {
+export function PickMany<T extends string>({ options, value, onChange, ...box }: Named & { hint?: string; big?: boolean; options: readonly Option<T>[]; value: readonly T[]; onChange: (value: T[]) => void }) {
   return (
-    <PickBox label={label} hint={hint} big={big}>
+    <PickBox {...box}>
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={value.includes(o.value)} className={styles.pick} onClick={() => onChange(options.map((x) => x.value).filter((x) => (x === o.value) !== value.includes(x)))}>
           {o.label}
@@ -29,15 +39,55 @@ export function PickMany<T extends string>({ label, hint, options, value, onChan
     </PickBox>
   );
 }
-function PickBox({ label, hint, big, children }: { label: string; hint?: string; big?: boolean; children: ReactNode }) {
+function PickBox({ label, bare, hint, big, children }: Named & { hint?: string; big?: boolean; children: ReactNode }) {
   return (
     <div>
-      <p className={styles.pickLabel}>{label}</p>
+      {bare ? null : <p className={styles.pickLabel}>{label}</p>}
       {hint ? <p className={styles.hint}>{hint}</p> : null}
       <div role="group" aria-label={label} className={big ? `${styles.picks} ${styles.bigPicks}` : styles.picks}>
         {children}
       </div>
     </div>
+  );
+}
+
+/** A small number is tapped (floors, parking); "Higher" opens a box for the rare big one. */
+export function CountPick({ label, bare, from, to, names = {}, more, moreLabel, value, error, onChange }: Named & { from: number; to: number; names?: Record<number, string>; more: string; moreLabel: string; value: number | null; error?: string; onChange: (value: number | null) => void }) {
+  const [open, setOpen] = useState(false);
+  const typed = open || (value !== null && (value < from || value > to));
+  return (
+    <PickBox label={label} bare={bare}>
+      {Array.from({ length: to - from + 1 }, (_, i) => from + i).map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-pressed={!typed && n === value}
+          className={styles.pick}
+          onClick={() => {
+            setOpen(false);
+            onChange(!typed && n === value ? null : n);
+          }}
+        >
+          {names[n] ?? n}
+        </button>
+      ))}
+      <button
+        type="button"
+        aria-pressed={typed}
+        className={styles.pick}
+        onClick={() => {
+          setOpen(!typed);
+          onChange(null);
+        }}
+      >
+        {more}
+      </button>
+      {typed ? (
+        <div className={styles.typed}>
+          <NumberField label={moreLabel} digits={2} value={value} onChange={onChange} error={error} />
+        </div>
+      ) : null}
+    </PickBox>
   );
 }
 
@@ -51,8 +101,8 @@ export function NumberField({
   help,
   error,
   prefix,
-}: {
-  label: string;
+  bare,
+}: Named & {
   value: number | null;
   onChange: (value: number | null) => void;
   decimals?: boolean;
@@ -72,6 +122,7 @@ export function NumberField({
   return (
     <TextField
       label={label}
+      className={bare ? styles.bare : undefined}
       prefix={prefix}
       value={text}
       inputMode={decimals ? 'decimal' : 'numeric'}

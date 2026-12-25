@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { en } from '../../../i18n/en';
 import { api } from '../../../lib/api';
@@ -12,14 +12,14 @@ import type { ListingFull } from './property-types';
 
 vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
 vi.mock('../../../lib/upload', () => ({ upload: vi.fn() }));
-vi.mock('../../../lib/shrink', () => ({ smallPhoto: async (f: Blob) => f, smallVideo: async () => null, videoSeconds: async (f: File) => (f.name === 'long.mp4' ? 90 : null) }));
+vi.mock('../../../lib/shrink', () => ({ smallPhoto: async (f: Blob) => f, smallVideo: async () => null, videoSeconds: async (f: File) => (f.name === 'long.mp4' ? 260 : null) }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 const mocked = vi.mocked(api);
 const sending = vi.mocked(upload);
 
 const [FLAT, CITY, AREA] = ['101', '301', '401'].map((n) => `01992000-0000-7000-8000-000000000${n}`) as [string, string, string];
 const EMPTY: ListingFull = {
-  id: 'l1', purpose: 'SELL', status: 'DRAFT', step: 'place', typeId: FLAT, type: { en: 'Flat', hi: null, gu: null }, form: 'HOME',
+  id: 'l1', purpose: 'SELL', status: 'DRAFT', step: 'place', complete: false, again: false, typeId: FLAT, type: { en: 'Flat', hi: null, gu: null }, form: 'FLAT',
   cityId: null, city: null, areaId: null, areaText: null, area: null, address: null, size: null, unit: 'SQFT', price: null, bhk: null, floor: null, floors: null,
   lift: null, parking: null, maintenance: null, carpet: null, builtUp: null, superBuiltUp: null, facing: null, vastu: null, possession: null, ownership: null, gated: null,
   amenities: [], school: null, hospital: null, description: null, sentAt: null, pin: null, cover: null, files: [], updatedAt: '2026-12-25T00:00:00Z',
@@ -30,7 +30,9 @@ let listing: ListingFull;
 let sent: { path: string; body: Record<string, unknown> }[];
 let works: boolean;
 let kinds: string[] = [];
-const TYPES = (['HOME', 'LAND', 'FARM', 'FACTORY'] as const).map((form, i) => ({ id: `01992000-0000-7000-8000-00000000090${i}`, en: ['Flat', 'Plot', 'Farm', 'Godown'][i], hi: null, gu: null, form }));
+let used = 0;
+const READY = { cityId: CITY, areaText: 'Main road', size: 900, price: 2_000_000, bhk: 2, floor: 1, floors: 4, possession: 'READY' } as const;
+const TYPES = (['FLAT', 'LAND', 'FARM', 'FACTORY'] as const).map((form, i) => ({ id: `01992000-0000-7000-8000-00000000090${i}`, en: ['Flat', 'Plot', 'Farm', 'Godown'][i], hi: null, gu: null, form }));
 const settle = (ms = 0) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 const open = async () => {
   renderWithPrefs(<EditProperty id="l1" />, { locale: 'en' });
@@ -50,13 +52,14 @@ describe('Add property, step by step', () => {
     listing = { ...EMPTY };
     sent = [];
     works = true;
+    used = 0;
     mocked.mockImplementation(async (path, init) => {
       if (init?.method === 'POST') {
         if (!works) return { ok: false, status: 0, error: { code: 'NETWORK' } };
         sent.push({ path, body: init.body as Record<string, unknown> });
         return { ok: true, data: {} as never };
       }
-      const data = path === '/lists/CITY' ? [{ id: CITY, en: 'Junagadh', hi: null, gu: null, form: null }] : path.startsWith('/lists/AREA') ? [{ id: AREA, en: 'Moti Baug', hi: null, gu: null, form: null }] : path === '/lists/PROPERTY' ? TYPES : path === '/customer/start' ? { kinds } : listing;
+      const data = path === '/lists/CITY' ? [{ id: CITY, en: 'Junagadh', hi: null, gu: null, form: null }] : path.startsWith('/lists/AREA') ? [{ id: AREA, en: 'Moti Baug', hi: null, gu: null, form: null }] : path === '/lists/PROPERTY' ? TYPES : path === '/customer/start' ? { kinds } : path === '/my-listings/summary' ? { counts: {}, used, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 } : listing;
       return { ok: true, data: data as never };
     });
   });
@@ -70,6 +73,7 @@ describe('Add property, step by step', () => {
     await open();
     expect(button('Junagadh').getAttribute('aria-pressed')).toBe('true');
     expect(button('Next').disabled).toBe(true);
+    expect(screen.getByText('Still missing: Area')).toBeTruthy();
     type('Area or road', 'moti baug');
     expect(button('Moti Baug').getAttribute('aria-pressed')).toBe('true');
     expect(button('Next').disabled).toBe(false);
@@ -98,9 +102,10 @@ describe('Add property, step by step', () => {
   });
 
   it('last step: a phone number stops the sending and is never saved; no network says so and is tried again', async () => {
-    listing = { ...EMPTY, step: 'words', cityId: CITY, areaText: 'Main road', size: 900, price: 2_000_000, bhk: 2 };
+    listing = { ...EMPTY, ...READY, step: 'words' };
     await open();
-    const words = screen.getByLabelText('Description (optional)');
+    fireEvent.click(button(/^More information/));
+    const words = screen.getByRole('textbox', { name: 'Description' });
     fireEvent.change(words, { target: { value: 'Call 98250-12345' } });
     expect(screen.getByText('Remove the phone number, email or link.')).toBeTruthy();
     expect(button('Send to Aangan').disabled).toBe(true);
@@ -122,7 +127,7 @@ describe('Add property, step by step', () => {
   it('photos: one after the other, a failed one can be tried again or left out; too many and too long is said; Send waits', async () => {
     URL.createObjectURL = () => 'blob:x';
     URL.revokeObjectURL = () => undefined;
-    listing = { ...EMPTY, step: 'media', cityId: CITY, areaText: 'Main road', size: 900, price: 2_000_000, bhk: 2 };
+    listing = { ...EMPTY, ...READY, step: 'media' };
     let n = 0;
     let answer: (ok: boolean) => void = () => undefined;
     sending.mockImplementation((_path, _file, progress) => {
@@ -132,6 +137,9 @@ describe('Add property, step by step', () => {
       });
     });
     await open();
+    expect(screen.getByText('Up to 15 photos, each up to 20 MB.')).toBeTruthy();
+    expect(screen.getByText(/^Up to 4 minutes and 50 MB\./)).toBeTruthy();
+    expect(screen.getByText(/title deed, Index-2 or tax bill/)).toBeTruthy();
     const box = (kind: string) => document.querySelector<HTMLInputElement>(`input[accept^="${kind}"]:not([capture])`)!;
     const files = (count: number, name = 'a.jpg') => Array.from({ length: count }, () => new File(['x'], name));
     fireEvent.change(box('image'), { target: { files: files(17) } });
@@ -158,19 +166,22 @@ describe('Add property, step by step', () => {
     expect(screen.getByText('Photos: 14')).toBeTruthy();
     fireEvent.click(button('Back'));
     await settle();
-    expect(screen.getByText('Longer than 1 minute.')).toBeTruthy();
+    expect(screen.getByText('Longer than 4 minutes.')).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Leave it out' })[0]!);
     expect(screen.queryByText('Cannot be saved now. Add it later.')).toBeNull();
   });
 
-  it('land asks for no rooms and floors: one step less', async () => {
+  it('land asks for no rooms and floors: one step less; what is not necessary is closed until it is tapped', async () => {
     listing = { ...EMPTY, form: 'LAND', step: 'price', cityId: CITY, areaText: 'Main road', size: 5, unit: 'VIGHA', price: 9_000_000 };
     await open();
-    expect(screen.getByText('Step 3 / 6')).toBeTruthy();
+    expect(screen.getByText('Step 3 / 5')).toBeTruthy();
+    expect(screen.queryByText('Maintenance')).toBeNull();
+    fireEvent.click(button(/^More information/));
+    expect(screen.getByRole('heading', { name: 'Facing' })).toBeTruthy();
+    expect(screen.queryByText('Bedrooms')).toBeNull();
     fireEvent.click(button('Next'));
     await settle();
-    expect(screen.getByRole('heading', { name: 'Good to know' })).toBeTruthy();
-    expect(screen.queryByText('As per vastu')).toBeNull();
+    expect(screen.getByText('Step 4 / 5')).toBeTruthy();
   });
 
   it('on rent: rent, deposit and to whom; nothing about owning it', async () => {
@@ -184,15 +195,24 @@ describe('Add property, step by step', () => {
     expect(button('Next').disabled).toBe(false);
     fireEvent.click(button('Next'));
     await settle();
-    fireEvent.click(button('3'));
+    const floors = () => within(screen.getByRole('group', { name: 'How many floors has the building?' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'How many bedrooms?' })).getByRole('button', { name: '3' }));
+    // Never "0 = ground floor"; a building is not lower than the floor of the flat.
+    fireEvent.click(floors().getByRole('button', { name: '2' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'On which floor is the flat?' })).getByRole('button', { name: '4' }));
+    expect(floors().queryByRole('button', { name: '3' })).toBeNull();
+    expect(floors().queryByRole('button', { pressed: true })).toBeNull();
+    fireEvent.click(floors().getByRole('button', { name: 'Higher' }));
+    fireEvent.change(floors().getByLabelText('Number of floors'), { target: { value: '22' } });
     expect(button('Next').disabled).toBe(true);
+    expect(screen.getByText('Still missing: For whom and 1 more')).toBeTruthy();
     fireEvent.click(button('Company'));
     fireEvent.click(button('Family'));
-    fireEvent.click(button('Semi-furnished'));
+    fireEvent.click(button('Some furniture'));
     expect(button('Next').disabled).toBe(false);
     fireEvent.click(button('Next'));
     await settle();
-    expect(kept()).toMatchObject({ price: 12_000, deposit: 0, tenants: ['FAMILY', 'COMPANY'], furnishing: 'SEMI', bhk: 3 });
+    expect(kept()).toMatchObject({ price: 12_000, deposit: 0, tenants: ['FAMILY', 'COMPANY'], furnishing: 'SEMI', bhk: 3, floor: 4, floors: 22 });
     expect(screen.queryByText('Ownership')).toBeNull();
   });
 
@@ -200,13 +220,14 @@ describe('Add property, step by step', () => {
     listing = { ...EMPTY, form: 'FARM', type: { en: 'Farm', hi: null, gu: null }, step: 'price', cityId: CITY, areaText: 'Main road', size: 5, unit: 'VIGHA', price: 9_000_000 };
     await open();
     expect(screen.getByText('Step 3 / 6')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'sq ft' })).toBeNull();
+    expect(within(screen.getByLabelText('Measured in')).queryByRole('option', { name: 'sq ft' })).toBeNull();
     fireEvent.click(button('Next'));
     await settle();
     expect(screen.getByRole('heading', { name: 'Water and road' })).toBeTruthy();
     fireEvent.click(button('Canal'));
     fireEvent.click(button('Yes'));
-    type('Survey number (optional)', '142/2');
+    fireEvent.click(button(/^More information/));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Survey number' }), { target: { value: '142/2' } });
     fireEvent.click(button('Next'));
     await settle();
     expect(screen.getByRole('heading', { name: 'Photos and 7/12' })).toBeTruthy();
@@ -216,7 +237,7 @@ describe('Add property, step by step', () => {
   });
 
   it('sell turned to rent: the price is asked again; a plot is not on rent, so another kind has to be tapped', async () => {
-    listing = { ...EMPTY, step: 'type', cityId: CITY, areaText: 'Main road', size: 900, price: 2_000_000, bhk: 2 };
+    listing = { ...EMPTY, ...READY, step: 'type' };
     await open();
     expect(button('Farm')).toBeTruthy();
     fireEvent.click(button('Give on rent'));
@@ -235,6 +256,27 @@ describe('Add property, step by step', () => {
     fireEvent.click(button('Flat'));
     await settle();
     expect(kept()).toEqual({ typeId: TYPES[0]!.id, step: 'place', unit: 'SQFT', size: null, purpose: 'RENT', price: null, deposit: null });
+  });
+
+  it('"?" explains only this step, in the language of the app; another one can be tapped', async () => {
+    vi.useRealTimers();
+    await act(async () => void renderWithPrefs(<EditProperty id="l1" />, { locale: 'en' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Help for this step' }));
+    const card = within(screen.getByRole('dialog'));
+    expect(await card.findByText('Area or road')).toBeTruthy();
+    expect(card.queryByText('Bedrooms')).toBeNull();
+    fireEvent.click(card.getByRole('button', { name: 'ગુજરાતી' }));
+    expect(await card.findByText('વિસ્તાર કે રોડ')).toBeTruthy();
+    fireEvent.click(card.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    vi.useFakeTimers();
+  });
+
+  it('no free place left: said at the start and before sending', async () => {
+    used = 3;
+    listing = { ...EMPTY, ...READY, step: 'words' };
+    await open();
+    expect(screen.getByRole('note').textContent).toBe('Your 3 free places are full. You can fill it in, it stays as a draft.');
   });
 
   it('first tap: sold or on rent; a farmer sees farm land first, somebody with a factory the godown', async () => {

@@ -7,12 +7,13 @@ import { useMessages } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
 import { useRefresh } from '../_admin/useRefresh';
+import { Drafts } from '../_property/Drafts';
 import { StillThere, useMySummary } from '../_property/StillThere';
 import { useMember } from '../member-context';
 import { AboutMe } from './AboutMe';
 import styles from './Customer.module.css';
 import type { CustomerStart } from './customer-types';
-import { Guide } from './Guide';
+import { Guide, keptAnswers } from './Guide';
 import { ModeJobs } from './ModeJobs';
 import { ModeSwitch } from './ModeSwitch';
 
@@ -28,7 +29,8 @@ export function CustomerHome() {
   const loading = useMessages().common.loading;
   const [start, setStart] = useState<CustomerStart | null>(() => (kept?.memberId === id ? kept.start : null));
   const [failed, setFailed] = useState(false);
-  const [changing, setChanging] = useState(false);
+  // "Change number" was tapped in the middle of "Change": the same question again.
+  const [changing, setChanging] = useState(() => keptAnswers(id) !== null);
   const show = useCallback(
     (next: CustomerStart) => {
       kept = { memberId: id, start: next };
@@ -65,6 +67,7 @@ export function CustomerHome() {
   };
   return (
     <div className={styles.page}>
+      <Drafts summary={summary} reload={reload} />
       <ModeSwitch mode={start.mode} onPick={pick} />
       <StillThere summary={summary} reload={reload} />
       <div className={styles.columns}>

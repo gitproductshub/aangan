@@ -1,17 +1,20 @@
 /* Photos, video, papers and the map of a property (Common p3-4; Phase 3.3). Own design (CLAUDE.md section 23): big tiles for the
    thumb on a phone; on a computer files can be dropped and photos dragged. Only design tokens. */
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-12);
-}
-.head > span {
+.count {
   font-size: var(--text-13);
   color: var(--muted);
 }
-.first {
-  margin-bottom: var(--space-10);
+.lock {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.lock svg {
+  flex-shrink: 0;
+  color: var(--primary);
 }
 .adds {
   margin-top: var(--space-8);

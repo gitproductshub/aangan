@@ -89,12 +89,13 @@ export function StillThereCard({ listing, busy, onAct, named }: { listing: Listi
 }
 
 /** What the tabs, the free places and the questions show; asked again after every change. */
-export function useMySummary(): { summary: MySummary | null; reload: () => Promise<void> } {
+export function useMySummary(on = true): { summary: MySummary | null; reload: () => Promise<void> } {
   const [summary, setSummary] = useState<MySummary | null>(null);
   const reload = useCallback(async () => {
+    if (!on) return;
     const res = await api<MySummary>('/my-listings/summary');
     if (res.ok) setSummary(res.data);
-  }, []);
+  }, [on]);
   useRefresh(reload);
   return { summary, reload };
 }

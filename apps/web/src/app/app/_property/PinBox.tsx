@@ -22,7 +22,6 @@ export function PinBox({ pin, city, onChange }: { pin: Pin | null; city: string 
   const [open, setOpen] = useState(false);
   return (
     <div>
-      <p className={property.pickLabel}>{t.title}</p>
       <p className={property.hint}>{t.help}</p>
       {pin ? (
         <>

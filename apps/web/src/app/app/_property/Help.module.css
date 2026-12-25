@@ -1,0 +1,118 @@
+/* The "?" card of a step of "Add property" (owner, 25/12/2026). Own design (CLAUDE.md section 23), only design tokens. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  padding: var(--space-16);
+  background: var(--backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card {
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: var(--space-18);
+  border-radius: var(--radius-24);
+  background: var(--card);
+  color: var(--ink);
+}
+.card:focus {
+  outline: none;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+}
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+}
+.close {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.languages {
+  margin-top: var(--space-14);
+  padding: var(--space-4);
+  border-radius: var(--radius-14);
+  background: var(--track);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.language {
+  min-height: var(--h-44);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.language[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: var(--shadowCard);
+}
+.intro {
+  margin: var(--space-14) 0 0;
+  font-size: var(--text-15);
+  line-height: 1.5;
+}
+.part {
+  margin-top: var(--space-16);
+}
+.partTitle {
+  margin: 0;
+  font-size: var(--text-12-5);
+  font-weight: var(--weight-heavy);
+  color: var(--primary);
+}
+.list {
+  margin: var(--space-4) 0 0;
+}
+.list > div {
+  padding: var(--space-10) 0;
+}
+.list > div + div {
+  border-top: 1px solid var(--lineSoft);
+}
+.list dt {
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.list dd {
+  margin: 2px 0 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--muted);
+}

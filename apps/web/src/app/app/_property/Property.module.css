@@ -121,15 +121,11 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-18);
 }
-.pair {
+.stack {
+  min-width: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-14) var(--space-12);
-  /* Fields side by side start at the same height, whatever stands under them. */
-  align-items: start;
-}
-.pair:empty {
-  display: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
 }
 .pickLabel {
   margin: 0;
@@ -141,12 +137,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);
-}
-.under {
-  margin-top: var(--space-10);
-}
-.find {
-  margin-top: var(--space-8);
 }
 .pick {
   min-width: 48px;
@@ -179,7 +169,7 @@
   color: var(--primary);
 }
 .hint {
-  margin: var(--space-4) 0 0;
+  margin: 0;
   font-size: var(--text-13);
   line-height: 1.45;
   color: var(--muted);
@@ -232,6 +222,340 @@
   font-size: var(--text-13);
   font-weight: var(--weight-heavy);
   color: var(--primary);
+}
+
+/* From the second step on (owner, 25/12/2026): every subject has a small card of its own on the grey page. */
+.steps {
+  min-width: 0;
+  max-width: 760px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+.stepHead {
+  padding: var(--space-16);
+}
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.titleRow > h2 {
+  min-width: 0;
+}
+.helpButton {
+  width: 44px;
+  height: 44px;
+  margin-top: var(--space-12);
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+}
+.stepHead p {
+  margin-bottom: 0;
+}
+.stepHead .legend {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.star {
+  color: var(--errorInk);
+  font-weight: var(--weight-heavy);
+}
+.askTitle .star {
+  margin-left: 3px;
+}
+.question {
+  padding: var(--space-16);
+}
+.askHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.askTitle {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-16);
+  line-height: 1.35;
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.askBody {
+  margin-top: var(--space-10);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.askBody > .hint {
+  margin-top: calc(-1 * var(--space-6));
+}
+.askBody > .hint + .hint {
+  margin-top: calc(-1 * var(--space-10));
+}
+.question .picks:first-child {
+  margin-top: 0;
+}
+/* The heading of the card asks already: the label is only read out. */
+.bare label,
+.bare > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.typed {
+  width: 100%;
+  max-width: 260px;
+  margin-top: var(--space-4);
+}
+.sizeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-10);
+  align-items: start;
+}
+.sizeRow > .unit {
+  width: 100%;
+  height: var(--h-50);
+  margin-top: var(--space-6);
+  border-radius: var(--radius-14);
+}
+.moreBox {
+  min-width: 0;
+}
+.moreHead {
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-12) var(--space-16);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  text-align: left;
+}
+.moreText {
+  flex: 1;
+  min-width: 0;
+}
+.moreText > * {
+  display: block;
+}
+.moreText b {
+  font-size: var(--text-15);
+  line-height: 1.35;
+  font-weight: var(--weight-heavy);
+}
+.moreText span {
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.filled {
+  flex-shrink: 0;
+  padding: 3px var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--primary);
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+}
+.moreMark {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+.moreMark[data-open] {
+  transform: rotate(180deg);
+}
+.moreCards {
+  margin-top: var(--space-12);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+.moreCards[hidden] {
+  display: none;
+}
+/* What is still missing and the buttons: always in reach of the thumb, above the bottom bar. */
+.foot {
+  position: sticky;
+  bottom: calc(var(--barRoom) + var(--space-8));
+  z-index: 2;
+  padding: var(--space-12);
+  display: grid;
+  gap: var(--space-8);
+}
+.footButtons {
+  display: flex;
+  gap: var(--space-10);
+}
+.footButtons > * {
+  flex: 1 1 0;
+}
+.footButtons > :last-child {
+  flex-grow: 2;
+}
+.leftLine,
+.wrongLine {
+  margin: 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.leftLine {
+  color: var(--warnInk);
+}
+.wrongLine {
+  color: var(--errorInk);
+}
+.full {
+  margin: 0;
+  padding: var(--space-10) var(--space-12);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-14);
+  background: var(--warnSoft);
+  color: var(--warnInk);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  font-size: var(--text-13);
+  line-height: 1.45;
+  font-weight: var(--weight-bold);
+}
+.full svg {
+  flex-shrink: 0;
+}
+.form > .full {
+  margin: var(--space-6) 0 0;
+}
+.form > .leftLine {
+  margin-top: var(--space-10);
+}
+.checkLine b + .left {
+  color: var(--warnInk);
+  font-weight: var(--weight-bold);
+}
+.otherWay {
+  width: 100%;
+  min-height: var(--h-44);
+  margin-top: var(--space-6);
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+
+/* ---------- Not sent yet: on top of Home ---------- */
+.drafts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+.draft {
+  padding: var(--space-12) var(--space-14);
+  border-color: var(--warnLine);
+}
+.draftLink {
+  min-height: 48px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.draftText {
+  flex: 1;
+  min-width: 0;
+}
+.draftText > * {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.draftText b {
+  font-size: var(--text-15);
+  line-height: 1.35;
+  font-weight: var(--weight-heavy);
+}
+.draftText > :last-child {
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.draftState {
+  font-size: var(--text-12-5);
+  font-weight: var(--weight-heavy);
+  color: var(--warnInk);
+}
+.draftGo {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.draft .act {
+  width: 100%;
+  margin-top: var(--space-10);
+}
+.act:disabled {
+  opacity: 0.6;
+}
+/* A soft orange light, no hard blinking; it stands still for who wants less movement. */
+.pulse {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  margin: 0 var(--space-4);
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--orangeA), var(--orangeB));
+}
+.pulse::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: var(--orangeA);
+  opacity: 0.35;
+  animation: glow 2.4s ease-in-out infinite;
+}
+@keyframes glow {
+  0%,
+  100% {
+    transform: scale(0.75);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.12;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse::after {
+    animation: none;
+  }
 }
 
 /* ---------- Picture, price, facts ---------- */
@@ -621,17 +945,47 @@
 }
 
 @media (min-width: 700px) {
-  .three {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .stills {
     grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   }
   .items {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .drafts:has(> :nth-child(2)) {
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  }
 }
 @media (min-width: 900px) {
+  .stepHead {
+    padding: var(--space-22);
+  }
+  .question {
+    padding: var(--space-18) var(--space-22);
+  }
+  .moreCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .moreCards > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .sizeRow {
+    max-width: 460px;
+  }
+  .foot {
+    bottom: var(--space-14);
+    padding: var(--space-14) var(--space-22);
+  }
+  .footButtons {
+    justify-content: space-between;
+  }
+  .footButtons > *,
+  .footButtons > :last-child {
+    flex: 0 0 auto;
+    min-width: 170px;
+  }
+  .footButtons > :only-child {
+    margin-left: auto;
+  }
   .head {
     flex-direction: row;
     align-items: center;

@@ -21,7 +21,7 @@ import {
   hasContact,
   listingAnswerOk,
   listingMissing,
-  listingMore,
+  listingAsks,
   listingNotAsked,
   listingSteps,
   purposeFits,
@@ -101,13 +101,15 @@ describe('property (Phase 3.2)', () => {
   });
   it('steps and what is missing depend on the kind of property', () => {
     expect(listingSteps({ form: 'LAND', purpose: 'SELL' })).not.toContain('details');
-    expect(listingMissing({ form: 'HOME', purpose: 'SELL', typeId: 'x', cityId: 'x', areaText: 'x', size: 1, unit: 'SQFT', price: 1 })).toEqual(['bhk']);
-    expect(listingMissing({ form: 'SHOP', purpose: 'SELL' }, 'place')).toEqual(['cityId', 'areaText']);
+    expect(listingMissing({ form: 'HOME', purpose: 'SELL', typeId: 'x', cityId: 'x', areaText: 'x', size: 1, unit: 'SQFT', price: 1 })).toEqual(['bhk', 'floors', 'possession']);
+    expect(listingMissing({ form: 'FLAT', purpose: 'SELL' }, 'details')).toEqual(['bhk', 'floor', 'floors', 'possession']);
+    expect([listingMissing({ form: 'SHOP', purpose: 'SELL' }, 'details'), listingMissing({ form: 'FARM', purpose: 'SELL' }, 'details'), listingMissing({ form: 'FACTORY', purpose: 'SELL' }, 'details')]).toEqual([['floor'], ['water', 'road'], ['zone']]);
+    expect(listingMissing({ form: 'SHOP', purpose: 'SELL' }, 'place')).toEqual(['cityId', 'areaId']);
     expect(listingAnswerOk('price', null)).toBe(true);
     // On rent (Phase 3.5): deposit and to whom; not who owns it.
     expect(listingMissing({ form: 'HOME', purpose: 'RENT', size: 1, unit: 'SQFT', price: 1, bhk: 1, tenants: [] }, 'price')).toEqual(['deposit']);
-    expect(listingMissing({ form: 'HOME', purpose: 'RENT', bhk: 1, tenants: [] }, 'details')).toEqual(['tenants']);
-    expect(listingMore({ form: 'HOME', purpose: 'RENT' })).not.toContain('ownership');
+    expect(listingMissing({ form: 'HOME', purpose: 'RENT', bhk: 1, floors: 1, tenants: [] }, 'details')).toEqual(['tenants', 'furnishing']);
+    expect(listingAsks({ form: 'HOME', purpose: 'RENT' }, 'details').more).not.toContain('ownership');
     expect(listingNotAsked({ form: 'FARM', purpose: 'SELL' })).toEqual(expect.arrayContaining(['bhk', 'deposit', 'tenants', 'facing', 'power']));
     expect(listingNotAsked({ form: 'FARM', purpose: 'SELL' })).not.toContain('survey');
     expect(listingSteps({ form: 'FARM', purpose: 'SELL' })).toEqual(['type', 'place', 'price', 'details', 'media', 'words']);
