@@ -13,6 +13,7 @@ import type { ListingBody } from './listing-body.js';
 import { goesLive, type ListingState, markLow, stateWhere, UNDECIDED } from './listing-life.js';
 import { ListingFilesService } from './listing-files.service.js';
 import { mayAdd, refuse } from './listing-refusal.js';
+import { PerDayService, today } from './per-day.service.js';
 import { FULL, isComplete, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 
 /** Where a property went: to Aangan, or straight to everybody. */
@@ -28,6 +29,7 @@ export class MyListingsService {
     private readonly database: DatabaseService,
     private readonly free: FreeListingsService,
     private readonly files: ListingFilesService,
+    private readonly perDay: PerDayService,
   ) {}
 
   async list(member: AuthMember, input: ListQuery & { status?: ListingState }): Promise<ListPage<ListingLine>> {
@@ -92,12 +94,14 @@ export class MyListingsService {
    */
   async send(member: AuthMember, id: string): Promise<{ status: Sent }> {
     mayAdd(member);
-    const most = await this.free.of(member);
+    const [most, aDay] = await Promise.all([this.free.of(member), this.perDay.most('listings')]);
     return this.database.run(actorOf(member), async (db) => {
       const row = await ownListing(db, member, id);
       if (!isComplete(row)) throw refuse('LISTING_NOT_COMPLETE', HttpStatus.CONFLICT);
       if (row.status !== 'DRAFT') throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
       await takePlace(db, member, most);
+      // Also the ones he deleted since: sending and deleting all day is what the number is for (V5-24).
+      if ((await db.listing.count({ where: { ownerId: member.userId, sentAt: { gte: today(new Date()) } } })) >= aDay) throw refuse('LISTING_DAY_FULL', HttpStatus.CONFLICT);
       return { status: await this.goUp(db, member, row) };
     });
   }

@@ -15,6 +15,8 @@ export function failText(code: string | undefined, messages: Messages): string {
       return t.draftsFull;
     case 'LISTING_PLACES_FULL':
       return t.placesFull;
+    case 'LISTING_DAY_FULL':
+      return t.dayFull;
     case 'LISTING_CHANGED':
     case 'LISTING_GONE':
       return t.changedMeanwhile;

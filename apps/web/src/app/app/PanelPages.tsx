@@ -10,6 +10,7 @@ import { isSectionOf } from '../../lib/panel-nav';
 import { Dashboard } from './_admin/Dashboard';
 import { ListingScreen } from './_admin/ListingScreen';
 import { CustomerHome } from './_customer/CustomerHome';
+import { EnquiriesScreen } from './_enquiry/EnquiriesScreen';
 import { MyProperty } from './_property/MyProperty';
 import { PropertyScreen } from './_property/PropertyScreen';
 import { useMember } from './member-context';
@@ -26,6 +27,11 @@ export function PanelHome() {
 /** One property: Super Admin decides about it, a member has his own. */
 export function PropertyPageOf({ id }: { id: string }) {
   return useMember().role === 'SUPER_ADMIN' ? <ListingScreen id={id} /> : <PropertyScreen id={id} />;
+}
+
+/** Enquiries: the customer's (the other roles in their own Parts, until then "Coming soon"). */
+export function EnquiriesPageOf({ property }: { property: string | null }) {
+  return useMember().role === 'CUSTOMER' ? <EnquiriesScreen key={property} property={property} /> : <PanelSection section="enquiries" />;
 }
 
 /** A menu page that is not built yet: "Coming soon" (never a 404). A page that is not in this role's menu goes Home. */

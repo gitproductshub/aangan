@@ -11,6 +11,7 @@ import { MyListingsService } from './my-listings.service.js';
 import { MyLiveService } from './my-live.service.js';
 import { PropertiesController } from './properties.controller.js';
 import { PropertiesService } from './properties.service.js';
+import { PerDayService } from './per-day.service.js';
 import { PostgresPropertySearch } from '../search/postgres-property-search.js';
 import { PropertySearch } from '../search/property-search.js';
 import { VideoMinutesService } from './video-minutes.service.js';
@@ -19,7 +20,7 @@ import { VideoMinutesService } from './video-minutes.service.js';
 @Module({
   imports: [AuthModule],
   controllers: [AdminListingsController, MyListingsController, ListingFilesController, PropertiesController, FilesController],
-  providers: [MyListingsService, MyLiveService, ListingFilesService, FreeListingsService, VideoMinutesService, AdminListingsService, PropertiesService, { provide: PropertySearch, useClass: PostgresPropertySearch }],
-  exports: [AdminListingsService],
+  providers: [MyListingsService, MyLiveService, ListingFilesService, FreeListingsService, VideoMinutesService, PerDayService, AdminListingsService, PropertiesService, { provide: PropertySearch, useClass: PostgresPropertySearch }],
+  exports: [AdminListingsService, PerDayService],
 })
 export class ListingsModule {}

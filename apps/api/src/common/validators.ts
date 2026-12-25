@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanRera, cleanText, isBackupCode, isCity, isDay, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSuspendDays, isVideoMinutes } from '@aangan/validation';
+import { cleanRera, cleanText, isBackupCode, isCity, isDay, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -54,6 +54,14 @@ export const IsDeviceLimit = (options?: ValidationOptions) =>
 /** 1 to 50 free listings of one customer. */
 export const IsFreeListings = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isFreeListings', validator: { validate: (v) => isFreeListings(v), defaultMessage: () => 'listings' } }, options);
+
+/** 1 to 99 times a day. */
+export const IsPerDay = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isPerDay', validator: { validate: (v) => isPerDay(v), defaultMessage: () => 'perDay' } }, options);
+
+/** A full hour of the day in the next 30 days. */
+export const IsVisitTime = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isVisitTime', validator: { validate: (v) => isVisitTime(v), defaultMessage: () => 'visit' } }, options);
 
 /** 1 to 60 minutes of a video. */
 export const IsVideoMinutes = (options?: ValidationOptions) =>

@@ -308,7 +308,7 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
     rera: ['errTaken', 'errBadge', 'errSame'],
     lists: ['errName'],
     invite: ['wrong'],
-    property: ['draftsFull', 'placesFull', 'changedMeanwhile', 'notComplete', 'notOnRent', 'entryGone', 'pickKind'],
+    property: ['draftsFull', 'placesFull', 'dayFull', 'changedMeanwhile', 'notComplete', 'notOnRent', 'entryGone', 'pickKind'],
     maps: ['errKey'],
     otp: ['wrong', 'expired', 'tooSoon', 'hourly', 'locked', 'tooMany', 'captcha', 'unavailable', 'network', 'checkEmail', 'disposable'],
   } as const;
@@ -335,6 +335,7 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
       ...keys.invite.map((k) => m.invite[k]),
       ...keys.otp.map((k) => m.otp[k]),
       m.customer.saveFail,
+      ...Object.values(m.enquiry.wrong),
       ...keys.property.map((k) => m.property[k]),
       ...Object.values(m.property.files.wrong),
       // Why "Next" is off (Phase 3.5a): with the name of the question.

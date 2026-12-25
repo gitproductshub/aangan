@@ -12,6 +12,8 @@ export interface OpenLine extends Pick<ListingLine, 'id' | 'purpose' | 'typeId' 
 }
 export interface OpenPage extends OpenLine, Omit<Shown, keyof OpenLine> {
   near: Around | null;
+  /** This member's enquiry about it. */
+  asked: string | null;
   like: OpenLine[];
 }
 

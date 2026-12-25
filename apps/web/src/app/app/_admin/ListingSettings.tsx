@@ -1,6 +1,6 @@
 'use client';
 
-import { isFreeListings, isVideoMinutes } from '@aangan/validation';
+import { isFreeListings, isPerDay, isVideoMinutes } from '@aangan/validation';
 import Link from 'next/link';
 import { type ReactNode, useCallback, useState } from 'react';
 import { Button } from '../../../components/Button';
@@ -24,10 +24,13 @@ import { useRefresh } from './useRefresh';
 interface Values {
   free: number;
   videoMinutes: number;
+  /** Properties and enquiries of one member in one day (V5-24). */
+  perDay: Record<Daily, number>;
 }
+type Daily = 'listings' | 'enquiries';
 type Setting = Values & { defaults: Values };
 
-/** Settings > Listings: how many a customer has for free (P5 Bechna) and how long a video may be (owner, 25/12/2026). */
+/** Settings > Listings: how many a customer has for free (P5 Bechna), how long a video may be (owner, 25/12/2026), and the numbers of one day (V5-24). */
 export function ListingSettings() {
   const { messages } = usePreferences();
   const t = messages.listings;
@@ -81,6 +84,24 @@ export function ListingSettings() {
           send={(minutes) => api('/admin/listings/settings/video', { method: 'POST', body: { minutes } })}
           onSaved={() => void load()}
         />
+        {(['listings', 'enquiries'] as const).map((what) => (
+          <NumberSetting
+            key={what}
+            title={what === 'listings' ? t.dayTitle : t.askTitle}
+            sub={what === 'listings' ? t.daySub : t.askSub}
+            label={t.dayLabel}
+            hint={t.dayHint}
+            ask={t.dayAsk}
+            askSub={t.dayAskSub}
+            now={setting.perDay[what]}
+            standard={defaults.perDay[what]}
+            usual={[3, 5, 10, 20, 50]}
+            allowed={isPerDay}
+            words={(n) => (what === 'listings' ? (n === 1 ? t.limitOne : fill(t.limitN, { n })) : n === 1 ? t.askOne : fill(t.askN, { n }))}
+            send={(most) => api('/admin/listings/settings/per-day', { method: 'POST', body: { what, most } })}
+            onSaved={() => void load()}
+          />
+        ))}
       </div>
     </>
   );

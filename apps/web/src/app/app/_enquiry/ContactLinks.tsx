@@ -1,0 +1,49 @@
+'use client';
+
+import { Icon } from '../../../components/icons';
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { fill } from '../../../i18n/config';
+import type { EnquiryFull } from './enquiry-types';
+import { whatOf } from './enquiry-types';
+import styles from './Enquiry.module.css';
+
+export const PHONE = 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2';
+export const WHATSAPP = 'M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9zM9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1';
+
+/** The number, and the two ways to use it (Common p3: call, wa.me). `onUse`: the owner used it, so he is in contact. */
+export function ContactLinks({ enquiry: e, onUse }: { enquiry: EnquiryFull; onUse?: () => void }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.enquiry;
+  if (!e.phone) return <p className={styles.quiet}>{e.name ? t.noPhone : t.away}</p>;
+  const what = e.property && whatOf(e.property, messages, locale);
+  const words = what ? (e.side === 'out' ? fill(t.toOwner, { w: what, l: `${window.location.origin}/app/find/${e.property?.id}` }) : fill(t.toBuyer, { w: what })) : '';
+  return (
+    <>
+      <a className={styles.number} href={`tel:${e.phone}`} onClick={onUse}>
+        {e.phone.replace(/^(\+91)(\d{5})(\d{5})$/, '$1 $2 $3')}
+      </a>
+      <div className={styles.two}>
+        <a className={`${styles.big} ${styles.call}`} href={`tel:${e.phone}`} onClick={onUse}>
+          <Icon path={PHONE} size={19} strokeWidth={1.9} />
+          {t.call}
+        </a>
+        <a className={styles.big} href={`https://wa.me/${e.phone.replace('+', '')}${words ? `?text=${encodeURIComponent(words)}` : ''}`} target="_blank" rel="noopener noreferrer" onClick={onUse}>
+          <Icon path={WHATSAPP} size={20} strokeWidth={1.8} />
+          {t.whatsapp}
+        </a>
+      </div>
+    </>
+  );
+}
+
+/** What the owner tells everybody who asks. */
+export function AutoReply({ enquiry: e }: { enquiry: EnquiryFull }) {
+  const t = usePreferences().messages.enquiry;
+  if (!e.autoReply || !e.name) return null;
+  return (
+    <blockquote className={styles.words}>
+      <b>{fill(t.says, { n: e.name })}</b>
+      {e.autoReply}
+    </blockquote>
+  );
+}

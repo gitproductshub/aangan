@@ -16,6 +16,7 @@ import { ADD_ICON, initials, PANELS, SECTION_ICON, sectionPath, type SectionId }
 import { useBackCloses } from '../../lib/unfinished';
 import { useScrollLock } from '../../lib/useScrollLock';
 import { DayScene, type Greeting, greetingAt } from './DayScene';
+import { useEnquiryNumbers } from './_enquiry/useEnquiryNumbers';
 import { useMember } from './member-context';
 import styles from './Shell.module.css';
 import { useLogout } from './useLogout';
@@ -69,20 +70,25 @@ export function Shell({ children }: { children: ReactNode }) {
   const onSearch = pathname === '/app/search';
   const onTodo = pathname === '/app/todo';
   const onSwitch = pathname === '/app/switch-panel';
+  const customer = member.role === 'CUSTOMER';
   const superAdmin = member.role === 'SUPER_ADMIN';
   const onListings = superAdmin && LISTINGS.test(pathname);
   const onFind = /^\/app\/find(\/|$)/.test(pathname);
   const onSaved = pathname === '/app/saved';
   /** A page that no line of the menu stands for. */
   const offMenu = onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onSwitch;
+  const onEnquiry = customer && /^\/app\/enquiries\/./.test(pathname);
+  const numbers = useEnquiryNumbers(customer);
+  /** So many things wait on this page: a small number at its icon. */
+  const waiting = (id: SectionId) => (id === 'enquiries' && numbers ? (numbers.in ?? 0) + (numbers.out ?? 0) : 0);
   const onAdd = /^\/app\/listings\/(add|[^/]+\/edit)$/.test(pathname);
-  const soft = SOFT_PAGES.includes(pathname) || (superAdmin && (pathname === '/app' || onListings)) || (member.role === 'CUSTOMER' && (pathname === '/app' || onFind || onSaved || pathname.startsWith('/app/listings')));
+  const soft = SOFT_PAGES.includes(pathname) || (superAdmin && (pathname === '/app' || onListings)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || pathname.startsWith('/app/listings')));
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, lists: messages.lists, listings: { title: messages.listings.title, sub: messages.listings.limitTitle }, map: { title: messages.maps.title, sub: messages.maps.which } };
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
-  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onListings ? messages.listings.title : onFind ? (pathname === '/app/find' ? messages.find.title : messages.find.one) : onSaved ? messages.find.savedTitle : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current];
-  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onListings ? messages.listings.sub : onFind ? messages.find.sub : onSaved ? messages.find.savedSub : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onListings ? messages.listings.title : onFind ? (pathname === '/app/find' ? messages.find.title : messages.find.one) : onSaved ? messages.find.savedTitle : onEnquiry ? messages.enquiry.one : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current];
+  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onListings ? messages.listings.sub : onFind ? messages.find.sub : onSaved ? messages.find.savedSub : onEnquiry ? messages.enquiry.oneSub : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => {
@@ -179,6 +185,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Icon path={SECTION_ICON[id]} size={19} strokeWidth={1.9} />
       </span>
       <span className={styles.menuLabel}>{label(id)}</span>
+      {waiting(id) > 0 ? <span className={styles.menuCount}>{waiting(id)}</span> : null}
       <Icon path={ICON.chevronRight} size={16} className={styles.chev} />
     </Link>
   );
@@ -209,9 +216,10 @@ export function Shell({ children }: { children: ReactNode }) {
 
   // Icons only (owner, 24/12/2026); the name stays for screen readers.
   const bottomTab = (id: SectionId) => (
-    <Link key={id} href={sectionPath(id)} className={styles.tab} aria-label={label(id)} aria-current={current === id && !offMenu ? 'page' : undefined}>
+    <Link key={id} href={sectionPath(id)} className={styles.tab} aria-label={waiting(id) > 0 ? `${label(id)} (${waiting(id)})` : label(id)} aria-current={current === id && !offMenu ? 'page' : undefined}>
       <span className={styles.tabMark}>
         <Icon path={SECTION_ICON[id]} size={24} strokeWidth={1.9} />
+        {waiting(id) > 0 ? <span className={styles.tabCount}>{waiting(id) > 99 ? '99+' : waiting(id)}</span> : null}
       </span>
     </Link>
   );

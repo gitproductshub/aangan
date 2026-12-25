@@ -8,17 +8,20 @@ import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { type ListPage, QueueQuery } from '../common/list-page.js';
-import { CleanText, IsFreeListings, IsReason, IsVideoMinutes } from '../common/validators.js';
+import { CleanText, IsFreeListings, IsPerDay, IsReason, IsVideoMinutes } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type AdminListingFull, type AdminListingLine, AdminListingsService, type Decided, type Decision, type ListingNumbers } from './admin-listings.service.js';
 import { FREE_LISTINGS, FreeListingsService } from './free-listings.service.js';
 import { LISTING_STATES, type ListingState } from './listing-life.js';
+import { type Daily, PER_DAY, PerDayService } from './per-day.service.js';
 import { VIDEO_MINUTES, VideoMinutesService } from './video-minutes.service.js';
 
 interface ListingNumbersSet {
   /** Free listings of one customer, and the minutes of a video. */
   free: number;
   videoMinutes: number;
+  /** Properties and enquiries of one member in one day. */
+  perDay: Record<Daily, number>;
 }
 interface ListingSettings extends ListingNumbersSet {
   defaults: ListingNumbersSet;
@@ -81,6 +84,14 @@ class FreeBody {
   free!: number;
 }
 
+class PerDayBody {
+  @IsIn(['listings', 'enquiries'])
+  what!: Daily;
+
+  @IsPerDay()
+  most!: number;
+}
+
 class VideoBody {
   @IsVideoMinutes()
   minutes!: number;
@@ -96,6 +107,7 @@ export class AdminListingsController {
     private readonly listings: AdminListingsService,
     private readonly free: FreeListingsService,
     private readonly video: VideoMinutesService,
+    private readonly perDay: PerDayService,
     private readonly twoFactor: TwoFactorService,
   ) {}
 
@@ -111,8 +123,8 @@ export class AdminListingsController {
 
   @Get('settings')
   async settings(): Promise<ListingSettings> {
-    const [free, videoMinutes] = await Promise.all([this.free.current(), this.video.current()]);
-    return { free, videoMinutes, defaults: { free: FREE_LISTINGS, videoMinutes: VIDEO_MINUTES } };
+    const [free, videoMinutes, listings, enquiries] = await Promise.all([this.free.current(), this.video.current(), this.perDay.most('listings'), this.perDay.most('enquiries')]);
+    return { free, videoMinutes, perDay: { listings, enquiries }, defaults: { free: FREE_LISTINGS, videoMinutes: VIDEO_MINUTES, perDay: PER_DAY } };
   }
 
   @Post('settings')
@@ -127,6 +139,13 @@ export class AdminListingsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async changeVideo(@CurrentMember() admin: AuthMember, @Body() { minutes }: VideoBody): Promise<void> {
     await this.video.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, minutes);
+  }
+
+  @Post('settings/per-day')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async changePerDay(@CurrentMember() admin: AuthMember, @Body() { what, most }: PerDayBody): Promise<void> {
+    await this.perDay.change(what, { userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, most);
   }
 
   /** Several at once (P1 "Bulk actions"). */

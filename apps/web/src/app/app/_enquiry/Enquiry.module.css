@@ -1,0 +1,373 @@
+/* Call, WhatsApp, enquiries and visits (V3-4, P5; Phase 3.7). Own design (CLAUDE.md section 23): the person and the two buttons lead. Only design tokens. */
+.page {
+  min-width: 0;
+  max-width: 1280px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+/* ---------- Who, and how to reach them ---------- */
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.person > div {
+  min-width: 0;
+}
+.face {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--faceA), var(--faceB));
+  color: var(--faceInk);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.name {
+  margin: 0;
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.role {
+  margin: 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.number {
+  min-height: 44px;
+  margin-top: var(--space-10);
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  font-size: var(--text-21);
+  font-weight: var(--weight-heavy);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.two {
+  margin-top: var(--space-10);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.big {
+  min-width: 0;
+  min-height: 50px;
+  box-sizing: border-box;
+  padding: 0 var(--space-10);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.big:hover {
+  color: var(--ink);
+}
+.call,
+.call:hover {
+  border-color: transparent;
+  background: linear-gradient(145deg, var(--goA), var(--goB));
+  color: var(--onBrand);
+}
+.wide {
+  width: 100%;
+  margin-top: var(--space-10);
+}
+.words {
+  margin: var(--space-14) 0 0;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--dashSoft);
+  font-size: var(--text-14);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.words b {
+  display: block;
+  font-size: var(--text-13);
+  color: var(--primary);
+}
+.quiet {
+  margin: var(--space-10) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.check {
+  margin: var(--space-14) 0;
+}
+
+/* ---------- A visit ---------- */
+.when {
+  margin: var(--space-12) 0 0;
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-16);
+  background: var(--warnSoft);
+  color: var(--ink);
+}
+.when small {
+  display: block;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.when b {
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+}
+.fixed {
+  border-color: var(--pickLine);
+  background: var(--dashSoft);
+}
+.askName {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+/* Two weeks in one line to swipe; the cut one at the edge shows that there is more. */
+.days {
+  margin: 0 calc(var(--space-16) * -1) var(--space-14);
+  padding: 2px var(--space-16);
+  display: flex;
+  gap: var(--space-8);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.days::-webkit-scrollbar {
+  display: none;
+}
+.day,
+.hour {
+  min-height: 48px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--ink);
+}
+.day {
+  flex: 0 0 66px;
+  min-height: 60px;
+  padding: var(--space-6) 0;
+}
+.day small {
+  display: block;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.day b,
+.hour {
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+.day[aria-pressed='true'],
+.hour[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--soft);
+  color: var(--primary);
+}
+.hours {
+  margin-bottom: var(--space-18);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+/* ---------- The list ---------- */
+.filters {
+  min-width: 0;
+}
+.reply {
+  min-width: 0;
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-20);
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.replyMark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-12);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.replyText {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-14);
+}
+.replyText p {
+  margin: 2px 0 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-13);
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.reply > button {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lines li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.line {
+  min-height: 84px;
+  box-sizing: border-box;
+  padding: var(--space-12) var(--space-14);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.line:hover {
+  color: var(--ink);
+  background: var(--rowTint);
+}
+.shot {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  overflow: hidden;
+}
+.shot > * {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.shot svg {
+  width: 26px;
+  height: 26px;
+  margin: auto;
+}
+.lineText {
+  flex: 1;
+  min-width: 0;
+}
+.lineText b {
+  min-width: 0;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.lineTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.lineTop b,
+.lineSub,
+.cut {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lineSub {
+  margin-top: 2px;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.go {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.cellLink {
+  min-height: 44px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+}
+.cellLink > * {
+  min-width: 0;
+}
+.arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- One enquiry ---------- */
+.one {
+  min-width: 0;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+.column {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.column > .quiet {
+  margin: 0 var(--space-4);
+}
+.which {
+  padding: var(--space-12) var(--space-14);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.which:hover {
+  color: var(--ink);
+}
+.price {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  color: var(--primary);
+}
+.how {
+  margin: var(--space-12) 0 var(--space-16);
+}
+.save {
+  margin-top: var(--space-12);
+}
+@media (min-width: 1000px) {
+  .one {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
