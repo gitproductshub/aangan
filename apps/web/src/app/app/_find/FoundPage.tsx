@@ -18,6 +18,8 @@ import { PropertyFacts } from '../_property/PropertyView';
 import property from '../_property/Property.module.css';
 import { useMap } from '../_property/useMap';
 import { ContactCard } from '../_enquiry/ContactCard';
+import { OwnerStars } from '../_help/RateCard';
+import { ReportPart } from '../_help/ReportPart';
 import type { OpenPage } from './find-types';
 import styles from './Find.module.css';
 import { FoundCard } from './FoundCard';
@@ -102,6 +104,7 @@ export function FoundPage({ id }: { id: string }) {
             <div className={`${styles.contact} ${property.nowCard}`}>
               <ContactCard listingId={id} asked={listing.asked}>
                 {listing.sold ? <p className={property.nowText}>{listing.purpose === 'RENT' ? f.rentedTitle : f.soldTitle}</p> : confirmed}
+                {listing.rating ? <OwnerStars rating={listing.rating} /> : null}
                 <div className={styles.oneActs}>
                   <SaveButton id={id} saved={listing.saved} />
                 </div>
@@ -115,6 +118,7 @@ export function FoundPage({ id }: { id: string }) {
               <p className={property.nowText}>{f.nearHelp}</p>
             </section>
           ) : null}
+          {listing.mine || listing.sold ? null : <ReportPart listingId={id} reported={listing.reported} onDone={() => void load()} />}
         </div>
       </div>
       {listing.like.length > 0 ? (

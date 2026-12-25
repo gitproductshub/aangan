@@ -9,6 +9,7 @@ import { api } from '../../../lib/api';
 import { useRefresh } from '../_admin/useRefresh';
 import { Drafts } from '../_property/Drafts';
 import { StillThere, useMySummary } from '../_property/StillThere';
+import { HomeLinks } from '../_help/HomeLinks';
 import { useMember } from '../member-context';
 import { AboutMe } from './AboutMe';
 import styles from './Customer.module.css';
@@ -71,7 +72,10 @@ export function CustomerHome() {
       <StillThere summary={summary} reload={reload} />
       <div className={styles.columns}>
         <ModeJobs mode={start.mode} kinds={start.kinds} />
-        <AboutMe start={start} onChange={() => setChanging(true)} />
+        <div className={styles.columnSide}>
+          <AboutMe start={start} onChange={() => setChanging(true)} />
+          <HomeLinks />
+        </div>
       </div>
     </div>
   );

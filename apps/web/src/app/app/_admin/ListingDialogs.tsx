@@ -13,7 +13,7 @@ import { ReasonDialog } from './ReasonDialog';
 export type Decision = 'approve' | 'reject';
 
 /** Approve = a question; not approve and take down = with the reason the owner reads. One listing or several. */
-export function DecideDialog({ what, listings, onClose, onDone }: { what: Decision; listings: AdminListingLine[]; onClose: () => void; onDone: () => void }) {
+export function DecideDialog({ what, listings, onClose, onDone }: { what: Decision; listings: Omit<AdminListingLine, 'reports'>[]; onClose: () => void; onDone: () => void }) {
   const { messages, locale } = usePreferences();
   const t = messages.listings;
   const toast = useToast();

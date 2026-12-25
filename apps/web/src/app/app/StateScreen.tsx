@@ -27,7 +27,7 @@ interface Contact {
 }
 
 /** Aangan's own Call / WhatsApp buttons (Common p3). No number set yet = a short note instead of the buttons. */
-function ContactActions({ label }: { label?: string }) {
+export function ContactActions({ label }: { label?: string }) {
   const t = usePreferences().messages.panel;
   const [contact, setContact] = useState<Contact | null>(null);
 

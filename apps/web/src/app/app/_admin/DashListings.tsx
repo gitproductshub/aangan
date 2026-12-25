@@ -12,6 +12,7 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { SECTION_ICON } from '../../../lib/panel-nav';
 import { useMember } from '../member-context';
+import { FLAG } from '../_help/ReportPart';
 import { nameIn, typeIcon } from '../_property/property-types';
 import { Nothing, TICK } from './ControlTable';
 import dash from './Dashboard.module.css';
@@ -31,7 +32,7 @@ let kept: { adminId: string; data: ListingNumbers } | null = null;
 
 /**
  * The Listings card of Home (design-reference/superadmin-dashboard, photos 1 and 5; Phase 3.4): how many are Live, wait or are
- * over; by type, by area, and the newest. "Reported" comes with the reports (Phase 3.8), Rent with Phase 3.5.
+ * over; by type, by area, and the newest. "Reported" = members said that something is wrong (Phase 3.8).
  */
 export function DashListings({ wide }: { wide: boolean }) {
   const { messages, locale } = usePreferences();
@@ -67,13 +68,13 @@ export function DashListings({ wide }: { wide: boolean }) {
   if (!d) body = failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
   else if (d.total === 0) body = <Nothing icon={SECTION_ICON.listings} title={t.noneYet} />;
   else {
-    const box = (tone: string | undefined, icon: string, show: 'LIVE' | 'WAITING' | 'EXPIRED', label: string, sub: string) => (
+    const box = (tone: string | undefined, icon: string, show: 'LIVE' | 'WAITING' | 'EXPIRED' | 'REPORTED', label: ReactNode, sub: string) => (
       <Link href={to({ show })} prefetch={false} className={`${styles.box} ${tone}`}>
         <span className={styles.tile}>
           <Icon path={icon} size={20} strokeWidth={2} />
         </span>
         <span className={styles.boxText}>
-          <b>{d.counts[show]}</b>
+          <b>{show === 'REPORTED' ? d.reported : d.counts[show]}</b>
           <span className={styles.boxLabel}>{label}</span>
           <span className={styles.boxSub}>{sub}</span>
         </span>
@@ -156,8 +157,16 @@ export function DashListings({ wide }: { wide: boolean }) {
       <>
         <div className={styles.boxes}>
           {box(styles.live, TICK, 'LIVE', t.state.LIVE, fill(t.fresh, { n: d.fresh }))}
-          {box(styles.waits, CLOCK, 'WAITING', wide ? t.waitingLong : t.state.WAITING, d.oldestWaitingAt ? fill(messages.dash.oldestIs, { t: waitedText(d.oldestWaitingAt, locale) }) : t.noneWaiting)}
+          {box(styles.waits, CLOCK, 'WAITING', wide ? (
+              <>
+                <span className={styles.short}>{t.state.WAITING}</span>
+                <span className={styles.long4}>{t.waitingLong}</span>
+              </>
+            ) : (
+              t.state.WAITING
+            ), d.oldestWaitingAt ? fill(messages.dash.oldestIs, { t: waitedText(d.oldestWaitingAt, locale) }) : t.noneWaiting)}
           {box(styles.over, OVER, 'EXPIRED', t.state.EXPIRED, t.renewable)}
+          {box(styles.reported, FLAG, 'REPORTED', t.reported, t.reportedSub)}
         </div>
         {wide ? (
           <div className={styles.thirds}>

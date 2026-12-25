@@ -336,6 +336,8 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
       ...keys.otp.map((k) => m.otp[k]),
       m.customer.saveFail,
       ...Object.values(m.enquiry.wrong),
+      ...Object.values(m.help.wrong),
+      ...[m.help.need.kindMissing, m.help.need.cityMissing, m.help.need.maxMissing, m.help.need.minWrong, m.help.need.wordsWrong],
       ...keys.property.map((k) => m.property[k]),
       ...Object.values(m.property.files.wrong),
       // Why "Next" is off (Phase 3.5a): with the name of the question.

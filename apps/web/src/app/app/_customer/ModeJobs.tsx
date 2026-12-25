@@ -7,17 +7,19 @@ import { startFind } from '../_find/kept';
 import styles from './Customer.module.css';
 import { KIND_ICON, MODE_ICON } from './customer-types';
 
-type Job = 'search' | 'saved' | 'need' | 'add' | 'mine' | 'asked' | 'searchRent' | 'addRent' | 'addFarm' | 'addWorks';
+type Job = 'search' | 'saved' | 'need' | 'loan' | 'papers' | 'add' | 'mine' | 'asked' | 'searchRent' | 'addRent' | 'addFarm' | 'addWorks';
 const SEARCH = 'M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
 const PLUS = 'M12 5v14M5 12h14';
 const NOTE = 'M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM9 8h6M9 12h6M9 16h3';
+const BANK = 'M3 21h18M3 10h18M5 6l7-3l7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3';
 const BUILDINGS = 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4';
 export const TALK = 'M8 9h8M8 13h5M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z';
-/** `href` left out: that feature comes in a later phase of Part 3, so its line says so and is no link. */
-const JOBS: Record<Job, { icon: string; href?: string; find?: ListingPurpose }> = {
+const JOBS: Record<Job, { icon: string; href: string; find?: ListingPurpose }> = {
   search: { icon: SEARCH, href: '/app/find', find: 'SELL' },
   saved: { icon: HEART, href: '/app/saved' },
-  need: { icon: NOTE },
+  need: { icon: NOTE, href: '/app/requirements' },
+  loan: { icon: BANK, href: '/app/loan' },
+  papers: { icon: NOTE, href: '/app/papers' },
   add: { icon: PLUS, href: '/app/listings/add' },
   mine: { icon: BUILDINGS, href: '/app/listings' },
   asked: { icon: TALK, href: '/app/enquiries' },
@@ -27,9 +29,9 @@ const JOBS: Record<Job, { icon: string; href?: string; find?: ListingPurpose }> 
   addWorks: { icon: KIND_ICON.INDUSTRY, href: '/app/listings/add' },
 };
 const OF_MODE: Record<CustomerMode, Job[]> = {
-  BUY: ['search', 'saved', 'need'],
+  BUY: ['search', 'saved', 'need', 'loan'],
   SELL: ['add', 'mine', 'asked'],
-  RENT: ['searchRent', 'addRent', 'mine', 'asked'],
+  RENT: ['searchRent', 'addRent', 'mine', 'asked', 'papers'],
 };
 
 /** A farmer and somebody with a factory first see their own way in (P5 Kisan Mode, Industry). */
@@ -55,27 +57,18 @@ export function ModeJobs({ mode, kinds }: { mode: CustomerMode; kinds: CustomerK
         {jobs.map((job) => {
           const { icon, href, find } = JOBS[job];
           const [name, hint] = t.jobs[job];
-          const inside = (
-            <>
-              <span className={styles.jobIcon}>
-                <Icon path={icon} size={21} strokeWidth={1.9} />
-              </span>
-              <span className={styles.jobText}>
-                <b>{name}</b>
-                <span>{hint}</span>
-              </span>
-              {href ? <Icon path={ICON.chevronRight} size={18} className={styles.go} /> : <span className={styles.soon}>{t.soon}</span>}
-            </>
-          );
           return (
             <li key={job}>
-              {href ? (
-                <Link href={href} className={styles.job} onClick={find && (() => startFind(find))}>
-                  {inside}
-                </Link>
-              ) : (
-                <div className={`${styles.job} ${styles.later}`}>{inside}</div>
-              )}
+              <Link href={href} className={styles.job} onClick={find && (() => startFind(find))}>
+                <span className={styles.jobIcon}>
+                  <Icon path={icon} size={21} strokeWidth={1.9} />
+                </span>
+                <span className={styles.jobText}>
+                  <b>{name}</b>
+                  <span>{hint}</span>
+                </span>
+                <Icon path={ICON.chevronRight} size={18} className={styles.go} />
+              </Link>
             </li>
           );
         })}

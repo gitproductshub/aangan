@@ -38,6 +38,12 @@
   box-shadow: var(--shadowTeal);
   color: var(--goInk);
 }
+.columnSide {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
 .columns {
   display: flex;
   flex-direction: column;
@@ -134,20 +140,6 @@
 .jobText span {
   font-size: var(--text-13);
   color: var(--muted);
-}
-.later .jobIcon {
-  background: var(--track);
-  color: var(--muted);
-}
-.soon {
-  flex-shrink: 0;
-  padding: 5px var(--space-10);
-  border-radius: var(--radius-pill);
-  background: var(--track);
-  color: var(--muted);
-  font-size: var(--text-12);
-  font-weight: var(--weight-bold);
-  white-space: nowrap;
 }
 .go {
   flex-shrink: 0;

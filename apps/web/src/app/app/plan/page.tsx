@@ -1,5 +1,5 @@
-import { PlanContent } from '../StateScreen';
+import { MyPlan } from '../_help/MyPlan';
 
 export default function PlanPage() {
-  return <PlanContent />;
+  return <MyPlan />;
 }

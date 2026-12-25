@@ -88,10 +88,10 @@ describe('Customer Home', () => {
     expect(screen.getByRole('heading', { name: 'Find your property' })).toBeTruthy();
   });
 
-  it('the switch changes the page at once and is remembered; what is not built yet is no link', async () => {
+  it('the switch changes the page at once and is remembered', async () => {
     start = { ...FRESH, guide: false, kinds: ['BUYER'] };
     await open();
-    for (const line of screen.getAllByText('Coming soon')) expect(line.closest('a')).toBeNull();
+    expect(screen.getByRole('link', { name: /^What I need/ }).getAttribute('href')).toBe('/app/requirements');
     await tap('Rent');
     expect(saved).toEqual([{ path: '/customer/mode', body: { mode: 'RENT' } }]);
     expect(screen.getByRole('heading', { name: 'Rent made simple' })).toBeTruthy();

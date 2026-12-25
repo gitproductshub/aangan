@@ -24,6 +24,7 @@ import { ADMIN_TONE, type AdminListingFull, stateText } from './listing-types';
 import { RoleAndCity } from './MemberRows';
 import members from './Members.module.css';
 import { STOP } from './MembersTop';
+import { ReportsCard } from './ReportsCard';
 import { useRefresh } from './useRefresh';
 
 const SWAP = 'M7 10h14l-4-4M17 14H3l4 4';
@@ -86,6 +87,8 @@ export function ListingScreen({ id }: { id: string }) {
         listing={listing}
         state={<Badge tone={ADMIN_TONE[status]}>{stateText(listing, messages)}</Badge>}
         side={
+          <>
+            {listing.reports.length > 0 ? <ReportsCard listing={listing} onDone={load} /> : null}
           <section className={`${styles.card} ${styles.part} ${styles.nowCard}`}>
             <h3 className={styles.partTitle}>{t.owner}</h3>
             {test ? (
@@ -134,6 +137,7 @@ export function ListingScreen({ id }: { id: string }) {
               {test ? null : <Act icon={SWAP} text={t.newOwner} onClick={() => setOpen('owner')} />}
             </div>
           </section>
+          </>
         }
       />
       {open === 'approve' || open === 'reject' ? (
