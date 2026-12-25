@@ -1,0 +1,86 @@
+import { readFile } from 'node:fs/promises';
+import { Inject, Injectable } from '@nestjs/common';
+import { writeAudit } from '../audit/audit.js';
+import type { AuthMember } from '../auth/auth.service.js';
+import { TestPanelService } from '../auth/test-panel.service.js';
+import { TwoFactorService } from '../auth/two-factor.service.js';
+import { encryptText } from '../common/crypto.js';
+import { APP_CONFIG, type AppConfig } from '../config.js';
+import { DatabaseService, type DbActor } from '../database/database.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { LiveEvents } from '../live/live-events.js';
+import { type KeptPhoto, ListingFilesService } from './listing-files.service.js';
+import { goesLive } from './listing-life.js';
+import { TEST_PROPERTIES, type TestPhoto, type TestProperty } from './test-properties.js';
+
+const SYSTEM: DbActor = { kind: 'system', reason: 'test properties' };
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+
+/** "Add test properties" of Switch panel (owner, 25/12/2026): ready ones for the test accounts, so he can try everything without writing them himself. */
+@Injectable()
+export class TestPropertiesService {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly database: DatabaseService,
+    private readonly twoFactor: TwoFactorService,
+    private readonly tests: TestPanelService,
+    private readonly files: ListingFilesService,
+    private readonly live: LiveEvents,
+  ) {}
+
+  /** Puts in what is not there; what was tried out with the others stays as it is. */
+  async fill(admin: AuthMember): Promise<number> {
+    await this.twoFactor.requireFresh(admin);
+    await this.tests.numbers();
+    const there = await this.database.run(SYSTEM, (db) => db.listing.findMany({ where: { isTest: true, deletedAt: null }, select: { description: true } }));
+    const missing = TEST_PROPERTIES.filter((p) => !there.some((l) => l.description === p.data.description));
+    if (missing.length === 0) return 0;
+    const owners = (await this.tests.accounts()).filter((a) => a.role === 'CUSTOMER');
+    const pictures = await this.pictures([...new Set(missing.flatMap((p) => p.photos))]);
+    for (const number of new Set(missing.map((p) => p.owner))) {
+      const owner = owners.find((o) => o.name.endsWith(` ${number}`));
+      if (!owner) continue;
+      const own = missing.filter((p) => p.owner === number);
+      const kept = this.files.on ? await Promise.all(own.map((p) => Promise.all(p.photos.map((name) => this.files.keep(pictures.get(name)!))))) : own.map(() => []);
+      await this.write(owner.id, own, kept);
+      this.live.tell(owner.id, 'listings');
+    }
+    await this.database.run(SYSTEM, (db) => writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.fill', entityType: 'listing', details: { properties: missing.length } }));
+    return missing.length;
+  }
+
+  /** As the owner would write them (the database takes them only from him), then decided as if Super Admin had. */
+  private async write(ownerId: string, own: TestProperty[], kept: KeptPhoto[][]): Promise<void> {
+    const made = await this.database.run({ kind: 'member', userId: ownerId, role: 'CUSTOMER' }, async (db) => {
+      const ids: string[] = [];
+      for (const [at, { data, area, pin, as }] of own.entries()) {
+        const known = await db.listEntry.findFirst({ where: { kind: 'AREA', parentId: data.cityId, nameEn: { equals: area, mode: 'insensitive' } }, select: { id: true } });
+        const address = encryptText(this.config.hashSecret, 'listing-address', `Test house ${at + 1}, ${area}, Junagadh`);
+        const { id } = await db.listing.create({ data: { ...data, ownerId, ...(known ? { areaId: known.id } : { areaText: area }), addressEncrypted: address, lat: pin[0], lng: pin[1], sentAt: sentAt(as) }, select: { id: true } });
+        await db.listingFile.createMany({ data: (kept[at] ?? []).map((photo, i) => ({ ...photo, listingId: id, ownerId, kind: 'PHOTO', position: i + 1 })) });
+        ids.push(id);
+      }
+      return ids;
+    });
+    await this.database.run(SYSTEM, async (db) => {
+      for (const [at, id] of made.entries()) for (const data of steps(own[at]!.as)) await db.listing.update({ where: { id }, data });
+    });
+  }
+
+  private async pictures(names: TestPhoto[]): Promise<Map<TestPhoto, { big: Buffer; small: Buffer }>> {
+    const read = (file: string) => readFile(new URL(`../../data/test-photos/${file}.webp`, import.meta.url));
+    return new Map(await Promise.all(names.map(async (name) => [name, { big: await read(name), small: await read(`${name}-small`) }] as const)));
+  }
+}
+
+const ago = (ms: number) => new Date(Date.now() - ms);
+const sentAt = (as: TestProperty['as']) => ago(as === 'WAITING' ? 2 * HOUR : as === 'LATE' ? 30 * HOUR : 16 * DAY);
+/** From a draft to where it shall stand, one step after the other: the database notes what was approved (listings_decided). */
+function steps(as: TestProperty['as']): Prisma.ListingUpdateInput[] {
+  if (as === 'WAITING' || as === 'LATE') return [{ status: 'WAITING' }];
+  if (as === 'REJECTED') return [{ status: 'WAITING' }, { status: 'REJECTED', rejectReason: 'Please add photos of the rooms.' }];
+  // "Still available?" is asked every 15 days.
+  const live = goesLive(ago(as === 'ASK' ? 15 * DAY + HOUR : 2 * DAY));
+  return as === 'SOLD' ? [live, { status: 'SOLD', soldAt: ago(DAY) }] : [live];
+}

@@ -304,6 +304,40 @@ describe('Agreements (e2e)', () => {
     await get('agreements?tab=active', broker).expect(403);
   });
 
+  it('Super Admin keeps every record: both people in full, all terms, also when the property is deleted; nobody else reads it (V4-6)', async () => {
+    const [listing, open] = [await put(), await put()];
+    const [id, waits] = [await send(listing), await send(open)];
+    await accept(id, broker).expect(200);
+    await post(`my-listings/${listing}/remove`, owner).expect(200);
+    const record = (await get(`admin/agreements/${id}`, admin).expect(200)).body;
+    expect(record).toMatchObject({
+      state: 'ENDED', kind: 'OWNER_BROKER', mine: true, me: 'Meena Shah', other: 'Bharat Properties', terms: TERMS, agreedNo: 1, test: false,
+      from: { id: owner.id, fullName: 'Meena Shah', role: 'CUSTOMER', phone: phones.get(owner.id), city: cityName, closed: false },
+      to: { id: broker.id, fullName: 'Bharat Properties', role: 'BROKER', phone: phones.get(broker.id) },
+      listing: { id: listing, there: false, address: 'B-402, Shanti Flats', deletedAt: expect.any(String) },
+      acts: [{ what: 'SENT', mine: true }, { what: 'ACCEPTED', mine: false }, { what: 'ENDED', mine: null, note: 'PROPERTY_REMOVED' }],
+    });
+    expect(record.from.email).toContain('@');
+    expect((await get(`admin/agreements/${waits}`, admin).expect(200)).body).toMatchObject({ state: 'PENDING', listing: { there: true, deletedAt: null } });
+
+    const list = async (query: string) => (await get(`admin/agreements?limit=100&${query}`, admin).expect(200)).body.items.map((a: { id: string }) => a.id);
+    expect(await list('stand=old')).toContain(id);
+    expect(await list('stand=old')).not.toContain(waits);
+    expect(await list('stand=waiting')).toContain(waits);
+    expect(await list('stand=active')).not.toContain(id);
+    const digits = String(Number(record.number.slice(3)));
+    for (const q of [record.number, `ag ${digits}`, digits, 'meena', record.to.email]) expect(await list(`q=${encodeURIComponent(q)}`), q).toContain(id);
+    expect(await list('q=Nobody%20at%20all')).toEqual([]);
+    expect(await list('test=1')).not.toContain(id);
+    const numbers = (await get('admin/agreements/numbers', admin).expect(200)).body;
+    expect(numbers.total).toBe(numbers.waiting + numbers.active + numbers.old);
+    expect(numbers.total).toBe((await db.query('SELECT count(*)::int AS n FROM agreements WHERE NOT is_test')).rows[0].n);
+    for (const path of [`admin/agreements/${id}`, 'admin/agreements', 'admin/agreements/numbers']) for (const who of [owner, broker]) await get(path, who).expect(403);
+    await get(`admin/agreements/${randomUUID()}`, admin).expect(404);
+    // Read only: there is no way to change or delete one.
+    for (const what of ['end', 'reject', 'remove']) await post(`admin/agreements/${id}/${what}`, admin, { reason: 'Only to try it' }).expect(404);
+  });
+
   it('two accounts of one person: the agreement goes along (P1 Members)', async () => {
     const listing = await put();
     const id = await send(listing);
@@ -383,16 +417,17 @@ describe('Agreements (e2e)', () => {
 
   it('a list asks the same number of questions for one as for many', async () => {
     const spy = vi.spyOn(pg.Client.prototype, 'query');
-    const count = async () => {
+    const count = async (path: string, who: Person) => {
       const before = spy.mock.calls.length;
-      await get('agreements?tab=waiting', broker).expect(200);
+      await get(path, who).expect(200);
       return spy.mock.calls.length - before;
     };
+    const both = async () => [await count('agreements?tab=waiting', broker), await count('admin/agreements?limit=100', admin)];
     await send(await put());
-    await count();
-    const few = await count();
+    await both();
+    const few = await both();
     for (let i = 0; i < 4; i++) await send(await put());
-    expect(await count()).toBe(few);
+    expect(await both()).toEqual(few);
     spy.mockRestore();
   });
 });

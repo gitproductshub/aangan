@@ -1,6 +1,7 @@
 import type { AreaUnit, FeeKind, ListingPurpose, PropertyForm } from '@aangan/validation';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { ListingFull, ListingLine, Names } from '../listings/listing-view.js';
+import { AANGAN_LINE } from './aangan-line.js';
 import { type AgreementKind, type AgreementState, agreementState, turnOf } from './agreement-state.js';
 
 export interface Terms {
@@ -50,7 +51,7 @@ interface AgreementAct {
   termsAt: string | null;
   moneyAt: string | null;
 }
-export interface AgreementFull extends AgreementLine {
+export interface AgreementRecord extends AgreementLine {
   /** The newest version: an answer names it, so nobody says yes to something he did not see. */
   no: number;
   /** Which version both agreed to. */
@@ -62,6 +63,8 @@ export interface AgreementFull extends AgreementLine {
   endedAt: string | null;
   /** Aangan's own line, in every language. */
   line: Record<'en' | 'hi' | 'gu', string>;
+}
+export interface AgreementFull extends AgreementRecord {
   /** Only while it is active (V4-4). */
   phone: string | null;
   /** The property in full: for the broker while it is active, for the owner of FOR_OWNER while it waits for him. */
@@ -72,6 +75,8 @@ export interface AgreementFull extends AgreementLine {
 
 export const VERSIONS = { versions: { orderBy: { no: 'desc' } } } as const satisfies Prisma.AgreementInclude;
 export type AgreementRow = Prisma.AgreementGetPayload<{ include: typeof VERSIONS }>;
+/** The whole record: every version and everything that happened, the first one first. */
+export const RECORD = { ...VERSIONS, events: { orderBy: { id: 'asc' } } } as const satisfies Prisma.AgreementInclude;
 type VersionRow = AgreementRow['versions'][number];
 
 const numberText = (n: number): string => `AG-${String(n).padStart(5, '0')}`;
@@ -105,5 +110,29 @@ export function agreementLine(a: AgreementRow, userId: string, cover: string | n
     at: a.createdAt.toISOString(),
     answerBy: turn ? (a.answerBy?.toISOString() ?? null) : null,
     validUntil: a.validUntil?.toISOString() ?? null,
+  };
+}
+
+/** The whole record as this person reads it (V4-6). */
+export function agreementRecord(a: Prisma.AgreementGetPayload<{ include: typeof RECORD }>, userId: string, cover: string | null, now: Date): AgreementRecord {
+  const line = agreementLine(a, userId, cover, now);
+  return {
+    ...line,
+    no: a.lastNo,
+    agreedNo: a.agreedNo,
+    versions: a.versions.map((v) => ({ no: v.no, mine: v.byId === userId, at: v.createdAt.toISOString(), terms: termsOf(v) })),
+    acts: a.events.map((e) => ({
+      what: e.what,
+      no: e.no,
+      mine: e.byId === null ? null : e.byId === userId,
+      at: e.at.toISOString(),
+      note: e.note,
+      termsAt: e.termsAt?.toISOString() ?? null,
+      moneyAt: e.moneyAt?.toISOString() ?? null,
+    })),
+    me: line.mine ? a.fromName : a.toName,
+    acceptedAt: a.acceptedAt?.toISOString() ?? null,
+    endedAt: a.endedAt?.toISOString() ?? null,
+    line: AANGAN_LINE,
   };
 }

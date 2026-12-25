@@ -34,11 +34,22 @@ export function turnOf(a: Row, now: Date): string | null {
   return ['PENDING', 'COUNTER', 'ACTIVE'].includes(agreementState(a, now)) && a.answerBy && a.answerBy > now ? a.turnId : null;
 }
 
+/** Said no to, taken back, no answer in time, ended, or its days are over; a confirmed FOR_OWNER too: nothing goes on after it. */
+const over = (now: Date): Prisma.AgreementWhereInput => ({
+  OR: [{ status: { in: ['REJECTED', 'EXPIRED', 'WITHDRAWN', 'ENDED'] } }, { status: { in: ['PENDING', 'COUNTER'] }, answerBy: { lte: now } }, { status: 'ACTIVE', OR: [{ kind: 'FOR_OWNER' }, { validUntil: { lte: now } }] }],
+});
+const unanswered = (now: Date) => ({ status: { in: ['PENDING', 'COUNTER'] }, answerBy: { gt: now } });
+const running = (now: Date) => ({ status: 'ACTIVE', kind: 'OWNER_BROKER', validUntil: { gt: now } });
+/** Super Admin's lists: every agreement is in exactly one. */
+export const STANDS = ['waiting', 'active', 'old'] as const;
+export type Stand = (typeof STANDS)[number];
+export const standWhere = (stand: Stand, now: Date): Prisma.AgreementWhereInput => (stand === 'waiting' ? unanswered(now) : stand === 'active' ? running(now) : over(now));
+
 /** The same rules as questions to the database. */
 export function tabWhere(tab: AgreementTab, userId: string, now: Date): Prisma.AgreementWhereInput {
   const mine = { OR: [{ fromId: userId }, { toId: userId }] };
-  const open = { status: { in: ['PENDING', 'COUNTER'] }, answerBy: { gt: now } };
-  const active = { status: 'ACTIVE', kind: 'OWNER_BROKER', validUntil: { gt: now } };
+  const open = unanswered(now);
+  const active = running(now);
   switch (tab) {
     case 'waiting':
       return { AND: [{ turnId: userId }, { OR: [open, { ...active, answerBy: { gt: now } }] }] };
@@ -47,11 +58,6 @@ export function tabWhere(tab: AgreementTab, userId: string, now: Date): Prisma.A
     case 'active':
       return { AND: [mine, active] };
     default:
-      return {
-        AND: [
-          mine,
-          { OR: [{ status: { in: ['REJECTED', 'EXPIRED', 'WITHDRAWN', 'ENDED'] } }, { status: { in: ['PENDING', 'COUNTER'] }, answerBy: { lte: now } }, { status: 'ACTIVE', OR: [{ kind: 'FOR_OWNER' }, { validUntil: { lte: now } }] }] },
-        ],
-      };
+      return { AND: [mine, over(now)] };
   }
 }

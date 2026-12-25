@@ -21,6 +21,7 @@ export type AuditAction =
   | 'test.open'
   | 'test.close'
   | 'test.empty'
+  | 'test.fill'
   | 'test.switch.change'
   | 'auth.register'
   | 'account.profile_update'

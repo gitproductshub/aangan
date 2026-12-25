@@ -27,6 +27,8 @@ import { VideoMinutesService } from './video-minutes.service.js';
 const MOST_A_DAY = 150;
 
 type About = Pick<ListingFile, 'bytes' | 'width' | 'height' | 'seconds'>;
+/** A picture that is in the storage and has no property yet. */
+export type KeptPhoto = Pick<ListingFile, 'id' | 'bytes' | 'width' | 'height'>;
 
 /** Photos, one video and PDFs of a member's own property, while it is being written (Common p3-4, V5-24 "Files"; Phase 3.3). */
 @Injectable()
@@ -95,6 +97,19 @@ export class ListingFilesService {
       }
       return listingFile(this.config.hashSecret, file);
     });
+  }
+
+  get on(): boolean {
+    return this.storage !== null;
+  }
+
+  /** One of our own pictures, ready as it is: for the properties of the test accounts. */
+  async keep({ big, small }: { big: Buffer; small: Buffer }): Promise<KeptPhoto> {
+    const storage = this.storage;
+    if (!storage) throw refuse('FILES_OFF', HttpStatus.SERVICE_UNAVAILABLE);
+    const id = randomUUID();
+    await Promise.all([this.put(storage, id, 'big', big, 'image/webp', big.length), this.put(storage, id, 'small', small, 'image/webp', small.length)]);
+    return { id, bytes: big.length + small.length, width: 1200, height: 900 };
   }
 
   /** At once, without "Undo": the properties of the test accounts. */
