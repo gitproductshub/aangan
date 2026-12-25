@@ -106,7 +106,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ 18/12/2026: har kaam ka alag rang wala email (login neela, registration hara, delete laal chetavani ke saath, naya device narangi), code bada dabbe me; phone Home par locked "Good morning" card; website par "Install app" patti. Test: https://aangan-snowy.vercel.app/login
 
 ## Aage kya banega
-1. Aapka test: Phase 3.5a (aapke badlav)
+1. Aapka test: Phase 3.5a (aapke badlav, dono list)
 2. Phase 3.5b: map me search, sahi location, aur Super Admin me map company ka switch
 3. Phase 3.6: property dhoondhna; uske baad Customer panel ke 3.7 se 3.10
 4. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
@@ -130,6 +130,7 @@ Phase 3.5a test karke OK likho (steps Testing PDF me). 3.5b (map) ke waqt Ola Ma
 
 ## Testing PDF
 - Phase 3.5a Aapke test ke badlav (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5a-aapke-badlav.pdf
+- Phase 3.5a Aapki doosri list (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5a-doosri-list.pdf
 - Phase 3.5 Kiraya, Kisan, Industry (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5-kiraya-kisan-industry.pdf
 - Phase 3.4 Approve se Live, Sold, free limit (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.4-listing-live.pdf
 - Phase 3.3 Photo, video, PDF, map (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.3-photos-map.pdf

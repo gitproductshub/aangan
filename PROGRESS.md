@@ -6,7 +6,7 @@ Overall: 15.8% done (25/12/2026)
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 81% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 22% | `[##--------]` | 3.1 se 3.5 bane, owner OK 25/12/2026. 3.5a (owner ke test ke badlav) bana, owner ka test baaki. Agla: 3.5b (map), phir 3.6 |
+| 3 | Customer panel | 14% | 22% | `[##--------]` | 3.1 se 3.5 bane, owner OK 25/12/2026. 3.5a (owner ke test ke badlav, dono list) bana, owner ka test baaki. Agla: 3.5b (map), phir 3.6 |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
@@ -216,7 +216,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - 3.3 (bana, owner OK 25/12/2026; PR #156, staging b15008f Live, 120 / 120 pass) Photo, video, PDF, map par jagah: line 4, 5, 6
 - 3.4 (bana, owner OK 25/12/2026; PR #158, staging eb18a0b Live, 128 / 128 pass) Approve se Live tak: Super Admin approve / reject, 60 din, 15 din ka sawaal, Sold, free limit 3, khud becho: line 10, 11, 12, 13, 26 (+ Part 2 ki listing wali line 1, 2, 3, 8, 9, 17 aur dashboard ka Listings card)
 - 3.5 (bana, owner OK 25/12/2026; PR #160, staging ab9407b Live, 130 / 130 pass) Kiraye par dena, Kisan Mode, Industry: line 29, 32, 33
-- 3.5a (bana 25/12/2026, owner ka test baaki; PR #163, staging af5f31c Live, 130 / 130 pass; owner ki list: DECISIONS.md "Owner, 25/12/2026: his test of the night"): Add property form naya dhaancha, "?" madad, video 4 minute + Super Admin setting, free limit / draft ka card, kiraye wali seedha Live, Skip hatana, arrow transparent: line 2, 3, 5, 13
+- 3.5a (bana 25/12/2026, owner ka test baaki; PR #163, staging af5f31c Live, 130 / 130 pass; owner ki list: DECISIONS.md "Owner, 25/12/2026: his test of the night"): Add property form naya dhaancha, "?" madad, video 4 minute + Super Admin setting, free limit / draft ka card, kiraye wali seedha Live, Skip hatana, arrow transparent: line 2, 3, 5, 13. Doosri list (25/12/2026, phone test ke baad; PR #165, staging a434aed Live, 130 / 130 pass; DECISIONS.md "his test of 3.5a, second list"): saare sawaal khule, Next / Back aur arrow page ke ant me, draft poora hatao, samay se greeting
 - 3.5b (AGLA KAAM) Map: search bar, sahi location, Super Admin me "Map provider" switch (Ola Maps / Google / Free): line 4. Owner se: Ola Maps ki key
 - 3.6 Property dhoondhna: search, filter, property ka page, favorites: line 15, 16, 17, 18, 21
 - 3.7 Sampark: Call / WhatsApp, poochhtaachh, site visit, rozana limit: line 19, 20, 25, 39

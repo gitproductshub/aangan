@@ -143,7 +143,7 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 
 ### Property daalna
 
-3. Step by step property daalna, adhoora apne aap save. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); form ka naya aasaan dhaancha (3.5a) bana, aapka test baaki
+3. Step by step property daalna, adhoora apne aap save. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); form ka naya aasaan dhaancha (3.5a), saare sawaal khule aur draft poora hatane ka button bane, aapka test baaki
 4. Photo / video, map par jagah, price. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); map me search aur map company ka switch 3.5b me
 5. Photo ka order, cover photo, logo ka nishaan. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); video 4 minute + aapki setting (3.5a) bane, aapka test baaki
 6. File ke niyam: sahi prakaar, size, virus jaanch. **Aadha bana:** prakaar, size, private link bana (25/12/2026, aapne OK kiya); virus jaanch apne server par (Part 12)
