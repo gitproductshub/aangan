@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). **Agla:** public website, 6 phase: 4.1 Home, 4.2 search, 4.3 map, 4.4 property ka page, 4.5 login ke baad sampark, 4.6 speed.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). **Chal raha hai:** public website, 6 phase: 4.1 Home (bana, aapka test baaki), 4.2 search, 4.3 map, 4.4 property ka page, 4.5 login ke baad sampark, 4.6 speed.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -204,8 +204,8 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 
 **Kul 24 kaam: 0 ban gaye, 24 baaki**
 
-1. Home: bade photo wale button
-2. Home: Aangan kyun, 3 kaaran
+1. Home: bade photo wale button. **Bana, aapka test baaki** (4.1)
+2. Home: Aangan kyun, 3 kaaran. **Bana, aapka test baaki** (4.1)
 3. Home: banner, event, featured listing
 4. Bada search box aur filter
 5. Search: budget, shehar, vistar, pincode, taluka, gaam
@@ -221,10 +221,10 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 15. Builder, Broker, Vendor ka public profile
 16. Vendor ki list: category + shehar
 17. Event / Expo ki list
-18. "Kaise kaam karta hai" page
-19. About aur Contact
-20. Privacy, Terms, Cookie ki ijazat
-21. "Page nahi mila" aur "internet nahi" page
+18. "Kaise kaam karta hai" page. **Bana, aapka test baaki** (4.1)
+19. About aur Contact. **Bana, aapka test baaki** (4.1)
+20. Privacy, Terms, Cookie ki ijazat. **Bana, aapka test baaki** (4.1)
+21. "Page nahi mila" aur "internet nahi" page. **Bana, aapka test baaki** (4.1)
 22. Poori website me search, favorites
 23. Data chori par rok: number dekhne ki din ki limit
 24. Speed: pehli baar 1-2 second
