@@ -20,11 +20,12 @@ import styles from './List.module.css';
 import { PropertyCard } from './PropertyCard';
 import site from './Site.module.css';
 import { FUNNEL } from './site-icons';
-import { foundPath, searchPath, type SitePage, type SiteSearch } from './site-links';
+import { foundPath, mapPath, searchPath, type SitePage, type SiteSearch } from './site-links';
 import type { SiteFound } from './site-types';
 import { TypeStrip } from './TypeStrip';
 import { useAnswer } from './useAnswer';
 
+const SiteMap = dynamic(() => import('./SiteMap').then((m) => m.SiteMap), { ssr: false });
 const FilterCard = dynamic(() => import('./FilterCard').then((m) => m.FilterCard), { ssr: false });
 
 /** Search and list of the website (Website-LOCKED.dc.html; Phase 4.2). What is asked stands in the address of the page. */
@@ -34,7 +35,6 @@ export function ListScreen({ search, at, initial }: { search: SiteSearch; at: Si
   const router = useRouter();
   const [going, start] = useTransition();
   const [filters, setFilters] = useState(false);
-  const [map, setMap] = useState(false);
   // "Near me": the place of the phone, only while this page is open; the server gets it to about 100 m and keeps nothing.
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const where = useWhereIAm(({ lat, lng }) => {
@@ -49,6 +49,7 @@ export function ListScreen({ search, at, initial }: { search: SiteSearch; at: Si
   }, [near]);
 
   const found = near && here !== null;
+  const { map = false } = search;
   const { data, failed, again } = useAnswer(found ? null : initial, foundPath(search, found || !near ? at : {}, here));
   const go = (next: SiteSearch, page?: SitePage) => start(() => (page ? router.push(searchPath(next, page)) : router.replace(searchPath(next), { scroll: false })));
 
@@ -58,7 +59,7 @@ export function ListScreen({ search, at, initial }: { search: SiteSearch; at: Si
   const pickPurpose = (purpose: ListingPurpose) => {
     // Another budget, and a kind that is never given on rent goes; the further answers fit only what they were asked for.
     const stays = kind && purposeFits(purpose, kind.form);
-    go({ purpose, q: search.q, city: search.city, area: search.area, near: search.near, sort: search.sort, type: stays ? kind.id : undefined });
+    go({ purpose, map: search.map, q: search.q, city: search.city, area: search.area, near: search.near, sort: search.sort, type: stays ? kind.id : undefined });
   };
   const pickType = (type?: string) => go({ ...search, type, more: {} });
 
@@ -105,10 +106,10 @@ export function ListScreen({ search, at, initial }: { search: SiteSearch; at: Si
               ))}
             </div>
             <div role="group" aria-label={`${t.list} / ${t.map}`} className={styles.segment}>
-              <button type="button" aria-pressed={!map} onClick={() => setMap(false)}>
+              <button type="button" aria-pressed={!map} onClick={() => map && go({ ...search, map: undefined })}>
                 {t.list}
               </button>
-              <button type="button" aria-pressed={map} onClick={() => setMap(true)}>
+              <button type="button" aria-pressed={map} onClick={() => map || go({ ...search, map: true })}>
                 {t.map}
               </button>
             </div>
@@ -136,11 +137,8 @@ export function ListScreen({ search, at, initial }: { search: SiteSearch; at: Si
           <TypeStrip label={t.type} types={kinds} chosen={search.type} onPick={pickType} />
         </section>
       </div>
-      {map ? (
-        <div className={styles.none}>
-          <p>{messages.common.comingSoon}</p>
-          <p>{t.mapSoon}</p>
-        </div>
+      {map && total ? (
+        <SiteMap path={mapPath(search, here)} here={here} total={total} />
       ) : !data ? (
         <div className={styles.wait}>{failed ? <LoadFailed onRetry={again} /> : <SkeletonList rows={4} label={messages.common.loading} />}</div>
       ) : (
@@ -156,42 +154,44 @@ export function ListScreen({ search, at, initial }: { search: SiteSearch; at: Si
               <p>{found ? find.nearNone : t.noneTitle}</p>
               <p>{found ? find.nearNoneSub : t.noneSub}</p>
               {count || near ? (
-                <button type="button" onClick={() => go({ purpose: search.purpose, type: search.type })}>
+                <button type="button" onClick={() => go({ purpose: search.purpose, type: search.type, map: search.map })}>
                   {near ? find.wholeCity : find.clear}
                 </button>
               ) : null}
             </div>
           )}
-          <nav aria-label={t.pages} className={styles.pager}>
-            {page > 1 && first ? (
-              <Link href={searchPath(search, page > 2 ? { page: page - 1, before: first.id } : {})} prefetch={false}>
-                <Icon path={ICON.chevronLeft} size={16} strokeWidth={2.4} />
-                {t.prev}
-              </Link>
-            ) : (
-              <button type="button" disabled>
-                <Icon path={ICON.chevronLeft} size={16} strokeWidth={2.4} />
-                {t.prev}
-              </button>
-            )}
-            <div>
-              <p>{fill(t.pageOf, { a: page, b: pages })}</p>
-              <span aria-hidden="true">
-                <span style={{ width: `${Math.round((page / pages) * 100)}%` }} />
-              </span>
-            </div>
-            {page < pages && last ? (
-              <Link href={searchPath(search, { page: page + 1, after: last.id })} prefetch={false}>
-                {t.next}
-                <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
-              </Link>
-            ) : (
-              <button type="button" disabled>
-                {t.next}
-                <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
-              </button>
-            )}
-          </nav>
+          {map ? null : (
+            <nav aria-label={t.pages} className={styles.pager}>
+              {page > 1 && first ? (
+                <Link href={searchPath(search, page > 2 ? { page: page - 1, before: first.id } : {})} prefetch={false}>
+                  <Icon path={ICON.chevronLeft} size={16} strokeWidth={2.4} />
+                  {t.prev}
+                </Link>
+              ) : (
+                <button type="button" disabled>
+                  <Icon path={ICON.chevronLeft} size={16} strokeWidth={2.4} />
+                  {t.prev}
+                </button>
+              )}
+              <div>
+                <p>{fill(t.pageOf, { a: page, b: pages })}</p>
+                <span aria-hidden="true">
+                  <span style={{ width: `${Math.round((page / pages) * 100)}%` }} />
+                </span>
+              </div>
+              {page < pages && last ? (
+                <Link href={searchPath(search, { page: page + 1, after: last.id })} prefetch={false}>
+                  {t.next}
+                  <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
+                </Link>
+              ) : (
+                <button type="button" disabled>
+                  {t.next}
+                  <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
+                </button>
+              )}
+            </nav>
+          )}
         </div>
       )}
       {filters ? (

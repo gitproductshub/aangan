@@ -26,6 +26,20 @@ export interface SiteFound {
   city: Names | null;
   area: Names | null;
 }
+/** One property on the map. */
+export type SitePin = Pick<SiteLine, 'id' | 'purpose' | 'typeId' | 'form' | 'type' | 'area' | 'city' | 'bhk' | 'price'>;
+/** Somewhere in this circle. */
+export interface SiteSpot {
+  lat: number;
+  lng: number;
+  metres: number;
+  items: SitePin[];
+}
+/** GET /site/map: 200 at most; `placed` = so many have a place on the map. */
+export interface SiteMapAnswer {
+  placed: number;
+  spots: SiteSpot[];
+}
 /** GET /site/places. */
 export interface SitePlace extends Names {
   id: string;

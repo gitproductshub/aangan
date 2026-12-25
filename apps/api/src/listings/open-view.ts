@@ -38,8 +38,8 @@ export interface PublicLine {
   confirmedAt: string | null;
   negotiating: boolean;
 }
-/** Somewhere in this circle. */
-interface Near {
+/** Somewhere in this circle: all that others learn about the place. */
+export interface Near {
   lat: number;
   lng: number;
   metres: number;
@@ -112,12 +112,14 @@ export const lngKm = (lat: number): number => DEGREE_KM * Math.cos((lat * Math.P
 /** One decimal; the square is not more exact. */
 const kmBetween = (a: Place, b: Place): number => Math.round(Math.hypot((a.lat - b.lat) * DEGREE_KM, (a.lng - b.lng) * lngKm(a.lat)) * 10) / 10;
 
+export const nearOf = ({ lat, lng }: Pick<OpenRow, 'lat' | 'lng'>): Near | null => (lat && lng ? { lat: square(lat), lng: square(lng), metres: 500 } : null);
+
 export function openFull(secret: string, userId: string, row: OpenRow, now: Date): OpenFull {
   const all = listingFull(secret, { ...row, addressEncrypted: null, surveyEncrypted: null }, now);
   return {
     ...openLine(secret, userId, row),
     files: row.files.map((file) => ({ ...listingFile(secret, file), name: null })),
-    near: row.lat && row.lng ? { lat: square(row.lat), lng: square(row.lng), metres: 500 } : null,
+    near: nearOf(row),
     floor: all.floor,
     floors: all.floors,
     lift: all.lift,

@@ -23,6 +23,8 @@ export interface PropertyFilter {
   road?: boolean;
   /** "Near me" (Common p4; Phase 3.10): at most so many km from here. */
   near?: Near;
+  /** Only those that have a place on the map. */
+  placed?: true;
   /** Up since then. */
   since?: Date;
   /** Not the ones of this member. */

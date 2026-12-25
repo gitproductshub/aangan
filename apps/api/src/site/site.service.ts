@@ -4,7 +4,7 @@ import type { ListPage, ListQuery } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
 import { type Names, names } from '../listings/listing-view.js';
-import { PUBLIC_LINE, publicLine, type PublicLine } from '../listings/open-view.js';
+import { type Near, nearOf, PUBLIC_LINE, publicLine, type PublicLine } from '../listings/open-view.js';
 import { type PropertyFilter, PropertySearch } from '../search/property-search.js';
 
 /** Who put it up: only the role, never the person. */
@@ -26,6 +26,18 @@ export interface SiteFound extends ListPage<SiteLine> {
   city: Names | null;
   area: Names | null;
 }
+/** What a property is called on the map. */
+const PIN = ['id', 'purpose', 'typeId', 'form', 'type', 'area', 'city', 'bhk', 'price'] as const;
+type SitePin = Pick<PublicLine, (typeof PIN)[number]>;
+/** One place of the map: a circle of about 500 m, and the properties that are somewhere in it. */
+interface SiteSpot extends Near {
+  items: SitePin[];
+}
+export interface SiteMap {
+  /** So many have a place on the map; the first 200 of them stand in `spots`. */
+  placed: number;
+  spots: SiteSpot[];
+}
 export interface SitePlace extends Names {
   id: string;
 }
@@ -34,6 +46,7 @@ const NEWEST = 6;
 /** The list of kinds is short. */
 const MOST_TYPES = 100;
 const MOST_PLACES = 500;
+const MOST_PINS = 200;
 
 const PLACE = { id: true, nameEn: true, nameHi: true, nameGu: true } as const;
 
@@ -60,6 +73,28 @@ export class SiteService {
         return row ? names(row) : null;
       };
       return { ...found, items: await this.lines(db, found.items.map((r) => r.id)), types: await this.types(db), city: nameOf(filter.cityId), area: nameOf(filter.areaId) };
+    });
+  }
+
+  /** Map view (Phase 4.3): the same search; properties of one square of about 500 m stand together, never at their own place. */
+  onMap(who: DbActor, filter: PropertyFilter): Promise<SiteMap> {
+    const placed = { ...filter, placed: true } as const;
+    return this.database.run(who, async (db) => {
+      const now = new Date();
+      const ids = await this.search.first(db, placed, MOST_PINS, now);
+      const rows = ids.length ? await db.listing.findMany({ where: { id: { in: ids } }, select: { ...PUBLIC_LINE, lat: true, lng: true } }) : [];
+      const spots = new Map<string, SiteSpot>();
+      for (const id of ids) {
+        const row = rows.find((r) => r.id === id);
+        const near = row && nearOf(row);
+        if (!near) continue;
+        const key = `${near.lat} ${near.lng}`;
+        const spot = spots.get(key) ?? { ...near, items: [] };
+        const line = publicLine(this.config.hashSecret, row);
+        spot.items.push(Object.fromEntries(PIN.map((field) => [field, line[field]])) as unknown as SitePin);
+        spots.set(key, spot);
+      }
+      return { placed: ids.length < MOST_PINS ? ids.length : await this.search.countAny(db, [placed], now), spots: [...spots.values()] };
     });
   }
 

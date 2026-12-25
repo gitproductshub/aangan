@@ -30,9 +30,9 @@ let kept: { look: MapLook; at: number } | null = null;
 
 /**
  * Which company draws the map (Super Admin's switch), and its own search: places of one company never stand on the map of another.
- * `trying`: this company only, as Super Admin tries it; nothing takes its place then.
+ * `path`: the website asks without a login. `trying`: this company only, as Super Admin tries it; nothing takes its place then.
  */
-export function useMap(trying?: MapProvider): { look: MapLook | null; failed: boolean; broken: () => void; search: Search } {
+export function useMap(trying?: MapProvider, path: '/map/look' | '/site/map-look' = '/map/look'): { look: MapLook | null; failed: boolean; broken: () => void; search: Search } {
   const { locale } = usePreferences();
   const [state, setState] = useState<{ of: MapProvider | undefined; look: MapLook | null; failed: boolean }>(() => ({ of: trying, look: !trying && kept && Date.now() - kept.at < KEEP_MS ? kept.look : null, failed: false }));
   // Another company is tried now: the map of the one before must not stay.
@@ -42,7 +42,7 @@ export function useMap(trying?: MapProvider): { look: MapLook | null; failed: bo
   useEffect(() => {
     if (!missing) return;
     let gone = false;
-    void api<MapLook>(trying ? `/admin/map/look?provider=${trying}` : '/map/look').then((res) => {
+    void api<MapLook>(trying ? `/admin/map/look?provider=${trying}` : path).then((res) => {
       if (gone) return;
       // Google counts every opened map, so its address is not kept.
       if (res.ok && !trying && res.data.provider !== 'google') kept = { look: res.data, at: Date.now() };
@@ -51,7 +51,7 @@ export function useMap(trying?: MapProvider): { look: MapLook | null; failed: bo
     return () => {
       gone = true;
     };
-  }, [missing, trying]);
+  }, [missing, path, trying]);
 
   /** The pictures do not come: the free map takes over on this phone. */
   const broken = useCallback(() => {

@@ -4,13 +4,17 @@ import { ApiTags, OmitType } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { CleanText, IsFullName, IsIndianMobile, IsSiteMessage, Trim } from '../common/validators.js';
 import { FindQuery, readFind } from '../listings/find-query.js';
+import { InsteadQuery, mapAnswer } from '../map/map.controller.js';
+import { MapService } from '../map/map.service.js';
+import type { MapLook } from '../map/map.types.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import { SiteMessagesService } from './site-messages.service.js';
-import { type SiteFound, type SiteHome, type SitePlace, SiteService } from './site.service.js';
+import { type SiteFound, type SiteHome, type SiteMap, type SitePlace, SiteService } from './site.service.js';
 import { type SiteRequest, SiteWho } from './site-who.js';
 
 /** Always 20 on a page (V5-35), so nobody can ask for more. */
 class SiteFindQuery extends OmitType(FindQuery, ['limit']) {}
+class SiteMapQuery extends OmitType(FindQuery, ['limit', 'cursor', 'back', 'skip', 'end']) {}
 class OfCity {
   @IsOptional()
   @IsUUID()
@@ -43,6 +47,7 @@ export class SiteController {
     private readonly site: SiteService,
     private readonly who: SiteWho,
     private readonly messages: SiteMessagesService,
+    private readonly map: MapService,
   ) {}
 
   @Get('home')
@@ -57,6 +62,20 @@ export class SiteController {
   async properties(@Query() query: SiteFindQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteFound> {
     const { filter, page } = readFind(query);
     return this.site.find(await this.who.of(req, res), filter, page);
+  }
+
+  /** Map view (Phase 4.3): what the same search finds, each in its circle of about 500 m. */
+  @Get('map')
+  @Header('Cache-Control', 'private, no-store')
+  async onMap(@Query() query: SiteMapQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteMap> {
+    return this.site.onMap(await this.who.of(req, res), readFind(query).filter);
+  }
+
+  /** Which company draws the map (Super Admin's switch), as in the panels. */
+  @Get('map-look')
+  @Header('Cache-Control', 'private, no-store')
+  look(@Query() { provider }: InsteadQuery): Promise<MapLook> {
+    return mapAnswer(this.map.look(provider));
   }
 
   /** The cities; `of`: the areas of one. Nothing in it depends on who asks. */
