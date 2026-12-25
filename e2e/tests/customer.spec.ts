@@ -118,6 +118,9 @@ test('customer: no Skip, Log out stays possible; "Change" opens the questions ag
   await page.goBack();
   await step(page, 3);
   await page.goBack();
+  await step(page, 2);
+  // Not in the same blink: a second Back within some milliseconds changes nothing (quick Backs, owner rule 23/12/2026).
+  await page.waitForTimeout(200);
   await page.goBack();
   await expect(guide(page).getByRole('button', { name: /^Farming/ })).toHaveAttribute('aria-pressed', 'true');
 });

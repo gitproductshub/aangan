@@ -52,17 +52,17 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   await page.reload();
   await heading(page, 'About the property');
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
-  await expect(page.getByText('Still missing: Bedrooms (BHK) and 3 more')).toBeVisible();
+  await expect(page.getByText('Missing: Bedrooms (BHK) and 3 more')).toBeVisible();
   await pick(page, 'How many bedrooms?', '3');
   await pick(page, 'On which floor is the flat?', 'Ground');
   await pick(page, 'How many floors has the building?', '2');
   // Higher than the building: how many floors it has is asked again.
   await pick(page, 'On which floor is the flat?', '4');
   await pick(page, 'Is it ready, or being built?', 'Ready to move in');
-  await expect(page.getByText('Still missing: Floors in the building')).toBeVisible();
+  await expect(page.getByText('Missing: Floors in all')).toBeVisible();
   await pick(page, 'How many floors has the building?', 'Higher');
   await page.getByLabel('Number of floors').fill('3');
-  await expect(page.getByText('Higher than the building.').or(page.getByText('Not right yet: Floors in the building')).first()).toBeVisible();
+  await expect(page.getByText('Higher than the building.').or(page.getByText('Not right yet: Floors in all')).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
   await page.getByLabel('Number of floors').fill('22');
   await more(page);

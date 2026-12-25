@@ -6,7 +6,7 @@ const letters = () => randomPhone().replace(/\d/g, (d) => 'abcdefghij'[Number(d)
 /** The newest entry is on the last page. */
 async function findLast(page: Page, text: string) {
   const row = lineOf(page, text);
-  const last = page.getByRole('navigation').getByRole('button', { name: /^\d+$/ }).last();
+  const last = page.getByRole('navigation').getByRole('button', { name: /^Page \d+$/ }).last();
   await expect(async () => {
     if (!(await row.isVisible())) await last.click({ timeout: 1_000 });
     await expect(row).toBeVisible({ timeout: 1_500 });

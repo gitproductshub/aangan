@@ -73,7 +73,7 @@ describe('Add property, step by step', () => {
     await open();
     expect(button('Junagadh').getAttribute('aria-pressed')).toBe('true');
     expect(button('Next').disabled).toBe(true);
-    expect(screen.getByText('Still missing: Area')).toBeTruthy();
+    expect(screen.getByText('Missing: Area')).toBeTruthy();
     type('Area or road', 'moti baug');
     expect(button('Moti Baug').getAttribute('aria-pressed')).toBe('true');
     expect(button('Next').disabled).toBe(false);
@@ -205,7 +205,7 @@ describe('Add property, step by step', () => {
     fireEvent.click(floors().getByRole('button', { name: 'Higher' }));
     fireEvent.change(floors().getByLabelText('Number of floors'), { target: { value: '22' } });
     expect(button('Next').disabled).toBe(true);
-    expect(screen.getByText('Still missing: For whom and 1 more')).toBeTruthy();
+    expect(screen.getByText('Missing: For whom and 1 more')).toBeTruthy();
     fireEvent.click(button('Company'));
     fireEvent.click(button('Family'));
     fireEvent.click(button('Some furniture'));

@@ -308,6 +308,7 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
     rera: ['errTaken', 'errBadge', 'errSame'],
     lists: ['errName'],
     invite: ['wrong'],
+    property: ['draftsFull', 'placesFull', 'changedMeanwhile', 'notComplete', 'notOnRent', 'entryGone', 'pickKind'],
     otp: ['wrong', 'expired', 'tooSoon', 'hourly', 'locked', 'tooMany', 'captcha', 'unavailable', 'network', 'checkEmail', 'disposable'],
   } as const;
   for (const [locale, m] of Object.entries(MESSAGES)) {
@@ -332,6 +333,12 @@ test('every red-box message fits on one line at 360px and desktop (en / hi / gu)
       ...keys.lists.map((k) => m.lists[k]),
       ...keys.invite.map((k) => m.invite[k]),
       ...keys.otp.map((k) => m.otp[k]),
+      m.customer.saveFail,
+      ...keys.property.map((k) => m.property[k]),
+      ...Object.values(m.property.files.wrong),
+      // Why "Next" is off (Phase 3.5a): with the name of the question.
+      ...(['cityId', 'areaText', 'size', 'price', 'deposit', 'tenants', 'bhk', 'floor', 'floors', 'possession', 'furnishing', 'water', 'road', 'zone'] as const).map((f) => m.property.missingMore.replace('{w}', m.property.fields[f])),
+      ...(['size', 'price', 'deposit', 'floor', 'floors', 'parking', 'maintenance', 'carpet', 'builtUp', 'superBuiltUp', 'power', 'survey', 'address', 'school', 'hospital', 'description'] as const).map((f) => m.property.notRight.replace('{w}', m.property.fields[f])),
     ].map((t) => t.replace('{n}', '4').replace('{s}', '59').replace('{m}', '15'));
     const tooWide = await box.evaluate((el, all) => {
       const out: string[] = [];
