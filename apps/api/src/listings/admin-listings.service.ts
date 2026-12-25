@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { ListingPurpose } from '@aangan/validation';
-import { actorOf, type MemberRole } from '../admin/members.service.js';
+import { actorOf, type MemberRole, withTests } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
@@ -12,6 +12,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { memberSearch } from '../search/member-search.js';
 import { goesLive, type ListingState, perState, stateSql, stateWhere } from './listing-life.js';
+import { ListingFilesService } from './listing-files.service.js';
 import { refuse } from './listing-refusal.js';
 import { FULL, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type Names, names } from './listing-view.js';
 
@@ -28,6 +29,8 @@ export interface AdminListingLine extends ListingLine {
 export interface AdminListingFull extends ListingFull {
   owner: ListingOwner & { phone: string | null };
   approvedAt: string | null;
+  /** Of a test account ("Switch panel"). */
+  test: boolean;
 }
 export interface AdminListingFilter {
   status?: ListingState;
@@ -38,6 +41,8 @@ export interface AdminListingFilter {
   q?: string;
   /** Waiting a day or longer. */
   late?: '1';
+  /** The properties of the test accounts, and only those; without it none of them. */
+  test?: '1';
 }
 /** The numbers of the Listings card on the dashboard and of the tabs. */
 export interface ListingNumbers {
@@ -85,15 +90,17 @@ export class AdminListingsService {
     private readonly database: DatabaseService,
     private readonly twoFactor: TwoFactorService,
     private readonly live: LiveEvents,
+    private readonly files: ListingFilesService,
   ) {}
 
   /** The waiting ones: the first one first. All others: the newest first. */
   async list(admin: AuthMember, input: ListQuery & AdminListingFilter): Promise<ListPage<AdminListingLine>> {
     const now = new Date();
-    const { status, purpose, typeId, areaId, q, late } = input;
+    const { status, purpose, typeId, areaId, q, late, test } = input;
     const where: Prisma.ListingWhereInput = {
       AND: [
         THERE,
+        test ? { isTest: true } : {},
         status ? stateWhere(status, now) : { status: { not: 'DRAFT' } },
         { purpose, typeId },
         areaId === 'other' ? { areaId: null } : { areaId },
@@ -101,7 +108,7 @@ export class AdminListingsService {
         late ? { sentAt: { lte: new Date(now.getTime() - LATE_MS) } } : {},
       ],
     };
-    return this.database.run(actorOf(admin), (db) => this.page(db, admin, input, where, status === 'WAITING' ? 'asc' : 'desc', now));
+    return this.database.run(test ? withTests(admin) : actorOf(admin), (db) => this.page(db, admin, input, where, status === 'WAITING' ? 'asc' : 'desc', now));
   }
 
   /** For the global search: everything that was sent once. */
@@ -121,7 +128,7 @@ export class AdminListingsService {
   }
 
   async one(admin: AuthMember, id: string): Promise<AdminListingFull> {
-    return this.database.run(actorOf(admin), async (db) => {
+    return this.database.run(withTests(admin), async (db) => {
       const row = await db.listing.findFirst({ where: { id, ...THERE }, include: { ...FULL, owner: { select: { ...OWNER.owner.select, phoneEncrypted: true } } } });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const { phoneEncrypted, ...owner } = row.owner;
@@ -129,6 +136,7 @@ export class AdminListingsService {
         ...listingFull(this.config.hashSecret, row, new Date()),
         owner: { ...owner, role: owner.role as MemberRole, phone: phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', phoneEncrypted) : null },
         approvedAt: row.approvedAt?.toISOString() ?? null,
+        test: row.isTest,
       };
     });
   }
@@ -174,7 +182,7 @@ export class AdminListingsService {
   /** Approve = Live for 60 days from now. Reject (also one that is Live already) = back to the owner with the reason. */
   async decide(admin: AuthMember, ids: string[], what: Decision, reason: string | null): Promise<Decided> {
     const now = new Date();
-    const changed = await this.database.run(actorOf(admin), async (db) => {
+    const changed = await this.database.run(withTests(admin), async (db) => {
       const rows = await db.listing.updateManyAndReturn({
         where: { id: { in: ids }, ...THERE, status: { in: what === 'approve' ? ['WAITING'] : ['WAITING', 'LIVE'] } },
         data:
@@ -231,6 +239,19 @@ export class AdminListingsService {
       return row.ownerId;
     });
     for (const who of [from, memberId]) this.live.tell(who, 'listings');
+  }
+
+  /** "Empty the test properties": out of every list, like one that its owner deleted; their files leave the storage. */
+  async emptyTests(admin: AuthMember): Promise<number> {
+    await this.twoFactor.requireFresh(admin);
+    const gone = await this.database.run(withTests(admin), async (db) => {
+      const rows = await db.listing.updateManyAndReturn({ where: { isTest: true, deletedAt: null }, data: { deletedAt: new Date() }, select: { id: true, ownerId: true } });
+      if (rows.length > 0) await writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.empty', entityType: 'listing', details: { properties: rows.length } });
+      return rows;
+    });
+    await this.files.removeOf(withTests(admin), { listingId: { in: gone.map((r) => r.id) } });
+    for (const owner of new Set(gone.map((r) => r.ownerId))) this.live.tell(owner, 'listings');
+    return gone.length;
   }
 
   private line(row: Prisma.ListingGetPayload<{ include: typeof LINE & typeof OWNER }>, now: Date): AdminListingLine {

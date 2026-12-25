@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type pg from 'pg';
-import { keyedHash } from '../src/common/crypto.js';
+import { newTotpSecret, totpCode, totpStep } from '../src/auth/totp.js';
+import { encryptText, keyedHash } from '../src/common/crypto.js';
 
 /**
  * A member with N logged-in sessions written straight into the database (tests of what happens AFTER a login: live
@@ -44,4 +45,16 @@ export async function memberWithSessions(
 /** The Terms / Privacy version that is live in the test database (policy-editor.e2e.spec.ts publishes new ones). */
 export async function livePolicyVersion(admin: pg.Client): Promise<string> {
   return (await admin.query('SELECT version FROM policy_versions ORDER BY number DESC LIMIT 1')).rows[0].version as string;
+}
+
+/** An authenticator for this account; the answer gives a code that was not used yet. */
+export async function putAuthenticator(admin: pg.Client, hashSecret: string, userId: string): Promise<() => string> {
+  const secret = newTotpSecret();
+  await admin.query('UPDATE users SET two_factor_secret_encrypted = $2, two_factor_enabled_at = now() WHERE id = $1', [userId, encryptText(hashSecret, 'two-factor-secret', secret)]);
+  let last = 0;
+  return () => {
+    const now = totpStep(Date.now());
+    last = Math.max(now - 1, last + 1);
+    return totpCode(secret, last);
+  };
 }

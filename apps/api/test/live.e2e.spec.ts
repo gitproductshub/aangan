@@ -111,7 +111,7 @@ describe('Live line (e2e)', () => {
     line.close();
   });
 
-  it('opening the line is not "use": an admin session is not renewed by it (30-minute idle logout stays)', async () => {
+  it('opening the line is not "use": an admin session is not renewed by it (the lock after 30 minutes stays)', async () => {
     const m = await memberWithSessions(admin, config.hashSecret, { role: 'STAFF', lastSeenMinutesAgo: 10 });
     const before = await admin.query(`SELECT last_seen_at FROM sessions WHERE id = $1`, [m.sessionIds[0]]);
     const line = await openLine(port, m.cookies[0] ?? '');
@@ -125,7 +125,7 @@ describe('Live line (e2e)', () => {
     expect(used.rows[0].last_seen_at.getTime()).toBeGreaterThan(before.rows[0].last_seen_at.getTime());
   });
 
-  it('what the screen asks by itself is not "use" (check, lists): an idle admin is logged out, work keeps the login', async () => {
+  it('what the screen asks by itself is not "use" (check, lists): an idle admin is locked, work keeps the login open', async () => {
     const http = () => request(app.getHttpServer());
     const m = await memberWithSessions(admin, config.hashSecret, { role: 'SUPER_ADMIN', lastSeenMinutesAgo: 10 });
     const cookie = m.cookies[0] ?? '';
@@ -139,10 +139,10 @@ describe('Live line (e2e)', () => {
     // The same request from a person renews it.
     await http().get('/api/v1/admin/members?limit=20').set('Cookie', cookie).expect(200);
     expect((await row()).last_seen_at.getTime()).toBeGreaterThan(before.last_seen_at.getTime());
-    // 30 minutes over: the screen's own check says "nobody logged in" and goes to the login page.
-    await admin.query(`UPDATE sessions SET expires_at = now() - interval '1 second' WHERE id = $1`, [m.sessionIds[0]]);
+    // 30 minutes over: the screen's own check says "locked" and shows the lock screen (lock-screen.e2e.spec.ts).
+    await admin.query(`UPDATE sessions SET last_seen_at = now() - interval '30 minutes' WHERE id = $1`, [m.sessionIds[0]]);
     const over = await http().get('/api/v1/auth/session').set('Cookie', cookie).set('X-Aangan-Background', '1').expect(200);
-    expect(over.body.member).toBeNull();
+    expect(over.body).toMatchObject({ member: null, locked: {} });
   });
 
   it(`at most ${MAX_LINES_PER_MEMBER} open lines per member`, async () => {

@@ -20,7 +20,7 @@ import { LoginMethodService } from './login-method.service.js';
 import { LoginSessionSettingService } from './login-session.service.js';
 import { accountView, type DemoInfo } from './account-state.js';
 import { HoldsService } from './holds.service.js';
-import { sessionEnd, sessionKind, shouldTouch, type SessionKind } from './session.rules.js';
+import { isLocked, SESSION_RULES, sessionEnd, sessionKind, shouldTouch, type SessionKind } from './session.rules.js';
 
 /** The logged-in member, as every protected route sees it. */
 export interface AuthMember {
@@ -40,7 +40,12 @@ export interface AuthMember {
   rowsPerPage: number;
   /** What a staff member may do (his staff role); always empty for everybody else. */
   rights: string[];
+  /** "Switch panel": this is a test account, and the Super Admin login it hangs on. Null = a real member. */
+  test: { adminId: string; adminSessionId: string } | null;
 }
+
+/** What a session cookie stands for: a member, or a Super Admin / staff login that is locked after 30 minutes without use. */
+type SessionLook = { member: AuthMember; renewedMaxAge?: number; locked: boolean };
 
 export interface LoginResult {
   member: AuthMember;
@@ -84,6 +89,7 @@ export const LOGIN_USER = {
   twoFactorEnabledAt: true,
   googleSubjectHash: true,
   rowsPerPage: true,
+  isTest: true,
   staffRole: { select: { rights: true } },
 } as const;
 export interface LoginUser {
@@ -100,6 +106,7 @@ export interface LoginUser {
   emailVerifiedAt: Date | null;
   twoFactorEnabledAt: Date | null;
   googleSubjectHash: string | null;
+  isTest: boolean;
   staffRole?: { rights: string[] } | null;
 }
 
@@ -179,6 +186,8 @@ export class AuthService {
     input: { rememberMe: boolean; device: DeviceInfo; previousSessionToken: string | undefined; linkGoogle?: string },
     twoFactorVerified: 'app' | 'backup' | false = false,
   ): Promise<LoginResult | TwoFactorPending> {
+    // A test account is opened only by "Switch panel" (test-panel.service.ts): for a login it does not exist.
+    if (user.isTest) throw new AuthError('ACCOUNT_NOT_FOUND', HttpStatus.NOT_FOUND);
     if (user.status === 'CLOSED') throw new AuthError('ACCOUNT_CLOSED', HttpStatus.FORBIDDEN);
     // "Login method" = phone only (V5-27): members use the phone; Super Admin and staff can always log in.
     const staff = user.role === 'SUPER_ADMIN' || user.role === 'STAFF';
@@ -310,6 +319,7 @@ export class AuthService {
         sessionKind: kind,
         rowsPerPage: pageSizeFor(user.role, user.rowsPerPage),
         rights: user.staffRole?.rights ?? [],
+        test: null,
       },
       sessionToken,
       deviceToken,
@@ -396,10 +406,10 @@ export class AuthService {
 
   /**
    * The member behind a session cookie, or null (unknown, ended, logged out, closed account).
-   * A used sliding session gets a new end (Remember me: `rememberDays` again; admin: 30 minutes again);
-   * `renewed` then holds the new cookie life so the cookie slides too.
+   * A used sliding session gets a new end (Remember me: `rememberDays` again); `renewed` then holds the new cookie life so
+   * the cookie slides too. Super Admin / staff: use keeps the lock away; a locked one is never touched here (only `unlock`).
    */
-  async fromSessionToken(token: string, touch = true, looked = false): Promise<{ member: AuthMember; renewedMaxAge?: number } | null> {
+  async fromSessionToken(token: string, touch = true, looked = false): Promise<SessionLook | null> {
     const now = new Date();
     const session = await this.database.run(SYSTEM('session lookup'), (db) =>
       db.session.findUnique({
@@ -411,11 +421,14 @@ export class AuthService {
           lastSeenAt: true,
           expiresAt: true,
           revokedAt: true,
+          parentSessionId: true,
           user: { select: { id: true, role: true, status: true, fullName: true, email: true, demoEndsAt: true, demoStartedAt: true, suspendedUntil: true, createdAt: true, rowsPerPage: true, staffRole: { select: { rights: true } } } },
         },
       }),
     );
     if (!session || session.revokedAt || session.expiresAt <= now || session.user.status === 'CLOSED') return null;
+    // A test session is worth nothing by itself (test-panel.service.ts).
+    if (session.parentSessionId) return null;
 
     const { user } = session;
     // The days of the suspension are over: the account opens now, not at the server's next minute.
@@ -435,9 +448,11 @@ export class AuthService {
       sessionKind: kind,
       rowsPerPage: pageSizeFor(user.role, user.rowsPerPage),
       rights: user.staffRole?.rights ?? [],
+      test: null,
     };
-    // touch = false: the live line (live.controller.ts) is not "use"; an admin's 30-minute idle logout still counts.
-    if (!touch || !shouldTouch(kind, session.lastSeenAt, now)) return { member };
+    if (isLocked(kind, session.lastSeenAt, now)) return { member, locked: true };
+    // touch = false: the live line (live.controller.ts) is not "use"; the 30 minutes until the lock go on.
+    if (!touch || !shouldTouch(kind, session.lastSeenAt, now)) return { member, locked: false };
 
     const { rememberDays } = await this.sessionSetting.current();
     await this.database.run({ kind: 'member', userId: user.id, role: user.role }, (db) =>
@@ -446,7 +461,47 @@ export class AuthService {
         data: { lastSeenAt: now, expiresAt: sessionEnd(kind, session.createdAt, now, rememberDays) },
       }),
     );
-    return { member, renewedMaxAge: kind === 'remembered' ? rememberDays * 24 * 60 * 60 : undefined };
+    return { member, locked: false, renewedMaxAge: kind === 'remembered' ? rememberDays * 24 * 60 * 60 : undefined };
+  }
+
+  /**
+   * Lock screen of Super Admin / staff (owner, 25/12/2026): only the 6-digit authenticator code opens it, no backup code.
+   * Every try takes one of 5 places first, so many at once cannot guess more; the 5th wrong one ends the login.
+   */
+  async unlock(member: AuthMember, code: string): Promise<void> {
+    const actor: DbActor = { kind: 'member', userId: member.userId, role: member.role };
+    const tries = await this.database.run(actor, async (db) => {
+      const [row] = await db.session.updateManyAndReturn({
+        where: { id: member.sessionId, revokedAt: null, unlockFailures: { lt: SESSION_RULES.unlockTries } },
+        data: { unlockFailures: { increment: 1 } },
+        select: { unlockFailures: true },
+      });
+      return row?.unlockFailures ?? SESSION_RULES.unlockTries + 1;
+    });
+    if (tries > SESSION_RULES.unlockTries) throw new AuthError('UNLOCK_ENDED', HttpStatus.UNAUTHORIZED);
+    try {
+      await this.twoFactor.check(member.userId, code);
+    } catch (e) {
+      const wrong = e instanceof AuthError && e.code === 'TWO_FACTOR_WRONG';
+      // TWO_FACTOR_LOCKED: too many wrong codes for this account anywhere; the lock screen has nothing left to ask.
+      if (!wrong && !(e instanceof AuthError && e.code === 'TWO_FACTOR_LOCKED')) throw e;
+      const attemptsLeft = wrong ? SESSION_RULES.unlockTries - tries : 0;
+      if (attemptsLeft > 0) throw new AuthError('TWO_FACTOR_WRONG', HttpStatus.BAD_REQUEST, { attemptsLeft });
+      await this.database.run(actor, async (db) => {
+        const { count } = await db.session.updateMany({ where: { id: member.sessionId, revokedAt: null }, data: { revokedAt: new Date(), revokeReason: 'unlock_failed' } });
+        if (count > 0) await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: 'auth.unlock_failed', entityType: 'session', entityId: member.sessionId });
+      });
+      this.live.tell(member.userId, 'session');
+      throw new AuthError('UNLOCK_ENDED', HttpStatus.UNAUTHORIZED);
+    }
+    const now = new Date();
+    await this.database.run(actor, async (db) => {
+      const { count } = await db.session.updateMany({ where: { id: member.sessionId, revokedAt: null }, data: { lastSeenAt: now, twoFactorVerifiedAt: now, unlockFailures: 0 } });
+      if (count === 0) throw new AuthError('UNLOCK_ENDED', HttpStatus.UNAUTHORIZED);
+      await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: 'auth.unlock', entityType: 'session', entityId: member.sessionId });
+    });
+    // His other tabs open too.
+    this.live.tell(member.userId, 'session');
   }
 
   /** Is this session still running (not ended, not expired, account not closed)? For the live line. */
@@ -454,13 +509,15 @@ export class AuthService {
     const session = await this.database.run(SYSTEM('live line check'), (db) =>
       db.session.findUnique({
         where: { id: sessionId },
-        select: { revokedAt: true, expiresAt: true, user: { select: { status: true } } },
+        select: { revokedAt: true, expiresAt: true, user: { select: { status: true } }, parent: { select: { revokedAt: true } } },
       }),
     );
-    return Boolean(session && !session.revokedAt && session.expiresAt > new Date() && session.user.status !== 'CLOSED');
+    return Boolean(session && !session.revokedAt && !session.parent?.revokedAt && session.expiresAt > new Date() && session.user.status !== 'CLOSED');
   }
 
-  async logout(member: AuthMember): Promise<void> {
+  /** While testing, "Log out" ends the Super Admin's own login, and the test session with it. */
+  async logout(who: AuthMember): Promise<void> {
+    const member = who.test ? { userId: who.test.adminId, role: 'SUPER_ADMIN' as const, sessionId: who.test.adminSessionId } : who;
     await this.database.run({ kind: 'member', userId: member.userId, role: member.role }, async (db) => {
       await db.session.updateMany({
         where: { id: member.sessionId, revokedAt: null },

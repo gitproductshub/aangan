@@ -6,7 +6,7 @@ import { IsOtpCode, IsTwoFactorCode } from '../common/validators.js';
 import { PAGE_SIZES } from '@aangan/validation';
 import { buildCookie, cookieNames } from '../auth/cookies.js';
 import type { AuthMember } from '../auth/auth.service.js';
-import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
+import { CurrentMember, NotForTests, SessionGuard } from '../auth/session.guard.js';
 import { CleanRera, CleanText, IsAanganEmail, IsCity, IsFullName, IsIndianMobile, IsRera, Trim } from '../common/validators.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
@@ -237,6 +237,7 @@ export class AccountController {
   }
 
   @Post('logout-all')
+  @NotForTests()
   @HttpCode(HttpStatus.NO_CONTENT)
   async logoutAll(@CurrentMember() member: AuthMember, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
     await this.account.logoutAll(member);
@@ -244,6 +245,7 @@ export class AccountController {
   }
 
   @Post('data-request')
+  @NotForTests()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async dataRequest(@CurrentMember() member: AuthMember): Promise<void> {
@@ -251,6 +253,7 @@ export class AccountController {
   }
 
   @Post('2fa/start')
+  @NotForTests()
   @HttpCode(HttpStatus.OK)
   @RateLimit('login')
   @ApiOkResponse({ type: TwoFactorStartResponse })
@@ -260,6 +263,7 @@ export class AccountController {
 
   /** New phone: a code of the old authenticator (or a backup code) gives a new key; then 2fa/enable with its first code. */
   @Post('2fa/replace')
+  @NotForTests()
   @HttpCode(HttpStatus.OK)
   @RateLimit('login')
   @ApiOkResponse({ type: TwoFactorStartResponse })
@@ -268,6 +272,7 @@ export class AccountController {
   }
 
   @Post('2fa/enable')
+  @NotForTests()
   @HttpCode(HttpStatus.OK)
   @RateLimit('login')
   @ApiOkResponse({ type: BackupCodesResponse })
@@ -277,6 +282,7 @@ export class AccountController {
 
   /** New backup codes; the old ones stop working. */
   @Post('2fa/backup-codes')
+  @NotForTests()
   @HttpCode(HttpStatus.OK)
   @RateLimit('login')
   @ApiOkResponse({ type: BackupCodesResponse })
@@ -285,6 +291,7 @@ export class AccountController {
   }
 
   @Post('2fa/disable')
+  @NotForTests()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   @RateLimit('login')
@@ -307,6 +314,7 @@ export class AccountController {
 
   /** Email change step 1 (V5-24): a code to the current email. */
   @Post('email/send-old')
+  @NotForTests()
   @Idempotent()
   @HttpCode(HttpStatus.OK)
   @RateLimit('otpSend')
@@ -316,6 +324,7 @@ export class AccountController {
   }
 
   @Post('email/verify-old')
+  @NotForTests()
   @HttpCode(HttpStatus.OK)
   @RateLimit('otpVerify')
   @ApiOkResponse({ type: OldProofResponse })
@@ -325,6 +334,7 @@ export class AccountController {
 
   /** Email change step 2: a code to the new email (only after step 1). */
   @Post('email/send-new')
+  @NotForTests()
   @Idempotent()
   @HttpCode(HttpStatus.OK)
   @RateLimit('otpSend')
@@ -335,6 +345,7 @@ export class AccountController {
 
   /** The new email's code: the email changes, the old email gets "Not you? Lock". */
   @Post('email/confirm')
+  @NotForTests()
   @Idempotent()
   @HttpCode(HttpStatus.OK)
   @RateLimit('otpVerify')
@@ -345,6 +356,7 @@ export class AccountController {
 
   /** Another phone number: a request that Super Admin or staff decides (owner, 18 Dec 2026). */
   @Post('phone/ask')
+  @NotForTests()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   @RateLimit('otpVerify')
@@ -353,6 +365,7 @@ export class AccountController {
   }
 
   @Post('phone/take-back')
+  @NotForTests()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async phoneTakeBack(@CurrentMember() member: AuthMember): Promise<void> {
@@ -361,6 +374,7 @@ export class AccountController {
 
   /** RERA number of a builder / developer (P2, P3 Company; Phase 2.6): checked by Aangan before the badge. */
   @Post('rera/ask')
+  @NotForTests()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   @RateLimit('otpVerify')
@@ -369,6 +383,7 @@ export class AccountController {
   }
 
   @Post('rera/take-back')
+  @NotForTests()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async reraTakeBack(@CurrentMember() member: AuthMember): Promise<void> {
@@ -376,6 +391,7 @@ export class AccountController {
   }
 
   @Post('delete')
+  @NotForTests()
   @HttpCode(HttpStatus.NO_CONTENT)
   @RateLimit('otpVerify')
   async delete(

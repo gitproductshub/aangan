@@ -174,6 +174,8 @@ export const ROW = {
 type Row = Prisma.UserGetPayload<{ select: typeof ROW }>;
 
 export const actorOf = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role });
+/** Super Admin with the rows of the test accounts too ("Switch panel"). Only where he asks for one by its id, or for the test ones. */
+export const withTests = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role, tests: true });
 type MemberErrorCode =
   | 'MEMBER_NOT_FOUND'
   /** Taking away so many days would end the demo now. */

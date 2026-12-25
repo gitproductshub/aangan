@@ -17,7 +17,7 @@ import { buildCookie, cookieNames, DEVICE_COOKIE_SECONDS, readCookie } from './c
 import type { InviteOffer } from './demo-invite.js';
 import type { DemoRole } from './demo-setting.service.js';
 import { deviceKind, deviceLabel } from './device.js';
-import { CurrentMember, SessionGuard } from './session.guard.js';
+import { AllowLocked, CurrentMember, SessionGuard } from './session.guard.js';
 import { AuthError } from './auth.errors.js';
 import { GOOGLE_FLOW_SECONDS, GoogleLoginError, GoogleOAuth } from './google-oauth.js';
 import {
@@ -29,6 +29,7 @@ import {
 } from './registration-ticket.js';
 import { TWO_FACTOR_TICKET_MAX, TWO_FACTOR_TICKET_SECONDS } from './two-factor-ticket.js';
 import { RegistrationService } from './registration.service.js';
+import { TestPanelService } from './test-panel.service.js';
 
 /** The Google login helper; null when the env has no Google keys (only possible on a developer machine). */
 export const GOOGLE_OAUTH = Symbol('GOOGLE_OAUTH');
@@ -49,6 +50,12 @@ class EmailLoginBody {
 class TwoFactorBody {
   /** The 6-digit authenticator code, or a 10-digit backup code. */
   @IsTwoFactorCode()
+  code!: string;
+}
+
+class UnlockBody {
+  /** Only the 6 digits of the authenticator app; no backup code (owner, 25/12/2026). */
+  @IsOtpCode()
   code!: string;
 }
 
@@ -195,6 +202,8 @@ class LoginOptionsResponse {
 class SessionResponse {
   /** The logged-in member, or null when nobody is logged in on this browser. */
   member!: MemberResponse | null;
+  /** Super Admin / staff after 30 minutes without use: whose lock screen this is. Then `member` is null. */
+  locked?: { fullName: string };
 }
 
 class MemberResponse {
@@ -203,7 +212,7 @@ class MemberResponse {
   email!: string;
   role!: AccountRole;
   status!: AccountStatus;
-  /** remembered = "Remember me"; browser = ends when the browser closes (max 1 day); admin = 30 min idle. */
+  /** remembered = "Remember me"; browser = ends when the browser closes (max 1 day); admin = locked after 30 minutes without use, 12 hours at most. */
   sessionKind!: 'remembered' | 'browser' | 'admin';
   /** Running demo: days left and total days (V5-22), or null. */
   demo!: { daysLeft: number; totalDays: number } | null;
@@ -213,6 +222,8 @@ class MemberResponse {
   rowsPerPage!: number;
   /** What a staff member may do (keys of STAFF_RIGHTS); empty for everybody else. */
   rights!: string[];
+  /** Only with "Switch panel": Super Admin is working as this test account. */
+  test?: true;
   /** Only right after this login set two-step login up: the 10 backup codes, shown once. */
   backupCodes?: string[];
 }
@@ -249,7 +260,8 @@ function toResponse(member: AuthMember): MemberResponse {
   return {
     id: member.userId,
     fullName: member.fullName,
-    email: member.email,
+    // A test account has none.
+    email: member.test ? '' : member.email,
     role: member.role,
     status: member.status,
     sessionKind: member.sessionKind,
@@ -257,6 +269,7 @@ function toResponse(member: AuthMember): MemberResponse {
     suspendedUntil: member.suspendedUntil?.toISOString() ?? null,
     rowsPerPage: member.rowsPerPage,
     rights: member.rights,
+    ...(member.test ? { test: true as const } : {}),
   };
 }
 
@@ -271,6 +284,7 @@ export class AuthController {
     private readonly registration: RegistrationService,
     private readonly loginMethod: LoginMethodService,
     private readonly sessions: SessionGuard,
+    private readonly tests: TestPanelService,
     private readonly captcha: CaptchaService,
     @Inject(GOOGLE_OAUTH) private readonly google: GoogleOAuth | null,
   ) {}
@@ -282,8 +296,29 @@ export class AuthController {
   @Get('session')
   @ApiOkResponse({ type: SessionResponse })
   async session(@Req() req: HttpRequest, @Res({ passthrough: true }) res: HttpResponse): Promise<SessionResponse> {
-    const member = await this.sessions.resolve(req, res);
-    return { member: member ? toResponse(member) : null };
+    const look = await this.sessions.resolve(req, res);
+    if (look?.locked) return { member: null, locked: { fullName: look.member.fullName } };
+    return { member: look ? toResponse(look.member) : null };
+  }
+
+  /** The lock screen of Super Admin / staff: the authenticator code opens it; 5 wrong ones = logged out. Always 204 when open. */
+  @Post('unlock')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RateLimit('login')
+  async unlock(@Body() body: UnlockBody, @Req() req: HttpRequest, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
+    const look = await this.sessions.resolve(req, res, false);
+    if (!look) throw new AuthError('UNLOCK_ENDED', HttpStatus.UNAUTHORIZED);
+    // Opened in another tab meanwhile: nothing to check.
+    if (look.locked) await this.auth.unlock(look.member, body.code);
+  }
+
+  /** "Back to Super Admin": the test session ends; the Super Admin's own login goes on. */
+  @Post('test/end')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(SessionGuard)
+  async testEnd(@CurrentMember() member: AuthMember, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
+    await this.tests.end(member);
+    res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).test, '', 0));
   }
 
   /** Which login ways the login screen shows (Super Admin "Login method", V5-27). Public. */
@@ -538,9 +573,11 @@ export class AuthController {
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(SessionGuard)
+  @AllowLocked()
   async logout(@CurrentMember() member: AuthMember, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
     await this.auth.logout(member);
-    res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).session, '', 0));
+    const names = cookieNames(this.config);
+    for (const name of [names.session, names.test]) res.append('Set-Cookie', buildCookie(this.config, name, '', 0));
   }
 
   /** Cookies of a finished login, or the half-done login cookie when the authenticator step is next. */

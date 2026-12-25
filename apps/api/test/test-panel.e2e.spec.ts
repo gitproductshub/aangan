@@ -1,0 +1,252 @@
+import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import pg from 'pg';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { AccountController } from '../src/account/account.controller.js';
+import { TEST_ROLES } from '../src/auth/test-panel.service.js';
+import { createApp } from '../src/bootstrap.js';
+import { keyedHash } from '../src/common/crypto.js';
+import { DatabaseService } from '../src/database/database.service.js';
+import { memberWithSessions } from './session-helpers.js';
+import { testConfig } from './test-config.js';
+
+type Person = Awaited<ReturnType<typeof memberWithSessions>>;
+const FLAT = '01992000-0000-7000-8000-000000000101';
+const CITY = '01992000-0000-7000-8000-000000000301';
+
+// "Switch panel" (owner, 25/12/2026; Phase 2.9). Rule 7 of the long job: these are the walls.
+describe('Switch panel (e2e)', () => {
+  let app: INestApplication;
+  let db: pg.Client;
+  let secret: string;
+  let admin: Person;
+
+  const http = () => request(app.getHttpServer());
+  const get = (path: string, cookie: string) => http().get(`/api/v1/${path}`).set('Cookie', cookie);
+  const post = (path: string, cookie: string, body: object = {}) => http().post(`/api/v1/${path}`).set('Cookie', cookie).set('Idempotency-Key', randomUUID()).send(body);
+  const own = (who = admin) => who.cookies[0] ?? '';
+  const make = (role: string, more: object = {}) => memberWithSessions(db, secret, { role, ...more });
+  /** Opens the test account of a role; gives the cookies of that browser. */
+  const open = async (role: string, who = admin) => {
+    const res = await post('admin/test-panel/open', own(who), { role }).expect(204);
+    const set = String((res.headers['set-cookie'] as unknown as string[])[0]);
+    expect(set).toMatch(/^aangan_test=[A-Za-z0-9_-]{20,}; Path=\/; HttpOnly; SameSite=Lax$/);
+    return `${own(who)}; ${set.split(';')[0]}`;
+  };
+  const me = async (cookie: string) => (await get('auth/session', cookie).expect(200)).body.member;
+  const testId = async (role: string) => (await db.query('SELECT id FROM users WHERE is_test AND role = $1', [role])).rows[0].id as string;
+  const wait = async (cookie: string) => {
+    const { id } = (await post('my-listings', cookie, { purpose: 'SELL', typeId: FLAT }).expect(200)).body;
+    await post(`my-listings/${id}/save`, cookie, { cityId: CITY, areaText: 'Zanzarda Road', size: 1000, unit: 'SQFT', price: 4_500_000, bhk: 3, floor: 2, floors: 4, possession: 'READY' }).expect(204);
+    await post(`my-listings/${id}/send`, cookie).expect(200);
+    return id as string;
+  };
+
+  beforeAll(async () => {
+    const config = testConfig({ RATE_LIMIT_PER_ACCOUNT: '100000', RATE_LIMIT_PER_IP: '100000' });
+    secret = config.hashSecret;
+    app = await createApp(config);
+    await app.init();
+    db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+    await db.connect();
+  });
+  beforeEach(async () => {
+    admin = await make('SUPER_ADMIN');
+  });
+  afterAll(async () => {
+    await db.query(`DELETE FROM platform_settings WHERE key = 'security.switch_panel'`);
+    await db.end();
+    await app.close();
+  });
+
+  it('six marked accounts, without phone, Google or a real email', async () => {
+    const { rows } = await db.query('SELECT role, email, status, phone_hash, google_subject_hash FROM users WHERE is_test ORDER BY id');
+    expect(rows.map((r) => r.role)).toEqual([...TEST_ROLES]);
+    for (const r of rows) expect(r).toMatchObject({ status: 'ACTIVE', phone_hash: null, google_subject_hash: null, email: expect.stringMatching(/@test\.aangan\.invalid$/) });
+  });
+
+  it.each([...TEST_ROLES])('%s: that role, its rights only, and back again', async (role) => {
+    const cookie = await open(role);
+    const who = await me(cookie);
+    expect(who).toMatchObject({ id: await testId(role), role, status: 'ACTIVE', test: true, email: '', rights: [] });
+    // No admin right while testing.
+    for (const path of ['admin/members?limit=20', 'admin/dashboard', 'admin/audit', 'admin/listings', 'admin/listings/numbers', 'admin/security', 'admin/team', 'admin/test-panel', `admin/members/${admin.id}`]) await get(path, cookie).expect(403);
+    await post('admin/test-panel/open', cookie, { role: 'STAFF' }).expect(403);
+    await post('admin/test-panel/switch', cookie, { on: true }).expect(403);
+    await post('admin/test-panel/empty', cookie).expect(403);
+    await post('admin/2fa/confirm', cookie, { code: '123456' }).expect(403);
+    const res = await post('auth/test/end', cookie).expect(204);
+    expect(String(res.headers['set-cookie'])).toContain('aangan_test=;');
+    expect(await me(own())).toEqual(expect.not.objectContaining({ test: true }));
+    expect((await me(own())).id).toBe(admin.id);
+    // The old test cookie is over: the request is not done as Super Admin, the cookie goes.
+    const late = await get('admin/members?limit=20', cookie).expect(409);
+    expect(late.body.code).toBe('TEST_OVER');
+    expect(String(late.headers['set-cookie'])).toContain('aangan_test=;');
+    const log = await db.query(`SELECT action, entity_id FROM audit_logs WHERE actor_user_id = $1 AND action LIKE 'test.%' ORDER BY id`, [admin.id]);
+    expect(log.rows).toEqual(['test.open', 'test.close'].map((action) => ({ action, entity_id: who.id })));
+  });
+
+  it('nobody else can open it: members, staff, a closed Super Admin, nobody, a locked login', async () => {
+    for (const role of ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'STAFF']) {
+      const who = await make(role);
+      await get('admin/test-panel', own(who)).expect(403);
+      await post('admin/test-panel/open', own(who), { role: 'BROKER' }).expect(403);
+    }
+    // Also staff with every right there is.
+    const all = await db.query(`INSERT INTO staff_roles (id, name, rights, updated_at) SELECT gen_random_uuid(), 'All ' || gen_random_uuid(), ARRAY(SELECT DISTINCT unnest(rights) FROM staff_roles), now() RETURNING id`);
+    const staff = await make('STAFF');
+    await db.query('UPDATE users SET staff_role_id = $2 WHERE id = $1', [staff.id, all.rows[0].id]);
+    await post('admin/test-panel/open', own(staff), { role: 'BROKER' }).expect(403);
+    await post('admin/test-panel/open', own(await make('SUPER_ADMIN', { status: 'SUSPENDED' })), { role: 'BROKER' }).expect(403);
+    await http().post('/api/v1/admin/test-panel/open').send({ role: 'BROKER' }).expect(401);
+    await post('admin/test-panel/open', own(await make('SUPER_ADMIN', { lastSeenMinutesAgo: 31 })), { role: 'BROKER' }).expect(423);
+  });
+
+  it('needs a fresh authenticator check; only a role, never an account', async () => {
+    await db.query(`UPDATE sessions SET two_factor_verified_at = now() - interval '6 minutes' WHERE id = $1`, [admin.sessionIds[0]]);
+    for (const [path, body] of [['open', { role: 'BROKER' }], ['switch', { on: false }], ['empty', {}]] as const) {
+      expect((await post(`admin/test-panel/${path}`, own(), body).expect(403)).body.code).toBe('TWO_FACTOR_REQUIRED');
+    }
+    const real = await make('BROKER');
+    for (const body of [{ role: 'SUPER_ADMIN' }, { role: real.id }, { userId: real.id }, { role: 'BROKER', userId: real.id }, {}]) await post('admin/test-panel/open', own(), body).expect(400);
+  });
+
+  it('the database itself refuses a test session for a real member, and any other session for a test account', async () => {
+    const real = await make('BROKER');
+    const device = async (userId: string) => (await db.query(`INSERT INTO devices (id, user_id, kind, fingerprint_hash, label) VALUES (gen_random_uuid(), $1, 'COMPUTER', gen_random_uuid()::text, 'x') RETURNING id`, [userId])).rows[0].id as string;
+    const put = async (userId: string, parent: string | null) =>
+      db.query(`INSERT INTO sessions (id, user_id, device_id, token_hash, remember_me, expires_at, parent_session_id) VALUES (gen_random_uuid(), $1, $2, gen_random_uuid()::text, false, now() + interval '1 hour', $3)`, [userId, await device(userId), parent]);
+    const test = await testId('BROKER');
+    await expect(put(real.id, admin.sessionIds[0] ?? null)).rejects.toThrow(/test session/);
+    await expect(put(test, null)).rejects.toThrow(/test session/);
+    // Hanging on somebody who is not Super Admin.
+    await expect(put(test, real.sessionIds[0] ?? null)).rejects.toThrow(/test session/);
+    await expect(db.query('UPDATE users SET is_test = true WHERE id = $1', [real.id])).rejects.toThrow();
+    await expect(db.query('UPDATE users SET is_test = false WHERE id = $1', [test])).rejects.toThrow();
+    await expect(
+      app.get(DatabaseService).run({ kind: 'system', reason: 'test' }, (d) => d.user.create({ data: { role: 'BROKER', fullName: 'X', email: 'x@test.aangan.invalid', emailNormalized: 'x@test.aangan.invalid', isTest: true } })),
+    ).rejects.toThrow();
+  });
+
+  it('nobody logs in as a test account from outside, also with a right code', async () => {
+    const email = 'broker@test.aangan.invalid';
+    const code = '123456';
+    await db.query(
+      `INSERT INTO otp_challenges (id, purpose, channel, target_hash, code_hash, expires_at, created_at) VALUES ($1, 'LOGIN', 'EMAIL', $2, 'x', now() + interval '10 minutes', now())`,
+      [randomUUID(), keyedHash(secret, 'otp-target', email)],
+    );
+    const res = await http().post('/api/v1/auth/login/email').send({ email, code, rememberMe: true });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(res.headers['set-cookie']).toBeUndefined();
+    expect((await db.query('SELECT count(*)::int AS n FROM sessions s JOIN users u ON u.id = s.user_id WHERE u.is_test AND s.parent_session_id IS NULL')).rows[0].n).toBe(0);
+  });
+
+  it('the test cookie is worth nothing alone, nor with another login', async () => {
+    const cookie = await open('BROKER');
+    const test = cookie.split('; ')[1] ?? '';
+    const token = test.split('=')[1] ?? '';
+    await get('auth/me', test).expect(401);
+    // As a normal session cookie.
+    await get('auth/me', `aangan_sid=${token}`).expect(401);
+    const staff = await make('STAFF');
+    for (const other of [await make('SUPER_ADMIN'), staff]) {
+      await get('auth/me', `${own(other)}; ${test}`).expect(409);
+      expect(await me(`${own(other)}; ${test}`)).toMatchObject({ id: other.id, role: other === staff ? 'STAFF' : 'SUPER_ADMIN' });
+    }
+    expect(await me(cookie)).toMatchObject({ test: true });
+  });
+
+  it('ends with the login of the Super Admin: logout, lock, 12 hours, access closed', async () => {
+    const out = await open('BROKER');
+    await post('auth/logout', out).expect(204);
+    await get('auth/me', out).expect(401);
+    expect((await db.query('SELECT revoke_reason FROM sessions WHERE id = $1', [admin.sessionIds[0]])).rows[0].revoke_reason).toBe('logout');
+
+    admin = await make('SUPER_ADMIN');
+    const locked = await open('BROKER');
+    await db.query(`UPDATE sessions SET last_seen_at = now() - interval '31 minutes' WHERE id = $1`, [admin.sessionIds[0]]);
+    await get('auth/me', locked).expect(423);
+    await db.query(`UPDATE sessions SET last_seen_at = now() WHERE id = $1`, [admin.sessionIds[0]]);
+    expect(await me(locked)).toMatchObject({ role: 'BROKER', test: true });
+    await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE id = $1`, [admin.id]);
+    expect(await me(locked)).toMatchObject({ id: admin.id, role: 'SUPER_ADMIN' });
+    await db.query(`UPDATE users SET status = 'ACTIVE' WHERE id = $1`, [admin.id]);
+    await db.query(`UPDATE sessions SET expires_at = now() - interval '1 second' WHERE id = $1`, [admin.sessionIds[0]]);
+    await get('auth/me', locked).expect(401);
+  });
+
+  it('work as the test account keeps the lock away from the Super Admin, the screen by itself does not', async () => {
+    const cookie = await open('BROKER');
+    const seen = async () => (await db.query('SELECT last_seen_at FROM sessions WHERE id = $1', [admin.sessionIds[0]])).rows[0].last_seen_at as Date;
+    await db.query(`UPDATE sessions SET last_seen_at = now() - interval '10 minutes' WHERE id = $1`, [admin.sessionIds[0]]);
+    const before = await seen();
+    await get('auth/session', cookie).set('X-Aangan-Background', '1').expect(200);
+    expect(await seen()).toEqual(before);
+    await get('auth/me', cookie).expect(200);
+    expect((await seen()).getTime()).toBeGreaterThan(before.getTime());
+  });
+
+  it('switched off: running ones end at once, no new one; on again works', async () => {
+    const cookie = await open('VENDOR');
+    await post('admin/test-panel/switch', own(), { on: false }).expect(204);
+    await get('auth/me', cookie).expect(409);
+    expect((await post('admin/test-panel/open', own(), { role: 'VENDOR' }).expect(409)).body.code).toBe('TEST_OFF');
+    expect((await get('admin/test-panel', own()).expect(200)).body).toEqual({ on: false, defaults: { on: true } });
+    await post('admin/test-panel/switch', own(), { on: true }).expect(204);
+    await open('VENDOR');
+    const { items } = (await get('admin/audit?limit=10', own()).expect(200)).body;
+    expect(items[0]).toMatchObject({ action: 'test.open', by: { id: admin.id }, on: { fullName: 'Test Vendor' } });
+    expect(items[1]).toMatchObject({ action: 'test.switch.change', facts: [{ what: 'switchPanel', from: 'false', to: 'true' }] });
+  });
+
+  it('nothing of the account itself: email, phone, RERA, authenticator, data, delete, log out everywhere', async () => {
+    const cookie = await open('BUILDER');
+    const closed = ['logout-all', 'data-request', '2fa/start', '2fa/replace', '2fa/enable', '2fa/backup-codes', '2fa/disable', 'email/send-old', 'email/verify-old', 'email/send-new', 'email/confirm', 'phone/ask', 'phone/take-back', 'rera/ask', 'rera/take-back', 'delete'];
+    for (const path of closed) expect((await post(`account/${path}`, cookie).expect(403)).body.code, path).toBe('TEST_ACCOUNT');
+    // A new POST route of the account has to be decided: here, or among the harmless ones.
+    const posts = Object.getOwnPropertyNames(AccountController.prototype).flatMap((name) => {
+      const f = (AccountController.prototype as unknown as Record<string, object>)[name] as object;
+      return Reflect.getMetadata('method', f) === 1 ? [Reflect.getMetadata('path', f) as string] : [];
+    });
+    expect(posts.filter((p) => !closed.includes(p)).sort()).toEqual(['consent', 'profile', 'rows-per-page']);
+  });
+
+  it('test and real never meet: lists, numbers, search, members; the approval still works by the link', async () => {
+    const customer = await open('CUSTOMER');
+    const before = (await get('admin/listings/numbers', own()).expect(200)).body;
+    const id = await wait(customer);
+    const real = await make('CUSTOMER');
+    const realId = await wait(own(real));
+    const after = (await get('admin/listings/numbers', own()).expect(200)).body;
+    expect(after.counts.WAITING).toBe(before.counts.WAITING + 1);
+    const ids = async (query: string) => ((await get(`admin/listings?limit=100${query}`, own()).expect(200)).body.items as { id: string }[]).map((l) => l.id);
+    expect(await ids('&status=WAITING')).toContain(realId);
+    expect(await ids('&status=WAITING')).not.toContain(id);
+    expect(await ids('&test=1')).toContain(id);
+    expect(await ids('&test=1')).not.toContain(realId);
+    const members = (await get('admin/members?limit=100&q=Test%20Customer', own()).expect(200)).body.items as { fullName: string }[];
+    expect(members.filter((m) => m.fullName === 'Test Customer')).toEqual([]);
+    await get(`admin/members/${await testId('CUSTOMER')}`, own()).expect(404);
+    await post(`admin/members/${await testId('CUSTOMER')}/block`, own(), { reason: 'Only to try it out' }).expect((r) => expect(r.status).toBeGreaterThanOrEqual(400));
+    // By its own link: marked, and it can be decided.
+    expect((await get(`admin/listings/${id}`, own()).expect(200)).body).toMatchObject({ test: true, owner: { fullName: 'Test Customer' } });
+    expect((await get(`admin/listings/${realId}`, own()).expect(200)).body.test).toBe(false);
+    await post(`admin/listings/${id}/approve`, own()).expect(204);
+    expect((await get(`my-listings/${id}`, customer).expect(200)).body.status).toBe('LIVE');
+    expect((await get('admin/listings/numbers', own()).expect(200)).body.counts.LIVE).toBe(after.counts.LIVE);
+    // A property never goes from one side to the other.
+    await post(`admin/listings/${realId}/owner`, own(), { memberId: await testId('CUSTOMER'), reason: 'Only to try it out' }).expect(409);
+    await expect(db.query('UPDATE listings SET owner_id = $2 WHERE id = $1', [realId, await testId('CUSTOMER')])).rejects.toThrow(/never mix/);
+    await expect(db.query('UPDATE listings SET is_test = true WHERE id = $1', [realId])).resolves.toBeTruthy();
+    expect((await db.query('SELECT is_test FROM listings WHERE id = $1', [realId])).rows[0].is_test).toBe(false);
+
+    // One tap empties the test ones; the real one stays.
+    expect((await post('admin/test-panel/empty', own()).expect(200)).body.properties).toBeGreaterThanOrEqual(1);
+    expect(await ids('&test=1')).toEqual([]);
+    expect(await ids('&status=WAITING')).toContain(realId);
+    expect((await db.query('SELECT deleted_at FROM listings WHERE id = $1', [id])).rows[0].deleted_at).not.toBeNull();
+  });
+});
