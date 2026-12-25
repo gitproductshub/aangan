@@ -18,9 +18,9 @@ export const FLAG = 'M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1-7 0a5 5 0 0 0-
 const LEAST = 3;
 
 /** At the end of a property: "Something wrong here?" (Common p3, V3-7). Only Aangan reads it. */
-export function ReportPart({ listingId, reported, onDone }: { listingId: string; reported: boolean; onDone: () => void }) {
+export function ReportPart({ listingId, reported, start = false, onDone }: { listingId: string; reported: boolean; /** Tapped on the website already. */ start?: boolean; onDone: () => void }) {
   const t = useMessages().help.report;
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState(start);
   if (reported) {
     return (
       <p className={`${property.lastCard} ${styles.reported}`}>

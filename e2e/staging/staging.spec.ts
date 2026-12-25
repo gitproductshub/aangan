@@ -218,6 +218,16 @@ test('website: page of a property; no owner, address, pin or paper in it; its ph
     await page.goBack();
     await expect(page.getByRole('dialog')).toHaveCount(0);
   }
+  // Phase 4.5: no number without a login; what was tapped waits for it.
+  const [first] = items;
+  if (first) {
+    await page.goto(`/property/${first.id}`);
+    await page.getByRole('link', { name: 'Call', exact: true }).click();
+    await expect(page).toHaveURL(/\/login$/, { timeout: 20_000 });
+    expect(await page.evaluate(() => [sessionStorage.getItem('aangan:then'), sessionStorage.getItem('aangan:tapped')])).toEqual([`/app/find/${first.id}`, `${first.id} number`]);
+    expect((await request.post(`${baseURL}/api/v1/enquiries`, { data: { listingId: first.id }, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status()).toBe(401);
+    expect((await request.get(`${baseURL}/api/v1/properties/${first.id}`)).status()).toBe(401);
+  }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

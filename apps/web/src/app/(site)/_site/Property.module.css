@@ -415,6 +415,7 @@
   gap: var(--space-10);
 }
 .two a,
+.two button,
 .ask {
   height: var(--h-48);
   border-radius: var(--radius-12);
@@ -451,11 +452,16 @@
 .less {
   margin-top: var(--space-10);
 }
-.less a {
+.less a,
+.less button {
   height: var(--h-44);
   border-radius: var(--radius-10);
   font-size: var(--text-13);
   font-weight: var(--weight-bold);
+}
+.less button[aria-pressed='true'] {
+  border-color: var(--brand);
+  color: var(--primary);
 }
 .report {
   min-height: 44px;
@@ -488,7 +494,8 @@
     top: 88px;
     align-self: start;
   }
-  .less a {
+  .less a,
+  .less button {
     height: var(--h-40);
   }
 }

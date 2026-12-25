@@ -1490,6 +1490,7 @@ export const en = {
       by: 'Listed by',
       nameLater: 'Name and number after you log in',
       maskNote: 'The number is shown after you send an enquiry.',
+      asked: 'You have asked. The number is open for you.',
       enquire: 'Send enquiry',
       save: 'Save',
       share: 'Share',

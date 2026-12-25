@@ -9,10 +9,12 @@ import { Icon } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
+import { useToast } from '../../../components/Toast';
 import { api } from '../../../lib/api';
 import { changeKept } from '../../../lib/kept';
 import { TICK } from '../_admin/ControlTable';
 import { useRefresh } from '../_admin/useRefresh';
+import { takeTap, type Tap } from '../_agreement/then';
 import type { Around } from '../_property/MapView';
 import { confirmedText, wordsFor } from '../_property/property-types';
 import { PropertyFacts } from '../_property/PropertyView';
@@ -45,17 +47,25 @@ export function FoundPage({ id }: { id: string }) {
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
   const { keep } = useKeep();
   const first = useRef(true);
+  const toast = useToast();
+  // Tapped on the website: it goes on here (Phase 4.5).
+  const [tapped, setTapped] = useState<Tap | null>(null);
   const load = useCallback(async () => {
     const res = await api<OpenPage>(`/properties/${id}`);
     setFailed(res.ok ? null : res.status === 404 || res.status === 400 ? 'gone' : 'load');
     if (res.ok) {
-      setListing(res.data);
-      void keep(res.data);
+      const tap = takeTap(id);
+      const saveIt = tap === 'save' && !res.data.saved && !res.data.mine && (await api(`/properties/${id}/save`, { method: 'POST', body: { on: true } })).ok;
+      const now = saveIt ? { ...res.data, saved: true } : res.data;
+      setTapped((before) => tap ?? before);
+      setListing(now);
+      void keep(now);
+      if (saveIt) toast(f.savedToast);
     } else if (res.status === 404) void changeKept(id, null);
     // Without internet the offline page shows what this phone has kept of it.
     else if (res.status === 0 && !navigator.onLine && first.current) window.location.reload();
     first.current = false;
-  }, [id, keep]);
+  }, [id, keep, toast, f.savedToast]);
   useRefresh(load);
   // On top of "Recently viewed"; the own ones are not listed there.
   const known = listing !== null && !listing.mine;
@@ -117,7 +127,7 @@ export function FoundPage({ id }: { id: string }) {
             </section>
           ) : (
             <div className={`${styles.contact} ${property.nowCard}`}>
-              <ContactCard key={String(listing.broker)} listingId={id} asked={listing.asked} broker={listing.broker}>
+              <ContactCard key={String(listing.broker)} listingId={id} asked={listing.asked} broker={listing.broker} start={tapped === 'number' && !listing.sold}>
                 {listing.sold ? <p className={property.nowText}>{listing.purpose === 'RENT' ? f.rentedTitle : f.soldTitle}</p> : confirmed}
                 {listing.rating && !listing.broker ? <OwnerStars rating={listing.rating} /> : null}
                 <div className={styles.oneActs}>
@@ -136,7 +146,7 @@ export function FoundPage({ id }: { id: string }) {
               <p className={property.nowText}>{f.nearHelp}</p>
             </section>
           ) : null}
-          {listing.mine || listing.sold ? null : <ReportPart listingId={id} reported={listing.reported} onDone={() => void load()} />}
+          {listing.mine || listing.sold ? null : <ReportPart listingId={id} reported={listing.reported} start={tapped === 'report'} onDone={() => void load()} />}
         </div>
       </div>
       {listing.like.length > 0 ? (

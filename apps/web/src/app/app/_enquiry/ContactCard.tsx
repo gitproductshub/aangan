@@ -16,12 +16,12 @@ import styles from './Enquiry.module.css';
 import { VisitCard } from './VisitCard';
 
 /** On the page of a property: Call, WhatsApp and a visit (V3-4). The number opens after the enquiry and stays open. */
-export function ContactCard({ listingId, asked, broker, children }: { listingId: string; /** The enquiry of this member, if there is one. */ asked: string | null; /** The owner gave it to a broker. */ broker: boolean; children: ReactNode }) {
+export function ContactCard({ listingId, asked, broker, start = false, children }: { listingId: string; /** The enquiry of this member, if there is one. */ asked: string | null; /** The owner gave it to a broker. */ broker: boolean; /** He tapped Call on the website: it goes on at once. */ start?: boolean; children: ReactNode }) {
   const { messages } = usePreferences();
   const t = broker ? { ...messages.enquiry, ...messages.enquiry.ofBroker } : messages.enquiry;
   const toast = useToast();
   const [enquiry, setEnquiry] = useState<EnquiryFull | null>(null);
-  const [asking, setAsking] = useState<'number' | 'visit' | null>(null);
+  const [asking, setAsking] = useState<'number' | 'visit' | null>(start && asked === null ? 'number' : null);
   const [visiting, setVisiting] = useState(false);
   const id = enquiry?.id ?? asked;
   const load = useCallback(async () => {

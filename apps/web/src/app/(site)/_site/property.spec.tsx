@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
 import { renderWithPrefs } from '../../../test-utils';
+import { takeTap } from '../../app/_agreement/then';
 import { PropertyScreen } from './PropertyScreen';
 import type { SiteProperty } from './site-types';
 
@@ -16,7 +17,7 @@ const one = {
   cover: '/small-1', by: 'BROKER', confirmedAt: new Date(Date.now() - 3 * 86_400_000).toISOString(), negotiating: false, tenants: [], furnishing: null, files: [photo(1), photo(2), photo(3), photo(4), film], near: null, prices: [], like: [],
   amenities: ['CCTV'], water: [], floor: 2, description: 'A bright flat.',
 } as unknown as SiteProperty;
-const page = (more: Partial<SiteProperty> = {}) => renderWithPrefs(<PropertyScreen id="p1" initial={{ ...one, ...more }} />);
+const page = (more: Partial<SiteProperty> = {}, loggedIn = false) => renderWithPrefs(<PropertyScreen id="p1" initial={{ ...one, ...more }} loggedIn={loggedIn} />);
 
 afterEach(cleanup);
 beforeEach(() => mocked.mockReset());
@@ -87,12 +88,59 @@ describe('page of one property on the website', () => {
 
   it('the server was asleep: the browser asks; "not open any more" when it is gone', async () => {
     mocked.mockResolvedValueOnce({ ok: false, status: 404, error: { code: 'LISTING_GONE' } } as never);
-    renderWithPrefs(<PropertyScreen id="p1" initial={null} />);
+    renderWithPrefs(<PropertyScreen id="p1" initial={null} loggedIn={false} />);
     expect((await screen.findByRole('link', { name: 'See properties' })).getAttribute('href')).toBe('/properties');
     expect(mocked).toHaveBeenCalledWith('/site/properties/p1');
     cleanup();
     mocked.mockResolvedValueOnce({ ok: true, status: 200, data: one } as never);
-    renderWithPrefs(<PropertyScreen id="p1" initial={null} />);
+    renderWithPrefs(<PropertyScreen id="p1" initial={null} loggedIn={false} />);
     await waitFor(() => expect(screen.getByText('₹45 L')).toBeTruthy());
+  });
+
+  it('what was tapped is remembered for the panel; a visitor is asked nothing', () => {
+    page();
+    const link = screen.getByRole('link', { name: 'Call' });
+    link.addEventListener('click', (e) => e.preventDefault());
+    fireEvent.click(link);
+    expect([takeTap('p2'), takeTap('p1')]).toEqual([null, null]);
+    fireEvent.click(link);
+    expect([takeTap('p1'), takeTap('p1')]).toEqual(['number', null]);
+    expect(mocked).not.toHaveBeenCalled();
+  });
+
+  describe('a customer who is logged in', () => {
+    const answer = (role: string, own: object) =>
+      mocked.mockImplementation(async (path) => (path === '/auth/session' ? { ok: true, data: { member: { role } } } : path === '/properties/p1' ? { ok: true, data: { saved: false, mine: false, asked: null, ...own } } : { ok: true, data: null }) as never);
+    const posts = () => mocked.mock.calls.filter(([, init]) => init?.method === 'POST').map(([path, init]) => [path, init?.body]);
+
+    it('saves here; the property counts as looked at', async () => {
+      answer('CUSTOMER', {});
+      page({}, true);
+      expect(screen.queryByText('Name and number after you log in')).toBeNull();
+      fireEvent.click(await screen.findByRole('button', { name: '♡ Save' }));
+      await waitFor(() => expect(posts()).toEqual([['/properties/p1/seen', {}], ['/properties/p1/save', { on: true }]]));
+      expect((await screen.findByRole('button', { name: '♥ Saved' })).getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('asked before: the number is open; his own: only the way to it', async () => {
+      answer('CUSTOMER', { asked: 'e1' });
+      page({}, true);
+      expect(await screen.findByText('You have asked. The number is open for you.')).toBeTruthy();
+      expect(screen.getByRole('link', { name: 'Show the number' })).toBeTruthy();
+      cleanup();
+      mocked.mockClear();
+      answer('CUSTOMER', { mine: true });
+      page({}, true);
+      expect((await screen.findByRole('link', { name: 'Open in My property' })).getAttribute('href')).toBe('/app/listings/p1');
+      expect(screen.queryByRole('link', { name: 'Call' })).toBeNull();
+      expect(posts()).toEqual([]);
+    });
+
+    it('another role: the page stays as everybody sees it', async () => {
+      answer('BROKER', {});
+      page({}, true);
+      await waitFor(() => expect(mocked).toHaveBeenCalledTimes(1));
+      expect(screen.getByRole('link', { name: '♡ Save' })).toBeTruthy();
+    });
   });
 });

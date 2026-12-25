@@ -1174,6 +1174,20 @@ Advice first; until his answer it is as the advice says.
 11. "Price history" starts with the price at which the property went Live (for the ones that are Live already: today's price) and is shown only once the price has changed. Everybody
     sees that a price went down or up. Advice: leave it, the PDF asks for it; if an owner does not want it, we can make a switch.
 12. A sold property has no Call or Save any more, only "This one is sold" and others like it. Advice: leave it.
+13. Somebody who is logged in as a broker, builder, developer or vendor and taps Call on the website: his panel says "coming soon" there, the number opens only for a customer. Advice:
+    leave it until Part 5: a broker then works with the owner or another broker through the agreement, not through an enquiry of a buyer.
+14. "Recently viewed" and the saved ones stand in the customer panel ("Saved"), not on the website: the LOCKED design has no place for them, and without a login we would have to follow
+    a visitor. What a customer opens or saves on the website counts there. Advice: leave it.
+
+### Phase 4.5, technical decisions (25/12/2026)
+
+- Call, WhatsApp, Send enquiry, Save, Report: the way is the page of the same property in the customer panel, where the enquiry, its captcha and the number of a day of 3.7 are; nothing
+  of it is built a second time. `then.ts` remembers two things in this tab: the property (fixed list, `rememberThen`) and what was tapped (`rememberTap`: number / save / report, only
+  for this property, used once). So after the login or the registration the card for the number is open by itself. Nobody can make it happen with a link: it stands in no address.
+- Logged in as a customer the page on the website asks the panel's own answer (`useOwn`): own property, saved, asked already; Save works there, and the property is on top of "Recently
+  viewed". The page and the public answer stay the same for everybody; the number is never on the website, not even for him.
+- Data theft (V5-24, line 23), checked: the public answers hold no name, number, address or exact place; 20 on a page, another number is refused; no download of all; numbers only by an
+  enquiry, with a captcha and a number of a day (Super Admin sets it); too many requests from one place are stopped with an alert. The limit of a demo (V3-11) is for the brokers' network: Part 5.
 
 ### Phase 4.4, technical decisions (25/12/2026)
 
