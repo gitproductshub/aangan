@@ -64,7 +64,7 @@ test('Terms: change a section, preview, publish with a fresh code; the old versi
   await expect(page.getByText('Translation failed. Try again later.')).toBeVisible();
   const publish = page.getByRole('button', { name: `Publish version ${old + 1}` });
   await expect(publish).toBeDisabled();
-  await page.getByRole('link', { name: 'Terms & Privacy' }).click();
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await page.getByRole('button', { name: /Half a section/ }).click();
   // So he writes the other two languages himself: no translator needed.
   const half = page.getByRole('dialog', { name: /^Section/ });
@@ -88,7 +88,7 @@ test('Terms: change a section, preview, publish with a fresh code; the old versi
   await page.getByRole('button', { name: 'ગુજરાતી' }).click();
   await expect(page.getByText('અનુવાદક બંધ છે')).toBeVisible();
   await expect(publish).toBeEnabled();
-  await page.getByRole('link', { name: 'Terms & Privacy' }).click();
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await page.getByRole('button', { name: /Half a section/ }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await page.getByRole('dialog', { name: 'Delete “Half a section”?' }).getByRole('button', { name: 'Delete', exact: true }).click();
@@ -118,7 +118,7 @@ test('Terms: change a section, preview, publish with a fresh code; the old versi
   await page.getByRole('link', { name: new RegExp(`^Version ${old} ·`) }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Terms & Conditions' })).toBeVisible();
   await expect(page.getByText(mark)).toHaveCount(0);
-  await page.getByRole('link', { name: 'Terms & Privacy' }).click();
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await expect(page.getByRole('heading', { name: `Version ${old + 1} is live` })).toBeVisible();
 
   // The member reads the new text and agrees again, then goes on.
