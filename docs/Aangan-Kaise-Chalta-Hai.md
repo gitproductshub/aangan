@@ -43,7 +43,8 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: Home, Explore, Directory, About, Contact us | ✅ Ban gaya, aapka test baaki |
 | Website: search aur list | ✅ Ban gaya, aapka test baaki |
 | Website: map | ✅ Ban gaya, aapka test baaki |
-| Website: property ka page, login ke baad sampark | 🔄 Chal raha hai (Part 4) |
+| Website: property ka page | ✅ Ban gaya, aapka test baaki |
+| Website: login ke baad sampark | 🔄 Chal raha hai (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1154,7 +1155,25 @@ Properties page par **List / Map** ka button. Map wahi property dikhata hai jo l
 
 ---
 
-## 34. Aage kya banega
+## 34. Website: property ka page
+
+Kisi bhi property ko dabao: uska poora page khulta hai, bina login ke.
+
+- **Photo:** badi photo ungli se aage-peeche karo. Dabao to poori screen par, phir ek baar aur dabao to aur badi. Neeche do chhoti photo aur video.
+- **Daam, jagah, saari jaankari, suvidhayein** aur "Last confirmed 3 days ago" (malik ne kab haan kaha).
+- **Lagbhag jagah:** map par 500 m ka ghera. Pakki jagah nahi.
+- **Price history:** daam badla ho tabhi dikhta hai: kab kitna tha, ab kitna hai.
+- **Malik kaun:** sirf "Customer" ya "Broker" likha hai. Naam aur number login ke baad.
+- **Call, WhatsApp, Send enquiry, Save, Report:** login maangte hain, phir wahi property panel me khulti hai.
+- **Share:** WhatsApp khulta hai, link ke saath property ka naam, daam aur photo jaata hai. Jise mile, woh bina login ke dekh sakta hai. Customer panel ka Share bhi ab yahi link bhejta hai.
+- **Bik gayi property:** 30 din tak page khulta hai, "Sold" likha hota hai aur neeche waisi hi doosri property. 30 din baad: "This property is not open any more".
+- **Aangan line:** daam, token, booking, kiraya aur deposit sirf aap dono ke beech; Aangan zimmedar nahi.
+
+**Kaise check karein:** Properties > ek property kholo > photo dabao > Back > Share dabao > "Back to results" dabao.
+
+---
+
+## 35. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Aage: public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.

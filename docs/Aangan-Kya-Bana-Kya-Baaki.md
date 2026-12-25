@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). **Chal raha hai:** public website, 6 phase: 4.1 se 4.3 (bana, aapka test baaki), 4.2 search, 4.3 map, 4.4 property ka page, 4.5 login ke baad sampark, 4.6 speed.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). **Chal raha hai:** public website, 6 phase: 4.1 se 4.4 (bana, aapka test baaki), 4.2 search, 4.3 map, 4.4 property ka page, 4.5 login ke baad sampark, 4.6 speed.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -211,10 +211,10 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 5. Search: budget, shehar, vistar, pincode, taluka, gaam **Aadha bana** (4.2): pincode sirf tab mile jab malik ne pate me likha ho; rajya, jilla, taluka doosre shehar ke saath
 6. List aur map me dekhna, sort **Bana, aapka test baaki** (4.3)
 7. Sirf approved aur chalu listing dikhe **Bana, aapka test baaki** (4.2)
-8. Property ka page: photo, video, map, Call, WhatsApp, share
-9. Property page par "Aangan zimmedar nahi" line
+8. Property ka page: photo, video, map, Call, WhatsApp, share **Bana, aapka test baaki** (4.4)
+9. Property page par "Aangan zimmedar nahi" line **Bana, aapka test baaki** (4.4)
 10. Phone number login ke baad hi
-11. Biki property par 30 din "Sold" ka nishaan
+11. Biki property par 30 din "Sold" ka nishaan **Bana, aapka test baaki** (4.4)
 12. Purani chhodi hui listing search me neeche **Bana, aapka test baaki** (4.2)
 13. Builder ke project ka page
 14. Land / Township listing **Aadha bana** (4.2): jameen bani; township Part 7 me
