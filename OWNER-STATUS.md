@@ -15,7 +15,7 @@ Aakhri update: 25/12/2026
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
 | 2 | Super Admin (shuru ka) | 83% | ✅ ho gaya, aapke OK, lock (bachi lines lead, complaint, staff panel aur payment ke saath) |
 | 3 | Customer panel | 85% | ✅ ho gaya, aapke OK, lock (bachi 6 lines website, broker aur payment ke saath) |
-| 4 | Public website | 0% | ⏳ baaki |
+| 4 | Public website | 0% | 🔄 chal raha: 4.1 bana, aapka test baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
 | 6 | Builder panel | 0% | ⏳ baaki |
 | 7 | Developer panel | 0% | ⏳ baaki |
@@ -26,6 +26,8 @@ Aakhri update: 25/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
+Part 4 Public website, 6 phase, aapki "haan" se ek saath. 4.1 (Home, Explore, Directory, About, Contact) Live hai. Ab 4.2 (search aur list). Test sab ke baad ek hi list se.
+
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Uske baad aapke 2 badlav bane (Back par sawaal, Reset to default); aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Ab aapke "haan" par mere 2 sujhaav bhi ban gaye (dekhne wale card par Back, registration / login par sawaal); aapne 25/12/2026 ko OK kiya, ab lock hai. Aaj raat (25/12/2026): dashboard ki adhoori cheezein (Phase 2.8) ban gayi. Customer panel ke phase 3.1 se 3.5 bhi usi raat ban gaye; aapne 25/12/2026 ko sab test karke OK kiya. Uske baad aapke test ke badlav (Phase 3.5a) ban gaye, aapne 25/12/2026 ko test karke OK kiya, ab lock hai. 25/12/2026: 2.9 aur Customer panel ke baaki saare phase (3.5b se 3.10) ban gaye, aur aapke 25/12/2026 ke jawab wala kaam (3.10a) bhi; aapne 25/12/2026 ko sab test karke OK kiya, ab lock hai. Agla: Part 4 public website, aapki "haan" ke baad.
 
 ## Kya ban chuka hai
@@ -112,6 +114,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 25/12/2026) Phase 3.9: **broker se becho / kiraye do**, **samjhauta** (sharte, haan, badlaav, na, PDF), **"mere liye property daalo"** link se. Test: https://aangan-snowy.vercel.app/app
 - ✅ (aapne OK kiya, 25/12/2026) Phase 3.10: Customer ka **dashboard**, **"Near me"** khoj, delete ke baad **Undo**, **bina internet** dekhi hui property, **Lite mode**, **Share on WhatsApp**. Test: https://aangan-snowy.vercel.app/app
 - ✅ (aapne OK kiya, 25/12/2026) Phase 3.10a: **samjhauton ka record** (Settings > Agreements, property delete ho to bhi rehta hai), **Customer 1 se 4 aur Broker 1, 2** test khate, **"Add test properties"** se 15 taiyaar property, aur har page par title ke paas **Back teer**. Test: https://aangan-snowy.vercel.app/app/switch-panel
+- 🔄 (bana, aapka test baaki) Phase 4.1: **website ka Home**: search box, nayi property, Explore, Directory, About, Contact us. Test: https://aangan-snowy.vercel.app
 
 ## Aage kya banega
 1. Part 4: public website, 6 phase (Home, search, map, property ka page, login ke baad sampark, speed)
@@ -120,7 +123,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Part 4 (public website) ka prompt nayi chat me bhejo (Opus + High). Launch se pehle rent agreement apne vakil ko dikhana. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+Website: abhi kuch nahi; 5 chhote sawaal aakhir me poochhunga (salah ke saath likhe hain). Contact par company ka naam aur pata nahi dikhta, kyunki abhi mila nahi (neeche 1). Launch se pehle rent agreement apne vakil ko dikhana. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -136,6 +139,7 @@ Part 4 (public website) ka prompt nayi chat me bhejo (Opus + High). Launch se pe
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 4.1 Website: Home aur dhaancha (25/12/2026): testing/Testing-Guide-2026-12-25-phase-4.1-website-home.pdf
 - **Poora QA, 2.9 se 3.10a, ek saath (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.10a-poora-QA.pdf**
 - Phase 3.5b Map me search, Map provider (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.5b-map.pdf
 - Phase 3.6 Property dhoondhna, Saved (25/12/2026): testing/Testing-Guide-2026-12-25-phase-3.6-find.pdf

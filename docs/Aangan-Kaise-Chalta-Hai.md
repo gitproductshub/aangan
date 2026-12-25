@@ -40,7 +40,8 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Customer: broker se becho, samjhaute, mere liye property daalo | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: dashboard, Near me, Undo, bina internet, Lite mode, share | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Super Admin: samjhauton ka record; test khate, test property; Back teer | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
-| Public website (property list, search) | ⏳ Baaki (Part 4) |
+| Website: Home, Explore, Directory, About, Contact us | ✅ Ban gaya, aapka test baaki |
+| Website: search, map, property ka page, login ke baad sampark | 🔄 Chal raha hai (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1100,7 +1101,25 @@ Broker ke saath samjhauta delete se band hua ho to Undo nahi aata, kyunki broker
 
 ---
 
-## 31. Aage kya banega
+## 31. Website: Home, Explore, Directory, About, Contact us
+
+Website bina login ke sab dekh sakte hain: https://aangan-snowy.vercel.app
+
+- **Upar:** Aangan, bhasha (English / Hindi / Gujarati), theme (Light / Dark / System), Register, List property free, Log in. Login ho to Register ki jagah nahi, "My panel" dikhta hai.
+- **Menu:** Home, Properties, Explore, Directory, About. Computer par upar, phone par neeche.
+- **Home:** search box (Buy / Rent / Near me, shehar ya vistar, prakaar, budget) aur 6 sabse nayi property. Ek bhi Live property na ho to yeh hissa nahi dikhta.
+- **Card par:** photo, prakaar aur vistar, daam, size, aur kisne daali (sirf role: Customer, Broker...). Naam, number aur pata kabhi nahi.
+- **Explore:** teen kaaran, aur bade button: khareedna, bechna, kiraya, broker, builder, developer, dukan / service.
+- **Directory:** Builders, Brokers, Vendors. Abhi "Coming soon".
+- **About:** Aangan ke baare me, kaise kaam karta hai, aur **Contact us**. Message Super Admin ke email par aata hai. Ek number se din me 3 message. Call aur WhatsApp ke button aapke support number par jaate hain.
+- **Kaun si property dikhti hai:** sirf Approve ki hui, chalu, asli. Test khaton ki property website par sirf tab dikhti hai jab usi browser me Switch panel ka test khata khula ho.
+- Test link Google me nahi aata; launch par chalu hoga.
+
+**Kaise check karein:** website bina login ke kholo, paancho button dabao, bhasha aur theme badlo, phir About me Contact us se ek message bhejo aur apna email dekho.
+
+---
+
+## 32. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Aage: public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
