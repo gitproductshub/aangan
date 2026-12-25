@@ -10,7 +10,7 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { FreeListingsService, placeOpen, takePlace } from './free-listings.service.js';
 import type { ListingBody } from './listing-body.js';
-import { goesLive, type ListingState, stateWhere, UNDECIDED } from './listing-life.js';
+import { goesLive, type ListingState, markLow, stateWhere, UNDECIDED } from './listing-life.js';
 import { ListingFilesService } from './listing-files.service.js';
 import { mayAdd, refuse } from './listing-refusal.js';
 import { FULL, isComplete, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
@@ -134,7 +134,7 @@ export class MyListingsService {
       await ownListing(db, member, id);
       const answers = await db.listing.findUniqueOrThrow({ where: { id }, omit: { id: true, status: true, step: true, sentAt: true, rejectReason: true, createdAt: true, updatedAt: true } });
       await this.roomForDraft(db, member);
-      return db.listing.create({ data: { ...answers, ...UNDECIDED, step: 'type' }, select: { id: true } });
+      return db.listing.create({ data: { ...answers, ...UNDECIDED, leftTimes: 0, low: false, step: 'type' }, select: { id: true } });
     });
   }
 
@@ -170,6 +170,7 @@ export class MyListingsService {
     const live = same?.yes === true;
     const { count } = await db.listing.updateMany({ where, data: { sentAt: now, ...(live ? goesLive(now) : { status: 'WAITING', approvedLook: null, rejectReason: null }) } });
     if (count === 0) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
+    if (live) await markLow(db, [member.userId], now);
     await ownerLog(db, member, live ? 'listing.again' : 'listing.send', row.id);
     return live ? 'LIVE' : 'WAITING';
   }

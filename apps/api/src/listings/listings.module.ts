@@ -9,13 +9,17 @@ import { ListingFilesService } from './listing-files.service.js';
 import { MyListingsController } from './my-listings.controller.js';
 import { MyListingsService } from './my-listings.service.js';
 import { MyLiveService } from './my-live.service.js';
+import { PropertiesController } from './properties.controller.js';
+import { PropertiesService } from './properties.service.js';
+import { PostgresPropertySearch } from '../search/postgres-property-search.js';
+import { PropertySearch } from '../search/property-search.js';
 import { VideoMinutesService } from './video-minutes.service.js';
 
-/** Properties (Common p3): adding them (3.2), files (3.3), approval, Live and Sold (3.4). */
+/** Properties (Common p3): adding them (3.2), files (3.3), approval, Live and Sold (3.4), finding one (3.6). */
 @Module({
   imports: [AuthModule],
-  controllers: [AdminListingsController, MyListingsController, ListingFilesController, FilesController],
-  providers: [MyListingsService, MyLiveService, ListingFilesService, FreeListingsService, VideoMinutesService, AdminListingsService],
+  controllers: [AdminListingsController, MyListingsController, ListingFilesController, PropertiesController, FilesController],
+  providers: [MyListingsService, MyLiveService, ListingFilesService, FreeListingsService, VideoMinutesService, AdminListingsService, PropertiesService, { provide: PropertySearch, useClass: PostgresPropertySearch }],
   exports: [AdminListingsService],
 })
 export class ListingsModule {}

@@ -1,0 +1,43 @@
+import type { Furnishing, ListingPurpose, Possession, SearchSort, Tenant, Zone } from '@aangan/validation';
+import type { ListPage, ListQuery } from '../common/list-page.js';
+import type { Db } from '../database/database.service.js';
+
+/** What a member looks for (P5 Kharidna, Rent; Phase 3.6). */
+export interface PropertyFilter {
+  purpose: ListingPurpose;
+  /** Words of the place: an area, a road, a city; or the kind of property. */
+  q?: string;
+  cityId?: string;
+  areaId?: string;
+  typeId?: string;
+  /** Rupees; on rent: a month. */
+  min?: number;
+  max?: number;
+  /** The last one means "or more" (SEARCH_BHK). */
+  bhk?: number;
+  furnishing?: Furnishing;
+  tenant?: Tenant;
+  possession?: Possession;
+  zone?: Zone;
+  /** Only with a road up to the farm. */
+  road?: boolean;
+  sort?: SearchSort;
+}
+/** The property others are compared with. */
+export interface Likeness {
+  id: string;
+  purpose: ListingPurpose;
+  typeId: string | null;
+  cityId: string | null;
+  price: number | null;
+}
+
+/**
+ * Finds open properties; answers only which ones, in their order. Like `SearchService` (SCALE-PLAN 4): now PostgreSQL answers, a search
+ * engine later is one more class here. `db` belongs to a request of the market (DbActor `market`), so the database decides again what is open.
+ */
+export abstract class PropertySearch {
+  abstract find(db: Db, role: string, filter: PropertyFilter, page: ListQuery, now: Date): Promise<ListPage<{ id: string }>>;
+  /** The nearest in kind and price in the same city, the best first. */
+  abstract like(db: Db, one: Likeness, most: number, now: Date): Promise<string[]>;
+}

@@ -5,7 +5,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { FreeListingsService, placesUsed, takePlace } from './free-listings.service.js';
-import { askWhere, liveUntil, type ListingState, mayRenew, perState, renewWhere, stateOf, stateSql } from './listing-life.js';
+import { askWhere, liveUntil, type ListingState, markLow, mayRenew, perState, renewWhere, stateOf, stateSql } from './listing-life.js';
 import { mayAdd, refuse } from './listing-refusal.js';
 import { LINE, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 import { MOST_DRAFTS, ownerLog, ownListing } from './my-listings.service.js';
@@ -61,7 +61,7 @@ export class MyLiveService {
 
   /** "Yes, still available": for the next 15 days; a hidden one is seen again. */
   available(member: AuthMember, id: string): Promise<void> {
-    return this.change(member, id, ['LIVE', 'HIDDEN'], () => ({ confirmedAt: new Date() }), (db) => ownerLog(db, member, 'listing.available', id));
+    return this.change(member, id, ['LIVE', 'HIDDEN'], () => ({ confirmedAt: new Date() }), (db) => ownerLog(db, member, 'listing.available', id), { answers: true });
   }
 
   /** "Offer under negotiation", or available for everybody again. */
@@ -71,7 +71,7 @@ export class MyLiveService {
 
   /** Sold, or rented out: gone from every list at once (V3-6). */
   sold(member: AuthMember, id: string): Promise<void> {
-    return this.change(member, id, ['LIVE', 'HIDDEN', 'EXPIRED'], () => ({ status: 'SOLD', soldAt: new Date(), negotiating: false }), (db) => ownerLog(db, member, 'listing.sold', id));
+    return this.change(member, id, ['LIVE', 'HIDDEN', 'EXPIRED'], () => ({ status: 'SOLD', soldAt: new Date(), negotiating: false }), (db) => ownerLog(db, member, 'listing.sold', id), { answers: true });
   }
 
   /** The owner's own price (on rent also the deposit): the only thing of a Live property that changes without a new check. */
@@ -88,17 +88,17 @@ export class MyLiveService {
   /** 60 more days from today, in the last week or after the end; one that is over needs a free place again. */
   async renew(member: AuthMember, id: string): Promise<void> {
     const most = await this.free.of(member);
-    await this.change(member, id, ['LIVE', 'HIDDEN', 'EXPIRED'], (now) => ({ liveUntil: liveUntil(now), confirmedAt: now }), (db) => ownerLog(db, member, 'listing.renew', id), most);
+    await this.change(member, id, ['LIVE', 'HIDDEN', 'EXPIRED'], (now) => ({ liveUntil: liveUntil(now), confirmedAt: now }), (db) => ownerLog(db, member, 'listing.renew', id), { answers: true, places: most });
   }
 
-  /** `places`: only for "Renew". */
+  /** `answers`: it says whether the property is still available, in time or late (V3-7); `places`: only for "Renew". */
   private async change(
     member: AuthMember,
     id: string,
     from: ListingState[],
     data: (now: Date, row: ListingRow) => Prisma.ListingUpdateManyMutationInput,
     log: (db: Db, old: ListingRow) => Promise<void>,
-    places?: number | null,
+    { answers = false, places }: { answers?: boolean; places?: number | null } = {},
   ): Promise<void> {
     mayAdd(member);
     const now = new Date();
@@ -107,8 +107,9 @@ export class MyLiveService {
       const state = stateOf(row, now);
       if (!from.includes(state) || (places !== undefined && !mayRenew(row, now))) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       if (places !== undefined && state === 'EXPIRED') await takePlace(db, member, places);
-      const { count } = await db.listing.updateMany({ where: { id, ownerId: member.userId, status: 'LIVE', deletedAt: null }, data: data(now, row) });
+      const { count } = await db.listing.updateMany({ where: { id, ownerId: member.userId, status: 'LIVE', deletedAt: null }, data: { ...data(now, row), ...(answers ? { leftTimes: state === 'LIVE' ? Math.max(0, row.leftTimes - 1) : row.leftTimes + 1 } : {}) } });
       if (count === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      if (answers) await markLow(db, [member.userId], now);
       await log(db, row);
     });
   }

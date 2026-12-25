@@ -384,6 +384,16 @@ export function listingNotAsked(listing) {
   return [...new Set(every)].filter((field) => !asked.has(field));
 }
 
+/** Finding a property (P5 Kharidna, Rent; Phase 3.6): the orders, and the bedrooms one can ask for (the last one: or more). */
+export const SEARCH_SORTS = Object.freeze(['NEW', 'CHEAP', 'DEAR']);
+export const SEARCH_BHK = Object.freeze([1, 2, 3, 4]);
+/** "More filters": only what is asked about this kind of property is offered; without a kind what fits homes. */
+const SEARCH_MORE = ['bhk', 'tenants', 'furnishing', 'possession', 'zone', 'road'];
+export function searchMore(listing) {
+  const asked = ['price', 'details'].flatMap((step) => Object.values(listingAsks({ form: listing.form ?? 'FLAT', purpose: listing.purpose }, step)).flat());
+  return SEARCH_MORE.filter((field) => asked.includes(field));
+}
+
 /** Files of one property (Common p3-4, V5-24 "Files"): how many of a kind, and how big one may be when it is sent. */
 export const FILE_RULES = Object.freeze({
   PHOTO: Object.freeze({ most: 15, bytes: 20 * 1024 * 1024 }),
