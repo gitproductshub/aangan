@@ -31,6 +31,7 @@ export declare const LIMITS: Readonly<{
   size: number;
   floors: number;
   parking: number;
+  freeListings: number;
 }>;
 /** Records on one page of a list (V5-35): the choices of a role; `null` = the public website (always 20). */
 export declare const PAGE_SIZE: number;
@@ -54,6 +55,8 @@ export declare function isReason(value: unknown): boolean;
 export declare function isSuspendDays(value: unknown): boolean;
 export declare function isDemoDays(value: unknown): boolean;
 export declare function isDeviceLimit(value: unknown): boolean;
+export declare function isFreeListings(value: unknown): value is number;
+export declare function isRupees(value: unknown): value is number;
 /** What a staff role may do (P1 RBAC, P7). */
 export type StaffRight =
   | 'members.view' | 'members.phone' | 'members.login' | 'members.activate' | 'members.demo' | 'members.suspend' | 'members.view_as'

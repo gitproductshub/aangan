@@ -1,15 +1,20 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { FilesController } from '../files/files.controller.js';
+import { AdminListingsController } from './admin-listings.controller.js';
+import { AdminListingsService } from './admin-listings.service.js';
+import { FreeListingsService } from './free-listings.service.js';
 import { ListingFilesController } from './listing-files.controller.js';
 import { ListingFilesService } from './listing-files.service.js';
 import { MyListingsController } from './my-listings.controller.js';
 import { MyListingsService } from './my-listings.service.js';
+import { MyLiveService } from './my-live.service.js';
 
-/** Properties (Common p3): adding them; approval and Live come with Phase 3.4. */
+/** Properties (Common p3): adding them (3.2), files (3.3), approval, Live and Sold (3.4). */
 @Module({
   imports: [AuthModule],
-  controllers: [MyListingsController, ListingFilesController, FilesController],
-  providers: [MyListingsService, ListingFilesService],
+  controllers: [AdminListingsController, MyListingsController, ListingFilesController, FilesController],
+  providers: [MyListingsService, MyLiveService, ListingFilesService, FreeListingsService, AdminListingsService],
+  exports: [AdminListingsService],
 })
 export class ListingsModule {}

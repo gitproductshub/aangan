@@ -27,8 +27,10 @@ export interface ListingFile {
   height: number | null;
   seconds: number | null;
 }
-export type ListingStatus = 'DRAFT' | 'WAITING';
-/** Answers of GET /my-listings and /my-listings/:id (apps/api/src/listings/my-listings.service.ts). */
+/** HIDDEN and EXPIRED come from the dates of a Live one (apps/api/src/listings/listing-life.ts). */
+export const LISTING_STATES = ['DRAFT', 'WAITING', 'LIVE', 'HIDDEN', 'EXPIRED', 'REJECTED', 'SOLD'] as const;
+export type ListingStatus = (typeof LISTING_STATES)[number];
+/** Answers of GET /my-listings and /my-listings/:id (apps/api/src/listings/listing-view.ts). */
 export interface ListingLine {
   id: string;
   purpose: ListingPurpose;
@@ -45,16 +47,35 @@ export interface ListingLine {
   /** The first photo, small. */
   cover: string | null;
   updatedAt: string;
+  sentAt: string | null;
+  liveUntil: string | null;
+  confirmedAt: string | null;
+  /** "Offer in talks". */
+  negotiating: boolean;
+  soldAt: string | null;
+  /** "Still available?" is open; without an answer hidden from `hiddenFrom` on. */
+  ask: boolean;
+  hiddenFrom: string | null;
+  /** The last week, or over: may be renewed. */
+  renew: boolean;
+}
+/** GET /my-listings/summary. */
+export interface MySummary {
+  counts: Record<ListingStatus, number>;
+  used: number;
+  most: number | null;
+  ask: ListingLine[];
+  renew: ListingLine[];
 }
 export interface ListingFull extends ListingLine, Omit<ListingFields, 'unit'> {
   step: ListingStep;
-  sentAt: string | null;
+  rejectReason: string | null;
   files: ListingFile[];
 }
 export const photosOf = (l: Pick<ListingFull, 'files'>): ListingFile[] => l.files.filter((f) => f.kind === 'PHOTO');
 
 export const nameIn = (e: Names, locale: Locale): string => (locale === 'en' ? e.en : (e[locale] ?? e.en));
-export const STATUS_TONE: Record<ListingStatus, BadgeTone> = { DRAFT: 'off', WAITING: 'warn' };
+export const STATUS_TONE: Record<ListingStatus, BadgeTone> = { DRAFT: 'off', WAITING: 'warn', LIVE: 'ok', HIDDEN: 'warn', EXPIRED: 'off', REJECTED: 'bad', SOLD: 'info' };
 
 export const FORM_ICON: Record<PropertyForm, string> = {
   HOME: 'M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',

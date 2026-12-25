@@ -49,12 +49,12 @@ describe('Global search (e2e)', () => {
   });
 
   it('one word: how many of every kind, and what they are; capitals and spaces do not matter', async () => {
-    expect(await counts(`  ${word.toUpperCase()} `)).toEqual({ members: 1, team: 1, invites: 1, lists: 1 });
+    expect(await counts(`  ${word.toUpperCase()} `)).toEqual({ members: 1, listings: 0, team: 1, invites: 1, lists: 1 });
     expect((await find('members', word)).items[0]).toMatchObject({ id: member.id, fullName: `Kiran ${word}`, role: 'BUILDER', status: 'ACTIVE' });
     expect((await find('team', word)).items).toEqual([{ id: staff.id, fullName: `Meena ${word}`, role: 'STAFF', email: expect.any(String), open: true }]);
     expect((await find('invites', word)).items[0]).toMatchObject({ code, note: `For ${word}`, state: 'OPEN' });
     expect((await find('lists', `${word} રોડ`)).items[0]).toMatchObject({ kind: 'AREA', en: `${word} Road`, shown: true, city: { en: 'Junagadh' } });
-    expect(await counts(`nothing ${word}`)).toEqual({ members: 0, team: 0, invites: 0, lists: 0 });
+    expect(await counts(`nothing ${word}`)).toEqual({ members: 0, listings: 0, team: 0, invites: 0, lists: 0 });
   });
 
   it('phone (all 10 digits), part of a RERA number, start of an invite code; never the full phone or email in the answer', async () => {
@@ -74,7 +74,7 @@ describe('Global search (e2e)', () => {
 
   it('refuses too short, too long, unknown; members and staff find nothing here', async () => {
     for (const path of ['', '?q=a', `?${q('x'.repeat(200))}`, '/members?q=ab&limit=15', '/members?q=ab&role=BROKER', '?q=ab&cursor=1']) await get(path).expect(400);
-    await get('/listings?q=ab').expect(404);
+    await get('/leads?q=ab').expect(404);
     await get(`?${q(word)}`, member).expect(403);
     await get(`/members?${q(word)}`, staff).expect(403);
   });

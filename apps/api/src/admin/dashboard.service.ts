@@ -9,13 +9,13 @@ import { AuditLogService, type AuditRow } from './audit-log.service.js';
 import { SOON_DAYS } from './demo.service.js';
 import { actorOf, DAY_MS, MEMBER_ROLES, type MemberListView, type MemberRole, ROW, view, weekStart } from './members.service.js';
 
-/** What can wait for Super Admin now. A later Part adds its own kind here (listings in Part 3, ... see DECISIONS.md). */
-export const TODO_KINDS = ['account', 'rera', 'phone', 'demo'] as const;
+/** What can wait for Super Admin now. A later Part adds its own kind here (see DECISIONS.md). */
+export const TODO_KINDS = ['account', 'listing', 'rera', 'phone', 'demo'] as const;
 export type TodoKind = (typeof TODO_KINDS)[number];
 
 /** One line of "To do today". */
 export interface TodoRow {
-  /** The item: the account, the RERA number or the phone change. */
+  /** The item: the account, the property, the RERA number or the phone change. */
   id: string;
   kind: TodoKind;
   memberId: string;
@@ -97,6 +97,9 @@ function todoSql(now: Date, day?: string): Prisma.Sql {
   return Prisma.sql`(
     SELECT 'account' AS kind, 0 AS part, created_at AS at, id, id AS user_id
       FROM users WHERE status = 'PENDING' AND rejected_at IS NULL AND role::text = ANY(${[...MEMBER_ROLES]}) AND ${between('created_at', day)}
+    UNION ALL
+    SELECT 'listing', 0, l.sent_at, l.id, l.owner_id
+      FROM listings l JOIN users u ON u.id = l.owner_id AND u.status <> 'CLOSED' WHERE l.status = 'WAITING' AND l.deleted_at IS NULL AND ${between('l.sent_at', day)}
     UNION ALL
     SELECT 'rera', 0, r.created_at, r.id, r.user_id
       FROM rera_numbers r JOIN users u ON u.id = r.user_id AND u.status <> 'CLOSED' WHERE r.status = 'WAITING' AND ${between('r.created_at', day)}
@@ -205,6 +208,7 @@ export class DashboardService {
   private place(id: string): Prisma.Sql {
     return Prisma.sql`
       SELECT CASE WHEN status = 'DEMO' THEN 1 ELSE 0 END, CASE WHEN status = 'DEMO' THEN demo_ends_at ELSE created_at END, id FROM users WHERE id = ${id}::uuid
+      UNION ALL SELECT 0, coalesce(sent_at, updated_at), id FROM listings WHERE id = ${id}::uuid
       UNION ALL SELECT 0, created_at, id FROM rera_numbers WHERE id = ${id}::uuid
       UNION ALL SELECT 0, created_at, id FROM phone_changes WHERE id = ${id}::uuid`;
   }

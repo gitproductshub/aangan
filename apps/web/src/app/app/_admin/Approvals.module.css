@@ -30,6 +30,7 @@
   font-weight: var(--weight-bold);
 }
 .link {
+  white-space: nowrap;
   color: var(--primary);
 }
 .all {

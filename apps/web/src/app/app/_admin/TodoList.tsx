@@ -6,7 +6,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/messages';
 import { dateText } from '../../../lib/date';
-import { ADD_ICON, initials } from '../../../lib/panel-nav';
+import { ADD_ICON, initials, SECTION_ICON } from '../../../lib/panel-nav';
 import { CityCell } from './ControlTable';
 import styles from './Dashboard.module.css';
 import { isLate, TODO_KINDS, todoItem, type TodoCounts, type TodoKind, type TodoRow, todoTotal } from './dashboard-types';
@@ -19,7 +19,7 @@ import { Seg, Where } from './DashParts';
 
 export const SHIELD = 'M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5c-4.5-1.5-7.5-5-7.5-9.5V6zM9 12l2.2 2.2L15 10';
 export const PHONE = 'M5 4h4l1.7 4.5L8.5 10a11 11 0 0 0 5.5 5.5l1.5-2.2L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.5 20 4 13.5 3.5 5.6A1.5 1.5 0 0 1 5 4z';
-export const WORK_ICON: Record<TodoKind, string> = { account: ADD_ICON.member, rera: SHIELD, phone: PHONE, demo: HOURGLASS };
+export const WORK_ICON: Record<TodoKind, string> = { account: ADD_ICON.member, listing: SECTION_ICON.home, rera: SHIELD, phone: PHONE, demo: HOURGLASS };
 const buttonText = (m: Messages, kind: TodoKind) => (kind === 'rera' ? m.dash.check : kind === 'demo' ? m.demo.change : m.admin.review);
 
 /** All / New accounts / RERA / Phone / Demos: only the kinds where something waits. */

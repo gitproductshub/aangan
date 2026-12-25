@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from 'react';
 import { ActionDialog } from './ActionDialog';
 import { ApproveTogether } from './ApproveTogether';
-import { isReady, type MemberRow, type WaitingRow } from './member-types';
+import type { WaitingRow } from './member-types';
 import { ReviewCard } from './ReviewCard';
 
 type Open = { kind: 'approve' | 'reject' | 'card'; member: WaitingRow } | { kind: 'together'; members: WaitingRow[] };
@@ -23,10 +23,10 @@ export function useDecision(onDone: () => void): { ask: (next: Open) => void; di
 }
 
 /**
- * Ticked members. Only those on the screen now that may be ticked (`can`; the queue: nothing needs a closer look) count:
- * what is changed is always what is seen.
+ * Ticked lines (members, listings). Only those on the screen now that may be ticked (`can`) count: what is changed is always
+ * what is seen.
  */
-export function useTicked<T extends MemberRow>(rows: T[], can: (m: MemberRow) => boolean = isReady) {
+export function useTicked<T extends { id: string }>(rows: T[], can: (row: T) => boolean) {
   const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
   const ready = rows.filter(can);
   const ticked = ready.filter((m) => ids.has(m.id));

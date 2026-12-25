@@ -153,7 +153,7 @@ describe('Super Admin security, change log, more Super Admins (e2e)', () => {
     }
     const row = (await db.query('SELECT id, role, status, two_factor_enabled_at FROM users WHERE email = $1', [email])).rows[0];
     expect(row).toMatchObject({ role: 'SUPER_ADMIN', status: 'ACTIVE', two_factor_enabled_at: null });
-    const list = (await get('team?end=1').expect(200)).body;
+    const list = (await get('team?limit=100').expect(200)).body;
     expect(list.items.find((p: { id: string }) => p.id === row.id)).toMatchObject({ fullName: 'Second Admin', email, open: true, twoFactorOn: false, lastSeenAt: null, me: false });
     const log = (await get('audit?group=team').expect(200)).body.items[0];
     expect(log).toMatchObject({ action: 'team.super_admin_add', by: { id: admin.id }, on: { id: row.id, fullName: 'Second Admin' } });

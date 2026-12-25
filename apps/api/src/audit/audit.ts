@@ -68,6 +68,17 @@ export type AuditAction =
   | 'listing.send'
   | 'listing.reopen'
   | 'listing.remove'
+  // ... while it is Live (Phase 3.4).
+  | 'listing.price'
+  | 'listing.available'
+  | 'listing.deal'
+  | 'listing.sold'
+  | 'listing.renew'
+  // Super Admin about a property (P1 Listing, Phase 3.4); written on its owner.
+  | 'listing.approve'
+  | 'listing.reject'
+  | 'listing.owner'
+  | 'listing.free_number.change'
   | 'demo.apply_all'
   | 'demo.invite_new'
   | 'demo.invite_end'

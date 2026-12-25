@@ -7,12 +7,14 @@ import { LoadFailed } from '../../../components/LoadFailed';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
-import { AddText, ControlTabs, Nothing } from '../_admin/ControlTable';
+import { AddText, Nothing } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
+import members from '../_admin/Members.module.css';
 import { FIRST, type Place, useList } from '../_admin/useList';
 import styles from './Property.module.css';
 import { PropertyCard } from './PropertyCard';
-import { FORM_ICON, type ListingLine, type ListingStatus } from './property-types';
+import { FORM_ICON, LISTING_STATES, type ListingLine, type ListingStatus } from './property-types';
+import { StillThere, useMySummary } from './StillThere';
 
 type Tab = 'ALL' | ListingStatus;
 /** Coming back from a property shows the same tab and page (this tab of the browser). */
@@ -30,6 +32,11 @@ export function MyProperty() {
   const { tab } = view;
   const list = useList<ListingLine>(`/my-listings${tab === 'ALL' ? '' : `?status=${tab}`}`, view.place, (place) => show({ tab, place }));
   const { items, pager } = list;
+  const { summary, reload } = useMySummary();
+  const counts = summary?.counts;
+  const all = counts && LISTING_STATES.reduce((n, s) => n + counts[s], 0);
+  // Only what the member has, and the one that is open.
+  const tabs: [Tab, string, number | undefined][] = [['ALL', messages.admin.all, all], ...LISTING_STATES.filter((s) => counts?.[s] || s === tab).map((s) => [s, t.status[s], counts?.[s]] as [Tab, string, number | undefined])];
   const add = (
     <Link href="/app/listings/add" className={control.add}>
       <AddText text={t.add} />
@@ -37,17 +44,22 @@ export function MyProperty() {
   );
   return (
     <div className={styles.mine}>
+      <StillThere
+        summary={summary}
+        reload={async () => {
+          await reload();
+          void list.load();
+        }}
+      />
       <div className={styles.head}>
-        <ControlTabs
-          label={t.show}
-          value={tab}
-          options={[
-            { value: 'ALL', label: messages.admin.all },
-            { value: 'DRAFT', label: t.status.DRAFT },
-            { value: 'WAITING', label: t.status.WAITING },
-          ]}
-          onChange={(next) => show({ tab: next, place: FIRST })}
-        />
+        <div role="group" aria-label={t.show} className={`${members.tabs} ${styles.tabs}`}>
+          {tabs.map(([value, label, n]) => (
+            <button key={value} type="button" aria-pressed={value === tab} className={members.tab} onClick={() => show({ tab: value, place: FIRST })}>
+              {label}
+              {n === undefined ? null : <span className={members.tabCount}>{n}</span>}
+            </button>
+          ))}
+        </div>
         {items?.length || tab !== 'ALL' ? add : null}
       </div>
       {!items ? (
@@ -63,7 +75,10 @@ export function MyProperty() {
         </div>
       ) : (
         <>
-          <p className={styles.count}>{fill(messages.pagination.showing, { a: pager.from, b: pager.to, n: pager.total })}</p>
+          <div className={styles.countRow}>
+            <p className={styles.count}>{fill(messages.pagination.showing, { a: pager.from, b: pager.to, n: pager.total })}</p>
+            {summary?.most ? <p className={styles.places}>{fill(t.places, { n: summary.used, m: summary.most })}</p> : null}
+          </div>
           <ul className={styles.items}>
             {items.map((l) => (
               <li key={l.id}>

@@ -7,6 +7,12 @@ type ListingErrorCode =
   | 'LISTING_SENT'
   | 'LISTING_NOT_COMPLETE'
   | 'LISTING_DRAFTS_FULL'
+  /** All free places of the customer are used. */
+  | 'LISTING_PLACES_FULL'
+  /** Decided, sold or over meanwhile: this can not be done with it now. */
+  | 'LISTING_CHANGED'
+  /** Super Admin gives it to an account that cannot have one. */
+  | 'LISTING_OWNER_WRONG'
   | 'LIST_ENTRY_GONE'
   | 'ACCOUNT_NOT_ACTIVE'
   /** The storage does not work now. */

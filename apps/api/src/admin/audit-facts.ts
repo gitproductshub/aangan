@@ -2,7 +2,7 @@ import type { AuditAction } from '../audit/audit.js';
 import { MEMBER_ROLES } from './members.service.js';
 
 /** The groups of the "Who changed what" page. */
-export const AUDIT_GROUPS = ['members', 'demo', 'settings', 'team', 'accounts'] as const;
+export const AUDIT_GROUPS = ['members', 'listings', 'demo', 'settings', 'team', 'accounts'] as const;
 export type AuditGroup = (typeof AUDIT_GROUPS)[number];
 
 /**
@@ -18,6 +18,15 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'listing.send': null,
   'listing.reopen': null,
   'listing.remove': null,
+  'listing.price': null,
+  'listing.available': null,
+  'listing.deal': null,
+  'listing.sold': null,
+  'listing.renew': null,
+  'listing.approve': 'listings',
+  'listing.reject': 'listings',
+  'listing.owner': 'listings',
+  'listing.free_number.change': 'settings',
   'member.merged': null,
   'system.test_account_cleared': null,
   'auth.register': 'accounts',
@@ -86,7 +95,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry' | 'property' | 'owner' | 'freeListings';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -152,6 +161,17 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'list.back':
       // The name always, also when only its Hindi / Gujarati changed.
       facts.push({ what: 'entry', role: null, from: d.from === d.to ? null : text(d.from), to: text(d.to) });
+      break;
+    case 'listing.approve':
+    case 'listing.reject':
+      add('property', null, d.property);
+      break;
+    case 'listing.owner':
+      add('property', null, d.property);
+      add('owner', d.from, d.to);
+      break;
+    case 'listing.free_number.change':
+      add('freeListings', d.from, d.to);
       break;
     case 'team.staff_add':
     case 'team.staff_role':

@@ -1,0 +1,114 @@
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithPrefs } from '../../../test-utils';
+import { type Member, MemberProvider } from '../member-context';
+import { DashListings } from './DashListings';
+import { ListingScreen } from './ListingScreen';
+import { ListingSettings } from './ListingSettings';
+import { ListingsScreen } from './ListingsScreen';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+const line = (n: number, status = 'WAITING') => ({
+  id: `l${n}`, purpose: 'SELL', status, typeId: null, type: { en: 'Flat', hi: null, gu: null }, form: 'HOME', city: { en: 'Junagadh', hi: null, gu: null }, area: { en: 'Zanzarda Road', hi: null, gu: null },
+  bhk: n, size: 1000, unit: 'SQFT', price: 4_500_000, cover: null, updatedAt: '2026-12-25T00:00:00Z', sentAt: '2026-12-24T00:00:00Z', liveUntil: null, confirmedAt: null, negotiating: false, soldAt: null, ask: false, hiddenFrom: null, renew: false,
+  owner: { id: 'm1', fullName: 'Kiran Vyas', email: 'kiran.vyas@example.com', role: 'CUSTOMER', city: 'Junagadh', phone: '+919825012345' },
+  files: [], amenities: [], description: null, rejectReason: null, approvedAt: null, address: null, pin: null,
+});
+const area = (n: number) => ({ id: `a${n}`, name: { en: `Area ${n}`, hi: null, gu: null }, n });
+const numbers = {
+  counts: { DRAFT: 0, WAITING: 2, LIVE: 9, HIDDEN: 0, EXPIRED: 4, REJECTED: 0, SOLD: 0 }, total: 15, purposes: { SELL: 9, RENT: 0 }, fresh: 3, oldestWaitingAt: new Date(Date.now() - 22 * 3_600_000).toISOString(),
+  types: [{ id: 't1', name: { en: 'Flat', hi: null, gu: null }, n: 7 }], otherTypes: 2, areas: [area(5), area(2)], otherAreas: 2, newest: [1, 2, 3, 4, 5].map((n) => line(n)),
+};
+let sent: { path: string; body: unknown }[];
+let admins = 0;
+const show = async (ui: React.ReactElement, wide = false) => {
+  window.matchMedia = vi.fn().mockImplementation(() => ({ matches: wide, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  const member: Member = { id: `admin-${++admins}`, fullName: 'Admin', email: 'a@example.com', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 };
+  renderWithPrefs(<MemberProvider value={member}>{ui}</MemberProvider>, { locale: 'en' });
+  await act(async () => {});
+};
+const tap = async (name: string | RegExp, box: Pick<typeof screen, 'getByRole'> = screen, role = 'button') => {
+  fireEvent.click(box.getByRole(role, { name }));
+  await act(async () => {});
+};
+const START = { show: 'WAITING', purpose: null, typeId: null, areaId: null, late: false } as const;
+
+describe('Super Admin > Listings (Phase 3.4)', () => {
+  beforeEach(() => {
+    sent = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      const path = String(url).replace('/api/v1/admin/listings', '');
+      if (init?.method === 'POST') {
+        sent.push({ path, body: JSON.parse(String(init.body)) });
+        return new Response(JSON.stringify({ done: 2, skipped: 0 }));
+      }
+      return new Response(JSON.stringify(path.startsWith('/numbers') ? numbers : path === '/settings' ? { free: 5, defaults: { free: 3 } } : path.startsWith('/l1') ? line(1) : { items: [line(1), line(2), line(3, 'LIVE')], total: 3 }));
+    });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('Home card: numbers open the filtered list; no Reported box and no Sell / Rent tabs yet; phone = three tabs', async () => {
+    await show(<DashListings wide />, true);
+    expect(screen.getByText('9 live now, 15 in total')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Waiting for approval/ }).getAttribute('href')).toBe('/app/listings?show=WAITING');
+    expect(screen.getByText('Oldest 22 hours')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /^Flat/ }).getAttribute('href')).toBe('/app/listings?show=LIVE&type=t1');
+    expect(screen.getByRole('link', { name: /Other areas/ }).getAttribute('href')).toBe('/app/listings?show=LIVE&area=other');
+    expect(screen.getAllByRole('link', { name: /BHK Flat/ })).toHaveLength(5);
+    expect(screen.queryByRole('group')).toBeNull();
+    cleanup();
+    await show(<DashListings wide={false} />);
+    expect(screen.getAllByRole('link', { name: /BHK Flat/ })).toHaveLength(4);
+    await tap('Top areas');
+    expect(screen.queryByRole('link', { name: /BHK Flat/ })).toBeNull();
+    expect(screen.getByRole('link', { name: /Area 5/ })).toBeTruthy();
+  });
+
+  it('queue: only what waits can be ticked; several approved with one question, not approved with one reason', async () => {
+    await show(<ListingsScreen start={START} />);
+    await tap('Select');
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+    await tap('Select all', screen, 'checkbox');
+    expect(screen.getByText('2 selected')).toBeTruthy();
+    await tap('Approve');
+    await tap('Approve', within(screen.getByRole('dialog')));
+    expect(sent).toEqual([{ path: '/together', body: { ids: ['l1', 'l2'], action: 'approve' } }]);
+  });
+
+  it('computer: a table with Review for what waits and View for the rest', async () => {
+    await show(<ListingsScreen start={{ ...START, show: null }} />, true);
+    expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Property', 'Owner', 'Price', 'Status', 'Sent', 'Action']);
+    expect(screen.getAllByRole('link', { name: /^(Review|View): / }).map((a) => a.textContent)).toEqual(['Review', 'Review', 'View']);
+  });
+
+  it('one listing: owner in full, not approved only with a reason', async () => {
+    await show(<ListingScreen id="l1" />);
+    expect(screen.getByText('kiran.vyas@example.com')).toBeTruthy();
+    expect(screen.getByText('+919825012345')).toBeTruthy();
+    await tap('Reject');
+    const card = within(screen.getByRole('dialog'));
+    expect(card.getByRole<HTMLButtonElement>('button', { name: 'Reject' }).disabled).toBe(true);
+    fireEvent.change(card.getByRole('textbox'), { target: { value: 'Photos are not clear' } });
+    await tap('Reject', card);
+    expect(sent).toEqual([{ path: '/l1/reject', body: { reason: 'Photos are not clear' } }]);
+  });
+
+  it('free listings: another number is checked; "Reset to default" shows what goes back', async () => {
+    await show(<ListingSettings />);
+    const save = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
+    expect(save().disabled).toBe(true);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'other' } });
+    fireEvent.change(screen.getByLabelText('Another number'), { target: { value: '51' } });
+    expect(save().disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Another number'), { target: { value: '7' } });
+    expect(save().disabled).toBe(false);
+    await tap('Reset to default');
+    const card = within(screen.getByRole('dialog'));
+    expect(card.getByText('3 listings')).toBeTruthy();
+    await tap('Reset to default', card);
+    expect(sent).toEqual([{ path: '/settings', body: { free: 3 } }]);
+  });
+});

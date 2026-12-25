@@ -60,6 +60,8 @@
   --infoBg: #e0f7fa;
   --infoInk: #006064;
   --okBg: #e6f5ee;
+  --okSoft: #f3fbf7;
+  --greySoft: #f7f9fb;
   --okInk: #0f6b4a;
   --bad: #b42318;
   --badLine: #d23b3f;
@@ -147,6 +149,8 @@
   --infoBg: rgba(0, 188, 212, 0.18);
   --infoInk: #80deea;
   --okBg: #123326;
+  --okSoft: #10261e;
+  --greySoft: #1c2328;
   --okInk: #7fddb4;
   --errorInk: #ff8a80;
   --faceA: #14343b;
@@ -217,6 +221,8 @@
     --infoBg: rgba(0, 188, 212, 0.18);
     --infoInk: #80deea;
     --okBg: #123326;
+    --okSoft: #10261e;
+    --greySoft: #1c2328;
     --okInk: #7fddb4;
     --errorInk: #ff8a80;
     --faceA: #14343b;
@@ -276,6 +282,10 @@
   --greenB: #0f8a5c;
   --redA: #f28079;
   --redB: #cf3f39;
+  --orangeA: #f7b84b;
+  --orangeB: #d98a08;
+  --greyA: #9fb0b8;
+  --greyB: #6c7d86;
   --onTile: #ffffff;
   --goA: #19cce2;
   --goB: #00aec5;

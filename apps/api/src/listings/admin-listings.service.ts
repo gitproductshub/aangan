@@ -1,0 +1,244 @@
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import type { ListingPurpose } from '@aangan/validation';
+import { actorOf, type MemberRole } from '../admin/members.service.js';
+import { writeAudit } from '../audit/audit.js';
+import type { AuthMember } from '../auth/auth.service.js';
+import { TwoFactorService } from '../auth/two-factor.service.js';
+import { decryptText } from '../common/crypto.js';
+import { LATE_MS, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
+import { APP_CONFIG, type AppConfig } from '../config.js';
+import { DatabaseService, type Db } from '../database/database.service.js';
+import { Prisma } from '../generated/prisma/client.js';
+import { LiveEvents } from '../live/live-events.js';
+import { memberSearch } from '../search/member-search.js';
+import { liveUntil, type ListingState, perState, stateSql, stateWhere } from './listing-life.js';
+import { refuse } from './listing-refusal.js';
+import { FULL, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type Names, names } from './listing-view.js';
+
+interface ListingOwner {
+  id: string;
+  fullName: string;
+  email: string;
+  role: MemberRole;
+  city: string | null;
+}
+export interface AdminListingLine extends ListingLine {
+  owner: ListingOwner;
+}
+export interface AdminListingFull extends ListingFull {
+  owner: ListingOwner & { phone: string | null };
+  approvedAt: string | null;
+}
+export interface AdminListingFilter {
+  status?: ListingState;
+  purpose?: ListingPurpose;
+  typeId?: string;
+  /** An area of the list, or "other": written by the owner. */
+  areaId?: string;
+  q?: string;
+  /** Waiting a day or longer. */
+  late?: '1';
+}
+/** The numbers of the Listings card on the dashboard and of the tabs. */
+export interface ListingNumbers {
+  counts: Record<ListingState, number>;
+  /** Everything that was sent once: all but the drafts. */
+  total: number;
+  /** Live now, per purpose. */
+  purposes: Record<ListingPurpose, number>;
+  /** Went Live in the last 7 days. */
+  fresh: number;
+  oldestWaitingAt: string | null;
+  /** Of the Live ones: the most frequent types and areas; `other*` = all the rest. */
+  types: { id: string; name: Names; n: number }[];
+  otherTypes: number;
+  areas: { id: string; name: Names; n: number }[];
+  otherAreas: number;
+  newest: AdminListingLine[];
+}
+export interface Decided {
+  done: number;
+  /** Decided or taken back meanwhile. */
+  skipped: number;
+}
+export type Decision = 'approve' | 'reject';
+
+const OWNER = { owner: { select: { id: true, fullName: true, email: true, role: true, city: true } } } as const satisfies Prisma.ListingInclude;
+/** Nothing of a closed account: its owner is gone. */
+const THERE = { deletedAt: null, owner: { status: { not: 'CLOSED' } } } as const satisfies Prisma.ListingWhereInput;
+const NEWEST = 5;
+const TOP = 5;
+const WEEK_MS = 7 * 24 * 3_600_000;
+
+/** Type, place, words of the description, or its owner (name, email, full phone number). */
+function listingSearch(hashSecret: string, q: string): Prisma.ListingWhereInput {
+  const has = { contains: q, mode: 'insensitive' } as const;
+  const entry = { is: { OR: [{ nameEn: has }, { nameHi: { contains: q } }, { nameGu: { contains: q } }] } };
+  return { OR: [{ type: entry }, { area: entry }, { city: entry }, { areaText: has }, { description: has }, { owner: memberSearch(hashSecret, q) }] };
+}
+
+/** Super Admin about the properties of members (P1 Listing: approval queue; Phase 3.4). */
+@Injectable()
+export class AdminListingsService {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly database: DatabaseService,
+    private readonly twoFactor: TwoFactorService,
+    private readonly live: LiveEvents,
+  ) {}
+
+  /** The waiting ones: the first one first. All others: the newest first. */
+  async list(admin: AuthMember, input: ListQuery & AdminListingFilter): Promise<ListPage<AdminListingLine>> {
+    const now = new Date();
+    const { status, purpose, typeId, areaId, q, late } = input;
+    const where: Prisma.ListingWhereInput = {
+      AND: [
+        THERE,
+        status ? stateWhere(status, now) : { status: { not: 'DRAFT' } },
+        { purpose, typeId },
+        areaId === 'other' ? { areaId: null } : { areaId },
+        q ? listingSearch(this.config.hashSecret, q) : {},
+        late ? { sentAt: { lte: new Date(now.getTime() - LATE_MS) } } : {},
+      ],
+    };
+    return this.database.run(actorOf(admin), (db) => this.page(db, admin, input, where, status === 'WAITING' ? 'asc' : 'desc', now));
+  }
+
+  /** For the global search: everything that was sent once. */
+  found(q: string): Prisma.ListingWhereInput {
+    return { AND: [THERE, { status: { not: 'DRAFT' } }, listingSearch(this.config.hashSecret, q)] };
+  }
+
+  async page(db: Db, admin: AuthMember, input: ListQuery, where: Prisma.ListingWhereInput, order: 'asc' | 'desc', now: Date): Promise<ListPage<AdminListingLine>> {
+    const page = await readListPage(
+      admin.role,
+      input,
+      order,
+      ({ where: from, ...rest }) => db.listing.findMany({ where: { AND: [where, from] }, ...rest, include: { ...LINE, ...OWNER } }),
+      () => db.listing.count({ where }),
+    );
+    return { ...page, items: page.items.map((row) => this.line(row, now)) };
+  }
+
+  async one(admin: AuthMember, id: string): Promise<AdminListingFull> {
+    return this.database.run(actorOf(admin), async (db) => {
+      const row = await db.listing.findFirst({ where: { id, ...THERE }, include: { ...FULL, owner: { select: { ...OWNER.owner.select, phoneEncrypted: true } } } });
+      if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
+      const { phoneEncrypted, ...owner } = row.owner;
+      return {
+        ...listingFull(this.config.hashSecret, row, new Date()),
+        owner: { ...owner, role: owner.role as MemberRole, phone: phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', phoneEncrypted) : null },
+        approvedAt: row.approvedAt?.toISOString() ?? null,
+      };
+    });
+  }
+
+  /** A fixed number of questions, however many properties there are. */
+  async numbers(admin: AuthMember, purpose?: ListingPurpose): Promise<ListingNumbers> {
+    const now = new Date();
+    return this.database.run(actorOf(admin), async (db) => {
+      const from = Prisma.sql`listings l JOIN users u ON u.id = l.owner_id AND u.status <> 'CLOSED' WHERE l.deleted_at IS NULL`;
+      const groups = await db.$queryRaw<{ state: ListingState; purpose: ListingPurpose; n: bigint; fresh: bigint; oldest: Date | null }[]>`
+        SELECT ${stateSql(now)} AS state, l.purpose, count(*) AS n, count(*) FILTER (WHERE l.approved_at >= ${new Date(now.getTime() - WEEK_MS)}) AS fresh, min(l.sent_at) AS oldest
+        FROM ${from} GROUP BY 1, 2`;
+      const mine = groups.filter((g) => !purpose || g.purpose === purpose);
+      const counts = perState([]);
+      for (const g of mine) counts[g.state] += Number(g.n);
+      const live = (p: ListingPurpose) => Number(groups.find((g) => g.state === 'LIVE' && g.purpose === p)?.n ?? 0);
+      const waiting = mine.flatMap((g) => (g.state === 'WAITING' && g.oldest ? [g.oldest.getTime()] : []));
+      const top = async (column: 'type_id' | 'area_id') => {
+        const rows = await db.$queryRaw<{ id: string; nameEn: string; nameHi: string | null; nameGu: string | null; n: bigint }[]>`
+          SELECT e.id, e.name_en AS "nameEn", e.name_hi AS "nameHi", e.name_gu AS "nameGu", t.n FROM (
+            SELECT l.${Prisma.raw(column)} AS id, count(*) AS n FROM ${from} AND ${purpose ? Prisma.sql`l.purpose = ${purpose}` : Prisma.sql`true`} AND ${stateSql(now)} = 'LIVE' AND l.${Prisma.raw(column)} IS NOT NULL GROUP BY 1
+          ) t JOIN list_entries e ON e.id = t.id ORDER BY t.n DESC, e.name_en LIMIT ${TOP}`;
+        const list = rows.map((r) => ({ id: r.id, name: names(r), n: Number(r.n) }));
+        return { list, other: counts.LIVE - list.reduce((n, r) => n + r.n, 0) };
+      };
+      const [types, areas] = [await top('type_id'), await top('area_id')];
+      const newest = await db.listing.findMany({ where: { ...THERE, purpose, status: { not: 'DRAFT' } }, orderBy: { id: 'desc' }, take: NEWEST, include: { ...LINE, ...OWNER } });
+      return {
+        counts,
+        total: Object.values(counts).reduce((a, b) => a + b, 0) - counts.DRAFT,
+        purposes: { SELL: live('SELL'), RENT: live('RENT') },
+        fresh: mine.reduce((n, g) => n + (g.state === 'LIVE' ? Number(g.fresh) : 0), 0),
+        oldestWaitingAt: waiting.length > 0 ? new Date(Math.min(...waiting)).toISOString() : null,
+        types: types.list,
+        otherTypes: types.other,
+        areas: areas.list,
+        otherAreas: areas.other,
+        newest: newest.map((row) => this.line(row, now)),
+      };
+    });
+  }
+
+  /** Approve = Live for 60 days from now. Reject (also one that is Live already) = back to the owner with the reason. */
+  async decide(admin: AuthMember, ids: string[], what: Decision, reason: string | null): Promise<Decided> {
+    const now = new Date();
+    const changed = await this.database.run(actorOf(admin), async (db) => {
+      const rows = await db.listing.updateManyAndReturn({
+        where: { id: { in: ids }, ...THERE, status: { in: what === 'approve' ? ['WAITING'] : ['WAITING', 'LIVE'] } },
+        data:
+          what === 'approve'
+            ? { status: 'LIVE', approvedAt: now, liveUntil: liveUntil(now), confirmedAt: now, negotiating: false, rejectReason: null }
+            : { status: 'REJECTED', rejectReason: reason, liveUntil: null, confirmedAt: null, negotiating: false },
+        select: { id: true, ownerId: true, bhk: true, areaText: true, type: { select: { nameEn: true } }, area: { select: { nameEn: true } } },
+      });
+      if (rows.length > 0) {
+        await writeAudit(
+          db,
+          rows.map((r) => ({
+            actorUserId: admin.userId,
+            actorRole: admin.role,
+            action: what === 'approve' ? ('listing.approve' as const) : ('listing.reject' as const),
+            // The owner is who it is about; the property stands in the details.
+            entityType: 'user',
+            entityId: r.ownerId,
+            details: { listingId: r.id, property: titleOf(r), ...(reason ? { reason } : {}) },
+          })),
+        );
+      }
+      return rows;
+    });
+    for (const owner of new Set(changed.map((r) => r.ownerId))) this.live.tell(owner, 'listings');
+    if (changed.length > 0) this.live.tell(admin.userId, 'approvals');
+    return { done: changed.length, skipped: ids.length - changed.length };
+  }
+
+  /** One property: decided meanwhile = said so. */
+  async decideOne(admin: AuthMember, id: string, what: Decision, reason: string | null): Promise<void> {
+    if ((await this.decide(admin, [id], what, reason)).done === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+  }
+
+  /** "Listing ka owner badalna" (P1 Members): with its files, to another open customer account. */
+  async giveTo(admin: AuthMember, id: string, memberId: string, reason: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    const from = await this.database.run(actorOf(admin), async (db) => {
+      const row = await db.listing.findFirst({ where: { id, ...THERE }, select: { ownerId: true, bhk: true, areaText: true, type: { select: { nameEn: true } }, area: { select: { nameEn: true } }, owner: { select: { fullName: true } } } });
+      if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
+      const to = await db.user.findFirst({ where: { id: memberId, role: 'CUSTOMER', status: 'ACTIVE' }, select: { fullName: true } });
+      if (!to || memberId === row.ownerId) throw refuse('LISTING_OWNER_WRONG', HttpStatus.CONFLICT);
+      const { count } = await db.listing.updateMany({ where: { id, ownerId: row.ownerId, deletedAt: null }, data: { ownerId: memberId } });
+      if (count === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      await db.listingFile.updateMany({ where: { listingId: id }, data: { ownerId: memberId } });
+      await writeAudit(db, {
+        actorUserId: admin.userId,
+        actorRole: admin.role,
+        action: 'listing.owner',
+        entityType: 'user',
+        entityId: memberId,
+        details: { listingId: id, property: titleOf(row), from: row.owner.fullName, to: to.fullName, reason },
+      });
+      return row.ownerId;
+    });
+    for (const who of [from, memberId]) this.live.tell(who, 'listings');
+  }
+
+  private line(row: Prisma.ListingGetPayload<{ include: typeof LINE & typeof OWNER }>, now: Date): AdminListingLine {
+    return { ...listingLine(this.config.hashSecret, row, now), owner: { ...row.owner, role: row.owner.role as MemberRole } };
+  }
+}
+
+/** "3 BHK Flat, Zanzarda Road": how the change log names a property. */
+function titleOf(r: { bhk: number | null; areaText: string | null; type: { nameEn: string } | null; area: { nameEn: string } | null }): string {
+  return [[r.bhk ? `${r.bhk} BHK` : '', r.type?.nameEn ?? ''].filter(Boolean).join(' '), r.area?.nameEn ?? r.areaText].filter(Boolean).join(', ');
+}

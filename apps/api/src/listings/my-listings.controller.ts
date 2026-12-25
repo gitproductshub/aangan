@@ -1,19 +1,23 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsUUID } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsUUID } from 'class-validator';
 import { LISTING_PURPOSES, type ListingPurpose } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
+import { IsRupees } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { ListingBody } from './listing-body.js';
-import { LISTING_STATUSES, type ListingFull, type ListingLine, type ListingStatus, MyListingsService } from './my-listings.service.js';
+import { LISTING_STATES, type ListingState } from './listing-life.js';
+import type { ListingFull, ListingLine } from './listing-view.js';
+import { MyListingsService } from './my-listings.service.js';
+import { MyLiveService, type MySummary } from './my-live.service.js';
 
 class MyListingsQuery extends ListQuery {
   @IsOptional()
-  @IsIn(LISTING_STATUSES)
-  status?: ListingStatus;
+  @IsIn(LISTING_STATES)
+  status?: ListingState;
 }
 class StartBody {
   @IsIn(LISTING_PURPOSES)
@@ -23,17 +27,35 @@ class StartBody {
   typeId!: string;
 }
 
+class PriceBody {
+  @IsRupees()
+  price!: number;
+}
+class DealBody {
+  @IsBoolean()
+  on!: boolean;
+}
+
 /** A member's own properties (Phase 3.2: customers; the other roles in their own Parts). Every route works only on the member's own. */
 @ApiTags('my-listings')
 @Controller('my-listings')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER')
 export class MyListingsController {
-  constructor(private readonly listings: MyListingsService) {}
+  constructor(
+    private readonly listings: MyListingsService,
+    private readonly live: MyLiveService,
+  ) {}
 
   @Get()
   list(@CurrentMember() member: AuthMember, @Query() query: MyListingsQuery): Promise<ListPage<ListingLine>> {
     return this.listings.list(member, query);
+  }
+
+  /** The tabs, the free places, and what waits for an answer. */
+  @Get('summary')
+  summary(@CurrentMember() member: AuthMember): Promise<MySummary> {
+    return this.live.summary(member);
   }
 
   @Get(':id')
@@ -81,5 +103,40 @@ export class MyListingsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
     await this.listings.remove(member, id);
+  }
+
+  @Post(':id/available')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async available(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.live.available(member, id);
+  }
+
+  @Post(':id/deal')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deal(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: DealBody): Promise<void> {
+    await this.live.deal(member, id, body.on);
+  }
+
+  @Post(':id/sold')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async sold(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.live.sold(member, id);
+  }
+
+  @Post(':id/price')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async price(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: PriceBody): Promise<void> {
+    await this.live.price(member, id, body.price);
+  }
+
+  @Post(':id/renew')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async renew(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.live.renew(member, id);
   }
 }

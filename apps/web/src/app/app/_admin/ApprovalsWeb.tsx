@@ -14,7 +14,7 @@ import styles from './Approvals.module.css';
 import { CHECK } from './DialogFrame';
 import { MemberSearch, SearchHelp } from './ListTools';
 import { LoadFailed } from '../../../components/LoadFailed';
-import { flagTexts, waitedText, type WaitingRow, whenText } from './member-types';
+import { flagTexts, isReady, waitedText, type WaitingRow, whenText } from './member-types';
 import { BAG } from './InfoCard';
 import { ALERT, MemberCell, PIN } from './MemberRows';
 import list from './Members.module.css';
@@ -38,7 +38,7 @@ export function ApprovalsWeb() {
     void flagged.load();
     void ready.load();
   };
-  const tick = useTicked(ready.items ?? []);
+  const tick = useTicked(ready.items ?? [], isReady);
   const { ask, dialog } = useDecision(() => {
     tick.clear();
     reload();

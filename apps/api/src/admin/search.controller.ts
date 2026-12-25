@@ -29,6 +29,7 @@ class FindQuery extends ListQuery {
 }
 class CountsResponse implements Record<SearchKind, number> {
   members!: number;
+  listings!: number;
   team!: number;
   invites!: number;
   lists!: number;
@@ -79,6 +80,11 @@ export class SearchController {
   @ApiOkResponse({ type: MembersResponse })
   members(@CurrentMember() admin: AuthMember, @Query() query: FindQuery): Found<'members'> {
     return this.search.find(admin, 'members', query.q, query);
+  }
+
+  @Get('listings')
+  listings(@CurrentMember() admin: AuthMember, @Query() query: FindQuery): Found<'listings'> {
+    return this.search.find(admin, 'listings', query.q, query);
   }
 
   @Get('team')

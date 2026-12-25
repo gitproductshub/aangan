@@ -1,6 +1,6 @@
-import { PropertyScreen } from '../../_property/PropertyScreen';
+import { PropertyPageOf } from '../../PanelPages';
 
 export default async function PropertyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <PropertyScreen key={id} id={id} />;
+  return <PropertyPageOf key={id} id={id} />;
 }

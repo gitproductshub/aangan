@@ -7,6 +7,7 @@ import { type ListPage, type ListQuery, type ListRead, readListPage } from '../c
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { AdminListingsService } from '../listings/admin-listings.service.js';
 import { memberSearch } from './member-search.js';
 import { type SearchHits, type SearchKind, SearchService } from './search.service.js';
 
@@ -19,6 +20,7 @@ export class PostgresSearch extends SearchService {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
+    private readonly listings: AdminListingsService,
   ) {
     super();
   }
@@ -26,6 +28,7 @@ export class PostgresSearch extends SearchService {
   counts(by: AuthMember, q: string): Promise<Record<SearchKind, number>> {
     return this.database.run(actorOf(by), async (db) => ({
       members: await db.user.count({ where: this.members(q) }),
+      listings: await db.listing.count({ where: this.listings.found(q) }),
       team: await db.user.count({ where: this.team(q) }),
       invites: await db.demoInvite.count({ where: invites(q) }),
       lists: await db.listEntry.count({ where: lists(q) }),
@@ -40,6 +43,7 @@ export class PostgresSearch extends SearchService {
         const found = await readListPage(by.role, page, 'desc', (a) => db.user.findMany({ ...at(a), where: { AND: [where, a.where] }, select: ROW }), () => db.user.count({ where }));
         return { ...found, items: found.items.map((row) => ({ ...view(row, now), email: row.email })) };
       },
+      listings: (db) => this.listings.page(db, by, page, this.listings.found(q), 'desc', new Date()),
       team: async (db) => {
         const where = this.team(q);
         const select = { id: true, fullName: true, role: true, email: true, status: true } as const;
