@@ -6,7 +6,7 @@ Overall: 16.4% done (25/12/2026)
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 76% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner ka test baaki. Baaki lines lead, complaint, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. 3.5b (map), 3.6 (search), 3.7 (sampark), 3.8 (madad), 3.9 (broker, samjhaute) bane, owner ka test baaki. ABHI: 3.10 |
+| 3 | Customer panel | 14% | 29% | `[###-------]` | 3.1 se 3.5a bane, owner OK 25/12/2026. 3.5b (map), 3.6 (search), 3.7 (sampark), 3.8 (madad), 3.9 (broker, samjhaute), 3.10 (najdik, Undo, bina internet, dashboard) bane, owner ka test baaki |
 | 4 | Public Website | 12% | 0% | `[----------]` | |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
@@ -225,7 +225,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - 3.7 (bana, owner ka test baaki; PR #175, staging 6b5c30c Live, 148 / 148 pass) Sampark: Call / WhatsApp, poochhtaachh, site visit, rozana limit: line 19, 20, 25, 39 (+ 26 ka lead)
 - 3.8 (bana, owner ka test baaki; PR #177, staging 8097238 Live, 166 / 166 pass) Madad: apni zaroorat, loan, shikayat + rating, rent agreement, referral, plan / help: line 22, 23, 24, 30, 36, 37
 - 3.9 (bana, owner ka test baaki; PR #179, staging f971a48 Live, 180 / 180 pass) Broker aur samjhaute: line 27, 28, 31, 34, 35 (broker ki taraf ka hissa Part 5 me poora)
-- 3.10 (aakhri) Offline, "Meri najdik", chhote sudhar, Customer ka dashboard: line 38, 40, 41
+- 3.10 (aakhri; bana, owner ka test baaki; PR #181, staging bc105da Live, 182 / 182 pass) Offline, "Meri najdik", chhote sudhar, Customer ka dashboard: line 38, 40, 41
 
 **Mode aur onboarding**
 - [x] 1. Upar BUY / SELL / RENT switch; ek login, ek dashboard (P5 Mode switch) (3.1: bana, owner OK 25/12/2026)
@@ -275,10 +275,10 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - [ ] 35. "Mere samjhaute": Intezaar / Bheje hue / Chaalu / Purane (V4-6) (3.9: bana, owner ka test baaki)
 - [ ] 36. Referral reward points (Common p3) (3.8: bana, owner ka test baaki)
 - [ ] 37. Profile aur Settings, Plan upgrade, Help (P5 Extra) (3.8: bana, owner ka test baaki)
-- [ ] 38. PWA: offline me pehle dekhi aur save ki property, "Meri najdik" search, WhatsApp share, Lite mode (Common p4)
+- [ ] 38. PWA: offline me pehle dekhi aur save ki property, "Meri najdik" search, WhatsApp share, Lite mode (Common p4) (3.10: bana, owner ka test baaki)
 - [ ] 39. Rozana limit: listing aur inquiry (V5-24) (3.7: bana, owner ka test baaki)
-- [ ] 40. Delete se pehle confirmation + Undo; khaali screen par bada button (Common p4)
-- [ ] 41. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026)
+- [ ] 40. Delete se pehle confirmation + Undo; khaali screen par bada button (Common p4) (3.10: bana, owner ka test baaki)
+- [ ] 41. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026) (3.10: bana, owner ka test baaki)
 - (Baad ke phase me, abhi nahi: Saved search alert, property comparison (P5); in-app chat (Common))
 
 ---

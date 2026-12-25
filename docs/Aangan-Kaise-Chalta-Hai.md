@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke 9 hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -38,7 +38,7 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Customer: Call, WhatsApp, poochhtaachh, site visit | ✅ Ban gaya, aapka test baaki |
 | Customer: apni zaroorat, loan, rent ke kaagaz, dost bulao, shikayat, star, plan, help | ✅ Ban gaya, aapka test baaki |
 | Customer: broker se becho, samjhaute, mere liye property daalo | ✅ Ban gaya, aapka test baaki |
-| Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
+| Customer: dashboard, Near me, Undo, bina internet, Lite mode, share | ✅ Ban gaya, aapka test baaki |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
@@ -1045,8 +1045,41 @@ Sharton me number, email ya link likha nahi ja sakta.
 
 ---
 
-## 29. Aage kya banega
+## 29. Customer ka dashboard, Near me, Undo, bina internet
+
+**Dashboard** (Customer ka Home): BUY / SELL / RENT badalne par upar ke 4 number badalte hain. Number dabao to uska page khulta hai.
+- BUY: sheher me 7 din ki nayi property, Saved, aapki zaroorat ki kitni mili, kitne maalikon se poocha.
+- SELL: Live property, nayi enquiries (jawab baaki), jaanch me, kitni free jagah khaali.
+- RENT: kiraye ki nayi, apni kiraye wali, enquiries, Saved.
+- Neeche: agli visit, sabse nayi enquiries, aur sheher ki 4 sabse nayi property. Jo hai hi nahi uska card nahi dikhta.
+
+**Near me** (Search property): "Near me" dabao, phone jagah poochega, haan karo. Sabse paas wali property pehle, har card par "2.6 km away". Kitni door tak: 2, 5, 10, 25 km.
+- Aapki jagah kahin save nahi hoti. Property ki doori bhi andaaz se hai, pakki jagah nahi dikhti.
+- Jis property par map ki jagah nahi lagi, woh yahan nahi milti; poore sheher ki khoj me milti hai.
+- Dobara dabao to band.
+
+**Delete aur Undo:** property, draft, photo, video ya PDF delete karne se pehle ek sawaal. Uske baad neeche "Deleted" ke saath "Undo", 8 second tak. Dabao to sab wapas.
+Broker ke saath samjhauta delete se band hua ho to Undo nahi aata, kyunki broker ko khabar ja chuki hoti hai.
+
+**Bina internet:** jo property kholi ya save ki, woh internet na hone par bhi padh sakte ho (photo, daam, jaankari). Call ya save ke liye internet chahiye.
+- Sirf "Remember me" se login karne par. Aakhri 30 property, 30 din tak. Malik ka number phone me nahi rakha jaata. Log out par sab hat jaata hai.
+- Internet aate hi asli page apne aap khulta hai.
+
+**Lite mode** (Settings, sab role): kam data. Photo chhoti, map aur video dabane par hi khulte hain.
+
+**Share on WhatsApp:** property ke page par. Message me kism, daam, area aur link. Link kholne wala pehle login karta hai (bina login wala page public website ke saath aayega).
+
+**Khaali screen:** har khaali list par ek line aur bada button ki ab kya karna hai.
+
+**Kaise check karein:**
+- SELL me apni koi property Delete karo, phir turant "Undo". Wapas aani chahiye, wahi haal me.
+- 2 property kholo, ek save karo. Phone ka internet band karo aur app kholo: dono dikhni chahiye.
+- "Near me" dabao, jagah ki ijazat do: kram paas se door hona chahiye.
+
+---
+
+## 30. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
-- Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
+- Customer panel poora ban gaya, aapka test baaki. Aage: public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.
