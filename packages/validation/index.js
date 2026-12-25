@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -445,6 +445,19 @@ export const REPORT_REASONS = Object.freeze(['SOLD', 'FAKE', 'WRONG', 'OTHER']);
 export const ratingPoints = (stars) => (stars >= 4 ? RATED_GOOD : RATED_BAD);
 const RATED_GOOD = Object.freeze(['QUICK', 'POLITE', 'AS_SAID']);
 const RATED_BAD = Object.freeze(['SLOW', 'RUDE', 'NOT_AS_SAID']);
+
+/** Agreement between two members (V4-3; Phase 3.9): how the brokerage is said, and for how long it can be made. */
+export const FEE_KINDS = Object.freeze(['PERCENT', 'AMOUNT']);
+export const AGREEMENT_DAYS = Object.freeze([30, 60, 90, 180]);
+/** Brokerage: up to 20 % with two decimals, or whole rupees. On rent only rupees: a percent of what would not be clear. */
+export function isFee(kind, value, purpose = 'SELL') {
+  if (kind === 'AMOUNT') return isRupees(value);
+  return kind === 'PERCENT' && purpose === 'SELL' && typeof value === 'number' && value > 0 && value <= 20 && Math.round(value * 100) / 100 === value;
+}
+/** Own words in an agreement: nothing to contact somebody in it, because the numbers open only with the yes of both. */
+export function isAgreementWords(value) {
+  return typeof value === 'string' && value.length <= LIMITS.agreementWords && !hasContact(value);
+}
 
 /** Rupees without paise: 1 to 999 crore. */
 export function isRupees(value) {

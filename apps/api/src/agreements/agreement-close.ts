@@ -1,0 +1,36 @@
+import type { Db } from '../database/database.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
+
+/** Why Aangan or a date closed it, not one of the two; the screen has words for these. */
+type CloseReason = 'PROPERTY_REMOVED' | 'OWNER_CHANGED';
+const OPEN = { OR: [{ status: { in: ['PENDING', 'COUNTER'] } }, { status: 'ACTIVE', kind: 'OWNER_BROKER' }] } satisfies Prisma.AgreementWhereInput;
+const NO_TURN = { turnId: null, answerBy: null } as const;
+
+/** The property is gone, or has another owner: nobody shares it any more. Gives everybody who has to hear of it. */
+export async function closeAgreements(db: Db, listingIds: string[], why: CloseReason): Promise<string[]> {
+  const rows = await db.agreement.findMany({ where: { listingId: { in: listingIds }, ...OPEN }, select: { id: true, status: true, lastNo: true, fromId: true, toId: true } });
+  if (rows.length === 0) return [];
+  const now = new Date();
+  const over = (r: { status: string }) => (r.status === 'ACTIVE' ? 'ENDED' : 'WITHDRAWN');
+  await db.agreementEvent.createMany({ data: rows.map((r) => ({ agreementId: r.id, no: r.lastNo, what: over(r), note: why, at: now })) });
+  for (const status of ['ENDED', 'WITHDRAWN']) await db.agreement.updateMany({ where: { id: { in: rows.filter((r) => over(r) === status).map((r) => r.id) } }, data: { status, endedAt: now, ...NO_TURN } });
+  return [...new Set(rows.flatMap((r) => [r.fromId, r.toId]))];
+}
+
+/** Writes down what the dates decided meanwhile, so a new agreement about this property can start. */
+export async function settleAgreements(db: Db, listingId: string, now: Date): Promise<void> {
+  const rows = await db.agreement.findMany({
+    where: { listingId, OR: [{ status: { in: ['PENDING', 'COUNTER'] }, answerBy: { lte: now } }, { status: 'ACTIVE', kind: 'OWNER_BROKER', validUntil: { lte: now } }] },
+    select: { id: true, status: true, lastNo: true, answerBy: true, validUntil: true },
+  });
+  for (const r of rows) {
+    const [status, at] = r.status === 'ACTIVE' ? ['ENDED', r.validUntil ?? now] : ['EXPIRED', r.answerBy ?? now];
+    await db.agreementEvent.create({ data: { agreementId: r.id, no: r.lastNo, what: status, at } });
+    await db.agreement.update({ where: { id: r.id }, data: { status, endedAt: at, ...NO_TURN } });
+  }
+}
+
+/** The owner reads this draft now: what he reads is what he says yes to, so nothing of it changes. */
+export async function ownerReads(db: Db, listingId: string): Promise<boolean> {
+  return (await db.agreement.count({ where: { listingId, kind: 'FOR_OWNER', status: 'PENDING', answerBy: { gt: new Date() } } })) > 0;
+}

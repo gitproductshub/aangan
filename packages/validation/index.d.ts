@@ -36,6 +36,7 @@ export declare const LIMITS: Readonly<{
   freeListings: number;
   videoMinutes: number;
   perDay: number;
+  agreementWords: number;
 }>;
 /** Records on one page of a list (V5-35): the choices of a role; `null` = the public website (always 20). */
 export declare const PAGE_SIZE: number;
@@ -223,6 +224,11 @@ export declare function listingMissing(listing: Partial<ListingFields> & Listing
 export declare function floorsFit(listing: Pick<ListingFields, 'floor' | 'floors'>): boolean;
 export declare function cleanNumberInput(value: unknown, decimals?: boolean): string;
 export declare function hasContact(value: unknown): boolean;
+export type FeeKind = 'PERCENT' | 'AMOUNT';
+export declare const FEE_KINDS: readonly FeeKind[];
+export declare const AGREEMENT_DAYS: readonly number[];
+export declare function isFee(kind: FeeKind | null | undefined, value: unknown, purpose?: ListingPurpose): boolean;
+export declare function isAgreementWords(value: unknown): boolean;
 export declare const MOST_NEEDS: number;
 export declare function isNeedNote(value: unknown): boolean;
 export type ReportReason = 'SOLD' | 'FAKE' | 'WRONG' | 'OTHER';

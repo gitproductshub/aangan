@@ -102,9 +102,9 @@ export function FoundPage({ id }: { id: string }) {
             </section>
           ) : (
             <div className={`${styles.contact} ${property.nowCard}`}>
-              <ContactCard listingId={id} asked={listing.asked}>
+              <ContactCard key={String(listing.broker)} listingId={id} asked={listing.asked} broker={listing.broker}>
                 {listing.sold ? <p className={property.nowText}>{listing.purpose === 'RENT' ? f.rentedTitle : f.soldTitle}</p> : confirmed}
-                {listing.rating ? <OwnerStars rating={listing.rating} /> : null}
+                {listing.rating && !listing.broker ? <OwnerStars rating={listing.rating} /> : null}
                 <div className={styles.oneActs}>
                   <SaveButton id={id} saved={listing.saved} />
                 </div>

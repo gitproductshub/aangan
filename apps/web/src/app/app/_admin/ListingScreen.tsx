@@ -9,10 +9,13 @@ import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
+import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dateText, timeText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
 import { endUnfinished } from '../../../lib/unfinished';
+import record from '../_agreement/Agreement.module.css';
+import { feeText, STATE_TONE } from '../_agreement/agreement-types';
 import styles from '../_property/Property.module.css';
 import { Act, PropertyView } from '../_property/PropertyView';
 import admin from './Admin.module.css';
@@ -108,7 +111,7 @@ export function ListingScreen({ id }: { id: string }) {
             <dl className={members.facts}>
               {test ? null : (
                 <Fact label={messages.admin.email}>
-                  <span className={look.long}>{owner.email}</span>
+                  <span className={look.wrap}>{owner.email}</span>
                 </Fact>
               )}
               {owner.phone ? <Fact label={messages.admin.phone}>{owner.phone}</Fact> : null}
@@ -137,6 +140,23 @@ export function ListingScreen({ id }: { id: string }) {
               {test ? null : <Act icon={SWAP} text={t.newOwner} onClick={() => setOpen('owner')} />}
             </div>
           </section>
+            {listing.agreements.length > 0 ? (
+              <section className={`${styles.card} ${styles.part} ${styles.showCard}`}>
+                <h3 className={styles.partTitle}>{messages.agreement.record.title}</h3>
+                <ul className={record.links}>
+                  {listing.agreements.map((a) => (
+                    <li key={a.id}>
+                      <div className={record.linkTop}>
+                        <span>{[a.number, dateText(a.at)].join('  ·  ')}</span>
+                        <Badge tone={STATE_TONE[a.state]}>{messages.agreement.states[a.state]}</Badge>
+                      </div>
+                      <p className={record.names}>{fill(messages.agreement.record.sub, { a: a.from, b: a.to })}</p>
+                      {a.terms ? <p className={record.small}>{[feeText(a.terms, messages.agreement), fill(messages.agreement.daysOf, { n: a.terms.days })].join('  ·  ')}</p> : null}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
           </>
         }
       />

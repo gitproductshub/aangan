@@ -4,7 +4,7 @@ import { CustomerOnly } from '../../_find/CustomerOnly';
 export default async function OneEnquiryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (
-    <CustomerOnly>
+    <CustomerOnly broker>
       <EnquiryPage key={id} id={id} />
     </CustomerOnly>
   );

@@ -1,0 +1,33 @@
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { fill } from '../../../i18n/config';
+import type { Messages } from '../../../i18n/en';
+import { dateText, timeText } from '../../../lib/date';
+import property from '../_property/Property.module.css';
+import styles from './Agreement.module.css';
+import type { AgreementAct, AgreementFull } from './agreement-types';
+
+/** Why Aangan ended it, or what somebody wrote. */
+export const noteOf = (note: string, t: Messages['agreement']): string => (note in t.why ? t.why[note as keyof typeof t.why] : note);
+export const whoDid = (e: AgreementAct, a: AgreementFull, t: Messages['agreement'], me: string): string => (e.mine === null ? t.aangan : e.mine ? me : a.other);
+
+/** What happened, step by step: who, when, and that both boxes were ticked (V4-6). */
+export function Story({ agreement: a }: { agreement: AgreementFull }) {
+  const t = usePreferences().messages.agreement;
+  return (
+    <section className={`${property.card} ${property.part}`}>
+      <h3 className={property.partTitle}>{t.story}</h3>
+      <ol className={styles.story}>
+        {a.acts.map((e) => (
+          <li key={`${e.at}${e.what}${e.no}`} data-tone={e.what === 'ACCEPTED' ? 'good' : e.what === 'SENT' || e.what === 'COUNTER' ? undefined : 'over'}>
+            <b>{t.acts[e.what]}</b>
+            <span>
+              {whoDid(e, a, t, t.you)}, {dateText(e.at)}, {timeText(e.at)}
+            </span>
+            {e.termsAt && e.moneyAt ? <span>{fill(t.ticked, { a: timeText(e.termsAt), b: timeText(e.moneyAt) })}</span> : null}
+            {e.note ? <q>{noteOf(e.note, t)}</q> : null}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

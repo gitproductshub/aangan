@@ -1,0 +1,266 @@
+'use client';
+
+import { isReason, LIMITS } from '@aangan/validation';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { type ReactNode, useCallback, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Button } from '../../../components/Button';
+import { Badge } from '../../../components/Chip';
+import { EmptyState } from '../../../components/EmptyState';
+import { Icon, ICON } from '../../../components/icons';
+import { LoadFailed } from '../../../components/LoadFailed';
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { SkeletonList } from '../../../components/Skeleton';
+import { TextArea } from '../../../components/TextArea';
+import { useToast } from '../../../components/Toast';
+import { fill } from '../../../i18n/config';
+import { api } from '../../../lib/api';
+import { dateText } from '../../../lib/date';
+import { initials } from '../../../lib/panel-nav';
+import { endUnfinished } from '../../../lib/unfinished';
+import { TICK } from '../_admin/ControlTable';
+import { DialogFrame } from '../_admin/DialogFrame';
+import { STOP } from '../_admin/MembersTop';
+import { useRefresh } from '../_admin/useRefresh';
+import { PhoneLinks } from '../_enquiry/ContactLinks';
+import enquiry from '../_enquiry/Enquiry.module.css';
+import find from '../_find/Find.module.css';
+import help from '../_help/Help.module.css';
+import { Picture } from '../_property/Preview';
+import property from '../_property/Property.module.css';
+import { priceOf, sizeText } from '../_property/property-types';
+import { Act, PropertyView } from '../_property/PropertyView';
+import { REDO } from '../_property/StillThere';
+import dialog from '../Settings.module.css';
+import styles from './Agreement.module.css';
+import { type AgreementFull, agreementWrong, nowText, propertyText, STATE_TONE, type Terms, type Ticks } from './agreement-types';
+import { AgreementSheet } from './AgreementSheet';
+import { Story } from './Story';
+import { AanganLine, SureCard } from './SureCard';
+import { TermList } from './TermList';
+import { type Draft, TermsForm, termsFrom } from './TermsForm';
+
+type Asking = 'accept' | 'change' | 'reject' | 'withdraw' | 'end';
+
+/** One agreement (V4-4 "Agreement window"): how it stands and what can be answered, the property, the terms, Aangan's line, what happened. */
+export function AgreementPage({ id }: { id: string }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.agreement;
+  const router = useRouter();
+  const toast = useToast();
+  const [a, setAgreement] = useState<AgreementFull | null>(null);
+  const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
+  const [asking, setAsking] = useState<Asking | null>(null);
+  /** Read on the screen when the card was opened: a newer version is never accepted by mistake. */
+  const [seen, setSeen] = useState(0);
+  const load = useCallback(async () => {
+    const res = await api<AgreementFull>(`/agreements/${id}`);
+    setFailed(res.ok ? null : res.status === 404 || res.status === 400 ? 'gone' : 'load');
+    if (res.ok) setAgreement(res.data);
+  }, [id]);
+  useRefresh(load);
+
+  if (failed === 'gone')
+    return (
+      <EmptyState
+        title={t.gone}
+        sub={t.goneSub}
+        action={
+          <Link href="/app/agreements" className={find.goFind}>
+            {t.pages.agreements[0]}
+          </Link>
+        }
+      />
+    );
+  if (!a) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
+
+  const { purpose } = a.property;
+  const newest = a.versions[0]?.terms ?? null;
+  const agreed = a.versions.find((v) => v.no === a.agreedNo)?.terms ?? null;
+  const [title, sub] = nowText(a, purpose, t);
+  const myTurn = a.turn === 'ME';
+  const active = a.state === 'ACTIVE';
+  const broker = a.kind === 'OWNER_BROKER';
+  const open = (what: Asking) => {
+    setSeen(a.no);
+    setAsking(what);
+  };
+  const act = async (what: string, body: object, done: string): Promise<string | null> => {
+    const res = await api(`/agreements/${id}/${what}`, { method: 'POST', body });
+    if (!res.ok) {
+      void load();
+      return res.error.code ?? 'FAIL';
+    }
+    toast(done);
+    setAsking(null);
+    void load();
+    return null;
+  };
+  const accept = async (ticks: Ticks): Promise<string | null> => {
+    const res = await api<{ sent: 'WAITING' | 'LIVE' | null; listingId: string | null }>(`/agreements/${id}/accept`, { method: 'POST', body: { no: seen, ticks } });
+    if (!res.ok) {
+      void load();
+      return res.error.code ?? 'FAIL';
+    }
+    const { sent, listingId } = res.data;
+    toast(listingId ? t.done[sent ?? 'draft'] : t.done.accepted);
+    if (listingId) {
+      await endUnfinished();
+      router.push(`/app/listings/${listingId}`);
+      return null;
+    }
+    setAsking(null);
+    void load();
+    return null;
+  };
+  const what = propertyText(a.property, messages, locale);
+  const sheet = <AgreementSheet agreement={a} />;
+  const terms = (heading: string, list: Terms) => (
+    <section className={`${property.card} ${property.part}`}>
+      <h3 className={property.partTitle}>{heading}</h3>
+      <TermList terms={list} />
+    </section>
+  );
+  return (
+    <div className={styles.page}>
+      <div className={styles.first}>
+        <section className={`${property.card} ${property.part}`} aria-label={title}>
+          <div className={styles.top}>
+            <Badge tone={myTurn ? 'warn' : STATE_TONE[a.state]}>{myTurn ? t.yourTurn : t.states[a.state]}</Badge>
+            <span>{a.number}</span>
+          </div>
+          <h2 className={styles.title}>{title}</h2>
+          <p className={property.nowText}>{sub}</p>
+          <div className={property.acts}>
+            {myTurn ? (
+              <>
+                <Act icon={TICK} text={t.accept} first onClick={() => open('accept')} />
+                {broker ? <Act icon={REDO} text={t.change} onClick={() => open('change')} /> : null}
+                <Act icon={ICON.close} text={t.reject} onClick={() => open('reject')} />
+              </>
+            ) : null}
+            {a.turn === 'OTHER' ? <Act icon={REDO} text={t.withdraw} onClick={() => open('withdraw')} /> : null}
+            {active && a.turn === null ? <Act icon={REDO} text={t.changeTerms} onClick={() => open('change')} /> : null}
+            {active ? <Act icon={STOP} text={t.end} red onClick={() => open('end')} /> : null}
+            {a.listingId ? (
+              <Link href={`/app/listings/${a.listingId}`} className={property.act}>
+                {t.openMine}
+                <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
+              </Link>
+            ) : null}
+          </div>
+        </section>
+        <section className={`${property.card} ${property.part}`}>
+          <div className={enquiry.person}>
+            <span className={enquiry.face} aria-hidden="true">
+              {initials(a.other)}
+            </span>
+            <div>
+              <p className={enquiry.role}>{broker ? (a.mine ? t.broker : t.owner) : a.mine ? t.owner : t.helper}</p>
+              <h3 className={enquiry.name}>{a.other}</h3>
+              <p className={enquiry.role}>{fill(t.sentOn, { d: dateText(a.at) })}</p>
+            </div>
+          </div>
+          {a.phone ? <PhoneLinks phone={a.phone} words={fill(t.toBroker, { n: a.number, w: what })} /> : null}
+        </section>
+        {a.open ? (
+          <div className={styles.whole}>
+            <PropertyView listing={a.open} state={null} side={null} />
+          </div>
+        ) : (
+          <section className={`${property.card} ${styles.glimpse}`} aria-label={t.glimpse}>
+            <span className={enquiry.shot}>
+              <Picture listing={{ ...a.property, typeId: null }} />
+            </span>
+            <span className={styles.glimpseText}>
+              <b>{what}</b>
+              <span className={enquiry.price}>{priceOf(a.property, messages)}</span>
+              {a.property.size ? <span className={styles.small}>{sizeText(a.property.size, a.property.unit, messages.property)}</span> : null}
+            </span>
+            {a.turn && !active && broker ? <p className={styles.small}>{t.glimpseSub}</p> : null}
+          </section>
+        )}
+      </div>
+      <div className={styles.second}>
+        {active && a.turn && newest ? terms(t.termsNew, newest) : null}
+        {active && agreed ? terms(a.turn ? t.termsNow : t.terms, agreed) : newest ? terms(t.terms, agreed ?? newest) : null}
+        <AanganLine text={a.line[locale]} />
+        <Story agreement={a} />
+        <Button fullWidth variant="secondary" onClick={() => window.print()}>
+          {t.print}
+        </Button>
+      </div>
+      {asking === 'accept' ? (
+        <SureCard
+          title={broker ? t.sure.accept : t.sure.check}
+          sub={broker ? undefined : t.sure.checkSub}
+          terms={newest}
+          boxes={[broker ? t.sure.agree : t.sure.right, t.sure.noMoney]}
+          button={broker ? t.sure.yes : t.sure.right2}
+          send={accept}
+          onClose={() => setAsking(null)}
+        />
+      ) : null}
+      {asking === 'change' && a.terms ? <ChangeCard agreement={a} start={a.terms} send={(next, ticks) => act('counter', { no: seen, terms: next, ticks }, t.done.countered)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'reject' ? <NoteCard title={t.noAsk.title} sub={fill(t.noAsk.sub, { n: a.other })} label={t.noAsk.note} button={t.reject} send={(note) => act('reject', { no: seen, ...(note && { note }) }, t.done.rejected)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'end' ? <NoteCard needed title={t.endAsk.title} sub={fill(t.endAsk.sub, { n: a.mine ? a.other : a.me })} label={t.endAsk.note} button={t.end} send={(reason) => act('end', { reason }, t.done.ended)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'withdraw' ? <NoteCard title={t.backAsk.title} sub={fill(t.backAsk.sub, { n: a.other })} button={t.withdraw} send={() => act('withdraw', { no: seen }, t.done.withdrawn)} onClose={() => setAsking(null)} /> : null}
+      {/* The same record beside the app: the only thing a printer gets (Help.module.css). */}
+      {typeof document === 'undefined' ? null : createPortal(<div className={help.printed}>{sheet}</div>, document.body)}
+    </div>
+  );
+}
+
+/** No, take back, or end: with a reason where it is needed. */
+function NoteCard({ title, sub, label, button, needed = false, send, onClose }: { title: string; sub: string; label?: string; button: string; needed?: boolean; send: (note: string) => Promise<string | null>; onClose: () => void }) {
+  const messages = usePreferences().messages;
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const text = note.trim();
+  const ready = (text === '' && !needed) || isReason(text);
+  const go = async () => {
+    setBusy(true);
+    setError(null);
+    const wrong = await send(text);
+    if (wrong === null) return;
+    setBusy(false);
+    setError(agreementWrong(wrong, messages.agreement.wrong));
+  };
+  return (
+    <DialogFrame title={title} danger busy={busy} error={error} onClose={onClose}>
+      <p className={property.askText}>{sub}</p>
+      {label ? <TextArea label={label} rows={3} style={{ minHeight: 88 }} value={note} maxLength={LIMITS.reason} autoComplete="off" onChange={(e) => setNote(e.target.value)} /> : null}
+      <div className={dialog.actions}>
+        <button type="button" data-first className={dialog.cancel} disabled={busy} onClick={onClose}>
+          {messages.common.cancel}
+        </button>
+        <button type="button" className={dialog.delete} data-ready={ready} disabled={busy || !ready} aria-busy={busy} onClick={() => void go()}>
+          {button}
+        </button>
+      </div>
+    </DialogFrame>
+  );
+}
+
+/** Other terms: filled in first, then the same last look as at sending. */
+function ChangeCard({ agreement: a, start, send, onClose }: { agreement: AgreementFull; start: Terms; send: (terms: Terms, ticks: Ticks) => Promise<string | null>; onClose: () => void }): ReactNode {
+  const t = usePreferences().messages.agreement;
+  const { purpose } = a.property;
+  const [draft, setDraft] = useState<Draft>({ ...start, words: start.words ?? '' });
+  const [sure, setSure] = useState(false);
+  const terms = termsFrom(draft, purpose);
+  const same = terms !== null && (Object.keys(start) as (keyof Terms)[]).every((key) => terms[key] === start[key]);
+  if (sure && terms) return <SureCard title={t.sure.send} terms={terms} boxes={[t.sure.read, t.sure.money]} button={t.sure.go} send={(ticks) => send(terms, ticks)} onClose={() => setSure(false)} />;
+  return (
+    <DialogFrame title={t.change} busy={false} error={null} onClose={onClose}>
+      <div className={styles.inCard}>
+        <TermsForm purpose={purpose} value={draft} onChange={setDraft} />
+      </div>
+      <Button fullWidth disabled={!terms || same} onClick={() => setSure(true)}>
+        {t.form.next}
+      </Button>
+    </DialogFrame>
+  );
+}

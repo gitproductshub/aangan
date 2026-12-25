@@ -95,7 +95,11 @@ describe('Enquiries (e2e)', () => {
     const third = await make('Nobody');
     await get(`enquiries/${mine.id}`, third).expect(404);
     for (const [path, body] of [['status', { status: 'CLOSED' }], ['note', { text: 'x' }], ['visit', { at: visit(2) }], ['visit/answer', { at: visit(2), yes: true }]] as const) await post(`enquiries/${mine.id}/${path}`, third, body).expect(404);
-    await get('enquiries?side=in', await make('Broker', null, 'BROKER')).expect(403);
+    // A broker has enquiries too (Phase 3.9): his own, not these; he does not ask himself.
+    const broker = await make('Broker', null, 'BROKER');
+    expect(await list('side=in', broker)).toMatchObject({ total: 0 });
+    await post('enquiries', broker, { listingId: listing }).expect(403);
+    await get('enquiries?side=in', await make('Vendor', null, 'VENDOR')).expect(403);
     // The database itself: the third person gets no row and no name, the buyer cannot make himself the owner.
     const database = app.get(DatabaseService);
     const as = (who: Person) => ({ kind: 'member', userId: who.id, role: 'CUSTOMER', market: true }) as const;

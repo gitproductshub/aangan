@@ -7,13 +7,15 @@ import { startFind } from '../_find/kept';
 import styles from './Customer.module.css';
 import { KIND_ICON, MODE_ICON } from './customer-types';
 
-type Job = 'search' | 'saved' | 'need' | 'loan' | 'papers' | 'add' | 'mine' | 'asked' | 'searchRent' | 'addRent' | 'addFarm' | 'addWorks';
+type Job = 'search' | 'saved' | 'need' | 'loan' | 'papers' | 'add' | 'mine' | 'asked' | 'searchRent' | 'addRent' | 'addFarm' | 'addWorks' | 'withBroker' | 'rentBroker' | 'forMe';
 const SEARCH = 'M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
 const PLUS = 'M12 5v14M5 12h14';
 const NOTE = 'M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM9 8h6M9 12h6M9 16h3';
 const BANK = 'M3 21h18M3 10h18M5 6l7-3l7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3';
 const BUILDINGS = 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4';
 export const TALK = 'M8 9h8M8 13h5M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z';
+const HANDS = 'M9 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 21v-1a4 4 0 0 1 4-4h2l3 3l3-3h2a4 4 0 0 1 4 4v1';
+const FRIEND = 'M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 21v-2a4 4 0 0 1 4-4h3M14 20l5.5-5.5a1.8 1.8 0 0 1 2.5 2.5L16.500 22.500H14z';
 const JOBS: Record<Job, { icon: string; href: string; find?: ListingPurpose }> = {
   search: { icon: SEARCH, href: '/app/find', find: 'SELL' },
   saved: { icon: HEART, href: '/app/saved' },
@@ -27,11 +29,14 @@ const JOBS: Record<Job, { icon: string; href: string; find?: ListingPurpose }> =
   addRent: { icon: PLUS, href: '/app/listings/add?for=RENT' },
   addFarm: { icon: KIND_ICON.FARMER, href: '/app/listings/add' },
   addWorks: { icon: KIND_ICON.INDUSTRY, href: '/app/listings/add' },
+  withBroker: { icon: HANDS, href: '/app/with-broker' },
+  rentBroker: { icon: HANDS, href: '/app/with-broker' },
+  forMe: { icon: FRIEND, href: '/app/add-for' },
 };
 const OF_MODE: Record<CustomerMode, Job[]> = {
   BUY: ['search', 'saved', 'need', 'loan'],
-  SELL: ['add', 'mine', 'asked'],
-  RENT: ['searchRent', 'addRent', 'mine', 'asked', 'papers'],
+  SELL: ['add', 'mine', 'asked', 'withBroker', 'forMe'],
+  RENT: ['searchRent', 'addRent', 'mine', 'asked', 'rentBroker', 'papers'],
 };
 
 /** A farmer and somebody with a factory first see their own way in (P5 Kisan Mode, Industry). */

@@ -1,11 +1,13 @@
 'use client';
 
 import type { CustomerMode } from '@aangan/validation';
-import { useCallback, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
+import { takeThen } from '../_agreement/then';
 import { useRefresh } from '../_admin/useRefresh';
 import { Drafts } from '../_property/Drafts';
 import { StillThere, useMySummary } from '../_property/StillThere';
@@ -45,6 +47,11 @@ export function CustomerHome() {
   }, [show]);
   useRefresh(load);
   const { summary, reload } = useMySummary();
+  const router = useRouter();
+  useEffect(() => {
+    const then = takeThen();
+    if (then) router.replace(then);
+  }, [router]);
 
   if (!start) return <div className={styles.page}>{failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={3} label={loading} />}</div>;
   if (start.guide || changing) {

@@ -67,16 +67,17 @@ class RateBody {
   points!: RatingPoint[];
 }
 
-/** Enquiries of both sides (customers; the other roles in their own Parts). */
+/** Enquiries of both sides: customers, and a broker about the properties that owners gave him (Phase 3.9); the other roles in their own Parts. */
 @ApiTags('enquiries')
 @Controller('enquiries')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('CUSTOMER')
+@Roles('CUSTOMER', 'BROKER')
 export class EnquiriesController {
   constructor(private readonly enquiries: EnquiriesService) {}
 
   /** Call / WhatsApp / visit: after this both see each other's name and number (V3-4). */
   @Post()
+  @Roles('CUSTOMER')
   @Idempotent()
   @HttpCode(HttpStatus.OK)
   ask(@CurrentMember() member: AuthMember, @Body() { listingId, captchaToken }: AskBody): Promise<EnquiryFull> {
@@ -147,6 +148,7 @@ export class EnquiriesController {
 
   /** Only the one who asked (Common p3 "Rating"). */
   @Post(':id/rating')
+  @Roles('CUSTOMER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async rate(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { stars, points }: RateBody): Promise<void> {

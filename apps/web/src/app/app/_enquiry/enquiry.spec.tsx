@@ -17,7 +17,7 @@ vi.mock('../../../components/Captcha', () => ({ Captcha: ({ onToken }: { onToken
 const mocked = vi.mocked(api);
 const DAY = 86_400_000;
 const flat = { id: 'l1', purpose: 'SELL', sold: false, typeId: 't', type: { id: '', en: 'Flat', hi: null, gu: null }, form: 'FLAT', city: { id: '', en: 'Junagadh', hi: null, gu: null }, area: { id: '', en: 'Zanzarda Road', hi: null, gu: null }, bhk: 3, size: 1250, unit: 'SQFT', price: 4_500_000, deposit: null, furnishing: null, tenants: [], cover: null, confirmedAt: null, negotiating: false, saved: false, mine: false } as unknown as OpenLine;
-const base: EnquiryFull = { id: 'e1', side: 'out', at: new Date(Date.now() - DAY).toISOString(), name: 'Meera Joshi', property: flat, visit: null, status: null, fresh: false, phone: '+919876543210', note: null, autoReply: 'Call after 6.', rating: null };
+const base: EnquiryFull = { id: 'e1', side: 'out', at: new Date(Date.now() - DAY).toISOString(), name: 'Meera Joshi', property: flat, visit: null, status: null, fresh: false, phone: '+919876543210', note: null, autoReply: 'Call after 6.', rating: null, broker: false };
 let one: EnquiryFull;
 let lines: EnquiryFull[];
 let asked: string[];
@@ -55,7 +55,7 @@ afterEach(cleanup);
 
 describe('contact with an owner (V3-4, Phase 3.7)', () => {
   it('no number before the enquiry; the check first, then the number, WhatsApp with the property, the words of the owner', async () => {
-    await show(<ContactCard listingId="l1" asked={null}>{null}</ContactCard>);
+    await show(<ContactCard listingId="l1" asked={null} broker={false}>{null}</ContactCard>);
     expect(asked).toEqual([]);
     expect(document.querySelector('a[href^="tel:"]')).toBeNull();
     await tap('Call');
@@ -76,7 +76,7 @@ describe('contact with an owner (V3-4, Phase 3.7)', () => {
 
   it('the daily number is full: one plain line, the check starts again', async () => {
     refuse = 'ENQUIRY_DAY_FULL';
-    await show(<ContactCard listingId="l1" asked={null}>{null}</ContactCard>);
+    await show(<ContactCard listingId="l1" asked={null} broker={false}>{null}</ContactCard>);
     await tap('WhatsApp');
     await tap('I am human');
     await tap('Show the number');
@@ -85,7 +85,7 @@ describe('contact with an owner (V3-4, Phase 3.7)', () => {
   });
 
   it('"Book a visit" goes straight on to day and hour; a full hour in Indian time is sent', async () => {
-    await show(<ContactCard listingId="l1" asked={null}>{null}</ContactCard>);
+    await show(<ContactCard listingId="l1" asked={null} broker={false}>{null}</ContactCard>);
     await tap('Book a visit');
     await tap('I am human');
     await tap('Show the number');

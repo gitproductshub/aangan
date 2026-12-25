@@ -20,6 +20,8 @@ export interface OpenPage extends OpenLine, Omit<Shown, keyof OpenLine> {
   reported: boolean;
   /** This member's enquiry about it. */
   asked: string | null;
+  /** The owner gave it to a broker: he is asked (Phase 3.9). */
+  broker: boolean;
   like: OpenLine[];
 }
 

@@ -23,6 +23,8 @@ export interface EnquiryLine {
   visit: Visit | null;
   status: EnquiryState | null;
   fresh: boolean;
+  /** The other one is the broker of the owner (Phase 3.9). */
+  broker: boolean;
 }
 export interface EnquiryFull extends EnquiryLine {
   phone: string | null;

@@ -21,6 +21,7 @@ import { useUnfinished } from '../../../lib/unfinished';
 import { useRefresh } from '../_admin/useRefresh';
 import find from '../_find/Find.module.css';
 import { RateCard } from '../_help/RateCard';
+import { useMember } from '../member-context';
 import { Picture } from '../_property/Preview';
 import property from '../_property/Property.module.css';
 import { priceOf } from '../_property/property-types';
@@ -32,6 +33,7 @@ import { VisitCard } from './VisitCard';
 /** One enquiry: who, how to reach them, the visit, and for the owner how far he is and his own note (Common p3). */
 export function EnquiryPage({ id }: { id: string }) {
   const { messages, locale } = usePreferences();
+  const { role } = useMember();
   const t = messages.enquiry;
   const [enquiry, setEnquiry] = useState<EnquiryFull | null>(null);
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
@@ -62,6 +64,7 @@ export function EnquiryPage({ id }: { id: string }) {
   if (!enquiry) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
   const { side, property: l } = enquiry;
   const mine = side === 'in';
+  const broker = role === 'BROKER';
   // Called or written: that is what "Contacted" means, so nobody has to tap it.
   const contacted = mine && enquiry.status === 'NEW' ? () => void api(`/enquiries/${id}/status`, { method: 'POST', body: { status: 'CONTACTED' } }).then(load) : undefined;
   return (
@@ -74,7 +77,7 @@ export function EnquiryPage({ id }: { id: string }) {
             </span>
             <div>
               <h2 className={styles.name}>{enquiry.name ?? t.away}</h2>
-              <p className={styles.role}>{fill(t.askedOn, { d: dateText(enquiry.at) })}</p>
+              <p className={styles.role}>{[enquiry.broker ? t.ofBroker.owner : null, fill(t.askedOn, { d: dateText(enquiry.at) })].filter(Boolean).join('  ·  ')}</p>
             </div>
           </div>
           <ContactLinks enquiry={enquiry} onUse={contacted} />
@@ -84,7 +87,7 @@ export function EnquiryPage({ id }: { id: string }) {
       </div>
       <div className={styles.column}>
         {l ? (
-          <Link href={mine ? `/app/listings/${l.id}` : `/app/find/${l.id}`} className={`${property.card} ${styles.which}`}>
+          <Link href={!mine ? `/app/find/${l.id}` : broker ? '/app/agreements?tab=active' : `/app/listings/${l.id}`} className={`${property.card} ${styles.which}`}>
             <span className={styles.shot}>
               <Picture listing={l} />
             </span>

@@ -17,17 +17,22 @@ export function ContactLinks({ enquiry: e, onUse }: { enquiry: EnquiryFull; onUs
   if (!e.phone) return <p className={styles.quiet}>{e.name ? t.noPhone : t.away}</p>;
   const what = e.property && whatOf(e.property, messages, locale);
   const words = what ? (e.side === 'out' ? fill(t.toOwner, { w: what, l: `${window.location.origin}/app/find/${e.property?.id}` }) : fill(t.toBuyer, { w: what })) : '';
+  return <PhoneLinks phone={e.phone} words={words} onUse={onUse} />;
+}
+
+export function PhoneLinks({ phone, words, onUse }: { phone: string; /** Already written in WhatsApp. */ words: string; onUse?: () => void }) {
+  const t = usePreferences().messages.enquiry;
   return (
     <>
-      <a className={styles.number} href={`tel:${e.phone}`} onClick={onUse}>
-        {e.phone.replace(/^(\+91)(\d{5})(\d{5})$/, '$1 $2 $3')}
+      <a className={styles.number} href={`tel:${phone}`} onClick={onUse}>
+        {phone.replace(/^(\+91)(\d{5})(\d{5})$/, '$1 $2 $3')}
       </a>
       <div className={styles.two}>
-        <a className={`${styles.big} ${styles.call}`} href={`tel:${e.phone}`} onClick={onUse}>
+        <a className={`${styles.big} ${styles.call}`} href={`tel:${phone}`} onClick={onUse}>
           <Icon path={PHONE} size={19} strokeWidth={1.9} />
           {t.call}
         </a>
-        <a className={styles.big} href={`https://wa.me/${e.phone.replace('+', '')}${words ? `?text=${encodeURIComponent(words)}` : ''}`} target="_blank" rel="noopener noreferrer" onClick={onUse}>
+        <a className={styles.big} href={`https://wa.me/${phone.replace('+', '')}${words ? `?text=${encodeURIComponent(words)}` : ''}`} target="_blank" rel="noopener noreferrer" onClick={onUse}>
           <Icon path={WHATSAPP} size={20} strokeWidth={1.8} />
           {t.whatsapp}
         </a>

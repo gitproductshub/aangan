@@ -96,7 +96,7 @@ Format: date, decision, who approved.
   -> dashboard shell -> settings -> device lock + 2FA -> PWA -> security pass (see PROGRESS.md, Part 1 plan).
   Reason: each step needs the one before it; keys are asked only when that step starts (CLAUDE.md section 11).
 - 2026-12-15 Agreement (samjhauta) engine is built inside Part 5 (Broker), the first panel where two members share;
-  Customer "Broker se becho" and "Mere liye listing daalo" use it and are ticked after it exists. Reason: build order (CLAUDE.md section 6).
+  Customer "Broker se becho" and "Mere liye listing daalo" use it and are ticked after it exists. Reason: build order (CLAUDE.md section 6). (Changed 25/12/2026: built in Phase 3.9.)
 - 2026-12-15 Push notification system is counted in Part 10 (as per V5-15 weights); user-side "Madad / Problem batao"
   is counted in Part 9 (needs the support inbox). Reason: fixed weights in V5-15.
 - 2026-12-15 Backend: NestJS 12 (ESM modules), tests with Vitest (+ SWC so NestJS decorators work), build with tsc.
@@ -1181,6 +1181,38 @@ His questions for the end of this long job, our advice first. Until he answers, 
 15. (3.8) Stars for an owner without written words, shown from 3 people on. Advice: keep it so until Super Admin can check texts (Part 10).
 16. (3.8) A reported property stays up until Super Admin looks. Advice: keep it so; later perhaps "hide by itself after 3 different members".
 17. (3.8) The words of the rent agreement are a draft of ours. Advice: before launch let your own lawyer read it once, also in Hindi and Gujarati.
+18. (3.9) A property is with one broker at a time, and only one request is open at a time (after a "no" or after taking it back the next broker can be asked).
+    Advice: keep it so; two brokers for one property is what they quarrel about.
+19. (3.9) "Only the broker sells it" is a promise between the two that stands in the record; Aangan does not stop the owner from selling it himself.
+    Advice: keep it so.
+20. (3.9) While a broker has the property, new buyers get the broker's number, not the owner's. Buyers who asked in that time stay the broker's after the end; new
+    ones come to the owner again. Advice: keep it so, else the broker works for nothing.
+21. (3.9) Brokerage: percent of the price up to 20, or rupees; for rent always rupees, one month of rent is filled in and can be changed. Time: 30, 60, 90
+    (chosen at the start) or 180 days. Advice: keep it so.
+22. (3.9) The answer has to come within 7 days (as in the PDF); at most 10 new agreements a day per member; at most 20 changes of the terms in one agreement. Advice: keep it so.
+23. (3.9) Only brokers of the same CITY are shown, not yet of the same area: brokers write their areas in their own panel (Part 5). By name every broker is found.
+24. (3.9) The link "Add a property for me" works 7 days, for one person who has a customer account; 5 open links at a time. Brokers and Support as helpers come with
+    their panels (Part 5, Part 9). Advice: keep it so.
+
+### Phase 3.9, technical decisions (25/12/2026)
+
+- The agreement engine was planned for Part 5 (line of 15/12/2026). It is built now, because rule 8 of the long job wants the customer's side with the real server
+  part. It knows the kinds "owner and broker" and "written for the owner"; the other kinds of V4-2 are added in Parts 5, 6 and 8.
+- Tables `agreements`, `agreement_versions`, `agreement_events`, `helper_links`. The database itself refuses to change or delete a version or an event, shows an
+  agreement only to its two members (row-level security) and never lets test and real accounts meet. Kept with every tick: when, and the exact words of
+  Aangan's line in the language that stood on the screen.
+- "No answer in time" and "its days are over" come from the dates when somebody looks, not from a nightly job: a free server that sleeps can not forget one.
+- Before the yes the broker sees a glimpse (photo, kind, area, price). Address, all details and both numbers open with the yes, checked by the server at every
+  request; with the end they are closed at once. Terms may not hold a number, email or link (else the two would talk before the agreement).
+- The yes names the version that was read. When other terms came meanwhile, the server refuses and the screen shows the new ones.
+- Changed terms while an agreement goes on: the old ones count until both agree on the new ones.
+- The brokers come ten at a time in another order at every opening (one order while turning pages), never with a number; what the list gives back to choose is
+  sealed for this member and this property, so nobody can collect broker accounts from it. Not shown: over, blocked, or 30 days without a login.
+- "Add a property for me": a link with a code. The helper logs in, fills in the usual pages, sends it to the owner; the owner reads all and says yes = the property is
+  his and goes to Aangan for the check. It never takes a free place of the helper. Not logged in: after the login the link opens again (kept only in this tab).
+- PDF: "Print or save as PDF" of the phone, like the rent agreement (3.8). Super Admin sees the agreements on the property's page.
+- For the broker only what this needs: Home with "My agreements" and "Enquiries". Left for Part 5: his panel, his customers, broker to broker, Broker Network.
+  Left for Part 10: the record page with search, settings and switches per kind, push. Left for Part 11: the two paid "Featured" places on top of the list.
 
 ### Phase 3.8, technical decisions (25/12/2026)
 

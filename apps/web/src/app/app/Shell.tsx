@@ -29,6 +29,8 @@ const MENU_LINES = 'M4 6h16M4 12h16M4 18h16';
 const PLUS = 'M12 5v14M5 12h14';
 /** Help of a customer (Phase 3.8), and where the things of his Plus are added. */
 const HELP_PAGES = ['requirements', 'loan', 'papers', 'friends', 'help'] as const;
+/** Agreements (Phase 3.9): of a customer and of a broker. */
+const AGREEMENT_PAGES = ['agreements', 'with-broker', 'add-for'] as const;
 const ADD_PAGE: Partial<Record<AddItemId, string>> = { listing: '/app/listings/add', requirement: '/app/requirements/add' };
 /** Pages with white cards on a quiet grey page (locked photos of 22 Dec). */
 const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/search', '/app/settings/demo', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/phones', '/app/settings/rera', '/app/todo', '/app/switch-panel'];
@@ -79,21 +81,26 @@ export function Shell({ children }: { children: ReactNode }) {
   const onFind = /^\/app\/find(\/|$)/.test(pathname);
   const onSaved = pathname === '/app/saved';
   const helpPage = customer ? HELP_PAGES.find((page) => pathname === `/app/${page}` || pathname.startsWith(`/app/${page}/`)) : undefined;
+  const broker = member.role === 'BROKER';
+  const agreementPage = customer || broker ? AGREEMENT_PAGES.find((page) => pathname === `/app/${page}` || pathname.startsWith(`/app/${page}/`)) : undefined;
+  const oneAgreement = agreementPage === 'agreements' && pathname !== '/app/agreements';
+  /** A broker has no line "Enquiries" in his menu; he comes from Home. */
+  const onAsked = broker && pathname === '/app/enquiries';
   const onNeed = helpPage === 'requirements' && pathname !== '/app/requirements';
   /** A page that no line of the menu stands for. */
-  const offMenu = helpPage !== undefined || onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onSwitch;
-  const onEnquiry = customer && /^\/app\/enquiries\/./.test(pathname);
+  const offMenu = agreementPage !== undefined || (broker && pathname.startsWith('/app/enquiries')) || helpPage !== undefined || onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onSwitch;
+  const onEnquiry = (customer || broker) && /^\/app\/enquiries\/./.test(pathname);
   const numbers = useEnquiryNumbers(customer);
   /** So many things wait on this page: a small number at its icon. */
   const waiting = (id: SectionId) => (id === 'enquiries' && numbers ? (numbers.in ?? 0) + (numbers.out ?? 0) : 0);
   const onAdd = /^\/app\/listings\/(add|[^/]+\/edit)$/.test(pathname);
-  const soft = SOFT_PAGES.includes(pathname) || (superAdmin && (pathname === '/app' || onListings)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || onPlan || helpPage !== undefined || pathname.startsWith('/app/listings')));
+  const soft = SOFT_PAGES.includes(pathname) || agreementPage !== undefined || (broker && (pathname === '/app' || pathname.startsWith('/app/enquiries'))) || (superAdmin && (pathname === '/app' || onListings)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || onPlan || helpPage !== undefined || pathname.startsWith('/app/listings')));
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, lists: messages.lists, listings: { title: messages.listings.title, sub: messages.listings.limitTitle }, map: { title: messages.maps.title, sub: messages.maps.which } };
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
-  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onListings ? messages.listings.title : onFind ? (pathname === '/app/find' ? messages.find.title : messages.find.one) : onSaved ? messages.find.savedTitle : onEnquiry ? messages.enquiry.one : onNeed ? (pathname.endsWith('/add') ? messages.help.need.add : messages.help.need.change) : helpPage ? messages.help.pages[helpPage][0] : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current];
-  const sub = onPlan ? (customer ? messages.help.plan[1] : t.sub.plan) : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onListings ? messages.listings.sub : onFind ? messages.find.sub : onSaved ? messages.find.savedSub : onEnquiry ? messages.enquiry.oneSub : helpPage ? messages.help.pages[helpPage][1] : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onListings ? messages.listings.title : onFind ? (pathname === '/app/find' ? messages.find.title : messages.find.one) : onSaved ? messages.find.savedTitle : oneAgreement ? messages.agreement.one : agreementPage ? (pathname.startsWith('/app/add-for/') ? messages.agreement.offer.page : messages.agreement.pages[agreementPage])[0] : onAsked ? t.title.enquiries : onEnquiry ? messages.enquiry.one : onNeed ? (pathname.endsWith('/add') ? messages.help.need.add : messages.help.need.change) : helpPage ? messages.help.pages[helpPage][0] : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current];
+  const sub = onPlan ? (customer ? messages.help.plan[1] : t.sub.plan) : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onListings ? messages.listings.sub : onFind ? messages.find.sub : onSaved ? messages.find.savedSub : oneAgreement ? messages.agreement.oneSub : agreementPage ? (pathname.startsWith('/app/add-for/') ? messages.agreement.offer.page : messages.agreement.pages[agreementPage])[1] : onAsked ? t.sub.enquiries : onEnquiry ? messages.enquiry.oneSub : helpPage ? messages.help.pages[helpPage][1] : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => {

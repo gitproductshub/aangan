@@ -1,0 +1,13 @@
+import { one, type Query } from '../../../lib/query';
+import { AgreementsScreen } from '../_agreement/AgreementsScreen';
+import { AGREEMENT_TABS } from '../_agreement/agreement-types';
+import { CustomerOnly } from '../_find/CustomerOnly';
+
+export default async function AgreementsPage({ searchParams }: { searchParams: Query }) {
+  const asked = one((await searchParams).tab);
+  return (
+    <CustomerOnly broker>
+      <AgreementsScreen start={AGREEMENT_TABS.find((tab) => tab === asked) ?? null} />
+    </CustomerOnly>
+  );
+}

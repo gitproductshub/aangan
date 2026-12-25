@@ -32,6 +32,24 @@ type ListingErrorCode =
   | 'REPORTED_ALREADY'
   /** So many reported today already. */
   | 'REPORT_DAY_FULL'
+  /** Not there, or not of this member. */
+  | 'AGREEMENT_GONE'
+  /** The other one did something meanwhile, or its time is over: this can not be done now. */
+  | 'AGREEMENT_CHANGED'
+  /** The property has an open request or a broker already. */
+  | 'AGREEMENT_OPEN'
+  /** So many sent today already (V5-24). */
+  | 'AGREEMENT_DAY_FULL'
+  /** The terms were changed again and again: better talk, or start a new one. */
+  | 'AGREEMENT_TOO_MANY'
+  /** The account of this broker is not open now. */
+  | 'BROKER_GONE'
+  /** The link does not work (any more). */
+  | 'HELP_GONE'
+  /** So many links are open already. */
+  | 'HELP_FULL'
+  /** It is written for somebody: he gets it, not Aangan. */
+  | 'LISTING_FOR_OWNER'
   | 'ACCOUNT_NOT_ACTIVE'
   /** The storage does not work now. */
   | 'FILES_OFF'

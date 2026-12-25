@@ -38,7 +38,8 @@ export function EnquiriesScreen({ property }: { property: string | null }) {
   const { messages, locale } = usePreferences();
   const t = messages.enquiry;
   const wide = useControlTable();
-  const key = `${useMember().id} ${property}`;
+  const { id, role } = useMember();
+  const key = `${id} ${property}`;
   const [view, setView] = useState<View>(() => (kept?.key === key ? kept.view : { side: 'in', status: null, property, place: FIRST }));
   useEffect(() => {
     kept = { key, view };
@@ -50,7 +51,8 @@ export function EnquiriesScreen({ property }: { property: string | null }) {
   const list = useList<EnquiryLine>(`/enquiries?${asked}`, view.place, (place) => setView((v) => ({ ...v, place })));
 
   const withNumber = (text: string, n: number | undefined) => (n ? `${text} (${n})` : text);
-  const tabs = (
+  // A broker is asked about the properties that owners gave him; he does not ask here himself.
+  const tabs = role === 'BROKER' ? null : (
     <OptionGroup
       label={t.which}
       look={wide ? 'compact' : 'tabs'}

@@ -1,0 +1,186 @@
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from '../../../lib/api';
+import { renderWithPrefs, replace } from '../../../test-utils';
+import { type Member, MemberProvider } from '../member-context';
+import { AddForMe } from './AddForMe';
+import { AddForOwner } from './AddForOwner';
+import { AgreementPage } from './AgreementPage';
+import type { AgreementFull } from './agreement-types';
+import { GiveToBroker } from './GiveToBroker';
+import { THEN, takeThen } from './then';
+
+vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
+const mocked = vi.mocked(api);
+const DAY = 86_400_000;
+const iso = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+const names = (en: string) => ({ en, hi: null, gu: null });
+const flat = { purpose: 'SELL', form: 'FLAT', type: names('Flat'), city: names('Junagadh'), area: names('Zanzarda Road'), bhk: 3, size: 1250, unit: 'SQFT', price: 4_500_000, cover: null } as const;
+const terms = { feeKind: 'PERCENT', fee: 1.5, days: 90, exclusive: false, words: null } as const;
+const line = { en: 'Aangan only keeps the record.', hi: 'आंगन', gu: 'આંગન' };
+const base: AgreementFull = {
+  id: 'a1', number: 'AG-00007', kind: 'OWNER_BROKER', state: 'PENDING', mine: false, turn: 'ME', other: 'Meena Shah', me: 'Bharat Properties', property: { ...flat }, terms, at: iso(-1), answerBy: iso(6), validUntil: null,
+  no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: iso(-1), terms }], acts: [{ what: 'SENT', no: 1, mine: false, at: iso(-1), note: null, termsAt: iso(-1), moneyAt: iso(-1) }], acceptedAt: null, endedAt: null, line, phone: null, open: null, listingId: null,
+};
+let answers: Record<string, unknown>;
+let sent: { path: string; body: Record<string, unknown> }[];
+let refuse: string | null;
+let n = 0;
+const show = async (ui: React.ReactElement) => {
+  const member: Member = { id: `a${++n}`, fullName: 'Kiran Vyas', email: 'kiran@example.com', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 };
+  renderWithPrefs(<MemberProvider value={member}>{ui}</MemberProvider>, { locale: 'en' });
+  // Two answers one after the other.
+  for (let i = 0; i < 3; i++) await act(async () => {});
+};
+const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
+const tap = async (name: string | RegExp) => {
+  fireEvent.click(button(name));
+  for (let i = 0; i < 3; i++) await act(async () => {});
+};
+const tick = async (name: RegExp) => {
+  fireEvent.click(screen.getByRole('checkbox', { name }));
+  await act(async () => {});
+};
+
+beforeEach(() => {
+  answers = { '/agreements/a1': base, '/agreements/line': line };
+  sent = [];
+  refuse = null;
+  replace.mockClear();
+  mocked.mockImplementation(async (path, init) => {
+    if (init?.method === 'POST') {
+      sent.push({ path, body: init.body as Record<string, unknown> });
+      if (refuse) return { ok: false, status: 409, error: { code: refuse } } as never;
+      return { ok: true, data: (answers[`POST ${path}`] ?? undefined) as never };
+    }
+    const found = answers[path] ?? answers[path.split('?')[0] ?? ''];
+    return (found ? { ok: true, data: found } : { ok: false, status: 404, error: { code: 'X' } }) as never;
+  });
+});
+afterEach(cleanup);
+
+describe('agreements (V4, Phase 3.9)', () => {
+  it('Accept is off until both boxes are ticked; the version on the screen and the time of the ticks go along', async () => {
+    await show(<AgreementPage id="a1" />);
+    expect(screen.getByRole('heading', { name: 'Meena Shah would like you to sell this property' })).toBeTruthy();
+    expect(document.querySelector('a[href^="tel:"]')).toBeNull();
+    await tap('Accept');
+    const card = screen.getByRole('dialog', { name: 'Accept this agreement?' });
+    expect(card.textContent).toContain('Aangan only keeps the record.');
+    expect(card.textContent).toContain('1.5% of the price');
+    expect(button('Yes, I accept').disabled).toBe(true);
+    await tick(/read all the terms/);
+    expect(button('Yes, I accept').disabled).toBe(true);
+    await tick(/not responsible for any payment/);
+    refuse = 'AGREEMENT_CHANGED';
+    await tap('Yes, I accept');
+    expect(sent[0]).toMatchObject({ path: '/agreements/a1/accept', body: { no: 1, ticks: { terms: 0, money: 0, lang: 'en' } } });
+    expect(screen.getByRole('dialog').textContent).toContain('It changed just now. Look again.');
+  });
+
+  it('other terms: only something else can be sent, no phone number in the words', async () => {
+    await show(<AgreementPage id="a1" />);
+    await tap('Ask for a change');
+    expect(button('See it once more').disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Also agreed'), { target: { value: 'Call me 98250 12345' } });
+    expect(button('See it once more').disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Also agreed'), { target: { value: '' } });
+    await tap('2%');
+    await tap('See it once more');
+    await tick(/checked the terms/);
+    await tick(/between us/);
+    await tap('Send agreement');
+    expect(sent[0]).toMatchObject({ path: '/agreements/a1/counter', body: { no: 1, terms: { feeKind: 'PERCENT', fee: 2, days: 90, exclusive: false, words: null } } });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('active: the number opens; new terms beside the old ones; it ends only with a reason', async () => {
+    const two = { ...terms, fee: 1 };
+    answers['/agreements/a1'] = { ...base, state: 'ACTIVE', turn: 'OTHER', no: 2, agreedNo: 1, versions: [{ no: 2, mine: true, at: iso(0), terms: two }, ...base.versions], phone: '+919825012345', validUntil: iso(80) };
+    await show(<AgreementPage id="a1" />);
+    expect(document.querySelector('a[href="tel:+919825012345"]')).toBeTruthy();
+    expect(document.querySelector('a[href^="https://wa.me/919825012345?text="]')?.getAttribute('href')).toContain('AG-00007');
+    expect([screen.getByRole('heading', { name: 'New terms' }), screen.getByRole('heading', { name: 'Terms that count now' })].map((h) => h.parentElement?.querySelector('dd')?.textContent)).toEqual(['1% of the price', '1.5% of the price']);
+    expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
+    await tap('End it');
+    const card = within(screen.getByRole('dialog'));
+    const end = card.getByRole<HTMLButtonElement>('button', { name: 'End it' });
+    expect(end.disabled).toBe(true);
+    fireEvent.change(card.getByLabelText('Reason'), { target: { value: 'Sold it myself' } });
+    fireEvent.click(end);
+    await act(async () => {});
+    expect(sent).toEqual([{ path: '/agreements/a1/end', body: { reason: 'Sold it myself' } }]);
+  });
+
+  it('sell with a broker: choose, more brokers in the same order, terms, last look, sent', async () => {
+    const broker = (i: number) => ({ pick: `p${i}`, name: `Broker ${i}`, city: 'Junagadh', verified: i === 1, since: iso(-90) });
+    answers['/my-listings/l1'] = { ...flat, id: 'l1', status: 'LIVE', typeId: 't', files: [], helping: null };
+    answers['/my-listings/l1/broker'] = { agreement: null };
+    answers['/brokers'] = { items: [broker(1), broker(2)], more: true, seed: 5 };
+    answers['POST /agreements'] = { id: 'a9' };
+    vi.useFakeTimers();
+    await show(<GiveToBroker id="l1" />);
+    await act(async () => vi.advanceTimersByTimeAsync(10));
+    vi.useRealTimers();
+    expect(screen.getAllByText('RERA checked')).toHaveLength(1);
+    answers['/brokers'] = { items: [broker(3)], more: false, seed: 5 };
+    await tap('Show more');
+    expect(mocked.mock.calls.at(-1)?.[0]).toBe('/brokers?listingId=l1&page=1&seed=5');
+    expect(screen.getAllByRole('button', { name: /^Choose: / })).toHaveLength(3);
+    await tap('Choose: Broker 3');
+    expect(button('See it once more').disabled).toBe(true);
+    await tap('Rupees');
+    fireEvent.change(screen.getByLabelText('Amount in rupees'), { target: { value: '50000' } });
+    await tap('Only the broker');
+    await tap('See it once more');
+    await tick(/checked the terms/);
+    await tick(/between us/);
+    await tap('Send agreement');
+    expect(sent).toMatchObject([{ path: '/agreements', body: { listingId: 'l1', pick: 'p3', terms: { feeKind: 'AMOUNT', fee: 50_000, days: 90, exclusive: true, words: null } } }]);
+    expect(replace).toHaveBeenCalledWith('/app/agreements/a9');
+  });
+
+  it('given already, or not live: no second broker', async () => {
+    answers['/my-listings/l1'] = { ...flat, id: 'l1', status: 'LIVE', typeId: 't', files: [], helping: null };
+    answers['/my-listings/l1/broker'] = { agreement: { id: 'a1' } };
+    await show(<GiveToBroker id="l1" />);
+    expect(replace).toHaveBeenCalledWith('/app/agreements/a1');
+    cleanup();
+    answers['/my-listings/l1/broker'] = { agreement: null };
+    answers['/my-listings/l1'] = { ...flat, id: 'l1', status: 'SOLD', files: [] };
+    await show(<GiveToBroker id="l1" />);
+    expect(replace).toHaveBeenLastCalledWith('/app/with-broker');
+  });
+
+  it('"Add a property for me": the link of the owner, and what the helper sees', async () => {
+    answers['/helping'] = [
+      { id: 'h1', code: 'ABCDEFGH', state: 'OPEN', helper: null, until: iso(7), agreementId: null },
+      { id: 'h2', code: 'BCDEFGHJ', state: 'SENT', helper: 'Kiran', until: iso(5), agreementId: 'a1' },
+    ];
+    await show(<AddForMe />);
+    expect(decodeURIComponent(document.querySelector('a[href^="https://wa.me/"]')?.getAttribute('href') ?? '')).toContain('/app/add-for/ABCDEFGH');
+    expect(screen.getByRole('link', { name: 'Read and answer' }).getAttribute('href')).toBe('/app/agreements/a1');
+    cleanup();
+    answers['/helping/ABCDEFGH'] = { owner: 'Meena Shah', state: 'OPEN', listingId: null };
+    answers['/lists/PROPERTY'] = [{ id: 't1', form: 'FLAT', ...names('Flat') }];
+    answers['POST /helping/ABCDEFGH/start'] = { id: 'l5' };
+    await show(<AddForOwner code="ABCDEFGH" />);
+    expect(screen.getByRole('heading', { name: 'Add a property for Meena Shah' })).toBeTruthy();
+    await tap('Flat');
+    expect(sent.at(-1)).toEqual({ path: '/helping/ABCDEFGH/start', body: { purpose: 'SELL', typeId: 't1' } });
+    expect(replace).toHaveBeenCalledWith('/app/listings/l5/edit');
+    cleanup();
+    answers['/helping/ABCDEFGH'] = { owner: '', state: 'GONE', listingId: null };
+    await show(<AddForOwner code="ABCDEFGH" />);
+    expect(screen.getByText('This link does not work any more')).toBeTruthy();
+  });
+
+  it('after the login only this one kind of link opens again, once', () => {
+    window.sessionStorage.setItem(THEN, '/app/add-for/ABCDEFGH');
+    expect([takeThen(), takeThen()]).toEqual(['/app/add-for/ABCDEFGH', null]);
+    for (const bad of ['//evil.example', '/app/settings', '/app/add-for/../settings']) {
+      window.sessionStorage.setItem(THEN, bad);
+      expect(takeThen()).toBeNull();
+    }
+  });
+});

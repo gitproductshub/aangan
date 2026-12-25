@@ -1,0 +1,109 @@
+import type { AreaUnit, FeeKind, ListingPurpose, PropertyForm } from '@aangan/validation';
+import type { Prisma } from '../generated/prisma/client.js';
+import type { ListingFull, ListingLine, Names } from '../listings/listing-view.js';
+import { type AgreementKind, type AgreementState, agreementState, turnOf } from './agreement-state.js';
+
+export interface Terms {
+  feeKind: FeeKind;
+  fee: number;
+  days: number;
+  exclusive: boolean;
+  words: string | null;
+}
+/** The property as it stood on the paper: never the address. */
+export interface Glimpse {
+  purpose: ListingPurpose;
+  form: PropertyForm | null;
+  type: Names | null;
+  city: Names | null;
+  area: Names | null;
+  bhk: number | null;
+  size: number | null;
+  unit: AreaUnit | null;
+  price: number | null;
+}
+export interface AgreementLine {
+  id: string;
+  number: string;
+  kind: AgreementKind;
+  state: AgreementState;
+  /** This member sent the first one. */
+  mine: boolean;
+  /** Who has to answer now; null = nobody. */
+  turn: 'ME' | 'OTHER' | null;
+  other: string;
+  property: Glimpse & { cover: string | null };
+  /** The newest ones; null for FOR_OWNER. */
+  terms: Terms | null;
+  at: string;
+  answerBy: string | null;
+  validUntil: string | null;
+}
+interface AgreementAct {
+  what: string;
+  /** Which version. */
+  no: number;
+  /** null = the date did it, or Aangan (`note` says why). */
+  mine: boolean | null;
+  at: string;
+  note: string | null;
+  termsAt: string | null;
+  moneyAt: string | null;
+}
+export interface AgreementFull extends AgreementLine {
+  /** The newest version: an answer names it, so nobody says yes to something he did not see. */
+  no: number;
+  /** Which version both agreed to. */
+  agreedNo: number | null;
+  versions: { no: number; mine: boolean; at: string; terms: Terms | null }[];
+  acts: AgreementAct[];
+  me: string;
+  acceptedAt: string | null;
+  endedAt: string | null;
+  /** Aangan's own line, in every language. */
+  line: Record<'en' | 'hi' | 'gu', string>;
+  /** Only while it is active (V4-4). */
+  phone: string | null;
+  /** The property in full: for the broker while it is active, for the owner of FOR_OWNER while it waits for him. */
+  open: ListingFull | null;
+  /** The member's own property. */
+  listingId: string | null;
+}
+
+export const VERSIONS = { versions: { orderBy: { no: 'desc' } } } as const satisfies Prisma.AgreementInclude;
+export type AgreementRow = Prisma.AgreementGetPayload<{ include: typeof VERSIONS }>;
+type VersionRow = AgreementRow['versions'][number];
+
+const numberText = (n: number): string => `AG-${String(n).padStart(5, '0')}`;
+export const glimpse = (l: ListingLine): Glimpse => ({ purpose: l.purpose, form: l.form, type: l.type, city: l.city, area: l.area, bhk: l.bhk, size: l.size, unit: l.unit, price: l.price });
+export function termsOf(v: VersionRow): Terms | null {
+  if (v.feeKind === null || v.fee === null || v.days === null || v.exclusive === null) return null;
+  return { feeKind: v.feeKind as FeeKind, fee: Number(v.fee), days: v.days, exclusive: v.exclusive, words: v.words };
+}
+
+/** The terms that count: those of both; before that the last ones that were sent. */
+export function countedTerms(a: AgreementRow): Terms | null {
+  const v = a.versions.find((x) => x.no === a.agreedNo) ?? a.versions[0];
+  return v ? termsOf(v) : null;
+}
+
+export function agreementLine(a: AgreementRow, userId: string, cover: string | null, now: Date): AgreementLine {
+  const newest = a.versions[0];
+  const mine = a.fromId === userId;
+  const turn = turnOf(a, now);
+  return {
+    id: a.id,
+    number: numberText(a.number),
+    kind: a.kind as AgreementKind,
+    state: agreementState(a, now),
+    mine,
+    turn: turn === null ? null : turn === userId ? 'ME' : 'OTHER',
+    other: mine ? a.toName : a.fromName,
+    property: { ...(newest?.property as unknown as Glimpse), cover },
+    // Somebody has to answer: what he is asked. Else what counts, never new terms that were refused.
+    terms: turn && newest ? termsOf(newest) : countedTerms(a),
+    at: a.createdAt.toISOString(),
+    answerBy: turn ? (a.answerBy?.toISOString() ?? null) : null,
+    validUntil: a.validUntil?.toISOString() ?? null,
+  };
+}

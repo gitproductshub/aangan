@@ -15,8 +15,9 @@ export function PropertyCard({ listing }: { listing: ListingLine }) {
   const t = wordsFor(messages.property, listing);
   const title = titleOf(listing, t, locale);
   const place = placeOf(listing, locale);
-  const unsent = listing.status === 'DRAFT' && listing.complete;
-  const state = unsent ? t.limit.chip : t.status[listing.status];
+  const { helping } = listing;
+  const unsent = listing.status === 'DRAFT' && listing.complete && !helping;
+  const state = helping ? fill(messages.agreement.draft[helping.state === 'SENT' ? 'waits' : 'forWho'], { n: helping.name }) : unsent ? t.limit.chip : t.status[listing.status];
   return (
     <Link href={`/app/listings/${listing.id}`} className={`${styles.card} ${styles.item}`} aria-label={`${title}, ${state}`}>
       <Picture listing={listing} />

@@ -141,7 +141,7 @@
   color: var(--primary);
   font-weight: var(--weight-bold);
 }
-.long {
+.wrap {
   overflow-wrap: anywhere;
 }
 /* ---------- Home: the Listings card (photos 1 and 5) ---------- */

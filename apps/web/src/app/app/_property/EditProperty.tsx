@@ -9,10 +9,12 @@ import { OneLine } from '../../../components/OneLine';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
+import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { endUnfinished } from '../../../lib/unfinished';
 import guide from '../_customer/Guide.module.css';
 import { StepBack } from '../_customer/GuideBack';
+import { SendToOwner } from '../_agreement/SendToOwner';
 import { MediaStep } from './MediaStep';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
@@ -43,9 +45,11 @@ export function EditProperty({ id }: { id: string }) {
   const [turned, setTurned] = useState<ListingPurpose | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Written for somebody else: he gets it, not Aangan (Phase 3.9). */
+  const [giving, setGiving] = useState(false);
   const page = `/app/listings/${id}`;
   // Not there (any more), or already sent: its own page says so.
-  const elsewhere = failed === 'gone' ? '/app/listings' : listing && listing.status !== 'DRAFT' && !busy ? page : null;
+  const elsewhere = failed === 'gone' ? '/app/listings' : listing && (listing.status !== 'DRAFT' || (listing.helping && listing.helping.state !== 'WRITING')) && !busy ? page : null;
   useEffect(() => {
     if (elsewhere) router.replace(elsewhere);
   }, [elsewhere, router]);
@@ -71,6 +75,7 @@ export function EditProperty({ id }: { id: string }) {
     change(shown, answers);
   };
   const purpose = turned ?? listing.purpose;
+  const full = isFull(summary) && !listing.helping;
   const left = step === 'type' && turned ? t.pickKind : whatIsLeft(listing, step === 'words' ? undefined : step, t);
   const ready = left === null;
 
@@ -88,6 +93,11 @@ export function EditProperty({ id }: { id: string }) {
   const send = async () => {
     setBusy(true);
     setError(null);
+    if (listing.helping) {
+      if (await flush()) setGiving(true);
+      else setError(messages.customer.saveFail);
+      return setBusy(false);
+    }
     const res = (await flush()) ? await api<{ status: Sent }>(`/my-listings/${id}/send`, { method: 'POST', body: {} }) : null;
     if (res?.ok) {
       toast(res.data.status === 'LIVE' ? t.againDone : t.sentToast);
@@ -136,8 +146,8 @@ export function EditProperty({ id }: { id: string }) {
       left={left}
       notes={
         <>
-          {isFull(summary) && step === 'type' ? <PlacesFull most={summary.most} /> : null}
-          {step === 'words' && ready ? <p className={styles.hint}>{listing.again ? t.againHint : t.sendHint}</p> : null}
+          {full && step === 'type' ? <PlacesFull most={summary?.most ?? 0} /> : null}
+          {step === 'words' && ready ? <p className={styles.hint}>{listing.helping ? fill(messages.agreement.offer.sub, { n: listing.helping.name }) : listing.again ? t.againHint : t.sendHint}</p> : null}
           {files.busy && (busy || step === 'words') ? (
             <p className={styles.hint} role="status">
               {t.files.wait}
@@ -155,7 +165,7 @@ export function EditProperty({ id }: { id: string }) {
           ) : null}
           {step === 'words' ? (
             <Button className={guide.next} disabled={!ready || busy || files.busy} aria-busy={busy} onClick={() => void send()}>
-              {t.send}
+              {listing.helping ? fill(messages.agreement.draft.send, { n: listing.helping.name }) : t.send}
             </Button>
           ) : (
             <Button className={guide.next} disabled={!ready || busy} onClick={() => go(steps[at + 1])}>
@@ -172,8 +182,19 @@ export function EditProperty({ id }: { id: string }) {
       {step === 'details' ? <DetailsStep listing={listing} set={set} /> : null}
       {step === 'media' ? <MediaStep listing={listing} list={listing.files} files={files} minutes={summary?.videoMinutes ?? null} /> : null}
       {/* Seen before the button is tapped: it will stay a draft. */}
-      {step === 'words' && isFull(summary) ? <PlacesFull most={summary.most} /> : null}
+      {step === 'words' && full ? <PlacesFull most={summary?.most ?? 0} /> : null}
       {step === 'words' ? <WordsStep listing={listing} set={set} onGo={go} /> : null}
+      {giving && listing.helping ? (
+        <SendToOwner
+          id={id}
+          owner={listing.helping.name}
+          onDone={async () => {
+            await endUnfinished();
+            router.replace(page);
+          }}
+          onClose={() => setGiving(false)}
+        />
+      ) : null}
     </WizardFrame>
   );
 }

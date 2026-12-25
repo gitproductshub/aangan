@@ -31,7 +31,7 @@ test('search a property: words, budget, order, open it, save it, find it again; 
   await page.getByLabel('Order').selectOption('DEAR');
   await expect(cards.first()).toContainText('₹60 lakh');
   await page.getByLabel('Price up to').selectOption('3000000');
-  await expect(main(page).getByText('Found: 1')).toBeVisible();
+  await expect(main(page).getByText('Found: 1', { exact: true })).toBeVisible();
   await main(page).getByRole('button', { name: 'More filters' }).click();
   await main(page).getByRole('button', { name: '4 BHK or more' }).click();
   await expect(main(page).getByText('Nothing found')).toBeVisible();
@@ -72,7 +72,7 @@ test('take on rent: the rent words, for whom, furniture; the own property says s
   await loginAs(page, email);
   await page.goto('/app/find?for=RENT');
   await page.getByRole('searchbox').fill(road);
-  await expect(main(page).getByText('Found: 1')).toBeVisible();
+  await expect(main(page).getByText('Found: 1', { exact: true })).toBeVisible();
   await expect(main(page).getByRole('listitem')).toContainText('₹12,000 a month');
   await expect(main(page).getByRole('listitem')).toContainText('Your own property');
   await main(page).getByRole('button', { name: 'More filters' }).click();

@@ -1,0 +1,56 @@
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { fill } from '../../../i18n/config';
+import { dateText, timeText } from '../../../lib/date';
+import help from '../_help/Help.module.css';
+import { priceOf } from '../_property/property-types';
+import { type AgreementFull, propertyText, termRows } from './agreement-types';
+import { noteOf, whoDid } from './Story';
+
+/** The record on paper (V4-4 "both have a copy as PDF"): always black on white. */
+export function AgreementSheet({ agreement: a }: { agreement: AgreementFull }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.agreement;
+  const at = (iso: string) => `${dateText(iso)}, ${timeText(iso)}`;
+  const [from, to] = a.mine ? [a.me, a.other] : [a.other, a.me];
+  const broker = a.kind === 'OWNER_BROKER';
+  const rows: [string, string][] = [
+    [t.states[a.state], a.state === 'ACTIVE' && a.validUntil ? fill(t.runsTo, { d: dateText(a.validUntil) }) : at(a.endedAt ?? a.acceptedAt ?? a.at)],
+    [broker ? t.owner : t.helper, from],
+    [broker ? t.broker : t.owner, to],
+    [t.glimpse, `${propertyText(a.property, messages, locale)}, ${priceOf(a.property, messages)}`],
+  ];
+  return (
+    <article className={help.paper}>
+      <h1>
+        {t.aangan}: {fill(t.number, { n: a.number })}
+      </h1>
+      <Rows rows={rows} />
+      {a.versions.map((v) =>
+        v.terms ? (
+          <section key={v.no}>
+            <h2>
+              {v.no === a.agreedNo ? t.termsNow : t.terms} {v.no} ({at(v.at)})
+            </h2>
+            <Rows rows={termRows(v.terms, t)} />
+          </section>
+        ) : null,
+      )}
+      <h2>{t.lineTitle}</h2>
+      <p>{a.line[locale]}</p>
+      <h2>{t.story}</h2>
+      <Rows rows={a.acts.map((e) => [t.acts[e.what], [whoDid(e, a, t, a.me), at(e.at), e.termsAt && e.moneyAt ? fill(t.ticked, { a: timeText(e.termsAt), b: timeText(e.moneyAt) }) : null, e.note && noteOf(e.note, t)].filter(Boolean).join(', ')])} />
+    </article>
+  );
+}
+function Rows({ rows }: { rows: [string, string][] }) {
+  return (
+    <dl>
+      {rows.map(([label, value], i) => (
+        <div key={`${label}${i}`}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

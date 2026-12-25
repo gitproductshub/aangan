@@ -14,6 +14,7 @@ import { Shell } from './Shell';
 import { BlockedScreen, ClosedScreen, ConsentScreen, ExpiredScreen, PendingScreen, SuspendedScreen } from './StateScreen';
 import styles from './StateScreen.module.css';
 import { TestBar } from './TestBar';
+import { THEN } from './_agreement/then';
 import { useToLogin } from './useToLogin';
 
 interface Session {
@@ -69,7 +70,11 @@ export function AppGate({ children }: { children: ReactNode }) {
         } else if (res.ok && res.data.locked) {
           setLocked(res.data.locked);
           setMember(null);
-        } else void toLogin();
+        } else {
+          // The link "Add a property for me" (Phase 3.9) opens again after the login (CustomerHome).
+          if (window.location.pathname.startsWith('/app/add-for/')) window.sessionStorage.setItem(THEN, window.location.pathname);
+          void toLogin();
+        }
         setAway(false);
       });
     check();
