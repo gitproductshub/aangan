@@ -56,7 +56,8 @@ describe('Lists and RERA badge (e2e)', () => {
     const names = async (kind: string) => ((await get(`admin/lists?kind=${kind}&limit=100`).expect(200)).body.items as { en: string }[]).map((e) => e.en);
     expect((await names('PROPERTY')).slice(0, 9)).toEqual(['Flat', 'House', 'Bungalow', 'Plot', 'Land', 'Farm', 'Shop', 'Office', 'Factory']);
     expect((await names('VENDOR')).slice(0, 13)).toHaveLength(13);
-    const city = (await get('admin/lists?kind=CITY').expect(200)).body.items[0];
+    // By name: other test files leave their own made-up cities in the same database.
+    const city = (await get('admin/lists?kind=CITY&limit=100').expect(200)).body.items.find((e: { en: string }) => e.en === 'Junagadh');
     expect(city).toMatchObject({ en: 'Junagadh', hi: 'जूनागढ़', gu: 'જૂનાગઢ', shown: true });
     await get('admin/lists').expect(400);
     await get('admin/lists?kind=COUNTRY').expect(400);
