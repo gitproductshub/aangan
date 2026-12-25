@@ -104,7 +104,6 @@ describe('Add property, step by step', () => {
   it('last step: a phone number stops the sending and is never saved; no network says so and is tried again', async () => {
     listing = { ...EMPTY, ...READY, step: 'words' };
     await open();
-    fireEvent.click(button(/^More information/));
     const words = screen.getByRole('textbox', { name: 'Description' });
     fireEvent.change(words, { target: { value: 'Call 98250-12345' } });
     expect(screen.getByText('Remove the phone number, email or link.')).toBeTruthy();
@@ -171,13 +170,13 @@ describe('Add property, step by step', () => {
     expect(screen.queryByText('Cannot be saved now. Add it later.')).toBeNull();
   });
 
-  it('land asks for no rooms and floors: one step less; what is not necessary is closed until it is tapped', async () => {
+  it('land asks for no rooms and floors: one step less; what may be left out is open, without a star', async () => {
     listing = { ...EMPTY, form: 'LAND', step: 'price', cityId: CITY, areaText: 'Main road', size: 5, unit: 'VIGHA', price: 9_000_000 };
     await open();
     expect(screen.getByText('Step 3 / 5')).toBeTruthy();
-    expect(screen.queryByText('Maintenance')).toBeNull();
-    fireEvent.click(button(/^More information/));
     expect(screen.getByRole('heading', { name: 'Facing' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /information/ })).toBeNull();
+    expect(button('Next').disabled).toBe(false);
     expect(screen.queryByText('Bedrooms')).toBeNull();
     fireEvent.click(button('Next'));
     await settle();
@@ -226,7 +225,6 @@ describe('Add property, step by step', () => {
     expect(screen.getByRole('heading', { name: 'Water and road' })).toBeTruthy();
     fireEvent.click(button('Canal'));
     fireEvent.click(button('Yes'));
-    fireEvent.click(button(/^More information/));
     fireEvent.change(screen.getByRole('textbox', { name: 'Survey number' }), { target: { value: '142/2' } });
     fireEvent.click(button('Next'));
     await settle();

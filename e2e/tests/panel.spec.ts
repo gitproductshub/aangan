@@ -80,7 +80,7 @@ test('Hindi: panel texts and the language button', async ({ page }, info) => {
   await page.context().addCookies([{ name: 'aangan_lang', value: 'hi', url: 'http://localhost:3000' }]);
   await page.reload();
   // A phone Home has the greeting card (Phase 1.11c) instead of the page title.
-  if (info.project.name === 'phone') await expect(page.locator('p:visible', { hasText: /^शुभ (प्रभात|दोपहर|संध्या),$/ })).toBeVisible();
+  if (info.project.name === 'phone') await expect(page.locator('p:visible', { hasText: /^(शुभ (प्रभात|दोपहर|संध्या|रात्रि)|देर रात),$/ })).toBeVisible();
   else await expect(page.getByRole('heading', { level: 1 })).toHaveText('डैशबोर्ड');
 });
 
@@ -107,52 +107,45 @@ test('phone: the bottom bar stays at the end of the screen, Light and Dark, also
   }
 });
 
-// Owner, 24/12/2026: the bar never changes its width; the arrow to the top has a row of its own above it, never on a card.
-test('phone: the arrow to the top has its own row above the bottom bar; the bar keeps its full width', async ({ page }, info) => {
-  test.skip(info.project.name !== 'phone', 'phone only');
-  await page.setViewportSize({ width: 360, height: 740 });
+// Owner, 25/12/2026: the arrow has its own place between the end of the page and the bottom bar; it never lies on anything.
+test('the arrow to the top has its own row after the end of the page; the bottom bar never moves', async ({ page }, info) => {
+  const phone = info.project.name === 'phone';
+  if (phone) await page.setViewportSize({ width: 360, height: 740 });
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
   await page.goto('/app/settings');
-  // The panel itself, not the loading screen before it.
   const nav = page.getByRole('navigation', { name: 'Bottom menu' });
-  await expect(nav).toBeVisible();
+  // The panel itself, not the loading screen before it.
+  await expect(page.locator('main')).toBeVisible();
+  // A computer has no bottom bar.
+  const bar = async () => (phone ? await nav.boundingBox() : null);
+  const before = await bar();
   await page.evaluate(() => ((document.querySelector('main') as HTMLElement).style.paddingBottom = '900px'));
-  const before = (await nav.boundingBox())!;
-  await page.evaluate(() => scrollTo(0, 99999));
   const arrow = page.getByRole('button', { name: 'Back to top' });
   await expect(arrow).toBeVisible();
-  expect(await nav.boundingBox()).toEqual(before);
-  await expect(async () => {
-    await page.evaluate(() => scrollTo(0, 99999));
-    const box = (await arrow.boundingBox())!;
-    expect(box.y + box.height).toBeLessThanOrEqual(before.y - 8);
-    // At the end of the page everything stands above the arrow.
-    expect(await page.evaluate(() => document.querySelector('main')!.getBoundingClientRect().bottom)).toBeLessThanOrEqual(box.y + 0.5);
-  }).toPass();
-  // Only the arrow (owner, 25/12/2026): beside it nothing is painted and the page itself can be tapped.
-  const beside = await arrow.evaluate((b) => {
-    const { top, left, height } = b.getBoundingClientRect();
-    const all = [];
-    for (let el = b.parentElement; el && el.tagName !== 'BODY'; el = el.parentElement) for (const part of [null, '::before', '::after']) {
-      const s = getComputedStyle(el, part);
-      if (el.matches('[class*=holder]') && (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || s.backdropFilter !== 'none')) all.push(s.backgroundImage);
-    }
-    return { all, inBar: Boolean(document.elementFromPoint(left - 60, top + height / 2)?.closest('[class*=holder]')) };
-  });
-  expect(beside).toEqual({ all: [], inBar: false });
-  for (const tab of await nav.locator('a, button').all()) expect((await tab.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+  // In the middle of the page it is not on the screen at all.
+  await page.evaluate(() => scrollTo(0, 350));
+  await expect(arrow).not.toBeInViewport();
+  await page.evaluate(() => scrollTo(0, 99999));
+  await expect(arrow).toBeInViewport({ ratio: 1 });
+  const box = (await arrow.boundingBox())!;
+  expect(await page.evaluate(() => document.querySelector('main')!.getBoundingClientRect().bottom)).toBeLessThanOrEqual(box.y + 0.5);
+  if (phone) {
+    expect(box.y + box.height).toBeLessThanOrEqual(before!.y - 8);
+    for (const tab of await nav.locator('a, button').all()) expect((await tab.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+  }
+  expect(await bar()).toEqual(before);
   await arrow.click();
-  await expect(arrow).toHaveCount(0);
-  expect(await nav.boundingBox()).toEqual(before);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
 // Owner, 24/12/2026: the sky in the greeting card follows the hour.
 test('phone: sunrise, high sun, sunset and moon in the greeting card', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone only');
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
-  for (const [hour, scene] of [[6, 'dawn'], [8, 'morning'], [14, 'afternoon'], [18, 'evening'], [21, 'night']] as const) {
+  for (const [hour, scene, words] of [[2, 'night', 'Late night'], [6, 'dawn', 'Good morning'], [8, 'morning', 'Good morning'], [14, 'afternoon', 'Good afternoon'], [18, 'evening', 'Good evening'], [21, 'night', 'Good night']] as const) {
     await page.addInitScript((h) => (Date.prototype.getHours = () => h), hour);
     await page.goto('/app');
     await expect(page.locator('[data-scene]')).toHaveAttribute('data-scene', scene);
+    await expect(page.getByRole('main').getByText(`${words},`, { exact: true })).toBeVisible();
   }
 });

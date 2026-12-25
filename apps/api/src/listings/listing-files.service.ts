@@ -81,6 +81,17 @@ export class ListingFilesService {
     if (file) await this.takeAway(id, file.kind as FileKind);
   }
 
+  /** Every file of a draft that was just deleted. */
+  async removeAll(member: AuthMember, listingId: string): Promise<void> {
+    const files = await this.database.run(actorOf(member), async (db) => {
+      const mine = { ...STILL_THERE, listingId, ownerId: member.userId };
+      const found = await db.listingFile.findMany({ where: mine, select: { id: true, kind: true } });
+      if (found.length > 0) await db.listingFile.updateMany({ where: mine, data: { deletedAt: new Date() } });
+      return found;
+    });
+    await Promise.all(files.map((file) => this.takeAway(file.id, file.kind as FileKind)));
+  }
+
   /** The member's own draft; held until the end, so two files at once cannot both take the last place. */
   private async draft(db: Db, member: AuthMember, listingId: string): Promise<void> {
     const [listing] = await db.$queryRaw<{ status: string }[]>`SELECT status FROM listings WHERE id = ${listingId}::uuid AND owner_id = ${member.userId}::uuid AND deleted_at IS NULL FOR UPDATE`;

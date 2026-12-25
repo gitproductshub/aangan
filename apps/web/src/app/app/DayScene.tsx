@@ -11,6 +11,13 @@ export function dayPart(hour: number): DayPart {
   return hour < 7 ? 'dawn' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
 }
 
+export type Greeting = 'morning' | 'afternoon' | 'evening' | 'night' | 'late';
+/** The words beside it (owner, 25/12/2026): late night until 5, morning until 12, afternoon until 17, evening until 21, then night. */
+export function greetingAt(hour: number): Greeting {
+  if (hour < 5) return 'late';
+  return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
+}
+
 const RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
 /** A real star with five points, 10 high. */
 const STAR = 'M0 -5L1.32 -1.82L4.76 -1.55L2.14 0.7L2.94 4.05L0 2.25L-2.94 4.05L-2.14 0.7L-4.76 -1.55L-1.32 -1.82z';

@@ -1,9 +1,6 @@
 'use client';
 
-import { type ReactNode, useId, useState } from 'react';
-import { Icon, ICON } from '../../../components/icons';
-import { usePreferences } from '../../../components/PreferencesProvider';
-import { fill } from '../../../i18n/config';
+import { type ReactNode, useId } from 'react';
 import styles from './Property.module.css';
 
 /** One subject of "Add property" in a card of its own: the question on top, a red star where the answer is needed (owner, 25/12/2026). */
@@ -27,27 +24,3 @@ export const Star = () => (
     *
   </span>
 );
-
-/** "More information (not necessary)": everything that may be left out, closed until it is tapped. */
-export function MoreBox({ filled, children }: { /** So many are answered. */ filled: number; children: ReactNode }) {
-  const t = usePreferences().messages.property;
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  return (
-    <div className={styles.moreBox}>
-      <button type="button" className={`${styles.card} ${styles.moreHead}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-        <span className={styles.moreText}>
-          <b>{t.more}</b>
-          <span>{t.moreSub}</span>
-        </span>
-        {filled > 0 ? <span className={styles.filled}>{fill(t.filledIn, { n: filled })}</span> : null}
-        <span className={styles.moreMark} data-open={open || undefined}>
-          <Icon path={ICON.chevronDown} size={18} strokeWidth={2.4} />
-        </span>
-      </button>
-      <div id={id} className={styles.moreCards} hidden={!open}>
-        {open ? children : null}
-      </div>
-    </div>
-  );
-}

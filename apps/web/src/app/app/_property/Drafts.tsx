@@ -8,6 +8,7 @@ import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { ALERT } from '../_admin/MemberRows';
+import { DeleteDraft } from './DeleteDraft';
 import styles from './Property.module.css';
 import { failText } from './property-errors';
 import { isFull, type ListingLine, type MySummary, placeOf, type Sent, titleOf, wordsFor } from './property-types';
@@ -61,17 +62,20 @@ export function Drafts({ summary, reload }: { summary: MySummary | null; reload:
         const [state, sub] = !l.complete ? [t.limit.half, t.limit.halfSub] : full ? [t.limit.title, t.limit.reason] : [t.limit.ready, t.limit.readySub];
         return (
           <li key={l.id} className={`${styles.card} ${styles.draft}`}>
-            <Link href={l.complete ? `/app/listings/${l.id}` : `/app/listings/${l.id}/edit`} className={styles.draftLink}>
-              <span className={styles.pulse} aria-hidden="true" />
-              <span className={styles.draftText}>
-                <span className={styles.draftState}>{state}</span>
-                <b>{name}</b>
-                <span>{sub}</span>
-              </span>
-              <span className={styles.draftGo}>
-                <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
-              </span>
-            </Link>
+            <div className={styles.draftRow}>
+              <Link href={l.complete ? `/app/listings/${l.id}` : `/app/listings/${l.id}/edit`} className={styles.draftLink}>
+                <span className={styles.pulse} aria-hidden="true" />
+                <span className={styles.draftText}>
+                  <span className={styles.draftState}>{state}</span>
+                  <b>{name}</b>
+                  <span>{sub}</span>
+                </span>
+                <span className={styles.draftGo}>
+                  <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
+                </span>
+              </Link>
+              <DeleteDraft id={l.id} name={name} onGone={reload} />
+            </div>
             {ready ? <Act icon={SEND} text={t.send} first disabled={sending} onClick={() => void send(l)} /> : null}
           </li>
         );

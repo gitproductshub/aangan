@@ -98,7 +98,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   `lib/unfinished.spec.tsx` fails for a new `aria-modal` component that does neither. After a change to it run
   `e2e/tests/unfinished.spec.ts`, `back-cards.spec.ts` and the real Back test (above).
 - Forms with many questions (owner, 25/12/2026, from Phase 3.5a): one subject per small card with a question as its heading, plain words, red star =
-  needed, the rest closed under "More information (not necessary)", one line "Missing: ..." when Next is off, a "?" with help for this step.
+  needed, everything else open below without a star (never behind a fold, his word of 25/12/2026: else nobody fills it in), a "?" with help for this
+  step. The card with "Missing: ...", Back and Next stands at the END of the page; it never sticks to the screen and never lies over a question.
 - Reset to default (owner rule 24/12/2026): every setting of "Aangan control" that has a starting value shows `ResetLine`
   (`_admin/ResetToDefault.tsx`) under its Save: "These are the default settings." or the button "Reset to default", which first lists
   what goes back to what, then authenticator code + change log like any save. The server gives the defaults (one place in the code,
@@ -106,8 +107,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Bottom bar (owner, 24/12/2026, new look the same day): on a phone EVERY role and EVERY page has the floating bar of
   `design-reference/superadmin-dashboard` (Shell.tsx `.bnav`): rounded, see-through, 68px high, 14px from the sides and the end of the screen, ONLY icons
   (no names under them; the name is the `aria-label`), the chosen tab in a small soft circle, the Plus as a turned square inside the bar.
-  The bar never moves or changes its width. Back to top stands ABOVE the bar, at the right. Owner, 25/12/2026 (wins over his words of
-  24/12): NO coloured strip, blur or fade beside or behind it, Light and Dark; only the round arrow is seen, the page shows through clearly. Each role keeps its own tabs. It always stands at the end
+  The bar never moves or changes its width. Back to top (owner, 25/12/2026, wins over older words): a row of its own AFTER the end of
+  the page and above the bar, at the right, web and phone; it never lies on anything, no strip, blur or fade (`BackToTop` in Shell, only on a long page). Each role keeps its own tabs. It always stands at the end
   of the screen, Light and Dark, also on a page with little on it (`position: fixed` + free room as high as the bar; full-height
   pages use `100dvh`). What sticks to the bottom of a phone screen (toast, a save bar) stands above it with `var(--barRoom)`.
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or

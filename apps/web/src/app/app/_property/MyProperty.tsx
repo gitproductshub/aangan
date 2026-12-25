@@ -4,16 +4,17 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ListFooter } from '../../../components/ListFooter';
 import { LoadFailed } from '../../../components/LoadFailed';
-import { useMessages } from '../../../components/PreferencesProvider';
+import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
 import { AddText, Nothing } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
 import members from '../_admin/Members.module.css';
 import { FIRST, type Place, useList } from '../_admin/useList';
+import { DeleteDraft } from './DeleteDraft';
 import styles from './Property.module.css';
 import { PropertyCard } from './PropertyCard';
-import { FORM_ICON, LISTING_STATES, type ListingLine, type ListingStatus } from './property-types';
+import { FORM_ICON, LISTING_STATES, type ListingLine, type ListingStatus, titleOf, wordsFor } from './property-types';
 import { StillThere, useMySummary } from './StillThere';
 
 type Tab = 'ALL' | ListingStatus;
@@ -22,7 +23,7 @@ let kept: { tab: Tab; place: Place } = { tab: 'ALL', place: FIRST };
 
 /** "My property" (P5 Bechna): what the member has put up, as cards with the price first. */
 export function MyProperty() {
-  const messages = useMessages();
+  const { messages, locale } = usePreferences();
   const t = messages.property;
   const [view, setView] = useState(kept);
   const show = (next: typeof kept) => {
@@ -33,6 +34,10 @@ export function MyProperty() {
   const list = useList<ListingLine>(`/my-listings${tab === 'ALL' ? '' : `?status=${tab}`}`, view.place, (place) => show({ tab, place }));
   const { items, pager } = list;
   const { summary, reload } = useMySummary();
+  const again = async () => {
+    await reload();
+    void list.load();
+  };
   const counts = summary?.counts;
   const all = counts && LISTING_STATES.reduce((n, s) => n + counts[s], 0);
   // Only what the member has, and the one that is open.
@@ -46,10 +51,7 @@ export function MyProperty() {
     <div className={styles.mine}>
       <StillThere
         summary={summary}
-        reload={async () => {
-          await reload();
-          void list.load();
-        }}
+        reload={again}
       />
       <div className={styles.head}>
         <div role="group" aria-label={t.show} className={`${members.tabs} ${styles.tabs}`}>
@@ -81,8 +83,9 @@ export function MyProperty() {
           </div>
           <ul className={styles.items}>
             {items.map((l) => (
-              <li key={l.id}>
+              <li key={l.id} className={styles.itemBox}>
                 <PropertyCard listing={l} />
+                {l.status === 'DRAFT' ? <DeleteDraft id={l.id} name={titleOf(l, wordsFor(t, l), locale)} className={styles.itemBin} onGone={again} /> : null}
               </li>
             ))}
           </ul>

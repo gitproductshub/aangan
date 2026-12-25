@@ -1,14 +1,9 @@
-/* Back to top (owner, 25/12/2026): only the arrow, 46px, at the right. No strip, blur or fade beside or behind it, Light and Dark:
-   the page shows through clearly and can be tapped there. */
-.holder {
-  position: relative;
-  z-index: 1;
-  padding: var(--space-8) var(--space-16);
+/* Back to top (owner, 25/12/2026): only the arrow, 46px, at the right, in a row of its own between the end of the page and the bottom
+   bar. It never lies on anything; no strip, blur or fade, Light and Dark. */
+.row {
+  padding: 0 var(--space-18) var(--space-16);
   display: flex;
   justify-content: flex-end;
-}
-.holder.holder {
-  pointer-events: none;
 }
 .button {
   width: var(--h-46);
@@ -18,32 +13,12 @@
   background: var(--brand);
   color: var(--onBrand);
   box-shadow: var(--shadowTeal);
-  pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-/* Phone panels: a row of its own above the floating bottom bar. The row is part of the bar's height, so the end of the page keeps
-   free room for the arrow too. */
-@media (max-width: 899px) {
-  .floating {
-    padding: 0 0 var(--space-10);
-    animation: comeIn 0.2s ease-out;
-  }
-  /* A page with its own buttons standing on the bar (WizardFrame): the arrow stands above those. */
-  :global([data-foot]) .floating {
-    position: absolute;
-    right: var(--space-14);
-    bottom: calc(100% + var(--footRoom, 0px));
-  }
-}
-@keyframes comeIn {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .floating {
-    animation: none;
+@media (min-width: 900px) {
+  .row {
+    padding: 0 36px var(--space-28);
   }
 }

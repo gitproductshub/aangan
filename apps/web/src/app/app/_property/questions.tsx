@@ -1,17 +1,16 @@
 'use client';
 
 import { AMENITIES, FACINGS, floorsFit, FURNISHINGS, hasContact, LIMITS, type ListingField, listingAnswerOk, MOST_BHK, OWNERSHIPS, POSSESSIONS, TENANTS, waterOf, ZONES } from '@aangan/validation';
-import type { ReactNode } from 'react';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { TextField } from '../../../components/TextField';
 import { fill } from '../../../i18n/config';
-import { Ask, MoreBox } from './Ask';
+import { Ask } from './Ask';
 import { CountPick, NumberField, Pick, PickMany } from './fields';
 import styles from './Property.module.css';
 import { type ListingFull, type Words, wordsFor } from './property-types';
 import type { StepProps } from './steps';
 
-/** What is left out under "More information", put together by subject; a question that is in none of these has its own card. */
+/** What may be left out, put together by subject; a question that is in none of these has its own card. */
 const GROUPS: [keyof Words['groups'], ListingField[]][] = [
   ['sizes', ['carpet', 'builtUp', 'superBuiltUp']],
   ['building', ['floor', 'floors', 'lift', 'parking', 'possession']],
@@ -20,7 +19,6 @@ const GROUPS: [keyof Words['groups'], ListingField[]][] = [
   ['works', ['power', 'truck']],
   ['near', ['school', 'hospital']],
 ];
-export const isFilled = (value: unknown): boolean => value !== null && value !== undefined && value !== '' && !(Array.isArray(value) && value.length === 0);
 
 /** The needed questions of a step, each in its own card with a star. */
 export function Needed({ fields, ...step }: StepProps & { fields: readonly ListingField[] }) {
@@ -37,12 +35,11 @@ function questionOf(field: ListingField, { form }: Pick<ListingFull, 'form'>, t:
   return field in t.q ? t.q[field as keyof Words['q']] : t.fields[field];
 }
 
-/** Everything of a step that may be left out; `children` = cards that only this step has. */
-export function MoreQuestions({ fields, filled = 0, children, ...step }: StepProps & { fields: readonly ListingField[]; filled?: number; children?: ReactNode }) {
+/** What may be left out: cards without a star, always open (owner, 25/12/2026: behind a fold nobody would fill them in). */
+export function MoreQuestions({ fields, ...step }: StepProps & { fields: readonly ListingField[] }) {
   const t = usePreferences().messages.property;
-  if (fields.length === 0 && !children) return null;
   const done = new Set<ListingField>();
-  const cards = fields.map((field) => {
+  return fields.map((field) => {
     if (done.has(field)) return null;
     const [group, all] = GROUPS.find(([, members]) => members.includes(field)) ?? [null, [field]];
     const mine = all.filter((f) => fields.includes(f));
@@ -58,12 +55,6 @@ export function MoreQuestions({ fields, filled = 0, children, ...step }: StepPro
       </Ask>
     );
   });
-  return (
-    <MoreBox filled={filled + fields.filter((f) => isFilled(step.listing[f])).length}>
-      {children}
-      {cards}
-    </MoreBox>
-  );
 }
 
 /** One question, asked the way its answer is given: buttons, a number, or a few words. */

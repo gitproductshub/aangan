@@ -691,8 +691,10 @@ test('Customer: routes 401; the four questions and BUY / SELL / RENT in 3 langua
   await page.goto('/app');
   const drafts = main.locator('ul').first().locator(':scope > li');
   await expect(drafts).toHaveCount(2);
-  await expect(drafts.first().locator('button')).toBeEnabled();
-  await expect(drafts.last().locator('button')).toHaveCount(0);
+  await expect(drafts.first().locator('button')).toHaveCount(2);
+  await expect(drafts.first().locator('button').last()).toBeEnabled();
+  // Only the bin.
+  await expect(drafts.last().locator('button')).toHaveCount(1);
   await expect(drafts.last().locator('a')).toHaveAttribute('href', /\/edit$/);
   await page.screenshot({ path: info.outputPath(`drafts-${info.project.name}.png`) });
   expect(w.api).toEqual([]);
@@ -768,8 +770,8 @@ test('Property: routes 401; the six steps with photos and the map, my property a
           await shot('help');
           await page.goBack();
           await expect(page.getByRole('dialog')).toHaveCount(0);
-          // What is not necessary is closed until it is tapped.
-          await main.locator('button[aria-expanded]').click();
+          // Every question is open, nothing is folded away (owner, 25/12/2026).
+          await expect(main.locator('button[aria-expanded]')).toHaveCount(0);
           await expect(main.locator('.leaflet-tile').first()).toBeVisible();
           await main.locator('button[class*=setPin]').first().click();
           await expect(page.getByRole('dialog').locator('.leaflet-tile').first()).toBeVisible();

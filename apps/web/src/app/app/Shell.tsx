@@ -15,7 +15,7 @@ import { fill } from '../../i18n/config';
 import { ADD_ICON, initials, PANELS, SECTION_ICON, sectionPath, type SectionId } from '../../lib/panel-nav';
 import { useBackCloses } from '../../lib/unfinished';
 import { useScrollLock } from '../../lib/useScrollLock';
-import { DayScene } from './DayScene';
+import { DayScene, type Greeting, greetingAt } from './DayScene';
 import { useMember } from './member-context';
 import styles from './Shell.module.css';
 import { useLogout } from './useLogout';
@@ -43,11 +43,6 @@ function Logo({ size = 20 }: { size?: number }) {
   );
 }
 
-function hourGreeting(): 'morning' | 'afternoon' | 'evening' {
-  const h = new Date().getHours();
-  return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
-}
-
 /**
  * The panel of every role (Common p3-4): side menu on a computer, header + 5-tab bottom bar + drawer on a phone, with
  * the locked colours, sizes and menus. Demo members see "Free trial: N days left" (V5-22).
@@ -62,7 +57,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [addOpen, setAddOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { logout, leaving } = useLogout();
-  const [greeting, setGreeting] = useState<'morning' | 'afternoon' | 'evening'>('morning');
+  const [greeting, setGreeting] = useState<Greeting>('morning');
   const profileRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [barHeight, setBarHeight] = useState<number>();
@@ -88,7 +83,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const roleLabel = t.role[member.role];
 
   useEffect(() => {
-    const look = () => setGreeting(hourGreeting());
+    const look = () => setGreeting(greetingAt(new Date().getHours()));
     look();
     // The panel can stay open for hours: the greeting follows the clock.
     const timer = window.setInterval(look, 60_000);
@@ -320,10 +315,10 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <div className={styles.content}>{children}</div>
         </main>
+        <BackToTop />
 
         <div className={`${styles.bottomRoom} ${styles.mobOnly}`} style={{ height: barHeight }} aria-hidden="true" />
         <div ref={barRef} className={styles.bottom}>
-          <BackToTop floating />
           <nav className={`${styles.bnav} ${styles.bottomNav}`} aria-label={t.bottomMenu}>
             {def.nav.slice(0, 2).map(bottomTab)}
             <button type="button" className={styles.tab} aria-label={t.addNew} onClick={() => setAddOpen(true)}>

@@ -78,7 +78,7 @@ test('my property: "still available?", new price, offer in talks, sold; three fr
   await page.goto('/app');
   const waiting = main(page).getByRole('list', { name: 'Not sent yet' });
   await expect(waiting).toContainText('Complete, but not sent');
-  await expect(waiting.getByRole('button')).toHaveCount(0);
+  await expect(waiting.getByRole('button', { name: 'Send to Aangan' })).toHaveCount(0);
 
   await page.goto(`/app/listings/${asked}`);
   await page.getByRole('button', { name: 'Yes, available' }).click();
