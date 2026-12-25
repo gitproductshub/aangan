@@ -756,6 +756,17 @@ model DemoInvite {
   @@map("demo_invites")
 }
 
+/// "Contact us" of the website (Phase 4.1): only a counter for the limits of a day. The message goes to Super Admin by email and is not kept.
+model SiteMessage {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  /// Keyed hash of the +91 number.
+  phoneHash String   @map("phone_hash")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("site_messages")
+}
+
 /// One demo per person (V5-21): who already got a demo, kept even when the account is closed. Only keyed hashes.
 /// Append-only. A new registration that matches any of these does not get a demo by itself.
 model DemoGrant {

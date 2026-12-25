@@ -1,0 +1,182 @@
+import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import pg from 'pg';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CaptchaService } from '../src/captcha/captcha.service.js';
+import { createApp } from '../src/bootstrap.js';
+import { encryptText } from '../src/common/crypto.js';
+import { DatabaseService } from '../src/database/database.service.js';
+import { MessagingService } from '../src/messaging/messaging.service.js';
+import { MESSAGES_PER_PHONE } from '../src/site/site-messages.service.js';
+import { memberWithSessions } from './session-helpers.js';
+import { testConfig } from './test-config.js';
+
+type Person = Awaited<ReturnType<typeof memberWithSessions>>;
+interface Line {
+  id: string;
+  by: string | null;
+}
+const FLAT = '01992000-0000-7000-8000-000000000101';
+/** Every field that somebody without a login may get of a property in a list. A new one is added here on purpose, or this file fails. */
+const LINE = ['area', 'bhk', 'by', 'city', 'confirmedAt', 'cover', 'deposit', 'form', 'furnishing', 'id', 'negotiating', 'price', 'purpose', 'size', 'sold', 'tenants', 'type', 'typeId', 'unit'];
+
+// The public website (Part 4): what somebody without a login gets, and above all what not.
+describe('Public website (e2e)', () => {
+  let app: INestApplication;
+  let db: pg.Client;
+  let secret: string;
+  let owner: Person;
+  let buyer: Person;
+  let admin: Person;
+  const city = randomUUID();
+
+  const http = () => request(app.getHttpServer());
+  const home = async (cookie = '') => (await http().get('/api/v1/site/home').set('Cookie', cookie).expect(200)).body as { newest: Line[]; types: { id: string }[] };
+  const ago = (days: number) => new Date(Date.now() - days * 86_400_000);
+  /** Newer than everything another test file may have put up. */
+  const soon = (minutes: number) => new Date(Date.now() + 86_400_000 + minutes * 60_000);
+  const put = async (more: Record<string, unknown> = {}, ownerId = owner.id): Promise<string> => {
+    const id = randomUUID();
+    const row: Record<string, unknown> = {
+      id, owner_id: ownerId, purpose: 'SELL', status: 'LIVE', type_id: FLAT, city_id: city, area_text: 'Zanzarda Road', size: 1000, unit: 'SQFT', price: 4_500_000, bhk: 3, floor: 2, floors: 4, possession: 'READY',
+      address_encrypted: encryptText(secret, 'listing-address', 'Block 7, Shanti Flats'), survey_encrypted: encryptText(secret, 'listing-survey', '112/3'), lat: 21.523456, lng: 70.457891,
+      sent_at: new Date(), approved_at: soon(0), live_until: new Date(Date.now() + 50 * 86_400_000), confirmed_at: new Date(), updated_at: new Date(), ...more,
+    };
+    const keys = Object.keys(row);
+    await db.query(`INSERT INTO listings (${keys.join(', ')}) VALUES (${keys.map((_, i) => `$${i + 1}`).join(', ')})`, Object.values(row));
+    return id;
+  };
+  const file = async (listing: string, kind: string, position = 0) => {
+    const id = randomUUID();
+    await db.query(`INSERT INTO listing_files (id, listing_id, owner_id, kind, position, name, bytes) VALUES ($1, $2, $3, $4, $5, 'Index-2 Ramesh.pdf', 1000)`, [id, listing, owner.id, kind, position]);
+    return id;
+  };
+
+  beforeAll(async () => {
+    const config = testConfig({ RATE_LIMIT_PER_ACCOUNT: '100000', RATE_LIMIT_PER_IP: '100000', RATE_LIMIT_OTP_SEND: '100000' });
+    secret = config.hashSecret;
+    app = await createApp(config);
+    await app.init();
+    db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+    await db.connect();
+    [owner, buyer, admin] = [await memberWithSessions(db, secret, { role: 'CUSTOMER' }), await memberWithSessions(db, secret, { role: 'CUSTOMER' }), await memberWithSessions(db, secret, { role: 'SUPER_ADMIN' })];
+    await db.query(`INSERT INTO list_entries (id, kind, name_en, updated_at) VALUES ($1, 'CITY', $2, now())`, [city, `Testpur ${city.slice(0, 6)}`]);
+  });
+  beforeEach(() => db.query('DELETE FROM listings WHERE city_id = $1', [city]));
+  afterAll(async () => {
+    vi.restoreAllMocks();
+    await db.query('DELETE FROM listings WHERE city_id = $1', [city]);
+    await db.query('DELETE FROM list_entries WHERE id = $1', [city]);
+    await db.end();
+    await app.close();
+  });
+
+  it('start page: the newest open ones first, at most six; nothing that is not open', async () => {
+    const open: string[] = [];
+    for (let i = 0; i < 7; i++) open.push(await put({ approved_at: soon(i), purpose: i % 2 ? 'RENT' : 'SELL', price: 9000 + i }));
+    const shut = [
+      await put({ status: 'WAITING', approved_at: null, live_until: null, confirmed_at: null }),
+      await put({ approved_at: soon(90), confirmed_at: ago(19) }),
+      await put({ approved_at: soon(91), live_until: ago(1) }),
+      await put({ approved_at: soon(92), deleted_at: new Date() }),
+      await put({ approved_at: soon(93), status: 'SOLD', sold_at: ago(1) }),
+    ];
+    const { newest, types } = await home();
+    expect(newest.map((l) => l.id)).toEqual([...open].reverse().slice(0, 6));
+    for (const id of shut) expect(newest.map((l) => l.id)).not.toContain(id);
+    expect(types.map((t) => t.id)).toContain(FLAT);
+    // An owner whose account is closed: his properties are gone from the website at once.
+    await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE id = $1`, [owner.id]);
+    expect((await home()).newest.map((l) => l.id)).not.toContain(open[6]);
+    await db.query(`UPDATE users SET status = 'ACTIVE' WHERE id = $1`, [owner.id]);
+    expect((await home()).newest[0]?.id).toBe(open[6]);
+  });
+
+  it('only the allowed fields: never the owner, a number, the address, the survey number, the pin or the papers', async () => {
+    const id = await put();
+    const [photo, pdf] = [await file(id, 'PHOTO'), await file(id, 'PDF')];
+    const answer = await home();
+    const line = answer.newest.find((l) => l.id === id) as Line & { cover: string };
+    expect(Object.keys(line).sort()).toEqual(LINE);
+    expect(line.by).toBe('CUSTOMER');
+    expect(line.cover).toContain(photo);
+    const text = JSON.stringify(answer);
+    for (const word of [owner.id, 'Ramesh', '@example.com', 'Shanti', '112/3', '21.52', '70.45', pdf, 'ownerId', 'address', 'survey', '"lat"', 'phone', 'email']) expect(text, word).not.toContain(word);
+  });
+
+  it('the database itself: a visitor reads open properties of real members, their photos and the lists, and nothing else', async () => {
+    const id = await put();
+    const waiting = await put({ status: 'WAITING', approved_at: null, live_until: null, confirmed_at: null });
+    await file(id, 'PHOTO');
+    await file(id, 'PDF');
+    const database = app.get(DatabaseService);
+    const visitor = { kind: 'visitor' } as const;
+    expect(await database.run(visitor, (d) => d.listing.count({ where: { id: { in: [id, waiting] } } }))).toBe(1);
+    expect(await database.run(visitor, (d) => d.listingFile.findMany({ where: { listingId: id }, select: { kind: true } }))).toEqual([{ kind: 'PHOTO' }]);
+    expect((await database.run(visitor, (d) => d.listing.updateMany({ where: { id }, data: { price: 1 } }))).count).toBe(0);
+    for (const count of await database.run(visitor, (d) => Promise.all([d.user.count(), d.session.count(), d.enquiry.count(), d.agreement.count(), d.auditLog.count(), d.siteMessage.count(), d.savedListing.count()]))) expect(count).toBe(0);
+    // Who is somebody is never a visitor: the mark alone opens nothing.
+    expect(await database.run({ kind: 'member', userId: buyer.id, role: 'CUSTOMER' }, (d) => d.listing.count({ where: { id } }))).toBe(0);
+  });
+
+  it('test and real properties never meet: only a browser with an open test account sees the test ones', async () => {
+    const tester = (await db.query(`SELECT id FROM users WHERE is_test AND role = 'CUSTOMER' ORDER BY id LIMIT 1`)).rows[0].id as string;
+    const [real, test] = [await put(), await put({ approved_at: soon(5) }, tester)];
+    const seen = async (cookie = '') => (await home(cookie)).newest.map((l) => l.id);
+    for (const cookie of ['', buyer.cookies[0], admin.cookies[0], `${buyer.cookies[0]}; aangan_test=${'x'.repeat(40)}`]) {
+      const ids = await seen(cookie);
+      expect(ids).toContain(real);
+      expect(ids).not.toContain(test);
+    }
+    const opened = await http().post('/api/v1/admin/test-panel/open').set('Cookie', admin.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).send({ id: tester }).expect(204);
+    const cookie = `${admin.cookies[0]}; ${String((opened.headers['set-cookie'] as unknown as string[])[0]).split(';')[0]}`;
+    expect(cookie).toContain('aangan_test=');
+    const answer = await http().get('/api/v1/site/home').set('Cookie', cookie).expect(200);
+    expect(answer.headers['cache-control']).toBe('private, no-store');
+    const ids = (answer.body.newest as Line[]).map((l) => l.id);
+    expect(ids).toContain(test);
+    expect(ids).not.toContain(real);
+    // The test cookie without the login of the Super Admin is worth nothing.
+    expect(await seen(cookie.split('; ')[1])).not.toContain(test);
+  });
+
+  it('six properties ask the database as often as one (no N+1)', async () => {
+    await put();
+    const spy = vi.spyOn(pg.Client.prototype, 'query');
+    const count = async () => {
+      const before = spy.mock.calls.length;
+      await home();
+      return spy.mock.calls.length - before;
+    };
+    await count();
+    const one = await count();
+    for (let i = 0; i < 6; i++) await file(await put(), 'PHOTO');
+    expect(await count()).toBe(one);
+    spy.mockRestore();
+  });
+
+  it('"Contact us": the message reaches Super Admin; captcha, right answers, 3 a day; nothing of it is kept', async () => {
+    const phone = `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
+    const body = { name: 'Kiran Vyas', phone, text: 'I want to sell my shop.\nPlease call me <b>today</b>.' };
+    const send = (more: object = {}) => http().post('/api/v1/site/message').send({ ...body, ...more });
+    const mail = vi.spyOn(app.get(MessagingService), 'sendSiteMessage').mockResolvedValue();
+    const captcha = vi.spyOn(app.get(CaptchaService), 'verify').mockResolvedValue({ human: false, reasons: [] });
+    await db.query('DELETE FROM site_messages');
+    expect((await send().expect(400)).body.code).toBe('CAPTCHA_FAILED');
+    expect(mail).not.toHaveBeenCalled();
+    captcha.mockResolvedValue({ human: true, reasons: [] });
+    for (const wrong of [{ name: '' }, { name: 'x'.repeat(81) }, { phone: '12345' }, { phone: `+91${phone}` }, { text: '  a ' }, { text: 'x'.repeat(1001) }, { to: 'x@example.com' }]) await send(wrong).expect(400);
+    await send().expect(204);
+    expect(mail).toHaveBeenCalledWith(expect.stringContaining('@'), { name: 'Kiran Vyas', phone: `+91 ${phone}`, text: body.text });
+    expect(JSON.stringify((await db.query('SELECT * FROM site_messages')).rows)).not.toContain(phone);
+    // Not sent = not counted, and it says so.
+    mail.mockRejectedValue(new Error('down'));
+    expect((await send().expect(503)).body.code).toBe('SERVICE_UNAVAILABLE');
+    mail.mockResolvedValue();
+    for (let i = 1; i < MESSAGES_PER_PHONE; i++) await send().expect(204);
+    expect((await send().expect(429)).body.code).toBe('MESSAGE_DAY_FULL');
+    await db.query('DELETE FROM site_messages');
+  });
+});

@@ -1,5 +1,6 @@
 import type { AreaUnit, Furnishing, ListingFields, ListingPurpose, PropertyForm, Tenant } from '@aangan/validation';
 import type { Prisma } from '../generated/prisma/client.js';
+import { fileLink } from '../files/file-links.js';
 import { type ListingFile, listingFile, STILL_THERE } from './listing-files.js';
 import { FULL, LINE, type ListingRow, listingFull, type Names, names } from './listing-view.js';
 
@@ -7,7 +8,15 @@ import { FULL, LINE, type ListingRow, listingFull, type Names, names } from './l
  * A property as somebody who looks for one sees it (V3-3; Phase 3.6). Named field by field: never the owner, the full address, the
  * survey number, the exact pin or the papers.
  */
-export interface OpenLine {
+export interface OpenLine extends PublicLine {
+  /** This member saved it; it is his own. */
+  saved: boolean;
+  mine: boolean;
+  /** "Near me": so many km from there, about. */
+  away?: number;
+}
+/** What everybody may know of an open property, also without a login (Part 4): nothing here says who the member is. */
+export interface PublicLine {
   id: string;
   purpose: ListingPurpose;
   /** Sold or rented out: its page still opens for 30 days (V3-6). */
@@ -28,11 +37,6 @@ export interface OpenLine {
   /** The owner's last "yes, still available" (V3-7). */
   confirmedAt: string | null;
   negotiating: boolean;
-  /** This member saved it; it is his own. */
-  saved: boolean;
-  mine: boolean;
-  /** "Near me": so many km from there, about. */
-  away?: number;
 }
 /** Somewhere in this circle. */
 interface Near {
@@ -55,7 +59,14 @@ type OpenRow = Omit<ListingRow, keyof typeof SEALED> & { saved: { id: string }[]
 
 const number = (value: { toString(): string } | null): number | null => (value === null ? null : Number(value));
 
-export function openLine(secret: string, userId: string, row: OpenRow, from?: Place): OpenLine {
+/** The columns of it. */
+export const PUBLIC_LINE = {
+  id: true, purpose: true, status: true, typeId: true, areaText: true, bhk: true, size: true, unit: true, price: true, deposit: true, furnishing: true, tenants: true, confirmedAt: true, negotiating: true,
+  type: { select: LINE.type.select }, city: { select: LINE.city.select }, area: { select: LINE.area.select }, files: { where: LINE.files.where, orderBy: LINE.files.orderBy, take: 1, select: { id: true, kind: true } },
+} as const satisfies Prisma.ListingSelect;
+export type PublicRow = Prisma.ListingGetPayload<{ select: typeof PUBLIC_LINE }>;
+
+export function publicLine(secret: string, row: PublicRow): PublicLine {
   return {
     id: row.id,
     purpose: row.purpose as ListingPurpose,
@@ -72,9 +83,15 @@ export function openLine(secret: string, userId: string, row: OpenRow, from?: Pl
     deposit: number(row.deposit),
     furnishing: row.furnishing as Furnishing | null,
     tenants: row.tenants as Tenant[],
-    cover: row.files[0]?.kind === 'PHOTO' ? listingFile(secret, row.files[0]).small : null,
+    cover: row.files[0]?.kind === 'PHOTO' ? fileLink(secret, row.files[0].id, 'small') : null,
     confirmedAt: row.confirmedAt?.toISOString() ?? null,
     negotiating: row.negotiating,
+  };
+}
+
+export function openLine(secret: string, userId: string, row: OpenRow, from?: Place): OpenLine {
+  return {
+    ...publicLine(secret, row),
     saved: row.saved.length > 0,
     mine: row.ownerId === userId,
     ...(from && row.lat && row.lng ? { away: kmBetween(from, { lat: square(row.lat), lng: square(row.lng) }) } : {}),

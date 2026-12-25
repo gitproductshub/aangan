@@ -97,6 +97,11 @@ export class PostgresPropertySearch extends PropertySearch {
     return rows.map((r) => r.id);
   }
 
+  async newest(db: Db, most: number, now: Date): Promise<string[]> {
+    const rows = await db.$queryRaw<{ id: string }[]>`SELECT l.id FROM listings l WHERE ${openSql(now)} ORDER BY ${ORDERS.NEW.by(false)} LIMIT ${most}`;
+    return rows.map((r) => r.id);
+  }
+
   async like(db: Db, one: Likeness, most: number, now: Date): Promise<string[]> {
     const rows = await db.$queryRaw<{ id: string }[]>`
       SELECT l.id FROM listings l JOIN list_entries t ON t.id = l.type_id

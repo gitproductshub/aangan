@@ -37,6 +37,7 @@ export declare const LIMITS: Readonly<{
   videoMinutes: number;
   perDay: number;
   agreementWords: number;
+  siteMessage: number;
 }>;
 /** Records on one page of a list (V5-35): the choices of a role; `null` = the public website (always 20). */
 export declare const PAGE_SIZE: number;
@@ -86,6 +87,7 @@ export declare function isRoleName(value: unknown): boolean;
 export type ListKind = 'PROPERTY' | 'VENDOR' | 'CITY' | 'AREA';
 export declare const LIST_KINDS: readonly ListKind[];
 export declare function isEntryName(value: unknown): boolean;
+export declare function isSiteMessage(value: unknown): boolean;
 export declare function isNote(value: unknown): boolean;
 export declare const CALENDAR_YEARS: readonly [number, number];
 export declare function isDay(value: unknown): value is string;

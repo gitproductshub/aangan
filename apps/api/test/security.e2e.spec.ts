@@ -34,6 +34,8 @@ const PUBLIC: Record<string, string> = {
   'POST auth/2fa/cancel': 'forgets the half-done-login cookie',
   'POST auth/unlock': 'lock screen: needs the locked login\'s own cookie + authenticator code; 5 tries, then logged out',
   'POST auth/lock': 'needs the signed 7-day link token from the email; rate limit',
+  'GET site/home': 'start page of the public website: open properties of real members, own list of fields (site.e2e.spec.ts)',
+  'POST site/message': '"Contact us" of the website; captcha, 3 a day from one number, 50 a day in all',
   'GET files/:id/:size': 'one photo / video / PDF: needs the signed link, which the API gives only to who may see it; 1-2 hours',
   'GET map/pictures/:z/:x/:y': 'one picture of the map: needs the signed address, which the API gives only after a login; 1-2 days',
   'GET live/probe': 'proves the live line streams through the proxies (ready, then done after 3 s); no data',

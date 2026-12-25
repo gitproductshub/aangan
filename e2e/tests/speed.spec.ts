@@ -15,7 +15,7 @@ const BUDGET = {
   totalKb: 600, // everything the first visit downloads (compressed)
   jsKb: 220, // our own JavaScript of the first visit (compressed)
 };
-const PAGES = ['/', '/login', '/register'];
+const PAGES = ['/', '/explore', '/about', '/login', '/register'];
 
 interface Measured {
   fcpMs: number;

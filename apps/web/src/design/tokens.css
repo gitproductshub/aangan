@@ -111,6 +111,7 @@
   /* Website extras */
   --mapBg: #eaf4f2;
   --road: #ffffff;
+  --railBg: rgba(243, 246, 248, 0.82);
 }
 
 /* ---------- Dark ---------- */
@@ -181,6 +182,7 @@
   --skyKite: #ff8067;
   --mapBg: #13221f;
   --road: #24302d;
+  --railBg: rgba(14, 17, 20, 0.82);
 }
 
 /* ---------- Auto: follows the phone / computer setting (same values as Dark above) ---------- */
@@ -252,6 +254,7 @@
     --skyKite: #ff8067;
     --mapBg: #13221f;
     --road: #24302d;
+    --railBg: rgba(14, 17, 20, 0.82);
   }
 }
 
@@ -311,8 +314,15 @@
   --text-16: 1rem;
   --text-17: 1.0625rem;
   --text-18: 1.125rem;
+  --text-20: 1.25rem;
   --text-21: 1.3125rem;
+  --text-22: 1.375rem;
+  --text-23: 1.4375rem;
+  --text-24: 1.5rem;
   --text-26: 1.625rem;
+  --text-28: 1.75rem;
+  --text-30: 1.875rem;
+  --text-38: 2.375rem;
   --weight-regular: 400;
   --weight-medium: 600;
   --weight-bold: 700;

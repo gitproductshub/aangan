@@ -1,0 +1,74 @@
+'use client';
+
+import Link from 'next/link';
+import { Icon, ICON } from '../../../components/icons';
+import { useMessages } from '../../../components/PreferencesProvider';
+import { installApp, useCanInstall } from '../../../lib/install';
+import styles from './Site.module.css';
+import { SITE_ICON } from './site-icons';
+import { PLACES, usePlace } from './SiteHeader';
+import { listPath } from './site-links';
+import type { Contact } from './site-types';
+
+/** The end of the page on a computer; a phone has its bar instead (Website-LOCKED.dc.html). */
+export function SiteFooter({ loggedIn, contact }: { loggedIn: boolean; contact: Contact | null }) {
+  const { site: t } = useMessages();
+  const place = usePlace();
+  const canInstall = useCanInstall();
+  return (
+    <footer className={styles.footer}>
+      <div className={`${styles.wrap} ${styles.foot}`}>
+        <div>
+          <p className={styles.footBrand}>
+            <span className={styles.logo}>
+              <Icon path={SITE_ICON.home} size={19} />
+            </span>
+            Aangan
+          </p>
+          <p className={styles.footLine}>{t.footerLine}</p>
+        </div>
+        <nav className={styles.footLinks} aria-label={t.nav.explore}>
+          <p>{t.nav.explore}</p>
+          {PLACES.map(([key, href]) => (
+            <Link key={key} href={href} aria-current={place === href ? 'page' : undefined}>
+              {t.nav[key]}
+            </Link>
+          ))}
+        </nav>
+        <nav className={styles.footLinks} aria-label={t.company}>
+          <p>{t.company}</p>
+          <Link href="/about" aria-current={place === '/about' ? 'page' : undefined}>
+            {t.aboutTitle}
+          </Link>
+          <Link href="/about#contact">{t.contactTitle}</Link>
+          <Link href="/privacy">{t.privacy}</Link>
+          <Link href="/terms">{t.terms}</Link>
+          {canInstall ? (
+            <button type="button" onClick={() => void installApp()}>
+              <Icon path={SITE_ICON.phone} size={16} />
+              {t.installApp}
+            </button>
+          ) : null}
+        </nav>
+        <div className={styles.footCard}>
+          <p>{t.contactTitle}</p>
+          {contact?.phone || contact?.whatsapp ? (
+            <span className={styles.footTime}>
+              <Icon path={SITE_ICON.clock} size={16} />
+              {t.supportShort}
+            </span>
+          ) : null}
+          <Link href={listPath(loggedIn)} className={styles.footGo}>
+            {t.listFree}
+            <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
+          </Link>
+        </div>
+      </div>
+      <div className={styles.wrap}>
+        <p className={styles.rights}>
+          © {new Date().getFullYear()} Aangan. {t.rights}
+        </p>
+      </div>
+    </footer>
+  );
+}

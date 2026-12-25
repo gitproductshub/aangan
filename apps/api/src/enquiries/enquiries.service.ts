@@ -2,7 +2,6 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { type EnquirySide, type EnquiryState, type RatingPoint, ratingPoints } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { CaptchaService } from '../captcha/captcha.service.js';
-import { CaptchaUnavailableError } from '../captcha/captcha.types.js';
 import { decryptText, encryptText } from '../common/crypto.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -15,7 +14,6 @@ import { openLine, type OpenLine, openLineOf } from '../listings/open-view.js';
 import { PerDayService, today } from '../listings/per-day.service.js';
 import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
-import { OtpError } from '../otp/otp.errors.js';
 
 interface Visit {
   at: string;
@@ -87,7 +85,7 @@ export class EnquiriesService {
     // Asked before: the same enquiry opens again, without a check and without counting. The owner instead of his broker (or the other way) is asked anew.
     const before = await this.database.run(marketOf(member), (db) => askedBefore(db, member.userId, listingId));
     if (before) return this.one(member, before.id);
-    await this.human(token);
+    await this.captcha.human(token);
     const most = await this.perDay.most('enquiries');
     const now = new Date();
     const { id, toId } = await this.database.run(marketOf(member), async (db) => {
@@ -256,16 +254,5 @@ export class EnquiriesService {
       };
       return { line, person };
     });
-  }
-
-  private async human(token: string | undefined): Promise<void> {
-    let human: boolean;
-    try {
-      ({ human } = await this.captcha.verify(token));
-    } catch (e) {
-      if (e instanceof CaptchaUnavailableError) throw new OtpError('SERVICE_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE);
-      throw e;
-    }
-    if (!human) throw new OtpError('CAPTCHA_FAILED', HttpStatus.BAD_REQUEST);
   }
 }

@@ -1,5 +1,6 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
+import { OtpError } from '../otp/otp.errors.js';
 import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
 import {
   CAPTCHA_ADAPTERS,
@@ -62,6 +63,18 @@ export class CaptchaService {
     // The provider's reason (never the token) helps find why a solved check was refused.
     if (!check.human) this.logger.warn(`${provider} refused a token: ${check.reasons.join(', ') || 'no reason given'}`);
     return check;
+  }
+
+  /** For a form: goes on for a person, else refuses with the words the website knows. */
+  async human(token: string | undefined): Promise<void> {
+    let check: CaptchaCheck;
+    try {
+      check = await this.verify(token);
+    } catch (e) {
+      if (e instanceof CaptchaUnavailableError) throw new OtpError('SERVICE_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE);
+      throw e;
+    }
+    if (!check.human) throw new OtpError('CAPTCHA_FAILED', HttpStatus.BAD_REQUEST);
   }
 
   /** Every configured captcha adapter, for the startup key check. */

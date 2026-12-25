@@ -9,6 +9,8 @@ const TEXT_SIZES = ['normal', 'large', 'xlarge'] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
 export const COOKIE = { lang: 'aangan_lang', theme: 'aangan_theme', text: 'aangan_text', lite: 'aangan_lite' } as const;
+/** "Only needed cookies" of the website was read (Phase 4.1). */
+export const NOTICE_COOKIE = 'aangan_notice';
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 export interface Preferences {
@@ -36,7 +38,7 @@ export function readPreferences(get: (name: string) => string | undefined): Pref
 }
 
 /** Saves one preference in the browser (not secret, so readable by the page; SameSite=Lax). */
-export function savePreference(name: (typeof COOKIE)[keyof typeof COOKIE], value: string): void {
+export function savePreference(name: (typeof COOKIE)[keyof typeof COOKIE] | typeof NOTICE_COOKIE, value: string): void {
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${ONE_YEAR}; SameSite=Lax${secure}`;
 }
