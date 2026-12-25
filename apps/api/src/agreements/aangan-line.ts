@@ -1,0 +1,8 @@
+/** V4-1: stands on every agreement, nobody can take it away. Which words stood there is kept with every yes. (Super Admin writes it from Part 10 on.) */
+export const AANGAN_LINE = {
+  en: 'Aangan only keeps the record of this agreement. The money is between the two of you. Aangan is not responsible for any payment, loss or dispute.',
+  hi: 'आंगन सिर्फ इस समझौते का रिकॉर्ड रखता है। पैसों का लेन-देन आप दोनों के बीच है। आंगन किसी भुगतान, नुकसान या झगड़े के लिए ज़िम्मेदार नहीं है।',
+  gu: 'આંગન ફક્ત આ કરારનો રેકોર્ડ રાખે છે. પૈસાની લેવડ-દેવડ તમારા બંને વચ્ચે છે. આંગન કોઈ ચુકવણી, નુકસાન કે ઝઘડા માટે જવાબદાર નથી.',
+} as const;
+export type Lang = keyof typeof AANGAN_LINE;
+export const LANGS = Object.keys(AANGAN_LINE) as Lang[];

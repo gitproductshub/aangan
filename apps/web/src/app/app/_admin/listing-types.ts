@@ -1,3 +1,4 @@
+import type { AgreementState, Terms } from '../_agreement/agreement-types';
 import type { ListingPurpose, ReportReason } from '@aangan/validation';
 import type { BadgeTone } from '../../../components/Chip';
 import { fill, type Locale } from '../../../i18n/config';
@@ -27,6 +28,8 @@ interface AdminReport {
   by: ListingOwner;
 }
 export interface AdminListingFull extends ListingFull {
+  /** With which brokers it was or is, the newest first (Phase 3.9). */
+  agreements: { id: string; number: string; state: AgreementState; terms: Terms | null; at: string; validUntil: string | null; from: string; to: string }[];
   owner: ListingOwner & { phone: string | null };
   approvedAt: string | null;
   /** Of a test account (Phase 2.9). */

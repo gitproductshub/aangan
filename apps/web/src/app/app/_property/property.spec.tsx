@@ -19,6 +19,7 @@ const sending = vi.mocked(upload);
 
 const [FLAT, CITY, AREA] = ['101', '301', '401'].map((n) => `01992000-0000-7000-8000-000000000${n}`) as [string, string, string];
 const EMPTY: ListingFull = {
+  helping: null,
   id: 'l1', purpose: 'SELL', status: 'DRAFT', step: 'place', complete: false, again: false, typeId: FLAT, type: { en: 'Flat', hi: null, gu: null }, form: 'FLAT',
   cityId: null, city: null, areaId: null, areaText: null, area: null, address: null, size: null, unit: 'SQFT', price: null, bhk: null, floor: null, floors: null,
   lift: null, parking: null, maintenance: null, carpet: null, builtUp: null, superBuiltUp: null, facing: null, vastu: null, possession: null, ownership: null, gated: null,

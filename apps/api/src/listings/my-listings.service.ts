@@ -1,6 +1,7 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { firstUnit, LISTING_LISTS, type ListingKind, listingNotAsked, type ListingPurpose, type PropertyForm, purposeFits } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
+import { closeAgreements, ownerReads } from '../agreements/agreement-close.js';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { decryptText, encryptText } from '../common/crypto.js';
@@ -13,6 +14,7 @@ import type { ListingBody } from './listing-body.js';
 import { goesLive, type ListingState, markLow, stateWhere, UNDECIDED } from './listing-life.js';
 import { ListingFilesService } from './listing-files.service.js';
 import { mayAdd, refuse } from './listing-refusal.js';
+import { LiveEvents } from '../live/live-events.js';
 import { PerDayService, today } from './per-day.service.js';
 import { FULL, isComplete, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 
@@ -30,6 +32,7 @@ export class MyListingsService {
     private readonly free: FreeListingsService,
     private readonly files: ListingFilesService,
     private readonly perDay: PerDayService,
+    private readonly events: LiveEvents,
   ) {}
 
   async list(member: AuthMember, input: ListQuery & { status?: ListingState }): Promise<ListPage<ListingLine>> {
@@ -68,7 +71,7 @@ export class MyListingsService {
     mayAdd(member);
     await this.database.run(actorOf(member), async (db) => {
       const old = await ownListing(db, member, id);
-      if (old.status !== 'DRAFT') throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
+      if (old.status !== 'DRAFT' || (await ownerReads(db, id))) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
       // What was hidden by Super Admin meanwhile stays where it already is, but cannot be chosen again.
       const type = body.typeId && body.typeId !== old.typeId ? await this.entry(db, body.typeId, 'PROPERTY') : old.type;
       const purpose = body.purpose ?? (old.purpose as ListingPurpose);
@@ -99,6 +102,8 @@ export class MyListingsService {
       const row = await ownListing(db, member, id);
       if (!isComplete(row)) throw refuse('LISTING_NOT_COMPLETE', HttpStatus.CONFLICT);
       if (row.status !== 'DRAFT') throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
+      // Written for somebody else (Phase 3.9): it goes to him, he sends it.
+      if (row.helper) throw refuse('LISTING_FOR_OWNER', HttpStatus.CONFLICT);
       await takePlace(db, member, most);
       // Also the ones he deleted since: sending and deleting all day is what the number is for (V5-24).
       if ((await db.listing.count({ where: { ownerId: member.userId, sentAt: { gte: today(new Date()) } } })) >= aDay) throw refuse('LISTING_DAY_FULL', HttpStatus.CONFLICT);
@@ -142,15 +147,19 @@ export class MyListingsService {
     });
   }
 
-  /** Taken away by the owner; the row stays in the database. The files of a draft leave the storage too: nobody needs them any more. */
+  /** Taken away by the owner; the row stays in the database. The files of a draft leave the storage too: nobody needs them any more. A broker who had it loses it at once. */
   async remove(member: AuthMember, id: string): Promise<void> {
-    const wasDraft = await this.database.run(actorOf(member), async (db) => {
+    const { wasDraft, others } = await this.database.run(actorOf(member), async (db) => {
       const { status } = await ownListing(db, member, id);
+      if (await ownerReads(db, id)) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
       const { count } = await db.listing.updateMany({ where: { id, ownerId: member.userId, status, deletedAt: null }, data: { deletedAt: new Date() } });
       if (count === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       await ownerLog(db, member, 'listing.remove', id);
-      return status === 'DRAFT';
+      // Written for somebody: his link can be used once more.
+      await db.helperLink.updateMany({ where: { listingId: id }, data: { listingId: null, agreementId: null } });
+      return { wasDraft: status === 'DRAFT', others: await closeAgreements(db, [id], 'PROPERTY_REMOVED') };
     });
+    for (const who of others) this.events.tell(who, 'agreements');
     if (wasDraft) await this.files.removeAll(member, id);
   }
 

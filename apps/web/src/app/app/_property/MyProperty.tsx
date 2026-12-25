@@ -85,7 +85,7 @@ export function MyProperty() {
             {items.map((l) => (
               <li key={l.id} className={styles.itemBox}>
                 <PropertyCard listing={l} />
-                {l.status === 'DRAFT' ? <DeleteDraft id={l.id} name={titleOf(l, wordsFor(t, l), locale)} className={styles.itemBin} onGone={again} /> : null}
+                {l.status === 'DRAFT' && l.helping?.state !== 'SENT' ? <DeleteDraft id={l.id} name={titleOf(l, wordsFor(t, l), locale)} className={styles.itemBin} onGone={again} /> : null}
               </li>
             ))}
           </ul>

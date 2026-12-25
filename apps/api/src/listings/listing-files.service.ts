@@ -8,6 +8,7 @@ import { pipeline } from 'node:stream/promises';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { FILE_RULES, type FileKind, videoFits } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
+import { ownerReads } from '../agreements/agreement-close.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
@@ -101,7 +102,7 @@ export class ListingFilesService {
   private async draft(db: Db, member: AuthMember, listingId: string): Promise<void> {
     const [listing] = await db.$queryRaw<{ status: string }[]>`SELECT status FROM listings WHERE id = ${listingId}::uuid AND owner_id = ${member.userId}::uuid AND deleted_at IS NULL FOR UPDATE`;
     if (!listing) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
-    if (listing.status !== 'DRAFT') throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
+    if (listing.status !== 'DRAFT' || (await ownerReads(db, listingId))) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
   }
 
   /** There is room for one more of this kind; gives the last place taken. */

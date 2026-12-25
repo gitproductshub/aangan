@@ -16,9 +16,9 @@ import styles from './Enquiry.module.css';
 import { VisitCard } from './VisitCard';
 
 /** On the page of a property: Call, WhatsApp and a visit (V3-4). The number opens after the enquiry and stays open. */
-export function ContactCard({ listingId, asked, children }: { listingId: string; /** The enquiry of this member, if there is one. */ asked: string | null; children: ReactNode }) {
+export function ContactCard({ listingId, asked, broker, children }: { listingId: string; /** The enquiry of this member, if there is one. */ asked: string | null; /** The owner gave it to a broker. */ broker: boolean; children: ReactNode }) {
   const { messages } = usePreferences();
-  const t = messages.enquiry;
+  const t = broker ? { ...messages.enquiry, ...messages.enquiry.ofBroker } : messages.enquiry;
   const toast = useToast();
   const [enquiry, setEnquiry] = useState<EnquiryFull | null>(null);
   const [asking, setAsking] = useState<'number' | 'visit' | null>(null);
@@ -76,6 +76,7 @@ export function ContactCard({ listingId, asked, children }: { listingId: string;
       {asking ? (
         <AskDialog
           listingId={listingId}
+          broker={broker}
           onClose={() => setAsking(null)}
           onDone={(done) => {
             setVisiting(asking === 'visit');

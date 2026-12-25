@@ -8,6 +8,7 @@ import { type ListPage, type ListQuery, readListPage } from '../common/list-page
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { askedBefore } from '../listings/asked-before.js';
 import { pageWhere } from '../listings/listing-life.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { openLine, type OpenLine, openLineOf } from '../listings/open-view.js';
@@ -36,6 +37,8 @@ export interface EnquiryLine {
   status: EnquiryState | null;
   /** The owner did not open it yet. */
   fresh: boolean;
+  /** The other one is the broker of the owner (Phase 3.9). */
+  broker: boolean;
 }
 export interface EnquiryFull extends EnquiryLine {
   phone: string | null;
@@ -65,6 +68,7 @@ interface Person {
   phone_encrypted: string | null;
   away: boolean;
   auto_reply: string | null;
+  broker: boolean;
 }
 
 /** Call, WhatsApp, enquiry and visit (V3-4, V3-5, P5; Phase 3.7): the numbers open only between the two people of an enquiry. */
@@ -80,8 +84,8 @@ export class EnquiriesService {
 
   async ask(member: AuthMember, listingId: string, token: string | undefined): Promise<EnquiryFull> {
     mayAdd(member);
-    // Asked before: the same enquiry opens again, without a check and without counting.
-    const before = await this.database.run(marketOf(member), (db) => db.enquiry.findFirst({ where: { listingId, fromId: member.userId }, select: { id: true } }));
+    // Asked before: the same enquiry opens again, without a check and without counting. The owner instead of his broker (or the other way) is asked anew.
+    const before = await this.database.run(marketOf(member), (db) => askedBefore(db, member.userId, listingId));
     if (before) return this.one(member, before.id);
     await this.human(token);
     const most = await this.perDay.most('enquiries');
@@ -93,7 +97,7 @@ export class EnquiriesService {
       if (!listing) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       if (listing.ownerId === member.userId) throw refuse('ENQUIRY_OWN', HttpStatus.CONFLICT);
       if (listing.status !== 'LIVE') throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
-      const same = await db.enquiry.findFirst({ where: { listingId, fromId: member.userId }, select: { id: true, toId: true } });
+      const same = await askedBefore(db, member.userId, listingId);
       if (same) return same;
       if ((await db.enquiry.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= most) throw refuse('ENQUIRY_DAY_FULL', HttpStatus.CONFLICT);
       return db.enquiry.create({ data: { listingId, fromId: member.userId, toId: listing.ownerId }, select: { id: true, toId: true } });
@@ -230,6 +234,7 @@ export class EnquiriesService {
         visit: r.visitAt ? { at: r.visitAt.toISOString(), state: r.visitState as Visit['state'], mine: r.visitBy === (side === 'in' ? 'TO' : 'FROM') } : null,
         status: side === 'in' ? (r.status as EnquiryState) : null,
         fresh: side === 'in' && r.status === 'NEW' && r.openedAt === null,
+        broker: side === 'out' && person?.broker === true,
       };
       return { line, person };
     });

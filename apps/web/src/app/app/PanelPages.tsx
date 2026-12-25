@@ -7,6 +7,7 @@ import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { isSectionOf } from '../../lib/panel-nav';
+import { BrokerHome } from './_agreement/BrokerHome';
 import { Dashboard } from './_admin/Dashboard';
 import { ListingScreen } from './_admin/ListingScreen';
 import { CustomerHome } from './_customer/CustomerHome';
@@ -21,6 +22,7 @@ export function PanelHome() {
   const { role } = useMember();
   if (role === 'SUPER_ADMIN') return <Dashboard />;
   if (role === 'CUSTOMER') return <CustomerHome />;
+  if (role === 'BROKER') return <BrokerHome />;
   return <EmptyState title={t.homeTitle} sub={t.homeSub} />;
 }
 
@@ -29,9 +31,10 @@ export function PropertyPageOf({ id }: { id: string }) {
   return useMember().role === 'SUPER_ADMIN' ? <ListingScreen id={id} /> : <PropertyScreen id={id} />;
 }
 
-/** Enquiries: the customer's (the other roles in their own Parts, until then "Coming soon"). */
+/** Enquiries: the customer's, and a broker's about the properties that owners gave him (Phase 3.9); the other roles in their own Parts, until then "Coming soon". */
 export function EnquiriesPageOf({ property }: { property: string | null }) {
-  return useMember().role === 'CUSTOMER' ? <EnquiriesScreen key={property} property={property} /> : <PanelSection section="enquiries" />;
+  const { role } = useMember();
+  return role === 'CUSTOMER' || role === 'BROKER' ? <EnquiriesScreen key={property} property={property} /> : <PanelSection section="enquiries" />;
 }
 
 /** A menu page that is not built yet: "Coming soon" (never a 404). A page that is not in this role's menu goes Home. */

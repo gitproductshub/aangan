@@ -6,6 +6,7 @@ import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
+import type { Messages } from '../../../i18n/en';
 import { api } from '../../../lib/api';
 import { ALERT } from '../_admin/MemberRows';
 import { DeleteDraft } from './DeleteDraft';
@@ -33,6 +34,13 @@ export function useSend(reload: () => Promise<void>): { send: (listing: ListingL
   return { send, sending };
 }
 
+/** How it stands with a property that is written for somebody else (Phase 3.9). */
+export function helpingText({ name, state }: NonNullable<ListingLine['helping']>, complete: boolean, { agreement, property }: Messages): { title: string; sub: string } {
+  const t = agreement.draft;
+  const [title, sub] = state === 'SENT' ? [t.waits, t.waitsSub] : state === 'CLOSED' ? [t.closed, t.closedSub] : complete ? [t.ready, t.readySub] : [t.forWho, property.limit.halfSub];
+  return { title: fill(title, { n: name }), sub: fill(sub, { n: name }) };
+}
+
 /** Said before anything is filled in: it will stay a draft. */
 export function PlacesFull({ most }: { most: number }) {
   const t = usePreferences().messages.property.limit;
@@ -57,9 +65,10 @@ export function Drafts({ summary, reload }: { summary: MySummary | null; reload:
     <ul className={styles.drafts} aria-label={messages.property.limit.list}>
       {summary.drafts.map((l) => {
         const t = wordsFor(messages.property, l);
-        const ready = l.complete && !full;
+        const ready = l.complete && !full && !l.helping;
         const name = [titleOf(l, t, locale), placeOf(l, locale)].filter(Boolean).join(', ');
-        const [state, sub] = !l.complete ? [t.limit.half, t.limit.halfSub] : full ? [t.limit.title, t.limit.reason] : [t.limit.ready, t.limit.readySub];
+        const forWho = l.helping && helpingText(l.helping, l.complete, messages);
+        const [state, sub] = forWho ? [forWho.title, forWho.sub] : !l.complete ? [t.limit.half, t.limit.halfSub] : full ? [t.limit.title, t.limit.reason] : [t.limit.ready, t.limit.readySub];
         return (
           <li key={l.id} className={`${styles.card} ${styles.draft}`}>
             <div className={styles.draftRow}>
@@ -74,7 +83,7 @@ export function Drafts({ summary, reload }: { summary: MySummary | null; reload:
                   <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
                 </span>
               </Link>
-              <DeleteDraft id={l.id} name={name} onGone={reload} />
+              {l.helping?.state === 'SENT' ? null : <DeleteDraft id={l.id} name={name} onGone={reload} />}
             </div>
             {ready ? <Act icon={SEND} text={t.send} first disabled={sending} onClick={() => void send(l)} /> : null}
           </li>

@@ -11,9 +11,9 @@ import { type EnquiryFull, wrongText } from './enquiry-types';
 import styles from './Enquiry.module.css';
 
 /** The first Call / WhatsApp / visit about a property (V3-4): what happens now, the check against robots (V5-25), then the number opens. */
-export function AskDialog({ listingId, onClose, onDone }: { listingId: string; onClose: () => void; onDone: (enquiry: EnquiryFull) => void }) {
+export function AskDialog({ listingId, broker, onClose, onDone }: { listingId: string; broker: boolean; onClose: () => void; onDone: (enquiry: EnquiryFull) => void }) {
   const { messages } = usePreferences();
-  const t = messages.enquiry;
+  const t = broker ? { ...messages.enquiry, ...messages.enquiry.ofBroker } : messages.enquiry;
   const [token, setToken] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   const [busy, setBusy] = useState(false);

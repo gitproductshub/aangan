@@ -129,10 +129,16 @@ model User {
   seenListings    SeenListing[]
   requirements    Requirement[]
   reports         ListingReport[]
-  ratingsGiven    Rating[]        @relation("rated")
-  ratings         Rating[]        @relation("ratedBy")
-  referrals       Referral[]      @relation("invited")
-  referredBy      Referral?       @relation("invitedBy")
+  ratingsGiven    Rating[]              @relation("rated")
+  ratings         Rating[]              @relation("ratedBy")
+  referrals       Referral[]            @relation("invited")
+  referredBy      Referral?             @relation("invitedBy")
+  agreementsSent  Agreement[]           @relation("agreementFrom")
+  agreementsGot   Agreement[]           @relation("agreementTo")
+  agreementTerms  AgreementVersion[]
+  agreementActs   AgreementEvent[]
+  helperLinks     HelperLink[]          @relation("helpAsked")
+  helps           HelperLink[]          @relation("helpGiven")
   staffRole       StaffRole?            @relation(fields: [staffRoleId], references: [id], onDelete: Restrict)
   mergedInto      User?                 @relation("MergedAccounts", fields: [mergedIntoId], references: [id], onDelete: SetNull)
   mergedFrom      User[]                @relation("MergedAccounts")
@@ -332,15 +338,18 @@ model Listing {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owner     User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  files     ListingFile[]
-  saved     SavedListing[]
-  enquiries Enquiry[]
-  seen      SeenListing[]
-  reports   ListingReport[]
-  type      ListEntry?     @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
-  city      ListEntry?     @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
-  area      ListEntry?     @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
+  owner      User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  files      ListingFile[]
+  saved      SavedListing[]
+  enquiries  Enquiry[]
+  seen       SeenListing[]
+  reports    ListingReport[]
+  agreements Agreement[]
+  /// Somebody writes this draft for its owner (Phase 3.9).
+  helper     HelperLink?
+  type       ListEntry?      @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
+  city       ListEntry?      @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
+  area       ListEntry?      @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
 
   @@index([ownerId, deletedAt, id])
   @@index([status, id])
@@ -375,7 +384,7 @@ model Enquiry {
   from    User    @relation("asked", fields: [fromId], references: [id], onDelete: Cascade)
   to      User    @relation("askedBy", fields: [toId], references: [id], onDelete: Cascade)
 
-  @@unique([listingId, fromId])
+  @@unique([listingId, fromId, toId])
   @@index([fromId, id])
   @@index([toId, status, id])
   @@index([fromId, createdAt])
@@ -476,6 +485,121 @@ model Referral {
   @@map("referrals")
 }
 
+/// An agreement between two members about a property (V4 1-6; Phase 3.9). The database watches it (migration 20261226100000): only what both
+/// accepted counts, and what is over stays as it was. States and dates: agreements/agreement-state.ts.
+model Agreement {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  number     Int       @unique @default(0)
+  /// OWNER_BROKER, FOR_OWNER.
+  kind       String
+  listingId  String    @map("listing_id") @db.Uuid
+  fromId     String    @map("from_id") @db.Uuid
+  toId       String    @map("to_id") @db.Uuid
+  /// The names as they were then.
+  fromName   String    @default("") @map("from_name")
+  toName     String    @default("") @map("to_name")
+  /// PENDING, COUNTER, ACTIVE, REJECTED, EXPIRED, WITHDRAWN, ENDED.
+  status     String    @default("PENDING")
+  lastNo     Int       @default(1) @map("last_no") @db.SmallInt
+  agreedNo   Int?      @map("agreed_no") @db.SmallInt
+  /// Who has to answer the newest version, and until when.
+  turnId     String?   @map("turn_id") @db.Uuid
+  answerBy   DateTime? @map("answer_by") @db.Timestamptz(3)
+  acceptedAt DateTime? @map("accepted_at") @db.Timestamptz(3)
+  validUntil DateTime? @map("valid_until") @db.Timestamptz(3)
+  endedAt    DateTime? @map("ended_at") @db.Timestamptz(3)
+  isTest     Boolean   @default(false) @map("is_test")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  listing  Listing            @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  from     User               @relation("agreementFrom", fields: [fromId], references: [id], onDelete: Restrict)
+  to       User               @relation("agreementTo", fields: [toId], references: [id], onDelete: Restrict)
+  versions AgreementVersion[]
+  events   AgreementEvent[]
+  helper   HelperLink[]
+
+  @@index([listingId])
+  @@index([fromId, id])
+  @@index([toId, id])
+  @@map("agreements")
+}
+
+/// One version of the terms. Only added.
+model AgreementVersion {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  agreementId String   @map("agreement_id") @db.Uuid
+  no          Int      @db.SmallInt
+  byId        String   @map("by_id") @db.Uuid
+  /// PERCENT of the price, or AMOUNT in rupees.
+  feeKind     String?  @map("fee_kind")
+  fee         Decimal? @db.Decimal(12, 2)
+  /// Active so many days from the yes.
+  days        Int?     @db.SmallInt
+  exclusive   Boolean?
+  words       String?
+  /// The property as it was then (never the address).
+  property    Json
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  agreement Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  by        User      @relation(fields: [byId], references: [id], onDelete: Restrict)
+
+  @@unique([agreementId, no])
+  @@index([byId])
+  @@map("agreement_versions")
+}
+
+/// What was done with an agreement, by whom and when, with both ticks and the words of Aangan that stood there. Only added.
+model AgreementEvent {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  agreementId String    @map("agreement_id") @db.Uuid
+  no          Int       @db.SmallInt
+  /// null = the date did it, or Aangan.
+  byId        String?   @map("by_id") @db.Uuid
+  /// SENT, COUNTER, ACCEPTED, REJECTED, WITHDRAWN, EXPIRED, ENDED.
+  what        String
+  termsAt     DateTime? @map("terms_at") @db.Timestamptz(3)
+  moneyAt     DateTime? @map("money_at") @db.Timestamptz(3)
+  line        String?
+  note        String?
+  at          DateTime  @default(now()) @db.Timestamptz(3)
+
+  agreement Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  by        User?     @relation(fields: [byId], references: [id], onDelete: Restrict)
+
+  @@index([agreementId, id])
+  @@index([byId])
+  @@map("agreement_events")
+}
+
+/// "Add a property for me" (P5 Extra; Phase 3.9): the owner's link, and who writes for him.
+model HelperLink {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  code        String    @unique
+  ownerId     String    @map("owner_id") @db.Uuid
+  ownerName   String    @default("") @map("owner_name")
+  helperId    String?   @map("helper_id") @db.Uuid
+  helperName  String?   @map("helper_name")
+  listingId   String?   @unique @map("listing_id") @db.Uuid
+  /// It was sent to the owner with this agreement.
+  agreementId String?   @map("agreement_id") @db.Uuid
+  until       DateTime  @db.Timestamptz(3)
+  closedAt    DateTime? @map("closed_at") @db.Timestamptz(3)
+  isTest      Boolean   @default(false) @map("is_test")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner     User       @relation("helpAsked", fields: [ownerId], references: [id], onDelete: Cascade)
+  helper    User?      @relation("helpGiven", fields: [helperId], references: [id], onDelete: Cascade)
+  listing   Listing?   @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  agreement Agreement? @relation(fields: [agreementId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId])
+  @@index([helperId])
+  @@index([agreementId])
+  @@map("helper_links")
+}
+
 /// A property that a member saved (P5 Kharidna, "Favorite"; Phase 3.6). The newest has the biggest id.
 model SavedListing {
   id        String   @id @default(uuid(7)) @db.Uuid
@@ -573,11 +697,11 @@ model ListEntry {
   /// Property types: which questions are asked (PROPERTY_FORMS); null = a type Super Admin added himself (OTHER).
   form String?
 
-  parent         ListEntry?  @relation("areas", fields: [parentId], references: [id], onDelete: Restrict)
-  areas          ListEntry[] @relation("areas")
-  listingsOfType Listing[]   @relation("type")
-  listingsInCity Listing[]   @relation("city")
-  listingsInArea Listing[]   @relation("area")
+  parent         ListEntry?    @relation("areas", fields: [parentId], references: [id], onDelete: Restrict)
+  areas          ListEntry[]   @relation("areas")
+  listingsOfType Listing[]     @relation("type")
+  listingsInCity Listing[]     @relation("city")
+  listingsInArea Listing[]     @relation("area")
   needsOfType    Requirement[] @relation("needType")
   needsInCity    Requirement[] @relation("needCity")
   needsInArea    Requirement[] @relation("needArea")

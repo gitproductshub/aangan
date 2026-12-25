@@ -1,0 +1,55 @@
+'use client';
+
+import { AGREEMENT_DAYS, FEE_KINDS, isAgreementWords, isFee, LIMITS, type ListingPurpose } from '@aangan/validation';
+import { useMessages } from '../../../components/PreferencesProvider';
+import { TextArea } from '../../../components/TextArea';
+import { fill } from '../../../i18n/config';
+import { rupees } from '../../../lib/money';
+import { Ask } from '../_property/Ask';
+import { NumberField, Pick } from '../_property/fields';
+import type { Terms } from './agreement-types';
+
+export type Draft = Omit<Terms, 'fee' | 'words'> & { fee: number | null; words: string };
+/** One month of rent is usual (V4-7); the percent of a sale everybody chooses himself. 90 days as in the example of the PDF. */
+export const firstTerms = (purpose: ListingPurpose, price: number | null): Draft => (purpose === 'RENT' ? { feeKind: 'AMOUNT', fee: price, days: 90, exclusive: false, words: '' } : { feeKind: 'PERCENT', fee: null, days: 90, exclusive: false, words: '' });
+/** null = something is still missing or wrong. */
+export const termsFrom = (d: Draft, purpose: ListingPurpose): Terms | null => (d.fee !== null && isFee(d.feeKind, d.fee, purpose) && isAgreementWords(d.words.trim()) ? { ...d, fee: d.fee, words: d.words.trim() || null } : null);
+/** Tapped more often than typed. */
+const PERCENTS = [1, 1.5, 2];
+
+/** The terms of an agreement (V4-3): brokerage, how long, who may sell it, own words. */
+export function TermsForm({ purpose, value: d, onChange }: { purpose: ListingPurpose; value: Draft; onChange: (next: Draft) => void }) {
+  const t = useMessages().agreement;
+  const f = t.form;
+  const rent = purpose === 'RENT';
+  const percent = d.feeKind === 'PERCENT';
+  const good = d.fee !== null && isFee(d.feeKind, d.fee, purpose);
+  const set = (next: Partial<Draft>) => onChange({ ...d, ...next });
+  return (
+    <>
+      <Ask title={f.kind} star>
+        {rent ? null : <Pick bare label={f.kind} options={FEE_KINDS.map((value) => ({ value, label: f.kinds[value] }))} value={d.feeKind} onChange={(kind) => kind && set({ feeKind: kind, fee: null })} />}
+        {percent ? <Pick bare label={f.percent} options={PERCENTS.map((value) => ({ value, label: `${value}%` }))} value={d.fee} onChange={(fee) => set({ fee })} /> : null}
+        <NumberField key={d.feeKind} label={percent ? f.percent : f.amount} prefix={percent ? '%' : '₹'} decimals={percent} digits={percent ? 2 : 9} value={d.fee} onChange={(fee) => set({ fee })} help={rent ? f.rentHelp : percent || d.fee === null ? f.percentHelp : `${rupees(d.fee)}. ${f.amountHelp}`} error={good ? undefined : percent ? f.needPercent : f.needAmount} />
+      </Ask>
+      <Ask title={f.days} star>
+        <Pick bare label={f.days} options={AGREEMENT_DAYS.map((value) => ({ value, label: fill(t.daysOf, { n: value }) }))} value={d.days} onChange={(days) => days && set({ days })} />
+      </Ask>
+      <Ask title={rent ? f.soleRent : f.sole} star>
+        <Pick
+          bare
+          label={rent ? f.soleRent : f.sole}
+          options={[
+            { value: false, label: f.soleNo },
+            { value: true, label: f.soleYes },
+          ]}
+          value={d.exclusive}
+          onChange={(exclusive) => exclusive !== null && set({ exclusive })}
+        />
+      </Ask>
+      <Ask title={f.words}>
+        <TextArea label={t.words} rows={3} style={{ minHeight: 88 }} value={d.words} placeholder={f.wordsPh} help={f.wordsHelp} error={isAgreementWords(d.words.trim()) ? undefined : f.wordsWrong} maxLength={LIMITS.agreementWords} autoComplete="off" onChange={(e) => set({ words: e.target.value })} />
+      </Ask>
+    </>
+  );
+}

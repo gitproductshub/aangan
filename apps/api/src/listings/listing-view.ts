@@ -41,6 +41,15 @@ export interface ListingLine {
   hiddenFrom: string | null;
   /** It ends in a week or is over: "Renew". */
   renew: boolean;
+  /** A draft that this member writes for its owner (P5 "Add a property for me"; Phase 3.9). */
+  helping: Helping | null;
+}
+interface Helping {
+  /** Whose property it is. */
+  name: string;
+  /** SENT = he reads it now, nothing can be changed; CLOSED = he does not ask any more. */
+  state: 'WRITING' | 'SENT' | 'CLOSED';
+  agreementId: string | null;
 }
 export interface ListingFull extends ListingLine, ListingFields {
   step: ListingStep;
@@ -52,7 +61,8 @@ export interface ListingFull extends ListingLine, ListingFields {
 }
 
 const NAMES = { select: { nameEn: true, nameHi: true, nameGu: true } } as const;
-const ENTRIES = { type: { select: { ...NAMES.select, form: true } }, city: NAMES, area: NAMES } as const satisfies Prisma.ListingInclude;
+const HELPER = { select: { ownerName: true, closedAt: true, agreement: { select: { id: true, status: true, answerBy: true } } } } as const;
+const ENTRIES = { type: { select: { ...NAMES.select, form: true } }, city: NAMES, area: NAMES, helper: HELPER } as const satisfies Prisma.ListingInclude;
 /** With the cover, or with everything that was added. */
 export const LINE = { ...ENTRIES, files: { where: { ...STILL_THERE, kind: 'PHOTO' }, orderBy: { position: 'asc' }, take: 1 } } as const satisfies Prisma.ListingInclude;
 export const FULL = { ...ENTRIES, files: { where: STILL_THERE, orderBy: { position: 'asc' } } } as const satisfies Prisma.ListingInclude;
@@ -66,6 +76,12 @@ const formOf = (row: ListingRow): PropertyForm => (row.type?.form ?? 'OTHER') as
 export function isComplete(row: ListingRow): boolean {
   const answers = row as unknown as ListingFields;
   return listingMissing({ ...answers, form: formOf(row), purpose: row.purpose as ListingPurpose }).length === 0 && floorsFit(answers);
+}
+
+function helping({ helper }: ListingRow, now: Date): Helping | null {
+  if (!helper) return null;
+  const waits = helper.agreement?.status === 'PENDING' && !!helper.agreement.answerBy && helper.agreement.answerBy > now;
+  return { name: helper.ownerName, state: waits ? 'SENT' : helper.closedAt ? 'CLOSED' : 'WRITING', agreementId: helper.agreement?.id ?? null };
 }
 
 export function listingLine(secret: string, row: ListingRow, now: Date): ListingLine {
@@ -93,6 +109,7 @@ export function listingLine(secret: string, row: ListingRow, now: Date): Listing
     ask: asksNow(row, now),
     hiddenFrom: row.status === 'LIVE' && row.confirmedAt ? hiddenFrom(row.confirmedAt).toISOString() : null,
     renew: mayRenew(row, now),
+    helping: helping(row, now),
   };
 }
 

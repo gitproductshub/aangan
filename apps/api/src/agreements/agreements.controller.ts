@@ -1,0 +1,273 @@
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsBoolean, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength, ValidateBy, ValidateIf, ValidateNested } from 'class-validator';
+import { AGREEMENT_DAYS, FEE_KINDS, type FeeKind, isAgreementWords, isFee, LIMITS, LISTING_PURPOSES, type ListingPurpose } from '@aangan/validation';
+import type { AuthMember } from '../auth/auth.service.js';
+import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
+import { type ListPage, ListQuery } from '../common/list-page.js';
+import { CleanText, IsInviteCode, IsReason } from '../common/validators.js';
+import { Idempotent } from '../idempotency/idempotency.interceptor.js';
+import type { Sent } from '../listings/my-listings.service.js';
+import { AANGAN_LINE, type Lang, LANGS } from './aangan-line.js';
+import { AGREEMENT_TABS, type AgreementTab } from './agreement-state.js';
+import type { AgreementFull, AgreementLine, Terms } from './agreement-view.js';
+import { AgreementsService, type Ticks, type WithBroker } from './agreements.service.js';
+import { type BrokerPage, BrokersService, MOST_PAGES } from './brokers.service.js';
+import { type HelpAsked, type HelpOffer, HelpingService } from './helping.service.js';
+
+class TicksBody implements Ticks {
+  /** How many seconds ago the two boxes were ticked: the clock of a phone may be wrong. */
+  @IsInt()
+  @Min(0)
+  @Max(86_400)
+  terms!: number;
+
+  @IsInt()
+  @Min(0)
+  @Max(86_400)
+  money!: number;
+
+  @IsIn(LANGS)
+  lang!: Lang;
+}
+class TermsBody implements Terms {
+  @IsIn(FEE_KINDS)
+  feeKind!: FeeKind;
+
+  @IsNumber()
+  @ValidateBy({ name: 'fee', validator: { validate: (v, args) => isFee((args?.object as TermsBody).feeKind, v), defaultMessage: () => 'fee' } })
+  fee!: number;
+
+  @IsIn(AGREEMENT_DAYS)
+  days!: number;
+
+  @IsBoolean()
+  exclusive!: boolean;
+
+  @ValidateIf((_, value) => value !== null)
+  @CleanText()
+  @ValidateBy({ name: 'agreementWords', validator: { validate: isAgreementWords, defaultMessage: () => 'words' } })
+  words!: string | null;
+}
+class TicksOnly {
+  @IsObject()
+  @ValidateNested()
+  @Type(() => TicksBody)
+  ticks!: TicksBody;
+}
+class SendBody extends TicksOnly {
+  @IsUUID()
+  listingId!: string;
+
+  @IsString()
+  @MaxLength(200)
+  pick!: string;
+
+  @IsObject()
+  @ValidateNested()
+  @Type(() => TermsBody)
+  terms!: TermsBody;
+}
+/** The version that was on the screen. */
+class NoBody {
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  no!: number;
+}
+class AcceptBody extends TicksOnly {
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  no!: number;
+}
+class CounterBody extends AcceptBody {
+  @IsObject()
+  @ValidateNested()
+  @Type(() => TermsBody)
+  terms!: TermsBody;
+}
+class RejectBody extends NoBody {
+  @ValidateIf((b: RejectBody) => !!b.note)
+  @CleanText()
+  @IsReason()
+  note?: string;
+}
+class EndBody {
+  @CleanText()
+  @IsReason()
+  reason!: string;
+}
+class TabQuery extends ListQuery {
+  @IsIn(AGREEMENT_TABS)
+  tab!: AgreementTab;
+}
+class BrokersQuery {
+  @IsUUID()
+  listingId!: string;
+
+  @IsOptional()
+  @CleanText()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(LIMITS.search)
+  q?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(MOST_PAGES - 1)
+  page?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(1_000_000)
+  seed?: number;
+}
+class CodeParam {
+  @IsInviteCode()
+  code!: string;
+}
+class StartBody {
+  @IsIn(LISTING_PURPOSES)
+  purpose!: ListingPurpose;
+
+  @IsUUID()
+  typeId!: string;
+}
+
+/** "My agreements" of customers and brokers (V4; Phase 3.9); the other roles in their own Parts. */
+@ApiTags('agreements')
+@Controller()
+@UseGuards(SessionGuard, RolesGuard)
+@Roles('CUSTOMER', 'BROKER')
+export class AgreementsController {
+  constructor(
+    private readonly agreements: AgreementsService,
+    private readonly brokers: BrokersService,
+    private readonly helping: HelpingService,
+  ) {}
+
+  @Get('agreements')
+  list(@CurrentMember() member: AuthMember, @Query() { tab, ...page }: TabQuery): Promise<ListPage<AgreementLine>> {
+    return this.agreements.list(member, tab, page);
+  }
+
+  @Get('agreements/numbers')
+  numbers(@CurrentMember() member: AuthMember): Promise<{ waiting: number }> {
+    return this.agreements.numbers(member);
+  }
+
+  /** Aangan's own line (V4-1), to be read before the boxes are ticked. */
+  @Get('agreements/line')
+  line(): Record<Lang, string> {
+    return AANGAN_LINE;
+  }
+
+  /** With which broker this property of the member is, or who was asked; null = nobody. */
+  @Get('my-listings/:id/broker')
+  @Roles('CUSTOMER')
+  withBroker(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ agreement: WithBroker | null }> {
+    return this.agreements.withBroker(member, id);
+  }
+
+  @Get('agreements/:id')
+  one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<AgreementFull> {
+    return this.agreements.one(member, id);
+  }
+
+  @Post('agreements')
+  @Roles('CUSTOMER')
+  @Idempotent()
+  send(@CurrentMember() member: AuthMember, @Body() body: SendBody): Promise<{ id: string }> {
+    return this.agreements.send(member, body);
+  }
+
+  @Post('agreements/:id/accept')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  accept(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { no, ticks }: AcceptBody): Promise<{ sent: Sent | null; listingId: string | null }> {
+    return this.agreements.accept(member, id, no, ticks);
+  }
+
+  @Post('agreements/:id/counter')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async counter(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { no, terms, ticks }: CounterBody): Promise<void> {
+    await this.agreements.counter(member, id, no, terms, ticks);
+  }
+
+  @Post('agreements/:id/reject')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async reject(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { no, note }: RejectBody): Promise<void> {
+    await this.agreements.reject(member, id, no, note || null);
+  }
+
+  @Post('agreements/:id/withdraw')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async withdraw(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { no }: NoBody): Promise<void> {
+    await this.agreements.withdraw(member, id, no);
+  }
+
+  @Post('agreements/:id/end')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async end(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: EndBody): Promise<void> {
+    await this.agreements.end(member, id, reason);
+  }
+
+  @Get('brokers')
+  @Roles('CUSTOMER')
+  choose(@CurrentMember() member: AuthMember, @Query() { listingId, ...rest }: BrokersQuery): Promise<BrokerPage> {
+    return this.brokers.list(member, listingId, rest);
+  }
+
+  @Get('helping')
+  @Roles('CUSTOMER')
+  asked(@CurrentMember() member: AuthMember): Promise<HelpAsked[]> {
+    return this.helping.asked(member);
+  }
+
+  @Post('helping')
+  @Roles('CUSTOMER')
+  @Idempotent()
+  ask(@CurrentMember() member: AuthMember): Promise<{ code: string }> {
+    return this.helping.ask(member);
+  }
+
+  @Post('helping/:id/stop')
+  @Roles('CUSTOMER')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async stop(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.helping.stop(member, id);
+  }
+
+  @Get('helping/:code')
+  @Roles('CUSTOMER')
+  look(@CurrentMember() member: AuthMember, @Param() { code }: CodeParam): Promise<HelpOffer> {
+    return this.helping.look(member, code);
+  }
+
+  /** The first tap of the helper: a draft for the owner of this link. */
+  @Post('helping/:code/start')
+  @Roles('CUSTOMER')
+  @Idempotent()
+  start(@CurrentMember() member: AuthMember, @Param() { code }: CodeParam, @Body() body: StartBody): Promise<{ id: string }> {
+    return this.helping.start(member, code, body);
+  }
+
+  @Post('my-listings/:id/to-owner')
+  @Roles('CUSTOMER')
+  @Idempotent()
+  toOwner(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { ticks }: TicksOnly): Promise<{ id: string }> {
+    return this.agreements.sendToOwner(member, id, ticks);
+  }
+}

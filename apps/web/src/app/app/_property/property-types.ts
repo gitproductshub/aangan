@@ -60,6 +60,8 @@ export interface ListingLine {
   hiddenFrom: string | null;
   /** The last week, or over: may be renewed. */
   renew: boolean;
+  /** Written for somebody else (Phase 3.9): WRITING until it is sent to him, SENT while he reads it, CLOSED = he does not want it any more. */
+  helping: { name: string; state: 'WRITING' | 'SENT' | 'CLOSED'; agreementId: string | null } | null;
 }
 /** GET /my-listings/summary. */
 export interface MySummary {

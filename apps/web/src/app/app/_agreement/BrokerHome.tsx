@@ -1,0 +1,54 @@
+'use client';
+
+import Link from 'next/link';
+import { EmptyState } from '../../../components/EmptyState';
+import { Icon, ICON } from '../../../components/icons';
+import { useMessages } from '../../../components/PreferencesProvider';
+import home from '../_customer/Customer.module.css';
+import { TALK } from '../_customer/ModeJobs';
+import { useEnquiryNumbers } from '../_enquiry/useEnquiryNumbers';
+import styles from './Agreement.module.css';
+import { PAPER } from './AgreementsScreen';
+import { useAgreementNumbers } from './useAgreementNumbers';
+
+/** Home of a broker until his own panel is built (Part 5): what owners gave him, and who asks about it. */
+export function BrokerHome() {
+  const messages = useMessages();
+  const t = messages.agreement;
+  const waiting = useAgreementNumbers();
+  const asked = useEnquiryNumbers(true)?.in ?? 0;
+  const rows = [
+    ['/app/agreements', PAPER, ...t.pages.agreements, waiting],
+    ['/app/enquiries', TALK, ...t.home.enquiries, asked],
+  ] as [string, string, string, string, number][];
+  return (
+    <div className={home.page}>
+      <section className={home.card} aria-label={t.home.title}>
+        <div className={home.hero}>
+          <div className={home.heroText}>
+            <h2 className={home.heroTitle}>{t.home.title}</h2>
+            <p className={home.heroSub}>{t.home.sub}</p>
+          </div>
+        </div>
+        <ul className={home.jobs}>
+          {rows.map(([href, icon, name, hint, n]) => (
+            <li key={href}>
+              <Link href={href} className={home.job}>
+                <span className={home.jobIcon}>
+                  <Icon path={icon} size={21} strokeWidth={1.9} />
+                </span>
+                <span className={home.jobText}>
+                  <b>{name}</b>
+                  <span>{hint}</span>
+                </span>
+                {n > 0 ? <span className={styles.count}>{n}</span> : null}
+                <Icon path={ICON.chevronRight} size={18} className={home.go} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <EmptyState title={messages.panel.homeTitle} sub={messages.panel.homeSub} />
+    </div>
+  );
+}

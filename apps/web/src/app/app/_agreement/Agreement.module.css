@@ -1,0 +1,311 @@
+/* Agreements, "Sell with a broker", "Add a property for me" (V4; Phase 3.9). Own design (CLAUDE.md section 23): what to do now leads,
+   then the property, then the terms; on a computer two columns with the whole property under them. Only design tokens. */
+.page,
+.form {
+  min-width: 0;
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+.first,
+.second,
+.whole {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-content: start;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.title {
+  margin: var(--space-10) 0 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
+}
+.glimpse {
+  padding: var(--space-14);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-10) var(--space-12);
+}
+.glimpse > p {
+  grid-column: 1 / -1;
+}
+.glimpseText b {
+  display: block;
+  font-size: var(--text-15);
+  line-height: 1.35;
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.small {
+  margin: 0;
+  display: block;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ---------- The terms, Aangan's line, the two boxes ---------- */
+.terms {
+  margin: var(--space-6) 0 0;
+}
+.terms > div {
+  padding: var(--space-10) 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-14);
+  font-size: var(--text-14);
+  line-height: 1.45;
+}
+.terms > div + div {
+  border-top: 1px solid var(--lineSoft);
+}
+.terms dt {
+  flex-shrink: 0;
+  max-width: 45%;
+  color: var(--muted);
+}
+.terms dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: var(--weight-bold);
+  text-align: right;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.line {
+  margin: 0;
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-16);
+  background: var(--warnSoft);
+  color: var(--ink);
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+.line b {
+  display: block;
+  color: var(--warnInk);
+}
+.boxes {
+  display: grid;
+  gap: var(--space-8);
+}
+.box {
+  min-height: 52px;
+  padding: var(--space-8) var(--space-12);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  font-size: var(--text-14);
+  line-height: 1.4;
+  font-weight: var(--weight-bold);
+  text-align: left;
+}
+.box > :first-child {
+  flex-shrink: 0;
+}
+.box[aria-checked='true'] {
+  border-color: var(--brand);
+  background: var(--soft);
+}
+.inCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+
+/* ---------- What happened ---------- */
+.story {
+  margin: var(--space-14) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.story li {
+  position: relative;
+  padding: 0 0 var(--space-16) var(--space-22);
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+.story li::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.story li::after {
+  content: '';
+  position: absolute;
+  top: 19px;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background: var(--lineSoft);
+}
+.story li:last-child {
+  padding-bottom: 0;
+}
+.story li:last-child::after {
+  display: none;
+}
+.story li[data-tone='good']::before {
+  background: var(--good);
+}
+.story li[data-tone='over']::before {
+  background: var(--muted);
+}
+.story b,
+.story span,
+.story q {
+  display: block;
+}
+.story b {
+  font-size: var(--text-14);
+}
+.story span {
+  color: var(--muted);
+}
+.story q {
+  margin-top: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Choose a property, then a broker ---------- */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.head {
+  padding: var(--space-16);
+  display: grid;
+  gap: var(--space-12);
+  border-bottom: 1px solid var(--lineSoft);
+}
+.head p {
+  margin: 0;
+}
+.brokerRow {
+  min-height: 84px;
+  box-sizing: border-box;
+  padding: var(--space-12) var(--space-14);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.brokerRow > div {
+  flex: 1;
+  min-width: 0;
+}
+.brokerRow b {
+  display: block;
+  font-size: var(--text-15);
+  line-height: 1.35;
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.choose {
+  min-height: 44px;
+  padding: 0 var(--space-14);
+  flex-shrink: 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--card);
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.more {
+  padding: var(--space-12) var(--space-14) var(--space-14);
+  border-top: 1px solid var(--lineSoft);
+}
+.foot {
+  padding: var(--space-12);
+  display: grid;
+  gap: var(--space-8);
+}
+
+/* ---------- Links "Add a property for me" ---------- */
+.links {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.links > li {
+  padding: var(--space-14) 0;
+}
+.links > li:last-child {
+  padding-bottom: 0;
+}
+.links > li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.linkTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.linkActs {
+  margin-top: var(--space-10);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.linkActs > * {
+  flex: 1 1 130px;
+}
+.count {
+  min-width: 22px;
+  padding: 2px 7px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(145deg, var(--orangeA), var(--orangeB));
+  color: #fff;
+  font-size: var(--text-12-5);
+  font-weight: var(--weight-heavy);
+  text-align: center;
+}
+
+@media (min-width: 1000px) {
+  .page,
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-18);
+  }
+  .whole {
+    order: 3;
+    grid-column: 1 / -1;
+  }
+  .choose:hover {
+    border-color: var(--brand);
+  }
+}

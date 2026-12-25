@@ -1,5 +1,8 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { ListingPurpose, ReportReason } from '@aangan/validation';
+import { closeAgreements } from '../agreements/agreement-close.js';
+import type { AgreementKind, AgreementState } from '../agreements/agreement-state.js';
+import { agreementLine, type Terms } from '../agreements/agreement-view.js';
 import { actorOf, type MemberRole, withTests } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -36,11 +39,24 @@ interface Report {
   at: string;
   by: ListingOwner;
 }
+interface AdminAgreement {
+  id: string;
+  number: string;
+  kind: AgreementKind;
+  state: AgreementState;
+  from: string;
+  to: string;
+  terms: Terms | null;
+  at: string;
+  validUntil: string | null;
+}
 export interface AdminListingFull extends ListingFull {
   owner: ListingOwner & { phone: string | null };
   approvedAt: string | null;
   /** Nobody looked at these yet, the oldest first. */
   reports: Report[];
+  /** Which broker had it or has it, the newest first (V4-1: the proof comes to Aangan; the record page is Part 10). */
+  agreements: AdminAgreement[];
   /** Of a test account ("Switch panel"). */
   test: boolean;
 }
@@ -155,11 +171,17 @@ export class AdminListingsService {
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const { phoneEncrypted, ...owner } = row.owner;
       const reports = await db.listingReport.findMany({ where: { listingId: id, ...OPEN_REPORTS }, orderBy: { id: 'asc' }, take: MOST_REPORTS, select: { id: true, reason: true, note: true, createdAt: true, from: OWNER.owner } });
+      const agreements = await db.agreement.findMany({ where: { listingId: id }, orderBy: { id: 'desc' }, take: MOST_REPORTS, include: { versions: { orderBy: { no: 'desc' }, take: 1 } } });
+      const now = new Date();
       return {
-        ...listingFull(this.config.hashSecret, row, new Date()),
+        ...listingFull(this.config.hashSecret, row, now),
         owner: { ...owner, role: owner.role as MemberRole, phone: phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', phoneEncrypted) : null },
         approvedAt: row.approvedAt?.toISOString() ?? null,
         reports: reports.map((r) => ({ id: r.id, reason: r.reason as ReportReason, note: r.note, at: r.createdAt.toISOString(), by: { ...r.from, role: r.from.role as MemberRole } })),
+        agreements: agreements.map((a) => {
+          const { number, kind, state, terms, at, validUntil } = agreementLine(a, a.fromId, null, now);
+          return { id: a.id, number, kind, state, terms, at, validUntil, from: a.fromName, to: a.toName };
+        }),
         test: row.isTest,
       };
     });
@@ -264,7 +286,7 @@ export class AdminListingsService {
   /** "Listing ka owner badalna" (P1 Members): with its files, to another open customer account. */
   async giveTo(admin: AuthMember, id: string, memberId: string, reason: string): Promise<void> {
     await this.twoFactor.requireFresh(admin);
-    const from = await this.database.run(actorOf(admin), async (db) => {
+    const { from, others } = await this.database.run(actorOf(admin), async (db) => {
       const row = await db.listing.findFirst({ where: { id, ...THERE }, select: { ownerId: true, bhk: true, areaText: true, type: { select: { nameEn: true } }, area: { select: { nameEn: true } }, owner: { select: { fullName: true } } } });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const to = await db.user.findFirst({ where: { id: memberId, role: 'CUSTOMER', status: 'ACTIVE' }, select: { fullName: true } });
@@ -272,8 +294,10 @@ export class AdminListingsService {
       const { count } = await db.listing.updateMany({ where: { id, ownerId: row.ownerId, deletedAt: null }, data: { ownerId: memberId } });
       if (count === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       await db.listingFile.updateMany({ where: { listingId: id }, data: { ownerId: memberId } });
-      // Who asked about it now asks the new owner; his own enquiry about it, if he had one, stays as it was.
-      await db.enquiry.updateMany({ where: { listingId: id, fromId: { not: memberId } }, data: { toId: memberId } });
+      // Who asked the owner now asks the new one; his own enquiry about it, if he had one, stays as it was. Who asked its broker stays with him.
+      await db.enquiry.updateMany({ where: { listingId: id, toId: row.ownerId, fromId: { not: memberId } }, data: { toId: memberId } });
+      // What the owner before agreed with a broker does not bind the new one (Phase 3.9).
+      const others = await closeAgreements(db, [id], 'OWNER_CHANGED');
       await writeAudit(db, {
         actorUserId: admin.userId,
         actorRole: admin.role,
@@ -282,9 +306,10 @@ export class AdminListingsService {
         entityId: memberId,
         details: { listingId: id, property: titleOf(row), from: row.owner.fullName, to: to.fullName, reason },
       });
-      return row.ownerId;
+      return { from: row.ownerId, others };
     });
     for (const who of [from, memberId]) this.live.tell(who, 'listings');
+    for (const who of others) this.live.tell(who, 'agreements');
   }
 
   /** "Empty the test properties": out of every list, like one that its owner deleted; their files leave the storage. */
@@ -292,6 +317,7 @@ export class AdminListingsService {
     await this.twoFactor.requireFresh(admin);
     const gone = await this.database.run(withTests(admin), async (db) => {
       const rows = await db.listing.updateManyAndReturn({ where: { isTest: true, deletedAt: null }, data: { deletedAt: new Date() }, select: { id: true, ownerId: true } });
+      await closeAgreements(db, rows.map((r) => r.id), 'PROPERTY_REMOVED');
       if (rows.length > 0) await writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.empty', entityType: 'listing', details: { properties: rows.length } });
       return rows;
     });
