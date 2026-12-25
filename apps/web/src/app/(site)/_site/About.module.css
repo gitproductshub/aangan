@@ -111,8 +111,6 @@
   display: none;
 }
 .timePhone {
-  width: fit-content;
-  max-width: 100%;
   margin-top: var(--space-10);
   padding: var(--space-8) var(--space-10);
   display: flex;
