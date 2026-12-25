@@ -2,7 +2,7 @@ import { listingFacts } from '@aangan/validation';
 import { Icon } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import styles from './Property.module.css';
-import { depositOf, factsOf, type ListingFull, photosOf, placeOf, priceOf, rateText, titleOf, typeIcon } from './property-types';
+import { depositOf, factsOf, type ListingFull, photosOf, placeOf, priceOf, rateText, type Shown, titleOf, typeIcon } from './property-types';
 import { PIN } from '../_admin/MemberRows';
 
 /** The picture of a property: its first photo; without photos its kind. */
@@ -46,7 +46,7 @@ export function Preview({ listing }: { listing: ListingFull | null }) {
   );
 }
 
-export function Facts({ listing }: { listing: ListingFull }) {
+export function Facts({ listing }: { listing: Pick<Shown, 'form' | 'purpose'> & Partial<Shown> }) {
   const t = usePreferences().messages.property;
   const facts = factsOf(listing, listingFacts(listing), t);
   if (facts.length === 0) return null;

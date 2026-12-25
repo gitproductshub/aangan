@@ -38,7 +38,7 @@ export function MapView({
   view: View;
   label: string;
   around?: Around | null;
-  /** Only to look at. */
+  /** Only to look at; with `around` the circle alone stands there, no pin. */
   still?: boolean;
   onMove?: (view: View) => void;
   /** Somebody moves it by hand. */
@@ -151,10 +151,12 @@ export function MapView({
           </button>
         </div>
       )}
-      <svg className={styles.pin} width="36" height="44" viewBox="0 0 36 44" aria-hidden="true">
-        <path d="M18 43C18 43 33 28 33 16.5A15 15 0 0 0 3 16.5C3 28 18 43 18 43Z" />
-        <circle cx="18" cy="16.5" r="5.5" />
-      </svg>
+      {still && around ? null : (
+        <svg className={styles.pin} width="36" height="44" viewBox="0 0 36 44" aria-hidden="true">
+          <path d="M18 43C18 43 33 28 33 16.5A15 15 0 0 0 3 16.5C3 28 18 43 18 43Z" />
+          <circle cx="18" cy="16.5" r="5.5" />
+        </svg>
+      )}
     </div>
   );
 }

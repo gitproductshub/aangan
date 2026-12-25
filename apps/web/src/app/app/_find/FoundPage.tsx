@@ -1,0 +1,119 @@
+'use client';
+
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useState } from 'react';
+import { Badge } from '../../../components/Chip';
+import { EmptyState } from '../../../components/EmptyState';
+import { Icon } from '../../../components/icons';
+import { LoadFailed } from '../../../components/LoadFailed';
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { SkeletonList } from '../../../components/Skeleton';
+import { api } from '../../../lib/api';
+import { TICK } from '../_admin/ControlTable';
+import { useRefresh } from '../_admin/useRefresh';
+import type { Around } from '../_property/MapView';
+import { confirmedText, wordsFor } from '../_property/property-types';
+import { PropertyFacts } from '../_property/PropertyView';
+import property from '../_property/Property.module.css';
+import { useMap } from '../_property/useMap';
+import type { OpenPage } from './find-types';
+import styles from './Find.module.css';
+import { FoundCard } from './FoundCard';
+import { SaveButton } from './Heart';
+
+const MapView = dynamic(() => import('../_property/MapView').then((m) => m.MapView), { ssr: false });
+
+/** About where it is: a circle of half a kilometre, never the exact place. */
+function NearMap({ near }: { near: Around }) {
+  const { look, broken } = useMap();
+  return <MapView look={look} view={{ lat: near.lat, lng: near.lng, zoom: 14 }} around={near} label={usePreferences().messages.find.near} still onBroken={broken} />;
+}
+
+/** One property for somebody who looks for one (P5 Kharidna): all about it, save it, about where it is, and others like it. */
+export function FoundPage({ id }: { id: string }) {
+  const { messages } = usePreferences();
+  const f = messages.find;
+  const [listing, setListing] = useState<OpenPage | null>(null);
+  const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
+  const load = useCallback(async () => {
+    const res = await api<OpenPage>(`/properties/${id}`);
+    setFailed(res.ok ? null : res.status === 404 || res.status === 400 ? 'gone' : 'load');
+    if (res.ok) setListing(res.data);
+  }, [id]);
+  useRefresh(load);
+  // On top of "Recently viewed"; the own ones are not listed there.
+  const known = listing !== null && !listing.mine;
+  useEffect(() => {
+    if (known) void api(`/properties/${id}/seen`, { method: 'POST', body: {} });
+  }, [known, id]);
+
+  if (failed === 'gone')
+    return (
+      <EmptyState
+        title={f.gone}
+        sub={f.goneSub}
+        action={
+          <Link href="/app/find" className={styles.goFind}>
+            {f.title}
+          </Link>
+        }
+      />
+    );
+  if (!listing) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
+  const t = wordsFor(messages.property, listing);
+  return (
+    <div className={styles.onePage}>
+      <div className={property.screen}>
+        <PropertyFacts listing={listing} state={listing.sold ? <Badge tone="bad">{t.status.SOLD}</Badge> : null} />
+        <div className={property.side}>
+          <section className={`${property.card} ${property.part} ${property.nowCard}`}>
+            {listing.sold ? (
+              <>
+                <h3 className={property.partTitle}>{listing.purpose === 'RENT' ? f.rentedTitle : f.soldTitle}</h3>
+                <p className={property.nowText}>{f.soldSub}</p>
+              </>
+            ) : (
+              <>
+                <h3 className={property.partTitle}>{listing.mine ? f.mine : f.contact}</h3>
+                <p className={property.nowText}>{listing.mine ? f.mineSub : f.contactSoon}</p>
+                {listing.confirmedAt ? (
+                  <p className={styles.confirmed}>
+                    <Icon path={TICK} size={16} strokeWidth={2.4} />
+                    {confirmedText(listing.confirmedAt, t)}
+                  </p>
+                ) : null}
+              </>
+            )}
+            <div className={styles.oneActs}>
+              {listing.mine ? (
+                <Link href={`/app/listings/${id}`} className={styles.goFind}>
+                  {f.openMine}
+                </Link>
+              ) : (
+                <SaveButton id={id} saved={listing.saved} />
+              )}
+            </div>
+          </section>
+          {listing.near ? (
+            <section className={`${property.card} ${property.part} ${property.lastCard}`}>
+              <h3 className={property.partTitle}>{f.near}</h3>
+              <NearMap near={listing.near} />
+              <p className={property.nowText}>{f.nearHelp}</p>
+            </section>
+          ) : null}
+        </div>
+      </div>
+      {listing.like.length > 0 ? (
+        <section aria-label={f.like}>
+          <h2 className={styles.likeTitle}>{f.like}</h2>
+          <ul className={`${styles.cards} ${styles.likes}`}>
+            {listing.like.map((l) => (
+              <FoundCard key={l.id} listing={l} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}
