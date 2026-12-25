@@ -34,7 +34,7 @@ Aakhri update: 25/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 (lock screen, Switch panel) bana, aapka test baaki. **Abhi:** 3.5b (map), phir 3.6 se 3.10.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 (lock screen, Switch panel) bana, aapka test baaki. 3.5b (map) bhi bana, aapka test baaki. **Abhi:** 3.6, phir 3.7 se 3.10.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -150,7 +150,7 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 ### Property daalna
 
 3. Step by step property daalna, adhoora apne aap save. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
-4. Photo / video, map par jagah, price. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); map me search aur map company ka switch 3.5b me
+4. Photo / video, map par jagah, price. **Aadha bana:** yeh chal raha hai (aapne OK kiya, 25/12/2026); map me search aur map company ka switch (3.5b) bana, aapka test baaki
 5. Photo ka order, cover photo, logo ka nishaan. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 6. File ke niyam: sahi prakaar, size, virus jaanch. **Aadha bana:** prakaar, size, private link bana (25/12/2026, aapne OK kiya); virus jaanch apne server par (Part 12)
 7. Indian naap: vigha, guntha, sq ft; BHK, floor, lift, parking. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)

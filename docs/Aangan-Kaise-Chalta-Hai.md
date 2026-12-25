@@ -30,6 +30,7 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Customer: pehli baar ke sawaal, BUY / SELL / RENT | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: property daalna, "My property" | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: photo, video, PDF, map | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Map: search, sahi location, map company ka switch | ✅ Ban gaya, aapka test baaki |
 | Property: approve se Live, Sold, free limit | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: kiraye par dena, Kisan, factory / godown | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: aapke test ke badlav (naya aasaan form, madad, draft card, video ka samay) | ✅ Ban gaya, aapne OK kiya |
@@ -763,7 +764,11 @@ Jitni lambi video, utni kam saaf. Jo video 50 MB me aa hi nahi sakti, us par saa
 
 **Papers (PDF):** 3 tak, har ek 10 MB tak: dastavej, Index-2, tax bill; khet ke liye 7/12, 8-A. Zaroori nahi. Yeh sirf malik aur Aangan dekhte hain, koi kharidar nahi.
 
-**Map:** "Where is it?" step me "Show it on the map". Pin beech me rehta hai, map ko khiskao. "Where I am now" phone ki jagah par le jaata hai.
+**Map:** "Where is it?" step me "Show it on the map". Teen tareeke:
+- Upar search box me road, area ya apartment likho, naam par tap karo: map wahan chala jaata hai.
+- "Where I am now": kuch second rukta hai, phone ka sabse sahi jawab leta hai aur batata hai kitne metre tak sahi hai. Ghar ke andar kam sahi hota hai.
+- Haath se: pin beech me rehta hai, map ko khiskao.
+
 Jab tak road na dikhe Save band rehta hai. Pakki jagah sirf malik aur Aangan dekhte hain. Property ke page se "Open in Google Maps" bhi hai.
 
 **Niyam:**
@@ -891,7 +896,28 @@ Phir Members aur Dashboard dekho: ginti nahi badli.
 
 ---
 
-## 24. Aage kya banega
+## 24. Super Admin: Map ki company
+
+Settings > Aangan control > Map.
+
+**Kaise chalta hai:**
+- Teen company: Ola Maps, Google Maps, Free map. Jo chuni ho wahi poore Aangan me map dikhati hai aur jagah dhoondhti hai.
+- Company chuno, "Try it here" me apni jaani-pehchaani jagah dhoondh kar dekho, phir Save. Authenticator code lagta hai, "Who changed
+  what" me likha jaata hai, "Reset to default" = Free map.
+
+**Niyam:**
+- "No key yet" wali company chun nahi sakte. Key sirf Render me daalte hain, kabhi chat me nahi. Ola ka naam: `OLA_MAPS_API_KEY`.
+- Company band ho jaaye ya uski free limit khatam ho: Free map apne aap aa jaata hai, thodi der baad company dobara aazmayi jaati hai.
+- Company badalne se kisi property ka pin nahi hilta.
+- Free map: koi kharcha nahi. Road aur area jaanta hai, apartment kam. Likhte-likhte nahi dhoondhta, search ka button dabana hota hai.
+- Ola Maps: likhte-likhte naam deta hai. Google Maps: sabse zyada jagah jaanta hai, par key ke liye bank card maangta hai; hum uski free
+  limit se pehle hi ruk jaate hain.
+
+**Kaise check karein:** Free map par "Zanzarda Road" dhoondho. Ola ki key daalne ke baad Ola chuno aur "Shantivan Apartment" bhi dhoondho.
+
+---
+
+## 25. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Ab Customer panel, public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
