@@ -97,6 +97,8 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   such a page by code, `await endUnfinished()` (links do it by themselves). A page outside the panel renders `UnfinishedGuard` itself.
   `lib/unfinished.spec.tsx` fails for a new `aria-modal` component that does neither. After a change to it run
   `e2e/tests/unfinished.spec.ts`, `back-cards.spec.ts` and the real Back test (above).
+- Forms with many questions (owner, 25/12/2026, from Phase 3.5a): one subject per small card with a question as its heading, plain words, red star =
+  needed, the rest closed under "More information (not necessary)", one line "Missing: ..." when Next is off, a "?" with help for this step.
 - Reset to default (owner rule 24/12/2026): every setting of "Aangan control" that has a starting value shows `ResetLine`
   (`_admin/ResetToDefault.tsx`) under its Save: "These are the default settings." or the button "Reset to default", which first lists
   what goes back to what, then authenticator code + change log like any save. The server gives the defaults (one place in the code,

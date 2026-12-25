@@ -28,6 +28,8 @@ interface Work {
   /** Nothing can be lost any more ("Done" is on the screen): Back goes on without a question. */
   over: boolean;
   text?: LeaveText;
+  /** When it was opened. */
+  since?: number;
 }
 interface State {
   open: boolean;
@@ -131,6 +133,8 @@ function onPop(e: PopStateEvent): void {
     if (mark < LAYERS) void settle();
     return;
   }
+  // The router was told first, and this Back has just opened the screen of this work ("Change number", then Back): it is not for it.
+  if ((works.at(-1)!.current.since ?? 0) > e.timeStamp) return;
   // The same screen: the router has nothing to do.
   e.stopImmediatePropagation();
   if (mark === 0) return;
@@ -156,13 +160,14 @@ function leave(): void {
  * While `on`, Back asks before this work is stopped. Every card in which something is done has it (through `DialogFrame`, or
  * by itself), every page with changes that are not saved, and a half-filled login or registration.
  */
-export function useUnfinished(on: boolean, whatYesDoes: Work['leave'], { hold = false, over = false, text }: Partial<Omit<Work, 'leave'>> = {}): void {
+export function useUnfinished(on: boolean, whatYesDoes: Work['leave'], { hold = false, over = false, text }: Partial<Omit<Work, 'leave' | 'since'>> = {}): void {
   const work = useRef<Work>({ leave: whatYesDoes, hold, over, text });
   useLayoutEffect(() => {
-    work.current = { leave: whatYesDoes, hold, over, text };
+    work.current = { leave: whatYesDoes, hold, over, text, since: work.current.since };
   });
   useLayoutEffect(() => {
     if (!on) return;
+    work.current.since = performance.now();
     works.push(work);
     publish(state.question);
     void settle();

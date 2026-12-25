@@ -8,6 +8,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import { sizeOfFile } from '../../../lib/money';
 import guide from '../_customer/Guide.module.css';
+import { Ask } from './Ask';
 import { AskCard } from './AskCard';
 import styles from './Media.module.css';
 import { fileText } from './property-errors';
@@ -21,10 +22,11 @@ const PICTURES = 'M15 8h.01M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H
 const FILM = 'M15 10l4.6-2.3A1 1 0 0 1 21 8.6v6.8a1 1 0 0 1-1.4.9L15 14zM3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z';
 const PAPER = 'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h4';
 const BIN = 'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3';
+const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
 const ACCEPT: Record<FileKind, string> = { PHOTO: 'image/*', VIDEO: 'video/mp4,video/quicktime,video/*', PDF: 'application/pdf' };
 
 /** "Photos and video" of "Add property": photos with their order and cover, one video, papers. All of it can wait. */
-export function MediaStep({ listing, list, files }: { listing: ListingKind; list: readonly ListingFile[]; files: Files }) {
+export function MediaStep({ listing, list, files, minutes }: { listing: ListingKind; list: readonly ListingFile[]; files: Files; /** How long the video may be; not known yet = not said. */ minutes: number | null }) {
   const { messages } = usePreferences();
   const t = wordsFor(messages.property, listing).files;
   const [open, setOpen] = useState<string | null>(null);
@@ -63,17 +65,13 @@ export function MediaStep({ listing, list, files }: { listing: ListingKind; list
       {text}
     </button>
   );
-  const head = (kind: FileKind, title: string, help?: string) => (
-    <div className={styles.head}>
-      <h3 className={property.pickLabel}>{title}</h3>
-      <span>{help ?? `${of(kind).length} / ${FILE_RULES[kind].most}`}</span>
-    </div>
-  );
+  const count = (kind: FileKind) => <span className={styles.count}>{`${of(kind).length} / ${FILE_RULES[kind].most}`}</span>;
+  const mb = (kind: FileKind) => ({ n: FILE_RULES[kind].most, mb: FILE_RULES[kind].bytes / 1024 / 1024 });
 
   return (
-    <div className={property.fields} onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e)}>
-      <section aria-label={t.photos}>
-        {head('PHOTO', t.photos)}
+    <div className={property.stack} onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e)}>
+      <Ask region title={t.photos} side={count('PHOTO')}>
+        <p className={property.hint}>{fill(t.photosHelp, mb('PHOTO'))}</p>
         {room('PHOTO') > 0 ? (
           <div className={styles.adds}>
             <Choose className={styles.onPhone} icon={CAMERA} text={t.take} accept={ACCEPT.PHOTO} camera onChoose={(f) => take('PHOTO', f)} />
@@ -102,10 +100,10 @@ export function MediaStep({ listing, list, files }: { listing: ListingKind; list
             <p className={property.hint}>{t.hint}</p>
           </>
         ) : null}
-      </section>
+      </Ask>
 
-      <section aria-label={t.video}>
-        {head('VIDEO', t.video, t.videoHelp)}
+      <Ask region title={t.video}>
+        {minutes === null ? null : <p className={property.hint}>{`${fill(t.videoHelp, { ...mb('VIDEO'), m: minutes })} ${t.videoLong}`}</p>}
         {of('VIDEO').map((v) => (
           <div key={v.id} className={styles.film}>
             <video src={v.url} controls playsInline preload="metadata" aria-label={t.video} />
@@ -119,17 +117,21 @@ export function MediaStep({ listing, list, files }: { listing: ListingKind; list
           <Going key={job.key} job={job} files={files} />
         ))}
         {room('VIDEO') > 0 ? <Choose icon={FILM} text={t.addVideo} accept={ACCEPT.VIDEO} onChoose={(f) => take('VIDEO', f)} /> : null}
-      </section>
+      </Ask>
 
-      <section aria-label={t.papers}>
-        {head('PDF', t.papers)}
-        <p className={`${property.hint} ${styles.first}`}>{t.papersHelp}</p>
+      <Ask region title={t.papers} side={count('PDF')}>
+        <p className={property.hint}>{t.papersFor}</p>
+        <p className={property.hint}>{fill(t.papersMax, mb('PDF'))}</p>
+        <p className={styles.lock}>
+          <Icon path={LOCK} size={15} />
+          {t.papersHelp}
+        </p>
         <Papers list={of('PDF')} onRemove={setAsking} />
         {jobs('PDF').map((job) => (
           <Going key={job.key} job={job} files={files} />
         ))}
         {room('PDF') > 0 ? <Choose icon={PAPER} text={t.addPdf} accept={ACCEPT.PDF} many onChoose={(f) => take('PDF', f)} /> : null}
-      </section>
+      </Ask>
       {note ? <OneLine className={guide.failed}>{note}</OneLine> : null}
 
       {at >= 0 && !asking ? (
@@ -196,7 +198,7 @@ function Going({ job, files, small = false }: { job: Job; files: Files; small?: 
   if (job.state === 'failed') {
     return (
       <div className={small ? styles.failedTile : styles.failedLine} role="alert">
-        <span>{fileText(job.code, messages)}</span>
+        <span>{fileText(job.code, messages, files.minutes)}</span>
         <span className={styles.two}>
           <button type="button" onClick={() => files.again(job)}>
             {t.again}

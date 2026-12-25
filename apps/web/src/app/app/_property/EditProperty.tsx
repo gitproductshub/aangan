@@ -1,6 +1,6 @@
 'use client';
 
-import { firstUnit, listingDetails, type ListingField, listingMissing, listingMore, type ListingPurpose, type ListingStep, listingSteps, purposeFits } from '@aangan/validation';
+import { firstUnit, type ListingPurpose, type ListingStep, listingSteps, purposeFits } from '@aangan/validation';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '../../../components/Button';
@@ -16,10 +16,12 @@ import { StepBack } from '../_customer/GuideBack';
 import { MediaStep } from './MediaStep';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
-import { type Entry, wordsFor } from './property-types';
+import { type Entry, isFull, type Sent, wordsFor } from './property-types';
 import { Preview } from './Preview';
 import { LeaveBack } from './StepBack';
-import { answersOk, DetailsStep, MoreStep, PlaceStep, PriceStep, WordsStep } from './steps';
+import { DetailsStep, PlaceStep, PriceStep, whatIsLeft, WordsStep } from './steps';
+import { useMySummary } from './StillThere';
+import { PlacesFull } from './Drafts';
 import { TypeCards } from './TypeCards';
 import { useDraft } from './useDraft';
 import { useFiles } from './useFiles';
@@ -34,7 +36,8 @@ export function EditProperty({ id }: { id: string }) {
   const router = useRouter();
   const toast = useToast();
   const { listing, failed, load, saved, change, flush, setFiles } = useDraft(id);
-  const files = useFiles(id, listing?.files ?? [], setFiles);
+  const { summary } = useMySummary();
+  const files = useFiles(id, listing?.files ?? [], setFiles, summary?.videoMinutes ?? null);
   const [types, setTypes] = useState<Entry[] | null>(null);
   /** Turned to rent while the kind that is chosen is only sold: nothing is changed until another kind is tapped. */
   const [turned, setTurned] = useState<ListingPurpose | null>(null);
@@ -54,8 +57,8 @@ export function EditProperty({ id }: { id: string }) {
 
   const t = wordsFor(messages.property, listing);
   const steps = listingSteps(listing);
-  // A step that this kind does not have: the next one.
-  const step = steps.includes(listing.step) ? listing.step : listing.step === 'details' && steps.includes('more') ? 'more' : 'media';
+  // A step that this kind does not have (any more): the next one.
+  const step = steps.includes(listing.step) ? listing.step : 'media';
   const at = steps.indexOf(step);
   const go = (to: ListingStep | undefined) => {
     if (!to) return;
@@ -67,11 +70,9 @@ export function EditProperty({ id }: { id: string }) {
     setError(null);
     change(shown, answers);
   };
-  const inStep: Record<ListingStep, readonly ListingField[]> = { type: ['typeId'], place: ['cityId', 'areaId', 'areaText', 'address', 'pin'], price: ['size', 'unit', 'price', 'deposit'], details: listingDetails(listing), more: listingMore(listing), media: [], words: ['description'] };
-  const missing = listingMissing({ ...listing, areaText: listing.areaText?.trim() || null }, step === 'words' ? undefined : step);
-  const right = answersOk(listing, step === 'words' ? steps.flatMap((s) => inStep[s]) : inStep[step]);
   const purpose = turned ?? listing.purpose;
-  const ready = missing.length === 0 && right && !(step === 'type' && turned);
+  const left = step === 'type' && turned ? t.pickKind : whatIsLeft(listing, step === 'words' ? undefined : step, t);
+  const ready = left === null;
 
   const close = async () => {
     setBusy(true);
@@ -87,9 +88,14 @@ export function EditProperty({ id }: { id: string }) {
   const send = async () => {
     setBusy(true);
     setError(null);
-    const res = (await flush()) ? await api(`/my-listings/${id}/send`, { method: 'POST', body: {} }) : null;
+    const res = (await flush()) ? await api<{ status: Sent }>(`/my-listings/${id}/send`, { method: 'POST', body: {} }) : null;
     if (res?.ok) {
-      toast(t.sentToast);
+      toast(res.data.status === 'LIVE' ? t.againDone : t.sentToast);
+      await endUnfinished();
+      return router.replace(page);
+    }
+    // Complete, but no free place: its own page says so (owner, 25/12/2026).
+    if (res?.error.code === 'LISTING_PLACES_FULL') {
       await endUnfinished();
       return router.replace(page);
     }
@@ -127,6 +133,19 @@ export function EditProperty({ id }: { id: string }) {
         </span>
       }
       aside={<Preview listing={listing} />}
+      left={left}
+      notes={
+        <>
+          {isFull(summary) && step === 'type' ? <PlacesFull most={summary.most} /> : null}
+          {step === 'words' && ready ? <p className={styles.hint}>{listing.again ? t.againHint : t.sendHint}</p> : null}
+          {files.busy && (busy || step === 'words') ? (
+            <p className={styles.hint} role="status">
+              {t.files.wait}
+            </p>
+          ) : null}
+        </>
+      }
+      error={error ? <OneLine className={styles.wrongLine}>{error}</OneLine> : null}
       buttons={
         <>
           {at > 0 ? (
@@ -151,17 +170,10 @@ export function EditProperty({ id }: { id: string }) {
       {step === 'place' ? <PlaceStep listing={listing} set={set} /> : null}
       {step === 'price' ? <PriceStep listing={listing} set={set} /> : null}
       {step === 'details' ? <DetailsStep listing={listing} set={set} /> : null}
-      {step === 'more' ? <MoreStep listing={listing} set={set} /> : null}
-      {step === 'media' ? <MediaStep listing={listing} list={listing.files} files={files} /> : null}
+      {step === 'media' ? <MediaStep listing={listing} list={listing.files} files={files} minutes={summary?.videoMinutes ?? null} /> : null}
+      {/* Seen before the button is tapped: it will stay a draft. */}
+      {step === 'words' && isFull(summary) ? <PlacesFull most={summary.most} /> : null}
       {step === 'words' ? <WordsStep listing={listing} set={set} onGo={go} /> : null}
-      {step === 'words' && !ready ? <p className={styles.hint}>{t.notComplete}</p> : null}
-      {step === 'words' ? <p className={styles.hint}>{t.sendHint}</p> : null}
-      {files.busy && (busy || step === 'words') ? (
-        <p className={styles.hint} role="status">
-          {t.files.wait}
-        </p>
-      ) : null}
-      {error ? <OneLine className={guide.failed}>{error}</OneLine> : null}
     </WizardFrame>
   );
 }

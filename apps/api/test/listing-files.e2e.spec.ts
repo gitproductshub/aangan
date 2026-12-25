@@ -94,10 +94,10 @@ describe('Files of my property (e2e)', () => {
     expect((await db.query('SELECT deleted_at FROM listing_files WHERE id = $1', [ids[2]])).rows[0].deleted_at).not.toBeNull();
   });
 
-  it('a video of a minute at most, without the place where it was made; a part of it can be asked for', async () => {
+  it('a video of 4 minutes at most (or what Super Admin says), without the place where it was made; a part of it can be asked for', async () => {
     const id = await start();
-    await add(id, 'VIDEO', makeVideo(75)).expect(422, { statusCode: 422, code: 'VIDEO_TOO_LONG' });
-    await add(id, 'VIDEO', makeVideo(75, { pieces: true })).expect(422, { statusCode: 422, code: 'VIDEO_TOO_LONG' });
+    await add(id, 'VIDEO', makeVideo(243)).expect(422, { statusCode: 422, code: 'VIDEO_TOO_LONG' });
+    await add(id, 'VIDEO', makeVideo(243, { pieces: true })).expect(422, { statusCode: 422, code: 'VIDEO_TOO_LONG' });
     await add(id, 'VIDEO', makeVideo(20, { film: false })).expect(422, { statusCode: 422, code: 'FILE_NOT_VIDEO' });
     await add(id, 'VIDEO', await photo(300, 200)).expect(422, { statusCode: 422, code: 'FILE_NOT_VIDEO' });
     const sent = makeVideo(42);
@@ -147,8 +147,8 @@ describe('Files of my property (e2e)', () => {
     const files = (await one(id)).files as { id: string }[];
     expect(files).toHaveLength(15);
     await post(`/${id}/files/${files[0]!.id}/remove`, other).expect(404);
-    await db.query(`UPDATE listings SET city_id = '01992000-0000-7000-8000-000000000301', area_text = 'Zanzarda Road', size = 900, price = 100000, bhk = 2 WHERE id = $1`, [id]);
-    await post(`/${id}/send`).expect(204);
+    await db.query(`UPDATE listings SET city_id = '01992000-0000-7000-8000-000000000301', area_text = 'Zanzarda Road', size = 900, price = 100000, bhk = 2, floor = 1, floors = 3, possession = 'READY' WHERE id = $1`, [id]);
+    await post(`/${id}/send`).expect(200);
     await post(`/${id}/files/${files[0]!.id}/remove`).expect(409, { statusCode: 409, code: 'LISTING_SENT' });
     await add(id, 'PDF', PDF()).expect(409, { statusCode: 409, code: 'LISTING_SENT' });
 

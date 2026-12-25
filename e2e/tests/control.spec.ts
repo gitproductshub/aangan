@@ -59,7 +59,7 @@ test('@pr second Super Admin: added with an email only, access closed and opened
   await expect(dialog).toBeHidden();
 
   // The newest one is on the last page.
-  const last = page.getByRole('navigation').getByRole('button', { name: /^\d+$/ }).last();
+  const last = page.getByRole('navigation').getByRole('button', { name: /^Page \d+$/ }).last();
   const card = lineOf(page, name);
   await expect(async () => {
     if (!(await card.isVisible())) await last.click({ timeout: 1_000 });

@@ -1,21 +1,23 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { firstUnit, floorsFit, LISTING_LISTS, type ListingKind, listingMissing, listingNotAsked, type ListingPurpose, type PropertyForm, purposeFits } from '@aangan/validation';
+import { firstUnit, LISTING_LISTS, type ListingKind, listingNotAsked, type ListingPurpose, type PropertyForm, purposeFits } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
-import { encryptText } from '../common/crypto.js';
+import { decryptText, encryptText } from '../common/crypto.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { FreeListingsService, takePlace } from './free-listings.service.js';
+import { FreeListingsService, placeOpen, takePlace } from './free-listings.service.js';
 import type { ListingBody } from './listing-body.js';
-import { type ListingState, stateWhere, UNDECIDED } from './listing-life.js';
+import { goesLive, type ListingState, stateWhere, UNDECIDED } from './listing-life.js';
 import { mayAdd, refuse } from './listing-refusal.js';
-import { FULL, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
+import { FULL, isComplete, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 
+/** Where a property went: to Aangan, or straight to everybody. */
+export type Sent = 'WAITING' | 'LIVE';
 /** Drafts one member may have at a time: nobody needs more, and nothing can be flooded. */
-const MOST_DRAFTS = 20;
+export const MOST_DRAFTS = 20;
 
 /** "Apni property daalna" (Common p3, P5 Bechna; Phase 3.2): the member's own properties, from the first tap to "sent". */
 @Injectable()
@@ -76,7 +78,7 @@ export class MyListingsService {
       const moved = cityId !== old.cityId && !body.areaId ? { areaId: null } : {};
       const { count } = await db.listing.updateMany({
         where: { id, ownerId: member.userId, status: 'DRAFT', deletedAt: null },
-        data: { ...body, ...turned, ...moved, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }), ...(step ? { step } : {}), ...this.sealed(address, survey) },
+        data: { ...body, ...turned, ...moved, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }), ...(step ? { step } : {}), ...this.sealed(old, address, survey) },
       });
       if (count === 0) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
     });
@@ -84,22 +86,34 @@ export class MyListingsService {
 
   /**
    * "Send": complete, with only the answers that belong to this kind of property, and one of the free places is open. Aangan
-   * checks it before anybody sees it (V3-3).
+   * checks it before anybody sees it (V3-3); only a rented-out one that is as it was approved goes Live at once.
    */
-  async send(member: AuthMember, id: string): Promise<void> {
+  async send(member: AuthMember, id: string): Promise<{ status: Sent }> {
     mayAdd(member);
     const most = await this.free.of(member);
-    await this.database.run(actorOf(member), async (db) => {
+    return this.database.run(actorOf(member), async (db) => {
       const row = await ownListing(db, member, id);
-      const fields = listingFull(this.config.hashSecret, row, new Date());
-      if (listingMissing(fields).length > 0 || !floorsFit(fields)) throw refuse('LISTING_NOT_COMPLETE', HttpStatus.CONFLICT);
-      if (row.status === 'DRAFT') await takePlace(db, member, most);
-      const { count } = await db.listing.updateMany({
-        where: { id, ownerId: member.userId, status: 'DRAFT', deletedAt: null },
-        data: { ...others(fields), ...(row.areaId ? { areaText: null } : {}), status: 'WAITING', sentAt: new Date(), rejectReason: null },
-      });
-      if (count === 0) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
-      await ownerLog(db, member, 'listing.send', id);
+      if (!isComplete(row)) throw refuse('LISTING_NOT_COMPLETE', HttpStatus.CONFLICT);
+      if (row.status !== 'DRAFT') throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
+      await takePlace(db, member, most);
+      return { status: await this.goUp(db, member, row) };
+    });
+  }
+
+  /**
+   * A rented-out property free again, with its rent and deposit of now (owner, 25/12/2026): Live at once for 60 days. Without a free place it
+   * waits as a draft, and is Live as soon as it is sent.
+   */
+  async again(member: AuthMember, id: string, money: { price: number; deposit: number }): Promise<{ status: Sent | 'DRAFT' }> {
+    mayAdd(member);
+    const most = await this.free.of(member);
+    return this.database.run(actorOf(member), async (db) => {
+      const row = await ownListing(db, member, id);
+      if (row.status !== 'SOLD' || row.purpose !== 'RENT') throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      // A question that is new since then: the form asks it.
+      if (!isComplete(row)) throw refuse('LISTING_NOT_COMPLETE', HttpStatus.CONFLICT);
+      if ((await this.toDraft(db, member, row, { ...money, step: 'words' })) === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      return { status: (await placeOpen(db, member, most)) ? await this.goUp(db, member, row) : 'DRAFT' };
     });
   }
 
@@ -107,9 +121,7 @@ export class MyListingsService {
   async reopen(member: AuthMember, id: string): Promise<void> {
     mayAdd(member);
     await this.database.run(actorOf(member), async (db) => {
-      await ownListing(db, member, id);
-      const { count } = await db.listing.updateMany({ where: { id, ownerId: member.userId, status: { not: 'DRAFT' }, deletedAt: null }, data: { status: 'DRAFT', sentAt: null, step: 'type', ...UNDECIDED } });
-      if (count > 0) await ownerLog(db, member, 'listing.reopen', id);
+      await this.toDraft(db, member, await ownListing(db, member, id), { step: 'type' });
     });
   }
 
@@ -133,6 +145,30 @@ export class MyListingsService {
     });
   }
 
+  /** Only what was rented out keeps what was approved: a sold one may have another owner now, everything else was changed on purpose. */
+  private async toDraft(db: Db, member: AuthMember, row: ListingRow, data: Prisma.ListingUpdateManyMutationInput): Promise<number> {
+    const { approvedLook, ...undecided } = UNDECIDED;
+    const rented = row.status === 'SOLD' && row.purpose === 'RENT';
+    const { count } = await db.listing.updateMany({
+      where: { id: row.id, ownerId: member.userId, status: { equals: row.status, not: 'DRAFT' }, deletedAt: null },
+      data: { status: 'DRAFT', sentAt: null, ...undecided, ...(rented ? {} : { approvedLook }), ...data },
+    });
+    if (count > 0) await ownerLog(db, member, 'listing.reopen', row.id);
+    return count;
+  }
+
+  private async goUp(db: Db, member: AuthMember, row: ListingRow): Promise<Sent> {
+    const now = new Date();
+    const where = { id: row.id, ownerId: member.userId, status: 'DRAFT', deletedAt: null };
+    await db.listing.updateMany({ where, data: { ...others({ form: (row.type?.form ?? 'OTHER') as PropertyForm, purpose: row.purpose as ListingPurpose }), ...(row.areaId ? { areaText: null } : {}) } });
+    const [same] = await db.$queryRaw<{ yes: boolean | null }[]>`SELECT l.purpose = 'RENT' AND listing_look(l) = l.approved_look AS yes FROM listings l WHERE l.id = ${row.id}::uuid`;
+    const live = same?.yes === true;
+    const { count } = await db.listing.updateMany({ where, data: { sentAt: now, ...(live ? goesLive(now) : { status: 'WAITING', approvedLook: null, rejectReason: null }) } });
+    if (count === 0) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
+    await ownerLog(db, member, live ? 'listing.again' : 'listing.send', row.id);
+    return live ? 'LIVE' : 'WAITING';
+  }
+
   private async entry(db: Db, id: string, kind: 'PROPERTY' | 'CITY' | 'AREA', parentId: string | null = null): Promise<{ form: string | null }> {
     const entry = await db.listEntry.findFirst({ where: { id, kind, parentId, hiddenAt: null }, select: { form: true } });
     if (!entry) throw refuse('LIST_ENTRY_GONE', HttpStatus.CONFLICT);
@@ -143,10 +179,14 @@ export class MyListingsService {
     if ((await db.listing.count({ where: { ownerId: member.userId, status: 'DRAFT', deletedAt: null } })) >= MOST_DRAFTS) throw refuse('LISTING_DRAFTS_FULL', HttpStatus.CONFLICT);
   }
 
-  /** Only the owner and Aangan read these two. */
-  private sealed(address?: string | null, survey?: string | null): { addressEncrypted?: string | null; surveyEncrypted?: string | null } {
-    const seal = (what: 'address' | 'survey', text: string | null) => (text ? encryptText(this.config.hashSecret, `listing-${what}`, text) : null);
-    return { ...(address === undefined ? {} : { addressEncrypted: seal('address', address) }), ...(survey === undefined ? {} : { surveyEncrypted: seal('survey', survey) }) };
+  /** Only the owner and Aangan read these two. The same words again stay as they are written: nothing was changed. */
+  private sealed(old: ListingRow, address?: string | null, survey?: string | null): { addressEncrypted?: string | null; surveyEncrypted?: string | null } {
+    const seal = (what: 'address' | 'survey', text: string | null, was: string | null) => {
+      const key = `listing-${what}`;
+      if (!text || (was && decryptText(this.config.hashSecret, key, was) === text)) return text ? was : null;
+      return encryptText(this.config.hashSecret, key, text);
+    };
+    return { ...(address === undefined ? {} : { addressEncrypted: seal('address', address, old.addressEncrypted) }), ...(survey === undefined ? {} : { surveyEncrypted: seal('survey', survey, old.surveyEncrypted) }) };
   }
 }
 

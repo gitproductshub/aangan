@@ -39,7 +39,7 @@ test('listing: Super Admin does not approve, then approves; the owner sees it wi
   await mine.getByRole('button', { name: 'Put it right' }).click();
   await card(mine).getByRole('button', { name: 'Put it right' }).click();
   await expect(mine).toHaveURL(/\/edit$/);
-  for (let i = 0; i < 6; i++) await mine.getByRole('button', { name: 'Next', exact: true }).click();
+  for (let i = 0; i < 5; i++) await mine.getByRole('button', { name: 'Next', exact: true }).click();
   await mine.getByRole('button', { name: 'Send to Aangan' }).click();
   await heading(mine, 'Aangan is checking it');
 
@@ -68,10 +68,17 @@ test('my property: "still available?", new price, offer in talks, sold; three fr
   await main(page).getByRole('region').or(main(page).locator('section')).filter({ hasText: '2 BHK Flat' }).getByRole('button', { name: 'Yes, available' }).click();
   await expect(main(page).getByRole('heading', { name: 'Still available?' })).toHaveCount(1);
 
-  // A fourth one has no free place.
+  // A fourth one has no free place: it stays complete, with the reason; Home has a card for it (owner, 25/12/2026).
   await page.goto(`/app/listings/${draft}/edit`);
+  await expect(page.getByText(/^Your 3 free places are full\./)).toBeVisible();
   await page.getByRole('button', { name: 'Send to Aangan' }).click();
-  await expect(page.getByText('All free places are in use. Delete one or mark it as sold.')).toBeVisible();
+  await heading(page, 'Complete, but not sent');
+  await expect(main(page)).toContainText('the free limit is used up. Plans are coming soon.');
+  await page.request.post('/api/v1/customer/answers', { headers: { 'Idempotency-Key': randomUUID() }, data: { kinds: ['SELLER'], city: 'Junagadh', mode: 'SELL' } });
+  await page.goto('/app');
+  const waiting = main(page).getByRole('list', { name: 'Not sent yet' });
+  await expect(waiting).toContainText('Complete, but not sent');
+  await expect(waiting.getByRole('button')).toHaveCount(0);
 
   await page.goto(`/app/listings/${asked}`);
   await page.getByRole('button', { name: 'Yes, available' }).click();
@@ -86,8 +93,11 @@ test('my property: "still available?", new price, offer in talks, sold; three fr
   await card(page).getByRole('button', { name: 'Mark as sold' }).click();
   await heading(page, 'Sold');
   // Its place is free again.
-  await page.goto(`/app/listings/${draft}/edit`);
-  await page.getByRole('button', { name: 'Send to Aangan' }).click();
+  await page.goto('/app');
+  await expect(waiting).toContainText('You can send it now');
+  await waiting.getByRole('button', { name: 'Send to Aangan' }).click();
+  await expect(waiting).toHaveCount(0);
+  await page.goto(`/app/listings/${draft}`);
   await heading(page, 'Aangan is checking it');
 });
 
@@ -113,10 +123,22 @@ test('Super Admin: several at once, the Listings card of Home, how many are free
 
   await page.goto('/app/settings/listings');
   await page.getByLabel('Per customer').selectOption('5');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  const free = main(page).getByRole('region', { name: 'Free listings' });
+  await free.getByRole('button', { name: 'Save', exact: true }).click();
   await card(page).getByRole('button', { name: 'Save' }).click();
-  await page.getByRole('button', { name: 'Reset to default' }).click();
+  await free.getByRole('button', { name: 'Reset to default' }).click();
   await expect(card(page)).toContainText('3 listings');
   await card(page).getByRole('button', { name: 'Reset to default' }).click();
-  await expect(page.getByText('These are the default settings.')).toBeVisible();
+  await expect(free.getByText('These are the default settings.')).toBeVisible();
+
+  // How long the video of a property may be: any whole number of 1 to 60 (owner, 25/12/2026).
+  const video = main(page).getByRole('region', { name: 'Video of a property' });
+  await video.getByLabel('Longest video').selectOption('10');
+  await expect(video.getByRole('note')).toContainText('50 MB at most');
+  await video.getByRole('button', { name: 'Save', exact: true }).click();
+  await card(page).getByRole('button', { name: 'Save' }).click();
+  await video.getByRole('button', { name: 'Reset to default' }).click();
+  await expect(card(page)).toContainText('4 minutes');
+  await card(page).getByRole('button', { name: 'Reset to default' }).click();
+  await expect(video.getByText('These are the default settings.')).toBeVisible();
 });

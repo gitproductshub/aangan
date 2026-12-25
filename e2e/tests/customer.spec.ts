@@ -17,6 +17,7 @@ test('customer, first time: four questions, Back keeps the answers; Home in the 
   await step(page, 2);
   await expect(page.getByLabel('City, town or village')).toHaveValue('Junagadh');
   await page.getByLabel('City, town or village').fill('Keshod');
+  await expect(page.getByText('Aangan is coming to your city soon.')).toBeVisible();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await step(page, 3);
 
@@ -33,6 +34,10 @@ test('customer, first time: four questions, Back keeps the answers; Home in the 
   await step(page, 3);
 
   // "Change number" is on Manage account; coming back the questions stand where they were.
+  await page.getByRole('link', { name: 'Change number' }).click();
+  await expect(page).toHaveURL(/\/app\/account$/);
+  await page.goBack();
+  await step(page, 3);
   await page.getByRole('link', { name: 'Change number' }).click();
   await expect(page).toHaveURL(/\/app\/account$/);
   await page.getByRole('link', { name: 'Home', exact: true }).first().click();
@@ -75,9 +80,15 @@ test('customer, first time: four questions, Back keeps the answers; Home in the 
   await context.close();
 });
 
-test('customer: Skip; "Change" opens the questions again, Back asks only when something was changed', async ({ page }) => {
+test('customer: no Skip, Log out stays possible; "Change" opens the questions again, Back asks only when something was changed', async ({ page }) => {
   await loginAs(page, await seedMember('CUSTOMER', 'ACTIVE', undefined, undefined, { name: own() }));
-  await page.getByRole('button', { name: 'Skip' }).click();
+  await step(page, 1);
+  await expect(page.getByRole('button', { name: 'Skip' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Profile' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Log out' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.request.post('/api/v1/customer/answers', { headers: { 'Idempotency-Key': crypto.randomUUID() }, data: { kinds: ['SELLER'], city: 'Junagadh', mode: 'BUY' } });
+  await page.reload();
   await expect(page.getByRole('heading', { name: 'Find your property' })).toBeVisible();
   const about = page.getByRole('region', { name: 'About me' });
   await about.getByRole('button', { name: 'Change' }).click();
@@ -96,4 +107,20 @@ test('customer: Skip; "Change" opens the questions again, Back asks only when so
   await page.getByRole('button', { name: 'Yes, cancel' }).click();
   await expect(about).toBeVisible();
   await expect(about).not.toContainText('Buy');
+
+  // "Change number" and then Back: the same question of "Change", with the answers (his test, 25/12/2026).
+  await about.getByRole('button', { name: 'Change' }).click();
+  await guide(page).getByRole('button', { name: /^Farming/ }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('link', { name: 'Change number' }).click();
+  await expect(page).toHaveURL(/\/app\/account$/);
+  await page.goBack();
+  await step(page, 3);
+  await page.goBack();
+  await step(page, 2);
+  // Not in the same blink: a second Back within some milliseconds changes nothing (quick Backs, owner rule 23/12/2026).
+  await page.waitForTimeout(200);
+  await page.goBack();
+  await expect(guide(page).getByRole('button', { name: /^Farming/ })).toHaveAttribute('aria-pressed', 'true');
 });

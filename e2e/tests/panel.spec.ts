@@ -129,6 +129,17 @@ test('phone: the arrow to the top has its own row above the bottom bar; the bar 
     // At the end of the page everything stands above the arrow.
     expect(await page.evaluate(() => document.querySelector('main')!.getBoundingClientRect().bottom)).toBeLessThanOrEqual(box.y + 0.5);
   }).toPass();
+  // Only the arrow (owner, 25/12/2026): beside it nothing is painted and the page itself can be tapped.
+  const beside = await arrow.evaluate((b) => {
+    const { top, left, height } = b.getBoundingClientRect();
+    const all = [];
+    for (let el = b.parentElement; el && el.tagName !== 'BODY'; el = el.parentElement) for (const part of [null, '::before', '::after']) {
+      const s = getComputedStyle(el, part);
+      if (el.matches('[class*=holder]') && (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || s.backdropFilter !== 'none')) all.push(s.backgroundImage);
+    }
+    return { all, inBar: Boolean(document.elementFromPoint(left - 60, top + height / 2)?.closest('[class*=holder]')) };
+  });
+  expect(beside).toEqual({ all: [], inBar: false });
   for (const tab of await nav.locator('a, button').all()) expect((await tab.boundingBox())!.width).toBeGreaterThanOrEqual(44);
   await arrow.click();
   await expect(arrow).toHaveCount(0);

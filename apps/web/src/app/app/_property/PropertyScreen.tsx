@@ -21,16 +21,17 @@ import { AskCard } from './AskCard';
 import { PriceCard } from './PriceCard';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
-import { type ListingFull, type ListingStatus, STATUS_TONE, wordsFor } from './property-types';
+import { isFull, type ListingFull, type ListingStatus, type Sent, STATUS_TONE, wordsFor } from './property-types';
 import { Act, PropertyView } from './PropertyView';
-import { REDO, StillThereCard, useOwnerAct } from './StillThere';
+import { SEND, useSend } from './Drafts';
+import { REDO, StillThereCard, useMySummary, useOwnerAct } from './StillThere';
 
 const PEN = 'M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4M13.5 6.5l4 4';
 const TWO = 'M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2';
 const BIN = 'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3';
 const RUPEE = 'M18 5H7h3a4 4 0 0 1 0 8H7l6 6M7 9h11';
 
-type Asking = 'edit' | 'copy' | 'remove' | 'sold' | 'price';
+type Asking = 'edit' | 'again' | 'copy' | 'remove' | 'sold' | 'price';
 /** The date that stands in the line under the title of a state. */
 const dateOf = (l: ListingFull): string | null => ({ DRAFT: null, WAITING: l.sentAt, LIVE: l.liveUntil, HIDDEN: null, EXPIRED: l.liveUntil, REJECTED: null, SOLD: l.soldAt })[l.status];
 /** Buyers see it, or would again after one tap. */
@@ -53,6 +54,8 @@ export function PropertyScreen({ id }: { id: string }) {
   }, [customer, id]);
   useRefresh(load);
   const { act: quick, busy } = useOwnerAct(load);
+  const { summary, reload } = useMySummary(customer);
+  const { send, sending } = useSend(async () => void (await Promise.all([load(), reload()])));
   const away = !customer || failed === 'gone';
   useEffect(() => {
     if (away && !asking) router.replace('/app/listings');
@@ -84,12 +87,27 @@ export function PropertyScreen({ id }: { id: string }) {
   const ago = listing.confirmedAt ? Math.floor((Date.now() - Date.parse(listing.confirmedAt)) / 86_400_000) : 0;
   const up = UP.includes(status);
   const editWord = status === 'REJECTED' ? t.fix : status === 'SOLD' ? t.again : t.edit;
-  const editButton = <Act icon={status === 'SOLD' ? REDO : PEN} text={editWord} first={status === 'REJECTED' || status === 'SOLD'} onClick={() => setAsking('edit')} />;
+  // Complete but not sent: no free place was open, or one is open again (owner, 25/12/2026).
+  const unsent = status === 'DRAFT' && listing.complete;
+  const full = isFull(summary);
+  const now = unsent ? { title: full ? t.limit.title : t.limit.ready, sub: full ? null : t.limit.readySub } : t.now[status];
+  const rented = status === 'SOLD' && listing.purpose === 'RENT' && listing.complete;
+  /** Free again: Live at once with the rent of now, or a draft that waits for a place. */
+  const again = async (money: { price: number; deposit?: number }): Promise<string | null> => {
+    const res = await api<{ status: Sent | 'DRAFT' }>(`/my-listings/${id}/again`, { method: 'POST', body: money });
+    if (!res.ok) return failText(res.error.code, messages);
+    if (res.data.status !== 'DRAFT') toast(res.data.status === 'LIVE' ? t.againDone : t.sentToast);
+    setAsking(null);
+    void load();
+    void reload();
+    return null;
+  };
+  const editButton = <Act icon={status === 'SOLD' ? REDO : PEN} text={editWord} first={status === 'REJECTED' || status === 'SOLD'} onClick={() => setAsking(rented ? 'again' : 'edit')} />;
   return (
     <>
       <PropertyView
         listing={listing}
-        state={<Badge tone={STATUS_TONE[status]}>{t.status[status]}</Badge>}
+        state={<Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{unsent ? t.limit.chip : t.status[status]}</Badge>}
         side={
           <>
             {listing.ask || listing.renew ? (
@@ -98,8 +116,8 @@ export function PropertyScreen({ id }: { id: string }) {
               </div>
             ) : null}
             <section className={`${styles.card} ${styles.part} ${styles.nowCard}`}>
-              <h3 className={styles.partTitle}>{t.now[status].title}</h3>
-              <p className={styles.nowText}>{date ? fill(t.now[status].sub, { d: dateText(date) }) : t.now[status].sub}</p>
+              <h3 className={styles.partTitle}>{now.title}</h3>
+              {now.sub ? <p className={styles.nowText}>{date ? fill(now.sub, { d: dateText(date) }) : now.sub}</p> : <p className={styles.why}>{t.limit.reason}</p>}
               {status === 'LIVE' && !listing.ask ? <p className={styles.nowText}>{ago === 0 ? t.confirmed.today : ago === 1 ? t.confirmed.one : fill(t.confirmed.days, { n: ago })}</p> : null}
               {listing.rejectReason ? (
                 <p className={styles.why}>
@@ -121,9 +139,10 @@ export function PropertyScreen({ id }: { id: string }) {
                 </div>
               ) : null}
               <div className={styles.acts}>
+                {unsent && !full ? <Act icon={SEND} text={t.send} first disabled={sending || !summary} onClick={() => void send(listing)} /> : null}
                 {status === 'DRAFT' ? (
-                  <Link href={edit} className={`${styles.act} ${styles.first}`}>
-                    {t.goOn}
+                  <Link href={edit} className={unsent && !full ? styles.act : `${styles.act} ${styles.first}`}>
+                    {unsent ? t.edit : t.goOn}
                     <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
                   </Link>
                 ) : null}
@@ -142,6 +161,7 @@ export function PropertyScreen({ id }: { id: string }) {
       {asking === 'copy' ? <AskCard {...t.copyAsk} button={t.copy} yes={() => act<{ id: string }>('copy', (d) => `/app/listings/${d.id}/edit`, t.copied)} onClose={() => setAsking(null)} /> : null}
       {asking === 'remove' ? <AskCard danger {...t.removeAsk} button={t.remove} yes={() => act('remove', () => '/app/listings', t.removed)} onClose={() => setAsking(null)} /> : null}
       {asking === 'sold' ? <AskCard {...t.soldAsk} button={t.markSold} yes={() => stay('sold', t.soldDone)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'again' ? <PriceCard listing={listing} again={{ other: () => setAsking('edit') }} send={again} onClose={() => setAsking(null)} /> : null}
       {asking === 'price' ? <PriceCard listing={listing} send={(next) => stay('price', t.priceDone, next)} onClose={() => setAsking(null)} /> : null}
     </>
   );

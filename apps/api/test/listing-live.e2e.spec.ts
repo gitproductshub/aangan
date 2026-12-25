@@ -27,12 +27,12 @@ describe('A property goes Live (e2e)', () => {
   const make = (role = 'CUSTOMER', name?: string) => memberWithSessions(db, secret, { role, name });
   const draft = async (who: Person, areaText = 'Zanzarda Road'): Promise<string> => {
     const { id } = (await post('my-listings', who, { purpose: 'SELL', typeId: FLAT }).expect(200)).body;
-    await post(`my-listings/${id}/save`, who, { cityId: CITY, areaText, size: 1000, unit: 'SQFT', price: 4_500_000, bhk: 3 }).expect(204);
+    await post(`my-listings/${id}/save`, who, { cityId: CITY, areaText, size: 1000, unit: 'SQFT', price: 4_500_000, bhk: 3, floor: 2, floors: 4, possession: 'READY' }).expect(204);
     return id;
   };
   const sent = async (who: Person, areaText?: string) => {
     const id = await draft(who, areaText);
-    await post(`my-listings/${id}/send`, who).expect(204);
+    await post(`my-listings/${id}/send`, who).expect(200);
     return id;
   };
   const live = async (who: Person) => {
@@ -56,7 +56,7 @@ describe('A property goes Live (e2e)', () => {
     [admin, staff] = [await make('SUPER_ADMIN'), await make('STAFF')];
   });
   afterAll(async () => {
-    await db.query(`DELETE FROM platform_settings WHERE key = 'listings.free_per_customer'`);
+    await db.query(`DELETE FROM platform_settings WHERE key IN ('listings.free_per_customer', 'listings.video_minutes')`);
     await db.end();
     await app.close();
   });
@@ -92,7 +92,7 @@ describe('A property goes Live (e2e)', () => {
     await post(`my-listings/${id}/reopen`, who).expect(204);
     // Still there while it is put right, gone once it is sent.
     expect(await one(id, who)).toMatchObject({ status: 'DRAFT', rejectReason: 'Price is not right' });
-    await post(`my-listings/${id}/send`, who).expect(204);
+    await post(`my-listings/${id}/send`, who).expect(200);
     expect(await one(id, who)).toMatchObject({ status: 'WAITING', rejectReason: null });
     await post(`admin/listings/${id}/approve`, admin).expect(204);
     await post(`admin/listings/${id}/reject`, admin, { reason: 'Not a real property' }).expect(204);
@@ -162,6 +162,85 @@ describe('A property goes Live (e2e)', () => {
     expect(await one(copy, who)).toMatchObject({ status: 'DRAFT', liveUntil: null, confirmedAt: null });
   });
 
+  const RENT = { cityId: CITY, areaText: 'Zanzarda Road', address: 'B-402', size: 1000, unit: 'SQFT', price: 12_000, deposit: 30_000, bhk: 2, floor: 2, floors: 4, tenants: ['FAMILY'], furnishing: 'SEMI', amenities: ['GYM', 'WATER'] };
+  const rented = async (who: Person) => {
+    const { id } = (await post('my-listings', who, { purpose: 'RENT', typeId: FLAT }).expect(200)).body;
+    await post(`my-listings/${id}/save`, who, RENT).expect(204);
+    await post(`my-listings/${id}/send`, who).expect(200);
+    await post(`admin/listings/${id}/approve`, admin).expect(204);
+    await post(`my-listings/${id}/sold`, who).expect(204);
+    return id as string;
+  };
+
+  it('rented out and free again: with only another rent it is Live at once, 60 new days, no check', async () => {
+    const who = await make();
+    const id = await rented(who);
+    await days(id, 70);
+    await post(`my-listings/${id}/again`, await make(), { price: 1, deposit: 0 }).expect(404);
+    for (const body of [{}, { price: 0 }, { price: 10, deposit: -1 }, { price: 10, bhk: 4 }]) await post(`my-listings/${id}/again`, who, body).expect(400);
+    expect((await post(`my-listings/${id}/again`, who, { price: 13_000, deposit: 26_000 }).expect(200)).body).toEqual({ status: 'LIVE' });
+    const l = await one(id, who);
+    expect(l).toMatchObject({ status: 'LIVE', price: 13_000, deposit: 26_000, soldAt: null, ask: false, renew: false });
+    expect(from(l.liveUntil)).toBe(60);
+    await post(`my-listings/${id}/again`, who, { price: 13_000, deposit: 0 }).expect(409);
+    const { rows } = await db.query(`SELECT action FROM audit_logs WHERE entity_id = $1 ORDER BY created_at DESC, id DESC LIMIT 2`, [id]);
+    expect(rows.map((r) => r.action)).toContain('listing.again');
+    // The same by the form: every answer saved once more, only the rent is another one.
+    await post(`my-listings/${id}/sold`, who).expect(204);
+    await post(`my-listings/${id}/reopen`, who).expect(204);
+    expect(await one(id, who)).toMatchObject({ status: 'DRAFT', again: true });
+    await post(`my-listings/${id}/save`, who, { ...RENT, price: 14_000, step: 'words' }).expect(204);
+    expect((await post(`my-listings/${id}/send`, who).expect(200)).body).toEqual({ status: 'LIVE' });
+  });
+
+  it('rented out and changed (a detail, the address, a photo): Aangan looks at it again', async () => {
+    const who = await make();
+    const changed = async (change: (id: string) => Promise<unknown>) => {
+      const id = await rented(who);
+      await post(`my-listings/${id}/reopen`, who).expect(204);
+      await change(id);
+      expect((await post(`my-listings/${id}/send`, who).expect(200)).body).toEqual({ status: 'WAITING' });
+      expect(await one(id, who)).toMatchObject({ status: 'WAITING', liveUntil: null, again: false });
+      // Taken back while it waits: it stays a new check, also when the old answers come back.
+      await post(`my-listings/${id}/reopen`, who).expect(204);
+      await post(`my-listings/${id}/save`, who, RENT).expect(204);
+      expect((await post(`my-listings/${id}/send`, who).expect(200)).body).toEqual({ status: 'WAITING' });
+      await post(`my-listings/${id}/remove`, who).expect(204);
+    };
+    await changed((id) => post(`my-listings/${id}/save`, who, { furnishing: 'FURNISHED' }).expect(204));
+    await changed((id) => post(`my-listings/${id}/save`, who, { address: 'B-403' }).expect(204));
+    await changed((id) => db.query(`INSERT INTO listing_files (id, listing_id, owner_id, kind, position, bytes) VALUES ($1, $2, $3, 'PHOTO', 1, 1)`, [randomUUID(), id, who.id]));
+  });
+
+  it('rented out, but no free place: a complete draft, Live when it is sent later; a sold one is always checked', async () => {
+    const who = await make();
+    const id = await rented(who);
+    const others = [await sent(who), await sent(who), await sent(who)];
+    expect((await post(`my-listings/${id}/again`, who, { price: 12_500, deposit: 0 }).expect(200)).body).toEqual({ status: 'DRAFT' });
+    expect((await summary(who)).drafts).toMatchObject([{ id, complete: true, price: 12_500 }]);
+    expect((await post(`my-listings/${id}/send`, who).expect(409)).body.code).toBe('LISTING_PLACES_FULL');
+    await post(`my-listings/${others[0]}/remove`, who).expect(204);
+    expect((await post(`my-listings/${id}/send`, who).expect(200)).body).toEqual({ status: 'LIVE' });
+
+    await post(`admin/listings/${others[1]}/approve`, admin).expect(204);
+    await post(`my-listings/${others[1]}/sold`, who).expect(204);
+    await post(`my-listings/${others[1]}/again`, who, { price: 5, deposit: 0 }).expect(409);
+    await post(`my-listings/${others[1]}/reopen`, who).expect(204);
+    expect(await one(others[1] ?? '', who)).toMatchObject({ again: false });
+    expect((await post(`my-listings/${others[1]}/send`, who).expect(200)).body).toEqual({ status: 'WAITING' });
+    // A copy of a rented one is a new property.
+    const copy = (await post(`my-listings/${id}/copy`, who).expect(200)).body.id;
+    expect(await one(copy, who)).toMatchObject({ again: false });
+  });
+
+  it('rented out before a question was new: it is asked first', async () => {
+    const who = await make();
+    const id = await rented(who);
+    await db.query('UPDATE listings SET floor = NULL WHERE id = $1', [id]);
+    expect((await post(`my-listings/${id}/again`, who, { price: 5, deposit: 0 }).expect(409)).body.code).toBe('LISTING_NOT_COMPLETE');
+    expect(await one(id, who)).toMatchObject({ status: 'SOLD' });
+  });
+
   it('the database itself: an owner cannot make it Live or change what was approved', async () => {
     const who = await make();
     const id = await live(who);
@@ -178,6 +257,13 @@ describe('A property goes Live (e2e)', () => {
     await expect(as(`UPDATE listings SET status = 'LIVE', approved_at = now(), live_until = now(), confirmed_at = now() WHERE id = '${waiting}'`)).rejects.toThrow(/only Super Admin/);
     await expect(as(`UPDATE listings SET description = 'x' WHERE id = '${id}'`)).rejects.toThrow(/only Super Admin/);
     await expect(as(`UPDATE listings SET price = 5 WHERE id = '${id}'`)).resolves.toBeUndefined();
+    // Straight to Live only for a rented-out one that is as it was approved, and nobody writes that mark himself.
+    const again = await rented(who);
+    await post(`my-listings/${again}/reopen`, who).expect(204);
+    const up = (more = '') => `UPDATE listings SET status = 'LIVE', approved_at = now(), live_until = now(), confirmed_at = now()${more} WHERE id = '${again}'`;
+    await expect(as(up())).resolves.toBeUndefined();
+    await expect(as(up(', bhk = 5'))).rejects.toThrow(/only Super Admin/);
+    await expect(as(`UPDATE listings SET approved_look = 'x' WHERE id = '${again}'`)).rejects.toThrow(/only Super Admin/);
   });
 
   it('3 free places: a fourth waits; sold and expired ones give their place back, two taps never take one twice', async () => {
@@ -185,14 +271,14 @@ describe('A property goes Live (e2e)', () => {
     const [a, b] = [await live(who), await live(who)];
     const [c, d] = [await draft(who), await draft(who)];
     const both = await Promise.all([post(`my-listings/${c}/send`, who), post(`my-listings/${d}/send`, who)]);
-    expect(both.map((r) => r.status).sort()).toEqual([204, 409]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(both.find((r) => r.status === 409)?.body.code).toBe('LISTING_PLACES_FULL');
     expect(await summary(who)).toMatchObject({ used: 3, most: 3, counts: { LIVE: 2, WAITING: 1, DRAFT: 1, SOLD: 0 } });
     await post(`my-listings/${a}/sold`, who).expect(204);
     await days(b, 61);
     expect((await summary(who)).used).toBe(1);
     const left = (await get('my-listings?status=DRAFT', who).expect(200)).body.items[0].id;
-    await post(`my-listings/${left}/send`, who).expect(204);
+    await post(`my-listings/${left}/send`, who).expect(200);
     await sent(who);
     // The expired one needs a place to come back.
     expect((await post(`my-listings/${b}/renew`, who).expect(409)).body.code).toBe('LISTING_PLACES_FULL');
@@ -200,7 +286,7 @@ describe('A property goes Live (e2e)', () => {
 
   it('Super Admin changes the number of free places: authenticator, change log, default known', async () => {
     const boss = await make('SUPER_ADMIN');
-    expect((await get('admin/listings/settings', boss).expect(200)).body).toEqual({ free: 3, defaults: { free: 3 } });
+    expect((await get('admin/listings/settings', boss).expect(200)).body).toEqual({ free: 3, videoMinutes: 4, defaults: { free: 3, videoMinutes: 4 } });
     for (const free of [0, 51, 1.5, '4']) await post('admin/listings/settings', boss, { free }).expect(400);
     await db.query(`UPDATE sessions SET two_factor_verified_at = now() - interval '6 minutes' WHERE user_id = $1`, [boss.id]);
     expect((await post('admin/listings/settings', boss, { free: 4 }).expect(403)).body.code).toBe('TWO_FACTOR_REQUIRED');
@@ -208,6 +294,19 @@ describe('A property goes Live (e2e)', () => {
     expect((await get('admin/listings/settings', admin).expect(200)).body.free).toBe(4);
     expect((await get('admin/audit?group=settings&limit=10', admin).expect(200)).body.items[0]).toMatchObject({ action: 'listing.free_number.change', facts: [{ what: 'freeListings', from: '3', to: '4' }] });
     await post('admin/listings/settings', admin, { free: 3 }).expect(204);
+  });
+
+  it('Super Admin changes the minutes of a video: any whole number up to 60, and members get it', async () => {
+    const boss = await make('SUPER_ADMIN');
+    for (const minutes of [0, 61, 2.5, '9', null]) await post('admin/listings/settings/video', boss, { minutes }).expect(400);
+    await post('admin/listings/settings/video', staff, { minutes: 9 }).expect(403);
+    await db.query(`UPDATE sessions SET two_factor_verified_at = now() - interval '6 minutes' WHERE user_id = $1`, [boss.id]);
+    expect((await post('admin/listings/settings/video', boss, { minutes: 9 }).expect(403)).body.code).toBe('TWO_FACTOR_REQUIRED');
+    await post('admin/listings/settings/video', admin, { minutes: 9 }).expect(204);
+    expect((await get('admin/listings/settings', admin).expect(200)).body.videoMinutes).toBe(9);
+    expect((await summary(await make())).videoMinutes).toBe(9);
+    expect((await get('admin/audit?group=settings&limit=10', admin).expect(200)).body.items[0]).toMatchObject({ action: 'listing.video_minutes.change', facts: [{ what: 'videoMinutes', from: '4', to: '9' }] });
+    await post('admin/listings/settings/video', admin, { minutes: 4 }).expect(204);
   });
 
   it('the queue, the filters, the search and the numbers of the dashboard', async () => {

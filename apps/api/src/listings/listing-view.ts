@@ -1,4 +1,4 @@
-import type { AreaUnit, ListingFields, ListingPurpose, ListingStep, PropertyForm } from '@aangan/validation';
+import { type AreaUnit, floorsFit, type ListingFields, listingMissing, type ListingPurpose, type ListingStep, type PropertyForm } from '@aangan/validation';
 import { decryptText } from '../common/crypto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { type ListingFile, listingFile, STILL_THERE } from './listing-files.js';
@@ -15,6 +15,8 @@ export interface ListingLine {
   purpose: ListingPurpose;
   /** How it stands now, also when only a date passed (listing-life.ts). */
   status: ListingState;
+  /** Everything needed is answered: a draft can be sent. */
+  complete: boolean;
   typeId: string | null;
   type: Names | null;
   form: PropertyForm | null;
@@ -42,6 +44,8 @@ export interface ListingLine {
 }
 export interface ListingFull extends ListingLine, ListingFields {
   step: ListingStep;
+  /** It was rented out and is a draft now: unchanged (but for the rent) it goes Live without a new check. */
+  again: boolean;
   /** Why Aangan refused it. */
   rejectReason: string | null;
   files: ListingFile[];
@@ -58,11 +62,18 @@ const number = (value: { toString(): string } | null): number | null => (value =
 export const names = (e: { nameEn: string; nameHi: string | null; nameGu: string | null }): Names => ({ en: e.nameEn, hi: e.nameHi, gu: e.nameGu });
 const formOf = (row: ListingRow): PropertyForm => (row.type?.form ?? 'OTHER') as PropertyForm;
 
+/** All needed answers are there; the names of the columns are the names of the answers. */
+export function isComplete(row: ListingRow): boolean {
+  const answers = row as unknown as ListingFields;
+  return listingMissing({ ...answers, form: formOf(row), purpose: row.purpose as ListingPurpose }).length === 0 && floorsFit(answers);
+}
+
 export function listingLine(secret: string, row: ListingRow, now: Date): ListingLine {
   return {
     id: row.id,
     purpose: row.purpose as ListingPurpose,
     status: stateOf(row, now),
+    complete: isComplete(row),
     typeId: row.typeId,
     type: row.type && names(row.type),
     form: row.type && formOf(row),
@@ -91,6 +102,7 @@ export function listingFull(secret: string, row: ListingRow, now: Date): Listing
     files: row.files.map((file) => listingFile(secret, file)),
     pin: row.lat && row.lng ? { lat: Number(row.lat), lng: Number(row.lng) } : null,
     step: row.step as ListingStep,
+    again: row.status === 'DRAFT' && row.approvedLook !== null,
     rejectReason: row.rejectReason,
     cityId: row.cityId,
     areaId: row.areaId,

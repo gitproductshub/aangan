@@ -34,6 +34,7 @@ export declare const LIMITS: Readonly<{
   floors: number;
   parking: number;
   freeListings: number;
+  videoMinutes: number;
 }>;
 /** Records on one page of a list (V5-35): the choices of a role; `null` = the public website (always 20). */
 export declare const PAGE_SIZE: number;
@@ -108,7 +109,7 @@ export declare function isPolicySection(section: unknown): section is PolicySect
 export declare function policyReady(texts: PolicyTexts): boolean;
 export declare function samePolicySection(a: PolicySection, b: PolicySection): boolean;
 export declare function samePolicy(a: PolicyTexts, b: PolicyTexts): boolean;
-export type PropertyForm = 'HOME' | 'SHOP' | 'LAND' | 'FARM' | 'FACTORY' | 'ESTATE' | 'OTHER';
+export type PropertyForm = 'FLAT' | 'HOME' | 'SHOP' | 'LAND' | 'FARM' | 'FACTORY' | 'ESTATE' | 'OTHER';
 export declare const PROPERTY_FORMS: readonly PropertyForm[];
 export type ListingPurpose = 'SELL' | 'RENT';
 export declare const LISTING_PURPOSES: readonly ListingPurpose[];
@@ -191,14 +192,15 @@ export interface ListingFields {
 export type ListingField = keyof ListingFields;
 export declare const LISTING_FIELDS: readonly ListingField[];
 export declare function listingAnswerOk(field: ListingField, value: unknown): boolean;
-export type ListingStep = 'type' | 'place' | 'price' | 'details' | 'more' | 'media' | 'words';
+export type ListingStep = 'type' | 'place' | 'price' | 'details' | 'media' | 'words';
 export type FileKind = 'PHOTO' | 'VIDEO' | 'PDF';
 export declare const FILE_KINDS: readonly FileKind[];
 export declare const FILE_RULES: Readonly<Record<FileKind, Readonly<{ most: number; bytes: number }>>>;
-export declare const VIDEO_SECONDS: number;
+export declare function isVideoMinutes(value: unknown): value is number;
+export declare function videoFits(seconds: number, minutes: number): boolean;
 export declare const LISTING_LISTS: readonly ListingField[];
-export declare function listingDetails(listing: ListingKind): readonly ListingField[];
-export declare function listingMore(listing: ListingKind): readonly ListingField[];
+export declare function listingAsks(listing: ListingKind, step: ListingStep): { need: ListingField[]; more: ListingField[] };
+export declare function listingFacts(listing: ListingKind): ListingField[];
 export declare function listingNotAsked(listing: ListingKind): ListingField[];
 export declare function listingSteps(listing: ListingKind): ListingStep[];
 export declare function listingMissing(listing: Partial<ListingFields> & ListingKind, step?: ListingStep): ListingField[];

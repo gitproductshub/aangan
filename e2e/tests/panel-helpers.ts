@@ -154,13 +154,15 @@ export async function seedListing(email: string, more: { status?: 'DRAFT' | 'WAI
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
   await db.query(
-    `INSERT INTO listings (id, owner_id, purpose, type_id, city_id, area_text, size, unit, price, bhk, step, status, sent_at, approved_at, live_until, confirmed_at, sold_at, reject_reason, updated_at, deposit, tenants, furnishing)
+    `INSERT INTO listings (id, owner_id, purpose, type_id, city_id, area_text, size, unit, price, bhk, step, status, sent_at, approved_at, live_until, confirmed_at, sold_at, reject_reason, updated_at, deposit, tenants, furnishing, floor, floors, possession)
      SELECT $1, u.id, CASE WHEN $11 THEN 'RENT' ELSE 'SELL' END, $3::uuid, '01992000-0000-7000-8000-000000000301', $4, 1250, 'SQFT', $5, $6, 'words', $7, now() - make_interval(days => $8),
        CASE WHEN $9 THEN now() - make_interval(days => $8) END, CASE WHEN $9 THEN now() + make_interval(days => 60 - $8) END, CASE WHEN $9 THEN now() - make_interval(days => $8) END,
-       CASE WHEN $7 = 'SOLD' THEN now() END, $10, now(), CASE WHEN $11 THEN 30000 END, CASE WHEN $11 THEN ARRAY['FAMILY'] ELSE ARRAY[]::text[] END, CASE WHEN $11 THEN 'SEMI' END
+       CASE WHEN $7 = 'SOLD' THEN now() END, $10, now(), CASE WHEN $11 THEN 30000 END, CASE WHEN $11 THEN ARRAY['FAMILY'] ELSE ARRAY[]::text[] END, CASE WHEN $11 THEN 'SEMI' END, 2, 4, CASE WHEN $11 THEN NULL ELSE 'READY' END
      FROM users u WHERE u.email = $2`,
     [id, email, more.typeId ?? '01992000-0000-7000-8000-000000000101', more.area ?? 'Zanzarda Road', more.price ?? (more.rent ? 12_000 : 4_500_000), more.bhk === undefined ? 3 : more.bhk, status, more.daysLive ?? 0, live, more.reason ?? null, more.rent ?? false],
   );
+  // As the approval would leave it: what is Live is known exactly.
+  if (live) await db.query('UPDATE listings l SET approved_look = listing_look(l) WHERE id = $1', [id]);
   await db.end();
   return id;
 }

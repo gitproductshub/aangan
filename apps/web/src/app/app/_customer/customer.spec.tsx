@@ -34,7 +34,7 @@ describe('Customer Home', () => {
         saved.push({ path, body: init.body });
         return { ok: true, data: {} as never };
       }
-      return { ok: true, data: (path === '/lists/CITY' ? [{ id: '1', en: 'Junagadh', hi: null, gu: null }] : path === '/my-listings/summary' ? { counts: {}, used: 0, most: 3, ask: [], renew: [] } : start) as never };
+      return { ok: true, data: (path === '/lists/CITY' ? [{ id: '1', en: 'Junagadh', hi: null, gu: null }] : path === '/my-listings/summary' ? { counts: {}, used: 0, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 } : start) as never };
     });
   });
   afterEach(cleanup);
@@ -53,7 +53,12 @@ describe('Customer Home', () => {
     fireEvent.blur(city);
     expect(screen.getByText('Enter your city.')).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(true);
+    // Aangan is not in every city yet; the city may be typed all the same.
+    fireEvent.change(city, { target: { value: 'Keshod' } });
+    expect(screen.getByText('Aangan is coming to your city soon.')).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(false);
     await tap('Junagadh');
+    expect(screen.queryByText('Aangan is coming to your city soon.')).toBeNull();
     await tap('Next');
     expect(screen.getByText('+91 98••••3210')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Change number' }).getAttribute('href')).toBe('/app/account');
@@ -65,17 +70,21 @@ describe('Customer Home', () => {
     expect(screen.getByText('Sell, Farming')).toBeTruthy();
   });
 
-  it('Back keeps the answers; Skip closes the questions; not saved = a clear line and nothing lost', async () => {
+  it('Back keeps the answers; there is no Skip; not saved = a clear line and nothing lost', async () => {
     await open();
     await tap(/^Buy/);
     await tap('Next');
     await tap('Back');
     expect(screen.getByRole('button', { name: /^Buy/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+    await tap('Next');
+    await tap('Next');
+    await tap('Yes, this is right');
     mocked.mockResolvedValueOnce({ ok: false, status: 0, error: {} });
-    await tap('Skip');
+    await tap(/^Buy/);
     expect(screen.getByRole('alert').textContent).toBe('Not saved. Please try again.');
-    await tap('Skip');
-    expect(saved).toEqual([{ path: '/customer/skip', body: {} }]);
+    await tap(/^Buy/);
+    expect(saved).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Find your property' })).toBeTruthy();
   });
 
@@ -92,5 +101,27 @@ describe('Customer Home', () => {
     await tap('Cancel');
     expect(saved).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Rent made simple' })).toBeTruthy();
+  });
+
+  it('"Change number" and then Back: the same question again, with the answers, first time and with "Change"', async () => {
+    for (const guide of [true, false]) {
+      start = { ...FRESH, guide, kinds: guide ? [] : ['BUYER'] };
+      await open();
+      if (!guide) await tap('Change');
+      await tap(/^Farming/);
+      await tap('Next');
+      await tap('Next');
+      const link = screen.getByRole('link', { name: 'Change number' });
+      link.addEventListener('click', (e) => e.preventDefault());
+      fireEvent.click(link);
+      cleanup();
+      n--;
+      await open();
+      expect(screen.getByText('Step 3 / 4')).toBeTruthy();
+      await tap('Back');
+      await tap('Back');
+      expect(screen.getByRole('button', { name: /^Farming/ }).getAttribute('aria-pressed')).toBe('true');
+      cleanup();
+    }
   });
 });

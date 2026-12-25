@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, Customer panel ke 5 hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, Customer panel ke 5 hisse aur aapke test ke badlav). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -31,6 +31,7 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, Customer
 | Customer: photo, video, PDF, map | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Property: approve se Live, Sold, free limit | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: kiraye par dena, Kisan, factory / godown | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Customer: aapke test ke badlav (naya aasaan form, madad, draft card, video ka samay) | ✅ Ban gaya, aapka test baaki |
 | Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
@@ -676,12 +677,14 @@ dabao to filter hat jaata hai. Zyada shehar hon to "Other cities" dabao.
 
 **Pehli baar:** customer login kare to Home par 4 chhote sawaal aate hain, ek screen par ek. Upar likha hota hai "Step 1 / 4".
 1. Aap kya karna chahte ho: Buy, Sell, Rent, Farming, Factory / godown. Ek ya zyada chun sakte ho.
-2. Kaunsa shehar: registration wala shehar pehle se bhara hota hai. List se chuno ya khud likho.
+2. Kaunsa shehar: registration wala shehar pehle se bhara hota hai. List ke shehar button hain. Koi aur shehar khud likho to line aati hai
+   "Aangan is coming to your city soon".
 3. Kya yeh aapka number hai: number aadha chhupa dikhta hai. Galat ho to "Change number" (Manage account khulta hai; wapas aao to sawaal
    wahin se chalte hain).
 4. Kahan se shuru karna hai: Buy, Sell ya Rent. Dabate hi Home khul jaata hai.
 
-- "Skip" dabao to sawaal hamesha ke liye band. Back dabao to pichhla sawaal, jawab bana rehta hai.
+- "Skip" ab nahi hai: sabko ek baar jawab dena hota hai. Jisne pehle Skip kiya tha, usse ek baar phir poochha jaata hai. Log out menu se hamesha ho sakta hai.
+- Back dabao to pichhla sawaal, jawab bana rehta hai. "Change number" ke baad Back dabao to wahi sawaal wapas khulta hai.
 - Jo customer pehle se hain, unhe bhi yeh sawaal ek baar dikhte hain.
 
 **BUY / SELL / RENT:** Home par upar ek switch. Jo chuno, neeche wahi kaam dikhte hain. Aangan yaad rakhta hai, doosre phone ya computer par bhi.
@@ -701,14 +704,25 @@ page par bhi uska type likha hota hai.
 
 **Kahan se:** Home > Sell > "Add my property", ya neeche ka Plus > Listing, ya Listings > "Add property".
 
-**Step by step (7 step, jameen me 6):**
+**Step by step (6 step, plot aur jameen me 5):**
 1. Kya bechna hai: Flat, House, Plot, Shop ... ek photo jaisa button dabao. Yeh list Super Admin ki "Categories and cities" se aati hai.
-2. Kahan hai: shehar (aapka shehar pehle se chuna hota hai), vistar ya road, aur poora address. Poora address sirf malik aur Aangan dekhte hain.
-3. Size aur daam: sq ft, sq yard, sq metre, vigha, guntha, acre. Daam likhte hi "45 lakh" jaisa bhi dikhta hai.
-4. Aur jaankari: BHK, floor, parking, maintenance, lift, carpet / built-up size. Jo na pata ho chhod do.
-5. Kaam ki baatein: disha, vastu, tayyar ya ban rahi, malikana, society, suvidhayein, paas ka school / hospital. Bharna zaroori nahi.
-6. Photo aur video: agla hissa (section 20) dekho.
-7. Do shabd likho, sab ek baar dekho (har hisse ke saamne "Change"), phir "Send to Aangan".
+2. Kahan hai: shehar aur vistar ya road. Zaroori nahi: poora address, map, paas ka school / hospital. Poora address sirf malik aur Aangan dekhte hain.
+3. Size aur daam: size aur uski naap (sq ft, vigha ...) ek hi line me. Daam likhte hi "45 lakh" jaisa bhi dikhta hai.
+4. Property ke baare me: sirf button dabane hain. "Flat kaunse floor par hai?" me Ground, 1, 2, 3 ...; phir "Building me kitne floor hain?".
+5. Photo aur video: agla hissa (section 20) dekho.
+6. Sab ek baar dekho (har hisse ke saamne "Change"), phir "Send to Aangan".
+
+**Form kaise samjhein:**
+- Har sawaal apne chhote card me. Laal taare wala sawaal zaroori hai.
+- Baaki sab "More information (not necessary)" ke andar band hai; dabao to khulta hai.
+- "Next" band ho to uske upar ek line batati hai ki kya baaki hai, jaise "Missing: Area".
+- Har step me upar "?" button: sirf usi step ki madad. App ki bhasha me khulta hai, andar English / Hindi / Gujarati badal sakte ho.
+
+**Kya zaroori hai (shehar, vistar, size, daam ke alawa):**
+- Flat: BHK, floor, building ke floor, tayyar ya ban rahi (sirf bechne me).
+- Ghar / bungalow: BHK, kitne floor, tayyar ya ban rahi (sirf bechne me).
+- Dukaan / office: floor. Kiraye ka ghar: furniture. Khet: paani aur raasta. Factory / godown: zone.
+- Photo zaroori nahi hai. Jo property pehle se bheji hui ya Live hai, usme kuch nahi badla; naye sawaal tab aate hain jab use Edit karo ya dobara bhejo.
 
 **Niyam:**
 - Har jawab apne aap save hota hai. App band ho jaaye to wapas wahin se khulta hai. "Save and close" se kabhi bhi ruk sakte ho.
@@ -717,33 +731,39 @@ page par bhi uska type likha hota hai.
 - Sawaal property ke hisaab se badalte hain: plot me BHK aur floor nahi poochta.
 - Bhejne ke baad "Being checked" likha aata hai. Abhi use sirf malik dekhta hai. Aapki Approve / Reject screen Phase 3.4 me aati hai.
 - Ek member ki ek saath 20 se zyada adhoori property nahi ho sakti.
+- Jo property abhi bheji nahi gayi, uska card Home par sabse upar dikhta hai, narangi nishaan ke saath, jab tak bhejo ya hatao nahi (section 21).
 
 **My property:** har property ka card: daam, naam, jagah, haal. Dabao to uska page: Continue ya Edit, Make a copy (usi building ke doosre flat
 ke liye), Delete. Bheji hui property Edit karo to woh wapas aapke paas aati hai aur dobara bhejni hoti hai.
 
 **Kaise check karein:**
-- Flat chuno, step 3 tak bharo, app band karo. Listings kholo: "Not finished" wali property wahin se chalni chahiye.
+- Flat chuno, step 3 tak bharo, app band karo. Home par sabse upar uska card aana chahiye; dabao to wahin se chale.
+- Step 2 me vistar khaali chhodo: "Next" band, aur upar likha ho ki vistar baaki hai.
+- "?" dabao, phir andar Gujarati dabao: madad Gujarati me aani chahiye.
 - Vivaran me apna phone number likho: laal line aani chahiye aur Send band rehna chahiye.
 - Send dabao: "Aangan is checking it" aana chahiye.
 
 ## 20. Customer: photo, video, PDF aur map
 
 **Photo:** "Take a photo" camera kholta hai, "Choose photos" gallery (ek saath kai). Computer par photo kheench kar bhi chhod sakte ho.
-- Ek property me 15 photo tak. Pehli photo "Cover" hai: list me wahi dikhti hai.
+- Ek property me 15 photo tak, har ek 20 MB tak. Pehli photo "Cover" hai: list me wahi dikhti hai.
 - Photo dabao: badi khulti hai. Wahan Move left / Move right, Make it the cover, Delete.
 - Har photo apne aap chhoti hoti hai, us par Aangan ka logo lagta hai, aur photo ke andar chhupi GPS jagah hat jaati hai.
 - Photo zaroori nahi hai; baad me bhi jod sakte ho.
 
-**Video:** ek video, 1 minute tak. Badi video phone par hi chhoti hoti hai (jitni lambi video, utna samay), page khula rakho.
+**Video:** ek video, shuru me 4 minute aur 50 MB tak. Badi video phone par hi chhoti hoti hai (jitni lambi video, utna samay), page khula rakho.
+Jitni lambi video, utni kam saaf. Jo video 50 MB me aa hi nahi sakti, us par saaf line aati hai.
+- Kitne minute: Settings > Aangan control > Listings > "Video of a property": 1 se 60 me koi bhi number, authenticator code ke saath, "Reset to default" = 4.
+  Number kam karne se pehle wali video nahi hat-ti.
 
-**Papers (PDF):** 3 tak, jaise dastavej. Yeh sirf malik aur Aangan dekhte hain, koi kharidar nahi.
+**Papers (PDF):** 3 tak, har ek 10 MB tak: dastavej, Index-2, tax bill; khet ke liye 7/12, 8-A. Zaroori nahi. Yeh sirf malik aur Aangan dekhte hain, koi kharidar nahi.
 
 **Map:** "Where is it?" step me "Show it on the map". Pin beech me rehta hai, map ko khiskao. "Where I am now" phone ki jagah par le jaata hai.
 Jab tak road na dikhe Save band rehta hai. Pakki jagah sirf malik aur Aangan dekhte hain. Property ke page se "Open in Google Maps" bhi hai.
 
 **Niyam:**
 - File ka link 1 se 2 ghante me khatam ho jaata hai: kisi ko link bhej diya to baad me nahi khulega.
-- Galat file (photo nahi, bahut badi, 1 minute se lambi) par usi file ke saamne ek line me kaaran, "Try again" aur "Leave it out".
+- Galat file (photo nahi, bahut badi, tay samay se lambi) par usi file ke saamne ek line me kaaran, "Try again" aur "Leave it out".
 - Property bhejne ke baad photo badalni ho to pehle Edit dabao.
 - "Make a copy" me photo saath nahi aati, map ki jagah aati hai.
 - Virus jaanch abhi nahi hai: muft server par nahi chal sakti. Apne server (Part 12) par lagegi. Tab tak photo naye sire se banti hai aur
@@ -777,7 +797,11 @@ customer ko wahi kaaran dikhta hai, woh theek karke dobara bhejta hai.
 - 60 din khatam hone se 7 din pehle "Renew 60 days". Renew par dobara approval nahi lagta.
 - Yeh sawaal Home aur My property dono par sabse upar dikhte hain. Email / phone par sandesh Part 10 me.
 
-**Free limit:** ek customer ki 3 property ek saath (Waiting + Live). Adhoori, bika hui, khatam aur reject wali nahi gini jaati. Bhar jaaye to saaf line aati hai.
+**Free limit:** ek customer ki 3 property ek saath (Waiting + Live). Adhoori, bika hui, khatam aur reject wali nahi gini jaati. 
+- Jagah bhari ho to form ke pehle step par hi likha aata hai: bhar sakte ho, draft me rahegi.
+- Poori bhar kar bhejo aur jagah na ho: property draft me rehti hai, kaaran ke saath: "Not sent to Aangan yet: the free limit is used up. Plans are coming soon."
+- Home par sabse upar uska card. Jagah khaali hote hi likha aata hai "You can send it now", aur wahin se bhej sakte ho.
+
 Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to default" ke saath. Number kam karne se koi Live property nahi hat-ti.
 
 **Abhi:** Live property kharidaron ko abhi nahi dikhti; dhoondhne wali screen Phase 3.6 aur website Part 4 me.
@@ -786,7 +810,7 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 - Customer se property bhejo; Super Admin me Reject karo (kaaran likho). Customer ko kaaran dikhe.
 - Theek karke dobara bhejo, Approve karo: customer ki screen par apne aap "It is Live" aaye.
 - Daam badlo, "Offer in talks" dabao, phir "Mark as sold".
-- 3 property bhej kar chauthi bhejo: rukni chahiye.
+- 3 property bhej kar chauthi bhejo: draft me rukni chahiye, Home par card aur kaaran ke saath. Ek ko "Mark as sold" karo: "You can send it now" aana chahiye.
 
 ## 22. Kiraye par dena, Kisan Mode, factory aur godown
 
@@ -801,9 +825,12 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 - Ghar ke liye "For whom": Family, Bachelor, Company; ek se zyada chun sakte hain, kam se kam ek zaroori.
 - Furnished / Semi-furnished / Unfurnished.
 - Live hone ke baad sab kuch bechne jaisa: 60 din, har 15 din ka sawaal, "Offer in talks". "Change rent" me kiraya aur deposit dono. "Rented out" dabane par hat jaati hai.
+- Kiraye par di hui property wapas daalna: "Put it up again" dabao, naya kiraya / deposit likho, turant Live, naye 60 din, dobara approval nahi.
+  Photo, address ya koi aur jaankari badli to dobara approval. Free jagah na ho to draft me kaaran ke saath.
+- Bik chuki property wapas daalo to hamesha dobara approval (malik badal gaya ho sakta hai).
 
 **Kisan Mode (kheti jameen)**
-- Sirf 6 chhote step, bade button, kam sawaal.
+- Chhote step, bade button, kam sawaal.
 - Naap sirf vigha, guntha, acre. Paani: borewell, kuan, nahar, sirf baarish. Khet tak raasta: haan / nahi.
 - Survey number (zaroori nahi): sirf malik aur Aangan dekhte hain. 7/12 ki PDF photo wale step me, woh bhi sirf malik aur Aangan dekhte hain.
 
@@ -815,7 +842,7 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 
 **Kaise check karein:**
 - Add property > "Give on rent" > Flat: kiraya 12000, deposit 30000, Family. Bhejo, Super Admin se Approve karo.
-- Customer me "Change rent" se 13000 karo, phir "Rented out" dabao.
+- Customer me "Change rent" se 13000 karo, phir "Rented out" dabao. Ab "Put it up again" dabao: turant Live honi chahiye.
 - Add property > Farm: 5 vigha, Borewell, raasta Yes, survey number. Super Admin me survey number dikhna chahiye.
 - Add property > Godown > "Give on rent": bijli load aur zone bharo.
 

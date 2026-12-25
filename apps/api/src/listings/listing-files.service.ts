@@ -6,7 +6,7 @@ import path from 'node:path';
 import { type Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { FILE_RULES, type FileKind, VIDEO_SECONDS } from '@aangan/validation';
+import { FILE_RULES, type FileKind, videoFits } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -18,6 +18,7 @@ import { cleanVideo } from '../files/video.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 import { type ListingFile, listingFile, STILL_THERE } from './listing-files.js';
 import { mayAdd, refuse } from './listing-refusal.js';
+import { VideoMinutesService } from './video-minutes.service.js';
 
 /** Files one member may add in 24 hours (V5-24 abuse limits): ten properties full of photos. */
 const MOST_A_DAY = 150;
@@ -34,6 +35,7 @@ export class ListingFilesService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(FILE_STORAGE) private readonly storage: FileStorage | null,
     private readonly database: DatabaseService,
+    private readonly minutes: VideoMinutesService,
   ) {}
 
   async add(member: AuthMember, listingId: string, { kind, name }: { kind: FileKind; name?: string }, body: Readable & { headers: { 'content-length'?: string } }): Promise<ListingFile> {
@@ -121,8 +123,7 @@ export class ListingFilesService {
       await pipeline(body, atMost(FILE_RULES.VIDEO.bytes), createWriteStream(file));
       const video = await cleanVideo(file);
       if (!video) throw refuse('FILE_NOT_VIDEO', HttpStatus.UNPROCESSABLE_ENTITY);
-      // Phones stop a little after the minute.
-      if (video.seconds > VIDEO_SECONDS + 1.5) throw refuse('VIDEO_TOO_LONG', HttpStatus.UNPROCESSABLE_ENTITY);
+      if (!videoFits(video.seconds, await this.minutes.current())) throw refuse('VIDEO_TOO_LONG', HttpStatus.UNPROCESSABLE_ENTITY);
       const bytes = (await stat(file)).size;
       await this.put(storage, id, 'file', () => createReadStream(file), 'video/mp4', bytes);
       return { bytes, width: null, height: null, seconds: Math.max(1, Math.round(video.seconds)) };

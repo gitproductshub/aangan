@@ -10,9 +10,11 @@ import { api } from '../../../lib/api';
 import type { CustomerStart } from '../_customer/customer-types';
 import guide from '../_customer/Guide.module.css';
 import { useMember } from '../member-context';
+import { PlacesFull } from './Drafts';
 import { Preview } from './Preview';
 import { failText } from './property-errors';
-import type { Entry } from './property-types';
+import { type Entry, isFull } from './property-types';
+import { useMySummary } from './StillThere';
 import { TypeCards } from './TypeCards';
 import { WizardFrame } from './WizardFrame';
 
@@ -29,6 +31,7 @@ export function AddProperty({ rent }: { rent: boolean }) {
   const messages = useMessages();
   const router = useRouter();
   const customer = useMember().role === 'CUSTOMER';
+  const { summary } = useMySummary(customer);
   const [types, setTypes] = useState<Entry[] | null>(null);
   const [purpose, setPurpose] = useState<ListingPurpose>(rent ? 'RENT' : 'SELL');
   const [failed, setFailed] = useState(false);
@@ -56,9 +59,8 @@ export function AddProperty({ rent }: { rent: boolean }) {
     setError(failText(res.error.code, messages));
   };
   return (
-    <WizardFrame kind={{ form: null, purpose }} step="type" steps={listingSteps({ form: 'HOME', purpose })} close={messages.common.cancel} busy={busy} onClose={() => router.push('/app/listings')} aside={<Preview listing={null} />}>
+    <WizardFrame kind={{ form: null, purpose }} step="type" steps={listingSteps({ form: 'FLAT', purpose })} close={messages.common.cancel} busy={busy} onClose={() => router.push('/app/listings')} aside={<Preview listing={null} />} notes={isFull(summary) ? <PlacesFull most={summary.most} /> : null} error={error ? <OneLine className={guide.failed}>{error}</OneLine> : null}>
       <TypeCards purpose={purpose} onPurpose={setPurpose} types={types} value={null} busy={busy} onPick={(type) => void start(type)} />
-      {error ? <OneLine className={guide.failed}>{error}</OneLine> : null}
     </WizardFrame>
   );
 }

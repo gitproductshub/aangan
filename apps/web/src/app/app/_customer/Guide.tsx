@@ -33,18 +33,46 @@ interface Place {
   hi: string | null;
   gu: string | null;
 }
-/** "Change number" opens Manage account: the answers so far wait here (this tab, this login only). */
-let kept: { memberId: string; answers: Answers } | null = null;
+/**
+ * "Change number" opens Manage account: the answers so far wait here, in this tab for this login only, also when the phone loads the page
+ * again meanwhile. Coming back opens the same question (owner, 25/12/2026).
+ */
+const KEPT = 'aangan.guide';
+interface Kept {
+  memberId: string;
+  /** The first time, or opened with "Change". */
+  first: boolean;
+  answers: Answers;
+}
+function keep(kept: Kept | null): void {
+  try {
+    if (kept) sessionStorage.setItem(KEPT, JSON.stringify(kept));
+    else sessionStorage.removeItem(KEPT);
+  } catch {
+    // No storage in this browser: the questions start again.
+  }
+}
+function keptAnswers(memberId: string, first: boolean): Answers | null {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null') as Kept | null;
+    return kept?.memberId === memberId && kept.first === first ? kept.answers : null;
+  } catch {
+    return null;
+  }
+}
+
+/** "Change number" was tapped in the middle of "Change": Home opens the questions again. */
+export const wasChanging = (memberId: string): boolean => keptAnswers(memberId, false) !== null;
 
 /**
- * The first-time help of a customer (P5 Onboarding "aap kaun ho, shehar, phone"; Common p4 "ek sawaal ek screen, Step 2 / 4,
- * Skip"). The same questions open again from Home ("Change"), then with Cancel in the place of Skip.
+ * The first-time help of a customer (P5 Onboarding "aap kaun ho, shehar, phone"; Common p4 "ek sawaal ek screen, Step 2 / 4").
+ * Everybody answers them once: no Skip (owner, 25/12/2026); Log out stays in the menu. "Change" on Home opens them again, with Cancel.
  */
 export function Guide({ start, first, onDone, onClose }: { start: CustomerStart; first: boolean; onDone: (next: Partial<CustomerStart>) => void; onClose: () => void }) {
   const { messages, locale } = usePreferences();
   const t = messages.customer;
   const memberId = useMember().id;
-  const [answers, setAnswers] = useState<Answers>(() => (first && kept?.memberId === memberId ? kept.answers : { step: 1, kinds: start.kinds, city: start.city ?? '' }));
+  const [answers, setAnswers] = useState<Answers>(() => (keptAnswers(memberId, first) ?? { step: 1, kinds: start.kinds, city: start.city ?? '' }));
   const [places, setPlaces] = useState<Place[]>([]);
   const [leftCity, setLeftCity] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -59,7 +87,8 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
   const before = () => change({ step: step - 1 });
 
   useEffect(() => {
-    kept = first ? { memberId, answers } : null;
+    // Opened with "Change": only "Change number" keeps them.
+    keep(first ? { memberId, first, answers } : null);
   }, [first, memberId, answers]);
   useEffect(() => {
     void api<Place[]>('/lists/CITY').then((res) => res.ok && setPlaces(res.data));
@@ -79,11 +108,15 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
     const res = await api(path, { method: 'POST', body });
     setBusy(false);
     if (!res.ok) return setFailed(true);
-    kept = null;
+    keep(null);
     onDone(next);
   };
   const finish = (mode: CustomerMode) => void send('/customer/answers', { kinds, city, mode }, { kinds, city, mode });
   const pickKind = (kind: CustomerKind) => change({ kinds: CUSTOMER_KINDS.filter((k) => (k === kind) !== kinds.includes(k)) });
+  // A city of the list is a button; every other one is typed, and Aangan is not there yet.
+  const has = (p: Place, fits: (name: string) => boolean) => [p.en, p.hi, p.gu].some((n) => n && fits(n.toLowerCase()));
+  const known = places.find((p) => has(p, (n) => n === city.toLowerCase()));
+  const near = places.length > CHIPS && city && !known ? places.filter((p) => has(p, (n) => n.includes(city.toLowerCase()))).slice(0, CHIPS) : [...(known ? [known] : []), ...places.filter((p) => p !== known)].slice(0, CHIPS);
   const name = (p: Place) => (locale === 'en' ? p.en : (p[locale] ?? p.en));
 
   const back = (
@@ -127,8 +160,8 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
         <>
           {places.length > 0 ? (
             <div role="group" aria-label={t.city} className={styles.places}>
-              {places.slice(0, CHIPS).map((p) => (
-                <button key={p.id} type="button" aria-pressed={p.en.toLowerCase() === city.toLowerCase()} className={styles.place} onClick={() => change({ city: p.en })}>
+              {near.map((p) => (
+                <button key={p.id} type="button" aria-pressed={p === known} className={styles.place} onClick={() => change({ city: p.en })}>
                   <Icon path={PIN} size={17} strokeWidth={1.9} />
                   {name(p)}
                 </button>
@@ -145,6 +178,12 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
             onKeyDown={(e) => e.key === 'Enter' && cityOk && change({ step: 3 })}
             error={leftCity && !cityOk ? messages.settings.cityHint : undefined}
           />
+          {cityOk && places.length > 0 && !known ? (
+            <p ref={(el) => el?.scrollIntoView?.({ block: 'nearest' })} className={styles.soon} role="status">
+              <Icon path={PIN} size={17} strokeWidth={1.9} />
+              {t.cityWaits}
+            </p>
+          ) : null}
         </>
       ),
       buttons: (
@@ -163,7 +202,7 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
             <Icon path={PHONE} size={26} strokeWidth={1.8} />
           </span>
           <b>{start.phoneMasked ?? t.phoneNone}</b>
-          <Link href="/app/account" className={styles.other}>
+          <Link href="/app/account" className={styles.other} onClick={() => keep({ memberId, first, answers })}>
             {t.phoneChange}
             <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
           </Link>
@@ -205,9 +244,11 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
       {step > 1 ? <StepBack key={step} onBack={before} /> : first ? null : <FirstBack changed={changed} onClose={onClose} />}
       <div className={styles.top}>
         <span className={styles.count}>{fill(t.step, { n: step, total: STEPS })}</span>
-        <button type="button" className={styles.skip} disabled={busy} onClick={() => (first ? void send('/customer/skip', {}, {}) : onClose())}>
-          {first ? t.skip : messages.common.cancel}
-        </button>
+        {first ? null : (
+          <button type="button" className={styles.skip} disabled={busy} onClick={onClose}>
+            {messages.common.cancel}
+          </button>
+        )}
       </div>
       <div className={styles.bar} aria-hidden="true">
         {Array.from({ length: STEPS }, (_, i) => (

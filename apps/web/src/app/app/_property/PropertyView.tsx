@@ -97,9 +97,9 @@ export function PropertyView({ listing, state, side }: { listing: ListingFull; s
 }
 
 /** One button of the card at the side. */
-export function Act({ icon, text, first, red, onClick }: { icon: string; text: string; first?: boolean; red?: boolean; onClick: () => void }) {
+export function Act({ icon, text, first, red, disabled, onClick }: { icon: string; text: string; first?: boolean; red?: boolean; disabled?: boolean; onClick: () => void }) {
   return (
-    <button type="button" className={[styles.act, first && styles.first, red && styles.red].filter(Boolean).join(' ')} onClick={onClick}>
+    <button type="button" className={[styles.act, first && styles.first, red && styles.red].filter(Boolean).join(' ')} disabled={disabled} onClick={onClick}>
       <Icon path={icon} size={18} strokeWidth={1.9} />
       {text}
     </button>

@@ -9,12 +9,13 @@ import { ListingFilesService } from './listing-files.service.js';
 import { MyListingsController } from './my-listings.controller.js';
 import { MyListingsService } from './my-listings.service.js';
 import { MyLiveService } from './my-live.service.js';
+import { VideoMinutesService } from './video-minutes.service.js';
 
 /** Properties (Common p3): adding them (3.2), files (3.3), approval, Live and Sold (3.4). */
 @Module({
   imports: [AuthModule],
   controllers: [AdminListingsController, MyListingsController, ListingFilesController, FilesController],
-  providers: [MyListingsService, MyLiveService, ListingFilesService, FreeListingsService, AdminListingsService],
+  providers: [MyListingsService, MyLiveService, ListingFilesService, FreeListingsService, VideoMinutesService, AdminListingsService],
   exports: [AdminListingsService],
 })
 export class ListingsModule {}

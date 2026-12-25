@@ -1244,6 +1244,25 @@ test steps; "Subah poochna hai" with our advice; the PR number of each phase; ne
 24. The arrow "back to top": no coloured strip, blur or fade beside or behind it, Light and Dark; only the arrow, the page shows through clearly.
 
 
+### Phase 3.5a, technical decisions (25/12/2026)
+
+- Which questions are needed and which are extra stands in one place (`packages/validation`: `listingAsks`, `listingMissing`); the form, the line
+  "Missing: ..." and the server read the same. Flat has its own form `FLAT` (floor is needed), house and bungalow stay `HOME`.
+- Six steps for every kind (land and "other" five, they have no "About the property"): place, size and price, details, photos, check and send.
+- A rented-out property put up again goes to Live without a review only when the database itself sees that nothing but rent and deposit changed since the
+  approval: it keeps a fingerprint of the approved property and its files (`approved_look`, trigger `listings_decided`). Everything else = review.
+  Sold = always review.
+- "Sent, but no free place" is not a state of its own: the property stays a draft, the reason is worked out from the free places of that moment.
+  So "You can send it now" appears by itself when a place opens.
+- Video: the phone works out the sharpness from the length, so that 50 MB is enough; under a lowest limit it says honestly that the video cannot be made
+  small enough. The minutes are checked by the phone and by the server.
+- The answers of the first questions wait in the browser tab (`sessionStorage`) while "Change number" is open; they go away when the questions are done
+  or the tab is closed. Another member never sees them.
+- Why Back went one question too far: the page was drawn again while the same Back was still being told around, and the question then took it as its
+  own. A Back now never touches work that was opened by it (`lib/unfinished.ts`, with a test).
+- "Skip" had its own address on the server; it is gone. Who skipped before is asked once more.
+- The city buttons are the first 8 of Super Admin's list; with more cities, typing narrows them.
+
 ### Phase 3.5, technical decisions (25/12/2026)
 
 - Every kind of property has a form that decides its questions; two new forms: FARM (farm land) and ESTATE (industrial land). One place says which

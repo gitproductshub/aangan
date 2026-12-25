@@ -8,11 +8,12 @@ const heading = (page: Page, name: string) => expect(page.getByRole('heading', {
 const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true }).click();
 const tap = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name, exact: true }).click();
 const pick = (page: Page, group: string, name: string) => page.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click();
+const more = (page: Page) => page.getByRole('button', { name: /^More information/ }).click();
 const main = (page: Page) => page.getByRole('main');
 // The first-time questions, already answered.
 const iAm = (page: Page, kinds: string[]) => page.request.post('/api/v1/customer/answers', { data: { kinds, city: 'Junagadh', mode: 'SELL' }, headers: { 'Idempotency-Key': randomUUID() } });
 const send = async (page: Page) => {
-  await heading(page, 'Describe and check');
+  await heading(page, 'Check and send');
   await tap(page, 'Send to Aangan');
   await heading(page, 'Aangan is checking it');
 };
@@ -38,13 +39,14 @@ test('give on rent: from Home to sent, then Live: new rent and deposit, rented',
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
   await page.getByLabel('Deposit', { exact: true }).fill('30000');
   await next(page);
-  await pick(page, 'Bedrooms (BHK)', '2');
+  await pick(page, 'How many bedrooms?', '2');
+  await pick(page, 'On which floor is the flat?', '1');
+  await pick(page, 'How many floors has the building?', '4');
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
-  await pick(page, 'For whom', 'Family');
-  await pick(page, 'For whom', 'Company');
-  await pick(page, 'Furniture', 'Semi-furnished');
-  await next(page);
-  await heading(page, 'Good to know');
+  await pick(page, 'To whom do you give it?', 'Family');
+  await pick(page, 'To whom do you give it?', 'Company');
+  await pick(page, 'Is there furniture in it?', 'Some furniture');
+  await more(page);
   await expect(main(page).getByRole('group', { name: 'Ownership' })).toHaveCount(0);
   await next(page);
   await next(page);
@@ -62,6 +64,15 @@ test('give on rent: from Home to sent, then Live: new rent and deposit, rented',
   await card.getByRole('button', { name: 'Save' }).click();
   await expect(card).toHaveCount(0);
   await expect(main(page)).toContainText('₹13,000 a month');
+  await tap(page, 'Rented out');
+  await card.getByRole('button', { name: 'Rented out' }).click();
+  await heading(page, 'Rented');
+  // Free again, only the rent is new: Live at once, without a new check (owner, 25/12/2026).
+  await tap(page, 'Put it up again');
+  await card.getByLabel('Rent a month').fill('14000');
+  await card.getByRole('button', { name: 'Put it up again' }).click();
+  await heading(page, 'It is Live');
+  await expect(main(page)).toContainText('₹14,000 a month');
   await tap(page, 'Rented out');
   await card.getByRole('button', { name: 'Rented out' }).click();
   await heading(page, 'Rented');
@@ -84,16 +95,17 @@ test('farm land: a farmer sees it first, five short steps with big buttons; Supe
   await kinds.first().click();
   await page.getByLabel('Area or road').fill('Vanthali road');
   await next(page);
-  await heading(page, 'How big is it?');
-  await expect(page.getByRole('group', { name: 'Measured in' }).getByRole('button')).toHaveText(['vigha', 'guntha', 'acre']);
+  await heading(page, 'Size and price');
+  await expect(page.getByLabel('Measured in').getByRole('option')).toHaveText(['vigha', 'guntha', 'acre']);
   await page.getByLabel('Size', { exact: true }).fill('5.5');
   await page.getByLabel('Your price').fill('6000000');
   await next(page);
   await heading(page, 'Water and road');
-  await pick(page, 'Water', 'Borewell');
-  await pick(page, 'Water', 'Canal');
-  await pick(page, 'Road up to the farm', 'Yes');
-  await page.getByLabel('Survey number (optional)').fill('142/2');
+  await pick(page, 'Where does the water come from?', 'Borewell');
+  await pick(page, 'Where does the water come from?', 'Canal');
+  await pick(page, 'Is there a road up to the farm?', 'Yes');
+  await more(page);
+  await page.getByRole('textbox', { name: 'Survey number' }).fill('142/2');
   await next(page);
   await heading(page, 'Photos and 7/12');
   await expect(main(page)).toContainText('Add the 7/12 (PDF)');
@@ -118,16 +130,17 @@ test('godown on rent, industrial land sold: load, water, zone, truck; sell turne
   await next(page);
   await page.getByLabel('Size', { exact: true }).fill('5000');
   await page.getByLabel('Your price').fill('9000000');
+  await more(page);
+  await page.getByRole('textbox', { name: 'Built-up area' }).fill('4200');
   await next(page);
-  await pick(page, 'Kind of zone', 'GIDC');
+  await pick(page, 'What kind of zone is it?', 'GIDC');
+  await more(page);
   await pick(page, 'Water', 'Pipeline');
   await pick(page, 'Truck comes to the gate', 'Yes');
   await page.getByLabel('Electricity load (HP)').fill('100');
-  await page.getByLabel('Built-up area').fill('4200');
   await next(page);
   await next(page);
-  await next(page);
-  await heading(page, 'Describe and check');
+  await heading(page, 'Check and send');
   // "Type" of the last step leads back to the switch.
   await main(page).getByRole('button', { name: /^Type/ }).click();
   await pick(page, 'Sell or give on rent', 'Give on rent');
@@ -137,7 +150,7 @@ test('godown on rent, industrial land sold: load, water, zone, truck; sell turne
   await expect(page.getByLabel('Rent a month')).toHaveValue('');
   await page.getByLabel('Rent a month').fill('60000');
   await page.getByLabel('Deposit', { exact: true }).fill('200000');
-  for (let i = 0; i < 4; i++) await next(page);
+  for (let i = 0; i < 3; i++) await next(page);
   await send(page);
   for (const text of ['Godown', '₹60,000 a month', 'Deposit ₹2,00,000', '100 HP', 'GIDC', 'Pipeline', '4,200 sq ft']) await expect(main(page)).toContainText(text);
 
@@ -146,9 +159,9 @@ test('godown on rent, industrial land sold: load, water, zone, truck; sell turne
   await page.getByLabel('Area or road').fill('Dolatpara');
   await next(page);
   await page.getByLabel('Size', { exact: true }).fill('2');
-  await pick(page, 'Measured in', 'acre');
+  await page.getByLabel('Measured in').selectOption({ label: 'acre' });
   await page.getByLabel('Your price').fill('21000000');
-  await next(page);
+  await more(page);
   await pick(page, 'Kind of zone', 'Industrial zone');
   await expect(page.getByText('Sizes in the papers')).toHaveCount(0);
 });

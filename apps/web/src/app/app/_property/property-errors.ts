@@ -1,9 +1,11 @@
+import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 
 /** Why a file did not go up. */
-export function fileText(code: string | undefined, messages: Messages): string {
+export function fileText(code: string | undefined, messages: Messages, minutes: number | null = null): string {
   const t = messages.property.files.wrong;
-  return code && code in t ? t[code as keyof typeof t] : t.other;
+  if (code === 'VIDEO_TOO_LONG' && minutes === null) return t.FILE_TOO_BIG;
+  return code && code in t ? fill(t[code as keyof typeof t], { m: minutes ?? '' }) : t.other;
 }
 
 export function failText(code: string | undefined, messages: Messages): string {

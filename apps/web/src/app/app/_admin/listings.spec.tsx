@@ -42,7 +42,7 @@ describe('Super Admin > Listings (Phase 3.4)', () => {
         sent.push({ path, body: JSON.parse(String(init.body)) });
         return new Response(JSON.stringify({ done: 2, skipped: 0 }));
       }
-      return new Response(JSON.stringify(path.startsWith('/numbers') ? numbers : path === '/settings' ? { free: 5, defaults: { free: 3 } } : path.startsWith('/l1') ? line(1) : { items: [line(1), line(2), line(3, 'LIVE')], total: 3 }));
+      return new Response(JSON.stringify(path.startsWith('/numbers') ? numbers : path === '/settings' ? { free: 5, videoMinutes: 4, defaults: { free: 3, videoMinutes: 4 } } : path.startsWith('/l1') ? line(1) : { items: [line(1), line(2), line(3, 'LIVE')], total: 3 }));
     });
   });
   afterEach(() => {
@@ -98,9 +98,9 @@ describe('Super Admin > Listings (Phase 3.4)', () => {
 
   it('free listings: another number is checked; "Reset to default" shows what goes back', async () => {
     await show(<ListingSettings />);
-    const save = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
+    const save = (at = 0) => screen.getAllByRole<HTMLButtonElement>('button', { name: 'Save' })[at]!;
     expect(save().disabled).toBe(true);
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'other' } });
+    fireEvent.change(screen.getByLabelText('Per customer'), { target: { value: 'other' } });
     fireEvent.change(screen.getByLabelText('Another number'), { target: { value: '51' } });
     expect(save().disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Another number'), { target: { value: '7' } });
@@ -110,5 +110,17 @@ describe('Super Admin > Listings (Phase 3.4)', () => {
     expect(card.getByText('3 listings')).toBeTruthy();
     await tap('Reset to default', card);
     expect(sent).toEqual([{ path: '/settings', body: { free: 3 } }]);
+    // How long a video may be (owner, 25/12/2026): any whole number of 1 to 60; more than 4 says what that means.
+    const video = screen.getByLabelText('Longest video');
+    expect(screen.queryByRole('note')).toBeNull();
+    fireEvent.change(video, { target: { value: '10' } });
+    expect(screen.getByRole('note').textContent).toMatch(/50 MB at most/);
+    fireEvent.change(video, { target: { value: 'other' } });
+    fireEvent.change(screen.getAllByLabelText('Another number').at(-1)!, { target: { value: '61' } });
+    expect(save(1).disabled).toBe(true);
+    fireEvent.change(screen.getAllByLabelText('Another number').at(-1)!, { target: { value: '7' } });
+    fireEvent.click(save(1));
+    await tap('Save', within(screen.getByRole('dialog')));
+    expect(sent.at(-1)).toEqual({ path: '/settings/video', body: { minutes: 7 } });
   });
 });

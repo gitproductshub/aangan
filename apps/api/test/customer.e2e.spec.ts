@@ -72,10 +72,11 @@ describe('Customer panel start (e2e)', () => {
     await post('customer/mode', { mode: 'buy' }).expect(400);
   });
 
-  it('Skip: the questions do not come again; the switch is remembered', async () => {
-    await post('customer/skip', {}, other).expect(204);
+  it('no Skip any more: who skipped before is asked again; the switch is remembered', async () => {
+    await post('customer/skip', {}, other).expect(404);
     await post('customer/mode', { mode: 'RENT' }, other).expect(204);
-    expect(await start(other)).toMatchObject({ guide: false, kinds: [], mode: 'RENT' });
+    await db.query('UPDATE customer_profiles SET guide_over_at = now() WHERE user_id = $1', [other.id]);
+    expect(await start(other)).toMatchObject({ guide: true, kinds: [], mode: 'RENT' });
   });
 
   it('Super Admin: kind of customer in the details and as a filter of the list (one question more is never asked)', async () => {

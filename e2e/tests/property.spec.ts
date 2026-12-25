@@ -8,6 +8,7 @@ const customer = async (page: Page) => loginAs(page, await seedMember('CUSTOMER'
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true }).click();
 const saved = (page: Page) => expect(page.getByRole('status').filter({ hasText: /^Saved$/ })).toBeVisible();
+const more = (page: Page) => page.getByRole('button', { name: /^More information/ }).click();
 const pick = (page: Page, group: string, name: string) => page.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click();
 
 test('property: added step by step, comes back where it stopped, sent, changed, copied, deleted', { tag: '@pr' }, async ({ page }) => {
@@ -21,7 +22,8 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   // The city of the registration stands there.
   await expect(page.getByRole('group', { name: 'City', exact: true }).getByRole('button', { name: 'Junagadh' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByLabel('Area or road').fill('Zanzarda Road');
-  await page.getByLabel('Full address (optional)').fill('B-402, Shanti Flats');
+  await more(page);
+  await page.getByRole('textbox', { name: 'Full address' }).fill('B-402, Shanti Flats');
   await next(page);
   await heading(page, 'Size and price');
   await page.getByLabel('Size', { exact: true }).fill('1250');
@@ -32,34 +34,50 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   await page.goBack();
   await heading(page, 'Where is it?');
   await expect(page.getByLabel('Area or road')).toHaveValue('Zanzarda Road');
+  // "?" explains this step only; Back closes the card, nothing else.
+  await page.getByRole('button', { name: 'Help for this step' }).click();
+  const help = page.getByRole('dialog');
+  await expect(help.getByText('Area or road')).toBeVisible();
+  await help.getByRole('button', { name: 'हिंदी' }).click();
+  await expect(help.getByText('इलाका या रोड')).toBeVisible();
+  await page.goBack();
+  await expect(help).toHaveCount(0);
   await next(page);
   await expect(page.getByLabel('Your price')).toHaveValue('4500000');
   await next(page);
-  await heading(page, 'More about it');
+  await heading(page, 'About the property');
   await saved(page);
 
   // The app is closed in the middle: it opens again at the same step.
   await page.reload();
-  await heading(page, 'More about it');
+  await heading(page, 'About the property');
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
-  await pick(page, 'Bedrooms (BHK)', '3');
-  await page.getByLabel('Floor', { exact: true }).fill('9');
-  await page.getByLabel('Floors in the building').fill('7');
-  await expect(page.getByText('Higher than the building.')).toBeVisible();
-  await page.getByLabel('Floor', { exact: true }).fill('4');
-  await next(page);
-  await heading(page, 'Good to know');
+  await expect(page.getByText('Missing: Bedrooms (BHK), 3 more')).toBeVisible();
+  await pick(page, 'How many bedrooms?', '3');
+  await pick(page, 'On which floor is the flat?', 'Ground');
+  await pick(page, 'How many floors has the building?', '2');
+  // Higher than the building: how many floors it has is asked again.
+  await pick(page, 'On which floor is the flat?', '4');
+  await pick(page, 'Is it ready, or being built?', 'Ready to move in');
+  await expect(page.getByText('Missing: Floors in all')).toBeVisible();
+  await pick(page, 'How many floors has the building?', 'Higher');
+  await page.getByLabel('Number of floors').fill('3');
+  await expect(page.getByText('Higher than the building.').or(page.getByText('Not right yet: Floors in all')).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  await page.getByLabel('Number of floors').fill('22');
+  await more(page);
   await pick(page, 'Facing', 'East');
   await pick(page, 'What is there', 'Gym');
   await next(page);
   // Photos can wait.
   await heading(page, 'Photos and video');
   await next(page);
-  await heading(page, 'Describe and check');
-  await page.getByLabel('Description (optional)').fill('Call 98250 12345');
+  await heading(page, 'Check and send');
+  await more(page);
+  await page.getByRole('textbox', { name: 'Description' }).fill('Call 98250 12345');
   await expect(page.getByText('Remove the phone number, email or link.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Send to Aangan' })).toBeDisabled();
-  await page.getByLabel('Description (optional)').fill('Morning sun, well kept.');
+  await page.getByRole('textbox', { name: 'Description' }).fill('Morning sun, well kept.');
   await page.getByRole('button', { name: 'Send to Aangan' }).click();
   await heading(page, 'Aangan is checking it');
   await expect(page).toHaveURL(/\/app\/listings\/[0-9a-f-]{36}$/);
@@ -72,7 +90,7 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   await page.getByRole('button', { name: 'Save and close' }).click();
   const card = page.getByRole('main').getByRole('link', { name: /^3 BHK Flat/ });
   await expect(card).toHaveCount(1);
-  await expect(card).toContainText('Not finished');
+  await expect(card).toContainText('Not sent yet');
 
   await card.click();
   await page.getByRole('button', { name: 'Make a copy' }).click();
@@ -106,6 +124,7 @@ test('photos, video, PDF and the map: added, put in order, seen, deleted', { tag
   await page.getByRole('button', { name: 'Plot', exact: true }).click();
   await heading(page, 'Where is it?');
   await page.getByLabel('Area or road').fill('Zanzarda Road');
+  await more(page);
 
   // The pin: only near enough to see the roads.
   await page.getByRole('button', { name: 'Show it on the map' }).click();
@@ -121,10 +140,8 @@ test('photos, video, PDF and the map: added, put in order, seen, deleted', { tag
   await expect(page.getByRole('button', { name: 'Remove', exact: true })).toBeVisible();
   await next(page);
   await page.getByLabel('Size', { exact: true }).fill('1250');
-  await pick(page, 'Measured in', 'sq yard');
+  await page.getByLabel('Measured in').selectOption({ label: 'sq yard' });
   await page.getByLabel('Your price').fill('4500000');
-  await next(page);
-  await heading(page, 'Good to know');
   await next(page);
 
   await heading(page, 'Photos and video');
@@ -175,7 +192,7 @@ test('photos, video, PDF and the map: added, put in order, seen, deleted', { tag
 
 test('property: from Home and from the Plus sheet; land has one step less; other roles have no such page', async ({ page, browser }) => {
   await customer(page);
-  await page.request.post('/api/v1/customer/skip', { headers: { 'Idempotency-Key': crypto.randomUUID() }, data: {} });
+  await page.request.post('/api/v1/customer/answers', { headers: { 'Idempotency-Key': crypto.randomUUID() }, data: { kinds: ['SELLER'], city: 'Junagadh', mode: 'BUY' } });
   await page.goto('/app');
   await page.getByRole('group', { name: 'Buy, sell or rent' }).getByRole('button', { name: 'Sell' }).click();
   await page.getByRole('link', { name: /^Add my property/ }).click();
@@ -188,7 +205,7 @@ test('property: from Home and from the Plus sheet; land has one step less; other
   }
   // Land has no rooms: one step less.
   await page.getByRole('button', { name: 'Plot', exact: true }).click();
-  await expect(page.getByText('Step 2 / 6')).toBeVisible();
+  await expect(page.getByText('Step 2 / 5')).toBeVisible();
 
   const context = await browser.newContext({ viewport: page.viewportSize() });
   const broker = await context.newPage();

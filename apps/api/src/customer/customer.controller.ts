@@ -54,13 +54,6 @@ export class CustomerController {
     await this.customer.answer(member, body);
   }
 
-  @Post('skip')
-  @Idempotent()
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async skip(@CurrentMember() member: AuthMember): Promise<void> {
-    await this.customer.skip(member);
-  }
-
   @Post('mode')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)

@@ -56,7 +56,7 @@ test('@pr staff: own role, new person, their login opens only phone number chang
   await expect(staff.getByRole('link', { name: 'Security' })).toHaveCount(0);
   await staff.getByRole('link', { name: /Phone number changes/ }).click();
   const card = lineOf(staff, memberName);
-  const last = staff.getByRole('navigation').getByRole('button', { name: /^\d+$/ }).last();
+  const last = staff.getByRole('navigation').getByRole('button', { name: /^Page \d+$/ }).last();
   await expect(async () => {
     if (!(await card.isVisible())) await last.click({ timeout: 1_000 });
     await expect(card).toBeVisible({ timeout: 1_500 });

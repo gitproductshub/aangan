@@ -37,7 +37,7 @@ describe('My property (e2e)', () => {
   const start = async (typeId = FLAT, who = owner, purpose = 'SELL'): Promise<string> => (await post('my-listings', { purpose, typeId }, who).expect(200)).body.id;
   const one = async (id: string, who = owner) => (await get(`my-listings/${id}`, who).expect(200)).body;
   const row = async (id: string) => (await db.query('SELECT * FROM listings WHERE id = $1', [id])).rows[0];
-  const NEEDED = { cityId: CITY, areaText: 'Zanzarda Road', size: 1250.5, unit: 'SQFT', price: 4_500_000, bhk: 3 };
+  const NEEDED = { cityId: CITY, areaText: 'Zanzarda Road', size: 1250.5, unit: 'SQFT', price: 4_500_000, bhk: 3, floor: 2, floors: 4, possession: 'READY' };
   const entry = async (kind: string, parent: string | null = null) => {
     const id = randomUUID();
     await db.query('INSERT INTO list_entries (id, kind, parent_id, name_en) VALUES ($1, $2, $3, $4)', [id, kind, parent, `Zl${id.replace(/[^a-z]/g, '')}`]);
@@ -63,18 +63,18 @@ describe('My property (e2e)', () => {
 
   it('step by step: saved piece by piece, sent only when complete; the address is encrypted', async () => {
     const id = await start();
-    expect(await one(id)).toMatchObject({ status: 'DRAFT', step: 'place', form: 'HOME', type: { en: 'Flat' }, price: null });
+    expect(await one(id)).toMatchObject({ status: 'DRAFT', step: 'place', form: 'FLAT', type: { en: 'Flat' }, price: null });
     await post(`my-listings/${id}/send`).expect(409);
     await post(`my-listings/${id}/save`, { cityId: CITY, areaText: '  Zanzarda   Road ', address: 'B-402, Shanti Flats', step: 'price' }).expect(204);
     await post(`my-listings/${id}/save`, { size: 1250.5, unit: 'SQFT', price: 4_500_000, step: 'details' }).expect(204);
     const res = await post(`my-listings/${id}/send`).expect(409);
     expect(res.body.code).toBe('LISTING_NOT_COMPLETE');
-    await post(`my-listings/${id}/save`, { bhk: 3, floor: 4, floors: 7, lift: true, amenities: ['GYM', 'WATER'], description: 'Near the park. In good order.' }).expect(204);
+    await post(`my-listings/${id}/save`, { bhk: 3, floor: 4, floors: 7, possession: 'READY', lift: true, amenities: ['GYM', 'WATER'], description: 'Near the park. In good order.' }).expect(204);
     // An answer can be taken away again.
     await post(`my-listings/${id}/save`, { lift: null }).expect(204);
     expect(await one(id)).toMatchObject({ area: { en: 'Zanzarda Road' }, address: 'B-402, Shanti Flats', size: 1250.5, price: 4_500_000, floor: 4, lift: null, amenities: ['GYM', 'WATER'], step: 'details' });
     expect((await row(id)).address_encrypted).toMatch(/^v1\./);
-    await post(`my-listings/${id}/send`).expect(204);
+    expect((await post(`my-listings/${id}/send`).expect(200)).body).toEqual({ status: 'WAITING' });
     expect(await one(id)).toMatchObject({ status: 'WAITING', sentAt: expect.any(String) });
     // Sent is sent: not changed and not sent again, until the owner takes it back.
     expect((await post(`my-listings/${id}/save`, { price: 1 }).expect(409)).body.code).toBe('LISTING_SENT');
@@ -95,6 +95,26 @@ describe('My property (e2e)', () => {
     const waiting = await make();
     await db.query(`UPDATE users SET status = 'PENDING' WHERE id = $1`, [waiting.id]);
     await post('my-listings', { purpose: 'SELL', typeId: FLAT }, waiting).expect(403);
+  });
+
+  it('what is needed differs: a flat its floor, a farm water and road, a godown the zone; the list says which draft is complete', async () => {
+    const who = await make();
+    const place = { cityId: CITY, areaText: 'Main road', size: 5, price: 900_000 };
+    const cases = [
+      { typeId: FLAT, first: { ...place, unit: 'SQFT', bhk: 2, floor: 0, possession: 'READY' }, last: { floors: 3 } },
+      { typeId: FARM, first: { ...place, water: ['CANAL'] }, last: { road: false } },
+      { typeId: GODOWN, first: { ...place, unit: 'SQFT' }, last: { zone: 'NA' } },
+    ];
+    const complete = async () => (await get('my-listings/summary', who).expect(200)).body.drafts.map((l: { complete: boolean }) => l.complete);
+    for (const { typeId, first, last } of cases) {
+      const id = await start(typeId, who);
+      await post(`my-listings/${id}/save`, first, who).expect(204);
+      expect((await post(`my-listings/${id}/send`, {}, who).expect(409)).body.code).toBe('LISTING_NOT_COMPLETE');
+      expect((await complete())[0]).toBe(false);
+      // An app that was open since before says a step that is gone.
+      await post(`my-listings/${id}/save`, { ...last, step: 'more' }, who).expect(204);
+      expect((await complete())[0]).toBe(true);
+    }
   });
 
   it('the server checks every answer: phone numbers, links, numbers, lists, unknown fields', async () => {
@@ -141,9 +161,9 @@ describe('My property (e2e)', () => {
 
   it('changed from flat to plot: sent without rooms and floors', async () => {
     const id = await start();
-    await post(`my-listings/${id}/save`, { ...NEEDED, floor: 2, floors: 3, amenities: ['GYM'], facing: 'EAST', possession: 'READY' }).expect(204);
+    await post(`my-listings/${id}/save`, { ...NEEDED, amenities: ['GYM'], facing: 'EAST' }).expect(204);
     await post(`my-listings/${id}/save`, { typeId: PLOT }).expect(204);
-    await post(`my-listings/${id}/send`).expect(204);
+    expect((await post(`my-listings/${id}/send`).expect(200)).body).toEqual({ status: 'WAITING' });
     expect(await one(id)).toMatchObject({ form: 'LAND', bhk: null, floor: null, amenities: [], facing: 'EAST', possession: null });
   });
 
@@ -155,8 +175,11 @@ describe('My property (e2e)', () => {
     await post(`my-listings/${id}/save`, { deposit: 0 }).expect(204);
     await post(`my-listings/${id}/send`).expect(409);
     for (const body of [{ tenants: ['ANYBODY'] }, { tenants: ['FAMILY', 'FAMILY'] }, { tenants: null }, { deposit: -1 }, { furnishing: 'HALF' }, { purpose: 'LEASE' }]) await post(`my-listings/${id}/save`, body).expect(400);
-    await post(`my-listings/${id}/save`, { tenants: ['FAMILY', 'COMPANY'], furnishing: 'SEMI', possession: 'READY', ownership: 'FREEHOLD' }).expect(204);
-    await post(`my-listings/${id}/send`).expect(204);
+    await post(`my-listings/${id}/save`, { tenants: ['FAMILY', 'COMPANY'] }).expect(204);
+    // A home on rent also says what stands in it.
+    await post(`my-listings/${id}/send`).expect(409);
+    await post(`my-listings/${id}/save`, { furnishing: 'SEMI', possession: 'READY', ownership: 'FREEHOLD' }).expect(204);
+    expect((await post(`my-listings/${id}/send`).expect(200)).body).toEqual({ status: 'WAITING' });
     // What only a buyer wants to know is not kept.
     expect(await one(id)).toMatchObject({ status: 'WAITING', price: 12_000, deposit: 0, tenants: ['FAMILY', 'COMPANY'], furnishing: 'SEMI', possession: null, ownership: null });
     const admin = await make('SUPER_ADMIN');
@@ -180,7 +203,7 @@ describe('My property (e2e)', () => {
       expect((await post('my-listings', { purpose: 'RENT', typeId }).expect(409)).body.code).toBe('LISTING_NOT_ON_RENT');
     }
     await post(`my-listings/${id}/save`, { purpose: 'SELL', typeId: PLOT, price: 900_000 }).expect(204);
-    await post(`my-listings/${id}/send`).expect(204);
+    expect((await post(`my-listings/${id}/send`).expect(200)).body).toEqual({ status: 'WAITING' });
     // A deposit on something that is sold is not kept.
     expect(await one(id)).toMatchObject({ purpose: 'SELL', form: 'LAND', price: 900_000, deposit: null, tenants: [], bhk: null });
     await db.query(`UPDATE listings SET deleted_at = now() WHERE id = $1`, [id]);
@@ -194,12 +217,12 @@ describe('My property (e2e)', () => {
     await post(`my-listings/${id}/save`, { survey: ' 142/2 ', water: ['BOREWELL', 'CANAL'], road: true }, who).expect(204);
     for (const body of [{ water: ['SEA'] }, { water: null }, { road: 'yes' }, { survey: 'x'.repeat(41) }]) await post(`my-listings/${id}/save`, body, who).expect(400);
     expect((await row(id)).survey_encrypted).toMatch(/^v1\./);
-    await post(`my-listings/${id}/send`, {}, who).expect(204);
+    expect((await post(`my-listings/${id}/send`, {}, who).expect(200)).body).toEqual({ status: 'WAITING' });
     expect(await one(id, who)).toMatchObject({ status: 'WAITING', survey: '142/2', water: ['BOREWELL', 'CANAL'], road: true });
     // Another kind now: the survey number does not stay behind.
     await post(`my-listings/${id}/reopen`, {}, who).expect(204);
     await post(`my-listings/${id}/save`, { typeId: PLOT }, who).expect(204);
-    await post(`my-listings/${id}/send`, {}, who).expect(204);
+    expect((await post(`my-listings/${id}/send`, {}, who).expect(200)).body).toEqual({ status: 'WAITING' });
     expect((await row(id)).survey_encrypted).toBeNull();
   });
 
@@ -209,12 +232,12 @@ describe('My property (e2e)', () => {
     const id = await start(GODOWN, who, 'RENT');
     await post(`my-listings/${id}/save`, { ...NEEDED, bhk: null, price: 60_000, deposit: 200_000, builtUp: 900, ...works }, who).expect(204);
     for (const body of [{ power: -1 }, { power: 1.5 }, { zone: 'SEZ' }, { truck: 1 }]) await post(`my-listings/${id}/save`, body, who).expect(400);
-    await post(`my-listings/${id}/send`, {}, who).expect(204);
+    expect((await post(`my-listings/${id}/send`, {}, who).expect(200)).body).toEqual({ status: 'WAITING' });
     expect(await one(id, who)).toMatchObject({ form: 'FACTORY', type: { en: 'Godown' }, purpose: 'RENT', builtUp: 900, ...works });
     const land = await start(ESTATE, who);
     expect(await one(land, who)).toMatchObject({ form: 'ESTATE', unit: null });
     await post(`my-listings/${land}/save`, { cityId: CITY, areaText: 'GIDC 2', size: 2, unit: 'ACRE', price: 9_000_000, ...works, builtUp: 900 }, who).expect(204);
-    await post(`my-listings/${land}/send`, {}, who).expect(204);
+    expect((await post(`my-listings/${land}/send`, {}, who).expect(200)).body).toEqual({ status: 'WAITING' });
     expect(await one(land, who)).toMatchObject({ status: 'WAITING', ...works, builtUp: null });
   });
 
@@ -222,7 +245,7 @@ describe('My property (e2e)', () => {
     const who = await make();
     const id = await start(FLAT, who);
     await post(`my-listings/${id}/save`, { ...NEEDED, address: 'House 5' }, who).expect(204);
-    await post(`my-listings/${id}/send`, {}, who).expect(204);
+    expect((await post(`my-listings/${id}/send`, {}, who).expect(200)).body).toEqual({ status: 'WAITING' });
     const copy = (await post(`my-listings/${id}/copy`, {}, who).expect(200)).body.id;
     expect(await one(copy, who)).toMatchObject({ status: 'DRAFT', step: 'type', bhk: 3, address: 'House 5', sentAt: null });
     expect((await get('my-listings?status=WAITING', who).expect(200)).body.items.map((l: { id: string }) => l.id)).toEqual([id]);
@@ -270,6 +293,6 @@ describe('My property (e2e)', () => {
   it('lists for the form: the types say which questions they ask', async () => {
     const types = (await get('lists/PROPERTY').expect(200)).body as { id: string; form: string }[];
     expect(types.find((t) => t.id === PLOT)?.form).toBe('LAND');
-    expect(types.find((t) => t.id === FLAT)?.form).toBe('HOME');
+    expect(types.find((t) => t.id === FLAT)?.form).toBe('FLAT');
   });
 });

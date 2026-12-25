@@ -8,11 +8,21 @@ import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { type ListPage, QueueQuery } from '../common/list-page.js';
-import { CleanText, IsFreeListings, IsReason } from '../common/validators.js';
+import { CleanText, IsFreeListings, IsReason, IsVideoMinutes } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type AdminListingFull, type AdminListingLine, AdminListingsService, type Decided, type Decision, type ListingNumbers } from './admin-listings.service.js';
 import { FREE_LISTINGS, FreeListingsService } from './free-listings.service.js';
 import { LISTING_STATES, type ListingState } from './listing-life.js';
+import { VIDEO_MINUTES, VideoMinutesService } from './video-minutes.service.js';
+
+interface ListingNumbersSet {
+  /** Free listings of one customer, and the minutes of a video. */
+  free: number;
+  videoMinutes: number;
+}
+interface ListingSettings extends ListingNumbersSet {
+  defaults: ListingNumbersSet;
+}
 
 class PurposeQuery {
   @IsOptional()
@@ -66,6 +76,11 @@ class FreeBody {
   free!: number;
 }
 
+class VideoBody {
+  @IsVideoMinutes()
+  minutes!: number;
+}
+
 /** Super Admin: the approval queue and all properties (P1 Listing), and how many a customer has for free (P5; Phase 3.4). */
 @ApiTags('admin')
 @Controller('admin/listings')
@@ -75,6 +90,7 @@ export class AdminListingsController {
   constructor(
     private readonly listings: AdminListingsService,
     private readonly free: FreeListingsService,
+    private readonly video: VideoMinutesService,
     private readonly twoFactor: TwoFactorService,
   ) {}
 
@@ -89,8 +105,9 @@ export class AdminListingsController {
   }
 
   @Get('settings')
-  async settings(): Promise<{ free: number; defaults: { free: number } }> {
-    return { free: await this.free.current(), defaults: { free: FREE_LISTINGS } };
+  async settings(): Promise<ListingSettings> {
+    const [free, videoMinutes] = await Promise.all([this.free.current(), this.video.current()]);
+    return { free, videoMinutes, defaults: { free: FREE_LISTINGS, videoMinutes: VIDEO_MINUTES } };
   }
 
   @Post('settings')
@@ -98,6 +115,13 @@ export class AdminListingsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async change(@CurrentMember() admin: AuthMember, @Body() { free }: FreeBody): Promise<void> {
     await this.free.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, free);
+  }
+
+  @Post('settings/video')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async changeVideo(@CurrentMember() admin: AuthMember, @Body() { minutes }: VideoBody): Promise<void> {
+    await this.video.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, minutes);
   }
 
   /** Several at once (P1 "Bulk actions"). */

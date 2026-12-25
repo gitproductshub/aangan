@@ -35,6 +35,8 @@ export interface ListingLine {
   id: string;
   purpose: ListingPurpose;
   status: ListingStatus;
+  /** A draft with everything that is needed: it can be sent. */
+  complete: boolean;
   typeId: string | null;
   type: Names | null;
   form: PropertyForm | null;
@@ -66,15 +68,24 @@ export interface MySummary {
   most: number | null;
   ask: ListingLine[];
   renew: ListingLine[];
+  /** Not sent yet. */
+  drafts: ListingLine[];
+  videoMinutes: number;
 }
+/** Every free place is in use: what is sent now stays a draft. */
+export const isFull = (summary: MySummary | null): summary is MySummary & { most: number } => summary !== null && summary.most !== null && summary.used >= summary.most;
+/** Where a property went after "Send". */
+export type Sent = 'WAITING' | 'LIVE';
 export interface ListingFull extends ListingLine, Omit<ListingFields, 'unit'> {
   step: ListingStep;
+  /** Rented out before: with only another rent it goes Live without a new check. */
+  again: boolean;
   rejectReason: string | null;
   files: ListingFile[];
 }
 export const photosOf = (l: Pick<ListingFull, 'files'>): ListingFile[] => l.files.filter((f) => f.kind === 'PHOTO');
 
-type Words = Messages['property'];
+export type Words = Messages['property'];
 type Turned = Words['rent'] | Words['farm'];
 /** Words that differ, one level deep, over the usual ones; made once per language. */
 const turned = new WeakMap<Turned, Words>();
@@ -99,6 +110,7 @@ export const nameIn = (e: Names, locale: Locale): string => (locale === 'en' ? e
 export const STATUS_TONE: Record<ListingStatus, BadgeTone> = { DRAFT: 'off', WAITING: 'warn', LIVE: 'ok', HIDDEN: 'warn', EXPIRED: 'off', REJECTED: 'bad', SOLD: 'info' };
 
 export const FORM_ICON: Record<PropertyForm, string> = {
+  FLAT: 'M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16',
   HOME: 'M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
   SHOP: 'M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4M5 21V10.85M19 21V10.85M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4',
   LAND: 'M3 7l6-3l6 3l6-3v13l-6 3l-6-3l-6 3zM9 4v13M15 7v13',
@@ -109,7 +121,7 @@ export const FORM_ICON: Record<PropertyForm, string> = {
 };
 /** The types Aangan starts with have their own picture; a new one of Super Admin has the one of its kind. */
 const TYPE_ICON: Record<string, string> = {
-  '101': 'M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16',
+  '101': FORM_ICON.FLAT,
   '102': FORM_ICON.HOME,
   '103': 'M19 21V10M3 10l9-7l9 7M5 21V10M3 21h18M9 21v-7h6v7M9 10h6',
   '104': 'M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2M9 12h6M12 9v6',

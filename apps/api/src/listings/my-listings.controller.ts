@@ -11,7 +11,7 @@ import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { ListingBody } from './listing-body.js';
 import { LISTING_STATES, type ListingState } from './listing-life.js';
 import type { ListingFull, ListingLine } from './listing-view.js';
-import { MyListingsService } from './my-listings.service.js';
+import { MyListingsService, type Sent } from './my-listings.service.js';
 import { MyLiveService, type MySummary } from './my-live.service.js';
 
 class MyListingsQuery extends ListQuery {
@@ -84,9 +84,16 @@ export class MyListingsController {
 
   @Post(':id/send')
   @Idempotent()
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async send(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    await this.listings.send(member, id);
+  @HttpCode(HttpStatus.OK)
+  send(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ status: Sent }> {
+    return this.listings.send(member, id);
+  }
+
+  @Post(':id/again')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  again(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { price, deposit = 0 }: PriceBody): Promise<{ status: Sent | 'DRAFT' }> {
+    return this.listings.again(member, id, { price, deposit });
   }
 
   @Post(':id/reopen')

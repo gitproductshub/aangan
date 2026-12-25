@@ -1,6 +1,6 @@
 'use client';
 
-import { cleanText, FILE_RULES, type FileKind, LIMITS, VIDEO_SECONDS } from '@aangan/validation';
+import { cleanText, FILE_RULES, type FileKind, LIMITS, videoFits } from '@aangan/validation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../../lib/api';
 import { REFRESH_EVENT } from '../../../lib/live';
@@ -25,13 +25,17 @@ export interface Job {
 }
 
 /** The files of a property that is being written: added one after the other, put in order, taken away. */
-export function useFiles(id: string, files: readonly ListingFile[], show: (change: (files: ListingFile[]) => ListingFile[]) => void) {
+export function useFiles(id: string, files: readonly ListingFile[], show: (change: (files: ListingFile[]) => ListingFile[]) => void, minutes: number | null) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const next = useRef(1);
   const line = useRef<Promise<void>>(Promise.resolve());
   const pictures = useRef(new Set<string>());
   const wrong = useRef(0);
   const here = useRef(true);
+  const longest = useRef(minutes);
+  useEffect(() => {
+    longest.current = minutes;
+  }, [minutes]);
   useEffect(() => {
     const all = pictures.current;
     here.current = true;
@@ -61,10 +65,11 @@ export function useFiles(id: string, files: readonly ListingFile[], show: (chang
     let body: Blob = file;
     if (kind === 'PHOTO') body = await smallPhoto(file);
     if (kind === 'VIDEO') {
-      if (((await videoSeconds(file)) ?? 0) > VIDEO_SECONDS + 1.5) return fail('VIDEO_TOO_LONG');
-      if (file.size > VIDEO_AS_IT_IS) body = (await smallVideo(file, (done) => set(key, { done }))) ?? file;
+      // How long it may be comes from the server a moment after the page; the server checks it again.
+      if (longest.current !== null && !videoFits((await videoSeconds(file)) ?? 0, longest.current)) return fail('VIDEO_TOO_LONG');
+      if (file.size > VIDEO_AS_IT_IS) body = (await smallVideo(file, FILE_RULES.VIDEO.bytes, (done) => set(key, { done }))) ?? file;
     }
-    if (body.size > FILE_RULES[kind].bytes) return fail('FILE_TOO_BIG');
+    if (body.size > FILE_RULES[kind].bytes) return fail(kind === 'VIDEO' ? 'VIDEO_NOT_SMALL' : 'FILE_TOO_BIG');
     set(key, { state: 'sending', done: 0 });
     const name = kind === 'PDF' ? `&name=${encodeURIComponent(cleanText(file.name).slice(-LIMITS.fileName))}` : '';
     const res = await upload<ListingFile>(`/my-listings/${id}/files?kind=${kind}${name}`, body, (done) => set(key, { done }));
@@ -116,6 +121,6 @@ export function useFiles(id: string, files: readonly ListingFile[], show: (chang
     await line.current;
     return wrong.current === before;
   };
-  return { jobs, busy, add, again, drop, order, remove, settled };
+  return { jobs, busy, minutes, add, again, drop, order, remove, settled };
 }
 export type Files = ReturnType<typeof useFiles>;

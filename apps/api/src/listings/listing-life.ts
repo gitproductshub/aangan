@@ -19,6 +19,8 @@ const RENEW_DAYS = 7;
 
 const later = (at: Date, days: number) => new Date(at.getTime() + days * DAY);
 export const liveUntil = (now: Date) => later(now, LIVE_DAYS);
+/** Live from now on: approved by Super Admin, or a rented-out one put up again as it was. */
+export const goesLive = (now: Date) => ({ status: 'LIVE', approvedAt: now, liveUntil: liveUntil(now), confirmedAt: now, negotiating: false, rejectReason: null }) as const;
 
 interface Dates {
   status: string;
@@ -58,7 +60,7 @@ export const renewWhere = (now: Date): Prisma.ListingWhereInput => ({ status: 'L
 /** Has one of the free places: waiting for the check, or up (also while hidden). Drafts, refused, sold and expired ones do not. */
 export const placeWhere = (now: Date): Prisma.ListingWhereInput => ({ OR: [{ status: 'WAITING' }, { status: 'LIVE', liveUntil: { gt: now } }] });
 /** Everything that a decision wrote, empty again: for a draft and for a copy. */
-export const UNDECIDED = { approvedAt: null, liveUntil: null, confirmedAt: null, negotiating: false, soldAt: null } as const;
+export const UNDECIDED = { approvedAt: null, approvedLook: null, liveUntil: null, confirmedAt: null, negotiating: false, soldAt: null } as const;
 
 /** One number per state, 0 where there is none. */
 export const perState = (rows: { state: ListingState; n: bigint }[]): Record<ListingState, number> =>
