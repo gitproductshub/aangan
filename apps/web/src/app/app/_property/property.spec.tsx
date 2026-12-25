@@ -205,7 +205,7 @@ describe('Add property, step by step', () => {
     fireEvent.click(floors().getByRole('button', { name: 'Higher' }));
     fireEvent.change(floors().getByLabelText('Number of floors'), { target: { value: '22' } });
     expect(button('Next').disabled).toBe(true);
-    expect(screen.getByText('Missing: For whom and 1 more')).toBeTruthy();
+    expect(screen.getByText('Missing: For whom, 1 more')).toBeTruthy();
     fireEvent.click(button('Company'));
     fireEvent.click(button('Family'));
     fireEvent.click(button('Some furniture'));

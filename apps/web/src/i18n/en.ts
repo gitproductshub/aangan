@@ -1606,7 +1606,7 @@ export const en = {
     send: 'Send to Aangan',
     sendHint: 'Aangan checks it first. Nobody else sees it before that.',
     sentToast: 'Sent to Aangan',
-    notComplete: 'Something is missing. See the steps.',
+    notComplete: 'Something is missing. See above.',
     needed: 'needed',
     /** The question of a card, in plain words; `flat`, `house` where the short one is not clear enough. */
     q: {
@@ -1637,7 +1637,7 @@ export const en = {
     moreSub: 'Leave out what you do not know.',
     filledIn: '{n} filled in',
     missing: 'Missing: {w}',
-    missingMore: 'Missing: {w} and {n} more',
+    missingMore: 'Missing: {w}, {n} more',
     notRight: 'Not right yet: {w}',
     pickKind: 'Tap what kind of property it is.',
     help: 'Help for this step',
@@ -1656,7 +1656,7 @@ export const en = {
     againHint: 'Only the rent changed? It is Live at once. Anything else changed: Aangan checks it first.',
     againDone: 'It is Live again',
     entryGone: 'This choice is gone. Pick again.',
-    draftsFull: '20 not finished. Finish or delete one.',
+    draftsFull: '20 unfinished. Finish or delete one.',
     status: { DRAFT: 'Not finished', WAITING: 'Being checked', LIVE: 'Live', HIDDEN: 'Hidden', EXPIRED: 'Time is over', REJECTED: 'Not approved', SOLD: 'Sold' },
     now: {
       DRAFT: { title: 'Not finished yet', sub: 'Only you see it. Go on and send it.' },

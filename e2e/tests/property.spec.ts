@@ -52,7 +52,7 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   await page.reload();
   await heading(page, 'About the property');
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
-  await expect(page.getByText('Missing: Bedrooms (BHK) and 3 more')).toBeVisible();
+  await expect(page.getByText('Missing: Bedrooms (BHK), 3 more')).toBeVisible();
   await pick(page, 'How many bedrooms?', '3');
   await pick(page, 'On which floor is the flat?', 'Ground');
   await pick(page, 'How many floors has the building?', '2');
