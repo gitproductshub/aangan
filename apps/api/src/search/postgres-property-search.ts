@@ -58,6 +58,13 @@ export class PostgresPropertySearch extends PropertySearch {
     );
   }
 
+  async count(db: Db, wanted: readonly { id: string; filter: PropertyFilter }[], now: Date): Promise<Map<string, number>> {
+    if (wanted.length === 0) return new Map();
+    const each = wanted.map(({ id, filter }) => sql`SELECT ${id} AS id, (SELECT count(*) FROM listings l WHERE ${Prisma.join(conditions(filter, now), ' AND ')}) AS n`);
+    const rows = await db.$queryRaw<{ id: string; n: bigint }[]>`${Prisma.join(each, ' UNION ALL ')}`;
+    return new Map(rows.map((r) => [r.id, Number(r.n)]));
+  }
+
   async like(db: Db, one: Likeness, most: number, now: Date): Promise<string[]> {
     const rows = await db.$queryRaw<{ id: string }[]>`
       SELECT l.id FROM listings l JOIN list_entries t ON t.id = l.type_id

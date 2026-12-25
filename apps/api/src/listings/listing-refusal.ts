@@ -25,6 +25,13 @@ type ListingErrorCode =
   | 'ENQUIRY_DAY_FULL'
   /** The other one did something with the visit meanwhile. */
   | 'VISIT_CHANGED'
+  | 'NEED_GONE'
+  /** So many are open already (MOST_NEEDS). */
+  | 'NEEDS_FULL'
+  /** This member reported it before. */
+  | 'REPORTED_ALREADY'
+  /** So many reported today already. */
+  | 'REPORT_DAY_FULL'
   | 'ACCOUNT_NOT_ACTIVE'
   /** The storage does not work now. */
   | 'FILES_OFF'

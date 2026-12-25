@@ -129,6 +129,11 @@ class RegisterBody {
   @IsOptional()
   @IsInviteCode()
   inviteCode?: string;
+
+  /** Of the member whose "Invite friends" link was opened. One that does not work is left out silently. */
+  @IsOptional()
+  @IsInviteCode()
+  referralCode?: string;
 }
 
 class InviteBody {
@@ -510,6 +515,7 @@ export class AuthController {
       city: body.city,
       emailProof: body.emailProof,
       inviteCode: body.inviteCode,
+      referralCode: body.referralCode,
       ticket: this.ticket(req),
       previousSessionToken: readCookie(cookies, names.session),
       device: {

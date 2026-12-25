@@ -55,6 +55,11 @@ class AdminListingsQuery extends QueueQuery {
   @MaxLength(LIMITS.search)
   q?: string;
 
+  /** Up, and somebody says that something is wrong with it. */
+  @IsOptional()
+  @IsIn(['1'])
+  reported?: '1';
+
   /** The properties of the test accounts ("Switch panel"). */
   @IsOptional()
   @IsIn(['1'])
@@ -174,6 +179,14 @@ export class AdminListingsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async reject(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: ReasonBody): Promise<void> {
     await this.listings.decideOne(admin, id, 'reject', body.reason);
+  }
+
+  /** Members said that something is wrong with it: looked at, it stays up. */
+  @Post(':id/reports-done')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async reportsDone(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.listings.reportsDone(admin, id);
   }
 
   @Post(':id/owner')

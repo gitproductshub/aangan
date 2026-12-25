@@ -105,6 +105,8 @@ model User {
   isTest                   Boolean        @default(false) @map("is_test")
   /// The member's own words to everybody whose enquiry reached him (Phase 3.7).
   autoReply                String?        @map("auto_reply")
+  /// Of the member's "Invite friends" link; made when he opens that page the first time (Phase 3.8).
+  referralCode             String?        @unique @map("referral_code")
   createdAt                DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -125,6 +127,12 @@ model User {
   asked           Enquiry[]             @relation("asked")
   askedBy         Enquiry[]             @relation("askedBy")
   seenListings    SeenListing[]
+  requirements    Requirement[]
+  reports         ListingReport[]
+  ratingsGiven    Rating[]        @relation("rated")
+  ratings         Rating[]        @relation("ratedBy")
+  referrals       Referral[]      @relation("invited")
+  referredBy      Referral?       @relation("invitedBy")
   staffRole       StaffRole?            @relation(fields: [staffRoleId], references: [id], onDelete: Restrict)
   mergedInto      User?                 @relation("MergedAccounts", fields: [mergedIntoId], references: [id], onDelete: SetNull)
   mergedFrom      User[]                @relation("MergedAccounts")
@@ -329,6 +337,7 @@ model Listing {
   saved     SavedListing[]
   enquiries Enquiry[]
   seen      SeenListing[]
+  reports   ListingReport[]
   type      ListEntry?     @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
   city      ListEntry?     @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
   area      ListEntry?     @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
@@ -371,6 +380,100 @@ model Enquiry {
   @@index([toId, status, id])
   @@index([fromId, createdAt])
   @@map("enquiries")
+}
+
+/// What a member looks for (P5 "Apni requirement post karna"; Phase 3.8): the same answers as the search.
+model Requirement {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  purpose    String
+  typeId     String    @map("type_id") @db.Uuid
+  cityId     String    @map("city_id") @db.Uuid
+  areaId     String?   @map("area_id") @db.Uuid
+  min        BigInt?
+  max        BigInt
+  bhk        Int?      @db.SmallInt
+  furnishing String?
+  tenant     String?
+  possession String?
+  zone       String?
+  road       Boolean   @default(false)
+  note       String?
+  /// Found, or not looked for any more.
+  closedAt   DateTime? @map("closed_at") @db.Timestamptz(3)
+  isTest     Boolean   @default(false) @map("is_test")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type ListEntry  @relation("needType", fields: [typeId], references: [id], onDelete: Restrict)
+  city ListEntry  @relation("needCity", fields: [cityId], references: [id], onDelete: Restrict)
+  area ListEntry? @relation("needArea", fields: [areaId], references: [id], onDelete: Restrict)
+
+  @@index([userId, id])
+  @@index([typeId])
+  @@index([cityId])
+  @@index([areaId])
+  @@map("requirements")
+}
+
+/// "Something is wrong with this property" (Common p3, V3-7; Phase 3.8). Only Aangan reads it, never the owner.
+model ListingReport {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  listingId String    @map("listing_id") @db.Uuid
+  fromId    String    @map("from_id") @db.Uuid
+  /// SOLD, FAKE, WRONG, OTHER.
+  reason    String
+  note      String?
+  /// null = not looked at yet; DOWN = taken down; KEPT = it stays.
+  outcome   String?
+  doneAt    DateTime? @map("done_at") @db.Timestamptz(3)
+  isTest    Boolean   @default(false) @map("is_test")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  from    User    @relation(fields: [fromId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, fromId])
+  @@index([fromId, createdAt])
+  @@map("listing_reports")
+}
+
+/// Stars for the person who put a property up, from somebody who asked him (Common p3 "Rating"; Phase 3.8).
+model Rating {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  fromId    String   @map("from_id") @db.Uuid
+  toId      String   @map("to_id") @db.Uuid
+  stars     Int      @db.SmallInt
+  /// Ready words (RATING_POINTS); no free text.
+  points    String[] @default([])
+  isTest    Boolean  @default(false) @map("is_test")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  from User @relation("rated", fields: [fromId], references: [id], onDelete: Cascade)
+  to   User @relation("ratedBy", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([fromId, toId])
+  @@index([toId])
+  @@map("ratings")
+}
+
+/// Somebody registered with the link of a member (Common p3 "referral reward points"; Phase 3.8).
+model Referral {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  fromId     String   @map("from_id") @db.Uuid
+  toId       String   @unique @map("to_id") @db.Uuid
+  points     Int
+  /// On the phone or computer of the member himself: no points.
+  sameDevice Boolean  @default(false) @map("same_device")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  from User @relation("invited", fields: [fromId], references: [id], onDelete: Cascade)
+  to   User @relation("invitedBy", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@index([fromId, id])
+  @@map("referrals")
 }
 
 /// A property that a member saved (P5 Kharidna, "Favorite"; Phase 3.6). The newest has the biggest id.
@@ -475,6 +578,9 @@ model ListEntry {
   listingsOfType Listing[]   @relation("type")
   listingsInCity Listing[]   @relation("city")
   listingsInArea Listing[]   @relation("area")
+  needsOfType    Requirement[] @relation("needType")
+  needsInCity    Requirement[] @relation("needCity")
+  needsInArea    Requirement[] @relation("needArea")
 
   @@index([kind, parentId, id])
   @@index([parentId])
