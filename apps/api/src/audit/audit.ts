@@ -14,6 +14,14 @@ export type AuditAction =
   | 'auth.login'
   | 'auth.logout'
   | 'auth.logout_all'
+  // The lock screen of Super Admin / staff (Phase 2.9): opened with the authenticator; 5 wrong codes = logged out.
+  | 'auth.unlock'
+  | 'auth.unlock_failed'
+  // "Switch panel" (Phase 2.9), written on the test account.
+  | 'test.open'
+  | 'test.close'
+  | 'test.empty'
+  | 'test.switch.change'
   | 'auth.register'
   | 'account.profile_update'
   | 'account.two_factor_on'

@@ -101,6 +101,8 @@ model User {
   rowsPerPage              Int?          @map("rows_per_page") @db.SmallInt
   /// Only for STAFF: which staff role (rights) this person has.
   staffRoleId              String?       @map("staff_role_id") @db.Uuid
+  /// One of the six test accounts of "Switch panel" (Phase 2.9): made by a migration, no email, no phone, nobody can log in to it.
+  isTest                   Boolean       @default(false) @map("is_test")
   createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -167,10 +169,17 @@ model Session {
   revokeReason        String?   @map("revoke_reason")
   /// Last time this session passed an authenticator check (2FA login; big Master Control changes need it fresh).
   twoFactorVerifiedAt DateTime? @map("two_factor_verified_at") @db.Timestamptz(3)
+  /// Wrong authenticator codes on the lock screen (Phase 2.9); 5 = logged out.
+  unlockFailures      Int       @default(0) @map("unlock_failures") @db.SmallInt
+  /// Only a test account's session: the Super Admin login it belongs to and ends with.
+  parentSessionId     String?   @map("parent_session_id") @db.Uuid
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device   Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  parent   Session?  @relation("TestSessions", fields: [parentSessionId], references: [id], onDelete: Cascade)
+  children Session[] @relation("TestSessions")
 
+  @@index([parentSessionId])
   @@index([userId, revokedAt])
   @@index([deviceId])
   @@map("sessions")
@@ -297,6 +306,8 @@ model Listing {
   soldAt           DateTime? @map("sold_at") @db.Timestamptz(3)
   /// Why Aangan refused it; stays readable while the owner puts it right.
   rejectReason     String?   @map("reject_reason")
+  /// Of a test account (Phase 2.9); the database writes it and keeps it away from real members.
+  isTest           Boolean   @default(false) @map("is_test")
   /// Taken away by the owner; the row stays.
   deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(3)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)

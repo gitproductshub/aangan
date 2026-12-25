@@ -6,7 +6,8 @@ import type { AccountRole } from '../generated/prisma/client.js';
  *   `rememberDays` days = logged out. The number of days is a Super Admin setting (Master Control > Security >
  *   "Login session"), never fixed in code; default 7.
  * - Not ticked: the login ends when the browser / app is closed (cookie without an end date), and at most 1 day.
- * - Super Admin and staff: always logged out after 30 minutes without use; "Remember me" does not apply.
+ * - Super Admin and staff: 30 minutes without use = locked (Phase 2.9, owner 25/12/2026): the login stays, but nothing answers
+ *   until the authenticator code is typed. 12 hours after the login it ends for good; "Remember me" does not apply.
  */
 export const SESSION_RULES = {
   defaultRememberDays: 7,
@@ -14,8 +15,12 @@ export const SESSION_RULES = {
   maxRememberDays: 365,
   /** Not ticked: at most 1 day from login. */
   shortMaxMs: 24 * 60 * 60_000,
-  /** Super Admin / staff idle logout (V5-24). */
+  /** Super Admin / staff: so long without use = locked. */
   adminIdleMs: 30 * 60_000,
+  /** ... and so long after the login = logged out, used or not. */
+  adminMaxMs: 12 * 60 * 60_000,
+  /** Wrong codes on the lock screen before it is a real logout. */
+  unlockTries: 5,
   /** How often a used session's end is moved forward (saves a database write on every request). */
   touchEveryMs: 60 * 60_000,
   adminTouchEveryMs: 60_000,
@@ -55,12 +60,17 @@ export function sessionKind(role: AccountRole, rememberMe: boolean): SessionKind
 export function sessionEnd(kind: SessionKind, createdAt: Date, now: Date, rememberDays: number): Date {
   switch (kind) {
     case 'admin':
-      return new Date(now.getTime() + SESSION_RULES.adminIdleMs);
+      return new Date(createdAt.getTime() + SESSION_RULES.adminMaxMs);
     case 'remembered':
       return new Date(now.getTime() + rememberDays * 24 * 60 * 60_000);
     case 'browser':
       return new Date(createdAt.getTime() + SESSION_RULES.shortMaxMs);
   }
+}
+
+/** Not used for 30 minutes: only the authenticator code opens it again. */
+export function isLocked(kind: SessionKind, lastSeenAt: Date, now: Date): boolean {
+  return kind === 'admin' && now.getTime() - lastSeenAt.getTime() >= SESSION_RULES.adminIdleMs;
 }
 
 /** Whether a used session should get a new end now (sliding kinds only, not on every request). */

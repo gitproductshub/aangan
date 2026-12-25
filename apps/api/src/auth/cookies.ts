@@ -14,6 +14,8 @@ export interface CookieNames {
   registration: string;
   /** Half-done login waiting for the authenticator code, 10 minutes (Phase 1.10). */
   twoFactor: string;
+  /** "Switch panel" (Phase 2.9): the test account a Super Admin is working as; worth nothing without his own session cookie. */
+  test: string;
 }
 
 export function cookieNames(config: AppConfig): CookieNames {
@@ -24,6 +26,7 @@ export function cookieNames(config: AppConfig): CookieNames {
     googleFlow: `${prefix}aangan_gflow`,
     registration: `${prefix}aangan_reg`,
     twoFactor: `${prefix}aangan_2fa`,
+    test: `${prefix}aangan_test`,
   };
 }
 
