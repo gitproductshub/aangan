@@ -1161,6 +1161,22 @@ Advice first; until his answer it is as the advice says.
 4. "Verified" on a property card is left out: nobody checks a property's papers yet, so the word would not be true. Advice: comes with the checked profiles (Part 5, 6).
 5. "Featured properties" is called "New properties" until Part 11. Budgets for rent (not in the design): under 10,000 / 10,000 - 25,000 / above 25,000. Advice: leave both.
 
+6. Pincode in the search: a member writes it only as part of his full address, so many properties have none. Advice: ask the pincode as a question of its own in the property
+   form (Part 5, with the broker's form). Until then the search finds those whose address has it, and never shows it.
+7. State, district and taluka in the search (Web Search): the lists have only cities and areas, and Junagadh is the only city. Advice: add them when the second district comes.
+8. Order "Verified first" of the LOCKED design is left out (question 4); "Price: high to low" stands there, as in the panel. "More filters" is one button beside the order,
+   because the LOCKED page has no place for it. Advice: leave both.
+
+### Phase 4.2, technical decisions (25/12/2026)
+
+- `GET /site/properties` asks the same `PropertySearch` as the customer panel (`FindQuery` is shared), always 20 on a page (another `limit` = 400), as the visitor of 4.1.
+- What is asked lives in the address of the page (`readSearch` / `searchPath`): Back, reload and a shared link show the same; every value that is not ours is left out.
+- `listings.pincode` = the six digits out of the sealed address, written with it and once for older ones on start (`PincodesService`). It is in no answer. It is left out of
+  `listing_look`, so nothing that was approved changes.
+- The words of a search are looked up one by one ("Zanzarda, Junagadh"), also in the panels: they find the same as before, and more.
+- "Near me": the browser asks the API with the place rounded to about 100 m; it is never in the address of the page. No place = all places, and the page says so.
+- The strip of kinds on a phone moves by itself and follows the finger, as in the LOCKED file; it stands still for who wants less motion or goes through it with Tab.
+
 ### Phase 4.1, technical decisions (25/12/2026)
 
 - A visitor is an actor of his own in the database (`app.visitor`, policies `listings_visitor`, `listing_files_visitor`): he can read only Live, public, not expired

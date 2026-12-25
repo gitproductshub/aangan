@@ -17,6 +17,7 @@ import { mayAdd, refuse } from './listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
 import { PerDayService, today } from './per-day.service.js';
 import { FULL, isComplete, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
+import { pincodeIn } from './pincode.js';
 
 /** Where a property went: to Aangan, or straight to everybody. */
 export type Sent = 'WAITING' | 'LIVE';
@@ -220,13 +221,13 @@ export class MyListingsService {
   }
 
   /** Only the owner and Aangan read these two. The same words again stay as they are written: nothing was changed. */
-  private sealed(old: ListingRow, address?: string | null, survey?: string | null): { addressEncrypted?: string | null; surveyEncrypted?: string | null } {
+  private sealed(old: ListingRow, address?: string | null, survey?: string | null): { addressEncrypted?: string | null; pincode?: string | null; surveyEncrypted?: string | null } {
     const seal = (what: 'address' | 'survey', text: string | null, was: string | null) => {
       const key = `listing-${what}`;
       if (!text || (was && decryptText(this.config.hashSecret, key, was) === text)) return text ? was : null;
       return encryptText(this.config.hashSecret, key, text);
     };
-    return { ...(address === undefined ? {} : { addressEncrypted: seal('address', address, old.addressEncrypted) }), ...(survey === undefined ? {} : { surveyEncrypted: seal('survey', survey, old.surveyEncrypted) }) };
+    return { ...(address === undefined ? {} : { addressEncrypted: seal('address', address, old.addressEncrypted), pincode: address ? pincodeIn(address) : null }), ...(survey === undefined ? {} : { surveyEncrypted: seal('survey', survey, old.surveyEncrypted) }) };
   }
 }
 

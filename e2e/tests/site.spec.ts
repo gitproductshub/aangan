@@ -11,7 +11,7 @@ const seen = (page: Page) => page.getByRole('button', { name: 'OK' }).click();
 test('the five pages of the website open from its menu; what is not ready says "Coming soon"', { tag: '@pr' }, async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find your home, plot, land or shop');
-  for (const [link, title] of [['Explore', 'Why Aangan'], ['Directory', 'Directory'], ['About', 'About Aangan'], ['Properties', 'Properties'], ['Home', 'Find your home, plot, land or shop']] as const) {
+  for (const [link, title] of [['Explore', 'Why Aangan'], ['Directory', 'Directory'], ['About', 'About Aangan'], ['Properties', 'properties for Buy'], ['Home', 'Find your home, plot, land or shop']] as const) {
     await menu(page).getByRole('link', { name: link }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(menu(page).locator('[aria-current=page]')).toHaveText(link);
@@ -39,6 +39,74 @@ test('a new property is on the start page, without a word about its owner; the s
   await page.getByLabel('Budget').selectOption({ label: 'Under ₹10,000' });
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page).toHaveURL(/\/properties\?for=RENT&q=Zanzarda&type=[0-9a-f-]+&max=10000$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('properties for Rent');
+  await expect(page.getByText('“Zanzarda” · Up to ₹10,000')).toBeVisible();
+});
+
+// Phase 4.2
+test('search: words, kind, order, rent and "More filters"; the address keeps it, also after a reload', { tag: '@pr' }, async ({ page }) => {
+  const owner = await seedMember('CUSTOMER', 'ACTIVE');
+  const area = `Lane ${randomPhone().slice(-6)}`;
+  await seedListing(owner, { status: 'LIVE', daysLive: 0, area, price: 4_500_000 });
+  await seedListing(owner, { status: 'LIVE', daysLive: 1, area, price: 2_500_000 });
+  await seedListing(owner, { status: 'WAITING', area, price: 2_600_000 });
+  await page.goto(`/properties?for=SELL&q=${encodeURIComponent(area)}`);
+  await seen(page);
+  const cards = page.locator('a[href^="/property/"]');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText('₹45 L');
+  await page.getByLabel('Sort').selectOption({ label: 'Price: low to high' });
+  await expect(cards.first()).toContainText('₹25 L');
+  await page.getByRole('button', { name: 'More filters (1)' }).click();
+  const card = page.getByRole('dialog', { name: 'More filters' });
+  await card.getByLabel('Price from').selectOption({ label: '₹30 L' });
+  // Back in the middle of it asks first (owner rule 24/12/2026).
+  await page.goBack();
+  await page.getByRole('button', { name: 'No' }).click();
+  await card.getByRole('button', { name: 'Show', exact: true }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('₹45 L');
+  await expect(page).toHaveURL(/min=3000000/);
+  await page.reload();
+  await expect(cards).toHaveCount(1);
+  await page.getByRole('button', { name: 'Rent', exact: true }).click();
+  await expect(page.getByText('Nothing found')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/\/properties\?for=RENT$/);
+});
+
+test('20 on a page: Next, Previous and Back; the strip of kinds moves by itself and can still be tapped', async ({ page }) => {
+  const owner = await seedMember('CUSTOMER', 'ACTIVE');
+  const area = `Row ${randomPhone().slice(-6)}`;
+  for (let i = 0; i < 21; i++) await seedListing(owner, { status: 'LIVE', daysLive: 0, area, price: 1_000_000 + i * 100_000 });
+  await page.goto(`/properties?for=SELL&q=${encodeURIComponent(area)}&sort=CHEAP`);
+  await seen(page);
+  const cards = page.locator('a[href^="/property/"]');
+  await expect(cards).toHaveCount(20);
+  await expect(page.getByRole('button', { name: 'Previous' })).toBeDisabled();
+  await page.getByRole('link', { name: 'Next' }).click();
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('₹30 L');
+  await page.getByRole('link', { name: 'Previous' }).click();
+  await expect(cards).toHaveCount(20);
+  await page.goBack();
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+  // The strip never stands still on a phone: a real finger, not Playwright's wait for "stable".
+  const flat = page.getByRole('group', { name: 'Property type' }).getByRole('button', { name: 'Flat', exact: true });
+  await flat.dispatchEvent('click');
+  await expect(page).toHaveURL(/type=/);
+  await expect(flat).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('"Near me": the nearest first, and the place never stands in the address', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 21.52, longitude: 70.455 });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Find properties near my location' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('properties near you for Buy');
+  await expect(page.getByLabel('Sort')).toHaveValue('NEAR');
+  expect(page.url()).toMatch(/\/properties\?for=SELL&near=1$/);
 });
 
 test('language, theme, the arrow to the top and the line about cookies', async ({ page }) => {

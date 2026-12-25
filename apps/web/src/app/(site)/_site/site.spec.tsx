@@ -1,12 +1,13 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
-import { location, push, renderWithPrefs } from '../../../test-utils';
+import { location, push, renderWithPrefs, replace } from '../../../test-utils';
 import { ContactCard } from './ContactCard';
 import { HomeScreen } from './HomeScreen';
+import { ListScreen } from './ListScreen';
 import { PropertyCard } from './PropertyCard';
 import { SiteHeader } from './SiteHeader';
-import { searchPath } from './site-links';
+import { foundPath, readSearch, searchPath } from './site-links';
 import type { SiteLine } from './site-types';
 
 vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
@@ -62,7 +63,7 @@ describe('start page of the website', () => {
     fireEvent.change(screen.getByLabelText('City or area'), { target: { value: '  362001 ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
     expect(push).toHaveBeenLastCalledWith('/properties?for=RENT&q=362001');
-    expect(searchPath('SELL', { near: '1' })).toBe('/properties?for=SELL&near=1');
+    expect(searchPath({ purpose: 'SELL', near: 10 })).toBe('/properties?for=SELL&near=1');
   });
 
   it('the header: a visitor gets Register and Log in, a member "My panel"; a property belongs to "Properties"', () => {
@@ -124,5 +125,67 @@ describe('"Contact us"', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     await waitFor(() => expect(screen.getByText('Your message has reached us')).toBeTruthy());
     expect(mocked).toHaveBeenLastCalledWith('/site/message', { method: 'POST', body: { name: 'Kiran Vyas', phone: '9876543210', text: 'I want to sell my shop.', captchaToken: 'tok' } });
+  });
+});
+
+describe('address of a search', () => {
+  it('goes there and back; what is not ours is left out', () => {
+    const all = { purpose: 'RENT', q: 'Zanzarda 362001', type: FLAT, city: LAND, min: 5000, max: 20_000, more: { bhk: 2, tenants: 'FAMILY', road: true }, sort: 'CHEAP' } as const;
+    const path = searchPath(all, { page: 3, after: FLAT });
+    const back = readSearch(Object.fromEntries(new URL(path, 'http://x').searchParams));
+    expect(back).toEqual({ search: { area: undefined, near: undefined, ...all }, at: { page: 3, after: FLAT, before: undefined } });
+    const { search, at } = readSearch({ for: 'GIFT', type: "1' OR 1=1", min: '-5', max: 'x', bhk: '99', sort: 'OWNER', near: '3', page: '4', q: ['a', 'b'], ownerId: '1' });
+    expect(searchPath(search, at)).toBe('/properties?for=SELL&q=a');
+  });
+
+  it('the question to the API has the place of the phone only for "near me", and never stands in the page address', () => {
+    const near = { purpose: 'SELL', near: 5 } as const;
+    expect(foundPath(near)).toBe('/site/properties?purpose=SELL');
+    expect(foundPath(near, {}, { lat: 21.52, lng: 70.455 })).toBe('/site/properties?purpose=SELL&lat=21.52&lng=70.455&km=5&sort=NEAR');
+    expect(foundPath({ purpose: 'SELL' }, { page: 2, before: FLAT })).toBe(`/site/properties?purpose=SELL&cursor=${FLAT}&back=1`);
+    expect(searchPath(near)).toBe('/properties?for=SELL&near=5');
+  });
+});
+
+describe('list of properties', () => {
+  const found = { items: [line], total: 41, nextCursor: 'p1', types, city: null, area: null };
+  const show = (more: Partial<Parameters<typeof ListScreen>[0]> = {}) => renderWithPrefs(<ListScreen search={{ purpose: 'SELL' }} at={{}} initial={found} {...more} />);
+
+  it('how many there are, the cards, and the pages', () => {
+    show({ at: { page: 2, after: 'p0' } });
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('properties for Buy');
+    expect(screen.getByText('41')).toBeTruthy();
+    expect(screen.getByText('Page 2 of 3')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Previous' }).getAttribute('href')).toBe('/properties?for=SELL');
+    expect(screen.getByRole('link', { name: 'Next' }).getAttribute('href')).toBe('/properties?for=SELL&page=3&after=p1');
+  });
+
+  it('kind, order and rent change the address; a kind that is never given on rent goes', () => {
+    show({ search: { purpose: 'SELL', type: LAND, q: 'Baug', min: 500_000, more: { road: true } } });
+    expect(screen.getByText('“Baug” · From ₹5 L · Road to the farm')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Flat' }));
+    expect(replace).toHaveBeenLastCalledWith(`/properties?for=SELL&q=Baug&type=${FLAT}&min=500000`, { scroll: false });
+    fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'CHEAP' } });
+    expect(replace.mock.lastCall?.[0]).toContain('sort=CHEAP');
+    fireEvent.click(screen.getByRole('button', { name: 'Rent' }));
+    expect(replace).toHaveBeenLastCalledWith('/properties?for=RENT&q=Baug', { scroll: false });
+  });
+
+  it('nothing found: one line and a way out; no answer: try again', async () => {
+    const { unmount } = show({ search: { purpose: 'SELL', q: 'zzz' }, initial: { ...found, items: [], total: 0 } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(replace).toHaveBeenLastCalledWith('/properties?for=SELL', { scroll: false });
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(true);
+    unmount();
+    mocked.mockResolvedValueOnce({ ok: false, status: 0, error: { code: 'NETWORK' } } as never).mockResolvedValue({ ok: true, status: 200, data: found } as never);
+    show({ initial: null });
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('link', { name: /Zanzarda Road/ })).toBeTruthy();
+  });
+
+  it('"Near me" without a place: says so and shows all of them', async () => {
+    show({ search: { purpose: 'SELL', near: 10 } });
+    expect(await screen.findByText('Location is off, so we are showing all places.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Zanzarda Road/ })).toBeTruthy();
   });
 });

@@ -273,6 +273,8 @@ model Listing {
   areaText         String?   @map("area_text")
   /// Only the owner and Aangan see it (V3-3), so it is encrypted.
   addressEncrypted String?   @map("address_encrypted")
+  /// The six digits in the address, for the search; null = not read yet, '' = there is none.
+  pincode          String?
   size             Decimal?  @db.Decimal(12, 2)
   unit             String?
   /// Whole rupees; on rent: a month.

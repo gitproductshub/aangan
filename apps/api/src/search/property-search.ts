@@ -49,7 +49,7 @@ export interface Likeness {
  * engine later is one more class here. `db` belongs to a request of the market (DbActor `market`), so the database decides again what is open.
  */
 export abstract class PropertySearch {
-  abstract find(db: Db, role: string, filter: PropertyFilter, page: ListQuery, now: Date): Promise<ListPage<{ id: string }>>;
+  abstract find(db: Db, role: string | null, filter: PropertyFilter, page: ListQuery, now: Date): Promise<ListPage<{ id: string }>>;
   /** How many open properties each of these finds, in one question however many they are. */
   abstract count(db: Db, wanted: readonly { id: string; filter: PropertyFilter }[], now: Date): Promise<Map<string, number>>;
   /** How many fit at least one of these. */

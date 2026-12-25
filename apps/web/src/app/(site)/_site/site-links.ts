@@ -1,4 +1,4 @@
-import type { ListingPurpose } from '@aangan/validation';
+import { type Furnishing, FURNISHINGS, isRupees, LIMITS, type ListingPurpose, NEAR_KM, type Possession, POSSESSIONS, SEARCH_BHK, SEARCH_SORTS, type SearchSort, type Tenant, TENANTS, type Zone, ZONES } from '@aangan/validation';
 
 /** "List property free" and "I want to sell": straight to it, or first a free account. */
 export const listPath = (loggedIn: boolean): string => (loggedIn ? '/app/listings/add' : '/register');
@@ -9,8 +9,81 @@ export const BUDGETS: Record<ListingPurpose, readonly (readonly [number | null, 
   RENT: [[null, null], [null, 10_000], [10_000, 25_000], [25_000, null]],
 };
 
+/** "More filters": what is asked beside kind, place and budget. */
+export interface SiteMore {
+  bhk?: number;
+  furnishing?: Furnishing;
+  tenants?: Tenant;
+  possession?: Possession;
+  zone?: Zone;
+  road?: true;
+}
+/** Everything a search asks for. It lives in the address of the page, so Back, a reload and a shared link show the same. */
+export interface SiteSearch {
+  purpose: ListingPurpose;
+  q?: string;
+  type?: string;
+  city?: string;
+  area?: string;
+  min?: number;
+  max?: number;
+  more?: SiteMore;
+  /** "Near me", so many km. The place itself is never in the address of the page. */
+  near?: number;
+  sort?: SearchSort;
+}
+/** Which page: its number is only for the eye; the list goes on from the property that was last (`after`) or first (`before`). */
+export interface SitePage {
+  page?: number;
+  after?: string;
+  before?: string;
+}
+export const NEAR_START = 10;
+
+const write = (path: string, all: Record<string, string | number | null | undefined>): string =>
+  `${path}?${new URLSearchParams(Object.entries(all).flatMap(([key, value]) => (value ? [[key, String(value)]] : [])))}`;
+
 /** The address of a search: only what was chosen. */
-export function searchPath(purpose: ListingPurpose, asked: { q?: string; type?: string; min?: number | null; max?: number | null; near?: '1' } = {}): string {
-  const all = { for: purpose, ...asked };
-  return `/properties?${new URLSearchParams(Object.entries(all).flatMap(([key, value]) => (value ? [[key, String(value)]] : [])))}`;
+export function searchPath({ purpose, q, type, city, area, min, max, more = {}, near, sort }: SiteSearch, { page, after, before }: SitePage = {}): string {
+  const { tenants, road, ...rest } = more;
+  return write('/properties', { for: purpose, q, type, city, area, min, max, ...rest, tenant: tenants, road: road && '1', near: near === NEAR_START ? '1' : near, sort: sort === 'NEW' ? null : sort, page, after, before });
+}
+
+/** The question to the API. `here`: the place of the phone, rounded to about 100 m; without it "near me" does not count yet. */
+export function foundPath({ purpose, q, type, city, area, min, max, more = {}, near, sort }: SiteSearch, { after, before }: SitePage = {}, here: { lat: number; lng: number } | null = null): string {
+  const { tenants, road, ...rest } = more;
+  const place = near && here ? { ...here, km: near } : { cityId: city, areaId: area };
+  const order = sort ?? (near && here ? 'NEAR' : null);
+  return write('/site/properties', { purpose, q, typeId: type, ...place, min, max, ...rest, tenant: tenants, road: road && '1', sort: order === 'NEW' || (order === 'NEAR' && !(near && here)) ? null : order, cursor: after ?? before, back: before && !after ? '1' : null });
+}
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+type Params = Record<string, string | string[] | undefined>;
+/** Reads the address of the page. What is not one of our own values is left out: a wrong address shows the search without it. */
+export function readSearch(params: Params): { search: SiteSearch; at: SitePage } {
+  const one = (key: string): string | undefined => {
+    const value = params[key];
+    return (Array.isArray(value) ? value[0] : value)?.trim() || undefined;
+  };
+  const id = (key: string) => (UUID.test(one(key) ?? '') ? one(key) : undefined);
+  const among = <T extends string | number>(key: string, list: readonly T[]) => list.find((v) => String(v) === one(key));
+  const rupees = (key: string) => (isRupees(Number(one(key))) && Number(one(key)) > 0 ? Number(one(key)) : undefined);
+  const more: SiteMore = { bhk: among('bhk', SEARCH_BHK), furnishing: among('furnishing', FURNISHINGS), tenants: among('tenant', TENANTS), possession: among('possession', POSSESSIONS), zone: among('zone', ZONES), road: one('road') === '1' ? true : undefined };
+  const page = Number(one('page'));
+  const [after, before] = [id('after'), id('before')];
+  return {
+    search: {
+      purpose: among('for', ['SELL', 'RENT'] as const) ?? 'SELL',
+      q: one('q')?.slice(0, LIMITS.search),
+      type: id('type'),
+      city: id('city'),
+      area: id('area'),
+      min: rupees('min'),
+      max: rupees('max'),
+      more: Object.fromEntries(Object.entries(more).filter(([, value]) => value !== undefined)),
+      near: one('near') === '1' ? NEAR_START : among('near', NEAR_KM),
+      sort: among('sort', SEARCH_SORTS),
+    },
+    at: (after || before) && Number.isInteger(page) && page > 1 && page < 1_000_000 ? { page, after, before } : {},
+  };
 }

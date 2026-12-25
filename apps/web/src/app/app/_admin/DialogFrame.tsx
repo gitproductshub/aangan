@@ -16,6 +16,7 @@ const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
 export function DialogFrame({
   title,
   danger = false,
+  icon = danger ? LOCK : CHECK,
   wide,
   busy,
   error,
@@ -27,6 +28,7 @@ export function DialogFrame({
 }: {
   title: string;
   danger?: boolean;
+  icon?: string;
   /** Room for a long text (Terms / Privacy), or for three languages side by side. */
   wide?: 'text' | 'languages';
   busy: boolean;
@@ -60,7 +62,7 @@ export function DialogFrame({
       <section ref={box} role="dialog" aria-modal="true" aria-label={title} className={`${dialog.dialog} ${danger ? '' : dialog.brandDialog} ${wide ? styles.wide : ''} ${wide === 'languages' ? styles.widest : ''}`}>
         <div className={dialog.dHead}>
           <span className={dialog.dIcon}>
-            <Icon path={danger ? LOCK : CHECK} size={20} />
+            <Icon path={icon} size={20} />
           </span>
           <h2 className={`${dialog.dTitle} ${styles.dialogTitle}`}>{title}</h2>
           <button type="button" className={dialog.dClose} aria-label={close} disabled={busy} onClick={onClose}>

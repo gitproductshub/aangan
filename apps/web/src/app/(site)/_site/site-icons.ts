@@ -7,6 +7,7 @@ const BUILDING = 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01
 const KEY = 'M4 15a4 4 0 1 0 8 0a4 4 0 1 0-8 0M10.85 12.15L19 4M18 5l2 2M15 8l2 2';
 const SHIELD = 'M12 3l7 3v6c0 4.5-3 7.5-7 9c-4-1.5-7-4.5-7-9V6zM9 12l2 2l4-4';
 
+export const FUNNEL = 'M4 4h16l-6 8v6l-4 2v-8z';
 export const SITE_ICON = {
   home: HOME,
   building: BUILDING,
