@@ -1,0 +1,67 @@
+/* "Testing: Broker" + "Back to Super Admin": always on top of the screen, orange like everything that wants to be noticed.
+   The side menu and the header of the panel stand below it (Shell.module.css, --testBar). */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--testBarHeight);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: 0 var(--space-18);
+  background: var(--warnBg);
+  color: var(--warnInk);
+  border-bottom: 1px solid var(--warnLine);
+}
+:global(:root):has(.bar) {
+  --testBar: var(--testBarHeight);
+}
+:global(:root) {
+  --testBarHeight: 52px;
+}
+.text {
+  min-width: 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.back {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 var(--space-14);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+  white-space: nowrap;
+}
+.back:disabled {
+  opacity: 0.6;
+}
+.short {
+  display: none;
+}
+@media (max-width: 599.98px) {
+  .bar {
+    padding: 0 var(--space-12) 0 var(--space-18);
+  }
+}
+@media (max-width: 389.98px) {
+  .long {
+    display: none;
+  }
+  .short {
+    display: inline;
+  }
+}
+@media (min-width: 900px) {
+  .bar {
+    padding: 0 36px;
+  }
+}

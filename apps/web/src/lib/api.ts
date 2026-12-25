@@ -13,6 +13,13 @@ export function isRefusal(data: unknown): data is { refused: true; statusCode: n
   return typeof data === 'object' && data !== null && (data as { refused?: unknown }).refused === true;
 }
 
+/** The login is another one now: locked after 30 minutes, or the test session is over. AppGate asks who it is. */
+const LOGIN_CHANGED = new Set(['LOCKED', 'TEST_OVER']);
+function refused<T>(status: number, error: { code?: string }): ApiResult<T> {
+  if (error.code && LOGIN_CHANGED.has(error.code)) window.dispatchEvent(new Event('aangan:profile'));
+  return { ok: false, status, error };
+}
+
 /** A random UUID v4, also where crypto.randomUUID is missing (plain http on a local network). */
 export function newKey(): string {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
@@ -55,7 +62,7 @@ export async function api<T>(path: string, init: { method?: 'GET' | 'POST'; body
     }
   }
   const data: unknown = await res.json().catch(() => ({}));
-  if (res.ok && isRefusal(data)) return { ok: false, status: data.statusCode, error: data };
+  if (res.ok && isRefusal(data)) return refused(data.statusCode, data);
   if (res.ok) return { ok: true, data: data as T };
-  return { ok: false, status: res.status, error: (data ?? {}) as { code?: string } };
+  return refused(res.status, (data ?? {}) as { code?: string });
 }

@@ -21,6 +21,7 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
       return daysText(Number(value), locale);
     case 'twoFactor':
     case 'demoOn':
+    case 'switchPanel':
       return value === 'true' ? m.security.on : m.security.off;
     case 'demoStart':
       return value === 'APPROVAL' ? m.demo.startApp : m.demo.startReg;

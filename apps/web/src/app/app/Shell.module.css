@@ -2,8 +2,8 @@
    phone below 900px (header, bottom bar with 5 tabs, drawer), web from 900px (280px side menu, wide header). */
 .root {
   display: flex;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - var(--testBar, 0px));
+  min-height: calc(100dvh - var(--testBar, 0px));
   background: var(--bg);
   color: var(--ink);
 }
@@ -27,10 +27,11 @@
   flex-shrink: 0;
   flex-direction: column;
   position: sticky;
-  top: 0;
+  /* --testBar: only while "Switch panel" shows its bar on top (TestBar.module.css). */
+  top: var(--testBar, 0px);
   align-self: flex-start;
-  height: 100vh;
-  height: 100dvh;
+  height: calc(100vh - var(--testBar, 0px));
+  height: calc(100dvh - var(--testBar, 0px));
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -250,7 +251,7 @@
 /* ---------- Header ---------- */
 .header {
   position: sticky;
-  top: 0;
+  top: var(--testBar, 0px);
   z-index: 20;
   background: var(--bg);
   display: flex;

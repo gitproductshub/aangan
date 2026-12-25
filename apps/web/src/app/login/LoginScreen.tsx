@@ -113,8 +113,9 @@ export function LoginScreen({ halfDone = false }: { halfDone?: boolean }) {
     // The next login gets its own hold on Back; one left by a half-done two-step login (page reloaded) goes.
     forgetLayers('panel');
     if (!halfDone) void dropLayers('twoFactor');
-    void api<{ member: object | null }>('/auth/session').then((res) => {
-      if (active && res.ok && res.data.member) router.replace('/app');
+    void api<{ member: object | null; locked?: object }>('/auth/session').then((res) => {
+      // Locked (Super Admin / staff): its lock screen is there.
+      if (active && res.ok && (res.data.member ?? res.data.locked)) router.replace('/app');
     });
     return () => {
       active = false;

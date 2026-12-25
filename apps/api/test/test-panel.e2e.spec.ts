@@ -71,6 +71,9 @@ describe('Switch panel (e2e)', () => {
     const cookie = await open(role);
     const who = await me(cookie);
     expect(who).toMatchObject({ id: await testId(role), role, status: 'ACTIVE', test: true, email: '', rights: [] });
+    // As after a registration: agreed once, by the first opening.
+    expect((await get('account/consent', cookie).expect(200)).body.current).toBe(true);
+    expect((await db.query('SELECT count(*)::int AS n FROM consents WHERE user_id = $1', [who.id])).rows[0].n).toBe(2);
     // No admin right while testing.
     for (const path of ['admin/members?limit=20', 'admin/dashboard', 'admin/audit', 'admin/listings', 'admin/listings/numbers', 'admin/security', 'admin/team', 'admin/test-panel', `admin/members/${admin.id}`]) await get(path, cookie).expect(403);
     await post('admin/test-panel/open', cookie, { role: 'STAFF' }).expect(403);

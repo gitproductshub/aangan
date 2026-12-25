@@ -197,4 +197,56 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     expect(screen.getByRole('dialog', { name: 'Menu' })).toBeTruthy();
   });
+
+  it('locked (Super Admin / staff after 30 minutes): only the lock screen; the code opens the page again', async () => {
+    let open = false;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      const path = String(url).replace('/api/v1', '');
+      if (path === '/auth/session') return new Response(JSON.stringify(open ? { member: { ...base, role: 'STAFF', sessionKind: 'admin' } } : { member: null, locked: { fullName: 'Ramesh Patel' } }));
+      if (path === '/account/consent') return new Response(JSON.stringify({ current: true, policyVersion: 'x' }));
+      if (path === '/auth/unlock') {
+        open = JSON.parse(String(init?.body)).code === '222222';
+        return open ? new Response(null, { status: 204 }) : new Response(JSON.stringify({ refused: true, statusCode: 400, code: 'TWO_FACTOR_WRONG', attemptsLeft: 1 }));
+      }
+      return new Response(null, { status: 204 });
+    });
+    renderWithPrefs(
+      <AppGate>
+        <p>Secret page</p>
+      </AppGate>,
+    );
+    expect(await screen.findByText(MESSAGES.en.lockScreen.title)).toBeTruthy();
+    expect(screen.getByText('Ramesh Patel')).toBeTruthy();
+    expect(screen.queryByText('Secret page')).toBeNull();
+    fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: '111111' } });
+    expect(await screen.findByText('Wrong code. 1 try left.')).toBeTruthy();
+    expect(screen.queryByText('Secret page')).toBeNull();
+    fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: '222222' } });
+    expect(await screen.findByText('Secret page')).toBeTruthy();
+    expect(screen.queryByText(MESSAGES.en.lockScreen.title)).toBeNull();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('Switch panel: the bar with the way back is there for a test account, also on its agreement screen, and for nobody else', async () => {
+    const urls = serve({ ...base, email: '', test: true } as Member);
+    const { unmount } = renderWithPrefs(
+      <AppGate>
+        <PanelHome />
+      </AppGate>,
+    );
+    const bar = await screen.findByRole('region', { name: MESSAGES.en.switchPanel.title });
+    expect(bar.textContent).toContain('Testing: Broker');
+    expect(screen.getAllByText(MESSAGES.en.switchPanel.account).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Back to Super Admin' })).toBeTruthy();
+    expect(urls.some((u) => u.endsWith('/auth/test/end'))).toBe(false);
+    unmount();
+    serve(base);
+    renderWithPrefs(
+      <AppGate>
+        <PanelHome />
+      </AppGate>,
+    );
+    await screen.findAllByText('Ramesh Patel', { exact: false });
+    expect(screen.queryByRole('button', { name: 'Back to Super Admin' })).toBeNull();
+  });
 });

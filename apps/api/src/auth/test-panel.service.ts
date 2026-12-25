@@ -6,6 +6,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import type { AccountRole } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
+import { PolicyService } from '../policy/policy.service.js';
 import { SuperAdminSetting } from '../settings/provider-setting.js';
 import { AuthError } from './auth.errors.js';
 import type { AuthMember } from './auth.service.js';
@@ -33,6 +34,7 @@ export class TestPanelService {
     private readonly database: DatabaseService,
     private readonly twoFactor: TwoFactorService,
     private readonly live: LiveEvents,
+    private readonly policy: PolicyService,
   ) {
     this.setting = new SuperAdminSetting<boolean>(database, 'security.switch_panel', (stored) => (typeof stored === 'boolean' ? stored : null), 'test.switch.change');
   }
@@ -54,6 +56,7 @@ export class TestPanelService {
     await this.twoFactor.requireFresh(admin);
     const token = randomToken();
     const now = new Date();
+    const { version } = await this.policy.live();
     await this.database.run(SYSTEM, async (db) => {
       const own = await db.session.findUniqueOrThrow({ where: { id: admin.sessionId }, select: { expiresAt: true, device: { select: { kind: true, label: true, fingerprintHash: true } } } });
       const test = await db.user.findFirstOrThrow({ where: { isTest: true, role }, select: { id: true } });
@@ -65,6 +68,10 @@ export class TestPanelService {
         update: { lastSeenAt: now },
         select: { id: true },
       });
+      // The first time, as a registration would leave it. After a new version it is asked to agree again, like every member.
+      if ((await db.consent.count({ where: { userId: test.id } })) === 0) {
+        await db.consent.createMany({ data: (['TERMS', 'PRIVACY'] as const).map((document) => ({ userId: test.id, document, version, acceptedAt: now })) });
+      }
       await db.session.updateMany({ where: { parentSessionId: admin.sessionId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'replaced' } });
       await db.session.create({
         data: { userId: test.id, deviceId: device.id, parentSessionId: admin.sessionId, tokenHash: this.hash(token), rememberMe: false, createdAt: now, lastSeenAt: now, expiresAt: own.expiresAt },

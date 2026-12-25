@@ -17,6 +17,8 @@ export interface Member {
   rowsPerPage?: number;
   /** What a staff member may do (keys of STAFF_RIGHTS); empty for everybody else. */
   rights?: string[];
+  /** "Switch panel" (Phase 2.9): Super Admin is working as this test account. */
+  test?: boolean;
 }
 
 const Ctx = createContext<Member | null>(null);

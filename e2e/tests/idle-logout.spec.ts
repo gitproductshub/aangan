@@ -1,8 +1,9 @@
 import { expect, type Page, test } from '@playwright/test';
 import pg from 'pg';
-import { loginAsAdmin } from './panel-helpers';
+import { authenticatorCode, loginAsAdmin } from './panel-helpers';
 
-// Super Admin / staff: 30 minutes without use = logged out (V5-24). What the open screen asks by itself is not use.
+// Super Admin / staff: 30 minutes without use = lock screen, 12 hours after the login = logged out (Phase 2.9). What the open
+// screen asks by itself is not use.
 
 async function sql<T>(text: string, email: string): Promise<T> {
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -12,12 +13,13 @@ async function sql<T>(text: string, email: string): Promise<T> {
   return res.rows[0] as T;
 }
 const OF = `user_id = (SELECT id FROM users WHERE email = $1) AND revoked_at IS NULL`;
-const used10MinutesAgo = (email: string) => sql(`UPDATE sessions SET last_seen_at = now() - interval '10 minutes' WHERE ${OF}`, email);
+const usedMinutesAgo = (email: string, minutes: number) => sql(`UPDATE sessions SET last_seen_at = now() - interval '${minutes} minutes' WHERE ${OF}`, email);
+const used10MinutesAgo = (email: string) => usedMinutesAgo(email, 10);
 const minutesSinceUse = async (email: string) =>
   (await sql<{ m: number }>(`SELECT (extract(epoch FROM now() - last_seen_at) / 60)::float AS m FROM sessions WHERE ${OF}`, email)).m;
 const askedAgain = (page: Page) => page.waitForResponse((r) => r.url().includes('/api/v1/admin/members?'));
 
-test('Super Admin away from an open list: its own refreshes do not keep the login; a tap does; time over = login page', { tag: '@pr' }, async ({ page }) => {
+test('Super Admin away from an open list: its own refreshes do not keep the login; a tap does; 12 hours over = login page', { tag: '@pr' }, async ({ page }) => {
   // The live line is down, so the screen checks by itself every 30 seconds.
   await page.route('**/api/v1/live', (route) => route.abort());
   const { email } = await loginAsAdmin(page);
@@ -57,4 +59,64 @@ test('Super Admin typing or reading (nothing is sent): with the live line open t
   await page.keyboard.press('ArrowDown');
   await page.clock.fastForward('00:31');
   await expect.poll(() => minutesSinceUse(email)).toBeLessThan(1);
+});
+
+test('30 minutes without use: lock screen, nothing of the page left; the authenticator code opens the same page', { tag: '@pr' }, async ({ page }) => {
+  // The live line works, so only the check of the idle screen itself can find the lock.
+  const { email, key } = await loginAsAdmin(page);
+  await page.clock.install();
+  const line = page.waitForResponse((r) => r.url().endsWith('/api/v1/live'));
+  await page.goto('/app/members');
+  await line;
+  await expect(page.getByRole('group', { name: 'Role' })).toBeVisible();
+
+  await usedMinutesAgo(email, 31);
+  await page.clock.fastForward('30:31');
+  await expect(page.getByRole('heading', { name: 'Aangan is locked' })).toBeVisible();
+  await expect(page.getByText('Ramesh Patel')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Role' })).toHaveCount(0);
+  await expect(page.getByText(email)).toHaveCount(0);
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/app\/members$/);
+  // No backup code here, and a reload or the login page does not go round it.
+  await expect(page.getByRole('button', { name: 'Use a backup code' })).toHaveCount(0);
+  await page.goto('/login');
+  await expect(page).toHaveURL(/\/app$/);
+  await expect(page.getByRole('heading', { name: 'Aangan is locked' })).toBeVisible();
+  await page.goto('/app/members');
+  const code = page.getByLabel('6-digit code');
+  await code.fill(authenticatorCode(key));
+  await expect(page.getByText('Wrong code. 4 tries left.')).toBeVisible();
+  await expect(code).toHaveValue('');
+  await code.fill(authenticatorCode(key, 1));
+  await expect(page.getByRole('group', { name: 'Role' })).toBeVisible();
+  await expect(page).toHaveURL(/\/app\/members$/);
+});
+
+test('lock screen: 5 wrong codes = logged out; "Log out" too', { tag: '@pr' }, async ({ page }) => {
+  const { email, key } = await loginAsAdmin(page);
+  const lock = async () => {
+    await usedMinutesAgo(email, 31);
+    await page.goto('/app');
+    await expect(page.getByRole('heading', { name: 'Aangan is locked' })).toBeVisible();
+  };
+  await lock();
+  // The code of the login is used up, so it is a wrong one here.
+  const used = authenticatorCode(key, -5);
+  for (const text of ['4 tries left', '3 tries left', '2 tries left', '1 try left']) {
+    await page.getByLabel('6-digit code').fill(used);
+    await expect(page.getByText(`Wrong code. ${text}.`)).toBeVisible();
+  }
+  await page.getByLabel('6-digit code').fill(used);
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByText('Please log in again.')).toBeVisible();
+
+  await loginAsAdmin(page).then(async (next) => {
+    await usedMinutesAgo(next.email, 31);
+    await page.goto('/app');
+    await page.getByRole('button', { name: 'Log out' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await page.goto('/app');
+    await expect(page).toHaveURL(/\/login$/);
+  });
 });

@@ -1000,7 +1000,7 @@
   }
   .aside {
     position: sticky;
-    top: var(--space-22);
+    top: calc(var(--space-22) + var(--testBar, 0px));
     display: block;
   }
   .types {
