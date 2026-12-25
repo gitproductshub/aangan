@@ -41,7 +41,8 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Customer: dashboard, Near me, Undo, bina internet, Lite mode, share | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Super Admin: samjhauton ka record; test khate, test property; Back teer | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Website: Home, Explore, Directory, About, Contact us | ✅ Ban gaya, aapka test baaki |
-| Website: search, map, property ka page, login ke baad sampark | 🔄 Chal raha hai (Part 4) |
+| Website: search aur list | ✅ Ban gaya, aapka test baaki |
+| Website: map, property ka page, login ke baad sampark | 🔄 Chal raha hai (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1119,7 +1120,24 @@ Website bina login ke sab dekh sakte hain: https://aangan-snowy.vercel.app
 
 ---
 
-## 32. Aage kya banega
+## 32. Website: search aur list
+
+Website > Properties (https://aangan-snowy.vercel.app/properties), bina login ke.
+
+- **Upar bada number:** itni property mili. **Buy / Rent** ek tap me badalta hai.
+- **Prakaar ki patti:** Flat, House, Plot, Land... Phone par patti khud dheere chalti hai, ungli se bhi khiskao.
+- **Sort:** sabse nayi, kam daam pehle, zyada daam pehle. "Near me" ho to sabse paas pehle.
+- **More filters:** shehar ya vistar likho, ya chuno; daam kitne se kitne tak; BHK, furnishing, tayyar ya ban rahi (prakaar ke hisaab se). Kuch chuna ho to button par ginti dikhti hai.
+- **Pincode:** likhne par woh property milti hai jiske pate me malik ne pincode likha ho. Pata kisi ko nahi dikhta.
+- **Near me:** phone se jagah poochhta hai, 10 km ke andar ki property. Mana karo to saari jagah dikhti hain aur likha aata hai.
+- **Ek page par 20**, phir Next / Previous. Link kisi ko bhejo to use wahi search dikhegi.
+- Sirf chalu property dikhti hai. Jo malik baar baar "abhi bhi available?" ka jawab nahi deta, uski property neeche rehti hai.
+
+**Kaise check karein:** Properties kholo, Rent dabao, ek prakaar chuno, Sort badlo, More filters me shehar aur daam chuno aur Show dabao, phir Clear filters.
+
+---
+
+## 33. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Aage: public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.

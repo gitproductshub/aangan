@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+25/12/2026 | 4.2 Website: search and list | Properties page from the LOCKED design: buy / rent, kinds, order, More filters, near me, pincode, 20 on a page; a search finds each word by itself, also in the panels | PR #189, Live on Render and Vercel, staging check 198 of 198 | see git log
 25/12/2026 | 4.1 Website: Home and frame | Public website from the LOCKED design: header, footer, bottom bar, Home with search box and newest real properties, Explore, Directory (Coming soon), About, How it works, Contact us (email to Super Admin), cookie line; a visitor reads only open properties (database rule), noindex until the launch | PR #187, staging a532189 Live, 196 / 196 pass | see git log
 25/12/2026 | Owner rule (one night) | "Haan" for 4.1 to 4.6 (public website) in one go, with 14 rules: DECISIONS.md "Raat ka kaam: Part 4 public website". Then stop for his test | see git log
 25/12/2026 | Owner OK | 2.9, 3.5b, 3.6, 3.7, 3.8, 3.9, 3.10 and 3.10a tested by the owner, OK, locked. Super Admin (basic) 24 / 29, Customer panel 35 / 41; the open lines wait for later Parts. Part 4 planned in 6 phases (PROGRESS.md), waits for his "haan" | see git log
