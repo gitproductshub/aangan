@@ -70,7 +70,7 @@ export function MediaStep({ listing, list, files, minutes }: { listing: ListingK
 
   return (
     <div className={property.stack} onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e)}>
-      <Ask title={t.photos} side={count('PHOTO')}>
+      <Ask region title={t.photos} side={count('PHOTO')}>
         <p className={property.hint}>{fill(t.photosHelp, mb('PHOTO'))}</p>
         {room('PHOTO') > 0 ? (
           <div className={styles.adds}>
@@ -102,7 +102,7 @@ export function MediaStep({ listing, list, files, minutes }: { listing: ListingK
         ) : null}
       </Ask>
 
-      <Ask title={t.video}>
+      <Ask region title={t.video}>
         {minutes === null ? null : <p className={property.hint}>{`${fill(t.videoHelp, { ...mb('VIDEO'), m: minutes })} ${t.videoLong}`}</p>}
         {of('VIDEO').map((v) => (
           <div key={v.id} className={styles.film}>
@@ -119,7 +119,7 @@ export function MediaStep({ listing, list, files, minutes }: { listing: ListingK
         {room('VIDEO') > 0 ? <Choose icon={FILM} text={t.addVideo} accept={ACCEPT.VIDEO} onChoose={(f) => take('VIDEO', f)} /> : null}
       </Ask>
 
-      <Ask title={t.papers} side={count('PDF')}>
+      <Ask region title={t.papers} side={count('PDF')}>
         <p className={property.hint}>{t.papersFor}</p>
         <p className={property.hint}>{fill(t.papersMax, mb('PDF'))}</p>
         <p className={styles.lock}>

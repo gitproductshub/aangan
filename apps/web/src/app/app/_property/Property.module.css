@@ -247,7 +247,7 @@
 .helpButton {
   width: 44px;
   height: 44px;
-  margin-top: var(--space-12);
+  margin: var(--space-10) 0 calc(-1 * var(--space-8));
   flex-shrink: 0;
   border: 0;
   border-radius: 50%;
@@ -256,11 +256,17 @@
   font-size: var(--text-18);
   font-weight: var(--weight-heavy);
 }
+.subRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
 .stepHead p {
   margin-bottom: 0;
 }
-.stepHead .legend {
-  margin: var(--space-8) 0 0;
+.legend {
+  flex-shrink: 0;
   font-size: var(--text-12-5);
   color: var(--muted);
 }
@@ -313,10 +319,13 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* Always on a line of its own under the buttons. */
 .typed {
-  width: 100%;
-  max-width: 260px;
+  flex: 0 0 100%;
   margin-top: var(--space-4);
+}
+.typed > * {
+  max-width: 260px;
 }
 .sizeRow {
   display: grid;
@@ -329,6 +338,12 @@
   height: var(--h-50);
   margin-top: var(--space-6);
   border-radius: var(--radius-14);
+}
+.sizeRow > .unit > span {
+  flex: 1;
+}
+.steps > .hint {
+  padding: 0 var(--space-4);
 }
 .moreBox {
   min-width: 0;
@@ -441,7 +456,10 @@
   flex-shrink: 0;
 }
 .form > .full {
-  margin: var(--space-6) 0 0;
+  margin: 0 0 var(--space-14);
+}
+.steps > .full {
+  margin: 0;
 }
 .form > .leftLine {
   margin-top: var(--space-10);

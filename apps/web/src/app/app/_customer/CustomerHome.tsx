@@ -13,7 +13,7 @@ import { useMember } from '../member-context';
 import { AboutMe } from './AboutMe';
 import styles from './Customer.module.css';
 import type { CustomerStart } from './customer-types';
-import { Guide, keptAnswers } from './Guide';
+import { Guide, wasChanging } from './Guide';
 import { ModeJobs } from './ModeJobs';
 import { ModeSwitch } from './ModeSwitch';
 
@@ -29,8 +29,7 @@ export function CustomerHome() {
   const loading = useMessages().common.loading;
   const [start, setStart] = useState<CustomerStart | null>(() => (kept?.memberId === id ? kept.start : null));
   const [failed, setFailed] = useState(false);
-  // "Change number" was tapped in the middle of "Change": the same question again.
-  const [changing, setChanging] = useState(() => keptAnswers(id) !== null);
+  const [changing, setChanging] = useState(() => wasChanging(id));
   const show = useCallback(
     (next: CustomerStart) => {
       kept = { memberId: id, start: next };

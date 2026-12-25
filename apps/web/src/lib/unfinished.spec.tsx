@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 // First: it stands in for the Next.js router.
 import { push, renderWithPrefs } from '../test-utils';
@@ -225,6 +226,29 @@ describe('Back in the middle of work (owner rule 24/12/2026)', () => {
     await wait();
     expect(screen.queryByText('this page')).toBeNull();
     expect(push).toHaveBeenCalledTimes(2);
+  });
+
+  it('a Back that has just opened the screen of this work ("Change number", then Back) does not close it', async () => {
+    let first = true;
+    // Like the router, which hears of Back before we do and shows the page of the questions at once.
+    const router = () => {
+      if (first) flushSync(() => screen.getByRole('button', { name: 'open' }).click());
+      first = false;
+    };
+    window.addEventListener('popstate', router, true);
+    renderWithPrefs(<Page over />);
+    await wait();
+    const pop = new PopStateEvent('popstate', { state: { aanganWork: 10 } });
+    // As in a browser: counted from the start of the page (jsdom gives the date).
+    Object.defineProperty(pop, 'timeStamp', { value: performance.now() });
+    window.dispatchEvent(pop);
+    expect(screen.queryByText('card')).not.toBeNull();
+    await wait();
+    window.removeEventListener('popstate', router, true);
+    expect(screen.queryByText('card')).not.toBeNull();
+    // The next Back is for it.
+    await back();
+    expect(screen.queryByText('card')).toBeNull();
   });
 
   it('left behind by a reload or a link: taken away without a question', async () => {

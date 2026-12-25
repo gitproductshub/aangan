@@ -161,6 +161,8 @@ export async function seedListing(email: string, more: { status?: 'DRAFT' | 'WAI
      FROM users u WHERE u.email = $2`,
     [id, email, more.typeId ?? '01992000-0000-7000-8000-000000000101', more.area ?? 'Zanzarda Road', more.price ?? (more.rent ? 12_000 : 4_500_000), more.bhk === undefined ? 3 : more.bhk, status, more.daysLive ?? 0, live, more.reason ?? null, more.rent ?? false],
   );
+  // As the approval would leave it: what is Live is known exactly.
+  if (live) await db.query('UPDATE listings l SET approved_look = listing_look(l) WHERE id = $1', [id]);
   await db.end();
   return id;
 }

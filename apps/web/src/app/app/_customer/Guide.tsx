@@ -38,22 +38,31 @@ interface Place {
  * again meanwhile. Coming back opens the same question (owner, 25/12/2026).
  */
 const KEPT = 'aangan.guide';
-function keep(memberId: string, answers: Answers | null): void {
+interface Kept {
+  memberId: string;
+  /** The first time, or opened with "Change". */
+  first: boolean;
+  answers: Answers;
+}
+function keep(kept: Kept | null): void {
   try {
-    if (answers) sessionStorage.setItem(KEPT, JSON.stringify({ memberId, answers }));
+    if (kept) sessionStorage.setItem(KEPT, JSON.stringify(kept));
     else sessionStorage.removeItem(KEPT);
   } catch {
     // No storage in this browser: the questions start again.
   }
 }
-export function keptAnswers(memberId: string): Answers | null {
+function keptAnswers(memberId: string, first: boolean): Answers | null {
   try {
-    const kept = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null') as { memberId: string; answers: Answers } | null;
-    return kept?.memberId === memberId ? kept.answers : null;
+    const kept = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null') as Kept | null;
+    return kept?.memberId === memberId && kept.first === first ? kept.answers : null;
   } catch {
     return null;
   }
 }
+
+/** "Change number" was tapped in the middle of "Change": Home opens the questions again. */
+export const wasChanging = (memberId: string): boolean => keptAnswers(memberId, false) !== null;
 
 /**
  * The first-time help of a customer (P5 Onboarding "aap kaun ho, shehar, phone"; Common p4 "ek sawaal ek screen, Step 2 / 4").
@@ -63,7 +72,7 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
   const { messages, locale } = usePreferences();
   const t = messages.customer;
   const memberId = useMember().id;
-  const [answers, setAnswers] = useState<Answers>(() => (keptAnswers(memberId) ?? { step: 1, kinds: start.kinds, city: start.city ?? '' }));
+  const [answers, setAnswers] = useState<Answers>(() => (keptAnswers(memberId, first) ?? { step: 1, kinds: start.kinds, city: start.city ?? '' }));
   const [places, setPlaces] = useState<Place[]>([]);
   const [leftCity, setLeftCity] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -79,7 +88,7 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
 
   useEffect(() => {
     // Opened with "Change": only "Change number" keeps them.
-    keep(memberId, first ? answers : null);
+    keep(first ? { memberId, first, answers } : null);
   }, [first, memberId, answers]);
   useEffect(() => {
     void api<Place[]>('/lists/CITY').then((res) => res.ok && setPlaces(res.data));
@@ -99,7 +108,7 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
     const res = await api(path, { method: 'POST', body });
     setBusy(false);
     if (!res.ok) return setFailed(true);
-    keep(memberId, null);
+    keep(null);
     onDone(next);
   };
   const finish = (mode: CustomerMode) => void send('/customer/answers', { kinds, city, mode }, { kinds, city, mode });
@@ -170,7 +179,7 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
             error={leftCity && !cityOk ? messages.settings.cityHint : undefined}
           />
           {cityOk && places.length > 0 && !known ? (
-            <p className={styles.soon} role="status">
+            <p ref={(el) => el?.scrollIntoView?.({ block: 'nearest' })} className={styles.soon} role="status">
               <Icon path={PIN} size={17} strokeWidth={1.9} />
               {t.cityWaits}
             </p>
@@ -193,7 +202,7 @@ export function Guide({ start, first, onDone, onClose }: { start: CustomerStart;
             <Icon path={PHONE} size={26} strokeWidth={1.8} />
           </span>
           <b>{start.phoneMasked ?? t.phoneNone}</b>
-          <Link href="/app/account" className={styles.other} onClick={() => keep(memberId, answers)}>
+          <Link href="/app/account" className={styles.other} onClick={() => keep({ memberId, first, answers })}>
             {t.phoneChange}
             <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
           </Link>

@@ -38,7 +38,7 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   await page.getByRole('button', { name: 'Help for this step' }).click();
   const help = page.getByRole('dialog');
   await expect(help.getByText('Area or road')).toBeVisible();
-  await help.getByRole('button', { name: 'हिन्दी' }).click();
+  await help.getByRole('button', { name: 'हिंदी' }).click();
   await expect(help.getByText('इलाका या रोड')).toBeVisible();
   await page.goBack();
   await expect(help).toHaveCount(0);
@@ -58,7 +58,7 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   await pick(page, 'How many floors has the building?', '2');
   // Higher than the building: how many floors it has is asked again.
   await pick(page, 'On which floor is the flat?', '4');
-  await pick(page, 'Is it ready, or being built?', 'Ready');
+  await pick(page, 'Is it ready, or being built?', 'Ready to move in');
   await expect(page.getByText('Still missing: Floors in the building')).toBeVisible();
   await pick(page, 'How many floors has the building?', 'Higher');
   await page.getByLabel('Number of floors').fill('3');
@@ -90,7 +90,7 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   await page.getByRole('button', { name: 'Save and close' }).click();
   const card = page.getByRole('main').getByRole('link', { name: /^3 BHK Flat/ });
   await expect(card).toHaveCount(1);
-  await expect(card).toContainText('Not finished');
+  await expect(card).toContainText('Not sent yet');
 
   await card.click();
   await page.getByRole('button', { name: 'Make a copy' }).click();

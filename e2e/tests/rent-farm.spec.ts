@@ -95,7 +95,7 @@ test('farm land: a farmer sees it first, five short steps with big buttons; Supe
   await kinds.first().click();
   await page.getByLabel('Area or road').fill('Vanthali road');
   await next(page);
-  await heading(page, 'How big is it?');
+  await heading(page, 'Size and price');
   await expect(page.getByLabel('Measured in').getByRole('option')).toHaveText(['vigha', 'guntha', 'acre']);
   await page.getByLabel('Size', { exact: true }).fill('5.5');
   await page.getByLabel('Your price').fill('6000000');

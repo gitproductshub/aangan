@@ -143,9 +143,9 @@ export function EditProperty({ id }: { id: string }) {
               {t.files.wait}
             </p>
           ) : null}
-          {error ? <OneLine className={styles.wrongLine}>{error}</OneLine> : null}
         </>
       }
+      error={error ? <OneLine className={styles.wrongLine}>{error}</OneLine> : null}
       buttons={
         <>
           {at > 0 ? (

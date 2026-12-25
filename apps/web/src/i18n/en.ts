@@ -1515,7 +1515,7 @@ export const en = {
     map: {
       title: 'On the map',
       add: 'Show it on the map',
-      help: 'Optional. Only you and Aangan see the exact place.',
+      help: 'Only you and Aangan see the exact place.',
       card: 'Where exactly?',
       hint: 'Move the map until the pin is on your property.',
       closer: 'Go closer until you see the road.',
@@ -1627,7 +1627,7 @@ export const en = {
     },
     flat: { floor: 'On which floor is the flat?' },
     house: { floors: 'How many floors has the house?' },
-    groups: { sizes: 'Sizes in the papers', building: 'The building', direction: 'Direction', papers: 'Ownership', near: 'What is nearby', works: 'Electricity and truck' },
+    groups: { sizes: 'Sizes in the papers', building: 'The building', direction: 'Direction', papers: 'Ownership and society', near: 'What is nearby', works: 'Electricity and truck' },
     groundShort: 'Ground',
     higher: 'Higher',
     floorNo: 'Number of the floor',
@@ -1755,7 +1755,6 @@ export const en = {
     /** Farm land: the short way (Kisan Mode). */
     farm: {
       steps: {
-        price: ['How big is it?', 'And your price.'],
         details: ['Water and road', 'Tap what is there.'],
         media: ['Photos and 7/12', 'You can also add them later.'],
       },

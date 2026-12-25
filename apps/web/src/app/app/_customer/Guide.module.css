@@ -184,6 +184,8 @@
 
 .soon {
   margin: var(--space-12) 0 0;
+  /* Not hidden behind the buttons that stand at the end of the screen. */
+  scroll-margin-bottom: calc(var(--barRoom) + 80px);
   padding: var(--space-10) var(--space-12);
   border-radius: var(--radius-14);
   background: var(--soft);

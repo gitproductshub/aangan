@@ -14,9 +14,9 @@ import type { StepProps } from './steps';
 /** What is left out under "More information", put together by subject; a question that is in none of these has its own card. */
 const GROUPS: [keyof Words['groups'], ListingField[]][] = [
   ['sizes', ['carpet', 'builtUp', 'superBuiltUp']],
-  ['building', ['floor', 'floors', 'lift', 'parking']],
+  ['building', ['floor', 'floors', 'lift', 'parking', 'possession']],
   ['direction', ['facing', 'vastu']],
-  ['papers', ['possession', 'ownership', 'gated']],
+  ['papers', ['ownership', 'gated']],
   ['works', ['power', 'truck']],
   ['near', ['school', 'hospital']],
 ];

@@ -27,6 +27,7 @@ export function WizardFrame({
   aside,
   left,
   notes,
+  error,
   buttons,
 }: {
   /** The words of the questions depend on it. */
@@ -43,8 +44,10 @@ export function WizardFrame({
   aside: ReactNode;
   /** Why the button is off: one line. */
   left?: string | null;
-  /** What to know before the button is tapped; errors. */
+  /** What to know: on the first step on top, later over the buttons. */
   notes?: ReactNode;
+  /** What went wrong, at the buttons. */
+  error?: ReactNode;
   buttons?: ReactNode;
 }) {
   const messages = useMessages();
@@ -61,6 +64,8 @@ export function WizardFrame({
     heading.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
   }, [step]);
+  // The first step is full of pictures; in the last two nothing has a star.
+  const listed = !['type', 'media', 'words'].includes(step);
   const top = (
     <>
       <div className={guide.top}>
@@ -85,7 +90,14 @@ export function WizardFrame({
           <span aria-hidden="true">?</span>
         </button>
       </div>
-      <p className={guide.sub}>{sub}</p>
+      <div className={styles.subRow}>
+        <p className={guide.sub}>{sub}</p>
+        {listed ? (
+          <span className={styles.legend}>
+            <Star /> = {t.needed}
+          </span>
+        ) : null}
+      </div>
     </>
   );
   const why = left ? (
@@ -98,24 +110,19 @@ export function WizardFrame({
       {step === 'type' ? (
         <section className={`${guide.guide} ${styles.form}`} aria-label={title}>
           {top}
-          {children}
           {notes}
+          {children}
+          {error}
           {why}
           {buttons ? <div className={guide.buttons}>{buttons}</div> : null}
         </section>
       ) : (
         <section className={`${styles.form} ${styles.steps}`} aria-label={title}>
-          <div className={`${styles.card} ${styles.stepHead}`}>
-            {top}
-            {step === 'media' || step === 'words' ? null : (
-              <p className={styles.legend}>
-                <Star /> = {t.needed}
-              </p>
-            )}
-          </div>
+          <div className={`${styles.card} ${styles.stepHead}`}>{top}</div>
           {children}
+          {notes}
           <Foot>
-            {notes}
+            {error}
             {why}
             <div className={styles.footButtons}>{buttons}</div>
           </Foot>
