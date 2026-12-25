@@ -1,12 +1,13 @@
 'use client';
 
-import { listingSteps } from '@aangan/validation';
+import { type CustomerKind, listingSteps, type ListingPurpose, type PropertyForm } from '@aangan/validation';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { OneLine } from '../../../components/OneLine';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { api } from '../../../lib/api';
+import type { CustomerStart } from '../_customer/customer-types';
 import guide from '../_customer/Guide.module.css';
 import { useMember } from '../member-context';
 import { Preview } from './Preview';
@@ -15,19 +16,28 @@ import type { Entry } from './property-types';
 import { TypeCards } from './TypeCards';
 import { WizardFrame } from './WizardFrame';
 
+/** A farmer sees farm land first, somebody with a factory the sheds (P5 Kisan Mode, Industry). */
+const FIRST: Partial<Record<CustomerKind, PropertyForm[]>> = { FARMER: ['FARM', 'LAND'], INDUSTRY: ['FACTORY', 'ESTATE'] };
+function mineFirst(types: Entry[], kinds: CustomerKind[]): Entry[] {
+  const first = kinds.flatMap((k) => FIRST[k] ?? []);
+  const place = (type: Entry) => (type.form && first.includes(type.form) ? first.indexOf(type.form) : first.length);
+  return [...types].sort((a, b) => place(a) - place(b));
+}
+
 /** "Add my property": the first tap makes the draft; from there on nothing can be lost. */
-export function AddProperty() {
+export function AddProperty({ rent }: { rent: boolean }) {
   const messages = useMessages();
   const router = useRouter();
   const customer = useMember().role === 'CUSTOMER';
   const [types, setTypes] = useState<Entry[] | null>(null);
+  const [purpose, setPurpose] = useState<ListingPurpose>(rent ? 'RENT' : 'SELL');
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
-    const res = await api<Entry[]>('/lists/PROPERTY');
+    const [res, me] = await Promise.all([api<Entry[]>('/lists/PROPERTY'), api<CustomerStart>('/customer/start')]);
     setFailed(!res.ok);
-    if (res.ok) setTypes(res.data);
+    if (res.ok) setTypes(mineFirst(res.data, me.ok ? me.data.kinds : []));
   }, []);
   useEffect(() => {
     // The other roles add property in their own Parts.
@@ -40,14 +50,14 @@ export function AddProperty() {
   const start = async (type: Entry) => {
     setBusy(true);
     setError(null);
-    const res = await api<{ id: string }>('/my-listings', { method: 'POST', body: { purpose: 'SELL', typeId: type.id } });
+    const res = await api<{ id: string }>('/my-listings', { method: 'POST', body: { purpose, typeId: type.id } });
     if (res.ok) return router.replace(`/app/listings/${res.data.id}/edit`);
     setBusy(false);
     setError(failText(res.error.code, messages));
   };
   return (
-    <WizardFrame step="type" steps={listingSteps('HOME')} close={messages.common.cancel} busy={busy} onClose={() => router.push('/app/listings')} aside={<Preview listing={null} />}>
-      <TypeCards types={types} value={null} busy={busy} onPick={(type) => void start(type)} />
+    <WizardFrame kind={{ form: null, purpose }} step="type" steps={listingSteps({ form: 'HOME', purpose })} close={messages.common.cancel} busy={busy} onClose={() => router.push('/app/listings')} aside={<Preview listing={null} />}>
+      <TypeCards purpose={purpose} onPurpose={setPurpose} types={types} value={null} busy={busy} onPick={(type) => void start(type)} />
       {error ? <OneLine className={guide.failed}>{error}</OneLine> : null}
     </WizardFrame>
   );

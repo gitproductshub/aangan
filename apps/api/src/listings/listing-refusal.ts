@@ -14,6 +14,8 @@ type ListingErrorCode =
   /** Super Admin gives it to an account that cannot have one. */
   | 'LISTING_OWNER_WRONG'
   | 'LIST_ENTRY_GONE'
+  /** A plot or farm land is not given on rent. */
+  | 'LISTING_NOT_ON_RENT'
   | 'ACCOUNT_NOT_ACTIVE'
   /** The storage does not work now. */
   | 'FILES_OFF'

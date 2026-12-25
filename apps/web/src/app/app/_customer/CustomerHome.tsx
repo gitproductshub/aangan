@@ -68,7 +68,7 @@ export function CustomerHome() {
       <ModeSwitch mode={start.mode} onPick={pick} />
       <StillThere summary={summary} reload={reload} />
       <div className={styles.columns}>
-        <ModeJobs mode={start.mode} />
+        <ModeJobs mode={start.mode} kinds={start.kinds} />
         <AboutMe start={start} onChange={() => setChanging(true)} />
       </div>
     </div>

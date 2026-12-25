@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { floorsFit, LISTING_DETAILS, LISTING_MORE, type ListingField, listingMissing, type ListingPurpose, type PropertyForm } from '@aangan/validation';
+import { firstUnit, floorsFit, LISTING_LISTS, type ListingKind, listingMissing, listingNotAsked, type ListingPurpose, type PropertyForm, purposeFits } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -12,7 +12,7 @@ import { FreeListingsService, takePlace } from './free-listings.service.js';
 import type { ListingBody } from './listing-body.js';
 import { type ListingState, stateWhere, UNDECIDED } from './listing-life.js';
 import { mayAdd, refuse } from './listing-refusal.js';
-import { formOf, FULL, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
+import { FULL, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 
 /** Drafts one member may have at a time: nobody needs more, and nothing can be flooded. */
 const MOST_DRAFTS = 20;
@@ -50,22 +50,25 @@ export class MyListingsService {
     mayAdd(member);
     return this.database.run(actorOf(member), async (db) => {
       await this.roomForDraft(db, member);
-      const { form } = await this.entry(db, input.typeId, 'PROPERTY');
+      const form = fits(input.purpose, await this.entry(db, input.typeId, 'PROPERTY'));
       // The member's own city stands there already, when Aangan works in it.
       const { city } = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { city: true } });
       const own = city ? await db.listEntry.findFirst({ where: { kind: 'CITY', hiddenAt: null, nameEn: { equals: city, mode: 'insensitive' } }, select: { id: true } }) : null;
-      // Homes and shops are measured in sq ft here; land in vigha, sq yard ... : the owner says it.
-      return db.listing.create({ data: { ownerId: member.userId, ...input, cityId: own?.id ?? null, unit: form === 'LAND' ? null : 'SQFT', step: 'place' }, select: { id: true } });
+      return db.listing.create({ data: { ownerId: member.userId, ...input, cityId: own?.id ?? null, unit: firstUnit(form), step: 'place' }, select: { id: true } });
     });
   }
 
-  async save(member: AuthMember, id: string, { step, address, pin, ...body }: ListingBody): Promise<void> {
+  async save(member: AuthMember, id: string, { step, address, survey, pin, ...body }: ListingBody): Promise<void> {
     mayAdd(member);
     await this.database.run(actorOf(member), async (db) => {
       const old = await ownListing(db, member, id);
       if (old.status !== 'DRAFT') throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
       // What was hidden by Super Admin meanwhile stays where it already is, but cannot be chosen again.
-      if (body.typeId && body.typeId !== old.typeId) await this.entry(db, body.typeId, 'PROPERTY');
+      const type = body.typeId && body.typeId !== old.typeId ? await this.entry(db, body.typeId, 'PROPERTY') : old.type;
+      const purpose = body.purpose ?? (old.purpose as ListingPurpose);
+      if (type) fits(purpose, type);
+      // The price of a sale is not the rent of a month.
+      const turned = purpose === old.purpose ? {} : { price: body.price ?? null, deposit: body.deposit ?? null };
       if (body.cityId && body.cityId !== old.cityId) await this.entry(db, body.cityId, 'CITY');
       const cityId = body.cityId === undefined ? old.cityId : body.cityId;
       if (body.areaId && body.areaId !== old.areaId) await this.entry(db, body.areaId, 'AREA', cityId);
@@ -73,7 +76,7 @@ export class MyListingsService {
       const moved = cityId !== old.cityId && !body.areaId ? { areaId: null } : {};
       const { count } = await db.listing.updateMany({
         where: { id, ownerId: member.userId, status: 'DRAFT', deletedAt: null },
-        data: { ...body, ...moved, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }), ...(step ? { step } : {}), ...(address === undefined ? {} : { addressEncrypted: address ? this.seal(address) : null }) },
+        data: { ...body, ...turned, ...moved, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }), ...(step ? { step } : {}), ...this.sealed(address, survey) },
       });
       if (count === 0) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
     });
@@ -93,7 +96,7 @@ export class MyListingsService {
       if (row.status === 'DRAFT') await takePlace(db, member, most);
       const { count } = await db.listing.updateMany({
         where: { id, ownerId: member.userId, status: 'DRAFT', deletedAt: null },
-        data: { ...others(formOf(row)), ...(row.areaId ? { areaText: null } : {}), status: 'WAITING', sentAt: new Date(), rejectReason: null },
+        data: { ...others(fields), ...(row.areaId ? { areaText: null } : {}), status: 'WAITING', sentAt: new Date(), rejectReason: null },
       });
       if (count === 0) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
       await ownerLog(db, member, 'listing.send', id);
@@ -140,8 +143,10 @@ export class MyListingsService {
     if ((await db.listing.count({ where: { ownerId: member.userId, status: 'DRAFT', deletedAt: null } })) >= MOST_DRAFTS) throw refuse('LISTING_DRAFTS_FULL', HttpStatus.CONFLICT);
   }
 
-  private seal(address: string): string {
-    return encryptText(this.config.hashSecret, 'listing-address', address);
+  /** Only the owner and Aangan read these two. */
+  private sealed(address?: string | null, survey?: string | null): { addressEncrypted?: string | null; surveyEncrypted?: string | null } {
+    const seal = (what: 'address' | 'survey', text: string | null) => (text ? encryptText(this.config.hashSecret, `listing-${what}`, text) : null);
+    return { ...(address === undefined ? {} : { addressEncrypted: seal('address', address) }), ...(survey === undefined ? {} : { surveyEncrypted: seal('survey', survey) }) };
   }
 }
 
@@ -157,9 +162,13 @@ export async function ownListing(db: Db, member: AuthMember, id: string): Promis
   return row;
 }
 
-/** Answers that were given for another kind of property before it was changed (a plot with 3 BHK): emptied. */
-function others(form: PropertyForm): Prisma.ListingUpdateManyMutationInput {
-  const asked = new Set<ListingField>([...LISTING_DETAILS[form], ...LISTING_MORE[form]]);
-  const empty = [...new Set([...Object.values(LISTING_DETAILS), ...Object.values(LISTING_MORE)].flat())].filter((field) => !asked.has(field));
-  return Object.fromEntries(empty.map((field) => [field, field === 'amenities' ? [] : null]));
+/** Answers that were given for another kind of property, or for rent, before it was changed (a plot with 3 BHK): emptied. */
+function others(kind: ListingKind): Prisma.ListingUpdateManyMutationInput {
+  return Object.fromEntries(listingNotAsked(kind).map((field) => (field === 'survey' ? ['surveyEncrypted', null] : [field, LISTING_LISTS.includes(field) ? [] : null])));
+}
+/** Which questions this type asks; refused when it is not given on rent. */
+function fits(purpose: ListingPurpose, type: { form: string | null }): PropertyForm {
+  const form = (type.form ?? 'OTHER') as PropertyForm;
+  if (!purposeFits(purpose, form)) throw refuse('LISTING_NOT_ON_RENT', HttpStatus.CONFLICT);
+  return form;
 }

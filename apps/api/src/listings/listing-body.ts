@@ -1,6 +1,23 @@
 import { applyDecorators } from '@nestjs/common';
 import { IsIn, IsOptional, ValidateBy, ValidateIf, type ValidationArguments } from 'class-validator';
-import { type Amenity, type AreaUnit, type Facing, listingAnswerOk, type ListingField, type ListingFields, type ListingStep, type Ownership, type Pin, type Possession } from '@aangan/validation';
+import {
+  type Amenity,
+  type AreaUnit,
+  type Facing,
+  type Furnishing,
+  LISTING_PURPOSES,
+  listingAnswerOk,
+  type ListingField,
+  type ListingFields,
+  type ListingPurpose,
+  type ListingStep,
+  type Ownership,
+  type Pin,
+  type Possession,
+  type Tenant,
+  type Water,
+  type Zone,
+} from '@aangan/validation';
 import { CleanText, Trim } from '../common/validators.js';
 
 const STEPS: readonly ListingStep[] = ['type', 'place', 'price', 'details', 'more', 'media', 'words'];
@@ -16,6 +33,10 @@ export class ListingBody implements Partial<ListingFields> {
   @IsOptional()
   @IsIn(STEPS)
   step?: ListingStep;
+
+  @IsOptional()
+  @IsIn(LISTING_PURPOSES)
+  purpose?: ListingPurpose;
 
   @Answer()
   typeId?: string;
@@ -102,4 +123,32 @@ export class ListingBody implements Partial<ListingFields> {
   @Trim()
   @Answer()
   description?: string | null;
+
+  @Answer()
+  deposit?: number | null;
+
+  @Answer()
+  tenants?: Tenant[];
+
+  @Answer()
+  furnishing?: Furnishing | null;
+
+  @CleanText()
+  @Answer()
+  survey?: string | null;
+
+  @Answer()
+  water?: Water[];
+
+  @Answer()
+  road?: boolean | null;
+
+  @Answer()
+  truck?: boolean | null;
+
+  @Answer()
+  power?: number | null;
+
+  @Answer()
+  zone?: Zone | null;
 }

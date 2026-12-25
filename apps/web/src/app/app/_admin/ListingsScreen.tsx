@@ -12,7 +12,6 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
-import { rupees } from '../../../lib/money';
 import { SECTION_ICON } from '../../../lib/panel-nav';
 import { useMember } from '../member-context';
 import { nameIn, typeIcon } from '../_property/property-types';
@@ -21,7 +20,7 @@ import queue from './Approvals.module.css';
 import { type Column, ControlCard, ControlTable, NameCell, Nothing, TICK, useControlTable } from './ControlTable';
 import { DecideDialog, type Decision } from './ListingDialogs';
 import look from './Listings.module.css';
-import { ADMIN_TONE, type AdminListingLine, areaOf, type ListingNumbers, nameOf, SENT_STATES } from './listing-types';
+import { ADMIN_TONE, type AdminListingLine, areaOf, fullPrice, type ListingNumbers, nameOf, SENT_STATES, stateText } from './listing-types';
 import { LateChip, MemberSearch, SearchHelp } from './ListTools';
 import members from './Members.module.css';
 import { whenText } from './member-types';
@@ -97,7 +96,7 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
     <div role="group" aria-label={t.how} className={members.tabs}>
       {tab(null, messages.admin.all, numbers?.total)}
       {/* Only what there is, the queue always. */}
-      {SENT_STATES.filter((s) => s === 'WAITING' || s === 'LIVE' || s === show || numbers?.counts[s]).map((s) => tab(s, t.state[s], numbers?.counts[s]))}
+      {SENT_STATES.filter((s) => s === 'WAITING' || s === 'LIVE' || s === show || numbers?.counts[s]).map((s) => tab(s, s === 'SOLD' ? t.soldTab : t.state[s], numbers?.counts[s]))}
     </div>
   );
   const search = <MemberSearch text={view.text} q={q} label={messages.search.title} placeholder={t.searchPh} className={wide ? look.search : undefined} onText={(text) => setView((v) => ({ ...v, text }))} onSearch={(next) => change({ q: next })} />;
@@ -188,7 +187,7 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
         </>
       ),
     },
-    { label: t.price, width: 150, cell: (l) => <span className={look.strong}>{l.price ? rupees(l.price) : '—'}</span> },
+    { label: t.price, width: 150, cell: (l) => <span className={look.strong}>{fullPrice(l, messages)}</span> },
     { label: messages.admin.status, width: 150, cell: (l) => <State listing={l} /> },
     { label: t.since, width: 150, cell: (l) => (l.sentAt ? whenText(messages.admin, l.sentAt) : '—') },
   ];
@@ -262,7 +261,7 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
 function State({ listing: l }: { listing: AdminListingLine }) {
   return (
     <Badge tone={ADMIN_TONE[l.status]} className={look.state}>
-      {usePreferences().messages.listings.state[l.status]}
+      {stateText(l, usePreferences().messages)}
     </Badge>
   );
 }
@@ -282,7 +281,7 @@ export function ListingLines({ listings, select }: { listings: AdminListingLine[
         </span>
         <span className={look.where}>{areaOf(l, messages, locale)}</span>
         <span className={look.bottom}>
-          <b>{l.price ? rupees(l.price) : '—'}</b>
+          <b>{fullPrice(l, messages)}</b>
           <span>{l.owner.fullName}</span>
         </span>
       </span>

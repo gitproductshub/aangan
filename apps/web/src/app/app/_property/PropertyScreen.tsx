@@ -21,7 +21,7 @@ import { AskCard } from './AskCard';
 import { PriceCard } from './PriceCard';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
-import { type ListingFull, type ListingStatus, STATUS_TONE } from './property-types';
+import { type ListingFull, type ListingStatus, STATUS_TONE, wordsFor } from './property-types';
 import { Act, PropertyView } from './PropertyView';
 import { REDO, StillThereCard, useOwnerAct } from './StillThere';
 
@@ -39,7 +39,6 @@ const UP: ListingStatus[] = ['LIVE', 'HIDDEN'];
 /** One property of the member: how it stands, everything about it, and what can be done with it. */
 export function PropertyScreen({ id }: { id: string }) {
   const { messages } = usePreferences();
-  const t = messages.property;
   const router = useRouter();
   const toast = useToast();
   const customer = useMember().role === 'CUSTOMER';
@@ -62,6 +61,7 @@ export function PropertyScreen({ id }: { id: string }) {
   if (!listing || away) return <SkeletonList rows={4} label={messages.common.loading} />;
 
   const { status } = listing;
+  const t = wordsFor(messages.property, listing);
   const edit = `/app/listings/${id}/edit`;
   const act = async <T,>(what: string, then: (data: T) => string, done?: string): Promise<string | null> => {
     const res = await api<T>(`/my-listings/${id}/${what}`, { method: 'POST', body: {} });
@@ -142,7 +142,7 @@ export function PropertyScreen({ id }: { id: string }) {
       {asking === 'copy' ? <AskCard {...t.copyAsk} button={t.copy} yes={() => act<{ id: string }>('copy', (d) => `/app/listings/${d.id}/edit`, t.copied)} onClose={() => setAsking(null)} /> : null}
       {asking === 'remove' ? <AskCard danger {...t.removeAsk} button={t.remove} yes={() => act('remove', () => '/app/listings', t.removed)} onClose={() => setAsking(null)} /> : null}
       {asking === 'sold' ? <AskCard {...t.soldAsk} button={t.markSold} yes={() => stay('sold', t.soldDone)} onClose={() => setAsking(null)} /> : null}
-      {asking === 'price' ? <PriceCard price={listing.price} send={(price) => stay('price', t.priceDone, { price })} onClose={() => setAsking(null)} /> : null}
+      {asking === 'price' ? <PriceCard listing={listing} send={(next) => stay('price', t.priceDone, next)} onClose={() => setAsking(null)} /> : null}
     </>
   );
 }

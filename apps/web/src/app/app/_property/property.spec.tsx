@@ -5,6 +5,8 @@ import { api } from '../../../lib/api';
 import { priceText } from '../../../lib/money';
 import { upload } from '../../../lib/upload';
 import { renderWithPrefs } from '../../../test-utils';
+import { type Member, MemberProvider } from '../member-context';
+import { AddProperty } from './AddProperty';
 import { EditProperty } from './EditProperty';
 import type { ListingFull } from './property-types';
 
@@ -22,10 +24,13 @@ const EMPTY: ListingFull = {
   lift: null, parking: null, maintenance: null, carpet: null, builtUp: null, superBuiltUp: null, facing: null, vastu: null, possession: null, ownership: null, gated: null,
   amenities: [], school: null, hospital: null, description: null, sentAt: null, pin: null, cover: null, files: [], updatedAt: '2026-12-25T00:00:00Z',
   rejectReason: null, liveUntil: null, confirmedAt: null, negotiating: false, soldAt: null, ask: false, hiddenFrom: null, renew: false,
+  deposit: null, tenants: [], furnishing: null, survey: null, water: [], road: null, truck: null, power: null, zone: null,
 };
 let listing: ListingFull;
 let sent: { path: string; body: Record<string, unknown> }[];
 let works: boolean;
+let kinds: string[] = [];
+const TYPES = (['HOME', 'LAND', 'FARM', 'FACTORY'] as const).map((form, i) => ({ id: `01992000-0000-7000-8000-00000000090${i}`, en: ['Flat', 'Plot', 'Farm', 'Godown'][i], hi: null, gu: null, form }));
 const settle = (ms = 0) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 const open = async () => {
   renderWithPrefs(<EditProperty id="l1" />, { locale: 'en' });
@@ -51,7 +56,7 @@ describe('Add property, step by step', () => {
         sent.push({ path, body: init.body as Record<string, unknown> });
         return { ok: true, data: {} as never };
       }
-      const data = path === '/lists/CITY' ? [{ id: CITY, en: 'Junagadh', hi: null, gu: null, form: null }] : path.startsWith('/lists/AREA') ? [{ id: AREA, en: 'Moti Baug', hi: null, gu: null, form: null }] : path === '/lists/PROPERTY' ? [] : listing;
+      const data = path === '/lists/CITY' ? [{ id: CITY, en: 'Junagadh', hi: null, gu: null, form: null }] : path.startsWith('/lists/AREA') ? [{ id: AREA, en: 'Moti Baug', hi: null, gu: null, form: null }] : path === '/lists/PROPERTY' ? TYPES : path === '/customer/start' ? { kinds } : listing;
       return { ok: true, data: data as never };
     });
   });
@@ -166,6 +171,88 @@ describe('Add property, step by step', () => {
     await settle();
     expect(screen.getByRole('heading', { name: 'Good to know' })).toBeTruthy();
     expect(screen.queryByText('As per vastu')).toBeNull();
+  });
+
+  it('on rent: rent, deposit and to whom; nothing about owning it', async () => {
+    listing = { ...EMPTY, purpose: 'RENT', step: 'price', cityId: CITY, areaText: 'Main road', size: 900 };
+    await open();
+    expect(screen.getByRole('heading', { name: 'Size, rent and deposit' })).toBeTruthy();
+    type('Rent a month', '12000');
+    expect(screen.getAllByText('₹12,000 a month').length).toBeGreaterThan(0);
+    expect(button('Next').disabled).toBe(true);
+    type('Deposit', '0');
+    expect(button('Next').disabled).toBe(false);
+    fireEvent.click(button('Next'));
+    await settle();
+    fireEvent.click(button('3'));
+    expect(button('Next').disabled).toBe(true);
+    fireEvent.click(button('Company'));
+    fireEvent.click(button('Family'));
+    fireEvent.click(button('Semi-furnished'));
+    expect(button('Next').disabled).toBe(false);
+    fireEvent.click(button('Next'));
+    await settle();
+    expect(kept()).toMatchObject({ price: 12_000, deposit: 0, tenants: ['FAMILY', 'COMPANY'], furnishing: 'SEMI', bhk: 3 });
+    expect(screen.queryByText('Ownership')).toBeNull();
+  });
+
+  it('farm land: the fewest questions, vigha, water and road, the survey number is private', async () => {
+    listing = { ...EMPTY, form: 'FARM', type: { en: 'Farm', hi: null, gu: null }, step: 'price', cityId: CITY, areaText: 'Main road', size: 5, unit: 'VIGHA', price: 9_000_000 };
+    await open();
+    expect(screen.getByText('Step 3 / 6')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'sq ft' })).toBeNull();
+    fireEvent.click(button('Next'));
+    await settle();
+    expect(screen.getByRole('heading', { name: 'Water and road' })).toBeTruthy();
+    fireEvent.click(button('Canal'));
+    fireEvent.click(button('Yes'));
+    type('Survey number (optional)', '142/2');
+    fireEvent.click(button('Next'));
+    await settle();
+    expect(screen.getByRole('heading', { name: 'Photos and 7/12' })).toBeTruthy();
+    expect(kept()).toEqual({ step: 'media', water: ['CANAL'], road: true, survey: '142/2' });
+    // The picture of what others will see does not show it.
+    expect(document.body.textContent).not.toContain('142/2');
+  });
+
+  it('sell turned to rent: the price is asked again; a plot is not on rent, so another kind has to be tapped', async () => {
+    listing = { ...EMPTY, step: 'type', cityId: CITY, areaText: 'Main road', size: 900, price: 2_000_000, bhk: 2 };
+    await open();
+    expect(button('Farm')).toBeTruthy();
+    fireEvent.click(button('Give on rent'));
+    await settle();
+    expect(kept()).toEqual({ purpose: 'RENT', price: null, deposit: null });
+    expect(screen.queryByRole('button', { name: 'Farm' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Plot' })).toBeNull();
+    cleanup();
+    sent = [];
+    listing = { ...EMPTY, step: 'type', form: 'LAND', typeId: TYPES[1]!.id, unit: 'VIGHA', price: 2_000_000 };
+    await open();
+    fireEvent.click(button('Give on rent'));
+    await settle();
+    expect(sent).toEqual([]);
+    expect(button('Next').disabled).toBe(true);
+    fireEvent.click(button('Flat'));
+    await settle();
+    expect(kept()).toEqual({ typeId: TYPES[0]!.id, step: 'place', unit: 'SQFT', size: null, purpose: 'RENT', price: null, deposit: null });
+  });
+
+  it('first tap: sold or on rent; a farmer sees farm land first, somebody with a factory the godown', async () => {
+    const show = async (rent = false) => {
+      renderWithPrefs(<MemberProvider value={{ role: 'CUSTOMER' } as Member}><AddProperty rent={rent} /></MemberProvider>, { locale: 'en' });
+      await settle();
+      return screen.getAllByRole('button').map((b) => b.textContent).filter((x) => TYPES.some((k) => k.en === x));
+    };
+    kinds = ['BUYER'];
+    expect(await show()).toEqual(['Flat', 'Plot', 'Farm', 'Godown']);
+    cleanup();
+    kinds = ['INDUSTRY', 'FARMER'];
+    expect(await show()).toEqual(['Godown', 'Farm', 'Plot', 'Flat']);
+    cleanup();
+    expect(await show(true)).toEqual(['Godown', 'Flat']);
+    fireEvent.click(button('Godown'));
+    await settle();
+    expect(sent.at(-1)).toEqual({ path: '/my-listings', body: { purpose: 'RENT', typeId: TYPES[3]!.id } });
   });
 });
 

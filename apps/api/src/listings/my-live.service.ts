@@ -7,7 +7,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { FreeListingsService, placesUsed, takePlace } from './free-listings.service.js';
 import { askWhere, liveUntil, type ListingState, mayRenew, perState, renewWhere, stateOf, stateSql } from './listing-life.js';
 import { mayAdd, refuse } from './listing-refusal.js';
-import { LINE, type ListingLine, listingLine } from './listing-view.js';
+import { LINE, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 import { ownerLog, ownListing } from './my-listings.service.js';
 
 export interface MySummary {
@@ -61,14 +61,20 @@ export class MyLiveService {
     return this.change(member, id, ['LIVE', 'HIDDEN'], () => ({ negotiating: on }), (db) => ownerLog(db, member, 'listing.deal', id, { on }));
   }
 
-  /** Sold: gone from every list at once (V3-6). */
+  /** Sold, or rented out: gone from every list at once (V3-6). */
   sold(member: AuthMember, id: string): Promise<void> {
     return this.change(member, id, ['LIVE', 'HIDDEN', 'EXPIRED'], () => ({ status: 'SOLD', soldAt: new Date(), negotiating: false }), (db) => ownerLog(db, member, 'listing.sold', id));
   }
 
-  /** The owner's own price: the only thing of a Live property that changes without a new check. */
-  price(member: AuthMember, id: string, price: number): Promise<void> {
-    return this.change(member, id, ['LIVE', 'HIDDEN'], () => ({ price }), (db, old) => ownerLog(db, member, 'listing.price', id, { from: old, to: price }));
+  /** The owner's own price (on rent also the deposit): the only thing of a Live property that changes without a new check. */
+  price(member: AuthMember, id: string, { price, deposit }: { price: number; deposit?: number }): Promise<void> {
+    return this.change(
+      member,
+      id,
+      ['LIVE', 'HIDDEN'],
+      (_, { purpose }) => ({ price, ...(purpose === 'RENT' && deposit !== undefined ? { deposit } : {}) }),
+      (db, old) => ownerLog(db, member, 'listing.price', id, { from: Number(old.price), to: price }),
+    );
   }
 
   /** 60 more days from today, in the last week or after the end; one that is over needs a free place again. */
@@ -82,8 +88,8 @@ export class MyLiveService {
     member: AuthMember,
     id: string,
     from: ListingState[],
-    data: (now: Date) => Prisma.ListingUpdateManyMutationInput,
-    log: (db: Db, oldPrice: number) => Promise<void>,
+    data: (now: Date, row: ListingRow) => Prisma.ListingUpdateManyMutationInput,
+    log: (db: Db, old: ListingRow) => Promise<void>,
     places?: number | null,
   ): Promise<void> {
     mayAdd(member);
@@ -93,9 +99,9 @@ export class MyLiveService {
       const state = stateOf(row, now);
       if (!from.includes(state) || (places !== undefined && !mayRenew(row, now))) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       if (places !== undefined && state === 'EXPIRED') await takePlace(db, member, places);
-      const { count } = await db.listing.updateMany({ where: { id, ownerId: member.userId, status: 'LIVE', deletedAt: null }, data: data(now) });
+      const { count } = await db.listing.updateMany({ where: { id, ownerId: member.userId, status: 'LIVE', deletedAt: null }, data: data(now, row) });
       if (count === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
-      await log(db, Number(row.price));
+      await log(db, row);
     });
   }
 }

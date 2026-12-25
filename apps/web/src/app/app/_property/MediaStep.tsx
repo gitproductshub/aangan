@@ -1,6 +1,6 @@
 'use client';
 
-import { FILE_RULES, type FileKind } from '@aangan/validation';
+import { FILE_RULES, type FileKind, type ListingKind } from '@aangan/validation';
 import { type DragEvent, useRef, useState } from 'react';
 import { Icon, ICON } from '../../../components/icons';
 import { OneLine } from '../../../components/OneLine';
@@ -11,7 +11,7 @@ import guide from '../_customer/Guide.module.css';
 import { AskCard } from './AskCard';
 import styles from './Media.module.css';
 import { fileText } from './property-errors';
-import type { ListingFile } from './property-types';
+import { type ListingFile, wordsFor } from './property-types';
 import { PhotoCard } from './PhotoCard';
 import property from './Property.module.css';
 import type { Files, Job } from './useFiles';
@@ -24,9 +24,9 @@ const BIN = 'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12
 const ACCEPT: Record<FileKind, string> = { PHOTO: 'image/*', VIDEO: 'video/mp4,video/quicktime,video/*', PDF: 'application/pdf' };
 
 /** "Photos and video" of "Add property": photos with their order and cover, one video, papers. All of it can wait. */
-export function MediaStep({ list, files }: { list: readonly ListingFile[]; files: Files }) {
+export function MediaStep({ listing, list, files }: { listing: ListingKind; list: readonly ListingFile[]; files: Files }) {
   const { messages } = usePreferences();
-  const t = messages.property.files;
+  const t = wordsFor(messages.property, listing).files;
   const [open, setOpen] = useState<string | null>(null);
   const [asking, setAsking] = useState<ListingFile | null>(null);
   const [note, setNote] = useState<string | null>(null);

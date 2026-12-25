@@ -11,7 +11,7 @@ import media from './Media.module.css';
 import { Papers } from './MediaStep';
 import { PinMap } from './PinBox';
 import styles from './Property.module.css';
-import { type ListingFull, photosOf, placeOf, priceOf, rateText, titleOf } from './property-types';
+import { depositOf, type ListingFull, photosOf, placeOf, priceOf, rateText, titleOf, wordsFor } from './property-types';
 import { Facts, Picture } from './Preview';
 
 const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
@@ -19,7 +19,7 @@ const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
 /** Everything about one property, for its owner and for Super Admin; `side` = what can be done with it. */
 export function PropertyView({ listing, state, side }: { listing: ListingFull; state: ReactNode; side: ReactNode }) {
   const { messages, locale } = usePreferences();
-  const t = messages.property;
+  const t = wordsFor(messages.property, listing);
   const rate = rateText(listing, t);
   const photos = photosOf(listing);
   const video = listing.files.find((f) => f.kind === 'VIDEO');
@@ -38,7 +38,7 @@ export function PropertyView({ listing, state, side }: { listing: ListingFull; s
             </p>
             <p className={styles.price}>
               {priceOf(listing, messages)}
-              {listing.price ? <small>{[rupees(listing.price), rate].filter(Boolean).join('  ·  ')}</small> : null}
+              {listing.price ? <small>{[listing.purpose === 'SELL' ? rupees(listing.price) : null, rate, depositOf(listing, t)].filter(Boolean).join('  ·  ')}</small> : null}
             </p>
             {listing.negotiating ? (
               <Badge tone="info" className={styles.talks}>
@@ -71,10 +71,11 @@ export function PropertyView({ listing, state, side }: { listing: ListingFull; s
             </p>
           </section>
         ) : null}
-        {listing.address || listing.pin ? (
+        {listing.address || listing.pin || listing.survey ? (
           <section className={`${styles.card} ${styles.part} ${styles.lastCard}`}>
-            <h3 className={styles.partTitle}>{listing.address ? t.fields.address : t.map.title}</h3>
+            <h3 className={styles.partTitle}>{listing.address ? t.fields.address : listing.survey ? t.fields.survey : t.map.title}</h3>
             {listing.address ? <p className={styles.nowText}>{listing.address}</p> : null}
+            {listing.survey ? <p className={styles.nowText}>{listing.address ? `${t.fields.survey}: ${listing.survey}` : listing.survey}</p> : null}
             {listing.pin ? (
               <>
                 <PinMap pin={listing.pin} />

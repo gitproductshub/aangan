@@ -18,6 +18,8 @@ export function failText(code: string | undefined, messages: Messages): string {
       return t.changedMeanwhile;
     case 'LISTING_NOT_COMPLETE':
       return t.notComplete;
+    case 'LISTING_NOT_ON_RENT':
+      return t.notOnRent;
     case 'LIST_ENTRY_GONE':
       return t.entryGone;
     default:

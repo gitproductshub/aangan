@@ -21,7 +21,10 @@ import {
   hasContact,
   listingAnswerOk,
   listingMissing,
+  listingMore,
+  listingNotAsked,
   listingSteps,
+  purposeFits,
 } from '@aangan/validation';
 
 // The one validation schema (packages/validation) used by the web and the API (validation rule, V5-28).
@@ -97,10 +100,18 @@ describe('property (Phase 3.2)', () => {
     expect(cleanNumberInput('.5', true)).toBe('0.5');
   });
   it('steps and what is missing depend on the kind of property', () => {
-    expect(listingSteps('LAND')).not.toContain('details');
-    expect(listingMissing({ form: 'HOME', typeId: 'x', cityId: 'x', areaText: 'x', size: 1, unit: 'SQFT', price: 1 })).toEqual(['bhk']);
-    expect(listingMissing({ form: 'SHOP' }, 'place')).toEqual(['cityId', 'areaText']);
+    expect(listingSteps({ form: 'LAND', purpose: 'SELL' })).not.toContain('details');
+    expect(listingMissing({ form: 'HOME', purpose: 'SELL', typeId: 'x', cityId: 'x', areaText: 'x', size: 1, unit: 'SQFT', price: 1 })).toEqual(['bhk']);
+    expect(listingMissing({ form: 'SHOP', purpose: 'SELL' }, 'place')).toEqual(['cityId', 'areaText']);
     expect(listingAnswerOk('price', null)).toBe(true);
+    // On rent (Phase 3.5): deposit and to whom; not who owns it.
+    expect(listingMissing({ form: 'HOME', purpose: 'RENT', size: 1, unit: 'SQFT', price: 1, bhk: 1, tenants: [] }, 'price')).toEqual(['deposit']);
+    expect(listingMissing({ form: 'HOME', purpose: 'RENT', bhk: 1, tenants: [] }, 'details')).toEqual(['tenants']);
+    expect(listingMore({ form: 'HOME', purpose: 'RENT' })).not.toContain('ownership');
+    expect(listingNotAsked({ form: 'FARM', purpose: 'SELL' })).toEqual(expect.arrayContaining(['bhk', 'deposit', 'tenants', 'facing', 'power']));
+    expect(listingNotAsked({ form: 'FARM', purpose: 'SELL' })).not.toContain('survey');
+    expect(listingSteps({ form: 'FARM', purpose: 'SELL' })).toEqual(['type', 'place', 'price', 'details', 'media', 'words']);
+    expect([purposeFits('RENT', 'FARM'), purposeFits('RENT', 'LAND'), purposeFits('RENT', 'FACTORY'), purposeFits('SELL', 'FARM')]).toEqual([false, false, true, true]);
     expect(listingAnswerOk('typeId', null)).toBe(false);
   });
 });

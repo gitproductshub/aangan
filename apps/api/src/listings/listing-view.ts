@@ -56,7 +56,7 @@ export type ListingRow = Prisma.ListingGetPayload<{ include: typeof FULL }>;
 
 const number = (value: { toString(): string } | null): number | null => (value === null ? null : Number(value));
 export const names = (e: { nameEn: string; nameHi: string | null; nameGu: string | null }): Names => ({ en: e.nameEn, hi: e.nameHi, gu: e.nameGu });
-export const formOf = (row: ListingRow): PropertyForm => (row.type?.form ?? 'OTHER') as PropertyForm;
+const formOf = (row: ListingRow): PropertyForm => (row.type?.form ?? 'OTHER') as PropertyForm;
 
 export function listingLine(secret: string, row: ListingRow, now: Date): ListingLine {
   return {
@@ -113,5 +113,14 @@ export function listingFull(secret: string, row: ListingRow, now: Date): Listing
     school: row.school,
     hospital: row.hospital,
     description: row.description,
+    deposit: number(row.deposit),
+    tenants: row.tenants as ListingFields['tenants'],
+    furnishing: row.furnishing as ListingFields['furnishing'],
+    survey: row.surveyEncrypted ? decryptText(secret, 'listing-survey', row.surveyEncrypted) : null,
+    water: row.water as ListingFields['water'],
+    road: row.road,
+    truck: row.truck,
+    power: row.power,
+    zone: row.zone as ListingFields['zone'],
   };
 }

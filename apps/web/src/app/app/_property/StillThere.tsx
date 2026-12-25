@@ -14,7 +14,7 @@ import { useRefresh } from '../_admin/useRefresh';
 import { AskCard } from './AskCard';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
-import { type ListingLine, type MySummary, placeOf, titleOf } from './property-types';
+import { type ListingLine, type MySummary, placeOf, titleOf, wordsFor } from './property-types';
 import { Act } from './PropertyView';
 
 export const REDO = 'M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4';
@@ -40,7 +40,7 @@ export function useOwnerAct(reload: () => Promise<void>): { act: Quick; busy: bo
 /** "Still available?" every 15 days, or "Renew" in the last week (V3-6, V3-7). `named`: also which property. */
 export function StillThereCard({ listing, busy, onAct, named }: { listing: ListingLine; busy: boolean; onAct: Quick; named?: boolean }) {
   const { messages, locale } = usePreferences();
-  const t = messages.property;
+  const t = wordsFor(messages.property, listing);
   const [sold, setSold] = useState(false);
   const { id, ask, status } = listing;
   const over = status === 'EXPIRED';

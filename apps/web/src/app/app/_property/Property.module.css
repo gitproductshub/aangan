@@ -36,6 +36,39 @@
 .saved[data-state='failed'] {
   color: var(--errorInk);
 }
+.purposes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.purpose {
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--space-8) var(--space-10);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-16);
+  background: var(--card);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  font-size: var(--text-15);
+  line-height: 1.25;
+  font-weight: var(--weight-heavy);
+}
+.purpose svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.purpose[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--pickTint);
+  color: var(--primary);
+}
+.purpose:disabled {
+  opacity: 0.6;
+}
 .types {
   margin-bottom: var(--space-10);
   display: grid;
@@ -125,6 +158,20 @@
   color: var(--ink);
   font-size: var(--text-14);
   font-weight: var(--weight-bold);
+}
+.bigPicks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.bigPicks:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bigPicks .pick {
+  min-height: 56px;
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-16);
+  font-size: var(--text-15);
 }
 .pick[aria-pressed='true'] {
   border-color: var(--brand);
@@ -598,6 +645,7 @@
     min-width: 0;
   }
   .type:hover:not(:disabled),
+  .purpose:hover:not(:disabled),
   .pick:hover,
   .act:hover {
     border-color: var(--brand);

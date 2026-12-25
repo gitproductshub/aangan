@@ -98,10 +98,29 @@ describe('a property of the member while it is Live (Phase 3.4)', () => {
   it('My property: only tabs of what there is, the free places, and what waits for an answer on top', async () => {
     summary = { ...summary, ask: [{ ...base, ask: true }], renew: [{ ...base, renew: true }] };
     await show(<MyProperty />);
-    expect(within(screen.getByRole('group', { name: 'Which property' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['All3', 'Live2', 'Sold1']);
+    expect(within(screen.getByRole('group', { name: 'Which property' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['All3', 'Live2', 'Sold / rented1']);
     expect(screen.getByText('2 of 3 free places in use')).toBeTruthy();
     // Asked and ending soon: once, the answer first.
     expect(screen.getAllByText('Still available?')).toHaveLength(1);
     expect(screen.queryByText('Time is almost over')).toBeNull();
+  });
+
+  it('on rent: rent and deposit change together, "rented" in place of "sold" (Phase 3.5)', async () => {
+    listing = { ...base, purpose: 'RENT', price: 12_000, deposit: 30_000, tenants: ['FAMILY'] };
+    await show(<PropertyScreen id="l1" />);
+    expect(screen.getByText('Deposit ₹30,000')).toBeTruthy();
+    expect(buttons()).toEqual(['Available', 'Offer in talks', 'Rented out', 'Change rent', 'Edit', 'Make a copy', 'Delete']);
+    await tap('Change rent');
+    const box = within(screen.getByRole('dialog'));
+    fireEvent.change(box.getByLabelText('Deposit'), { target: { value: '' } });
+    expect(box.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
+    fireEvent.change(box.getByLabelText('Deposit'), { target: { value: '25000' } });
+    await tap('Save', box);
+    expect(sent.at(-1)).toEqual({ path: '/my-listings/l1/price', body: { price: 12_000, deposit: 25_000 } });
+    cleanup();
+    listing = { ...listing, status: 'SOLD', soldAt: at(0) };
+    await show(<PropertyScreen id="l1" />);
+    expect(screen.getByRole('heading', { name: 'Rented' })).toBeTruthy();
+    expect(screen.queryByText(/sold/i)).toBeNull();
   });
 });

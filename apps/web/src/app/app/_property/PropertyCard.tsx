@@ -7,12 +7,12 @@ import { dateText } from '../../../lib/date';
 import { PIN } from '../_admin/MemberRows';
 import styles from './Property.module.css';
 import { Picture } from './Preview';
-import { type ListingLine, placeOf, priceOf, sizeText, STATUS_TONE, titleOf } from './property-types';
+import { type ListingLine, placeOf, priceOf, sizeText, STATUS_TONE, titleOf, wordsFor } from './property-types';
 
 /** One property of the member: picture left on a phone, on top on a computer; a tap opens its own page. */
 export function PropertyCard({ listing }: { listing: ListingLine }) {
   const { messages, locale } = usePreferences();
-  const t = messages.property;
+  const t = wordsFor(messages.property, listing);
   const title = titleOf(listing, t, locale);
   const place = placeOf(listing, locale);
   return (

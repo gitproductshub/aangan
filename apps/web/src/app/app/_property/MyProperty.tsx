@@ -36,7 +36,7 @@ export function MyProperty() {
   const counts = summary?.counts;
   const all = counts && LISTING_STATES.reduce((n, s) => n + counts[s], 0);
   // Only what the member has, and the one that is open.
-  const tabs: [Tab, string, number | undefined][] = [['ALL', messages.admin.all, all], ...LISTING_STATES.filter((s) => counts?.[s] || s === tab).map((s) => [s, t.status[s], counts?.[s]] as [Tab, string, number | undefined])];
+  const tabs: [Tab, string, number | undefined][] = [['ALL', messages.admin.all, all], ...LISTING_STATES.filter((s) => counts?.[s] || s === tab).map((s) => [s, s === 'SOLD' ? t.soldTab : t.status[s], counts?.[s]] as [Tab, string, number | undefined])];
   const add = (
     <Link href="/app/listings/add" className={control.add}>
       <AddText text={t.add} />

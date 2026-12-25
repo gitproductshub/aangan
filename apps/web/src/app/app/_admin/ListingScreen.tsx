@@ -20,7 +20,7 @@ import { TICK } from './ControlTable';
 import { Fact } from './InfoCard';
 import { type Decision, DecideDialog, OwnerDialog } from './ListingDialogs';
 import look from './Listings.module.css';
-import { ADMIN_TONE, type AdminListingFull } from './listing-types';
+import { ADMIN_TONE, type AdminListingFull, stateText } from './listing-types';
 import { RoleAndCity } from './MemberRows';
 import members from './Members.module.css';
 import { STOP } from './MembersTop';
@@ -65,14 +65,14 @@ export function ListingScreen({ id }: { id: string }) {
     [t.liveSince, live || status === 'SOLD' ? listing.approvedAt : null],
     [t.liveTo, live ? listing.liveUntil : null],
     [t.confirmedOn, live ? listing.confirmedAt : null],
-    [t.soldOn, listing.soldAt],
+    [listing.purpose === 'RENT' ? t.rentedOn : t.soldOn, listing.soldAt],
   ];
   return (
     <>
       {back}
       <PropertyView
         listing={listing}
-        state={<Badge tone={ADMIN_TONE[status]}>{t.state[status]}</Badge>}
+        state={<Badge tone={ADMIN_TONE[status]}>{stateText(listing, messages)}</Badge>}
         side={
           <section className={`${styles.card} ${styles.part} ${styles.nowCard}`}>
             <h3 className={styles.partTitle}>{t.owner}</h3>
@@ -109,10 +109,10 @@ export function ListingScreen({ id }: { id: string }) {
             ) : null}
             <div className={styles.acts}>
               {waits ? (
-                <div className={look.pair}>
-                  <Act icon={STOP} text={messages.admin.reject} onClick={() => setOpen('reject')} />
+                <>
                   <Act icon={TICK} text={messages.admin.approve} first onClick={() => setOpen('approve')} />
-                </div>
+                  <Act icon={STOP} text={messages.admin.reject} onClick={() => setOpen('reject')} />
+                </>
               ) : null}
               {live ? <Act icon={STOP} text={t.down} red onClick={() => setOpen('reject')} /> : null}
               <Act icon={SWAP} text={t.newOwner} onClick={() => setOpen('owner')} />
