@@ -1179,6 +1179,71 @@ test steps; "Subah poochna hai" with our advice; the PR number of each phase; ne
 7. (3.5) The survey number of farm land is seen only by the owner and Aangan, not by buyers; the same for the 7/12 PDF. Advice: keep it private,
    it leads to the owner's name; the owner can show it in person.
 
+### Owner, 25/12/2026: his test of the night: OK, 7 answers, and the list for Phase 3.5a and 3.5b
+
+- He tested 2.8, 3.1, 3.2, 3.3, 3.4 and 3.5: OK. The 7 questions above: all as advised.
+- He finds the form "Add property" cluttered from step 2 to the last one: too much at once, hard words, not clear what is needed. The list below was
+  discussed with him in chat and is final. It wins over the PDF, over the 3.1 - 3.5 decisions, and over "finished screens stay as they are" for
+  exactly these points. Two phases, his test after each: **3.5a = A to E and G, 3.5b = F**. Then 3.6.
+
+**A. Form "Add property" (web and phone, 3 languages, all kinds of property)**
+1. Step 1 stays exactly as it is. Step 2 to the last get a new, structured look: small cards, one subject per card with a clear heading, plain
+   words a person without schooling understands, few questions at a time.
+2. A red star on what is needed. Everything else is closed under "More information (not necessary)" and opens with a tap.
+3. "Next" is off = one line says what is still missing.
+4. Size and its unit (sq ft, vigha ...) on one line.
+5. "On which floor is the flat?" with buttons Ground, 1, 2, 3 ...; then "How many floors has the building?". Never again "0 = ground floor".
+6. Newly needed: flat = floor, floors in all, ready or being built; house / bungalow = floors in all, ready or being built; shop / office = floor;
+   a home on rent = furniture; farm = water, road; factory / godown = zone. ("Ready or being built" is asked only for selling, as now.) Photos stay
+   optional. Properties already sent or Live are not touched; the new questions come when one is edited or sent.
+7. A "?" button in every step: help for THIS step only (what is asked, how to fill it in). Opens in the language chosen in the app; English / Hindi /
+   Gujarati can be tapped inside the card.
+8. The photo step says the limits: photo 20 MB, video 50 MB, PDF 10 MB, and what papers are for (title deed, Index-2, tax bill; farm 7/12, 8-A; not
+   necessary; only the owner and Aangan see them).
+
+**B. Video**
+9. 4 minutes in place of 1 (wins over the PDF).
+10. Super Admin > Aangan control > Listings: minutes of a video, ANY whole number from 1 to 60 as he likes (his last word: not 1 to 4). Default 4,
+    "Reset to default", authenticator code, change log. The server checks it too. Videos already there stay when the number goes down.
+    Told him: the free storage takes 50 MB per file and 1 GB in all until our own server. So the phone makes a longer video smaller to fit in 50 MB
+    (bitrate worked out from the length); the longer, the less clear, and it takes as long as the video. The setting shows this in one plain line
+    when more than 4 is chosen; a video that cannot be made to fit gets a clear message.
+
+**C. Free limit and drafts**
+11. No free place left: said at the start of the form already ("your 3 free places are full; you can fill it in, it stays as a draft").
+12. Sending without a place: the property stays complete as a draft with the reason: "Not sent to Aangan yet: the free limit is used up. Plans are
+    coming soon." (Buying a plan comes in Part 11; then the button leads there.)
+13. Customer's Home, at the very top: a card for every draft (complete but no place; or half filled), softly pulsing orange mark (no hard blinking;
+    still with reduced motion), until it is sent or deleted. A place gets free = "You can send it now".
+
+**D. Rent and sold**
+14. A rented-out property put up again with nothing changed: straight to Live, 60 new days, no review, if a free place is open (later: or a plan). No
+    place = draft with the reason (12).
+15. Photos, address or any detail changed = review. Only rent or deposit changed = straight to Live.
+16. A SOLD property put up again always goes to review (the owner may be another person now).
+
+**E. First questions and "About me"**
+17. "Skip" goes away. Who skipped before is asked once more. Log out must stay possible from there.
+18. What I am (buyer, seller, rent, farming, factory) can be changed later, as now.
+19. Bug: "Change phone number" and then Back must come back to the same card of the questions with the answers kept, also from "About me > Change".
+20. A city that is not in Super Admin's list may be typed; then a line says "Aangan is coming to your city soon". Cities of the list are the buttons.
+
+**F. Map (Phase 3.5b)**
+21. A search box on top of the map: road, area, apartment.
+22. "Where I am now": wait a few seconds for the best fix of the phone, and show within about how many metres it is right.
+23. "Map provider" switch for Super Admin like Payment: Ola Maps / Google Maps / Free map. Authenticator code + change log; a provider without a key cannot
+    be chosen; provider down or its limit used up = Free map by itself; pins already set stay (we store only latitude and longitude). A new company
+    later = one new adapter, then it is in the switch too.
+    - Start with Ola Maps: he has no card now, Google needs one. Not known yet: whether Ola asks for a card, the size of its free use (sources say 5 lakh or
+      50 lakh a month) and how well it finds apartments in Junagadh. Check first with "Zanzarda Road", "Shantivan Apartment" and tell him honestly.
+      A card is asked = stop, go on with the Free map plus a free search. He gets the steps for the account in simple Hinglish.
+    - Google's terms: its search results may be shown only on a Google map. So every adapter brings its map AND its search together.
+    - Check the terms of the free map and free search (tiles, searching while typing) before using them.
+
+**G. Every role**
+24. The arrow "back to top": no coloured strip, blur or fade beside or behind it, Light and Dark; only the arrow, the page shows through clearly.
+
+
 ### Phase 3.5, technical decisions (25/12/2026)
 
 - Every kind of property has a form that decides its questions; two new forms: FARM (farm land) and ESTATE (industrial land). One place says which

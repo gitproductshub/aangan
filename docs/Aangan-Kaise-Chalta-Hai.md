@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke dus hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, Customer panel ke 5 hisse). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -25,12 +25,12 @@ Aakhri update: 24/12/2026 (Part 1 poora, Part 2 Super Admin ke dus hisse). Har p
 | Super Admin: category, shehar, RERA badge | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: search | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
 | Super Admin: dashboard | ✅ Ban gaya, aapne test karke OK kiya (24/12/2026) |
-| Super Admin: dashboard me My notes, calendar, From - To | ✅ Ban gaya, aapka test baaki (25/12/2026) |
-| Customer: pehli baar ke sawaal, BUY / SELL / RENT | ✅ Ban gaya, aapka test baaki (25/12/2026) |
-| Customer: property daalna, "My property" | ✅ Ban gaya, aapka test baaki (25/12/2026) |
-| Customer: photo, video, PDF, map | ✅ Ban gaya, aapka test baaki (25/12/2026) |
-| Property: approve se Live, Sold, free limit | ✅ Ban gaya, aapka test baaki (25/12/2026) |
-| Customer: kiraye par dena, Kisan, factory / godown | ✅ Ban gaya, aapka test baaki (25/12/2026) |
+| Super Admin: dashboard me My notes, calendar, From - To | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Customer: pehli baar ke sawaal, BUY / SELL / RENT | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Customer: property daalna, "My property" | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Customer: photo, video, PDF, map | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Property: approve se Live, Sold, free limit | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
+| Customer: kiraye par dena, Kisan, factory / godown | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer panel ka baaki hissa | 🔄 Ban raha hai (Part 3) |
 | Public website (property list, search) | ⏳ Baaki (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
