@@ -83,6 +83,8 @@ export interface ListingFull extends ListingLine, Omit<ListingFields, 'unit'> {
   rejectReason: string | null;
   files: ListingFile[];
 }
+/** What everybody who may open a property sees of it. */
+export type Shown = Pick<ListingFull, 'files' | 'typeId' | 'form' | 'cover' | 'type' | 'bhk' | 'area' | 'city' | 'price' | 'size' | 'unit' | 'purpose' | 'deposit' | 'negotiating' | 'description'> & Partial<ListingFields>;
 export const photosOf = (l: Pick<ListingFull, 'files'>): ListingFile[] => l.files.filter((f) => f.kind === 'PHOTO');
 
 export type Words = Messages['property'];
@@ -156,6 +158,12 @@ export const depositOf = (l: Pick<ListingFull, 'deposit' | 'purpose'>, t: Words)
 /** "₹3,600 / sq ft". */
 export const rateText = (l: Pick<ListingLine, 'price' | 'size' | 'unit' | 'purpose'>, t: Messages['property']): string | null =>
   l.price && l.size && l.unit && l.purpose === 'SELL' ? fill(t.rate, { p: rupees(l.price / l.size), u: t.units[l.unit] }) : null;
+
+/** "Last confirmed 3 days ago" (V3-7). */
+export function confirmedText(at: string, t: Words): string {
+  const days = Math.floor((Date.now() - Date.parse(at)) / 86_400_000);
+  return days <= 0 ? t.confirmed.today : days === 1 ? t.confirmed.one : fill(t.confirmed.days, { n: days });
+}
 
 /** Every answer as "label, value", in the order of the steps; what was not answered is left out. */
 export function factsOf(l: Partial<ListingFields>, asked: readonly ListingField[], t: Messages['property']): { field: ListingField; label: string; value: string }[] {

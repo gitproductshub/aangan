@@ -9,7 +9,8 @@ export type Db = Prisma.TransactionClient;
 /** Who is acting. Row-level security in the database uses this (see the security_rls migration). */
 export type DbActor =
   /** `tests`: Super Admin asks for the rows of the test accounts too ("Switch panel"); without it nobody ever sees them. */
-  | { kind: 'member'; userId: string; role: AccountRole; tests?: boolean }
+  /** `market`: this request looks for a property, so it also reads the open ones of other owners (Phase 3.6). */
+  | { kind: 'member'; userId: string; role: AccountRole; tests?: boolean; market?: boolean }
   /** Trusted server flows before a member is known (login lookup, background jobs). Give a reason. */
   | { kind: 'system'; reason: string };
 
@@ -45,12 +46,14 @@ export class DatabaseService implements OnModuleDestroy {
     const role = actor.kind === 'member' ? actor.role : '';
     const system = actor.kind === 'system' ? 'on' : '';
     const tests = actor.kind === 'member' && actor.tests ? 'on' : '';
+    const market = actor.kind === 'member' && actor.market ? 'on' : '';
     return this.client.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT set_config('role', 'aangan_app', true),
         set_config('app.user_id', ${userId}, true),
         set_config('app.role', ${role}, true),
         set_config('app.system', ${system}, true),
-        set_config('app.tests', ${tests}, true)`;
+        set_config('app.tests', ${tests}, true),
+        set_config('app.market', ${market}, true)`;
       return work(tx);
     });
   }

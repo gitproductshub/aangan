@@ -192,6 +192,8 @@ describe('Super Admin member tools (e2e)', () => {
       phone_changes: 'asked by the closed account; an open one cannot be approved any more',
       rera_numbers: 'the RERA number (and badge) of the closed account; the account that stays sends it again',
       retired_emails: 'reserved until the final delete',
+      saved_listings: 'copied to the account that stays (test in properties.e2e.spec.ts)',
+      seen_listings: 'what the closed account looked at, only a help for the member',
       sessions: 'ended by the merge',
       two_factor_backup_codes: 'useless without the account',
       users: 'merged_into_id itself',

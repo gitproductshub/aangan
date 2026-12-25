@@ -1166,6 +1166,24 @@ His questions for the end of this long job, our advice first. Until he answers, 
 6. (3.5b) The free search wants to know which website asks. Now we send only a neutral name. Advice: allow our own website address there from the launch on
    (`MAP_CLIENT_NAME` in Render), so that they can write to us instead of blocking us.
 
+7. (3.6) A buyer never sees the full address or the exact pin, only a circle of about 500 m on the map. Advice: keep it so; the owner tells the exact place
+   himself when they talk (Phase 3.7).
+8. (3.6) "Still available?" left without an answer 3 times (over all properties of an owner) = his properties stand lower under "Newest first" until he answers
+   in time again (V3-7 says "again and again", no number). Advice: 3.
+9. (3.6) No filter for size, because a vigha is not the same everywhere. Advice: keep it so. "Verified first" comes with the brokers and builders (Part 5 / 6),
+   only they have the RERA badge.
+
+### Phase 3.6, technical decisions (25/12/2026)
+
+- What is open for others is decided in the database (row-level security, policy `listings_market`), only for a request that says "I look for a property".
+  A forgotten filter shows nothing instead of too much; papers (PDF) are never readable that way. The answer is built field by field: never the owner,
+  the full address, the survey number, the exact pin (rounded to a square of about 500 m), or dates that say something about the owner.
+- Search only behind `PropertySearch` (now PostgreSQL; a search engine later = a new adapter). Pages go on from the last seen property, never by offset.
+- A property of a suspended, blocked, waiting or closed account is not found (`owner_away`, set by the database); it is back when the account is open.
+- Sold ones: not in the search, but their page opens for 30 days with "Sold" and others like it (V3-6); also in "Saved" that long.
+- Only customers for now. Broker, Builder, Developer search in their own Parts. "Compare", "Search alert" and "Meri najdik" are lines of later phases.
+- Call, WhatsApp, inquiry and visit on the property page: "coming soon" until Phase 3.7.
+
 ### Phase 3.5b, technical decisions (25/12/2026)
 
 - One company draws the map and finds the places. Places of one company never stand on the map of another one (Google's terms), so when the search has

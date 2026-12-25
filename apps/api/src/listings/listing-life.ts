@@ -1,3 +1,4 @@
+import type { Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 
 /**
@@ -65,3 +66,22 @@ export const UNDECIDED = { approvedAt: null, approvedLook: null, liveUntil: null
 /** One number per state, 0 where there is none. */
 export const perState = (rows: { state: ListingState; n: bigint }[]): Record<ListingState, number> =>
   Object.fromEntries(LISTING_STATES.map((s) => [s, Number(rows.find((r) => r.state === s)?.n ?? 0)])) as Record<ListingState, number>;
+
+/** Found by everybody who looks for a property (V3-3): `listings l`. The database says the same of rows of other owners (policy listings_market). */
+export const openSql = (now: Date): Prisma.Sql =>
+  Prisma.sql`l.status = 'LIVE' AND l.deleted_at IS NULL AND NOT l.owner_away AND l.live_until > ${now} AND l.confirmed_at > ${later(now, -(ASK_DAYS + ANSWER_DAYS))}`;
+/** Its page opens: open, or sold not longer than 30 days ago, for the links that were sent around (V3-6). */
+const SOLD_DAYS = 30;
+export const pageWhere = (now: Date): Prisma.ListingWhereInput => ({
+  deletedAt: null,
+  ownerAway: false,
+  OR: [stateWhere('LIVE', now), { status: 'SOLD', soldAt: { gt: later(now, -SOLD_DAYS) } }],
+});
+/** So many times "still available?" was left without an answer, over all properties of an owner: they stand lower in the search (V3-7). */
+const LEFT_OFTEN = 3;
+/** Counts it again for these owners: what they left before, and what waits without an answer now. */
+export const markLow = (db: Db, owners: string[], now: Date): Promise<number> =>
+  db.$executeRaw`UPDATE listings l SET low = o.low FROM (
+    SELECT x.owner_id, sum(x.left_times) + count(*) FILTER (WHERE x.status = 'LIVE' AND x.deleted_at IS NULL AND (x.live_until <= ${now} OR x.confirmed_at <= ${later(now, -(ASK_DAYS + ANSWER_DAYS))})) >= ${LEFT_OFTEN} AS low
+    FROM listings x WHERE x.owner_id = ANY (${owners}::uuid[]) GROUP BY 1
+  ) o WHERE l.owner_id = o.owner_id AND l.status = 'LIVE' AND l.low <> o.low`;

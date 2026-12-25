@@ -11,7 +11,7 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { memberSearch } from '../search/member-search.js';
-import { goesLive, type ListingState, perState, stateSql, stateWhere } from './listing-life.js';
+import { goesLive, type ListingState, markLow, perState, stateSql, stateWhere } from './listing-life.js';
 import { ListingFilesService } from './listing-files.service.js';
 import { refuse } from './listing-refusal.js';
 import { FULL, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type Names, names } from './listing-view.js';
@@ -192,6 +192,7 @@ export class AdminListingsService {
         select: { id: true, ownerId: true, bhk: true, areaText: true, type: { select: { nameEn: true } }, area: { select: { nameEn: true } } },
       });
       if (rows.length > 0) {
+        if (what === 'approve') await markLow(db, [...new Set(rows.map((r) => r.ownerId))], now);
         await writeAudit(
           db,
           rows.map((r) => ({

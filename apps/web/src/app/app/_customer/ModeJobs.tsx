@@ -1,26 +1,27 @@
-import type { CustomerKind, CustomerMode } from '@aangan/validation';
+import type { CustomerKind, CustomerMode, ListingPurpose } from '@aangan/validation';
 import Link from 'next/link';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
+import { HEART } from '../_find/Heart';
+import { startFind } from '../_find/kept';
 import styles from './Customer.module.css';
 import { KIND_ICON, MODE_ICON } from './customer-types';
 
 type Job = 'search' | 'saved' | 'need' | 'add' | 'mine' | 'asked' | 'searchRent' | 'addRent' | 'addFarm' | 'addWorks';
 const SEARCH = 'M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
 const PLUS = 'M12 5v14M5 12h14';
-const HEART = 'M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5 0 1 1 7.5 6.572';
 const NOTE = 'M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM9 8h6M9 12h6M9 16h3';
 const BUILDINGS = 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4';
 const TALK = 'M8 9h8M8 13h5M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z';
 /** `href` left out: that feature comes in a later phase of Part 3, so its line says so and is no link. */
-const JOBS: Record<Job, { icon: string; href?: string }> = {
-  search: { icon: SEARCH },
-  saved: { icon: HEART },
+const JOBS: Record<Job, { icon: string; href?: string; find?: ListingPurpose }> = {
+  search: { icon: SEARCH, href: '/app/find', find: 'SELL' },
+  saved: { icon: HEART, href: '/app/saved' },
   need: { icon: NOTE },
   add: { icon: PLUS, href: '/app/listings/add' },
   mine: { icon: BUILDINGS, href: '/app/listings' },
   asked: { icon: TALK },
-  searchRent: { icon: SEARCH },
+  searchRent: { icon: SEARCH, href: '/app/find?for=RENT', find: 'RENT' },
   addRent: { icon: PLUS, href: '/app/listings/add?for=RENT' },
   addFarm: { icon: KIND_ICON.FARMER, href: '/app/listings/add' },
   addWorks: { icon: KIND_ICON.INDUSTRY, href: '/app/listings/add' },
@@ -52,7 +53,7 @@ export function ModeJobs({ mode, kinds }: { mode: CustomerMode; kinds: CustomerK
       </div>
       <ul className={styles.jobs}>
         {jobs.map((job) => {
-          const { icon, href } = JOBS[job];
+          const { icon, href, find } = JOBS[job];
           const [name, hint] = t.jobs[job];
           const inside = (
             <>
@@ -69,7 +70,7 @@ export function ModeJobs({ mode, kinds }: { mode: CustomerMode; kinds: CustomerK
           return (
             <li key={job}>
               {href ? (
-                <Link href={href} className={styles.job}>
+                <Link href={href} className={styles.job} onClick={find && (() => startFind(find))}>
                   {inside}
                 </Link>
               ) : (

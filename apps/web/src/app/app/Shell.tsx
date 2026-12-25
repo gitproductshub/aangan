@@ -71,16 +71,18 @@ export function Shell({ children }: { children: ReactNode }) {
   const onSwitch = pathname === '/app/switch-panel';
   const superAdmin = member.role === 'SUPER_ADMIN';
   const onListings = superAdmin && LISTINGS.test(pathname);
+  const onFind = /^\/app\/find(\/|$)/.test(pathname);
+  const onSaved = pathname === '/app/saved';
   /** A page that no line of the menu stands for. */
-  const offMenu = onPlan || onAccount || onSearch || onTodo || onListings || onSwitch;
+  const offMenu = onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onSwitch;
   const onAdd = /^\/app\/listings\/(add|[^/]+\/edit)$/.test(pathname);
-  const soft = SOFT_PAGES.includes(pathname) || (superAdmin && (pathname === '/app' || onListings)) || (member.role === 'CUSTOMER' && (pathname === '/app' || pathname.startsWith('/app/listings')));
+  const soft = SOFT_PAGES.includes(pathname) || (superAdmin && (pathname === '/app' || onListings)) || (member.role === 'CUSTOMER' && (pathname === '/app' || onFind || onSaved || pathname.startsWith('/app/listings')));
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, lists: messages.lists, listings: { title: messages.listings.title, sub: messages.listings.limitTitle }, map: { title: messages.maps.title, sub: messages.maps.which } };
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
-  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onListings ? messages.listings.title : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current];
-  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onListings ? messages.listings.sub : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const title = onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onListings ? messages.listings.title : onFind ? (pathname === '/app/find' ? messages.find.title : messages.find.one) : onSaved ? messages.find.savedTitle : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current];
+  const sub = onPlan ? t.sub.plan : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onListings ? messages.listings.sub : onFind ? messages.find.sub : onSaved ? messages.find.savedSub : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => {

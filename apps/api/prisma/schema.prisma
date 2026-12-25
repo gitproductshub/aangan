@@ -119,6 +119,8 @@ model User {
   customerProfile CustomerProfile?
   listings Listing[]
   files    ListingFile[]
+  savedListings SavedListing[]
+  seenListings  SeenListing[]
   staffRole       StaffRole?            @relation(fields: [staffRoleId], references: [id], onDelete: Restrict)
   mergedInto      User?                 @relation("MergedAccounts", fields: [mergedIntoId], references: [id], onDelete: SetNull)
   mergedFrom      User[]                @relation("MergedAccounts")
@@ -308,6 +310,11 @@ model Listing {
   rejectReason     String?   @map("reject_reason")
   /// Of a test account (Phase 2.9); the database writes it and keeps it away from real members.
   isTest           Boolean   @default(false) @map("is_test")
+  /// The owner's account is not open: nobody finds it. The database writes it (migration 20261225700000).
+  ownerAway        Boolean   @default(false) @map("owner_away")
+  /// How often "still available?" was not answered in time; `low`: its owner does that again and again, so it stands lower (V3-7).
+  leftTimes        Int       @default(0) @map("left_times") @db.SmallInt
+  low              Boolean   @default(false)
   /// Taken away by the owner; the row stays.
   deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(3)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -315,6 +322,8 @@ model Listing {
 
   owner User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   files ListingFile[]
+  saved SavedListing[]
+  seen  SeenListing[]
   type  ListEntry? @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
   city  ListEntry? @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
   area  ListEntry? @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
@@ -326,6 +335,38 @@ model Listing {
   @@index([cityId])
   @@index([areaId])
   @@map("listings")
+}
+
+/// A property that a member saved (P5 Kharidna, "Favorite"; Phase 3.6). The newest has the biggest id.
+model SavedListing {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@index([userId, id])
+  @@index([listingId])
+  @@map("saved_listings")
+}
+
+/// A property that a member looked at (Common p4, "recently viewed"). Looked at again = a new row in the place of the old one.
+model SeenListing {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@index([userId, id])
+  @@index([listingId])
+  @@map("seen_listings")
 }
 
 /// A photo, video or PDF of a property; the file itself lies in the storage under this id.

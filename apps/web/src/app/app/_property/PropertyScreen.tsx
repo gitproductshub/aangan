@@ -22,7 +22,7 @@ import { BIN } from './DeleteDraft';
 import { PriceCard } from './PriceCard';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
-import { isFull, type ListingFull, type ListingStatus, type Sent, STATUS_TONE, wordsFor } from './property-types';
+import { confirmedText, isFull, type ListingFull, type ListingStatus, type Sent, STATUS_TONE, wordsFor } from './property-types';
 import { Act, PropertyView } from './PropertyView';
 import { SEND, useSend } from './Drafts';
 import { REDO, StillThereCard, useMySummary, useOwnerAct } from './StillThere';
@@ -84,7 +84,6 @@ export function PropertyScreen({ id }: { id: string }) {
     return null;
   };
   const date = dateOf(listing);
-  const ago = listing.confirmedAt ? Math.floor((Date.now() - Date.parse(listing.confirmedAt)) / 86_400_000) : 0;
   const up = UP.includes(status);
   const editWord = status === 'REJECTED' ? t.fix : status === 'SOLD' ? t.again : t.edit;
   // Complete but not sent: no free place was open, or one is open again (owner, 25/12/2026).
@@ -118,7 +117,7 @@ export function PropertyScreen({ id }: { id: string }) {
             <section className={`${styles.card} ${styles.part} ${styles.nowCard}`}>
               <h3 className={styles.partTitle}>{now.title}</h3>
               {now.sub ? <p className={styles.nowText}>{date ? fill(now.sub, { d: dateText(date) }) : now.sub}</p> : <p className={styles.why}>{t.limit.reason}</p>}
-              {status === 'LIVE' && !listing.ask ? <p className={styles.nowText}>{ago === 0 ? t.confirmed.today : ago === 1 ? t.confirmed.one : fill(t.confirmed.days, { n: ago })}</p> : null}
+              {status === 'LIVE' && !listing.ask && listing.confirmedAt ? <p className={styles.nowText}>{confirmedText(listing.confirmedAt, t)}</p> : null}
               {listing.rejectReason ? (
                 <p className={styles.why}>
                   <b>{t.why}</b>

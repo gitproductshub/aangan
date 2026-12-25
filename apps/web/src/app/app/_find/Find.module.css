@@ -1,0 +1,380 @@
+/* Finding a property, one property for a buyer, saved ones (P5 Kharidna, Rent; Phase 3.6). Own design (CLAUDE.md section 23): the photo
+   and the price lead; on a phone one card under the other, on a computer three or four beside each other. Only design tokens. */
+.page,
+.onePage {
+  min-width: 0;
+  max-width: 1280px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+.card {
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: var(--radius-24);
+  border: 1px solid var(--lineSoft);
+  background: var(--card);
+  box-shadow: var(--shadowCard);
+  overflow: hidden;
+}
+
+/* ---------- What somebody looks for ---------- */
+.ask {
+  padding: var(--space-14);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+.search {
+  height: var(--h-50);
+  padding: 0 var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.search svg {
+  flex-shrink: 0;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-16);
+}
+/* All kinds in one line to swipe; the cut one at the edge shows that there is more. */
+.types {
+  margin: 0 calc(var(--space-14) * -1);
+  padding: 2px var(--space-14);
+  display: flex;
+  gap: var(--space-6);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.types::-webkit-scrollbar {
+  display: none;
+}
+.type {
+  width: 78px;
+  flex-shrink: 0;
+  padding: var(--space-4) 2px;
+  border: 0;
+  background: transparent;
+  color: var(--chipInk);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-12-5);
+  line-height: 1.25;
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}
+.typeMark {
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-16);
+  background: var(--chip);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.type[aria-pressed='true'] {
+  color: var(--primary);
+}
+.type[aria-pressed='true'] .typeMark {
+  border-color: var(--brand);
+  background: var(--soft);
+}
+.picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.pick > span {
+  flex: 1;
+}
+.more {
+  min-height: var(--h-44);
+  padding: 0 var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--card);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+.more svg {
+  flex-shrink: 0;
+}
+.picks > .more:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.up {
+  transform: rotate(180deg);
+}
+.moreBox {
+  padding-top: var(--space-14);
+  border-top: 1px solid var(--lineSoft);
+  display: grid;
+  gap: var(--space-14);
+}
+.moreName {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.chip {
+  height: 44px;
+}
+
+/* ---------- What was found ---------- */
+.line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+}
+.howMany {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.clear {
+  min-height: var(--h-44);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.sort {
+  margin-left: auto;
+}
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.found {
+  position: relative;
+}
+.foundLink {
+  height: 100%;
+  color: var(--ink);
+  display: grid;
+  grid-template-rows: 190px 1fr;
+}
+.shot {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  display: grid;
+}
+.shotTag {
+  position: absolute;
+  left: var(--space-12);
+  top: var(--space-12);
+}
+.foundBody {
+  min-width: 0;
+  padding: var(--space-14) var(--space-16) var(--space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.foundPrice {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.3px;
+  color: var(--primary);
+}
+.foundTitle {
+  font-size: var(--text-16);
+  line-height: 1.35;
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.foundPlace {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.foundPlace svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.foundPlace span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.foundFacts {
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+.foundFoot {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.foundFoot b {
+  color: var(--primary);
+}
+.heart {
+  position: absolute;
+  top: var(--space-10);
+  right: var(--space-10);
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--lineSoft);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.heart[aria-pressed='true'],
+.isSaved svg {
+  color: var(--errorInk);
+}
+.heart[aria-pressed='true'] svg,
+.isSaved svg {
+  fill: currentColor;
+}
+.foot {
+  padding: var(--space-4) 0;
+}
+.none {
+  padding: var(--space-18) var(--space-16) var(--space-22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.goFind {
+  min-height: 48px;
+  padding: 0 var(--space-18);
+  border-radius: var(--radius-14);
+  background: var(--brand);
+  color: var(--onBrand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+  text-align: center;
+}
+.goFind:hover {
+  color: var(--onBrand);
+}
+
+/* ---------- One property ---------- */
+.confirmed {
+  margin: var(--space-10) 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--okInk);
+}
+.confirmed svg {
+  flex-shrink: 0;
+}
+.oneActs {
+  margin-top: var(--space-14);
+  display: grid;
+}
+.oneActs button {
+  width: 100%;
+}
+.likeTitle {
+  margin: var(--space-10) 0 var(--space-12);
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+}
+
+@media (min-width: 700px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .picks {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
+  .picks > .more:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  .savedTabs {
+    max-width: 420px;
+  }
+}
+@media (min-width: 900px) {
+  .ask {
+    padding: var(--space-18) var(--space-22);
+  }
+  .top {
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: center;
+  }
+  .types {
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+  }
+  .type {
+    width: 84px;
+  }
+  .type:hover .typeMark,
+  .more:hover,
+  .found:hover {
+    border-color: var(--brand);
+  }
+  .more {
+    min-height: 38px;
+    font-size: var(--text-13);
+  }
+  .chip {
+    height: 38px;
+  }
+  .moreBox {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-16);
+  }
+  .likes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .foundLink {
+    grid-template-rows: 180px 1fr;
+  }
+}
