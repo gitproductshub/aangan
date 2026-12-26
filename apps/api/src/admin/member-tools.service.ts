@@ -140,9 +140,13 @@ export class MemberToolsService {
       const rated = await db.rating.findMany({ where: { toId: id }, select: { fromId: true } });
       await db.rating.updateMany({ where: { toId: otherId, fromId: { notIn: [id, ...rated.map((r) => r.fromId)] } }, data: { toId: id } });
       // The agreements go along with the names that stand on them, and what somebody writes for him or he writes for somebody (Phase 3.9).
+      // The same property given to both accounts by another broker: the one of the closed account stays with it (Phase 5.6).
+      const open = { kind: 'BROKER_BROKER', status: { in: ['PENDING', 'COUNTER', 'ACTIVE'] } };
+      const both = await db.agreement.findMany({ where: { ...open, toId: id }, select: { listingId: true } });
+      const twice = { NOT: { ...open, toId: otherId, listingId: { in: both.map((a) => a.listingId) } } };
       for (const [side, against] of [['fromId', 'toId'], ['toId', 'fromId']] as const) {
-        await db.agreement.updateMany({ where: { [side]: otherId, turnId: otherId, [against]: { not: id } }, data: { [side]: id, turnId: id } });
-        await db.agreement.updateMany({ where: { [side]: otherId, [against]: { not: id } }, data: { [side]: id } });
+        await db.agreement.updateMany({ where: { [side]: otherId, turnId: otherId, [against]: { not: id }, ...twice }, data: { [side]: id, turnId: id } });
+        await db.agreement.updateMany({ where: { [side]: otherId, [against]: { not: id }, ...twice }, data: { [side]: id } });
       }
       await db.helperLink.updateMany({ where: { ownerId: otherId, OR: [{ helperId: null }, { helperId: { not: id } }] }, data: { ownerId: id } });
       await db.helperLink.updateMany({ where: { helperId: otherId, ownerId: { not: id } }, data: { helperId: id } });

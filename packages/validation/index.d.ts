@@ -261,6 +261,7 @@ export declare const MOST_BROKER_AREAS: number;
 export declare const FEE_KINDS: readonly FeeKind[];
 export declare const AGREEMENT_DAYS: readonly number[];
 export declare function isFee(kind: FeeKind | null | undefined, value: unknown, purpose?: ListingPurpose): boolean;
+export declare function isSplit(kind: FeeKind | null | undefined, value: unknown): boolean;
 export declare function isAgreementWords(value: unknown): boolean;
 export type ContactKind = 'CLIENT' | 'OWNER' | 'BROKER' | 'OTHER';
 export declare const CONTACT_KINDS: readonly ContactKind[];

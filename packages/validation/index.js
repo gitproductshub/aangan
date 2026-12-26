@@ -536,6 +536,10 @@ export function isFee(kind, value, purpose = 'SELL') {
   if (kind === 'AMOUNT') return isRupees(value);
   return kind === 'PERCENT' && purpose === 'SELL' && typeof value === 'number' && value > 0 && value <= 20 && Math.round(value * 100) / 100 === value;
 }
+/** Between two brokers: his part of the whole commission in percent, or whole rupees. */
+export function isSplit(kind, value) {
+  return kind === 'AMOUNT' ? isRupees(value) : kind === 'PERCENT' && typeof value === 'number' && value > 0 && value <= 100 && Math.round(value * 100) / 100 === value;
+}
 /** Own words in an agreement: nothing to contact somebody in it, because the numbers open only with the yes of both. */
 export function isAgreementWords(value) {
   return typeof value === 'string' && value.length <= LIMITS.agreementWords && !hasContact(value);

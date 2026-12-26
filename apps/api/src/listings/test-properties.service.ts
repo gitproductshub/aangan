@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { Inject, Injectable } from '@nestjs/common';
+import { fillTestAgreements } from '../agreements/test-agreements.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TestPanelService } from '../auth/test-panel.service.js';
@@ -42,6 +43,7 @@ export class TestPropertiesService {
     const missing = TEST_PROPERTIES.filter((p) => !there.some((l) => l.description === p.data.description));
     if (missing.length > 0) await this.properties(admin, missing);
     await this.books();
+    await fillTestAgreements(this.database, this.config.hashSecret, await this.tests.accounts());
     return missing.length;
   }
 

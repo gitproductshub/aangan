@@ -1,9 +1,10 @@
 import type { Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { LENDS } from './agreement-state.js';
 
 /** Why Aangan or a date closed it, not one of the two; the screen has words for these. */
 type CloseReason = 'PROPERTY_REMOVED' | 'OWNER_CHANGED';
-const OPEN = { OR: [{ status: { in: ['PENDING', 'COUNTER'] } }, { status: 'ACTIVE', kind: 'OWNER_BROKER' }] } satisfies Prisma.AgreementWhereInput;
+const OPEN = { OR: [{ status: { in: ['PENDING', 'COUNTER'] } }, { status: 'ACTIVE', kind: { in: LENDS } }] } satisfies Prisma.AgreementWhereInput;
 const NO_TURN = { turnId: null, answerBy: null } as const;
 
 /** The property is gone, or has another owner: nobody shares it any more. Gives everybody who has to hear of it. */
@@ -20,7 +21,7 @@ export async function closeAgreements(db: Db, listingIds: string[], why: CloseRe
 /** Writes down what the dates decided meanwhile, so a new agreement about this property can start. */
 export async function settleAgreements(db: Db, listingId: string, now: Date): Promise<void> {
   const rows = await db.agreement.findMany({
-    where: { listingId, OR: [{ status: { in: ['PENDING', 'COUNTER'] }, answerBy: { lte: now } }, { status: 'ACTIVE', kind: 'OWNER_BROKER', validUntil: { lte: now } }] },
+    where: { listingId, OR: [{ status: { in: ['PENDING', 'COUNTER'] }, answerBy: { lte: now } }, { status: 'ACTIVE', kind: { in: LENDS }, validUntil: { lte: now } }] },
     select: { id: true, status: true, lastNo: true, answerBy: true, validUntil: true },
   });
   for (const r of rows) {
