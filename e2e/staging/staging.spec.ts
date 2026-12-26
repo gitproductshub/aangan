@@ -1781,7 +1781,7 @@ test('Projects: routes 401; my projects, one project, the steps and the page of 
   const place = { area: { en: 'Zanzarda Road', hi: null, gu: null }, city: { en: 'Junagadh', hi: null, gu: null } };
   const now = new Date().toISOString();
   const line = { id: ID, name: 'Girnar Heights and Residency', kinds: ['FLAT', 'SHOP'], stage: 'BUILDING', readyBy: '2028-06', ...place, cover: null, status: 'WAITING', complete: true, sentAt: now, approvedAt: null, updatedAt: now };
-  const full = { ...line, cityId: ID, areaId: null, areaText: 'Zanzarda Road', address: 'Near the ring road circle', amenities: ['GYM', 'GARDEN'], about: 'Two towers.', step: 'check', rejectReason: null, files: [] };
+  const full = { ...line, cityId: ID, areaId: null, areaText: 'Zanzarda Road', address: 'Near the ring road circle', amenities: ['GYM', 'GARDEN'], about: 'Two towers.', step: 'check', rejectReason: null, files: [], from: null, units: { total: 0, free: 0, from: null, types: [] }, plan: [] };
   const owner = { id: ID, fullName: 'Hitesh Shah', email: 'hitesh@example.com', city: 'Junagadh', company: 'Girnar Developers' };
   const paged = (items: unknown[]) => ({ items, total: items.length, page: 1, pages: 1, nextCursor: null });
   const login = (role: string) => give('/auth/session', { member: { id: ID, email: 'hitesh@example.com', fullName: 'Hitesh Shah', role, status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });

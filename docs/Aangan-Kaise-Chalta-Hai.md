@@ -48,7 +48,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
-| Builder: company ka page, RERA + Verified badge, project banana | 🟡 Bana, aapka test baaki |
+| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam | 🟡 Bana, aapka test baaki |
 | Builder panel ka baaki hissa | 🔄 Ban raha hai (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
@@ -1505,7 +1505,29 @@ Builder apna project (scheme) paanch chhote kadam me daalta hai. Jo likha jaata 
 
 ---
 
-## 49. Aage kya banega
+## 49. Unit, daam aur website par project
+
+Har project ke andar uske unit: flat, bungalow, dukan, office.
+
+1. Project kholo > "Units" > "Add units".
+2. **Ek saath poora tower:** kitni manzil aur har manzil par kitne unit likho; number (A-101, A-102 ...) khud ban jaate hain. Ek-ek bhi daal sakte ho.
+3. Har unit ka size aur daam. "Same for all free ones" se saare khaali unit ka daam ek saath badalta hai.
+4. Unit par tap: "Booked" ya "Sold". Galti ho to wapas "Free".
+5. **Payment plan:** kadam likho (jaise booking 10%, plinth 20%); jod 100% hona chahiye. Yeh sirf jaankari hai: paise ki zimmedari Aangan ki nahi, yeh line saath me likhi hai.
+
+**Website par project ka page:** photo, kitne unit khaali, daam "From", unit ke prakaar, payment plan, floor plan, 3D design aur company. Company ke page aur Directory se khulta hai.
+
+**Niyam:**
+- Ek unit do baar book nahi hota. Do log ek hi pal me dabayein to doosre ko batata hai ki abhi badal gaya.
+- Website par yeh nahi dikhta ki kaun sa unit khaali hai, sirf kitne khaali hain.
+- Brochure login ke baad khulta hai.
+- Aangan ki jaanch ke baad hi project website par aata hai.
+
+**Kaise check karein:** Switch panel > Builder 1 > "My projects" > "Test Shanti Heights" > "Units". Ek unit book karo, phir wapas Free karo. Website par asli project ka page tabhi dikhega jab koi asli builder ka project approve ho; test project website par nahi aate.
+
+---
+
+## 50. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

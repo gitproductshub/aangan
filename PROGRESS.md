@@ -9,7 +9,7 @@ Overall: 47.2% done (26/12/2026)
 | 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured broker / points ka inaam (Part 11) |
 | 4 | Public Website | 12% | 71% | `[#######---]` | 4.1 se 4.7 bane, owner OK 26/12/2026. Baaki 7 lines apne panel ke saath: profile (Part 6, 8), project (6), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
-| 6 | Builder panel | 10% | 0% | `[----------]` | Chal raha hai: 6.1 se 6.2 bane, owner ka test baaki (ginti uske OK par badhegi) |
+| 6 | Builder panel | 10% | 0% | `[----------]` | Chal raha hai: 6.1 se 6.3 bane, owner ka test baaki (ginti uske OK par badhegi) |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
@@ -310,7 +310,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [x] 10. Number aur poora pata seedha nahi (call masking); Call / WhatsApp par login phir lead (V3-3, V3-4) (4.5: bana, owner OK 26/12/2026)
 - [x] 11. Sold listing: 30 din "Sold" tag + "Isi jaisi property", phir page band; "Last confirm: X din pehle" (V3-6, V3-7) (4.4: bana, owner OK 26/12/2026)
 - [x] 12. Purani listing chhodne wale ki listing search me neeche (V3-7) (4.2: bana, owner OK 26/12/2026)
-- [ ] 13. Project detail page (builder) (Web Search)
+- [ ] 13. Project detail page (builder) (Web Search): 6.3 me bana 27/12/2026, owner ka test baaki
 - [ ] 14. Land / Township listing (Web Search) (4.2: jameen bani; township Part 7 me)
 - [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6) (broker ka hissa 5.1 me bana, owner OK 26/12/2026; Builder Part 6, Vendor Part 8)
 - [ ] 16. Vendor directory: category + shehar (Web Profiles)
@@ -405,12 +405,12 @@ Part 6 ke phase (line number neeche ki list ke; plan 26/12/2026, saare 9 ek saat
 - [ ] 3. Team users: Owner / Manager / Sales (sirf apni lead); har member ka apna account (P2 Company, V5-23)
 - [ ] 4. Plan aur billing (P2 Company)
 - [ ] 5. Create / Edit project wizard (P2 Project): 6.2 me bana 27/12/2026, owner ka test baaki
-- [ ] 6. Flat, bungalow, dukan, office ki listing (P2 Project)
+- [ ] 6. Flat, bungalow, dukan, office ki listing (P2 Project): 6.3 me bana 27/12/2026, owner ka test baaki
 - [ ] 7. Brochure PDF upload (P2 Project): 6.2 me bana 27/12/2026, owner ka test baaki
 - [ ] 8. Project photo aur video (P2 Project): 6.2 me bana 27/12/2026, owner ka test baaki
 - [ ] 9. Floor plan aur 3D design (P2 Project): 6.2 me bana 27/12/2026, owner ka test baaki
-- [ ] 10. Units inventory: Available / Booked / Sold (P2 Project)
-- [ ] 11. Price aur payment plan (sirf jaankari + Aangan line) (P2 Project, V4-7)
+- [ ] 10. Units inventory: Available / Booked / Sold (P2 Project): 6.3 me bana 27/12/2026, owner ka test baaki
+- [ ] 11. Price aur payment plan (sirf jaankari + Aangan line) (P2 Project, V4-7): 6.3 me bana 27/12/2026, owner ka test baaki
 - [ ] 12. Builder -> Broker samjhauta (project / units, har unit commission) (P2 Share, V4-2)
 - [ ] 13. Sab brokers ko project; broker "Interested" -> builder approve (P2 Share, V4-2)
 - [ ] 14. Kis broker ne kitni lead / deal; commission record (P2 Share)

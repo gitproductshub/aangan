@@ -1152,6 +1152,9 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 - 6.2: Projects and their files are tables of their own (`projects`, `project_files`), owned by the company; the card and the page of a project come from one place, `components/project`, for every role.
 - 6.2: The files go through the same pipeline as the photos of a property (GPS strip, new encoding, size and kind checks); a PDF is only taken when it is really a PDF.
 - 6.2: Vercel said "Deployment rate limited" once on 27/12/2026: previews of work branches are off since then (PR #226).
+- 6.3: A unit is booked or sold only once: the database decides (row lock and a trigger on `project_units`), tested with two at the same moment.
+- 6.3: The page of a project on the website and in every panel is one component (`components/project/ProjectLook`); lists take the lowest price of a free unit from the database, no question per project.
+- 6.3: CI of PR #228: the phone browser job was red once because the captcha frame of Cloudflare did not load on that runner (the security test that only looks for the frame failed too, the desktop job at the same time was green); the job was run once again and was green. No test was skipped.
 
 ### Baad me poochna hai (Builder panel)
 
@@ -1162,6 +1165,9 @@ Our advice stands first in each; built that way now.
 4. (6.2) Ek din me kitne project bheje ja sakte hain, woh "listings per day" wali ginti me hi aata hai. Salah: aisa hi rakhein.
 5. (6.2) Project ka pata website par sabko dikhta hai (property me nahi dikhta). Salah: aisa hi rakhein, log site dekhne aate hain.
 6. (6.2) Har project ka apna RERA number aur map par pin: PDF me nahi hai, isliye nahi banaya. Salah: baad me jodein, Gujarat me har project ka RERA number alag hota hai.
+7. (6.3) Brochure website par login ke baad khulta hai. Salah: aisa hi rakhein, isse pata chalta hai kaun dekh raha hai.
+8. (6.3) Website par kitne unit khaali hain aur daam dikhta hai, par kaun sa unit khaali hai yeh nahi. Salah: aisa hi rakhein.
+9. (6.3) Live project ke daam, unit aur payment plan badalne par dobara jaanch nahi hoti (photo ya naam badalne par hoti hai). Salah: aisa hi rakhein, daam roz badalte hain.
 
 ## Raat ka kaam: Part 5 Broker panel (owner, 26/12/2026, ONLY the chat that gets his master prompt)
 
