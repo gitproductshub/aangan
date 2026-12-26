@@ -87,7 +87,8 @@ test('Hindi: panel texts and the language button', async ({ page }, info) => {
 // Owner, 24/12/2026: on his phone the bottom bar stood in the middle of a page with little on it.
 test('phone: the bottom bar stays at the end of the screen, Light and Dark, also when the page is longer than its content', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone only');
-  await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
+  // A role whose Home still has little on it.
+  await loginAs(page, await seedMember('VENDOR', 'ACTIVE'));
   const bar = page.getByRole('navigation', { name: 'Bottom menu' });
   const gap = async () => {
     const box = await bar.boundingBox();
