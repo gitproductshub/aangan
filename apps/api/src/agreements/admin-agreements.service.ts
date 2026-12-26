@@ -29,8 +29,8 @@ interface AgreementPerson {
 export interface AdminAgreementFull extends AgreementRecord {
   from: AgreementPerson;
   to: AgreementPerson;
-  /** The property as it is now. `there` = its page opens; deleted or not, its address stays readable here. */
-  listing: { id: string; there: boolean; deletedAt: string | null; address: string | null };
+  /** The property as it is now. `there` = its page opens; deleted or not, its address stays readable here. null = there is none (NEED). */
+  listing: { id: string; there: boolean; deletedAt: string | null; address: string | null } | null;
   /** Of test accounts ("Switch panel"). */
   test: boolean;
 }
@@ -71,7 +71,7 @@ export class AdminAgreementsService {
         () => db.agreement.count({ where }),
       );
       const covers = await coversOf(db, this.config.hashSecret, page.items.map((a) => a.listingId));
-      return { ...page, items: page.items.map((a) => ({ ...agreementLine(a, a.fromId, covers.get(a.listingId) ?? null, now), from: a.fromName })) };
+      return { ...page, items: page.items.map((a) => ({ ...agreementLine(a, a.fromId, covers.get(a.listingId ?? '') ?? null, now), from: a.fromName })) };
     });
   }
 
@@ -89,12 +89,12 @@ export class AdminAgreementsService {
       const row = await db.agreement.findUnique({ where: { id }, include: { ...RECORD, from: PERSON, to: PERSON, listing: { select: { id: true, deletedAt: true, addressEncrypted: true, owner: { select: { status: true } } } } } });
       if (!row) throw refuse('AGREEMENT_GONE', HttpStatus.NOT_FOUND);
       const { from, to, listing } = row;
-      const covers = await coversOf(db, this.config.hashSecret, [listing.id]);
+      const covers = await coversOf(db, this.config.hashSecret, [row.listingId]);
       return {
-        ...agreementRecord(row, row.fromId, covers.get(listing.id) ?? null, new Date()),
+        ...agreementRecord(row, row.fromId, covers.get(row.listingId ?? '') ?? null, new Date()),
         from: this.person(from, row.fromName),
         to: this.person(to, row.toName),
-        listing: {
+        listing: listing && {
           id: listing.id,
           there: listing.deletedAt === null && listing.owner.status !== 'CLOSED',
           deletedAt: listing.deletedAt?.toISOString() ?? null,

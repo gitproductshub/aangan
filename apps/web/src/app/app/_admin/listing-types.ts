@@ -29,6 +29,8 @@ interface AdminReport {
 }
 export interface AdminListingFull extends ListingFull {
   /** With which brokers it was or is, the newest first (Phase 3.9). */
+  /** Which broker registered a customer for it, the first one first; never which customer. */
+  claims: { id: string; by: string; at: string }[];
   agreements: { id: string; number: string; kind: AgreementKind; state: AgreementState; terms: Terms | null; at: string; validUntil: string | null; from: string; to: string }[];
   owner: ListingOwner & { phone: string | null };
   approvedAt: string | null;

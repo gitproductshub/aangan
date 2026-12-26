@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { Inject, Injectable } from '@nestjs/common';
 import { fillTestAgreements } from '../agreements/test-agreements.js';
+import { fillTestNeeds } from '../agreements/test-needs.js';
 import { fillTestNetwork } from '../agreements/test-network.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -46,6 +47,7 @@ export class TestPropertiesService {
     await this.books();
     await fillTestAgreements(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestNetwork(this.database, this.config.hashSecret, await this.tests.accounts());
+    await fillTestNeeds(this.database, this.config, await this.tests.accounts());
     return missing.length;
   }
 
@@ -64,7 +66,7 @@ export class TestPropertiesService {
     await this.database.run(SYSTEM, (db) => writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.fill', entityType: 'listing', details: { properties: missing.length } }));
   }
 
-  /** Customers, deals and private diary of the first test broker (Phase 5.3 to 5.5); the others start with an empty book. */
+  /** Customers, deals and private diary of the first test broker (Phase 5.3 to 5.5); the second one has two customers (test-needs.ts), the others start with an empty book. */
   private async books(): Promise<void> {
     const broker = (await this.tests.accounts()).find((a) => a.role === 'BROKER' && a.name.endsWith(' 1'));
     if (!broker) return;

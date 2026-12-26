@@ -316,3 +316,99 @@ a.visitPlace {
     border-left: 1px solid var(--lineSoft);
   }
 }
+
+/* ---------- Who registered a customer first (Phase 5.8) ---------- */
+.claims {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.claims li {
+  min-height: 60px;
+  padding: var(--space-8) 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.claims li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.claims li > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.claims a,
+.claims b {
+  min-height: 24px;
+  display: block;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.claims a {
+  color: var(--primary);
+}
+.claims small {
+  display: block;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.takenSub {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.choose {
+  max-height: 264px;
+  overflow-y: auto;
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-14);
+}
+.choose button {
+  width: 100%;
+  min-height: 58px;
+  padding: var(--space-8) var(--space-14);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: block;
+  text-align: left;
+}
+.choose button + button {
+  border-top: 1px solid var(--lineSoft);
+}
+.choose button[aria-checked='true'] {
+  background: var(--soft);
+  box-shadow: inset 4px 0 0 var(--brand);
+}
+.choose button:disabled {
+  opacity: 0.55;
+}
+.choose b,
+.choose small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.choose b {
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.choose small {
+  margin-top: 2px;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.newOne {
+  min-height: 44px;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}

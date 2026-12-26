@@ -18,6 +18,7 @@ import { TICK } from '../_admin/ControlTable';
 import { useRefresh } from '../_admin/useRefresh';
 import { TALK } from '../_customer/ModeJobs';
 import { useMember } from '../member-context';
+import { ClaimsCard } from '../_customers/ClaimsCard';
 import { ShareLink } from '../_find/ShareLink';
 import { SendToOwner } from '../_agreement/SendToOwner';
 import { WithBroker, WithBrokers } from '../_agreement/WithBroker';
@@ -124,7 +125,7 @@ export function PropertyScreen({ id }: { id: string }) {
         state={helping ? <Badge tone="info">{fill(messages.agreement.draft.forWho, { n: helping.name })}</Badge> : <Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{unsent ? t.limit.chip : t.status[status]}</Badge>}
         side={
           <>
-            {helping ? null : customer ? <WithBroker listing={listing} /> : <><DoorsCard listing={listing} onChange={load} /><WithBrokers listing={listing} /></>}
+            {helping ? null : customer ? <WithBroker listing={listing} /> : <><DoorsCard listing={listing} onChange={load} /><WithBrokers listing={listing} />{status === 'DRAFT' ? null : <ClaimsCard listingId={id} open={status === 'LIVE'} />}</>}
             <OwnerCard listing={listing} />
             {listing.ask || listing.renew ? (
               <StillThereCard listing={listing} busy={busy} onAct={quick} />

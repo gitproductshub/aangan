@@ -20,6 +20,7 @@ export interface RecordPerson {
 export interface RecordFull extends AgreementRecord {
   from: RecordPerson;
   to: RecordPerson;
-  listing: { id: string; there: boolean; deletedAt: string | null; address: string | null };
+  /** null = no property: what a customer looks for. */
+  listing: { id: string; there: boolean; deletedAt: string | null; address: string | null } | null;
   test: boolean;
 }

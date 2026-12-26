@@ -3,7 +3,7 @@ import { FriendsScreen } from '../_help/FriendsScreen';
 
 export default function FriendsPage() {
   return (
-    <CustomerOnly>
+    <CustomerOnly broker>
       <FriendsScreen />
     </CustomerOnly>
   );

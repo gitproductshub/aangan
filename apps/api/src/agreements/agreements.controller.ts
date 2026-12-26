@@ -16,6 +16,7 @@ import type { AgreementFull, AgreementLine, Terms } from './agreement-view.js';
 import { AgreementsService, type LentLine, MARKS, type Mark, type Ticks, type WithBroker } from './agreements.service.js';
 import { type BrokerPage, BrokersService, MOST_PAGES } from './brokers.service.js';
 import { type HelpAsked, type HelpOffer, HelpingService } from './helping.service.js';
+import { type NeedLine, NeedsService } from './needs.service.js';
 
 export class TicksBody implements Ticks {
   /** How many seconds ago the two boxes were ticked: the clock of a phone may be wrong. */
@@ -71,6 +72,19 @@ class SendBody extends TicksOnly {
   @Type(() => TermsBody)
   terms!: TermsBody;
 }
+class NeedBody extends TicksOnly {
+  @IsUUID()
+  customerId!: string;
+
+  @IsString()
+  @MaxLength(200)
+  pick!: string;
+
+  @IsObject()
+  @ValidateNested()
+  @Type(() => TermsBody)
+  terms!: TermsBody;
+}
 /** The version that was on the screen. */
 class NoBody {
   @IsInt()
@@ -110,8 +124,14 @@ class TabQuery extends ListQuery {
   tab!: AgreementTab;
 }
 class BrokersQuery {
+  /** One of the two: a property, or a customer of a broker's own book. */
+  @ValidateIf((query: BrokersQuery) => query.customerId === undefined)
   @IsUUID()
-  listingId!: string;
+  listingId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  customerId?: string;
 
   @IsOptional()
   @CleanText()
@@ -161,6 +181,7 @@ export class AgreementsController {
     private readonly agreements: AgreementsService,
     private readonly brokers: BrokersService,
     private readonly helping: HelpingService,
+    private readonly needs: NeedsService,
   ) {}
 
   @Get('agreements')
@@ -212,6 +233,20 @@ export class AgreementsController {
     return this.agreements.send(member, body);
   }
 
+  /** What a customer looks for, to another broker (V4-2; Phase 5.8). */
+  @Post('broker/needs')
+  @Roles('BROKER')
+  @Idempotent()
+  sendNeed(@CurrentMember() member: AuthMember, @Body() body: NeedBody): Promise<{ id: string }> {
+    return this.needs.send(member, body);
+  }
+
+  @Get('broker/needs/:customerId')
+  @Roles('BROKER')
+  needsOf(@CurrentMember() member: AuthMember, @Param('customerId', ParseUUIDPipe) customerId: string): Promise<{ items: NeedLine[] }> {
+    return this.needs.of(member, customerId);
+  }
+
   @Post('agreements/:id/accept')
   @Idempotent()
   @HttpCode(HttpStatus.OK)
@@ -257,8 +292,8 @@ export class AgreementsController {
   }
 
   @Get('brokers')
-  choose(@CurrentMember() member: AuthMember, @Query() { listingId, ...rest }: BrokersQuery): Promise<BrokerPage> {
-    return this.brokers.list(member, listingId, rest);
+  choose(@CurrentMember() member: AuthMember, @Query() { listingId = '', customerId, ...rest }: BrokersQuery): Promise<BrokerPage> {
+    return this.brokers.list(member, customerId ? { customerId } : { listingId }, rest);
   }
 
   @Get('helping')

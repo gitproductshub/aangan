@@ -9,6 +9,7 @@ import { SkeletonList } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
+import { useMember } from '../member-context';
 import { useRefresh } from '../_admin/useRefresh';
 import { WHATSAPP } from '../_enquiry/ContactLinks';
 import find from '../_find/Find.module.css';
@@ -28,7 +29,8 @@ interface MyReferrals {
 /** "Invite friends" (Common p3): the own link, and what came of it. */
 export function FriendsScreen() {
   const messages = useMessages();
-  const t = messages.help.friends;
+  // A broker invites other brokers (P4 "Referral system"; Phase 5.8), a customer his friends: the same link and points, other words.
+  const t = { ...messages.help.friends, ...(useMember().role === 'BROKER' && messages.help.friendsOfBroker) };
   const toast = useToast();
   const [mine, setMine] = useState<MyReferrals | null>(null);
   const [failed, setFailed] = useState(false);

@@ -15,7 +15,7 @@ import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
 import agreement from '../_agreement/Agreement.module.css';
-import { dateLine, ofBrokers, propertyText, STATE_TONE } from '../_agreement/agreement-types';
+import { aboutOf, dateLine, ofBrokers, STATE_TONE } from '../_agreement/agreement-types';
 import { AgreementSheet } from '../_agreement/AgreementSheet';
 import { Story } from '../_agreement/Story';
 import { AanganLine } from '../_agreement/SureCard';
@@ -23,9 +23,9 @@ import { TermList } from '../_agreement/TermList';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import find from '../_find/Find.module.css';
 import help from '../_help/Help.module.css';
-import { Picture } from '../_property/Preview';
+import { AboutPicture } from '../_agreement/AboutPicture';
 import property from '../_property/Property.module.css';
-import { priceOf, sizeText } from '../_property/property-types';
+import { sizeText } from '../_property/property-types';
 import { Fact } from './InfoCard';
 import members from './Members.module.css';
 import { RoleAndCity } from './MemberRows';
@@ -62,7 +62,8 @@ export function RecordScreen({ id }: { id: string }) {
 
   const { from, to, listing } = record;
   const helped = record.kind === 'FOR_OWNER';
-  const [first, second] = ofBrokers(record.kind) ? [t.gave, t.got] : helped ? [t.helper, a.owner] : [a.owner, a.broker];
+  const wish = record.kind === 'NEED';
+  const [first, second] = wish ? [a.need.gave, a.need.got] : ofBrokers(record.kind) ? [t.gave, t.got] : helped ? [t.helper, a.owner] : [a.owner, a.broker];
   return (
     <div className={agreement.page}>
       <div className={agreement.first}>
@@ -74,31 +75,31 @@ export function RecordScreen({ id }: { id: string }) {
             </span>
             <span>{record.number}</span>
           </div>
-          <h2 className={agreement.title}>{fill(record.kind === 'NETWORK' ? messages.network.line : helped ? t.lineHelp : t.line, { a: from.fullName, b: to.fullName })}</h2>
+          <h2 className={agreement.title}>{fill(record.kind === 'NETWORK' ? messages.network.line : wish ? a.need.line : helped ? t.lineHelp : t.line, { a: from.fullName, b: to.fullName })}</h2>
           <p className={property.nowText}>{dateLine(record, a)}</p>
         </section>
         <div className={styles.people}>
           <Person who={from} label={first} test={record.test} />
           <Person who={to} label={second} test={record.test} />
         </div>
-        <section className={`${property.card} ${property.part} ${styles.property}`} aria-label={a.glimpse}>
+        <section className={`${property.card} ${property.part} ${styles.property}`} aria-label={wish ? a.need.glimpse : a.glimpse}>
           <div className={enquiry.person}>
             <span className={enquiry.shot}>
-              <Picture listing={{ ...record.property, typeId: null }} />
+              <AboutPicture agreement={record} />
             </span>
             <span className={agreement.glimpseText}>
-              <b>{propertyText(record.property, messages, locale)}</b>
-              <span className={enquiry.price}>{priceOf(record.property, messages)}</span>
+              <b>{aboutOf(record, messages, locale).what}</b>
+              <span className={enquiry.price}>{aboutOf(record, messages, locale).price}</span>
               {record.property.size ? <span className={agreement.small}>{sizeText(record.property.size, record.property.unit, messages.property)}</span> : null}
             </span>
           </div>
-          {listing.address ? (
+          {listing?.address ? (
             <dl>
               <Fact label={t.address}>{listing.address}</Fact>
             </dl>
           ) : null}
-          {listing.deletedAt ? <p className={styles.note}>{fill(t.deleted, { d: dateText(listing.deletedAt) })}</p> : null}
-          {listing.there ? (
+          {listing?.deletedAt ? <p className={styles.note}>{fill(t.deleted, { d: dateText(listing.deletedAt) })}</p> : null}
+          {listing?.there ? (
             <Link href={`/app/listings/${listing.id}`} prefetch={false} className={property.act}>
               {t.open}
               <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />

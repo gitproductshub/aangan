@@ -151,6 +151,22 @@ export function ListingScreen({ id }: { id: string }) {
                 </ul>
               </section>
             ) : null}
+            {listing.claims.length > 0 ? (
+              <section className={`${styles.card} ${styles.part}`}>
+                <h3 className={styles.partTitle}>{messages.claims.title}</h3>
+                <p className={styles.nowText}>{messages.claims.adminSub}</p>
+                <ul className={record.links}>
+                  {listing.claims.map((c) => (
+                    <li key={c.id}>
+                      <p className={record.names}>{c.by}</p>
+                      <p className={record.small}>
+                        {dateText(c.at)}, {timeText(c.at)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
           </>
         }
       />

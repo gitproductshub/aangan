@@ -14,8 +14,8 @@ import { FIRST, type Place, useList } from '../_admin/useList';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import find from '../_find/Find.module.css';
 import { useMember } from '../member-context';
-import { Picture } from '../_property/Preview';
-import { AGREEMENT_TABS, type AgreementLine, type AgreementTab, dateLine, feeText, propertyText, STATE_TONE } from './agreement-types';
+import { AboutPicture } from './AboutPicture';
+import { AGREEMENT_TABS, type AgreementLine, type AgreementTab, aboutOf, dateLine, feeText, STATE_TONE } from './agreement-types';
 import { useAgreementNumbers } from './useAgreementNumbers';
 
 export const PAPER = 'M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M9 13h6M9 17h4';
@@ -60,10 +60,10 @@ export function AgreementsScreen({ start }: { start: AgreementTab | null }) {
               square
               mark={
                 <span className={enquiry.fill}>
-                  <Picture listing={{ ...a.property, typeId: null }} />
+                  <AboutPicture agreement={a} />
                 </span>
               }
-              name={propertyText(a.property, messages, locale)}
+              name={aboutOf(a, messages, locale).what}
               sub={a.number}
             />
           </Link>
@@ -111,14 +111,14 @@ export function AgreementsScreen({ start }: { start: AgreementTab | null }) {
               <li key={a.id}>
                 <Link href={`/app/agreements/${a.id}`} className={enquiry.line}>
                   <span className={enquiry.shot} aria-hidden="true">
-                    <Picture listing={{ ...a.property, typeId: null }} />
+                    <AboutPicture agreement={a} />
                   </span>
                   <span className={enquiry.lineText}>
                     <span className={enquiry.lineTop}>
                       <b>{a.other}</b>
                       {state(a)}
                     </span>
-                    <span className={enquiry.lineSub}>{propertyText(a.property, messages, locale)}</span>
+                    <span className={enquiry.lineSub}>{aboutOf(a, messages, locale).what}</span>
                     <span className={enquiry.lineSub}>{dateLine(a, t)}</span>
                   </span>
                   <Icon path={ICON.chevronRight} size={18} className={enquiry.go} />

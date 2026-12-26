@@ -32,6 +32,7 @@ import property from '../_property/Property.module.css';
 import { Act } from '../_property/PropertyView';
 import { CallDialog } from './CallDialog';
 import { BOOK_VISIT_TONE, bookWrong, budgetOf, callText, type CustomerFull, wantsOf } from './customer-types';
+import { CustomerBrokers } from './CustomerBrokers';
 import { CustomerForm } from './CustomerForm';
 import styles from './Customers.module.css';
 import { PlanDialog } from './PlanDialog';
@@ -218,6 +219,7 @@ export function CustomerPage({ id, plan = false }: { id: string; /** "Site visit
           </div>
         </section>
         <CustomerDeals id={id} />
+        <CustomerBrokers customer={c} />
         <Notes customer={c} onDone={done} />
         <Act icon={ICON.close} text={t.delete} red onClick={() => setAsking('delete')} />
       </div>

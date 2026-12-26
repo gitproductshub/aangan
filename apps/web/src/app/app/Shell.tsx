@@ -92,7 +92,7 @@ export function Shell({ children }: { children: ReactNode }) {
   /** A broker has no line "Enquiries" in his menu; he comes from Home. */
   const onAsked = broker && pathname === '/app/enquiries';
   /** Pages of a broker without a line in the menu (Part 5). */
-  const brokerPages: Record<string, { title: string; sub: string }> = { profile: messages.brokerProfile, deals: messages.deal, diary: messages.diary, network: pathname.startsWith('/app/network/put') ? { title: messages.network.put, sub: messages.network.form.fixedShort } : messages.network };
+  const brokerPages: Record<string, { title: string; sub: string }> = { profile: messages.brokerProfile, deals: messages.deal, diary: messages.diary, friends: { title: messages.help.friendsOfBroker.page[0] ?? '', sub: messages.help.friendsOfBroker.page[1] ?? '' }, network: pathname.startsWith('/app/network/put') ? { title: messages.network.put, sub: messages.network.form.fixedShort } : messages.network };
   const brokerPage = broker ? brokerPages[pathname.split('/')[2] ?? ''] : undefined;
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
@@ -106,7 +106,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const bookPage = !broker
     ? undefined
     : /^\/app\/customers\/./.test(pathname)
-      ? messages.book[pathname.endsWith('/add') ? 'add' : pathname.endsWith('/edit') ? 'change' : 'customer']
+      ? pathname.endsWith('/send')
+        ? messages.agreement.need.page
+        : messages.book[pathname.endsWith('/add') ? 'add' : pathname.endsWith('/edit') ? 'change' : 'customer']
       : /^\/app\/deals\/(?!commission$|calculator$)./.test(pathname)
         ? messages.deal[pathname.endsWith('/add') ? 'add' : pathname.endsWith('/edit') ? 'change' : 'one']
         : /^\/app\/diary\/contacts\/./.test(pathname)
@@ -123,7 +125,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, lists: messages.lists, listings: { title: messages.listings.title, sub: messages.listings.limitTitle }, map: { title: messages.maps.title, sub: messages.maps.which } };
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
   const title = bookPage ?? (brokerPage ? brokerPage.title : onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onRecords ? (pathname === '/app/agreements' ? messages.records.title : messages.agreement.one) : onListings ? messages.listings.title : onFind ? (pathname === '/app/find' ? messages.find.title : messages.find.one) : onSaved ? messages.find.savedTitle : oneAgreement ? messages.agreement.one : pageWords ? pageWords[0] : onAsked ? t.title.enquiries : onEnquiry ? messages.enquiry.one : onNeed ? (pathname.endsWith('/add') ? messages.help.need.add : messages.help.need.change) : helpPage ? messages.help.pages[helpPage][0] : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current]);
-  const sub = bookPage ? messages.book.onlyYou : brokerPage ? brokerPage.sub : onPlan ? (customer ? messages.help.plan[1] : t.sub.plan) : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onRecords ? (pathname === '/app/agreements' ? messages.records.sub : messages.records.oneSub) : onListings ? messages.listings.sub : onFind ? messages.find.sub : onSaved ? messages.find.savedSub : oneAgreement ? messages.agreement.oneSub : pageWords ? pageWords[1] : onAsked ? t.sub.enquiries : onEnquiry ? messages.enquiry.oneSub : helpPage ? messages.help.pages[helpPage][1] : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
+  const sub = bookPage ? (pathname.endsWith('/send') ? messages.agreement.b2b.page[1] : messages.book.onlyYou) : brokerPage ? brokerPage.sub : onPlan ? (customer ? messages.help.plan[1] : t.sub.plan) : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onRecords ? (pathname === '/app/agreements' ? messages.records.sub : messages.records.oneSub) : onListings ? messages.listings.sub : onFind ? messages.find.sub : onSaved ? messages.find.savedSub : oneAgreement ? messages.agreement.oneSub : pageWords ? pageWords[1] : onAsked ? t.sub.enquiries : onEnquiry ? messages.enquiry.oneSub : helpPage ? messages.help.pages[helpPage][1] : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
   const roleLabel = t.role[member.role];
 
   useEffect(() => {

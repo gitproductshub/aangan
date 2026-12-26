@@ -24,7 +24,7 @@ const PARTS = [50, 40, 30];
 export function TermsForm({ kind, purpose, value: d, onChange }: { kind: AgreementKind; purpose: ListingPurpose; value: Draft; onChange: (next: Draft) => void }) {
   const t = useMessages().agreement;
   const brokers = ofBrokers(kind);
-  const f = { ...t.form, ...(brokers && t.b2b.form) };
+  const f = { ...t.form, ...(brokers && t.b2b.form), ...(kind === 'NEED' && t.need.form) };
   const rent = purpose === 'RENT' && !brokers;
   const percent = d.feeKind === 'PERCENT';
   const good = feeFits(d, kind, purpose);

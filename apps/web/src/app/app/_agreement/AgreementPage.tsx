@@ -25,17 +25,18 @@ import { DialogFrame } from '../_admin/DialogFrame';
 import { STOP } from '../_admin/MembersTop';
 import { useRefresh } from '../_admin/useRefresh';
 import { PhoneLinks, WHATSAPP } from '../_enquiry/ContactLinks';
+import { ClaimsCard } from '../_customers/ClaimsCard';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import find from '../_find/Find.module.css';
 import help from '../_help/Help.module.css';
-import { Picture } from '../_property/Preview';
 import property from '../_property/Property.module.css';
-import { priceOf, sizeText } from '../_property/property-types';
+import { sizeText } from '../_property/property-types';
 import { Act, PropertyView } from '../_property/PropertyView';
 import { REDO } from '../_property/StillThere';
 import dialog from '../Settings.module.css';
 import styles from './Agreement.module.css';
-import { type AgreementFull, agreementWrong, type Mark, nowText, ofBrokers, propertyText, STATE_TONE, type Terms, type Ticks } from './agreement-types';
+import { AboutPicture } from './AboutPicture';
+import { aboutOf, type AgreementFull, agreementWrong, type Mark, nowText, ofBrokers, STATE_TONE, type Terms, type Ticks } from './agreement-types';
 import { AgreementSheet } from './AgreementSheet';
 import { Marks } from './Marks';
 import { Story } from './Story';
@@ -124,7 +125,8 @@ export function AgreementPage({ id }: { id: string }) {
     const wrong = await act('mark', { what }, t.b2b.marks.done);
     return wrong === null ? null : agreementWrong(wrong, t.wrong);
   };
-  const what = propertyText(a.property, messages, locale);
+  const { what, price } = aboutOf(a, messages, locale);
+  const wish = a.kind === 'NEED';
   const sheet = <AgreementSheet agreement={a} />;
   const terms = (heading: string, list: Terms) => (
     <section className={`${property.card} ${property.part}`}>
@@ -166,6 +168,12 @@ export function AgreementPage({ id }: { id: string }) {
                 <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
               </Link>
             ) : null}
+            {a.customer ? (
+              <Link href={`/app/customers/${a.customer.id}`} className={property.act}>
+                <span className={styles.cut}>{fill(t.need.open, { n: a.customer.name })}</span>
+                <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
+              </Link>
+            ) : null}
           </div>
         </section>
         <section className={`${property.card} ${property.part}`}>
@@ -186,20 +194,21 @@ export function AgreementPage({ id }: { id: string }) {
         ) : a.lent ? (
           <PropertyLook listing={a.lent} panel narrow side={null} />
         ) : (
-          <section className={`${property.card} ${styles.glimpse}`} aria-label={t.glimpse}>
+          <section className={`${property.card} ${styles.glimpse}`} aria-label={wish ? t.need.glimpse : t.glimpse}>
             <span className={enquiry.shot}>
-              <Picture listing={{ ...a.property, typeId: null }} />
+              <AboutPicture agreement={a} />
             </span>
             <span className={styles.glimpseText}>
               <b>{what}</b>
-              <span className={enquiry.price}>{priceOf(a.property, messages)}</span>
+              {price ? <span className={enquiry.price}>{price}</span> : null}
               {a.property.size ? <span className={styles.small}>{sizeText(a.property.size, a.property.unit, messages.property)}</span> : null}
             </span>
-            {a.turn && !active && broker ? <p className={styles.small}>{both ? (a.mine ? t.b2b.hidden : t.b2b.opens) : t.glimpseSub}</p> : null}
+            {a.turn && !active && broker ? <p className={styles.small}>{wish ? (a.mine ? t.need.hidden : fill(t.need.opens, { n: a.other })) : both ? (a.mine ? t.b2b.hidden : t.b2b.opens) : t.glimpseSub}</p> : null}
           </section>
         )}
       </div>
       <div className={styles.second}>
+        {active && a.lent && both ? <ClaimsCard listingId={a.lent.id} /> : null}
         {both && a.agreedNo !== null ? <Marks agreement={a} onMark={mark} /> : null}
         {active && a.turn && newest ? terms(t.termsNew, newest) : null}
         {active && agreed ? terms(a.turn ? t.termsNow : t.terms, agreed) : newest ? terms(t.terms, agreed ?? newest) : null}
@@ -223,7 +232,7 @@ export function AgreementPage({ id }: { id: string }) {
       ) : null}
       {asking === 'change' && a.terms ? <ChangeCard agreement={a} start={a.terms} send={(next, ticks) => act('counter', { no: seen, terms: next, ticks }, t.done.countered)} onClose={() => setAsking(null)} /> : null}
       {asking === 'reject' ? <NoteCard title={t.noAsk.title} sub={fill(t.noAsk.sub, { n: a.other })} label={t.noAsk.note} button={t.reject} send={(note) => act('reject', { no: seen, ...(note && { note }) }, t.done.rejected)} onClose={() => setAsking(null)} /> : null}
-      {asking === 'end' ? <NoteCard needed title={t.endAsk.title} sub={fill(both ? t.b2b.endSub : t.endAsk.sub, { n: a.mine ? a.other : a.me })} label={t.endAsk.note} button={t.end} send={(reason) => act('end', { reason }, t.done.ended)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'end' ? <NoteCard needed title={t.endAsk.title} sub={fill(wish ? t.need.endSub : both ? t.b2b.endSub : t.endAsk.sub, { n: a.mine ? a.other : a.me })} label={t.endAsk.note} button={t.end} send={(reason) => act('end', { reason }, t.done.ended)} onClose={() => setAsking(null)} /> : null}
       {asking === 'withdraw' ? <NoteCard title={t.backAsk.title} sub={fill(t.backAsk.sub, { n: a.other })} button={t.withdraw} send={() => act('withdraw', { no: seen }, t.done.withdrawn)} onClose={() => setAsking(null)} /> : null}
       {/* The same record beside the app: the only thing a printer gets (Help.module.css). */}
       {typeof document === 'undefined' ? null : createPortal(<div className={help.printed}>{sheet}</div>, document.body)}
