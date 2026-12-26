@@ -2166,7 +2166,7 @@ export const en = {
     of: 'A customer of {n}',
     gone: 'A customer you deleted',
     yours: 'Yours',
-    done: 'Registered. The customer is yours here.',
+    done: 'Registered. It is your customer.',
     same: 'You had registered this one already',
     taken: 'Somebody was first',
     takenSub: '{n} has registered this customer already. For this property the customer belongs to {n}.',

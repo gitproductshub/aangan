@@ -97,7 +97,7 @@ test('who registers a customer first has him: the other broker is told by whom a
 
   await taker.page.reload();
   await register(taker, 'Dhaval');
-  await expect(taker.page.getByText('Registered. The customer is yours here.')).toBeVisible();
+  await expect(taker.page.getByText('Registered. It is your customer.')).toBeVisible();
   await expect(part(taker.page, 'Customers registered (1)').or(part(taker.page, 'Customers registered')).getByRole('link', { name: 'Dhaval Kotadia' })).toBeVisible();
 
   await giver.page.goto(`/app/listings/${listing}`);
