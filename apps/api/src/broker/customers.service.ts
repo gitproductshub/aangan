@@ -1,7 +1,6 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { CustomerVisitState, EnquiryState, ListingPurpose } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
-import { tabWhere } from '../agreements/agreement-state.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { askedKeys } from '../common/search-keys.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -15,6 +14,7 @@ import { openLine, type OpenLine, openLineOf } from '../listings/open-view.js';
 import { today } from '../listings/per-day.service.js';
 import { marketOf } from '../listings/properties.service.js';
 import { type CustomerInput, openWords, sealedCustomer, sealWords } from './broker-book.js';
+import { mayShow, shownPlaces } from './shown-places.js';
 
 export interface CustomerLine extends CustomerInput {
   id: string;
@@ -67,7 +67,6 @@ const MOST = 20;
 const MOST_OF_ONE = 200;
 const ENTRY = { type: true } as const satisfies Prisma.BrokerCustomerInclude;
 type Row = Prisma.BrokerCustomerGetPayload<{ include: typeof ENTRY }>;
-type VisitRow = Prisma.BrokerVisitGetPayload<object>;
 /** The end of this day in India. */
 const tonight = (now: Date): Date => new Date(today(now).getTime() + DAY_MS);
 
@@ -115,7 +114,7 @@ export class CustomersService {
       const calls = await db.brokerCustomer.findMany({ where: due, orderBy: [{ callAt: 'asc' }, { id: 'asc' }], take: MOST });
       const callsTotal = calls.length < MOST ? calls.length : await db.brokerCustomer.count({ where: due });
       const own = await db.brokerVisit.findMany({ where: this.plannedWhere(member, week), orderBy: [{ at: 'asc' }, { id: 'asc' }], take: MOST, include: { customer: { select: { id: true, nameEncrypted: true } } } });
-      const properties = await this.properties(db, member, own);
+      const properties = await shownPlaces(db, this.config.hashSecret, member, own);
       const asked = await this.enquiries.agreed(db, member, now, week, MOST);
       const visits: BrokerDay['visits'] = [
         ...own.map((v) => ({ of: 'customer' as const, id: v.customer.id, name: this.open(v.customer.nameEncrypted), at: v.at.toISOString(), property: properties.get(v.listingId ?? '') ?? null, place: this.open(v.placeEncrypted) })),
@@ -129,7 +128,7 @@ export class CustomersService {
   async places(member: AuthMember): Promise<OpenLine[]> {
     mayAdd(member);
     return this.database.run(marketOf(member), async (db) => {
-      const rows = await db.listing.findMany({ where: await this.mayShow(db, member), orderBy: { id: 'desc' }, take: MOST_OF_ONE, ...openLineOf(member.userId) });
+      const rows = await db.listing.findMany({ where: await mayShow(db, member), orderBy: { id: 'desc' }, take: MOST_OF_ONE, ...openLineOf(member.userId) });
       return rows.map((row) => openLine(this.config.hashSecret, member.userId, row));
     });
   }
@@ -142,7 +141,7 @@ export class CustomersService {
         include: { ...ENTRY, notes: { orderBy: { id: 'desc' }, take: MOST_OF_ONE }, visits: { orderBy: [{ at: 'desc' }, { id: 'desc' }], take: MOST_OF_ONE } },
       });
       if (!row) throw refuse('CUSTOMER_GONE', HttpStatus.NOT_FOUND);
-      const properties = await this.properties(db, member, row.visits);
+      const properties = await shownPlaces(db, this.config.hashSecret, member, row.visits);
       return {
         ...this.line(row),
         callAbout: this.open(row.callAboutEncrypted),
@@ -214,7 +213,7 @@ export class CustomersService {
     await this.database.run(marketOf(member), async (db) => {
       await this.changed(db, member, id, {});
       const { listingId } = where;
-      if (listingId && !(await db.listing.findFirst({ where: { AND: [{ id: listingId }, await this.mayShow(db, member)] }, select: { id: true } }))) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
+      if (listingId && !(await db.listing.findFirst({ where: { AND: [{ id: listingId }, await mayShow(db, member)] }, select: { id: true } }))) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       await db.brokerVisit.create({ data: { brokerId: member.userId, customerId: id, at, listingId, placeEncrypted: !listingId && where.place ? this.seal(where.place) : null } });
     });
   }
@@ -248,11 +247,6 @@ export class CustomersService {
   private readonly here = (member: AuthMember) => ({ brokerId: member.userId, deletedAt: null });
   private readonly dueWhere = (member: AuthMember, until: Date): Prisma.BrokerCustomerWhereInput => ({ ...this.here(member), callAt: { lt: until } });
   private readonly plannedWhere = (member: AuthMember, until: Date): Prisma.BrokerVisitWhereInput => ({ brokerId: member.userId, state: 'PLANNED', at: { lt: until }, customer: { deletedAt: null } });
-
-  private async mayShow(db: Db, member: AuthMember): Promise<Prisma.ListingWhereInput> {
-    const given = await db.agreement.findMany({ where: tabWhere('active', member.userId, new Date()), select: { listingId: true } });
-    return { status: 'LIVE', deletedAt: null, OR: [{ ownerId: member.userId }, { id: { in: given.flatMap((a) => a.listingId ?? []) } }] };
-  }
 
   private async keep(db: Db, member: AuthMember, input: CustomerInput, enquiryId: string | null): Promise<{ id: string; known: boolean }> {
     // One at a time per broker: two taps never write the same person twice.
@@ -301,13 +295,5 @@ export class CustomersService {
       callAt: row.callAt?.toISOString() ?? null,
       at: row.createdAt.toISOString(),
     };
-  }
-
-  /** The properties of these visits, one question for all of them. */
-  private async properties(db: Db, member: AuthMember, visits: VisitRow[]): Promise<Map<string, OpenLine>> {
-    const ids = visits.flatMap((v) => v.listingId ?? []);
-    if (ids.length === 0) return new Map();
-    const rows = await db.listing.findMany({ where: { id: { in: ids }, deletedAt: null }, ...openLineOf(member.userId) });
-    return new Map(rows.map((row) => [row.id, openLine(this.config.hashSecret, member.userId, row)]));
   }
 }

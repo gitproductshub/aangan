@@ -1,7 +1,9 @@
-import { visitAt } from '@aangan/validation';
+import { type DealStage, visitAt } from '@aangan/validation';
+import { askedKeys } from '../common/search-keys.js';
 import type { Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { type CustomerInput, sealedCustomer, sealWords } from './broker-book.js';
+import { type DealInput, sealedDeal } from './deals.service.js';
 
 const DAY = 24 * 3_600_000;
 const FLAT = '01992000-0000-7000-8000-000000000101';
@@ -27,6 +29,42 @@ const CUSTOMERS: TestCustomer[] = [
   { ...looks, name: 'Test Caller Four', phone: null, purpose: 'SELL' },
   { ...looks, name: 'Test Buyer Five', phone: '0000000205', purpose: 'RENT', typeId: SHOP, max: 20_000, status: 'CLOSED', notes: ['Took a shop somewhere else.'] },
 ];
+
+interface TestDeal extends Omit<DealInput, 'customerId' | 'listingId'> {
+  stage: DealStage;
+  /** Days it stands there. */
+  since: number;
+  /** One of his own Live properties. */
+  own?: boolean;
+  /** Commission that came: how much, so many days ago. */
+  paid?: [number, number][];
+}
+const bare = { place: null, note: null, feeKind: null, fee: null } as const;
+/** One in every stage; done ones with all, a part and nothing of the commission. */
+const DEALS: TestDeal[] = [
+  { ...bare, kind: 'BUY', name: 'Test Buyer One', amount: 4_500_000, feeKind: 'PERCENT', fee: 1, own: true, stage: 'PRICE', since: 2, note: 'Asks for 44 lakh.' },
+  { ...bare, kind: 'RENT', name: 'Test Tenant Two', place: 'Flat at Moti Baug', amount: 14_000, feeKind: 'MONTHS', fee: 1, stage: 'SHOWN', since: 1 },
+  { ...bare, kind: 'BUY', name: 'Test Buyer Three', place: 'House near the old gate, Joshipura', amount: 8_500_000, stage: 'TALK', since: 0 },
+  { ...bare, kind: 'SELL', name: 'Test Owner A', place: 'Plot at Bypass', amount: 3_200_000, feeKind: 'PERCENT', fee: 2, stage: 'TOKEN', since: 5 },
+  { ...bare, kind: 'SELL', name: 'Test Owner B', place: 'Shop at M G Road', amount: 6_000_000, feeKind: 'AMOUNT', fee: 75_000, stage: 'PAPERS', since: 9 },
+  { ...bare, kind: 'BUY', name: 'Test Buyer Six', place: 'Flat at Zanzarda Road', amount: 3_800_000, feeKind: 'PERCENT', fee: 1, stage: 'DONE', since: 12, paid: [[20_000, 10]] },
+  { ...bare, kind: 'RENT', name: 'Test Tenant Seven', place: 'Office at Kalwa Chowk', amount: 22_000, feeKind: 'MONTHS', fee: 1, stage: 'DONE', since: 20, paid: [[22_000, 18]] },
+  { ...bare, kind: 'SELL', name: 'Test Owner C', place: 'Bungalow at Girnar Road', amount: 12_500_000, feeKind: 'PERCENT', fee: 1.5, stage: 'DONE', since: 3 },
+  { ...bare, kind: 'BUY', name: 'Test Buyer Eight', place: 'Flat at Joshipura', amount: 2_900_000, stage: 'LOST', since: 15, note: 'Bought from a relative.' },
+];
+
+/** Deals and commission of the same test broker (Phase 5.4). */
+export async function fillTestDeals(db: Db, secret: string, brokerId: string): Promise<void> {
+  if ((await db.brokerDeal.count({ where: { brokerId, deletedAt: null } })) > 0) return;
+  const own = await db.listing.findFirst({ where: { ownerId: brokerId, status: 'LIVE', deletedAt: null }, orderBy: { id: 'asc' }, select: { id: true } });
+  for (const { stage, since, own: his, paid = [], ...input } of [...DEALS].reverse()) {
+    const customer = await db.brokerCustomer.findFirst({ where: { brokerId, deletedAt: null, searchKeys: { hasEvery: askedKeys(secret, input.name) } }, select: { id: true } });
+    const received = paid.reduce((sum, [amount]) => sum + amount, 0);
+    const deal = { ...input, customerId: customer?.id ?? null, listingId: his ? (own?.id ?? null) : null };
+    const { id } = await db.brokerDeal.create({ data: { brokerId, ...sealedDeal(secret, deal), stage, stageAt: new Date(Date.now() - since * DAY), received }, select: { id: true } });
+    for (const [amount, ago] of paid) await db.brokerDealPayment.create({ data: { brokerId, dealId: id, amount, paidOn: new Date(new Date(Date.now() - ago * DAY).toISOString().slice(0, 10)) } });
+  }
+}
 
 /** The private book of a test broker (owner, 25/12/2026: everything that is built can be tried). Written by himself: the database takes it from nobody else. */
 export async function fillTestBook(db: Db, secret: string, brokerId: string): Promise<void> {

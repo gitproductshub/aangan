@@ -4,6 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/bootstrap.js';
+import { sealedDeal } from '../src/broker/deals.service.js';
 import { sealedCustomer } from '../src/broker/broker-book.js';
 import { DatabaseService } from '../src/database/database.service.js';
 import { memberWithSessions } from './session-helpers.js';
@@ -27,10 +28,12 @@ const ADMIN_BUDGET_MS: Record<string, number> = {
   '/api/v1/admin/policy': 200,
   '/api/v1/admin/policy/versions': 200,
 };
-/** The panel of a broker (Phase 5.3), with 200 customers in his book. */
+/** The panel of a broker (Phase 5.3), with 200 customers and 200 deals in his book. */
 const BROKER_BUDGET_MS: Record<string, number> = {
   '/api/v1/broker/customers?q=te': 200,
   '/api/v1/broker/customers/day': 200,
+  '/api/v1/broker/deals?show=ALL': 200,
+  '/api/v1/broker/deals/summary': 200,
 };
 const REQUESTS = 200;
 const PARALLEL = 10;
@@ -85,7 +88,10 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     const broker = await memberWithSessions(admin, config.hashSecret, { role: 'BROKER' });
     brokerCookie = broker.cookies[0] ?? '';
     const book = Array.from({ length: 200 }, () => ({ brokerId: broker.id, callAt: new Date(), ...sealedCustomer(config.hashSecret, { name: 'Test Buyer', phone: null, purpose: 'SELL', typeId: null, areaText: null, bhk: 3, max: 4_500_000 }) }));
-    await app.get(DatabaseService).run({ kind: 'member', userId: broker.id, role: 'BROKER' }, (db) => db.brokerCustomer.createMany({ data: book }));
+    await app.get(DatabaseService).run({ kind: 'member', userId: broker.id, role: 'BROKER' }, async (db) => {
+      await db.brokerCustomer.createMany({ data: book });
+      await db.brokerDeal.createMany({ data: Array.from({ length: 200 }, () => ({ brokerId: broker.id, ...sealedDeal(config.hashSecret, { kind: 'BUY', name: 'Test Buyer', customerId: null, listingId: null, place: 'Test place', amount: 4_500_000, feeKind: 'PERCENT', fee: 1, note: null }) })) });
+    });
     // Warm up (first requests open database connections).
     for (const path of Object.keys(BUDGET_MS)) await fetch(`${base}${path}`, { headers: { cookie } });
   });
