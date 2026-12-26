@@ -1155,6 +1155,8 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 - 6.3: A unit is booked or sold only once: the database decides (row lock and a trigger on `project_units`), tested with two at the same moment.
 - 6.3: The page of a project on the website and in every panel is one component (`components/project/ProjectLook`); lists take the lowest price of a free unit from the database, no question per project.
 - 6.3: CI of PR #228: the phone browser job was red once because the captcha frame of Cloudflare did not load on that runner (the security test that only looks for the frame failed too, the desktop job at the same time was green); the job was run once again and was green. No test was skipped.
+- 6.4: Company and role of the one who asks come from two database functions (`app_company_id`, `app_company_role`) that the row-level security of every builder table uses; the guard `@Team` says the same per route, a route without it is for the owner only.
+- 6.4: A team member is an account of its own with role BUILDER and a place in `company_members`; one open place per person and per email (unique index).
 
 ### Baad me poochna hai (Builder panel)
 
@@ -1168,6 +1170,9 @@ Our advice stands first in each; built that way now.
 7. (6.3) Brochure website par login ke baad khulta hai. Salah: aisa hi rakhein, isse pata chalta hai kaun dekh raha hai.
 8. (6.3) Website par kitne unit khaali hain aur daam dikhta hai, par kaun sa unit khaali hai yeh nahi. Salah: aisa hi rakhein.
 9. (6.3) Live project ke daam, unit aur payment plan badalne par dobara jaanch nahi hoti (photo ya naam badalne par hoti hai). Salah: aisa hi rakhein, daam roz badalte hain.
+10. (6.4) Sales Live project aur khaali unit dekhta hai, par khud book nahi karta. Salah: aisa hi rakhein, galat booking se bachega.
+11. (6.4) Manager sirf Sales ko jod ya hata sakta hai; Manager ko sirf Owner. Salah: aisa hi rakhein.
+12. (6.4) Team me sirf woh email jud sakta hai jo Aangan par naya ho. Salah: aisa hi rakhein (ek email = ek khata).
 
 ## Raat ka kaam: Part 5 Broker panel (owner, 26/12/2026, ONLY the chat that gets his master prompt)
 
