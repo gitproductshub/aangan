@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+26/12/2026 | 5.2 Broker: property | "My property" for brokers, "Whose property is it?" (an owner's / my own), owner's name and number only for that broker (V3-9), pincode as its own question, 8 test properties of brokers in every state | PR #206, Live as 79f2399, staging check 212/212 | see git log
 26/12/2026 | 5.1 Broker: profile and Directory | "My profile" (photo, office, years, areas, address), public page and Directory > Brokers with "sold or rented out" (V3-6), "Sell with a broker" by area (V4-8), Broker "Ready" in Switch panel with 3 test brokers | PR #204, Live as e2ec559, staging check 210 / 210 pass | see git log
 26/12/2026 | Owner rule (one night) | Part 5 Broker panel in 9 phases (5.1 to 5.9), all in one go when he sends the master prompt, each one complete before the next, with 14 rules: DECISIONS.md "Raat ka kaam: Part 5 Broker panel". Then stop for his test | see git log
 26/12/2026 | Owner OK: Part 4 (4.1 to 4.7) | He tested the public website and his 3 changes and said OK. 17 of 24 lines of Part 4 and line 12 of Part 3 done; overall 33.6%. Part 5 waits for his "haan" | see git log

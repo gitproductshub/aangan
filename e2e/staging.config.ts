@@ -10,7 +10,9 @@ export default defineConfig({
   testDir: './staging',
   timeout: 90_000,
   retries: 0,
-  workers: 2,
+  // One file holds all of it: its tests run side by side, or it takes a quarter of an hour.
+  fullyParallel: true,
+  workers: 4,
   reporter: 'list',
   use: {
     baseURL: process.env.STAGING_URL ?? 'https://aangan-snowy.vercel.app',
