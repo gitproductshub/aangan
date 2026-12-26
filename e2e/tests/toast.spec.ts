@@ -1,0 +1,62 @@
+import { expect, test } from '@playwright/test';
+import { en } from '../../apps/web/src/i18n/en';
+import { gu } from '../../apps/web/src/i18n/gu';
+import { hi } from '../../apps/web/src/i18n/hi';
+
+type Texts = typeof en;
+const MESSAGES = { en, hi, gu };
+
+/** Everything the black message can say (every `toast(...)` in apps/web/src). A new one goes in here too. */
+const all = (m: Texts): string[] => {
+  const two = (t: { off: string; on: string }) => [`${m.twoFactor.settingsTitle}: ${t.off}`, `${m.twoFactor.settingsTitle}: ${t.on}`];
+  const p = m.property;
+  return [
+    ...[m.common.comingSoon, m.common.undone, m.session.loggedOut, m.system.timeUp, m.lockScreen.ended, m.customer.saveFail, m.reset.done],
+    ...[m.settings.saved, m.settings.failed, m.settings.phoneSent, m.settings.dataSent, m.settings.emailDoneT],
+    ...[m.twoFactor.codesCopied, m.twoFactor.newPhoneDone, ...two(m.twoFactor)],
+    ...[m.find.savedToast, m.find.unsaved],
+    ...[m.enquiry.opened, m.enquiry.replySaved, m.enquiry.noteSaved, m.enquiry.visit.agreed, m.enquiry.visit.offDone, m.enquiry.visit.sent, ...Object.values(m.enquiry.wrong)],
+    ...[...Object.values(m.agreement.done), m.agreement.help.copied, m.agreement.help.stopped, ...Object.values(m.agreement.wrong)],
+    ...[m.help.report.sent, m.help.need.openDone, m.help.need.closedDone, m.help.need.saved, m.help.friends.copied, m.help.rate.saved, ...Object.values(m.help.wrong)],
+    ...[p, { ...p, ...p.rent }, { ...p, ...p.farm }].flatMap((t) => [ t.renew.done, t.soldDone, t.copied, t.priceDone, t.againDone, t.sentToast, t.draftKept, t.removed]),
+    ...[p.ask.thanks, p.draftsFull, p.placesFull, p.dayFull, p.changedMeanwhile, p.notComplete, p.notOnRent, p.entryGone, ...Object.values(p.files.wrong)],
+    ...[m.rera.sent, m.rera.removed, m.rera.againDone, m.phones.approved, m.phones.refused, m.team.added],
+    ...[m.demo.applied, m.demo.changed, m.demo.copied, m.demo.copyFail],
+    ...[m.policyEdit.savedOnly, m.policyEdit.saved, m.policyEdit.removed, m.policyEdit.discarded, m.policyEdit.published, m.policyEdit.translated],
+    ...[m.listings.approved, m.listings.rejected, m.listings.newOwnerDone, m.listings.reports.done, `${m.listings.manyDone} · ${m.listings.manySkipped}`],
+    ...[m.switchPanel.filled, m.switchPanel.filledNone, m.switchPanel.emptied, m.switchPanel.on, m.switchPanel.off],
+    `${m.admin.approvedMany} · ${m.admin.skippedMany}`,
+    ...(['member.suspend', 'member.block', 'member.restore', 'member.reject'] as const).map((a) => `${m.admin.done[a]}: 48 · ${m.admin.skippedMany}`),
+  ].map((t) => t.replace(/\{\w\}/g, '48'));
+};
+
+// Owner rule (26/12/2026): the black message at the bottom is ONE line, always. Each text fits at its normal size on a phone of 360px; the
+// component makes one smaller only as a last safety net (a big text size, a font that renders wider).
+test('the black message is one line at 360px and on a computer, in 3 languages', { tag: '@pr' }, async ({ page, context, baseURL }, info) => {
+  if (info.project.name === 'phone') await page.setViewportSize({ width: 360, height: 800 });
+  const tooWide: string[] = [];
+  for (const [locale, m] of Object.entries(MESSAGES)) {
+    await context.addCookies([{ name: 'aangan_lang', value: locale, url: baseURL as string }]);
+    await page.goto('/design');
+    await page.getByRole('button', { name: m.design.showToast, exact: true }).click();
+    const text = page.getByRole('status').getByText(m.design.toastText, { exact: true });
+    await expect(text).toBeVisible();
+    // Really one line, and a short one is not made smaller.
+    expect(await text.evaluate((el) => [getComputedStyle(el).fontSize, (el.parentElement as HTMLElement).offsetHeight < 50])).toEqual(['14px', true]);
+    const found = await text.evaluate(
+      (el, texts) => {
+        const pill = el.parentElement as HTMLElement;
+        const cs = getComputedStyle(pill);
+        const room = document.documentElement.clientWidth - 24 - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const line = document.createElement('span');
+        line.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${cs.font};letter-spacing:${cs.letterSpacing}`;
+        document.body.append(line);
+        const width = (t: string) => ((line.textContent = t), line.getBoundingClientRect().width);
+        return texts.one.flatMap((t) => (width(t) > room * 0.96 ? [`${(width(t) / room).toFixed(2)} ${t}`] : [])).concat(texts.named.flatMap((t) => (width(t) > room * 0.7 ? [`${(width(t) / room).toFixed(2)} after a name: ${t}`] : [])));
+      },
+      { one: all(m), named: Object.values(m.admin.done).map((t) => `: ${t}`) },
+    );
+    tooWide.push(...found.map((t) => `${locale} ${t}`));
+  }
+  expect(tooWide).toEqual([]);
+});

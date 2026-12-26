@@ -34,7 +34,7 @@ export function MemberTools({ member, onDone }: { member: MemberDetail; onDone: 
     onClose: () => setTool(null),
     onDone: () => {
       setTool(null);
-      toast(`${name}: ${t.done[action]}`);
+      toast({ name, text: t.done[action] });
       onDone();
     },
   });

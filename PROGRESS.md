@@ -293,6 +293,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - 4.5 Login ke baad sampark: Call / WhatsApp / Save dabao -> login ya registration -> wahi property par wapas, number khule; roz ki limit, data chori par rok: line 10, 22, 23
 - Owner ke test ke liye: Switch panel ka test khata khula ho to website usi browser me test property dikhaye; bina login / asli member ko kabhi nahi (4.1 se)
 - 4.6 Speed, cache, Google par dikhna, aakhri jaanch: line 24 (Google launch par: hosting me `SITE_INDEX=on`)
+- 4.7 Owner ke 3 badlav (26/12/2026): app kya kholta hai, property ka ek hi look sab panel me, neeche wala kaala message hamesha ek line
 - Apne panel ke saath, ab nahi (data hi nahi hai): line 3 banner / event / featured (Part 10, 11), 13 project (Part 6), 14 township (Part 7), 15 profile (Part 5, 6, 8), 16 vendor list (Part 8), 17 events (Part 10). Tab tak unka button band ya "Jald aa raha hai".
 
 (Footer link "Install Aangan app" from the locked website: shown only when the browser offers the install, uses `lib/install.ts`; owner 18/12/2026.)
