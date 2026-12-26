@@ -42,6 +42,7 @@ export declare const LIMITS: Readonly<{
   experience: number;
   company: number;
   companyAbout: number;
+  project: number;
   diaryText: number;
 }>;
 /** Records on one page of a list (V5-35): the choices of a role; `null` = the public website (always 20). */
@@ -259,6 +260,34 @@ export type FeeKind = 'PERCENT' | 'AMOUNT';
 export declare function isCompany(value: unknown): boolean;
 export declare function isSinceYear(value: unknown, now?: Date): boolean;
 export declare function isCompanyAbout(value: unknown): boolean;
+export declare const PROJECT_KINDS: readonly ['FLAT', 'BUNGALOW', 'SHOP', 'OFFICE'];
+export type ProjectKind = (typeof PROJECT_KINDS)[number];
+export declare const PROJECT_STAGES: readonly ['SOON', 'BUILDING', 'READY'];
+export type ProjectStage = (typeof PROJECT_STAGES)[number];
+export declare const PROJECT_STEPS: readonly ['base', 'place', 'words', 'media', 'check'];
+export type ProjectStep = (typeof PROJECT_STEPS)[number];
+export type ProjectFileKind = 'PHOTO' | 'PLAN' | 'DESIGN' | 'VIDEO' | 'BROCHURE';
+export declare const PROJECT_FILES: Readonly<Record<ProjectFileKind, { as: FileKind; most: number }>>;
+export declare const PROJECT_FILE_KINDS: readonly ProjectFileKind[];
+export declare function isReadyBy(value: unknown, now?: Date): boolean;
+/** The answers about a project; null = not answered. */
+export interface ProjectFields {
+  name: string | null;
+  kinds: ProjectKind[];
+  stage: ProjectStage | null;
+  /** "2027-06". */
+  readyBy: string | null;
+  cityId: string | null;
+  areaId: string | null;
+  areaText: string | null;
+  address: string | null;
+  amenities: Amenity[];
+  about: string | null;
+}
+export type ProjectField = keyof ProjectFields;
+export declare const PROJECT_FIELDS: readonly ProjectField[];
+export declare function projectAnswerOk(field: ProjectField, value: unknown): boolean;
+export declare function projectMissing(project: Partial<ProjectFields>, step?: ProjectStep): ProjectField[];
 export declare function isOffice(value: unknown): boolean;
 export declare function isOfficeAddress(value: unknown): boolean;
 export declare function isExperience(value: unknown): boolean;

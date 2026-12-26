@@ -120,7 +120,7 @@ describe('Super Admin dashboard (e2e)', () => {
   });
 
   it('the counts are those of the pages where the work is done, and one kind alone', async () => {
-    const pages = { account: 'approvals', listing: 'listings?status=WAITING', rera: 'rera', phone: 'phone-changes', demo: 'demo/members?list=ending' };
+    const pages = { account: 'approvals', listing: 'listings?status=WAITING', project: 'projects?status=WAITING', rera: 'rera', phone: 'phone-changes', demo: 'demo/members?list=ending' };
     for (const [kind, page] of Object.entries(pages)) {
       const lines = await allTodo(kind);
       expect(lines.every((l) => l.kind === kind)).toBe(true);

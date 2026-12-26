@@ -16,7 +16,7 @@ import { endUnfinished, useUnfinished } from '../../../lib/unfinished';
 import { Nothing, TICK } from '../_admin/ControlTable';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import { Ask } from '../_property/Ask';
-import { Choose } from '../_property/MediaStep';
+import { Choose } from '../_property/MediaBlocks';
 import property from '../_property/Property.module.css';
 import styles from './Diary.module.css';
 import { diaryWrong, phoneText } from './diary-types';

@@ -65,6 +65,7 @@ class TodoPageResponse implements ListPage<TodoRow> {
 class TodoCountsResponse implements Record<TodoKind, number> {
   account!: number;
   listing!: number;
+  project!: number;
   rera!: number;
   phone!: number;
   demo!: number;

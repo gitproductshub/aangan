@@ -8,7 +8,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { fileLink } from '../files/file-links.js';
 import { GoneFilesService } from '../listings/gone-files.service.js';
-import { ListingFilesService } from '../listings/listing-files.service.js';
+import { FileKeeper } from '../listings/file-keeper.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { type Names, names } from '../listings/listing-view.js';
 import { yearsSince, sinceYearOf } from './broker-cards.js';
@@ -51,7 +51,7 @@ export class BrokerProfileService {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
-    private readonly files: ListingFilesService,
+    private readonly keeper: FileKeeper,
     private readonly gone: GoneFilesService,
   ) {}
 
@@ -95,7 +95,7 @@ export class BrokerProfileService {
   /** The request body is the picture itself; the one before goes from the storage. */
   async photo(member: AuthMember, body: Readable): Promise<Pictures> {
     mayAdd(member);
-    const photoId = await this.files.keepPicture(body, 'FACE');
+    const photoId = await this.keeper.keepPicture(body, 'FACE');
     await this.swap(member, photoId).catch(async (error: unknown) => {
       await this.gone.takeAway(photoId, 'PHOTO');
       throw error;

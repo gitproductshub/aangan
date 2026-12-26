@@ -3,7 +3,7 @@
 import { listingFacts } from '@aangan/validation';
 import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
-import { SITE_ICON } from '../../app/(site)/_site/site-icons';
+import { kindIcon, SITE_ICON } from '../../app/(site)/_site/site-icons';
 import { MapOnTap } from '../../app/app/_property/MapOnTap';
 import type { Around } from '../../app/app/_property/MapView';
 import { confirmedText, depositOf, factsOf, headOf, listerOf, nameIn, placeOf, rateText, wordsFor } from '../../app/app/_property/property-types';
@@ -85,7 +85,7 @@ export function PropertyLook({ listing, panel = false, narrow = false, state, si
     <>
       <div className={split}>
         <div className={styles.main}>
-          <Photos listing={listing} />
+          <Photos files={listing.files} icon={kindIcon(listing.typeId, listing.form)} />
           <section className={styles.head}>
             <div className={styles.name}>
               <div className={styles.badges}>

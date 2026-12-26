@@ -27,7 +27,7 @@ import { useMySummary } from './StillThere';
 import { PlacesFull } from './Drafts';
 import { TypeCards } from './TypeCards';
 import { useDraft } from './useDraft';
-import { useFiles } from './useFiles';
+import { LISTING_FILES, useFiles } from './useFiles';
 import { WizardFrame } from './WizardFrame';
 
 /** The price of a sale is not the rent of a month: it is asked again (the server does the same). */
@@ -40,7 +40,7 @@ export function EditProperty({ id }: { id: string }) {
   const toast = useToast();
   const { listing, failed, load, saved, change, flush, setFiles } = useDraft(id);
   const { summary } = useMySummary();
-  const files = useFiles(id, listing?.files ?? [], setFiles, summary?.videoMinutes ?? null);
+  const files = useFiles(`/my-listings/${id}`, LISTING_FILES, listing?.files ?? [], setFiles, summary?.videoMinutes ?? null);
   const [types, setTypes] = useState<Entry[] | null>(null);
   /** Turned to rent while the kind that is chosen is only sold: nothing is changed until another kind is tapped. */
   const [turned, setTurned] = useState<ListingPurpose | null>(null);

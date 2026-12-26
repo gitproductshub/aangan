@@ -7,7 +7,7 @@ import look from '../../../components/property/Look.module.css';
 import { Part, PropertyLook } from '../../../components/property/PropertyLook';
 import { PIN } from '../_admin/MemberRows';
 import { MapOnTap } from './MapOnTap';
-import { Papers } from './MediaStep';
+import { Papers } from './MediaBlocks';
 import { PinMap } from './PinBox';
 import styles from './Property.module.css';
 import { type ListingFull, wordsFor } from './property-types';

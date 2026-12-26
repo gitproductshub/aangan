@@ -14,9 +14,10 @@ import { encryptText } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { fillTestProjects } from '../projects/test-projects.js';
 import { LiveEvents } from '../live/live-events.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
-import { type KeptPhoto, ListingFilesService } from './listing-files.service.js';
+import { FileKeeper, type KeptPhoto } from './file-keeper.service.js';
 import { goesLive } from './listing-life.js';
 import { JUNAGADH, TEST_BROKERS, TEST_COMPANIES, TEST_PROPERTIES, type TestPhoto, type TestProperty } from './test-properties.js';
 
@@ -33,7 +34,7 @@ export class TestPropertiesService {
     private readonly database: DatabaseService,
     private readonly twoFactor: TwoFactorService,
     private readonly tests: TestPanelService,
-    private readonly files: ListingFilesService,
+    private readonly keeper: FileKeeper,
     private readonly live: LiveEvents,
   ) {}
 
@@ -47,11 +48,12 @@ export class TestPropertiesService {
     const missing = TEST_PROPERTIES.filter((p) => !there.some((l) => l.description === p.data.description));
     if (missing.length > 0) await this.properties(admin, missing);
     await this.books();
+    const projects = await fillTestProjects(this.database, this.keeper, await this.tests.accounts(), (names) => this.pictures(names));
     await fillTestAgreements(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestNetwork(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestNeeds(this.database, this.config, await this.tests.accounts());
     await fillTestEnquiries(this.database, await this.tests.accounts());
-    return missing.length;
+    return missing.length + projects;
   }
 
   private async properties(admin: AuthMember, missing: TestProperty[]): Promise<void> {
@@ -62,7 +64,7 @@ export class TestPropertiesService {
       if (role !== 'CUSTOMER' && role !== 'BROKER') continue;
       const own = missing.filter((p) => account.name.endsWith(` ${p.owner}`) && (role === 'BROKER') === (p.whose !== undefined));
       if (own.length === 0) continue;
-      const kept = this.files.on ? await Promise.all(own.map((p) => Promise.all(p.photos.map((name) => this.files.keep(pictures.get(name)!))))) : own.map(() => []);
+      const kept = this.keeper.on ? await Promise.all(own.map((p) => Promise.all(p.photos.map((name) => this.keeper.keep(pictures.get(name)!))))) : own.map(() => []);
       await this.write(account.id, role, own, kept);
       this.live.tell(account.id, 'listings');
     }

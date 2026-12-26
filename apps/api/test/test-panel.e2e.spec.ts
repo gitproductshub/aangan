@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { DEAL_STAGES, LISTING_FIELDS, type ListingFields, listingAnswerOk } from '@aangan/validation';
+import { DEAL_STAGES, LISTING_FIELDS, type ListingFields, listingAnswerOk, PROJECT_FIELDS, projectAnswerOk, type ProjectFields } from '@aangan/validation';
 import type { INestApplication } from '@nestjs/common';
 import pg from 'pg';
 import request from 'supertest';
@@ -11,6 +11,7 @@ import { createApp } from '../src/bootstrap.js';
 import { decryptText, keyedHash } from '../src/common/crypto.js';
 import { DatabaseService } from '../src/database/database.service.js';
 import { TEST_PROPERTIES } from '../src/listings/test-properties.js';
+import { TEST_PROJECTS } from '../src/projects/test-projects.js';
 import { FAKE_STORAGE_KEY, FakeStorage } from './fake-storage.js';
 import { memberWithSessions } from './session-helpers.js';
 import { testConfig } from './test-config.js';
@@ -267,7 +268,7 @@ describe('Switch panel (e2e)', () => {
   it('"Add test properties": every kind and state, with pictures, only for test accounts; twice adds nothing twice', async () => {
     await post('admin/test-panel/empty', own()).expect(200);
     const before = (await get('admin/listings/numbers', own()).expect(200)).body;
-    expect((await post('admin/test-panel/fill', own()).expect(200)).body).toEqual({ properties: TEST_PROPERTIES.length });
+    expect((await post('admin/test-panel/fill', own()).expect(200)).body).toEqual({ properties: TEST_PROPERTIES.length + TEST_PROJECTS.length });
     expect((await post('admin/test-panel/fill', own()).expect(200)).body).toEqual({ properties: 0 });
     // The RERA number of a test company never stands in the list of the real ones (Phase 6.1).
     expect((await db.query(`SELECT 1 FROM rera_numbers r JOIN users u ON u.id = r.user_id WHERE u.is_test AND r.status = 'VERIFIED'`)).rowCount).toBeGreaterThan(0);
@@ -276,6 +277,17 @@ describe('Switch panel (e2e)', () => {
     // The companies of two test builders, one with the RERA badge; the third one starts empty (Phase 6.1).
     const companies = (await db.query(`SELECT u.full_name, c.name, (SELECT status FROM rera_numbers r WHERE r.user_id = u.id) AS rera FROM users u LEFT JOIN companies c ON c.owner_id = u.id WHERE u.is_test AND u.role = 'BUILDER' ORDER BY 1`)).rows;
     expect(companies).toEqual([{ full_name: 'Test Builder 1', name: 'Test Shanti Developers', rera: 'VERIFIED' }, { full_name: 'Test Builder 2', name: 'Test Girnar Buildcon', rera: null }, { full_name: 'Test Builder 3', name: null, rera: null }]);
+    // Their projects, in every state, with floor plans, 3D design and a brochure; only among the test ones (Phase 6.2).
+    const projects = (await get('admin/projects?test=1&limit=100', own()).expect(200)).body.items as { id: string; name: string; status: string; complete: boolean; cover: string | null }[];
+    expect(projects.map((p) => p.name).sort()).toEqual(TEST_PROJECTS.filter((p) => p.as !== 'DRAFT').map((p) => p.name).sort());
+    expect(new Set(projects.map((p) => p.status))).toEqual(new Set(['WAITING', 'LIVE', 'REJECTED']));
+    expect(projects.every((p) => p.complete)).toBe(true);
+    expect(projects.filter((p) => p.cover)).toHaveLength(5);
+    expect((await get('admin/projects?limit=100', own()).expect(200)).body.items.filter((p: { name: string }) => p.name.startsWith('Test '))).toEqual([]);
+    const heights = projects.find((p) => p.name === 'Test Shanti Heights');
+    const full = (await get(`admin/projects/${heights?.id}`, own()).expect(200)).body as ProjectFields & { files: { kind: string }[]; test: boolean };
+    expect(new Set(full.files.map((f) => f.kind))).toEqual(new Set(['PHOTO', 'PLAN', 'DESIGN', 'BROCHURE']));
+    for (const f of PROJECT_FIELDS) expect(projectAnswerOk(f, full[f]), f).toBe(true);
     const { items } = (await get('admin/listings?test=1&limit=100', own()).expect(200)).body as { items: { id: string; status: string; purpose: string; complete: boolean; cover: string | null; owner: { fullName: string } }[] };
     // The one that a broker has not finished yet is only in his own list.
     expect(items).toHaveLength(TEST_PROPERTIES.length - 1);

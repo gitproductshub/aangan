@@ -1,0 +1,73 @@
+/* "Add project" and the builder's own projects (Part 6). Own design (CLAUDE.md section 23): the cards of "Add property". Only design tokens. */
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.kind {
+  min-width: 0;
+  min-height: 60px;
+  padding: var(--space-8) var(--space-10);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-16);
+  background: var(--card);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.kind svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.kind[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--pickTint);
+  color: var(--primary);
+}
+.month {
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.month > * {
+  min-width: 0;
+}
+/* Something has to be done first: the way there. */
+.first {
+  margin-bottom: var(--space-14);
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-20);
+  background: var(--card);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.first svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.first > span:nth-child(2) {
+  flex-grow: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.first small {
+  color: var(--muted);
+  font-size: var(--text-13);
+}
+.steps > .first {
+  margin: 0;
+}
+@media (min-width: 640px) {
+  .kinds {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

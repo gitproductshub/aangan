@@ -326,7 +326,10 @@ export class AdminListingsService {
     const gone = await this.database.run(withTests(admin), async (db) => {
       const rows = await db.listing.updateManyAndReturn({ where: { isTest: true, deletedAt: null }, data: { deletedAt: new Date() }, select: { id: true, ownerId: true } });
       await closeAgreements(db, rows.map((r) => r.id), 'PROPERTY_REMOVED');
+      // The projects of the test builders too (Phase 6.2).
+      const projects = await db.project.updateManyAndReturn({ where: { isTest: true, deletedAt: null }, data: { deletedAt: new Date() }, select: { company: { select: { ownerId: true } } } });
       if (rows.length > 0) await writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.empty', entityType: 'listing', details: { properties: rows.length } });
+      for (const builder of new Set(projects.map((p) => p.company.ownerId))) this.live.tell(builder, 'projects');
       return rows;
     });
     await this.files.removeOf(withTests(admin), { listingId: { in: gone.map((r) => r.id) } });
