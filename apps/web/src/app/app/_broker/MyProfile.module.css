@@ -161,3 +161,41 @@
     max-height: none;
   }
 }
+/* The ID by which other brokers find him (Phase 5.6). */
+.id {
+  margin-bottom: var(--space-14);
+  padding: var(--space-10) var(--space-12);
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  text-align: left;
+}
+.id p {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-12);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.id b {
+  display: block;
+  font-size: var(--text-18);
+  letter-spacing: 0.5px;
+  color: var(--ink);
+}
+.id span {
+  display: block;
+}
+.id button {
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}

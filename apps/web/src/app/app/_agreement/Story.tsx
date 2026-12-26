@@ -18,7 +18,7 @@ export function Story({ agreement: a, me }: { agreement: AgreementRecord; me?: s
       <h3 className={property.partTitle}>{t.story}</h3>
       <ol className={styles.story}>
         {a.acts.map((e) => (
-          <li key={`${e.at}${e.what}${e.no}`} data-tone={e.what === 'ACCEPTED' ? 'good' : e.what === 'SENT' || e.what === 'COUNTER' ? undefined : 'over'}>
+          <li key={`${e.at}${e.what}${e.no}`} data-tone={e.what === 'ACCEPTED' || e.what === 'DEAL_DONE' || e.what === 'FEE_PAID' ? 'good' : e.what === 'SENT' || e.what === 'COUNTER' ? undefined : 'over'}>
             <b>{t.acts[e.what]}</b>
             <span>
               {whoDid(e, a, t, me ?? t.you)}, {dateText(e.at)}, {timeText(e.at)}

@@ -326,3 +326,87 @@
   display: block;
   color: var(--ink);
 }
+
+/* ---------- Broker to broker (Phase 5.6) ---------- */
+/* Under the card of a property that was given to him: who gave it, what he gets, until when. */
+.under {
+  margin: var(--space-8) var(--space-4) 0;
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.under b {
+  color: var(--ink);
+  font-size: var(--text-14);
+  overflow-wrap: anywhere;
+}
+/* With which brokers a property stands. */
+.withList {
+  margin: var(--space-6) 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.withList li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.withList a {
+  min-height: 60px;
+  padding: var(--space-8) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  color: var(--ink);
+}
+.withList a > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.withList a > :last-child {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.withList b {
+  font-size: var(--text-14);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+/* What both wrote down: one box for each step, a line for each side. */
+.marks {
+  margin: var(--space-12) 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.marks > div {
+  padding: var(--space-12);
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-14);
+}
+.marks dt {
+  font-size: var(--text-13);
+  line-height: 1.4;
+  font-weight: var(--weight-heavy);
+}
+.marks dd {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.4;
+}
+.marks dd span {
+  display: block;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.marks dd b {
+  color: var(--muted);
+  font-weight: var(--weight-bold);
+}
+.marks dd[data-done='true'] b {
+  color: var(--good);
+}
+.choose:disabled {
+  border-color: var(--lineSoft);
+  color: var(--muted);
+}

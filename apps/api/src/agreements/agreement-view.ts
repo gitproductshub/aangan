@@ -1,6 +1,8 @@
 import type { AreaUnit, FeeKind, ListingPurpose, PropertyForm } from '@aangan/validation';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { ListingFull, ListingLine, Names } from '../listings/listing-view.js';
+import type { Listed } from '../listings/open-more.js';
+import type { OpenFull } from '../listings/open-view.js';
 import { AANGAN_LINE } from './aangan-line.js';
 import { type AgreementKind, type AgreementState, agreementState, turnOf } from './agreement-state.js';
 
@@ -69,6 +71,8 @@ export interface AgreementFull extends AgreementRecord {
   phone: string | null;
   /** The property in full: for the broker while it is active, for the owner of FOR_OWNER while it waits for him. */
   open: ListingFull | null;
+  /** For another broker while it is active: as everybody sees a property, so never the address, the papers or anything about its owner (V3-9). */
+  lent: (OpenFull & Listed) | null;
   /** The member's own property. */
   listingId: string | null;
 }
@@ -79,7 +83,7 @@ export type AgreementRow = Prisma.AgreementGetPayload<{ include: typeof VERSIONS
 export const RECORD = { ...VERSIONS, events: { orderBy: { id: 'asc' } } } as const satisfies Prisma.AgreementInclude;
 type VersionRow = AgreementRow['versions'][number];
 
-const numberText = (n: number): string => `AG-${String(n).padStart(5, '0')}`;
+export const numberText = (n: number): string => `AG-${String(n).padStart(5, '0')}`;
 export const glimpse = (l: ListingLine): Glimpse => ({ purpose: l.purpose, form: l.form, type: l.type, city: l.city, area: l.area, bhk: l.bhk, size: l.size, unit: l.unit, price: l.price });
 function termsOf(v: VersionRow): Terms | null {
   if (v.feeKind === null || v.fee === null || v.days === null || v.exclusive === null) return null;

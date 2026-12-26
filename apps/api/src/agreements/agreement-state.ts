@@ -4,7 +4,9 @@ import type { Prisma } from '../generated/prisma/client.js';
  * How an agreement stands (V4-5; Phase 3.9). Stored: what somebody did. "No answer in time" and "its days are over" come from the dates
  * here, so nothing has to run at midnight and no server that sleeps can forget one (like listings/listing-life.ts).
  */
-export type AgreementKind = 'OWNER_BROKER' | 'FOR_OWNER';
+export type AgreementKind = 'OWNER_BROKER' | 'FOR_OWNER' | 'BROKER_BROKER';
+/** They lend a property for some days, with a commission: an owner to a broker (V3-5), a broker to a broker (V3-8). */
+export const LENDS: string[] = ['OWNER_BROKER', 'BROKER_BROKER'] satisfies AgreementKind[];
 /** DONE = the owner confirmed what was written for him: nothing goes on after it. */
 export type AgreementState = 'PENDING' | 'COUNTER' | 'ACTIVE' | 'DONE' | 'REJECTED' | 'EXPIRED' | 'WITHDRAWN' | 'ENDED';
 /** The four lists of "My agreements" (V4-6). */
@@ -39,7 +41,7 @@ const over = (now: Date): Prisma.AgreementWhereInput => ({
   OR: [{ status: { in: ['REJECTED', 'EXPIRED', 'WITHDRAWN', 'ENDED'] } }, { status: { in: ['PENDING', 'COUNTER'] }, answerBy: { lte: now } }, { status: 'ACTIVE', OR: [{ kind: 'FOR_OWNER' }, { validUntil: { lte: now } }] }],
 });
 const unanswered = (now: Date) => ({ status: { in: ['PENDING', 'COUNTER'] }, answerBy: { gt: now } });
-const running = (now: Date) => ({ status: 'ACTIVE', kind: 'OWNER_BROKER', validUntil: { gt: now } });
+export const running = (now: Date) => ({ status: 'ACTIVE', kind: { in: LENDS }, validUntil: { gt: now } });
 /** Super Admin's lists: every agreement is in exactly one. */
 export const STANDS = ['waiting', 'active', 'old'] as const;
 export type Stand = (typeof STANDS)[number];

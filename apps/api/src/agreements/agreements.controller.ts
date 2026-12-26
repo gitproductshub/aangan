@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post
 import { ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength, ValidateBy, ValidateIf, ValidateNested } from 'class-validator';
-import { AGREEMENT_DAYS, FEE_KINDS, type FeeKind, isAgreementWords, isFee, LIMITS, LISTING_PURPOSES, type ListingPurpose } from '@aangan/validation';
+import { AGREEMENT_DAYS, FEE_KINDS, type FeeKind, isAgreementWords, isSplit, LIMITS, LISTING_PURPOSES, type ListingPurpose } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -13,7 +13,7 @@ import type { Sent } from '../listings/my-listings.service.js';
 import { AANGAN_LINE, type Lang, LANGS } from './aangan-line.js';
 import { AGREEMENT_TABS, type AgreementTab } from './agreement-state.js';
 import type { AgreementFull, AgreementLine, Terms } from './agreement-view.js';
-import { AgreementsService, type Ticks, type WithBroker } from './agreements.service.js';
+import { AgreementsService, type LentLine, MARKS, type Mark, type Ticks, type WithBroker } from './agreements.service.js';
 import { type BrokerPage, BrokersService, MOST_PAGES } from './brokers.service.js';
 import { type HelpAsked, type HelpOffer, HelpingService } from './helping.service.js';
 
@@ -37,7 +37,8 @@ class TermsBody implements Terms {
   feeKind!: FeeKind;
 
   @IsNumber()
-  @ValidateBy({ name: 'fee', validator: { validate: (v, args) => isFee((args?.object as TermsBody).feeKind, v), defaultMessage: () => 'fee' } })
+  /** The wider of the two limits; which one counts depends on the agreement (`fits` of the service). */
+  @ValidateBy({ name: 'fee', validator: { validate: (v, args) => isSplit((args?.object as TermsBody).feeKind, v), defaultMessage: () => 'fee' } })
   fee!: number;
 
   @IsIn(AGREEMENT_DAYS)
@@ -99,6 +100,10 @@ class EndBody {
   @CleanText()
   @IsReason()
   reason!: string;
+}
+class MarkBody {
+  @IsIn(MARKS)
+  what!: Mark;
 }
 class TabQuery extends ListQuery {
   @IsIn(AGREEMENT_TABS)
@@ -181,13 +186,27 @@ export class AgreementsController {
     return this.agreements.withBroker(member, id);
   }
 
+  /** To which other brokers this property of a broker is given, or who was asked (Phase 5.6). */
+  @Get('my-listings/:id/brokers')
+  @Roles('BROKER')
+  withBrokers(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ items: WithBroker[] }> {
+    return this.agreements.withBrokers(member, id);
+  }
+
+  /** "Given to me": the properties that agreements open for this broker now. */
+  @Get('agreements/properties')
+  @Roles('BROKER')
+  lent(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<LentLine>> {
+    return this.agreements.lent(member, page);
+  }
+
   @Get('agreements/:id')
   one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<AgreementFull> {
     return this.agreements.one(member, id);
   }
 
+  /** An owner asks a broker; a broker gives his property to another broker. */
   @Post('agreements')
-  @Roles('CUSTOMER')
   @Idempotent()
   send(@CurrentMember() member: AuthMember, @Body() body: SendBody): Promise<{ id: string }> {
     return this.agreements.send(member, body);
@@ -228,8 +247,16 @@ export class AgreementsController {
     await this.agreements.end(member, id, reason);
   }
 
+  /** "Deal done" and "commission received" between two brokers (V3-8): only a record. */
+  @Post('agreements/:id/mark')
+  @Roles('BROKER')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async mark(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { what }: MarkBody): Promise<void> {
+    await this.agreements.mark(member, id, what);
+  }
+
   @Get('brokers')
-  @Roles('CUSTOMER')
   choose(@CurrentMember() member: AuthMember, @Query() { listingId, ...rest }: BrokersQuery): Promise<BrokerPage> {
     return this.brokers.list(member, listingId, rest);
   }

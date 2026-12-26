@@ -543,7 +543,7 @@ model Referral {
 model Agreement {
   id         String    @id @default(uuid(7)) @db.Uuid
   number     Int       @unique @default(0)
-  /// OWNER_BROKER, FOR_OWNER.
+  /// OWNER_BROKER, FOR_OWNER, BROKER_BROKER.
   kind       String
   listingId  String    @map("listing_id") @db.Uuid
   fromId     String    @map("from_id") @db.Uuid
@@ -610,7 +610,7 @@ model AgreementEvent {
   no          Int       @db.SmallInt
   /// null = the date did it, or Aangan.
   byId        String?   @map("by_id") @db.Uuid
-  /// SENT, COUNTER, ACCEPTED, REJECTED, WITHDRAWN, EXPIRED, ENDED.
+  /// SENT, COUNTER, ACCEPTED, REJECTED, WITHDRAWN, EXPIRED, ENDED; the marks DEAL_DONE, FEE_PAID.
   what        String
   termsAt     DateTime? @map("terms_at") @db.Timestamptz(3)
   moneyAt     DateTime? @map("money_at") @db.Timestamptz(3)
@@ -740,6 +740,8 @@ model ReraNumber {
 model BrokerProfile {
   id        String   @id @default(uuid(7)) @db.Uuid
   userId    String   @unique @map("user_id") @db.Uuid
+  /// His short ID, given by the database: another broker finds him by it.
+  code      Int      @unique @default(0)
   /// Name of his office. Without it and the year the profile is not public yet.
   office    String?
   address   String?

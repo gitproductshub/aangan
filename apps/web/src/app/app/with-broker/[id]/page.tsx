@@ -4,7 +4,7 @@ import { CustomerOnly } from '../../_find/CustomerOnly';
 export default async function GiveToBrokerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (
-    <CustomerOnly>
+    <CustomerOnly broker>
       <GiveToBroker key={id} id={id} />
     </CustomerOnly>
   );

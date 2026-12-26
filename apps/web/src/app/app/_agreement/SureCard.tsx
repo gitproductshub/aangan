@@ -9,14 +9,14 @@ import { DialogFrame } from '../_admin/DialogFrame';
 import { TickBox } from '../_admin/TickBox';
 import property from '../_property/Property.module.css';
 import styles from './Agreement.module.css';
-import { agreementWrong, type Terms, type Ticks } from './agreement-types';
+import { type AgreementKind, agreementWrong, type Terms, type Ticks } from './agreement-types';
 import { TermList } from './TermList';
 
 /**
  * The last look before an agreement is sent or accepted (V4-3, V4-4): the terms once more, Aangan's own line in a box, and two boxes to tick.
  * The button is off until both are ticked; when they were ticked goes into the record. `send` gives the error code, or null when it is done.
  */
-export function SureCard({ title, sub, terms, boxes, button, send, onClose }: { title: string; sub?: string; terms: Terms | null; boxes: [string, string]; button: string; send: (ticks: Ticks) => Promise<string | null>; onClose: () => void }) {
+export function SureCard({ title, sub, terms, kind = 'OWNER_BROKER', boxes, button, send, onClose }: { title: string; sub?: string; terms: Terms | null; kind?: AgreementKind; boxes: [string, string]; button: string; send: (ticks: Ticks) => Promise<string | null>; onClose: () => void }) {
   const { messages, locale } = usePreferences();
   const t = messages.agreement;
   const [line, setLine] = useState<Record<Locale, string> | null>(null);
@@ -40,7 +40,7 @@ export function SureCard({ title, sub, terms, boxes, button, send, onClose }: { 
   return (
     <DialogFrame title={title} busy={busy} error={error} onClose={onClose}>
       {sub ? <p className={property.askText}>{sub}</p> : null}
-      {terms ? <TermList terms={terms} /> : null}
+      {terms ? <TermList terms={terms} kind={kind} /> : null}
       <AanganLine text={line?.[locale] ?? '…'} />
       <div className={styles.boxes}>
         {boxes.map((label, i) => (

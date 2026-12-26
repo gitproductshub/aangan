@@ -43,10 +43,10 @@ export function AgreementsScreen({ start }: { start: AgreementTab | null }) {
     <OptionGroup label={t.which} look={wide ? 'compact' : 'tabs'} options={AGREEMENT_TABS.map((value) => ({ value, label: value === 'waiting' && waiting ? `${t.tabs[value]} (${waiting})` : t.tabs[value] }))} value={tab} onChange={(next: AgreementTab) => setView({ tab: next, place: FIRST })} />
   );
   const state = (a: AgreementLine) => <Badge tone={a.turn === 'ME' ? 'warn' : STATE_TONE[a.state]}>{a.turn === 'ME' ? t.yourTurn : t.states[a.state]}</Badge>;
-  const terms = (a: AgreementLine) => (a.terms ? feeText(a.terms, t) : a.mine ? '—' : t.helper);
-  const empty = { icon: PAPER, title: t.none[tab], sub: t.noneSub, action: role === 'CUSTOMER' ? (
+  const terms = (a: AgreementLine) => (a.terms ? feeText(a.terms, a.kind, t) : a.mine ? '—' : t.helper);
+  const empty = { icon: PAPER, title: t.none[tab], sub: t.noneSub, action: role === 'CUSTOMER' || role === 'BROKER' ? (
     <Link href="/app/with-broker" className={find.goFind}>
-      {messages.customer.jobs.withBroker[0]}
+      {role === 'BROKER' ? t.b2b.page[0] : messages.customer.jobs.withBroker[0]}
     </Link>
   ) : undefined };
 

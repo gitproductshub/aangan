@@ -19,6 +19,7 @@ import { api } from '../../../lib/api';
 import { smallPhoto } from '../../../lib/shrink';
 import { upload } from '../../../lib/upload';
 import { useUnfinished } from '../../../lib/unfinished';
+import { idText } from '../_agreement/GiveToBroker';
 import { Ask } from '../_property/Ask';
 import { AskCard } from '../_property/AskCard';
 import property from '../_property/Property.module.css';
@@ -28,6 +29,8 @@ import styles from './MyProfile.module.css';
 /** GET /broker/profile (apps/api/src/broker/broker-profile.service.ts). */
 interface Profile {
   publicId: string | null;
+  /** By which other brokers find him (P4 Network); none before the first save. */
+  code: number | null;
   name: string;
   city: string | null;
   office: string | null;
@@ -84,6 +87,14 @@ export function MyProfile() {
   };
   const missing = [!officeOk && t.office, !yearsOk && t.years, !addressOk && t.address].filter(Boolean).join(', ');
   const full = areaIds.length >= MOST_BROKER_AREAS;
+  const copy = async (code: number | null) => {
+    try {
+      await navigator.clipboard.writeText(String(code));
+      toast(t.idCopied);
+    } catch {
+      toast(messages.agreement.wrong.FAIL);
+    }
+  };
   const save = async () => {
     setSaving(true);
     const res = await api('/broker/profile', { method: 'POST', body: { office, years: Number(years), address: cleanText(address) || null, areaIds } });
@@ -113,6 +124,18 @@ export function MyProfile() {
             <dd>{yearsOk ? yearsText(Number(years), site) : '-'}</dd>
           </div>
         </dl>
+        {profile.code ? (
+          <div className={styles.id}>
+            <p>
+              {t.idTitle}
+              <b>{idText(profile.code)}</b>
+              <span>{t.idSub}</span>
+            </p>
+            <button type="button" onClick={() => void copy(profile.code)}>
+              {t.idCopy}
+            </button>
+          </div>
+        ) : null}
         {profile.publicId ? (
           <div className={styles.open}>
             <p>{t.open}</p>

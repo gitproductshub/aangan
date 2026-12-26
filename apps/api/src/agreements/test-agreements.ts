@@ -1,0 +1,90 @@
+import type { DatabaseService, DbActor } from '../database/database.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { FULL, listingFull } from '../listings/listing-view.js';
+import { AANGAN_LINE } from './aangan-line.js';
+import { type AgreementKind, answerUntil, validUntil } from './agreement-state.js';
+import { glimpse, type Terms } from './agreement-view.js';
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const ago = (days: number) => new Date(Date.now() - days * DAY);
+
+type Role = 'CUSTOMER' | 'BROKER';
+export interface TestPerson {
+  id: string;
+  role: string;
+  name: string;
+}
+interface TestAgreement {
+  kind: Exclude<AgreementKind, 'FOR_OWNER'>;
+  /** The beginning of its description: "Test property 16." */
+  property: number;
+  from: string;
+  to: string;
+  terms: Terms;
+  /** How it stands: also "new terms", "no answer in time" and one where a side said "deal done". */
+  as: 'PENDING' | 'COUNTER' | 'ACTIVE' | 'DEAL' | 'REJECTED' | 'EXPIRED' | 'ENDED';
+}
+const half: Terms = { feeKind: 'PERCENT', fee: 50, days: 90, exclusive: false, words: null };
+
+/** Of the test brokers, one in every state (Phase 5.6): what waits, what was sent, what is active, the old ones. */
+const AGREEMENTS: TestAgreement[] = [
+  { kind: 'BROKER_BROKER', property: 17, from: 'Test Broker 1', to: 'Test Broker 2', terms: { ...half, days: 30 }, as: 'ENDED' },
+  { kind: 'BROKER_BROKER', property: 17, from: 'Test Broker 1', to: 'Test Broker 3', terms: { ...half, fee: 30 }, as: 'REJECTED' },
+  { kind: 'BROKER_BROKER', property: 19, from: 'Test Broker 1', to: 'Test Broker 3', terms: half, as: 'EXPIRED' },
+  { kind: 'BROKER_BROKER', property: 17, from: 'Test Broker 1', to: 'Test Broker 2', terms: { ...half, feeKind: 'AMOUNT', fee: 7000 }, as: 'COUNTER' },
+  { kind: 'BROKER_BROKER', property: 16, from: 'Test Broker 1', to: 'Test Broker 3', terms: half, as: 'PENDING' },
+  { kind: 'BROKER_BROKER', property: 16, from: 'Test Broker 1', to: 'Test Broker 2', terms: { ...half, words: 'Visits only after 5 in the evening. I come along.' }, as: 'ACTIVE' },
+  { kind: 'BROKER_BROKER', property: 24, from: 'Test Broker 2', to: 'Test Broker 1', terms: { ...half, fee: 40, days: 60 }, as: 'DEAL' },
+  { kind: 'BROKER_BROKER', property: 23, from: 'Test Broker 2', to: 'Test Broker 1', terms: { ...half, feeKind: 'AMOUNT', fee: 7500 }, as: 'PENDING' },
+  { kind: 'OWNER_BROKER', property: 3, from: 'Test Customer 4', to: 'Test Broker 1', terms: { ...half, fee: 2, words: 'Keys are with the guard.' }, as: 'ACTIVE' },
+];
+
+/** Written step by step as the two people themselves: the database takes a yes from nobody else. What was tried out already stays as it is. */
+export async function fillTestAgreements(database: DatabaseService, secret: string, people: TestPerson[]): Promise<void> {
+  const system: DbActor = { kind: 'system', reason: 'test agreements' };
+  const there = await database.run(system, (db) => db.agreement.findMany({ where: { isTest: true, kind: { not: 'FOR_OWNER' }, listing: { deletedAt: null } }, select: { kind: true, from: { select: { fullName: true } }, listing: { select: { description: true } } } }));
+  const begins = (n: number) => `Test property ${n}.`;
+  const tried = (a: TestAgreement) => there.some((t) => t.kind === a.kind && t.listing.description?.startsWith(begins(a.property)));
+  for (const a of AGREEMENTS) {
+    const [from, to] = [a.from, a.to].map((name) => people.find((p) => p.name === name));
+    if (!from || !to || tried(a)) continue;
+    const as = (who: TestPerson): DbActor => ({ kind: 'member', userId: who.id, role: who.role as Role, market: true });
+    const days = { PENDING: 1, COUNTER: 2, EXPIRED: 9, REJECTED: 12, ENDED: 20, ACTIVE: 4, DEAL: 10 }[a.as];
+    const said = (at: Date) => ({ at, termsAt: at, moneyAt: at, line: AANGAN_LINE.en });
+    const sent = ago(days);
+    const id = await database.run(as(from), async (db) => {
+      const row = await db.listing.findFirst({ where: { ownerId: from.id, status: 'LIVE', deletedAt: null, description: { startsWith: begins(a.property) } }, include: FULL });
+      if (!row) return null;
+      const made = await db.agreement.create({ data: { kind: a.kind, listingId: row.id, fromId: from.id, toId: to.id, turnId: to.id, answerBy: a.as === 'EXPIRED' ? ago(2) : answerUntil(a.as === 'PENDING' ? sent : new Date()), createdAt: sent }, select: { id: true } });
+      const property = { ...glimpse(listingFull(secret, row, new Date())) } as unknown as Prisma.InputJsonObject;
+      await db.agreementVersion.create({ data: { agreementId: made.id, no: 1, byId: from.id, ...a.terms, property, createdAt: sent } });
+      await db.agreementEvent.create({ data: { agreementId: made.id, no: 1, byId: from.id, what: 'SENT', ...said(sent) } });
+      return { id: made.id, property };
+    });
+    if (!id || a.as === 'PENDING' || a.as === 'EXPIRED') continue;
+    const at = new Date(sent.getTime() + 5 * HOUR);
+    await database.run(as(to), async (db) => {
+      const agreementId = id.id;
+      const change = (data: Prisma.AgreementUncheckedUpdateInput) => db.agreement.update({ where: { id: agreementId }, data });
+      if (a.as === 'COUNTER') {
+        await db.agreementVersion.create({ data: { agreementId, no: 2, byId: to.id, ...a.terms, fee: 9000, property: id.property, createdAt: at } });
+        await db.agreementEvent.create({ data: { agreementId, no: 2, byId: to.id, what: 'COUNTER', ...said(at) } });
+        await change({ status: 'COUNTER', lastNo: 2, turnId: from.id, answerBy: answerUntil(at) });
+      } else if (a.as === 'REJECTED') {
+        await db.agreementEvent.create({ data: { agreementId, no: 1, byId: to.id, what: 'REJECTED', at, note: 'I have no customer for it now.' } });
+        await change({ status: 'REJECTED', turnId: null, answerBy: null, endedAt: at });
+      } else {
+        await db.agreementEvent.create({ data: { agreementId, no: 1, byId: to.id, what: 'ACCEPTED', ...said(at) } });
+        await change({ status: 'ACTIVE', agreedNo: 1, acceptedAt: at, validUntil: validUntil(at, a.terms.days), turnId: null, answerBy: null });
+      }
+    });
+    if (a.as !== 'ENDED' && a.as !== 'DEAL') continue;
+    const later = new Date(at.getTime() + 4 * DAY);
+    await database.run(as(from), async (db) => {
+      if (a.as === 'DEAL') return void (await db.agreementEvent.create({ data: { agreementId: id.id, no: 1, byId: from.id, what: 'DEAL_DONE', at: later } }));
+      await db.agreementEvent.create({ data: { agreementId: id.id, no: 1, byId: from.id, what: 'ENDED', at: later, note: 'I show it myself for now.' } });
+      await db.agreement.update({ where: { id: id.id }, data: { status: 'ENDED', endedAt: later, turnId: null, answerBy: null } });
+    });
+  }
+}

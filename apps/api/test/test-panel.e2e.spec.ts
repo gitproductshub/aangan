@@ -272,8 +272,8 @@ describe('Switch panel (e2e)', () => {
     expect(items).toHaveLength(TEST_PROPERTIES.length - 1);
     expect(items.every((l) => l.complete)).toBe(true);
     const count = (status: string) => items.filter((l) => l.status === status).length;
-    expect({ LIVE: count('LIVE'), WAITING: count('WAITING'), SOLD: count('SOLD'), REJECTED: count('REJECTED') }).toEqual({ LIVE: 14, WAITING: 3, SOLD: 3, REJECTED: 2 });
-    expect(items.filter((l) => l.cover).length).toBe(20);
+    expect({ LIVE: count('LIVE'), WAITING: count('WAITING'), SOLD: count('SOLD'), REJECTED: count('REJECTED') }).toEqual({ LIVE: 15, WAITING: 3, SOLD: 3, REJECTED: 2 });
+    expect(items.filter((l) => l.cover).length).toBe(21);
     expect((await get('admin/listings/numbers', own()).expect(200)).body.counts).toEqual(before.counts);
 
     // "Test Customer 1" sells and has one free place left; "Test Customer 2" finds them, a real member finds none.
@@ -319,6 +319,15 @@ describe('Switch panel (e2e)', () => {
     const paper = (await get('broker/diary/files', dalal).expect(200)).body.items[0];
     await get(paper.url.slice('/api/v1/'.length), dalal).expect(200);
     expect(today.notes).toHaveLength(1);
+    // Broker to broker in every state (Phase 5.6): two to answer, one of them with new terms; two given to him, one by an owner.
+    const papers = async (tab: string) => (await get(`agreements?tab=${tab}`, dalal).expect(200)).body.items as { id: string; state: string }[];
+    expect((await papers('waiting')).map((a) => a.state)).toEqual(['PENDING', 'COUNTER']);
+    expect((await papers('sent')).map((a) => a.state)).toEqual(['PENDING']);
+    expect(await papers('active')).toHaveLength(3);
+    expect((await papers('old')).map((a) => a.state)).toEqual(['EXPIRED', 'REJECTED', 'ENDED']);
+    const lent = (await get('agreements/properties', dalal).expect(200)).body;
+    expect(lent).toMatchObject({ total: 2, items: [{ kind: 'OWNER_BROKER', from: 'Test Customer 4' }, { kind: 'BROKER_BROKER', from: 'Test Broker 2', terms: { fee: 40 } }] });
+    expect((await get(`agreements/${lent.items[1].id}`, dalal).expect(200)).body.acts.at(-1)).toMatchObject({ what: 'DEAL_DONE', mine: false });
     const [second] = (await db.query(`SELECT id FROM users WHERE full_name = 'Test Broker 2' AND is_test`)).rows;
     const his2 = String(((await post('admin/test-panel/open', own(), { id: second.id }).expect(204)).headers['set-cookie'] as unknown as string[])[0]);
     expect((await get('broker/diary/contacts', `${own()}; ${his2.split(';')[0]}`).expect(200)).body.total).toBe(0);

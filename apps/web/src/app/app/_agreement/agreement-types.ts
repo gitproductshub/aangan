@@ -4,11 +4,14 @@ import { fill, type Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 import { dateText } from '../../../lib/date';
 import { numberText, rupees } from '../../../lib/money';
+import type { OpenLine, OpenPage } from '../_find/find-types';
 import { type ListingFull, type ListingLine, placeOf, titleOf, wordsFor } from '../_property/property-types';
 
 /** Answers of GET /agreements and /agreements/:id (apps/api/src/agreements/agreement-view.ts). */
 export const AGREEMENT_TABS = ['waiting', 'sent', 'active', 'old'] as const;
 export type AgreementTab = (typeof AGREEMENT_TABS)[number];
+/** An owner to a broker, somebody's work for an owner, a broker to another broker. */
+export type AgreementKind = 'OWNER_BROKER' | 'FOR_OWNER' | 'BROKER_BROKER';
 export type AgreementState = 'PENDING' | 'COUNTER' | 'ACTIVE' | 'DONE' | 'REJECTED' | 'EXPIRED' | 'WITHDRAWN' | 'ENDED';
 export interface Terms {
   feeKind: FeeKind;
@@ -21,7 +24,7 @@ export type Glimpse = Pick<ListingLine, 'purpose' | 'form' | 'type' | 'city' | '
 export interface AgreementLine {
   id: string;
   number: string;
-  kind: 'OWNER_BROKER' | 'FOR_OWNER';
+  kind: AgreementKind;
   state: AgreementState;
   /** This member sent the first one. */
   mine: boolean;
@@ -34,8 +37,11 @@ export interface AgreementLine {
   answerBy: string | null;
   validUntil: string | null;
 }
+/** What each of two brokers writes down once: only a record (V3-8). */
+export const MARKS = ['DEAL_DONE', 'FEE_PAID'] as const;
+export type Mark = (typeof MARKS)[number];
 export interface AgreementAct {
-  what: 'SENT' | 'COUNTER' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN' | 'ENDED' | 'EXPIRED';
+  what: 'SENT' | 'COUNTER' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN' | 'ENDED' | 'EXPIRED' | Mark;
   no: number;
   /** null = Aangan, or the date. */
   mine: boolean | null;
@@ -58,7 +64,27 @@ export interface AgreementRecord extends AgreementLine {
 export interface AgreementFull extends AgreementRecord {
   phone: string | null;
   open: ListingFull | null;
+  /** What another broker gave him, while it is active: as every buyer sees it (V3-9). */
+  lent: OpenPage | null;
   listingId: string | null;
+}
+/** Answer of GET /agreements/properties: what owners and other brokers gave this broker. */
+export interface LentLine {
+  /** The agreement. */
+  id: string;
+  number: string;
+  kind: AgreementKind;
+  from: string;
+  terms: Terms | null;
+  validUntil: string;
+  property: OpenLine;
+}
+/** With whom a property stands: GET /my-listings/:id/broker and /brokers. */
+export interface StandsWith {
+  id: string;
+  name: string;
+  state: 'PENDING' | 'COUNTER' | 'ACTIVE';
+  until: string;
 }
 /** What POST needs beside the terms: how many seconds ago each box was ticked, and in which language the line stood there. */
 export interface Ticks {
@@ -70,13 +96,14 @@ export interface Ticks {
 export const STATE_TONE: Record<AgreementState, BadgeTone> = { PENDING: 'warn', COUNTER: 'warn', ACTIVE: 'ok', DONE: 'ok', REJECTED: 'bad', EXPIRED: 'off', WITHDRAWN: 'off', ENDED: 'off' };
 /** "3 BHK Flat, Zanzarda Road, Junagadh" */
 export const propertyText = (p: Glimpse, messages: Messages, locale: Locale): string => [titleOf(p, wordsFor(messages.property, p), locale), placeOf(p, locale)].filter(Boolean).join(', ');
-export const feeText = ({ feeKind, fee }: Terms, t: Messages['agreement']): string => (feeKind === 'PERCENT' ? fill(t.feeOf, { n: numberText(fee) }) : rupees(fee));
+export const feeText = ({ feeKind, fee }: Terms, kind: AgreementKind, t: Messages['agreement']): string => (feeKind === 'PERCENT' ? fill(kind === 'BROKER_BROKER' ? t.b2b.feeOf : t.feeOf, { n: numberText(fee) }) : rupees(fee));
 /** Every term as "label, value". */
-export function termRows(terms: Terms, t: Messages['agreement']): [string, string][] {
+export function termRows(terms: Terms, kind: AgreementKind, t: Messages['agreement']): [string, string][] {
+  const brokers = kind === 'BROKER_BROKER';
   return [
-    [t.fee, feeText(terms, t)],
+    [brokers ? t.b2b.fee : t.fee, feeText(terms, kind, t)],
     [t.days, fill(t.daysOf, { n: terms.days })],
-    [t.sole, terms.exclusive ? t.soleYes : t.soleNo],
+    ...(brokers ? [] : [[t.sole, terms.exclusive ? t.soleYes : t.soleNo] as [string, string]]),
     ...(terms.words ? [[t.words, terms.words] as [string, string]] : []),
   ];
 }
@@ -106,6 +133,8 @@ export function nowText(a: AgreementLine, purpose: ListingPurpose, t: Messages['
               ? n.check
               : a.state === 'COUNTER'
                 ? n.counter
+                : a.kind === 'BROKER_BROKER'
+                  ? t.b2b[purpose === 'RENT' ? 'askRent' : 'ask']
                 : purpose === 'RENT'
                   ? n.askRent
                   : n.ask;

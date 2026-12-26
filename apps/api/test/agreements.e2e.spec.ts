@@ -108,7 +108,7 @@ describe('Agreements (e2e)', () => {
     expect(await found('Broker away')).toEqual(['Broker away']);
     for (const q of ['Broker over', 'Broker fake', '%%']) expect(await found(q)).toEqual([]);
     await get(`brokers?listingId=${listing}`, buyer).expect(404);
-    await get(`brokers?listingId=${listing}`, broker).expect(403);
+    await get(`brokers?listingId=${listing}`, broker).expect(404);
   });
 
   it('nothing is shared before both said yes; then the broker has the property, the number and the enquiries (V4-1, V4-4, V3-5)', async () => {
@@ -243,7 +243,7 @@ describe('Agreements (e2e)', () => {
     await post('agreements', owner, body({ feeKind: 'AMOUNT', fee: 12_000 }, { listingId: rent })).expect(201);
     expect((await post('agreements', owner, body({}, { pick: 'v1.a.b.c' })).expect(409)).body.code).toBe('BROKER_GONE');
     await post('agreements', buyer, body({})).expect(404);
-    await post('agreements', broker, body({})).expect(403);
+    expect((await post('agreements', broker, body({})).expect(409)).body.code).toBe('BROKER_GONE');
     const waiting = await put(owner, { status: 'WAITING', approved_at: null, live_until: null, confirmed_at: null });
     expect((await post('agreements', owner, body({}, { listingId: waiting })).expect(409)).body.code).toBe('LISTING_CHANGED');
     await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE id = $1`, [broker.id]);

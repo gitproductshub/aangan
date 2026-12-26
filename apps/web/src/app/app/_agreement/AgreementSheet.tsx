@@ -12,11 +12,12 @@ export function AgreementSheet({ agreement: a, helper }: { agreement: AgreementR
   const t = messages.agreement;
   const at = (iso: string) => `${dateText(iso)}, ${timeText(iso)}`;
   const [from, to] = a.mine ? [a.me, a.other] : [a.other, a.me];
-  const broker = a.kind === 'OWNER_BROKER';
+  const { records } = messages;
+  const [first, second] = a.kind === 'BROKER_BROKER' ? [records.gave, records.got] : a.kind === 'OWNER_BROKER' ? [t.owner, t.broker] : [helper ?? t.helper, t.owner];
   const rows: [string, string][] = [
     [t.states[a.state], a.state === 'ACTIVE' && a.validUntil ? fill(t.runsTo, { d: dateText(a.validUntil) }) : at(a.endedAt ?? a.acceptedAt ?? a.at)],
-    [broker ? t.owner : (helper ?? t.helper), from],
-    [broker ? t.broker : t.owner, to],
+    [first, from],
+    [second, to],
     [t.glimpse, `${propertyText(a.property, messages, locale)}, ${priceOf(a.property, messages)}`],
   ];
   return (
@@ -31,7 +32,7 @@ export function AgreementSheet({ agreement: a, helper }: { agreement: AgreementR
             <h2>
               {v.no === a.agreedNo ? t.termsNow : t.terms} {v.no} ({at(v.at)})
             </h2>
-            <Rows rows={termRows(v.terms, t)} />
+            <Rows rows={termRows(v.terms, a.kind, t)} />
           </section>
         ) : null,
       )}

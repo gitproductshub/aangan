@@ -18,6 +18,9 @@ interface BrokerLine extends BrokerCard {
   /** Aangan checked his RERA number. */
   verified: boolean;
   since: string;
+  /** Only for another broker (Phase 5.6): his ID, and that this property is with him already, or he was asked. */
+  code?: number | null;
+  asked?: boolean;
 }
 export interface BrokerPage {
   items: BrokerLine[];
@@ -35,6 +38,12 @@ const SEEN_DAYS = 30;
 const SYSTEM = { kind: 'system', reason: 'which brokers an owner can choose' } as const;
 const PURPOSE = 'broker-pick';
 
+/** "482913", "482 913" or "ID 482913": the short ID of a broker. */
+const brokerCode = (q: string | undefined): number | null => {
+  const digits = q && /^(?:id)?[\s:-]*(\d{3})[\s-]?(\d{3})$/i.exec(q.trim());
+  return digits ? Number(`${digits[1]}${digits[2]}`) : null;
+};
+
 /** The brokers for "Sell with a broker" (V3-5, V4-8; Phase 3.9): of the city of the property, in another order at every opening. */
 @Injectable()
 export class BrokersService {
@@ -50,17 +59,20 @@ export class BrokersService {
     const inCity = [city?.nameEn, city?.nameHi, city?.nameGu].flatMap((n) => (n ? [n.trim().toLowerCase()] : []));
     const seen = member.test ? Prisma.empty : Prisma.sql`AND EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = u.id AND s.last_seen_at > now() - make_interval(days => ${SEEN_DAYS}::int))`;
     const there = area && areaId ? Prisma.sql`AND EXISTS (SELECT 1 FROM broker_profiles p JOIN broker_areas a ON a.profile_id = p.id WHERE p.user_id = u.id AND a.area_id = ${areaId}::uuid)` : Prisma.empty;
-    const which = q ? Prisma.sql`AND u.full_name ILIKE ${`%${q.replace(/[\\%_]/g, '\\$&')}%`}` : Prisma.sql`AND lower(trim(u.city)) = ANY (${inCity}::text[]) ${there} ${seen}`;
+    const broker = member.role === 'BROKER';
+    const code = broker ? brokerCode(q) : null;
+    const which = code ? Prisma.sql`AND b.code = ${code}::int` : q ? Prisma.sql`AND u.full_name ILIKE ${`%${q.replace(/[\\%_]/g, '\\$&')}%`}` : Prisma.sql`AND lower(trim(u.city)) = ANY (${inCity}::text[]) ${there} ${seen}`;
     return this.database.run(SYSTEM, async (db) => {
-      const rows = await db.$queryRaw<{ id: string; verified: boolean; since: Date }[]>`
-        SELECT u.id, u.created_at AS since, EXISTS (SELECT 1 FROM rera_numbers n WHERE n.user_id = u.id AND n.status = 'VERIFIED') AS verified
-        FROM users u WHERE ${OPEN_BROKER} AND u.is_test = ${member.test !== null} ${which}
+      const rows = await db.$queryRaw<{ id: string; verified: boolean; since: Date; code: number | null; asked: boolean }[]>`
+        SELECT u.id, u.created_at AS since, b.code, EXISTS (SELECT 1 FROM agreements a WHERE a.listing_id = ${listingId}::uuid AND a.to_id = u.id AND a.kind = 'BROKER_BROKER'
+          AND ((a.status IN ('PENDING', 'COUNTER') AND a.answer_by > now()) OR (a.status = 'ACTIVE' AND a.valid_until > now()))) AS asked, EXISTS (SELECT 1 FROM rera_numbers n WHERE n.user_id = u.id AND n.status = 'VERIFIED') AS verified
+        FROM users u LEFT JOIN broker_profiles b ON b.user_id = u.id WHERE u.id <> ${member.userId}::uuid AND ${OPEN_BROKER} AND u.is_test = ${member.test !== null} ${which}
         ORDER BY md5(u.id::text || ${String(seed)}::text) LIMIT ${PAGE + 1} OFFSET ${q ? 0 : page * PAGE}`;
       const cards = await brokerCards(db, this.config.hashSecret, rows.slice(0, PAGE).map((r) => r.id));
       return {
-        items: rows.flatMap(({ id, verified, since }) => {
+        items: rows.flatMap(({ id, verified, since, code: his, asked }) => {
           const card = cards.get(id);
-          return card ? [{ pick: encryptText(this.config.hashSecret, PURPOSE, id), ...card, verified, since: since.toISOString() }] : [];
+          return card ? [{ pick: encryptText(this.config.hashSecret, PURPOSE, id), ...card, verified, since: since.toISOString(), ...(broker && { code: his, asked }) }] : [];
         }),
         more: rows.length > PAGE && !q && page + 1 < MOST_PAGES,
         area: place && names(place),
@@ -73,7 +85,7 @@ export class BrokersService {
   async open(member: AuthMember, pick: string): Promise<string> {
     const id = decryptText(this.config.hashSecret, PURPOSE, pick);
     const rows = id ? await this.database.run(SYSTEM, (db) => db.$queryRaw<{ id: string }[]>`SELECT u.id FROM users u WHERE u.id = ${id}::uuid AND u.is_test = ${member.test !== null} AND ${OPEN_BROKER}`) : [];
-    if (!rows[0]) throw refuse('BROKER_GONE', HttpStatus.CONFLICT);
+    if (!rows[0] || id === member.userId) throw refuse('BROKER_GONE', HttpStatus.CONFLICT);
     return rows[0].id;
   }
 }

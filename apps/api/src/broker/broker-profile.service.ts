@@ -28,6 +28,8 @@ export interface Pictures {
 export interface OwnBrokerProfile extends Pictures {
   /** Of his public page; null = everybody sees nothing yet, because something is missing. */
   publicId: string | null;
+  /** His short ID: another broker finds him by it (Phase 5.6). null = he has not saved a profile yet. */
+  code: number | null;
   name: string;
   city: string | null;
   office: string | null;
@@ -61,6 +63,7 @@ export class BrokerProfileService {
       const [sold] = await db.$queryRaw<{ n: bigint }[]>`SELECT n FROM broker_sold(ARRAY[${member.userId}::uuid])`;
       return {
         publicId: own?.office && own.sinceYear ? own.id : null,
+        code: own?.code ?? null,
         name: user.fullName,
         city: user.city,
         office: own?.office ?? null,

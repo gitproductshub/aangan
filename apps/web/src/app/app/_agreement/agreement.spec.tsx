@@ -7,6 +7,7 @@ import { AddForMe } from './AddForMe';
 import { AddForOwner } from './AddForOwner';
 import { AgreementPage } from './AgreementPage';
 import type { AgreementFull } from './agreement-types';
+import { GivenScreen } from './GivenScreen';
 import { GiveToBroker } from './GiveToBroker';
 import { takeThen } from './then';
 
@@ -20,18 +21,19 @@ const terms = { feeKind: 'PERCENT', fee: 1.5, days: 90, exclusive: false, words:
 const line = { en: 'Aangan only keeps the record.', hi: 'आंगन', gu: 'આંગન' };
 const base: AgreementFull = {
   id: 'a1', number: 'AG-00007', kind: 'OWNER_BROKER', state: 'PENDING', mine: false, turn: 'ME', other: 'Meena Shah', me: 'Bharat Properties', property: { ...flat }, terms, at: iso(-1), answerBy: iso(6), validUntil: null,
-  no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: iso(-1), terms }], acts: [{ what: 'SENT', no: 1, mine: false, at: iso(-1), note: null, termsAt: iso(-1), moneyAt: iso(-1) }], acceptedAt: null, endedAt: null, line, phone: null, open: null, listingId: null,
+  no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: iso(-1), terms }], acts: [{ what: 'SENT', no: 1, mine: false, at: iso(-1), note: null, termsAt: iso(-1), moneyAt: iso(-1) }], acceptedAt: null, endedAt: null, line, phone: null, open: null, lent: null, listingId: null,
 };
 let answers: Record<string, unknown>;
 let sent: { path: string; body: Record<string, unknown> }[];
 let refuse: string | null;
 let n = 0;
-const show = async (ui: React.ReactElement) => {
-  const member: Member = { id: `a${++n}`, fullName: 'Kiran Vyas', email: 'kiran@example.com', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 };
+const show = async (ui: React.ReactElement, role: Member['role'] = 'CUSTOMER') => {
+  const member: Member = { id: `a${++n}`, fullName: 'Kiran Vyas', email: 'kiran@example.com', role, status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 };
   renderWithPrefs(<MemberProvider value={member}>{ui}</MemberProvider>, { locale: 'en' });
   // Two answers one after the other.
   for (let i = 0; i < 3; i++) await act(async () => {});
 };
+const settle = () => act(async () => {});
 const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
 const tap = async (name: string | RegExp) => {
   fireEvent.click(button(name));
@@ -180,9 +182,82 @@ describe('agreements (V4, Phase 3.9)', () => {
     expect([takeThen(), takeThen()]).toEqual(['/app/add-for/ABCDEFGH', null]);
     window.sessionStorage.setItem('aangan:then', '/app/find/01992000-0000-7000-8000-000000000101');
     expect(takeThen()).toBe('/app/find/01992000-0000-7000-8000-000000000101');
+    window.sessionStorage.setItem('aangan:then', '/app/agreements/01992000-0000-7000-8000-000000000101');
+    expect(takeThen()).toBe('/app/agreements/01992000-0000-7000-8000-000000000101');
     for (const bad of ['//evil.example', '/app/find/../settings', '/app/settings', '/app/add-for/../settings']) {
       window.sessionStorage.setItem('aangan:then', bad);
       expect(takeThen()).toBeNull();
     }
+  });
+
+  describe('broker to broker (Phase 5.6)', () => {
+    const open = { id: 'l1', typeId: null, confirmedAt: null, negotiating: false, sold: false, saved: false, mine: false, by: 'BROKER', files: [], near: null, prices: [], rating: null, reported: false, asked: null, broker: false, like: [], ...flat };
+    const both: AgreementFull = { ...base, kind: 'BROKER_BROKER', other: 'Hiren Joshi', terms: { ...terms, fee: 40 }, versions: [{ no: 1, mine: false, at: iso(-1), terms: { ...terms, fee: 40 } }] };
+
+    it('the terms are a part of the commission, without "who sells it"; the one who gave it sends the link without a word about the property', async () => {
+      answers['/agreements/a1'] = both;
+      await show(<AgreementPage id="a1" />, 'BROKER');
+      expect(screen.getByRole('heading', { name: 'Hiren Joshi gives you this property to sell' })).toBeTruthy();
+      expect(screen.getAllByText('40% of the commission').length).toBeGreaterThan(0);
+      expect(screen.queryByText('Who sells it')).toBeNull();
+      expect(screen.queryByText('Deal and commission')).toBeNull();
+      cleanup();
+      answers['/agreements/a1'] = { ...both, mine: true, turn: 'OTHER', listingId: 'l1' };
+      await show(<AgreementPage id="a1" />, 'BROKER');
+      const link = decodeURIComponent(screen.getByRole<HTMLAnchorElement>('link', { name: 'Send on WhatsApp' }).href);
+      expect(link).toMatch(/^https:\/\/wa\.me\/\?text=I sent you agreement AG-00007 on Aangan\. Log in to read it: \S+\/app\/agreements\/a1$/);
+      expect(link).not.toMatch(/Flat|Zanzarda|45/);
+    });
+
+    it('active: the property as everybody sees it, and each side writes down once that the deal is done', async () => {
+      const act = (what: 'DEAL_DONE' | 'FEE_PAID', mine: boolean) => ({ what, no: 1, mine, at: iso(0), note: null, termsAt: null, moneyAt: null });
+      answers['/agreements/a1'] = { ...both, state: 'ACTIVE', turn: null, agreedNo: 1, validUntil: iso(80), answerBy: null, phone: '+919800000001', lent: open as never, acts: [...both.acts, act('DEAL_DONE', false)] };
+      await show(<AgreementPage id="a1" />, 'BROKER');
+      const card = within(screen.getByRole('region', { name: 'Deal and commission' }));
+      expect(card.getAllByText('Not yet')).toHaveLength(3);
+      await tap('Deal is done');
+      expect(sent).toEqual([]);
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Deal is done' }));
+      for (let i = 0; i < 3; i++) await settle();
+      expect(sent).toEqual([{ path: '/agreements/a1/mark', body: { what: 'DEAL_DONE' } }]);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      cleanup();
+      answers['/agreements/a1'] = { ...both, state: 'ENDED', turn: null, agreedNo: 1, answerBy: null, acts: [...both.acts, act('DEAL_DONE', true), act('FEE_PAID', true)] };
+      await show(<AgreementPage id="a1" />, 'BROKER');
+      expect(within(screen.getByRole('region', { name: 'Deal and commission' })).queryByRole('button')).toBeNull();
+    });
+
+    it('a broker chooses another one by name or ID; who has it already can not be chosen again', async () => {
+      answers['/my-listings/l1'] = { ...open, status: 'LIVE' };
+      const one = { photo: null, office: null, years: null, sold: 0, city: 'Junagadh', verified: false, since: iso(-30) };
+      answers['/brokers'] = { items: [{ ...one, pick: 'p1', name: 'Hiren Joshi', code: 482913, asked: false }, { ...one, pick: 'p2', name: 'Naran Bhai', code: null, asked: true }], more: false, area: null, seed: 1 };
+      await show(<GiveToBroker id="l1" />, 'BROKER');
+      expect(mocked.mock.calls.some(([path]) => path === '/my-listings/l1/broker')).toBe(false);
+      expect(await screen.findByText('ID 482 913')).toBeTruthy();
+      expect(button('Asked: Naran Bhai').disabled).toBe(true);
+      await tap('Choose: Hiren Joshi');
+      expect(screen.queryByText('Who may sell it?')).toBeNull();
+      expect(button('See it once more').disabled).toBe(true);
+      await tap('50%');
+      await tap('See it once more');
+      await tick(/I have checked/);
+      await tick(/The money is between us/);
+      answers['POST /agreements'] = { id: 'a9' };
+      await tap('Send agreement');
+      expect(sent.at(-1)).toMatchObject({ path: '/agreements', body: { pick: 'p1', terms: { feeKind: 'PERCENT', fee: 50, exclusive: false } } });
+      expect(replace).toHaveBeenCalledWith('/app/agreements/a9');
+    });
+
+    it('"Given to me": every property with who gave it, for how much and until when; empty says how one comes', async () => {
+      answers['/agreements/properties'] = { items: [{ id: 'a1', number: 'AG-00007', kind: 'BROKER_BROKER', from: 'Hiren Joshi', terms: { ...terms, fee: 40 }, validUntil: iso(80), property: open }], total: 1, page: 1, limit: 20, before: null, after: null };
+      await show(<GivenScreen />, 'BROKER');
+      expect(screen.getByRole<HTMLAnchorElement>('link', { name: /Flat/ }).getAttribute('href')).toBe('/app/agreements/a1');
+      expect(screen.getByText('Hiren Joshi')).toBeTruthy();
+      expect(screen.getByText(/40% of the commission/)).toBeTruthy();
+      cleanup();
+      answers['/agreements/properties'] = { items: [], total: 0, page: 1, limit: 20, before: null, after: null };
+      await show(<GivenScreen />, 'BROKER');
+      expect(screen.getByText('Nothing given to you yet')).toBeTruthy();
+    });
   });
 });

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
+import { Badge } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
@@ -10,18 +11,16 @@ import { dateText } from '../../../lib/date';
 import { useRefresh } from '../_admin/useRefresh';
 import property from '../_property/Property.module.css';
 import type { ListingFull } from '../_property/property-types';
+import styles from './Agreement.module.css';
+import { STATE_TONE, type StandsWith } from './agreement-types';
 
-/** Answer of GET /my-listings/:id/broker. */
-interface Now {
-  agreement: { id: string; name: string; state: 'PENDING' | 'COUNTER' | 'ACTIVE'; until: string } | null;
-}
 
 /** On the page of a property that is live: give it to a broker, or with whom it is now. */
 export function WithBroker({ listing }: { listing: ListingFull }) {
   const t = usePreferences().messages.agreement;
-  const [now, setNow] = useState<Now | null>(null);
+  const [now, setNow] = useState<{ agreement: StandsWith | null } | null>(null);
   const load = useCallback(async () => {
-    const res = await api<Now>(`/my-listings/${listing.id}/broker`);
+    const res = await api<{ agreement: StandsWith | null }>(`/my-listings/${listing.id}/broker`);
     if (res.ok) setNow(res.data);
   }, [listing.id]);
   useRefresh(load);
@@ -38,6 +37,49 @@ export function WithBroker({ listing }: { listing: ListingFull }) {
           <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
         </Link>
       </div>
+    </section>
+  );
+}
+
+/** The same for a property of a broker: the other brokers who have it or were asked, each on a line, and one more (Phase 5.6). */
+export function WithBrokers({ listing }: { listing: ListingFull }) {
+  const t = usePreferences().messages.agreement;
+  const [items, setItems] = useState<StandsWith[] | null>(null);
+  const load = useCallback(async () => {
+    const res = await api<{ items: StandsWith[] }>(`/my-listings/${listing.id}/brokers`);
+    if (res.ok) setItems(res.data.items);
+  }, [listing.id]);
+  useRefresh(load);
+  const live = listing.status === 'LIVE';
+  if (!items || (!live && items.length === 0)) return null;
+  return (
+    <section className={`${property.card} ${property.part}`}>
+      <h3 className={property.partTitle}>{t.b2b.title}</h3>
+      {items.length === 0 ? <p className={property.nowText}>{t.b2b.sub}</p> : null}
+      {items.length > 0 ? (
+        <ul className={styles.withList}>
+          {items.map((a) => (
+            <li key={a.id}>
+              <Link href={`/app/agreements/${a.id}`}>
+                <span>
+                  <b>{a.name}</b>
+                  <span className={styles.small}>{fill(a.state === 'ACTIVE' ? t.runsTo : t.answerBy, { d: dateText(a.until) })}</span>
+                </span>
+                <Badge tone={STATE_TONE[a.state]}>{t.states[a.state]}</Badge>
+                <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {live ? (
+        <div className={property.acts}>
+          <Link href={`/app/with-broker/${listing.id}`} className={`${property.act} ${property.first}`}>
+            {items.length > 0 ? t.b2b.oneMore : t.b2b.page[0]}
+            <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
+          </Link>
+        </div>
+      ) : null}
     </section>
   );
 }
