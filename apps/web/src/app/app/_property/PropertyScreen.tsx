@@ -23,6 +23,7 @@ import { SendToOwner } from '../_agreement/SendToOwner';
 import { WithBroker } from '../_agreement/WithBroker';
 import { AskCard } from './AskCard';
 import { BIN } from './DeleteDraft';
+import { OwnerCard } from './OwnerStep';
 import { PriceCard } from './PriceCard';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
@@ -48,21 +49,23 @@ export function PropertyScreen({ id }: { id: string }) {
   const router = useRouter();
   const toast = useToast();
   const removed = useRemoved();
-  const customer = useMember().role === 'CUSTOMER';
+  const { role } = useMember();
+  const customer = role === 'CUSTOMER';
+  const may = customer || role === 'BROKER';
   const [listing, setListing] = useState<ListingFull | null>(null);
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
   const [asking, setAsking] = useState<Asking | null>(null);
   const load = useCallback(async () => {
-    if (!customer) return;
+    if (!may) return;
     const res = await api<ListingFull>(`/my-listings/${id}`);
     setFailed(res.ok ? null : res.status === 404 || res.status === 400 ? 'gone' : 'load');
     if (res.ok) setListing(res.data);
-  }, [customer, id]);
+  }, [may, id]);
   useRefresh(load);
   const { act: quick, busy } = useOwnerAct(load);
-  const { summary, reload } = useMySummary(customer);
+  const { summary, reload } = useMySummary(may);
   const { send, sending } = useSend(async () => void (await Promise.all([load(), reload()])));
-  const away = !customer || failed === 'gone';
+  const away = !may || failed === 'gone';
   useEffect(() => {
     if (away && !asking) router.replace('/app/listings');
   }, [away, asking, router]);
@@ -116,7 +119,8 @@ export function PropertyScreen({ id }: { id: string }) {
         state={helping ? <Badge tone="info">{fill(messages.agreement.draft.forWho, { n: helping.name })}</Badge> : <Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{unsent ? t.limit.chip : t.status[status]}</Badge>}
         side={
           <>
-            {helping ? null : <WithBroker listing={listing} />}
+            {helping || !customer ? null : <WithBroker listing={listing} />}
+            <OwnerCard listing={listing} />
             {listing.ask || listing.renew ? (
               <StillThereCard listing={listing} busy={busy} onAct={quick} />
             ) : null}

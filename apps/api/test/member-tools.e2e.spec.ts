@@ -194,6 +194,7 @@ describe('Super Admin member tools (e2e)', () => {
       helper_links: 'moved, on both sides',
       idempotency_keys: 'expires by itself',
       listing_files: 'moved with the properties (test in listings.e2e.spec.ts)',
+      listing_owners: 'goes along with the property, by the database itself (test in broker-listings.e2e.spec.ts)',
       listing_reports: 'what the closed account reported, kept as it was said',
       listings: 'moved to the account that stays (test in listings.e2e.spec.ts)',
       phone_changes: 'asked by the closed account; an open one cannot be approved any more',

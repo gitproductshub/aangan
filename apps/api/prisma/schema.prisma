@@ -123,6 +123,7 @@ model User {
   brokerProfile   BrokerProfile?
   customerProfile CustomerProfile?
   listings        Listing[]
+  listingOwners   ListingOwner[]
   files           ListingFile[]
   savedListings   SavedListing[]
   asked           Enquiry[]             @relation("asked")
@@ -353,6 +354,8 @@ model Listing {
   prices     ListingPrice[]
   /// Somebody writes this draft for its owner (Phase 3.9).
   helper     HelperLink?
+  /// Put in by a broker (Phase 5.2).
+  source     ListingOwner?
   type       ListEntry?      @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
   city       ListEntry?      @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
   area       ListEntry?      @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
@@ -364,6 +367,24 @@ model Listing {
   @@index([cityId])
   @@index([areaId])
   @@map("listings")
+}
+
+/// Whose property a broker put in: his own, or an owner's with name and number. Only this broker reads it (row-level security, migration 20261231100000).
+model ListingOwner {
+  listingId      String   @id @map("listing_id") @db.Uuid
+  brokerId       String   @map("broker_id") @db.Uuid
+  /// MINE, OWNER; null = not said yet.
+  whose          String?
+  nameEncrypted  String?  @map("name_encrypted")
+  phoneEncrypted String?  @map("phone_encrypted")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  broker  User    @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+
+  @@index([brokerId])
+  @@map("listing_owners")
 }
 
 /// What a property cost, and since when ("Price history", Phase 4.4). Only the database writes it: on going Live and with each new price.

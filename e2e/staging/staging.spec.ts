@@ -1758,6 +1758,46 @@ test('Broker profile: routes 401; Directory and public page without a number; th
   expect(w.errors).toEqual([]);
 });
 
+test('Property of a broker: routes 401; whose it is and the pincode; the owner on his page; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['my-listings', `my-listings/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['my-listings', `my-listings/${ID}/save`]) expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  for (const kind of ['CITY', 'AREA?*', 'PROPERTY']) await give(`/lists/${kind}`, []);
+  const owner = 'Zaverchandbhai Bhagvanjibhai Malaviya';
+  const his = { ...PROPERTY, byBroker: true, whose: 'OWNER', ownerName: owner, ownerPhone: '0000000101', pincode: null };
+  await give('/my-listings/summary', { counts: { DRAFT: 1, WAITING: 0, LIVE: 0, HIDDEN: 0, EXPIRED: 0, REJECTED: 0, SOLD: 0 }, used: 0, most: 0, ask: [], renew: [], drafts: [], videoMinutes: 4 });
+  await give('/my-listings?*', { items: [his], total: 1 });
+  await give(`/my-listings/${ID}/save`, {});
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    const look = async (name: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), name).toBe(true);
+      await page.screenshot({ path: info.outputPath(`broker-${name}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    };
+    await page.goto('/app/listings');
+    await expect(page.getByRole('main').getByText(owner)).toBeVisible();
+    await look('list');
+    await give(`/my-listings/${ID}`, { ...his, status: 'LIVE' });
+    await page.goto(`/app/listings/${ID}`);
+    await expect(page.getByRole('main').getByRole('heading', { name: owner })).toBeVisible();
+    await look('one');
+    await give(`/my-listings/${ID}`, { ...his, status: 'DRAFT', step: 'owner' });
+    await page.goto(`/app/listings/${ID}/edit`);
+    await expect(page.getByRole('main').locator('input').first()).toHaveValue(owner);
+    await look('owner');
+    await give(`/my-listings/${ID}`, { ...his, status: 'DRAFT', step: 'place' });
+    await page.goto(`/app/listings/${ID}/edit`);
+    await expect(page.getByRole('main').getByPlaceholder('362001')).toBeVisible();
+    await look('place');
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 test('Start of the app, "Back to Aangan website", the property looks like on the website, the message is one line', async ({ page, request, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
   expect(((await (await request.get(`${baseURL}/manifest.webmanifest`)).json()) as { start_url: string }).start_url).toBe('/start');

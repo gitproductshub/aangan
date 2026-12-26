@@ -133,7 +133,12 @@ export declare const LISTING_PURPOSES: readonly ListingPurpose[];
 export interface ListingKind {
   form: PropertyForm | null;
   purpose: ListingPurpose;
+  /** Put in by a broker: he is asked whose it is. */
+  byBroker?: boolean;
+  whose?: Whose | null;
 }
+export type Whose = 'OWNER' | 'MINE';
+export declare const WHOSE: readonly Whose[];
 export declare function purposeFits(purpose: ListingPurpose, form: PropertyForm): boolean;
 export type AreaUnit = 'SQFT' | 'SQYD' | 'SQM' | 'VIGHA' | 'GUNTHA' | 'ACRE';
 export declare function unitsOf(form: PropertyForm | null): readonly AreaUnit[];
@@ -165,6 +170,8 @@ export interface ListingFields {
   cityId: string | null;
   areaId: string | null;
   areaText: string | null;
+  /** Six digits; only the search uses it. */
+  pincode: string | null;
   address: string | null;
   /** Where it is on the map. */
   pin: Pin | null;
@@ -204,11 +211,15 @@ export interface ListingFields {
   /** Electricity load in HP. */
   power: number | null;
   zone: Zone | null;
+  /** Only of a broker, and only he sees these three: whose property it is, name and number (10 digits) of the owner. */
+  whose: Whose | null;
+  ownerName: string | null;
+  ownerPhone: string | null;
 }
 export type ListingField = keyof ListingFields;
 export declare const LISTING_FIELDS: readonly ListingField[];
 export declare function listingAnswerOk(field: ListingField, value: unknown): boolean;
-export type ListingStep = 'type' | 'place' | 'price' | 'details' | 'media' | 'words';
+export type ListingStep = 'type' | 'owner' | 'place' | 'price' | 'details' | 'media' | 'words';
 export type FileKind = 'PHOTO' | 'VIDEO' | 'PDF';
 export declare const FILE_KINDS: readonly FileKind[];
 export declare const FILE_RULES: Readonly<Record<FileKind, Readonly<{ most: number; bytes: number }>>>;
@@ -230,6 +241,10 @@ export declare function listingMissing(listing: Partial<ListingFields> & Listing
 export declare function floorsFit(listing: Pick<ListingFields, 'floor' | 'floors'>): boolean;
 export declare function cleanNumberInput(value: unknown, decimals?: boolean): string;
 export declare function hasContact(value: unknown): boolean;
+export declare function latinDigits(value: unknown): string;
+export declare const PINCODE: RegExp;
+export declare function pincodeIn(value: unknown): string;
+export declare function cleanPincodeInput(value: unknown): string;
 export type FeeKind = 'PERCENT' | 'AMOUNT';
 export declare function isOffice(value: unknown): boolean;
 export declare function isOfficeAddress(value: unknown): boolean;

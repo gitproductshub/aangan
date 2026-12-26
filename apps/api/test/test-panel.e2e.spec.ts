@@ -267,17 +267,24 @@ describe('Switch panel (e2e)', () => {
     expect((await post('admin/test-panel/fill', own()).expect(200)).body).toEqual({ properties: TEST_PROPERTIES.length });
     expect((await post('admin/test-panel/fill', own()).expect(200)).body).toEqual({ properties: 0 });
     const { items } = (await get('admin/listings?test=1&limit=100', own()).expect(200)).body as { items: { id: string; status: string; purpose: string; complete: boolean; cover: string | null; owner: { fullName: string } }[] };
-    expect(items).toHaveLength(TEST_PROPERTIES.length);
+    // The one that a broker has not finished yet is only in his own list.
+    expect(items).toHaveLength(TEST_PROPERTIES.length - 1);
     expect(items.every((l) => l.complete)).toBe(true);
     const count = (status: string) => items.filter((l) => l.status === status).length;
-    expect({ LIVE: count('LIVE'), WAITING: count('WAITING'), SOLD: count('SOLD'), REJECTED: count('REJECTED') }).toEqual({ LIVE: 10, WAITING: 2, SOLD: 2, REJECTED: 1 });
-    expect(items.filter((l) => l.cover).length).toBe(14);
+    expect({ LIVE: count('LIVE'), WAITING: count('WAITING'), SOLD: count('SOLD'), REJECTED: count('REJECTED') }).toEqual({ LIVE: 14, WAITING: 3, SOLD: 3, REJECTED: 2 });
+    expect(items.filter((l) => l.cover).length).toBe(20);
     expect((await get('admin/listings/numbers', own()).expect(200)).body.counts).toEqual(before.counts);
 
     // "Test Customer 1" sells and has one free place left; "Test Customer 2" finds them, a real member finds none.
     const seller = await open('CUSTOMER');
     const mine = (await get('my-listings?limit=20', seller).expect(200)).body.items as { id: string; purpose: string }[];
     expect(mine.map((l) => l.purpose)).toEqual(['RENT', 'SELL']);
+    // "Test Broker 1": his own and those of owners, in every state, one unfinished; the number of an owner is one that nobody can have.
+    const dalal = await open('BROKER');
+    const his = (await get('my-listings?limit=20', dalal).expect(200)).body.items as { id: string; whose: string; ownerName: string | null; status: string }[];
+    expect(new Set(his.map((l) => l.status))).toEqual(new Set(['LIVE', 'WAITING', 'REJECTED', 'SOLD', 'DRAFT']));
+    expect(his.filter((l) => l.whose === 'MINE').map((l) => l.ownerName)).toEqual([null]);
+    for (const l of his) expect((await get(`my-listings/${l.id}`, dalal).expect(200)).body.ownerPhone ?? '0000').toMatch(/^0000/);
     const [two] = (await db.query(`SELECT id FROM users WHERE full_name = 'Test Customer 2' AND is_test`)).rows;
     const set = String(((await post('admin/test-panel/open', own(), { id: two.id }).expect(204)).headers['set-cookie'] as unknown as string[])[0]);
     const buyer = `${own()}; ${set.split(';')[0]}`;

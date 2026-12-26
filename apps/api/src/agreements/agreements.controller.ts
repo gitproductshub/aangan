@@ -256,21 +256,21 @@ export class AgreementsController {
   }
 
   @Get('helping/:code')
-  @Roles('CUSTOMER')
+  @Roles('CUSTOMER', 'BROKER')
   look(@CurrentMember() member: AuthMember, @Param() { code }: CodeParam): Promise<HelpOffer> {
     return this.helping.look(member, code);
   }
 
   /** The first tap of the helper: a draft for the owner of this link. */
   @Post('helping/:code/start')
-  @Roles('CUSTOMER')
+  @Roles('CUSTOMER', 'BROKER')
   @Idempotent()
   start(@CurrentMember() member: AuthMember, @Param() { code }: CodeParam, @Body() body: StartBody): Promise<{ id: string }> {
     return this.helping.start(member, code, body);
   }
 
   @Post('my-listings/:id/to-owner')
-  @Roles('CUSTOMER')
+  @Roles('CUSTOMER', 'BROKER')
   @Idempotent()
   toOwner(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { ticks }: TicksOnly): Promise<{ id: string }> {
     return this.agreements.sendToOwner(member, id, ticks);

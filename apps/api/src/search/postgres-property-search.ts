@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { SEARCH_BHK } from '@aangan/validation';
+import { pincodeIn, SEARCH_BHK } from '@aangan/validation';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import type { Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { openSql } from '../listings/listing-life.js';
 import { DEGREE_KM, lngKm, SQUARE } from '../listings/open-view.js';
-import { pincodeIn, placeWords } from '../listings/pincode.js';
+import { placeWords } from '../listings/pincode.js';
 import { type Likeness, type Near, type PropertyFilter, PropertySearch } from './property-search.js';
 
 const { sql } = Prisma;

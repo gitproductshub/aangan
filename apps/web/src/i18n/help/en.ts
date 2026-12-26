@@ -6,6 +6,7 @@ export const help = {
   more: 'Not necessary',
   steps: {
     type: 'First say what you have. The next questions fit to it.',
+    owner: 'Whose property it is. Name and number of an owner are only for you.',
     place: 'Where the property is. Others see only the city and the area, never the full address.',
     price: 'How big it is and what you want for it.',
     details: 'A few questions about the property. Tap the button that fits.',
@@ -15,6 +16,10 @@ export const help = {
   texts: {
     purpose: ['Sell or give on rent', 'Tap "Sell" to sell it for good. Tap "Give on rent" to let somebody stay for a rent every month.'],
     typeId: ['Kind of property', 'Tap the picture that fits. A flat is in a building with others; a house stands by itself.'],
+    whose: ['Whose property', 'Tap "An owner\'s" when you sell or rent it out for somebody. Tap "My own" when it belongs to you.'],
+    ownerName: ['Name of the owner', 'As you know the person. Only you see it.'],
+    ownerPhone: ['Number of the owner', 'The mobile number, 10 digits. Then you can call from the page of the property. Only you see it.'],
+    pincode: ['Pincode', 'Six digits, for example 362001. Buyers who search by pincode find the property. It is not shown.'],
     cityId: ['City', 'Tap your city.'],
     areaId: ['Area or road', 'Write the area or the big road nearby, as people know it. For example Zanzarda Road.'],
     address: ['Full address', 'House number, society, lane. Only you and Aangan see it.'],

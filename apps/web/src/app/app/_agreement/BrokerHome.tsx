@@ -1,37 +1,58 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
 import home from '../_customer/Customer.module.css';
 import { TALK } from '../_customer/ModeJobs';
 import { useEnquiryNumbers } from '../_enquiry/useEnquiryNumbers';
+import { AddText } from '../_admin/ControlTable';
+import control from '../_admin/ControlTable.module.css';
+import { Drafts } from '../_property/Drafts';
+import { FORM_ICON } from '../_property/property-types';
+import { StillThere, useMySummary } from '../_property/StillThere';
 import styles from './Agreement.module.css';
 import { PAPER } from './AgreementsScreen';
+import { takeThen } from './then';
 import { useAgreementNumbers } from './useAgreementNumbers';
 
 const FACE = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
 
-/** Home of a broker until his own panel is built (Part 5): what owners gave him, and who asks about it. */
+/** Home of a broker while his panel is being built (Part 5; his dashboard is Phase 5.9): what waits for him, then his property, enquiries and agreements. */
 export function BrokerHome() {
   const messages = useMessages();
   const t = messages.agreement;
   const waiting = useAgreementNumbers();
   const asked = useEnquiryNumbers(true)?.in ?? 0;
+  const { summary, reload } = useMySummary();
+  const router = useRouter();
+  // The link "Add a property for me" was opened before the login.
+  useEffect(() => {
+    const then = takeThen();
+    if (then) router.replace(then);
+  }, [router]);
   const rows = [
+    ['/app/listings', FORM_ICON.HOME, ...t.home.listings, 0],
     ['/app/agreements', PAPER, ...t.pages.agreements, waiting],
     ['/app/enquiries', TALK, ...t.home.enquiries, asked],
     ['/app/profile', FACE, messages.brokerProfile.title, messages.brokerProfile.homeHint, 0],
   ] as [string, string, string, string, number][];
   return (
     <div className={home.page}>
+      <Drafts summary={summary} reload={reload} />
+      <StillThere summary={summary} reload={reload} />
       <section className={home.card} aria-label={t.home.title}>
         <div className={home.hero}>
           <div className={home.heroText}>
             <h2 className={home.heroTitle}>{t.home.title}</h2>
             <p className={home.heroSub}>{t.home.sub}</p>
           </div>
+          <Link href="/app/listings/add" className={control.add}>
+            <AddText text={messages.property.add} />
+          </Link>
         </div>
         <ul className={home.jobs}>
           {rows.map(([href, icon, name, hint, n]) => (

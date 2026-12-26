@@ -16,12 +16,13 @@ import {
   type Possession,
   type Tenant,
   type Water,
+  type Whose,
   type Zone,
 } from '@aangan/validation';
 import { CleanText, Trim } from '../common/validators.js';
 
 /** "more" was a step of its own until Phase 3.5a: an app that is still open from before may say it. */
-const STEPS = ['type', 'place', 'price', 'details', 'more', 'media', 'words'];
+const STEPS = ['type', 'owner', 'place', 'price', 'details', 'more', 'media', 'words'];
 /** Left out = not changed, null = the answer was taken away. The rule of each answer is the one of the website. */
 const Answer = () =>
   applyDecorators(
@@ -51,6 +52,9 @@ export class ListingBody implements Partial<ListingFields> {
   @CleanText()
   @Answer()
   areaText?: string | null;
+
+  @Answer()
+  pincode?: string | null;
 
   @CleanText()
   @Answer()
@@ -152,4 +156,15 @@ export class ListingBody implements Partial<ListingFields> {
 
   @Answer()
   zone?: Zone | null;
+
+  /** These three only from a broker (listing-source.ts). */
+  @Answer()
+  whose?: Whose | null;
+
+  @CleanText()
+  @Answer()
+  ownerName?: string | null;
+
+  @Answer()
+  ownerPhone?: string | null;
 }

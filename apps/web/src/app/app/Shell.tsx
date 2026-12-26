@@ -101,7 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
   /** So many things wait on this page: a small number at its icon. */
   const waiting = (id: SectionId) => (id === 'enquiries' && numbers ? (numbers.in ?? 0) + (numbers.out ?? 0) : 0);
   const onAdd = /^\/app\/listings\/(add|[^/]+\/edit)$/.test(pathname);
-  const soft = SOFT_PAGES.includes(pathname) || brokerPage !== undefined || agreementPage !== undefined || (broker && (pathname === '/app' || pathname.startsWith('/app/enquiries'))) || (superAdmin && (pathname === '/app' || onListings || onRecords)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || onPlan || helpPage !== undefined || pathname.startsWith('/app/listings')));
+  const soft = SOFT_PAGES.includes(pathname) || brokerPage !== undefined || agreementPage !== undefined || (broker && (pathname === '/app' || pathname.startsWith('/app/enquiries') || pathname.startsWith('/app/listings'))) || (superAdmin && (pathname === '/app' || onListings || onRecords)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || onPlan || helpPage !== undefined || pathname.startsWith('/app/listings')));
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, lists: messages.lists, listings: { title: messages.listings.title, sub: messages.listings.limitTitle }, map: { title: messages.maps.title, sub: messages.maps.which } };
@@ -405,7 +405,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   </>
                 );
                 // The other things that can be added are built in their own phase.
-                const href = customer ? ADD_PAGE[id] : undefined;
+                const href = customer || broker ? ADD_PAGE[id] : undefined;
                 return href ? (
                   <Link key={id} href={href} className={styles.addItem}>
                     {inside}

@@ -7,7 +7,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { FreeListingsService, placesUsed, takePlace } from './free-listings.service.js';
 import { askWhere, liveUntil, type ListingState, markLow, mayRenew, perState, renewWhere, stateOf, stateSql } from './listing-life.js';
 import { mayAdd, refuse } from './listing-refusal.js';
-import { LINE, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
+import { MY_LINE, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 import { MOST_DRAFTS, ownerLog, ownListing } from './my-listings.service.js';
 import { VideoMinutesService } from './video-minutes.service.js';
 
@@ -44,7 +44,7 @@ export class MyLiveService {
     const now = new Date();
     const mine = { ownerId: member.userId, deletedAt: null };
     return this.database.run(actorOf(member), async (db) => {
-      const rows = (where: Prisma.ListingWhereInput, orderBy: Prisma.ListingOrderByWithRelationInput, take = MOST_ASKED) => db.listing.findMany({ where: { ...mine, ...where }, orderBy, take, include: LINE });
+      const rows = (where: Prisma.ListingWhereInput, orderBy: Prisma.ListingOrderByWithRelationInput, take = MOST_ASKED) => db.listing.findMany({ where: { ...mine, ...where }, orderBy, take, include: MY_LINE });
       const counts = await db.$queryRaw<{ state: ListingState; n: bigint }[]>`SELECT ${stateSql(now)} AS state, count(*) AS n FROM listings l WHERE l.owner_id = ${member.userId}::uuid AND l.deleted_at IS NULL GROUP BY 1`;
       const line = (row: Parameters<typeof listingLine>[1]) => listingLine(this.config.hashSecret, row, now);
       return {

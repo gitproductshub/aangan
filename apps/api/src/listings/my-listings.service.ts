@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { firstUnit, LISTING_LISTS, type ListingKind, listingNotAsked, type ListingPurpose, type PropertyForm, purposeFits } from '@aangan/validation';
+import { firstUnit, LISTING_LISTS, type ListingKind, listingNotAsked, type ListingPurpose, pincodeIn, type PropertyForm, purposeFits } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import { closeAgreements, ownerReads } from '../agreements/agreement-close.js';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
@@ -16,9 +16,9 @@ import { goesLive, type ListingState, markLow, stateWhere, UNDECIDED } from './l
 import { mayAdd, refuse } from './listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
 import { PerDayService, today } from './per-day.service.js';
-import { FULL, isComplete, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
+import { isComplete, MY_FULL, MY_LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 import { type PriceStep, pricesOf } from './open-more.js';
-import { pincodeIn } from './pincode.js';
+import { copySource, saveSource, startSource } from './listing-source.js';
 
 /** Where a property went: to Aangan, or straight to everybody. */
 export type Sent = 'WAITING' | 'LIVE';
@@ -44,7 +44,7 @@ export class MyListingsService {
         member.role,
         input,
         'desc',
-        ({ where: from, ...rest }) => db.listing.findMany({ where: { AND: [where, from] }, ...rest, include: LINE }),
+        ({ where: from, ...rest }) => db.listing.findMany({ where: { AND: [where, from] }, ...rest, include: MY_LINE }),
         () => db.listing.count({ where }),
       );
       return { ...page, items: page.items.map((row) => listingLine(this.config.hashSecret, row, now)) };
@@ -58,8 +58,8 @@ export class MyListingsService {
     });
   }
 
-  /** The first tap: what kind of property. From here on everything is saved by itself. */
-  async start(member: AuthMember, input: { purpose: ListingPurpose; typeId: string }): Promise<{ id: string }> {
+  /** The first tap: what kind of property. From here on everything is saved by itself. `forOwner`: written for a member who asked for it (Phase 3.9). */
+  async start(member: AuthMember, input: { purpose: ListingPurpose; typeId: string }, forOwner = false): Promise<{ id: string }> {
     mayAdd(member);
     return this.database.run(actorOf(member), async (db) => {
       await this.roomForDraft(db, member);
@@ -67,11 +67,14 @@ export class MyListingsService {
       // The member's own city stands there already, when Aangan works in it.
       const { city } = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { city: true } });
       const own = city ? await db.listEntry.findFirst({ where: { kind: 'CITY', hiddenAt: null, nameEn: { equals: city, mode: 'insensitive' } }, select: { id: true } }) : null;
-      return db.listing.create({ data: { ownerId: member.userId, ...input, cityId: own?.id ?? null, unit: firstUnit(form), step: 'place' }, select: { id: true } });
+      const asked = member.role === 'BROKER' && !forOwner;
+      const made = await db.listing.create({ data: { ownerId: member.userId, ...input, cityId: own?.id ?? null, unit: firstUnit(form), step: asked ? 'owner' : 'place' }, select: { id: true } });
+      if (asked) await startSource(db, member, made.id);
+      return made;
     });
   }
 
-  async save(member: AuthMember, id: string, { step, address, survey, pin, ...body }: ListingBody): Promise<void> {
+  async save(member: AuthMember, id: string, { step, pincode, address, survey, pin, whose, ownerName, ownerPhone, ...body }: ListingBody): Promise<void> {
     mayAdd(member);
     await this.database.run(actorOf(member), async (db) => {
       const old = await ownListing(db, member, id);
@@ -89,9 +92,10 @@ export class MyListingsService {
       const moved = cityId !== old.cityId && !body.areaId ? { areaId: null } : {};
       const { count } = await db.listing.updateMany({
         where: { id, ownerId: member.userId, status: 'DRAFT', deletedAt: null },
-        data: { ...body, ...turned, ...moved, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }), ...(step ? { step } : {}), ...this.sealed(old, address, survey) },
+        data: { ...body, ...turned, ...moved, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }), ...(step ? { step } : {}), ...this.sealed(old, address, survey), ...codeOf(old, pincode, address) },
       });
       if (count === 0) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
+      if (old.source) await saveSource(db, this.config.hashSecret, id, { whose, ownerName, ownerPhone });
     });
   }
 
@@ -147,7 +151,9 @@ export class MyListingsService {
       await ownListing(db, member, id);
       const answers = await db.listing.findUniqueOrThrow({ where: { id }, omit: { id: true, status: true, step: true, sentAt: true, rejectReason: true, createdAt: true, updatedAt: true } });
       await this.roomForDraft(db, member);
-      return db.listing.create({ data: { ...answers, ...UNDECIDED, leftTimes: 0, low: false, step: 'type' }, select: { id: true } });
+      const made = await db.listing.create({ data: { ...answers, ...UNDECIDED, leftTimes: 0, low: false, step: 'type' }, select: { id: true } });
+      await copySource(db, member, id, made.id);
+      return made;
     });
   }
 
@@ -225,14 +231,20 @@ export class MyListingsService {
   }
 
   /** Only the owner and Aangan read these two. The same words again stay as they are written: nothing was changed. */
-  private sealed(old: ListingRow, address?: string | null, survey?: string | null): { addressEncrypted?: string | null; pincode?: string | null; surveyEncrypted?: string | null } {
+  private sealed(old: ListingRow, address?: string | null, survey?: string | null): { addressEncrypted?: string | null; surveyEncrypted?: string | null } {
     const seal = (what: 'address' | 'survey', text: string | null, was: string | null) => {
       const key = `listing-${what}`;
       if (!text || (was && decryptText(this.config.hashSecret, key, was) === text)) return text ? was : null;
       return encryptText(this.config.hashSecret, key, text);
     };
-    return { ...(address === undefined ? {} : { addressEncrypted: seal('address', address, old.addressEncrypted), pincode: address ? pincodeIn(address) : null }), ...(survey === undefined ? {} : { surveyEncrypted: seal('survey', survey, old.surveyEncrypted) }) };
+    return { ...(address === undefined ? {} : { addressEncrypted: seal('address', address, old.addressEncrypted) }), ...(survey === undefined ? {} : { surveyEncrypted: seal('survey', survey, old.surveyEncrypted) }) };
   }
+}
+
+/** The pincode has a question of its own (Phase 5.2); one that stands in a new address counts too. '' = there is none. */
+function codeOf(old: ListingRow, pincode: string | null | undefined, address: string | null | undefined): { pincode?: string } {
+  if (pincode !== undefined) return { pincode: pincode ?? '' };
+  return address === undefined ? {} : { pincode: pincodeIn(address ?? '') || old.pincode || '' };
 }
 
 /** What an owner did, for the change log. */
@@ -242,7 +254,7 @@ export function ownerLog(db: Db, member: AuthMember, action: Extract<AuditAction
 
 /** Only the member's own; anybody else's reads as "not there". */
 export async function ownListing(db: Db, member: AuthMember, id: string): Promise<ListingRow> {
-  const row = await db.listing.findFirst({ where: { id, ownerId: member.userId, deletedAt: null }, include: FULL });
+  const row = await db.listing.findFirst({ where: { id, ownerId: member.userId, deletedAt: null }, include: MY_FULL });
   if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
   return row;
 }

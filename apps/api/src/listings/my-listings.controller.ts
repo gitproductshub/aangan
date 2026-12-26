@@ -41,11 +41,11 @@ class DealBody {
   on!: boolean;
 }
 
-/** A member's own properties (Phase 3.2: customers; the other roles in their own Parts). Every route works only on the member's own. */
+/** A member's own properties (customers, Phase 3.2; brokers, Phase 5.2; the other roles in their own Parts). Every route works only on the member's own. */
 @ApiTags('my-listings')
 @Controller('my-listings')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('CUSTOMER')
+@Roles('CUSTOMER', 'BROKER')
 export class MyListingsController {
   constructor(
     private readonly listings: MyListingsService,

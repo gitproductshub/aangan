@@ -49,7 +49,7 @@ export function PanelSection({ section }: { section: string }) {
   }, [known, router]);
 
   if (!known) return null;
-  if (section === 'listings' && member.role === 'CUSTOMER') return <MyProperty />;
+  if (section === 'listings' && (member.role === 'CUSTOMER' || member.role === 'BROKER')) return <MyProperty />;
   return (
     <EmptyState
       title={t.soonTitle}

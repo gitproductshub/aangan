@@ -326,6 +326,8 @@ export const FURNISHINGS = Object.freeze(['FURNISHED', 'SEMI', 'UNFURNISHED']);
 /** Where the water comes from (P5 Farmer, Industry). */
 const WATER = Object.freeze({ FARM: Object.freeze(['BOREWELL', 'WELL', 'CANAL', 'RAIN']), WORKS: Object.freeze(['BOREWELL', 'PIPELINE', 'TANKER']) });
 export const waterOf = (form) => (form === 'FARM' ? WATER.FARM : WATER.WORKS);
+/** Whose property a broker puts in (P4; Phase 5.2). */
+export const WHOSE = Object.freeze(['OWNER', 'MINE']);
 /** Papers of industrial land (P5 Industry). */
 export const ZONES = Object.freeze(['NA', 'GIDC', 'INDUSTRIAL']);
 
@@ -352,15 +354,17 @@ const ONLY_RENT = ['deposit', 'tenants', 'furnishing'];
 const ONLY_SOLD = ['possession', 'ownership'];
 const HOMES = ['FLAT', 'HOME'];
 /** The questions of one step: what is needed, and what may be left out. */
-export function listingAsks({ form, purpose }, step) {
+export function listingAsks({ form, purpose, whose }, step) {
   const asks = ASKS[form ?? 'OTHER'];
   const rent = purpose === 'RENT';
   const fit = (fields = []) => fields.filter((field) => !(rent ? ONLY_SOLD : ONLY_RENT).includes(field));
   switch (step) {
     case 'type':
       return { need: ['typeId'], more: [] };
+    case 'owner':
+      return whose === 'OWNER' ? { need: ['whose', 'ownerName'], more: ['ownerPhone'] } : { need: ['whose'], more: [] };
     case 'place':
-      return { need: ['cityId', 'areaId'], more: ['address', 'pin', ...fit(asks.place)] };
+      return { need: ['cityId', 'areaId'], more: ['pincode', 'address', 'pin', ...fit(asks.place)] };
     case 'price':
       return { need: ['size', 'unit', 'price', ...(rent ? ['deposit'] : [])], more: fit(asks.price) };
     case 'details':
@@ -371,12 +375,12 @@ export function listingAsks({ form, purpose }, step) {
       return { need: [], more: [] };
   }
 }
-/** The steps of "Add property": "details" only where something in it is needed. */
+/** The steps of "Add property": "owner" only for a broker (whose property is it?), "details" only where something in it is needed. */
 export function listingSteps(listing) {
-  return ['type', 'place', 'price', ...(listingAsks(listing, 'details').need.length > 0 ? ['details'] : []), 'media', 'words'];
+  return ['type', ...(listing.byBroker ? ['owner'] : []), 'place', 'price', ...(listingAsks(listing, 'details').need.length > 0 ? ['details'] : []), 'media', 'words'];
 }
 /** What is said about the property itself, the most asked first: not the place, the price and the papers. */
-const APART = ['typeId', 'cityId', 'areaId', 'address', 'pin', 'price', 'deposit', 'unit', 'description', 'survey'];
+const APART = ['typeId', 'cityId', 'areaId', 'pincode', 'address', 'pin', 'price', 'deposit', 'unit', 'description', 'survey'];
 export function listingFacts(listing) {
   const asked = ['details', 'price', 'place'].flatMap((step) => Object.values(listingAsks(listing, step)).flat());
   return ['size', ...asked.filter((field) => field !== 'size' && !APART.includes(field))];
@@ -496,7 +500,7 @@ export function cleanNumberInput(value, decimals = false) {
   return decimals && rest.length > 0 ? `${front || '0'}.${rest.join('').slice(0, 2)}` : front;
 }
 /** Digits of the Devanagari and Gujarati scripts as 0-9. */
-function latinDigits(value) {
+export function latinDigits(value) {
   return String(value ?? '').replace(/[\u0966-\u096F]/g, (d) => String(d.charCodeAt(0) - 0x0966)).replace(/[\u0AE6-\u0AEF]/g, (d) => String(d.charCodeAt(0) - 0x0ae6));
 }
 /** A text written by a member that everybody reads: a phone number, email or link in it (Common p3: not allowed; call masking V3-4). */
@@ -506,6 +510,12 @@ export function hasContact(value) {
   // 10 digits of a mobile number, also written with spaces, dots, dashes or brackets between them ("98 250-12345").
   return /(?<!\d)(?:\+?91|0)?[6-9]\d{9}(?!\d)/.test(text.replace(/(?<=[\d)])[\s.\-_()/*]+(?=[\d(])/g, '').replace(/[()]/g, ''));
 }
+
+export const PINCODE = /(?<!\d)([1-9]\d{2}) ?(\d{3})(?!\d)/;
+/** The first Indian pincode in a text ("362001", "362 001"), or '' when there is none. */
+export const pincodeIn = (value) => PINCODE.exec(latinDigits(value))?.slice(1).join('') ?? '';
+/** The digits of a pincode as they are typed: only digits, at most six. */
+export const cleanPincodeInput = (value) => latinDigits(value).replace(/\D/g, '').slice(0, 6);
 
 const oneOf = (values) => (value) => values.includes(value);
 const whole = (from, to) => (value) => Number.isInteger(value) && value >= from && value <= to;
@@ -522,6 +532,7 @@ const ANSWERS = {
   cityId: id,
   areaId: id,
   areaText: publicText(LIMITS.listName),
+  pincode: (value) => typeof value === 'string' && /^[1-9]\d{5}$/.test(value),
   address: text(LIMITS.address),
   pin: isPin,
   size: isSize,
@@ -554,6 +565,9 @@ const ANSWERS = {
   truck: yesNo,
   power: whole(0, LIMITS.power),
   zone: oneOf(ZONES),
+  whose: oneOf(WHOSE),
+  ownerName: text(LIMITS.fullName),
+  ownerPhone: isIndianMobile,
 };
 /** Several answers at once: "nothing chosen" is an empty list, never null. */
 export const LISTING_LISTS = Object.freeze(['amenities', 'tenants', 'water']);

@@ -105,6 +105,12 @@
   color: var(--onBrand);
   font-weight: var(--weight-heavy);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The size stays whole; a long name of an owner is cut. */
+.facts > :first-child {
+  flex-shrink: 0;
 }
 .view {
   margin-top: var(--space-12);

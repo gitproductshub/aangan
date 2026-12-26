@@ -19,7 +19,7 @@ const sending = vi.mocked(upload);
 
 const [FLAT, CITY, AREA] = ['101', '301', '401'].map((n) => `01992000-0000-7000-8000-000000000${n}`) as [string, string, string];
 const EMPTY: ListingFull = {
-  helping: null,
+  helping: null, byBroker: false, whose: null, ownerName: null, ownerPhone: null, pincode: null,
   id: 'l1', purpose: 'SELL', status: 'DRAFT', step: 'place', complete: false, again: false, typeId: FLAT, type: { en: 'Flat', hi: null, gu: null }, form: 'FLAT',
   cityId: null, city: null, areaId: null, areaText: null, area: null, address: null, size: null, unit: 'SQFT', price: null, bhk: null, floor: null, floors: null,
   lift: null, parking: null, maintenance: null, carpet: null, builtUp: null, superBuiltUp: null, facing: null, vastu: null, possession: null, ownership: null, gated: null,
@@ -255,6 +255,37 @@ describe('Add property, step by step', () => {
     fireEvent.click(button('Flat'));
     await settle();
     expect(kept()).toEqual({ typeId: TYPES[0]!.id, step: 'place', unit: 'SQFT', size: null, purpose: 'RENT', price: null, deposit: null });
+  });
+
+  it('broker: whose property it is comes second; name and number only for an owner; the pincode out of the address (Phase 5.2)', async () => {
+    listing = { ...EMPTY, byBroker: true, step: 'owner' };
+    await open();
+    expect(screen.getByText('Step 2 / 7')).toBeTruthy();
+    expect(button('Next').disabled).toBe(true);
+    expect(screen.queryByLabelText('Name of the owner')).toBeNull();
+    fireEvent.click(button(/^An owner's/));
+    expect(button('Next').disabled).toBe(true);
+    type('Name of the owner', 'Zaver Malik');
+    type('Number of the owner', '98765012349');
+    fireEvent.click(button('Next'));
+    await settle();
+    expect(kept()).toEqual({ step: 'place', whose: 'OWNER', ownerName: 'Zaver Malik', ownerPhone: '9876501234' });
+    type('Full address', 'B-402, Shanti Flats, 362 001');
+    expect(screen.getByLabelText<HTMLInputElement>('Pincode').value).toBe('362001');
+    type('Pincode', '36२0a');
+    fireEvent.blur(screen.getByLabelText('Pincode'));
+    expect(screen.getByText('Six digits, for example 362001.')).toBeTruthy();
+    cleanup();
+    await settle();
+    sent = [];
+    listing = { ...EMPTY, byBroker: true, step: 'owner', whose: 'OWNER', ownerName: 'Zaver Malik', ownerPhone: '9876501234' };
+    await open();
+    // The preview is what others see: nothing of the owner.
+    expect(document.body.textContent).not.toMatch(/Zaver|98765/);
+    fireEvent.click(button(/^My own/));
+    fireEvent.click(button('Next'));
+    await settle();
+    expect(kept()).toEqual({ step: 'place', whose: 'MINE', ownerName: null, ownerPhone: null });
   });
 
   it('"?" explains only this step, in the language of the app; another one can be tapped', async () => {

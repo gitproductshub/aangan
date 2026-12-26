@@ -160,7 +160,7 @@ describe('Agreements (e2e)', () => {
     const again = (await post('enquiries', buyer, { listingId: listing }).expect(200)).body;
     expect(again.id).not.toBe(old.id);
     expect((await post('enquiries', buyer, { listingId: listing }).expect(200)).body.id).toBe(again.id);
-    await get(`my-listings/${listing}`, broker).expect(403);
+    await get(`my-listings/${listing}`, broker).expect(404);
 
     // One broker at a time.
     expect((await post('agreements', owner, { listingId: listing, pick: await pickOf(listing, 'Bharat'), terms: TERMS, ticks: TICKS }).expect(409)).body.code).toBe('AGREEMENT_OPEN');
@@ -353,7 +353,7 @@ describe('Agreements (e2e)', () => {
     const { code } = (await post('helping', owner).expect(201)).body;
     expect((await get(`helping/${code}`, owner).expect(200)).body.state).toBe('OWN');
     expect((await get(`helping/${code}`, helper).expect(200)).body).toEqual({ owner: 'Meena Shah', state: 'OPEN', listingId: null });
-    await get(`helping/${code}`, broker).expect(403);
+    await get(`helping/${code}`, await make('Another role', 'BUILDER')).expect(403);
     await post(`helping/${code}/start`, owner, { purpose: 'SELL', typeId: FLAT }).expect(409);
     // Quick taps, one shortly after the other: every one gets the same property, whoever was first.
     const taps = await Promise.all([0, 0, 4, 8, 12, 20].map(async (ms) => { await new Promise((r) => setTimeout(r, ms)); return post(`helping/${code}/start`, helper, { purpose: 'SELL', typeId: FLAT }); }));

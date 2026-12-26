@@ -240,10 +240,9 @@ test('property: from Home and from the Plus sheet; land has one step less; other
   await expect(page.getByText('Step 2 / 5')).toBeVisible();
 
   const context = await browser.newContext({ viewport: page.viewportSize() });
-  const broker = await context.newPage();
-  await loginAs(broker, await seedMember('BROKER', 'ACTIVE'));
-  await broker.goto('/app/listings/add');
-  await expect(broker).toHaveURL(/\/app\/listings$/);
-  await expect(broker.getByText('Coming soon').first()).toBeVisible();
+  const builder = await context.newPage();
+  await loginAs(builder, await seedMember('BUILDER', 'ACTIVE'));
+  await builder.goto('/app/listings/add');
+  await expect(builder).toHaveURL(/\/app$/);
   await context.close();
 });

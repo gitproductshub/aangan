@@ -1,8 +1,8 @@
 import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
+import { pincodeIn } from '@aangan/validation';
 import { decryptText } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
-import { pincodeIn } from './pincode.js';
 
 const SYSTEM: DbActor = { kind: 'system', reason: 'pincodes of properties' };
 const AT_ONCE = 200;
