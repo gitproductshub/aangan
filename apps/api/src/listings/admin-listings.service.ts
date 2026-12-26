@@ -59,6 +59,8 @@ export interface AdminListingFull extends ListingFull {
   reports: Report[];
   /** Which broker had it or has it, the newest first (V4-1: the proof comes to Aangan; the record page is Part 10). */
   agreements: AdminAgreement[];
+  /** Which broker registered a customer for it, the first one first (V3-9). Who the customer is stays in the book of that broker. */
+  claims: { id: string; by: string; at: string }[];
   /** Of a test account ("Switch panel"). */
   test: boolean;
 }
@@ -173,6 +175,7 @@ export class AdminListingsService {
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const { phoneEncrypted, ...owner } = row.owner;
       const reports = await db.listingReport.findMany({ where: { listingId: id, ...OPEN_REPORTS }, orderBy: { id: 'asc' }, take: MOST_REPORTS, select: { id: true, reason: true, note: true, createdAt: true, from: OWNER.owner } });
+      const claims = await db.$queryRaw<{ id: string; broker_name: string; at: Date }[]>`SELECT * FROM claims_of(${id}::uuid) ORDER BY at, id LIMIT ${MOST_REPORTS}`;
       const agreements = await db.agreement.findMany({ where: { listingId: id }, orderBy: { id: 'desc' }, take: MOST_REPORTS, include: VERSIONS });
       const now = new Date();
       const full = listingFull(this.config.hashSecret, row, now);
@@ -186,6 +189,7 @@ export class AdminListingsService {
           const { number, kind, state, at, validUntil } = agreementLine(a, a.fromId, null, now);
           return { id: a.id, number, kind, state, terms: countedTerms(a), at, validUntil, from: a.fromName, to: a.toName };
         }),
+        claims: claims.map((c) => ({ id: c.id, by: c.broker_name, at: c.at.toISOString() })),
         test: row.isTest,
       };
     });

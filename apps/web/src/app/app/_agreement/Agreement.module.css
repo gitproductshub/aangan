@@ -410,3 +410,16 @@
   border-color: var(--lineSoft);
   color: var(--muted);
 }
+
+/* ---------- What a customer looks for (Phase 5.8) ---------- */
+.seek {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cut {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

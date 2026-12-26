@@ -4,6 +4,7 @@ import { fill, type Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 import { dayDate, indiaTime, todayDay } from '../../../lib/date';
 import { priceText, rupees } from '../../../lib/money';
+import type { AgreementState } from '../_agreement/agreement-types';
 import type { DiaryNote } from '../_diary/diary-types';
 import type { OpenLine } from '../_find/find-types';
 import { type Entry, nameIn } from '../_property/property-types';
@@ -49,14 +50,14 @@ export interface BrokerDay {
 export const BOOK_VISIT_TONE: Record<CustomerVisitState, BadgeTone> = { PLANNED: 'warn', DONE: 'ok', OFF: 'off' };
 
 /** "Buy: 3 BHK Flat, Zanzarda Road" */
-export function wantsOf(c: CustomerLine, messages: Messages, locale: Locale): string {
+export function wantsOf(c: Pick<CustomerLine, 'purpose' | 'bhk' | 'type' | 'areaText'>, messages: Messages, locale: Locale): string {
   const what = [c.bhk ? fill(c.bhk === SEARCH_BHK.at(-1) ? messages.find.bhkMore : messages.property.bhkOf, { n: c.bhk }) : null, c.type ? nameIn(c.type, locale) : null].filter(Boolean).join(' ');
   const more = [what, c.areaText].filter(Boolean).join(', ');
   const start = messages.book[c.purpose === 'RENT' ? 'rent' : 'buy'];
   return more ? `${start}: ${more}` : start;
 }
 /** "Up to ₹45 lakh", on rent "Up to ₹12,000 a month". */
-export const budgetOf = ({ max, purpose }: CustomerLine, messages: Messages): string | null =>
+export const budgetOf = ({ max, purpose }: Pick<CustomerLine, 'max' | 'purpose'>, messages: Messages): string | null =>
   max === null ? null : fill(purpose === 'RENT' ? messages.book.upToRent : messages.book.upTo, { m: purpose === 'RENT' ? rupees(max) : priceText(max, messages.money) });
 
 const DAY = 86_400_000;
@@ -79,5 +80,42 @@ export function bookWrong(code: string | undefined, t: Messages['book']['wrong']
       return t.PROPERTY;
     default:
       return t.FAIL;
+  }
+}
+
+/** To which brokers the wish of a customer went: GET /broker/needs/:id (Phase 5.8). */
+export interface NeedLine {
+  id: string;
+  number: string;
+  name: string;
+  state: AgreementState;
+  at: string;
+}
+/** Something stands there that another broker could look for; a budget alone is not enough. */
+export const isWish = (c: Pick<CustomerLine, 'typeId' | 'areaText' | 'bhk'>): boolean => Boolean(c.typeId || c.areaText || c.bhk);
+/** Who registered a customer first for a property: GET /broker/claims. */
+export interface PropertyClaims {
+  may: boolean;
+  total: number;
+  items: { id: string; by: string; at: string; mine: boolean; customer: { id: string; name: string } | null }[];
+}
+export interface CustomerClaim {
+  id: string;
+  at: string;
+  property: OpenLine | null;
+}
+export interface ClaimAnswer {
+  state: 'YOURS' | 'SAME' | 'TAKEN';
+  by: string;
+  at: string;
+}
+export function claimWrong(code: string | undefined, { book, claims }: Messages): string {
+  switch (code) {
+    case 'CLAIMS_FULL':
+      return claims.full;
+    case 'CUSTOMER_NO_PHONE':
+      return claims.noPhone;
+    default:
+      return bookWrong(code, book.wrong);
   }
 }

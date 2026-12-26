@@ -137,7 +137,9 @@ export class HelpController {
     await this.reports.report(member, listingId, reason, note || null);
   }
 
+  /** Also "dusre dalal ko" (P4 Commission; Phase 5.8). */
   @Get('referral')
+  @Roles('CUSTOMER', 'BROKER')
   friends(@CurrentMember() member: AuthMember): Promise<MyReferrals> {
     return this.referral.mine(member);
   }

@@ -2,6 +2,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { isFee, isSplit, type ListingPurpose } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
+import { openWords } from '../broker/broker-book.js';
 import { decryptText } from '../common/crypto.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -19,8 +20,8 @@ import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { AANGAN_LINE, type Lang } from './aangan-line.js';
 import { settleAgreements } from './agreement-close.js';
-import { type AgreementKind, agreementState, type AgreementTab, answerUntil, LENDS, running, tabWhere, turnOf, validUntil, BROKERS } from './agreement-state.js';
-import { type AgreementFull, type AgreementLine, agreementLine, agreementRecord, type AgreementRow, countedTerms, glimpse, numberText, RECORD, type Terms, VERSIONS } from './agreement-view.js';
+import { type AgreementKind, agreementState, type AgreementTab, answerUntil, LENDS, running, tabWhere, turnOf, validUntil, BROKERS, SHARES } from './agreement-state.js';
+import { type AgreementFull, type AgreementLine, agreementLine, agreementRecord, type AgreementRow, countedTerms, type Glimpse, glimpse, numberText, RECORD, type Terms, VERSIONS } from './agreement-view.js';
 import { BrokersService } from './brokers.service.js';
 import { placesLeft } from './network-view.js';
 
@@ -86,7 +87,7 @@ export class AgreementsService {
         () => db.agreement.count({ where }),
       );
       const covers = await coversOf(db, this.config.hashSecret, found.items.map((a) => a.listingId));
-      return { ...found, items: found.items.map((a) => agreementLine(a, member.userId, covers.get(a.listingId) ?? null, now)) };
+      return { ...found, items: found.items.map((a) => agreementLine(a, member.userId, covers.get(a.listingId ?? '') ?? null, now)) };
     });
   }
 
@@ -103,15 +104,17 @@ export class AgreementsService {
       const row = await db.agreement.findFirst({ where: { id, OR: [{ fromId: member.userId }, { toId: member.userId }] }, include: RECORD });
       if (!row) throw refuse('AGREEMENT_GONE', HttpStatus.NOT_FOUND);
       const covers = await coversOf(db, this.config.hashSecret, [row.listingId]);
-      const record = agreementRecord(row, member.userId, covers.get(row.listingId) ?? null, now);
+      const record = agreementRecord(row, member.userId, covers.get(row.listingId ?? '') ?? null, now);
       const [phone] = await db.$queryRaw<{ sealed: string | null }[]>`SELECT agreement_phone(${id}::uuid) AS sealed`;
-      const own = await db.listing.findFirst({ where: { id: row.listingId, ownerId: member.userId, deletedAt: null }, select: { id: true } });
+      const own = row.listingId ? await db.listing.findFirst({ where: { id: row.listingId, ownerId: member.userId, deletedAt: null }, select: { id: true } }) : null;
+      const need = row.kind === 'NEED' && record.mine ? await db.customerNeed.findFirst({ where: { agreementId: id, brokerId: member.userId, customer: { deletedAt: null } }, select: { customer: { select: { id: true, nameEncrypted: true } } } }) : null;
       return {
         ...record,
         phone: phone?.sealed ? decryptText(this.config.hashSecret, 'phone', phone.sealed) : null,
         open: record.mine || BROKERS.includes(record.kind) || !(record.state === 'ACTIVE' || (record.kind === 'FOR_OWNER' && record.state === 'PENDING')) ? null : await this.shared(db, row, now),
-        lent: !record.mine && BROKERS.includes(record.kind) && record.state === 'ACTIVE' ? await this.lentPage(db, member, row, now) : null,
+        lent: !record.mine && SHARES.includes(record.kind) && record.state === 'ACTIVE' ? await this.lentPage(db, member, row, now) : null,
         listingId: own?.id ?? null,
+        customer: need && { id: need.customer.id, name: openWords(this.config.hashSecret, need.customer.nameEncrypted) ?? '' },
       };
     });
   }
@@ -138,7 +141,7 @@ export class AgreementsService {
   /** What owners and other brokers gave this broker by agreement, the newest first (P4 Network). */
   async lent(member: AuthMember, page: ListQuery): Promise<ListPage<LentLine>> {
     mayAdd(member);
-    const where = { toId: member.userId, ...running(new Date()) } satisfies Prisma.AgreementWhereInput;
+    const where = { toId: member.userId, listingId: { not: null }, ...running(new Date()) } satisfies Prisma.AgreementWhereInput;
     return this.database.run(marketOf(member), async (db) => {
       const found = await readListPage(
         member.role,
@@ -147,7 +150,7 @@ export class AgreementsService {
         ({ where: from, ...rest }) => db.agreement.findMany({ where: { AND: [where, from] }, ...rest, include: VERSIONS }),
         () => db.agreement.count({ where }),
       );
-      const rows = await db.listing.findMany({ where: { id: { in: found.items.map((a) => a.listingId) }, deletedAt: null }, ...openLineOf(member.userId) });
+      const rows = await db.listing.findMany({ where: { id: { in: found.items.flatMap((a) => a.listingId ?? []) }, deletedAt: null }, ...openLineOf(member.userId) });
       const lines = await withListedBy(db, rows.map((row) => openLine(this.config.hashSecret, member.userId, row)));
       return {
         ...found,
@@ -171,9 +174,9 @@ export class AgreementsService {
       if (stateOf(listing, now) !== 'LIVE') throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       fits(kind, input.terms, listing.purpose);
       await settleAgreements(db, listing.id, now);
-      if ((await db.agreement.count({ where: { listingId: listing.id, ...(kind === 'BROKER_BROKER' ? { kind: { in: BROKERS }, toId: brokerId } : { kind }), status: { in: OPEN } } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
+      if ((await db.agreement.count({ where: { listingId: listing.id, ...(kind === 'BROKER_BROKER' ? { kind: { in: SHARES }, toId: brokerId } : { kind }), status: { in: OPEN } } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
       if ((await db.agreement.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
-      return this.make(db, member, { kind, listing, toId: brokerId, terms: input.terms, ticks: input.ticks }, now);
+      return makeAgreement(db, member, { kind, listingId: listing.id, about: this.paper(listing, now), toId: brokerId, terms: input.terms, ticks: input.ticks }, now);
     });
     this.live.tell(brokerId, 'agreements');
     return made;
@@ -192,7 +195,7 @@ export class AgreementsService {
       if (!link) throw refuse('HELP_GONE', HttpStatus.CONFLICT);
       await settleAgreements(db, listingId, now);
       if ((await db.agreement.count({ where: { listingId, status: 'PENDING' } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
-      const made = await this.make(db, member, { kind: 'FOR_OWNER', listing, toId: link.ownerId, terms: null, ticks }, now);
+      const made = await makeAgreement(db, member, { kind: 'FOR_OWNER', listingId, about: this.paper(listing, now), toId: link.ownerId, terms: null, ticks }, now);
       await db.helperLink.update({ where: { id: link.id }, data: { agreementId: made.id } });
       return { ...made, ownerId: link.ownerId };
     });
@@ -206,8 +209,8 @@ export class AgreementsService {
       if (turnOf(a, now) !== member.userId) throw changed();
       const seller = LENDS.includes(a.kind);
       // Sold, over or changed meanwhile: there is nothing to share.
-      if (seller && a.status !== 'ACTIVE' && !(await db.listing.findFirst({ where: { id: a.listingId, ...upWhere(now) }, select: { id: true } }))) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
-      if (a.offerId) await oneAtATime(db, a.listingId);
+      if (seller && a.listingId && a.status !== 'ACTIVE' && !(await db.listing.findFirst({ where: { id: a.listingId, ...upWhere(now) }, select: { id: true } }))) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      if (a.offerId && a.listingId) await oneAtATime(db, a.listingId);
       if (a.offerId && (await placesLeft(db, a.offerId)) === 0) throw refuse('NETWORK_FULL', HttpStatus.CONFLICT);
       await db.agreementEvent.create({ data: { agreementId: id, no, byId: member.userId, what: 'ACCEPTED', at: now, ...said(ticks, now) } });
       await db.agreement.update({ where: { id }, data: { status: 'ACTIVE', agreedNo: no, acceptedAt: now, validUntil: seller ? validUntil(now, a.versions[0]?.days ?? 0) : null, turnId: null, answerBy: null } });
@@ -298,28 +301,32 @@ export class AgreementsService {
     return done;
   }
 
-  private async make(db: Db, member: AuthMember, input: { kind: AgreementKind; listing: ListingRow; toId: string; terms: Terms | null; ticks: Ticks }, now: Date): Promise<{ id: string }> {
-    const { kind, listing, toId, terms, ticks } = input;
-    const { id } = await db.agreement.create({ data: { kind, listingId: listing.id, fromId: member.userId, toId, turnId: toId, answerBy: answerUntil(now) }, select: { id: true } });
-    const property = glimpse(listingFull(this.config.hashSecret, listing, now));
-    await db.agreementVersion.create({ data: { agreementId: id, no: 1, byId: member.userId, ...terms, property: { ...property } as unknown as Prisma.InputJsonObject } });
-    await db.agreementEvent.create({ data: { agreementId: id, no: 1, byId: member.userId, what: 'SENT', at: now, ...said(ticks, now) } });
-    return { id };
-  }
+  private readonly paper = (listing: ListingRow, now: Date): Glimpse => glimpse(listingFull(this.config.hashSecret, listing, now));
 
   /** The property as the agreement opens it. The database decides it again (policy listings_shared); the papers come only for its owner. */
   private async shared(db: Db, a: AgreementRow, now: Date): Promise<ListingFull | null> {
+    if (!a.listingId) return null;
     const row = await db.listing.findFirst({ where: { id: a.listingId, ownerId: a.fromId, deletedAt: null, ...(a.kind === 'OWNER_BROKER' ? { status: { not: 'DRAFT' } } : {}) }, include: FULL });
     return row && { ...listingFull(this.config.hashSecret, row, now), helping: null };
   }
 
   /** For another broker: only what everybody may see of a property. The sealed answers do not even leave the database (open-view.ts). */
   private async lentPage(db: Db, member: AuthMember, a: AgreementRow, now: Date): Promise<AgreementFull['lent']> {
+    if (!a.listingId) return null;
     const row = await db.listing.findFirst({ where: { id: a.listingId, ownerId: a.fromId, deletedAt: null, status: { not: 'DRAFT' } }, ...openFullOf(member.userId) });
     if (!row) return null;
     const [page] = await withListedBy(db, [openFull(this.config.hashSecret, member.userId, row, now)]);
     return page ?? null;
   }
+}
+
+/** The first version of a new one, with both ticks of the one who sends it: now the other one has to answer. */
+export async function makeAgreement(db: Db, member: AuthMember, input: { kind: AgreementKind; listingId: string | null; about: Glimpse; toId: string; terms: Terms | null; ticks: Ticks }, now: Date): Promise<{ id: string }> {
+  const { kind, listingId, about, toId, terms, ticks } = input;
+  const { id } = await db.agreement.create({ data: { kind, listingId, fromId: member.userId, toId, turnId: toId, answerBy: answerUntil(now) }, select: { id: true } });
+  await db.agreementVersion.create({ data: { agreementId: id, no: 1, byId: member.userId, ...terms, property: { ...about } as unknown as Prisma.InputJsonObject } });
+  await db.agreementEvent.create({ data: { agreementId: id, no: 1, byId: member.userId, what: 'SENT', at: now, ...said(ticks, now) } });
+  return { id };
 }
 
 /** Those that wait for an answer or are active now, for the page of the property. */
@@ -328,7 +335,8 @@ function openOnes(rows: Prisma.AgreementGetPayload<object>[], now: Date): WithBr
 }
 
 /** The first photo of these properties, as far as this person may see it: one question for all. */
-export async function coversOf(db: Db, hashSecret: string, ids: string[]): Promise<Map<string, string | null>> {
+export async function coversOf(db: Db, hashSecret: string, of: (string | null)[]): Promise<Map<string, string | null>> {
+  const ids = of.flatMap((id) => id ?? []);
   if (ids.length === 0) return new Map();
   const files = await db.listingFile.findMany({ where: { ...STILL_THERE, listingId: { in: ids }, kind: 'PHOTO' }, orderBy: { position: 'desc' } });
   return new Map(files.map((f) => [f.listingId, listingFile(hashSecret, f).small]));

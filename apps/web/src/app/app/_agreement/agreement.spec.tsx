@@ -21,7 +21,7 @@ const terms = { feeKind: 'PERCENT', fee: 1.5, days: 90, exclusive: false, words:
 const line = { en: 'Aangan only keeps the record.', hi: 'आंगन', gu: 'આંગન' };
 const base: AgreementFull = {
   id: 'a1', number: 'AG-00007', kind: 'OWNER_BROKER', state: 'PENDING', mine: false, turn: 'ME', other: 'Meena Shah', me: 'Bharat Properties', property: { ...flat }, terms, at: iso(-1), answerBy: iso(6), validUntil: null,
-  no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: iso(-1), terms }], acts: [{ what: 'SENT', no: 1, mine: false, at: iso(-1), note: null, termsAt: iso(-1), moneyAt: iso(-1) }], acceptedAt: null, endedAt: null, line, phone: null, open: null, lent: null, listingId: null,
+  no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: iso(-1), terms }], acts: [{ what: 'SENT', no: 1, mine: false, at: iso(-1), note: null, termsAt: iso(-1), moneyAt: iso(-1) }], acceptedAt: null, endedAt: null, line, phone: null, open: null, lent: null, listingId: null, customer: null,
 };
 let answers: Record<string, unknown>;
 let sent: { path: string; body: Record<string, unknown> }[];
@@ -225,6 +225,20 @@ describe('agreements (V4, Phase 3.9)', () => {
       answers['/agreements/a1'] = { ...both, state: 'ENDED', turn: null, agreedNo: 1, answerBy: null, acts: [...both.acts, act('DEAL_DONE', true), act('FEE_PAID', true)] };
       await show(<AgreementPage id="a1" />, 'BROKER');
       expect(within(screen.getByRole('region', { name: 'Deal and commission' })).queryByRole('button')).toBeNull();
+    });
+
+    it("what a customer looks for: the other broker reads the wish and that the name stays away; the sender gets to the customer", async () => {
+      const wish = { ...both, kind: 'NEED' as const, property: { ...flat, form: null, city: null, size: null, unit: null, price: 5_000_000 } };
+      answers['/agreements/a1'] = wish;
+      await show(<AgreementPage id="a1" />, 'BROKER');
+      const main = document.body.textContent ?? '';
+      for (const text of ['has a customer and asks you for a property', 'Wants to buy: 3 BHK Flat, Zanzarda Road', 'Up to ₹50 lakh', 'Who the customer is stays with', 'For the one with the property']) expect(main).toContain(text);
+      expect(screen.queryByRole('link', { name: /Customer:/ })).toBeNull();
+      cleanup();
+      answers['/agreements/a1'] = { ...wish, mine: true, turn: 'OTHER', customer: { id: 'c1', name: 'Zaver Malaviya' } };
+      await show(<AgreementPage id="a1" />, 'BROKER');
+      expect(screen.getByRole('link', { name: 'Customer: Zaver Malaviya' }).getAttribute('href')).toBe('/app/customers/c1');
+      expect(document.body.textContent).toContain("Your customer's name and number are never shown to the other broker.");
     });
 
     it('a broker chooses another one by name or ID; who has it already can not be chosen again', async () => {

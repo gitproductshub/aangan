@@ -43,9 +43,9 @@ const AGREEMENTS: TestAgreement[] = [
 /** Written step by step as the two people themselves: the database takes a yes from nobody else. What was tried out already stays as it is. */
 export async function fillTestAgreements(database: DatabaseService, secret: string, people: TestPerson[]): Promise<void> {
   const system: DbActor = { kind: 'system', reason: 'test agreements' };
-  const there = await database.run(system, (db) => db.agreement.findMany({ where: { isTest: true, kind: { not: 'FOR_OWNER' }, listing: { deletedAt: null } }, select: { kind: true, from: { select: { fullName: true } }, listing: { select: { description: true } } } }));
+  const there = await database.run(system, (db) => db.agreement.findMany({ where: { isTest: true, kind: { notIn: ['FOR_OWNER', 'NEED'] }, listing: { deletedAt: null } }, select: { kind: true, from: { select: { fullName: true } }, listing: { select: { description: true } } } }));
   const begins = (n: number) => `Test property ${n}.`;
-  const tried = (a: TestAgreement) => there.some((t) => t.kind === a.kind && t.listing.description?.startsWith(begins(a.property)));
+  const tried = (a: TestAgreement) => there.some((t) => t.kind === a.kind && t.listing?.description?.startsWith(begins(a.property)));
   for (const a of AGREEMENTS) {
     const [from, to] = [a.from, a.to].map((name) => people.find((p) => p.name === name));
     if (!from || !to || tried(a)) continue;

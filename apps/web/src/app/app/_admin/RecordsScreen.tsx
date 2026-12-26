@@ -9,11 +9,11 @@ import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
-import { dateLine, feeText, propertyText, STATE_TONE } from '../_agreement/agreement-types';
+import { aboutOf, dateLine, feeText, STATE_TONE } from '../_agreement/agreement-types';
 import { PAPER } from '../_agreement/AgreementsScreen';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import { useMember } from '../member-context';
-import { Picture } from '../_property/Preview';
+import { AboutPicture } from '../_agreement/AboutPicture';
 import { type Column, ControlCard, ControlTable, ControlTabs, NameCell, Nothing, useControlTable } from './ControlTable';
 import look from './Listings.module.css';
 import { MemberSearch, SearchHelp } from './ListTools';
@@ -78,10 +78,10 @@ export function RecordsScreen() {
             square
             mark={
               <span className={enquiry.fill}>
-                <Picture listing={{ ...r.property, typeId: null }} />
+                <AboutPicture agreement={r} />
               </span>
             }
-            name={propertyText(r.property, messages, locale)}
+            name={aboutOf(r, messages, locale).what}
             sub={r.number}
           />
         ),
@@ -143,7 +143,7 @@ export function RecordsScreen() {
                   <Link href={`/app/agreements/${r.id}`} prefetch={false} className={members.line}>
                     <span className={`${members.avatar} ${members.square}`} aria-hidden="true">
                       <span className={enquiry.fill}>
-                        <Picture listing={{ ...r.property, typeId: null }} />
+                        <AboutPicture agreement={r} />
                       </span>
                     </span>
                     <span className={members.whoText}>
@@ -155,7 +155,7 @@ export function RecordsScreen() {
                         <Icon path={ICON.chevronRight} size={13} strokeWidth={2.4} />
                         <b>{r.other}</b>
                       </span>
-                      <span className={look.where}>{propertyText(r.property, messages, locale)}</span>
+                      <span className={look.where}>{aboutOf(r, messages, locale).what}</span>
                       <span className={look.where}>{[r.number, dateLine(r, a)].join('  ·  ')}</span>
                     </span>
                     <span className={members.go}>

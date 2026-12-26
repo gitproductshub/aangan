@@ -27,6 +27,9 @@ type ListingErrorCode =
   | 'VISIT_CHANGED'
   /** Not in the book of this broker (any more). */
   | 'CUSTOMER_GONE'
+  | 'CUSTOMER_NO_PHONE'
+  | 'CLAIMS_FULL'
+  | 'NEED_EMPTY'
   | 'DEAL_GONE'
   /** Not in the diary of this broker (any more). */
   | 'DIARY_GONE'

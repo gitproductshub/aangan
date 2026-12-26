@@ -51,6 +51,7 @@ export function BrokerHome() {
     ['/app/agreements', PAPER, ...t.pages.agreements, waiting],
     ['/app/enquiries', TALK, ...t.home.enquiries, asked],
     ['/app/profile', FACE, messages.brokerProfile.title, messages.brokerProfile.homeHint, 0],
+    ['/app/friends', ADD_ICON.customer, ...messages.help.friendsOfBroker.page, 0],
   ] as [string, string, string, string, number][];
   return (
     <div className={home.page}>

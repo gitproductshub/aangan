@@ -16,7 +16,7 @@ import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { PropertySearch } from '../search/property-search.js';
 import { closeAsked, settleAgreements } from './agreement-close.js';
-import { answerUntil, BROKERS, validUntil } from './agreement-state.js';
+import { answerUntil, SHARES, validUntil } from './agreement-state.js';
 import { glimpse, type Terms } from './agreement-view.js';
 import { fits, MOST_A_DAY, oneAtATime, said, type Ticks } from './agreements.service.js';
 import { type MyNetworkLine, type NetworkGlimpse, type NetworkLine, type Offer, offerView, placesLeft, takenOf } from './network-view.js';
@@ -164,7 +164,7 @@ export class NetworkService {
       if (!offer || !row) throw refuse('NETWORK_CHANGED', HttpStatus.CONFLICT);
       if (offer.ownerId === member.userId) throw refuse('NETWORK_CHANGED', HttpStatus.CONFLICT);
       await settleAgreements(db, listingId, now);
-      if ((await db.agreement.count({ where: { listingId, toId: member.userId, kind: { in: BROKERS }, status: { in: HAS } } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
+      if ((await db.agreement.count({ where: { listingId, toId: member.userId, kind: { in: SHARES }, status: { in: HAS } } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
       if ((await db.agreement.count({ where: { toId: member.userId, kind: 'NETWORK', createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
       if ((await placesLeft(db, offerId)) === 0) throw refuse('NETWORK_FULL', HttpStatus.CONFLICT);
       const before = (await db.agreement.count({ where: { offerId, toId: member.userId, status: { in: OVER } } })) > 0;
@@ -193,7 +193,7 @@ export class NetworkService {
     const offers = await db.networkOffer.findMany({ where: { listingId: { in: ids }, endedAt: null } });
     const names = await this.names(offers.map((o) => o.ownerId));
     const taken = await takenOf(db, offers.map((o) => o.id));
-    const his = await db.agreement.findMany({ where: { listingId: { in: ids }, toId: member.userId, kind: { in: BROKERS }, OR: [{ status: { in: ['PENDING', 'COUNTER'] }, answerBy: { gt: now } }, { status: 'ACTIVE', validUntil: { gt: now } }] }, select: { id: true, listingId: true, status: true } });
+    const his = await db.agreement.findMany({ where: { listingId: { in: ids }, toId: member.userId, kind: { in: SHARES }, OR: [{ status: { in: ['PENDING', 'COUNTER'] }, answerBy: { gt: now } }, { status: 'ACTIVE', validUntil: { gt: now } }] }, select: { id: true, listingId: true, status: true } });
     const before = await db.agreement.findMany({ where: { offerId: { in: offers.map((o) => o.id) }, toId: member.userId, status: { in: OVER } }, select: { offerId: true } });
     return ids.flatMap((id) => {
       const [property, offer, agreement] = [properties.get(id), offers.find((o) => o.listingId === id), his.find((a) => a.listingId === id)];

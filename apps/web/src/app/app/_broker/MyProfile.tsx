@@ -19,7 +19,7 @@ import { api } from '../../../lib/api';
 import { smallPhoto } from '../../../lib/shrink';
 import { upload } from '../../../lib/upload';
 import { useUnfinished } from '../../../lib/unfinished';
-import { idText } from '../_agreement/GiveToBroker';
+import { idText } from '../_agreement/ToBroker';
 import { Ask } from '../_property/Ask';
 import { AskCard } from '../_property/AskCard';
 import property from '../_property/Property.module.css';

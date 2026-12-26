@@ -77,11 +77,20 @@ describe('Super Admin > Agreements (owner, 25/12/2026)', () => {
   });
 
   it('a test account: its mark, no email, no link to a member', async () => {
-    record = { ...full, test: true, listing: { ...full.listing, there: true, deletedAt: null } };
+    record = { ...full, test: true, listing: { ...full.listing!, there: true, deletedAt: null } };
     await show(<RecordScreen id="a1" />);
     expect(screen.getByText('Test')).toBeTruthy();
     expect(document.body.textContent).not.toContain('meena@example.com');
     expect(screen.getByRole('link', { name: 'Open the property' }).getAttribute('href')).toBe('/app/listings/l1');
     expect(screen.getByRole('region', { name: 'Owner' }).querySelector('a')).toBeNull();
+  });
+
+  it('what a customer looks for: no property, both brokers named, never the customer', async () => {
+    record = { ...full, kind: 'NEED', listing: null, property: { ...full.property, city: null, size: null, unit: null, form: null, price: 5_000_000 } };
+    await show(<RecordScreen id="a1" />);
+    const main = document.body.textContent ?? '';
+    for (const text of ['asked Bharat Properties for a property for a customer', 'Wants to buy: ', 'Up to ₹50 lakh']) expect(main).toContain(text);
+    expect(screen.getByRole('region', { name: 'What a customer looks for' }).querySelector('a')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Broker with the customer' })).toBeTruthy();
   });
 });

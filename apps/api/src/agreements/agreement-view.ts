@@ -13,7 +13,7 @@ export interface Terms {
   exclusive: boolean;
   words: string | null;
 }
-/** The property as it stood on the paper: never the address. */
+/** The property as it stood on the paper: never the address. Of NEED what a customer looks for: `area` in his broker's words, `price` = up to. */
 export interface Glimpse {
   purpose: ListingPurpose;
   form: PropertyForm | null;
@@ -75,6 +75,8 @@ export interface AgreementFull extends AgreementRecord {
   lent: (OpenFull & Listed) | null;
   /** The member's own property. */
   listingId: string | null;
+  /** Of NEED, only for the broker who sent it: the customer in his book. The other one never hears who it is. */
+  customer: { id: string; name: string } | null;
 }
 
 export const VERSIONS = { versions: { orderBy: { no: 'desc' } } } as const satisfies Prisma.AgreementInclude;

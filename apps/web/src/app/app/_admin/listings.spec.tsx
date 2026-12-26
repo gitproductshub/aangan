@@ -12,7 +12,7 @@ const line = (n: number, status = 'WAITING') => ({
   id: `l${n}`, purpose: 'SELL', status, typeId: null, type: { en: 'Flat', hi: null, gu: null }, form: 'HOME', city: { en: 'Junagadh', hi: null, gu: null }, area: { en: 'Zanzarda Road', hi: null, gu: null },
   bhk: n, size: 1000, unit: 'SQFT', price: 4_500_000, cover: null, updatedAt: '2026-12-25T00:00:00Z', sentAt: '2026-12-24T00:00:00Z', liveUntil: null, confirmedAt: null, negotiating: false, soldAt: null, ask: false, hiddenFrom: null, renew: false,
   owner: { id: 'm1', fullName: 'Kiran Vyas', email: 'kiran.vyas@example.com', role: 'CUSTOMER', city: 'Junagadh', phone: '+919825012345' },
-  files: [], amenities: [], description: null, rejectReason: null, approvedAt: null, address: null, pin: null, reports: 0, agreements: [], helping: null,
+  files: [], amenities: [], description: null, rejectReason: null, approvedAt: null, address: null, pin: null, reports: 0, agreements: [], claims: [], helping: null,
 });
 const area = (n: number) => ({ id: `a${n}`, name: { en: `Area ${n}`, hi: null, gu: null }, n });
 const numbers = {

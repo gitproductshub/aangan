@@ -154,6 +154,9 @@ model User {
   diaryNotes      BrokerNote[]
   diaryFiles      BrokerFile[]
   networkOffers   NetworkOffer[]
+  customerNeeds   CustomerNeed[]
+  customerClaims  CustomerClaim[]
+  claimTries      CustomerClaimTry[]
 
   @@index([role, status])
   @@index([role, id])
@@ -369,6 +372,7 @@ model Listing {
   /// Put in by a broker (Phase 5.2).
   source       ListingOwner?
   offers       NetworkOffer[]
+  claims       CustomerClaim[]
   /// Out of the private diary of its broker.
   fromDiary    BrokerProperty[]
   type         ListEntry?       @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
@@ -549,11 +553,12 @@ model Referral {
 model Agreement {
   id         String    @id @default(uuid(7)) @db.Uuid
   number     Int       @unique @default(0)
-  /// OWNER_BROKER, FOR_OWNER, BROKER_BROKER, NETWORK.
+  /// OWNER_BROKER, FOR_OWNER, BROKER_BROKER, NETWORK, NEED.
   kind       String
   /// Of NETWORK: what stood there, with its terms.
   offerId    String?   @map("offer_id") @db.Uuid
-  listingId  String    @map("listing_id") @db.Uuid
+  /// null = NEED: what is looked for stands in the version.
+  listingId  String?   @map("listing_id") @db.Uuid
   fromId     String    @map("from_id") @db.Uuid
   toId       String    @map("to_id") @db.Uuid
   /// The names as they were then.
@@ -573,13 +578,14 @@ model Agreement {
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  listing  Listing            @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  listing  Listing?           @relation(fields: [listingId], references: [id], onDelete: Restrict)
   offer    NetworkOffer?      @relation(fields: [offerId], references: [id], onDelete: Restrict)
   from     User               @relation("agreementFrom", fields: [fromId], references: [id], onDelete: Restrict)
   to       User               @relation("agreementTo", fields: [toId], references: [id], onDelete: Restrict)
   versions AgreementVersion[]
   events   AgreementEvent[]
   helper   HelperLink[]
+  need     CustomerNeed?
 
   @@index([listingId])
   @@index([offerId])
@@ -1173,6 +1179,8 @@ model BrokerCustomer {
   notes   BrokerCustomerNote[]
   visits  BrokerVisit[]
   deals   BrokerDeal[]
+  needs   CustomerNeed[]
+  claims  CustomerClaim[]
 
   @@index([brokerId, status, id])
   @@index([brokerId, callAt])
@@ -1180,6 +1188,56 @@ model BrokerCustomer {
   @@index([enquiryId])
   @@index([typeId])
   @@map("broker_customers")
+}
+
+/// Which customer an agreement of the kind NEED is about (P4 Network; Phase 5.8): only his broker reads it.
+model CustomerNeed {
+  agreementId String @id @map("agreement_id") @db.Uuid
+  brokerId    String @map("broker_id") @db.Uuid
+  customerId  String @map("customer_id") @db.Uuid
+
+  agreement Agreement      @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  broker    User           @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  customer  BrokerCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([brokerId])
+  @@map("customer_needs")
+}
+
+/// Who registered a customer first for a property (V3-9; Phase 5.8). Written only by customer_claim() in the database, never changed or deleted.
+model CustomerClaim {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId   String   @map("listing_id") @db.Uuid
+  brokerId    String   @map("broker_id") @db.Uuid
+  /// The name as it was then.
+  brokerName  String   @map("broker_name")
+  customerId  String?  @map("customer_id") @db.Uuid
+  /// Keyed hash of property + number.
+  customerKey String   @map("customer_key")
+  isTest      Boolean  @map("is_test")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  listing  Listing         @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  broker   User            @relation(fields: [brokerId], references: [id], onDelete: Restrict)
+  customer BrokerCustomer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@unique([listingId, customerKey])
+  @@index([brokerId, createdAt])
+  @@index([customerId])
+  @@map("customer_claims")
+}
+
+/// Somebody asked for a customer whom another broker had registered: only counted (V5-24).
+model CustomerClaimTry {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  brokerId  String   @map("broker_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  broker User @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+
+  @@index([brokerId, createdAt])
+  @@map("customer_claim_tries")
 }
 
 /// What was said, one line after the other.

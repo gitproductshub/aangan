@@ -320,14 +320,20 @@ describe('Switch panel (e2e)', () => {
     const paper = (await get('broker/diary/files', dalal).expect(200)).body.items[0];
     await get(paper.url.slice('/api/v1/'.length), dalal).expect(200);
     expect(today.notes).toHaveLength(1);
-    // Broker to broker in every state (Phase 5.6, 5.7): three to answer, one of them with new terms; three given to him, one by an owner.
+    // Broker to broker in every state (Phase 5.6 to 5.8): four to answer, one of them with new terms and one about a customer; three given to him, one by an owner.
     const papers = async (tab: string) => (await get(`agreements?tab=${tab}`, dalal).expect(200)).body.items as { id: string; state: string }[];
-    expect((await papers('waiting')).map((a) => a.state)).toEqual(['PENDING', 'PENDING', 'COUNTER']);
-    expect((await papers('sent')).map((a) => a.state)).toEqual(['PENDING']);
-    expect(await papers('active')).toHaveLength(4);
+    expect((await papers('waiting')).map((a) => a.state)).toEqual(['PENDING', 'PENDING', 'PENDING', 'COUNTER']);
+    expect((await papers('sent')).map((a) => a.state)).toEqual(['PENDING', 'PENDING']);
+    expect(await papers('active')).toHaveLength(5);
     expect((await papers('old')).map((a) => a.state)).toEqual(['EXPIRED', 'REJECTED', 'ENDED']);
     const lent = (await get('agreements/properties', dalal).expect(200)).body;
     expect(lent).toMatchObject({ total: 3, items: [{ kind: 'NETWORK', from: 'Test Broker 3' }, { kind: 'OWNER_BROKER', from: 'Test Customer 4' }, { kind: 'BROKER_BROKER', from: 'Test Broker 2', terms: { fee: 40 } }] });
+    // Whoever registered a customer first has him (Phase 5.8): one is his, for the other one Test Broker 2 was first.
+    const shared = (await db.query(`SELECT id FROM listings WHERE description LIKE 'Test property 16.%' AND is_test AND deleted_at IS NULL`)).rows[0].id;
+    const all = (await get('broker/customers?limit=50', dalal).expect(200)).body.items as { id: string; name: string }[];
+    const claim = async (name: string) => (await post('broker/claims', dalal, { listingId: shared, customerId: all.find((c) => c.name === name)?.id }).expect(200)).body;
+    expect(await claim('Test Buyer One')).toMatchObject({ state: 'SAME', by: 'Test Broker 1' });
+    expect(await claim('Test Buyer Three')).toMatchObject({ state: 'TAKEN', by: 'Test Broker 2' });
     // The Broker Network (Phase 5.7): one that he has from there, one that another broker asks him for, two that he can try, one of them only there.
     const network = (await get('network', dalal).expect(200)).body.items as { from: string; access: string; taken: number; mine: boolean; agreement: { active: boolean } | null }[];
     expect(network.map((n) => [n.from, n.access, n.taken, n.agreement?.active ?? null])).toEqual([['Test Broker 3', 'ASK', 0, null], ['Test Broker 2', 'OPEN', 0, null], ['Test Broker 3', 'FIVE', 1, null], ['Test Broker 3', 'OPEN', 1, true], ['Test Broker 1', 'ASK', 0, null]]);
