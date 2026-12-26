@@ -95,7 +95,7 @@ export class BrokerProfileService {
   /** The request body is the picture itself; the one before goes from the storage. */
   async photo(member: AuthMember, body: Readable): Promise<Pictures> {
     mayAdd(member);
-    const photoId = await this.files.keepFace(body);
+    const photoId = await this.files.keepPicture(body, 'FACE');
     await this.swap(member, photoId).catch(async (error: unknown) => {
       await this.gone.takeAway(photoId, 'PHOTO');
       throw error;

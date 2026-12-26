@@ -1,3 +1,4 @@
+import { indiaDay } from '../common/india-day.js';
 import { type DealStage, visitAt } from '@aangan/validation';
 import { askedKeys } from '../common/search-keys.js';
 import type { Db } from '../database/database.service.js';
@@ -75,7 +76,7 @@ export async function fillTestDeals(db: Db, secret: string, brokerId: string): P
     const received = paid.reduce((sum, [amount]) => sum + amount, 0);
     const deal = { ...input, customerId: customer?.id ?? null, listingId: his ? (own?.id ?? null) : null };
     const { id } = await db.brokerDeal.create({ data: { brokerId, ...sealedDeal(secret, deal), stage, stageAt: new Date(Date.now() - since * DAY), received }, select: { id: true } });
-    for (const [amount, ago] of paid) await db.brokerDealPayment.create({ data: { brokerId, dealId: id, amount, paidOn: new Date(new Date(Date.now() - ago * DAY).toISOString().slice(0, 10)) } });
+    for (const [amount, ago] of paid) await db.brokerDealPayment.create({ data: { brokerId, dealId: id, amount, paidOn: new Date(indiaDay(new Date(Date.now() - ago * DAY))) } });
   }
 }
 

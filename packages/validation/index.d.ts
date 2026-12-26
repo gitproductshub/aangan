@@ -40,6 +40,8 @@ export declare const LIMITS: Readonly<{
   siteMessage: number;
   office: number;
   experience: number;
+  company: number;
+  companyAbout: number;
   diaryText: number;
 }>;
 /** Records on one page of a list (V5-35): the choices of a role; `null` = the public website (always 20). */
@@ -254,6 +256,9 @@ export declare const PINCODE: RegExp;
 export declare function pincodeIn(value: unknown): string;
 export declare function cleanPincodeInput(value: unknown): string;
 export type FeeKind = 'PERCENT' | 'AMOUNT';
+export declare function isCompany(value: unknown): boolean;
+export declare function isSinceYear(value: unknown, now?: Date): boolean;
+export declare function isCompanyAbout(value: unknown): boolean;
 export declare function isOffice(value: unknown): boolean;
 export declare function isOfficeAddress(value: unknown): boolean;
 export declare function isExperience(value: unknown): boolean;

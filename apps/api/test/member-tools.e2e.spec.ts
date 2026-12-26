@@ -196,6 +196,7 @@ describe('Super Admin member tools (e2e)', () => {
       broker_profiles: 'moved when the account that stays has none (test in broker-profile.e2e.spec.ts)',
       broker_properties: 'go along with the diary, by the database itself',
       broker_visits: 'go along with the customers, by the database itself',
+      companies: 'moved when the account that stays has none (test in builder-company.e2e.spec.ts)',
       consents: 'what that account agreed to, append-only',
       customer_claim_tries: 'only the count of one day',
       customer_claims: 'moved by the database itself (test in broker-needs.e2e.spec.ts)',

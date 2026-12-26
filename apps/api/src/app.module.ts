@@ -13,6 +13,7 @@ import { AdminModule } from './admin/admin.module.js';
 import { CustomerModule } from './customer/customer.module.js';
 import { EnquiriesModule } from './enquiries/enquiries.module.js';
 import { AgreementsModule } from './agreements/agreements.module.js';
+import { BuilderModule } from './builder/builder.module.js';
 import { BrokerModule } from './broker/broker.module.js';
 import { HelpModule } from './help/help.module.js';
 import { ListingsModule } from './listings/listings.module.js';
@@ -53,6 +54,7 @@ export class AppModule {
         HelpModule,
         AgreementsModule,
         BrokerModule,
+        BuilderModule,
         SiteModule,
         MapModule,
         CaptchaModule,

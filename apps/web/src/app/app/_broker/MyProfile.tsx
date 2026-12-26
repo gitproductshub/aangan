@@ -2,7 +2,7 @@
 
 import { cleanText, isExperience, isOffice, isOfficeAddress, LIMITS, MOST_BROKER_AREAS } from '@aangan/validation';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BrokerFace } from '../../../components/broker/BrokerFace';
 import { yearsText } from '../../../components/broker/broker-text';
 import { Button } from '../../../components/Button';
@@ -16,12 +16,10 @@ import { TextField } from '../../../components/TextField';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
-import { smallPhoto } from '../../../lib/shrink';
-import { upload } from '../../../lib/upload';
 import { useUnfinished } from '../../../lib/unfinished';
 import { idText } from '../_agreement/ToBroker';
 import { Ask } from '../_property/Ask';
-import { AskCard } from '../_property/AskCard';
+import { OnePicture } from '../_property/OnePicture';
 import property from '../_property/Property.module.css';
 import { nameIn, type Names } from '../_property/property-types';
 import styles from './MyProfile.module.css';
@@ -108,7 +106,10 @@ export function MyProfile() {
     <div className={styles.page}>
       <section className={`${property.card} ${styles.look}`} aria-label={t.look}>
         <p className={styles.lookTitle}>{t.look}</p>
-        <Picture profile={profile} onChange={() => load(true)} />
+        <div className={styles.picture}>
+          <BrokerFace name={profile.name} photo={profile.picture} className={styles.face} />
+          <OnePicture path="/broker/profile/photo" picture={profile.picture} words={{ add: t.addPhoto, next: t.newPhoto, off: t.photoOff, wait: t.photoWait, saved: t.photoSaved, gone: t.photoGone, ask: t.photoAsk }} onChange={() => load(true)} />
+        </div>
         <h2 className={styles.name}>{profile.name}</h2>
         <p className={styles.sub}>{[profile.city, officeOk && cleanText(office)].filter(Boolean).join('  ·  ')}</p>
         <Link href="/app/account" className={styles.change}>
@@ -229,65 +230,6 @@ export function MyProfile() {
           </Button>
         </section>
       </form>
-    </div>
-  );
-}
-
-/** The picture goes up at once, apart from the rest of the form; taken away it can come back with "Undo". */
-function Picture({ profile, onChange }: { profile: Profile; onChange: () => Promise<void> }) {
-  const { messages } = usePreferences();
-  const t = messages.brokerProfile;
-  const toast = useToast();
-  const box = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const [asking, setAsking] = useState(false);
-  const send = async (file: Blob, done: string) => {
-    setBusy(true);
-    const res = await upload<{ photo: string }>('/broker/profile/photo', await smallPhoto(file), () => undefined);
-    if (res.ok) await onChange();
-    setBusy(false);
-    toast(res.ok ? done : res.error.code === 'FILE_NOT_PHOTO' ? t.notPhoto : t.photoFail);
-  };
-  const remove = async (): Promise<string | null> => {
-    // Kept in this window for "Undo".
-    const before = await fetch(profile.picture ?? '')
-      .then((r) => (r.ok ? r.blob() : null))
-      .catch(() => null);
-    const res = await api('/broker/profile/photo/remove', { method: 'POST', body: {} });
-    if (!res.ok) return t.photoFail;
-    await onChange();
-    setAsking(false);
-    toast(t.photoGone, before ? () => void send(before, messages.common.undone) : undefined);
-    return null;
-  };
-  return (
-    <div className={styles.picture}>
-      <BrokerFace name={profile.name} photo={profile.picture} className={styles.face} />
-      <div className={styles.pictureDo}>
-        <button type="button" disabled={busy} aria-busy={busy} onClick={() => box.current?.click()}>
-          {busy ? t.photoWait : profile.photo ? t.newPhoto : t.addPhoto}
-        </button>
-        {profile.photo && !busy ? (
-          <button type="button" className={styles.off} onClick={() => setAsking(true)}>
-            {t.photoOff}
-          </button>
-        ) : null}
-        <input
-          ref={box}
-          type="file"
-          accept="image/*"
-          hidden
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            // The same file may be chosen again.
-            e.target.value = '';
-            if (file) void send(file, t.photoSaved);
-          }}
-        />
-      </div>
-      {asking ? <AskCard danger {...t.photoAsk} button={t.photoOff} yes={remove} onClose={() => setAsking(false)} /> : null}
     </div>
   );
 }

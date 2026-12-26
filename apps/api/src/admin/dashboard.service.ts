@@ -3,6 +3,7 @@ import type { AuthMember } from '../auth/auth.service.js';
 import { DEMO_ROLES } from '../auth/demo-setting.service.js';
 import { HoldsService } from '../auth/holds.service.js';
 import { LATE_MS, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
+import { indiaDay } from '../common/india-day.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { type AccountStatus, Prisma } from '../generated/prisma/client.js';
 import { AuditLogService, type AuditRow } from './audit-log.service.js';
@@ -77,7 +78,6 @@ interface TodoSql extends Omit<TodoRow, 'at'> {
 }
 
 /** The date in India, "2026-12-24". */
-const indiaDay = (at: Date) => new Date(at.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
 /** One day in India: from its midnight to the next. */
 const dayStart = (day: string) => new Date(`${day}T00:00:00+05:30`);
 const between = (column: string, day?: string) => {

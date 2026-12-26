@@ -18,7 +18,7 @@ import { LiveEvents } from '../live/live-events.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 import { type KeptPhoto, ListingFilesService } from './listing-files.service.js';
 import { goesLive } from './listing-life.js';
-import { JUNAGADH, TEST_BROKERS, TEST_PROPERTIES, type TestPhoto, type TestProperty } from './test-properties.js';
+import { JUNAGADH, TEST_BROKERS, TEST_COMPANIES, TEST_PROPERTIES, type TestPhoto, type TestProperty } from './test-properties.js';
 
 const SYSTEM: DbActor = { kind: 'system', reason: 'test properties' };
 const HOUR = 3_600_000;
@@ -42,6 +42,7 @@ export class TestPropertiesService {
     await this.twoFactor.requireFresh(admin);
     await this.tests.numbers();
     await this.profiles();
+    await this.companies();
     const there = await this.database.run(SYSTEM, (db) => db.listing.findMany({ where: { isTest: true, deletedAt: null }, select: { description: true } }));
     const missing = TEST_PROPERTIES.filter((p) => !there.some((l) => l.description === p.data.description));
     if (missing.length > 0) await this.properties(admin, missing);
@@ -89,6 +90,19 @@ export class TestPropertiesService {
         const userId = brokers.find((b) => b.name.endsWith(` ${at + 1}`))?.id;
         if (!userId || (await db.brokerProfile.count({ where: { userId } })) > 0) continue;
         await db.brokerProfile.create({ data: { userId, ...profile, sinceYear: new Date().getFullYear() - since, areas: { create: areas.slice(from, to).map((a) => ({ areaId: a.id })) } } });
+      }
+    });
+  }
+
+  /** What everybody sees of the test builders (Phase 6.1). The third one has written nothing yet: the form is tried out empty. */
+  private async companies(): Promise<void> {
+    const builders = (await this.tests.accounts()).filter((a) => a.role === 'BUILDER');
+    await this.database.run(SYSTEM, async (db) => {
+      for (const [at, { rera, ...company }] of TEST_COMPANIES.entries()) {
+        const ownerId = builders.find((b) => b.name === `Test Builder ${at + 1}`)?.id;
+        if (!ownerId || (await db.company.count({ where: { ownerId, name: { not: null } } })) > 0) continue;
+        await db.company.upsert({ where: { ownerId }, create: { ownerId, ...company }, update: company });
+        if (rera && (await db.reraNumber.count({ where: { userId: ownerId } })) === 0) await db.reraNumber.create({ data: { userId: ownerId, number: rera, status: 'VERIFIED', decidedAt: new Date() } });
       }
     });
   }

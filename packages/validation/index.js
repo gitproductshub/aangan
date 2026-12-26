@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -524,6 +524,19 @@ export function isOfficeAddress(value) {
 }
 export function isExperience(value) {
   return Number.isInteger(value) && value >= 0 && value <= LIMITS.experience;
+}
+/** The company of a builder (P2 Company; Phase 6.1), for everybody to read: its name, since which year, a few words. */
+export function isCompany(value) {
+  const name = cleanText(value);
+  return name.length >= 2 && name.length <= LIMITS.company && !hasContact(name);
+}
+const FIRST_YEAR = 1900;
+export function isSinceYear(value, now = new Date()) {
+  return Number.isInteger(value) && value >= FIRST_YEAR && value <= now.getFullYear();
+}
+/** May be left out. */
+export function isCompanyAbout(value) {
+  return typeof value === 'string' && value.length <= LIMITS.companyAbout && !hasContact(value);
 }
 /** In so many areas a broker works at most: who ticks every area says nothing. */
 export const MOST_BROKER_AREAS = 20;

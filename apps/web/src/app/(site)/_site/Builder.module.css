@@ -1,0 +1,35 @@
+/* The public page of a company (Phase 6.1). Own design (CLAUDE.md section 23): banner and logo lead, below them the words left and the facts
+   right on a computer; a phone has one after the other. */
+.company {
+  margin-top: var(--space-6);
+}
+.under {
+  border-top: 1px solid var(--line);
+}
+.about {
+  padding: var(--space-16) var(--space-18);
+  border-bottom: 1px solid var(--line);
+}
+.about h2 {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.about p {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-15);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 900px) {
+  .under[data-two] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .about {
+    padding: var(--space-24) var(--space-28);
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+}
