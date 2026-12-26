@@ -47,7 +47,8 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: login ke baad sampark | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
-| Broker panel | ⏳ Baaki (Part 5) |
+| Broker: profile, website par uska page, Directory | 🟡 Bana, aapka test baaki |
+| Broker panel ka baaki hissa | 🔄 Ban raha hai (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
@@ -890,7 +891,7 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 1. Manage account > "Switch panel" > "Open a panel as a test account".
 2. Test khata chuno:
    - Customer 1: bechta hai (2 property pehle se). Customer 2: khareedta hai. Customer 3: khaali, naye member jaisa. Customer 4: baaki saari test property iske naam.
-   - Broker 1 aur Broker 2: samjhauta aur poochhtaachh ke liye.
+   - Broker 1 aur Broker 2: profile bhari hui; samjhauta aur poochhtaachh ke liye. Broker 3: khaali profile, naye broker jaisa.
    - Builder, Developer, Vendor, Staff: khulte hain, panel "Coming soon".
 3. Authenticator code daalo (abhi abhi daala ho to nahi poochhta). Us role ka panel khul jaata hai, sach me kaam karta hai.
 4. Sabse upar narangi patti hai: "Testing: Customer 1" aur "Back to Super Admin". Usse aap apne panel me wapas aate ho.
@@ -1115,7 +1116,7 @@ Website bina login ke sab dekh sakte hain: https://aangan-snowy.vercel.app
 - **Home:** search box (Buy / Rent / Near me, shehar ya vistar, prakaar, budget) aur 6 sabse nayi property. Ek bhi Live property na ho to yeh hissa nahi dikhta.
 - **Card par:** photo, prakaar aur vistar, daam, size, aur kisne daali (sirf role: Customer, Broker...). Naam, number aur pata kabhi nahi.
 - **Explore:** teen kaaran, aur bade button: khareedna, bechna, kiraya, broker, builder, developer, dukan / service.
-- **Directory:** Builders, Brokers, Vendors. Abhi "Coming soon".
+- **Directory:** Brokers chalu hai (hissa 38 dekho). Builders aur Vendors abhi "Coming soon".
 - **About:** Aangan ke baare me, kaise kaam karta hai, aur **Contact us**. Message Super Admin ke email par aata hai. Ek number se din me 3 message. Call aur WhatsApp ke button aapke support number par jaate hain.
 - **Kaun si property dikhti hai:** sirf Approve ki hui, chalu, asli. Test khaton ki property website par sirf tab dikhti hai jab usi browser me Switch panel ka test khata khula ho.
 - Test link Google me nahi aata; launch par chalu hoga.
@@ -1244,7 +1245,29 @@ Website par number kabhi nahi dikhta. Raasta yeh hai:
 
 ---
 
-## 38. Aage kya banega
+## 38. Broker: apni profile, website par uska page
+
+**Kaise chalta hai:** Broker panel > Home > "My profile".
+
+1. Baayein (phone par upar): log aapko kaise dekhte hain. "Add photo" se photo lagao; "New photo" se badlo, "Remove" se hatao (turant Undo milta hai).
+2. Office ka naam aur kitne saal ka experience likhna zaroori hai. Vistar (20 tak) aur office ka pata chaaho to.
+3. "Save profile" dabao. Ab profile website par sabko dikhti hai: "See my page".
+
+**Website par:** Directory > Brokers me har broker ka card: photo, naam, shehar, office, kitne saal, kitni property biki. "View profile" se poora page.
+
+**Niyam:**
+- Phone number aur email website par kabhi nahi dikhta. Office ke naam me bhi number likhne nahi deta.
+- Office aur saal bharne tak profile website par nahi aati. Khata band ho (demo khatam, block, delete) to turant hat jaati hai.
+- "Sold or rented out" ki ginti apne aap hoti hai: apni property aur jo malik ne samjhaute se di thi. Broker khud nahi likh sakta.
+- Directory me kram har din badalta hai, taaki har broker ko mauka mile.
+- "Sell with a broker" me malik ab chun sakta hai: poore shehar ke broker, ya sirf property ke vistar wale.
+- Vistar Super Admin ki list se aate hain (Aangan control > Categories and cities). Jis shehar ke vistar nahi hain wahan yeh hissa khaali rehta hai.
+
+**Kaise check karein:** Switch panel > Broker 3 kholo > My profile > office aur saal bharo > Save > "See my page". Phir Customer 1 se ek Live property > "Sell with a broker" > "This area".
+
+---
+
+## 39. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
