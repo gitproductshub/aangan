@@ -239,7 +239,7 @@ broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dash
 ### Profile aur listing
 
 1. Broker ka profile. **Bana, aapka test baaki** (26/12/2026)
-2. Property daalna
+2. Property daalna. **Bana, aapka test baaki** (26/12/2026)
 3. Kharid, vechan, rent ki deal
 
 ### Lead aur deal

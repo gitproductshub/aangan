@@ -47,7 +47,7 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: login ke baad sampark | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
-| Broker: profile, website par uska page, Directory | 🟡 Bana, aapka test baaki |
+| Broker: profile, website par uska page, Directory, property daalna | 🟡 Bana, aapka test baaki |
 | Broker panel ka baaki hissa | 🔄 Ban raha hai (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -896,7 +896,7 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 3. Authenticator code daalo (abhi abhi daala ho to nahi poochhta). Us role ka panel khul jaata hai, sach me kaam karta hai.
 4. Sabse upar narangi patti hai: "Testing: Customer 1" aur "Back to Super Admin". Usse aap apne panel me wapas aate ho.
 
-**Taiyaar test property:** "Add test properties" dabao: 15 property ek saath aati hain, photo ke saath. Flat, ghar, bungalow, plot, kheti, dukaan, office, factory,
+**Taiyaar test property:** "Add test properties" dabao: 23 property ek saath aati hain (15 customer ki, 8 broker ki), photo ke saath. Flat, ghar, bungalow, plot, kheti, dukaan, office, factory,
 godown; bechne aur kiraye wali; Live, jaanch me, der se atki, reject hui, bik gayi. Dobara dabao to sirf jo kam hain wahi aati hain. "Empty" sab hata deta hai.
 
 **Niyam:**
@@ -1133,7 +1133,7 @@ Website > Properties (https://aangan-snowy.vercel.app/properties), bina login ke
 - **Prakaar ki patti:** Flat, House, Plot, Land... Phone par patti khud dheere chalti hai, ungli se bhi khiskao.
 - **Sort:** sabse nayi, kam daam pehle, zyada daam pehle. "Near me" ho to sabse paas pehle.
 - **More filters:** shehar ya vistar likho, ya chuno; daam kitne se kitne tak; BHK, furnishing, tayyar ya ban rahi (prakaar ke hisaab se). Kuch chuna ho to button par ginti dikhti hai.
-- **Pincode:** likhne par woh property milti hai jiske pate me malik ne pincode likha ho. Pata kisi ko nahi dikhta.
+- **Pincode:** likhne par woh property milti hai jiska pincode likha gaya ho (apne khaane me, ya pate ke andar). Pata kisi ko nahi dikhta.
 - **Near me:** phone se jagah poochhta hai, 10 km ke andar ki property. Mana karo to saari jagah dikhti hain aur likha aata hai.
 - **Ek page par 20**, phir Next / Previous. Link kisi ko bhejo to use wahi search dikhegi.
 - Sirf chalu property dikhti hai. Jo malik baar baar "abhi bhi available?" ka jawab nahi deta, uski property neeche rehti hai.
@@ -1267,7 +1267,33 @@ Website par number kabhi nahi dikhta. Raasta yeh hai:
 
 ---
 
-## 39. Aage kya banega
+## 39. Broker: property daalna
+
+**Kaise chalta hai:** Home > "Add property", neeche ka plus, ya "My property".
+
+1. Pehle: bechna hai ya kiraye par dena hai, aur kaisi property hai.
+2. Phir ek naya sawaal: "Whose property is it?" Do bade button: "An owner's" (kisi malik ki) ya "My own" (broker ki apni).
+3. Malik ki ho to uska naam likhna zaroori hai, number chaaho to.
+4. Baaki sab wahi form jo customer ka hai: jagah, daam, jaankari, photo, dekho aur bhejo. Har step apne aap save hota hai.
+5. Aangan jaanch kar "Approve" kare tab website par aati hai.
+
+**"My property":** broker ki saari property, tab ke saath (Live, Being checked, Sold ...). Har card par likha hai kiski hai: "Owner: naam" ya "My own".
+Property kholo to malik ka card hai: naam, number, "Call" aur "WhatsApp".
+
+**Pincode:** ab apna alag khaana hai (customer ke form me bhi), bina taare ke. Pate me pincode likha ho to khaana apne aap bhar jaata hai. Kharidaar isse khoj sakta hai, par pincode dikhta nahi.
+
+**Niyam:**
+- Malik ka naam aur number sirf usi broker ko dikhta hai. Doosre broker, kharidaar, website, WhatsApp, Staff aur abhi Super Admin ko bhi nahi. Yeh taala database me bhi laga hai.
+- "My own" chuno to malik ka likha naam aur number mit jaata hai.
+- Property kisi aur ke naam ho jaaye to malik ki yeh jaankari saath nahi jaati.
+- "Still available?", Renew, Sold, Edit, Copy, Delete: sab waise hi jaise customer ke liye.
+- Koi customer "Add a property for me" ka link broker ko bheje to ab broker bhi uske liye form bhar sakta hai; malik hi manzoor karta hai.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Broker 1 kholo > "My property": 7 property alag alag haalat me. Ek kholo: malik ka naam aur Call. Phir Broker 2 kholo: Broker 1 ki koi property ya malik nahi dikhna chahiye.
+
+---
+
+## 40. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.

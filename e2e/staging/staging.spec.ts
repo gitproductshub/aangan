@@ -869,6 +869,7 @@ const PROPERTY = {
   facing: 'NORTH_EAST', vastu: true, possession: 'READY', ownership: 'FREEHOLD', gated: true, amenities: ['WATER', 'SECURITY', 'GARDEN'], school: 'Carmel School, 500 m', hospital: null,
   description: 'Morning sun, well kept.', sentAt: null as string | null, rejectReason: null as string | null, liveUntil: null as string | null, confirmedAt: null as string | null, negotiating: false, soldAt: null as string | null, ask: false, hiddenFrom: null as string | null, renew: false, updatedAt: '2026-12-25T05:00:00.000Z',
   deposit: null as number | null, tenants: [] as string[], furnishing: null as string | null, survey: null as string | null, water: [] as string[], road: null as boolean | null, truck: null as boolean | null, power: null as number | null, zone: null as string | null,
+  pincode: null as string | null, byBroker: false, whose: null as string | null, ownerName: null as string | null, ownerPhone: null as string | null,
   pin: { lat: 21.5222, lng: 70.4579 }, helping: null, cover: null as string | null, files: [FILE(1, 'PHOTO'), FILE(2, 'PHOTO'), FILE(3, 'PHOTO'), FILE(4, 'PHOTO'), FILE(5, 'PDF')],
 };
 // The free map without its pictures (a robot is no visitor of OpenStreetMap), and one place its search finds.
@@ -1768,7 +1769,7 @@ test('Property of a broker: routes 401; whose it is and the pincode; the owner o
   await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
   for (const kind of ['CITY', 'AREA?*', 'PROPERTY']) await give(`/lists/${kind}`, []);
   const owner = 'Zaverchandbhai Bhagvanjibhai Malaviya';
-  const his = { ...PROPERTY, byBroker: true, whose: 'OWNER', ownerName: owner, ownerPhone: '0000000101', pincode: null };
+  const his = { ...PROPERTY, byBroker: true, whose: 'OWNER', ownerName: owner, ownerPhone: '0000000101' };
   await give('/my-listings/summary', { counts: { DRAFT: 1, WAITING: 0, LIVE: 0, HIDDEN: 0, EXPIRED: 0, REJECTED: 0, SOLD: 0 }, used: 0, most: 0, ask: [], renew: [], drafts: [], videoMinutes: 4 });
   await give('/my-listings?*', { items: [his], total: 1 });
   await give(`/my-listings/${ID}/save`, {});
