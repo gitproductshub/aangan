@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -45,7 +45,7 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: map | ✅ Ban gaya, aapka test baaki |
 | Website: property ka page | ✅ Ban gaya, aapka test baaki |
 | Website: login ke baad sampark | ✅ Ban gaya, aapka test baaki |
-| Website: speed, Google | 🔄 Chal raha hai (Part 4) |
+| Website: speed, Google | ✅ Ban gaya, aapka test baaki |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1195,8 +1195,28 @@ Website par number kabhi nahi dikhta. Raasta yeh hai:
 
 ---
 
-## 36. Aage kya banega
+## 36. Website: speed aur Google
+
+**Speed**
+
+- Aam 4G par website ka page 1 se 1.5 second me dikhta hai; bahut dheeme net par 2 se 2.5 second me.
+- Photo aane wale ke paas ke server se aati hai, isliye turant dikhti hai.
+- Bahut log ek saath aayein to jawab thoda ruk kar aata hai, galti nahi dikhti. Abhi ka test server chhota aur free hai; launch wala server bada hoga.
+- Bik gayi, hatayi gayi ya band khate wali property website se usi waqt hat jaati hai.
+- Test server kuch der khaali rahe to so jaata hai. Tab pehli baar khulne me 1 minute tak lag sakta hai. Launch wale server par aisa nahi hoga.
+
+**Google**
+
+- Har page ka apna naam aur ek line hai (English, Hindi, Gujarati). Property ke page par daam, shehar aur photo bhi Google ke padhne layak likhe hain.
+- Malik ka naam, number, pata Google ko bhi nahi milta, kyunki woh page me hai hi nahi.
+- **Abhi test link Google me nahi aata**, yeh jaan boojh kar hai. Launch ke din main ek switch chalu karunga, tab saari Live property ki list Google ko milegi.
+
+**Kaise check karein:** website kholo, Home se Properties, phir ek property, phir Back. Har page jaldi khulna chahiye.
+
+---
+
+## 37. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
-- Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Aage: public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
+- Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapka test baaki. Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

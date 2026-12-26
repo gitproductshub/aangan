@@ -4,7 +4,7 @@
 
 `█████░░░░░░░░░░░░░░░` 24.8%
 
-Aakhri update: 25/12/2026
+Aakhri update: 26/12/2026
 
 **Har panel me kya ban gaya, kya baaki: [Aangan-Kya-Bana-Kya-Baaki.pdf](docs/Aangan-Kya-Bana-Kya-Baaki.pdf)**
 
@@ -15,7 +15,7 @@ Aakhri update: 25/12/2026
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
 | 2 | Super Admin (shuru ka) | 83% | ✅ ho gaya, aapke OK, lock (bachi lines lead, complaint, staff panel aur payment ke saath) |
 | 3 | Customer panel | 85% | ✅ ho gaya, aapke OK, lock (bachi 6 lines website, broker aur payment ke saath) |
-| 4 | Public website | 0% | 🔄 chal raha: 4.1 se 4.5 bana, aapka test baaki |
+| 4 | Public website | 0% | 🔄 chal raha: 4.1 se 4.6 bana, aapka test baaki |
 | 5 | Broker panel | 0% | ⏳ baaki |
 | 6 | Builder panel | 0% | ⏳ baaki |
 | 7 | Developer panel | 0% | ⏳ baaki |
@@ -26,7 +26,7 @@ Aakhri update: 25/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 4 Public website, 6 phase, aapki "haan" se ek saath. 4.1 se 4.5 (login ke baad sampark) Live hain. Ab 4.6 (speed, cache, Google, aakhri jaanch). Test sab ke baad ek hi list se.
+Part 4 Public website, 6 phase, aapki "haan" se ek saath. 4.1 se 4.6 sab bane aur Live hain, mere test pass. **Ab aapka test:** ek hi list me sab: testing/Testing-Guide-2026-12-26-part-4-poora-QA.pdf. Part 5 (Broker panel) aapke test aur "haan" ke baad.
 
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Uske baad aapke 2 badlav bane (Back par sawaal, Reset to default); aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Ab aapke "haan" par mere 2 sujhaav bhi ban gaye (dekhne wale card par Back, registration / login par sawaal); aapne 25/12/2026 ko OK kiya, ab lock hai. Aaj raat (25/12/2026): dashboard ki adhoori cheezein (Phase 2.8) ban gayi. Customer panel ke phase 3.1 se 3.5 bhi usi raat ban gaye; aapne 25/12/2026 ko sab test karke OK kiya. Uske baad aapke test ke badlav (Phase 3.5a) ban gaye, aapne 25/12/2026 ko test karke OK kiya, ab lock hai. 25/12/2026: 2.9 aur Customer panel ke baaki saare phase (3.5b se 3.10) ban gaye, aur aapke 25/12/2026 ke jawab wala kaam (3.10a) bhi; aapne 25/12/2026 ko sab test karke OK kiya, ab lock hai. Agla: Part 4 public website, aapki "haan" ke baad.
 
@@ -119,15 +119,16 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - 🔄 (bana, aapka test baaki) Phase 4.3: **website par map**: List / Map ka button, har property apne daam ke saath, lagbhag 500 m ke ghere me (pakki jagah kabhi nahi). Test: https://aangan-snowy.vercel.app/properties?view=map
 - 🔄 (bana, aapka test baaki) Phase 4.4: **website par property ka page**: photo (swipe, bada karna), video, daam, saari jaankari, lagbhag jagah, daam ka itihaas, WhatsApp par share, milti-julti property; malik ka naam aur number kabhi nahi. Test: https://aangan-snowy.vercel.app/properties (koi property kholo)
 - 🔄 (bana, aapka test baaki) Phase 4.5: **website se sampark**: Call, WhatsApp, Save ya Report dabao, login ya registration karo, wahi property khulti hai aur number ka card khud khula milta hai; number website par kabhi nahi. Test: https://aangan-snowy.vercel.app/properties (koi property kholo, Call dabao)
+- 🔄 (bana, aapka test baaki) Phase 4.6: **website tez aur Google ke liye taiyar**: page pehle se halke, photo paas ke server se; Google ke liye har page ka naam aur line (launch par ek switch se chalu, tab tak test link Google me nahi). Test: https://aangan-snowy.vercel.app
 
 ## Aage kya banega
-1. Part 4: public website, 6 phase (Home, search, map, property ka page, login ke baad sampark, speed)
-2. Phir Part 5: Broker panel
+1. Aapka test: Part 4 public website (4.1 se 4.6), ek hi list se
+2. Phir, aapki "haan" par, Part 5: Broker panel
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-Website: abhi kuch nahi; 5 chhote sawaal aakhir me poochhunga (salah ke saath likhe hain). Contact par company ka naam aur pata nahi dikhta, kyunki abhi mila nahi (neeche 1). Launch se pehle rent agreement apne vakil ko dikhana. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
+**Part 4 public website test karo** (list: testing/Testing-Guide-2026-12-26-part-4-poora-QA.pdf). 14 chhote sawaal salah ke saath likhe hain (DECISIONS.md, "Baad me poochna hai (Public website)"); salah theek lage to kuch nahi karna. Contact par company ka naam aur pata nahi dikhta, kyunki abhi mila nahi (neeche 1). Launch se pehle rent agreement apne vakil ko dikhana. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
 2. (Pending) GitHub par purani 5 branches delete karo: repo > "main" button > "View all branches" > in 5 ke saamne 🗑️:
    `claude/admiring-keller-wa261e`, `claude/optimistic-goldberg-1kc90o`, `claude/cool-pasteur-kte1pr`, `dependabot/docker/apps/api/node-25-alpine`,
@@ -143,6 +144,8 @@ Website: abhi kuch nahi; 5 chhote sawaal aakhir me poochhunga (salah ke saath li
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- **Poora QA, Part 4 public website, 4.1 se 4.6 ek saath (26/12/2026): testing/Testing-Guide-2026-12-26-part-4-poora-QA.pdf**
+- Phase 4.6 Website: speed, Google, aakhri jaanch (26/12/2026): testing/Testing-Guide-2026-12-26-phase-4.6-speed-google.pdf
 - Phase 4.5 Website: login ke baad sampark (25/12/2026): testing/Testing-Guide-2026-12-25-phase-4.5-contact.pdf
 - Phase 4.4 Website: property ka page (25/12/2026): testing/Testing-Guide-2026-12-25-phase-4.4-property-page.pdf
 - Phase 4.3 Website: map view (25/12/2026): testing/Testing-Guide-2026-12-25-phase-4.3-website-map.pdf

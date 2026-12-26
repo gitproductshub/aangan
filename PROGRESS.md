@@ -1,13 +1,13 @@
 # PROGRESS
 
-Overall: 24.8% done (25/12/2026)
+Overall: 24.8% done (26/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
 | 3 | Customer panel | 14% | 85% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 6 lines: virus scanner (Part 12), website par Sold (Part 4), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
-| 4 | Public Website | 12% | 0% | `[----------]` | Chal raha hai: 4.1 se 4.5 bana, owner ka test baaki (poore Part ke baad ek saath) |
+| 4 | Public Website | 12% | 0% | `[----------]` | Chal raha hai: 4.1 se 4.6 bana, owner ka test baaki (poore Part ke baad ek saath) |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
@@ -292,7 +292,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - 4.4 Property ka page bina login: photo, video, daam, share, "Isi jaisi", Sold 30 din, "Last confirm", Aangan line; WhatsApp par link ki photo: line 8, 9, 11 (+ Part 3 line 12)
 - 4.5 Login ke baad sampark: Call / WhatsApp / Save dabao -> login ya registration -> wahi property par wapas, number khule; roz ki limit, data chori par rok: line 10, 22, 23
 - Owner ke test ke liye: Switch panel ka test khata khula ho to website usi browser me test property dikhaye; bina login / asli member ko kabhi nahi (4.1 se)
-- 4.6 Speed, cache, Google par dikhna, aakhri jaanch: line 24
+- 4.6 Speed, cache, Google par dikhna, aakhri jaanch: line 24 (Google launch par: hosting me `SITE_INDEX=on`)
 - Apne panel ke saath, ab nahi (data hi nahi hai): line 3 banner / event / featured (Part 10, 11), 13 project (Part 6), 14 township (Part 7), 15 profile (Part 5, 6, 8), 16 vendor list (Part 8), 17 events (Part 10). Tab tak unka button band ya "Jald aa raha hai".
 
 (Footer link "Install Aangan app" from the locked website: shown only when the browser offers the install, uses `lib/install.ts`; owner 18/12/2026.)
@@ -320,7 +320,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [ ] 21. 404 aur Offline page (Web Baaki) (4.1: bana, owner ka test baaki)
 - [ ] 22. Global search, favorites, recently viewed (Common p4) (4.5: bana, owner ka test baaki)
 - [ ] 23. Anti-scraping: phone sirf login ke baad aur din ki limit, "sab download" kahin nahi, demo me din ki limit (V5-24, V3-11) (4.5: bana, owner ka test baaki)
-- [ ] 24. Speed: pehli baar 1-2 sec (4G), har screen 0.5 sec se kam; WebP/AVIF, CDN, cache (V4-10)
+- [ ] 24. Speed: pehli baar 1-2 sec (4G), har screen 0.5 sec se kam; WebP/AVIF, CDN, cache (V4-10) (4.6: bana, owner ka test baaki)
 
 ---
 
