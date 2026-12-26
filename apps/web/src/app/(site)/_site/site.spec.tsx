@@ -2,12 +2,12 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
 import { location, push, renderWithPrefs, replace } from '../../../test-utils';
+import { PropertyTile } from '../../../components/property/PropertyTile';
 import { ContactCard } from './ContactCard';
 import { HomeScreen } from './HomeScreen';
 import { groupPins } from './map-pins';
 import { ListScreen } from './ListScreen';
 import { SpotCard } from './SpotCard';
-import { PropertyCard } from './PropertyCard';
 import { SiteHeader } from './SiteHeader';
 import { foundPath, mapPath, readSearch, searchPath } from './site-links';
 import type { SiteLine } from './site-types';
@@ -46,7 +46,7 @@ describe('start page of the website', () => {
   });
 
   it('a rent has its price for a month; a photo that does not come gives way to the picture of its kind', () => {
-    const { container } = renderWithPrefs(<PropertyCard line={{ ...line, purpose: 'RENT', price: 35_000, cover: 'https://files.example/1.webp', by: null }} />);
+    const { container } = renderWithPrefs(<PropertyTile href="/property/p1" line={{ ...line, purpose: 'RENT', price: 35_000, cover: 'https://files.example/1.webp', by: null }} />);
     expect(container.textContent).toContain('₹35,000 / mo');
     expect(container.textContent).not.toContain('Listed by');
     fireEvent.error(container.querySelector('img') as Element);

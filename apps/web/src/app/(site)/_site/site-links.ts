@@ -1,11 +1,4 @@
 import { type Furnishing, FURNISHINGS, isRupees, LIMITS, type ListingPurpose, NEAR_KM, type Possession, POSSESSIONS, SEARCH_BHK, SEARCH_SORTS, type SearchSort, type Tenant, TENANTS, type Zone, ZONES } from '@aangan/validation';
-import type { Locale } from '../../../i18n/config';
-import type { Messages } from '../../../i18n/en';
-import { nameIn, titleOf } from '../../app/_property/property-types';
-import type { SitePin } from './site-types';
-
-/** "3 BHK Flat, Zanzarda Road": what a property is called on the website. */
-export const headOf = (l: Pick<SitePin, 'type' | 'bhk' | 'area'>, messages: Messages, locale: Locale): string => [titleOf(l, messages.property, locale), l.area && nameIn(l.area, locale)].filter(Boolean).join(', ');
 
 /** "List property free" and "I want to sell": straight to it, or first a free account. */
 export const listPath = (loggedIn: boolean): string => (loggedIn ? '/app/listings/add' : '/register');

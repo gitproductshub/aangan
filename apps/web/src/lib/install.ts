@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { isInstalledApp } from './start';
 
 /** The browser's own "install this app" offer, kept until the person taps our Install button (Common p4, owner OK 17 Dec). */
 interface InstallEvent extends Event {
@@ -27,12 +28,6 @@ export function watchInstall(): () => void {
     window.removeEventListener('beforeinstallprompt', onOffer);
     window.removeEventListener('appinstalled', onInstalled);
   };
-}
-
-/** The app is already open as an installed app (full screen, from the home screen). */
-function isInstalledApp(): boolean {
-  if (typeof window === 'undefined') return false;
-  return window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 
 /** True only when the browser can install Aangan now (not already installed, not an unsupported browser). */

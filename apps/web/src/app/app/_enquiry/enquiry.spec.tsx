@@ -55,7 +55,7 @@ afterEach(cleanup);
 
 describe('contact with an owner (V3-4, Phase 3.7)', () => {
   it('no number before the enquiry; the check first, then the number, WhatsApp with the property, the words of the owner', async () => {
-    await show(<ContactCard listingId="l1" asked={null} broker={false}>{null}</ContactCard>);
+    await show(<ContactCard listing={{ id: 'l1', by: 'CUSTOMER', asked: null, broker: false }} about={null}>{null}</ContactCard>);
     expect(asked).toEqual([]);
     expect(document.querySelector('a[href^="tel:"]')).toBeNull();
     await tap('Call');
@@ -76,7 +76,7 @@ describe('contact with an owner (V3-4, Phase 3.7)', () => {
 
   it('the daily number is full: one plain line, the check starts again', async () => {
     refuse = 'ENQUIRY_DAY_FULL';
-    await show(<ContactCard listingId="l1" asked={null} broker={false}>{null}</ContactCard>);
+    await show(<ContactCard listing={{ id: 'l1', by: 'CUSTOMER', asked: null, broker: false }} about={null}>{null}</ContactCard>);
     await tap('WhatsApp');
     await tap('I am human');
     await tap('Show the number');
@@ -85,7 +85,7 @@ describe('contact with an owner (V3-4, Phase 3.7)', () => {
   });
 
   it('"Book a visit" goes straight on to day and hour; a full hour in Indian time is sent', async () => {
-    await show(<ContactCard listingId="l1" asked={null} broker={false}>{null}</ContactCard>);
+    await show(<ContactCard listing={{ id: 'l1', by: 'CUSTOMER', asked: null, broker: false }} about={null}>{null}</ContactCard>);
     await tap('Book a visit');
     await tap('I am human');
     await tap('Show the number');

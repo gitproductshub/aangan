@@ -1179,6 +1179,20 @@ Advice first; until his answer it is as the advice says.
 14. "Recently viewed" and the saved ones stand in the customer panel ("Saved"), not on the website: the LOCKED design has no place for them, and without a login we would have to follow
     a visitor. What a customer opens or saves on the website counts there. Advice: leave it.
 
+### Owner, 26/12/2026: app start, one look of a property, one-line message (Phase 4.7; standing rules)
+His "haan" of 26/12/2026 for all three, with our advice included.
+1. **What opens first.** The installed app: nobody logged in or login over (every role) = the public website; Customer = the public website; Broker, Builder,
+   Developer, Vendor, Super Admin, Staff = their own panel. The web address opens the website for everybody. The menu of EVERY role has the button "Back to Aangan
+   website". The website's header: "Log in" / "Register" without a login, "My panel" with one (straight to the panel; login over = login, then the own panel).
+   The lock screen of Super Admin and staff stays as it is.
+2. **A property looks the same everywhere**, for every role, now and in every later panel: the short card and the full page are the ones of the public website, from
+   ONE shared component (`apps/web/src/components/property/`), so a change is made once. In the panels the card has a small heart in the corner of the photo.
+   Own properties and Super Admin's check: the same look, plus what is needed there (state, Edit, Sold; full address, papers, Approve / Reject). Super Admin's LIST
+   stays the table from his photos. Only the look: what can be done stays as it was.
+3. **The black message** at the bottom (toast) is always ONE line, on every page, phone, Android app and web, in en / hi / gu, however long: as wide as the screen
+   allows, the text a little smaller if needed, long texts written shorter; only a person's name may be cut with "…", the words of what happened stay whole. Only this
+   message; question cards ("Log out?") and everything else stay as they are.
+
 ### Phase 4.6, technical decisions (26/12/2026)
 
 - Lighter pages: every page carried all texts of the seven panels (128 KB, 42 KB packed). Outside `/app` a page gets only the texts it needs (`publicTexts`, 26 KB packed); the panels

@@ -84,7 +84,7 @@ test('property: added step by step, comes back where it stopped, sent, changed, 
   await page.getByRole('dialog').getByRole('button', { name: 'Edit', exact: true }).click();
   await heading(page, 'What do you want to sell?');
   await page.getByRole('button', { name: 'Save and close' }).click();
-  const card = page.getByRole('main').getByRole('link', { name: /^3 BHK Flat/ });
+  const card = page.getByRole('main').getByRole('link', { name: /3 BHK Flat/ });
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('Not sent yet');
 

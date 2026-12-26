@@ -1,21 +1,21 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { Icon } from '../../../components/icons';
-import { usePreferences } from '../../../components/PreferencesProvider';
-import { fill } from '../../../i18n/config';
-import { PhotoCard } from '../../app/_property/PhotoCard';
-import { photosOf } from '../../app/_property/property-types';
-import styles from './Property.module.css';
-import { kindIcon } from './site-icons';
-import { SitePhoto } from './SitePhoto';
-import type { SiteProperty } from './site-types';
+import { Icon } from '../icons';
+import { usePreferences } from '../PreferencesProvider';
+import { fill } from '../../i18n/config';
+import { PhotoCard } from '../../app/app/_property/PhotoCard';
+import { photosOf } from '../../app/app/_property/property-types';
+import styles from './Look.module.css';
+import { kindIcon } from '../../app/(site)/_site/site-icons';
+import { Photo } from './Photo';
+import type { Looked } from './property-look';
 
 const PLAY = 'M7 4v16l13-8z';
 const ICON_PHOTO = 'M4 5h16v14H4zM4 16l5-5l4 4l3-3l4 4M15 9h.01';
 
 /** The big picture, to swipe, and three small ones under it: the next photos and the video (Website-LOCKED.dc.html). A tap opens a photo big. */
-export function SitePhotos({ listing }: { listing: SiteProperty }) {
+export function Photos({ listing }: { listing: Looked }) {
   const { messages, lite } = usePreferences();
   const { files: t } = messages.property;
   const { one } = messages.site;
@@ -38,7 +38,7 @@ export function SitePhotos({ listing }: { listing: SiteProperty }) {
               {photos.map((p, i) => (
                 <li key={p.id}>
                   <button type="button" aria-label={fill(t.photoOf, { n: i + 1 })} onClick={() => setOpen(i)}>
-                    <SitePhoto src={lite ? (p.small ?? p.url) : p.url} first={i === 0} />
+                    <Photo src={lite ? (p.small ?? p.url) : p.url} first={i === 0} />
                   </button>
                 </li>
               ))}
@@ -57,7 +57,7 @@ export function SitePhotos({ listing }: { listing: SiteProperty }) {
         <div className={styles.small}>
           {small.map((p, i) => (
             <button key={p.id} type="button" aria-label={fill(t.photoOf, { n: i + 2 })} onClick={() => setOpen(i + 1)}>
-              <SitePhoto src={p.small ?? p.url} />
+              <Photo src={p.small ?? p.url} />
               {rest > 0 && i === small.length - 1 ? <span>+{rest}</span> : null}
             </button>
           ))}

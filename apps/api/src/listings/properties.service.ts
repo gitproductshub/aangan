@@ -8,13 +8,17 @@ import { type PropertyFilter, PropertySearch } from '../search/property-search.j
 import { askedBefore } from './asked-before.js';
 import { pageWhere } from './listing-life.js';
 import { mayAdd, refuse } from './listing-refusal.js';
+import { type Listed, type PriceStep, pricesOf, withListedBy } from './open-more.js';
 import { openFull, type OpenFull, openFullOf, openLine, type OpenLine, openLineOf } from './open-view.js';
 
-export type OpenPage = OpenFull & { like: OpenLine[]; /** This member asked about it already: his enquiry. */ asked: string | null; /** He said that something is wrong with it. */ reported: boolean; /** Stars of the person who put it up, from three ratings on. */ rating: { stars: number; n: number } | null; /** The owner gave it to a broker: he is asked (Phase 3.9). */ broker: boolean };
+/** One card: the same as on the website, and what this member has to do with it. */
+export type FoundLine = OpenLine & Listed;
+
+export type OpenPage = OpenFull & Listed & { like: FoundLine[]; /** What it cost, the oldest first; empty as long as the price never changed. */ prices: PriceStep[]; /** This member asked about it already: his enquiry. */ asked: string | null; /** He said that something is wrong with it. */ reported: boolean; /** Stars of the person who put it up, from three ratings on. */ rating: { stars: number; n: number } | null; /** The owner gave it to a broker: he is asked (Phase 3.9). */ broker: boolean };
 /** The two lists of a member's own: saved ones, and looked at. */
 export type OwnList = 'saved' | 'seen';
-/** "Properties like this one". */
-const LIKE = 4;
+/** "Similar properties": one row, as on the website. */
+const LIKE = 3;
 
 export const marketOf = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role, market: true });
 
@@ -27,7 +31,7 @@ export class PropertiesService {
     private readonly search: PropertySearch,
   ) {}
 
-  async find(member: AuthMember, filter: PropertyFilter, page: ListQuery): Promise<ListPage<OpenLine>> {
+  async find(member: AuthMember, filter: PropertyFilter, page: ListQuery): Promise<ListPage<FoundLine>> {
     mayAdd(member);
     return this.database.run(marketOf(member), async (db) => {
       const found = await this.search.find(db, member.role, filter, page, new Date());
@@ -42,11 +46,13 @@ export class PropertiesService {
       const row = await db.listing.findFirst({ where: { id, ...pageWhere(now) }, ...openFullOf(member.userId) });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const full = openFull(this.config.hashSecret, member.userId, row, now);
+      const [listed] = await withListedBy(db, [full]);
+      const prices = await pricesOf(db, id, full.purpose);
       const asked = await askedBefore(db, member.userId, id);
       const [contact] = await db.$queryRaw<{ broker: boolean }[]>`SELECT listing_contact(${id}::uuid) <> ${row.ownerId}::uuid AS broker`;
       const reported = await db.listingReport.count({ where: { listingId: id, fromId: member.userId } });
       const [stars] = await db.$queryRaw<{ stars: Prisma.Decimal; n: bigint }[]>`SELECT * FROM owner_rating(${id}::uuid)`;
-      return { ...full, asked: asked?.id ?? null, reported: reported > 0, broker: contact?.broker === true, rating: stars ? { stars: Number(stars.stars), n: Number(stars.n) } : null, like: await this.lines(db, member, await this.search.like(db, { ...full, cityId: row.cityId }, LIKE, now)) };
+      return { ...full, by: listed?.by ?? null, prices, asked: asked?.id ?? null, reported: reported > 0, broker: contact?.broker === true, rating: stars ? { stars: Number(stars.stars), n: Number(stars.n) } : null, like: await this.lines(db, member, await this.search.like(db, { ...full, cityId: row.cityId }, LIKE, now)) };
     });
   }
 
@@ -61,7 +67,7 @@ export class PropertiesService {
   }
 
   /** The newest first; one that nobody can open any more is left out, and comes back when it is open again. */
-  async own(member: AuthMember, which: OwnList, page: ListQuery): Promise<ListPage<OpenLine>> {
+  async own(member: AuthMember, which: OwnList, page: ListQuery): Promise<ListPage<FoundLine>> {
     mayAdd(member);
     const where = { userId: member.userId, listing: pageWhere(new Date()) };
     return this.database.run(marketOf(member), async (db) => {
@@ -70,7 +76,7 @@ export class PropertiesService {
         which === 'saved'
           ? await readListPage(member.role, page, 'desc', ({ where: from, ...rest }) => db.savedListing.findMany({ where: { AND: [where, from] }, ...rest, select: { id: true, listing } }), () => db.savedListing.count({ where }))
           : await readListPage(member.role, page, 'desc', ({ where: from, ...rest }) => db.seenListing.findMany({ where: { AND: [where, from] }, ...rest, select: { id: true, listing } }), () => db.seenListing.count({ where }));
-      return { ...found, items: found.items.map((r) => openLine(this.config.hashSecret, member.userId, r.listing)) };
+      return { ...found, items: await withListedBy(db, found.items.map((r) => openLine(this.config.hashSecret, member.userId, r.listing))) };
     });
   }
 
@@ -89,9 +95,9 @@ export class PropertiesService {
   }
 
   /** The properties of these ids, in this order. */
-  async lines(db: Db, member: AuthMember, ids: string[], from?: PropertyFilter['near']): Promise<OpenLine[]> {
+  async lines(db: Db, member: AuthMember, ids: string[], from?: PropertyFilter['near']): Promise<FoundLine[]> {
     if (ids.length === 0) return [];
     const rows = await db.listing.findMany({ where: { id: { in: ids } }, ...openLineOf(member.userId) });
-    return ids.flatMap((id) => rows.filter((r) => r.id === id).map((r) => openLine(this.config.hashSecret, member.userId, r, from)));
+    return withListedBy(db, ids.flatMap((id) => rows.filter((r) => r.id === id).map((r) => openLine(this.config.hashSecret, member.userId, r, from))));
   }
 }

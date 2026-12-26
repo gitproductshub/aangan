@@ -6,7 +6,6 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { useToast } from '../../../components/Toast';
 import { api } from '../../../lib/api';
 import { failText } from '../_property/property-errors';
-import { Act } from '../_property/PropertyView';
 import styles from './Find.module.css';
 import { useKeep } from './useKeep';
 
@@ -46,11 +45,11 @@ export function Heart({ id, saved, name }: { id: string; saved: boolean; name: s
 
 /** The same as a button of the property page. */
 export function SaveButton({ id, saved }: { id: string; saved: boolean }) {
-  const t = usePreferences().messages.find;
+  const { find, site } = usePreferences().messages;
   const { on, toggle } = useSaved(id, saved);
   return (
-    <div className={on ? styles.isSaved : undefined}>
-      <Act icon={HEART} text={on ? t.isSaved : t.save} onClick={toggle} />
-    </div>
+    <button type="button" aria-pressed={on} onClick={toggle}>
+      {on ? `♥ ${find.isSaved}` : `♡ ${site.one.save}`}
+    </button>
   );
 }

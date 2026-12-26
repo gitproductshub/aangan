@@ -117,6 +117,13 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   the page and above the bar, at the right, web and phone; it never lies on anything, no strip, blur or fade (`BackToTop` in Shell, only on a long page). Each role keeps its own tabs. It always stands at the end
   of the screen, Light and Dark, also on a page with little on it (`position: fixed` + free room as high as the bar; full-height
   pages use `100dvh`). What sticks to the bottom of a phone screen (toast, a save bar) stands above it with `var(--barRoom)`.
+- One look of a property (owner rule 26/12/2026, every role, built so far AND later): the short card and the full page of a property are the ones of the public
+  website, always from the shared `apps/web/src/components/property/` (`PropertyTile`, `PropertyLook`), never a second design. A panel only adds: the heart in the
+  corner of the photo, the state, and what can be done (own cards, address, papers) through their slots. Super Admin's list stays a table. Test `one-look.spec.ts`.
+- Black message at the bottom (owner rule 26/12/2026): `useToast` is always ONE line, everywhere, en / hi / gu; keep texts short (`toast.spec.ts` measures them); a
+  person's name goes in as `toast({ name, text })`, only the name is cut with "…".
+- What opens first (owner rule 26/12/2026): the installed app starts at `/start`: nobody logged in or Customer = website, every other role = own panel. The web
+  address = website for all. Every role's menu has "Back to Aangan website" (in `Shell`, so a new panel gets it by itself).
 - Input focus (owner rule 15 Dec): every input / textarea / select / dropdown is built with `TextField`, `FieldBox` or
   `data-field`, so on focus (tap, click, Tab) the whole rounded outer border turns --brand, never an inner square;
   the style lives only in design tokens + global.css (test `design/field-focus.spec.ts` enforces it). Autofill keeps the

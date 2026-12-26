@@ -18,6 +18,7 @@ import { goesLive, type ListingState, markLow, perState, stateSql, stateWhere } 
 import { ListingFilesService } from './listing-files.service.js';
 import { refuse } from './listing-refusal.js';
 import { FULL, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type Names, names } from './listing-view.js';
+import { type PriceStep, pricesOf } from './open-more.js';
 
 interface ListingOwner {
   id: string;
@@ -51,6 +52,7 @@ interface AdminAgreement {
   validUntil: string | null;
 }
 export interface AdminListingFull extends ListingFull {
+  prices: PriceStep[];
   owner: ListingOwner & { phone: string | null };
   approvedAt: string | null;
   /** Nobody looked at these yet, the oldest first. */
@@ -173,8 +175,10 @@ export class AdminListingsService {
       const reports = await db.listingReport.findMany({ where: { listingId: id, ...OPEN_REPORTS }, orderBy: { id: 'asc' }, take: MOST_REPORTS, select: { id: true, reason: true, note: true, createdAt: true, from: OWNER.owner } });
       const agreements = await db.agreement.findMany({ where: { listingId: id }, orderBy: { id: 'desc' }, take: MOST_REPORTS, include: VERSIONS });
       const now = new Date();
+      const full = listingFull(this.config.hashSecret, row, now);
       return {
-        ...listingFull(this.config.hashSecret, row, now),
+        ...full,
+        prices: await pricesOf(db, id, full.purpose),
         owner: { ...owner, role: owner.role as MemberRole, phone: phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', phoneEncrypted) : null },
         approvedAt: row.approvedAt?.toISOString() ?? null,
         reports: reports.map((r) => ({ id: r.id, reason: r.reason as ReportReason, note: r.note, at: r.createdAt.toISOString(), by: { ...r.from, role: r.from.role as MemberRole } })),

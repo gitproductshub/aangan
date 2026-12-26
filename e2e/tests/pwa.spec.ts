@@ -13,7 +13,7 @@ test('installable app: manifest, icons and offline page are served', { tag: '@pr
   const manifest = await request.get('/manifest.webmanifest');
   expect(manifest.status()).toBe(200);
   const body = (await manifest.json()) as { name: string; display: string; start_url: string; icons: { src: string }[] };
-  expect(body).toMatchObject({ name: 'Aangan', display: 'standalone', start_url: '/app' });
+  expect(body).toMatchObject({ name: 'Aangan', display: 'standalone', start_url: '/start' });
   for (const icon of body.icons) expect((await request.get(icon.src)).status()).toBe(200);
   const offline = await request.get('/offline.html');
   expect(offline.status()).toBe(200);

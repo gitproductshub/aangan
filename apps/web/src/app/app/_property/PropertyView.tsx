@@ -1,96 +1,53 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Badge } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
-import { rupees } from '../../../lib/money';
+import look from '../../../components/property/Look.module.css';
+import { Part, PropertyLook } from '../../../components/property/PropertyLook';
 import { PIN } from '../_admin/MemberRows';
-import { Gallery } from './Gallery';
 import { MapOnTap } from './MapOnTap';
-import media from './Media.module.css';
 import { Papers } from './MediaStep';
 import { PinMap } from './PinBox';
 import styles from './Property.module.css';
-import { depositOf, type ListingFull, photosOf, placeOf, priceOf, rateText, type Shown, titleOf, wordsFor } from './property-types';
-import { Facts, Picture } from './Preview';
+import { type ListingFull, wordsFor } from './property-types';
 
 const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
+const FILE = 'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z';
 
-/** What everybody sees of a property: photos, price, all answers, the video. `state` stands over its name. */
-export function PropertyFacts({ listing, state }: { listing: Shown; state: ReactNode }) {
-  const { messages, locale, lite } = usePreferences();
-  const t = wordsFor(messages.property, listing);
-  const rate = rateText(listing, t);
-  const photos = photosOf(listing);
-  const video = listing.files.find((f) => f.kind === 'VIDEO');
-  return (
-    <div className={styles.main}>
-      <section className={styles.card} aria-label={titleOf(listing, t, locale)}>
-        {photos.length > 0 ? <Gallery photos={photos} /> : <Picture listing={listing} big />}
-        <div className={styles.screenBody}>
-          {state}
-          <h2 className={styles.screenTitle}>{titleOf(listing, t, locale)}</h2>
-          <p className={styles.place}>
-            <Icon path={PIN} size={16} />
-            {placeOf(listing, locale) || t.noPlace}
-          </p>
-          <p className={styles.price}>
-            {priceOf(listing, messages)}
-            {listing.price ? <small>{[listing.purpose === 'SELL' ? rupees(listing.price) : null, rate, depositOf(listing, t)].filter(Boolean).join('  ·  ')}</small> : null}
-          </p>
-          {listing.negotiating ? (
-            <Badge tone="info" className={styles.talks}>
-              {t.deal.talksChip}
-            </Badge>
-          ) : null}
-        </div>
-      </section>
-      <section className={`${styles.card} ${styles.part} ${styles.aboutCard}`}>
-        <h3 className={styles.partTitle}>{t.about}</h3>
-        <Facts listing={listing} />
-        {listing.description ? <p className={styles.words}>{listing.description}</p> : null}
-      </section>
-      {video ? (
-        <section className={`${styles.card} ${styles.part} ${styles.showCard}`}>
-          <h3 className={styles.partTitle}>{t.files.video}</h3>
-          <video src={video.url} controls playsInline preload={lite ? 'none' : 'metadata'} className={media.video} aria-label={t.files.video} />
-        </section>
-      ) : null}
-    </div>
-  );
-}
-
-/** Everything about one property, for its owner and for Super Admin; `side` = what can be done with it. */
-export function PropertyView({ listing, state, side }: { listing: ListingFull; state: ReactNode; side: ReactNode }) {
+/**
+ * Everything about one property, for its owner, the other side of its agreement and Super Admin: the page of the website (owner rule 26/12/2026), and at its end
+ * the papers and the full address. `side` = what can be done with it.
+ */
+export function PropertyView({ listing, state = null, side = null, narrow }: { listing: ListingFull; state?: ReactNode; side?: ReactNode; /** It stands in a column of another page. */ narrow?: boolean }) {
   const t = wordsFor(usePreferences().messages.property, listing);
   const papers = listing.files.filter((f) => f.kind === 'PDF');
+  const { status, address, survey, pin } = listing;
+  const sold = status === 'SOLD';
   return (
-    <div className={styles.screen}>
-      <PropertyFacts listing={listing} state={state} />
-      <div className={styles.side}>
-        {side}
-        {papers.length > 0 ? (
-          <section className={`${styles.card} ${styles.part} ${styles.showCard}`}>
-            <h3 className={styles.partTitle}>{t.files.papers}</h3>
+    <PropertyLook panel narrow={narrow} sideFirst listing={{ ...listing, sold, confirmedAt: status === 'LIVE' ? listing.confirmedAt : null }} state={sold ? null : state} side={side}>
+      {papers.length > 0 ? (
+        <Part icon={FILE} title={t.files.papers}>
+          <div className={look.inside}>
             <Papers list={papers} />
             <p className={styles.private}>
               <Icon path={LOCK} size={15} />
               {t.files.papersHelp}
             </p>
-          </section>
-        ) : null}
-        {listing.address || listing.pin || listing.survey ? (
-          <section className={`${styles.card} ${styles.part} ${styles.lastCard}`}>
-            <h3 className={styles.partTitle}>{listing.address ? t.fields.address : listing.survey ? t.fields.survey : t.map.title}</h3>
-            {listing.address ? <p className={styles.nowText}>{listing.address}</p> : null}
-            {listing.survey ? <p className={styles.nowText}>{listing.address ? `${t.fields.survey}: ${listing.survey}` : listing.survey}</p> : null}
-            {listing.pin ? (
+          </div>
+        </Part>
+      ) : null}
+      {address || pin || survey ? (
+        <Part icon={PIN} title={address ? t.fields.address : survey ? t.fields.survey : t.map.title}>
+          <div className={look.inside}>
+            {address ? <p className={styles.nowText}>{address}</p> : null}
+            {survey ? <p className={styles.nowText}>{address ? `${t.fields.survey}: ${survey}` : survey}</p> : null}
+            {pin ? (
               <>
                 <MapOnTap>
-                  <PinMap pin={listing.pin} />
+                  <PinMap pin={pin} />
                 </MapOnTap>
-                <a className={styles.toMaps} href={`https://www.google.com/maps/search/?api=1&query=${listing.pin.lat},${listing.pin.lng}`} target="_blank" rel="noreferrer">
+                <a className={styles.toMaps} href={`https://www.google.com/maps/search/?api=1&query=${pin.lat},${pin.lng}`} target="_blank" rel="noreferrer">
                   {t.map.google}
                   <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
                 </a>
@@ -100,10 +57,10 @@ export function PropertyView({ listing, state, side }: { listing: ListingFull; s
               <Icon path={LOCK} size={15} />
               {t.addressHelp}
             </p>
-          </section>
-        ) : null}
-      </div>
-    </div>
+          </div>
+        </Part>
+      ) : null}
+    </PropertyLook>
   );
 }
 

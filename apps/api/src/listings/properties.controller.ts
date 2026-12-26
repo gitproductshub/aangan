@@ -7,8 +7,7 @@ import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { FindQuery, readFind } from './find-query.js';
-import type { OpenLine } from './open-view.js';
-import { type OpenPage, PropertiesService } from './properties.service.js';
+import { type FoundLine, type OpenPage, PropertiesService } from './properties.service.js';
 
 class SaveBody {
   @IsBoolean()
@@ -24,18 +23,18 @@ export class PropertiesController {
   constructor(private readonly properties: PropertiesService) {}
 
   @Get()
-  find(@CurrentMember() member: AuthMember, @Query() query: FindQuery): Promise<ListPage<OpenLine>> {
+  find(@CurrentMember() member: AuthMember, @Query() query: FindQuery): Promise<ListPage<FoundLine>> {
     const { filter, page } = readFind(query);
     return this.properties.find(member, filter, page);
   }
 
   @Get('saved')
-  saved(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<OpenLine>> {
+  saved(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<FoundLine>> {
     return this.properties.own(member, 'saved', page);
   }
 
   @Get('seen')
-  seen(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<OpenLine>> {
+  seen(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<FoundLine>> {
     return this.properties.own(member, 'seen', page);
   }
 

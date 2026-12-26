@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { Icon, ICON } from '../../../components/icons';
+import { PropertyTile, Tiles } from '../../../components/property/PropertyTile';
 import { useMessages } from '../../../components/PreferencesProvider';
-import { PropertyCard } from './PropertyCard';
 import { SearchBox } from './SearchBox';
 import styles from './Site.module.css';
 import type { SiteHome } from './site-types';
@@ -22,11 +22,13 @@ export function HomeScreen({ initial }: { initial: SiteHome | null }) {
             <h2 id="newest">{t.newest}</h2>
             <Link href="/properties">{t.seeAll}</Link>
           </div>
-          <div className={styles.cards}>
+          <Tiles>
             {home.newest.map((line, i) => (
-              <PropertyCard key={line.id} line={line} eager={i === 0} />
+              <li key={line.id}>
+                <PropertyTile line={line} href={`/property/${line.id}`} eager={i === 0} />
+              </li>
             ))}
-          </div>
+          </Tiles>
           <Link href="/properties" className={styles.more}>
             {t.viewMore}
             <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />

@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
  * WhatsApp needs the page for the preview of a link. The panels and the login are nobody's search result.
  */
 export async function GET(): Promise<Response> {
-  const lines = ['User-agent: *', 'Allow: /', 'Disallow: /app', 'Disallow: /login', 'Disallow: /register', 'Disallow: /lock', 'Disallow: /invite'];
+  const lines = ['User-agent: *', 'Allow: /', 'Disallow: /app', 'Disallow: /start', 'Disallow: /login', 'Disallow: /register', 'Disallow: /lock', 'Disallow: /invite'];
   if (listed()) lines.push('', `Sitemap: ${await siteOrigin()}/sitemap.xml`);
   return new Response(`${lines.join('\n')}\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }

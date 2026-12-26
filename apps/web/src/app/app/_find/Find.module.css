@@ -1,7 +1,6 @@
 /* Finding a property, one property for a buyer, saved ones (P5 Kharidna, Rent; Phase 3.6). Own design (CLAUDE.md section 23): the photo
    and the price lead; on a phone one card under the other, on a computer three or four beside each other. Only design tokens. */
-.page,
-.onePage {
+.page {
   min-width: 0;
   max-width: 1280px;
   display: flex;
@@ -169,86 +168,7 @@
 .sort {
   margin-left: auto;
 }
-.cards {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-14);
-}
-.found {
-  position: relative;
-}
-.foundLink {
-  height: 100%;
-  color: var(--ink);
-  display: grid;
-  grid-template-rows: 190px 1fr;
-}
-.shot {
-  position: relative;
-  min-width: 0;
-  overflow: hidden;
-  display: grid;
-}
-.shotTag {
-  position: absolute;
-  left: var(--space-12);
-  top: var(--space-12);
-}
-.foundBody {
-  min-width: 0;
-  padding: var(--space-14) var(--space-16) var(--space-16);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.foundPrice {
-  font-size: 1.25rem;
-  line-height: 1.25;
-  font-weight: var(--weight-heavy);
-  letter-spacing: -0.3px;
-  color: var(--primary);
-}
-.foundTitle {
-  font-size: var(--text-16);
-  line-height: 1.35;
-  font-weight: var(--weight-heavy);
-  overflow-wrap: anywhere;
-}
-.foundPlace {
-  display: flex;
-  gap: var(--space-4);
-  font-size: var(--text-14);
-  line-height: 1.4;
-  color: var(--muted);
-}
-.foundPlace svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-.foundPlace span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.foundFacts {
-  font-size: var(--text-13);
-  line-height: 1.5;
-}
-.foundFoot {
-  margin-top: auto;
-  padding-top: var(--space-4);
-  font-size: var(--text-12-5);
-  color: var(--muted);
-}
-.foundFoot b {
-  color: var(--primary);
-}
 .heart {
-  position: absolute;
-  top: var(--space-10);
-  right: var(--space-10);
   width: 44px;
   height: 44px;
   border: 1px solid var(--lineSoft);
@@ -260,12 +180,10 @@
   align-items: center;
   justify-content: center;
 }
-.heart[aria-pressed='true'],
-.isSaved svg {
+.heart[aria-pressed='true'] {
   color: var(--errorInk);
 }
-.heart[aria-pressed='true'] svg,
-.isSaved svg {
+.heart[aria-pressed='true'] svg {
   fill: currentColor;
 }
 .foot {
@@ -294,37 +212,7 @@
   color: var(--onBrand);
 }
 
-/* ---------- One property ---------- */
-.confirmed {
-  margin: var(--space-10) 0 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  font-size: var(--text-13);
-  font-weight: var(--weight-bold);
-  color: var(--okInk);
-}
-.confirmed svg {
-  flex-shrink: 0;
-}
-.oneActs {
-  margin-top: var(--space-14);
-  display: grid;
-  gap: var(--space-10);
-}
-.oneActs button {
-  width: 100%;
-}
-.likeTitle {
-  margin: var(--space-10) 0 var(--space-12);
-  font-size: var(--text-18);
-  font-weight: var(--weight-heavy);
-}
-
 @media (min-width: 700px) {
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .picks {
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   }
@@ -352,8 +240,7 @@
     width: 84px;
   }
   .type:hover .typeMark,
-  .more:hover,
-  .found:hover {
+  .more:hover {
     border-color: var(--brand);
   }
   .more {
@@ -367,24 +254,6 @@
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   }
 }
-@media (min-width: 1200px) {
-  .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-16);
-  }
-  .likes {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .foundLink {
-    grid-template-rows: 180px 1fr;
-  }
-}
-/* The owner, and the visit under it. */
-.contact {
-  min-width: 0;
-  display: grid;
-  gap: var(--space-14);
-}
 /* "Near me": chosen = filled softly, with a cross to end it. */
 .nearMe[aria-pressed='true'] {
   border-color: var(--brand);
@@ -392,9 +261,4 @@
 }
 button.goFind {
   border: 0;
-}
-.away {
-  font-weight: var(--weight-bold);
-  color: var(--ink);
-  white-space: nowrap;
 }

@@ -163,6 +163,7 @@ export const en = {
     creating: 'Creating your account…',
   },
   panel: {
+    website: 'Back to Aangan website',
     role: {
       CUSTOMER: 'Customer',
       BROKER: 'Broker',
@@ -1723,7 +1724,6 @@ export const en = {
     soldSub: 'Below are others like it.',
     near: 'About here',
     nearHelp: 'Somewhere in this circle. The exact place is not shown.',
-    like: 'Others like it',
     gone: 'This property is not open any more',
     goneSub: 'It was sold, or its owner took it back.',
     which: 'Which list',
@@ -2098,7 +2098,6 @@ export const en = {
       save: 'Save requirement',
     },
     report: {
-      open: 'Something wrong here?',
       title: 'What is wrong?',
       sub: 'Only Aangan reads this. The owner does not learn who said it.',
       reasons: { SOLD: 'It is already sold or rented', FAKE: 'It is fake', WRONG: 'Price, photos or details are wrong', OTHER: 'Something else' },

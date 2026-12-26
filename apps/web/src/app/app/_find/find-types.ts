@@ -2,10 +2,10 @@ import { type Furnishing, FURNISHINGS, type ListingFields, type ListingPurpose, 
 import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 import type { Around } from '../_property/MapView';
-import type { Entry, ListingLine, Shown } from '../_property/property-types';
+import type { Entry, Listed, ListingLine, PriceStep, Shown } from '../_property/property-types';
 
 /** Answers of GET /properties and /properties/:id (apps/api/src/listings/open-view.ts): never who the owner is or the exact place. */
-export interface OpenLine extends Pick<ListingLine, 'id' | 'purpose' | 'typeId' | 'type' | 'form' | 'city' | 'area' | 'bhk' | 'size' | 'unit' | 'price' | 'cover' | 'confirmedAt' | 'negotiating'>, Pick<ListingFields, 'deposit' | 'furnishing' | 'tenants'> {
+export interface OpenLine extends Pick<ListingLine, 'id' | 'purpose' | 'typeId' | 'type' | 'form' | 'city' | 'area' | 'bhk' | 'size' | 'unit' | 'price' | 'cover' | 'confirmedAt' | 'negotiating'>, Pick<ListingFields, 'deposit' | 'furnishing' | 'tenants'>, Listed {
   /** Sold or rented out in the last 30 days. */
   sold: boolean;
   saved: boolean;
@@ -16,6 +16,8 @@ export interface OpenLine extends Pick<ListingLine, 'id' | 'purpose' | 'typeId' 
 }
 export interface OpenPage extends OpenLine, Omit<Shown, keyof OpenLine> {
   near: Around | null;
+  /** The oldest first; empty as long as the price never changed. */
+  prices: PriceStep[];
   /** Stars of the owner, from three ratings on. */
   rating: { stars: number; n: number } | null;
   /** This member said that something is wrong with it. */

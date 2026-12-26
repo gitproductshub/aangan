@@ -1181,7 +1181,7 @@ test('Finding: routes 401; search, property page and saved ones in 3 languages, 
   await give('/lists/AREA?*', [{ id: ID, en: 'Moti Baug', hi: 'मोती बाग', gu: 'મોતી બાગ', form: null }]);
   await give('/lists/PROPERTY', [{ id: PROPERTY.typeId, ...PROPERTY.type, form: 'FLAT' }]);
   await drawMap(page);
-  const one = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, asked: null, confirmedAt: longAgo, cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 4) };
+  const one = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, by: 'CUSTOMER', prices: [], asked: null, confirmedAt: longAgo, cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 4) };
   const list = { items: [one, { ...one, id: ID.replace(/0$/, '1'), sold: true, saved: true }, { ...one, id: ID.replace(/0$/, '2'), cover: null, negotiating: true }], total: 3 };
   // What is saved is kept for "no internet" (Phase 3.10): it asks for each one.
   await give('/properties/*', { ...one, saved: true, near: null, like: [] });
@@ -1238,7 +1238,7 @@ test('Customer dashboard, near me, no internet, Lite mode: routes 401; 3 languag
   await give('/lists/AREA?*', []);
   await give('/lists/PROPERTY', [{ id: PROPERTY.typeId, ...PROPERTY.type, form: 'FLAT' }]);
   await drawMap(page);
-  const one = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, asked: null, confirmedAt: longAgo, cover: null, files: [] };
+  const one = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, by: 'CUSTOMER', prices: [], asked: null, confirmedAt: longAgo, cover: null, files: [] };
   const lines = [1, 2, 3, 4].map((n) => ({ ...one, id: ID.replace(/0$/, String(n)), negotiating: n === 2, saved: n === 3 }));
   const person = { side: 'in', at: longAgo, name: 'Harshadbhai Chandravadanbhai Vaghasiya', property: one, visit: null, status: 'NEW', fresh: true, broker: false };
   await give('/customer/home', {
@@ -1313,7 +1313,7 @@ test('Enquiries: routes 401; the list, one enquiry, contact and a visit in 3 lan
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/customer/start', CUSTOMER);
   await drawMap(page);
-  const home = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, confirmedAt: longAgo, cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 4) };
+  const home = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, by: 'CUSTOMER', prices: [], confirmedAt: longAgo, cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 4) };
   const one = { id: ID, side: 'in', at: longAgo, name: 'Venkataramanan Krishnamoorthy', property: home, visit: { at, state: 'ASKED', mine: false }, status: 'NEW', fresh: false, phone: '+919800000000', note: null, autoReply: null, rating: null };
   await give('/enquiries?*', { items: [one, { ...one, id: ID.replace(/0$/, '1'), name: 'Meera Joshi', visit: null, fresh: true }, { ...one, id: ID.replace(/0$/, '2'), name: null, property: null, visit: null, status: 'CLOSED' }], total: 3 });
   await give('/enquiries/numbers', { in: 2, out: 1 });
@@ -1374,7 +1374,7 @@ test('Help: routes 401; every page of Phase 3.8 in 3 languages, Light and Dark; 
   await drawMap(page);
   const need = { id: ID, purpose: 'SELL', typeId: PROPERTY.typeId, cityId: ID, areaId: ID, min: null, max: 4_500_000, bhk: 3, furnishing: null, tenant: null, possession: 'READY', zone: null, road: false, note: 'Near a school', type: PROPERTY.type, form: 'FLAT', city: PROPERTY.city, area: NAMED('Moti Baug', 'मोती बाग', 'મોતી બાગ'), open: true, at: longAgo, found: 12 };
   await give('/requirements?*', { items: [need, { ...need, id: ID.replace(/0$/, '1'), purpose: 'RENT', max: 12_000, found: 0 }], total: 2 });
-  const home = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, asked: ID, reported: false, rating: { stars: 4.3, n: 3 }, confirmedAt: longAgo, cover: null, files: [] };
+  const home = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, by: 'CUSTOMER', prices: [], asked: ID, reported: false, rating: { stars: 4.3, n: 3 }, confirmedAt: longAgo, cover: null, files: [] };
   await give(`/enquiries/${ID}`, { id: ID, side: 'out', at: longAgo, name: 'Ramesh Patel', property: home, visit: null, status: null, fresh: false, phone: '+919800000000', note: null, autoReply: null, rating: { stars: 4, points: ['POLITE'] } });
   await give(`/properties/${ID}/seen`, {});
   await give(`/properties/${ID}`, { ...home, near: { lat: 21.52, lng: 70.46, metres: 500 }, like: [] });
@@ -1726,6 +1726,64 @@ test('register: step 1 and step 2 buttons, consent, field rules, security check 
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page.getByText('Step 1 of 2')).toBeVisible();
   await expect(page.getByRole('radio', { name: /Broker/ })).toBeChecked();
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 4.7: what the installed app opens, the way back to the website in every menu, one look of a property, the black message.
+test('Start of the app, "Back to Aangan website", the property looks like on the website, the message is one line', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  expect(((await (await request.get(`${baseURL}/manifest.webmanifest`)).json()) as { start_url: string }).start_url).toBe('/start');
+  const start = await request.get(`${baseURL}/start`, { maxRedirects: 0 });
+  expect(start.status()).toBe(307);
+  expect(new URL(start.headers().location ?? '', baseURL).pathname).toBe('/');
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  for (const role of ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'STAFF', 'SUPER_ADMIN']) {
+    const admin = role === 'STAFF' || role === 'SUPER_ADMIN';
+    await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role, status: 'ACTIVE', sessionKind: admin ? 'admin' : 'remembered', demo: null, rowsPerPage: 20, rights: [] } });
+    await page.goto('/app/settings');
+    if (isPhone(page)) await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('link', { name: 'Back to Aangan website' }), role).toHaveAttribute('href', '/');
+    await page.screenshot({ path: info.outputPath(`website-button-${info.project.name}-${role}.png`) });
+  }
+  // The same component on the website and in the panel: the parts of a card have the same sizes, letters and colours.
+  const looks = () =>
+    page.getByRole('main').locator('a[href*="/property/"], a[href^="/app/find/"]').first().evaluate((a) =>
+      Object.fromEntries([a, ...a.querySelectorAll('[class]:not(svg):not(img)')].map((e) => {
+        const c = getComputedStyle(e);
+        return [e.className, [c.fontSize, c.fontWeight, c.color, c.backgroundColor, c.borderRadius, c.padding].join(' ')];
+      })),
+    );
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await page.goto('/properties');
+  const real = page.getByRole('main').locator('a[href*="/property/"]').first();
+  await expect(real.or(page.getByRole('main').getByText('Nothing found')).first()).toBeVisible();
+  if (await real.isVisible()) {
+    const site = await looks();
+    expect(Object.keys(site).length).toBeGreaterThan(8);
+    await give('/customer/start', CUSTOMER);
+    for (const kind of ['CITY', 'AREA?*', 'PROPERTY']) await give(`/lists/${kind}`, []);
+    const one = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, by: 'CUSTOMER', prices: [], confirmedAt: longAgo, cover: null, files: [] };
+    await give('/properties?*', { items: [one], total: 1 });
+    await give(`/properties/${ID}/save`, {});
+    await give('/properties/*', { ...one, saved: true, near: null, like: [] });
+    await page.goto('/app/find');
+    await expect(page.getByRole('main').locator('a[href^="/app/find/"]').first()).toBeVisible();
+    const panel = await looks();
+    const both = Object.keys(site).filter((k) => k in panel);
+    expect(both.length).toBeGreaterThan(8);
+    for (const k of both) expect(panel[k], k).toBe(site[k]);
+    // The black message, in Gujarati (the longest words), on this screen.
+    await page.context().addCookies([{ name: 'aangan_lang', value: 'gu', url: baseURL ?? '' }]);
+    await page.reload();
+    await page.getByRole('main').locator('li button[aria-pressed]').first().click();
+    const toast = page.locator('[role=status][aria-live=polite] > div').first();
+    await expect(toast).toBeVisible();
+    expect((await toast.boundingBox())?.height ?? 99).toBeLessThan(64);
+    await page.screenshot({ path: info.outputPath(`message-${info.project.name}.png`) });
+  }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

@@ -44,7 +44,7 @@ test('near me: nearest first, about how far, never the exact place; off again = 
   await expect(main(page).getByText('Found: 2')).toBeVisible();
   await main(page).getByRole('button', { name: 'Near me' }).click();
   const cards = main(page).getByRole('listitem');
-  await expect(cards.first()).toContainText('₹30 lakh');
+  await expect(cards.first()).toContainText('₹30 L');
   await expect(cards.first()).toContainText(/1\.\d km away/);
   await expect(page.getByLabel('Order')).toHaveValue('NEAR');
   await page.getByLabel('How far').selectOption('2');
@@ -64,9 +64,9 @@ test('no internet: what was opened and saved can still be read; back online the 
   await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.state);
   for (const one of [other, id]) {
     await page.goto(`/app/find/${one}`);
-    await expect(main(page).getByRole('link', { name: 'Share on WhatsApp' })).toBeVisible();
+    await expect(main(page).getByRole('link', { name: 'Share', exact: true })).toBeVisible();
   }
-  await main(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await main(page).getByRole('button', { name: '♡ Save' }).click();
   const list = () => page.evaluate(async () => (await (await (await caches.open('aangan-kept')).match('/kept/list'))?.json())?.items.map((i: { id: string; saved: boolean }) => [i.id, i.saved]));
   await expect.poll(list).toEqual([[id, true], [other, false]]);
   // Nothing of the owner or of the account is kept.
@@ -85,7 +85,7 @@ test('no internet: what was opened and saved can still be read; back online the 
   await page.goto(`/app/find/${other}`).catch(() => undefined);
   await expect(page.getByRole('heading', { name: '4 BHK Flat' })).toBeVisible();
   await context.setOffline(false);
-  await expect(main(page).getByRole('link', { name: 'Share on WhatsApp' })).toBeVisible({ timeout: 15_000 });
+  await expect(main(page).getByRole('link', { name: 'Share', exact: true })).toBeVisible({ timeout: 15_000 });
 
   await page.goto('/app/settings');
   await main(page).getByRole('button', { name: 'Log out', exact: true }).click();
@@ -101,10 +101,10 @@ test('delete, then Undo: the property is back as it was; Lite mode: the map wait
   await main(page).getByRole('button', { name: 'Delete', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
   await page.waitForURL('**/app/listings');
-  await expect(main(page).getByText('₹27 lakh')).toHaveCount(0);
+  await expect(main(page).getByText('₹27 L')).toHaveCount(0);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByText('It is back')).toBeVisible();
-  await expect(main(page).getByText('₹27 lakh')).toBeVisible();
+  await expect(main(page).getByText('₹27 L')).toBeVisible();
 
   await page.goto('/app/settings');
   await main(page).getByRole('switch', { name: 'Use less data' }).click();
@@ -124,7 +124,8 @@ test('the dashboard: real numbers of each mode, and a tap opens what is behind t
   await page.goto('/app');
   const numbers = page.getByRole('region', { name: 'My numbers' });
   await expect(numbers.getByRole('link', { name: /^Saved/ })).toContainText('1');
-  await expect(page.getByRole('region', { name: 'New in Junagadh' }).getByRole('listitem')).toHaveCount(4);
+  // One full row, as on the website (Phase 4.7).
+  await expect(page.getByRole('region', { name: 'New in Junagadh' }).getByRole('listitem')).toHaveCount(3);
   await main(page).getByRole('button', { name: 'Sell', exact: true }).click();
   await expect(numbers.getByRole('link', { name: /^My property up/ })).toContainText('1');
   await expect(numbers.getByRole('link', { name: /^Being checked/ })).toContainText('1');

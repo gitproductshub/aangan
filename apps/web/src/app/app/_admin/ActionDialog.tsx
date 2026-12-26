@@ -34,7 +34,7 @@ export function ActionDialog({
   const title = fill(t[`${action}Title`], { name: member.fullName });
   const send = (body: object) => api(`/admin/members/${member.id}/${action}`, { method: 'POST', body });
   const done = () => {
-    toast(`${member.fullName}: ${t.done[`member.${action}`]}`);
+    toast({ name: member.fullName, text: t.done[`member.${action}`] });
     onDone();
   };
 

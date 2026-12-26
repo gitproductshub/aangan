@@ -7,8 +7,7 @@ import { RequirementsService } from '../help/requirements.service.js';
 import { pageWhere, stateSql } from '../listings/listing-life.js';
 import { mayAdd } from '../listings/listing-refusal.js';
 import { type Names, names } from '../listings/listing-view.js';
-import type { OpenLine } from '../listings/open-view.js';
-import { marketOf, PropertiesService } from '../listings/properties.service.js';
+import { type FoundLine, marketOf, PropertiesService } from '../listings/properties.service.js';
 import { PropertySearch } from '../search/property-search.js';
 
 type Both<T> = Record<ListingPurpose, T>;
@@ -18,7 +17,7 @@ export interface CustomerBoard {
   city: Names | null;
   /** Properties of others that came up in the last 7 days. */
   fresh: Both<number>;
-  newest: Both<OpenLine[]>;
+  newest: Both<FoundLine[]>;
   saved: number;
   /** "My requirements" that are open, and properties that fit. */
   needs: { open: number; fits: number };
@@ -32,7 +31,8 @@ export interface CustomerBoard {
 }
 
 const FRESH_MS = 7 * 24 * 3_600_000;
-const NEWEST = 4;
+/** One row of cards. */
+const NEWEST = 3;
 const LINES = 3;
 
 /** Home of a customer (owner rule 22 Dec: the dashboard is the last phase of a Part; Phase 3.10). */

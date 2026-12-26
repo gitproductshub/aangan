@@ -90,7 +90,7 @@ test('my property: "still available?", new price, offer in talks, sold; three fr
   await page.getByRole('button', { name: 'Change price' }).click();
   await card(page).getByLabel('Your price').fill('4200000');
   await card(page).getByRole('button', { name: 'Save' }).click();
-  await expect(main(page)).toContainText('₹42 lakh');
+  await expect(main(page)).toContainText('₹42 L');
   await page.getByRole('button', { name: 'Mark as sold' }).click();
   await card(page).getByRole('button', { name: 'Mark as sold' }).click();
   await heading(page, 'Sold');

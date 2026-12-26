@@ -29,7 +29,7 @@ export function WithBroker({ listing }: { listing: ListingFull }) {
   if (!now || (!a && listing.status !== 'LIVE')) return null;
   const d = a && dateText(a.until);
   return (
-    <section className={`${property.card} ${property.part} ${property.showCard}`}>
+    <section className={`${property.card} ${property.part}`}>
       <h3 className={property.partTitle}>{a ? fill(a.state === 'ACTIVE' ? t.give.active : t.give.waits, { n: a.name }) : listing.purpose === 'RENT' ? t.give.titleRent : t.give.title}</h3>
       <p className={property.nowText}>{d ? fill(a.state === 'ACTIVE' ? t.runsTo : t.answerBy, { d }) : t.give.sub}</p>
       <div className={property.acts}>

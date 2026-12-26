@@ -4,6 +4,7 @@ import { type ReactNode, useEffect } from 'react';
 import { ListFooter } from '../../../components/ListFooter';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { useMessages } from '../../../components/PreferencesProvider';
+import { Tiles } from '../../../components/property/PropertyTile';
 import { SkeletonList } from '../../../components/Skeleton';
 import { type Place, useList } from '../_admin/useList';
 import type { OpenLine } from './find-types';
@@ -25,11 +26,11 @@ export function Results({ path, place, onPlace, head, empty, onShown }: { path: 
         empty
       ) : (
         <>
-          <ul className={styles.cards}>
+          <Tiles panel>
             {items.map((l) => (
               <FoundCard key={l.id} listing={l} />
             ))}
-          </ul>
+          </Tiles>
           <div className={styles.foot}>
             <ListFooter {...pager} />
           </div>

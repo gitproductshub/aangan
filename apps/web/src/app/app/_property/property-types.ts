@@ -84,9 +84,21 @@ export interface ListingFull extends ListingLine, Omit<ListingFields, 'unit'> {
   again: boolean;
   rejectReason: string | null;
   files: ListingFile[];
+  /** The oldest first; empty as long as the price never changed. An answer about somebody else's property (agreement) has none. */
+  prices?: PriceStep[];
 }
 /** What everybody who may open a property sees of it. */
 export type Shown = Pick<ListingFull, 'files' | 'typeId' | 'form' | 'cover' | 'type' | 'bhk' | 'area' | 'city' | 'price' | 'size' | 'unit' | 'purpose' | 'deposit' | 'negotiating' | 'description'> & Partial<ListingFields>;
+/** The role of the one who put it up, never who that is. */
+export interface Listed {
+  by: 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR' | 'STAFF' | 'SUPER_ADMIN' | null;
+}
+export const listerOf = (by: Listed['by'] | undefined) => (by === 'STAFF' || by === 'SUPER_ADMIN' ? 'AANGAN' : (by ?? null));
+/** One price of the price history. */
+export interface PriceStep {
+  price: number;
+  at: string;
+}
 export const photosOf = (l: Pick<ListingFull, 'files'>): ListingFile[] => l.files.filter((f) => f.kind === 'PHOTO');
 
 export type Words = Messages['property'];
@@ -145,6 +157,8 @@ export function titleOf(l: Pick<ListingLine, 'type' | 'bhk'>, t: Messages['prope
   const type = nameIn(l.type, locale);
   return l.bhk ? `${fill(t.bhkOf, { n: l.bhk })} ${type}` : type;
 }
+/** "3 BHK Flat, Zanzarda Road": what a property is called on its card and its page. */
+export const headOf = (l: Pick<ListingLine, 'type' | 'bhk' | 'area'>, messages: Messages, locale: Locale): string => [titleOf(l, messages.property, locale), l.area && nameIn(l.area, locale)].filter(Boolean).join(', ');
 /** "Zanzarda Road, Junagadh". */
 export const placeOf = (l: Pick<ListingLine, 'area' | 'city'>, locale: Locale): string => [l.area, l.city].flatMap((e) => (e ? [nameIn(e, locale)] : [])).join(', ');
 export const sizeText = (n: number, unit: AreaUnit | null, t: Messages['property']): string => (unit ? `${numberText(n)} ${t.units[unit]}` : numberText(n));
