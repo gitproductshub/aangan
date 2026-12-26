@@ -44,7 +44,8 @@ Aakhri update: 25/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: search aur list | ✅ Ban gaya, aapka test baaki |
 | Website: map | ✅ Ban gaya, aapka test baaki |
 | Website: property ka page | ✅ Ban gaya, aapka test baaki |
-| Website: login ke baad sampark | 🔄 Chal raha hai (Part 4) |
+| Website: login ke baad sampark | ✅ Ban gaya, aapka test baaki |
+| Website: speed, Google | 🔄 Chal raha hai (Part 4) |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1173,7 +1174,28 @@ Kisi bhi property ko dabao: uska poora page khulta hai, bina login ke.
 
 ---
 
-## 35. Aage kya banega
+## 35. Website: login ke baad sampark
+
+Website par number kabhi nahi dikhta. Raasta yeh hai:
+
+1. Property par **Call**, **WhatsApp** ya **Send enquiry** dabao.
+2. Login karo. Khata nahi hai to "Create account" se banao (Customer).
+3. Wahi property panel me khulti hai, aur number ka card khud khula hota hai.
+4. "Show the number" dabao: malik ka naam aur number khulta hai. Malik ko bhi aapka naam aur number jaata hai.
+
+- **Save** dabaya tha to login ke baad property khud save ho jaati hai. **Report** dabaya tha to shikayat ka card khulta hai.
+- **Pehle se login ho** to website par Save wahin ho jaata hai. Pehle pooch chuke ho to likha aata hai: "You have asked. The number is open for you."
+- **Apni hi property** ho to Call nahi dikhta, "Open in My property" dikhta hai.
+- Website par jo property kholi ya save ki, woh Customer panel ke "Saved" page par milti hai ("Saved" aur "Recently viewed").
+- **Roz ki limit:** ek din me kitni property ke number khul sakte hain, woh Super Admin tay karta hai (Aangan control). Robot ki jaanch bhi hoti hai.
+- **Data chori par rok:** ek page par sirf 20 property, sab ek saath download kahin nahi, bahut tez kholne wale ko rok.
+- Broker, Builder, Developer aur Vendor ke liye yeh raasta abhi nahi; unke panel ke saath aayega.
+
+**Kaise check karein:** Logout karo > website par ek property kholo > Call dabao > Customer se login karo > wahi property khule aur number ka card saamne ho.
+
+---
+
+## 36. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Aage: public website, Broker, Builder, Developer, Vendor, Support panel, payment aur launch.

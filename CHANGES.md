@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+25/12/2026 | 4.5 Website: contact after the login | Call, WhatsApp, enquiry, Save, Report lead through login or registration back to the same property and go on by themselves; a customer who is logged in sees saved / asked / own on the website; the number never on the website; daily limit and captcha of 3.7 | PR #195, staging d8fb1fe Live, 200 / 200 pass | see git log
 25/12/2026 | 4.4 Website: page of a property | Photos (swipe, bigger), video, price, details, about where, price history, share with a preview, similar ones, sold for 30 days; the owner only as a role; Call and others lead through the login back to the same property | PR #193, staging 0964f59 Live, 200 / 200 pass | see git log
 25/12/2026 | 4.3 Website: map view | List / Map on the Properties page: prices on the map in circles of about 500 m, several in one place as one pin, 200 at most; the exact place never leaves the server | PR #191, Live on Render and Vercel, staging check 200 of 200 | see git log
 25/12/2026 | 4.2 Website: search and list | Properties page from the LOCKED design: buy / rent, kinds, order, More filters, near me, pincode, 20 on a page; a search finds each word by itself, also in the panels | PR #189, Live on Render and Vercel, staging check 198 of 198 | see git log

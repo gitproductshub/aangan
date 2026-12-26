@@ -7,7 +7,7 @@ Overall: 24.8% done (25/12/2026)
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
 | 3 | Customer panel | 14% | 85% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 6 lines: virus scanner (Part 12), website par Sold (Part 4), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
-| 4 | Public Website | 12% | 0% | `[----------]` | Chal raha hai: 4.1 se 4.4 bana, owner ka test baaki (poore Part ke baad ek saath) |
+| 4 | Public Website | 12% | 0% | `[----------]` | Chal raha hai: 4.1 se 4.5 bana, owner ka test baaki (poore Part ke baad ek saath) |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
@@ -306,7 +306,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [ ] 7. Sirf Public + approved + expire nahi hui listing dikhe (V3-3) (4.2: bana, owner ka test baaki)
 - [ ] 8. Property detail: gallery (swipe, zoom), video, location, price, details, Call + WhatsApp, share, similar, price history (Web Search) (4.4: bana, owner ka test baaki)
 - [ ] 9. Detail page par Aangan line (keemat, token, booking, kiraya, deposit buyer-seller ke beech) (V4-7) (4.4: bana, owner ka test baaki)
-- [ ] 10. Number aur poora pata seedha nahi (call masking); Call / WhatsApp par login phir lead (V3-3, V3-4)
+- [ ] 10. Number aur poora pata seedha nahi (call masking); Call / WhatsApp par login phir lead (V3-3, V3-4) (4.5: bana, owner ka test baaki)
 - [ ] 11. Sold listing: 30 din "Sold" tag + "Isi jaisi property", phir page band; "Last confirm: X din pehle" (V3-6, V3-7) (4.4: bana, owner ka test baaki)
 - [ ] 12. Purani listing chhodne wale ki listing search me neeche (V3-7) (4.2: bana, owner ka test baaki)
 - [ ] 13. Project detail page (builder) (Web Search)
@@ -318,8 +318,8 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [ ] 19. About aur Contact (Web Baaki) (4.1: bana, owner ka test baaki)
 - [ ] 20. Privacy Policy, Terms, Cookie consent (Web Baaki, Common p4) (4.1: bana, owner ka test baaki)
 - [ ] 21. 404 aur Offline page (Web Baaki) (4.1: bana, owner ka test baaki)
-- [ ] 22. Global search, favorites, recently viewed (Common p4)
-- [ ] 23. Anti-scraping: phone sirf login ke baad aur din ki limit, "sab download" kahin nahi, demo me din ki limit (V5-24, V3-11)
+- [ ] 22. Global search, favorites, recently viewed (Common p4) (4.5: bana, owner ka test baaki)
+- [ ] 23. Anti-scraping: phone sirf login ke baad aur din ki limit, "sab download" kahin nahi, demo me din ki limit (V5-24, V3-11) (4.5: bana, owner ka test baaki)
 - [ ] 24. Speed: pehli baar 1-2 sec (4G), har screen 0.5 sec se kam; WebP/AVIF, CDN, cache (V4-10)
 
 ---
