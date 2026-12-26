@@ -244,11 +244,11 @@ broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dash
 
 ### Lead aur deal
 
-4. Customer lead aur follow-up reminder
-5. Malik se sampark
-6. Site visit booking
+4. Customer lead aur follow-up reminder. **Bana, aapka test baaki** (26/12/2026)
+5. Malik se sampark. **Bana, aapka test baaki** (26/12/2026)
+6. Site visit booking. **Bana, aapka test baaki** (26/12/2026)
 7. Deal kis stage me hai
-8. Inquiry ka status, notes, ready jawab
+8. Inquiry ka status, notes, ready jawab. **Bana, aapka test baaki** (26/12/2026)
 
 ### Commission
 

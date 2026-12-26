@@ -1160,6 +1160,8 @@ What each phase holds: "Part 5 ke phase" in PROGRESS.md. When 5.9 is done, or wh
 - 5.2: whose property it is stands in a table of its own (`listing_owners`), not in the property: name and number encrypted, and the database gives the row only to that broker
   (not to Super Admin, staff, another broker, and not to the system). So no other answer can carry it by mistake. When the property gets another owner the row does not go along.
   The pincode is a question of its own without a star and stays part of the private address; one inside the address is read by itself. The same form serves customer and broker.
+- 5.3: customers, notes and visits of a broker are three tables that the database gives only to that broker. Words are encrypted; the search works with keyed hashes of the beginnings of
+  names and of parts of the number (`common/search-keys.ts`, used again for the diary). Two accounts of one broker that get merged: the book goes along. "Today" is the day in India.
 - Nightly run (26/12/2026): it had outgrown its 15 minutes. Unit tests now have a job and a database of their own (they publish new Terms), the browser tests run in 4 parts side by side.
   Every phase also starts this run on its branch before the merge.
 
@@ -1175,6 +1177,8 @@ Our advice stands first in each; built that way now.
 6. (5.2) Of an owner the name is needed, the number not. Advice: keep it; many brokers first write only the name.
 7. (5.2) A broker has no limit of properties now. Advice: until the plans (Part 11) decide the number.
 8. (5.2) A broker can also be the helper of "Add a property for me". Advice: yes, owners ask exactly them; the owner still approves it.
+9. (5.3) The own customers of a broker are seen by nobody else, also not by Super Admin. Advice: keep it, the same as the private diary, until the switch (Part 10).
+10. (5.3) A visit with an own customer (no account on Aangan) is told by the broker with the ready WhatsApp message; Aangan writes nobody. Advice: keep it, it costs nothing.
 
 ## Raat ka kaam: Part 4 public website (owner, 25/12/2026, ONLY the chat that gets his master prompt)
 

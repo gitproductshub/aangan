@@ -47,7 +47,7 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: login ke baad sampark | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
-| Broker: profile, website par uska page, Directory, property daalna | 🟡 Bana, aapka test baaki |
+| Broker: profile, website par uska page, Directory, property daalna, grahak | 🟡 Bana, aapka test baaki |
 | Broker panel ka baaki hissa | 🔄 Ban raha hai (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1293,7 +1293,31 @@ Property kholo to malik ka card hai: naam, number, "Call" aur "WhatsApp".
 
 ---
 
-## 40. Aage kya banega
+## 40. Broker: grahak aur yaad dilana
+
+**Kaise chalta hai:** menu me "Customers". Upar do tab: "My customers" (jo broker ne khud likhe) aur "From Aangan" (jinhone Aangan par uski property ke baare me poocha).
+
+1. "Add customer": naam aur "kharidna hai ya kiraye par" zaroori hai. Number, kaisi property, BHK, ilaaka aur budget chaaho to.
+2. "From Aangan" wale grahak ka page kholo > "Keep as my customer": woh naam aur number ke saath apni list me aa jaata hai.
+3. Grahak ka page: "Call", "WhatsApp" (message pehle se likha hota hai; visit tay ho to uska din aur samay bhi), kya chahiye, budget.
+4. "I called": kya baat hui likho, aur kab phir call karna hai (din aur samay). Grahak apne aap "Contacted" ho jaata hai aur baat notes me jud jaati hai.
+5. "Set a reminder": sirf yaad rakhna ho to.
+6. "Plan a visit": apni property chuno ya koi doosri jagah likho, din aur samay chuno. Baad me "Shown" ya "Call it off".
+7. Status: New, Contacted, Closed. Notes jitne chaaho.
+8. "Delete customer": ek baar poochta hai, phir "Undo" se wapas aata hai.
+
+**Yaad kahan dikhti hai:** Home par sabse upar "To call today" (der ho gayi to laal "2 days late") aur "Visits this week"; menu me "Customers" par number; list me "To call today". Phone par notification Part 10 me aayegi.
+
+**Niyam:**
+- Yeh list sirf usi broker ko dikhti hai. Doosre broker, Staff aur Super Admin ko bhi nahi. Naam, number aur notes taale me (encrypted) rakhe jaate hain; taala database me bhi hai.
+- Ek hi number do baar likho to app batata hai ki yeh grahak pehle se hai, aur wahi khol deta hai.
+- Khoj naam se, ya number ke 4 ank se.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Broker 1 kholo: Home par "To call today" me 2 test grahak. Broker 2 kholo > "Customers": khaali hona chahiye.
+
+---
+
+## 41. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
