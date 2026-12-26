@@ -137,6 +137,7 @@ export class MemberToolsService {
       // The enquiries too, with their visits; one that both accounts sent stays with the closed one.
       await db.enquiry.updateMany({ where: { toId: otherId, fromId: { not: id }, listing: { enquiries: { none: { toId: id } } } }, data: { toId: id } });
       await db.enquiry.updateMany({ where: { fromId: otherId, toId: { not: id }, listing: { enquiries: { none: { fromId: id } } } }, data: { fromId: id } });
+      await db.enquiry.updateMany({ where: { fromId: otherId, toId: { not: id }, project: { enquiries: { none: { fromId: id } } } }, data: { fromId: id } });
       // What he looks for, the friends he invited, and the stars he got (Phase 3.8); who rated both accounts counts once.
       await db.requirement.updateMany({ where: { userId: otherId }, data: { userId: id } });
       await db.referral.updateMany({ where: { fromId: otherId, toId: { not: id } }, data: { fromId: id } });

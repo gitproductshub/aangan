@@ -8,6 +8,7 @@ import { createApp } from '../src/bootstrap.js';
 import { sealedDeal } from '../src/broker/deals.service.js';
 import { sealedCustomer, sealWords } from '../src/broker/broker-book.js';
 import { sealedContact, sealedProperty } from '../src/broker/diary/diary-shapes.js';
+import { encryptText } from '../src/common/crypto.js';
 import { DatabaseService } from '../src/database/database.service.js';
 import { memberWithSessions } from './session-helpers.js';
 import { testConfig } from './test-config.js';
@@ -59,12 +60,15 @@ const BUDGET_MS: Record<string, number> = {
   '/api/v1/site/brokers': 200,
   '/api/v1/site/builders': 200,
 };
-/** A company with a project of 1,000 units (Phase 6.3): `ID` is that project. */
+/** A company with a project of 1,000 units (Phase 6.3) and 300 customers (Phase 6.5): `ID` is that project. */
 const BUILDER_BUDGET_MS: Record<string, number> = {
   '/api/v1/builder/projects': 200,
   '/api/v1/builder/team': 200,
   '/api/v1/builder/projects/ID/units?limit=50': 200,
   '/api/v1/site/projects/ID': 200,
+  '/api/v1/builder/leads': 200,
+  '/api/v1/builder/leads/numbers': 200,
+  '/api/v1/builder/visits?from=2027-01-01&days=42': 200,
 };
 
 async function p95(url: string, cookie: string): Promise<number> {
@@ -127,6 +131,13 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     for (let block = 1; block <= 5; block++) await send(`builder/projects/${project}/units`, { kind: 'FLAT', bhk: 2, area: 950, price: 3_850_000, names: Array.from({ length: 200 }, (_, i) => `${block}-${i + 1}`) });
     await send(`builder/projects/${project}/save`, { areaText: 'Zanzarda Road', address: 'Near the ring road', step: 'check' });
     await app.get(DatabaseService).run({ kind: 'member', userId: builder.id, role: 'BUILDER' }, (db) => db.projectFile.create({ data: { projectId: project, kind: 'PHOTO', position: 1, bytes: 1000, width: 1200, height: 900 } }));
+    await app.get(DatabaseService).run({ kind: 'member', userId: builder.id, role: 'BUILDER' }, async (db) => {
+      const { companyId } = await db.project.findUniqueOrThrow({ where: { id: project }, select: { companyId: true } });
+      const seal = (text: string) => encryptText(config.hashSecret, 'project-lead', text);
+      await db.projectLead.createMany({ data: Array.from({ length: 300 }, () => ({ companyId, projectId: project, source: 'OWN', nameEncrypted: seal('Test Buyer'), phoneEncrypted: seal('9876543210'), assignedTo: builder.id, addedBy: builder.id })) });
+      const leads = await db.projectLead.findMany({ where: { projectId: project }, select: { id: true } });
+      await db.projectVisit.createMany({ data: leads.map(({ id }, i) => ({ leadId: id, at: new Date(Date.UTC(2027, 0, 1 + (i % 40), 5, 30)), state: 'AGREED', by: 'COMPANY' })) });
+    });
     await send(`builder/projects/${project}/send`, {});
     await send(`admin/projects/${project}/approve`, {}, adminCookie);
     // Warm up (first requests open database connections).

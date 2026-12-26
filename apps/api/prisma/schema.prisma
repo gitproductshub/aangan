@@ -160,6 +160,8 @@ model User {
   customerClaims  CustomerClaim[]
   claimTries      CustomerClaimTry[]
   unitsChanged    ProjectUnit[]         @relation("unitChangedBy")
+  leadsGiven      ProjectLead[]         @relation("leadGivenTo")
+  leadsAdded      ProjectLead[]         @relation("leadAddedBy")
 
   @@index([role, status])
   @@index([role, id])
@@ -428,7 +430,9 @@ model ListingPrice {
 /// One person asked about one property (V3-4; Phase 3.7): both see each other's name and number then. The database writes to_id and is_test.
 model Enquiry {
   id            String    @id @default(uuid(7)) @db.Uuid
-  listingId     String    @map("listing_id") @db.Uuid
+  /// A property, or a project of a builder (Phase 6.5): one of the two.
+  listingId     String?   @map("listing_id") @db.Uuid
+  projectId     String?   @map("project_id") @db.Uuid
   fromId        String    @map("from_id") @db.Uuid
   toId          String    @map("to_id") @db.Uuid
   /// NEW, CONTACTED, CLOSED: how far the owner is with it.
@@ -445,12 +449,15 @@ model Enquiry {
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  listing         Listing          @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listing         Listing?         @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  project         Project?         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  lead            ProjectLead?
   from            User             @relation("asked", fields: [fromId], references: [id], onDelete: Cascade)
   to              User             @relation("askedBy", fields: [toId], references: [id], onDelete: Cascade)
   brokerCustomers BrokerCustomer[]
 
   @@unique([listingId, fromId, toId])
+  @@unique([projectId, fromId])
   @@index([fromId, id])
   @@index([toId, status, id])
   @@index([fromId, createdAt])
@@ -826,9 +833,10 @@ model Company {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owner    User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner    User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   projects Project[]
   team     CompanyMember[]
+  leads    ProjectLead[]
 
   @@map("companies")
 }
@@ -898,11 +906,13 @@ model Project {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  company Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  city    ListEntry?    @relation("projectCity", fields: [cityId], references: [id], onDelete: Restrict)
-  area    ListEntry?    @relation("projectArea", fields: [areaId], references: [id], onDelete: Restrict)
-  files   ProjectFile[]
-  units   ProjectUnit[]
+  company   Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  city      ListEntry?    @relation("projectCity", fields: [cityId], references: [id], onDelete: Restrict)
+  area      ListEntry?    @relation("projectArea", fields: [areaId], references: [id], onDelete: Restrict)
+  files     ProjectFile[]
+  units     ProjectUnit[]
+  enquiries Enquiry[]
+  leads     ProjectLead[]
 
   @@index([companyId, id])
   @@map("projects")
@@ -925,17 +935,82 @@ model ProjectUnit {
   soldAt    DateTime? @map("sold_at") @db.Timestamptz(3)
   /// Who booked, sold or freed it last.
   changedBy String?   @map("changed_by") @db.Uuid
+  /// The customer it was booked for (Phase 6.5).
+  leadId    String?   @map("lead_id") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
   undoUntil DateTime? @map("undo_until") @db.Timestamptz(3)
   isTest    Boolean   @default(false) @map("is_test")
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  by      User?   @relation("unitChangedBy", fields: [changedBy], references: [id], onDelete: SetNull)
+  project Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  by      User?        @relation("unitChangedBy", fields: [changedBy], references: [id], onDelete: SetNull)
+  lead    ProjectLead? @relation(fields: [leadId], references: [id], onDelete: SetNull)
 
   @@index([projectId, id])
+  @@index([leadId])
   @@map("project_units")
+}
+
+/// Somebody interested in a project, and who of the company looks after them (P2 "Lead"; Phase 6.5). Sales reads only his own (row-level security).
+model ProjectLead {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  /// Always that of the project; the database writes it.
+  companyId      String    @map("company_id") @db.Uuid
+  projectId      String    @map("project_id") @db.Uuid
+  /// Asked through Aangan: then this row has the same id, and name and number come from the account.
+  enquiryId      String?   @unique @map("enquiry_id") @db.Uuid
+  /// ASKED or OWN (written down by the company).
+  source         String    @default("OWN")
+  nameEncrypted  String?   @map("name_encrypted")
+  phoneEncrypted String?   @map("phone_encrypted")
+  /// Keyed hashes of the beginnings of the names and the number, as in the book of a broker.
+  searchKeys     String[]  @default([]) @map("search_keys")
+  /// Keyed hash of project + number: the same person again.
+  customerKey    String?   @map("customer_key")
+  assignedTo     String?   @map("assigned_to") @db.Uuid
+  /// NEW, CONTACTED, CLOSED.
+  status         String    @default("NEW")
+  openedAt       DateTime? @map("opened_at") @db.Timestamptz(3)
+  noteEncrypted  String?   @map("note_encrypted")
+  addedBy        String?   @map("added_by") @db.Uuid
+  isTest         Boolean   @default(false) @map("is_test")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  project Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  enquiry Enquiry?       @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  to      User?          @relation("leadGivenTo", fields: [assignedTo], references: [id], onDelete: SetNull)
+  adder   User?          @relation("leadAddedBy", fields: [addedBy], references: [id], onDelete: SetNull)
+  visits  ProjectVisit[]
+  units   ProjectUnit[]
+
+  @@index([companyId, id])
+  @@index([projectId, customerKey])
+  @@index([assignedTo, id])
+  @@index([addedBy])
+  @@index([searchKeys], type: Gin)
+  @@map("project_leads")
+}
+
+/// A visit at the site of a project; of an enquiry the database copies it from there (enquiries_lead).
+model ProjectVisit {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  leadId    String   @map("lead_id") @db.Uuid
+  at        DateTime @db.Timestamptz(3)
+  /// ASKED, AGREED, OFF.
+  state     String
+  /// CUSTOMER or COMPANY proposed it.
+  by        String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  lead ProjectLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId, createdAt])
+  @@index([at])
+  @@map("project_visits")
 }
 
 /// Photos, floor plans, 3D design, video and brochure of a project.

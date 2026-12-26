@@ -26,8 +26,9 @@ import { useMember } from '../member-context';
 import { Picture } from '../_property/Preview';
 import property from '../_property/Property.module.css';
 import { priceOf } from '../_property/property-types';
+import { AskedPicture } from './AskedPicture';
 import { AutoReply, ContactLinks } from './ContactLinks';
-import { type EnquiryFull, whatOf, wrongText } from './enquiry-types';
+import { askedText, type EnquiryFull, stillUp, whatOf, wordsOf, wrongText } from './enquiry-types';
 import styles from './Enquiry.module.css';
 import { VisitCard } from './VisitCard';
 
@@ -35,7 +36,6 @@ import { VisitCard } from './VisitCard';
 export function EnquiryPage({ id }: { id: string }) {
   const { messages, locale } = usePreferences();
   const broker = useMember().role === 'BROKER';
-  const t = messages.enquiry;
   const [enquiry, setEnquiry] = useState<EnquiryFull | null>(null);
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
   const load = useCallback(async () => {
@@ -53,8 +53,8 @@ export function EnquiryPage({ id }: { id: string }) {
   if (failed === 'gone')
     return (
       <EmptyState
-        title={t.gone}
-        sub={t.goneSub}
+        title={messages.enquiry.gone}
+        sub={messages.enquiry.goneSub}
         action={
           <Link href="/app/enquiries" className={find.goFind}>
             {messages.panel.title.enquiries}
@@ -63,7 +63,8 @@ export function EnquiryPage({ id }: { id: string }) {
       />
     );
   if (!enquiry) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
-  const { side, property: l } = enquiry;
+  const { side, property: l, project } = enquiry;
+  const t = wordsOf(messages, enquiry.contact === null ? 'owner' : 'builder');
   const mine = side === 'in';
   // Called or written: that is what "Contacted" means, so nobody has to tap it.
   const contacted = mine && enquiry.status === 'NEW' ? () => void api(`/enquiries/${id}/status`, { method: 'POST', body: { status: 'CONTACTED' } }).then(load) : undefined;
@@ -77,14 +78,14 @@ export function EnquiryPage({ id }: { id: string }) {
             </span>
             <div>
               <h2 className={styles.name}>{enquiry.name ?? t.away}</h2>
-              <p className={styles.role}>{[enquiry.broker ? t.ofBroker.owner : null, fill(t.askedOn, { d: dateText(enquiry.at) })].filter(Boolean).join('  ·  ')}</p>
+              <p className={styles.role}>{[enquiry.broker ? t.ofBroker.owner : enquiry.contact ? fill(t.ofProject.talk, { n: enquiry.contact }) : null, fill(t.askedOn, { d: dateText(enquiry.at) })].filter(Boolean).join('  ·  ')}</p>
             </div>
           </div>
           <ContactLinks enquiry={enquiry} onUse={contacted} />
           <AutoReply enquiry={enquiry} />
           {broker && enquiry.name ? <KeepCustomer enquiryId={id} /> : null}
         </section>
-        <VisitCard enquiry={enquiry} onChanged={load} />
+        <VisitCard enquiry={enquiry} open={stillUp(enquiry)} words={t.visit} onChanged={load} />
       </div>
       <div className={styles.column}>
         {l ? (
@@ -98,18 +99,28 @@ export function EnquiryPage({ id }: { id: string }) {
             </span>
             <Icon path={ICON.chevronRight} size={18} className={styles.go} />
           </Link>
+        ) : project ? (
+          <Link href={`/app/find/projects/${project.id}`} className={`${property.card} ${styles.which}`}>
+            <span className={styles.shot}>
+              <AskedPicture enquiry={enquiry} />
+            </span>
+            <span className={styles.lineText}>
+              <b>{askedText(enquiry, messages, locale)}</b>
+            </span>
+            <Icon path={ICON.chevronRight} size={18} className={styles.go} />
+          </Link>
         ) : (
           <p className={`${property.card} ${property.part} ${styles.quiet}`}>{t.noProperty}</p>
         )}
-        {mine ? <OwnerPart enquiry={enquiry} onChanged={load} /> : enquiry.name === null ? null : <RateCard enquiryId={id} rating={enquiry.rating} onChanged={load} />}
+        {mine ? <HowFar path={`/enquiries/${id}`} status={enquiry.status} note={enquiry.note} onChanged={load} /> : enquiry.name === null || enquiry.contact !== null ? null : <RateCard enquiryId={id} rating={enquiry.rating} onChanged={load} />}
         <p className={styles.quiet}>{t.outside}</p>
       </div>
     </div>
   );
 }
 
-/** Only the owner's: New / Contacted / Closed and a note. */
-function OwnerPart({ enquiry: e, onChanged }: { enquiry: EnquiryFull; onChanged: () => Promise<void> }) {
+/** Only for who was asked: New / Contacted / Closed and a note. `sub`: who else reads it (a company, Phase 6.5). */
+export function HowFar({ path, label, sub, onChanged, ...e }: { path: string; /** Whose note it is, when not "My note". */ label?: string; status: EnquiryState | null; note: string | null; sub?: string; onChanged: () => Promise<void> }) {
   const { messages } = usePreferences();
   const t = messages.enquiry;
   const toast = useToast();
@@ -120,7 +131,7 @@ function OwnerPart({ enquiry: e, onChanged }: { enquiry: EnquiryFull; onChanged:
   useUnfinished(dirty, 'page', { hold: busy });
   const send = async (what: 'status' | 'note', body: object, done: string) => {
     setBusy(true);
-    const res = await api(`/enquiries/${e.id}/${what}`, { method: 'POST', body });
+    const res = await api(`${path}/${what}`, { method: 'POST', body });
     await onChanged();
     setBusy(false);
     toast(res.ok ? done : wrongText(res.error.code, t.wrong));
@@ -132,7 +143,7 @@ function OwnerPart({ enquiry: e, onChanged }: { enquiry: EnquiryFull; onChanged:
       <div className={styles.how}>
         <OptionGroup label={t.status} value={e.status ?? 'NEW'} options={ENQUIRY_STATES.map((s) => ({ value: s, label: t.states[s] }))} onChange={(status: EnquiryState) => void send('status', { status }, messages.settings.saved)} />
       </div>
-      <TextArea label={t.note} rows={3} style={{ minHeight: 88 }} value={note ?? e.note ?? ''} placeholder={t.notePh} help={t.statusSub} maxLength={LIMITS.note} autoComplete="off" onChange={(x) => setNote(x.target.value)} />
+      <TextArea label={label ?? t.note} rows={3} style={{ minHeight: 88 }} value={note ?? e.note ?? ''} placeholder={t.notePh} help={sub ?? t.statusSub} maxLength={LIMITS.note} autoComplete="off" onChange={(x) => setNote(x.target.value)} />
       <Button fullWidth variant="secondary" className={styles.save} disabled={!dirty || busy} onClick={() => void send('note', { text: note ?? '' }, t.noteSaved)}>
         {t.saveNote}
       </Button>

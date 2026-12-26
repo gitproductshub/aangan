@@ -284,6 +284,14 @@ describe('Switch panel (e2e)', () => {
     await db.query(`UPDATE company_members SET left_at = now() WHERE is_test AND role = 'MANAGER'`);
     await post('admin/test-panel/fill', own()).expect(200);
     expect(await team()).toEqual(trio);
+    // The customers of its first project: one that nobody has yet, one who asks to come, one whose visit is fixed, one the office wrote down (Phase 6.5).
+    const leads = (await db.query(`SELECT l.source, l.status, u.full_name AS to, v.state, l.is_test, (SELECT count(*)::int FROM project_units x WHERE x.lead_id = l.id) AS units FROM project_leads l LEFT JOIN users u ON u.id = l.assigned_to LEFT JOIN project_visits v ON v.lead_id = l.id ORDER BY l.source, l.created_at`)).rows.filter((l) => l.is_test);
+    expect(leads).toEqual([
+      { source: 'ASKED', status: 'NEW', to: null, state: null, is_test: true, units: 0 },
+      { source: 'ASKED', status: 'NEW', to: 'Test Builder 1 Sales 1', state: 'ASKED', is_test: true, units: 0 },
+      { source: 'ASKED', status: 'CONTACTED', to: 'Test Builder 1 Sales 2', state: 'AGREED', is_test: true, units: 0 },
+      { source: 'OWN', status: 'CONTACTED', to: 'Test Builder 1 Sales 1', state: null, is_test: true, units: 1 },
+    ]);
     // Their projects, in every state, with floor plans, 3D design and a brochure; only among the test ones (Phase 6.2).
     const projects = (await get('admin/projects?test=1&limit=100', own()).expect(200)).body.items as { id: string; name: string; status: string; complete: boolean; cover: string | null }[];
     expect(projects.map((p) => p.name).sort()).toEqual(TEST_PROJECTS.filter((p) => p.as !== 'DRAFT').map((p) => p.name).sort());

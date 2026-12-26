@@ -9,6 +9,8 @@ export interface UnitLine extends UnitFields {
   status: UnitState;
   bookedAt: string | null;
   soldAt: string | null;
+  /** Whom it is booked or sold for, as far as this member may see it (Phase 6.5). */
+  customer: { id: string; name: string | null } | null;
 }
 export interface UnitCounts {
   total: number;

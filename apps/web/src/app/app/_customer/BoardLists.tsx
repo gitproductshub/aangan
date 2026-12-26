@@ -7,12 +7,12 @@ import { Tiles } from '../../../components/property/PropertyTile';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import { dateText } from '../../../lib/date';
-import { type EnquiryLine, STATE_TONE, VISIT_TONE, visitText, whatOf } from '../_enquiry/enquiry-types';
+import { AskedPicture } from '../_enquiry/AskedPicture';
+import { askedText, type EnquiryLine, STATE_TONE, VISIT_TONE, visitText } from '../_enquiry/enquiry-types';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import { FoundCard } from '../_find/FoundCard';
 import { startFind } from '../_find/kept';
 import { nameIn } from '../_property/property-types';
-import { Picture } from '../_property/Preview';
 import styles from './Customer.module.css';
 import type { Board } from './useBoard';
 
@@ -40,7 +40,7 @@ export function BoardPeople({ mode, board }: { mode: CustomerMode; board: Board 
     <li key={l.id}>
       <Link href={`/app/enquiries/${l.id}`} className={enquiry.line}>
         <span className={enquiry.shot} aria-hidden="true">
-          <Picture listing={l.property ?? { typeId: null, form: null, cover: null }} />
+          <AskedPicture enquiry={l} />
         </span>
         <span className={enquiry.lineText}>
           <span className={enquiry.lineTop}>
@@ -48,7 +48,7 @@ export function BoardPeople({ mode, board }: { mode: CustomerMode; board: Board 
             {badge}
           </span>
           <span className={enquiry.lineSub}>{when}</span>
-          <span className={enquiry.lineSub}>{l.property ? whatOf(l.property, messages, locale) : e.noProperty}</span>
+          <span className={enquiry.lineSub}>{askedText(l, messages, locale) ?? e.noProperty}</span>
         </span>
         <Icon path={ICON.chevronRight} size={18} className={enquiry.go} />
       </Link>

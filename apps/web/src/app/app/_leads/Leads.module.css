@@ -1,0 +1,281 @@
+/* Customers and visits of a builder's company (P2 "Lead aur sales"; Phase 6.5). Own design (CLAUDE.md section 23): the lists of the other panels, and a calendar of its own. Only design tokens. */
+.selects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-10);
+}
+.selects:empty {
+  display: none;
+}
+.select {
+  width: 100%;
+  min-width: 0;
+}
+.when {
+  color: var(--ink);
+}
+.nobody {
+  color: var(--warnInk);
+  font-weight: var(--weight-bold);
+}
+
+/* ---------- One customer ---------- */
+.with {
+  margin-top: var(--space-12);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.withMark {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--weight-heavy);
+}
+.with p {
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.with b {
+  overflow-wrap: anywhere;
+  font-size: var(--text-15);
+  color: var(--ink);
+}
+.unitLines {
+  margin: var(--space-10) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.unitLines li {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.unitLines li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.scroll {
+  max-height: 44vh;
+  margin: 0 0 var(--space-14);
+  overflow-y: auto;
+}
+
+/* ---------- Calendar ---------- */
+.calendar {
+  min-width: 0;
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+.month,
+.dayCard {
+  min-width: 0;
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-24);
+  background: var(--card);
+  box-shadow: var(--shadowCard);
+}
+.month {
+  padding: var(--space-14);
+}
+.bar {
+  margin-bottom: var(--space-10);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.bar h2 {
+  min-width: 0;
+  margin: 0;
+  flex-grow: 1;
+  text-align: center;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.bar > button:nth-child(n) {
+  margin: 0;
+}
+.today {
+  min-height: 44px;
+  padding: 0 var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--card);
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.today:disabled {
+  color: var(--muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.weekday {
+  overflow: hidden;
+  text-align: center;
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+.cell {
+  position: relative;
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-12);
+  background: none;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.number {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.other .number {
+  color: var(--muted);
+  font-weight: var(--weight-medium);
+}
+.cell[aria-current] .number {
+  background: var(--soft);
+  color: var(--primary);
+}
+.cell[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--soft);
+}
+.inDay {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.count {
+  min-width: 18px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-12);
+  background: var(--okSoft);
+  color: var(--okInk);
+  text-align: center;
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+}
+.open {
+  background: var(--warnSoft);
+  color: var(--warnInk);
+}
+.bit,
+.more {
+  display: none;
+}
+.dayHead {
+  padding: var(--space-14) var(--space-16);
+  border-bottom: 1px solid var(--lineSoft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.dayHead h2 {
+  margin: 0;
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+}
+.dayHead small {
+  display: block;
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+}
+.time {
+  width: 58px;
+  flex-shrink: 0;
+  color: var(--primary);
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.noVisit {
+  padding: var(--space-16);
+}
+@media (min-width: 1200px) {
+  .selects {
+    padding: 0 var(--space-18) var(--space-14);
+    grid-template-columns: repeat(2, 230px);
+  }
+  .calendar {
+    grid-template-columns: minmax(0, 1fr) 350px;
+  }
+  .month {
+    padding: var(--space-18);
+  }
+  .cell {
+    min-height: 108px;
+    padding: var(--space-6);
+    border-color: var(--lineSoft);
+    align-items: stretch;
+    text-align: start;
+  }
+  .count {
+    display: none;
+  }
+  .bit {
+    padding: 2px var(--space-6);
+    overflow: hidden;
+    border-radius: var(--radius-12);
+    background: var(--okSoft);
+    color: var(--okInk);
+    display: block;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-12);
+  }
+  .bit.open {
+    background: var(--warnSoft);
+    color: var(--warnInk);
+  }
+  .bit b {
+    display: block;
+  }
+  .more {
+    padding: 0 var(--space-6);
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-12);
+  }
+}
+
+/* Five tabs, the search and the button on one line, also on the smallest computer. */
+div > .search.search {
+  width: 160px;
+}
+@media (min-width: 1280px) {
+  div > .search.search {
+    width: 240px;
+  }
+}

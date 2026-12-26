@@ -27,6 +27,10 @@ type ListingErrorCode =
   | 'VISIT_CHANGED'
   /** Not in the book of this broker (any more). */
   | 'CUSTOMER_GONE'
+  /** Not a customer of this company, or not given to this one of Sales (Phase 6.5). */
+  | 'LEAD_GONE'
+  /** The same number is in the list of this project already. */
+  | 'LEAD_THERE'
   | 'CUSTOMER_NO_PHONE'
   | 'CLAIMS_FULL'
   | 'NEED_EMPTY'
