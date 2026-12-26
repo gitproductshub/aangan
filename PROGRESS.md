@@ -7,7 +7,7 @@ Overall: 24.8% done (26/12/2026)
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
 | 3 | Customer panel | 14% | 85% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 6 lines: virus scanner (Part 12), website par Sold (Part 4), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
-| 4 | Public Website | 12% | 0% | `[----------]` | Chal raha hai: 4.1 se 4.6 bana, owner ka test baaki (poore Part ke baad ek saath) |
+| 4 | Public Website | 12% | 0% | `[----------]` | Chal raha hai: 4.1 se 4.7 bana, owner ka test baaki (poore Part ke baad ek saath) |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
@@ -293,7 +293,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - 4.5 Login ke baad sampark: Call / WhatsApp / Save dabao -> login ya registration -> wahi property par wapas, number khule; roz ki limit, data chori par rok: line 10, 22, 23
 - Owner ke test ke liye: Switch panel ka test khata khula ho to website usi browser me test property dikhaye; bina login / asli member ko kabhi nahi (4.1 se)
 - 4.6 Speed, cache, Google par dikhna, aakhri jaanch: line 24 (Google launch par: hosting me `SITE_INDEX=on`)
-- 4.7 Owner ke 3 badlav (26/12/2026): app kya kholta hai, property ka ek hi look sab panel me, neeche wala kaala message hamesha ek line
+- 4.7 Owner ke 3 badlav (26/12/2026): app kya kholta hai, property ka ek hi look sab panel me, neeche wala kaala message hamesha ek line (bana, owner ka test baaki)
 - Apne panel ke saath, ab nahi (data hi nahi hai): line 3 banner / event / featured (Part 10, 11), 13 project (Part 6), 14 township (Part 7), 15 profile (Part 5, 6, 8), 16 vendor list (Part 8), 17 events (Part 10). Tab tak unka button band ya "Jald aa raha hai".
 
 (Footer link "Install Aangan app" from the locked website: shown only when the browser offers the install, uses `lib/install.ts`; owner 18/12/2026.)
