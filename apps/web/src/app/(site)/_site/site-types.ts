@@ -3,6 +3,7 @@ import type { Around } from '../../app/_property/MapView';
 import type { OpenLine } from '../../app/_find/find-types';
 import type { BrokerCard } from '../../../components/broker/BrokerFace';
 import type { CompanyCard } from '../../../components/company/CompanyHead';
+import type { LookedProject, ProjectTileLine } from '../../../components/project/project-look';
 import type { ListingFields, PropertyForm } from '@aangan/validation';
 
 /** Answers of GET /site/... (apps/api/src/site): never who the owner is or the exact place. */
@@ -82,4 +83,12 @@ export interface SiteBuilderPage extends CompanyCard {
   address: string | null;
   picture: string | null;
   banner: string | null;
+  /** Its projects that are up. */
+  list: ProjectTileLine[];
+}
+/** GET /site/projects/:id (Phase 6.3). */
+export interface SiteProject extends LookedProject, Pick<ProjectTileLine, 'cover'> {
+  company: CompanyCard;
+  /** So many PDFs; they open after the login (GET /site/projects/:id/brochures). */
+  brochures: number;
 }

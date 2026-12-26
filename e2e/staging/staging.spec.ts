@@ -797,7 +797,7 @@ const DASHBOARD = {
   cities: [{ city: 'Junagadh', members: 90 }, { city: 'Rajkot', members: 38 }],
   otherCities: 0,
   joined: Array.from({ length: 30 }, (_, i) => ({ day: new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10), members: (i * 7) % 5 })),
-  todo: { counts: { account: 6, listing: 2, rera: 3, phone: 2, demo: 0 }, late: { account: 4, listing: 0, rera: 1, phone: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, phone: longAgo, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
+  todo: { counts: { account: 6, listing: 2, rera: 3, phone: 2, project: 0, demo: 0 }, late: { account: 4, listing: 0, rera: 1, phone: 0, project: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, phone: longAgo, project: null, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
   newest: [{ id: ID, ...PERSON, status: 'PENDING', createdAt: longAgo, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], rejected: false, demoDays: 7 }],
   changes: [{ id: ID, action: 'member.approve', at: longAgo, by: { id: ID, fullName: 'Ramesh Patel', role: 'SUPER_ADMIN' }, on: { id: ID, fullName: PERSON.fullName, role: 'DEVELOPER' }, details: [] }],
 };
@@ -1775,7 +1775,7 @@ test('Projects: routes 401; my projects, one project, the steps and the page of 
   test.slow();
   const w = watch(page, baseURL ?? '');
   for (const path of ['builder/projects', 'builder/projects/summary', `builder/projects/${ID}`, 'admin/projects', 'admin/projects/numbers', `admin/projects/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
-  for (const path of ['builder/projects', ...['', '/send', '/reopen', '/remove', '/restore', '/files', '/files/order'].map((x) => `builder/projects/${ID}${x}`), `admin/projects/${ID}/approve`, `admin/projects/${ID}/reject`])
+  for (const path of ['builder/projects', ...['/save', '/send', '/reopen', '/remove', '/restore', '/files', '/files/order'].map((x) => `builder/projects/${ID}${x}`), `admin/projects/${ID}/approve`, `admin/projects/${ID}/reject`])
     expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   const place = { area: { en: 'Zanzarda Road', hi: null, gu: null }, city: { en: 'Junagadh', hi: null, gu: null } };
@@ -1807,6 +1807,61 @@ test('Projects: routes 401; my projects, one project, the steps and the page of 
     await login('SUPER_ADMIN');
     await look('/app/projects?show=WAITING', `admin-projects-${lang}-${theme}`);
     await look(`/app/projects/${ID}`, `admin-project-${lang}-${theme}`);
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 6.3: the units of a project (made-up builder) and the public page of a project.
+test('Units: routes 401; units, adding, card and payment plan in 3 languages, Light and Dark; the public page of a project; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  const api = `${baseURL}/api/v1`;
+  for (const path of [`builder/projects/${ID}/units`, `builder/projects/${ID}/units/counts`, `site/projects/${ID}/brochures`]) expect((await request.get(`${api}/${path}`)).status(), path).toBe(401);
+  for (const end of ['units', `units/${ID}/save`, `units/${ID}/status`, `units/${ID}/remove`, `units/${ID}/restore`, 'plan'])
+    expect((await request.post(`${api}/builder/projects/${ID}/${end}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), end).toBe(401);
+  expect((await request.get(`${api}/site/projects/${ID}`)).status()).toBe(404);
+  const pages = (await (await request.get(`${api}/site/pages`)).json()) as { id: string; of: string }[];
+  const real = pages.find((p) => p.of === 'projects');
+  if (real) {
+    const project = await (await request.get(`${api}/site/projects/${real.id}`)).text();
+    for (const secret of ['"email"', '"phone"', '"ownerId"', '"rejectReason"']) expect(project).not.toContain(secret);
+    await page.goto(`/projects/${real.id}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const now = new Date().toISOString();
+  const units = { total: 3, free: 1, from: 3850000, types: [{ kind: 'FLAT', bhk: 2, total: 3, free: 1, area: [950, 950], price: [3850000, 3925000] }] };
+  const place = { area: { en: 'Zanzarda Road', hi: null, gu: null }, city: { en: 'Junagadh', hi: null, gu: null } };
+  await give('/auth/session', { member: { id: ID, email: 'hitesh@example.com', fullName: 'Hitesh Shah', role: 'BUILDER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give(`/builder/projects/${ID}`, {
+    ...{ id: ID, name: 'Girnar Heights and Residency', kinds: ['FLAT', 'SHOP'], stage: 'BUILDING', readyBy: '2028-06', ...place, cover: null, status: 'LIVE', complete: true, sentAt: now, approvedAt: now, updatedAt: now, from: 3850000 },
+    ...{ cityId: ID, areaId: null, areaText: 'Zanzarda Road', address: 'Near the ring road circle', amenities: [], about: null, step: 'check', rejectReason: null, files: [], units, plan: [{ what: 'Booking', percent: 40 }, { what: 'Keys', percent: 60 }] },
+  });
+  const line = (n: number, status: string) => ({ id: ID.replace('4000', `400${n}`), name: `A-10${n}`, kind: 'FLAT', bhk: 2, area: 950, price: 3850000, status, bookedAt: status === 'AVAILABLE' ? null : now, soldAt: status === 'SOLD' ? now : null });
+  await give(`/builder/projects/${ID}/units/counts`, { total: 3, counts: { AVAILABLE: 1, BOOKED: 1, SOLD: 1 } });
+  await give(`/builder/projects/${ID}/units?**`, { items: [line(1, 'AVAILABLE'), line(2, 'BOOKED'), line(3, 'SOLD')], total: 3, page: 1, pages: 1, nextCursor: null });
+  const main = page.getByRole('main');
+  const shot = async (name: string) => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), name).toBe(true);
+    await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}.png`), fullPage: true });
+  };
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    await page.goto(`/app/projects/${ID}/units`);
+    await expect(main.getByText('A-102').filter({ visible: true })).toBeVisible();
+    await shot(`units-${lang}-${theme}`);
+    await main.getByRole('button', { name: /A-102/ }).filter({ visible: true }).last().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await shot(`unit-${lang}-${theme}`);
+    await page.goto(`/app/projects/${ID}/units/add`);
+    await expect(main.getByRole('heading').first()).toBeVisible();
+    await shot(`units-add-${lang}-${theme}`);
+    await page.goto(`/app/projects/${ID}`);
+    await expect(main.getByText('60%')).toBeVisible();
+    await shot(`units-project-${lang}-${theme}`);
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

@@ -6,7 +6,9 @@ import { AdminProjectsService } from './admin-projects.service.js';
 import { MyProjectsController } from './my-projects.controller.js';
 import { MyProjectsService } from './my-projects.service.js';
 import { ProjectFilesService } from './project-files.service.js';
+import { UnitsController } from './units.controller.js';
+import { UnitsService } from './units.service.js';
 
 /** Projects of the builders (P2 Project, from Phase 6.2). */
-@Module({ imports: [AuthModule, ListingsModule], controllers: [MyProjectsController, AdminProjectsController], providers: [MyProjectsService, ProjectFilesService, AdminProjectsService] })
+@Module({ imports: [AuthModule, ListingsModule], controllers: [MyProjectsController, AdminProjectsController, UnitsController], providers: [UnitsService, MyProjectsService, ProjectFilesService, AdminProjectsService] })
 export class ProjectsModule {}

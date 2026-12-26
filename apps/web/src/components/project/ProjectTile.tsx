@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SITE_ICON } from '../../app/(site)/_site/site-icons';
+import { fill } from '../../i18n/config';
+import { priceText } from '../../lib/money';
 import { SECTION_ICON } from '../../lib/panel-nav';
 import { Icon, ICON } from '../icons';
 import { usePreferences } from '../PreferencesProvider';
@@ -14,6 +16,7 @@ import { kindsText, placeText, type ProjectTileLine, readyText } from './project
 export function ProjectTile({ line, href, corner, state, note }: { line: ProjectTileLine; href: string; corner?: ReactNode; state?: ReactNode; /** Stands there as long as it is not known when it is ready. */ note?: string }) {
   const { messages, locale } = usePreferences();
   const { site, project: t, property } = messages;
+  const last = (line.stage === 'READY' ? null : readyText(line, t)) ?? note;
   const kind = <Icon path={SECTION_ICON.projects} size={44} strokeWidth={1.4} />;
   return (
     <div className={styles.box}>
@@ -26,12 +29,13 @@ export function ProjectTile({ line, href, corner, state, note }: { line: Project
         <span className={styles.cardBody}>
           <span className={styles.cardTop}>
             <span>{line.name ?? t.noName}</span>
+            {line.from ? <span className={styles.price}>{fill(t.from, { p: priceText(line.from, site.money) })}</span> : null}
           </span>
           <span className={styles.place}>{placeText(line, locale) || property.noPlace}</span>
           <span className={styles.cardLine} />
           <span className={styles.facts}>
             <span>{kindsText(line.kinds, t)}</span>
-            <span className={styles.by}>{(line.stage === 'READY' ? null : readyText(line, t)) ?? note}</span>
+            {last ? <span className={styles.by}>{last}</span> : null}
           </span>
           <span className={styles.view}>
             <span>

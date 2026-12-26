@@ -1,18 +1,23 @@
 import type { ServerResponse } from 'node:http';
-import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiTags, OmitType } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import type { AuthMember } from '../auth/auth.service.js';
+import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, IsFullName, IsIndianMobile, IsSiteMessage, Trim } from '../common/validators.js';
 import type { CompanyCard } from '../builder/company-cards.js';
 import { FindQuery, readFind } from '../listings/find-query.js';
 import { InsteadQuery, mapAnswer } from '../map/map.controller.js';
 import { MapService } from '../map/map.service.js';
+import { marketOf } from '../listings/properties.service.js';
+import type { ProjectFileView } from '../projects/project-view.js';
 import type { MapLook } from '../map/map.types.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import { type SiteBuilderPage, SiteBuildersService } from './site-builders.service.js';
 import { type SiteBroker, type SiteBrokerPage, SiteBrokersService } from './site-brokers.service.js';
 import { SiteMessagesService } from './site-messages.service.js';
+import { type SiteProject, SiteProjectsService } from './site-projects.service.js';
 import { type SiteFound, type SiteHome, type SiteMap, type SitePage, type SitePlace, type SiteProperty, SiteService } from './site.service.js';
 import { type SiteRequest, SiteWho } from './site-who.js';
 
@@ -55,6 +60,7 @@ export class SiteController {
     private readonly map: MapService,
     private readonly brokers: SiteBrokersService,
     private readonly builders: SiteBuildersService,
+    private readonly projects: SiteProjectsService,
   ) {}
 
   @Get('home')
@@ -74,8 +80,9 @@ export class SiteController {
   /** For the sitemap (Phase 4.6): the ids of the open pages, nothing else about them. */
   @Get('pages')
   @Header('Cache-Control', 'public, max-age=300')
-  pages(): Promise<SitePage[]> {
-    return this.site.pages({ kind: 'visitor' });
+  async pages(): Promise<(SitePage & { of: 'property' | 'projects' })[]> {
+    const [properties, projects] = [await this.site.pages({ kind: 'visitor' }), await this.projects.pages({ kind: 'visitor' })];
+    return [...projects.map((p) => ({ ...p, of: 'projects' as const })), ...properties.map((p) => ({ ...p, of: 'property' as const }))];
   }
 
   /** The page of one property (Phase 4.4). */
@@ -88,11 +95,7 @@ export class SiteController {
   /** Its photo for WhatsApp and others, when somebody sends the link around: only of real, open properties. */
   @Get('properties/:id/photo')
   async photo(@Param('id', ParseUUIDPipe) id: string, @Res() res: ServerResponse): Promise<void> {
-    const picture = await this.site.preview({ kind: 'visitor' }, id);
-    res.setHeader('Content-Type', 'image/jpeg');
-    res.setHeader('Content-Length', picture.length);
-    res.setHeader('Cache-Control', 'public, max-age=300');
-    res.end(picture);
+    sendPhoto(res, await this.site.preview({ kind: 'visitor' }, id));
   }
 
   /** Map view (Phase 4.3): what the same search finds, each in its circle of about 500 m. */
@@ -142,6 +145,25 @@ export class SiteController {
     return this.builders.one(await this.who.of(req, res), id);
   }
 
+  /** The page of one project (Phase 6.3). */
+  @Get('projects/:id')
+  @Header('Cache-Control', 'private, no-store')
+  async project(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteProject> {
+    return this.projects.one(await this.who.of(req, res), id);
+  }
+
+  @Get('projects/:id/photo')
+  async projectPhoto(@Param('id', ParseUUIDPipe) id: string, @Res() res: ServerResponse): Promise<void> {
+    sendPhoto(res, await this.projects.preview({ kind: 'visitor' }, id));
+  }
+
+  /** Its brochures: only for who is logged in, as a phone number is. */
+  @Get('projects/:id/brochures')
+  @UseGuards(SessionGuard)
+  brochures(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<ProjectFileView[]> {
+    return this.projects.brochures(member.test ? marketOf(member) : { kind: 'visitor' }, id);
+  }
+
   /** "Contact us": captcha, 3 a day from one number. */
   @Post('message')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -149,4 +171,11 @@ export class SiteController {
   async message(@Body() { name, phone, text, captchaToken }: MessageBody): Promise<void> {
     await this.messages.send(name, phone, text, captchaToken);
   }
+}
+
+function sendPhoto(res: ServerResponse, picture: Buffer): void {
+  res.setHeader('Content-Type', 'image/jpeg');
+  res.setHeader('Content-Length', picture.length);
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.end(picture);
 }

@@ -1,0 +1,34 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { fill } from '../../../../i18n/config';
+import { MESSAGES } from '../../../../i18n/messages';
+import { priceText } from '../../../../lib/money';
+import { getPreferences } from '../../../../lib/preferences.server';
+import { loggedIn, readProject, siteOrigin } from '../../../../lib/site.server';
+import { kindsText, placeText } from '../../../../components/project/project-look';
+import { ProjectScreen } from '../../_site/ProjectScreen';
+
+interface Props {
+  params: Promise<{ id: string }>;
+}
+
+/** The name in the tab, and what WhatsApp and others show of the link: the project, the place, the price and its photo. */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const [project, { locale }] = [await readProject(id), await getPreferences()];
+  if (!project || project === 'gone') return { title: 'Aangan: Project' };
+  const { project: t, site } = MESSAGES[locale];
+  const title = [project.name ?? t.noName, project.from && fill(t.from, { p: priceText(project.from, site.money) })].filter(Boolean).join(' · ');
+  const description = [kindsText(project.kinds, t), placeText(project, locale), project.company.name].filter(Boolean).join(' · ');
+  const images = project.cover ? [{ url: `/api/v1/site/projects/${id}/photo`, width: 1200, height: 630 }] : [];
+  const url = `/projects/${id}`;
+  return { metadataBase: new URL(await siteOrigin()), title: `${title} | Aangan`, description, alternates: { canonical: url }, openGraph: { type: 'website', siteName: 'Aangan', url, title, description, images } };
+}
+
+/** The page of one project (P2 "Project detail page"; Phase 6.3): open to everybody, also from a link that was sent around. */
+export default async function ProjectPage({ params }: Props) {
+  const { id } = await params;
+  const [project, known] = [await readProject(id), await loggedIn()];
+  if (project === 'gone') notFound();
+  return <ProjectScreen key={id} id={id} initial={project} loggedIn={known} />;
+}

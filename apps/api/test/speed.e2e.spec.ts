@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import type { INestApplication } from '@nestjs/common';
 import pg from 'pg';
@@ -58,6 +59,12 @@ const BUDGET_MS: Record<string, number> = {
   '/api/v1/site/brokers': 200,
   '/api/v1/site/builders': 200,
 };
+/** A company with a project of 1,000 units (Phase 6.3): `ID` is that project. */
+const BUILDER_BUDGET_MS: Record<string, number> = {
+  '/api/v1/builder/projects': 200,
+  '/api/v1/builder/projects/ID/units?limit=50': 200,
+  '/api/v1/site/projects/ID': 200,
+};
 
 async function p95(url: string, cookie: string): Promise<number> {
   const times: number[] = [];
@@ -84,6 +91,8 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
   let cookie: string;
   let adminCookie: string;
   let brokerCookie: string;
+  let builderCookie: string;
+  let project: string;
 
   beforeAll(async () => {
     const config = testConfig({ RATE_LIMIT_PER_ACCOUNT: '100000', RATE_LIMIT_PER_IP: '100000' });
@@ -104,6 +113,21 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
       await db.brokerProperty.createMany({ data: Array.from({ length: 200 }, () => ({ brokerId: broker.id, ...sealedProperty(config.hashSecret, { purpose: 'SELL', typeId: '01992000-0000-7000-8000-000000000101', place: 'Test place', address: null, price: 4_500_000, size: null, unit: null, bhk: 3, note: null }) })) });
       await db.brokerNote.createMany({ data: Array.from({ length: 200 }, () => ({ brokerId: broker.id, textEncrypted: sealWords(config.hashSecret, 'Test words'), remindAt: new Date() })) });
     });
+    const builder = await memberWithSessions(admin, config.hashSecret, { role: 'BUILDER' });
+    builderCookie = builder.cookies[0] ?? '';
+    const send = async (path: string, body: object, as = builderCookie) => {
+      const res = await fetch(`${base}/api/v1/${path}`, { method: 'POST', headers: { cookie: as, 'content-type': 'application/json', 'idempotency-key': randomUUID() }, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(`${path} answered ${res.status}: ${await res.text()}`);
+      return res;
+    };
+    await admin.query(`UPDATE users SET city = 'Junagadh' WHERE id = $1`, [builder.id]);
+    await send('builder/company', { name: 'Test Speed Homes', since: 2008, about: null, address: null });
+    project = ((await (await send('builder/projects', { name: 'Speed Heights', kinds: ['FLAT'], stage: 'READY', readyBy: null })).json()) as { id: string }).id;
+    for (let block = 1; block <= 5; block++) await send(`builder/projects/${project}/units`, { kind: 'FLAT', bhk: 2, area: 950, price: 3_850_000, names: Array.from({ length: 200 }, (_, i) => `${block}-${i + 1}`) });
+    await send(`builder/projects/${project}/save`, { areaText: 'Zanzarda Road', address: 'Near the ring road', step: 'check' });
+    await app.get(DatabaseService).run({ kind: 'member', userId: builder.id, role: 'BUILDER' }, (db) => db.projectFile.create({ data: { projectId: project, kind: 'PHOTO', position: 1, bytes: 1000, width: 1200, height: 900 } }));
+    await send(`builder/projects/${project}/send`, {});
+    await send(`admin/projects/${project}/approve`, {}, adminCookie);
     // Warm up (first requests open database connections).
     for (const path of Object.keys(BUDGET_MS)) await fetch(`${base}${path}`, { headers: { cookie } });
   });
@@ -112,9 +136,9 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     await app.close();
   });
 
-  for (const [path, budget] of [...Object.entries(BUDGET_MS), ...Object.entries(ADMIN_BUDGET_MS), ...Object.entries(BROKER_BUDGET_MS)]) {
+  for (const [path, budget] of [...Object.entries(BUDGET_MS), ...Object.entries(ADMIN_BUDGET_MS), ...Object.entries(BROKER_BUDGET_MS), ...Object.entries(BUILDER_BUDGET_MS)]) {
     it(`${path}: p95 under ${budget} ms`, async () => {
-      const measured = await p95(`${base}${path}`, path in ADMIN_BUDGET_MS ? adminCookie : path in BROKER_BUDGET_MS ? brokerCookie : cookie);
+      const measured = await p95(`${base}${path.replace('ID', project)}`, path in BUILDER_BUDGET_MS ? builderCookie : path in ADMIN_BUDGET_MS ? adminCookie : path in BROKER_BUDGET_MS ? brokerCookie : cookie);
       expect(measured, `${path} p95 ${measured.toFixed(1)} ms (budget ${budget})`).toBeLessThan(budget);
     }, 60_000);
   }

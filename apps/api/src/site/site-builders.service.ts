@@ -8,6 +8,7 @@ import { fileLink } from '../files/file-links.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { refuse } from '../listings/listing-refusal.js';
 import { dailyPage } from './daily-list.js';
+import { projectsOfCompany, type SiteProjectLine } from './site-projects.service.js';
 
 export interface SiteBuilderPage extends CompanyCard {
   about: string | null;
@@ -15,6 +16,8 @@ export interface SiteBuilderPage extends CompanyCard {
   /** The logo, big. */
   picture: string | null;
   banner: string | null;
+  /** Those that are up. */
+  list: SiteProjectLine[];
 }
 
 const SYSTEM = { kind: 'system', reason: 'public pages of builders' } as const;
@@ -40,7 +43,7 @@ export class SiteBuildersService {
       const [card] = row ? await companyCards(db, this.config.hashSecret, [id]) : [];
       if (!row || !card) throw refuse('BUILDER_GONE', HttpStatus.NOT_FOUND);
       const link = (file: string | null) => file && fileLink(this.config.hashSecret, file, 'big');
-      return { ...card, about: row.about, address: row.address, picture: link(row.logo_id), banner: link(row.banner_id) };
+      return { ...card, about: row.about, address: row.address, picture: link(row.logo_id), banner: link(row.banner_id), list: await projectsOfCompany(db, this.config.hashSecret, id) };
     });
   }
 }

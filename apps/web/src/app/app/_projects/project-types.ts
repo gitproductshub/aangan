@@ -1,6 +1,6 @@
-import type { ProjectFields, ProjectStep } from '@aangan/validation';
+import type { PaymentStep, ProjectFields, ProjectStep } from '@aangan/validation';
 import type { BadgeTone } from '../../../components/Chip';
-import type { ProjectFile, ProjectTileLine } from '../../../components/project/project-look';
+import type { ProjectFile, ProjectTileLine, UnitSummary } from '../../../components/project/project-look';
 import type { Messages } from '../../../i18n/en';
 
 export const PROJECT_STATES = ['DRAFT', 'WAITING', 'LIVE', 'REJECTED'] as const;
@@ -20,6 +20,8 @@ export interface ProjectFull extends ProjectLine, Omit<ProjectFields, 'name' | '
   step: ProjectStep;
   rejectReason: string | null;
   files: ProjectFile[];
+  units: UnitSummary;
+  plan: PaymentStep[];
 }
 export interface MyProjectsSummary {
   counts: Record<ProjectStatus, number>;

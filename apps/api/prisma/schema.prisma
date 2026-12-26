@@ -158,6 +158,7 @@ model User {
   customerNeeds   CustomerNeed[]
   customerClaims  CustomerClaim[]
   claimTries      CustomerClaimTry[]
+  unitsChanged    ProjectUnit[]         @relation("unitChangedBy")
 
   @@index([role, status])
   @@index([role, id])
@@ -853,6 +854,8 @@ model Project {
   address      String?
   amenities    String[]  @default([])
   about        String?
+  /// [{ what, percent }], together 100; only information, Aangan takes no money for anybody.
+  paymentPlan  Json      @default("[]") @map("payment_plan")
   sentAt       DateTime? @map("sent_at") @db.Timestamptz(3)
   approvedAt   DateTime? @map("approved_at") @db.Timestamptz(3)
   rejectReason String?   @map("reject_reason")
@@ -867,9 +870,40 @@ model Project {
   city    ListEntry?    @relation("projectCity", fields: [cityId], references: [id], onDelete: Restrict)
   area    ListEntry?    @relation("projectArea", fields: [areaId], references: [id], onDelete: Restrict)
   files   ProjectFile[]
+  units   ProjectUnit[]
 
   @@index([companyId, id])
   @@map("projects")
+}
+
+/// One flat, bungalow, shop or office of a project (P2 "Units inventory"; Phase 6.3). Booked and sold once: the database decides (project_units_guard).
+model ProjectUnit {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  projectId String    @map("project_id") @db.Uuid
+  kind      String
+  /// "A-101", once in its project (unique index on lower(name) of those that are there).
+  name      String
+  bhk       Int?
+  /// In sq ft.
+  area      Int?
+  price     BigInt?
+  /// AVAILABLE, BOOKED, SOLD.
+  status    String    @default("AVAILABLE")
+  bookedAt  DateTime? @map("booked_at") @db.Timestamptz(3)
+  soldAt    DateTime? @map("sold_at") @db.Timestamptz(3)
+  /// Who booked, sold or freed it last.
+  changedBy String?   @map("changed_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  undoUntil DateTime? @map("undo_until") @db.Timestamptz(3)
+  isTest    Boolean   @default(false) @map("is_test")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  by      User?   @relation("unitChangedBy", fields: [changedBy], references: [id], onDelete: SetNull)
+
+  @@index([projectId, id])
+  @@map("project_units")
 }
 
 /// Photos, floor plans, 3D design, video and brochure of a project.

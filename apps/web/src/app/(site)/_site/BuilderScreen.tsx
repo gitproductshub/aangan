@@ -6,6 +6,9 @@ import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { ProjectTile } from '../../../components/project/ProjectTile';
+import look from '../../../components/property/Look.module.css';
+import { Tiles } from '../../../components/property/PropertyTile';
 import { SkeletonList } from '../../../components/Skeleton';
 import { ReraNumber } from '../../app/ReraNumber';
 import broker from './Broker.module.css';
@@ -79,6 +82,20 @@ export function BuilderScreen({ id, initial }: { id: string; initial: SiteBuilde
           </dl>
         </div>
       </article>
+      {company.list.length ? (
+        <section aria-labelledby="projects">
+          <h2 id="projects" className={look.similar}>
+            {messages.project.others}
+          </h2>
+          <Tiles>
+            {company.list.map((p) => (
+              <li key={p.id}>
+                <ProjectTile line={p} href={`/projects/${p.id}`} />
+              </li>
+            ))}
+          </Tiles>
+        </section>
+      ) : null}
     </div>
   );
 }

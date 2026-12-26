@@ -8,6 +8,7 @@ import { SiteController } from './site.controller.js';
 import { SiteBuildersService } from './site-builders.service.js';
 import { SiteBrokersService } from './site-brokers.service.js';
 import { SiteMessagesService } from './site-messages.service.js';
+import { SiteProjectsService } from './site-projects.service.js';
 import { SiteService } from './site.service.js';
 import { SiteWho } from './site-who.js';
 
@@ -15,6 +16,6 @@ import { SiteWho } from './site-who.js';
 @Module({
   imports: [AuthModule, CaptchaModule, ListingsModule, MapModule, MessagingModule],
   controllers: [SiteController],
-  providers: [SiteBrokersService, SiteBuildersService, SiteMessagesService, SiteService, SiteWho],
+  providers: [SiteBrokersService, SiteBuildersService, SiteMessagesService, SiteProjectsService, SiteService, SiteWho],
 })
 export class SiteModule {}

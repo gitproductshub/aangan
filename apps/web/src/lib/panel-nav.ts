@@ -15,7 +15,7 @@ export type SectionId =
   | 'tickets'
   | 'settings';
 
-export type AddItemId = 'listing' | 'customer' | 'visit' | 'deal' | 'requirement' | 'project' | 'service' | 'ticket' | 'member';
+export type AddItemId = 'listing' | 'unit' | 'customer' | 'visit' | 'deal' | 'requirement' | 'project' | 'service' | 'ticket' | 'member';
 
 export const SECTION_ICON: Record<SectionId, string> = {
   home: 'M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
@@ -32,6 +32,7 @@ export const SECTION_ICON: Record<SectionId, string> = {
 
 export const ADD_ICON: Record<AddItemId, string> = {
   listing: 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4',
+  unit: 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4',
   customer: 'M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M19 8v6M16 11h6',
   visit: 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16',
   deal: 'M5 12l5 5l10-10',
@@ -53,7 +54,7 @@ interface PanelDef {
 export const PANELS: Record<AccountRole, PanelDef> = {
   BROKER: { nav: ['home', 'customers', 'listings', 'settings'], add: ['listing', 'customer', 'visit', 'deal'] },
   CUSTOMER: { nav: ['home', 'enquiries', 'listings', 'settings'], add: ['listing', 'requirement'] },
-  BUILDER: { nav: ['home', 'projects', 'enquiries', 'settings'], add: ['project', 'listing'] },
+  BUILDER: { nav: ['home', 'projects', 'enquiries', 'settings'], add: ['project', 'unit'] },
   DEVELOPER: { nav: ['home', 'projects', 'enquiries', 'settings'], add: ['project', 'listing'] },
   VENDOR: { nav: ['home', 'services', 'enquiries', 'settings'], add: ['service'] },
   SUPER_ADMIN: { nav: ['home', 'approvals', 'members', 'settings'], add: ['member', 'ticket'], sideSettings: true },

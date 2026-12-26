@@ -71,6 +71,11 @@ type ListingErrorCode =
   | 'LISTING_FOR_OWNER'
   /** A project that is not there, or of another company (Phase 6.2). */
   | 'PROJECT_GONE'
+  /** A unit that is not there (any more), or was booked, sold or freed by somebody else meanwhile (Phase 6.3). */
+  | 'UNIT_GONE'
+  | 'UNIT_CHANGED'
+  | 'UNIT_NAME_TAKEN'
+  | 'UNITS_FULL'
   /** It is not a draft (any more). */
   | 'PROJECT_SENT'
   | 'PROJECT_NOT_COMPLETE'

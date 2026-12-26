@@ -1,4 +1,4 @@
-import type { Amenity, ProjectFileKind, ProjectKind, ProjectStage } from '@aangan/validation';
+import type { Amenity, PaymentStep, ProjectFileKind, ProjectKind, ProjectStage } from '@aangan/validation';
 import { fill, type Locale } from '../../i18n/config';
 import type { Messages } from '../../i18n/en';
 import { FORM_ICON, type KeptFile, nameIn, type Names } from '../../app/app/_property/property-types';
@@ -15,6 +15,23 @@ export interface ProjectTileLine {
   city: Names | null;
   area: Names | null;
   cover: string | null;
+  /** The lowest price of a free unit. */
+  from: number | null;
+}
+/** The units of one kind and size together (apps/api/src/projects/unit-view.ts). */
+interface UnitType {
+  kind: ProjectKind;
+  bhk: number | null;
+  total: number;
+  free: number;
+  area: [number, number] | null;
+  price: [number, number] | null;
+}
+export interface UnitSummary {
+  total: number;
+  free: number;
+  from: number | null;
+  types: UnitType[];
 }
 /** One project on its page. */
 export interface LookedProject extends Omit<ProjectTileLine, 'cover'> {
@@ -22,11 +39,15 @@ export interface LookedProject extends Omit<ProjectTileLine, 'cover'> {
   about: string | null;
   amenities: Amenity[];
   files: ProjectFile[];
+  units: UnitSummary;
+  plan: PaymentStep[];
 }
 
 export const KIND_ICON: Record<ProjectKind, string> = { FLAT: FORM_ICON.FLAT, BUNGALOW: FORM_ICON.HOME, SHOP: FORM_ICON.SHOP, OFFICE: 'M4 8h16v11H4zM9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16' };
 /** "Flats, shops". */
 export const kindsText = (kinds: readonly ProjectKind[], t: Messages['project']): string => kinds.map((k) => t.kinds[k]).join(', ');
+/** "2 BHK flat", "Shop". */
+export const typeText = ({ kind, bhk }: Pick<UnitType, 'kind' | 'bhk'>, t: Messages['project'], property: Messages['property']): string => (bhk ? `${fill(property.bhkOf, { n: bhk })} ${t.one[kind]}` : t.one[kind]);
 /** The month as "06/2027", never with a name (owner rule 22/12/2026). */
 const monthText = (value: string): string => value.split('-').reverse().join('/');
 /** "Ready by 06/2027"; one that is ready says so. */

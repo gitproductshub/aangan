@@ -11,6 +11,7 @@ import { refuse } from '../listings/listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
 import { companyPeople } from './project-company.js';
 import { PROJECT_FULL, PROJECT_LINE, PROJECT_STATES, type ProjectFull, projectFull, type ProjectLine, projectLine, type ProjectState } from './project-view.js';
+import { unitsOf } from './unit-view.js';
 
 /** The company of a project and the member who owns it, in full (owner, 24/12/2026: nothing is shortened for Super Admin). */
 interface ProjectOwner {
@@ -75,7 +76,8 @@ export class AdminProjectsService {
         ({ where: from, ...rest }) => db.project.findMany({ where: { AND: [where, from] }, ...rest, include: { ...PROJECT_LINE, ...COMPANY } }),
         () => db.project.count({ where }),
       );
-      return { ...page, items: page.items.map((row) => ({ ...projectLine(this.config.hashSecret, row), owner: { ...row.company.owner, company: row.company.name } })) };
+      const units = await unitsOf(db, page.items.map((row) => row.id));
+      return { ...page, items: page.items.map((row) => ({ ...projectLine(this.config.hashSecret, row, units.get(row.id)), owner: { ...row.company.owner, company: row.company.name } })) };
     });
   }
 
@@ -96,7 +98,7 @@ export class AdminProjectsService {
       if (!row) throw refuse('PROJECT_GONE', HttpStatus.NOT_FOUND);
       const { phoneEncrypted, reraNumbers, ...owner } = row.company.owner;
       return {
-        ...projectFull(this.config.hashSecret, row),
+        ...projectFull(this.config.hashSecret, row, (await unitsOf(db, [id])).get(id)),
         owner: { ...owner, company: row.company.name, phone: phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', phoneEncrypted) : null, rera: reraNumbers[0]?.number ?? null },
         test: row.isTest,
       };

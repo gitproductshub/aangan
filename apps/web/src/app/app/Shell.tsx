@@ -34,7 +34,7 @@ const PLUS = 'M12 5v14M5 12h14';
 const HELP_PAGES = ['requirements', 'loan', 'papers', 'friends', 'help'] as const;
 /** Agreements (Phase 3.9): of a customer and of a broker. */
 const AGREEMENT_PAGES = ['agreements', 'with-broker', 'add-for', 'given'] as const;
-const ADD_PAGE: Partial<Record<AddItemId, string>> = { listing: '/app/listings/add', customer: '/app/customers/add', visit: '/app/customers?for=visit', deal: '/app/deals', requirement: '/app/requirements/add', project: '/app/projects/add' };
+const ADD_PAGE: Partial<Record<AddItemId, string>> = { listing: '/app/listings/add', customer: '/app/customers/add', visit: '/app/customers?for=visit', deal: '/app/deals', requirement: '/app/requirements/add', project: '/app/projects/add', unit: '/app/projects?for=units' };
 /** Pages with white cards on a quiet grey page (locked photos of 22 Dec). */
 const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/search', '/app/settings/demo', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/phones', '/app/settings/rera', '/app/todo', '/app/switch-panel'];
 /** Super Admin's listings: a page and one listing, without a line in the menu. */
@@ -97,7 +97,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const builder = member.role === 'BUILDER';
   /** Pages of a builder without a line in the menu (Part 6). */
   const onProjectAdd = /^\/app\/projects\/(add|[^/]+\/edit)$/.test(pathname);
-  const builderPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, projects: onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : messages.projects };
+  const { units } = messages.projects;
+  const onUnits = /^\/app\/projects\/[^/]+\/units(\/add)?$/.test(pathname);
+  const builderPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, projects: onUnits ? (pathname.endsWith('/add') ? { title: units.add, sub: units.addSub } : units) : onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : messages.projects };
   const ownPage = (broker ? brokerPages : builder ? builderPages : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
@@ -428,7 +430,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   </>
                 );
                 // The other things that can be added are built in their own phase.
-                const href = customer || broker || (builder && id === 'project') ? ADD_PAGE[id] : undefined;
+                const href = customer || broker || builder ? ADD_PAGE[id] : undefined;
                 return href ? (
                   <Link key={id} href={href} className={styles.addItem}>
                     {inside}
