@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
+import { LISTING_FIELDS, type ListingFields, listingAnswerOk } from '@aangan/validation';
 import type { INestApplication } from '@nestjs/common';
 import pg from 'pg';
 import request from 'supertest';
@@ -284,7 +285,12 @@ describe('Switch panel (e2e)', () => {
     const his = (await get('my-listings?limit=20', dalal).expect(200)).body.items as { id: string; whose: string; ownerName: string | null; status: string }[];
     expect(new Set(his.map((l) => l.status))).toEqual(new Set(['LIVE', 'WAITING', 'REJECTED', 'SOLD', 'DRAFT']));
     expect(his.filter((l) => l.whose === 'MINE').map((l) => l.ownerName)).toEqual([null]);
-    for (const l of his) expect((await get(`my-listings/${l.id}`, dalal).expect(200)).body.ownerPhone ?? '0000').toMatch(/^0000/);
+    for (const l of his) {
+      const one = (await get(`my-listings/${l.id}`, dalal).expect(200)).body as ListingFields;
+      expect(one.ownerPhone ?? '0000').toMatch(/^0000/);
+      // The form takes every answer, so he can also try "Edit".
+      for (const f of LISTING_FIELDS) if (f in one) expect(listingAnswerOk(f, one[f]), f).toBe(true);
+    }
     const [two] = (await db.query(`SELECT id FROM users WHERE full_name = 'Test Customer 2' AND is_test`)).rows;
     const set = String(((await post('admin/test-panel/open', own(), { id: two.id }).expect(204)).headers['set-cookie'] as unknown as string[])[0]);
     const buyer = `${own()}; ${set.split(';')[0]}`;

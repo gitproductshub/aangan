@@ -567,7 +567,8 @@ const ANSWERS = {
   zone: oneOf(ZONES),
   whose: oneOf(WHOSE),
   ownerName: text(LIMITS.fullName),
-  ownerPhone: isIndianMobile,
+  // 00000001xx = the owners of the test properties: a number nobody can have, so a test property can be edited too.
+  ownerPhone: (v) => isIndianMobile(v) || /^00000001\d\d$/.test(v),
 };
 /** Several answers at once: "nothing chosen" is an empty list, never null. */
 export const LISTING_LISTS = Object.freeze(['amenities', 'tenants', 'water']);
