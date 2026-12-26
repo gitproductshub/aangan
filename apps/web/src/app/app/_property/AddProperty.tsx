@@ -30,24 +30,25 @@ function mineFirst(types: Entry[], kinds: CustomerKind[]): Entry[] {
 export function AddProperty({ rent }: { rent: boolean }) {
   const messages = useMessages();
   const router = useRouter();
-  const customer = useMember().role === 'CUSTOMER';
-  const { summary } = useMySummary(customer);
+  const { role } = useMember();
+  const may = role === 'CUSTOMER' || role === 'BROKER';
+  const { summary } = useMySummary(may);
   const [types, setTypes] = useState<Entry[] | null>(null);
   const [purpose, setPurpose] = useState<ListingPurpose>(rent ? 'RENT' : 'SELL');
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
-    const [res, me] = await Promise.all([api<Entry[]>('/lists/PROPERTY'), api<CustomerStart>('/customer/start')]);
+    const [res, me] = await Promise.all([api<Entry[]>('/lists/PROPERTY'), role === 'CUSTOMER' ? api<CustomerStart>('/customer/start') : null]);
     setFailed(!res.ok);
-    if (res.ok) setTypes(mineFirst(res.data, me.ok ? me.data.kinds : []));
-  }, []);
+    if (res.ok) setTypes(mineFirst(res.data, me?.ok ? me.data.kinds : []));
+  }, [role]);
   useEffect(() => {
     // The other roles add property in their own Parts.
-    if (customer) void load();
+    if (may) void load();
     else router.replace('/app/listings');
-  }, [customer, load, router]);
-  if (!customer) return null;
+  }, [may, load, router]);
+  if (!may) return null;
   if (failed && !types) return <LoadFailed onRetry={() => void load()} />;
 
   const start = async (type: Entry) => {
@@ -59,7 +60,7 @@ export function AddProperty({ rent }: { rent: boolean }) {
     setError(failText(res.error.code, messages));
   };
   return (
-    <WizardFrame kind={{ form: null, purpose }} step="type" steps={listingSteps({ form: 'FLAT', purpose })} close={messages.common.cancel} busy={busy} onClose={() => router.push('/app/listings')} aside={<Preview listing={null} />} notes={isFull(summary) ? <PlacesFull most={summary.most} /> : null} error={error ? <OneLine className={guide.failed}>{error}</OneLine> : null}>
+    <WizardFrame kind={{ form: null, purpose }} step="type" steps={listingSteps({ form: 'FLAT', purpose, byBroker: role === 'BROKER' })} close={messages.common.cancel} busy={busy} onClose={() => router.push('/app/listings')} aside={<Preview listing={null} />} notes={isFull(summary) ? <PlacesFull most={summary.most} /> : null} error={error ? <OneLine className={guide.failed}>{error}</OneLine> : null}>
       <TypeCards purpose={purpose} onPurpose={setPurpose} types={types} value={null} busy={busy} onPick={(type) => void start(type)} />
     </WizardFrame>
   );

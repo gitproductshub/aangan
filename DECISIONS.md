@@ -1157,6 +1157,9 @@ What each phase holds: "Part 5 ke phase" in PROGRESS.md. When 5.9 is done, or wh
 - 5.1: a profile has an id of its own, so the website never shows the id of a member. It is hidden when the account cannot work (demo over, blocked, deleted). Areas are only
   those of the broker's city in Super Admin's list. "Sold or rented out" = his own and those an owner had given him at that moment. The photo is cut square, without a logo.
   The Directory opens with Brokers until Builders are there (Part 6).
+- 5.2: whose property it is stands in a table of its own (`listing_owners`), not in the property: name and number encrypted, and the database gives the row only to that broker
+  (not to Super Admin, staff, another broker, and not to the system). So no other answer can carry it by mistake. When the property gets another owner the row does not go along.
+  The pincode is a question of its own without a star and stays part of the private address; one inside the address is read by itself. The same form serves customer and broker.
 - Nightly run (26/12/2026): it had outgrown its 15 minutes. Unit tests now have a job and a database of their own (they publish new Terms), the browser tests run in 4 parts side by side.
   Every phase also starts this run on its branch before the merge.
 
@@ -1168,7 +1171,10 @@ Our advice stands first in each; built that way now.
 2. (5.1) A profile is on the website as soon as office and years are saved. Advice: keep it, no approval by Super Admin; he can suspend the account, then it is gone at once.
 3. (5.1) Order in the Directory: a new mixed order every day, so that everybody has his turn. Advice: keep it until Featured (Part 11).
 4. (5.1) The open properties of a broker on his public page: advice: not now, because the website says only the role of who listed, never the name.
-
+5. (5.2) Super Admin does not see the name and number of the owner that a broker writes at his property. Advice: keep it private until the switch "Broker Private Data" (Part 10).
+6. (5.2) Of an owner the name is needed, the number not. Advice: keep it; many brokers first write only the name.
+7. (5.2) A broker has no limit of properties now. Advice: until the plans (Part 11) decide the number.
+8. (5.2) A broker can also be the helper of "Add a property for me". Advice: yes, owners ask exactly them; the owner still approves it.
 
 ## Raat ka kaam: Part 4 public website (owner, 25/12/2026, ONLY the chat that gets his master prompt)
 

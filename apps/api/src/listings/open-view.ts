@@ -6,7 +6,7 @@ import { FULL, LINE, type ListingRow, listingFull, type Names, names } from './l
 
 /**
  * A property as somebody who looks for one sees it (V3-3; Phase 3.6). Named field by field: never the owner, the full address, the
- * survey number, the exact pin or the papers.
+ * survey number, the exact pin, the pincode or the papers, and nothing a broker wrote about its owner.
  */
 export interface OpenLine extends PublicLine {
   /** This member saved it; it is his own. */
@@ -44,7 +44,7 @@ export interface Near {
   lng: number;
   metres: number;
 }
-type Private = 'address' | 'survey' | 'pin' | 'cityId' | 'areaId' | 'areaText';
+type Private = 'pincode' | 'whose' | 'ownerName' | 'ownerPhone' | 'address' | 'survey' | 'pin' | 'cityId' | 'areaId' | 'areaText';
 interface Answers extends Omit<ListingFields, Private | keyof PublicLine> {
   files: ListingFile[];
   near: Near | null;

@@ -18,6 +18,8 @@ export function PropertyCard({ listing, onGone }: { listing: ListingLine; onGone
       line={{ ...listing, sold: status === 'SOLD' }}
       href={`/app/listings/${listing.id}`}
       state={status === 'SOLD' ? null : <Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{state}</Badge>}
+      // A broker sees at once whose it is.
+      pill={listing.byBroker && listing.whose ? (listing.ownerName ? fill(t.source.of, { n: listing.ownerName }) : t.source[listing.whose][0]) : undefined}
       note={fill(t.changedOn, { d: dateText(listing.updatedAt) })}
       corner={status === 'DRAFT' && helping?.state !== 'SENT' ? <DeleteDraft id={listing.id} name={headOf(listing, messages, locale)} onGone={onGone} /> : null}
     />

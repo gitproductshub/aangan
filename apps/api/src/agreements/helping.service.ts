@@ -93,7 +93,7 @@ export class HelpingService {
     // Nobody but the owner and Aangan may read a link that is not taken yet, so the server itself gives it to the first one.
     const { count } = await this.database.run(SYSTEM, (db) => db.helperLink.updateMany({ where: { code, closedAt: null, listingId: null, OR: [{ helperId: null }, { helperId: member.userId }] }, data: { helperId: member.userId } }));
     if (count === 0) return this.made(member, code);
-    const { id } = await this.listings.start(member, input);
+    const { id } = await this.listings.start(member, input, true);
     const ownerId = await this.database.run(actorOf(member), async (db) => {
       const { count: set } = await db.helperLink.updateMany({ where: { code, helperId: member.userId, listingId: null, closedAt: null }, data: { listingId: id } });
       return set === 0 ? null : (await db.helperLink.findUnique({ where: { code }, select: { ownerId: true } }))?.ownerId;

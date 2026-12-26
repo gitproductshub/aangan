@@ -16,6 +16,7 @@ import guide from '../_customer/Guide.module.css';
 import { StepBack } from '../_customer/GuideBack';
 import { SendToOwner } from '../_agreement/SendToOwner';
 import { MediaStep } from './MediaStep';
+import { OwnerStep } from './OwnerStep';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
 import { type Entry, isFull, type Sent, wordsFor } from './property-types';
@@ -117,7 +118,8 @@ export function EditProperty({ id }: { id: string }) {
     // "3 vigha" of a flat, or 900 sq ft of a farm: said again.
     const unit = firstUnit(form);
     const measured = unit && unit !== firstUnit(listing.form ?? 'OTHER') && unit !== listing.unit ? { unit, size: null } : {};
-    change({ type, form: type.form, step: 'place' }, { typeId: type.id, step: 'place', ...measured, ...(turned ? turnTo(turned) : {}) });
+    const step = steps[1] ?? 'place';
+    change({ type, form: type.form, step }, { typeId: type.id, step, ...measured, ...(turned ? turnTo(turned) : {}) });
     setTurned(null);
     void flush();
   };
@@ -177,6 +179,7 @@ export function EditProperty({ id }: { id: string }) {
     >
       {at > 0 ? <StepBack key={step} onBack={() => go(steps[at - 1])} /> : <LeaveBack notSaved={saved === 'failed'} />}
       {step === 'type' ? <TypeCards purpose={purpose} onPurpose={turn} types={types} value={listing.typeId} onPick={pickType} /> : null}
+      {step === 'owner' ? <OwnerStep listing={listing} set={set} /> : null}
       {step === 'place' ? <PlaceStep listing={listing} set={set} /> : null}
       {step === 'price' ? <PriceStep listing={listing} set={set} /> : null}
       {step === 'details' ? <DetailsStep listing={listing} set={set} /> : null}

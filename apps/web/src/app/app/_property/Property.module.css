@@ -69,6 +69,60 @@
 .purpose:disabled {
   opacity: 0.6;
 }
+.whose {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.whose small {
+  display: block;
+  margin-top: var(--space-4);
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+}
+.onlyYou {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.onlyYou svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--primary);
+}
+.ownerHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  overflow-wrap: anywhere;
+}
+.ownerMark {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ownerSub {
+  margin: 2px 0 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.ownerPhone {
+  margin: var(--space-12) 0;
+}
+.nowText + .onlyYou {
+  margin-top: var(--space-10);
+}
 .types {
   margin-bottom: var(--space-10);
   display: grid;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { pincodeIn, placeWords } from './pincode.js';
+import { pincodeIn } from '@aangan/validation';
+import { placeWords } from './pincode.js';
 
 describe('pincode out of an address', () => {
   it.each([

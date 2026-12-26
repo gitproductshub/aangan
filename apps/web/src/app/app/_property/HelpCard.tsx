@@ -26,8 +26,9 @@ function helpTopics(kind: ListingKind, step: ListingStep, all: HelpText['texts']
   if (step === 'media') return { need: [], more: FILE_KINDS.map((k) => (k === 'PDF' && kind.form === 'FARM' ? 'farmPapers' : FILES[k])) };
   if (step === 'words') return { need: ['check', 'send'], more: ['description'] };
   const topic = (field: string) => (field === 'price' && kind.purpose === 'RENT' ? 'rent' : (SAME[field] ?? field)) as Topic;
+  // Every question of the step, also the ones that come only after an answer.
   const once = (fields: readonly string[]) => [...new Set(fields.map(topic))].filter((x) => x in all);
-  const { need, more } = listingAsks(kind, step);
+  const { need, more } = listingAsks({ ...kind, whose: 'OWNER' }, step);
   return { need: step === 'type' ? ['purpose', 'typeId'] : once(need), more: once(more) };
 }
 

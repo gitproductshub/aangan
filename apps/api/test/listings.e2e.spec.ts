@@ -23,7 +23,7 @@ describe('My property (e2e)', () => {
   let secret: string;
   let owner: Person;
   let other: Person;
-  let broker: Person;
+  let builder: Person;
   let otherCity: string;
   let area: string;
 
@@ -51,7 +51,7 @@ describe('My property (e2e)', () => {
     await app.init();
     db = new pg.Client({ connectionString: process.env.DATABASE_URL });
     await db.connect();
-    [owner, other, broker] = [await make(), await make(), await make('BROKER')];
+    [owner, other, builder] = [await make(), await make(), await make('BUILDER')];
     otherCity = await entry('CITY');
     area = await entry('AREA', CITY);
   });
@@ -87,7 +87,7 @@ describe('My property (e2e)', () => {
   it('only the owner: nobody else reads or changes it; no login = 401, another role = 403', async () => {
     const id = await start();
     await get('my-listings', null).expect(401);
-    await get('my-listings', broker).expect(403);
+    await get('my-listings', builder).expect(403);
     await get(`my-listings/${id}`, other).expect(404);
     for (const what of ['save', 'send', 'reopen', 'copy', 'remove']) await post(`my-listings/${id}/${what}`, {}, other).expect(404);
     expect((await get('my-listings', other).expect(200)).body.total).toBe(0);

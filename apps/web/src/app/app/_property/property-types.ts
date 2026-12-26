@@ -1,4 +1,4 @@
-import { type AreaUnit, type FileKind, type ListingField, type ListingFields, type ListingKind, type ListingPurpose, type ListingStep, type PropertyForm, TENANTS } from '@aangan/validation';
+import { type AreaUnit, type FileKind, type ListingField, type ListingFields, type ListingKind, type ListingPurpose, type ListingStep, type PropertyForm, TENANTS, type Whose } from '@aangan/validation';
 import { fill, type Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 import { numberText, priceText, rupees } from '../../../lib/money';
@@ -62,6 +62,10 @@ export interface ListingLine {
   renew: boolean;
   /** Written for somebody else (Phase 3.9): WRITING until it is sent to him, SENT while he reads it, CLOSED = he does not want it any more. */
   helping: { name: string; state: 'WRITING' | 'SENT' | 'CLOSED'; agreementId: string | null } | null;
+  /** Put in by this broker: whose it is; only he gets this (Phase 5.2). */
+  byBroker: boolean;
+  whose: Whose | null;
+  ownerName: string | null;
 }
 /** GET /my-listings/summary. */
 export interface MySummary {
@@ -78,7 +82,7 @@ export interface MySummary {
 export const isFull = (summary: MySummary | null): summary is MySummary & { most: number } => summary !== null && summary.most !== null && summary.used >= summary.most;
 /** Where a property went after "Send". */
 export type Sent = 'WAITING' | 'LIVE';
-export interface ListingFull extends ListingLine, Omit<ListingFields, 'unit'> {
+export interface ListingFull extends ListingLine, Omit<ListingFields, 'unit' | 'whose' | 'ownerName'> {
   step: ListingStep;
   /** Rented out before: with only another rent it goes Live without a new check. */
   again: boolean;

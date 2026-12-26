@@ -4,7 +4,7 @@ import { CustomerOnly } from '../../_find/CustomerOnly';
 export default async function AddForOwnerPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   return (
-    <CustomerOnly>
+    <CustomerOnly broker>
       <AddForOwner key={code} code={code} />
     </CustomerOnly>
   );

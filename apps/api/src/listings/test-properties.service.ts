@@ -37,15 +37,16 @@ export class TestPropertiesService {
     const there = await this.database.run(SYSTEM, (db) => db.listing.findMany({ where: { isTest: true, deletedAt: null }, select: { description: true } }));
     const missing = TEST_PROPERTIES.filter((p) => !there.some((l) => l.description === p.data.description));
     if (missing.length === 0) return 0;
-    const owners = (await this.tests.accounts()).filter((a) => a.role === 'CUSTOMER');
+    const accounts = await this.tests.accounts();
     const pictures = await this.pictures([...new Set(missing.flatMap((p) => p.photos))]);
-    for (const number of new Set(missing.map((p) => p.owner))) {
-      const owner = owners.find((o) => o.name.endsWith(` ${number}`));
-      if (!owner) continue;
-      const own = missing.filter((p) => p.owner === number);
+    for (const account of accounts) {
+      const role = account.role;
+      if (role !== 'CUSTOMER' && role !== 'BROKER') continue;
+      const own = missing.filter((p) => account.name.endsWith(` ${p.owner}`) && (role === 'BROKER') === (p.whose !== undefined));
+      if (own.length === 0) continue;
       const kept = this.files.on ? await Promise.all(own.map((p) => Promise.all(p.photos.map((name) => this.files.keep(pictures.get(name)!))))) : own.map(() => []);
-      await this.write(owner.id, own, kept);
-      this.live.tell(owner.id, 'listings');
+      await this.write(account.id, role, own, kept);
+      this.live.tell(account.id, 'listings');
     }
     await this.database.run(SYSTEM, (db) => writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.fill', entityType: 'listing', details: { properties: missing.length } }));
     return missing.length;
@@ -65,14 +66,15 @@ export class TestPropertiesService {
   }
 
   /** As the owner would write them (the database takes them only from him), then decided as if Super Admin had. */
-  private async write(ownerId: string, own: TestProperty[], kept: KeptPhoto[][]): Promise<void> {
-    const made = await this.database.run({ kind: 'member', userId: ownerId, role: 'CUSTOMER' }, async (db) => {
+  private async write(ownerId: string, role: 'CUSTOMER' | 'BROKER', own: TestProperty[], kept: KeptPhoto[][]): Promise<void> {
+    const made = await this.database.run({ kind: 'member', userId: ownerId, role }, async (db) => {
       const ids: string[] = [];
-      for (const [at, { data, area, pin, as }] of own.entries()) {
+      for (const [at, { data, area, pin, as, whose }] of own.entries()) {
         const known = await db.listEntry.findFirst({ where: { kind: 'AREA', parentId: data.cityId, nameEn: { equals: area, mode: 'insensitive' } }, select: { id: true } });
         const address = encryptText(this.config.hashSecret, 'listing-address', `Test house ${at + 1}, ${area}, Junagadh`);
         const { id } = await db.listing.create({ data: { ...data, ownerId, ...(known ? { areaId: known.id } : { areaText: area }), addressEncrypted: address, lat: pin[0], lng: pin[1], sentAt: sentAt(as) }, select: { id: true } });
         await db.listingFile.createMany({ data: (kept[at] ?? []).map((photo, i) => ({ ...photo, listingId: id, ownerId, kind: 'PHOTO', position: i + 1 })) });
+        if (whose) await db.listingOwner.create({ data: { listingId: id, brokerId: ownerId, ...(whose === 'MINE' ? { whose } : { whose: 'OWNER', nameEncrypted: this.seal(whose.name), phoneEncrypted: whose.phone && this.seal(whose.phone) }) } });
         ids.push(id);
       }
       return ids;
@@ -82,6 +84,10 @@ export class TestPropertiesService {
     });
   }
 
+  private seal(text: string): string {
+    return encryptText(this.config.hashSecret, 'listing-owner', text);
+  }
+
   private async pictures(names: TestPhoto[]): Promise<Map<TestPhoto, { big: Buffer; small: Buffer }>> {
     const read = (file: string) => readFile(new URL(`../../data/test-photos/${file}.webp`, import.meta.url));
     return new Map(await Promise.all(names.map(async (name) => [name, { big: await read(name), small: await read(`${name}-small`) }] as const)));
@@ -89,9 +95,10 @@ export class TestPropertiesService {
 }
 
 const ago = (ms: number) => new Date(Date.now() - ms);
-const sentAt = (as: TestProperty['as']) => ago(as === 'WAITING' ? 2 * HOUR : as === 'LATE' ? 30 * HOUR : 16 * DAY);
+const sentAt = (as: TestProperty['as']) => as === 'DRAFT' ? null : ago(as === 'WAITING' ? 2 * HOUR : as === 'LATE' ? 30 * HOUR : 16 * DAY);
 /** From a draft to where it shall stand, one step after the other: the database notes what was approved (listings_decided). */
 function steps(as: TestProperty['as']): Prisma.ListingUpdateInput[] {
+  if (as === 'DRAFT') return [];
   if (as === 'WAITING' || as === 'LATE') return [{ status: 'WAITING' }];
   if (as === 'REJECTED') return [{ status: 'WAITING' }, { status: 'REJECTED', rejectReason: 'Please add photos of the rooms.' }];
   // "Still available?" is asked every 15 days.

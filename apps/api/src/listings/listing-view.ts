@@ -1,4 +1,4 @@
-import { type AreaUnit, floorsFit, type ListingFields, listingMissing, type ListingPurpose, type ListingStep, type PropertyForm } from '@aangan/validation';
+import { type AreaUnit, floorsFit, type ListingFields, listingMissing, type ListingPurpose, type ListingStep, type PropertyForm, type Whose } from '@aangan/validation';
 import { decryptText } from '../common/crypto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { type ListingFile, listingFile, STILL_THERE } from './listing-files.js';
@@ -43,6 +43,10 @@ export interface ListingLine {
   renew: boolean;
   /** A draft that this member writes for its owner (P5 "Add a property for me"; Phase 3.9). */
   helping: Helping | null;
+  /** Put in by the broker who reads this: whose it is, and the name of the owner. Everybody else gets false and null (listing-source.ts). */
+  byBroker: boolean;
+  whose: Whose | null;
+  ownerName: string | null;
 }
 interface Helping {
   /** Whose property it is. */
@@ -66,7 +70,12 @@ const ENTRIES = { type: { select: { ...NAMES.select, form: true } }, city: NAMES
 /** With the cover, or with everything that was added. */
 export const LINE = { ...ENTRIES, files: { where: { ...STILL_THERE, kind: 'PHOTO' }, orderBy: { position: 'asc' }, take: 1 } } as const satisfies Prisma.ListingInclude;
 export const FULL = { ...ENTRIES, files: { where: STILL_THERE, orderBy: { position: 'asc' } } } as const satisfies Prisma.ListingInclude;
-export type ListingRow = Prisma.ListingGetPayload<{ include: typeof FULL }>;
+/** Only for the member's own properties: with what a broker wrote about the owner. The database gives it to nobody else. */
+const SOURCE = { source: { select: { whose: true, nameEncrypted: true, phoneEncrypted: true } } } as const satisfies Prisma.ListingInclude;
+export const MY_LINE = { ...LINE, ...SOURCE } as const satisfies Prisma.ListingInclude;
+export const MY_FULL = { ...FULL, ...SOURCE } as const satisfies Prisma.ListingInclude;
+type Source = { whose: string | null; nameEncrypted: string | null; phoneEncrypted: string | null };
+export type ListingRow = Prisma.ListingGetPayload<{ include: typeof FULL }> & { source?: Source | null };
 
 const number = (value: { toString(): string } | null): number | null => (value === null ? null : Number(value));
 export const names = (e: { nameEn: string; nameHi: string | null; nameGu: string | null }): Names => ({ en: e.nameEn, hi: e.nameHi, gu: e.nameGu });
@@ -74,7 +83,7 @@ const formOf = (row: ListingRow): PropertyForm => (row.type?.form ?? 'OTHER') as
 
 /** All needed answers are there; the names of the columns are the names of the answers. */
 export function isComplete(row: ListingRow): boolean {
-  const answers = row as unknown as ListingFields;
+  const answers = { ...(row as unknown as ListingFields), byBroker: !!row.source, whose: (row.source?.whose ?? null) as Whose | null, ownerName: row.source?.nameEncrypted ?? null };
   return listingMissing({ ...answers, form: formOf(row), purpose: row.purpose as ListingPurpose }).length === 0 && floorsFit(answers);
 }
 
@@ -83,6 +92,9 @@ function helping({ helper }: ListingRow, now: Date): Helping | null {
   const waits = helper.agreement?.status === 'PENDING' && !!helper.agreement.answerBy && helper.agreement.answerBy > now;
   return { name: helper.ownerName, state: waits ? 'SENT' : helper.closedAt ? 'CLOSED' : 'WRITING', agreementId: helper.agreement?.id ?? null };
 }
+
+/** What a broker wrote about an owner, open again. */
+const ownerOf = (secret: string, sealed?: string | null): string | null => (sealed ? decryptText(secret, 'listing-owner', sealed) : null);
 
 export function listingLine(secret: string, row: ListingRow, now: Date): ListingLine {
   return {
@@ -110,6 +122,9 @@ export function listingLine(secret: string, row: ListingRow, now: Date): Listing
     hiddenFrom: row.status === 'LIVE' && row.confirmedAt ? hiddenFrom(row.confirmedAt).toISOString() : null,
     renew: mayRenew(row, now),
     helping: helping(row, now),
+    byBroker: !!row.source,
+    whose: (row.source?.whose ?? null) as Whose | null,
+    ownerName: ownerOf(secret, row.source?.nameEncrypted),
   };
 }
 
@@ -124,6 +139,7 @@ export function listingFull(secret: string, row: ListingRow, now: Date): Listing
     cityId: row.cityId,
     areaId: row.areaId,
     areaText: row.areaText,
+    pincode: row.pincode || null,
     address: row.addressEncrypted ? decryptText(secret, 'listing-address', row.addressEncrypted) : null,
     floor: row.floor,
     floors: row.floors,
@@ -151,5 +167,6 @@ export function listingFull(secret: string, row: ListingRow, now: Date): Listing
     truck: row.truck,
     power: row.power,
     zone: row.zone as ListingFields['zone'],
+    ownerPhone: ownerOf(secret, row.source?.phoneEncrypted),
   };
 }

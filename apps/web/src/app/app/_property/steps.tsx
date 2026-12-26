@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  cleanPincodeInput,
   cleanText,
   FILE_KINDS,
   floorsFit,
@@ -13,6 +14,7 @@ import {
   listingMissing,
   type ListingStep,
   listingSteps,
+  pincodeIn,
   unitsOf,
 } from '@aangan/validation';
 import { useEffect, useState } from 'react';
@@ -60,6 +62,7 @@ export function PlaceStep({ listing, set }: StepProps) {
   const [areas, setAreas] = useState<{ of: string; list: Entry[] }>({ of: '', list: [] });
   const [find, setFind] = useState('');
   const [left, setLeft] = useState(false);
+  const [codeLeft, setCodeLeft] = useState(false);
   const cityId = listing.cityId;
   useEffect(() => {
     void api<Entry[]>('/lists/CITY').then((res) => res.ok && setCities(res.data));
@@ -96,6 +99,11 @@ export function PlaceStep({ listing, set }: StepProps) {
     </button>
   );
   const { more } = listingAsks(listing, 'place');
+  // A pincode inside the address stands in its own box at once (the server reads it the same way).
+  const writeAddress = (address: string) => {
+    const pincode = pincodeIn(address);
+    set({ address: address || null, ...(pincode && pincode !== listing.pincode ? { pincode } : {}) });
+  };
   return (
     <>
       <Ask star title={t.q.cityId}>
@@ -125,15 +133,33 @@ export function PlaceStep({ listing, set }: StepProps) {
           </div>
         ) : null}
       </Ask>
+      <Ask title={t.fields.pincode}>
+        <TextField
+          label={t.fields.pincode}
+          className={styles.bare}
+          style={{ maxWidth: 260 }}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="362001"
+          value={listing.pincode ?? ''}
+          help={t.pincodeHelp}
+          onChange={(e) => {
+            setCodeLeft(false);
+            set({ pincode: cleanPincodeInput(e.target.value) || null });
+          }}
+          onBlur={() => setCodeLeft(true)}
+          error={codeLeft && !listingAnswerOk('pincode', listing.pincode) ? t.needPincode : undefined}
+        />
+      </Ask>
       <Ask title={t.fields.address}>
         <div className={styles.bare}>
-          <TextArea label={t.fields.address} rows={2} style={{ minHeight: 80 }} value={listing.address ?? ''} maxLength={LIMITS.address} autoComplete="off" help={t.addressHelp} onChange={(e) => set({ address: e.target.value || null })} />
+          <TextArea label={t.fields.address} rows={2} style={{ minHeight: 80 }} value={listing.address ?? ''} maxLength={LIMITS.address} autoComplete="off" help={t.addressHelp} onChange={(e) => writeAddress(e.target.value)} />
         </div>
       </Ask>
       <Ask title={t.map.title}>
         <PinBox pin={listing.pin} city={listing.city?.en ?? null} onChange={(pin) => set({ pin })} />
       </Ask>
-      <MoreQuestions listing={listing} set={set} fields={more.filter((f) => f !== 'address' && f !== 'pin')} />
+      <MoreQuestions listing={listing} set={set} fields={more.filter((f) => !['pincode', 'address', 'pin'].includes(f))} />
     </>
   );
 }
@@ -204,7 +230,8 @@ export function WordsStep({ listing, set, onGo }: StepProps & { onGo: (step: Lis
   const asked = (step: ListingStep) => text(Object.values(listingAsks(listing, step)).flat());
   const lines: Partial<Record<ListingStep, string[]>> = {
     type: [titleOf({ ...listing, bhk: null }, t, locale), t.purposes[listing.purpose]],
-    place: [placeOf(listing, locale), listing.address ?? '', listing.pin ? t.map.title : '', ...asked('place')],
+    owner: listing.whose ? [t.source[listing.whose][0] ?? '', listing.ownerName ?? '', listing.ownerPhone ?? ''] : [],
+    place: [placeOf(listing, locale), listing.pincode ?? '', listing.address ?? '', listing.pin ? t.map.title : '', ...asked('place')],
     price: [listing.price ? (listing.purpose === 'RENT' ? priceOf(listing, messages) : rupees(listing.price)) : '', depositOf(listing, t) ?? '', ...asked('price')],
     details: asked('details'),
     media: FILE_KINDS.map((kind) => ({ kind, n: listing.files.filter((f) => f.kind === kind).length })).map(({ kind, n }) => (n > 0 ? fill(t.files.count[kind], { n }) : '')),

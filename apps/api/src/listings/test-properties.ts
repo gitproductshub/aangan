@@ -9,10 +9,12 @@ export const JUNAGADH = entry(301);
 /** Pictures in data/test-photos: drawn for this, so nobody's real home is shown. */
 export type TestPhoto = 'flats' | 'tower' | 'house' | 'bungalow' | 'plot' | 'farm' | 'shop' | 'office' | 'factory' | 'living' | 'bedroom' | 'kitchen';
 export interface TestProperty {
-  /** Of which test customer: "Test Customer 1" sells and has a free place left, 4 has all the others. */
-  owner: 1 | 4;
-  /** ASK = Live, and "still available?" is asked now. */
-  as: 'LIVE' | 'ASK' | 'WAITING' | 'LATE' | 'REJECTED' | 'SOLD';
+  /** Of which test customer: "Test Customer 1" sells and has a free place left, 4 has all the others. With `whose`: of which test broker. */
+  owner: 1 | 2 | 4;
+  /** Put in by a broker: his own, or of this owner (Phase 5.2). The number is one that nobody can have. */
+  whose?: 'MINE' | { name: string; phone: string | null };
+  /** DRAFT = something is still missing; ASK = Live, and "still available?" is asked now. */
+  as: 'DRAFT' | 'LIVE' | 'ASK' | 'WAITING' | 'LATE' | 'REJECTED' | 'SOLD';
   photos: TestPhoto[];
   area: string;
   pin: [number, number];
@@ -46,4 +48,13 @@ export const TEST_PROPERTIES: TestProperty[] = [
   { owner: 4, as: 'WAITING', photos: ['flats', 'living'], area: 'Timbawadi', pin: [21.5067, 70.4408], data: { ...home, typeId: FLAT, purpose: 'SELL', size: 2100, price: 9_800_000, bhk: 4, floor: 5, floors: 6, possession: 'BUILDING', description: 'Test property 13. A big flat in a new building. It waits for the check.' } },
   { owner: 4, as: 'LATE', photos: ['plot'], area: 'Bilkha Road', pin: [21.5098, 70.4752], data: { ...inCity, typeId: PLOT, purpose: 'SELL', size: 150, unit: 'SQYD', price: 1_900_000, facing: 'SOUTH', description: 'Test property 14. A plot that waits longer than a day.' } },
   { owner: 4, as: 'REJECTED', photos: [], area: 'Girnar Road', pin: [21.5249, 70.4781], data: { ...home, typeId: FLAT, purpose: 'RENT', size: 800, price: 8_000, deposit: 15_000, bhk: 2, floor: 1, floors: 3, furnishing: 'UNFURNISHED', tenants: ['FAMILY'], description: 'Test property 15. It was sent back, because it has no photos.' } },
+  // Of the brokers: 1 has every state, 2 one Live, 3 none yet.
+  { owner: 1, whose: { name: 'Test Owner A', phone: '0000000101' }, as: 'LIVE', photos: ['bungalow', 'living', 'kitchen'], area: 'Zanzarda Road', pin: [21.5355, 70.4447], data: { ...home, lift: null, typeId: BUNGALOW, purpose: 'SELL', size: 2600, price: 12_500_000, bhk: 4, floors: 2, possession: 'READY', facing: 'EAST', gated: true, pincode: '362001', description: 'Test property 16. A broker has it for its owner. A bungalow in a quiet society.' } },
+  { owner: 1, whose: 'MINE', as: 'LIVE', photos: ['flats', 'bedroom', 'living'], area: 'Moti Baug', pin: [21.5144, 70.4502], data: { ...home, typeId: FLAT, purpose: 'RENT', size: 1050, price: 14_000, deposit: 30_000, bhk: 2, floor: 2, floors: 5, furnishing: 'FURNISHED', tenants: ['FAMILY'], pincode: '362001', description: 'Test property 17. It belongs to the broker himself. On rent, with full furniture.' } },
+  { owner: 1, whose: { name: 'Test Owner B', phone: '0000000102' }, as: 'WAITING', photos: ['shop'], area: 'Joshipura', pin: [21.5388, 70.4487], data: { ...inCity, typeId: SHOP, purpose: 'SELL', size: 280, unit: 'SQFT', price: 3_600_000, floor: 0, possession: 'READY', description: 'Test property 18. A shop of an owner. The broker sent it, it waits for the check.' } },
+  { owner: 1, whose: { name: 'Test Owner C', phone: null }, as: 'ASK', photos: ['plot'], area: 'Vadal Road', pin: [21.5689, 70.4871], data: { ...inCity, typeId: PLOT, purpose: 'SELL', size: 300, unit: 'SQYD', price: 4_100_000, facing: 'NORTH', description: 'Test property 19. A plot of an owner whose number is not written down.' } },
+  { owner: 1, whose: { name: 'Test Owner A', phone: '0000000101' }, as: 'REJECTED', photos: [], area: 'Girnar Road', pin: [21.5261, 70.4795], data: { ...home, typeId: FLAT, purpose: 'SELL', size: 700, price: 2_400_000, bhk: 1, floor: 1, floors: 3, possession: 'READY', description: 'Test property 20. The broker gets it back, because it has no photos.' } },
+  { owner: 1, whose: { name: 'Test Owner B', phone: '0000000102' }, as: 'SOLD', photos: ['house', 'living'], area: 'Timbawadi', pin: [21.5071, 70.4413], data: { ...home, lift: null, typeId: HOUSE, purpose: 'SELL', size: 1400, price: 6_200_000, bhk: 3, floors: 2, possession: 'READY', description: 'Test property 21. A house that the broker sold.' } },
+  { owner: 1, whose: { name: 'Test Owner C', phone: null }, as: 'DRAFT', photos: [], area: 'Bilkha Road', pin: [21.5102, 70.4760], data: { ...inCity, step: 'price', typeId: FARM, purpose: 'SELL', unit: 'VIGHA', price: 5_500_000, water: ['WELL'], road: true, description: 'Test property 22. Not finished yet: the size is missing.' } },
+  { owner: 2, whose: { name: 'Test Owner D', phone: '0000000104' }, as: 'LIVE', photos: ['office'], area: 'M G Road', pin: [21.5208, 70.4576], data: { ...inCity, typeId: OFFICE, purpose: 'RENT', size: 540, unit: 'SQFT', price: 15_000, deposit: 45_000, floor: 1, floors: 3, furnishing: 'SEMI', description: 'Test property 23. An office on rent. Another broker has it for its owner.' } },
 ];
