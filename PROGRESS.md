@@ -9,7 +9,7 @@ Overall: 47.2% done (26/12/2026)
 | 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured broker / points ka inaam (Part 11) |
 | 4 | Public Website | 12% | 71% | `[#######---]` | 4.1 se 4.7 bane, owner OK 26/12/2026. Baaki 7 lines apne panel ke saath: profile (Part 6, 8), project (6), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
-| 6 | Builder panel | 10% | 0% | `[----------]` | Chal raha hai: 6.1 se 6.3 bane, owner ka test baaki (ginti uske OK par badhegi) |
+| 6 | Builder panel | 10% | 0% | `[----------]` | Chal raha hai: 6.1 se 6.4 bane, owner ka test baaki (ginti uske OK par badhegi) |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
@@ -402,7 +402,7 @@ Part 6 ke phase (line number neeche ki list ke; plan 26/12/2026, saare 9 ek saat
 
 - [ ] 1. Company profile, logo, banner (P2 Company): 6.1 me bana 27/12/2026, owner ka test baaki
 - [ ] 2. RERA number + Verified badge (admin check) (P2 Company): 6.1 me bana 27/12/2026, owner ka test baaki
-- [ ] 3. Team users: Owner / Manager / Sales (sirf apni lead); har member ka apna account (P2 Company, V5-23)
+- [ ] 3. Team users: Owner / Manager / Sales (sirf apni lead); har member ka apna account (P2 Company, V5-23): 6.4 me bana 27/12/2026, owner ka test baaki
 - [ ] 4. Plan aur billing (P2 Company)
 - [ ] 5. Create / Edit project wizard (P2 Project): 6.2 me bana 27/12/2026, owner ka test baaki
 - [ ] 6. Flat, bungalow, dukan, office ki listing (P2 Project): 6.3 me bana 27/12/2026, owner ka test baaki

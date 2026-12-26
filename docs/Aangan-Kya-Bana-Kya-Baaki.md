@@ -299,7 +299,7 @@ se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur 
 
 1. Company profile, logo, banner. **Bana, aapka test baaki** (27/12/2026)
 2. RERA number aur Verified badge. **Bana, aapka test baaki** (27/12/2026)
-3. Team: Owner, Manager, Sales
+3. Team: Owner, Manager, Sales. **Bana, aapka test baaki** (27/12/2026)
 4. Plan aur bill
 5. Project banana aur badalna. **Bana, aapka test baaki** (27/12/2026)
 6. Flat, bungalow, dukan, office ki listing. **Bana, aapka test baaki** (27/12/2026)

@@ -48,7 +48,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
-| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam | 🟡 Bana, aapka test baaki |
+| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team | 🟡 Bana, aapka test baaki |
 | Builder panel ka baaki hissa | 🔄 Ban raha hai (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
@@ -1527,7 +1527,29 @@ Har project ke andar uske unit: flat, bungalow, dukan, office.
 
 ---
 
-## 50. Aage kya banega
+## 50. Company ki team
+
+Builder apni company me log jodta hai. Har ek ka apna login, apne email se.
+
+1. Menu > "Team" > "Add person": naam, email aur kaam (Manager ya Sales).
+2. Us email par bulawa jaata hai. Woh email ke link se apna khata banata hai (usi email se) aur seedha team me aa jaata hai. Bulawa 7 din chalta hai; dobara bhi bhej sakte ho.
+3. Naam par tap: kaam badlo ya team se hatao.
+
+**Kaun kya kar sakta hai:**
+- **Owner:** sab kuch: company, RERA, project, unit, team.
+- **Manager:** project aur unit banata-badalta hai, Sales ko jodta ya hatata hai. Company ka page aur Manager nahi badal sakta.
+- **Sales:** Live project aur khaali unit dekhta hai, kuch badal nahi sakta. Grahak (Phase 6.5) me sirf apne.
+
+**Niyam:**
+- Team se hataya hua usi pal bahar: khula hua phone bhi band ho jaata hai. Uska kiya kaam company ke paas rehta hai.
+- Ek insaan ek hi company me. Jiska email Aangan par pehle se hai (jaise koi broker), use team me nahi joda ja sakta.
+- Company ka demo ya plan khatam, to poori team ke liye bhi wahi.
+
+**Kaise check karein:** Switch panel > "Builder 1 Manager" aur "Builder 1 Sales 1": menu me wahi dikhega jo unka kaam hai. Builder 1 > "Team" me teeno naam dikhenge.
+
+---
+
+## 51. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
