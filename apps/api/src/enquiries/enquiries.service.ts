@@ -126,6 +126,12 @@ export class EnquiriesService {
     };
   }
 
+  /** Visits that are agreed, from this moment on; for the day of a broker (Phase 5.3). */
+  async agreed(db: Db, member: AuthMember, from: Date, until: Date, most: number): Promise<EnquiryLine[]> {
+    const rows = await db.enquiry.findMany({ where: { toId: member.userId, visitState: 'AGREED', visitAt: { gt: from, lte: until } }, orderBy: [{ visitAt: 'asc' }, { id: 'asc' }], take: most, select: ROW });
+    return (await this.lines(db, member, rows)).map(({ line }) => line);
+  }
+
   /** For Home: what waits, the next visits of both sides, and who asked last. */
   async forHome(db: Db, member: AuthMember, most: number, now: Date): Promise<{ waiting: EnquiryNumbers; asked: number; visits: EnquiryLine[]; latest: EnquiryLine[] }> {
     const visits = await db.enquiry.findMany({

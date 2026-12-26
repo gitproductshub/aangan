@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile'];
+const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -41,6 +41,9 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/my-listings/*/broker', (r) => r.fulfill({ json: { agreement: null } }));
   // The numbers of a customer's Home (Phase 3.10).
   await page.route('**/api/v1/customer/home', (r) => r.fulfill({ json: NO_BOARD }));
+  // A broker's customers (Phase 5.3): nothing to do today.
+  await page.route('**/api/v1/broker/customers/number', (r) => r.fulfill({ json: { due: 0 } }));
+  await page.route('**/api/v1/broker/customers/day', (r) => r.fulfill({ json: { calls: [], callsTotal: 0, visits: [] } }));
 });
 
 test('API and website are Live with the newest version, health ok', async ({ request, baseURL }) => {
@@ -1851,6 +1854,58 @@ test('Start of the app, "Back to Aangan website", the property looks like on the
     await expect(toast).toBeVisible();
     expect((await toast.boundingBox())?.height ?? 99).toBeLessThan(64);
     await page.screenshot({ path: info.outputPath(`message-${info.project.name}.png`) });
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 5.3 (P4 "Lead aur deal"): the customers of a broker, only for him: list, one customer, the cards for a call and a visit, the form.
+test('Customers of a broker: routes 401; today, list, one customer, call, visit and form in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  const at = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+  const book = `${baseURL}/api/v1/broker/customers`;
+  for (const path of ['', '/number', '/day', '/places', `/${ID}`, `/of-enquiry/${ID}`]) expect((await request.get(book + path)).status(), path).toBe(401);
+  for (const path of ['', '/from-enquiry', ...['', '/status', '/call', '/notes', `/notes/${ID}`, '/visits', `/visits/${ID}`, '/remove', '/restore'].map((x) => `/${ID}${x}`)]) {
+    expect((await request.post(book + path, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const one = { id: ID, name: 'Zaverchandbhai Bhagvanjibhai Malaviya', phone: '9876501234', purpose: 'SELL', typeId: PROPERTY.typeId, type: PROPERTY.type, areaText: 'Zanzarda Road, near Bypass Circle', bhk: 3, max: 4_500_000, status: 'NEW', callAt: at(-2), at: at(-5) };
+  const visit = { id: ID, at: at(1), state: 'PLANNED', property: null, place: 'House near the bus stand, Timbawadi' };
+  await give('/auth/session', { member: { id: ID, email: 'hiren@example.com', fullName: 'Hiren Joshi', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/lists/PROPERTY_TYPE', [{ id: PROPERTY.typeId, form: 'FLAT', ...PROPERTY.type }]);
+  await give('/broker/customers/number', { due: 1 });
+  await give('/broker/customers/day', { calls: [{ id: ID, name: one.name, phone: one.phone, at: at(-2), about: 'Loan papers' }], callsTotal: 1, visits: [{ ...visit, of: 'customer', name: one.name }] });
+  await give('/broker/customers?*', { items: [one, { ...one, id: ID.replace(/0$/, '1'), name: 'Geeta Ben', phone: null, type: null, typeId: null, bhk: null, max: null, areaText: null, callAt: null, status: 'CLOSED' }], total: 2 });
+  await give('/broker/customers/places', []);
+  await give(`/broker/customers/${ID}`, { ...one, callAbout: 'Loan papers', enquiryId: null, notes: [{ id: ID, text: 'Will come with the whole family.', at: at(-1) }], visits: [visit] });
+  const main = page.getByRole('main');
+  const dialog = page.getByRole('dialog');
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const shot = async (name: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${lang} ${theme} ${name}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`customers-${info.project.name}-${lang}-${theme}-${name}.png`) });
+      };
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await page.goto('/app');
+      await expect(main.locator('a[href="tel:+919876501234"]')).toBeVisible();
+      await shot('home');
+      await page.goto('/app/customers');
+      await expect(main.getByText('Geeta Ben').filter({ visible: true })).toHaveCount(1);
+      await shot('list');
+      await page.goto(`/app/customers/${ID}`);
+      await expect(main.locator('a[href^="https://wa.me/919876501234?text="]')).toBeVisible();
+      await shot('one');
+      await page.goto(`/app/customers/${ID}?visit=1`);
+      await expect(dialog.locator('button[aria-pressed]').first()).toBeVisible();
+      await shot('visit');
+      await page.goto('/app/customers/add');
+      await expect(main.locator('input[name=name], input[autocomplete=off]').first()).toBeVisible();
+      await expect(main.locator('button').last()).toBeDisabled();
+      await shot('add');
+    }
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

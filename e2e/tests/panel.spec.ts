@@ -3,7 +3,7 @@ import { loginAs, logOut, seedMember } from './panel-helpers';
 
 // Phase 1.8: the panel of every role (Common p3-4) and the account state screens (Common p3, V5-22), phone + desktop.
 
-test('Broker: panel opens with the locked menu; unbuilt pages say Coming soon; Log out', { tag: '@pr' }, async ({ page }, info) => {
+test('Broker: panel opens with the locked menu; Log out', { tag: '@pr' }, async ({ page }, info) => {
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
   const phone = info.project.name === 'phone';
   if (phone) {
@@ -22,7 +22,7 @@ test('Broker: panel opens with the locked menu; unbuilt pages say Coming soon; L
   if (phone) await page.getByRole('navigation', { name: 'Bottom menu' }).getByRole('link', { name: 'Customers' }).click();
   else await page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link', { name: 'Customers' }).click();
   await expect(page).toHaveURL(/\/app\/customers$/);
-  await expect(page.getByText('Coming soon').first()).toBeVisible();
+  await expect(page.getByText('No customer yet')).toBeVisible();
   await logOut(page);
   await expect(page).toHaveURL(/\/login$/);
 });

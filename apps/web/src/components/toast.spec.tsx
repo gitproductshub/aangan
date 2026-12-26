@@ -13,7 +13,7 @@ const calls = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
 /** Owner rule 26/12/2026: the black message is always one line. e2e/tests/toast.spec.ts measures every text at 360px in en / hi / gu. */
 describe('the black message', () => {
   it('every text it can say is measured: a new call goes into the list of e2e/tests/toast.spec.ts, then this number is changed', () => {
-    expect(calls).toHaveLength(84);
+    expect(calls).toHaveLength(91);
   });
   it('a name of a person goes in on its own, so only the name is ever cut', () => {
     expect(calls.filter((c) => /toast\(`[^`]*[nN]ame\}/.test(c))).toEqual([]);

@@ -34,6 +34,7 @@ function serve(member: Member | null, contact: Contact = { phone: '+919876543210
     if (String(url).endsWith('/account/consent')) return new Response(JSON.stringify({ current: true, policyVersion: 'x' }));
     if (String(url).endsWith('/support/contact')) return new Response(JSON.stringify(contact));
     if (String(url).endsWith('/my-listings/summary')) return new Response(JSON.stringify({ counts: {}, used: 0, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 }));
+    if (String(url).endsWith('/broker/customers/day')) return new Response(JSON.stringify({ calls: [], callsTotal: 0, visits: [] }));
     if (String(url).endsWith('/customer/home')) return new Response(null, { status: 500 });
     if (String(url).endsWith('/customer/start')) return new Response(JSON.stringify({ guide: false, kinds: ['BUYER'], mode: 'BUY', city: 'Junagadh', phoneMasked: null }));
     return new Response(null, { status: 204 });
@@ -186,11 +187,11 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
   });
 
   it('a menu page that is not built shows Coming soon; a page not in the role menu goes Home', async () => {
-    location.pathname = '/app/customers';
-    serve(base);
+    location.pathname = '/app/projects';
+    serve({ ...base, role: 'BUILDER' });
     const { unmount } = renderWithPrefs(
       <AppGate>
-        <PanelSection section="customers" />
+        <PanelSection section="projects" />
       </AppGate>,
     );
     expect((await screen.findAllByText(MESSAGES.en.panel.soonTitle)).length).toBeGreaterThan(0);
@@ -198,7 +199,7 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     serve({ ...base, role: 'VENDOR' });
     renderWithPrefs(
       <AppGate>
-        <PanelSection section="customers" />
+        <PanelSection section="projects" />
       </AppGate>,
     );
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/app'));

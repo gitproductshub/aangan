@@ -12,9 +12,10 @@ export const FILTER = 'M4 6h16M7 12h10M10 18h4';
 export const SEARCH = 'M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
 
 const isNumber = (text: string) => /^[+\d\s-]+$/.test(text.trim());
-/** What is really searched: 2+ letters; a number only when all 10 digits are there (part of a phone cannot be found), or `paper`: the number on an agreement. */
-function searchFor(text: string, paper = false): string {
+/** What is really searched: 2+ letters; a number only when all 10 digits are there (part of a phone cannot be found), or `paper`: the number on an agreement; `book`: a broker's own customers, also by a part of the number. */
+function searchFor(text: string, paper = false, book = false): string {
   const q = text.trim();
+  if (book) return !isNumber(q) || q.replace(/\D/g, '').length >= 4 ? q : '';
   if (paper && /^\d{1,6}$/.test(q)) return q;
   if (isNumber(q)) return isIndianMobile(cleanPhoneInput(q)) ? cleanPhoneInput(q) : '';
   return q.length >= 2 ? q : '';
@@ -29,6 +30,7 @@ export function MemberSearch({
   autoFocus,
   label,
   paper,
+  book,
   onText,
   onSearch,
 }: {
@@ -41,12 +43,13 @@ export function MemberSearch({
   label?: string;
   /** A short number is searched too: that of an agreement. */
   paper?: boolean;
+  book?: boolean;
   onText: (text: string) => void;
   onSearch: (q: string) => void;
 }) {
   const t = useMessages().admin;
   useEffect(() => {
-    const next = searchFor(text, paper);
+    const next = searchFor(text, paper, book);
     if (next === q) return;
     const id = window.setTimeout(() => onSearch(next), 350);
     return () => window.clearTimeout(id);
@@ -58,7 +61,7 @@ export function MemberSearch({
       <input
         type="search"
         aria-label={label ?? t.search}
-        aria-describedby="member-search-help"
+        aria-describedby={book ? undefined : 'member-search-help'}
         placeholder={placeholder}
         value={text}
         maxLength={LIMITS.search}

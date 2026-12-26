@@ -144,6 +144,9 @@ model User {
   staffRole       StaffRole?            @relation(fields: [staffRoleId], references: [id], onDelete: Restrict)
   mergedInto      User?                 @relation("MergedAccounts", fields: [mergedIntoId], references: [id], onDelete: SetNull)
   mergedFrom      User[]                @relation("MergedAccounts")
+  brokerCustomers BrokerCustomer[]
+  brokerNotes     BrokerCustomerNote[]
+  brokerVisits    BrokerVisit[]
 
   @@index([role, status])
   @@index([role, id])
@@ -340,25 +343,26 @@ model Listing {
   /// Taken away by the owner; the row stays.
   deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(3)
   /// "Undo" of the owner works until then; null = there is none (Phase 3.10).
-  undoUntil DateTime? @map("undo_until") @db.Timestamptz(3)
+  undoUntil        DateTime? @map("undo_until") @db.Timestamptz(3)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owner      User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  files      ListingFile[]
-  saved      SavedListing[]
-  enquiries  Enquiry[]
-  seen       SeenListing[]
-  reports    ListingReport[]
-  agreements Agreement[]
-  prices     ListingPrice[]
+  owner        User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  files        ListingFile[]
+  saved        SavedListing[]
+  enquiries    Enquiry[]
+  seen         SeenListing[]
+  reports      ListingReport[]
+  agreements   Agreement[]
+  prices       ListingPrice[]
   /// Somebody writes this draft for its owner (Phase 3.9).
-  helper     HelperLink?
+  helper       HelperLink?
   /// Put in by a broker (Phase 5.2).
-  source     ListingOwner?
-  type       ListEntry?      @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
-  city       ListEntry?      @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
-  area       ListEntry?      @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
+  source       ListingOwner?
+  type         ListEntry?      @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
+  city         ListEntry?      @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
+  area         ListEntry?      @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
+  brokerVisits BrokerVisit[]
 
   @@index([ownerId, deletedAt, id])
   @@index([status, id])
@@ -421,9 +425,10 @@ model Enquiry {
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  from    User    @relation("asked", fields: [fromId], references: [id], onDelete: Cascade)
-  to      User    @relation("askedBy", fields: [toId], references: [id], onDelete: Cascade)
+  listing         Listing          @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  from            User             @relation("asked", fields: [fromId], references: [id], onDelete: Cascade)
+  to              User             @relation("askedBy", fields: [toId], references: [id], onDelete: Cascade)
+  brokerCustomers BrokerCustomer[]
 
   @@unique([listingId, fromId, toId])
   @@index([fromId, id])
@@ -776,15 +781,16 @@ model ListEntry {
   /// Property types: which questions are asked (PROPERTY_FORMS); null = a type Super Admin added himself (OTHER).
   form String?
 
-  parent         ListEntry?    @relation("areas", fields: [parentId], references: [id], onDelete: Restrict)
-  areas          ListEntry[]   @relation("areas")
-  listingsOfType Listing[]     @relation("type")
-  listingsInCity Listing[]     @relation("city")
-  listingsInArea Listing[]     @relation("area")
-  needsOfType    Requirement[] @relation("needType")
-  needsInCity    Requirement[] @relation("needCity")
-  needsInArea    Requirement[] @relation("needArea")
-  brokers        BrokerArea[]
+  parent          ListEntry?       @relation("areas", fields: [parentId], references: [id], onDelete: Restrict)
+  areas           ListEntry[]      @relation("areas")
+  listingsOfType  Listing[]        @relation("type")
+  listingsInCity  Listing[]        @relation("city")
+  listingsInArea  Listing[]        @relation("area")
+  needsOfType     Requirement[]    @relation("needType")
+  needsInCity     Requirement[]    @relation("needCity")
+  needsInArea     Requirement[]    @relation("needArea")
+  brokers         BrokerArea[]
+  brokerCustomers BrokerCustomer[] @relation("customerType")
 
   @@index([kind, parentId, id])
   @@index([parentId])
@@ -1085,4 +1091,81 @@ model AdminNote {
 
   @@index([userId, doneAt, id])
   @@map("admin_notes")
+}
+
+/// A customer in the book of one broker (P4; Phase 5.3). Only he reads it: the row-level security gives it to nobody else, not to the server's own work.
+model BrokerCustomer {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  brokerId           String    @map("broker_id") @db.Uuid
+  nameEncrypted      String    @map("name_encrypted")
+  phoneEncrypted     String?   @map("phone_encrypted")
+  /// Keyed hashes of the beginnings of his names and number: the search works without a readable name.
+  searchKeys         String[]  @default([]) @map("search_keys")
+  /// SELL = wants to buy, RENT = wants it on rent.
+  purpose            String
+  typeId             String?   @map("type_id") @db.Uuid
+  areaText           String?   @map("area_text")
+  bhk                Int?      @db.SmallInt
+  max                BigInt?
+  /// NEW, CONTACTED, CLOSED.
+  status             String    @default("NEW")
+  /// When to call again, and about what.
+  callAt             DateTime? @map("call_at") @db.Timestamptz(3)
+  callAboutEncrypted String?   @map("call_about_encrypted")
+  /// Taken over from an enquiry.
+  enquiryId          String?   @map("enquiry_id") @db.Uuid
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  broker  User                 @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  type    ListEntry?           @relation("customerType", fields: [typeId], references: [id], onDelete: Restrict)
+  enquiry Enquiry?             @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  notes   BrokerCustomerNote[]
+  visits  BrokerVisit[]
+
+  @@index([brokerId, status, id])
+  @@index([brokerId, callAt])
+  @@index([searchKeys], type: Gin)
+  @@index([enquiryId])
+  @@index([typeId])
+  @@map("broker_customers")
+}
+
+/// What was said, one line after the other.
+model BrokerCustomerNote {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  brokerId      String   @map("broker_id") @db.Uuid
+  customerId    String   @map("customer_id") @db.Uuid
+  textEncrypted String   @map("text_encrypted")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  broker   User           @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  customer BrokerCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, id])
+  @@index([brokerId])
+  @@map("broker_customer_notes")
+}
+
+/// He shows a customer a property: one of Aangan that he may show, or any other place in his own words.
+model BrokerVisit {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  brokerId       String   @map("broker_id") @db.Uuid
+  customerId     String   @map("customer_id") @db.Uuid
+  listingId      String?  @map("listing_id") @db.Uuid
+  placeEncrypted String?  @map("place_encrypted")
+  at             DateTime @db.Timestamptz(3)
+  /// PLANNED, DONE, OFF.
+  state          String   @default("PLANNED")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  broker   User           @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  customer BrokerCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  listing  Listing?       @relation(fields: [listingId], references: [id], onDelete: SetNull)
+
+  @@index([customerId, id])
+  @@index([brokerId, at])
+  @@index([listingId])
+  @@map("broker_visits")
 }

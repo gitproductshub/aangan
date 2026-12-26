@@ -8,7 +8,7 @@ import type { EnquiryFull } from './enquiry-types';
 import { whatOf } from './enquiry-types';
 import styles from './Enquiry.module.css';
 
-const PHONE = 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2';
+export const PHONE = 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2';
 export const WHATSAPP = 'M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9zM9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1';
 
 /** The number, and the two ways to use it (Common p3: call, wa.me). `onUse`: the owner used it, so he is in contact. */

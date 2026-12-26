@@ -74,6 +74,13 @@ export declare const VISIT_HOURS: readonly number[];
 export declare const VISIT_DAYS: number;
 export declare function visitAt(day: string, hour: number): string;
 export declare function isVisitTime(value: unknown, now?: number): boolean;
+/** A reminder of a broker to call again: on the same hours, up to CALL_DAYS ahead (Phase 5.3). */
+export declare const CALL_DAYS: number;
+export declare function isCallTime(value: unknown, now?: number): boolean;
+export type CustomerVisitState = 'PLANNED' | 'DONE' | 'OFF';
+export declare const CUSTOMER_VISIT_STATES: readonly CustomerVisitState[];
+/** The number of another person, written down: an Indian mobile number, or one of the test people. */
+export declare function isContactPhone(value: unknown): boolean;
 export declare function isRupees(value: unknown): value is number;
 /** What a staff role may do (P1 RBAC, P7). */
 export type StaffRight =
