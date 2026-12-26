@@ -8,7 +8,7 @@ Overall: 33.6% done (26/12/2026)
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
 | 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
 | 4 | Public Website | 12% | 71% | `[#######---]` | 4.1 se 4.7 bane, owner OK 26/12/2026. Baaki 7 lines apne panel ke saath: profile (Part 5, 6, 8), project (6), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
-| 5 | Broker panel | 14% | 0% | `[----------]` | Chal raha hai: 5.1 se 5.4 bane, owner ka test baaki (ginti uske OK par badhegi) |
+| 5 | Broker panel | 14% | 0% | `[----------]` | Chal raha hai: 5.1 se 5.5 bane, owner ka test baaki (ginti uske OK par badhegi) |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
@@ -357,13 +357,13 @@ Part 5 ke phase (line number neeche ki list ke; tay 26/12/2026, saare 9 ek saath
 - [ ] 12. Rent deal brokerage (1 mahine ka rent) + Aangan line (P4 Baaki, V4-7): 5.4 me bana 26/12/2026, owner ka test baaki
 
 **Mera Private Data**
-- [ ] 13. Private Contacts (P4 Private)
-- [ ] 14. Private Property Notes / Listing (search me nahi) (P4 Private)
-- [ ] 15. Private Notes aur Reminders (P4 Private)
-- [ ] 16. Private Files (P4 Private)
+- [ ] 13. Private Contacts (P4 Private): 5.5 me bana 26/12/2026, owner ka test baaki
+- [ ] 14. Private Property Notes / Listing (search me nahi) (P4 Private): 5.5 me bana 26/12/2026, owner ka test baaki
+- [ ] 15. Private Notes aur Reminders (P4 Private): 5.5 me bana 26/12/2026, owner ka test baaki (phone par notification Part 10 me)
+- [ ] 16. Private Files (P4 Private): 5.5 me bana 26/12/2026, owner ka test baaki
 - [ ] 17. Ek click me private -> Public ya Broker Network (P4 Private)
-- [ ] 18. Contacts import (phone / Excel) + apna data Excel download (P4 Private)
-- [ ] 19. Private data encrypted; sirf broker ko; Support / dusre broker ko kabhi nahi (server + database dono jagah) (P4 Private, V3-10)
+- [ ] 18. Contacts import (phone / Excel) + apna data Excel download (P4 Private): 5.5 me bana 26/12/2026, owner ka test baaki
+- [ ] 19. Private data encrypted; sirf broker ko; Support / dusre broker ko kabhi nahi (server + database dono jagah) (P4 Private, V3-10): 5.5 me bana 26/12/2026, owner ka test baaki
 
 **Samjhauta (Agreement) system - engine**
 - [ ] 20. Samjhauta engine: card, preview, 2 checkbox, Aangan fixed line, Bhejo / Waapas lo (V4-1, V4-3)

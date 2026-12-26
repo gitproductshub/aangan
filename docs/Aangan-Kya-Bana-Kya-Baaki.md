@@ -259,13 +259,13 @@ broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dash
 
 ### Mera Private Data (sirf broker ko dikhe)
 
-13. Private contacts
-14. Private property
-15. Private notes aur reminder
-16. Private files
+13. Private contacts. **Bana, aapka test baaki** (26/12/2026)
+14. Private property. **Bana, aapka test baaki** (26/12/2026)
+15. Private notes aur reminder. **Bana, aapka test baaki** (26/12/2026)
+16. Private files. **Bana, aapka test baaki** (26/12/2026)
 17. Ek click me private se public ya broker network
-18. Contacts import aur apna data Excel me
-19. Private data ki suraksha: Support ya doosre broker ko kabhi nahi
+18. Contacts import aur apna data Excel me. **Bana, aapka test baaki** (26/12/2026)
+19. Private data ki suraksha: Support ya doosre broker ko kabhi nahi. **Bana, aapka test baaki** (26/12/2026)
 
 ### Samjhauta (Agreement)
 

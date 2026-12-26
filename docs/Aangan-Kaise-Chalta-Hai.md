@@ -47,7 +47,7 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: login ke baad sampark | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
-| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission | 🟡 Bana, aapka test baaki |
+| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary | 🟡 Bana, aapka test baaki |
 | Broker panel ka baaki hissa | 🔄 Ban raha hai (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1338,7 +1338,29 @@ Property kholo to malik ka card hai: naam, number, "Call" aur "WhatsApp".
 
 ---
 
-## 42. Aage kya banega
+## 42. Broker: private diary
+
+**Kaise chalta hai:** Home par "My diary". Upar 4 tab: "Notes", "Contacts", "Property", "Files".
+
+1. **Notes:** "New note" me jo yaad rakhna hai likho. "Remind me?" me Yes karo to din aur samay chuno: woh "Reminders" me aata hai, sabse pehle woh jo late hai. Gol nishaan dabao to note "Done" me chala jaata hai; wahan se phir khol sakte ho.
+2. **Aaj ke reminder** Home ke upar "From my diary" me dikhte hain, aur "My diary" ke saamne ginti.
+3. **Contacts:** naam, mobile, aur kaun hai (Client, Owner, Broker, Other). Seedha call. Contact ke page par uske note, uski property aur WhatsApp.
+4. **Phone ya Excel se laana:** "Bring many" dabao. Phone ki contact file (.vcf) ya Excel / CSV chuno. Pehle saare naam dikhte hain, jise nahi chahiye uska tick hata do, phir "Save". Jiska number pehle se hai woh dobara nahi banta. File sirf aapke phone me padhi jaati hai.
+5. **Property:** jo abhi kisi ko nahi dikhani. Sirf prakaar aur area zaroori; pata, price, size, malik, photo (10 tak) aur note jab chaaho. Yeh website, search ya kisi aur ki list me kabhi nahi aati.
+6. **Files:** photo aur PDF, sirf aap khol sakte ho. Naam badal sakte ho.
+7. **Download in Excel:** poori diary (contacts, property, notes) ek Excel file me.
+8. Kuch bhi delete karo to 10 minute tak "Undo" ho sakta hai.
+
+**Niyam:**
+- Diary sirf usi broker ko dikhti hai: doosra broker, grahak, Support aur Super Admin ko bhi nahi (Super Admin ka switch Part 10 me aayega, shuru se band).
+- Naam, number, pata, note aur file tale me (encrypted) rakhe jaate hain.
+- Excel file phone me save hoti hai: use kisi aur ko mat dena.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Broker 1 > "My diary": test note, contacts, property aur file bhari hui. Broker 2 me khaali.
+
+---
+
+## 43. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
