@@ -1162,6 +1162,8 @@ What each phase holds: "Part 5 ke phase" in PROGRESS.md. When 5.9 is done, or wh
   The pincode is a question of its own without a star and stays part of the private address; one inside the address is read by itself. The same form serves customer and broker.
 - 5.3: customers, notes and visits of a broker are three tables that the database gives only to that broker. Words are encrypted; the search works with keyed hashes of the beginnings of
   names and of parts of the number (`common/search-keys.ts`, used again for the diary). Two accounts of one broker that get merged: the book goes along. "Today" is the day in India.
+- 5.6: one more kind of agreement (`BROKER_BROKER`) on the engine of Phase 3.9, no second engine. What the other broker reads is the answer buyers get (`openFull`), so address, papers and owner can not come in by accident; row-level security opens the
+  listing row only while the agreement runs. "Expired" and "over" are worked out from the dates at every reading, so no nightly job can fail and leave access open. "Deal done" / "Commission settled" are events of the append-only record, once per side (unique index).
 - 5.5: the diary has tables of its own (`broker_contacts`, `broker_properties`, `broker_notes`, `broker_files`), with ONE policy: `broker_id = app_user_id()`. `app_can_access_user` is never used for them, so also a request of Super Admin
   reads nothing. Texts and files are encrypted by the server before they are stored; answers of writing carry only an id (they are kept for "no double work"), errors and logs only the kind of address, never a name.
   Contact and Excel files are read in the browser (`apps/web/src/lib/sheet.ts`, small library `fflate`), so a phone book never reaches the server unless he ticks the person.
@@ -1188,6 +1190,9 @@ Our advice stands first in each; built that way now.
 12. (5.4) "This year" in the commission is the financial year (from 01/04). Advice: keep it, brokers do their accounts that way.
 13. (5.5) The diary holds up to 5,000 contacts, 100 files and 10 photos a property. Advice: keep it while the free storage lasts; more can come with a bigger plan.
 14. (5.5) "Download in Excel" holds the diary (contacts, property, notes), not customers and deals. Advice: keep it; customers and deals can come into the reports later if he wants.
+15. (5.6) A property that an owner only gave to a broker by agreement can not be passed on to a third broker: the owner agreed with this one broker. Advice: keep it.
+16. (5.6) The other broker never sees the full address, also after both said yes (his rule 5 of 26/12/2026 is stricter than V4-4); the broker who gave it arranges the visit. Advice: keep it, it protects the broker who has the owner.
+17. (5.6) A broker can send 10 agreements a day, like an owner. Advice: keep it at the start, raise it to 20 if brokers ask for it.
 
 ## Raat ka kaam: Part 4 public website (owner, 25/12/2026, ONLY the chat that gets his master prompt)
 

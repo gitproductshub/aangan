@@ -47,7 +47,7 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: login ke baad sampark | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
-| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary | 🟡 Bana, aapka test baaki |
+| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker | 🟡 Bana, aapka test baaki |
 | Broker panel ka baaki hissa | 🔄 Ban raha hai (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1360,7 +1360,32 @@ Property kholo to malik ka card hai: naam, number, "Call" aur "WhatsApp".
 
 ---
 
-## 43. Aage kya banega
+## 43. Broker se broker
+
+**Kaise chalta hai:** Aapke paas property hai, doosre broker ke paas grahak. Pehle commission ka hissa tay hota hai, phir property dikhti hai.
+
+1. Home par "Give to a broker", ya property ke page par "With other brokers" > "Give to a broker".
+2. Doosre broker ko **naam** ya uski **broker ID** (6 ank) se dhoondho. Apni ID "My profile" par milti hai, "Copy ID" se bhej sakte ho.
+3. Shartein: commission ka kitna hissa (50%, 40%, 30%, apna number, ya rupaye), kitne din, aur kuch likhna ho to. Phir ek baar dekho, 2 tick, "Send agreement".
+4. "Send on WhatsApp" se doosre broker ko link bhejo. WhatsApp me sirf samjhaute ka number aur link jaata hai; property ki koi baat nahi. Link login ke baad khulta hai.
+5. Doosra broker "Accept", "Ask for a change" ya "Say no" kar sakta hai. Haan ke baad use property ki photo aur jaankari, aur aapka number milta hai.
+6. Jo property aapko mili hai woh Home > **"Given to me"** me hai (malik ne di ho ya doosre broker ne).
+7. Ek property kai broker ko de sakte ho, har broker ko ek baar. Property ke page par dikhta hai kis kis ke paas hai.
+8. **"Deal is done"** aur **"Commission is settled"**: dono broker apni apni taraf se ek baar likhte hain. Yeh sirf record hai.
+9. "End it" se samjhauta band: doosre broker ko property usi samay dikhna band. Record rehta hai.
+
+**Niyam:**
+- Dono ki haan se pehle kuch bhi share nahi hota.
+- Malik ka naam, number, poora pata aur kaagaz doosre broker ko kabhi nahi dikhte, haan ke baad bhi nahi.
+- Jo property malik ne aapko samjhaute se di hai, use aap aage kisi aur broker ko nahi de sakte.
+- Commission ka len-den dono broker ke beech hai, Aangan zimmedar nahi.
+- Super Admin ke "Agreements" me har samjhaute ka poora record hamesha rehta hai.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Broker 1 > "My agreements": har haal ka ek test samjhauta. "Given to me" me 2 property.
+
+---
+
+## 44. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
