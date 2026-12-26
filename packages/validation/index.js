@@ -712,3 +712,24 @@ export function listingMissing(listing, step) {
 export function floorsFit(listing) {
   return !filled(listing.floor) || !filled(listing.floors) || listing.floor <= listing.floors;
 }
+
+/** The units of a project (P2 Project; Phase 6.3): one flat, bungalow, shop or office with its number, and whether it is still free. */
+export const UNIT_STATES = Object.freeze(['AVAILABLE', 'BOOKED', 'SOLD']);
+/** So many are put in at once, so many has one project, so many steps has a payment plan. */
+export const UNITS = Object.freeze({ once: 200, project: 1000, steps: 12, name: 20, step: 60 });
+/** Rooms are asked for a home only. */
+export const unitHasBhk = (kind) => kind === 'FLAT' || kind === 'BUNGALOW';
+const UNIT_ANSWERS = {
+  kind: (value) => PROJECT_KINDS.includes(value),
+  name: (value) => typeof value === 'string' && value.length <= UNITS.name && /^[\p{L}\p{N}](?:[\p{L}\p{M}\p{N} ./-]*[\p{L}\p{M}\p{N}])?$/u.test(value) && !hasContact(value),
+  bhk: (value) => value === null || whole(1, MOST_BHK)(value),
+  area: (value) => value === null || whole(1, LIMITS.size)(value),
+  price: (value) => value === null || isRupees(value),
+};
+export const unitAnswerOk = (field, value) => UNIT_ANSWERS[field](value);
+/** "Booking 10%, slabs 60%, keys 30%": every step says what for, and together they are 100. No step = no plan. */
+export function isPaymentPlan(value) {
+  if (!Array.isArray(value) || value.length > UNITS.steps) return false;
+  const ok = value.every((s) => s !== null && typeof s === 'object' && typeof s.what === 'string' && cleanText(s.what).length >= 2 && cleanText(s.what).length <= UNITS.step && !hasContact(s.what) && whole(1, 100)(s.percent));
+  return ok && (value.length === 0 || value.reduce((n, s) => n + s.percent, 0) === 100);
+}

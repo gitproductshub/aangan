@@ -414,7 +414,7 @@ describe('Public website (e2e)', () => {
     const open = await put();
     const shut = [await put({}, tester), await put({ status: 'SOLD', sold_at: ago(1) }), await put({ live_until: ago(1) }), await put({ deleted_at: new Date() }), await put({ status: 'WAITING', approved_at: null, live_until: null, confirmed_at: null })];
     const pages = (await http().get('/api/v1/site/pages').set('Cookie', admin.cookies[0] ?? '').expect(200)).body as { id: string; at: string }[];
-    expect(Object.keys(pages.find((p) => p.id === open) ?? {})).toEqual(['id', 'at']);
+    expect(Object.keys(pages.find((p) => p.id === open) ?? {})).toEqual(['id', 'at', 'of']);
     for (const id of shut) expect(pages.map((p) => p.id)).not.toContain(id);
   });
 

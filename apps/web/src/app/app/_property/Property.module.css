@@ -707,6 +707,12 @@
 .part {
   padding: var(--space-16);
 }
+/* "For which project?" over the cards. */
+.whichTitle {
+  margin: 0;
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+}
 .partTitle {
   margin: 0;
   font-size: var(--text-16);

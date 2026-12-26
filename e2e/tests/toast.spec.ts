@@ -20,6 +20,7 @@ const all = (m: Texts): string[] => {
     ...[m.brokerProfile.saved, m.brokerProfile.photoSaved, m.brokerProfile.photoGone, m.brokerProfile.photoFail, m.brokerProfile.notPhoto],
     ...[m.myCompany.saved, m.myCompany.logo.saved, m.myCompany.logo.gone, m.myCompany.banner.saved, m.myCompany.banner.gone],
     ...[m.projects.sent, m.projects.removed, m.projects.draftsFull, m.projects.companyFirst, m.projects.dayFull, m.projects.admin.approved],
+    ...[m.projects.units.saved, m.projects.units.removed, m.projects.units.added, m.projects.units.addedOne, m.projects.units.there, ...Object.values(m.projects.units.done).map((text) => `A-1204: ${text}`), ...Object.values(m.projects.units.wrong)],
     ...[m.find.savedToast, m.find.unsaved],
     ...[...Object.values(m.network.done), m.network.diary.made],
     ...[m.claims.done, m.claims.same],

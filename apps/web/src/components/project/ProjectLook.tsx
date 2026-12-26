@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useState } from 'react';
 import { SITE_ICON } from '../../app/(site)/_site/site-icons';
 import { PhotoCard } from '../../app/app/_property/PhotoCard';
 import { fill } from '../../i18n/config';
+import { priceText } from '../../lib/money';
 import { SECTION_ICON } from '../../lib/panel-nav';
 import { Icon } from '../icons';
 import { usePreferences } from '../PreferencesProvider';
@@ -11,8 +12,10 @@ import { Photo } from '../property/Photo';
 import { Photos } from '../property/Photos';
 import { Part } from '../property/PropertyLook';
 import styles from '../property/Look.module.css';
+import tile from '../property/Tile.module.css';
 import { kindsText, type LookedProject, placeText, type ProjectFile, readyText } from './project-look';
 import own from './Project.module.css';
+import { ProjectUnits } from './ProjectUnits';
 
 const PAPER = 'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h4';
 const STAR = 'M12 3l2.6 5.3l5.9.9l-4.3 4.1l1 5.8L12 16.4l-5.2 2.7l1-5.8L3.5 9.2l5.9-.9z';
@@ -56,6 +59,7 @@ export function ProjectLook({ project, panel = false, state, side, children }: {
     [t.what, kindsText(project.kinds, t)],
     [t.address, project.address],
   ];
+  const ready = project.stage && project.stage !== 'READY' && project.readyBy ? readyText(project, t) : null;
   const known = facts.filter(([, value]) => value);
   return (
     <div className={[styles.split, panel && styles.panel, panel && styles.sideFirst].filter(Boolean).join(' ')}>
@@ -73,7 +77,17 @@ export function ProjectLook({ project, panel = false, state, side, children }: {
               {placeText(project, locale) || messages.property.noPlace}
             </p>
           </div>
-          {project.stage && project.stage !== 'READY' && project.readyBy ? <p className={own.ready}>{readyText(project, t)}</p> : null}
+          {project.from ? (
+            <div className={styles.price}>
+              <div>
+                <p>{t.priceFrom}</p>
+                <p>{priceText(project.from, messages.site.money)}</p>
+              </div>
+              {ready ? <span className={tile.by}>{ready}</span> : null}
+            </div>
+          ) : ready ? (
+            <p className={own.ready}>{ready}</p>
+          ) : null}
         </section>
         {known.length ? (
           <>
@@ -88,6 +102,7 @@ export function ProjectLook({ project, panel = false, state, side, children }: {
             </dl>
           </>
         ) : null}
+        <ProjectUnits project={project} panel={panel} />
         {project.about ? (
           <Part sub={panel} icon={PAPER} title={t.about}>
             <p className={styles.words}>{project.about}</p>
@@ -112,7 +127,7 @@ export function ProjectLook({ project, panel = false, state, side, children }: {
         ) : null}
         {designs.length ? (
           <Part sub={panel} icon={CUBE} title={t.designs}>
-            <Drawings list={designs} label={t.design} />
+            <Drawings list={designs} label={t.look3d} />
           </Part>
         ) : null}
         {children}

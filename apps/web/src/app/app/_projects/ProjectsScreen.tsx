@@ -26,7 +26,7 @@ type Tab = 'ALL' | ProjectStatus;
 let kept: { tab: Tab; place: Place } = { tab: 'ALL', place: FIRST };
 
 /** "My projects" (P2 Project): what the company builds, as the cards that everybody sees. */
-export function ProjectsScreen() {
+export function ProjectsScreen({ units = false }: { /** The Plus: a tap goes to the units of a project. */ units?: boolean }) {
   const { messages } = usePreferences();
   const { projects: t, property } = messages;
   const [view, setView] = useState(kept);
@@ -49,6 +49,7 @@ export function ProjectsScreen() {
   return (
     <div className={styles.mine}>
       {summary && !summary.company ? <CompanyFirst /> : null}
+      {units ? <h2 className={styles.whichTitle}>{t.units.which}</h2> : null}
       <div className={styles.head}>
         <div role="group" aria-label={property.show} className={`${members.tabs} ${styles.tabs}`}>
           {tabs.map(([value, label, n]) => (
@@ -79,7 +80,7 @@ export function ProjectsScreen() {
           <Tiles panel>
             {items.map((p) => (
               <li key={p.id}>
-                <ProjectTile line={p} href={`/app/projects/${p.id}`} state={<Badge tone={PROJECT_TONE[p.status]}>{t.state[p.status]}</Badge>} note={fill(t.changedOn, { d: dateText(p.updatedAt) })} />
+                <ProjectTile line={p} href={`/app/projects/${p.id}${units ? '/units' : ''}`} state={<Badge tone={PROJECT_TONE[p.status]}>{t.state[p.status]}</Badge>} note={fill(t.changedOn, { d: dateText(p.updatedAt) })} />
               </li>
             ))}
           </Tiles>

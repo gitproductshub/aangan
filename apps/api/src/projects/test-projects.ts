@@ -22,15 +22,29 @@ interface TestProject {
   about: string;
   files: Partial<Record<Exclude<ProjectFileKind, 'VIDEO' | 'BROCHURE'>, TestPhoto[]>>;
   brochure?: true;
+  units?: TestUnits[];
+  plan?: [what: string, percent: number][];
+}
+/** A-101 to A-504: so many floors, so many on each. The first ones are sold, the next ones booked. */
+interface TestUnits {
+  kind: ProjectKind;
+  block: string;
+  floors: number;
+  each: number;
+  bhk?: number;
+  area: number;
+  price: number;
+  sold: number;
+  booked: number;
 }
 /** What "Add test properties" gives the test builders (Phase 6.2): every state, one with everything in it, one that waits longer than a day. */
 export const TEST_PROJECTS: TestProject[] = [
-  { builder: 'Test Builder 1', name: 'Test Shanti Heights', as: 'LIVE', kinds: ['FLAT', 'SHOP'], stage: 'BUILDING', months: 14, area: 'Zanzarda Road', address: 'Near the ring road circle, Zanzarda Road', amenities: ['WATER', 'SECURITY', 'CCTV', 'GARDEN', 'PLAY_AREA', 'GYM'], about: 'Two towers with flats of 2 and 3 BHK, shops on the ground floor and a garden between them.\nThis is a test project, nothing here can be bought.', files: { PHOTO: ['design', 'building', 'living', 'kitchen'], PLAN: ['plan'], DESIGN: ['design'] }, brochure: true },
-  { builder: 'Test Builder 1', name: 'Test Shanti Villas', as: 'LIVE', kinds: ['BUNGALOW'], stage: 'READY', area: 'Girnar Road', address: 'Behind the school, Girnar Road', amenities: ['WATER', 'SECURITY', 'GARDEN', 'CLUB'], about: 'Bungalows with a garden of their own and a view of Girnar. This is a test project.', files: { PHOTO: ['bungalow', 'living', 'bedroom'], PLAN: ['plan'] } },
+  { builder: 'Test Builder 1', name: 'Test Shanti Heights', as: 'LIVE', kinds: ['FLAT', 'SHOP'], stage: 'BUILDING', months: 14, area: 'Zanzarda Road', address: 'Near the ring road circle, Zanzarda Road', amenities: ['WATER', 'SECURITY', 'CCTV', 'GARDEN', 'PLAY_AREA', 'GYM'], about: 'Two towers with flats of 2 and 3 BHK, shops on the ground floor and a garden between them.\nThis is a test project, nothing here can be bought.', files: { PHOTO: ['design', 'building', 'living', 'kitchen'], PLAN: ['plan'], DESIGN: ['design'] }, brochure: true, units: [{ kind: 'FLAT', block: 'A', floors: 8, each: 4, bhk: 2, area: 950, price: 3_850_000, sold: 9, booked: 5 }, { kind: 'FLAT', block: 'B', floors: 6, each: 2, bhk: 3, area: 1420, price: 5_900_000, sold: 3, booked: 2 }, { kind: 'SHOP', block: 'S', floors: 1, each: 6, area: 320, price: 2_800_000, sold: 2, booked: 1 }], plan: [['Booking', 10], ['Foundation ready', 20], ['Each slab', 40], ['Plaster and tiles', 20], ['Keys', 10]] },
+  { builder: 'Test Builder 1', name: 'Test Shanti Villas', as: 'LIVE', kinds: ['BUNGALOW'], stage: 'READY', area: 'Girnar Road', address: 'Behind the school, Girnar Road', amenities: ['WATER', 'SECURITY', 'GARDEN', 'CLUB'], about: 'Bungalows with a garden of their own and a view of Girnar. This is a test project.', files: { PHOTO: ['bungalow', 'living', 'bedroom'], PLAN: ['plan'] }, units: [{ kind: 'BUNGALOW', block: 'V', floors: 1, each: 8, bhk: 4, area: 2400, price: 12_500_000, sold: 6, booked: 2 }] },
   { builder: 'Test Builder 1', name: 'Test Shanti Plaza', as: 'WAITING', kinds: ['SHOP', 'OFFICE'], stage: 'SOON', months: 30, area: 'M G Road', address: 'M G Road, beside the post office', amenities: ['POWER_BACKUP', 'CCTV'], about: 'Shops and offices on the main road. This is a test project that waits for the check.', files: { PHOTO: ['office', 'shop'] } },
   { builder: 'Test Builder 1', name: 'Test Shanti Park', as: 'REJECTED', kinds: ['FLAT'], stage: 'SOON', months: 24, area: 'Joshipura', address: 'Joshipura main road', amenities: [], about: 'A test project that was sent back.', files: {} },
   { builder: 'Test Builder 1', name: 'Test Shanti Green', as: 'DRAFT', kinds: ['FLAT', 'BUNGALOW'], stage: 'SOON', months: 36, area: null, address: '', amenities: [], about: '', files: {} },
-  { builder: 'Test Builder 2', name: 'Test Girnar Square', as: 'LIVE', kinds: ['SHOP', 'OFFICE'], stage: 'BUILDING', months: 8, area: 'Moti Baug', address: 'Moti Baug, opposite the garden', amenities: ['POWER_BACKUP', 'SECURITY', 'CCTV'], about: 'Offices and shops for small companies. This is a test project of the second company.', files: { PHOTO: ['building', 'office'], DESIGN: ['design'] } },
+  { builder: 'Test Builder 2', name: 'Test Girnar Square', as: 'LIVE', kinds: ['SHOP', 'OFFICE'], stage: 'BUILDING', months: 8, area: 'Moti Baug', address: 'Moti Baug, opposite the garden', amenities: ['POWER_BACKUP', 'SECURITY', 'CCTV'], about: 'Offices and shops for small companies. This is a test project of the second company.', files: { PHOTO: ['building', 'office'], DESIGN: ['design'] }, units: [{ kind: 'SHOP', block: 'G', floors: 1, each: 10, area: 280, price: 2_100_000, sold: 1, booked: 0 }, { kind: 'OFFICE', block: 'F', floors: 3, each: 6, area: 540, price: 3_400_000, sold: 0, booked: 3 }], plan: [['Booking', 25], ['Structure ready', 50], ['Keys', 25]] },
   { builder: 'Test Builder 2', name: 'Test Girnar Arcade', as: 'LATE', kinds: ['SHOP'], stage: 'BUILDING', months: 5, area: 'Talav Darwaja', address: 'Talav Darwaja', amenities: [], about: 'A row of shops. This test project waits longer than a day.', files: { PHOTO: ['shop'] } },
 ];
 
@@ -41,7 +55,7 @@ const ago = (ms: number) => new Date(Date.now() - ms);
 export async function fillTestProjects(database: DatabaseService, keeper: FileKeeper, people: { id: string; name: string }[], pictures: (names: TestPhoto[]) => Promise<Map<TestPhoto, { big: Buffer; small: Buffer }>>): Promise<number> {
   const there = await database.run(SYSTEM, (db) => db.project.findMany({ where: { isTest: true, deletedAt: null }, select: { name: true } }));
   const missing = TEST_PROJECTS.filter((p) => !there.some((x) => x.name === p.name));
-  if (missing.length === 0) return 0;
+  if (missing.length === 0) return fillUnits(database);
   let added = 0;
   const drawn = keeper.on ? await pictures([...new Set(missing.flatMap((p) => Object.values(p.files).flat()))]) : new Map<TestPhoto, never>();
   const paper = keeper.on ? await readFile(new URL('../../data/test-photos/brochure.pdf', import.meta.url)) : null;
@@ -69,5 +83,27 @@ export async function fillTestProjects(database: DatabaseService, keeper: FileKe
     if (id && as === 'LIVE') await database.run(SYSTEM, (db) => db.project.update({ where: { id }, data: { status: 'LIVE', approvedAt: ago(48 * HOUR) } }));
     if (id && as === 'REJECTED') await database.run(SYSTEM, (db) => db.project.update({ where: { id }, data: { status: 'REJECTED', rejectReason: 'Please add photos of the place.' } }));
   }
+  await fillUnits(database);
   return added;
+}
+
+/** Units and payment plan for the test projects that have none yet (Phase 6.3), also for those that were put in before there were units. */
+async function fillUnits(database: DatabaseService): Promise<number> {
+  return database.run(SYSTEM, async (db) => {
+    const rows = await db.project.findMany({ where: { isTest: true, deletedAt: null, units: { none: {} }, name: { in: TEST_PROJECTS.flatMap((p) => (p.units ? [p.name] : [])) } }, select: { id: true, name: true } });
+    for (const { id, name } of rows) {
+      const { units = [], plan = [] } = TEST_PROJECTS.find((p) => p.name === name) ?? {};
+      await db.projectUnit.createMany({ data: units.flatMap((u) => testUnits(id, u)) });
+      await db.project.update({ where: { id }, data: { paymentPlan: plan.map(([what, percent]) => ({ what, percent })) } });
+    }
+    return rows.length;
+  });
+}
+function testUnits(projectId: string, { kind, block, floors, each, bhk, area, price, sold, booked }: TestUnits): Prisma.ProjectUnitCreateManyInput[] {
+  return Array.from({ length: floors * each }, (_, i) => {
+    const floor = Math.floor(i / each);
+    const status = i < sold ? 'SOLD' : i < sold + booked ? 'BOOKED' : 'AVAILABLE';
+    // A higher floor costs a little more.
+    return { projectId, kind, name: `${block}-${floors > 1 ? floor + 1 : ''}${String((i % each) + 1).padStart(2, '0')}`, bhk: bhk ?? null, area, price: price + floor * 25_000, status, ...(status === 'AVAILABLE' ? {} : { bookedAt: ago(20 * HOUR) }), ...(status === 'SOLD' ? { soldAt: ago(5 * HOUR) } : {}) };
+  });
 }

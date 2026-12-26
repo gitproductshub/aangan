@@ -1,0 +1,244 @@
+/* The units of a project (Phase 6.3). Own design (CLAUDE.md section 23): the lines and tables of the other lists. Only design tokens. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.strip {
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-20);
+  background: var(--card);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+.stripIcon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stripText {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: var(--text-13);
+}
+.stripText b {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: var(--text-16);
+}
+.planButton {
+  min-height: 44px;
+  flex-grow: 1;
+  padding: 0 var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--card);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.lineSub {
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: var(--text-13);
+  line-height: 1.4;
+}
+.linePrice {
+  margin: 1px 0 0;
+  line-height: 1.4;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+/* On the page of the project: the way to its units. */
+.units {
+  min-height: 72px;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-20);
+  background: var(--card);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.units > span:first-child {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.units > span:nth-child(2) {
+  flex-grow: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.units b {
+  font-size: var(--text-16);
+}
+.units small {
+  color: var(--muted);
+  font-size: var(--text-13);
+}
+.units > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+/* What can be done with one unit. */
+.cardActs {
+  margin-top: var(--space-14);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.cardActs > :only-child,
+.cardActs > :nth-child(3):last-child {
+  grid-column: 1 / -1;
+}
+.main,
+.other {
+  min-height: 48px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.main {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--onBrand);
+}
+.red {
+  color: var(--badLine);
+}
+.tick {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-4) 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  text-align: start;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.tick small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+}
+/* The form stands in two columns on a computer: two beside each other there too. */
+.kinds.kinds {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* The last column of the table: the arrow always at the same place. */
+.rowActs {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+.rowActs > * {
+  margin: 0;
+}
+.rowActs > :last-child {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+}
+/* The numbers of many at once. */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+  align-items: end;
+}
+.preview {
+  margin: 0;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+/* Payment plan. */
+.planSub {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+.planRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-10);
+}
+.planRows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px 32px;
+  gap: var(--space-8);
+  align-items: end;
+}
+.planBin {
+  width: 32px;
+  height: var(--h-50);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.planFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.planFoot p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.planFoot p[data-good] {
+  color: var(--good);
+}
+@media (min-width: 640px) {
+  .planButton {
+    flex-grow: 0;
+  }
+}

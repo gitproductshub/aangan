@@ -325,3 +325,24 @@ export type ReportReason = 'SOLD' | 'FAKE' | 'WRONG' | 'OTHER';
 export declare const REPORT_REASONS: readonly ReportReason[];
 export type RatingPoint = 'QUICK' | 'POLITE' | 'AS_SAID' | 'SLOW' | 'RUDE' | 'NOT_AS_SAID';
 export declare function ratingPoints(stars: number): readonly RatingPoint[];
+
+/** The units of a project (Phase 6.3). */
+export declare const UNIT_STATES: readonly ['AVAILABLE', 'BOOKED', 'SOLD'];
+export type UnitState = (typeof UNIT_STATES)[number];
+export declare const UNITS: Readonly<{ once: number; project: number; steps: number; name: number; step: number }>;
+export declare const unitHasBhk: (kind: ProjectKind) => boolean;
+export interface UnitFields {
+  kind: ProjectKind;
+  /** "A-101". */
+  name: string;
+  bhk: number | null;
+  /** In sq ft. */
+  area: number | null;
+  price: number | null;
+}
+export declare const unitAnswerOk: (field: keyof UnitFields, value: unknown) => boolean;
+export interface PaymentStep {
+  what: string;
+  percent: number;
+}
+export declare function isPaymentPlan(value: unknown): value is PaymentStep[];

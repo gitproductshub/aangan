@@ -141,7 +141,7 @@ export function ProjectMedia({ list, files, minutes }: { list: readonly ProjectF
       blocks={[
         { kind: 'PHOTO', title: f.photos, hints: [fill(f.photosHelp, n('PHOTO'))] },
         { kind: 'PLAN', title: words.plan, hints: [t.planHint, fill(f.photosHelp, n('PLAN'))] },
-        { kind: 'DESIGN', title: words.design, hints: [t.designHint, fill(f.photosHelp, n('DESIGN'))] },
+        { kind: 'DESIGN', title: words.look3d, hints: [t.designHint, fill(f.photosHelp, n('DESIGN'))] },
         { kind: 'VIDEO', title: f.video, hints: minutes === null ? [] : [`${fill(f.videoHelp, { ...n('VIDEO'), m: minutes })} ${f.videoLong}`], add: f.addVideo },
         { kind: 'BROCHURE', title: words.brochure, hints: [t.brochureHint, fill(f.papersMax, n('BROCHURE'))], add: f.addPdf },
       ]}

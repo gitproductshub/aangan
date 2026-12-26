@@ -1812,6 +1812,61 @@ test('Projects: routes 401; my projects, one project, the steps and the page of 
   expect(w.errors).toEqual([]);
 });
 
+// Phase 6.3: the units of a project (made-up builder) and the public page of a project.
+test('Units: routes 401; units, adding, card and payment plan in 3 languages, Light and Dark; the public page of a project; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  const api = `${baseURL}/api/v1`;
+  for (const path of [`builder/projects/${ID}/units`, `builder/projects/${ID}/units/counts`, `site/projects/${ID}/brochures`]) expect((await request.get(`${api}/${path}`)).status(), path).toBe(401);
+  for (const end of ['units', `units/${ID}/save`, `units/${ID}/status`, `units/${ID}/remove`, `units/${ID}/restore`, 'plan'])
+    expect((await request.post(`${api}/builder/projects/${ID}/${end}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), end).toBe(401);
+  expect((await request.get(`${api}/site/projects/${ID}`)).status()).toBe(404);
+  const pages = (await (await request.get(`${api}/site/pages`)).json()) as { id: string; of: string }[];
+  const real = pages.find((p) => p.of === 'projects');
+  if (real) {
+    const project = await (await request.get(`${api}/site/projects/${real.id}`)).text();
+    for (const secret of ['"email"', '"phone"', '"ownerId"', '"rejectReason"']) expect(project).not.toContain(secret);
+    await page.goto(`/projects/${real.id}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const now = new Date().toISOString();
+  const units = { total: 3, free: 1, from: 3850000, types: [{ kind: 'FLAT', bhk: 2, total: 3, free: 1, area: [950, 950], price: [3850000, 3925000] }] };
+  const place = { area: { en: 'Zanzarda Road', hi: null, gu: null }, city: { en: 'Junagadh', hi: null, gu: null } };
+  await give('/auth/session', { member: { id: ID, email: 'hitesh@example.com', fullName: 'Hitesh Shah', role: 'BUILDER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give(`/builder/projects/${ID}`, {
+    ...{ id: ID, name: 'Girnar Heights and Residency', kinds: ['FLAT', 'SHOP'], stage: 'BUILDING', readyBy: '2028-06', ...place, cover: null, status: 'LIVE', complete: true, sentAt: now, approvedAt: now, updatedAt: now, from: 3850000 },
+    ...{ cityId: ID, areaId: null, areaText: 'Zanzarda Road', address: 'Near the ring road circle', amenities: [], about: null, step: 'check', rejectReason: null, files: [], units, plan: [{ what: 'Booking', percent: 40 }, { what: 'Keys', percent: 60 }] },
+  });
+  const line = (n: number, status: string) => ({ id: ID.replace('4000', `400${n}`), name: `A-10${n}`, kind: 'FLAT', bhk: 2, area: 950, price: 3850000, status, bookedAt: status === 'AVAILABLE' ? null : now, soldAt: status === 'SOLD' ? now : null });
+  await give(`/builder/projects/${ID}/units/counts`, { total: 3, counts: { AVAILABLE: 1, BOOKED: 1, SOLD: 1 } });
+  await give(`/builder/projects/${ID}/units?**`, { items: [line(1, 'AVAILABLE'), line(2, 'BOOKED'), line(3, 'SOLD')], total: 3, page: 1, pages: 1, nextCursor: null });
+  const main = page.getByRole('main');
+  const shot = async (name: string) => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), name).toBe(true);
+    await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}.png`), fullPage: true });
+  };
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    await page.goto(`/app/projects/${ID}/units`);
+    await expect(main.getByText('A-102').filter({ visible: true })).toBeVisible();
+    await shot(`units-${lang}-${theme}`);
+    await main.getByRole('button', { name: /A-102/ }).filter({ visible: true }).last().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await shot(`unit-${lang}-${theme}`);
+    await page.goto(`/app/projects/${ID}/units/add`);
+    await expect(main.getByRole('heading').first()).toBeVisible();
+    await shot(`units-add-${lang}-${theme}`);
+    await page.goto(`/app/projects/${ID}`);
+    await expect(main.getByText('60%')).toBeVisible();
+    await shot(`units-project-${lang}-${theme}`);
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 4.7: what the installed app opens, the way back to the website in every menu, one look of a property, the black message.
 // Phase 5.1: the broker's profile. The website answers only what everybody may see; the form is looked at with a made-up broker.
 test('Broker profile: routes 401; Directory and public page without a number; the form in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {

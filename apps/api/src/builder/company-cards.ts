@@ -16,6 +16,8 @@ export interface CompanyCard {
   logo: string | null;
   /** The RERA number, only when Aangan gave the badge. */
   rera: string | null;
+  /** So many projects are up. */
+  projects: number;
 }
 
 /** `companies c`: it said enough about itself to be shown to everybody. */
@@ -24,10 +26,10 @@ export const PUBLIC_COMPANY = Prisma.sql`c.name IS NOT NULL AND c.since_year IS 
 /** The cards of these companies, in the order asked for. The caller decides which may be shown; two questions to the database, however many they are. */
 export async function companyCards(db: Db, secret: string, ids: string[]): Promise<CompanyCard[]> {
   if (ids.length === 0) return [];
-  const rows = await db.company.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, sinceYear: true, logoId: true, owner: { select: { city: true, reraNumbers: { where: { status: 'VERIFIED' }, take: 1, select: { number: true } } } } } });
+  const rows = await db.company.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, sinceYear: true, logoId: true, _count: { select: { projects: { where: { status: 'LIVE', deletedAt: null } } } }, owner: { select: { city: true, reraNumbers: { where: { status: 'VERIFIED' }, take: 1, select: { number: true } } } } } });
   return ids.flatMap((id) => {
     const row = rows.find((r) => r.id === id);
     if (!row?.name || !row.sinceYear) return [];
-    return [{ id, name: row.name, city: row.owner.city, since: row.sinceYear, logo: row.logoId && fileLink(secret, row.logoId, 'small'), rera: row.owner.reraNumbers[0]?.number ?? null }];
+    return [{ id, name: row.name, city: row.owner.city, since: row.sinceYear, logo: row.logoId && fileLink(secret, row.logoId, 'small'), rera: row.owner.reraNumbers[0]?.number ?? null, projects: row._count.projects }];
   });
 }

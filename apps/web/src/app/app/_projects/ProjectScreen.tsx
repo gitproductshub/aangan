@@ -7,6 +7,7 @@ import { Badge } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { KIND_ICON } from '../../../components/project/project-look';
 import { SkeletonList } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
@@ -21,6 +22,7 @@ import { SEND } from '../_property/Drafts';
 import styles from '../_property/Property.module.css';
 import { Act } from '../_property/PropertyView';
 import { CompanyFirst } from './CompanyFirst';
+import own from './Units.module.css';
 import { projectFail, type ProjectFull, PROJECT_TONE } from './project-types';
 import { ProjectView } from './ProjectView';
 import { useProjectSummary } from './useProjects';
@@ -94,6 +96,7 @@ export function ProjectScreen({ id }: { id: string }) {
         project={project}
         state={<Badge tone={complete ? 'warn' : PROJECT_TONE[status]}>{complete ? t.state.READY : t.state[status]}</Badge>}
         side={
+          <>
           <section className={`${styles.card} ${styles.part}`}>
             <h3 className={styles.partTitle}>{title}</h3>
             <p className={styles.nowText}>{date ? fill(sub ?? '', { d: dateText(date) }) : sub}</p>
@@ -116,6 +119,17 @@ export function ProjectScreen({ id }: { id: string }) {
               <Act icon={BIN} text={property.remove} red onClick={() => setAsking('remove')} />
             </div>
           </section>
+          <Link href={`/app/projects/${id}/units`} className={own.units} prefetch={false}>
+            <span aria-hidden="true">
+              <Icon path={KIND_ICON[project.kinds[0] ?? 'FLAT']} size={22} strokeWidth={1.7} />
+            </span>
+            <span>
+              <b>{t.units.open}</b>
+              <small>{project.units.total ? fill(messages.project.free, { n: project.units.free, m: project.units.total }) : t.units.openSub}</small>
+            </span>
+            <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
+          </Link>
+          </>
         }
       />
       {asking === 'edit' ? <AskCard title={t.editAsk.title} sub={status === 'LIVE' ? t.editAsk.live : t.editAsk.sub} button={status === 'REJECTED' ? property.fix : property.edit} yes={reopen} onClose={() => setAsking(null)} /> : null}

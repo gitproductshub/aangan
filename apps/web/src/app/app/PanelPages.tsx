@@ -38,9 +38,9 @@ export function PropertyPageOf({ id }: { id: string }) {
 }
 
 /** Projects: a builder's own, and all of them for Super Admin (Phase 6.2); a developer has them in Part 7. */
-export function ProjectsPageOf(start: ComponentProps<typeof AdminProjects>) {
+export function ProjectsPageOf({ units, ...start }: ComponentProps<typeof AdminProjects> & { units: boolean }) {
   const { role } = useMember();
-  return role === 'SUPER_ADMIN' ? <AdminProjects {...start} /> : role === 'BUILDER' ? <ProjectsScreen /> : <PanelSection section="projects" />;
+  return role === 'SUPER_ADMIN' ? <AdminProjects {...start} /> : role === 'BUILDER' ? <ProjectsScreen units={units} /> : <PanelSection section="projects" />;
 }
 export function ProjectPageOf({ id }: { id: string }) {
   const { role } = useMember();

@@ -6,6 +6,8 @@ import styles from './CompanyHead.module.css';
 
 /** What everybody may know of a company (apps/api/src/builder/company-cards.ts). */
 export interface CompanyCard {
+  /** So many projects are up. */
+  projects: number;
   id: string;
   name: string;
   city: string | null;

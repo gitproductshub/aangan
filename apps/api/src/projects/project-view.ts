@@ -1,7 +1,8 @@
-import { type Amenity, type ProjectFields, type ProjectFileKind, type ProjectKind, projectMissing, type ProjectStage, type ProjectStep } from '@aangan/validation';
+import { type Amenity, type PaymentStep, type ProjectFields, type ProjectFileKind, type ProjectKind, projectMissing, type ProjectStage, type ProjectStep } from '@aangan/validation';
 import { fileLink } from '../files/file-links.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { STILL_THERE } from '../listings/listing-files.js';
+import { type UnitSummary, NO_UNITS, planOf } from './unit-view.js';
 import { type Names, names } from '../listings/listing-view.js';
 
 export const PROJECT_STATES = ['DRAFT', 'WAITING', 'LIVE', 'REJECTED'] as const;
@@ -33,6 +34,8 @@ export interface ProjectLine {
   city: Names | null;
   area: Names | null;
   cover: string | null;
+  /** The lowest price of a free unit. */
+  from: number | null;
   sentAt: string | null;
   approvedAt: string | null;
   updatedAt: string;
@@ -41,6 +44,8 @@ export interface ProjectFull extends ProjectLine, Omit<ProjectFields, 'name' | '
   step: ProjectStep;
   rejectReason: string | null;
   files: ProjectFileView[];
+  units: UnitSummary;
+  plan: PaymentStep[];
 }
 
 const NAMES = { select: { nameEn: true, nameHi: true, nameGu: true } } as const;
@@ -69,7 +74,7 @@ const answers = (row: ProjectRow): ProjectFields => ({
 });
 export const isWhole = (row: ProjectRow): boolean => projectMissing(answers(row)).length === 0;
 
-export function projectLine(secret: string, row: ProjectRow): ProjectLine {
+export function projectLine(secret: string, row: ProjectRow, units: UnitSummary = NO_UNITS): ProjectLine {
   const cover = row.files.find((f) => f.kind === 'PHOTO');
   return {
     id: row.id,
@@ -82,12 +87,13 @@ export function projectLine(secret: string, row: ProjectRow): ProjectLine {
     city: row.city && names(row.city),
     area: row.area ? names(row.area) : row.areaText ? { en: row.areaText, hi: null, gu: null } : null,
     cover: cover ? fileLink(secret, cover.id, 'small') : null,
+    from: units.from,
     sentAt: row.sentAt?.toISOString() ?? null,
     approvedAt: row.approvedAt?.toISOString() ?? null,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
 
-export function projectFull(secret: string, row: ProjectRow): ProjectFull {
-  return { ...projectLine(secret, row), ...answers(row), step: row.step as ProjectStep, rejectReason: row.rejectReason, files: row.files.map((f) => projectFile(secret, f)) };
+export function projectFull(secret: string, row: ProjectRow, units: UnitSummary = NO_UNITS): ProjectFull {
+  return { ...projectLine(secret, row, units), ...answers(row), step: row.step as ProjectStep, rejectReason: row.rejectReason, files: row.files.map((f) => projectFile(secret, f)), units, plan: planOf(row.paymentPlan) };
 }

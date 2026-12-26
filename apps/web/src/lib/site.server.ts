@@ -3,7 +3,7 @@ import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 import { MESSAGES, type Messages } from '../i18n/messages';
 import { getPreferences } from './preferences.server';
-import type { Contact, SiteBrokerPage, SiteBrokers, SiteBuilderPage, SiteBuilders, SiteFound, SiteHome, SiteProperty } from '../app/(site)/_site/site-types';
+import type { Contact, SiteBrokerPage, SiteBrokers, SiteBuilderPage, SiteBuilders, SiteFound, SiteHome, SiteProject, SiteProperty } from '../app/(site)/_site/site-types';
 
 /** The page never waits longer for the API; the browser asks again then. */
 const WAIT_MS = 3000;
@@ -48,15 +48,21 @@ export const readProperty = cache(async (id: string) => load<SiteProperty>(`/sit
 export const readPeople = (path: string) => ask<SiteBrokers | SiteBuilders>(path);
 export const readBroker = cache(async (id: string) => load<SiteBrokerPage>(`/site/brokers/${encodeURIComponent(id)}`, await asVisitor()));
 export const readBuilder = cache(async (id: string) => load<SiteBuilderPage>(`/site/builders/${encodeURIComponent(id)}`, await asVisitor()));
+export const readProject = cache(async (id: string) => load<SiteProject>(`/site/projects/${encodeURIComponent(id)}`, await asVisitor()));
 /** Aangan's own numbers; the same for everybody, so five minutes old is good enough. */
 export async function readContact(): Promise<Contact | null> {
   const contact = await load<Contact>('/support/contact', { next: { revalidate: 300 } } as RequestInit);
   return contact === 'gone' ? null : contact;
 }
 
-/** The open properties for the sitemap; five minutes old is good enough. */
-export async function readPages(): Promise<{ id: string; at: string }[]> {
-  const pages = await load<{ id: string; at: string }[]>('/site/pages', { next: { revalidate: 300 } } as RequestInit);
+interface OpenPage {
+  id: string;
+  at: string;
+  of: 'property' | 'projects';
+}
+/** The open properties and projects for the sitemap; five minutes old is good enough. */
+export async function readPages(): Promise<OpenPage[]> {
+  const pages = await load<OpenPage[]>('/site/pages', { next: { revalidate: 300 } } as RequestInit);
   return Array.isArray(pages) ? pages : [];
 }
 

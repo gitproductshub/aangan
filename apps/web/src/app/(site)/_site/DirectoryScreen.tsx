@@ -55,8 +55,9 @@ function Brokers({ at, initial }: { at: SitePage; initial: SiteBrokers | null })
   return <People tab="brokers" at={at} initial={initial} words={t} line={(b) => ({ photo: b.photo, sub: [b.city, b.office], end: b.sold > 0 ? fill(t.sold, { n: b.sold }) : yearsText(b.years ?? 0, t) })} />;
 }
 function Builders({ at, initial }: { at: SitePage; initial: SiteBuilders | null }) {
-  const t = usePreferences().messages.site.builders;
-  return <People tab="builders" at={at} initial={initial} words={t} line={(c) => ({ photo: c.logo, sub: [c.city, fill(t.since, { y: c.since })], end: c.rera ? t.verified : '' })} />;
+  const { site, project } = usePreferences().messages;
+  const t = site.builders;
+  return <People tab="builders" at={at} initial={initial} words={t} line={(c) => ({ photo: c.logo, sub: [c.city, c.projects > 1 ? fill(project.count, { n: c.projects }) : c.projects === 1 ? project.countOne : fill(t.since, { y: c.since })], end: c.rera ? t.verified : '' })} />;
 }
 
 interface Line {

@@ -12,6 +12,7 @@ import { PerDayService, today } from '../listings/per-day.service.js';
 import { VideoMinutesService } from '../listings/video-minutes.service.js';
 import { companyOf, projectCompany } from './project-company.js';
 import { isWhole, PROJECT_FULL, PROJECT_LINE, PROJECT_STATES, type ProjectFull, projectFull, type ProjectLine, projectLine, type ProjectRow, type ProjectState } from './project-view.js';
+import { unitsOf } from './unit-view.js';
 
 /** Projects that are being written at the same time: nobody needs more, and nothing can be flooded. */
 const MOST_DRAFTS = 20;
@@ -45,7 +46,8 @@ export class MyProjectsService {
         ({ where: from, ...rest }) => db.project.findMany({ where: { AND: [where, from] }, ...rest, include: PROJECT_LINE }),
         () => db.project.count({ where }),
       );
-      return { ...page, items: page.items.map((row) => projectLine(this.config.hashSecret, row)) };
+      const units = await unitsOf(db, page.items.map((row) => row.id));
+      return { ...page, items: page.items.map((row) => projectLine(this.config.hashSecret, row, units.get(row.id))) };
     });
   }
 
@@ -60,7 +62,7 @@ export class MyProjectsService {
   }
 
   async one(member: AuthMember, id: string): Promise<ProjectFull> {
-    return this.database.run(actorOf(member), async (db) => projectFull(this.config.hashSecret, await this.own(db, id)));
+    return this.database.run(actorOf(member), async (db) => projectFull(this.config.hashSecret, await this.own(db, id), (await unitsOf(db, [id])).get(id)));
   }
 
   /** The answers of the first step make the draft; from here on everything is saved by itself. */

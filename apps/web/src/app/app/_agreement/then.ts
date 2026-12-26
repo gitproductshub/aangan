@@ -1,5 +1,5 @@
-/** Links that come by WhatsApp: "Add a property for me" (Phase 3.9), one property (Phase 3.10), and an agreement that another broker sent (Phase 5.6). */
-const LINKS = /^\/app\/(add-for\/[A-Za-z0-9]+|(find|agreements)\/[0-9a-f-]{36})$/;
+/** Links that come by WhatsApp: "Add a property for me" (Phase 3.9), one property (Phase 3.10), and an agreement that another broker sent (Phase 5.6); and a project on the website whose brochure needs the login (Phase 6.3). */
+const LINKS = /^\/(app\/(add-for\/[A-Za-z0-9]+|(find|agreements)\/[0-9a-f-]{36})|projects\/[0-9a-f-]{36})$/;
 const THEN = 'aangan:then';
 const TAPPED = 'aangan:tapped';
 /** What somebody tapped on the page of a property on the website (Phase 4.5): it goes on by itself once he is in the panel. */
@@ -7,8 +7,9 @@ const TAPS = ['number', 'save', 'report'] as const;
 export type Tap = (typeof TAPS)[number];
 
 /** Logged out: the link opens again after the login (CustomerHome). Only these links, only in this tab. */
-export function rememberThen(): void {
-  if (LINKS.test(window.location.pathname)) window.sessionStorage.setItem(THEN, window.location.pathname);
+export const rememberThen = (): void => rememberPage(window.location.pathname);
+export function rememberPage(path: string): void {
+  if (LINKS.test(path)) window.sessionStorage.setItem(THEN, path);
 }
 export function takeThen(): string | null {
   const path = window.sessionStorage.getItem(THEN);
