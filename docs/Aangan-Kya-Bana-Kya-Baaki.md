@@ -254,7 +254,7 @@ broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dash
 
 9. Commission ka hisaab (sirf record). **Bana, aapka test baaki** (26/12/2026)
 10. Brokerage calculator. **Bana, aapka test baaki** (26/12/2026)
-11. Referral
+11. Referral. **Bana, aapka test baaki** (26/12/2026)
 12. Rent deal ki brokerage. **Bana, aapka test baaki** (26/12/2026)
 
 ### Mera Private Data (sirf broker ko dikhe)
@@ -280,8 +280,8 @@ broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dash
 
 26. Doosre broker ko property dena. **Bana, aapka test baaki** (26/12/2026)
 27. Network me property: shartein aur approval. **Bana, aapka test baaki** (26/12/2026)
-28. Grahak ki zaroorat doosre broker ko bhejna
-29. Grahak register: pehle jisne kiya uska
+28. Grahak ki zaroorat doosre broker ko bhejna. **Bana, aapka test baaki** (26/12/2026)
+29. Grahak register: pehle jisne kiya uska. **Bana, aapka test baaki** (26/12/2026)
 30. Malik ka number aage na jaaye. **Bana, aapka test baaki** (26/12/2026)
 31. WhatsApp share link. **Bana, aapka test baaki** (26/12/2026)
 32. Demo me network ki sirf jhalak. **Bana, aapka test baaki** (26/12/2026)

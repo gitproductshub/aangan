@@ -47,7 +47,7 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: login ke baad sampark | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
-| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network | 🟡 Bana, aapka test baaki |
+| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral | 🟡 Bana, aapka test baaki |
 | Broker panel ka baaki hissa | 🔄 Ban raha hai (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1410,7 +1410,36 @@ Property kholo to malik ka card hai: naam, number, "Call" aur "WhatsApp".
 
 ---
 
-## 45. Aage kya banega
+## 45. Grahak ka hak aur referral
+
+**A) Grahak ki zaroorat doosre broker ko.** Aapke paas grahak hai, par uske layak property nahi.
+
+1. "Customers" > grahak kholo > "With other brokers" > "Send to a broker".
+2. Broker chuno (naam ya broker ID se) > commission ka hissa aur din tay karo > "See it once more" > 2 tick > bhejo.
+3. Doosre broker ko sirf itna dikhta hai: kya chahiye, kaunsa area, budget. **Grahak ka naam aur number kabhi nahi**, haan ke baad bhi nahi.
+4. Doosra broker haan, na, ya shart badalne ko bol sakta hai. Haan par dono broker ke number khulte hain.
+5. Pehle likhna zaroori hai ki grahak ko kya chahiye (type, area ya BHK), tabhi bhej sakte ho.
+
+**B) Grahak pehle kiska hai.** Ek property kai broker bechte hain. Jhagda na ho, isliye:
+
+1. Property ke page par "Customers registered" > "Register a customer" > apne grahak me se chuno.
+2. Jo broker us property ke liye grahak ka number **sabse pehle** register kare, us property ke liye grahak uska.
+3. Koi doosra wahi number register kare to use dikhta hai: "Somebody was first", kis broker ne aur kab.
+4. Doosre broker ko aapke grahak ka naam ya number nahi dikhta, sirf "ek grahak" aur samay.
+5. Jiske paas woh property hai (apni, samjhaute se ya network se) sirf wahi register kar sakta hai. Grahak ka number likha hona chahiye.
+
+**C) Doosre broker ko invite karna.** Home > "Invite brokers": apna link WhatsApp par bhejo. Broker register karke sach me kaam kare to aapko 100 point. Point paise nahi hain; unse kya milega yeh plan ke saath (Part 11) aayega.
+
+**Niyam:**
+- Registration hata nahi sakte: woh saboot hai. Grahak ko list se hata do tab bhi record rehta hai.
+- Ek din me zyada se zyada 30 registration, taaki koi number andaze se na dhoondhe.
+- Super Admin ko property ke page par dikhta hai kis broker ne kab register kiya. Grahak ka naam private rehta hai.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Broker 1 > "Customers" > "Test Buyer One". Aur property 16 par "Test Buyer Three" register karo: Broker 2 pehle tha.
+
+---
+
+## 46. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.

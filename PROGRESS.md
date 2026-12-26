@@ -8,7 +8,7 @@ Overall: 33.6% done (26/12/2026)
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
 | 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
 | 4 | Public Website | 12% | 71% | `[#######---]` | 4.1 se 4.7 bane, owner OK 26/12/2026. Baaki 7 lines apne panel ke saath: profile (Part 5, 6, 8), project (6), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
-| 5 | Broker panel | 14% | 0% | `[----------]` | Chal raha hai: 5.1 se 5.7 bane, owner ka test baaki (ginti uske OK par badhegi) |
+| 5 | Broker panel | 14% | 0% | `[----------]` | Chal raha hai: 5.1 se 5.8 bane, owner ka test baaki (ginti uske OK par badhegi) |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
@@ -353,7 +353,7 @@ Part 5 ke phase (line number neeche ki list ke; tay 26/12/2026, saare 9 ek saath
 **Commission aur referral**
 - [ ] 9. Commission tracker: apna %, apna hisaab (sirf record) (P4 Commission, V4-7): 5.4 me bana 26/12/2026, owner ka test baaki
 - [ ] 10. Brokerage / commission calculator (P4 Commission): 5.4 me bana 26/12/2026, owner ka test baaki
-- [ ] 11. Referral system (dusre dalal ko) (P4 Commission)
+- [ ] 11. Referral system (dusre dalal ko) (P4 Commission): 5.8 me bana 26/12/2026, owner ka test baaki (points ka inaam Part 11 me)
 - [ ] 12. Rent deal brokerage (1 mahine ka rent) + Aangan line (P4 Baaki, V4-7): 5.4 me bana 26/12/2026, owner ka test baaki
 
 **Mera Private Data**
@@ -376,8 +376,8 @@ Part 5 ke phase (line number neeche ki list ke; tay 26/12/2026, saare 9 ek saath
 **Broker Network**
 - [ ] 26. Broker -> Broker share / transfer (naam / ID se) samjhaute ke saath (P4 Network, V4-2): 5.6 me bana 26/12/2026, owner ka test baaki
 - [ ] 27. Broker Network me property: shartein pehle se, Interested -> accept -> owner approve / auto-approve; access option: sabke liye / har request manjoor / max 5 (V3-9, V4-2): 5.7 me bana 26/12/2026, owner ka test baaki
-- [ ] 28. Grahak requirement dusre broker ko (samjhauta) (P4 Network, V4-2)
-- [ ] 29. Grahak registration: pehle register karne wale ka grahak; "Ye grahak pehle se X ne register kiya hai" (V3-9)
+- [ ] 28. Grahak requirement dusre broker ko (samjhauta) (P4 Network, V4-2): 5.8 me bana 26/12/2026, owner ka test baaki
+- [ ] 29. Grahak registration: pehle register karne wale ka grahak; "Ye grahak pehle se X ne register kiya hai" (V3-9): 5.8 me bana 26/12/2026, owner ka test baaki
 - [ ] 30. Private property share par malik ka number aage nahi jaata; poori history record (P4 Network, V3-9): 5.6 me bana 26/12/2026, owner ka test baaki
 - [ ] 31. WhatsApp share link: login ke baad product me khulta hai, poori details WhatsApp me nahi (P4 Network): 5.6 me bana 26/12/2026, owner ka test baaki
 - [ ] 32. Demo me Broker Network sirf jhalak (count + 10-15 property bina pata / contact) (V3-11): 5.7 me bana 26/12/2026, owner ka test baaki
