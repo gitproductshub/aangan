@@ -15,7 +15,7 @@ export interface Terms {
   words: string | null;
 }
 /** Of PROJECT: which one, and which units of it; null = all of them. */
-export interface ProjectGlimpse {
+interface ProjectGlimpse {
   name: string;
   kinds: ProjectKind[];
   units: string[] | null;

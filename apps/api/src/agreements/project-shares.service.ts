@@ -15,7 +15,7 @@ import { fits, makeAgreement, MOST_A_DAY, openOnes, projectIsUp, type Ticks, typ
 import { BrokersService, DEMO_SHARES } from './brokers.service.js';
 
 /** One unit that can be given to a broker. */
-export interface FreeUnit {
+interface FreeUnit {
   id: string;
   name: string;
   kind: ProjectKind;
