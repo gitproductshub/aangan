@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { seedListing, seedMember } from './panel-helpers';
 
 /**
  * Speed budget on CI (CLAUDE.md section 21 point 7, Phase 1.12): the public pages under Lighthouse's own phone
@@ -13,9 +14,11 @@ const BUDGET = {
   tbtMs: 200, // Total Blocking Time, Lighthouse "good"
   cls: 0.1, // Cumulative Layout Shift, Lighthouse "good"
   totalKb: 600, // everything the first visit downloads (compressed)
+  htmlKb: 35, // the page itself (compressed): without the texts of the panels (Phase 4.6)
   jsKb: 220, // our own JavaScript of the first visit (compressed)
 };
-const PAGES = ['/', '/properties', '/explore', '/about', '/login', '/register'];
+/** `/property/`: a property that is put there for it. */
+const PAGES = ['/', '/properties', '/property/', '/explore', '/about', '/login', '/register'];
 
 interface Measured {
   fcpMs: number;
@@ -24,6 +27,7 @@ interface Measured {
   cls: number;
   totalKb: number;
   jsKb: number;
+  htmlKb: number;
 }
 
 async function measure(page: Page, path: string, origin: string): Promise<Measured> {
@@ -37,10 +41,10 @@ async function measure(page: Page, path: string, origin: string): Promise<Measur
     uploadThroughput: (750 * 1024) / 8,
   });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  const sizes = new Map<string, { bytes: number; js: boolean }>();
+  const sizes = new Map<string, { bytes: number; js: boolean; html: boolean }>();
   cdp.on('Network.responseReceived', (e) => {
     // JavaScript budget = our own code (the captcha script is Cloudflare's; it still counts in the total size).
-    sizes.set(e.requestId, { bytes: 0, js: e.type === 'Script' && new URL(e.response.url).origin === origin });
+    sizes.set(e.requestId, { bytes: 0, html: e.type === 'Document' && new URL(e.response.url).origin === origin, js: e.type === 'Script' && new URL(e.response.url).origin === origin });
   });
   cdp.on('Network.loadingFinished', (e) => {
     const known = sizes.get(e.requestId);
@@ -76,12 +80,14 @@ async function measure(page: Page, path: string, origin: string): Promise<Measur
   });
   let total = 0;
   let js = 0;
-  for (const { bytes, js: isJs } of sizes.values()) {
+  let html = 0;
+  for (const { bytes, js: isJs, html: isHtml } of sizes.values()) {
     total += bytes;
     if (isJs) js += bytes;
+    if (isHtml) html += bytes;
   }
   await cdp.detach();
-  return { ...result, totalKb: Math.round(total / 1024), jsKb: Math.round(js / 1024) };
+  return { ...result, totalKb: Math.round(total / 1024), jsKb: Math.round(js / 1024), htmlKb: Math.round(html / 1024) };
 }
 
 for (const path of PAGES) {
@@ -89,13 +95,15 @@ for (const path of PAGES) {
     // Once per run is enough (phone conditions are set here); the desktop project skips it.
     test.skip(info.project.name !== 'phone', 'measured once, under phone conditions');
     test.setTimeout(60_000);
-    const m = await measure(page, path, new URL(baseURL ?? 'http://localhost:3000').origin);
+    const at = path === '/property/' ? path + (await seedListing(await seedMember('CUSTOMER', 'ACTIVE'), { status: 'LIVE', area: 'Speed Road' })) : path;
+    const m = await measure(page, at, new URL(baseURL ?? 'http://localhost:3000').origin);
     info.annotations.push({ type: 'speed', description: `${path}: ${JSON.stringify(m)}` });
     expect.soft(m.fcpMs, 'First Contentful Paint (ms)').toBeLessThan(BUDGET.fcpMs);
     expect.soft(m.lcpMs, 'Largest Contentful Paint (ms)').toBeLessThan(BUDGET.lcpMs);
     expect.soft(m.tbtMs, 'Total Blocking Time (ms)').toBeLessThan(BUDGET.tbtMs);
     expect.soft(m.cls, 'Cumulative Layout Shift').toBeLessThan(BUDGET.cls);
     expect.soft(m.totalKb, 'first visit size (KB)').toBeLessThan(BUDGET.totalKb);
+    expect.soft(m.htmlKb, 'page size (KB)').toBeLessThan(BUDGET.htmlKb);
     expect(m.jsKb, 'JavaScript size (KB)').toBeLessThan(BUDGET.jsKb);
   });
 }

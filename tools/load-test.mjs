@@ -1,11 +1,13 @@
 /* eslint-disable no-console -- a command-line tool: its output is the report */
 // Small staging load test (owner rule 16 Dec): many users behind ONE shared IP (CGNAT, like Jio / Airtel) must not be
 // blocked. Sends TOTAL requests with CONCURRENCY at a time from this one machine to the public routes a login page
-// uses, and reports status codes, 429 count and latency. Usage: node tools/load-test.mjs [baseUrl] [total] [concurrency]
+// uses, or (`site`) the pages and answers of the public website (Part 4), and reports status codes, 429 count and latency.
+// Usage: node tools/load-test.mjs [baseUrl] [total] [concurrency] [login|site]
 const base = process.argv[2] ?? 'https://aangan-snowy.vercel.app';
 const total = Number(process.argv[3] ?? 2000);
 const concurrency = Number(process.argv[4] ?? 50);
-const mix = [
+const SITE = ['/', '/properties?for=SELL', '/about', '/api/v1/site/home', '/api/v1/site/properties?purpose=SELL&sort=CHEAP', '/api/v1/site/properties?purpose=RENT', '/api/v1/site/map?purpose=SELL', '/api/v1/site/places'];
+const mix = process.argv[5] === 'site' ? SITE.map((path) => ({ method: 'GET', path })) : [
   ...Array(7).fill({ method: 'GET', path: '/api/v1/captcha/config' }),
   ...Array(2).fill({ method: 'GET', path: '/api/v1/auth/login-options' }),
   { method: 'POST', path: '/api/v1/otp/email/send', body: '{}' }, // empty body = 400, no email is sent

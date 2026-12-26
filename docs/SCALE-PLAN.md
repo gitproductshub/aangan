@@ -47,7 +47,8 @@ Pehla kadam hamesha sasta: pehle cache / index / query theek karo, phir server j
 | Idempotency, timeout + retry, graceful degradation | Part 1 me: sab bahar ki service (email, captcha, Google) par timeout + retry; login / account ki likhne wali API me idempotency (Phase 1.12) |
 | Cursor pagination, N+1 test | Har nayi list API ke saath (pehli list = Part 2 / 3) |
 | Search service | Part 4 (website search) se pehle interface; pehle PostgreSQL |
-| Speed budget CI (Lighthouse + page size + p95) | Phase 1.12 me CI me lagega, phir har Part me bada hota jayega |
+| Speed budget CI (Lighthouse + page size + p95) | Chal raha hai (Phase 1.12); Phase 4.6 se website ke page aur uske API bhi |
+| Public pages ka cache | Phase 4.6: photo 5 minute hosting ke net me; property wale page abhi cache me nahi (biki property turant hatni chahiye). Live server par Cloudflare, tag se safai |
 | Load test | Har Part ke end par chhota staging test; Part 12 me 50k |
 
 ## 5. Owner ko kya karna hoga

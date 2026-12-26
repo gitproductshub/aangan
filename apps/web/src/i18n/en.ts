@@ -1427,6 +1427,12 @@ export const en = {
   },
   /** The public website (Part 4): the texts of Website-LOCKED.dc.html. */
   site: {
+    google: {
+      home: ['Aangan: homes, plots, land and shops to buy or rent', 'Straight from owners and brokers. See photos, price and the area on the map, without a login.'],
+      properties: ['Properties to buy or rent | Aangan', 'Search by city, area, pincode, type and budget, in a list or on the map.'],
+      explore: ['Explore Aangan', 'Buy, rent, sell or give on rent: everything you can do on Aangan.'],
+      about: ['About Aangan', 'What Aangan does, how it works and how to reach us.'],
+    },
     homeAria: 'Aangan home',
     menuAria: 'Main menu',
     nav: { home: 'Home', properties: 'Properties', explore: 'Explore', directory: 'Directory', about: 'About' },

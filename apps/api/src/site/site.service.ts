@@ -52,6 +52,11 @@ export interface SiteMap {
   placed: number;
   spots: SiteSpot[];
 }
+/** For the list of pages that Google reads. */
+export interface SitePage {
+  id: string;
+  at: string;
+}
 export interface SitePlace extends Names {
   id: string;
 }
@@ -61,6 +66,7 @@ const NEWEST = 6;
 const MOST_TYPES = 100;
 const MOST_PLACES = 500;
 const MOST_PINS = 200;
+const MOST_PAGES = 10_000;
 /** One row of the locked design. */
 const LIKE = 3;
 const MOST_PRICES = 6;
@@ -105,6 +111,14 @@ export class SiteService {
       const prices = await db.listingPrice.findMany({ where: { listingId: id, purpose: row.purpose }, orderBy: [{ at: 'desc' }, { id: 'desc' }], take: MOST_PRICES, select: { price: true, at: true } });
       const like = await this.search.like(db, { ...full, cityId: row.cityId }, LIKE, now);
       return { ...full, by: by?.role ?? null, prices: prices.length > 1 ? prices.reverse().map((p) => ({ price: Number(p.price), at: p.at.toISOString() })) : [], like: await this.lines(db, like) };
+    });
+  }
+
+  /** Every open property, only where its page is and when it last changed: the sitemap of the live website (Phase 4.6). */
+  pages(who: DbActor): Promise<SitePage[]> {
+    return this.database.run(who, async (db) => {
+      const rows = await db.listing.findMany({ where: { AND: [pageWhere(new Date()), { status: 'LIVE' }] }, orderBy: { id: 'desc' }, take: MOST_PAGES, select: { id: true, updatedAt: true } });
+      return rows.map((r) => ({ id: r.id, at: r.updatedAt.toISOString() }));
     });
   }
 

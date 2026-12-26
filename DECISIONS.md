@@ -1179,6 +1179,19 @@ Advice first; until his answer it is as the advice says.
 14. "Recently viewed" and the saved ones stand in the customer panel ("Saved"), not on the website: the LOCKED design has no place for them, and without a login we would have to follow
     a visitor. What a customer opens or saves on the website counts there. Advice: leave it.
 
+### Phase 4.6, technical decisions (26/12/2026)
+
+- Lighter pages: every page carried all texts of the seven panels (128 KB, 42 KB packed). Outside `/app` a page gets only the texts it needs (`publicTexts`, 26 KB packed); the panels
+  get all of them from their own layout (`WithTexts`). `messages.spec.ts` follows every file of the website, login and registration and fails when one takes a text of the panels.
+- Cache: hashed files for ever, photos in the phone as long as their link lives, and 5 minutes in the net of the hosting near the visitor (`CDN-Cache-Control`, only pictures, only under
+  their signed link); cities, Aangan's own numbers and the preview photo 5 minutes. The pages and answers with properties are NOT kept: a property that is sold, taken down or whose
+  owner is blocked must be gone at once (rule 10), and they are fast without it (about 40 ms more than a page without properties). When visitors become many, Cloudflare keeps them on the
+  live server (SCALE-PLAN 3.5) with clean-up by tag; the answers are ready for it: the same for every visitor, a test account's answer is never shared.
+- Google: name, line and own address (`canonical`) of every page in three languages; a property also as schema.org facts, only what stands on the page; `/robots.txt`; `/sitemap.xml` with all open
+  properties (`GET /site/pages`: id and day, nothing else). All of it is built; until `SITE_INDEX=on` stands in the hosting at the launch (Part 12) every page says "noindex" and there is no
+  sitemap. The test link may still be read, else WhatsApp could show no preview. "Directory" is out until there is somebody in it.
+- Budget in CI: also the page of a property, and 35 KB for a page itself; the answers of the website have their p95 budget. `tools/load-test.mjs ... site` is the load test of the website.
+
 ### Phase 4.5, technical decisions (25/12/2026)
 
 - Call, WhatsApp, Send enquiry, Save, Report: the way is the page of the same property in the customer panel, where the enquiry, its captcha and the number of a day of 3.7 are; nothing

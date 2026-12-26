@@ -33,6 +33,10 @@ const BUDGET_MS: Record<string, number> = {
   '/api/v1/policy?locale=gu': 150,
   '/api/v1/auth/session': 150,
   '/api/v1/account/profile': 150,
+  // The public website (Phase 4.6).
+  '/api/v1/site/home': 200,
+  '/api/v1/site/properties?purpose=SELL&q=road&sort=CHEAP': 200,
+  '/api/v1/site/map?purpose=SELL': 200,
 };
 
 async function p95(url: string, cookie: string): Promise<number> {

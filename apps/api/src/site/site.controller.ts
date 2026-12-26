@@ -9,7 +9,7 @@ import { MapService } from '../map/map.service.js';
 import type { MapLook } from '../map/map.types.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import { SiteMessagesService } from './site-messages.service.js';
-import { type SiteFound, type SiteHome, type SiteMap, type SitePlace, type SiteProperty, SiteService } from './site.service.js';
+import { type SiteFound, type SiteHome, type SiteMap, type SitePage, type SitePlace, type SiteProperty, SiteService } from './site.service.js';
 import { type SiteRequest, SiteWho } from './site-who.js';
 
 /** Always 20 on a page (V5-35), so nobody can ask for more. */
@@ -62,6 +62,13 @@ export class SiteController {
   async properties(@Query() query: SiteFindQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteFound> {
     const { filter, page } = readFind(query);
     return this.site.find(await this.who.of(req, res), filter, page);
+  }
+
+  /** For the sitemap (Phase 4.6): the ids of the open pages, nothing else about them. */
+  @Get('pages')
+  @Header('Cache-Control', 'public, max-age=300')
+  pages(): Promise<SitePage[]> {
+    return this.site.pages({ kind: 'visitor' });
   }
 
   /** The page of one property (Phase 4.4). */

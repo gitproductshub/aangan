@@ -1,5 +1,8 @@
+import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
+import { MESSAGES, type Messages } from '../i18n/messages';
+import { getPreferences } from './preferences.server';
 import type { Contact, SiteFound, SiteHome, SiteProperty } from '../app/(site)/_site/site-types';
 
 /** The page never waits longer for the API; the browser asks again then. */
@@ -46,4 +49,23 @@ export const readProperty = cache(async (id: string) => load<SiteProperty>(`/sit
 export async function readContact(): Promise<Contact | null> {
   const contact = await load<Contact>('/support/contact', { next: { revalidate: 300 } } as RequestInit);
   return contact === 'gone' ? null : contact;
+}
+
+/** The open properties for the sitemap; five minutes old is good enough. */
+export async function readPages(): Promise<{ id: string; at: string }[]> {
+  const pages = await load<{ id: string; at: string }[]>('/site/pages', { next: { revalidate: 300 } } as RequestInit);
+  return Array.isArray(pages) ? pages : [];
+}
+
+/** Google may list the website: only on the live hosting, from the launch on. */
+export const listed = (): boolean => process.env.SITE_INDEX === 'on';
+/** The address this website is open under now. */
+export async function siteOrigin(): Promise<string> {
+  const asked = await headers();
+  return `${asked.get('x-forwarded-proto')?.split(',')[0] ?? 'https'}://${asked.get('x-forwarded-host') ?? asked.get('host')}`;
+}
+/** Name and line of a page in the tab, in Google and where its link is sent around. */
+export async function pageMeta(page: keyof Messages['site']['google'], path: string): Promise<Metadata> {
+  const [title = '', description = ''] = MESSAGES[(await getPreferences()).locale].site.google[page];
+  return { metadataBase: new URL(await siteOrigin()), title, description, alternates: { canonical: path }, openGraph: { type: 'website', siteName: 'Aangan', url: path, title, description, images: ['/icons/icon-512.png'] } };
 }

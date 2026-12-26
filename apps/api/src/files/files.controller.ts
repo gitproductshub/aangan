@@ -52,6 +52,8 @@ export class FilesController {
     res.setHeader('Accept-Ranges', 'bytes');
     if (file.range) res.setHeader('Content-Range', file.range);
     res.setHeader('Cache-Control', `private, max-age=${Math.max(0, Math.floor(link.until - Date.now() / 1000))}, immutable`);
+    // A picture may stay 5 minutes in the net of the hosting, near the visitor (Phase 4.6): there too only this link opens it. Papers and videos never.
+    if (file.type.startsWith('image/')) res.setHeader('CDN-Cache-Control', `public, max-age=${Math.min(300, Math.max(0, Math.floor(link.until - Date.now() / 1000)))}`);
     res.setHeader('Content-Type', TYPES.has(file.type) ? file.type : 'application/octet-stream');
     if (file.type === 'application/pdf') res.setHeader('Content-Disposition', `inline; filename="aangan-${id.slice(-8)}.pdf"`);
     // A line that broke in the middle is not an error of ours.
