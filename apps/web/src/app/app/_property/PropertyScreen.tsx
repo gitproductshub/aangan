@@ -21,6 +21,7 @@ import { useMember } from '../member-context';
 import { ShareLink } from '../_find/ShareLink';
 import { SendToOwner } from '../_agreement/SendToOwner';
 import { WithBroker, WithBrokers } from '../_agreement/WithBroker';
+import { DoorsCard } from '../_network/DoorsCard';
 import { AskCard } from './AskCard';
 import { BIN } from './DeleteDraft';
 import { OwnerCard } from './OwnerStep';
@@ -64,7 +65,11 @@ export function PropertyScreen({ id }: { id: string }) {
   useRefresh(load);
   const { act: quick, busy } = useOwnerAct(load);
   const { summary, reload } = useMySummary(may);
-  const { send, sending } = useSend(async () => void (await Promise.all([load(), reload()])));
+  const { send, sending } = useSend(async () => {
+    await Promise.all([load(), reload()]);
+    // Wanted only in the Broker Network: now its terms.
+    if (listing?.offWebsite) router.push(`/app/network/put/${id}`);
+  });
   const away = !may || failed === 'gone';
   useEffect(() => {
     if (away && !asking) router.replace('/app/listings');
@@ -119,7 +124,7 @@ export function PropertyScreen({ id }: { id: string }) {
         state={helping ? <Badge tone="info">{fill(messages.agreement.draft.forWho, { n: helping.name })}</Badge> : <Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{unsent ? t.limit.chip : t.status[status]}</Badge>}
         side={
           <>
-            {helping ? null : customer ? <WithBroker listing={listing} /> : <WithBrokers listing={listing} />}
+            {helping ? null : customer ? <WithBroker listing={listing} /> : <><DoorsCard listing={listing} onChange={load} /><WithBrokers listing={listing} /></>}
             <OwnerCard listing={listing} />
             {listing.ask || listing.renew ? (
               <StillThereCard listing={listing} busy={busy} onAct={quick} />
@@ -170,7 +175,7 @@ export function PropertyScreen({ id }: { id: string }) {
                     {messages.panel.title.enquiries}
                   </Link>
                 )}
-                {status === 'LIVE' ? <ShareLink listing={listing} /> : null}
+                {status === 'LIVE' && !listing.offWebsite ? <ShareLink listing={listing} /> : null}
                 {helping ? null : <Act icon={TWO} text={t.copy} onClick={() => setAsking('copy')} />}
                 {helping?.state === 'SENT' ? null : <Act icon={BIN} text={t.remove} red onClick={() => setAsking('remove')} />}
               </div>

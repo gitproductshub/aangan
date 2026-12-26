@@ -51,6 +51,12 @@ type ListingErrorCode =
   | 'AGREEMENT_DAY_FULL'
   /** The terms were changed again and again: better talk, or start a new one. */
   | 'AGREEMENT_TOO_MANY'
+  /** It is not in the Broker Network any more, or stands there with other terms now. */
+  | 'NETWORK_CHANGED'
+  /** In a demo a broker sees only a glimpse of the network. */
+  | 'NETWORK_DEMO'
+  /** The first five have it. */
+  | 'NETWORK_FULL'
   /** The account of this broker is not open now. */
   | 'BROKER_GONE'
   /** The link does not work (any more). */

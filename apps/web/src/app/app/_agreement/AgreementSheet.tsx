@@ -3,7 +3,7 @@ import { fill } from '../../../i18n/config';
 import { dateText, timeText } from '../../../lib/date';
 import help from '../_help/Help.module.css';
 import { priceOf } from '../_property/property-types';
-import { type AgreementRecord, propertyText, termRows } from './agreement-types';
+import { type AgreementRecord, ofBrokers, propertyText, termRows } from './agreement-types';
 import { noteOf, whoDid } from './Story';
 
 /** The record on paper (V4-4 "both have a copy as PDF"): always black on white. */
@@ -13,7 +13,7 @@ export function AgreementSheet({ agreement: a, helper }: { agreement: AgreementR
   const at = (iso: string) => `${dateText(iso)}, ${timeText(iso)}`;
   const [from, to] = a.mine ? [a.me, a.other] : [a.other, a.me];
   const { records } = messages;
-  const [first, second] = a.kind === 'BROKER_BROKER' ? [records.gave, records.got] : a.kind === 'OWNER_BROKER' ? [t.owner, t.broker] : [helper ?? t.helper, t.owner];
+  const [first, second] = ofBrokers(a.kind) ? [records.gave, records.got] : a.kind === 'OWNER_BROKER' ? [t.owner, t.broker] : [helper ?? t.helper, t.owner];
   const rows: [string, string][] = [
     [t.states[a.state], a.state === 'ACTIVE' && a.validUntil ? fill(t.runsTo, { d: dateText(a.validUntil) }) : at(a.endedAt ?? a.acceptedAt ?? a.at)],
     [first, from],

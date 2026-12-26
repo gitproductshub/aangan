@@ -17,7 +17,7 @@ import { AgreementsService, type LentLine, MARKS, type Mark, type Ticks, type Wi
 import { type BrokerPage, BrokersService, MOST_PAGES } from './brokers.service.js';
 import { type HelpAsked, type HelpOffer, HelpingService } from './helping.service.js';
 
-class TicksBody implements Ticks {
+export class TicksBody implements Ticks {
   /** How many seconds ago the two boxes were ticked: the clock of a phone may be wrong. */
   @IsInt()
   @Min(0)
@@ -32,7 +32,7 @@ class TicksBody implements Ticks {
   @IsIn(LANGS)
   lang!: Lang;
 }
-class TermsBody implements Terms {
+export class TermsBody implements Terms {
   @IsIn(FEE_KINDS)
   feeKind!: FeeKind;
 
@@ -52,7 +52,7 @@ class TermsBody implements Terms {
   @ValidateBy({ name: 'agreementWords', validator: { validate: isAgreementWords, defaultMessage: () => 'words' } })
   words!: string | null;
 }
-class TicksOnly {
+export class TicksOnly {
   @IsObject()
   @ValidateNested()
   @Type(() => TicksBody)

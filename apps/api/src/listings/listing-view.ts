@@ -36,6 +36,8 @@ export interface ListingLine {
   confirmedAt: string | null;
   negotiating: boolean;
   soldAt: string | null;
+  /** A broker keeps it off the website (Phase 5.7). */
+  offWebsite: boolean;
   /** "Still available?" is asked now, and when it is hidden without an answer. */
   ask: boolean;
   hiddenFrom: string | null;
@@ -118,6 +120,7 @@ export function listingLine(secret: string, row: ListingRow, now: Date): Listing
     confirmedAt: row.confirmedAt?.toISOString() ?? null,
     negotiating: row.negotiating,
     soldAt: row.soldAt?.toISOString() ?? null,
+    offWebsite: row.offWebsite,
     ask: asksNow(row, now),
     hiddenFrom: row.status === 'LIVE' && row.confirmedAt ? hiddenFrom(row.confirmedAt).toISOString() : null,
     renew: mayRenew(row, now),

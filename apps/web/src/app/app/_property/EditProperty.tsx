@@ -103,7 +103,8 @@ export function EditProperty({ id }: { id: string }) {
     if (res?.ok) {
       toast(res.data.status === 'LIVE' ? t.againDone : t.sentToast);
       await endUnfinished();
-      return router.replace(page);
+      // A broker wanted it only in the Broker Network: now its terms (it goes on to its own page when it stands there already).
+      return router.replace(listing.offWebsite ? `/app/network/put/${id}` : page);
     }
     // Complete, but no free place: its own page says so (owner, 25/12/2026).
     if (res?.error.code === 'LISTING_PLACES_FULL') {

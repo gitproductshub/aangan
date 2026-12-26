@@ -67,14 +67,21 @@ export const UNDECIDED = { approvedAt: null, approvedLook: null, liveUntil: null
 export const perState = (rows: { state: ListingState; n: bigint }[]): Record<ListingState, number> =>
   Object.fromEntries(LISTING_STATES.map((s) => [s, Number(rows.find((r) => r.state === s)?.n ?? 0)])) as Record<ListingState, number>;
 
-/** Found by everybody who looks for a property (V3-3): `listings l`. The database says the same of rows of other owners (policy listings_market). */
-export const openSql = (now: Date): Prisma.Sql =>
+/** Up now, wherever it stands: `listings l`. */
+const upSql = (now: Date): Prisma.Sql =>
   Prisma.sql`l.status = 'LIVE' AND l.deleted_at IS NULL AND NOT l.owner_away AND l.live_until > ${now} AND l.confirmed_at > ${later(now, -(ASK_DAYS + ANSWER_DAYS))}`;
+/** Found by everybody who looks for a property (V3-3). The database says the same of rows of other owners (policy listings_market). */
+export const openSql = (now: Date): Prisma.Sql => Prisma.sql`${upSql(now)} AND NOT l.off_website`;
+/** In the Broker Network (V3-9), on the website or not (policy listings_network). */
+export const networkSql = (now: Date): Prisma.Sql => Prisma.sql`${upSql(now)} AND l.id IN (SELECT o.listing_id FROM network_offers o WHERE o.ended_at IS NULL)`;
+/** It can be given to somebody now; also one that is not on the website. */
+export const upWhere = (now: Date): Prisma.ListingWhereInput => ({ deletedAt: null, ownerAway: false, ...stateWhere('LIVE', now) });
 /** Its page opens: open, or sold not longer than 30 days ago, for the links that were sent around (V3-6). */
 const SOLD_DAYS = 30;
 export const pageWhere = (now: Date): Prisma.ListingWhereInput => ({
   deletedAt: null,
   ownerAway: false,
+  offWebsite: false,
   OR: [stateWhere('LIVE', now), { status: 'SOLD', soldAt: { gt: later(now, -SOLD_DAYS) } }],
 });
 /** So many times "still available?" was left without an answer, over all properties of an owner: they stand lower in the search (V3-7). */

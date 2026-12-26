@@ -1,0 +1,104 @@
+/* Broker Network (P4 Network, V3-9; Phase 5.7). Own design (CLAUDE.md section 23): the usual card of a property, under it who has it and what the other
+   broker gets; one property = the card left, the fixed terms and one button right. Only design tokens. */
+
+/* ---------- What a demo sees ---------- */
+.count {
+  padding: var(--space-18) var(--space-16);
+}
+.number,
+.words {
+  margin: 0;
+}
+.number {
+  font-size: var(--text-15);
+  line-height: 1.4;
+  font-weight: var(--weight-heavy);
+}
+.number b {
+  margin-right: var(--space-4);
+  font-size: 1.75rem;
+  letter-spacing: -0.5px;
+  color: var(--primary);
+}
+.words {
+  margin-top: var(--space-6);
+  max-width: 720px;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.locked {
+  margin: var(--space-8) var(--space-4) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+
+/* ---------- "Who can find it": one line for each door ---------- */
+.doors {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.doors > li {
+  padding: var(--space-12) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+}
+.doors > li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.doors > li:last-child {
+  padding-bottom: 0;
+}
+.doors b {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-15);
+  line-height: 1.4;
+}
+.doors b::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--line);
+}
+.doors li[data-on='true'] b::before {
+  background: var(--good);
+}
+.doors li > div > span {
+  display: block;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.change {
+  min-height: 44px;
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+
+/* ---------- Out of the diary ---------- */
+.up {
+  margin-top: var(--space-12);
+  display: grid;
+  gap: var(--space-8);
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+}

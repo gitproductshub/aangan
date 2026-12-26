@@ -87,6 +87,9 @@ export type AuditAction =
   | 'listing.deal'
   | 'listing.sold'
   | 'listing.renew'
+  // The doors of a broker's property: Broker Network and website (Phase 5.7).
+  | 'listing.network'
+  | 'listing.website'
   // A rented-out one put up again as it was, without a new check (Phase 3.5a).
   | 'listing.again'
   // Super Admin about a property (P1 Listing, Phase 3.4); written on its owner.

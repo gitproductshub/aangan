@@ -3,7 +3,7 @@ import { pincodeIn, SEARCH_BHK } from '@aangan/validation';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import type { Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
-import { openSql } from '../listings/listing-life.js';
+import { networkSql, openSql } from '../listings/listing-life.js';
 import { DEGREE_KM, lngKm, SQUARE } from '../listings/open-view.js';
 import { placeWords } from '../listings/pincode.js';
 import { type Likeness, type Near, type PropertyFilter, PropertySearch } from './property-search.js';
@@ -51,7 +51,13 @@ const nearest = (n: Near): Order => ({
     return turned ? sql`(${away(n, sql`l`)}, l.id) < (${it}, ${p.id}::uuid)` : sql`(${away(n, sql`l`)}, l.id) > (${it}, ${p.id}::uuid)`;
   },
 });
-const orderOf = ({ sort = 'NEW', near }: PropertyFilter): Order => (sort !== 'NEAR' ? ORDERS[sort] : near ? nearest(near) : ORDERS.NEW);
+/** What was put into the network last stands first (its ids grow with the time). */
+const offer = (l: Sql): Sql => sql`(SELECT o.id FROM network_offers o WHERE o.listing_id = ${l} AND o.ended_at IS NULL)`;
+const NETWORK: Order = {
+  by: (turned) => (turned ? sql`${offer(sql`l.id`)} ASC` : sql`${offer(sql`l.id`)} DESC`),
+  after: (p, turned) => (turned ? sql`${offer(sql`l.id`)} > ${offer(sql`${p.id}::uuid`)}` : sql`${offer(sql`l.id`)} < ${offer(sql`${p.id}::uuid`)}`),
+};
+const orderOf = ({ sort = 'NEW', near, network }: PropertyFilter): Order => (network ? NETWORK : sort !== 'NEAR' ? ORDERS[sort] : near ? nearest(near) : ORDERS.NEW);
 
 /** For LIKE: what the member typed, never a pattern of its own. */
 const has = (q: string) => `%${q.replace(/[\\%_]/g, '\\$&')}%`;
@@ -114,10 +120,11 @@ export class PostgresPropertySearch extends PropertySearch {
 }
 
 function conditions(f: PropertyFilter, now: Date): Sql[] {
-  const all: Sql[] = [openSql(now), sql`l.purpose = ${f.purpose}`];
+  const all: Sql[] = [f.network ? networkSql(now) : openSql(now)];
   const add = (value: unknown, condition: () => Sql) => {
     if (value !== undefined) all.push(condition());
   };
+  add(f.purpose, () => sql`l.purpose = ${f.purpose}`);
   add(f.cityId, () => sql`l.city_id = ${f.cityId}::uuid`);
   // An area that an owner wrote himself, by the same name, is the same area.
   add(f.areaId, () => sql`(l.area_id = ${f.areaId}::uuid OR lower(l.area_text) IN (SELECT lower(n) FROM list_entries a, unnest(ARRAY[a.name_en, a.name_hi, a.name_gu]) n WHERE a.id = ${f.areaId}::uuid))`);

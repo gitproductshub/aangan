@@ -64,7 +64,7 @@ export class BrokersService {
     const which = code ? Prisma.sql`AND b.code = ${code}::int` : q ? Prisma.sql`AND u.full_name ILIKE ${`%${q.replace(/[\\%_]/g, '\\$&')}%`}` : Prisma.sql`AND lower(trim(u.city)) = ANY (${inCity}::text[]) ${there} ${seen}`;
     return this.database.run(SYSTEM, async (db) => {
       const rows = await db.$queryRaw<{ id: string; verified: boolean; since: Date; code: number | null; asked: boolean }[]>`
-        SELECT u.id, u.created_at AS since, b.code, EXISTS (SELECT 1 FROM agreements a WHERE a.listing_id = ${listingId}::uuid AND a.to_id = u.id AND a.kind = 'BROKER_BROKER'
+        SELECT u.id, u.created_at AS since, b.code, EXISTS (SELECT 1 FROM agreements a WHERE a.listing_id = ${listingId}::uuid AND a.to_id = u.id AND a.kind IN ('BROKER_BROKER', 'NETWORK')
           AND ((a.status IN ('PENDING', 'COUNTER') AND a.answer_by > now()) OR (a.status = 'ACTIVE' AND a.valid_until > now()))) AS asked, EXISTS (SELECT 1 FROM rera_numbers n WHERE n.user_id = u.id AND n.status = 'VERIFIED') AS verified
         FROM users u LEFT JOIN broker_profiles b ON b.user_id = u.id WHERE u.id <> ${member.userId}::uuid AND ${OPEN_BROKER} AND u.is_test = ${member.test !== null} ${which}
         ORDER BY md5(u.id::text || ${String(seed)}::text) LIMIT ${PAGE + 1} OFFSET ${q ? 0 : page * PAGE}`;

@@ -23,6 +23,7 @@ import { takeThen } from './then';
 import { useAgreementNumbers } from './useAgreementNumbers';
 
 const DIARY = 'M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 4v16M13 8h2M13 12h2';
+const NETWORK = 'M12 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM5 21a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM19 21a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM10.6 8.6L6.4 16.3M13.4 8.6l4.2 7.7M7.5 18.5h9';
 const FACE = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
 
 /** Home of a broker while his panel is being built (Part 5; his dashboard is Phase 5.9): what waits for him, then his property, enquiries and agreements. */
@@ -44,6 +45,7 @@ export function BrokerHome() {
     ['/app/deals', ADD_ICON.deal, messages.deal.title, messages.deal.homeHint, 0],
     ['/app/diary', DIARY, messages.diary.title, messages.diary.homeHint, notes],
     ['/app/listings', FORM_ICON.HOME, ...t.home.listings, 0],
+    ['/app/network', NETWORK, messages.network.title, messages.network.homeHint, 0],
     ['/app/with-broker', HANDS, t.b2b.page[0], t.b2b.homeHint, 0],
     ['/app/given', FORM_ICON.HOME, ...t.pages.given, 0],
     ['/app/agreements', PAPER, ...t.pages.agreements, waiting],

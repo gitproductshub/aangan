@@ -35,7 +35,7 @@ import { Act, PropertyView } from '../_property/PropertyView';
 import { REDO } from '../_property/StillThere';
 import dialog from '../Settings.module.css';
 import styles from './Agreement.module.css';
-import { type AgreementFull, agreementWrong, type Mark, nowText, propertyText, STATE_TONE, type Terms, type Ticks } from './agreement-types';
+import { type AgreementFull, agreementWrong, type Mark, nowText, ofBrokers, propertyText, STATE_TONE, type Terms, type Ticks } from './agreement-types';
 import { AgreementSheet } from './AgreementSheet';
 import { Marks } from './Marks';
 import { Story } from './Story';
@@ -80,12 +80,14 @@ export function AgreementPage({ id }: { id: string }) {
   const { purpose } = a.property;
   const newest = a.versions[0]?.terms ?? null;
   const agreed = a.versions.find((v) => v.no === a.agreedNo)?.terms ?? null;
-  const [title, sub] = nowText(a, purpose, t);
+  const [title, sub] = nowText(a, purpose, messages);
   const myTurn = a.turn === 'ME';
   const active = a.state === 'ACTIVE';
   const broker = a.kind !== 'FOR_OWNER';
   /** Between two brokers. */
-  const both = a.kind === 'BROKER_BROKER';
+  const both = ofBrokers(a.kind);
+  /** What stands in the network is fixed: nobody bargains (V3-9). */
+  const fixed = a.kind === 'NETWORK';
   const open = (what: Asking) => {
     setSeen(a.no);
     setAsking(what);
@@ -144,7 +146,7 @@ export function AgreementPage({ id }: { id: string }) {
             {myTurn ? (
               <>
                 <Act icon={TICK} text={t.accept} first onClick={() => open('accept')} />
-                {broker ? <Act icon={REDO} text={t.change} onClick={() => open('change')} /> : null}
+                {broker && !fixed ? <Act icon={REDO} text={t.change} onClick={() => open('change')} /> : null}
                 <Act icon={ICON.close} text={t.reject} onClick={() => open('reject')} />
               </>
             ) : null}
@@ -156,7 +158,7 @@ export function AgreementPage({ id }: { id: string }) {
               </a>
             ) : null}
             {a.turn === 'OTHER' ? <Act icon={REDO} text={t.withdraw} onClick={() => open('withdraw')} /> : null}
-            {active && a.turn === null ? <Act icon={REDO} text={t.changeTerms} onClick={() => open('change')} /> : null}
+            {active && a.turn === null && !fixed ? <Act icon={REDO} text={t.changeTerms} onClick={() => open('change')} /> : null}
             {active ? <Act icon={STOP} text={t.end} red onClick={() => open('end')} /> : null}
             {a.listingId ? (
               <Link href={`/app/listings/${a.listingId}`} className={property.act}>

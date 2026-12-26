@@ -518,3 +518,11 @@
     grid-column: auto;
   }
 }
+.topRight > a:only-child {
+  justify-content: center;
+}
+@media (min-width: 1000px) {
+  .topRight > a:only-child {
+    justify-self: end;
+  }
+}

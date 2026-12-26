@@ -7,13 +7,13 @@ import { fill } from '../../../i18n/config';
 import { rupees } from '../../../lib/money';
 import { Ask } from '../_property/Ask';
 import { NumberField, Pick } from '../_property/fields';
-import type { AgreementKind, Terms } from './agreement-types';
+import { type AgreementKind, ofBrokers, type Terms } from './agreement-types';
 
 export type Draft = Omit<Terms, 'fee' | 'words'> & { fee: number | null; words: string };
 /** One month of rent is usual (V4-7); the percent of a sale everybody chooses himself. 90 days as in the example of the PDF. */
-export const firstTerms = (kind: AgreementKind, purpose: ListingPurpose, price: number | null): Draft => (purpose === 'RENT' && kind !== 'BROKER_BROKER' ? { feeKind: 'AMOUNT', fee: price, days: 90, exclusive: false, words: '' } : { feeKind: 'PERCENT', fee: null, days: 90, exclusive: false, words: '' });
+export const firstTerms = (kind: AgreementKind, purpose: ListingPurpose, price: number | null): Draft => (purpose === 'RENT' && !ofBrokers(kind) ? { feeKind: 'AMOUNT', fee: price, days: 90, exclusive: false, words: '' } : { feeKind: 'PERCENT', fee: null, days: 90, exclusive: false, words: '' });
 /** Between two brokers it is a part of the commission, not of the price (P4 Network). */
-const feeFits = (d: Draft, kind: AgreementKind, purpose: ListingPurpose): boolean => d.fee !== null && (kind === 'BROKER_BROKER' ? isSplit(d.feeKind, d.fee) : isFee(d.feeKind, d.fee, purpose));
+const feeFits = (d: Draft, kind: AgreementKind, purpose: ListingPurpose): boolean => d.fee !== null && (ofBrokers(kind) ? isSplit(d.feeKind, d.fee) : isFee(d.feeKind, d.fee, purpose));
 /** null = something is still missing or wrong. */
 export const termsFrom = (d: Draft, kind: AgreementKind, purpose: ListingPurpose): Terms | null => (d.fee !== null && feeFits(d, kind, purpose) && isAgreementWords(d.words.trim()) ? { ...d, fee: d.fee, words: d.words.trim() || null } : null);
 /** Tapped more often than typed. */
@@ -23,7 +23,7 @@ const PARTS = [50, 40, 30];
 /** The terms of an agreement (V4-3): brokerage, how long, who may sell it, own words. */
 export function TermsForm({ kind, purpose, value: d, onChange }: { kind: AgreementKind; purpose: ListingPurpose; value: Draft; onChange: (next: Draft) => void }) {
   const t = useMessages().agreement;
-  const brokers = kind === 'BROKER_BROKER';
+  const brokers = ofBrokers(kind);
   const f = { ...t.form, ...(brokers && t.b2b.form) };
   const rent = purpose === 'RENT' && !brokers;
   const percent = d.feeKind === 'PERCENT';

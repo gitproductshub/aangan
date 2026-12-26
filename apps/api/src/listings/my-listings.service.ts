@@ -59,7 +59,7 @@ export class MyListingsService {
   }
 
   /** The first tap: what kind of property. From here on everything is saved by itself. `forOwner`: written for a member who asked for it (Phase 3.9). */
-  async start(member: AuthMember, input: { purpose: ListingPurpose; typeId: string }, forOwner = false): Promise<{ id: string }> {
+  async start(member: AuthMember, input: { purpose: ListingPurpose; typeId: string }, forOwner = false, offWebsite = false): Promise<{ id: string }> {
     mayAdd(member);
     return this.database.run(actorOf(member), async (db) => {
       await this.roomForDraft(db, member);
@@ -68,7 +68,7 @@ export class MyListingsService {
       const { city } = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { city: true } });
       const own = city ? await db.listEntry.findFirst({ where: { kind: 'CITY', hiddenAt: null, nameEn: { equals: city, mode: 'insensitive' } }, select: { id: true } }) : null;
       const asked = member.role === 'BROKER' && !forOwner;
-      const made = await db.listing.create({ data: { ownerId: member.userId, ...input, cityId: own?.id ?? null, unit: firstUnit(form), step: asked ? 'owner' : 'place' }, select: { id: true } });
+      const made = await db.listing.create({ data: { ownerId: member.userId, ...input, cityId: own?.id ?? null, unit: firstUnit(form), offWebsite, step: asked ? 'owner' : 'place' }, select: { id: true } });
       if (asked) await startSource(db, member, made.id);
       return made;
     });

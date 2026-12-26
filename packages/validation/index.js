@@ -530,6 +530,12 @@ export const MOST_BROKER_AREAS = 20;
 
 /** Agreement between two members (V4-3; Phase 3.9): how the brokerage is said, and for how long it can be made. */
 export const FEE_KINDS = Object.freeze(['PERCENT', 'AMOUNT']);
+/** Who gets a property out of the Broker Network (V3-9): every broker at once, each one after a yes, or the first five. */
+export const NETWORK_ACCESS = Object.freeze(['OPEN', 'ASK', 'FIVE']);
+export const NETWORK_MOST = 5;
+/** So many properties of the network a broker sees in his demo (V3-11). */
+export const NETWORK_GLIMPSE = 12;
+
 export const AGREEMENT_DAYS = Object.freeze([30, 60, 90, 180]);
 /** Brokerage: up to 20 % with two decimals, or whole rupees. On rent only rupees: a percent of what would not be clear. */
 export function isFee(kind, value, purpose = 'SELL') {

@@ -31,6 +31,8 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'listing.deal': null,
   'listing.sold': null,
   'listing.renew': null,
+  'listing.network': null,
+  'listing.website': null,
   'listing.again': null,
   'listing.approve': 'listings',
   'listing.reject': 'listings',

@@ -55,6 +55,8 @@ export interface ListingLine {
   /** "Offer in talks". */
   negotiating: boolean;
   soldAt: string | null;
+  /** A broker keeps it off the website (Phase 5.7). */
+  offWebsite?: boolean;
   /** "Still available?" is open; without an answer hidden from `hiddenFrom` on. */
   ask: boolean;
   hiddenFrom: string | null;
