@@ -42,7 +42,7 @@ test.beforeEach(async ({ page }) => {
   // The numbers of a customer's Home (Phase 3.10).
   await page.route('**/api/v1/customer/home', (r) => r.fulfill({ json: NO_BOARD }));
   // A broker's customers (Phase 5.3): nothing to do today.
-  await page.route('**/api/v1/broker/customers/number', (r) => r.fulfill({ json: { due: 0 } }));
+  await page.route('**/api/v1/broker/customers/number', (r) => r.fulfill({ json: { today: 0 } }));
   await page.route('**/api/v1/broker/customers/day', (r) => r.fulfill({ json: { calls: [], callsTotal: 0, visits: [] } }));
 });
 
@@ -1875,7 +1875,7 @@ test('Customers of a broker: routes 401; today, list, one customer, call, visit 
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/lists/PROPERTY_TYPE', [{ id: PROPERTY.typeId, form: 'FLAT', ...PROPERTY.type }]);
-  await give('/broker/customers/number', { due: 1 });
+  await give('/broker/customers/number', { today: 1 });
   await give('/broker/customers/day', { calls: [{ id: ID, name: one.name, phone: one.phone, at: at(-2), about: 'Loan papers' }], callsTotal: 1, visits: [{ ...visit, of: 'customer', name: one.name }] });
   await give('/broker/customers?*', { items: [one, { ...one, id: ID.replace(/0$/, '1'), name: 'Geeta Ben', phone: null, type: null, typeId: null, bhk: null, max: null, areaText: null, callAt: null, status: 'CLOSED' }], total: 2 });
   await give('/broker/customers/places', []);
