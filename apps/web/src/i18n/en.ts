@@ -2433,7 +2433,7 @@ export const en = {
       saved: 'Saved',
       remove: ['Delete {n}?', 'It goes away from this project.'],
       removed: 'deleted',
-      wrong: { UNIT_CHANGED: 'Somebody changed it just now. Look again.', UNIT_NAME_TAKEN: 'This number is there already.', UNITS_FULL: 'A project has at most 1,000 units.' },
+      wrong: { UNIT_CHANGED: 'Changed just now. Look again.', UNIT_NAME_TAKEN: 'This number is there already.', UNITS_FULL: 'A project has at most 1,000 units.' },
       plan: 'Payment plan',
       planSub: 'When the buyer pays how much. Together 100%.',
       planNone: 'No payment plan yet',
