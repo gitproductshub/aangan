@@ -8,7 +8,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService } from '../database/database.service.js';
 import { fileLink } from '../files/file-links.js';
 import { GoneFilesService } from '../listings/gone-files.service.js';
-import { ListingFilesService } from '../listings/listing-files.service.js';
+import { FileKeeper } from '../listings/file-keeper.service.js';
 import { mayAdd } from '../listings/listing-refusal.js';
 
 export interface CompanyInput {
@@ -42,7 +42,7 @@ export class CompanyService {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
-    private readonly files: ListingFilesService,
+    private readonly keeper: FileKeeper,
     private readonly gone: GoneFilesService,
     private readonly rera: ReraService,
   ) {}
@@ -75,7 +75,7 @@ export class CompanyService {
   /** The request body is the picture itself; the one before goes from the storage. */
   async picture(member: AuthMember, which: CompanyPicture, body: Readable): Promise<CompanyPictures> {
     mayAdd(member);
-    const id = await this.files.keepPicture(body, which === 'logo' ? 'LOGO' : 'BANNER');
+    const id = await this.keeper.keepPicture(body, which === 'logo' ? 'LOGO' : 'BANNER');
     await this.swap(member, which, id).catch(async (error: unknown) => {
       await this.gone.takeAway(id, 'PHOTO');
       throw error;

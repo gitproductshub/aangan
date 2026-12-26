@@ -69,6 +69,17 @@ type ListingErrorCode =
   | 'HELP_FULL'
   /** It is written for somebody: he gets it, not Aangan. */
   | 'LISTING_FOR_OWNER'
+  /** A project that is not there, or of another company (Phase 6.2). */
+  | 'PROJECT_GONE'
+  /** It is not a draft (any more). */
+  | 'PROJECT_SENT'
+  | 'PROJECT_NOT_COMPLETE'
+  /** Decided or taken back meanwhile. */
+  | 'PROJECT_CHANGED'
+  /** The company has no name or year yet: nothing of it is shown to anybody. */
+  | 'COMPANY_FIRST'
+  /** A salesperson does not do this. */
+  | 'COMPANY_ROLE'
   | 'ACCOUNT_NOT_ACTIVE'
   /** The storage does not work now. */
   | 'FILES_OFF'

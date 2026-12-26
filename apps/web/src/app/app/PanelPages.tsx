@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { type ComponentProps, useEffect } from 'react';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
 import { usePreferences } from '../../components/PreferencesProvider';
@@ -10,9 +10,13 @@ import { isSectionOf } from '../../lib/panel-nav';
 import { BrokerHome } from './_agreement/BrokerHome';
 import { Dashboard } from './_admin/Dashboard';
 import { ListingScreen } from './_admin/ListingScreen';
+import { AdminProject } from './_admin/ProjectOne';
+import { AdminProjects } from './_admin/ProjectsScreen';
 import { BuilderHome } from './_builder/BuilderHome';
 import { CustomerHome } from './_customer/CustomerHome';
 import { EnquiriesScreen } from './_enquiry/EnquiriesScreen';
+import { ProjectScreen } from './_projects/ProjectScreen';
+import { ProjectsScreen } from './_projects/ProjectsScreen';
 import { MyProperty } from './_property/MyProperty';
 import { PropertyScreen } from './_property/PropertyScreen';
 import { useMember } from './member-context';
@@ -31,6 +35,16 @@ export function PanelHome() {
 /** One property: Super Admin decides about it, a member has his own. */
 export function PropertyPageOf({ id }: { id: string }) {
   return useMember().role === 'SUPER_ADMIN' ? <ListingScreen id={id} /> : <PropertyScreen id={id} />;
+}
+
+/** Projects: a builder's own, and all of them for Super Admin (Phase 6.2); a developer has them in Part 7. */
+export function ProjectsPageOf(start: ComponentProps<typeof AdminProjects>) {
+  const { role } = useMember();
+  return role === 'SUPER_ADMIN' ? <AdminProjects {...start} /> : role === 'BUILDER' ? <ProjectsScreen /> : <PanelSection section="projects" />;
+}
+export function ProjectPageOf({ id }: { id: string }) {
+  const { role } = useMember();
+  return role === 'SUPER_ADMIN' ? <AdminProject id={id} /> : role === 'BUILDER' ? <ProjectScreen id={id} /> : <PanelSection section="projects" />;
 }
 
 /** Enquiries: the customer's, and a broker's about the properties that owners gave him (Phase 3.9); the other roles in their own Parts, until then "Coming soon". */

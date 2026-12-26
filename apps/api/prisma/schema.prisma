@@ -824,9 +824,76 @@ model Company {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner    User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  projects Project[]
 
   @@map("companies")
+}
+
+/// A project of a company (P2 "Project"; Phase 6.2). The database gives it only to that company and to Super Admin.
+model Project {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  companyId    String    @map("company_id") @db.Uuid
+  /// DRAFT (being written), WAITING (sent, Aangan checks it), LIVE, REJECTED. Only Super Admin puts it up (projects_guard).
+  status       String    @default("DRAFT")
+  /// The step it was left on (PROJECT_STEPS).
+  step         String    @default("base")
+  name         String?
+  /// FLAT, BUNGALOW, SHOP, OFFICE.
+  kinds        String[]  @default([])
+  /// SOON, BUILDING, READY.
+  stage        String?
+  /// "2027-06".
+  readyBy      String?   @map("ready_by")
+  cityId       String?   @map("city_id") @db.Uuid
+  areaId       String?   @map("area_id") @db.Uuid
+  /// An area that is not in the list yet.
+  areaText     String?   @map("area_text")
+  /// Everybody may read it: people come here to look.
+  address      String?
+  amenities    String[]  @default([])
+  about        String?
+  sentAt       DateTime? @map("sent_at") @db.Timestamptz(3)
+  approvedAt   DateTime? @map("approved_at") @db.Timestamptz(3)
+  rejectReason String?   @map("reject_reason")
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(3)
+  undoUntil    DateTime? @map("undo_until") @db.Timestamptz(3)
+  /// Of a test company; the database writes it.
+  isTest       Boolean   @default(false) @map("is_test")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  city    ListEntry?    @relation("projectCity", fields: [cityId], references: [id], onDelete: Restrict)
+  area    ListEntry?    @relation("projectArea", fields: [areaId], references: [id], onDelete: Restrict)
+  files   ProjectFile[]
+
+  @@index([companyId, id])
+  @@map("projects")
+}
+
+/// Photos, floor plans, 3D design, video and brochure of a project.
+model ProjectFile {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  projectId String    @map("project_id") @db.Uuid
+  /// PHOTO, PLAN, DESIGN, VIDEO, BROCHURE.
+  kind      String
+  position  Int
+  /// The name of a PDF as the member had it.
+  name      String?
+  bytes     Int
+  width     Int?
+  height    Int?
+  seconds   Int?
+  /// Taken away; the file itself stays some minutes longer, for "Undo".
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  inStorage Boolean   @default(true) @map("in_storage")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, kind, position])
+  @@map("project_files")
 }
 
 /// Where he works: areas of Super Admin's list.
@@ -870,6 +937,8 @@ model ListEntry {
   brokers         BrokerArea[]
   brokerCustomers BrokerCustomer[] @relation("customerType")
   diaryProperties BrokerProperty[]
+  projectsInCity  Project[]        @relation("projectCity")
+  projectsInArea  Project[]        @relation("projectArea")
 
   @@index([kind, parentId, id])
   @@index([parentId])

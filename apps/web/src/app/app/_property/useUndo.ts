@@ -3,7 +3,7 @@ import { useToast } from '../../../components/Toast';
 import { api } from '../../../lib/api';
 import { REFRESH_EVENT } from '../../../lib/live';
 import { fileText, failText } from './property-errors';
-import type { ListingFile } from './property-types';
+import type { KeptFile } from './property-types';
 
 /** "Deleted" with "Undo" (Common p4; Phase 3.10): the property comes back as it was, on every open screen. */
 export function useRemoved(): (id: string, undo: boolean) => void {
@@ -20,7 +20,7 @@ export function useRemoved(): (id: string, undo: boolean) => void {
 }
 
 /** The same for one photo, the video or a PDF. */
-export function useFileRemoved(restore: (file: ListingFile, at: number) => Promise<string | null>): (file: ListingFile, at: number) => void {
+export function useFileRemoved<Kind extends string>(restore: (file: KeptFile<Kind>, at: number) => Promise<string | null>): (file: KeptFile<Kind>, at: number) => void {
   const { messages } = usePreferences();
   const toast = useToast();
   return (file, at) => toast(messages.property.removed, () => void restore(file, at).then((wrong) => toast(wrong ? fileText(wrong, messages) : messages.common.undone)));

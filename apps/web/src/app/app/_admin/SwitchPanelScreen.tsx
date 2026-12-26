@@ -20,6 +20,8 @@ import { openAnew, testName } from '../TestBar';
 import { Nothing } from './ControlTable';
 import type { AdminListingLine } from './listing-types';
 import { ListingLines } from './ListingsScreen';
+import type { AdminProjectLine } from './project-types';
+import { ProjectLines } from './ProjectsScreen';
 import { ReasonDialog } from './ReasonDialog';
 import { ResetToDefault } from './ResetToDefault';
 import styles from './SwitchPanel.module.css';
@@ -65,6 +67,8 @@ export function SwitchPanelScreen() {
   useRefresh(load);
   const [place, setPlace] = useState(FIRST);
   const list = useList<AdminListingLine>('/admin/listings?test=1', place, setPlace);
+  const [projectPlace, setProjectPlace] = useState(FIRST);
+  const projects = useList<AdminProjectLine>('/admin/projects?test=1', projectPlace, setProjectPlace);
   if (!state) {
     return (
       <>
@@ -78,7 +82,7 @@ export function SwitchPanelScreen() {
   const change = (value: boolean) => api('/admin/test-panel/switch', { method: 'POST', body: { on: value } });
   const nameOf = ({ role, name }: Account) => testName(messages, role, name);
   /** What this one is good for: "Buys: searches and asks". */
-  const hintOf = (a: Account) => (a.role === 'CUSTOMER' || a.role === 'BROKER' ? t.hints[a.role][accounts.filter((x) => x.role === a.role).indexOf(a)] : undefined);
+  const hintOf = (a: Account) => (a.role === 'CUSTOMER' || a.role === 'BROKER' || a.role === 'BUILDER' ? t.hints[a.role][accounts.filter((x) => x.role === a.role).indexOf(a)] : undefined);
 
   return (
     <>
@@ -141,6 +145,15 @@ export function SwitchPanelScreen() {
               </div>
             </>
           )}
+          {projects.items?.length ? (
+            <>
+              <p className={settings.heading}>{t.projects}</p>
+              <ProjectLines projects={projects.items} />
+              <div className={styles.foot}>
+                <ListFooter {...projects.pager} />
+              </div>
+            </>
+          ) : null}
         </section>
         <section className={settings.card} aria-label={t.setting}>
           <Switch label={t.setting} on={on} onText={messages.security.on} offText={messages.security.off} onChange={() => setAsking({ what: 'switch' })} />
@@ -177,6 +190,7 @@ export function SwitchPanelScreen() {
             close();
             toast(properties > 0 ? fill(t.filled, { n: properties }) : t.filledNone);
             void list.load();
+            void projects.load();
           }}
         />
       ) : null}
@@ -193,6 +207,7 @@ export function SwitchPanelScreen() {
             close();
             toast(t.emptied);
             void list.load();
+            void projects.load();
           }}
         />
       ) : null}

@@ -27,7 +27,7 @@ import find from '../_find/Find.module.css';
 import { AskCard } from '../_property/AskCard';
 import { BIN } from '../_property/DeleteDraft';
 import media from '../_property/Media.module.css';
-import { Choose, PICTURES } from '../_property/MediaStep';
+import { Choose, PICTURES } from '../_property/MediaBlocks';
 import { PhotoCard } from '../_property/PhotoCard';
 import styles from './Diary.module.css';
 import { DiaryFrame, DiaryTabs } from './DiaryFrame';

@@ -6,15 +6,20 @@ import { api } from '../../../lib/api';
 import { REFRESH_EVENT } from '../../../lib/live';
 import { smallPhoto, smallVideo, videoSeconds } from '../../../lib/shrink';
 import { upload } from '../../../lib/upload';
-import type { ListingFile } from './property-types';
+import type { KeptFile } from './property-types';
 
 /** A video up to this size goes as it is; a bigger one is made small on the phone first. */
 const VIDEO_AS_IT_IS = 14 * 1024 * 1024;
 
+/** Every kind of file that can be added: how it is checked and stored, and how many there may be. */
+export type FileSet<Kind extends string> = Readonly<Record<Kind, { as: FileKind; most: number }>>;
+/** The files of a property. */
+export const LISTING_FILES: FileSet<FileKind> = { PHOTO: { as: 'PHOTO', most: FILE_RULES.PHOTO.most }, VIDEO: { as: 'VIDEO', most: FILE_RULES.VIDEO.most }, PDF: { as: 'PDF', most: FILE_RULES.PDF.most } };
+
 /** A file on its way. */
-export interface Job {
+export interface Job<Kind extends string = FileKind> {
   key: number;
-  kind: FileKind;
+  kind: Kind;
   file: File;
   /** The photo, seen at once. */
   picture: string | null;
@@ -24,9 +29,9 @@ export interface Job {
   code?: string;
 }
 
-/** The files of a property that is being written: added one after the other, put in order, taken away. */
-export function useFiles(id: string, files: readonly ListingFile[], show: (change: (files: ListingFile[]) => ListingFile[]) => void, minutes: number | null) {
-  const [jobs, setJobs] = useState<Job[]>([]);
+/** The files of a property or a project that is being written: added one after the other, put in order, taken away. */
+export function useFiles<Kind extends string>(/** Its address in the API. */ base: string, kinds: FileSet<Kind>, files: readonly KeptFile<Kind>[], show: (change: (files: KeptFile<Kind>[]) => KeptFile<Kind>[]) => void, minutes: number | null) {
+  const [jobs, setJobs] = useState<Job<Kind>[]>([]);
   const next = useRef(1);
   const line = useRef<Promise<void>>(Promise.resolve());
   const pictures = useRef(new Set<string>());
@@ -53,39 +58,40 @@ export function useFiles(id: string, files: readonly ListingFile[], show: (chang
     return () => window.removeEventListener('beforeunload', ask);
   }, [busy]);
 
-  const set = (key: number, change: Partial<Job>) => setJobs((all) => all.map((j) => (j.key === key ? { ...j, ...change } : j)));
+  const set = (key: number, change: Partial<Job<Kind>>) => setJobs((all) => all.map((j) => (j.key === key ? { ...j, ...change } : j)));
   const drop = (key: number) => setJobs((all) => all.filter((j) => j.key !== key));
 
-  const run = async ({ key, kind, file }: Job): Promise<void> => {
+  const run = async ({ key, kind, file }: Job<Kind>): Promise<void> => {
+    const { as } = kinds[kind];
     const fail = (code?: string) => {
       wrong.current++;
       set(key, { state: 'failed', done: 0, code });
     };
     set(key, { state: 'making', done: 0, code: undefined });
     let body: Blob = file;
-    if (kind === 'PHOTO') body = await smallPhoto(file);
-    if (kind === 'VIDEO') {
+    if (as === 'PHOTO') body = await smallPhoto(file);
+    if (as === 'VIDEO') {
       // How long it may be comes from the server a moment after the page; the server checks it again.
       if (longest.current !== null && !videoFits((await videoSeconds(file)) ?? 0, longest.current)) return fail('VIDEO_TOO_LONG');
       if (file.size > VIDEO_AS_IT_IS) body = (await smallVideo(file, FILE_RULES.VIDEO.bytes, (done) => set(key, { done }))) ?? file;
     }
-    if (body.size > FILE_RULES[kind].bytes) return fail(kind === 'VIDEO' ? 'VIDEO_NOT_SMALL' : 'FILE_TOO_BIG');
+    if (body.size > FILE_RULES[as].bytes) return fail(as === 'VIDEO' ? 'VIDEO_NOT_SMALL' : 'FILE_TOO_BIG');
     set(key, { state: 'sending', done: 0 });
-    const name = kind === 'PDF' ? `&name=${encodeURIComponent(cleanText(file.name).slice(-LIMITS.fileName))}` : '';
-    const res = await upload<ListingFile>(`/my-listings/${id}/files?kind=${kind}${name}`, body, (done) => set(key, { done }));
+    const name = as === 'PDF' ? `&name=${encodeURIComponent(cleanText(file.name).slice(-LIMITS.fileName))}` : '';
+    const res = await upload<KeptFile<Kind>>(`${base}/files?kind=${kind}${name}`, body, (done) => set(key, { done }));
     if (!res.ok) return fail(res.error.code);
     show((all) => [...all, res.data]);
     drop(key);
     if (!here.current) window.dispatchEvent(new Event(REFRESH_EVENT));
   };
-  const queue = (job: Job) => {
+  const queue = (job: Job<Kind>) => {
     line.current = line.current.then(() => run(job));
   };
 
-  const add = (kind: FileKind, chosen: readonly File[]) => {
-    const room = FILE_RULES[kind].most - files.filter((f) => f.kind === kind).length - jobs.filter((j) => j.kind === kind).length;
-    const made = chosen.slice(0, Math.max(0, room)).map((file): Job => {
-      const picture = kind === 'PHOTO' ? URL.createObjectURL(file) : null;
+  const add = (kind: Kind, chosen: readonly File[]) => {
+    const room = kinds[kind].most - files.filter((f) => f.kind === kind).length - jobs.filter((j) => j.kind === kind).length;
+    const made = chosen.slice(0, Math.max(0, room)).map((file): Job<Kind> => {
+      const picture = kinds[kind].as === 'PHOTO' ? URL.createObjectURL(file) : null;
       if (picture) pictures.current.add(picture);
       return { key: next.current++, kind, file, picture, state: 'waiting', done: 0 };
     });
@@ -93,31 +99,31 @@ export function useFiles(id: string, files: readonly ListingFile[], show: (chang
     made.forEach(queue);
     return { left: chosen.length - made.length };
   };
-  const again = (job: Job) => {
+  const again = (job: Job<Kind>) => {
     set(job.key, { state: 'waiting', code: undefined });
     queue(job);
   };
 
   /** Shown at once; put back when the server says no. */
   const order = useCallback(
-    async (photos: ListingFile[]): Promise<boolean> => {
+    async (photos: KeptFile<Kind>[]): Promise<boolean> => {
       const before = files;
-      show((all) => [...photos, ...all.filter((f) => f.kind !== 'PHOTO')]);
-      const res = await api(`/my-listings/${id}/files/order`, { method: 'POST', body: { ids: photos.map((p) => p.id) } });
+      show((all) => [...photos, ...all.filter((f) => f.kind !== photos[0]?.kind)]);
+      const res = await api(`${base}/files/order`, { method: 'POST', body: { ids: photos.map((p) => p.id) } });
       if (!res.ok) show(() => [...before]);
       return res.ok;
     },
-    [files, id, show],
+    [files, base, show],
   );
-  const remove = async (file: ListingFile): Promise<string | null> => {
-    const res = await api(`/my-listings/${id}/files/${file.id}/remove`, { method: 'POST', body: {} });
+  const remove = async (file: KeptFile<Kind>): Promise<string | null> => {
+    const res = await api(`${base}/files/${file.id}/remove`, { method: 'POST', body: {} });
     if (!res.ok) return res.error.code ?? 'NETWORK';
     show((all) => all.filter((f) => f.id !== file.id));
     return null;
   };
   /** "Undo" of `remove`: back where it stood. */
-  const restore = async (file: ListingFile, at: number): Promise<string | null> => {
-    const res = await api<ListingFile>(`/my-listings/${id}/files/${file.id}/restore`, { method: 'POST', body: {} });
+  const restore = async (file: KeptFile<Kind>, at: number): Promise<string | null> => {
+    const res = await api<KeptFile<Kind>>(`${base}/files/${file.id}/restore`, { method: 'POST', body: {} });
     if (!res.ok) return res.error.code ?? 'NETWORK';
     show((all) => (all.some((f) => f.id === file.id) ? all : [...all.slice(0, at), res.data, ...all.slice(at)]));
     return null;
@@ -128,6 +134,6 @@ export function useFiles(id: string, files: readonly ListingFile[], show: (chang
     await line.current;
     return wrong.current === before;
   };
-  return { jobs, busy, minutes, add, again, drop, order, remove, restore, settled };
+  return { kinds, jobs, busy, minutes, add, again, drop, order, remove, restore, settled };
 }
-export type Files = ReturnType<typeof useFiles>;
+export type Files<Kind extends string> = ReturnType<typeof useFiles<Kind>>;

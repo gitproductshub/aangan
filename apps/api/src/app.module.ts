@@ -14,6 +14,7 @@ import { CustomerModule } from './customer/customer.module.js';
 import { EnquiriesModule } from './enquiries/enquiries.module.js';
 import { AgreementsModule } from './agreements/agreements.module.js';
 import { BuilderModule } from './builder/builder.module.js';
+import { ProjectsModule } from './projects/projects.module.js';
 import { BrokerModule } from './broker/broker.module.js';
 import { HelpModule } from './help/help.module.js';
 import { ListingsModule } from './listings/listings.module.js';
@@ -55,6 +56,7 @@ export class AppModule {
         AgreementsModule,
         BrokerModule,
         BuilderModule,
+        ProjectsModule,
         SiteModule,
         MapModule,
         CaptchaModule,

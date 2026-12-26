@@ -18,7 +18,7 @@ import guide from '../_customer/Guide.module.css';
 import { AskCard } from '../_property/AskCard';
 import { PutUp } from '../_network/PutUp';
 import { BIN } from '../_property/DeleteDraft';
-import { Choose, PICTURES } from '../_property/MediaStep';
+import { Choose, PICTURES } from '../_property/MediaBlocks';
 import media from '../_property/Media.module.css';
 import property from '../_property/Property.module.css';
 import { Act } from '../_property/PropertyView';

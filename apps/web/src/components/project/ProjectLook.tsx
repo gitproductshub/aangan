@@ -1,0 +1,123 @@
+'use client';
+
+import { type ReactNode, useCallback, useState } from 'react';
+import { SITE_ICON } from '../../app/(site)/_site/site-icons';
+import { PhotoCard } from '../../app/app/_property/PhotoCard';
+import { fill } from '../../i18n/config';
+import { SECTION_ICON } from '../../lib/panel-nav';
+import { Icon } from '../icons';
+import { usePreferences } from '../PreferencesProvider';
+import { Photo } from '../property/Photo';
+import { Photos } from '../property/Photos';
+import { Part } from '../property/PropertyLook';
+import styles from '../property/Look.module.css';
+import { kindsText, type LookedProject, placeText, type ProjectFile, readyText } from './project-look';
+import own from './Project.module.css';
+
+const PAPER = 'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h4';
+const STAR = 'M12 3l2.6 5.3l5.9.9l-4.3 4.1l1 5.8L12 16.4l-5.2 2.7l1-5.8L3.5 9.2l5.9-.9z';
+const PLAN = 'M4 4h16v16H4zM4 12h6M14 4v6M10 12v8M14 14h6';
+const CUBE = 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5';
+
+/** Floor plans or 3D pictures: whole, never cut, and big with a tap. */
+function Drawings({ list, label }: { list: ProjectFile[]; label: string }) {
+  const { messages } = usePreferences();
+  const { one } = messages.site;
+  const [open, setOpen] = useState<number | null>(null);
+  const close = useCallback(() => setOpen(null), []);
+  return (
+    <div className={styles.inside}>
+      <ul className={own.drawings} aria-label={label}>
+        {list.map((f, i) => (
+          <li key={f.id}>
+            <button type="button" aria-label={`${label} ${i + 1}`} onClick={() => setOpen(i)}>
+              <Photo src={f.small ?? f.url} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {open !== null ? <PhotoCard photos={list} at={open} onAt={setOpen} onClose={close} zoom={{ more: one.zoomIn, less: one.zoomOut }} /> : null}
+    </div>
+  );
+}
+
+/**
+ * The page of one project (Part 6): built like the page of a property, the same on the website and in the panel of every role. What a role may do with it
+ * comes from outside: `side`, `state` and `children`.
+ */
+export function ProjectLook({ project, panel = false, state, side, children }: { project: LookedProject; panel?: boolean; state?: ReactNode; /** The card beside it. */ side: ReactNode; /** The brochure, and what only some see. */ children?: ReactNode }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.project;
+  const Name = panel ? 'h2' : 'h1';
+  const Title = panel ? 'h3' : 'h2';
+  const of = (kind: ProjectFile['kind']) => project.files.filter((f) => f.kind === kind);
+  const [plans, designs] = [of('PLAN'), of('DESIGN')];
+  const facts: [string, string | null][] = [
+    [t.what, kindsText(project.kinds, t)],
+    [t.address, project.address],
+  ];
+  const known = facts.filter(([, value]) => value);
+  return (
+    <div className={[styles.split, panel && styles.panel, panel && styles.sideFirst].filter(Boolean).join(' ')}>
+      <div className={styles.main}>
+        <Photos files={project.files} icon={SECTION_ICON.projects} />
+        <section className={styles.head}>
+          <div className={styles.name}>
+            <div className={styles.badges}>
+              {state}
+              {project.stage ? <span className={styles.mode}>{t.stages[project.stage]}</span> : null}
+            </div>
+            <Name>{project.name ?? t.noName}</Name>
+            <p className={styles.place}>
+              <Icon path={SITE_ICON.pin} size={16} />
+              {placeText(project, locale) || messages.property.noPlace}
+            </p>
+          </div>
+          {project.stage && project.stage !== 'READY' && project.readyBy ? <p className={own.ready}>{readyText(project, t)}</p> : null}
+        </section>
+        {known.length ? (
+          <>
+            <Title className={styles.title}>{t.details}</Title>
+            <dl className={styles.facts}>
+              {known.map(([label, value]) => (
+                <div key={label} className={styles.long}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        ) : null}
+        {project.about ? (
+          <Part sub={panel} icon={PAPER} title={t.about}>
+            <p className={styles.words}>{project.about}</p>
+          </Part>
+        ) : null}
+        {project.amenities.length ? (
+          <Part sub={panel} icon={STAR} title={t.amenities}>
+            <ul className={styles.amenities}>
+              {project.amenities.map((a) => (
+                <li key={a}>
+                  <Icon path={SITE_ICON.tick} size={12} strokeWidth={3} />
+                  {messages.property.amenity[a]}
+                </li>
+              ))}
+            </ul>
+          </Part>
+        ) : null}
+        {plans.length ? (
+          <Part sub={panel} icon={PLAN} title={fill(t.plans, { n: plans.length })}>
+            <Drawings list={plans} label={t.plan} />
+          </Part>
+        ) : null}
+        {designs.length ? (
+          <Part sub={panel} icon={CUBE} title={t.designs}>
+            <Drawings list={designs} label={t.design} />
+          </Part>
+        ) : null}
+        {children}
+      </div>
+      {side ? <aside className={styles.side}>{side}</aside> : null}
+    </div>
+  );
+}

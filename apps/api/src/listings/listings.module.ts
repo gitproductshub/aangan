@@ -3,6 +3,7 @@ import { AuthModule } from '../auth/auth.module.js';
 import { FilesController } from '../files/files.controller.js';
 import { AdminListingsController } from './admin-listings.controller.js';
 import { AdminListingsService } from './admin-listings.service.js';
+import { FileKeeper } from './file-keeper.service.js';
 import { FreeListingsService } from './free-listings.service.js';
 import { GoneFilesService } from './gone-files.service.js';
 import { ListingFilesController } from './listing-files.controller.js';
@@ -23,7 +24,7 @@ import { VideoMinutesService } from './video-minutes.service.js';
 @Module({
   imports: [AuthModule],
   controllers: [AdminListingsController, MyListingsController, ListingFilesController, PropertiesController, FilesController],
-  providers: [MyListingsService, MyLiveService, ListingFilesService, GoneFilesService, FreeListingsService, VideoMinutesService, PerDayService, PincodesService, AdminListingsService, PropertiesService, TestPropertiesService, { provide: PropertySearch, useClass: PostgresPropertySearch }],
-  exports: [AdminListingsService, GoneFilesService, ListingFilesService, MyListingsService, PerDayService, PropertiesService, PropertySearch, TestPropertiesService],
+  providers: [MyListingsService, MyLiveService, FileKeeper, ListingFilesService, GoneFilesService, FreeListingsService, VideoMinutesService, PerDayService, PincodesService, AdminListingsService, PropertiesService, TestPropertiesService, { provide: PropertySearch, useClass: PostgresPropertySearch }],
+  exports: [AdminListingsService, FileKeeper, GoneFilesService, ListingFilesService, MyListingsService, PerDayService, PropertiesService, PropertySearch, TestPropertiesService, VideoMinutesService],
 })
 export class ListingsModule {}

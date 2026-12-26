@@ -7,13 +7,13 @@ import { fill } from '../../../i18n/config';
 import { useBackCloses } from '../../../lib/unfinished';
 import { useScrollLock } from '../../../lib/useScrollLock';
 import styles from './Media.module.css';
-import type { ListingFile } from './property-types';
+import type { KeptFile } from './property-types';
 
 const ZOOM_IN = 'M10 17a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM21 21l-6-6M7 10h6M10 7v6';
 const ZOOM_OUT = 'M10 17a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM21 21l-6-6M7 10h6';
 
 /** One photo, big, in the middle of the screen; the arrows (also of the keyboard) go to the next one. Back closes it. */
-export function PhotoCard({ photos, at, onAt, onClose, zoom, children }: { photos: readonly ListingFile[]; at: number; onAt: (at: number) => void; onClose: () => void; /** A swipe goes to the next one, a tap makes it bigger: the names of its button. */ zoom?: { more: string; less: string }; /** What can be done with it. */ children?: ReactNode }) {
+export function PhotoCard({ photos, at, onAt, onClose, zoom, children }: { photos: readonly Pick<KeptFile<string>, 'id' | 'url' | 'width' | 'height'>[]; at: number; onAt: (at: number) => void; onClose: () => void; /** A swipe goes to the next one, a tap makes it bigger: the names of its button. */ zoom?: { more: string; less: string }; /** What can be done with it. */ children?: ReactNode }) {
   const { messages } = usePreferences();
   const t = messages.property.files;
   const box = useRef<HTMLElement>(null);

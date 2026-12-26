@@ -12,7 +12,9 @@ describe('field encryption (V5-24)', () => {
     expect(decryptText(SECRET, 'phone', sealed)).toBe('+919876543210');
     expect(decryptText(SECRET, 'other', sealed)).toBeNull();
     expect(decryptText(`${SECRET}x`, 'phone', sealed)).toBeNull();
-    expect(decryptText(SECRET, 'phone', sealed.slice(0, -2) + (sealed.endsWith('A') ? 'BB' : 'AA'))).toBeNull();
+    // Not the last character: some of its bits say nothing, so now and then the "changed" value was the same one.
+    const at = sealed.length - 5;
+    expect(decryptText(SECRET, 'phone', sealed.slice(0, at) + (sealed[at] === 'A' ? 'B' : 'A') + sealed.slice(at + 1))).toBeNull();
     expect(decryptText(SECRET, 'phone', 'garbage')).toBeNull();
     // A shortened authentication tag is refused (no forging with a short tag).
     const [v, iv, tag = '', data] = sealed.split('.');

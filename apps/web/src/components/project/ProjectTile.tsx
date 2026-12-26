@@ -1,0 +1,51 @@
+'use client';
+
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { SITE_ICON } from '../../app/(site)/_site/site-icons';
+import { SECTION_ICON } from '../../lib/panel-nav';
+import { Icon, ICON } from '../icons';
+import { usePreferences } from '../PreferencesProvider';
+import { Photo } from '../property/Photo';
+import styles from '../property/Tile.module.css';
+import { kindsText, placeText, type ProjectTileLine, readyText } from './project-look';
+
+/** The short card of a project: the card of a property (Website-LOCKED.dc.html), the same on the website and in every panel (Part 6). A panel adds how an own one stands (`state`). */
+export function ProjectTile({ line, href, corner, state, note }: { line: ProjectTileLine; href: string; corner?: ReactNode; state?: ReactNode; /** Stands there as long as it is not known when it is ready. */ note?: string }) {
+  const { messages, locale } = usePreferences();
+  const { site, project: t, property } = messages;
+  const kind = <Icon path={SECTION_ICON.projects} size={44} strokeWidth={1.4} />;
+  return (
+    <div className={styles.box}>
+      <Link href={href} className={styles.card} prefetch={false}>
+        <span className={styles.picture}>
+          {line.cover ? <Photo src={line.cover} instead={kind} /> : kind}
+          {line.stage ? <span className={styles.badge}>{t.stages[line.stage]}</span> : null}
+          {state ? <span className={styles.state}>{state}</span> : null}
+        </span>
+        <span className={styles.cardBody}>
+          <span className={styles.cardTop}>
+            <span>{line.name ?? t.noName}</span>
+          </span>
+          <span className={styles.place}>{placeText(line, locale) || property.noPlace}</span>
+          <span className={styles.cardLine} />
+          <span className={styles.facts}>
+            <span>{kindsText(line.kinds, t)}</span>
+            <span className={styles.by}>{(line.stage === 'READY' ? null : readyText(line, t)) ?? note}</span>
+          </span>
+          <span className={styles.view}>
+            <span>
+              <Icon path={SITE_ICON.eye} size={16} strokeWidth={2.2} />
+              <span className={styles.onPhone}>{site.viewDetails}</span>
+              <span className={styles.onWebText}>{site.viewDetailsWeb}</span>
+            </span>
+            <span className={styles.round}>
+              <Icon path={ICON.chevronRight} size={14} strokeWidth={2.6} />
+            </span>
+          </span>
+        </span>
+      </Link>
+      {corner ? <div className={styles.corner}>{corner}</div> : null}
+    </div>
+  );
+}

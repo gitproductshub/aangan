@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page, test } from '@playwright/test';
-import { loginAs, randomPhone, seedMember } from './panel-helpers';
+import { loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 // Part 6: the builder's panel.
 const main = (page: Page) => page.getByRole('main');
@@ -61,5 +61,82 @@ test('a builder fills in the company with logo and RERA number; everybody finds 
 test('the company page is only for a builder', async ({ page }) => {
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
   await page.goto('/app/company');
+  await expect(page).toHaveURL(/\/app$/);
+});
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF');
+
+// Phase 6.2 (P2 Project)
+test('a builder adds a project step by step; Super Admin approves it; a change is checked again', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
+  test.setTimeout(60_000);
+  page.setDefaultTimeout(8000);
+  const phone = randomPhone();
+  const name = `Shanti Heights ${phone.slice(-6)}`;
+  const builder = await seedMember('BUILDER', 'ACTIVE', undefined, phone, { name: 'Hitesh Shah' });
+  await loginAs(page, builder);
+  await main(page).getByRole('link', { name: /My projects/ }).click();
+  await main(page).getByRole('link', { name: 'Add project' }).click();
+  // Step 1: nothing is made before its needed answers are there.
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  await expect(next).toBeDisabled();
+  await page.getByLabel('Name of the project').fill(name);
+  await main(page).getByRole('button', { name: 'Flats' }).click();
+  await main(page).getByRole('button', { name: 'Shops' }).click();
+  await main(page).getByRole('button', { name: 'Ready', exact: true }).click();
+  await next.click();
+  await expect(page).toHaveURL(/\/app\/projects\/[0-9a-f-]+\/edit/);
+  await main(page).getByRole('button', { name: 'Junagadh', exact: true }).click();
+  await page.getByLabel(/^Area/).first().fill('Zanzarda Road');
+  await page.getByLabel('Address').fill('Near the ring road circle');
+  await next.click();
+  await main(page).getByRole('button', { name: 'Garden' }).click();
+  await next.click();
+  const files = page.locator('input[type=file]');
+  await files.first().setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: PNG });
+  await expect(main(page).getByRole('button', { name: 'Photo 1' })).toBeVisible();
+  await page.locator('input[type=file][accept*=pdf]').setInputFiles({ name: 'Shanti brochure.pdf', mimeType: 'application/pdf', buffer: PDF });
+  await expect(main(page).getByText('Shanti brochure.pdf')).toBeVisible();
+  await next.click();
+  // The company comes first: Aangan asks for it here, not with an error later.
+  const back = page.url();
+  await main(page).getByRole('link', { name: /Name of your company first/ }).click();
+  await page.getByLabel('Name of the company').fill(`Shanti Homes ${phone.slice(-6)}`);
+  await page.getByLabel('Working since which year?').fill('2008');
+  await page.getByRole('button', { name: 'Save company' }).click();
+  await expect(page.getByText('Company saved')).toBeVisible();
+  await page.goto(back);
+  await main(page).getByRole('button', { name: 'Send to Aangan', exact: true }).click();
+  await expect(main(page).getByText('Aangan is checking it')).toBeVisible();
+
+  const admin = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  await loginAsAdmin(admin);
+  await admin.goto('/app/projects?show=WAITING');
+  await admin.getByRole('link', { name: new RegExp(name) }).click();
+  await expect(main(admin).getByText('No checked number')).toBeVisible();
+  await expect(main(admin).getByText('Near the ring road circle')).toBeVisible();
+  await main(admin).getByRole('button', { name: 'Approve' }).click();
+  await admin.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
+  await expect(admin.getByText('Project is Live')).toBeVisible();
+  await admin.context().close();
+
+  await page.reload();
+  await expect(main(page).getByText('Your project is Live')).toBeVisible();
+  await main(page).getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Edit' }).click();
+  await expect(page).toHaveURL(/\/edit/);
+  await page.goto('/app/projects');
+  await expect(main(page).getByRole('link', { name: new RegExp(name) })).toBeVisible();
+  await main(page).getByRole('link', { name: new RegExp(name) }).click();
+  await main(page).getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(main(page).getByText('No project yet')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(main(page).getByRole('link', { name: new RegExp(name) })).toBeVisible();
+});
+
+test('projects are only for a builder and Super Admin', async ({ page }) => {
+  await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
+  await page.goto(`/app/projects/${randomUUID()}/edit`);
   await expect(page).toHaveURL(/\/app$/);
 });

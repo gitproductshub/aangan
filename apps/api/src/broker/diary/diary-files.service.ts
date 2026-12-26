@@ -14,7 +14,7 @@ import { pdfIsSafe } from '../../files/pdf.js';
 import { readyPhoto } from '../../files/photo.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { GoneFilesService, undoSince } from '../../listings/gone-files.service.js';
-import { whole } from '../../listings/listing-files.service.js';
+import { whole } from '../../listings/file-keeper.service.js';
 import { mayAdd, refuse } from '../../listings/listing-refusal.js';
 import { FILE_STORAGE, type FileStorage } from '../../storage/storage.types.js';
 import { openWords, sealWords } from '../broker-book.js';

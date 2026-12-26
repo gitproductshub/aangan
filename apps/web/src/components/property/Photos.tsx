@@ -5,26 +5,24 @@ import { Icon } from '../icons';
 import { usePreferences } from '../PreferencesProvider';
 import { fill } from '../../i18n/config';
 import { PhotoCard } from '../../app/app/_property/PhotoCard';
-import { photosOf } from '../../app/app/_property/property-types';
+import { type KeptFile, photosOf } from '../../app/app/_property/property-types';
 import styles from './Look.module.css';
-import { kindIcon } from '../../app/(site)/_site/site-icons';
 import { Photo } from './Photo';
-import type { Looked } from './property-look';
 
 const PLAY = 'M7 4v16l13-8z';
 const ICON_PHOTO = 'M4 5h16v14H4zM4 16l5-5l4 4l3-3l4 4M15 9h.01';
 
 /** The big picture, to swipe, and three small ones under it: the next photos and the video (Website-LOCKED.dc.html). A tap opens a photo big. */
-export function Photos({ listing }: { listing: Looked }) {
+export function Photos<Kind extends string>({ files, icon }: { files: KeptFile<Kind>[]; /** Stands there as long as there is no photo. */ icon: string }) {
   const { messages, lite } = usePreferences();
-  const { files: t } = messages.property;
+  const t = messages.property.files;
   const { one } = messages.site;
   const [open, setOpen] = useState<number | null>(null);
   const [seen, setSeen] = useState(1);
   const [film, setFilm] = useState(false);
   const close = useCallback(() => setOpen(null), []);
-  const photos = photosOf(listing);
-  const video = listing.files.find((f) => f.kind === 'VIDEO');
+  const photos = photosOf({ files });
+  const video = files.find((f) => f.kind === 'VIDEO');
   const small = photos.slice(1, video ? 3 : 4);
   const rest = photos.length - 1 - small.length;
   return (
@@ -50,7 +48,7 @@ export function Photos({ listing }: { listing: Looked }) {
             ) : null}
           </>
         ) : (
-          <Icon path={kindIcon(listing.typeId, listing.form)} size={64} strokeWidth={1.4} />
+          <Icon path={icon} size={64} strokeWidth={1.4} />
         )}
       </div>
       {small.length || video ? (

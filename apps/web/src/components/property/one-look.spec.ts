@@ -13,12 +13,19 @@ describe('one look of a property', () => {
   it('its short card is always the shared one, wherever properties stand as cards', () => {
     // A new panel: add its file here. It may add a heart, a state or other words; never a card of its own.
     expect(using('PropertyTile')).toEqual(['app/(site)/_site/HomeScreen.tsx', 'app/(site)/_site/ListScreen.tsx', 'app/(site)/_site/PropertyScreen.tsx', 'app/app/_agreement/GivenScreen.tsx', 'app/app/_board/Board.tsx', 'app/app/_diary/PropertyListScreen.tsx', 'app/app/_find/FoundCard.tsx', 'app/app/_network/NetworkOne.tsx', 'app/app/_network/NetworkScreen.tsx', 'app/app/_property/PropertyCard.tsx']);
-    expect(using('Tiles')).toEqual(['app/(site)/_site/HomeScreen.tsx', 'app/(site)/_site/ListScreen.tsx', 'app/app/_agreement/GivenScreen.tsx', 'app/app/_customer/BoardLists.tsx', 'app/app/_diary/PropertyListScreen.tsx', 'app/app/_find/Results.tsx', 'app/app/_network/NetworkScreen.tsx', 'app/app/_property/MyProperty.tsx']);
+    expect(using('Tiles')).toEqual(['app/(site)/_site/HomeScreen.tsx', 'app/(site)/_site/ListScreen.tsx', 'app/app/_agreement/GivenScreen.tsx', 'app/app/_customer/BoardLists.tsx', 'app/app/_diary/PropertyListScreen.tsx', 'app/app/_find/Results.tsx', 'app/app/_network/NetworkScreen.tsx', 'app/app/_projects/ProjectsScreen.tsx', 'app/app/_property/MyProperty.tsx']);
   });
 
   it('its page is always the shared one: website, buyer, owner, agreement and Super Admin', () => {
     expect(using('PropertyLook')).toEqual(['app/(site)/_site/PropertyScreen.tsx', 'app/app/_agreement/AgreementPage.tsx', 'app/app/_diary/PrivatePage.tsx', 'app/app/_find/FoundPage.tsx', 'app/app/_property/PropertyView.tsx']);
     expect(using('PropertyView')).toEqual(['app/app/_admin/ListingScreen.tsx', 'app/app/_agreement/AgreementPage.tsx', 'app/app/_property/PropertyScreen.tsx']);
+  });
+
+  it('a project too: one card and one page for everybody (Part 6)', () => {
+    // The website and the brokers come here with their own Phases: add the file.
+    expect(using('ProjectTile')).toEqual(['app/app/_projects/ProjectsScreen.tsx']);
+    expect(using('ProjectLook')).toEqual(['app/app/_projects/ProjectView.tsx']);
+    expect(using('ProjectView')).toEqual(['app/app/_admin/ProjectOne.tsx', 'app/app/_projects/ProjectScreen.tsx']);
   });
 
   it('nobody draws the photos of a property a second time', () => {

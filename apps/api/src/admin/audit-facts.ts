@@ -34,6 +34,12 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'listing.network': null,
   'listing.website': null,
   'listing.again': null,
+  'project.send': null,
+  'project.reopen': null,
+  'project.remove': null,
+  'project.restore': null,
+  'project.approve': 'listings',
+  'project.reject': 'listings',
   'listing.approve': 'listings',
   'listing.reject': 'listings',
   'listing.owner': 'listings',
@@ -182,6 +188,8 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       // The name always, also when only its Hindi / Gujarati changed.
       facts.push({ what: 'entry', role: null, from: d.from === d.to ? null : text(d.from), to: text(d.to) });
       break;
+    case 'project.approve':
+    case 'project.reject':
     case 'listing.approve':
     case 'listing.reject':
       add('property', null, d.property);

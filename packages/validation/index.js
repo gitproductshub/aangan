@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -537,6 +537,51 @@ export function isSinceYear(value, now = new Date()) {
 /** May be left out. */
 export function isCompanyAbout(value) {
   return typeof value === 'string' && value.length <= LIMITS.companyAbout && !hasContact(value);
+}
+/** A project of a builder (P2 Project; Phase 6.2): what is built, how far it is, and the questions of its steps. */
+export const PROJECT_KINDS = Object.freeze(['FLAT', 'BUNGALOW', 'SHOP', 'OFFICE']);
+export const PROJECT_STAGES = Object.freeze(['SOON', 'BUILDING', 'READY']);
+export const PROJECT_STEPS = Object.freeze(['base', 'place', 'words', 'media', 'check']);
+/** Its files: `as` = how one is checked and stored (FILE_RULES), `most` = so many of this kind. */
+export const PROJECT_FILES = Object.freeze({
+  PHOTO: Object.freeze({ as: 'PHOTO', most: 15 }),
+  PLAN: Object.freeze({ as: 'PHOTO', most: 10 }),
+  DESIGN: Object.freeze({ as: 'PHOTO', most: 10 }),
+  VIDEO: Object.freeze({ as: 'VIDEO', most: 1 }),
+  BROCHURE: Object.freeze({ as: 'PDF', most: 3 }),
+});
+export const PROJECT_FILE_KINDS = Object.freeze(Object.keys(PROJECT_FILES));
+const READY_YEARS = 15;
+/** The month in which it will be ready, "2027-06". */
+export function isReadyBy(value, now = new Date()) {
+  const [, year] = typeof value !== 'string' ? [] : /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value) ?? [];
+  return year !== undefined && Number(year) >= now.getFullYear() - 1 && Number(year) <= now.getFullYear() + READY_YEARS;
+}
+const PROJECT_ANSWERS = {
+  name: (value) => isCompany(value) && cleanText(value).length <= LIMITS.project,
+  kinds: (value) => someOf(PROJECT_KINDS)(value),
+  stage: (value) => PROJECT_STAGES.includes(value),
+  readyBy: (value) => isReadyBy(value),
+  cityId: (value) => id(value),
+  areaId: (value) => id(value),
+  areaText: (value) => publicText(LIMITS.listName)(value),
+  address: (value) => publicText(LIMITS.address)(value),
+  amenities: (value) => someOf(AMENITIES)(value),
+  about: (value) => publicText(LIMITS.description)(value),
+};
+export const PROJECT_FIELDS = Object.freeze(Object.keys(PROJECT_ANSWERS));
+/** One answer about a project may be kept. null = no answer; a list is empty instead. */
+export function projectAnswerOk(field, value) {
+  return value === null ? field !== 'kinds' && field !== 'amenities' : PROJECT_ANSWERS[field](value);
+}
+/** What is still needed, of one step or of all. */
+export function projectMissing(project, step) {
+  const need = {
+    base: ['name', 'kinds', 'stage', ...(project.stage && project.stage !== 'READY' ? ['readyBy'] : [])],
+    place: ['cityId', 'areaId'],
+  };
+  const has = (field) => filled(field === 'areaId' ? (project.areaId ?? project.areaText) : project[field]);
+  return (step ? (need[step] ?? []) : [...need.base, ...need.place]).filter((field) => !has(field));
 }
 /** In so many areas a broker works at most: who ticks every area says nothing. */
 export const MOST_BROKER_AREAS = 20;

@@ -15,9 +15,9 @@ export interface Entry extends Names {
   form: PropertyForm | null;
 }
 /** A photo, the video or a PDF; its links work for an hour or two (apps/api/src/listings/listing-files.ts). */
-export interface ListingFile {
+export interface KeptFile<Kind extends string> {
   id: string;
-  kind: FileKind;
+  kind: Kind;
   url: string;
   /** Only a photo has a small one. */
   small: string | null;
@@ -27,6 +27,7 @@ export interface ListingFile {
   height: number | null;
   seconds: number | null;
 }
+export type ListingFile = KeptFile<FileKind>;
 /** HIDDEN and EXPIRED come from the dates of a Live one (apps/api/src/listings/listing-life.ts). */
 export const LISTING_STATES = ['DRAFT', 'WAITING', 'LIVE', 'HIDDEN', 'EXPIRED', 'REJECTED', 'SOLD'] as const;
 export type ListingStatus = (typeof LISTING_STATES)[number];
@@ -105,7 +106,7 @@ export interface PriceStep {
   price: number;
   at: string;
 }
-export const photosOf = (l: Pick<ListingFull, 'files'>): ListingFile[] => l.files.filter((f) => f.kind === 'PHOTO');
+export const photosOf = <Kind extends string>(l: { files: KeptFile<Kind>[] }): KeptFile<Kind>[] => l.files.filter((f) => f.kind === 'PHOTO');
 
 export type Words = Messages['property'];
 type Turned = Words['rent'] | Words['farm'];

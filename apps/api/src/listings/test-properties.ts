@@ -7,7 +7,7 @@ const [FLAT, HOUSE, BUNGALOW, PLOT, FARM, SHOP, OFFICE, FACTORY, GODOWN] = [101,
 export const JUNAGADH = entry(301);
 
 /** Pictures in data/test-photos: drawn for this, so nobody's real home is shown. */
-export type TestPhoto = 'flats' | 'tower' | 'house' | 'bungalow' | 'plot' | 'farm' | 'shop' | 'office' | 'factory' | 'living' | 'bedroom' | 'kitchen';
+export type TestPhoto = 'flats' | 'tower' | 'house' | 'bungalow' | 'plot' | 'farm' | 'shop' | 'office' | 'factory' | 'living' | 'bedroom' | 'kitchen' | 'plan' | 'design' | 'building';
 export interface TestProperty {
   /** Of which test customer: "Test Customer 1" sells and has a free place left, 4 has all the others. With `whose`: of which test broker. */
   owner: 1 | 2 | 3 | 4;

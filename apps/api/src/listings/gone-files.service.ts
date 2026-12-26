@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
-import type { FileKind } from '@aangan/validation';
+import type { FileKind, ProjectFileKind } from '@aangan/validation';
 import { DatabaseService } from '../database/database.service.js';
 import { diaryKey, fileKey, type FileSize } from '../files/file-links.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
@@ -10,7 +10,9 @@ export const UNDO_MS = 10 * MINUTE;
 export const undoSince = (now = Date.now()): Date => new Date(now - UNDO_MS);
 /** So many files at a time; the rest a minute later. */
 const AT_ONCE = 50;
-const SIZES: Record<FileKind, readonly FileSize[]> = { PHOTO: ['big', 'small'], VIDEO: ['file'], PDF: ['file'] };
+type AnyKind = FileKind | ProjectFileKind;
+const PICTURE = ['big', 'small'] as const;
+const SIZES: Record<AnyKind, readonly FileSize[]> = { PHOTO: PICTURE, PLAN: PICTURE, DESIGN: PICTURE, VIDEO: ['file'], PDF: ['file'], BROCHURE: ['file'] };
 
 /**
  * Files that were deleted, alone or with their draft, leave the storage when "Undo" is over (Common p4; Phase 3.10). Looked at every minute;
@@ -48,6 +50,16 @@ export class GoneFilesService implements OnModuleDestroy {
       }),
     );
     await this.take(files);
+    await this.takeProjects(before);
+  }
+
+  /** The same of the projects of the builders (Phase 6.2). */
+  private async takeProjects(before: Date): Promise<void> {
+    const files = await this.database.run({ kind: 'system', reason: 'deleted project files' }, (db) =>
+      db.projectFile.findMany({ where: { inStorage: true, OR: [{ deletedAt: { lte: before } }, { project: { deletedAt: { lte: before }, OR: [{ status: 'DRAFT' }, { isTest: true }] } }] }, select: { id: true, kind: true }, take: AT_ONCE }),
+    );
+    const ids = await this.gone(files);
+    if (ids.length > 0) await this.database.run({ kind: 'system', reason: 'deleted project files' }, (db) => db.projectFile.updateMany({ where: { id: { in: ids } }, data: { inStorage: false } }));
   }
 
   /** The diaries of the brokers: nobody can look into them here, the database only says which files have to go. */
@@ -62,9 +74,7 @@ export class GoneFilesService implements OnModuleDestroy {
 
   /** Out of the storage now. One that could not be reached is tried again by `takeOld`. */
   async take(files: { id: string; kind: string }[]): Promise<void> {
-    if (files.length === 0) return;
-    const left = await Promise.all(files.map(async (f) => ((await this.takeAway(f.id, f.kind as FileKind)) ? [f.id] : [])));
-    const ids = left.flat();
+    const ids = await this.gone(files);
     if (ids.length === 0) return;
     await this.database.run({ kind: 'system', reason: 'deleted files' }, async (db) => {
       await db.listingFile.updateMany({ where: { id: { in: ids }, deletedAt: null }, data: { deletedAt: new Date() } });
@@ -72,8 +82,12 @@ export class GoneFilesService implements OnModuleDestroy {
     });
   }
 
+  private async gone(files: { id: string; kind: string }[]): Promise<string[]> {
+    return (await Promise.all(files.map(async (f) => ((await this.takeAway(f.id, f.kind as AnyKind)) ? [f.id] : [])))).flat();
+  }
+
   /** True = it is gone. */
-  async takeAway(id: string, kind: FileKind, keyOf = fileKey): Promise<boolean> {
+  async takeAway(id: string, kind: AnyKind, keyOf = fileKey): Promise<boolean> {
     try {
       for (const size of SIZES[kind]) await this.storage?.remove(keyOf(id, size));
       return true;

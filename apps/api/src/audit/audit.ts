@@ -95,6 +95,13 @@ export type AuditAction =
   // A rented-out one put up again as it was, without a new check (Phase 3.5a).
   | 'listing.again'
   // Super Admin about a property (P1 Listing, Phase 3.4); written on its owner.
+  // A builder with the projects of the company, and what Super Admin decided about one (Phase 6.2).
+  | 'project.send'
+  | 'project.reopen'
+  | 'project.remove'
+  | 'project.restore'
+  | 'project.approve'
+  | 'project.reject'
   | 'listing.approve'
   | 'listing.reject'
   | 'listing.owner'

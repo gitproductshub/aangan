@@ -51,5 +51,33 @@ export const help = {
     description: ['Description', 'What is good about it and how old it is. No phone number, email or link.'],
     send: ['Send', 'Aangan looks at it first. After that it is Live for 60 days.'],
   },
+  project: {
+    steps: {
+      base: 'First the name and what you build. The next questions fit to it.',
+      place: 'Where the project stands. Buyers search by the area.',
+      words: 'What a buyer gets there. All of it can stay empty.',
+      media: 'Photos, floor plans, 3D design, a video and the brochure. You can also add them later.',
+      check: 'Look at your answers once more, then send it.',
+    },
+    texts: {
+      name: ['Name', 'As it stands on the board of the site. For example Shanti Heights.'],
+      kinds: ['Kind', 'Tap everything you build there. A tower with shops below: flats and shops.'],
+      stage: ['How far', 'Starting soon = the work has not begun. Being built = the work goes on. Ready = people can move in.'],
+      readyBy: ['Ready by', 'The month in which you want to hand it over. A guess is enough.'],
+      city: ['City', 'Tap the city.'],
+      area: ['Area or road', 'Write the area or the big road nearby, as people know it. For example Zanzarda Road.'],
+      address: ['Address', 'So buyers find the site. Everybody sees it.'],
+      about: ['Description', 'What is good about the project. No phone number, email or link.'],
+      amenities: ['What is there', 'Tap everything a buyer gets there.'],
+      photos: ['Photos', 'The first one is the cover. Take them by day.'],
+      plans: ['Floor plans', 'The plan of every kind of flat or shop, as a picture.'],
+      designs: ['3D design', 'Pictures of how it will look when it is ready.'],
+      video: ['Video', 'One video, for example a walk through the site.'],
+      brochure: ['Brochure', 'The PDF you give to buyers, up to 10 MB.'],
+      check: ['Check', 'Something is wrong? Tap "Change" at that line.'],
+      send: ['Send', 'Aangan looks at it first. After that it is Live.'],
+    },
+  },
 };
-export type HelpText = { [K in keyof typeof help]: (typeof help)[K] extends string ? string : { [P in keyof (typeof help)[K]]: (typeof help)[K][P] extends string ? string : string[] } };
+type Shape<T> = T extends string ? string : T extends readonly string[] | string[] ? string[] : { [K in keyof T]: Shape<T[K]> };
+export type HelpText = Shape<typeof help>;
