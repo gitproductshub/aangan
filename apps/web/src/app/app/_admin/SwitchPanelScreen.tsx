@@ -31,7 +31,7 @@ type TestRole = Exclude<AccountRole, 'SUPER_ADMIN'>;
 const PANEL_CARDS: Record<TestRole, { icon: string; ready: boolean }> = {
   CUSTOMER: { icon: ROLE_ICONS.customer, ready: true },
   BROKER: { icon: ROLE_ICONS.broker, ready: true },
-  BUILDER: { icon: ROLE_ICONS.builder, ready: false },
+  BUILDER: { icon: ROLE_ICONS.builder, ready: true },
   DEVELOPER: { icon: ROLE_ICONS.developer, ready: false },
   VENDOR: { icon: ROLE_ICONS.vendor, ready: false },
   STAFF: { icon: SECTION_ICON.tickets, ready: false },

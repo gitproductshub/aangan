@@ -1,0 +1,19 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-14);
+}
+.row > button {
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border: 0;
+  background: none;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.row > .off {
+  color: var(--badLine);
+}

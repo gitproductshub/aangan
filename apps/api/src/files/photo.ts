@@ -40,13 +40,22 @@ export function previewPhoto(big: Buffer): Promise<Buffer> {
   return mine;
 }
 
-/** The picture of a person as he sent it: a square around the face, two sizes, without the logo and without anything else that was in the file. */
-export function facePhoto(input: Buffer): Promise<{ big: Buffer; small: Buffer } | null> {
-  const size = async (across: number) => {
+/** Pictures that stand for somebody: a face (a square around it), a logo (all of it, on white), the banner of a company (wide). */
+const SHAPES = {
+  FACE: { size: [FACE, FACE], small: [FACE_SMALL, FACE_SMALL], fit: 'cover' },
+  LOGO: { size: [FACE, FACE], small: [FACE_SMALL, FACE_SMALL], fit: 'contain' },
+  BANNER: { size: [1500, 500], small: [750, 250], fit: 'cover' },
+} as const;
+export type PictureShape = keyof typeof SHAPES;
+
+/** Such a picture as it was sent: two sizes, without our logo and without anything else that was in the file. */
+export function shapedPhoto(input: Buffer, shape: PictureShape): Promise<{ big: Buffer; small: Buffer } | null> {
+  const { size, small, fit } = SHAPES[shape];
+  const cut = async ([across, high]: readonly [number, number]) => {
     if (!FORMATS.has((await sharp(input, { limitInputPixels: MOST_PIXELS }).metadata()).format ?? '')) throw new Error('not a photo');
-    return sharp(input, { limitInputPixels: MOST_PIXELS, failOn: 'error' }).rotate().resize(across, across, { fit: 'cover', position: 'attention' }).flatten({ background: '#ffffff' }).toColourspace('srgb').webp({ quality: 80, effort: 1 }).toBuffer();
+    return sharp(input, { limitInputPixels: MOST_PIXELS, failOn: 'error' }).rotate().resize(across, high, { fit, position: fit === 'cover' ? 'attention' : 'centre', background: '#ffffff' }).flatten({ background: '#ffffff' }).toColourspace('srgb').webp({ quality: 80, effort: 1 }).toBuffer();
   };
-  const mine = last.then(async () => ({ big: await size(FACE), small: await size(FACE_SMALL) })).catch(() => null);
+  const mine = last.then(async () => ({ big: await cut(size), small: await cut(small) })).catch(() => null);
   last = mine;
   return mine;
 }

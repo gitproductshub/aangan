@@ -43,6 +43,8 @@ const PUBLIC: Record<string, string> = {
   'GET site/map': 'map view of the public website: as site/properties, only circles of about 500 m, 200 at most',
   'GET site/map-look': 'which company draws the map; no data of anybody; the free amount of a company is guarded (map.service.ts)',
   'GET site/brokers': 'Directory > Brokers: what a broker wrote for everybody, own list of fields, never number, email or account id (broker-profile.e2e.spec.ts); 20 on a page',
+  'GET site/builders': 'Directory > Builders: what a builder wrote for everybody and the RERA number with the badge, own list of fields (builder-company.e2e.spec.ts); 20 on a page',
+  'GET site/builders/:id': 'public page of one company: as site/builders',
   'GET site/brokers/:id': 'public page of one broker: as site/brokers',
   'POST site/message': '"Contact us" of the website; captcha, 3 a day from one number, 50 a day in all',
   'GET files/:id/:size': 'one photo / video / PDF: needs the signed link, which the API gives only to who may see it; 1-2 hours',

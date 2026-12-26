@@ -10,6 +10,7 @@ import { isSectionOf } from '../../lib/panel-nav';
 import { BrokerHome } from './_agreement/BrokerHome';
 import { Dashboard } from './_admin/Dashboard';
 import { ListingScreen } from './_admin/ListingScreen';
+import { BuilderHome } from './_builder/BuilderHome';
 import { CustomerHome } from './_customer/CustomerHome';
 import { EnquiriesScreen } from './_enquiry/EnquiriesScreen';
 import { MyProperty } from './_property/MyProperty';
@@ -23,6 +24,7 @@ export function PanelHome() {
   if (role === 'SUPER_ADMIN') return <Dashboard />;
   if (role === 'CUSTOMER') return <CustomerHome />;
   if (role === 'BROKER') return <BrokerHome />;
+  if (role === 'BUILDER') return <BuilderHome />;
   return <EmptyState title={t.homeTitle} sub={t.homeSub} />;
 }
 

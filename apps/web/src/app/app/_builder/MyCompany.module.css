@@ -1,0 +1,104 @@
+/* "My company" of a builder (P2 Company; Phase 6.1). Own design (CLAUDE.md section 23): the page as people see it leads over the whole width, the
+   questions stand below, two beside each other on a computer. Only design tokens. */
+.page,
+.form {
+  min-width: 0;
+  max-width: 1160px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.look {
+  padding: 0;
+  overflow: hidden;
+}
+/* On the picture: white, so it can be read on every photo. */
+.bannerDo {
+  gap: var(--space-8);
+}
+.look .bannerDo > button {
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  box-shadow: var(--shadowCard);
+}
+.logoDo {
+  margin-left: calc(-1 * var(--space-6));
+}
+.open,
+.shut {
+  margin: 0 var(--space-16) var(--space-16);
+  padding: var(--space-10) var(--space-14);
+  border-radius: var(--radius-16);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-14);
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+.open {
+  background: var(--dashSoft);
+}
+.open p,
+.shut p {
+  margin: 0;
+}
+.open a,
+.city a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--primary);
+  font-weight: var(--weight-heavy);
+}
+.open a {
+  font-size: var(--text-14);
+}
+.shut {
+  border: 1px solid var(--warnLine);
+  background: var(--warnSoft);
+  color: var(--warnInk);
+  font-weight: var(--weight-bold);
+}
+.hint {
+  margin: calc(-1 * var(--space-6)) var(--space-18) var(--space-14);
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.count {
+  flex-shrink: 0;
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.city {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+@media (min-width: 900px) {
+  .page {
+    gap: var(--space-18);
+  }
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-18);
+  }
+  .form > * {
+    height: 100%;
+  }
+  .wide {
+    grid-column: 1 / -1;
+  }
+  .open,
+  .shut {
+    margin: 0 var(--space-28) var(--space-22);
+  }
+  .hint {
+    margin: calc(-1 * var(--space-10)) var(--space-28) var(--space-18);
+  }
+}

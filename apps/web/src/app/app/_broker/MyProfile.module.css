@@ -33,11 +33,6 @@
   color: var(--faceInk);
   font-size: var(--text-30);
 }
-.pictureDo {
-  display: flex;
-  gap: var(--space-14);
-}
-.pictureDo button,
 .change {
   min-height: 44px;
   padding: 0 var(--space-6);
@@ -48,9 +43,6 @@
   align-items: center;
   font-size: var(--text-14);
   font-weight: var(--weight-heavy);
-}
-.pictureDo .off {
-  color: var(--bad);
 }
 .name {
   margin: var(--space-4) 0 0;

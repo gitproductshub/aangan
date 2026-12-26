@@ -1,0 +1,130 @@
+/* Banner, logo and name of a company (Phase 6.1). Own design (CLAUDE.md section 23): the wide picture leads, the logo stands half on it. Only
+   design tokens. */
+.head {
+  min-width: 0;
+}
+.banner {
+  position: relative;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  background: linear-gradient(120deg, var(--tealA), var(--tealB));
+}
+.banner[data-empty] {
+  aspect-ratio: 5 / 1;
+}
+.banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.onBanner {
+  position: absolute;
+  right: var(--space-10);
+  top: var(--space-10);
+}
+.who {
+  padding: 0 var(--space-18) var(--space-16);
+}
+.logoBox {
+  position: relative;
+  width: 92px;
+  margin-top: -40px;
+}
+.logo {
+  width: 92px;
+  height: 92px;
+  border: 3px solid var(--card);
+  border-radius: var(--radius-24);
+  background: var(--brand);
+  color: var(--onBrand);
+  font-size: var(--text-28);
+}
+.logo:has(img) {
+  background: #ffffff;
+}
+.noLogo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.text {
+  min-width: 0;
+  margin-top: var(--space-10);
+}
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.role,
+.verified {
+  padding: 3px var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+}
+.verified {
+  background: var(--okBg);
+  color: var(--good);
+}
+.text h1,
+.text h2 {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-23);
+  line-height: 1.25;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+.text p {
+  margin: var(--space-4) 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+@media (min-width: 900px) {
+  .banner {
+    max-height: 300px;
+    width: 100%;
+  }
+  .banner[data-empty] {
+    aspect-ratio: auto;
+    height: 130px;
+  }
+  .who {
+    padding: 0 var(--space-28) var(--space-22);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-20);
+  }
+  .logoBox,
+  .logo {
+    width: 124px;
+  }
+  .logoBox {
+    flex-shrink: 0;
+    margin-top: -48px;
+  }
+  .logo {
+    height: 124px;
+    font-size: var(--text-38);
+  }
+  .text {
+    flex: 1;
+    margin-top: var(--space-14);
+  }
+  .text h1,
+  .text h2 {
+    font-size: var(--text-28);
+    letter-spacing: -0.6px;
+  }
+}

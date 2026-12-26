@@ -121,6 +121,7 @@ model User {
   reraNumbers     ReraNumber[]
   adminNotes      AdminNote[]
   brokerProfile   BrokerProfile?
+  company         Company?
   customerProfile CustomerProfile?
   listings        Listing[]
   listingOwners   ListingOwner[]
@@ -803,6 +804,29 @@ model BrokerProfile {
   areas BrokerArea[]
 
   @@map("broker_profiles")
+}
+
+/// The company of a builder (P2 "Company"; Phase 6.1): what everybody sees of it. The city is the one of the owner's account, the RERA number in
+/// `rera_numbers`. Its own id stands in public addresses, never the one of the account.
+model Company {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  ownerId   String   @unique @map("owner_id") @db.Uuid
+  /// Without name and year it is not public yet.
+  name      String?
+  sinceYear Int?     @map("since_year") @db.SmallInt
+  about     String?
+  address   String?
+  /// Pictures in the storage.
+  logoId    String?  @map("logo_id") @db.Uuid
+  bannerId  String?  @map("banner_id") @db.Uuid
+  /// Of a test account; the database writes it.
+  isTest    Boolean  @default(false) @map("is_test")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("companies")
 }
 
 /// Where he works: areas of Super Admin's list.

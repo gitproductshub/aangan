@@ -56,6 +56,7 @@ const BUDGET_MS: Record<string, number> = {
   '/api/v1/site/properties?purpose=SELL&q=road&sort=CHEAP': 200,
   '/api/v1/site/map?purpose=SELL': 200,
   '/api/v1/site/brokers': 200,
+  '/api/v1/site/builders': 200,
 };
 
 async function p95(url: string, cookie: string): Promise<number> {

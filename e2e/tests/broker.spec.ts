@@ -52,6 +52,7 @@ test('a broker writes his profile; everybody finds him in the Directory; an owne
   const visitor = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
   const address = (await page.getByRole('link', { name: 'See my page' }).getAttribute('href')) as string;
   await visitor.goto('/directory');
+  await visitor.getByRole('button', { name: 'Brokers' }).click();
   await expect(visitor.getByRole('button', { name: 'Brokers' })).toHaveAttribute('aria-pressed', 'true');
   await expect(visitor.getByRole('link', { name: /^View profile: / }).first()).toBeVisible();
   await visitor.goto(address);

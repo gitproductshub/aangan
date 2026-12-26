@@ -37,12 +37,13 @@ test('Super Admin: from Manage account to the customer panel as a test account, 
   await expect(page.getByRole('region', { name: 'Switch panel', exact: true })).toHaveCount(0);
 });
 
+const READY = 'Your dashboard is ready';
 test('Switch panel: the other five panels open too; off = closed, and back to default; logging out while testing ends everything', async ({ page }) => {
   await loginAsAdmin(page);
   await page.goto('/app/switch-panel');
-  for (const role of ['Broker 1', 'Builder', 'Developer', 'Vendor', 'Staff']) {
+  for (const [role, seen] of [['Broker 1', 'My top listing'], ['Builder 1', 'My company'], ['Developer', READY], ['Vendor', READY], ['Staff', READY]] as const) {
     await open(page, role);
-    await expect(page.getByText(role === 'Broker 1' ? 'My top listing' : 'Your dashboard is ready').first()).toBeVisible();
+    await expect(page.getByText(seen).first()).toBeVisible();
     await page.getByRole('button', { name: 'Back to Super Admin' }).click();
     await expect(page.getByRole('region', { name: 'Choose a test account' })).toBeVisible();
   }

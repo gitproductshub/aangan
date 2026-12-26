@@ -20,9 +20,11 @@ export interface BrokerCard {
   areas: Names[];
 }
 
-/** Can work now, `users u`: the account is open, the demo is not over, and no report "it is fake" about him was right (V4-8). */
-export const OPEN_BROKER = Prisma.sql`u.role = 'BROKER' AND (u.status = 'ACTIVE' OR (u.status = 'DEMO' AND (u.demo_ends_at IS NULL OR u.demo_ends_at > now())))
+/** Can work now, `users u`: the account is open, the demo is not over, and no report "it is fake" about it was right (V4-8). */
+const openMember = (role: 'BROKER' | 'BUILDER') => Prisma.sql`u.role = ${role}::account_role AND (u.status = 'ACTIVE' OR (u.status = 'DEMO' AND (u.demo_ends_at IS NULL OR u.demo_ends_at > now())))
   AND NOT EXISTS (SELECT 1 FROM listing_reports r JOIN listings l ON l.id = r.listing_id WHERE l.owner_id = u.id AND r.reason = 'FAKE' AND r.outcome = 'DOWN')`;
+export const OPEN_BROKER = openMember('BROKER');
+export const OPEN_BUILDER = openMember('BUILDER');
 /** `broker_profiles p`: he said enough about himself to be shown to everybody. */
 export const PUBLIC_PROFILE = Prisma.sql`p.office IS NOT NULL AND p.since_year IS NOT NULL`;
 

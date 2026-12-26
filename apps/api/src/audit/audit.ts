@@ -27,6 +27,8 @@ export type AuditAction =
   | 'account.profile_update'
   /** A broker changed what everybody sees of him (Phase 5.1). */
   | 'broker.profile'
+  /** A builder changed what everybody sees of the company (Phase 6.1). */
+  | 'company.profile'
   | 'broker.diary_export'
   | 'account.two_factor_on'
   | 'account.two_factor_off'

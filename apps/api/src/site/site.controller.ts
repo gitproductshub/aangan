@@ -3,12 +3,14 @@ import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, ParseUUIDPi
 import { ApiTags, OmitType } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { CleanText, IsFullName, IsIndianMobile, IsSiteMessage, Trim } from '../common/validators.js';
+import type { CompanyCard } from '../builder/company-cards.js';
 import { FindQuery, readFind } from '../listings/find-query.js';
 import { InsteadQuery, mapAnswer } from '../map/map.controller.js';
 import { MapService } from '../map/map.service.js';
 import type { MapLook } from '../map/map.types.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
+import { type SiteBuilderPage, SiteBuildersService } from './site-builders.service.js';
 import { type SiteBroker, type SiteBrokerPage, SiteBrokersService } from './site-brokers.service.js';
 import { SiteMessagesService } from './site-messages.service.js';
 import { type SiteFound, type SiteHome, type SiteMap, type SitePage, type SitePlace, type SiteProperty, SiteService } from './site.service.js';
@@ -52,6 +54,7 @@ export class SiteController {
     private readonly messages: SiteMessagesService,
     private readonly map: MapService,
     private readonly brokers: SiteBrokersService,
+    private readonly builders: SiteBuildersService,
   ) {}
 
   @Get('home')
@@ -124,6 +127,19 @@ export class SiteController {
   @Header('Cache-Control', 'private, no-store')
   async broker(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteBrokerPage> {
     return this.brokers.one(await this.who.of(req, res), id);
+  }
+
+  /** Directory > Builders (Phase 6.1). */
+  @Get('builders')
+  @Header('Cache-Control', 'private, no-store')
+  async builderList(@Query() query: SiteListQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<ListPage<CompanyCard>> {
+    return this.builders.list(await this.who.of(req, res), query);
+  }
+
+  @Get('builders/:id')
+  @Header('Cache-Control', 'private, no-store')
+  async builder(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteBuilderPage> {
+    return this.builders.one(await this.who.of(req, res), id);
   }
 
   /** "Contact us": captcha, 3 a day from one number. */

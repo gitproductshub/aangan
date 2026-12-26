@@ -15,7 +15,7 @@ import { DatabaseService, type Db, type DbActor } from '../database/database.ser
 import type { Prisma } from '../generated/prisma/client.js';
 import { fileKey, type FileSize } from '../files/file-links.js';
 import { pdfIsSafe } from '../files/pdf.js';
-import { facePhoto, readyPhoto } from '../files/photo.js';
+import { type PictureShape, readyPhoto, shapedPhoto } from '../files/photo.js';
 import { cleanVideo } from '../files/video.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 import { GoneFilesService, undoSince } from './gone-files.service.js';
@@ -140,14 +140,14 @@ export class ListingFilesService {
     return _max.position ?? 0;
   }
 
-  /** The picture of a member himself (a broker's profile). */
-  async keepFace(body: Readable): Promise<string> {
+  /** A picture that stands for a member: his face, the logo or the banner of a company. */
+  async keepPicture(body: Readable, shape: PictureShape): Promise<string> {
     const storage = this.storage;
     if (!storage) throw refuse('FILES_OFF', HttpStatus.SERVICE_UNAVAILABLE);
-    const face = await facePhoto(await whole(body, FILE_RULES.PHOTO.bytes));
-    if (!face) throw refuse('FILE_NOT_PHOTO', HttpStatus.UNPROCESSABLE_ENTITY);
+    const picture = await shapedPhoto(await whole(body, FILE_RULES.PHOTO.bytes), shape);
+    if (!picture) throw refuse('FILE_NOT_PHOTO', HttpStatus.UNPROCESSABLE_ENTITY);
     const id = randomUUID();
-    await Promise.all([this.put(storage, id, 'big', face.big, 'image/webp', face.big.length), this.put(storage, id, 'small', face.small, 'image/webp', face.small.length)]);
+    await Promise.all([this.put(storage, id, 'big', picture.big, 'image/webp', picture.big.length), this.put(storage, id, 'small', picture.small, 'image/webp', picture.small.length)]);
     return id;
   }
 

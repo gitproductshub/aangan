@@ -55,10 +55,11 @@ export function searchPath({ purpose, q, type, city, area, min, max, more = {}, 
 export const DIRECTORY_TABS = ['builders', 'brokers', 'vendors'] as const;
 export type DirectoryTab = (typeof DIRECTORY_TABS)[number];
 export const directoryPath = (tab: DirectoryTab, { page, after, before }: SitePage = {}): string => write('/directory', { show: tab, page, after, before });
-export const brokersPath = ({ after, before }: SitePage = {}): string => write('/site/brokers', { cursor: after ?? before, back: before && !after ? '1' : null });
-/** Until builders have a panel (Part 6), the Directory opens with the brokers. */
+/** The question to the API for one tab. */
+export const peoplePath = (tab: 'builders' | 'brokers', { after, before }: SitePage = {}): string => write(`/site/${tab}`, { cursor: after ?? before, back: before && !after ? '1' : null });
+/** The Directory opens with the builders, as in the locked design (Phase 6.1). */
 export function readDirectory(params: Params): { tab: DirectoryTab; at: SitePage } {
-  return { tab: DIRECTORY_TABS.find((tab) => tab === params.show) ?? 'brokers', at: readSearch(params).at };
+  return { tab: DIRECTORY_TABS.find((tab) => tab === params.show) ?? 'builders', at: readSearch(params).at };
 }
 
 /** The question to the API. `here`: the place of the phone, rounded to about 100 m; without it "near me" does not count yet. */

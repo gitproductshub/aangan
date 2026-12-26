@@ -70,10 +70,10 @@ describe('Switch panel (e2e)', () => {
     const { rows } = await db.query('SELECT role, email, status, phone_hash, google_subject_hash FROM users WHERE is_test ORDER BY id');
     expect([...new Set(rows.map((r) => r.role))]).toEqual([...TEST_ROLES]);
     const { accounts } = (await get('admin/test-panel', own()).expect(200)).body;
-    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Broker 4', 'Test Builder', 'Test Developer', 'Test Vendor', 'Test Staff']);
+    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Broker 4', 'Test Builder 1', 'Test Builder 2', 'Test Builder 3', 'Test Developer', 'Test Vendor', 'Test Staff']);
     expect(Object.keys(accounts[0]).sort()).toEqual(['id', 'name', 'role']);
-    // The fourth broker is in a demo that does not end: what a demo sees of the Broker Network (Phase 5.7).
-    for (const r of rows) expect(r).toMatchObject({ status: r.email === 'broker4@test.aangan.invalid' ? 'DEMO' : 'ACTIVE', phone_hash: null, google_subject_hash: null, email: expect.stringMatching(/@test\.aangan\.invalid$/) });
+    // One broker and one builder are in a demo that does not end: what a demo sees (Phase 5.7, 6.1).
+    for (const r of rows) expect(r).toMatchObject({ status: ['broker4@test.aangan.invalid', 'builder3@test.aangan.invalid'].includes(r.email) ? 'DEMO' : 'ACTIVE', phone_hash: null, google_subject_hash: null, email: expect.stringMatching(/@test\.aangan\.invalid$/) });
   });
 
   it.each([...TEST_ROLES])('%s: that role, its rights only, and back again', async (role) => {
@@ -263,11 +263,19 @@ describe('Switch panel (e2e)', () => {
     expect(await ids('&status=WAITING')).toContain(realId);
     expect((await db.query('SELECT deleted_at FROM listings WHERE id = $1', [id])).rows[0].deleted_at).not.toBeNull();
   });
+  // One long test: it looks at everything that is put in, on a slow computer longer than the usual 5 seconds.
   it('"Add test properties": every kind and state, with pictures, only for test accounts; twice adds nothing twice', async () => {
     await post('admin/test-panel/empty', own()).expect(200);
     const before = (await get('admin/listings/numbers', own()).expect(200)).body;
     expect((await post('admin/test-panel/fill', own()).expect(200)).body).toEqual({ properties: TEST_PROPERTIES.length });
     expect((await post('admin/test-panel/fill', own()).expect(200)).body).toEqual({ properties: 0 });
+    // The RERA number of a test company never stands in the list of the real ones (Phase 6.1).
+    expect((await db.query(`SELECT 1 FROM rera_numbers r JOIN users u ON u.id = r.user_id WHERE u.is_test AND r.status = 'VERIFIED'`)).rowCount).toBeGreaterThan(0);
+    const decided = (await get('admin/rera?view=decided&limit=100', own()).expect(200)).body.items as { fullName: string }[];
+    expect(decided.filter((r) => r.fullName.startsWith('Test Builder'))).toEqual([]);
+    // The companies of two test builders, one with the RERA badge; the third one starts empty (Phase 6.1).
+    const companies = (await db.query(`SELECT u.full_name, c.name, (SELECT status FROM rera_numbers r WHERE r.user_id = u.id) AS rera FROM users u LEFT JOIN companies c ON c.owner_id = u.id WHERE u.is_test AND u.role = 'BUILDER' ORDER BY 1`)).rows;
+    expect(companies).toEqual([{ full_name: 'Test Builder 1', name: 'Test Shanti Developers', rera: 'VERIFIED' }, { full_name: 'Test Builder 2', name: 'Test Girnar Buildcon', rera: null }, { full_name: 'Test Builder 3', name: null, rera: null }]);
     const { items } = (await get('admin/listings?test=1&limit=100', own()).expect(200)).body as { items: { id: string; status: string; purpose: string; complete: boolean; cover: string | null; owner: { fullName: string } }[] };
     // The one that a broker has not finished yet is only in his own list.
     expect(items).toHaveLength(TEST_PROPERTIES.length - 1);
@@ -369,5 +377,5 @@ describe('Switch panel (e2e)', () => {
     }
     const items2 = (await get('admin/audit?limit=20', own()).expect(200)).body.items.filter((r: { by: { id: string } | null; action: string }) => r.by?.id === admin.id && r.action === 'test.fill');
     expect(items2).toMatchObject([{ facts: [{ what: 'properties', to: String(TEST_PROPERTIES.length) }] }]);
-  });
+  }, 30_000);
 });
