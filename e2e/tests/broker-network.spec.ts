@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { loginAs, randomPhone, seedListing, seedMember } from './panel-helpers';
+import { loginAs, loginAsAdmin, randomPhone, seedListing, seedMember } from './panel-helpers';
 
 // Phase 5.7 (P4 Network, V3-3, V3-9, V3-11, V4-2): the Broker Network.
 const main = (page: Page) => page.getByRole('main');
@@ -141,4 +141,23 @@ test('one tap out of the diary: a draft for the network, and the private page st
   await mine.waitForURL(/\/app\/listings\/[0-9a-f-]{36}/);
   await expect(main(mine).getByText('3 BHK Flat').first()).toBeVisible();
   expect(await mine.content()).not.toContain('Only for me');
+});
+
+test('sent to Aangan only for the network: its terms come next; Super Admin reads that customers do not see it', async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  const mine = await broker(browser, page, `Only ${randomUUID().slice(0, 6)}`);
+  const id = await seedListing(mine.email, { status: 'DRAFT', offWebsite: true });
+  await mine.page.goto(`/app/listings/${id}`);
+  await main(mine.page).getByRole('button', { name: 'Send to Aangan' }).click();
+  await mine.page.waitForURL(`**/app/network/put/${id}`);
+  await expect(main(mine.page).getByRole('button', { name: 'Only the network' })).toHaveAttribute('aria-pressed', 'true');
+  await main(mine.page).getByRole('button', { name: '50%' }).click();
+  await main(mine.page).getByRole('button', { name: 'See it once more' }).click();
+  await tickBoth(mine.page);
+  await mine.page.getByRole('button', { name: 'Put it in', exact: true }).click();
+  await mine.page.waitForURL(`**/app/listings/${id}`);
+  await expect(main(mine.page).getByText('Both start when Aangan has checked it.')).toBeVisible();
+  await loginAsAdmin(page);
+  await page.goto(`/app/listings/${id}`);
+  await expect(main(page).getByText('Only for brokers, not on the website')).toBeVisible();
 });

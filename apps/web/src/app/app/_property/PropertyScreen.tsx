@@ -65,7 +65,11 @@ export function PropertyScreen({ id }: { id: string }) {
   useRefresh(load);
   const { act: quick, busy } = useOwnerAct(load);
   const { summary, reload } = useMySummary(may);
-  const { send, sending } = useSend(async () => void (await Promise.all([load(), reload()])));
+  const { send, sending } = useSend(async () => {
+    await Promise.all([load(), reload()]);
+    // Wanted only in the Broker Network: now its terms.
+    if (listing?.offWebsite) router.push(`/app/network/put/${id}`);
+  });
   const away = !may || failed === 'gone';
   useEffect(() => {
     if (away && !asking) router.replace('/app/listings');

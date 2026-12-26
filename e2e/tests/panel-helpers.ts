@@ -147,7 +147,7 @@ export async function openLine(page: Page, row: Locator): Promise<Locator> {
 export const lineOf = (page: Page, text: string): Locator => page.getByRole('listitem').or(page.getByRole('row')).filter({ hasText: text });
 
 /** A property of this member, straight in the database; `daysLive` = how long ago it was approved. */
-export async function seedListing(email: string, more: { status?: 'DRAFT' | 'WAITING' | 'LIVE' | 'REJECTED' | 'SOLD'; daysLive?: number; typeId?: string; bhk?: number | null; area?: string; price?: number; reason?: string; rent?: boolean; at?: [lat: number, lng: number] } = {}): Promise<string> {
+export async function seedListing(email: string, more: { status?: 'DRAFT' | 'WAITING' | 'LIVE' | 'REJECTED' | 'SOLD'; daysLive?: number; typeId?: string; bhk?: number | null; area?: string; price?: number; reason?: string; rent?: boolean; offWebsite?: boolean; at?: [lat: number, lng: number] } = {}): Promise<string> {
   const id = randomUUID();
   const status = more.status ?? 'WAITING';
   const live = status === 'LIVE' || status === 'SOLD';
@@ -162,6 +162,7 @@ export async function seedListing(email: string, more: { status?: 'DRAFT' | 'WAI
     [id, email, more.typeId ?? '01992000-0000-7000-8000-000000000101', more.area ?? 'Zanzarda Road', more.price ?? (more.rent ? 12_000 : 4_500_000), more.bhk === undefined ? 3 : more.bhk, status, more.daysLive ?? 0, live, more.reason ?? null, more.rent ?? false],
   );
   if (more.at) await db.query('UPDATE listings SET lat = $2, lng = $3 WHERE id = $1', [id, ...more.at]);
+  if (more.offWebsite) await db.query('UPDATE listings SET off_website = true WHERE id = $1', [id]);
   // As the approval would leave it: what is Live is known exactly.
   if (live) await db.query('UPDATE listings l SET approved_look = listing_look(l) WHERE id = $1', [id]);
   await db.end();
