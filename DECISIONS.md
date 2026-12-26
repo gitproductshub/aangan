@@ -1141,9 +1141,18 @@ Rules 1 to 6 and 11 to 14 of "Raat ka kaam: Part 5 Broker panel" (below) count h
 Test accounts: Builder "Ready" in Switch panel with at least 2 companies (one with Owner, Manager and Sales), one builder in demo and 2 test vendors, beside the test brokers and customers that exist.
 A project looks the same everywhere (website, broker, builder), from one shared component, as a property does.
 
+### Technical notes (Part 6)
+
+- The hourly reminder of this job is the scheduled task "Aangan Part 6: aage badho" (trig_01RycczmDsxHsPQsaCwmUPXg); it is deleted at the end.
+- 6.1: A company (`companies`) has one owner account; everything of the Part hangs on the company and the database checks it (`app_company_id()`, `app_company_role()`), so the team of 6.4 only has to change those two functions.
+- 6.1: Public address of a company = a hash of its id, like the brokers; the page is built from a white list of fields.
+- 6.1: Chhota sudhar in the tests: the test payments use the Indian day, so they pass between 18:30 and 24:00 UTC too.
+
 ### Baad me poochna hai (Builder panel)
 
-(empty; filled while building, advice first)
+Our advice stands first in each; built that way now.
+1. (6.1) Company website par tab dikhti hai jab naam aur saal bhara ho, RERA badge ke bina bhi (badge sirf approve hone par). Salah: aisa hi rakhein. Badge ke bina roka to naye builder ko koi dekhega hi nahi.
+2. (6.1) Office ka pata builder likhe to sabko dikhta hai; uska naam, phone, email kabhi nahi. Salah: aisa hi rakhein.
 
 ## Raat ka kaam: Part 5 Broker panel (owner, 26/12/2026, ONLY the chat that gets his master prompt)
 

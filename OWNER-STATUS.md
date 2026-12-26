@@ -4,7 +4,7 @@
 
 `█████████░░░░░░░░░░░` 47.2%
 
-Aakhri update: 26/12/2026
+Aakhri update: 27/12/2026
 
 **Har panel me kya ban gaya, kya baaki: [Aangan-Kya-Bana-Kya-Baaki.pdf](docs/Aangan-Kya-Bana-Kya-Baaki.pdf)**
 
@@ -17,7 +17,7 @@ Aakhri update: 26/12/2026
 | 3 | Customer panel | 88% | ✅ ho gaya, aapke OK, lock (bachi 5 lines payment aur launch ke saath) |
 | 4 | Public website | 71% | ✅ ho gaya, aapke OK, lock (bachi 7 lines apne panel ke saath: builder, vendor, events) |
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
-| 6 | Builder panel | 0% | ⏳ agla (9 phase ka plan tay) |
+| 6 | Builder panel | 0% | 🔄 chal raha (9 me se 1 phase bane; % aapke test ke baad badhega) |
 | 7 | Developer panel | 0% | ⏳ baaki |
 | 8 | Vendor panel | 0% | ⏳ baaki |
 | 9 | Support / Staff panel | 0% | ⏳ baaki |
@@ -27,6 +27,8 @@ Aakhri update: 26/12/2026
 
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
+
+**Part 6 Builder panel chal raha hai:** phase 6.1 (company ka page) ban gaya, aapka test baaki. Aage 6.2 se 6.9.
 
 **Part 5 Broker panel poora (5.1 se 5.9):** aapne 26/12/2026 ko test karke OK kiya, 28 sawaalon par bhi aapki haan. Ab lock hai. Agla: Part 6 Builder panel, 9 phase, aapke prompt ke baad.
 
@@ -132,6 +134,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 26/12/2026) Phase 5.7: **Broker Network**: sab broker ki property ek jagah, commission pehle se tay; doosra broker "I am interested" dabata hai. Demo me sirf jhalak. Test: https://aangan-snowy.vercel.app/app/network
 - ✅ (aapne OK kiya, 26/12/2026) Phase 5.8: **Grahak ka hak aur referral**: grahak ki zaroorat doosre broker ko (grahak ka naam nahi jaata), jo pehle grahak register kare grahak uska, broker doosre broker ko invite kare. Test: https://aangan-snowy.vercel.app/app/customers
 - ✅ (aapne OK kiya, 26/12/2026) Phase 5.9: **Broker ka dashboard, reports aur plan**: kitni commission aayi (aaj, hafta, mahina, saal), taaza poochhtaachh, sabse zyada poochi gayi property, saal ka hisaab mahine-wise, free din kitne baaki. Test: https://aangan-snowy.vercel.app/app
+- 🟡 (bana, aapka test baaki) Phase 6.1: Builder ki company ka page, RERA + Verified badge, public page, Directory me Builders, Switch panel me 3 test builder. Test: https://aangan-snowy.vercel.app/directory
 
 ## Aage kya banega
 1. Part 6: Builder panel, 9 phase ek saath (6.1 se 6.9), jab aap nayi chat me prompt bhejo
@@ -157,6 +160,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 6.1 Builder ki company aur Verified badge (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.1-company.pdf
 - Phase 4.7 Aapke 3 badlav (26/12/2026): testing/Testing-Guide-2026-12-26-phase-4.7-app-start-ek-look.pdf
 - Phase 5.1 Broker ki profile (26/12/2026): testing/Testing-Guide-2026-12-26-phase-5.1-broker-profile.pdf
 - Phase 5.2 Broker property daalta hai (26/12/2026): testing/Testing-Guide-2026-12-26-phase-5.2-broker-property.pdf
