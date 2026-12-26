@@ -106,7 +106,7 @@ export class MyProjectsService {
       if (row.status !== 'DRAFT') throw refuse('PROJECT_SENT', HttpStatus.CONFLICT);
       if (!(await this.known(db, company.id))) throw refuse('COMPANY_FIRST', HttpStatus.CONFLICT);
       // Held until the end: two sent at once count one after the other.
-      await db.$queryRaw`SELECT id FROM companies WHERE id = ${company.id}::uuid FOR UPDATE`;
+      await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`projects:${company.id}`}, 0))`;
       if ((await db.project.count({ where: { companyId: company.id, sentAt: { gte: today(new Date()) } } })) >= aDay) throw refuse('LISTING_DAY_FULL', HttpStatus.CONFLICT);
       const { count } = await db.project.updateMany({
         where: { id, status: 'DRAFT', deletedAt: null },

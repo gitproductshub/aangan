@@ -3,6 +3,7 @@
 import { createContext, useContext } from 'react';
 import type { AccountRole, AccountStatus } from '../../lib/panel-nav';
 
+type TeamPlace = 'MANAGER' | 'SALES' | 'OUT';
 export interface Member {
   id: string;
   fullName: string;
@@ -17,9 +18,14 @@ export interface Member {
   rowsPerPage?: number;
   /** What a staff member may do (keys of STAFF_RIGHTS); empty for everybody else. */
   rights?: string[];
+  /** Of the team of a builder's company (Phase 6.4), and which one; OUT = in none now. Not there for anybody else, also not for the owner. */
+  team?: { role: TeamPlace; company: string | null };
   /** "Switch panel" (Phase 2.9): Super Admin is working as this test account. */
   test?: boolean;
 }
+
+/** Sales looks at the projects of the company and changes nothing (the server says the same). */
+export const onlyLooks = (member: Member) => member.team?.role === 'SALES';
 
 const Ctx = createContext<Member | null>(null);
 export const MemberProvider = Ctx.Provider;

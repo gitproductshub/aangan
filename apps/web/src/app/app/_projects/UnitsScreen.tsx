@@ -21,11 +21,12 @@ import control from '../_admin/ControlTable.module.css';
 import { MemberSearch } from '../_admin/ListTools';
 import members from '../_admin/Members.module.css';
 import { FIRST, type Place, useList } from '../_admin/useList';
+import { onlyLooks, useMember } from '../member-context';
 import { useRefresh } from '../_admin/useRefresh';
 import customers from '../_customers/Customers.module.css';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import { AskCard } from '../_property/AskCard';
-import { PlanDialog } from './PlanDialog';
+import { PlanCard, PlanDialog } from './PlanDialog';
 import type { ProjectFull } from './project-types';
 import { ChangeUnit, StatusCard, UnitCard } from './UnitCards';
 import { NEXT, UNIT_TONE, type UnitCounts, unitFail, type UnitLine } from './unit-types';
@@ -54,6 +55,7 @@ export function UnitsScreen({ id }: { id: string }) {
   const [view, setView] = useState(ALL);
   const [open, setOpen] = useState<Open>(null);
   const change = (next: Partial<View>) => setView((v) => ({ ...v, place: FIRST, ...next }));
+  const looks = onlyLooks(useMember());
   const load = useCallback(async () => {
     const [one, numbers] = await Promise.all([api<ProjectFull>(`/builder/projects/${id}`), api<UnitCounts>(`/builder/projects/${id}/units/counts`)]);
     setFailed(one.ok ? null : one.status === 404 || one.status === 400 ? 'gone' : 'load');
@@ -87,12 +89,12 @@ export function UnitsScreen({ id }: { id: string }) {
     return null;
   };
 
-  const add = (
+  const add = looks ? null : (
     <Link href={`/app/projects/${id}/units/add`} className={control.add}>
       <AddText text={t.add} />
     </Link>
   );
-  const plan = (
+  const plan = looks && !project.plan.length ? null : (
     <button type="button" className={styles.planButton} onClick={() => setOpen({ what: 'plan' })}>
       {project.plan.length ? t.plan : t.planAdd}
       <Icon path={ICON.chevronRight} size={16} strokeWidth={2.2} />
@@ -114,7 +116,7 @@ export function UnitsScreen({ id }: { id: string }) {
   const price = (u: UnitLine) => (u.price ? priceText(u.price, site.money) : t.priceOpen);
   const size = (u: UnitLine) => (u.area ? fill(words.sqft, { n: numberText(u.area) }) : null);
   const none = counts?.total === 0;
-  const empty = none ? { icon: KIND_ICON.FLAT, title: t.none, sub: t.noneSub, action: add } : { icon: KIND_ICON.FLAT, title: t.noneHere };
+  const empty = none ? { icon: KIND_ICON.FLAT, title: t.none, sub: looks ? undefined : t.noneSub, action: add } : { icon: KIND_ICON.FLAT, title: t.noneHere };
   const columns: Column<UnitLine>[] = [
     { label: t.number, cell: (u) => <NameCell square mark={<Icon path={KIND_ICON[u.kind]} size={18} />} name={u.name} sub={typeText(u, words, property)} /> },
     { label: t.size, width: 150, cell: (u) => size(u) ?? '—' },
@@ -150,10 +152,10 @@ export function UnitsScreen({ id }: { id: string }) {
             empty={empty}
             action={{
               label: messages.admin.action,
-              width: 230,
+              width: looks ? 90 : 230,
               cell: (u) => (
                 <div className={styles.rowActs}>
-                  {NEXT[u.status].filter((to) => to !== 'AVAILABLE').map((to) => (
+                  {(looks ? [] : NEXT[u.status]).filter((to) => to !== 'AVAILABLE').map((to) => (
                     <RowButton key={to} text={t.act[to]} name={u.name} onClick={() => setOpen({ unit: u, what: to })} />
                   ))}
                   <button type="button" className={enquiry.arrow} aria-label={`${messages.admin.view}: ${u.name}`} onClick={() => setOpen({ unit: u, what: 'card' })}>
@@ -170,7 +172,7 @@ export function UnitsScreen({ id }: { id: string }) {
           {none ? null : search}
           <ControlLines
             list={list}
-            add={none ? undefined : add}
+            add={none ? undefined : (add ?? undefined)}
             empty={empty}
             line={(u) => ({
               mark: <Icon path={KIND_ICON[u.kind]} size={20} strokeWidth={1.7} />,
@@ -183,7 +185,9 @@ export function UnitsScreen({ id }: { id: string }) {
           />
         </>
       )}
-      {open === null ? null : open.what === 'plan' ? (
+      {open === null ? null : open.what === 'plan' ? looks ? (
+        <PlanCard plan={project.plan} onClose={() => setOpen(null)} />
+      ) : (
         <PlanDialog
           projectId={id}
           plan={project.plan}
@@ -196,7 +200,7 @@ export function UnitsScreen({ id }: { id: string }) {
         />
       ) : 'unit' in open ? (
         open.what === 'card' ? (
-          <UnitCard unit={open.unit} onClose={() => setOpen(null)} onTo={(to) => setOpen({ unit: open.unit, what: to })} onChange={() => setOpen({ unit: open.unit, what: 'change' })} onRemove={() => setOpen({ unit: open.unit, what: 'remove' })} />
+          <UnitCard unit={open.unit} looks={looks} onClose={() => setOpen(null)} onTo={(to) => setOpen({ unit: open.unit, what: to })} onChange={() => setOpen({ unit: open.unit, what: 'change' })} onRemove={() => setOpen({ unit: open.unit, what: 'remove' })} />
         ) : open.what === 'change' ? (
           <ChangeUnit projectId={id} unit={open.unit} onClose={() => setOpen(null)} onDone={() => done(open.unit, t.saved)} />
         ) : open.what === 'remove' ? (

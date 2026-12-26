@@ -10,10 +10,9 @@ import { OneLine } from '../../components/OneLine';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { TextField } from '../../components/TextField';
 import { ThemeToggle } from '../../components/ThemeToggle';
-import { fill } from '../../i18n/config';
 import page from '../lock/Lock.module.css';
 import styles from './Invite.module.css';
-import { askInvite, daysOf, type InviteOffer, inviteRole } from './InviteStrip';
+import { askInvite, type InviteOffer, offerText } from './InviteStrip';
 
 /** Demo invite: says what it gives, then the normal registration with the role chosen. Without a code: a box to type it. */
 export function InviteScreen() {
@@ -58,8 +57,8 @@ export function InviteScreen() {
           <h1 className={page.title}>{offer ? t.title : t.askTitle}</h1>
           {offer ? (
             <>
-              <p className={styles.big}>{fill(t.gives, { r: inviteRole(messages, offer.role), d: daysOf(offer.days, locale) })}</p>
-              <p className={page.sub}>{t.sub}</p>
+              <p className={styles.big}>{offerText(messages, offer, locale)}</p>
+              <p className={page.sub}>{offer.team ? t.teamSub : t.sub}</p>
               <Button fullWidth onClick={() => router.push(`/register?invite=${offer.code}`)}>
                 {t.go}
               </Button>

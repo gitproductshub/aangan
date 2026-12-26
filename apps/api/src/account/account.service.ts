@@ -88,7 +88,7 @@ export class AccountService {
         city: user.city,
         phoneMasked: phone ? maskPhone(phone) : null,
         phoneChange: await this.phoneChange.state(db, member.userId),
-        rera: (RERA_ROLES as readonly string[]).includes(member.role) ? await this.rera.state(db, member.userId) : null,
+        rera: (RERA_ROLES as readonly string[]).includes(member.role) && !member.team ? await this.rera.state(db, member.userId) : null,
         dataRequestOpen: open > 0,
         twoFactor: { enabled: user.twoFactorEnabledAt !== null, forced: await this.twoFactor.forced(member.role), backupCodesLeft },
       };
@@ -266,6 +266,8 @@ export class AccountService {
       await db.accountRequest.create({ data: { userId: member.userId, kind: 'ACCOUNT_DELETE' } });
       await this.audit(db, member, 'account.delete', 'user', member.userId);
     });
+    // His place in a team is free again; what he did stays with the company (Phase 6.4).
+    if (member.team) await this.database.run({ kind: 'system', reason: 'account deleted' }, (db) => db.companyMember.updateMany({ where: { userId: member.userId, leftAt: null }, data: { leftAt: new Date() } }));
     this.live.tell(member.userId, 'session');
   }
 

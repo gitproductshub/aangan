@@ -4,7 +4,7 @@ import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, IsIn, IsOptional, IsString, IsUUID, MaxLength, ValidateBy, ValidateIf, type ValidationArguments } from 'class-validator';
 import { type Amenity, LIMITS, PROJECT_FILE_KINDS, PROJECT_STEPS, projectAnswerOk, type ProjectField, type ProjectFileKind, type ProjectKind, type ProjectStage, type ProjectStep } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
-import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, Trim } from '../common/validators.js';
@@ -86,6 +86,7 @@ class OrderBody {
 @Controller('builder/projects')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BUILDER')
+@Team('MANAGER')
 export class MyProjectsController {
   constructor(
     private readonly projects: MyProjectsService,
@@ -93,16 +94,19 @@ export class MyProjectsController {
   ) {}
 
   @Get()
+  @Team('MANAGER', 'SALES')
   list(@CurrentMember() member: AuthMember, @Query() query: MyProjectsQuery): Promise<ListPage<ProjectLine>> {
     return this.projects.list(member, query);
   }
 
   @Get('summary')
+  @Team('MANAGER', 'SALES')
   summary(@CurrentMember() member: AuthMember): Promise<MyProjects> {
     return this.projects.summary(member);
   }
 
   @Get(':id')
+  @Team('MANAGER', 'SALES')
   one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<ProjectFull> {
     return this.projects.one(member, id);
   }

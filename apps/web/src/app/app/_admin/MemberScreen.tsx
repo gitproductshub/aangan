@@ -94,6 +94,7 @@ export function MemberScreen({ id }: { id: string }) {
             <dl className={styles.facts}>
               {line(t.email, <>{member.email} {check(member.emailVerified)}</>)}
               {line(t.phone, member.phone ? <>{member.phone} {check(member.phoneVerified)}</> : t.none)}
+              {member.team ? line(messages.myTeam.title, <Link href={`/app/members/${member.team.ownerId}`}>{`${member.team.company ?? '—'}: ${messages.myTeam.roles[member.team.role]}`}</Link>) : null}
               {member.rera.verified ? line(messages.rera.short, <><ReraNumber value={member.rera.verified} /> <Badge tone="verified">{t.verified}</Badge></>) : null}
               {member.rera.waiting ? line(messages.rera.short, <><ReraNumber value={member.rera.waiting} /> <Badge tone="warn">{messages.rera.checking}</Badge></>) : null}
             </dl>

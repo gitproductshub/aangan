@@ -6,7 +6,7 @@ import { loginAs, loginAsAdmin, logOut, randomPhone, seedMember } from './panel-
 const session = (page: Page) => page.evaluate(async () => (await (await fetch('/api/v1/auth/session')).json()) as { member: { role: string; test?: boolean } | null });
 /** "Customer 1", "Vendor": the name on its card. */
 const open = async (page: Page, role: string) => {
-  await page.getByRole('region', { name: 'Choose a test account' }).getByRole('button', { name: new RegExp(`^${role}`) }).click();
+  await page.getByRole('region', { name: 'Choose a test account' }).getByRole('button', { name: new RegExp(`^${role}(?!:)`) }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Open panel' }).click();
   await expect(page.getByRole('region', { name: 'Switch panel', exact: true })).toContainText(`Testing: ${role}`);
 };
@@ -38,10 +38,10 @@ test('Super Admin: from Manage account to the customer panel as a test account, 
 });
 
 const READY = 'Your dashboard is ready';
-test('Switch panel: the other five panels open too; off = closed, and back to default; logging out while testing ends everything', async ({ page }) => {
+test('Switch panel: the other panels open too; off = closed, and back to default; logging out while testing ends everything', async ({ page }) => {
   await loginAsAdmin(page);
   await page.goto('/app/switch-panel');
-  for (const [role, seen] of [['Broker 1', 'My top listing'], ['Builder 1', 'My company'], ['Developer', READY], ['Vendor', READY], ['Staff', READY]] as const) {
+  for (const [role, seen] of [['Broker 1', 'My top listing'], ['Builder 1', 'My company'], ['Builder 1: Manager', 'Team'], ['Builder 1: Sales 1', 'My projects'], ['Developer', READY], ['Vendor', READY], ['Staff', READY]] as const) {
     await open(page, role);
     await expect(page.getByText(seen).first()).toBeVisible();
     await page.getByRole('button', { name: 'Back to Super Admin' }).click();

@@ -85,6 +85,17 @@ type ListingErrorCode =
   | 'COMPANY_FIRST'
   /** A salesperson does not do this. */
   | 'COMPANY_ROLE'
+  /** The team of a company (Phase 6.4). Another email is needed; whether this one has an account is not said. */
+  | 'TEAM_EMAIL'
+  /** This email is in the team or invited already. */
+  | 'TEAM_THERE'
+  | 'TEAM_FULL'
+  /** So many invited today already. */
+  | 'TEAM_DAY_FULL'
+  /** The last email went out less than a minute ago. */
+  | 'TEAM_SOON'
+  /** Joined, taken out or taken back meanwhile. */
+  | 'TEAM_CHANGED'
   | 'ACCOUNT_NOT_ACTIVE'
   /** The storage does not work now. */
   | 'FILES_OFF'

@@ -29,6 +29,11 @@ export type AuditAction =
   | 'broker.profile'
   /** A builder changed what everybody sees of the company (Phase 6.1). */
   | 'company.profile'
+  /** The team of a company (Phase 6.4). */
+  | 'company.invite'
+  | 'company.join'
+  | 'company.role'
+  | 'company.remove'
   | 'broker.diary_export'
   | 'account.two_factor_on'
   | 'account.two_factor_off'

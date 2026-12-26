@@ -51,7 +51,7 @@ interface PanelDef {
   sideSettings?: true;
 }
 
-export const PANELS: Record<AccountRole, PanelDef> = {
+const PANELS: Record<AccountRole, PanelDef> = {
   BROKER: { nav: ['home', 'customers', 'listings', 'settings'], add: ['listing', 'customer', 'visit', 'deal'] },
   CUSTOMER: { nav: ['home', 'enquiries', 'listings', 'settings'], add: ['listing', 'requirement'] },
   BUILDER: { nav: ['home', 'projects', 'enquiries', 'settings'], add: ['project', 'unit'] },
@@ -60,6 +60,9 @@ export const PANELS: Record<AccountRole, PanelDef> = {
   SUPER_ADMIN: { nav: ['home', 'approvals', 'members', 'settings'], add: ['member', 'ticket'], sideSettings: true },
   STAFF: { nav: ['home', 'tickets', 'members', 'settings'], add: ['ticket', 'member'] },
 };
+
+/** Sales of a builder's company (Phase 6.4) sells: no project, no unit is added. */
+export const panelOf = (member: { role: AccountRole; team?: { role: string } }): PanelDef => (member.team?.role === 'SALES' ? { ...PANELS[member.role], add: ['customer', 'visit'] } : PANELS[member.role]);
 
 /** Path of a section: Home is /app, the others /app/<id>. */
 export function sectionPath(id: SectionId): string {

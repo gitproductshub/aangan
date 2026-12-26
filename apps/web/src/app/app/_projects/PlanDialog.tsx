@@ -8,11 +8,22 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { TextField } from '../../../components/TextField';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
+import { Fact, InfoCard } from '../_admin/InfoCard';
 import { DialogFrame } from '../_admin/DialogFrame';
 import { NumberField } from '../_property/fields';
 import property from '../_property/Property.module.css';
 import { unitFail } from './unit-types';
 import styles from './Units.module.css';
+
+const RUPEE = 'M18 5H7h3a4 4 0 0 1 0 8H7l6 6M7 9h11';
+
+/** Sales only reads it. */
+export function PlanCard({ plan, onClose }: { plan: PaymentStep[]; onClose: () => void }) {
+  const { messages } = usePreferences();
+  return (
+    <InfoCard mark={<Icon path={RUPEE} size={24} strokeWidth={1.9} />} name={messages.projects.units.plan} under={<p className={styles.planSub}>{messages.site.one.money}</p>} facts={plan.map((s, i) => <Fact key={i} label={s.what}>{s.percent}%</Fact>)} onClose={onClose} />
+  );
+}
 
 type Row = { key: number; what: string; percent: number | null };
 /** When the buyer pays how much (P2 "Payment plan"): steps that make 100%. Only information; Aangan takes no money for anybody. */

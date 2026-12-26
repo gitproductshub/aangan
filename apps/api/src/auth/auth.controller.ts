@@ -144,6 +144,8 @@ class InviteBody {
 class InviteResponse implements InviteOffer {
   role!: DemoRole;
   days!: number;
+  /** An invite into the team of a company (Phase 6.4): which one, and as what. */
+  team?: { company: string | null; role: string };
 }
 
 class RegisterCheckBody {
@@ -274,6 +276,7 @@ function toResponse(member: AuthMember): MemberResponse {
     suspendedUntil: member.suspendedUntil?.toISOString() ?? null,
     rowsPerPage: member.rowsPerPage,
     rights: member.rights,
+    ...(member.team ? { team: member.team } : {}),
     ...(member.test ? { test: true as const } : {}),
   };
 }

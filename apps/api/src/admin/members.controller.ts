@@ -171,6 +171,7 @@ class MemberDetailResponse extends MemberResponse implements MemberDetail {
   email!: string;
   phone!: string | null;
   rera!: { verified: string | null; waiting: string | null };
+  team!: { ownerId: string; company: string | null; role: string } | null;
   kinds!: string[];
   demoTotalDays!: number | null;
   demoEndsAt!: string | null;

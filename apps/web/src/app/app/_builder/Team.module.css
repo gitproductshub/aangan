@@ -1,0 +1,51 @@
+/* The team of a builder's company (P2 Team; Phase 6.4). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+.title {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+.quiet {
+  margin: 0;
+  color: var(--ink2);
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+/* Somebody who is in no team now. */
+.offers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.offer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  text-align: left;
+}
+.offer b {
+  overflow-wrap: anywhere;
+}
+/* The email is always one line, however long it is (owner rule 22/12/2026); the card shows all of it. */
+.mail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

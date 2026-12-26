@@ -64,6 +64,8 @@ function registerErrorText(m: Messages, res: Failure): string {
       return m.register.policyChanged;
     case 'INVITE_NOT_VALID':
       return m.invite.gone;
+    case 'TEAM_INVITE_EMAIL':
+      return m.invite.teamEmail;
     default:
       return otpErrorText(m.otp, res);
   }
@@ -358,7 +360,7 @@ export function RegisterScreen() {
       setEmailFromLogin(null);
     }
     // The invite ended or was used up meanwhile: the next Continue goes on without it, with the same role.
-    if (res.error.code === 'INVITE_NOT_VALID') {
+    if (res.error.code === 'INVITE_NOT_VALID' && !invite.offer?.team) {
       setPicked(role);
       invite.forget();
     }
@@ -370,7 +372,7 @@ export function RegisterScreen() {
       setAgreeP(false);
       setStep(1);
     }
-    setError(registerErrorText(messages, res));
+    setError(res.error.code === 'INVITE_NOT_VALID' && invite.offer?.team ? messages.invite.teamGone : registerErrorText(messages, res));
   };
 
   const onDetailsSubmit = (e: FormEvent) => {
@@ -507,7 +509,7 @@ export function RegisterScreen() {
             <>
               <div className={styles.head}>
                 <h1 className={styles.title}>{t.who}</h1>
-                <p className={styles.sub}>{invite.offer ? messages.invite.fixedRole : t.whoSub}</p>
+                <p className={styles.sub}>{invite.offer ? (invite.offer.team ? messages.invite.teamFixed : messages.invite.fixedRole) : t.whoSub}</p>
               </div>
               {invite.offer ? <InviteStrip offer={invite.offer} /> : null}
               {invite.asking ? <SkeletonList rows={1} label={messages.common.loading} /> : null}
@@ -634,7 +636,7 @@ export function RegisterScreen() {
                       {t.roleFixed}
                     </span>
                   </div>
-                  <p className={styles.note}>{invite.offer ? messages.invite.fixedRole : t.roleNote}</p>
+                  <p className={styles.note}>{invite.offer ? (invite.offer.team ? messages.invite.teamFixed : messages.invite.fixedRole) : t.roleNote}</p>
                 </div>
 
                 <TextField

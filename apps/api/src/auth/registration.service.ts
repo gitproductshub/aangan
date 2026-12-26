@@ -12,6 +12,7 @@ import { PolicyService } from '../policy/policy.service.js';
 import { AuthError } from './auth.errors.js';
 import { AuthService, type DeviceInfo, LOGIN_USER, type LoginResult, type TwoFactorPending } from './auth.service.js';
 import { type InviteOffer, openInvite, takeInvite } from './demo-invite.js';
+import { openTeamInvite, takePlace, teamEmailHash } from './company-team.js';
 import { DemoSettingService } from './demo-setting.service.js';
 import { friendCame } from './referral.js';
 import { type RegistrationTicket, ticketMatches } from './registration-ticket.js';
@@ -89,8 +90,9 @@ export class RegistrationService {
   }
 
   /** What a demo invite gives, for its page and the registration screen. */
-  async invite(code: string): Promise<InviteOffer> {
-    const invite = await this.database.run(SYSTEM, (db) => openInvite(db, code));
+  async invite(code: string): Promise<InviteOffer & { team?: { company: string | null; role: string } }> {
+    const { invite, team } = await this.database.run(SYSTEM, async (db) => ({ invite: await openInvite(db, code), team: await openTeamInvite(db, this.config.hashSecret, code) }));
+    if (team) return { role: 'BUILDER', days: 0, team: { company: team.company.name, role: team.role } };
     if (!invite) throw new AuthError('INVITE_NOT_VALID', HttpStatus.NOT_FOUND);
     return { role: invite.role, days: invite.days };
   }
@@ -114,12 +116,15 @@ export class RegistrationService {
     }
     // 2. Email or number already used: said before the one-time proof is used, so the person can fix the phone and
     //    send again without a new code (checked again under a lock in step 3).
-    const invite = await this.database.run(SYSTEM, async (db) => {
+    const { invite, team } = await this.database.run(SYSTEM, async (db) => {
       await assertFree(db, emailNormalized, phoneHash, retiredHash);
-      return input.inviteCode ? openInvite(db, input.inviteCode) : null;
+      if (!input.inviteCode) return { invite: null, team: null };
+      return { invite: await openInvite(db, input.inviteCode), team: await openTeamInvite(db, this.config.hashSecret, input.inviteCode) };
     });
+    // The team of a company (Phase 6.4): only with the email that was invited; the link alone is not enough.
+    if (team && team.emailHash !== teamEmailHash(this.config.hashSecret, emailNormalized)) throw new AuthError('TEAM_INVITE_EMAIL', HttpStatus.CONFLICT);
     // An invite that does not work (any more) is said now, so the person can go on without it.
-    if (input.inviteCode && invite?.role !== input.role) throw new AuthError('INVITE_NOT_VALID', HttpStatus.CONFLICT);
+    if (input.inviteCode && (team ? 'BUILDER' : invite?.role) !== input.role) throw new AuthError('INVITE_NOT_VALID', HttpStatus.CONFLICT);
     if (!fromTicket && !(await this.otp.useProof(proof))) throw new AuthError('EMAIL_NOT_VERIFIED', HttpStatus.BAD_REQUEST);
 
     const emailHash = keyedHash(this.config.hashSecret, 'demo-email', emailNormalized);
@@ -127,7 +132,8 @@ export class RegistrationService {
     const device: DeviceInfo = { ...input.device, token: input.device.token ?? randomToken() };
     const deviceHash = keyedHash(this.config.hashSecret, 'device', device.token as string);
     const demo = await this.demo.current();
-    const demoDays = DemoSettingService.daysFor(demo, input.role, invite?.days);
+    // Who comes into a team has no demo of his own: he works in that of the owner.
+    const demoDays = team ? null : DemoSettingService.daysFor(demo, input.role, invite?.days);
     const now = new Date();
 
     // 3. The account, as the trusted registration flow (row-level security: system).
@@ -183,6 +189,7 @@ export class RegistrationService {
         },
         select: LOGIN_USER,
       });
+      if (team && !(await takePlace(db, team.id, created.id, created.fullName))) throw new AuthError('INVITE_NOT_VALID', HttpStatus.CONFLICT);
       // Consent record (V3-2): who, when, which version; append-only in the database.
       await db.consent.createMany({
         data: [
@@ -201,6 +208,7 @@ export class RegistrationService {
           // No personal data here: only what Super Admin needs to see at a glance.
           details: { status, emailVia: fromTicket ? input.ticket?.via ?? 'email' : 'email_code', reviewFlags: flags, ...(invite ? { inviteId: invite.id } : {}) },
         });
+      if (team) await writeAudit(db, { actorUserId: created.id, actorRole: created.role, action: 'company.join', entityType: 'company', entityId: team.companyId, details: { to: team.role } });
       return created;
     });
 
@@ -211,6 +219,8 @@ export class RegistrationService {
       );
       for (const admin of admins) this.live.tell(admin.id, 'approvals');
     }
+
+    if (team) this.live.tell(team.company.ownerId, 'account');
 
     // 4. Logged in straight away (V3-2: dashboard after registration). No "Remember me" box on registration:
     //    the session ends with the browser (owner rule 15 Dec, V5 point 26).

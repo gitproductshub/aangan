@@ -18,7 +18,8 @@ import { openTwoFactorTicket, sealTwoFactorTicket } from './two-factor-ticket.js
 import { TwoFactorService } from './two-factor.service.js';
 import { LoginMethodService } from './login-method.service.js';
 import { LoginSessionSettingService } from './login-session.service.js';
-import { accountView, type DemoInfo } from './account-state.js';
+import type { DemoInfo } from './account-state.js';
+import { accountOf, type TeamPlace } from './company-team.js';
 import { HoldsService } from './holds.service.js';
 import { isLocked, SESSION_RULES, sessionEnd, sessionKind, shouldTouch, type SessionKind } from './session.rules.js';
 
@@ -40,6 +41,8 @@ export interface AuthMember {
   rowsPerPage: number;
   /** What a staff member may do (his staff role); always empty for everybody else. */
   rights: string[];
+  /** Of the team of a builder's company (Phase 6.4); null for everybody else, also for the owner. */
+  team: TeamPlace | null;
   /** "Switch panel": this is a test account, and the Super Admin login it hangs on. Null = a real member. */
   test: { adminId: string; adminSessionId: string } | null;
 }
@@ -301,6 +304,7 @@ export class AuthService {
         });
       return { sessionId: session.id, loggedOut: out.length > 0, device };
     });
+    const account = await this.database.run(SYSTEM('session lookup'), (db) => accountOf(db, user));
     if (loggedOut) {
       // Device lock (V5-23): the device that was logged out leaves the panel at once (live sync).
       this.live.tell(user.id, 'session');
@@ -312,7 +316,7 @@ export class AuthService {
         sessionId,
         userId: user.id,
         role: user.role,
-        ...accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt),
+        ...account,
         suspendedUntil: user.suspendedUntil,
         fullName: user.fullName,
         email: user.email,
@@ -411,8 +415,8 @@ export class AuthService {
    */
   async fromSessionToken(token: string, touch = true, looked = false): Promise<SessionLook | null> {
     const now = new Date();
-    const session = await this.database.run(SYSTEM('session lookup'), (db) =>
-      db.session.findUnique({
+    const found = await this.database.run(SYSTEM('session lookup'), async (db) => {
+      const session = await db.session.findUnique({
         where: { tokenHash: this.sessionHash(token) },
         select: {
           id: true,
@@ -424,8 +428,10 @@ export class AuthService {
           parentSessionId: true,
           user: { select: { id: true, role: true, status: true, fullName: true, email: true, demoEndsAt: true, demoStartedAt: true, suspendedUntil: true, createdAt: true, rowsPerPage: true, staffRole: { select: { rights: true } } } },
         },
-      }),
-    );
+      });
+      return session && { session, account: await accountOf(db, session.user) };
+    });
+    const session = found?.session;
     if (!session || session.revokedAt || session.expiresAt <= now || session.user.status === 'CLOSED') return null;
     // A test session is worth nothing by itself (test-panel.service.ts).
     if (session.parentSessionId) return null;
@@ -441,7 +447,7 @@ export class AuthService {
       sessionId: session.id,
       userId: user.id,
       role: user.role,
-      ...accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt),
+      ...found.account,
       suspendedUntil: user.suspendedUntil,
       fullName: user.fullName,
       email: user.email,

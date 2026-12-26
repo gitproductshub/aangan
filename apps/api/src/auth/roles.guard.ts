@@ -1,6 +1,6 @@
 import { type CanActivate, type ExecutionContext, HttpStatus, Injectable, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { StaffRight } from '@aangan/validation';
+import type { StaffRight, TeamRole } from '@aangan/validation';
 import type { AccountRole } from '../generated/prisma/client.js';
 import { AuthError } from './auth.errors.js';
 import type { AuthMember } from './auth.service.js';
@@ -12,6 +12,10 @@ export const Roles = (...roles: AccountRole[]) => SetMetadata(ROLES, roles);
 const RIGHT = 'aangan:staffRight';
 /** Staff whose staff role has this right may use the route too (P1 RBAC, Phase 2.5); the others in @Roles as before. */
 export const OrStaffWith = (right: StaffRight) => SetMetadata(RIGHT, right);
+
+const TEAM = 'aangan:team';
+/** Who of the team of a builder's company may use the route too (Phase 6.4). Without it only the owner: a route says it, never the other way round. */
+export const Team = (...roles: (TeamRole | 'OUT')[]) => SetMetadata(TEAM, roles);
 
 /**
  * Role check on the server (P1 RBAC, V5-24, CLAUDE.md section 20 point 4). Deny by default: a route that carries this
@@ -28,7 +32,9 @@ export class RolesGuard implements CanActivate {
     const closed = (member?.role === 'SUPER_ADMIN' || member?.role === 'STAFF') && member.status !== 'ACTIVE';
     const right = this.reflector.getAllAndOverride<StaffRight | undefined>(RIGHT, [context.getHandler(), context.getClass()]);
     const allowed = member !== undefined && (roles?.includes(member.role) || (member.role === 'STAFF' && right !== undefined && member.rights.includes(right)));
-    if (!member || closed || !allowed) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
+    const team = this.reflector.getAllAndOverride<(TeamRole | 'OUT')[] | undefined>(TEAM, [context.getHandler(), context.getClass()]);
+    const outside = member?.team && !team?.includes(member.team.role);
+    if (!member || closed || !allowed || outside) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
     return true;
   }
 }

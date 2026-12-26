@@ -9,7 +9,7 @@ import { useMessages } from '../../../components/PreferencesProvider';
 import { api } from '../../../lib/api';
 import { endUnfinished, useUnfinished } from '../../../lib/unfinished';
 import guide from '../_customer/Guide.module.css';
-import { useMember } from '../member-context';
+import { onlyLooks, useMember } from '../member-context';
 import styles from '../_property/Property.module.css';
 import { ProjectFrame } from './ProjectFrame';
 import { ProjectPreview } from './ProjectPreview';
@@ -20,12 +20,12 @@ import { projectFail } from './project-types';
 export function AddProject() {
   const messages = useMessages();
   const router = useRouter();
-  const { role } = useMember();
+  const member = useMember();
   const [project, setProject] = useState<Base>({ name: null, kinds: [], stage: null, readyBy: null });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useUnfinished(project.name !== null || project.kinds.length > 0 || project.stage !== null, 'page');
-  const may = role === 'BUILDER';
+  const may = member.role === 'BUILDER' && !onlyLooks(member);
   useEffect(() => {
     if (!may) router.replace('/app/projects');
   }, [may, router]);

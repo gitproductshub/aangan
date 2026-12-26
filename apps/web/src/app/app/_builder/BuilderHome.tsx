@@ -3,23 +3,27 @@
 import Link from 'next/link';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
+import { fill } from '../../../i18n/config';
 import { SECTION_ICON } from '../../../lib/panel-nav';
 import { AddText } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
+import { useMember } from '../member-context';
 import { useProjectSummary } from '../_projects/useProjects';
 import { FORM_ICON } from '../_property/property-types';
 import home from '../_customer/Customer.module.css';
 
 /** Home of a builder: every page of the panel that is built (Part 6); the dashboard on top comes at the end of the Part. */
 export function BuilderHome() {
-  const { myCompany: company, projects } = useMessages();
+  const { myCompany: company, myTeam: team, projects } = useMessages();
+  const { team: place } = useMember();
   const { summary } = useProjectSummary();
   // The company first; once it is there, its projects are the next thing to do.
-  const [title, sub, href, start] = summary?.company ? [...projects.home, '/app/projects/add', projects.add] : [company.homeTitle, company.homeSub, '/app/company', company.homeStart];
+  const [title, sub, href, start] = place?.role === 'SALES' ? [fill(team.homeTitle, { c: place.company ?? '' }), team.homeSub, '/app/projects', team.homeOpen] : summary?.company || place ? [...projects.home, '/app/projects/add', projects.add] : [company.homeTitle, company.homeSub, '/app/company', company.homeStart];
   const rows = [
-    ['/app/company', SECTION_ICON.projects, company.title, company.homeHint],
-    ['/app/projects', FORM_ICON.FLAT, projects.title, projects.homeHint],
-  ] as const;
+    ...(place ? [] : [['/app/company', SECTION_ICON.projects, company.title, company.homeHint] as const]),
+    ['/app/projects', FORM_ICON.FLAT, projects.title, projects.homeHint] as const,
+    ...(place?.role === 'SALES' ? [] : [['/app/team', SECTION_ICON.customers, team.title, team.homeHint] as const]),
+  ];
   return (
     <div className={home.page}>
       <section className={home.card} aria-label={title}>
@@ -29,7 +33,7 @@ export function BuilderHome() {
             <p className={home.heroSub}>{sub}</p>
           </div>
           <Link href={href!} className={control.add}>
-            <AddText text={start!} />
+            {place?.role === 'SALES' ? start : <AddText text={start!} />}
           </Link>
         </div>
         <ul className={home.jobs}>
