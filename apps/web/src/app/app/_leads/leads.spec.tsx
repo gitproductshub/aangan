@@ -107,7 +107,7 @@ describe('Customers of a company (P2 "Lead aur sales"; Phase 6.5)', () => {
     refuse = 'LEAD_THERE';
     await click('Save customer');
     expect(sent).toEqual([['/builder/leads', { projectId: 'p1', name: 'Dinesh Raval', phone: '9876543210', to: null }]]);
-    expect(screen.getByRole('alert').textContent).toBe('This number is already with this project.');
+    expect(screen.getByRole('alert').textContent).toBe('This number is already in this project.');
   });
 
   it('the calendar: the day of a visit says how many; a tap on the day shows who comes, with whom', async () => {

@@ -2569,7 +2569,7 @@ export const en = {
     choose: 'Choose a project',
     projectMissing: 'Choose the project.',
     noProject: 'Add a project first.',
-    there: 'This number is already with this project.',
+    there: 'This number is already in this project.',
     projectGone: 'This project is not there any more.',
     visitTitle: 'Visit at the site',
     visits: 'Visits',
