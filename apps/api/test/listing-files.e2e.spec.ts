@@ -64,7 +64,7 @@ describe('Files of my property (e2e)', () => {
     expect((await sharp(sent).metadata()).exif).toBeDefined();
     const { body } = await add(id, 'PHOTO', sent).expect(200);
     expect(body).toMatchObject({ kind: 'PHOTO', width: 1600, height: 1200, name: null, seconds: null });
-    const big = await open(body.url).expect(200).expect('Content-Type', 'image/webp').expect('Cache-Control', /^private, max-age=\d+, immutable$/);
+    const big = await open(body.url).expect(200).expect('Content-Type', 'image/webp').expect('Cache-Control', /^private, max-age=\d+, immutable$/).expect('CDN-Cache-Control', 'public, max-age=300');
     const seen = await sharp(big.body).metadata();
     expect([seen.width, seen.exif, seen.format]).toEqual([1600, undefined, 'webp']);
     // The logo stands at the bottom right, nothing at the top left.
@@ -153,7 +153,9 @@ describe('Files of my property (e2e)', () => {
     const id = await start();
     const { body } = await add(id, 'PDF', PDF(), { more: `&name=${encodeURIComponent('Dastavej 7-12.pdf')}` }).expect(200);
     expect(body).toMatchObject({ kind: 'PDF', name: 'Dastavej 7-12.pdf' });
-    await open(body.url).expect(200).expect('Content-Type', 'application/pdf').expect('Content-Disposition', /^inline; filename="aangan-/);
+    const paper = await open(body.url).expect(200).expect('Content-Type', 'application/pdf').expect('Content-Disposition', /^inline; filename="aangan-/);
+    // Never kept on the way (Phase 4.6).
+    expect(paper.headers['cdn-cache-control']).toBeUndefined();
     for (const bad of [PDF('/OpenAction << /S /JavaScript >>'), PDF('/OpenAction << /S /J#61vaScript >>'), PDF('/Names << /EmbeddedFiles 3 0 R >>'), Buffer.from('MZ not a pdf')]) {
       await add(id, 'PDF', bad).expect(422, { statusCode: 422, code: 'FILE_NOT_PDF' });
     }

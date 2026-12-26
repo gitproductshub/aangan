@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { WithTexts } from '../../components/PreferencesProvider';
+import { MESSAGES } from '../../i18n/messages';
+import { getPreferences } from '../../lib/preferences.server';
 import { DesignShowcase } from './DesignShowcase';
 
 export const metadata: Metadata = {
@@ -8,7 +11,12 @@ export const metadata: Metadata = {
 };
 
 // Component page for checking the design system (Phase 1.3). Only on development and staging, never on live.
-export default function DesignPage() {
+export default async function DesignPage() {
   if (process.env.APP_ENV === 'production') notFound();
-  return <DesignShowcase />;
+  const { locale } = await getPreferences();
+  return (
+    <WithTexts messages={MESSAGES[locale]}>
+      <DesignShowcase />
+    </WithTexts>
+  );
 }

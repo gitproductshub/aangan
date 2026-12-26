@@ -1,6 +1,8 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fill, LOCALES } from './config';
-import { MESSAGES } from './messages';
+import { MESSAGES, PANEL_TEXTS, publicTexts } from './messages';
 
 type Value = string | Value[] | Tree;
 type Tree = { [key: string]: Value };
@@ -48,5 +50,42 @@ describe('fill', () => {
 
   it('keeps unknown placeholders', () => {
     expect(fill('Hi {name}', {})).toBe('Hi {name}');
+  });
+});
+
+describe('the website, the login and the registration do without the texts of the panels (Phase 4.6)', () => {
+  const src = path.join(import.meta.dirname, '..');
+  const isFile = (file: string) => /\.tsx?$/.test(file) && existsSync(file);
+  /** Every file that is loaded with a page outside /app. */
+  const files = new Set<string>();
+  const follow = (file: string) => {
+    if (files.has(file) || file.includes(`${path.sep}i18n${path.sep}`)) return;
+    files.add(file);
+    for (const [line, target = ''] of readFileSync(file, 'utf8').matchAll(/^.*(?:from |import\()'(\.[^']+)'/gm)) {
+      const found = ['', '.ts', '.tsx'].map((end) => path.join(path.dirname(file), target + end)).find(isFile);
+      if (found && !line.startsWith('import type')) follow(found);
+    }
+  };
+  for (const file of readdirSync(path.join(src, 'app'), { recursive: true, encoding: 'utf8' })) {
+    if (/(^|\/)(page|layout|error|global-error|not-found)\.tsx$/.test(file) && !/^(app|design)\//.test(file)) follow(path.join(src, 'app', file));
+  }
+  // Loaded along with something else, its own words are only shown in the panels.
+  const PANEL_ONLY = ['app/app/_admin/member-types.ts'];
+
+  it('no file of such a page takes one', () => {
+    expect(files.size).toBeGreaterThan(80);
+    const parts = PANEL_TEXTS.join('|');
+    const wrong = [...files]
+      .filter((file) => !PANEL_ONLY.includes(path.relative(src, file)))
+      .filter((file) => {
+        const code = readFileSync(file, 'utf8');
+        return new RegExp(`(messages|useMessages\\(\\)|\\bt|\\bm)\\??\\.(${parts})\\b`).test(code) || new RegExp(`\\{[^{}=]*\\b(${parts})\\b[^{}=]*\\} = [^;\\n]*(messages|useMessages\\(\\))`).test(code);
+      })
+      .map((file) => path.relative(src, file));
+    expect(wrong).toEqual([]);
+  });
+
+  it('they get all the others', () => {
+    expect(Object.keys(publicTexts('gu')).sort()).toEqual(Object.keys(MESSAGES.gu).filter((part) => !PANEL_TEXTS.includes(part)).sort());
   });
 });

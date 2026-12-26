@@ -43,7 +43,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/customer/home', (r) => r.fulfill({ json: NO_BOARD }));
 });
 
-test('API and website are Live with the same version, health ok', async ({ request, baseURL }) => {
+test('API and website are Live with the newest version, health ok', async ({ request, baseURL }) => {
   const ready = await request.get(`${baseURL}/api/v1/health/ready`);
   expect(ready.status()).toBe(200);
   const body = (await ready.json()) as { status: string; database: string; version: string; captcha: string; email: string; translation: string; storage: string };
@@ -53,7 +53,10 @@ test('API and website are Live with the same version, health ok', async ({ reque
   expect(['ok', 'off']).toContain(body.translation);
   // Photos, videos and PDFs: the storage takes our keys and our bucket is there (Phase 3.3).
   expect(body.storage).toBe('ok');
+  // The API is only built again when its own code changed (render.yaml), so each has its own newest version.
   if (process.env.EXPECT_VERSION) expect(process.env.EXPECT_VERSION.startsWith(body.version)).toBe(true);
+  const web = (await (await request.get(`${baseURL}/app-version`)).json()) as { version: string };
+  if (process.env.EXPECT_WEB_VERSION) expect(process.env.EXPECT_WEB_VERSION.startsWith(web.version)).toBe(true);
   expect((await request.get(`${baseURL}/favicon.ico`)).status()).toBe(200);
 });
 
@@ -230,6 +233,20 @@ test('website: page of a property; no owner, address, pin or paper in it; its ph
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
+});
+
+test('speed and Google: the pages are light; photos stay near the visitor; the test link is not in Google', async ({ request, baseURL }) => {
+  for (const path of ['/', '/properties?for=SELL', '/login']) {
+    const res = await request.get(`${baseURL}${path}`);
+    expect(res.headers()['x-robots-tag']).toContain('noindex');
+    // Before the texts of the panels were taken out it was 128 KB and more.
+    expect((await res.body()).length / 1024, path).toBeLessThan(110);
+  }
+  expect((await request.get(`${baseURL}/sitemap.xml`)).status()).toBe(404);
+  expect(await (await request.get(`${baseURL}/robots.txt`)).text()).not.toContain('Sitemap');
+  const { items } = (await (await request.get(`${baseURL}/api/v1/site/properties?purpose=SELL`)).json()) as { items: { cover: string | null }[] };
+  const cover = items.find((i) => i.cover)?.cover;
+  if (cover) expect((await request.get(`${baseURL}${cover}`)).headers()['content-type']).toBe('image/webp');
 });
 
 for (const path of PAGES) {

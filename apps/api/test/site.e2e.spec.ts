@@ -406,4 +406,14 @@ describe('Public website (e2e)', () => {
     expect((await send().expect(429)).body.code).toBe('MESSAGE_DAY_FULL');
     await db.query('DELETE FROM site_messages');
   });
+
+  // Phase 4.6
+  it('the pages for Google: only open properties of real members, and of them only the id and the day', async () => {
+    const tester = (await db.query(`SELECT id FROM users WHERE is_test AND role = 'CUSTOMER' ORDER BY id LIMIT 1`)).rows[0].id as string;
+    const open = await put();
+    const shut = [await put({}, tester), await put({ status: 'SOLD', sold_at: ago(1) }), await put({ live_until: ago(1) }), await put({ deleted_at: new Date() }), await put({ status: 'WAITING', approved_at: null, live_until: null, confirmed_at: null })];
+    const pages = (await http().get('/api/v1/site/pages').set('Cookie', admin.cookies[0] ?? '').expect(200)).body as { id: string; at: string }[];
+    expect(Object.keys(pages.find((p) => p.id === open) ?? {})).toEqual(['id', 'at']);
+    for (const id of shut) expect(pages.map((p) => p.id)).not.toContain(id);
+  });
 });

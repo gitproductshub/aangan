@@ -101,6 +101,13 @@ export function PreferencesProvider({
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
+/** Inside it stand other texts: all of them, in the panels (Phase 4.6). */
+export function WithTexts({ messages, children }: { messages: Messages; children: ReactNode }) {
+  const outside = usePreferences();
+  const value = useMemo(() => ({ ...outside, messages }), [outside, messages]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
 export function usePreferences(): PreferencesValue {
   const value = useContext(Ctx);
   if (!value) throw new Error('usePreferences must be used inside <PreferencesProvider>');

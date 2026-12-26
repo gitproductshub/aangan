@@ -276,6 +276,28 @@ test('page of a property: from the list and back to it; no word about the owner;
   await expect(page.locator(`main a[href="/app/find/${id}"]`)).toBeVisible();
 });
 
+test('for Google: each page has its own name and line; a property its facts; the test link stays out of the search', async ({ page, request }) => {
+  const id = await seedListing(await seedMember('CUSTOMER', 'ACTIVE'), { status: 'LIVE', area: 'Google Road', price: 4_500_000 });
+  const broken: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && !m.text().includes('openstreetmap') && !m.text().includes('ERR_') && broken.push(m.text()));
+  const names = new Set<string>();
+  for (const path of ['/', '/properties', '/explore', '/about', `/property/${id}`]) {
+    await page.goto(path);
+    names.add(await page.title());
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{20}/);
+    const own = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(new URL(own ?? '').pathname).toBe(path);
+  }
+  expect(names.size).toBe(5);
+  const facts = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '') as Record<string, unknown>;
+  expect(facts).toMatchObject({ '@type': 'RealEstateListing', name: '3 BHK Flat, Google Road', offers: { price: 4_500_000, priceCurrency: 'INR' } });
+  expect(Object.keys(facts).sort()).toEqual(['@context', '@type', 'about', 'name', 'offers', 'url']);
+  expect(broken).toEqual([]);
+  expect((await request.get('/')).headers()['x-robots-tag']).toContain('noindex');
+  expect((await request.get('/sitemap.xml')).status()).toBe(404);
+  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /app');
+});
+
 test('Call without an account: registration, and then the same property with the card for the number', { tag: '@pr' }, async ({ page }) => {
   const id = await seedListing(await seedMember('CUSTOMER', 'ACTIVE'), { status: 'LIVE', area: 'Register Road' });
   await page.goto(`/property/${id}`);

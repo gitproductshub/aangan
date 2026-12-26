@@ -7,7 +7,7 @@ import { PreferencesProvider } from '../components/PreferencesProvider';
 import { ToastProvider } from '../components/Toast';
 import '../design/tokens.css';
 import '../design/global.css';
-import { MESSAGES } from '../i18n/messages';
+import { publicTexts } from '../i18n/messages';
 import { getPreferences } from '../lib/preferences.server';
 import { devanagari, gujarati, jakarta } from './fonts';
 
@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       className={`${jakarta.variable} ${devanagari.variable} ${gujarati.variable}`}
     >
       <body>
-        <PreferencesProvider initial={prefs} messages={MESSAGES[prefs.locale]}>
+        <PreferencesProvider initial={prefs} messages={publicTexts(prefs.locale)}>
           <ToastProvider>
             <ErrorReporting />
             <AppUpdater />

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { readFound } from '../../../lib/site.server';
+import { pageMeta, readFound } from '../../../lib/site.server';
 import { ListScreen } from '../_site/ListScreen';
 import { foundPath, readSearch } from '../_site/site-links';
 
-export const metadata: Metadata = { title: 'Aangan: Properties' };
+export const generateMetadata = (): Promise<Metadata> => pageMeta('properties', '/properties');
 
 /** Search and list (Phase 4.2). "Near me" is only known in the browser: until then the newest ones stand there. */
 export default async function PropertiesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
