@@ -279,6 +279,10 @@
   height: 100%;
   border-radius: 0;
 }
+.shot img,
+.fill img {
+  object-fit: cover;
+}
 .shot svg {
   width: 26px;
   height: 26px;

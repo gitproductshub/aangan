@@ -5,7 +5,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import look from '../../../components/property/Look.module.css';
 import { fill } from '../../../i18n/config';
 import type { EnquiryFull } from './enquiry-types';
-import { whatOf } from './enquiry-types';
+import { askedText, wordsOf } from './enquiry-types';
 import styles from './Enquiry.module.css';
 
 export const PHONE = 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2';
@@ -14,10 +14,10 @@ export const WHATSAPP = 'M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9zM9 10a.5.5 0 0 0 1 0V9
 /** The number, and the two ways to use it (Common p3: call, wa.me). `onUse`: the owner used it, so he is in contact. */
 export function ContactLinks({ enquiry: e, onUse, page }: { enquiry: EnquiryFull; onUse?: () => void; page?: boolean }) {
   const { messages, locale } = usePreferences();
-  const t = messages.enquiry;
+  const t = wordsOf(messages, e.contact === null ? 'owner' : 'builder');
   if (!e.phone) return <p className={styles.quiet}>{e.name ? t.noPhone : t.away}</p>;
-  const what = e.property && whatOf(e.property, messages, locale);
-  const words = what ? (e.side === 'out' ? fill(t.toOwner, { w: what, l: `${window.location.origin}/app/find/${e.property?.id}` }) : fill(t.toBuyer, { w: what })) : '';
+  const what = askedText(e, messages, locale);
+  const words = what ? (e.side === 'out' ? fill(t.toOwner, { w: what, l: `${window.location.origin}${e.project ? `/projects/${e.project.id}` : `/app/find/${e.property?.id}`}` }) : fill(t.toBuyer, { w: what })) : '';
   return <PhoneLinks phone={e.phone} words={words} onUse={onUse} page={page} />;
 }
 

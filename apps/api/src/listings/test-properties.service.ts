@@ -14,6 +14,7 @@ import { encryptText } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { fillTestLeads } from '../projects/test-leads.js';
 import { fillTestProjects } from '../projects/test-projects.js';
 import { LiveEvents } from '../live/live-events.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
@@ -54,6 +55,7 @@ export class TestPropertiesService {
     await fillTestNetwork(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestNeeds(this.database, this.config, await this.tests.accounts());
     await fillTestEnquiries(this.database, await this.tests.accounts());
+    await fillTestLeads(this.database, this.config.hashSecret, await this.tests.accounts());
     return missing.length + projects;
   }
 

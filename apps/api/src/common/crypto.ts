@@ -83,6 +83,11 @@ export function decryptFile(secret: string, id: string, sealed: Buffer): Buffer 
   }
 }
 
+/** Made once for each purpose: a list of 300 names would else make the same key 300 times. */
+const fieldKeys = new Map<string, Buffer>();
 function fieldKey(secret: string, purpose: string): Buffer {
-  return Buffer.from(hkdfSync('sha256', secret, 'aangan-encryption', purpose, 32));
+  const of = `${purpose}\n${secret}`;
+  let key = fieldKeys.get(of);
+  if (!key) fieldKeys.set(of, (key = Buffer.from(hkdfSync('sha256', secret, 'aangan-encryption', purpose, 32))));
+  return key;
 }

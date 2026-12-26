@@ -1,6 +1,7 @@
 'use client';
 
 import { unitAnswerOk, type UnitState, UNITS } from '@aangan/validation';
+import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Icon } from '../../../components/icons';
@@ -35,6 +36,11 @@ export function UnitCard({ unit, looks, onTo, onChange, onRemove, onClose }: { u
           <Fact label={projects.fields.kinds}>{typeText(unit, project, property)}</Fact>
           <Fact label={t.size}>{unit.area ? fill(project.sqft, { n: numberText(unit.area) }) : '—'}</Fact>
           <Fact label={t.price}>{unit.price ? priceText(unit.price, site.money) : t.priceOpen}</Fact>
+          {unit.customer ? (
+            <Fact label={messages.book.customer}>
+              <Link href={`/app/enquiries/${unit.customer.id}`}>{unit.customer.name ?? messages.enquiry.away}</Link>
+            </Fact>
+          ) : null}
           {since ? <Fact label={t.since}>{dateText(since)}</Fact> : null}
         </>
       }

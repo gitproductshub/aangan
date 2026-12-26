@@ -2,17 +2,18 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { BrokerFace } from '../../../components/broker/BrokerFace';
 import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { ProjectCompany } from '../../../components/project/ProjectCompany';
 import { ProjectLook } from '../../../components/project/ProjectLook';
 import type { ProjectFile } from '../../../components/project/project-look';
+import { CALL, WHATSAPP } from '../../../components/property/Lister';
 import look from '../../../components/property/Look.module.css';
 import { SkeletonList } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
-import { rememberPage } from '../../app/_agreement/then';
+import { rememberPage, rememberTap } from '../../app/_agreement/then';
 import styles from './Property.module.css';
 import site from './Site.module.css';
 import { directoryPath } from './site-links';
@@ -55,6 +56,8 @@ export function ProjectScreen({ id, initial, loggedIn }: { id: string; initial: 
   if (!project) return <div className={`${site.wrap} ${site.page}`}>{failed ? <LoadFailed onRetry={again} /> : <SkeletonList rows={5} label={messages.common.loading} />}</div>;
   const { company } = project;
   const home = `/builders/${company.id}`;
+  // In the panel of a customer, after the login if need be, it goes on with the enquiry (Phase 6.5).
+  const go = { href: `/app/find/projects/${id}`, prefetch: false, onClick: () => rememberTap(id, 'number') };
   return (
     <div className={`${site.wrap} ${styles.page}`}>
       <Link href={home} className={styles.back} prefetch={false}>
@@ -67,15 +70,22 @@ export function ProjectScreen({ id, initial, loggedIn }: { id: string; initial: 
           side={
             <>
               <div className={look.contact}>
-                <div className={look.person}>
-                  <BrokerFace name={company.name} photo={company.logo} />
-                  <div>
-                    <p>{t.makes}</p>
-                    <p>{company.name}</p>
-                    {company.rera ? <span>{messages.site.builders.verified}</span> : null}
-                  </div>
-                </div>
+                <ProjectCompany company={company} />
                 <hr />
+                <div className={look.two}>
+                  <Link {...go} className={look.call}>
+                    <Icon path={CALL} size={18} />
+                    {messages.site.call}
+                  </Link>
+                  <Link {...go} className={look.whatsapp}>
+                    <Icon path={WHATSAPP} size={18} />
+                    {messages.site.whatsapp}
+                  </Link>
+                </div>
+                <p className={look.note}>{messages.site.one.maskNote}</p>
+                <Link {...go} className={look.ask}>
+                  {messages.site.one.enquire}
+                </Link>
                 {papers?.map((f) => (
                   <a key={f.id} href={f.url} target="_blank" rel="noreferrer" className={look.ask}>
                     {t.openPdf}

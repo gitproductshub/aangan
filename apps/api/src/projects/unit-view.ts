@@ -31,6 +31,8 @@ export interface UnitLine extends UnitFields {
   status: UnitState;
   bookedAt: string | null;
   soldAt: string | null;
+  /** Whom it is booked or sold for, when the company said it (Phase 6.5). */
+  customer: { id: string; name: string | null } | null;
 }
 
 export const NO_UNITS: UnitSummary = { total: 0, free: 0, from: null, types: [] };
@@ -64,8 +66,9 @@ export async function unitsOf(db: Db, projectIds: string[]): Promise<Map<string,
   );
 }
 
-export function unitLine(row: ProjectUnit): UnitLine {
-  return { id: row.id, kind: row.kind as ProjectKind, name: row.name, bhk: row.bhk, area: row.area, price: row.price === null ? null : Number(row.price), status: row.status as UnitState, bookedAt: row.bookedAt?.toISOString() ?? null, soldAt: row.soldAt?.toISOString() ?? null };
+/** `names`: the customers this member has (leadNames); Sales reads no other one. */
+export function unitLine(row: ProjectUnit, names: Map<string, string | null>): UnitLine {
+  return { id: row.id, kind: row.kind as ProjectKind, name: row.name, bhk: row.bhk, area: row.area, price: row.price === null ? null : Number(row.price), status: row.status as UnitState, bookedAt: row.bookedAt?.toISOString() ?? null, soldAt: row.soldAt?.toISOString() ?? null, customer: row.leadId && names.has(row.leadId) ? { id: row.leadId, name: names.get(row.leadId) ?? null } : null };
 }
 
 export const planOf = (value: unknown): PaymentStep[] => (Array.isArray(value) ? (value as PaymentStep[]) : []);

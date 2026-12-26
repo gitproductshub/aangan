@@ -43,6 +43,19 @@ export async function seedMember(role: string, status: string, demoDaysLeft?: nu
   return email;
 }
 
+/** This builder works for the company of the other one (as after the invite; the way itself is tested in builder-team.spec.ts). */
+export async function seedTeam(ownerEmail: string, email: string, role: 'MANAGER' | 'SALES'): Promise<void> {
+  const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  await db.query(
+    `INSERT INTO company_members (id, company_id, user_id, role, name, email_hash, email_encrypted, joined_at)
+     SELECT gen_random_uuid(), c.id, m.id, $3, m.full_name, m.email_normalized, 'v1', now()
+     FROM users m, companies c JOIN users o ON o.id = c.owner_id WHERE m.email = $2 AND o.email = $1`,
+    [ownerEmail, email, role],
+  );
+  await db.end();
+}
+
 /** The newest 6-digit code mailed to this address; `mails` = how many mails to this address must exist already. */
 export async function codeFor(email: string, mails = 1): Promise<string> {
   const dir = process.env.E2E_MAIL_DIR as string;

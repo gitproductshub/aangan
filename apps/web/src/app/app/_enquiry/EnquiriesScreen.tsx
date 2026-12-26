@@ -18,8 +18,8 @@ import { TALK } from '../_customer/ModeJobs';
 import { BookTabs } from '../_customers/BookTabs';
 import find from '../_find/Find.module.css';
 import { useMember } from '../member-context';
-import { Picture } from '../_property/Preview';
-import { type EnquiryLine, isAhead, STATE_TONE, VISIT_TONE, visitText, whatOf } from './enquiry-types';
+import { AskedPicture } from './AskedPicture';
+import { askedText, type EnquiryLine, isAhead, STATE_TONE, VISIT_TONE, visitText } from './enquiry-types';
 import styles from './Enquiry.module.css';
 import { ReplyCard } from './ReplyCard';
 import { useEnquiryNumbers } from './useEnquiryNumbers';
@@ -91,10 +91,10 @@ export function EnquiriesScreen({ property, asked: startOut = false }: { propert
     ) : e.status ? (
       <Badge tone={STATE_TONE[e.status]}>{t.states[e.status]}</Badge>
     ) : null;
-  const what = (e: EnquiryLine) => (e.property ? whatOf(e.property, messages, locale) : t.noProperty);
+  const what = (e: EnquiryLine) => askedText(e, messages, locale) ?? t.noProperty;
   const who = (e: EnquiryLine) => e.name ?? t.away;
   /** For the owner the person leads, for who asked the property. */
-  const mark = (e: EnquiryLine) => (side === 'out' && e.property ? <span className={styles.fill}><Picture listing={e.property} /></span> : initials(e.name ?? '?'));
+  const mark = (e: EnquiryLine) => (side === 'out' ? <span className={styles.fill}><AskedPicture enquiry={e} /></span> : initials(e.name ?? '?'));
   const [lead, second] = side === 'in' ? [who, what] : [what, who];
   const narrowed = status !== null || view.property !== null;
   const go = (href: string, text: string) => (

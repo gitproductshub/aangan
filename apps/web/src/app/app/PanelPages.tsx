@@ -15,6 +15,9 @@ import { AdminProjects } from './_admin/ProjectsScreen';
 import { BuilderHome } from './_builder/BuilderHome';
 import { CustomerHome } from './_customer/CustomerHome';
 import { EnquiriesScreen } from './_enquiry/EnquiriesScreen';
+import { EnquiryPage } from './_enquiry/EnquiryPage';
+import { LeadPage } from './_leads/LeadPage';
+import { LeadsScreen } from './_leads/LeadsScreen';
 import { ProjectScreen } from './_projects/ProjectScreen';
 import { ProjectsScreen } from './_projects/ProjectsScreen';
 import { MyProperty } from './_property/MyProperty';
@@ -47,10 +50,16 @@ export function ProjectPageOf({ id }: { id: string }) {
   return role === 'SUPER_ADMIN' ? <AdminProject id={id} /> : role === 'BUILDER' ? <ProjectScreen id={id} /> : <PanelSection section="projects" />;
 }
 
-/** Enquiries: the customer's, and a broker's about the properties that owners gave him (Phase 3.9); the other roles in their own Parts, until then "Coming soon". */
-export function EnquiriesPageOf({ property, asked }: { property: string | null; asked: boolean }) {
+/** Enquiries: the customer's, and a broker's about the properties that owners gave him (Phase 3.9); a builder's team has the customers of the company (Phase 6.5); the other roles in their own Parts, until then "Coming soon". */
+export function EnquiriesPageOf({ property, asked, forVisit }: { property: string | null; asked: boolean; forVisit: boolean }) {
   const { role } = useMember();
+  if (role === 'BUILDER') return <LeadsScreen key={String(forVisit)} forVisit={forVisit} />;
   return role === 'CUSTOMER' || role === 'BROKER' ? <EnquiriesScreen key={property} property={property} asked={asked && role === 'CUSTOMER'} /> : <PanelSection section="enquiries" />;
+}
+
+export function EnquiryPageOf({ id, plan }: { id: string; plan: boolean }) {
+  const { role } = useMember();
+  return role === 'BUILDER' ? <LeadPage id={id} plan={plan} /> : role === 'CUSTOMER' || role === 'BROKER' ? <EnquiryPage id={id} /> : <PanelSection section="enquiries" />;
 }
 
 /** A menu page that is not built yet: "Coming soon" (never a 404). A page that is not in this role's menu goes Home. */

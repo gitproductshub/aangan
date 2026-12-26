@@ -7,23 +7,42 @@ import { CALL, Lister, WHATSAPP } from '../../../components/property/Lister';
 import look from '../../../components/property/Look.module.css';
 import { SkeletonList } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
+import type { Messages } from '../../../i18n/en';
 import { api } from '../../../lib/api';
 import { initials } from '../../../lib/panel-nav';
 import { useRefresh } from '../_admin/useRefresh';
 import type { OpenPage } from '../_find/find-types';
 import { AskDialog } from './AskDialog';
 import { AutoReply, ContactLinks } from './ContactLinks';
-import type { EnquiryFull } from './enquiry-types';
+import { type EnquiryFull, stillUp, wordsOf } from './enquiry-types';
 import { VisitCard } from './VisitCard';
 
-/**
- * On the page of a property: Call, WhatsApp and a visit (V3-4), in the card of the website. The number opens after the enquiry and stays open. `about` stands
- * under the person, `children` under the buttons.
- */
+/** On the page of a property: Call, WhatsApp and a visit (V3-4), in the card of the website. */
 export function ContactCard({ listing, start = false, about, children }: { listing: Pick<OpenPage, 'id' | 'by' | 'asked' | 'broker'>; /** He tapped Call on the website: it goes on at once. */ start?: boolean; about: ReactNode; children: ReactNode }) {
   const { messages } = usePreferences();
   const { asked, broker } = listing;
-  const t = broker ? { ...messages.enquiry, ...messages.enquiry.ofBroker } : messages.enquiry;
+  const t = wordsOf(messages, broker ? 'broker' : 'owner');
+  return (
+    <ContactBox
+      about={{ listingId: listing.id }}
+      asked={asked}
+      words={t}
+      start={start}
+      head={(e) => (
+        <>
+          <Lister by={listing.by} known={e ? { face: initials(e.name ?? '?'), role: t.owner, name: e.name ?? t.away } : undefined} />
+          {about}
+        </>
+      )}
+    >
+      {children}
+    </ContactBox>
+  );
+}
+
+/** The number opens after the enquiry and stays open. `head`: whom it goes to, before and after; `children` stands under the buttons. */
+export function ContactBox({ about, asked, words: t, start, head, children }: { about: { listingId: string } | { projectId: string }; /** His enquiry, when he asked before. */ asked: string | null; words: Messages['enquiry']; start: boolean; head: (enquiry: EnquiryFull | null) => ReactNode; children?: ReactNode }) {
+  const { messages } = usePreferences();
   const { site: s } = messages;
   const toast = useToast();
   const box = useRef<HTMLElement>(null);
@@ -43,8 +62,7 @@ export function ContactCard({ listing, start = false, about, children }: { listi
       <section ref={box} className={look.contact} aria-label={t.ask}>
         {enquiry ? (
           <>
-            <Lister by={listing.by} known={{ face: initials(enquiry.name ?? '?'), role: t.owner, name: enquiry.name ?? t.away }} />
-            {about}
+            {head(enquiry)}
             <ContactLinks enquiry={enquiry} page />
             <AutoReply enquiry={enquiry} />
           </>
@@ -52,8 +70,7 @@ export function ContactCard({ listing, start = false, about, children }: { listi
           <SkeletonList rows={2} label={messages.common.loading} />
         ) : (
           <>
-            <Lister by={listing.by} />
-            {about}
+            {head(null)}
             <hr />
             <div className={look.two}>
               <button type="button" className={look.call} aria-haspopup="dialog" onClick={ask}>
@@ -76,11 +93,11 @@ export function ContactCard({ listing, start = false, about, children }: { listi
         )}
         {children}
       </section>
-      {enquiry ? <VisitCard enquiry={enquiry} start={visiting} onChanged={load} /> : null}
+      {enquiry ? <VisitCard enquiry={enquiry} open={stillUp(enquiry)} words={t.visit} start={visiting} onChanged={load} /> : null}
       {asking ? (
         <AskDialog
-          listingId={listing.id}
-          broker={broker}
+          about={about}
+          words={t}
           onClose={() => setAsking(null)}
           onDone={(done) => {
             setVisiting(asking === 'visit');

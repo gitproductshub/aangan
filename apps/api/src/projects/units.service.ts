@@ -1,14 +1,16 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { type PaymentStep, PROJECT_KINDS, unitHasBhk, UNIT_STATES, type UnitFields, UNITS, type UnitState } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
+import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { UNDO_MS } from '../listings/gone-files.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
+import { leadNames } from './leads.service.js';
 import { companyOf, companyPeople, projectCompany } from './project-company.js';
 import { type UnitCounts, type UnitLine, unitLine } from './unit-view.js';
 
@@ -21,6 +23,7 @@ export interface NewUnits extends Answers {
 @Injectable()
 export class UnitsService {
   constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly live: LiveEvents,
   ) {}
@@ -36,7 +39,8 @@ export class UnitsService {
         ({ where: from, ...rest }) => db.projectUnit.findMany({ where: { AND: [where, from] }, ...rest }),
         () => db.projectUnit.count({ where }),
       );
-      return { ...page, items: page.items.map(unitLine) };
+      const names = await leadNames(db, this.config.hashSecret, page.items.flatMap((u) => u.leadId ?? []));
+      return { ...page, items: page.items.map((u) => unitLine(u, names)) };
     });
   }
 

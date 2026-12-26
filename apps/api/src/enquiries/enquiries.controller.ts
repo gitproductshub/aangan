@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { ArrayMaxSize, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 import { ENQUIRY_SIDES, ENQUIRY_STATES, type EnquirySide, type EnquiryState, LIMITS, type RatingPoint, ratingPoints } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
@@ -11,8 +11,15 @@ import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { EnquiriesService, type EnquiryFull, type EnquiryLine, type EnquiryNumbers } from './enquiries.service.js';
 
 class AskBody {
+  /** About a property ... */
+  @ValidateIf((body: AskBody) => body.projectId === undefined)
   @IsUUID()
-  listingId!: string;
+  listingId?: string;
+
+  /** ... or about a project of a builder (Phase 6.5). */
+  @IsOptional()
+  @IsUUID()
+  projectId?: string;
 
   /** Token from the captcha widget (V5-25: enquiry). */
   @IsOptional()
@@ -80,8 +87,8 @@ export class EnquiriesController {
   @Roles('CUSTOMER')
   @Idempotent()
   @HttpCode(HttpStatus.OK)
-  ask(@CurrentMember() member: AuthMember, @Body() { listingId, captchaToken }: AskBody): Promise<EnquiryFull> {
-    return this.enquiries.ask(member, listingId, captchaToken);
+  ask(@CurrentMember() member: AuthMember, @Body() { listingId, projectId, captchaToken }: AskBody): Promise<EnquiryFull> {
+    return projectId ? this.enquiries.askProject(member, projectId, captchaToken) : this.enquiries.ask(member, listingId ?? '', captchaToken);
   }
 
   @Get()
@@ -94,12 +101,22 @@ export class EnquiriesController {
     return this.enquiries.numbers(member);
   }
 
+  /** Did he ask about this project already? */
+  @Get('of-project/:id')
+  @Roles('CUSTOMER')
+  ofProject(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ id: string | null }> {
+    return this.enquiries.ofProject(member, id);
+  }
+
+  /** The builder's words stand beside the number of the company; he writes them, not his team. */
   @Get('auto-reply')
+  @Roles('CUSTOMER', 'BROKER', 'BUILDER')
   autoReply(@CurrentMember() member: AuthMember): Promise<{ text: string | null }> {
     return this.enquiries.autoReply(member);
   }
 
   @Post('auto-reply')
+  @Roles('CUSTOMER', 'BROKER', 'BUILDER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async setAutoReply(@CurrentMember() member: AuthMember, @Body() { text }: TextBody): Promise<void> {

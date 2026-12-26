@@ -62,13 +62,13 @@ describe('The team of a company (Phase 6.4)', () => {
   it('Home: the owner has company, projects and team; a manager not the company; Sales only the projects', async () => {
     const names = () => screen.getAllByRole('link').map((l) => l.getAttribute('href'));
     await show(<BuilderHome />);
-    expect(names()).toEqual(['/app/projects/add', '/app/company', '/app/projects', '/app/team']);
+    expect(names()).toEqual(['/app/projects/add', '/app/company', '/app/projects', '/app/enquiries', '/app/visits', '/app/team']);
     cleanup();
     await show(<BuilderHome />, { role: 'MANAGER', company: 'Shanti' });
-    expect(names()).toEqual(['/app/projects/add', '/app/projects', '/app/team']);
+    expect(names()).toEqual(['/app/projects/add', '/app/projects', '/app/enquiries', '/app/visits', '/app/team']);
     cleanup();
     await show(<BuilderHome />, { role: 'SALES', company: 'Shanti' });
-    expect(names()).toEqual(['/app/projects', '/app/projects']);
+    expect(names()).toEqual(['/app/projects', '/app/projects', '/app/enquiries', '/app/visits']);
     expect(screen.getByText('Projects of Shanti')).toBeTruthy();
   });
 

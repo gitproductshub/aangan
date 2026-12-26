@@ -5,6 +5,7 @@ import { ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
+import type { Messages } from '../../../i18n/en';
 import { api } from '../../../lib/api';
 import { indiaTime, weekdayName } from '../../../lib/date';
 import { ADD_ICON } from '../../../lib/panel-nav';
@@ -19,9 +20,29 @@ import { VisitDialog } from './VisitDialog';
 const CALENDAR = ADD_ICON.visit;
 
 /** "Site visit booking" (P5): one proposes a time, the other one says yes or gives another one. */
-export function VisitCard({ enquiry: e, start = false, onChanged }: { enquiry: EnquiryFull; /** "Book a visit" was tapped before the number was open: go straight on. */ start?: boolean; onChanged: () => Promise<void> }) {
+export function VisitCard({
+  enquiry: e,
+  open: up,
+  path = `/enquiries/${e.id}`,
+  words,
+  sure = false,
+  start = false,
+  onChanged,
+}: {
+  enquiry: Pick<EnquiryFull, 'id' | 'name' | 'side' | 'visit'>;
+  /** The property or project is still there to be seen. */
+  open: boolean;
+  /** Where the answers go; a company has its own address for them (Phase 6.5). */
+  path?: string;
+  words?: Partial<Messages['enquiry']['visit']>;
+  /** Written down by the company: agreed on the phone, nobody has to answer here. */
+  sure?: boolean;
+  /** "Book a visit" was tapped before the number was open: go straight on. */
+  start?: boolean;
+  onChanged: () => Promise<void>;
+}) {
   const { messages, locale } = usePreferences();
-  const t = messages.enquiry.visit;
+  const t = { ...messages.enquiry.visit, ...words };
   const toast = useToast();
   const [asking, setAsking] = useState<'time' | 'off' | null>(start ? 'time' : null);
   const [busy, setBusy] = useState(false);
@@ -29,9 +50,9 @@ export function VisitCard({ enquiry: e, start = false, onChanged }: { enquiry: E
   const n = e.name ?? '';
   const next = isAhead(visit) ? visit : null;
   // Nobody to meet, or nothing to see any more.
-  const open = e.name !== null && e.property !== null && !e.property.sold;
+  const open = e.name !== null && up;
   const answer = async (yes: boolean): Promise<string | null> => {
-    const res = await api(`/enquiries/${e.id}/visit/answer`, { method: 'POST', body: { at: visit?.at, yes } });
+    const res = await api(`${path}/visit/answer`, { method: 'POST', body: { at: visit?.at, yes } });
     await onChanged();
     if (!res.ok) return wrongText(res.error.code, messages.enquiry.wrong);
     toast(yes ? t.agreed : t.offDone);
@@ -69,12 +90,13 @@ export function VisitCard({ enquiry: e, start = false, onChanged }: { enquiry: E
       </div>
       {asking === 'time' ? (
         <VisitDialog
-          id={e.id}
+          path={path}
           title={other}
+          send={t.send}
           onClose={() => setAsking(null)}
           onDone={() => {
             setAsking(null);
-            toast(t.sent);
+            toast(sure ? t.agreed : t.sent);
             void onChanged();
           }}
         />

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
-import { SECTION_ICON } from '../../../lib/panel-nav';
+import { ADD_ICON, SECTION_ICON } from '../../../lib/panel-nav';
 import { AddText } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
 import { useMember } from '../member-context';
@@ -14,7 +14,7 @@ import home from '../_customer/Customer.module.css';
 
 /** Home of a builder: every page of the panel that is built (Part 6); the dashboard on top comes at the end of the Part. */
 export function BuilderHome() {
-  const { myCompany: company, myTeam: team, projects } = useMessages();
+  const { myCompany: company, myTeam: team, projects, lead, panel } = useMessages();
   const { team: place } = useMember();
   const { summary } = useProjectSummary();
   // The company first; once it is there, its projects are the next thing to do.
@@ -22,6 +22,8 @@ export function BuilderHome() {
   const rows = [
     ...(place ? [] : [['/app/company', SECTION_ICON.projects, company.title, company.homeHint] as const]),
     ['/app/projects', FORM_ICON.FLAT, projects.title, projects.homeHint] as const,
+    ['/app/enquiries', SECTION_ICON.enquiries, panel.title.enquiries, lead.homeHint] as const,
+    ['/app/visits', ADD_ICON.visit, lead.visits, lead.visitsHint] as const,
     ...(place?.role === 'SALES' ? [] : [['/app/team', SECTION_ICON.customers, team.title, team.homeHint] as const]),
   ];
   return (

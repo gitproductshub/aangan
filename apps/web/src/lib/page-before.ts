@@ -9,6 +9,7 @@ export function parentOf(path: string): string {
   if (path.startsWith('/app/add-for/')) return '/app';
   if (path.startsWith('/app/settings/lists/')) return '/app/settings/lists?show=cities';
   if (path.startsWith('/app/settings/staff/')) return '/app/settings/staff?tab=roles';
+  if (path.startsWith('/app/find/projects/')) return '/app/find';
   return PARENTS[path] ?? (path.split('/').slice(0, -1).join('/') || '/app');
 }
 

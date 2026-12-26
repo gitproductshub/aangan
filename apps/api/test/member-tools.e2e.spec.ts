@@ -213,6 +213,7 @@ describe('Super Admin member tools (e2e)', () => {
       listings: 'moved to the account that stays (test in listings.e2e.spec.ts)',
       network_offers: 'go along with the property, by the database itself (test in broker-network.e2e.spec.ts)',
       phone_changes: 'asked by the closed account; an open one cannot be approved any more',
+      project_leads: 'go along with the project, by the database itself (test in builder-leads.e2e.spec.ts)',
       project_units: 'belong to a project of the company; who changed one last stays as it was',
       ratings: 'the stars he got move along (test in help.e2e.spec.ts); the ones he gave stay his word',
       referrals: 'the friends he invited move along (test in help.e2e.spec.ts)',

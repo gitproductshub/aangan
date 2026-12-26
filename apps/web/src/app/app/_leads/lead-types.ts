@@ -1,0 +1,67 @@
+import type { EnquiryState, UnitState } from '@aangan/validation';
+import type { BadgeTone } from '../../../components/Chip';
+import { fill } from '../../../i18n/config';
+import type { Messages } from '../../../i18n/en';
+import { isAhead, STATE_TONE, VISIT_TONE, type Visit } from '../_enquiry/enquiry-types';
+
+/** Answers of GET /builder/leads, /leads/:id, /leads/numbers, /leads/people and /builder/visits (apps/api/src/projects/leads.service.ts). */
+export interface LeadLine {
+  id: string;
+  /** null = the account of who asked is closed. */
+  name: string | null;
+  project: { id: string; name: string | null };
+  /** Who looks after them; null = not given yet. */
+  to: { id: string; name: string } | null;
+  source: 'ASKED' | 'OWN';
+  status: EnquiryState;
+  fresh: boolean;
+  at: string;
+  visit: Visit | null;
+}
+export interface LeadFull extends LeadLine {
+  phone: string | null;
+  note: string | null;
+  units: { id: string; name: string; status: UnitState }[];
+}
+export interface LeadNumbers {
+  waiting: number;
+  notGiven: number;
+  counts: Record<EnquiryState, number>;
+  total: number;
+}
+export interface LeadPerson {
+  id: string;
+  name: string;
+  role: 'OWNER' | 'MANAGER' | 'SALES';
+  open: number;
+}
+export interface VisitLine extends Visit {
+  id: string;
+  lead: { id: string; name: string | null };
+  project: string | null;
+  to: string | null;
+}
+
+/** How a customer stands, in one word: a visit ahead says more than "New". */
+export function leadState(l: LeadLine, { enquiry: t }: Messages): { tone: BadgeTone; text: string } {
+  if (isAhead(l.visit)) return { tone: VISIT_TONE[l.visit.state], text: t.visit.chip[l.visit.state] };
+  return l.fresh ? { tone: 'warn', text: t.fresh } : { tone: STATE_TONE[l.status], text: t.states[l.status] };
+}
+export const openText = (n: number, t: Messages['lead']): string => (n === 0 ? t.openNone : fill(t.openMany, { n }));
+
+export function leadFail(code: string | undefined, { lead: t, enquiry }: Messages): string {
+  switch (code) {
+    case 'LEAD_THERE':
+      return t.there;
+    case 'PROJECT_GONE':
+      return t.projectGone;
+    case 'LEAD_GONE':
+    case 'VISIT_CHANGED':
+    case 'UNIT_CHANGED':
+    case 'UNIT_GONE':
+    case 'TEAM_CHANGED':
+      return enquiry.wrong.CHANGED;
+    default:
+      return enquiry.wrong.FAIL;
+  }
+}

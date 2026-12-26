@@ -24,7 +24,7 @@ describe('one look of a property', () => {
   it('a project too: one card and one page for everybody (Part 6)', () => {
     // The website and the brokers come here with their own Phases: add the file.
     expect(using('ProjectTile')).toEqual(['app/(site)/_site/BuilderScreen.tsx', 'app/app/_projects/ProjectsScreen.tsx']);
-    expect(using('ProjectLook')).toEqual(['app/(site)/_site/ProjectScreen.tsx', 'app/app/_projects/ProjectView.tsx']);
+    expect(using('ProjectLook')).toEqual(['app/(site)/_site/ProjectScreen.tsx', 'app/app/_find/FoundProject.tsx', 'app/app/_projects/ProjectView.tsx']);
     expect(using('ProjectView')).toEqual(['app/app/_admin/ProjectOne.tsx', 'app/app/_projects/ProjectScreen.tsx']);
   });
 

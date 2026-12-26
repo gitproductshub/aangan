@@ -56,7 +56,11 @@ const PUBLIC: Record<string, string> = {
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];
 
 // What somebody of Sales may ask for (P2 Team): each one looked at; what it gives is only of the own company, and only what is theirs.
-const SALES = ['GET builder/projects', 'GET builder/projects/:id', 'GET builder/projects/:id/units', 'GET builder/projects/:id/units/counts', 'GET builder/projects/summary'];
+const SALES = [
+  ...['GET builder/leads', 'GET builder/leads/:id', 'GET builder/leads/numbers'],
+  ...['GET builder/projects', 'GET builder/projects/:id', 'GET builder/projects/:id/units', 'GET builder/projects/:id/units/counts', 'GET builder/projects/summary', 'GET builder/visits'],
+  ...['POST builder/leads', 'POST builder/leads/:id/note', 'POST builder/leads/:id/opened', 'POST builder/leads/:id/status', 'POST builder/leads/:id/visit', 'POST builder/leads/:id/visit/answer'],
+];
 
 describe('Deny by default (security audit)', () => {
   let app: INestApplication;
@@ -112,7 +116,7 @@ describe('Deny by default (security audit)', () => {
     }
     expect(open.SALES.sort()).toEqual(SALES);
     expect(open.OUT.sort()).toEqual(['GET builder/team/offers', 'POST builder/team/offers/:id/join']);
-    for (const route of ['GET builder/company', 'POST builder/company', 'POST builder/team/:id/role']) expect(open.MANAGER).not.toContain(route);
+    for (const route of ['GET builder/company', 'POST builder/company', 'POST builder/team/:id/role', 'POST enquiries/auto-reply']) expect(open.MANAGER).not.toContain(route);
   });
 
   it('an unplanned error answers with an error ID and no stack, path or SQL', () => {
