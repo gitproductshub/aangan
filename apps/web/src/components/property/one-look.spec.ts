@@ -12,7 +12,7 @@ const using = (word: string) => files.filter((f) => !f.name.startsWith('componen
 describe('one look of a property', () => {
   it('its short card is always the shared one, wherever properties stand as cards', () => {
     // A new panel: add its file here. It may add a heart, a state or other words; never a card of its own.
-    expect(using('PropertyTile')).toEqual(['app/(site)/_site/HomeScreen.tsx', 'app/(site)/_site/ListScreen.tsx', 'app/(site)/_site/PropertyScreen.tsx', 'app/app/_agreement/GivenScreen.tsx', 'app/app/_diary/PropertyListScreen.tsx', 'app/app/_find/FoundCard.tsx', 'app/app/_network/NetworkOne.tsx', 'app/app/_network/NetworkScreen.tsx', 'app/app/_property/PropertyCard.tsx']);
+    expect(using('PropertyTile')).toEqual(['app/(site)/_site/HomeScreen.tsx', 'app/(site)/_site/ListScreen.tsx', 'app/(site)/_site/PropertyScreen.tsx', 'app/app/_agreement/GivenScreen.tsx', 'app/app/_board/Board.tsx', 'app/app/_diary/PropertyListScreen.tsx', 'app/app/_find/FoundCard.tsx', 'app/app/_network/NetworkOne.tsx', 'app/app/_network/NetworkScreen.tsx', 'app/app/_property/PropertyCard.tsx']);
     expect(using('Tiles')).toEqual(['app/(site)/_site/HomeScreen.tsx', 'app/(site)/_site/ListScreen.tsx', 'app/app/_agreement/GivenScreen.tsx', 'app/app/_customer/BoardLists.tsx', 'app/app/_diary/PropertyListScreen.tsx', 'app/app/_find/Results.tsx', 'app/app/_network/NetworkScreen.tsx', 'app/app/_property/MyProperty.tsx']);
   });
 

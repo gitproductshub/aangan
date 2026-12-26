@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001'];
+const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -34,6 +34,12 @@ function watch(page: Page, origin: string): Watch {
   return w;
 }
 
+/** Home of a broker who earned something: six months, two enquiries, no property that is Live. */
+const BROKER_BOARD = {
+  period: 'month', year: 2026, since: 2025, earned: [106_000, 52_000], points: [0, 116_000, 32_000, 84_000, 52_000, 106_000].map((amount, i) => ({ day: `2026-${String(7 + i).padStart(2, '0')}-01`, amount })),
+  stats: { enquiries: [3, 1], visits: [2, 2], listings: [4, 5], deals: [8, 2] }, fees: { total: 440_500, came: 235_000 }, recent: [], top: null,
+};
+
 // Menu and Home show how many enquiries (Phase 3.7) and agreements (3.9) wait: the made-up members of these tests have none, and no broker.
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/enquiries/numbers', (r) => r.fulfill({ json: { in: 0, out: 0 } }));
@@ -46,6 +52,8 @@ test.beforeEach(async ({ page }) => {
   // With which other brokers a broker's property stands (Phase 5.6): none.
   await page.route('**/api/v1/my-listings/*/brokers', (r) => r.fulfill({ json: { items: [] } }));
   await page.route('**/api/v1/broker/customers/day', (r) => r.fulfill({ json: { calls: [], callsTotal: 0, notes: [], visits: [] } }));
+  // The dashboard of a broker (Phase 5.9).
+  await page.route('**/api/v1/broker/dashboard?*', (r) => r.fulfill({ json: BROKER_BOARD }));
 });
 
 test('API and website are Live with the newest version, health ok', async ({ request, baseURL }) => {
@@ -2247,6 +2255,77 @@ test('Customers between brokers: a wish sent and read without a name, who regist
       await as('SUPER_ADMIN');
       await page.goto(`/app/listings/${ID}`);
       await expect(main.getByText(claim.by)).toBeVisible();
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 5.9 (P4 "Reports", "Plan aur billing", locked Home of a broker). The answers behind a login are given here: this test makes no real login on the live server.
+test('Dashboard, reports and plan of a broker: routes 401; every time and year, who to call, what to share; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.setTimeout(240_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['broker/dashboard', 'broker/dashboard?period=year&year=2026', 'broker/reports', 'broker/reports?year=2026']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (more: object) => give('/auth/session', { member: { id: ID, email: 'rameshchandra@example.com', fullName: 'Rameshchandra Bhagvanjibhai Chudasama', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20, rights: [], ...more } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await give('/support/contact', { phone: null, whatsapp: null });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/my-listings/summary', { counts: {}, used: 0, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 });
+  const asked = { side: 'in', at: longAgo, property: null, visit: null, fresh: false, broker: false };
+  const board = {
+    ...BROKER_BOARD, top: { property: { ...PROPERTY, id: ID, mine: true, saved: false }, enquiries: 8, visits: 2 },
+    recent: [{ ...asked, id: ID, name: 'Zaverchandbhai Bhagvanjibhai Malaviya', status: 'NEW', fresh: true }, { ...asked, id: `${ID.slice(0, -1)}2`, name: 'Meena Shah', status: 'NEW', visit: { at: longAgo, state: 'ASKED', mine: false } }, { ...asked, id: `${ID.slice(0, -1)}3`, name: 'Arjun Kumar', status: 'CONTACTED' }],
+  };
+  await page.route('**/api/v1/broker/dashboard?*', (r) => {
+    const period = new URL(r.request().url()).searchParams.get('period');
+    return r.fulfill({ json: period === 'year' ? { ...board, period, points: Array.from({ length: 12 }, (_, i) => ({ day: `2026-${String(i + 1).padStart(2, '0')}-01`, amount: i > 10 ? null : i * 9_000 })) } : { ...board, period } });
+  });
+  await give('/broker/customers?*', { items: [{ id: ID, name: 'Savita Vaghasiya', phone: '9876501234', purpose: 'SELL', typeId: PROPERTY.typeId, type: PROPERTY.type, areaText: 'Zanzarda Road', bhk: 3, max: 4_500_000, status: 'NEW', callAt: null, at: longAgo }], total: 1 });
+  await give('/my-listings?*', { items: [], total: 0 });
+  await give('/broker/profile', { publicId: ID, code: 482_913, name: 'Kiran Vyas', city: 'Junagadh', office: 'Girnar Estate', address: null, years: 12, photo: null, picture: null, areaIds: [], sold: 7, choices: [] });
+  const none = { n: 0, fee: 0 };
+  const months = Array.from({ length: 9 }, (_, i) => ({ month: `2026-${String(i + 4).padStart(2, '0')}-01`, earned: i * 12_000, enquiries: i, visits: 2, listings: 1, customers: 3, agreements: i % 3, deals: { BUY: i > 5 ? { n: 1, fee: 45_000 } : none, SELL: none, RENT: i === 8 ? { n: 2, fee: 28_000 } : none } }));
+  await give('/broker/reports*', { year: 2026, since: 2025, months, asked: [{ property: { ...PROPERTY, id: ID, mine: true, saved: false }, n: 8 }] });
+  const main = page.getByRole('main');
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${info.project.name}-${lang}-${theme}`;
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      const shot = async (name: string, fullPage = true) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${at}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`board-${name}-${at}.png`), fullPage });
+      };
+      await as({});
+      await page.goto('/app');
+      await expect(main.getByText('₹1,06,000').first(), at).toBeVisible();
+      await expect(main.getByText('Zaverchandbhai')).toBeVisible();
+      await shot('home');
+      const times = main.getByRole('group').getByRole('button');
+      await times.nth(3).click();
+      await main.locator('button[aria-expanded]').click();
+      await main.getByRole('option').first().waitFor();
+      await shot('year', false);
+      await main.getByRole('option', { name: '2026' }).click();
+      const quick = main.locator('a[href="/app/listings/add"] ~ button');
+      for (const [i, shows] of [[0, 'a[href="tel:+919876501234"]'], [1, 'a[href="https://wa.me/919876501234"]'], [2, `a[href*="brokers%2F${ID}"]`]] as const) {
+        await quick.nth(i).click();
+        await expect(page.getByRole('dialog').locator(shows)).toBeVisible();
+        await shot(['call', 'write', 'share'][i] ?? '', false);
+        await page.goBack();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+      }
+      await page.goto('/app/reports');
+      await expect(main.getByText('2026-27'), at).toBeVisible();
+      await expect(main.locator(`a[href="/app/enquiries?property=${ID}"]`)).toBeVisible();
+      await shot('reports');
+      await page.goto('/app/plan');
+      await expect(main.getByRole('listitem').nth(5), at).toBeVisible();
+      await shot('plan');
+      await as({ status: 'DEMO', demo: { daysLeft: 4, totalDays: 7 } });
+      await page.goto('/app/plan');
+      await expect(main.locator('li[data-part]')).toBeVisible();
+      await shot('demo');
     }
   }
   expect(w.api).toEqual([]);

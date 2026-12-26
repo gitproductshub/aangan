@@ -42,7 +42,7 @@ test('Switch panel: the other five panels open too; off = closed, and back to de
   await page.goto('/app/switch-panel');
   for (const role of ['Broker 1', 'Builder', 'Developer', 'Vendor', 'Staff']) {
     await open(page, role);
-    await expect(page.getByText('Your dashboard is ready').first()).toBeVisible();
+    await expect(page.getByText(role === 'Broker 1' ? 'My top listing' : 'Your dashboard is ready').first()).toBeVisible();
     await page.getByRole('button', { name: 'Back to Super Admin' }).click();
     await expect(page.getByRole('region', { name: 'Choose a test account' })).toBeVisible();
   }

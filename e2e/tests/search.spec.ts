@@ -42,7 +42,7 @@ test('@pr search: from Home, a member by name and by phone; back keeps the searc
 test('search is only for Super Admin: a broker has no box on Home and is sent Home from the address', async ({ page }) => {
   await loginAs(page, await seedMember('BROKER', 'ACTIVE'));
   await page.goto('/app');
-  await expect(page.getByText('Your dashboard is ready')).toBeVisible();
+  await expect(page.getByRole('region', { name: /earnings$/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Name, phone, email, RERA, city...' })).toHaveCount(0);
   await page.goto('/app/search');
   await expect(page).toHaveURL(/\/app$/);

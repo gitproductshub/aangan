@@ -53,11 +53,24 @@ const DEALS: TestDeal[] = [
   { ...bare, kind: 'BUY', name: 'Test Buyer Eight', place: 'Flat at Joshipura', amount: 2_900_000, stage: 'LOST', since: 15, note: 'Bought from a relative.' },
 ];
 
+/** Closed long ago, all of the commission came: so Home and the report have months, and a year before, to compare (Phase 5.9). */
+const OLDER: TestDeal[] = [
+  { ...bare, kind: 'RENT', name: 'Test Tenant Eleven', place: 'Shop at Moti Baug', amount: 11_000, feeKind: 'MONTHS', fee: 1, stage: 'DONE', since: 1, paid: [[5_000, 1], [6_000, 0]] },
+  { ...bare, kind: 'BUY', name: 'Test Buyer Twelve', place: 'Flat at Joshipura', amount: 2_600_000, feeKind: 'PERCENT', fee: 1, stage: 'DONE', since: 40, paid: [[26_000, 36]] },
+  { ...bare, kind: 'SELL', name: 'Test Owner D', place: 'Plot at Bypass', amount: 2_100_000, feeKind: 'PERCENT', fee: 2, stage: 'DONE', since: 75, paid: [[20_000, 74], [22_000, 66]] },
+  { ...bare, kind: 'RENT', name: 'Test Tenant Thirteen', place: 'Flat at Zanzarda Road', amount: 16_000, feeKind: 'MONTHS', fee: 1, stage: 'DONE', since: 110, paid: [[16_000, 105]] },
+  { ...bare, kind: 'BUY', name: 'Test Buyer Fourteen', place: 'House at Girnar Road', amount: 5_800_000, feeKind: 'PERCENT', fee: 1, stage: 'DONE', since: 150, paid: [[58_000, 140]] },
+  { ...bare, kind: 'SELL', name: 'Test Owner E', place: 'Farm at Vanthali Road', amount: 4_000_000, feeKind: 'PERCENT', fee: 1, stage: 'DONE', since: 390, paid: [[40_000, 380]] },
+];
+
 /** Deals and commission of the same test broker (Phase 5.4). */
 export async function fillTestDeals(db: Db, secret: string, brokerId: string): Promise<void> {
-  if ((await db.brokerDeal.count({ where: { brokerId, deletedAt: null } })) > 0) return;
+  // A test broker filled before Phase 5.9 has the first ones already.
+  const there = (deal: TestDeal | undefined) => db.brokerDeal.count({ where: { brokerId, deletedAt: null, searchKeys: { hasEvery: askedKeys(secret, deal?.name ?? '') } } });
+  const deals = [...((await there(DEALS[0])) > 0 ? [] : DEALS), ...((await there(OLDER[0])) > 0 ? [] : OLDER)];
+  if (deals.length === 0) return;
   const own = await db.listing.findFirst({ where: { ownerId: brokerId, status: 'LIVE', deletedAt: null }, orderBy: { id: 'asc' }, select: { id: true } });
-  for (const { stage, since, own: his, paid = [], ...input } of [...DEALS].reverse()) {
+  for (const { stage, since, own: his, paid = [], ...input } of deals.reverse()) {
     const customer = await db.brokerCustomer.findFirst({ where: { brokerId, deletedAt: null, searchKeys: { hasEvery: askedKeys(secret, input.name) } }, select: { id: true } });
     const received = paid.reduce((sum, [amount]) => sum + amount, 0);
     const deal = { ...input, customerId: customer?.id ?? null, listingId: his ? (own?.id ?? null) : null };

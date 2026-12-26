@@ -38,6 +38,8 @@ const BROKER_BUDGET_MS: Record<string, number> = {
   '/api/v1/broker/diary/property': 200,
   '/api/v1/broker/diary/reminders': 300,
   '/api/v1/broker/deals/summary': 200,
+  '/api/v1/broker/dashboard?period=year': 300,
+  '/api/v1/broker/reports': 300,
   '/api/v1/network?q=road': 200,
   '/api/v1/network/mine': 200,
 };

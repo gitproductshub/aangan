@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { ADD_ICON, SECTION_ICON } from '../../../lib/panel-nav';
+import { Board } from '../_board/Board';
+import board from '../_board/Board.module.css';
 import home from '../_customer/Customer.module.css';
 import { HANDS, TALK } from '../_customer/ModeJobs';
 import { DayCard } from '../_customers/DayCard';
@@ -14,6 +15,7 @@ import { useBookNumber } from '../_customers/useBookNumber';
 import { useEnquiryNumbers } from '../_enquiry/useEnquiryNumbers';
 import { AddText } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
+import { BILL } from '../_help/MyPlan';
 import { Drafts } from '../_property/Drafts';
 import { FORM_ICON } from '../_property/property-types';
 import { StillThere, useMySummary } from '../_property/StillThere';
@@ -26,7 +28,9 @@ const DIARY = 'M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V5a1 1 0 0 
 const NETWORK = 'M12 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM5 21a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM19 21a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM10.6 8.6L6.4 16.3M13.4 8.6l4.2 7.7M7.5 18.5h9';
 const FACE = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
 
-/** Home of a broker while his panel is being built (Part 5; his dashboard is Phase 5.9): what waits for him, then his property, enquiries and agreements. */
+const REPORT = 'M4 20h16M7 20v-7M12 20V5M17 20v-10';
+
+/** Home of a broker: his dashboard as in the locked Panel-UI (Phase 5.9), then what waits for him today, then every page of his panel. */
 export function BrokerHome() {
   const messages = useMessages();
   const t = messages.agreement;
@@ -52,12 +56,15 @@ export function BrokerHome() {
     ['/app/enquiries', TALK, ...t.home.enquiries, asked],
     ['/app/profile', FACE, messages.brokerProfile.title, messages.brokerProfile.homeHint, 0],
     ['/app/friends', ADD_ICON.customer, ...messages.help.friendsOfBroker.page, 0],
+    ['/app/reports', REPORT, messages.brokerReport.title, messages.brokerReport.homeHint, 0],
+    ['/app/plan', BILL, messages.brokerPlan.title, messages.brokerPlan.homeHint, 0],
   ] as [string, string, string, string, number][];
   return (
     <div className={home.page}>
+      <Board />
       <DayCard />
-      <Drafts summary={summary} reload={reload} />
       <StillThere summary={summary} reload={reload} />
+      <Drafts summary={summary} reload={reload} />
       <section className={home.card} aria-label={t.home.title}>
         <div className={home.hero}>
           <div className={home.heroText}>
@@ -68,7 +75,7 @@ export function BrokerHome() {
             <AddText text={messages.property.add} />
           </Link>
         </div>
-        <ul className={home.jobs}>
+        <ul className={`${home.jobs} ${board.work}`}>
           {rows.map(([href, icon, name, hint, n]) => (
             <li key={href}>
               <Link href={href} className={home.job}>
@@ -86,7 +93,6 @@ export function BrokerHome() {
           ))}
         </ul>
       </section>
-      <EmptyState title={messages.panel.homeTitle} sub={messages.panel.homeSub} />
     </div>
   );
 }

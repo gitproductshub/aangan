@@ -540,3 +540,36 @@
     min-height: 104px;
   }
 }
+
+/* ---------- Plan of a broker ---------- */
+.ofDays {
+  font-size: var(--text-14);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.opens {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.opens li {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  font-size: var(--text-15);
+}
+.opens li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.opens svg {
+  flex-shrink: 0;
+  color: var(--good);
+}
+.opens li[data-part] {
+  color: var(--muted);
+}
+.opens li[data-part] svg {
+  color: var(--muted);
+}
