@@ -16,7 +16,7 @@ Aakhri update: 26/12/2026
 | 2 | Super Admin (shuru ka) | 83% | ✅ ho gaya, aapke OK, lock (bachi lines lead, complaint, staff panel aur payment ke saath) |
 | 3 | Customer panel | 88% | ✅ ho gaya, aapke OK, lock (bachi 5 lines broker, payment aur launch ke saath) |
 | 4 | Public website | 71% | ✅ ho gaya, aapke OK, lock (bachi 7 lines apne panel ke saath: broker, builder, vendor, events) |
-| 5 | Broker panel | 0% | ⏳ baaki |
+| 5 | Broker panel | 0% | 🔄 chal raha (9 me se 1 phase bana; % aapke test ke baad badhega) |
 | 6 | Builder panel | 0% | ⏳ baaki |
 | 7 | Developer panel | 0% | ⏳ baaki |
 | 8 | Vendor panel | 0% | ⏳ baaki |
@@ -26,7 +26,9 @@ Aakhri update: 26/12/2026
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
-Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. Agla: Part 5 Broker panel, Phase 5.1, aapki "haan" ke baad.
+Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
+
+**Part 5 Broker panel chal raha hai:** 5.1 (profile) bana, aapka test baaki. Ab 5.2 (property daalna).
 
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Uske baad aapke 2 badlav bane (Back par sawaal, Reset to default); aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Ab aapke "haan" par mere 2 sujhaav bhi ban gaye (dekhne wale card par Back, registration / login par sawaal); aapne 25/12/2026 ko OK kiya, ab lock hai. Aaj raat (25/12/2026): dashboard ki adhoori cheezein (Phase 2.8) ban gayi. Customer panel ke phase 3.1 se 3.5 bhi usi raat ban gaye; aapne 25/12/2026 ko sab test karke OK kiya. Uske baad aapke test ke badlav (Phase 3.5a) ban gaye, aapne 25/12/2026 ko test karke OK kiya, ab lock hai. 25/12/2026: 2.9 aur Customer panel ke baaki saare phase (3.5b se 3.10) ban gaye, aur aapke 25/12/2026 ke jawab wala kaam (3.10a) bhi; aapne 25/12/2026 ko sab test karke OK kiya, ab lock hai. Agla: Part 4 public website, aapki "haan" ke baad.
 
@@ -121,6 +123,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 26/12/2026) Phase 4.5: **website se sampark**: Call, WhatsApp, Save ya Report dabao, login ya registration karo, wahi property khulti hai aur number ka card khud khula milta hai; number website par kabhi nahi. Test: https://aangan-snowy.vercel.app/properties (koi property kholo, Call dabao)
 - ✅ (aapne OK kiya, 26/12/2026) Phase 4.6: **website tez aur Google ke liye taiyar**: page pehle se halke, photo paas ke server se; Google ke liye har page ka naam aur line (launch par ek switch se chalu, tab tak test link Google me nahi). Test: https://aangan-snowy.vercel.app
 - ✅ (aapne OK kiya, 26/12/2026) Phase 4.7: **aapke 3 badlav**: app kholne par website (Customer) ya seedha apna panel (baaki role), har menu me "Back to Aangan website"; property ka card aur poora page har panel me bilkul website jaisa; neeche wala kaala message hamesha ek line. Test: https://aangan-snowy.vercel.app/app/find
+- 🟡 (bana, aapka test baaki) Phase 5.1: **Broker ki profile**: photo, office, experience, vistar; website par uska page aur Directory > Brokers; "Sell with a broker" me vistar se chunna; Switch panel me 3 test broker. Test: https://aangan-snowy.vercel.app/directory
 
 ## Aage kya banega
 1. Part 5: Broker panel, 9 phase ek saath (5.1 se 5.9), jab aap nayi chat me prompt bhejo
@@ -145,6 +148,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 
 ## Testing PDF
 - Phase 4.7 Aapke 3 badlav (26/12/2026): testing/Testing-Guide-2026-12-26-phase-4.7-app-start-ek-look.pdf
+- Phase 5.1 Broker ki profile (26/12/2026): testing/Testing-Guide-2026-12-26-phase-5.1-broker-profile.pdf
 - **Poora QA, Part 4 public website, 4.1 se 4.6 ek saath (26/12/2026): testing/Testing-Guide-2026-12-26-part-4-poora-QA.pdf**
 - Phase 4.6 Website: speed, Google, aakhri jaanch (26/12/2026): testing/Testing-Guide-2026-12-26-phase-4.6-speed-google.pdf
 - Phase 4.5 Website: login ke baad sampark (25/12/2026): testing/Testing-Guide-2026-12-25-phase-4.5-contact.pdf

@@ -176,7 +176,7 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 
 25. Kharidar / kirayedar ki poochhtaachh dekhna. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 26. Khud becho: lead seedha malik ko. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
-27. "Broker se becho / kiraye do". **Aadha bana:** bana (aapne OK kiya, 25/12/2026); broker ka area Part 5, Featured broker Part 11 me
+27. "Broker se becho / kiraye do". **Aadha bana:** bana (aapne OK kiya, 25/12/2026); broker ka area bhi bana (aapka test baaki); Featured broker Part 11 me
 28. Malik aur broker ka samjhauta. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 29. Kiraya, deposit, kise dena hai. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 30. Rent agreement aur police verification ki madad. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
@@ -218,7 +218,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 12. Purani chhodi hui listing search me neeche. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 13. Builder ke project ka page
 14. Land / Township listing **Aadha bana** (4.2): jameen bani; township Part 7 me
-15. Builder, Broker, Vendor ka public profile
+15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapka test baaki); Builder Part 6, Vendor Part 8 me
 16. Vendor ki list: category + shehar
 17. Event / Expo ki list
 18. "Kaise kaam karta hai" page. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -238,7 +238,7 @@ broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dash
 
 ### Profile aur listing
 
-1. Broker ka profile
+1. Broker ka profile. **Bana, aapka test baaki** (26/12/2026)
 2. Property daalna
 3. Kharid, vechan, rent ki deal
 

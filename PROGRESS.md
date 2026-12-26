@@ -8,7 +8,7 @@ Overall: 33.6% done (26/12/2026)
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
 | 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
 | 4 | Public Website | 12% | 71% | `[#######---]` | 4.1 se 4.7 bane, owner OK 26/12/2026. Baaki 7 lines apne panel ke saath: profile (Part 5, 6, 8), project (6), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
-| 5 | Broker panel | 14% | 0% | `[----------]` | |
+| 5 | Broker panel | 14% | 0% | `[----------]` | Chal raha hai: 5.1 bana, owner ka test baaki (ginti uske OK par badhegi) |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
@@ -261,7 +261,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 **Bechna / Kiraye pe dena**
 - [x] 25. Kharidar / kirayedar ki poochhtaachh dekhna + seedha sampark; status New / Contacted / Closed, notes, auto-reply, spam limit (P5 Bechna, Common p3) (3.7: bana, owner OK 25/12/2026)
 - [x] 26. Khud becho: approve ke baad Public, lead seedha malik ko (V3-5) (3.4: khud daalna, approve, Live bana, owner OK 25/12/2026; lead 3.7 me bana, owner OK 25/12/2026)
-- [ ] 27. "Broker se becho / kiraye do": sirf city + area ke broker, 10 per page, rotation, top 2 Featured, hide niyam, naam se search (V3-5, V4-8) (3.9: bana, owner OK 25/12/2026; area se chunna Part 5, Featured Part 11)
+- [ ] 27. "Broker se becho / kiraye do": sirf city + area ke broker, 10 per page, rotation, top 2 Featured, hide niyam, naam se search (V3-5, V4-8) (3.9: bana, owner OK 25/12/2026; area se chunna 5.1 me bana, owner ka test baaki; Featured Part 11)
 - [x] 28. Malik -> Broker samjhauta (brokerage, validity, exclusive, shartein) (V4-2) (3.9: bana, owner OK 25/12/2026)
 - [x] 29. Rent dena: deposit + rent, kise dena (family / bachelor / company), status Available / Rent pe di (P5 Rent dena) (3.5: bana, owner OK 25/12/2026)
 - [x] 30. Rent agreement + e-stamp madad, tenant police verification form, Aangan line (P5 Rent dena, V4-7) (3.8: bana, owner OK 25/12/2026)
@@ -312,7 +312,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [x] 12. Purani listing chhodne wale ki listing search me neeche (V3-7) (4.2: bana, owner OK 26/12/2026)
 - [ ] 13. Project detail page (builder) (Web Search)
 - [ ] 14. Land / Township listing (Web Search) (4.2: jameen bani; township Part 7 me)
-- [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6)
+- [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6) (broker ka hissa 5.1 me bana, owner ka test baaki; Builder Part 6, Vendor Part 8)
 - [ ] 16. Vendor directory: category + shehar (Web Profiles)
 - [ ] 17. Events / Expo / seminar list (Web Profiles)
 - [x] 18. How it works (3 step, pictures) (Web Baaki) (4.1: bana, owner OK 26/12/2026)
@@ -339,7 +339,7 @@ Part 5 ke phase (line number neeche ki list ke; tay 26/12/2026, saare 9 ek saath
 - Ab nahi: plan kharidna aur referral ka inaam (Part 11), "Broker Private Data dekhna" ka switch (Part 10), Excel se bulk property (baad me).
 
 **Profile aur listing**
-- [ ] 1. Broker profile: photo, naam, office, experience (P4 Profile)
+- [ ] 1. Broker profile: photo, naam, office, experience (P4 Profile): 5.1 me bana 26/12/2026, owner ka test baaki
 - [ ] 2. Property upload: ghar, flat, plot, jameen (common listing tools) (P4 Profile)
 - [ ] 3. Kharid / vechan / rent deals (P4 Profile)
 

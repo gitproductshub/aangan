@@ -1151,9 +1151,24 @@ What each phase holds: "Part 5 ke phase" in PROGRESS.md. When 5.9 is done, or wh
 14. At the end ONE message in simple Roman Hinglish: which phases are complete, which one stopped and why; very simple QA steps, phase by phase (5.1 to 5.9), also as one Testing PDF;
     the questions with our advice; next job, model, new chat or this one, what is needed from him.
 
+### How it is built (technical, decided by Claude Code)
+
+- Hourly reminder of rule 12: scheduled task `trig_012NPauFcKJLtgB2Wz1pqAEU`, deleted at the end.
+- 5.1: a profile has an id of its own, so the website never shows the id of a member. It is hidden when the account cannot work (demo over, blocked, deleted). Areas are only
+  those of the broker's city in Super Admin's list. "Sold or rented out" = his own and those an owner had given him at that moment. The photo is cut square, without a logo.
+  The Directory opens with Brokers until Builders are there (Part 6).
+- Nightly run (26/12/2026): it had outgrown its 15 minutes. Unit tests now have a job and a database of their own (they publish new Terms), the browser tests run in 4 parts side by side.
+  Every phase also starts this run on its branch before the merge.
+
 ### Baad me poochna hai (Broker panel)
 
-(empty; the chat of this work fills it, advice first)
+Our advice stands first in each; built that way now.
+
+1. (5.1) "Verified" for brokers: advice: later, a tick by Super Admin after he has seen a paper (RERA number or shop licence). Now the Directory shows only what is true: years, sold count.
+2. (5.1) A profile is on the website as soon as office and years are saved. Advice: keep it, no approval by Super Admin; he can suspend the account, then it is gone at once.
+3. (5.1) Order in the Directory: a new mixed order every day, so that everybody has his turn. Advice: keep it until Featured (Part 11).
+4. (5.1) The open properties of a broker on his public page: advice: not now, because the website says only the role of who listed, never the name.
+
 
 ## Raat ka kaam: Part 4 public website (owner, 25/12/2026, ONLY the chat that gets his master prompt)
 
