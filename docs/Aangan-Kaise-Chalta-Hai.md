@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -48,8 +48,8 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
-| Broker panel ka baaki hissa | 🔄 Ban raha hai (Part 5) |
-| Builder panel | ⏳ Baaki (Part 6) |
+| Builder: company ka page, RERA + Verified badge | 🟡 Bana, aapka test baaki |
+| Builder panel ka baaki hissa | 🔄 Ban raha hai (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
@@ -892,7 +892,7 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 2. Test khata chuno:
    - Customer 1: bechta hai (2 property pehle se). Customer 2: khareedta hai. Customer 3: khaali, naye member jaisa. Customer 4: baaki saari test property iske naam.
    - Broker 1 aur Broker 2: profile bhari hui; samjhauta aur poochhtaachh ke liye. Broker 3: khaali profile, naye broker jaisa.
-   - Builder, Developer, Vendor, Staff: khulte hain, panel "Coming soon".
+   - Builder 1, 2, 3: Builder panel, jitna bana hai (hissa 47 se aage). Developer, Vendor, Staff: khulte hain, panel "Coming soon".
 3. Authenticator code daalo (abhi abhi daala ho to nahi poochhta). Us role ka panel khul jaata hai, sach me kaam karta hai.
 4. Sabse upar narangi patti hai: "Testing: Customer 1" aur "Back to Super Admin". Usse aap apne panel me wapas aate ho.
 
@@ -1116,7 +1116,7 @@ Website bina login ke sab dekh sakte hain: https://aangan-snowy.vercel.app
 - **Home:** search box (Buy / Rent / Near me, shehar ya vistar, prakaar, budget) aur 6 sabse nayi property. Ek bhi Live property na ho to yeh hissa nahi dikhta.
 - **Card par:** photo, prakaar aur vistar, daam, size, aur kisne daali (sirf role: Customer, Broker...). Naam, number aur pata kabhi nahi.
 - **Explore:** teen kaaran, aur bade button: khareedna, bechna, kiraya, broker, builder, developer, dukan / service.
-- **Directory:** Brokers chalu hai (hissa 38 dekho). Builders aur Vendors abhi "Coming soon".
+- **Directory:** Brokers (hissa 38) aur Builders (hissa 47) chalu hain. Vendors abhi "Coming soon".
 - **About:** Aangan ke baare me, kaise kaam karta hai, aur **Contact us**. Message Super Admin ke email par aata hai. Ek number se din me 3 message. Call aur WhatsApp ke button aapke support number par jaate hain.
 - **Kaun si property dikhti hai:** sirf Approve ki hui, chalu, asli. Test khaton ki property website par sirf tab dikhti hai jab usi browser me Switch panel ka test khata khula ho.
 - Test link Google me nahi aata; launch par chalu hoga.
@@ -1465,7 +1465,26 @@ Property kholo to malik ka card hai: naam, number, "Call" aur "WhatsApp".
 
 ---
 
-## 47. Aage kya banega
+## 47. Builder ki company aur Verified badge
+
+Builder login karke sabse pehle apni company bharta hai. Yahi page sab log dekhte hain.
+
+1. Home > "My company": naam, kis saal se kaam, company ke baare me, office ka pata. Upar banner, saath me logo.
+2. Naam aur saal bharte hi company website par aa jaati hai: Directory > "Builders". Usse pehle kahin nahi dikhti.
+3. **RERA number:** usi page par "RERA number" se bhejo. "Being checked" dikhta hai. Super Admin approve kare to **Verified** badge lag jaata hai aur number sabko dikhta hai. Approve hone se pehle number kisi ko nahi dikhta.
+4. "See the page" se dekho ki log kya dekhte hain.
+5. Logo ya banner hatao to "Undo" se wapas aa jaata hai.
+
+**Niyam:**
+- Public page par builder ka apna naam, phone aur email kabhi nahi dikhta. Sirf company ka naam, saal, sheher, office ka pata (agar likha ho) aur approve hua RERA number.
+- Account band ya suspend ho to page turant hat jaata hai.
+- Company ka page sirf builder khol sakta hai.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Builder 1 > "My company". Builder 2 = doosri company. Builder 3 = demo me, sab khaali: form khud bharke dekho.
+
+---
+
+## 48. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

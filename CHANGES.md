@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+27/12/2026 | 6.1 Builder ki company aur Verified badge | company profile, RERA + Verified badge, public page /builders/:id, Directory > Builders, Switch panel: 3 test builders | PR #223, Live as f7f8bd3, staging check 282 / 282 | see git log
 26/12/2026 | Owner OK: Part 5 (5.1 to 5.9) | He tested the whole Broker panel and said OK, and yes to all 28 questions as advised. 33 of 34 lines of Part 5 done (the last one, buying a plan, is Part 11); overall 47.2% | see git log
 26/12/2026 | Plan: Part 6 Builder panel | 9 phases (6.1 to 6.9), to be built in one go like the Broker panel when he sends the master prompt; rules in DECISIONS.md "Raat ka kaam: Part 6 Builder panel" | see git log
 26/12/2026 | 5.9 Dashboard, reports, plan | Home of a broker as in the locked design with real numbers (commission that came by today / week / month / year, four quick buttons, four numbers, recent enquiries, top property), a report of the financial year month by month, "Plan and bills" with the free days and what is open; older test deals and test enquiries for Test Broker 1. The Broker panel (Part 5) is built, 34 of 34 lines wait for the owner's test | PR #220, Live as f96f127, staging check 278 / 278 pass | see git log

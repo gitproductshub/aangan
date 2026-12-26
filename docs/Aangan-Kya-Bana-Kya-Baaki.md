@@ -1,6 +1,6 @@
 # Aangan: kya ban gaya, kya baaki hai
 
-Aakhri update: 26/12/2026. Har phase ke baad yeh list badalti hai.
+Aakhri update: 27/12/2026. Har phase ke baad yeh list badalti hai.
 
 ## Yeh list kaise padhein
 
@@ -218,7 +218,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 12. Purani chhodi hui listing search me neeche. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 13. Builder ke project ka page
 14. Land / Township listing **Aadha bana** (4.2): jameen bani; township Part 7 me
-15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapne OK kiya, 26/12/2026); Builder Part 6, Vendor Part 8 me
+15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapne OK kiya, 26/12/2026); Builder ka 6.1 me bana (27/12/2026), aapka test baaki; Vendor Part 8 me
 16. Vendor ki list: category + shehar
 17. Event / Expo ki list
 18. "Kaise kaam karta hai" page. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -297,8 +297,8 @@ Baad me, abhi nahi: Excel se kai property ek saath daalna.
 Banne ka order, 9 phase: 6.1 company ki profile, 6.2 project banana, 6.3 units, daam aur website, 6.4 team, 6.5 grahak aur sales, 6.6 builder
 se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur dashboard.
 
-1. Company profile, logo, banner
-2. RERA number aur Verified badge
+1. Company profile, logo, banner. **Bana, aapka test baaki** (27/12/2026)
+2. RERA number aur Verified badge. **Bana, aapka test baaki** (27/12/2026)
 3. Team: Owner, Manager, Sales
 4. Plan aur bill
 5. Project banana aur badalna
