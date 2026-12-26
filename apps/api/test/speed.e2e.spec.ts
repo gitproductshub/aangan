@@ -5,7 +5,8 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/bootstrap.js';
 import { sealedDeal } from '../src/broker/deals.service.js';
-import { sealedCustomer } from '../src/broker/broker-book.js';
+import { sealedCustomer, sealWords } from '../src/broker/broker-book.js';
+import { sealedContact, sealedProperty } from '../src/broker/diary/diary-shapes.js';
 import { DatabaseService } from '../src/database/database.service.js';
 import { memberWithSessions } from './session-helpers.js';
 import { testConfig } from './test-config.js';
@@ -33,6 +34,9 @@ const BROKER_BUDGET_MS: Record<string, number> = {
   '/api/v1/broker/customers?q=te': 200,
   '/api/v1/broker/customers/day': 200,
   '/api/v1/broker/deals?show=ALL': 200,
+  '/api/v1/broker/diary/contacts?q=te': 200,
+  '/api/v1/broker/diary/property': 200,
+  '/api/v1/broker/diary/reminders': 300,
   '/api/v1/broker/deals/summary': 200,
 };
 const REQUESTS = 200;
@@ -91,6 +95,9 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     await app.get(DatabaseService).run({ kind: 'member', userId: broker.id, role: 'BROKER' }, async (db) => {
       await db.brokerCustomer.createMany({ data: book });
       await db.brokerDeal.createMany({ data: Array.from({ length: 200 }, () => ({ brokerId: broker.id, ...sealedDeal(config.hashSecret, { kind: 'BUY', name: 'Test Buyer', customerId: null, listingId: null, place: 'Test place', amount: 4_500_000, feeKind: 'PERCENT', fee: 1, note: null }) })) });
+      await db.brokerContact.createMany({ data: Array.from({ length: 1000 }, () => ({ brokerId: broker.id, ...sealedContact(config.hashSecret, { kind: 'CLIENT', name: 'Test Contact', phone: null }) })) });
+      await db.brokerProperty.createMany({ data: Array.from({ length: 200 }, () => ({ brokerId: broker.id, ...sealedProperty(config.hashSecret, { purpose: 'SELL', typeId: '01992000-0000-7000-8000-000000000101', place: 'Test place', address: null, price: 4_500_000, size: null, unit: null, bhk: 3, note: null }) })) });
+      await db.brokerNote.createMany({ data: Array.from({ length: 200 }, () => ({ brokerId: broker.id, textEncrypted: sealWords(config.hashSecret, 'Test words'), remindAt: new Date() })) });
     });
     // Warm up (first requests open database connections).
     for (const path of Object.keys(BUDGET_MS)) await fetch(`${base}${path}`, { headers: { cookie } });

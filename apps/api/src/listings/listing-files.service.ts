@@ -189,7 +189,8 @@ export class ListingFilesService {
   }
 }
 
-async function whole(body: Readable, most: number): Promise<Buffer> {
+/** A file as it comes in, up to so many bytes. */
+export async function whole(body: Readable, most: number): Promise<Buffer> {
   const parts: Buffer[] = [];
   await pipeline(body, atMost(most), async (source: AsyncIterable<Buffer>) => {
     for await (const part of source) parts.push(part);

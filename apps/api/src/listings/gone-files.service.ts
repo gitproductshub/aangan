@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import type { FileKind } from '@aangan/validation';
 import { DatabaseService } from '../database/database.service.js';
-import { fileKey, type FileSize } from '../files/file-links.js';
+import { diaryKey, fileKey, type FileSize } from '../files/file-links.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 
 const MINUTE = 60_000;
@@ -39,6 +39,7 @@ export class GoneFilesService implements OnModuleDestroy {
   async takeOld(): Promise<void> {
     if (!this.storage) return;
     const before = undoSince();
+    await this.takeDiary(before);
     const files = await this.database.run({ kind: 'system', reason: 'deleted files' }, (db) =>
       db.listingFile.findMany({
         where: { inStorage: true, OR: [{ deletedAt: { lte: before } }, { listing: { status: 'DRAFT', deletedAt: { lte: before } } }] },
@@ -47,6 +48,16 @@ export class GoneFilesService implements OnModuleDestroy {
       }),
     );
     await this.take(files);
+  }
+
+  /** The diaries of the brokers: nobody can look into them here, the database only says which files have to go. */
+  private async takeDiary(before: Date): Promise<void> {
+    const files = await this.database.run({ kind: 'system', reason: 'deleted diary files' }, async (db) => {
+      await db.$executeRaw`SELECT diary_sweep(${before}::timestamptz)`;
+      return db.goneFile.findMany({ orderBy: { goneAt: 'asc' }, take: AT_ONCE });
+    });
+    const gone = await Promise.all(files.map(async (f) => ((await this.takeAway(f.id, f.kind as FileKind, diaryKey)) ? [f.id] : [])));
+    if (gone.flat().length > 0) await this.database.run({ kind: 'system', reason: 'deleted diary files' }, (db) => db.goneFile.deleteMany({ where: { id: { in: gone.flat() } } }));
   }
 
   /** Out of the storage now. One that could not be reached is tried again by `takeOld`. */
@@ -62,9 +73,9 @@ export class GoneFilesService implements OnModuleDestroy {
   }
 
   /** True = it is gone. */
-  async takeAway(id: string, kind: FileKind): Promise<boolean> {
+  async takeAway(id: string, kind: FileKind, keyOf = fileKey): Promise<boolean> {
     try {
-      for (const size of SIZES[kind]) await this.storage?.remove(fileKey(id, size));
+      for (const size of SIZES[kind]) await this.storage?.remove(keyOf(id, size));
       return true;
     } catch (error) {
       this.logger.error(`File ${id} not removed: ${error instanceof Error ? error.message : 'unknown error'}`);

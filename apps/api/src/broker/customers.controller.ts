@@ -121,7 +121,7 @@ export class CustomersController {
   }
 
   @Get('number')
-  number(@CurrentMember() member: AuthMember): Promise<{ today: number }> {
+  number(@CurrentMember() member: AuthMember): Promise<{ today: number; notes: number }> {
     return this.customers.number(member);
   }
 

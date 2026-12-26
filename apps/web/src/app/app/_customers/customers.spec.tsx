@@ -19,7 +19,7 @@ let day: BrokerDay;
 let sent: unknown[];
 
 beforeEach(() => {
-  day = { calls: [], callsTotal: 0, visits: [] };
+  day = { calls: [], callsTotal: 0, notes: [], visits: [] };
   sent = [];
   mocked.mockImplementation(async (_path, init) => {
     if (init?.method === 'POST') sent.push(init.body);
@@ -47,7 +47,7 @@ describe('customers of a broker (P4, Phase 5.3)', () => {
     await act(async () => {});
     expect(container.querySelector('section')).toBeNull();
     unmount();
-    day = { calls: ['A', 'B', 'C', 'D'].map((name, i) => ({ id: name, name, phone: i ? null : '9876501234', at: on(-1), about: null })), callsTotal: 4, visits: [{ of: 'enquiry', id: 'e1', name: 'Kiran', at: on(1), property: null, place: null }] };
+    day = { calls: ['A', 'B', 'C', 'D'].map((name, i) => ({ id: name, name, phone: i ? null : '9876501234', at: on(-1), about: null })), callsTotal: 4, notes: [], visits: [{ of: 'enquiry', id: 'e1', name: 'Kiran', at: on(1), property: null, place: null }] };
     renderWithPrefs(<DayCard />, { locale: 'en' });
     await act(async () => {});
     expect(screen.getByRole('link', { name: 'Call: A' }).getAttribute('href')).toBe('tel:+919876501234');

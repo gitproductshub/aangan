@@ -149,6 +149,10 @@ model User {
   brokerVisits    BrokerVisit[]
   brokerDeals     BrokerDeal[]
   dealPayments    BrokerDealPayment[]
+  diaryContacts   BrokerContact[]
+  diaryProperties BrokerProperty[]
+  diaryNotes      BrokerNote[]
+  diaryFiles      BrokerFile[]
 
   @@index([role, status])
   @@index([role, id])
@@ -794,6 +798,7 @@ model ListEntry {
   needsInArea     Requirement[]    @relation("needArea")
   brokers         BrokerArea[]
   brokerCustomers BrokerCustomer[] @relation("customerType")
+  diaryProperties BrokerProperty[]
 
   @@index([kind, parentId, id])
   @@index([parentId])
@@ -1229,4 +1234,109 @@ model BrokerDealPayment {
   @@index([dealId, id])
   @@index([brokerId, paidOn])
   @@map("broker_deal_payments")
+}
+
+/// The private diary of one broker (P4 "Mera Private Data"; Phase 5.5), read by nobody else: whom he knows.
+model BrokerContact {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  brokerId       String    @map("broker_id") @db.Uuid
+  /// CLIENT, OWNER, BROKER, OTHER.
+  kind           String
+  nameEncrypted  String    @map("name_encrypted")
+  phoneEncrypted String?   @map("phone_encrypted")
+  searchKeys     String[]  @default([]) @map("search_keys")
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  broker     User             @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  properties BrokerProperty[]
+  notes      BrokerNote[]
+
+  @@index([brokerId, kind, id])
+  @@index([brokerId, id])
+  @@index([searchKeys], type: Gin)
+  @@map("broker_contacts")
+}
+
+/// A property he keeps for himself: in no search, on no page. Place, price, size and words stand encrypted in `details`.
+model BrokerProperty {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  brokerId         String    @map("broker_id") @db.Uuid
+  purpose          String
+  typeId           String    @map("type_id") @db.Uuid
+  detailsEncrypted String    @map("details_encrypted")
+  searchKeys       String[]  @default([]) @map("search_keys")
+  /// Whose it is: one of his contacts.
+  contactId        String?   @map("contact_id") @db.Uuid
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  broker  User           @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  type    ListEntry      @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  contact BrokerContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  notes   BrokerNote[]
+  files   BrokerFile[]
+
+  @@index([brokerId, id])
+  @@index([searchKeys], type: Gin)
+  @@index([typeId])
+  @@index([contactId])
+  @@map("broker_properties")
+}
+
+/// A note, alone or about a contact or a property; with a time it reminds him.
+model BrokerNote {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  brokerId      String    @map("broker_id") @db.Uuid
+  textEncrypted String    @map("text_encrypted")
+  remindAt      DateTime? @map("remind_at") @db.Timestamptz(3)
+  doneAt        DateTime? @map("done_at") @db.Timestamptz(3)
+  contactId     String?   @map("contact_id") @db.Uuid
+  propertyId    String?   @map("property_id") @db.Uuid
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  broker   User            @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  contact  BrokerContact?  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  property BrokerProperty? @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([brokerId, id])
+  @@index([brokerId, remindAt])
+  @@index([contactId])
+  @@index([propertyId])
+  @@map("broker_notes")
+}
+
+/// A photo or PDF of his, encrypted in the storage; a photo may belong to a property of the diary.
+model BrokerFile {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  brokerId      String    @map("broker_id") @db.Uuid
+  /// PHOTO, PDF.
+  kind          String
+  nameEncrypted String?   @map("name_encrypted")
+  searchKeys    String[]  @default([]) @map("search_keys")
+  bytes         Int
+  propertyId    String?   @map("property_id") @db.Uuid
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  broker   User            @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  property BrokerProperty? @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([brokerId, id])
+  @@index([searchKeys], type: Gin)
+  @@index([propertyId, id])
+  @@map("broker_files")
+}
+
+/// Files of a diary that have to leave the storage: written by the database when their row goes.
+model GoneFile {
+  id     String   @id @db.Uuid
+  kind   String
+  goneAt DateTime @default(now()) @map("gone_at") @db.Timestamptz(3)
+
+  @@map("gone_files")
 }

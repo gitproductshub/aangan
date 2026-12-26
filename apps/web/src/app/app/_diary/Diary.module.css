@@ -1,0 +1,520 @@
+/* Private diary of a broker (P4 "Mera Private Data"; Phase 5.5). Own design (CLAUDE.md section 23): notes like a list to tick off, people with one tap to call,
+   property on its usual card. Only design tokens. */
+.top {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+.topRight {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-10);
+}
+.topRight > :only-child {
+  grid-column: 1 / -1;
+}
+.two {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-14);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.pair > * {
+  width: 100%;
+  height: 50px;
+  min-height: 50px;
+  margin: 0;
+  justify-content: center;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-10);
+}
+.narrow {
+  max-width: 720px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+
+/* ---------- Buttons ---------- */
+.addSmall,
+.bring,
+.addBig,
+.excel,
+.other,
+.away {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 var(--space-16);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  text-align: center;
+}
+.addBig {
+  min-height: 50px;
+  border-color: transparent;
+  background: var(--brand);
+  color: var(--onBrand);
+  font-size: var(--text-15);
+}
+.newNote > .addBig {
+  width: 100%;
+}
+.notes + .addBig,
+.notes ~ .addBig {
+  width: 100%;
+  margin-top: var(--space-12);
+}
+.other,
+.away {
+  width: 100%;
+  margin-top: var(--space-8);
+  border-color: transparent;
+  background: transparent;
+}
+.away {
+  color: var(--errorInk);
+}
+.excel:disabled,
+.other:disabled {
+  opacity: 0.55;
+}
+
+/* ---------- Notes ---------- */
+.notes {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.notes li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.tick {
+  width: 44px;
+  height: 52px;
+  margin-left: calc(var(--space-10) * -1);
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tick > span {
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 2px solid var(--pickLine);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tick[aria-pressed='true'] > span {
+  border-color: transparent;
+  background: var(--brand);
+  color: var(--onBrand);
+}
+.noteText {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: var(--space-12);
+}
+.words {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-14) 0 var(--space-6);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-15);
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.notes li[data-done] .words {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.under {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-10);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.under a {
+  min-width: 0;
+  color: var(--primary);
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Contacts ---------- */
+.people,
+.his,
+.choose,
+.thumbs,
+.files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.people li {
+  padding: 0 var(--space-14);
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.people li + li,
+.his li + li,
+.choose li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.person,
+.hisLine {
+  flex: 1;
+  min-width: 0;
+  min-height: 76px;
+  box-sizing: border-box;
+  padding: var(--space-10) 0;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.person:hover,
+.hisLine:hover {
+  color: var(--ink);
+}
+.personText {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.personText > b {
+  display: block;
+  overflow: hidden;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.personText > span {
+  min-width: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.quickCall {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--goA), var(--goB));
+  color: var(--onBrand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.quickCall:hover {
+  color: var(--onBrand);
+}
+.kind {
+  margin: var(--space-4) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.bare {
+  padding: 0;
+  border: 0;
+}
+
+/* ---------- From the phone or Excel ---------- */
+.sources > * {
+  margin-top: var(--space-10);
+}
+.source {
+  width: 100%;
+  min-height: 58px;
+  border: 0;
+  border-radius: var(--radius-16);
+  background: var(--brand);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.help p {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.help p + p {
+  margin-top: var(--space-8);
+}
+.found {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.choose button {
+  width: 100%;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.box {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--pickLine);
+  border-radius: 7px;
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.choose [aria-checked='true'] .box {
+  border-color: transparent;
+  background: var(--brand);
+  color: var(--onBrand);
+}
+.choose [aria-checked='false'] .personText {
+  opacity: 0.55;
+}
+
+/* ---------- Property ---------- */
+/* The number beside it has its name above. */
+.unit {
+  align-self: end;
+}
+.owner {
+  min-height: 44px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  font-size: var(--text-16);
+  overflow-wrap: anywhere;
+}
+.owner svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.thumbs {
+  margin-top: var(--space-10);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-8);
+}
+.thumbs li {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-14);
+  background: var(--track);
+}
+.thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.thumbs button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-top-left-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--errorInk);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Files ---------- */
+.files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+.files li {
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12);
+  border-radius: var(--radius-20);
+  display: flex;
+  align-items: center;
+}
+.file {
+  flex: 1;
+  min-width: 0;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.file:hover {
+  color: var(--ink);
+}
+.fileMark {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fileMark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.small {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.red {
+  color: var(--errorInk);
+}
+
+/* ---------- Who can see it ---------- */
+.safe {
+  padding: var(--space-16);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-12);
+}
+.lock {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.safeText b {
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.safeText p,
+.safeDo p {
+  margin: 2px 0 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.safeDo {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+.safeDo p {
+  margin-top: var(--space-6);
+}
+.safeDo .excel {
+  width: 100%;
+}
+
+@media (min-width: 1000px) {
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .top {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .top > :last-child {
+    justify-self: end;
+  }
+  .newNote > .addBig {
+    width: auto;
+  }
+  .topRight {
+    width: 100%;
+    max-width: 520px;
+  }
+  .pair {
+    max-width: 520px;
+  }
+  .files {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .safe {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .safeDo {
+    grid-column: auto;
+  }
+}

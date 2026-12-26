@@ -9,6 +9,6 @@ export type { Messages };
 export const MESSAGES: Record<Locale, Messages> = { en, hi, gu };
 
 /** Texts of the panels: about half of all. The website, the login and the registration load faster without them (Phase 4.6; messages.spec.ts keeps them apart). */
-export const PANEL_TEXTS: readonly string[] = ['dash', 'settings', 'policyEdit', 'tables', 'control', 'demo', 'security', 'team', 'activity', 'staff', 'phones', 'rera', 'lists', 'consent', 'listings', 'maps', 'switchPanel', 'lockScreen', 'reset', 'session', 'design', 'records', 'agreement', 'help'] satisfies (keyof Messages)[];
+export const PANEL_TEXTS: readonly string[] = ['dash', 'settings', 'policyEdit', 'tables', 'control', 'demo', 'security', 'team', 'activity', 'staff', 'phones', 'rera', 'lists', 'consent', 'listings', 'maps', 'switchPanel', 'lockScreen', 'reset', 'session', 'design', 'records', 'agreement', 'help', 'diary'] satisfies (keyof Messages)[];
 
 export const publicTexts = (locale: Locale): Messages => Object.fromEntries(Object.entries(MESSAGES[locale]).filter(([part]) => !PANEL_TEXTS.includes(part))) as unknown as Messages;

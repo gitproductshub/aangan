@@ -14,6 +14,8 @@ import { openLine, type OpenLine, openLineOf } from '../listings/open-view.js';
 import { today } from '../listings/per-day.service.js';
 import { marketOf } from '../listings/properties.service.js';
 import { type CustomerInput, openWords, sealedCustomer, sealWords } from './broker-book.js';
+import { openReminders } from './diary/diary-notes.service.js';
+import { type DiaryNote, noteLine, OF_NOTE } from './diary/diary-shapes.js';
 import { mayShow, shownPlaces } from './shown-places.js';
 
 export interface CustomerLine extends CustomerInput {
@@ -43,6 +45,8 @@ export interface BrokerDay {
   calls: { id: string; name: string; phone: string | null; at: string; about: string | null }[];
   /** All of them; `calls` holds the first ones. */
   callsTotal: number;
+  /** Reminders of his private diary (Phase 5.5) for today, and late ones. */
+  notes: DiaryNote[];
   visits: { of: 'customer' | 'enquiry'; id: string; name: string | null; at: string; property: OpenLine | null; place: string | null }[];
 }
 export interface CustomerFilter {
@@ -99,10 +103,10 @@ export class CustomersService {
   }
 
   /** The number at the menu: calls and visits of today, also the late ones. */
-  async number(member: AuthMember): Promise<{ today: number }> {
+  async number(member: AuthMember): Promise<{ today: number; notes: number }> {
     mayAdd(member);
     const until = tonight(new Date());
-    return this.database.run(marketOf(member), async (db) => ({ today: (await db.brokerCustomer.count({ where: this.dueWhere(member, until) })) + (await db.brokerVisit.count({ where: this.plannedWhere(member, until) })) }));
+    return this.database.run(marketOf(member), async (db) => ({ today: (await db.brokerCustomer.count({ where: this.dueWhere(member, until) })) + (await db.brokerVisit.count({ where: this.plannedWhere(member, until) })), notes: await db.brokerNote.count({ where: openReminders(member.userId, until) }) }));
   }
 
   async day(member: AuthMember): Promise<BrokerDay> {
@@ -115,12 +119,13 @@ export class CustomersService {
       const callsTotal = calls.length < MOST ? calls.length : await db.brokerCustomer.count({ where: due });
       const own = await db.brokerVisit.findMany({ where: this.plannedWhere(member, week), orderBy: [{ at: 'asc' }, { id: 'asc' }], take: MOST, include: { customer: { select: { id: true, nameEncrypted: true } } } });
       const properties = await shownPlaces(db, this.config.hashSecret, member, own);
+      const notes = await db.brokerNote.findMany({ where: openReminders(member.userId, tonight(now)), orderBy: [{ remindAt: 'asc' }, { id: 'asc' }], take: MOST, include: OF_NOTE });
       const asked = await this.enquiries.agreed(db, member, now, week, MOST);
       const visits: BrokerDay['visits'] = [
         ...own.map((v) => ({ of: 'customer' as const, id: v.customer.id, name: this.open(v.customer.nameEncrypted), at: v.at.toISOString(), property: properties.get(v.listingId ?? '') ?? null, place: this.open(v.placeEncrypted) })),
         ...asked.flatMap((e) => (e.visit ? [{ of: 'enquiry' as const, id: e.id, name: e.name, at: e.visit.at, property: e.property, place: null }] : [])),
       ].sort((a, b) => a.at.localeCompare(b.at));
-      return { calls: calls.map((c) => ({ id: c.id, name: this.open(c.nameEncrypted) ?? '', phone: this.open(c.phoneEncrypted), at: (c.callAt ?? now).toISOString(), about: this.open(c.callAboutEncrypted) })), callsTotal, visits: visits.slice(0, MOST) };
+      return { calls: calls.map((c) => ({ id: c.id, name: this.open(c.nameEncrypted) ?? '', phone: this.open(c.phoneEncrypted), at: (c.callAt ?? now).toISOString(), about: this.open(c.callAboutEncrypted) })), callsTotal, notes: notes.map((n) => noteLine(this.config.hashSecret, n)), visits: visits.slice(0, MOST) };
     });
   }
 

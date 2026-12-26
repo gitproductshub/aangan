@@ -4,6 +4,7 @@ import { fill, type Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 import { dayDate, indiaTime, todayDay } from '../../../lib/date';
 import { priceText, rupees } from '../../../lib/money';
+import type { DiaryNote } from '../_diary/diary-types';
 import type { OpenLine } from '../_find/find-types';
 import { type Entry, nameIn } from '../_property/property-types';
 
@@ -40,6 +41,8 @@ export interface CustomerFull extends CustomerLine {
 export interface BrokerDay {
   calls: { id: string; name: string; phone: string | null; at: string; about: string | null }[];
   callsTotal: number;
+  /** Reminders of the private diary for today, and late ones. */
+  notes: DiaryNote[];
   visits: { of: 'customer' | 'enquiry'; id: string; name: string | null; at: string; property: OpenLine | null; place: string | null }[];
 }
 

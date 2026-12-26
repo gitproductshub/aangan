@@ -90,7 +90,7 @@ export function Shell({ children }: { children: ReactNode }) {
   /** A broker has no line "Enquiries" in his menu; he comes from Home. */
   const onAsked = broker && pathname === '/app/enquiries';
   /** Pages of a broker without a line in the menu (Part 5). */
-  const brokerPages: Record<string, { title: string; sub: string }> = { profile: messages.brokerProfile, deals: messages.deal };
+  const brokerPages: Record<string, { title: string; sub: string }> = { profile: messages.brokerProfile, deals: messages.deal, diary: messages.diary };
   const brokerPage = broker ? brokerPages[pathname.split('/')[2] ?? ''] : undefined;
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
@@ -99,15 +99,19 @@ export function Shell({ children }: { children: ReactNode }) {
   const offMenu = brokerPage !== undefined || agreementPage !== undefined || (broker && pathname.startsWith('/app/enquiries')) || helpPage !== undefined || onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onRecords || onSwitch;
   const onEnquiry = (customer || broker) && /^\/app\/enquiries\/./.test(pathname);
   const numbers = useEnquiryNumbers(customer || broker);
-  const today = useBookNumber(broker);
-  /** One customer or deal of a broker, or the form for one (Phase 5.3, 5.4). */
+  const { today } = useBookNumber(broker);
+  /** One customer, deal, contact or private property of a broker, or the form for one (Phase 5.3 to 5.5). */
   const bookPage = !broker
     ? undefined
     : /^\/app\/customers\/./.test(pathname)
       ? messages.book[pathname.endsWith('/add') ? 'add' : pathname.endsWith('/edit') ? 'change' : 'customer']
       : /^\/app\/deals\/(?!commission$|calculator$)./.test(pathname)
         ? messages.deal[pathname.endsWith('/add') ? 'add' : pathname.endsWith('/edit') ? 'change' : 'one']
-        : undefined;
+        : /^\/app\/diary\/contacts\/./.test(pathname)
+          ? messages.diary[pathname.endsWith('/import') ? 'import' : 'contact']
+          : /^\/app\/diary\/property\/./.test(pathname)
+            ? messages.diary[pathname.endsWith('/add') ? 'propertyAdd' : pathname.endsWith('/edit') ? 'propertyChange' : 'propertyOne']
+            : undefined;
   /** So many things wait on this page: a small number at its icon. */
   const waiting = (id: SectionId) => (id === 'enquiries' && numbers ? (numbers.in ?? 0) + (numbers.out ?? 0) : id === 'customers' ? today + (numbers?.in ?? 0) : 0);
   const onAdd = /^\/app\/listings\/(add|[^/]+\/edit)$/.test(pathname);

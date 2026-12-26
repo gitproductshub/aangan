@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, ValidateIf, type ValidationOptions } from 'class-validator';
-import { cleanRera, cleanText, isBackupCode, isCallTime, isCity, isContactPhone, isDay, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSiteMessage, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
+import { cleanLines, cleanRera, cleanText, isBackupCode, isCallTime, isCity, isContactName, isContactPhone, isDay, isDemoDays, isDeviceLimit, isDiaryText, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSiteMessage, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -118,6 +118,17 @@ export const IsSiteMessage = (options?: ValidationOptions) =>
 /** A note on the dashboard: 1 to 200 characters. */
 export const IsNote = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isNote', validator: { validate: (v) => typeof v === 'string' && isNote(v), defaultMessage: () => 'text' } }, options);
+
+/** Spaces taken away in every line, the lines stay. */
+export const CleanLines = () => Transform(({ value }) => (typeof value === 'string' ? cleanLines(value) : value));
+
+/** Words in the private diary of a broker, also in several lines. */
+export const IsDiaryText = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isDiaryText', validator: { validate: (v) => typeof v === 'string' && isDiaryText(v), defaultMessage: () => 'text' } }, options);
+
+/** How somebody is called in it. */
+export const IsContactName = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isContactName', validator: { validate: (v) => typeof v === 'string' && isContactName(v), defaultMessage: () => 'name' } }, options);
 
 /** A day of the calendar, "2026-12-24". */
 export const IsDay = (options?: ValidationOptions) =>

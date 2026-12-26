@@ -93,8 +93,8 @@ describe('Customers of a broker (e2e)', () => {
       const { notes, visits } = await one(id);
       expect(await list('', other)).toMatchObject({ items: [], total: 0 });
       expect(await list('?q=Ramesh', other)).toMatchObject({ items: [], total: 0 });
-      expect((await get('broker/customers/number', other).expect(200)).body).toEqual({ today: 0 });
-      expect((await get('broker/customers/day', other).expect(200)).body).toEqual({ calls: [], callsTotal: 0, visits: [] });
+      expect((await get('broker/customers/number', other).expect(200)).body).toEqual({ today: 0, notes: 0 });
+      expect((await get('broker/customers/day', other).expect(200)).body).toEqual({ calls: [], callsTotal: 0, notes: [], visits: [] });
       const refused = await get(`broker/customers/${id}`, other).expect(404);
       expect(JSON.stringify(refused.body)).not.toMatch(SECRET);
       const tries: [string, object][] = [
@@ -214,7 +214,7 @@ describe('Customers of a broker (e2e)', () => {
     expect(before).toMatchObject({ callsTotal: 2, visits: [{ of: 'customer', id: next, name: 'Next Bhai', at: TOMORROW, property: { id: listing } }] });
     await post(`enquiries/${enquiry.id}/visit/answer`, broker, { at: visitAt(day(1), 12), yes: true }).expect(204);
     expect((await get('broker/customers/day').expect(200)).body.visits).toMatchObject([{ of: 'customer' }, { of: 'enquiry', id: enquiry.id, name: 'Kiran Joshi', property: { id: listing } }]);
-    expect((await get('broker/customers/number').expect(200)).body).toEqual({ today: 2 });
+    expect((await get('broker/customers/number').expect(200)).body).toEqual({ today: 2, notes: 0 });
   });
 
   it('a visit: his own property, one an owner gave him, or a place in words; nobody else\'s property', async () => {

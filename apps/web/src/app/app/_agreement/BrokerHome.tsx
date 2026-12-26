@@ -22,6 +22,7 @@ import { PAPER } from './AgreementsScreen';
 import { takeThen } from './then';
 import { useAgreementNumbers } from './useAgreementNumbers';
 
+const DIARY = 'M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 4v16M13 8h2M13 12h2';
 const FACE = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
 
 /** Home of a broker while his panel is being built (Part 5; his dashboard is Phase 5.9): what waits for him, then his property, enquiries and agreements. */
@@ -30,7 +31,7 @@ export function BrokerHome() {
   const t = messages.agreement;
   const waiting = useAgreementNumbers();
   const asked = useEnquiryNumbers(true)?.in ?? 0;
-  const today = useBookNumber(true);
+  const { today, notes } = useBookNumber(true);
   const { summary, reload } = useMySummary();
   const router = useRouter();
   // The link "Add a property for me" was opened before the login.
@@ -41,6 +42,7 @@ export function BrokerHome() {
   const rows = [
     ['/app/customers', SECTION_ICON.customers, messages.panel.title.customers, messages.book.homeHint, today],
     ['/app/deals', ADD_ICON.deal, messages.deal.title, messages.deal.homeHint, 0],
+    ['/app/diary', DIARY, messages.diary.title, messages.diary.homeHint, notes],
     ['/app/listings', FORM_ICON.HOME, ...t.home.listings, 0],
     ['/app/agreements', PAPER, ...t.pages.agreements, waiting],
     ['/app/enquiries', TALK, ...t.home.enquiries, asked],
