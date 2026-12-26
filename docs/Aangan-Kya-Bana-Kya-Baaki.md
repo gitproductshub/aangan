@@ -240,22 +240,22 @@ broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dash
 
 1. Broker ka profile. **Bana, aapka test baaki** (26/12/2026)
 2. Property daalna. **Bana, aapka test baaki** (26/12/2026)
-3. Kharid, vechan, rent ki deal
+3. Kharid, vechan, rent ki deal. **Bana, aapka test baaki** (26/12/2026)
 
 ### Lead aur deal
 
 4. Customer lead aur follow-up reminder. **Bana, aapka test baaki** (26/12/2026)
 5. Malik se sampark. **Bana, aapka test baaki** (26/12/2026)
 6. Site visit booking. **Bana, aapka test baaki** (26/12/2026)
-7. Deal kis stage me hai
+7. Deal kis stage me hai. **Bana, aapka test baaki** (26/12/2026)
 8. Inquiry ka status, notes, ready jawab. **Bana, aapka test baaki** (26/12/2026)
 
 ### Commission
 
-9. Commission ka hisaab (sirf record)
-10. Brokerage calculator
+9. Commission ka hisaab (sirf record). **Bana, aapka test baaki** (26/12/2026)
+10. Brokerage calculator. **Bana, aapka test baaki** (26/12/2026)
 11. Referral
-12. Rent deal ki brokerage
+12. Rent deal ki brokerage. **Bana, aapka test baaki** (26/12/2026)
 
 ### Mera Private Data (sirf broker ko dikhe)
 

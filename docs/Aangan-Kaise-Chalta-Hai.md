@@ -47,7 +47,7 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: login ke baad sampark | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
-| Broker: profile, website par uska page, Directory, property daalna, grahak | 🟡 Bana, aapka test baaki |
+| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission | 🟡 Bana, aapka test baaki |
 | Broker panel ka baaki hissa | 🔄 Ban raha hai (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1317,7 +1317,28 @@ Property kholo to malik ka card hai: naam, number, "Call" aur "WhatsApp".
 
 ---
 
-## 41. Aage kya banega
+## 41. Broker: deal aur commission
+
+**Kaise chalta hai:** Home par "My deals" (phone par beech ke Plus me "Deal" bhi). Upar 3 tab: "Deals", "Commission", "Calculator".
+
+1. "Start a deal": kharidar ke liye, malik ke liye ya kiraye par; kiske liye (naam likhte hi apne grahak dikhte hain, ek tap me jud jaata hai); kaun si property (apni, malik ki di hui, ya apne shabdon me); kitne me; aapko kya milega. Sirf naam zaroori hai, baaki baad me bhar sakte ho.
+2. Commission 3 tarah se: price ka percent, mahino ka kiraya (kiraye me pehle se "1 month"), ya fixed rakam. Rupaye turant dikhte hain. Agli deal me aapka pichla percent pehle se likha hota hai.
+3. Deal ke 5 kadam: Talk, Shown, Price, Token, Papers. "Next" se aage, kisi bhi kadam ko dabakar wahan. List ke upar har kadam par kitni deal hain, tap karo to sirf woh.
+4. "Deal is done": aakhri price aur commission. "It did not happen": deal list se hat jaati hai. Dono ko "Open again" se phir khol sakte ho.
+5. "Commission came": kitna mila aur kis din. Tukdon me bhi. Galat likha ho to cross se hatao.
+6. "Commission" tab: kitna aana baaki, is mahine mila, is saal mila (1 April se), aur chal rahi deals me kitna.
+7. "Calculator": bikri ya kiraya, dono taraf se kitna, aur saath me doosra broker ho to kiska kitna. Kuch save nahi hota.
+
+**Niyam:**
+- Aangan sirf record rakhta hai. Commission ka len-den Aangan se nahi hota, aur Aangan kisi bhugtaan ka zimmedar nahi. Yeh line har jagah likhi hai.
+- Deal aur commission sirf usi broker ko dikhte hain. Doosre broker, Staff aur Super Admin ko bhi nahi.
+- Deal poori hone par property apne aap "Sold" nahi hoti; app yaad dilata hai aur property ka page khol deta hai.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Broker 1 > "My deals": har kadam par ek test deal, aur "Commission" me 2 deal ka paisa baaki. Broker 2 me khaali.
+
+---
+
+## 42. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
