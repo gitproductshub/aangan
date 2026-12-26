@@ -263,7 +263,7 @@ broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dash
 14. Private property. **Bana, aapka test baaki** (26/12/2026)
 15. Private notes aur reminder. **Bana, aapka test baaki** (26/12/2026)
 16. Private files. **Bana, aapka test baaki** (26/12/2026)
-17. Ek click me private se public ya broker network
+17. Ek click me private se public ya broker network. **Bana, aapka test baaki** (26/12/2026)
 18. Contacts import aur apna data Excel me. **Bana, aapka test baaki** (26/12/2026)
 19. Private data ki suraksha: Support ya doosre broker ko kabhi nahi. **Bana, aapka test baaki** (26/12/2026)
 
@@ -279,12 +279,12 @@ broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dash
 ### Broker Network
 
 26. Doosre broker ko property dena. **Bana, aapka test baaki** (26/12/2026)
-27. Network me property: shartein aur approval
+27. Network me property: shartein aur approval. **Bana, aapka test baaki** (26/12/2026)
 28. Grahak ki zaroorat doosre broker ko bhejna
 29. Grahak register: pehle jisne kiya uska
 30. Malik ka number aage na jaaye. **Bana, aapka test baaki** (26/12/2026)
 31. WhatsApp share link. **Bana, aapka test baaki** (26/12/2026)
-32. Demo me network ki sirf jhalak
+32. Demo me network ki sirf jhalak. **Bana, aapka test baaki** (26/12/2026)
 33. Reports aur plan
 34. Dashboard (aakhri)
 
