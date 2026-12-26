@@ -4,6 +4,7 @@ import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TestPanelService } from '../auth/test-panel.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
+import { fillTestBook } from '../broker/test-book.js';
 import { encryptText } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
@@ -36,7 +37,12 @@ export class TestPropertiesService {
     await this.profiles();
     const there = await this.database.run(SYSTEM, (db) => db.listing.findMany({ where: { isTest: true, deletedAt: null }, select: { description: true } }));
     const missing = TEST_PROPERTIES.filter((p) => !there.some((l) => l.description === p.data.description));
-    if (missing.length === 0) return 0;
+    if (missing.length > 0) await this.properties(admin, missing);
+    await this.books();
+    return missing.length;
+  }
+
+  private async properties(admin: AuthMember, missing: TestProperty[]): Promise<void> {
     const accounts = await this.tests.accounts();
     const pictures = await this.pictures([...new Set(missing.flatMap((p) => p.photos))]);
     for (const account of accounts) {
@@ -49,7 +55,12 @@ export class TestPropertiesService {
       this.live.tell(account.id, 'listings');
     }
     await this.database.run(SYSTEM, (db) => writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.fill', entityType: 'listing', details: { properties: missing.length } }));
-    return missing.length;
+  }
+
+  /** Customers of the first test broker (Phase 5.3); the others start with an empty book. */
+  private async books(): Promise<void> {
+    const broker = (await this.tests.accounts()).find((a) => a.role === 'BROKER' && a.name.endsWith(' 1'));
+    if (broker) await this.database.run({ kind: 'member', userId: broker.id, role: 'BROKER' }, (db) => fillTestBook(db, this.config.hashSecret, broker.id));
   }
 
   /** What everybody sees of the test brokers (Phase 5.1). The third one has written nothing yet: his form is tried out empty. */

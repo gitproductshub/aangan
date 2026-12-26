@@ -4,6 +4,8 @@ import type { INestApplication } from '@nestjs/common';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/bootstrap.js';
+import { sealedCustomer } from '../src/broker/broker-book.js';
+import { DatabaseService } from '../src/database/database.service.js';
 import { memberWithSessions } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
@@ -24,6 +26,11 @@ const ADMIN_BUDGET_MS: Record<string, number> = {
   '/api/v1/admin/todo/counts': 200,
   '/api/v1/admin/policy': 200,
   '/api/v1/admin/policy/versions': 200,
+};
+/** The panel of a broker (Phase 5.3), with 200 customers in his book. */
+const BROKER_BUDGET_MS: Record<string, number> = {
+  '/api/v1/broker/customers?q=te': 200,
+  '/api/v1/broker/customers/day': 200,
 };
 const REQUESTS = 200;
 const PARALLEL = 10;
@@ -64,6 +71,7 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
   let base: string;
   let cookie: string;
   let adminCookie: string;
+  let brokerCookie: string;
 
   beforeAll(async () => {
     const config = testConfig({ RATE_LIMIT_PER_ACCOUNT: '100000', RATE_LIMIT_PER_IP: '100000' });
@@ -74,6 +82,10 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     await admin.connect();
     cookie = (await memberWithSessions(admin, config.hashSecret)).cookies[0] ?? '';
     adminCookie = (await memberWithSessions(admin, config.hashSecret, { role: 'SUPER_ADMIN' })).cookies[0] ?? '';
+    const broker = await memberWithSessions(admin, config.hashSecret, { role: 'BROKER' });
+    brokerCookie = broker.cookies[0] ?? '';
+    const book = Array.from({ length: 200 }, () => ({ brokerId: broker.id, callAt: new Date(), ...sealedCustomer(config.hashSecret, { name: 'Test Buyer', phone: null, purpose: 'SELL', typeId: null, areaText: null, bhk: 3, max: 4_500_000 }) }));
+    await app.get(DatabaseService).run({ kind: 'member', userId: broker.id, role: 'BROKER' }, (db) => db.brokerCustomer.createMany({ data: book }));
     // Warm up (first requests open database connections).
     for (const path of Object.keys(BUDGET_MS)) await fetch(`${base}${path}`, { headers: { cookie } });
   });
@@ -82,9 +94,9 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     await app.close();
   });
 
-  for (const [path, budget] of [...Object.entries(BUDGET_MS), ...Object.entries(ADMIN_BUDGET_MS)]) {
+  for (const [path, budget] of [...Object.entries(BUDGET_MS), ...Object.entries(ADMIN_BUDGET_MS), ...Object.entries(BROKER_BUDGET_MS)]) {
     it(`${path}: p95 under ${budget} ms`, async () => {
-      const measured = await p95(`${base}${path}`, path in ADMIN_BUDGET_MS ? adminCookie : cookie);
+      const measured = await p95(`${base}${path}`, path in ADMIN_BUDGET_MS ? adminCookie : path in BROKER_BUDGET_MS ? brokerCookie : cookie);
       expect(measured, `${path} p95 ${measured.toFixed(1)} ms (budget ${budget})`).toBeLessThan(budget);
     }, 60_000);
   }

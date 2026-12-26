@@ -25,6 +25,8 @@ type ListingErrorCode =
   | 'ENQUIRY_DAY_FULL'
   /** The other one did something with the visit meanwhile. */
   | 'VISIT_CHANGED'
+  /** Not in the book of this broker (any more). */
+  | 'CUSTOMER_GONE'
   | 'NEED_GONE'
   /** So many are open already (MOST_NEEDS). */
   | 'NEEDS_FULL'

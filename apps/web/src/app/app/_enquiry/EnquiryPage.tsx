@@ -19,6 +19,7 @@ import { REFRESH_EVENT } from '../../../lib/live';
 import { initials } from '../../../lib/panel-nav';
 import { useUnfinished } from '../../../lib/unfinished';
 import { useRefresh } from '../_admin/useRefresh';
+import { KeepCustomer } from '../_customers/KeepCustomer';
 import find from '../_find/Find.module.css';
 import { RateCard } from '../_help/RateCard';
 import { useMember } from '../member-context';
@@ -33,7 +34,7 @@ import { VisitCard } from './VisitCard';
 /** One enquiry: who, how to reach them, the visit, and for the owner how far he is and his own note (Common p3). */
 export function EnquiryPage({ id }: { id: string }) {
   const { messages, locale } = usePreferences();
-  const { role } = useMember();
+  const broker = useMember().role === 'BROKER';
   const t = messages.enquiry;
   const [enquiry, setEnquiry] = useState<EnquiryFull | null>(null);
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
@@ -64,7 +65,6 @@ export function EnquiryPage({ id }: { id: string }) {
   if (!enquiry) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
   const { side, property: l } = enquiry;
   const mine = side === 'in';
-  const broker = role === 'BROKER';
   // Called or written: that is what "Contacted" means, so nobody has to tap it.
   const contacted = mine && enquiry.status === 'NEW' ? () => void api(`/enquiries/${id}/status`, { method: 'POST', body: { status: 'CONTACTED' } }).then(load) : undefined;
   return (
@@ -82,12 +82,13 @@ export function EnquiryPage({ id }: { id: string }) {
           </div>
           <ContactLinks enquiry={enquiry} onUse={contacted} />
           <AutoReply enquiry={enquiry} />
+          {broker && enquiry.name ? <KeepCustomer enquiryId={id} /> : null}
         </section>
         <VisitCard enquiry={enquiry} onChanged={load} />
       </div>
       <div className={styles.column}>
         {l ? (
-          <Link href={!mine ? `/app/find/${l.id}` : broker ? '/app/agreements?tab=active' : `/app/listings/${l.id}`} className={`${property.card} ${styles.which}`}>
+          <Link href={!mine ? `/app/find/${l.id}` : broker && !l.mine ? '/app/agreements?tab=active' : `/app/listings/${l.id}`} className={`${property.card} ${styles.which}`}>
             <span className={styles.shot}>
               <Picture listing={l} />
             </span>

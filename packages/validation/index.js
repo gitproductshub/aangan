@@ -436,11 +436,20 @@ export const VISIT_HOURS = Object.freeze([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 
 export const VISIT_DAYS = 30;
 /** "2026-12-27" and 11 (India) as a moment. */
 export const visitAt = (day, hour) => new Date(`${day}T${String(hour).padStart(2, '0')}:00:00+05:30`).toISOString();
-export function isVisitTime(value, now = Date.now()) {
+const isHourAhead = (value, days, now) => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:30:00(\.000)?Z$/.test(value)) return false;
   const at = Date.parse(value);
-  return at > now && at <= now + VISIT_DAYS * 86_400_000 && VISIT_HOURS.includes(new Date(at + 5.5 * 3_600_000).getUTCHours());
-}
+  return at > now && at <= now + days * 86_400_000 && VISIT_HOURS.includes(new Date(at + 5.5 * 3_600_000).getUTCHours());
+};
+export const isVisitTime = (value, now = Date.now()) => isHourAhead(value, VISIT_DAYS, now);
+
+// Customers of a broker (Phase 5.3).
+/** A reminder to call again: on the same hours, up to three months ahead. */
+export const CALL_DAYS = 92;
+export const isCallTime = (value, now = Date.now()) => isHourAhead(value, CALL_DAYS, now);
+export const CUSTOMER_VISIT_STATES = Object.freeze(['PLANNED', 'DONE', 'OFF']);
+/** A number that somebody writes down of another person. 0000000xxx = the people of the test accounts: a number nobody can have, so what they have can be edited too. */
+export const isContactPhone = (value) => isIndianMobile(value) || (typeof value === 'string' && /^0{7}\d{3}$/.test(value));
 
 // Help of the customer (Phase 3.8).
 /** How many things one member may look for at the same time ("My requirements"). */
@@ -567,8 +576,7 @@ const ANSWERS = {
   zone: oneOf(ZONES),
   whose: oneOf(WHOSE),
   ownerName: text(LIMITS.fullName),
-  // 00000001xx = the owners of the test properties: a number nobody can have, so a test property can be edited too.
-  ownerPhone: (v) => isIndianMobile(v) || /^00000001\d\d$/.test(v),
+  ownerPhone: isContactPhone,
 };
 /** Several answers at once: "nothing chosen" is an empty list, never null. */
 export const LISTING_LISTS = Object.freeze(['amenities', 'tenants', 'water']);

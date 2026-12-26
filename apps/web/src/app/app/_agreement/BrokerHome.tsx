@@ -6,8 +6,11 @@ import { useEffect } from 'react';
 import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
+import { SECTION_ICON } from '../../../lib/panel-nav';
 import home from '../_customer/Customer.module.css';
 import { TALK } from '../_customer/ModeJobs';
+import { DayCard } from '../_customers/DayCard';
+import { useBookNumber } from '../_customers/useBookNumber';
 import { useEnquiryNumbers } from '../_enquiry/useEnquiryNumbers';
 import { AddText } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
@@ -27,6 +30,7 @@ export function BrokerHome() {
   const t = messages.agreement;
   const waiting = useAgreementNumbers();
   const asked = useEnquiryNumbers(true)?.in ?? 0;
+  const today = useBookNumber(true);
   const { summary, reload } = useMySummary();
   const router = useRouter();
   // The link "Add a property for me" was opened before the login.
@@ -35,6 +39,7 @@ export function BrokerHome() {
     if (then) router.replace(then);
   }, [router]);
   const rows = [
+    ['/app/customers', SECTION_ICON.customers, messages.panel.title.customers, messages.book.homeHint, today],
     ['/app/listings', FORM_ICON.HOME, ...t.home.listings, 0],
     ['/app/agreements', PAPER, ...t.pages.agreements, waiting],
     ['/app/enquiries', TALK, ...t.home.enquiries, asked],
@@ -42,6 +47,7 @@ export function BrokerHome() {
   ] as [string, string, string, string, number][];
   return (
     <div className={home.page}>
+      <DayCard />
       <Drafts summary={summary} reload={reload} />
       <StillThere summary={summary} reload={reload} />
       <section className={home.card} aria-label={t.home.title}>

@@ -15,6 +15,7 @@ import { initials } from '../../../lib/panel-nav';
 import { type Column, ControlCard, ControlTable, NameCell, Nothing, useControlTable } from '../_admin/ControlTable';
 import { FIRST, type Place, useList } from '../_admin/useList';
 import { TALK } from '../_customer/ModeJobs';
+import { BookTabs } from '../_customers/BookTabs';
 import find from '../_find/Find.module.css';
 import { useMember } from '../member-context';
 import { Picture } from '../_property/Preview';
@@ -51,8 +52,8 @@ export function EnquiriesScreen({ property, asked: startOut = false }: { propert
   const list = useList<EnquiryLine>(`/enquiries?${asked}`, view.place, (place) => setView((v) => ({ ...v, place })));
 
   const withNumber = (text: string, n: number | undefined) => (n ? `${text} (${n})` : text);
-  // A broker is asked about the properties that owners gave him; he does not ask here himself.
-  const tabs = role === 'BROKER' ? null : (
+  // A broker does not ask here himself: beside it stand the customers he wrote down (Phase 5.3).
+  const tabs = role === 'BROKER' ? <BookTabs value="asked" /> : (
     <OptionGroup
       label={t.which}
       look={wide ? 'compact' : 'tabs'}

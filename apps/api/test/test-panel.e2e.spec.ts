@@ -291,6 +291,18 @@ describe('Switch panel (e2e)', () => {
       // The form takes every answer, so he can also try "Edit".
       for (const f of LISTING_FIELDS) if (f in one) expect(listingAnswerOk(f, one[f]), f).toBe(true);
     }
+    // His customers, in every state, with late and coming calls and visits (Phase 5.3); the second time nothing came twice.
+    const book = (await get('broker/customers', dalal).expect(200)).body;
+    expect(book).toMatchObject({ total: 5, items: [{ name: 'Test Buyer One' }, {}, {}, {}, {}] });
+    expect(new Set(book.items.map((c: { status: string }) => c.status))).toEqual(new Set(['NEW', 'CONTACTED', 'CLOSED']));
+    for (const { name, phone, purpose, typeId, areaText, bhk, max, id } of book.items) {
+      expect(phone ?? '0000').toMatch(/^0000/);
+      await post(`broker/customers/${id}`, dalal, { name, phone, purpose, typeId, areaText, bhk, max }).expect(204);
+    }
+    const today = (await get('broker/customers/day', dalal).expect(200)).body;
+    expect(today.calls).toHaveLength(2);
+    expect(today.visits).toHaveLength(2);
+    expect(today.visits[0].property).toBeTruthy();
     const [two] = (await db.query(`SELECT id FROM users WHERE full_name = 'Test Customer 2' AND is_test`)).rows;
     const set = String(((await post('admin/test-panel/open', own(), { id: two.id }).expect(204)).headers['set-cookie'] as unknown as string[])[0]);
     const buyer = `${own()}; ${set.split(';')[0]}`;

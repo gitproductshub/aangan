@@ -6,15 +6,13 @@ import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
-import { CleanText, IsReason, IsRupees } from '../common/validators.js';
+import { CleanText, IsReason, IsRupees, OrNull } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type MyReferrals, ReferralService } from './referral.service.js';
 import { ReportsService } from './reports.service.js';
 import { type Need, type NeedInput, RequirementsService } from './requirements.service.js';
 
 /** null = not answered; the field itself is always sent. */
-const OrNull = () => ValidateIf((_, value) => value !== null);
-
 class NeedBody implements NeedInput {
   @IsIn(LISTING_PURPOSES)
   purpose!: ListingPurpose;

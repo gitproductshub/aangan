@@ -1,9 +1,12 @@
 import { Transform } from 'class-transformer';
-import { ValidateBy, type ValidationOptions } from 'class-validator';
-import { cleanRera, cleanText, isBackupCode, isCity, isDay, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSiteMessage, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
+import { ValidateBy, ValidateIf, type ValidationOptions } from 'class-validator';
+import { cleanRera, cleanText, isBackupCode, isCallTime, isCity, isContactPhone, isDay, isDemoDays, isDeviceLimit, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSiteMessage, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
+
+/** null = not said; everything else has to be right. */
+export const OrNull = () => ValidateIf((_, value) => value !== null);
 
 /** Removes spaces around a typed value (V5-28). */
 export const Trim = () => Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
@@ -62,6 +65,14 @@ export const IsPerDay = (options?: ValidationOptions) =>
 /** A full hour of the day in the next 30 days. */
 export const IsVisitTime = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isVisitTime', validator: { validate: (v) => isVisitTime(v), defaultMessage: () => 'visit' } }, options);
+
+/** A full hour of the day in the next three months (Phase 5.3). */
+export const IsCallTime = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isCallTime', validator: { validate: (v) => isCallTime(v), defaultMessage: () => 'call' } }, options);
+
+/** The number of another person, written down. */
+export const IsContactPhone = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isContactPhone', validator: { validate: (v) => isContactPhone(v), defaultMessage: () => 'phone' } }, options);
 
 /** 1 to 60 minutes of a video. */
 export const IsVideoMinutes = (options?: ValidationOptions) =>
