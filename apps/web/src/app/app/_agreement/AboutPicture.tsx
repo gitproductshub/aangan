@@ -1,4 +1,7 @@
+import type { ProjectKind } from '@aangan/validation';
 import { Icon } from '../../../components/icons';
+import { Photo } from '../../../components/property/Photo';
+import { KIND_ICON } from '../../../components/project/project-look';
 import { Picture } from '../_property/Preview';
 import styles from './Agreement.module.css';
 import type { AgreementLine } from './agreement-types';
@@ -12,5 +15,15 @@ export const SeekMark = () => (
   </span>
 );
 
+/** The first photo of a project, small. */
+export function ProjectPicture({ cover, kind = 'FLAT' }: { cover: string | null; kind?: ProjectKind }) {
+  const mark = (
+    <span className={styles.seek}>
+      <Icon path={KIND_ICON[kind]} size={26} strokeWidth={1.7} />
+    </span>
+  );
+  return cover ? <Photo src={cover} instead={mark} /> : mark;
+}
+
 /** What an agreement is about: the photo of the property, or the sign of a customer who looks for one (Phase 5.8). */
-export const AboutPicture = ({ agreement: { kind, property } }: { agreement: Pick<AgreementLine, 'kind' | 'property'> }) => (kind === 'NEED' ? <SeekMark /> : <Picture listing={{ ...property, typeId: null }} />);
+export const AboutPicture = ({ agreement: { kind, property } }: { agreement: Pick<AgreementLine, 'kind' | 'property'> }) => (kind === 'NEED' ? <SeekMark /> : property.project ? <ProjectPicture cover={property.cover} kind={property.project.kinds[0]} /> : <Picture listing={{ ...property, typeId: null }} />);

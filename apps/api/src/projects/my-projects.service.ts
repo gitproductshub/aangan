@@ -1,6 +1,7 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { ProjectFields, ProjectStep } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
+import { closeProjects } from '../agreements/agreement-close.js';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
@@ -10,6 +11,7 @@ import { UNDO_MS } from '../listings/gone-files.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { PerDayService, today } from '../listings/per-day.service.js';
 import { VideoMinutesService } from '../listings/video-minutes.service.js';
+import { LiveEvents } from '../live/live-events.js';
 import { companyOf, projectCompany } from './project-company.js';
 import { isWhole, PROJECT_FULL, PROJECT_LINE, PROJECT_STATES, type ProjectFull, projectFull, type ProjectLine, projectLine, type ProjectRow, type ProjectState } from './project-view.js';
 import { unitsOf } from './unit-view.js';
@@ -33,6 +35,7 @@ export class MyProjectsService {
     private readonly database: DatabaseService,
     private readonly perDay: PerDayService,
     private readonly video: VideoMinutesService,
+    private readonly live: LiveEvents,
   ) {}
 
   async list(member: AuthMember, input: ListQuery & { status?: ProjectState }): Promise<ListPage<ProjectLine>> {
@@ -130,7 +133,7 @@ export class MyProjectsService {
 
   /** Out of every list; the row stays, the files of a draft leave the storage when "Undo" is over (GoneFilesService). */
   async remove(member: AuthMember, id: string): Promise<{ undo: boolean }> {
-    return this.database.run(actorOf(member), async (db) => {
+    const done = await this.database.run(actorOf(member), async (db) => {
       await projectCompany(db);
       await this.own(db, id);
       const { count } = await db.project.updateMany({ where: { id, deletedAt: null }, data: { deletedAt: new Date(), undoUntil: new Date(Date.now() + UNDO_MS) } });
@@ -138,6 +141,10 @@ export class MyProjectsService {
       await this.log(db, member, 'project.remove', id);
       return { undo: true };
     });
+    // The agreements with brokers are the owner's: also when a manager deletes the project Aangan closes them, and "Undo" does not bring them back.
+    const others = await this.database.run({ kind: 'system', reason: 'agreements of a deleted project' }, (db) => closeProjects(db, [id]));
+    for (const who of others) this.live.tell(who, 'agreements');
+    return done;
   }
 
   /** "Undo" of `remove`: as it was. */

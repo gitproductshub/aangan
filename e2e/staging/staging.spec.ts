@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/company', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
+const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/company', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -1792,6 +1792,7 @@ test('Projects: routes 401; my projects, one project, the steps and the page of 
   await give('/builder/projects?**', paged([line, { ...line, id: ID.replace('4000', '4001'), status: 'LIVE', approvedAt: now }]));
   await give('/builder/projects/summary', { counts: { DRAFT: 0, WAITING: 1, LIVE: 1, REJECTED: 0 }, company: true, videoMinutes: 5 });
   await give(`/builder/projects/${ID}`, full);
+  await give(`/builder/projects/${ID}/brokers`, { items: [] });
   await give('/admin/projects?**', paged([{ ...line, owner }]));
   await give('/admin/projects/numbers', { counts: { DRAFT: 0, WAITING: 1, LIVE: 0, REJECTED: 0 }, total: 1 });
   await give(`/admin/projects/${ID}`, { ...full, test: false, owner: { ...owner, phone: '+919800000000', rera: null } });
@@ -1885,6 +1886,7 @@ test('Team: routes 401; the team, adding, one person, Sales on Home, out of the 
   await give('/builder/leads/numbers', { counts: { NEW: 0, CONTACTED: 0, CLOSED: 0 }, total: 0, notGiven: 0, waiting: 0 });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/builder/projects/summary', { counts: { DRAFT: 0, WAITING: 0, LIVE: 2, REJECTED: 0 }, company: true, videoMinutes: 4 });
+  await give('/agreements/numbers', { waiting: 0 });
   await give('/builder/team?**', { items: [line(1, { role: 'MANAGER', name: 'Meenakshiben Ramanbhai Chudasama' }), line(2, {}), line(3, { state: 'INVITED' }), line(4, { state: 'LATE' })], total: 4, nextCursor: null });
   await give('/builder/team/offers', [{ id: ID, company: 'Girnar Developers and Infrastructure Private Limited', role: 'SALES' }]);
   const main = page.getByRole('main');
@@ -1957,6 +1959,71 @@ test('Leads: routes 401; the customers, one customer, writing one down, the cale
     await page.goto('/app/visits');
     await expect(main.locator('button[aria-pressed=true]').first()).toBeVisible();
     await shot(`visits-${lang}-${theme}`);
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 6.6: a project of a builder to a broker.
+test('Project share: routes 401; which units, brokers, the terms, what the broker reads before and after the yes, in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.setTimeout(180_000);
+  const w = watch(page, baseURL ?? '');
+  const api = `${baseURL}/api/v1`;
+  for (const path of ['agreements/projects', `agreements/${ID}/units`, `builder/projects/${ID}/to-share`, `builder/projects/${ID}/brokers`, `brokers?projectId=${ID}`]) expect((await request.get(`${api}/${path}`)).status(), path).toBe(401);
+  expect((await request.post(`${api}/builder/projects/${ID}/brokers`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status()).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (role: string) => give('/auth/session', { member: { id: ID, email: 'hitesh@example.com', fullName: 'Hitesh Shah', role, status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  const soon = new Date(Date.now() + 6 * 86_400_000).toISOString();
+  const place = { city: NAMED('Junagadh', 'जूनागढ़', 'જૂનાગઢ'), area: NAMED('Zanzarda Road', 'झांझरडा रोड', 'ઝાંઝરડા રોડ') };
+  const project = { id: ID, name: 'Girnar Heights and Residency', kinds: ['FLAT', 'SHOP'], stage: 'BUILDING', readyBy: '2028-06', ...place, cover: null, from: 3850000 };
+  const unit = (n: number, more: object = {}) => ({ id: ID.replace('4000', `40${10 + n}`), name: `A-${101 + n}`, kind: 'FLAT', bhk: 2, area: 950, price: 3850000 + n * 50000, status: 'AVAILABLE', ...more });
+  const terms = { feeKind: 'PERCENT', fee: 2, days: 90, exclusive: false, words: 'Paid when the booking amount has come.' };
+  const line = { en: 'Aangan only keeps the record of this agreement. Aangan is not responsible for any payment, loss or dispute.', hi: 'आंगन सिर्फ इस समझौते का रिकॉर्ड रखता है।', gu: 'આંગન ફક્ત આ કરારનો રેકોર્ડ રાખે છે.' };
+  const act = (what: string, mine: boolean) => ({ what, no: 1, mine, at: longAgo, note: null, termsAt: longAgo, moneyAt: longAgo });
+  const property = { purpose: 'SELL', form: null, type: null, ...place, bhk: null, size: null, unit: null, price: 3850000, cover: null, project: { name: project.name, kinds: ['FLAT'], units: ['A-101', 'A-102', 'A-103'] } };
+  const asked = { id: ID, number: 'AG-00031', kind: 'PROJECT', state: 'PENDING', mine: false, turn: 'ME', other: 'Girnar Developers and Infrastructure Private Limited', me: 'Bharat Properties', property, terms, at: longAgo, answerBy: soon, validUntil: null, no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: longAgo, terms }], acts: [act('SENT', false)], acceptedAt: null, endedAt: null, line, phone: null, open: null, lent: null, listingId: null, customer: null, project: null, projectId: null };
+  const active = { ...asked, state: 'ACTIVE', turn: null, answerBy: null, validUntil: soon, agreedNo: 1, acts: [act('SENT', false), act('ACCEPTED', true)], phone: '+919800000000', project: { ...project, address: 'Near the ring road circle', about: 'Two towers.', amenities: ['GYM'], files: [], units: { total: 3, free: 2, from: 3850000, types: [{ kind: 'FLAT', bhk: 2, total: 3, free: 2, area: [950, 950], price: [3850000, 3950000] }] }, plan: [] } };
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/builder/leads/numbers', { counts: { NEW: 0, CONTACTED: 0, CLOSED: 0 }, total: 0, notGiven: 0, waiting: 0 });
+  await give('/agreements/numbers', { waiting: 1 });
+  await give('/agreements/line', line);
+  await give(`/builder/projects/${ID}/to-share`, { project, units: Array.from({ length: 30 }, (_, n) => unit(n)).concat(unit(40, { name: 'S-01', kind: 'SHOP', bhk: null })) });
+  await give('/brokers?*', { items: ['Bharat Properties and Land Consultants', 'Girnar Estate'].map((name, i) => ({ pick: `p${i}`, name, city: 'Junagadh', office: i ? null : 'Bharat House, Kalwa Chowk', years: i ? null : 14, photo: null, sold: 0, areas: [], verified: i === 0, since: longAgo, asked: i === 1 })), more: false, area: null, seed: 3, total: 14 });
+  await give(`/agreements/${ID}/units?*`, { items: [unit(0), unit(1, { status: 'BOOKED' }), unit(2, { status: 'SOLD', price: null })], total: 3, nextCursor: null });
+  await give('/agreements/properties?*', { items: [], total: 0, nextCursor: null });
+  await give('/agreements/projects?*', { items: [{ id: ID, number: 'AG-00031', from: active.other, terms, validUntil: soon, units: 3, project }], total: 1, nextCursor: null });
+  const main = page.getByRole('main');
+  const shot = async (name: string) => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), name).toBe(true);
+    await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}.png`), fullPage: true });
+  };
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    await as('BUILDER');
+    await page.goto(`/app/projects/${ID}/brokers`);
+    await main.getByRole('radio').nth(1).click();
+    await main.getByRole('button', { name: 'A-101' }).click();
+    await shot(`share-units-${lang}-${theme}`);
+    await main.getByRole('button').last().click();
+    await expect(main.getByText('Girnar Estate')).toBeVisible();
+    await shot(`share-brokers-${lang}-${theme}`);
+    await main.locator('ul button').first().click();
+    await expect(main.locator('textarea')).toBeVisible();
+    await shot(`share-terms-${lang}-${theme}`);
+    await as('BROKER');
+    await give(`/agreements/${ID}`, asked);
+    await page.goto(`/app/agreements/${ID}`);
+    await expect(main.locator('ol li').first()).toBeVisible();
+    await shot(`share-asked-${lang}-${theme}`);
+    await give(`/agreements/${ID}`, active);
+    await page.goto('/app/given');
+    await main.getByRole('group').getByRole('button').nth(1).click();
+    await expect(main.getByText(project.name).first()).toBeVisible();
+    await shot(`share-given-${lang}-${theme}`);
+    await page.goto(`/app/agreements/${ID}`);
+    await expect(main.getByText('A-103')).toBeVisible();
+    await shot(`share-active-${lang}-${theme}`);
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

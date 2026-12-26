@@ -163,7 +163,7 @@ export class NetworkService {
       const row = await db.listing.findFirst({ where: { id: listingId, ...upWhere(now) }, select: PUBLIC_LINE });
       if (!offer || !row) throw refuse('NETWORK_CHANGED', HttpStatus.CONFLICT);
       if (offer.ownerId === member.userId) throw refuse('NETWORK_CHANGED', HttpStatus.CONFLICT);
-      await settleAgreements(db, listingId, now);
+      await settleAgreements(db, { listingId }, now);
       if ((await db.agreement.count({ where: { listingId, toId: member.userId, kind: { in: SHARES }, status: { in: HAS } } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
       if ((await db.agreement.count({ where: { toId: member.userId, kind: 'NETWORK', createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
       if ((await placesLeft(db, offerId)) === 0) throw refuse('NETWORK_FULL', HttpStatus.CONFLICT);

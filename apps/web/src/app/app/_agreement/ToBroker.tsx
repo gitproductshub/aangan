@@ -46,6 +46,8 @@ interface BrokerPage {
   /** The area of the property, when it is one of the list. */
   area: Names | null;
   seed: number;
+  /** Of a builder in his demo: so many there are; he is told only a few names (V3-11). */
+  total?: number;
 }
 
 /** First a broker, then the terms, then the last look (V3-5, V4-3, V4-8): a property, or what a customer looks for. Nothing is shared before the broker says yes. */
@@ -61,7 +63,7 @@ export function ToBroker({ kind, purpose, price, which, quiet, about, send }: { 
   if (!broker) {
     return (
       <div className={styles.form}>
-        <Brokers about={about} which={which} sub={brokers ? t.b2b.brokersSub : t.pick.brokersSub} onPick={setBroker} />
+        <Brokers about={about} which={which} sub={kind === 'PROJECT' ? t.share.brokersSub : brokers ? t.b2b.brokersSub : t.pick.brokersSub} onPick={setBroker} />
       </div>
     );
   }
@@ -97,7 +99,7 @@ export function ToBroker({ kind, purpose, price, which, quiet, about, send }: { 
         <section className={`${property.card} ${styles.foot}`}>
           {terms ? null : (
             <OneLine className={property.leftLine} role="status">
-              {value.words.trim() && value.fee !== null ? t.form.wordsWrong : brokers ? t.b2b.missing : t.form.missing}
+              {value.words.trim() && value.fee !== null ? t.form.wordsWrong : kind === 'PROJECT' ? t.share.missing : brokers ? t.b2b.missing : t.form.missing}
             </OneLine>
           )}
           <Button fullWidth disabled={!terms} onClick={() => setSure(true)}>
@@ -113,7 +115,7 @@ export function ToBroker({ kind, purpose, price, which, quiet, about, send }: { 
 /** Ten brokers of the city in another order every time, then "Show more"; or any broker by name. */
 function Brokers({ about, which, sub, onPick }: { about: string; which: ReactNode; sub: string; onPick: (broker: Broker) => void }) {
   const { messages, locale } = usePreferences();
-  const { b2b, pick: t } = messages.agreement;
+  const { b2b, share, pick: t } = messages.agreement;
   const broker = useMember().role === 'BROKER';
   const [near, setNear] = useState(false);
   const [text, setText] = useState('');
@@ -147,6 +149,7 @@ function Brokers({ about, which, sub, onPick }: { about: string; which: ReactNod
         <section className={`${property.card} ${property.part}`}>
           <h2 className={property.partTitle}>{t.brokers}</h2>
           <p className={property.nowText}>{sub}</p>
+          {shown?.total === undefined ? (
           <div className={styles.search}>
             {shown?.area ? (
               <div className={styles.where}>
@@ -168,6 +171,9 @@ function Brokers({ about, which, sub, onPick }: { about: string; which: ReactNod
             ) : null}
             <TextField label={broker ? b2b.search : t.search} type="search" value={text} maxLength={60} autoComplete="off" onChange={(e) => setText(e.target.value)} />
           </div>
+          ) : (
+            <p className={styles.demo}>{fill(share.demo, { n: shown.total })}</p>
+          )}
         </section>
       </div>
       <section className={property.card} aria-label={t.brokers}>

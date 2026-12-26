@@ -3,12 +3,14 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { LENDS } from './agreement-state.js';
 
 /** Why Aangan or a date closed it, not one of the two; the screen has words for these. */
-type CloseReason = 'PROPERTY_REMOVED' | 'OWNER_CHANGED' | 'NETWORK_OUT';
+type CloseReason = 'PROPERTY_REMOVED' | 'PROJECT_REMOVED' | 'OWNER_CHANGED' | 'NETWORK_OUT';
 const OPEN = { OR: [{ status: { in: ['PENDING', 'COUNTER'] } }, { status: 'ACTIVE', kind: { in: LENDS } }] } satisfies Prisma.AgreementWhereInput;
 const NO_TURN = { turnId: null, answerBy: null } as const;
 
 /** The property is gone, or has another owner: nobody shares it any more. Gives everybody who has to hear of it. */
 export const closeAgreements = (db: Db, listingIds: string[], why: CloseReason): Promise<string[]> => closeOnes(db, { listingId: { in: listingIds }, ...OPEN }, why);
+/** The same for projects of a builder. */
+export const closeProjects = (db: Db, projectIds: string[]): Promise<string[]> => closeOnes(db, { projectId: { in: projectIds }, ...OPEN }, 'PROJECT_REMOVED');
 /** Taken out of the network: who only asked gets no answer any more; who has it by agreement keeps it until that ends. */
 export const closeAsked = (db: Db, offerId: string): Promise<string[]> => closeOnes(db, { offerId, status: 'PENDING' }, 'NETWORK_OUT');
 
@@ -22,10 +24,10 @@ async function closeOnes(db: Db, where: Prisma.AgreementWhereInput, why: CloseRe
   return [...new Set(rows.flatMap((r) => [r.fromId, r.toId]))];
 }
 
-/** Writes down what the dates decided meanwhile, so a new agreement about this property can start. */
-export async function settleAgreements(db: Db, listingId: string, now: Date): Promise<void> {
+/** Writes down what the dates decided meanwhile, so a new agreement about this property (or project) can start. */
+export async function settleAgreements(db: Db, about: { listingId: string } | { projectId: string }, now: Date): Promise<void> {
   const rows = await db.agreement.findMany({
-    where: { listingId, OR: [{ status: { in: ['PENDING', 'COUNTER'] }, answerBy: { lte: now } }, { status: 'ACTIVE', kind: { in: LENDS }, validUntil: { lte: now } }] },
+    where: { ...about, OR: [{ status: { in: ['PENDING', 'COUNTER'] }, answerBy: { lte: now } }, { status: 'ACTIVE', kind: { in: LENDS }, validUntil: { lte: now } }] },
     select: { id: true, status: true, lastNo: true, answerBy: true, validUntil: true },
   });
   for (const r of rows) {

@@ -24,7 +24,7 @@ const PARTS = [50, 40, 30];
 export function TermsForm({ kind, purpose, value: d, onChange }: { kind: AgreementKind; purpose: ListingPurpose; value: Draft; onChange: (next: Draft) => void }) {
   const t = useMessages().agreement;
   const brokers = ofBrokers(kind);
-  const f = { ...t.form, ...(brokers && t.b2b.form), ...(kind === 'NEED' && t.need.form) };
+  const f = { ...t.form, ...(brokers && t.b2b.form), ...(kind === 'NEED' && t.need.form), ...(kind === 'PROJECT' && t.share.form) };
   const rent = purpose === 'RENT' && !brokers;
   const percent = d.feeKind === 'PERCENT';
   const good = feeFits(d, kind, purpose);
@@ -39,7 +39,7 @@ export function TermsForm({ kind, purpose, value: d, onChange }: { kind: Agreeme
       <Ask title={f.days} star>
         <Pick bare label={f.days} options={AGREEMENT_DAYS.map((value) => ({ value, label: fill(t.daysOf, { n: value }) }))} value={d.days} onChange={(days) => days && set({ days })} />
       </Ask>
-      {brokers ? null : (
+      {brokers || kind === 'PROJECT' ? null : (
       <Ask title={rent ? f.soleRent : f.sole} star>
         <Pick
           bare

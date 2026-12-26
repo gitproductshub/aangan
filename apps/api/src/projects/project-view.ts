@@ -48,6 +48,10 @@ export interface ProjectFull extends ProjectLine, Omit<ProjectFields, 'name' | '
   plan: PaymentStep[];
 }
 
+/** One project on its page: what everybody may see of it, and its brochures only where somebody is logged in. */
+export type LookedProject = Pick<ProjectFull, 'id' | 'name' | 'kinds' | 'stage' | 'readyBy' | 'city' | 'area' | 'from' | 'address' | 'about' | 'amenities' | 'files' | 'units' | 'plan'>;
+export const lookedProject = ({ id, name, kinds, stage, readyBy, city, area, from, address, about, amenities, files, units, plan }: ProjectFull): LookedProject => ({ id, name, kinds, stage, readyBy, city, area, from, address, about, amenities, files, units, plan });
+
 const NAMES = { select: { nameEn: true, nameHi: true, nameGu: true } } as const;
 /** With the first photo, or with everything that was added. */
 export const PROJECT_LINE = { city: NAMES, area: NAMES, files: { where: { ...STILL_THERE, kind: 'PHOTO' }, orderBy: { position: 'asc' }, take: 1 } } as const satisfies Prisma.ProjectInclude;

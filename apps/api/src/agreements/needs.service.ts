@@ -64,7 +64,7 @@ export class NeedsService {
       fits('NEED', input.terms, about.purpose);
       if ((await openNeeds(db, member, input.customerId, now)).includes(toId)) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
       if ((await db.agreement.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
-      const { id } = await makeAgreement(db, member, { kind: 'NEED', listingId: null, about, toId, terms: input.terms, ticks: input.ticks }, now);
+      const { id } = await makeAgreement(db, member, { kind: 'NEED', about, toId, terms: input.terms, ticks: input.ticks }, now);
       await db.customerNeed.create({ data: { agreementId: id, brokerId: member.userId, customerId: input.customerId } });
       return { id };
     });

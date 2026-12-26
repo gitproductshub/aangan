@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post
 import { ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength, ValidateBy, ValidateIf, ValidateNested } from 'class-validator';
-import { AGREEMENT_DAYS, FEE_KINDS, type FeeKind, isAgreementWords, isSplit, LIMITS, LISTING_PURPOSES, type ListingPurpose } from '@aangan/validation';
+import { AGREEMENT_DAYS, FEE_KINDS, type FeeKind, isAgreementWords, isSplit, LIMITS, LISTING_PURPOSES, type ListingPurpose, UNIT_STATES, type UnitState } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -13,7 +13,7 @@ import type { Sent } from '../listings/my-listings.service.js';
 import { AANGAN_LINE, type Lang, LANGS } from './aangan-line.js';
 import { AGREEMENT_TABS, type AgreementTab } from './agreement-state.js';
 import type { AgreementFull, AgreementLine, Terms } from './agreement-view.js';
-import { AgreementsService, type LentLine, MARKS, type Mark, type Ticks, type WithBroker } from './agreements.service.js';
+import { AgreementsService, type LentLine, type LentProject, type LentUnit, MARKS, type Mark, type Ticks, type WithBroker } from './agreements.service.js';
 import { type BrokerPage, BrokersService, MOST_PAGES } from './brokers.service.js';
 import { type HelpAsked, type HelpOffer, HelpingService } from './helping.service.js';
 import { type NeedLine, NeedsService } from './needs.service.js';
@@ -123,15 +123,30 @@ class TabQuery extends ListQuery {
   @IsIn(AGREEMENT_TABS)
   tab!: AgreementTab;
 }
+class UnitsQuery extends ListQuery {
+  @IsOptional()
+  @IsIn(UNIT_STATES)
+  status?: UnitState;
+
+  @IsOptional()
+  @CleanText()
+  @IsString()
+  @MaxLength(LIMITS.search)
+  q?: string;
+}
 class BrokersQuery {
-  /** One of the two: a property, or a customer of a broker's own book. */
-  @ValidateIf((query: BrokersQuery) => query.customerId === undefined)
+  /** One of the three: a property, a customer of a broker's own book, or a builder's project. */
+  @ValidateIf((query: BrokersQuery) => query.customerId === undefined && query.projectId === undefined)
   @IsUUID()
   listingId?: string;
 
   @IsOptional()
   @IsUUID()
   customerId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  projectId?: string;
 
   @IsOptional()
   @CleanText()
@@ -171,11 +186,11 @@ class StartBody {
   typeId!: string;
 }
 
-/** "My agreements" of customers and brokers (V4; Phase 3.9); the other roles in their own Parts. */
+/** "My agreements" of customers, brokers and builders (V4; Phase 3.9, 6.6). No @Team: for a builder's company only its owner signs, and only he reads them. */
 @ApiTags('agreements')
 @Controller()
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('CUSTOMER', 'BROKER')
+@Roles('CUSTOMER', 'BROKER', 'BUILDER')
 export class AgreementsController {
   constructor(
     private readonly agreements: AgreementsService,
@@ -221,6 +236,20 @@ export class AgreementsController {
     return this.agreements.lent(member, page);
   }
 
+  /** The same for projects of builders (Phase 6.6). */
+  @Get('agreements/projects')
+  @Roles('BROKER')
+  lentProjects(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<LentProject>> {
+    return this.agreements.lentProjects(member, page);
+  }
+
+  /** Which units of the project are free now, for the broker who has it. */
+  @Get('agreements/:id/units')
+  @Roles('BROKER')
+  lentUnits(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Query() query: UnitsQuery): Promise<ListPage<LentUnit>> {
+    return this.agreements.lentUnits(member, id, query);
+  }
+
   @Get('agreements/:id')
   one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<AgreementFull> {
     return this.agreements.one(member, id);
@@ -228,6 +257,7 @@ export class AgreementsController {
 
   /** An owner asks a broker; a broker gives his property to another broker. */
   @Post('agreements')
+  @Roles('CUSTOMER', 'BROKER')
   @Idempotent()
   send(@CurrentMember() member: AuthMember, @Body() body: SendBody): Promise<{ id: string }> {
     return this.agreements.send(member, body);
@@ -292,8 +322,8 @@ export class AgreementsController {
   }
 
   @Get('brokers')
-  choose(@CurrentMember() member: AuthMember, @Query() { listingId = '', customerId, ...rest }: BrokersQuery): Promise<BrokerPage> {
-    return this.brokers.list(member, customerId ? { customerId } : { listingId }, rest);
+  choose(@CurrentMember() member: AuthMember, @Query() { listingId = '', customerId, projectId, ...rest }: BrokersQuery): Promise<BrokerPage> {
+    return this.brokers.list(member, projectId ? { projectId } : customerId ? { customerId } : { listingId }, rest);
   }
 
   @Get('helping')
