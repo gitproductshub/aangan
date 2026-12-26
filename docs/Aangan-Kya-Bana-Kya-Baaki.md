@@ -301,11 +301,11 @@ se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur 
 2. RERA number aur Verified badge. **Bana, aapka test baaki** (27/12/2026)
 3. Team: Owner, Manager, Sales
 4. Plan aur bill
-5. Project banana aur badalna
+5. Project banana aur badalna. **Bana, aapka test baaki** (27/12/2026)
 6. Flat, bungalow, dukan, office ki listing
-7. Brochure PDF
-8. Project ki photo aur video
-9. Floor plan aur 3D design
+7. Brochure PDF. **Bana, aapka test baaki** (27/12/2026)
+8. Project ki photo aur video. **Bana, aapka test baaki** (27/12/2026)
+9. Floor plan aur 3D design. **Bana, aapka test baaki** (27/12/2026)
 10. Units: Available / Booked / Sold
 11. Price aur payment plan (sirf jaankari)
 12. Broker ke saath samjhauta
