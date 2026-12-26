@@ -19,7 +19,8 @@ const show = async (ui: React.ReactElement) => {
 const register = async (name: string) => {
   fireEvent.click(screen.getByRole('button', { name: 'Register a customer' }));
   const card = within(await screen.findByRole('dialog', { name: 'Which customer?' }));
-  fireEvent.click(await card.findByRole('radio', { name: new RegExp(name) }));
+  await card.findAllByRole('radio');
+  fireEvent.click(card.getByRole('radio', { name: (label) => label.includes(name) }));
   fireEvent.click(card.getByRole('button', { name: 'Register' }));
   for (let i = 0; i < 4; i++) await act(async () => {});
 };

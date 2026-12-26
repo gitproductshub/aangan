@@ -28,7 +28,7 @@ const register = async ({ page }: Broker, name: string) => {
   await part(page, 'Customers registered').getByRole('button', { name: 'Register a customer' }).click();
   const card = page.getByRole('dialog', { name: 'Which customer?' });
   await card.getByLabel('Name or number').fill(name);
-  await card.getByRole('radio', { name: new RegExp(name) }).click();
+  await card.getByRole('radio', { name }).click();
   await card.getByRole('button', { name: 'Register', exact: true }).click();
 };
 
