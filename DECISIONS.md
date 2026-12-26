@@ -1121,6 +1121,40 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
 - The order inside a panel that has not started is not decided yet; the list says so.
 
+## Raat ka kaam: Part 5 Broker panel (owner, 26/12/2026, ONLY the chat that gets his master prompt)
+
+His "haan" covers, in this order, in one chat: **5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9**. No new "haan" and no new chat between them; then stop: Part 6 waits for his test.
+What each phase holds: "Part 5 ke phase" in PROGRESS.md. When 5.9 is done, or when stopped by rule 5, CLAUDE.md section 19 and section 14 point 5 count again.
+
+1. A phase starts only when the one before is complete: tests pass (both databases), every GitHub check green, merged with `tools/merge-when-green.sh`,
+   Live on Render and Vercel, full staging browser test passes, Testing PDF, PROGRESS, OWNER-STATUS, guide and "Kya bana kya baaki" updated. No code of the
+   next phase before that.
+2. His QA stays pending: nothing gets "[x]" without his OK; write "bana, owner ka test baaki".
+3. Build only what is in the PDF, DECISIONS.md or CHANGES.md. A business question does not stop the work: take the safest way and write it under
+   "Baad me poochna hai (Broker panel)" with the advice first. No new feature of our own. Screens he said OK to stay as they are.
+4. Database: only add. Delete no old data, do not touch the real members on staging, do not publish Terms, buy nothing.
+5. An error not fixed in 2 tries, or a check that stays red: do not merge that phase, stop there and write why.
+6. UI: CLAUDE.md section 23 for web AND phone, finished in the same phase, not one layout for all. A property is always the shared card and page (one look). Login and
+   registration stay as they are.
+7. **Private diary (V3-10, 5.5):** only that broker, ever. Encrypted; the check is in the server AND in the database (row-level security). Tests first: another broker, a customer,
+   staff with every right, Super Admin and a test account of somebody else get nothing: not in lists, search, counts, errors, logs or exports. Super Admin's switch to look
+   (V3-10) is Part 10; until it is built nobody but the broker sees it.
+8. **Property of an owner / a private one:** the owner's name, number and full address never go to another broker, to the website or into WhatsApp (V3-9). A test for every such answer.
+9. **Agreements:** the engine of 3.9 is used and completed, not built a second time. Nothing is shared before both accepted the same version; ended = access gone at once. Records are
+   never edited or deleted (Super Admin keeps each one). The line "Aangan zimmedar nahi" where the PDF says it; commission is only a record, never a payment.
+10. **Broker Network:** rules V3-9 and V4-8 are final: the broker who puts it in stays its owner, commission fixed beforehand, no bargaining later, first to register a customer has
+    him. Two brokers at the same second: the database decides, with a test. A broker in demo sees only the glimpse (V3-11): the server leaves the rest out, not the screen.
+11. Test and real data never meet. Broker in Switch panel becomes "Ready" with at least 3 test brokers (broker to broker needs two, "somebody else" a third); every new kind of
+    property, deal, agreement and network state is in "Add test properties", so that he can try each one with a tap.
+12. First an hourly scheduled task into the same chat ("kaam adhoora hai to files dekh kar wahin se aage badho"); delete it when all is done or stopped.
+13. When the chat gets summarised: first CLAUDE.md, PROGRESS.md, DECISIONS.md, CHANGES.md and these rules again, then go on from there.
+14. At the end ONE message in simple Roman Hinglish: which phases are complete, which one stopped and why; very simple QA steps, phase by phase (5.1 to 5.9), also as one Testing PDF;
+    the questions with our advice; next job, model, new chat or this one, what is needed from him.
+
+### Baad me poochna hai (Broker panel)
+
+(empty; the chat of this work fills it, advice first)
+
 ## Raat ka kaam: Part 4 public website (owner, 25/12/2026, ONLY the chat that gets his master prompt)
 
 His "haan" covers, in this order, in one chat: **4.1, 4.2, 4.3, 4.4, 4.5, 4.6**. No new "haan" and no new chat between them; then stop: Part 5 waits for his test.

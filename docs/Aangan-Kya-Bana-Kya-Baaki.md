@@ -233,6 +233,9 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 
 **Kul 34 kaam: 0 ban gaye, 34 baaki**
 
+Banne ka order, 9 phase: 5.1 profile, 5.2 property daalna, 5.3 grahak aur lead, 5.4 deal aur commission, 5.5 private diary, 5.6 broker se
+broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dashboard.
+
 ### Profile aur listing
 
 1. Broker ka profile

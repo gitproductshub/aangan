@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+26/12/2026 | Owner rule (one night) | Part 5 Broker panel in 9 phases (5.1 to 5.9), all in one go when he sends the master prompt, each one complete before the next, with 14 rules: DECISIONS.md "Raat ka kaam: Part 5 Broker panel". Then stop for his test | see git log
 26/12/2026 | Owner OK: Part 4 (4.1 to 4.7) | He tested the public website and his 3 changes and said OK. 17 of 24 lines of Part 4 and line 12 of Part 3 done; overall 33.6%. Part 5 waits for his "haan" | see git log
 26/12/2026 | 4.7 App start, one look, one-line message | `/start` opens the website or the own panel; "Back to Aangan website" in every menu; card and page of a property in every panel are the shared ones of the website (`components/property/`), with heart, state and own buttons; the black message is always one line | PR #200, live as 0c728dd | see git log
 26/12/2026 | Owner rule (after his look at the website) | Phase 4.7, his "haan" for all three with our advice: (1) the app opens the website (nobody logged in, customer) or the own panel (all other roles), "Back to Aangan website" in every menu; (2) a property looks in every panel exactly as on the website, card and page, from one shared component, now and later; (3) the black message at the bottom is always one line, everywhere. DECISIONS.md "Owner, 26/12/2026: app start, one look of a property, one-line message" | see git log
