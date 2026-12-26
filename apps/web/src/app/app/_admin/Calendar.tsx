@@ -107,11 +107,11 @@ function Calendar({ from, to, last = LAST_DAY, view, onView, onPick }: { from: s
 }
 
 /** One day: a tap chooses it. */
-export function OneDay({ day, view, onView, onPick }: { day: string; view: View; onView: (view: View) => void; onPick: (day: string) => void }) {
+export function OneDay({ day, last, view, onView, onPick }: { day: string; last?: string; view: View; onView: (view: View) => void; onPick: (day: string) => void }) {
   const t = usePreferences().messages;
   return (
     <>
-      <Calendar from={day} to={day} view={view} onView={onView} onPick={onPick} />
+      <Calendar from={day} to={day} last={last} view={view} onView={onView} onPick={onPick} />
       <div className={styles.foot}>
         <button type="button" className={styles.quiet} onClick={() => onPick(todayDay())}>
           {t.admin.today}

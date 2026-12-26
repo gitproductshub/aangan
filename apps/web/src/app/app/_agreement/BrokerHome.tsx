@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
-import { SECTION_ICON } from '../../../lib/panel-nav';
+import { ADD_ICON, SECTION_ICON } from '../../../lib/panel-nav';
 import home from '../_customer/Customer.module.css';
 import { TALK } from '../_customer/ModeJobs';
 import { DayCard } from '../_customers/DayCard';
@@ -40,6 +40,7 @@ export function BrokerHome() {
   }, [router]);
   const rows = [
     ['/app/customers', SECTION_ICON.customers, messages.panel.title.customers, messages.book.homeHint, today],
+    ['/app/deals', ADD_ICON.deal, messages.deal.title, messages.deal.homeHint, 0],
     ['/app/listings', FORM_ICON.HOME, ...t.home.listings, 0],
     ['/app/agreements', PAPER, ...t.pages.agreements, waiting],
     ['/app/enquiries', TALK, ...t.home.enquiries, asked],

@@ -188,6 +188,8 @@ describe('Super Admin member tools (e2e)', () => {
       agreements: 'moved with the names that stand on them (test in agreements.e2e.spec.ts)',
       broker_customer_notes: 'go along with the customers, by the database itself',
       broker_customers: 'moved by the database itself (test in broker-customers.e2e.spec.ts)',
+      broker_deal_payments: 'go along with the deals, by the database itself',
+      broker_deals: 'moved by the database itself (test in broker-deals.e2e.spec.ts)',
       broker_profiles: 'moved when the account that stays has none (test in broker-profile.e2e.spec.ts)',
       broker_visits: 'go along with the customers, by the database itself',
       consents: 'what that account agreed to, append-only',

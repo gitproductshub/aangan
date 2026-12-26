@@ -27,6 +27,9 @@ type ListingErrorCode =
   | 'VISIT_CHANGED'
   /** Not in the book of this broker (any more). */
   | 'CUSTOMER_GONE'
+  | 'DEAL_GONE'
+  /** The commission does not fit this deal, or is missing where it is needed. */
+  | 'DEAL_FEE_WRONG'
   | 'NEED_GONE'
   /** So many are open already (MOST_NEEDS). */
   | 'NEEDS_FULL'

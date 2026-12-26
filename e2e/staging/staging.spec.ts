@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile'];
+const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -1879,6 +1879,7 @@ test('Customers of a broker: routes 401; today, list, one customer, call, visit 
   await give('/broker/customers/day', { calls: [{ id: ID, name: one.name, phone: one.phone, at: at(-2), about: 'Loan papers' }], callsTotal: 1, visits: [{ ...visit, of: 'customer', name: one.name }] });
   await give('/broker/customers?*', { items: [one, { ...one, id: ID.replace(/0$/, '1'), name: 'Geeta Ben', phone: null, type: null, typeId: null, bhk: null, max: null, areaText: null, callAt: null, status: 'CLOSED' }], total: 2 });
   await give('/broker/customers/places', []);
+  await give('/broker/deals?*', { items: [], total: 0 });
   await give(`/broker/customers/${ID}`, { ...one, callAbout: 'Loan papers', enquiryId: null, notes: [{ id: ID, text: 'Will come with the whole family.', at: at(-1) }], visits: [visit] });
   const main = page.getByRole('main');
   const dialog = page.getByRole('dialog');
@@ -1903,6 +1904,67 @@ test('Customers of a broker: routes 401; today, list, one customer, call, visit 
       await shot('visit');
       await page.goto('/app/customers/add');
       await expect(main.locator('input[name=name], input[autocomplete=off]').first()).toBeVisible();
+      await expect(main.locator('button').last()).toBeDisabled();
+      await shot('add');
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 5.4 (P4 "Deal pipeline", "Commission tracker", V4-7): deals of a broker, only for him: stages, one deal, done and commission, calculator, form.
+test('Deals of a broker: routes 401; list, one deal, commission, calculator and form in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  const book = `${baseURL}/api/v1/broker/deals`;
+  for (const path of ['', '/summary', '/usual', `/${ID}`]) expect((await request.get(book + path)).status(), path).toBe(401);
+  for (const path of ['', ...['', '/stage', '/payments', `/payments/${ID}/remove`, '/remove', '/restore'].map((x) => `/${ID}${x}`)]) {
+    expect((await request.post(book + path, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const at = new Date(Date.now() - 3 * 86_400_000).toISOString();
+  const run = { id: ID, kind: 'BUY', name: 'Zaverchandbhai Bhagvanjibhai Malaviya', property: null, place: 'Flat at Moti Baug, near the garden gate', amount: 12_500_000, feeTotal: 187_500, received: 0, stage: 'PRICE', stageAt: at };
+  const done = { ...run, id: ID.replace(/0$/, '1'), kind: 'RENT', name: 'Geeta Ben', amount: 14_000, feeTotal: 14_000, received: 10_000, stage: 'DONE' };
+  const none = { n: 0, amount: 0 };
+  await give('/auth/session', { member: { id: ID, email: 'hiren@example.com', fullName: 'Hiren Joshi', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/broker/customers/number', { today: 0 });
+  await give('/broker/customers/places', []);
+  await give('/broker/deals?*', { items: [run, done], total: 2 });
+  await give('/broker/deals/usual', { BUY: { feeKind: 'PERCENT', fee: 1 }, SELL: null, RENT: null });
+  await give('/broker/deals/summary', { stages: { TALK: none, SHOWN: none, PRICE: { n: 1, amount: 12_500_000 }, TOKEN: none, PAPERS: none, DONE: { n: 1, amount: 14_000 }, LOST: none }, running: 187_500, due: { n: 1, amount: 4_000 }, month: 10_000, year: 110_000, yearFrom: '2026-04-01' });
+  await give(`/broker/deals/${run.id}`, { ...run, customerId: null, feeKind: 'PERCENT', fee: 1.5, note: 'Bank is ready.', at, payments: [] });
+  await give(`/broker/deals/${done.id}`, { ...done, customerId: null, feeKind: 'MONTHS', fee: 1, note: null, at, payments: [{ id: ID, amount: 10_000, day: '2026-12-20' }] });
+  const main = page.getByRole('main');
+  const dialog = page.getByRole('dialog');
+  const seen = (text: string) => expect(main.getByText(text).filter({ visible: true }).first()).toBeVisible();
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const shot = async (name: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${lang} ${theme} ${name}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`deals-${info.project.name}-${lang}-${theme}-${name}.png`) });
+      };
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await page.goto('/app/deals');
+      await seen('Geeta Ben');
+      await shot('list');
+      await page.goto(`/app/deals/${run.id}`);
+      await seen('₹1,87,500');
+      await expect(main.locator('[aria-current=step]')).toHaveCount(1);
+      await shot('one');
+      await main.locator('ol + div button').nth(1).click();
+      await expect(dialog.locator('input').first()).toHaveValue('12500000');
+      await shot('done');
+      await page.goto(`/app/deals/${done.id}`);
+      await seen('20/12/2026');
+      await page.goto('/app/deals/commission');
+      await seen('₹4,000');
+      await shot('commission');
+      await page.goto('/app/deals/calculator');
+      await main.locator('input').first().fill('5000000');
+      await seen('₹1,00,000');
+      await shot('calculator');
+      await page.goto('/app/deals/add');
       await expect(main.locator('button').last()).toBeDisabled();
       await shot('add');
     }

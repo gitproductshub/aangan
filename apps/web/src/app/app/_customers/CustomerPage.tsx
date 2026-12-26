@@ -26,6 +26,7 @@ import { PHONE, PhoneLinks } from '../_enquiry/ContactLinks';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import { visitText, whatOf } from '../_enquiry/enquiry-types';
 import find from '../_find/Find.module.css';
+import { CustomerDeals } from '../_deals/CustomerDeals';
 import { AskCard } from '../_property/AskCard';
 import property from '../_property/Property.module.css';
 import { Act } from '../_property/PropertyView';
@@ -216,6 +217,7 @@ export function CustomerPage({ id, plan = false }: { id: string; /** "Site visit
             <OptionGroup label={messages.enquiry.status} value={c.status} options={ENQUIRY_STATES.map((s) => ({ value: s, label: messages.enquiry.states[s] }))} onChange={(status: EnquiryState) => void send('status', { status }, messages.settings.saved)} />
           </div>
         </section>
+        <CustomerDeals id={id} />
         <Notes customer={c} onDone={done} />
         <Act icon={ICON.close} text={t.delete} red onClick={() => setAsking('delete')} />
       </div>

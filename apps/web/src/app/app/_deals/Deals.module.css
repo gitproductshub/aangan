@@ -1,0 +1,486 @@
+/* Deals and commission of a broker (P4; Phase 5.4). Own design (CLAUDE.md section 23): how far each deal is leads, then the money. Only design tokens. */
+
+/* ---------- The five stages on top of the list ---------- */
+.strip {
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.step {
+  position: relative;
+  min-width: 0;
+  min-height: 72px;
+  padding: var(--space-10) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.step + .step {
+  border-left: 1px solid var(--lineSoft);
+}
+.step::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--track);
+}
+.step[data-some]::after {
+  background: var(--pickLine);
+}
+.step b {
+  font-size: var(--text-21);
+  line-height: 1.1;
+  font-weight: var(--weight-heavy);
+  color: var(--muted);
+}
+.step[data-some] b {
+  color: var(--ink);
+}
+.step span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.step small {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.step:hover {
+  background: var(--rowTint);
+}
+.step[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--primary);
+}
+.step[aria-pressed='true']::after {
+  background: var(--brand);
+}
+.step[aria-pressed='true'] b {
+  color: var(--primary);
+}
+
+/* ---------- Small pictures in a line ---------- */
+.dots {
+  width: 84px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+.dots i {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.dots i[data-on] {
+  background: var(--brand);
+}
+.dots[data-stage='DONE'] i {
+  background: var(--good);
+}
+.cameBar {
+  width: 100%;
+  height: 6px;
+  margin-top: var(--space-6);
+  border-radius: 3px;
+  background: var(--track);
+  display: block;
+  overflow: hidden;
+}
+.cameBar i {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--good);
+  display: block;
+}
+.stageCell {
+  display: grid;
+  gap: var(--space-6);
+}
+.stageCell .cameBar {
+  max-width: 130px;
+  margin-top: 0;
+}
+.stageCell small {
+  font-size: var(--text-12-5);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.lineEnd {
+  margin-top: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.lineEnd > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.due,
+.all {
+  flex-shrink: 0;
+  color: var(--warnInk);
+}
+.all {
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  color: var(--good);
+}
+
+/* ---------- The money ---------- */
+.numbers {
+  margin: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.numbers > div {
+  min-width: 0;
+  padding: var(--space-14) var(--space-16);
+}
+.numbers > div:nth-child(even) {
+  border-left: 1px solid var(--lineSoft);
+}
+.numbers > div:nth-child(n + 3) {
+  border-top: 1px solid var(--lineSoft);
+}
+.numbers > div[data-due] {
+  background: var(--warnSoft);
+}
+.numbers dt {
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.numbers dd {
+  margin: 2px 0 0;
+}
+.numbers b {
+  font-size: var(--text-21);
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.numbers small {
+  display: block;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.record {
+  margin: var(--space-10) var(--space-4) 0;
+  font-size: var(--text-12-5);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.fee {
+  margin: var(--space-8) 0 var(--space-4);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-10);
+}
+.fee b {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.4px;
+}
+.fee small {
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.pair {
+  margin: var(--space-12) 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.pair dt {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.pair dd {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.payments {
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.payments li {
+  min-height: 48px;
+  border-top: 1px solid var(--lineSoft);
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  font-size: var(--text-14);
+}
+.payments li > span {
+  flex: 1;
+}
+.payments button {
+  width: 44px;
+  height: 44px;
+  margin-right: calc(var(--space-10) * -1);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.result > p {
+  margin: 0;
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.result > p:last-child {
+  margin-top: var(--space-8);
+}
+.result > b {
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.5px;
+  color: var(--primary);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- One deal ---------- */
+.partHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.path {
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.path li {
+  position: relative;
+}
+.path li + li::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 13px;
+  width: 2px;
+  height: 22px;
+  background: var(--line);
+}
+.path li[data-is]::before {
+  background: var(--brand);
+}
+.path button {
+  width: 100%;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  font-size: var(--text-15);
+  text-align: left;
+}
+.path small {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.pathMark {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.path li[data-is] button {
+  color: var(--ink);
+}
+.path li[data-is='past'] .pathMark {
+  border-color: var(--brand);
+  background: var(--soft);
+  color: var(--primary);
+}
+.path li[data-is='now'] button {
+  font-weight: var(--weight-heavy);
+}
+.path li[data-is='now'] .pathMark {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--onBrand);
+}
+.note {
+  margin: var(--space-12) 0 0;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--dashSoft);
+  font-size: var(--text-14);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.toPlace {
+  color: var(--primary);
+}
+.markSold {
+  margin-top: var(--space-14);
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-14);
+  background: var(--warnSoft);
+  font-size: var(--text-14);
+  line-height: 1.45;
+}
+.markSold p {
+  margin: 0;
+}
+.markSold a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--weight-heavy);
+}
+
+/* ---------- The form ---------- */
+.where,
+.dialogBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+.dialogBody {
+  margin: var(--space-12) 0 var(--space-18);
+}
+.calendar {
+  padding: var(--space-10);
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-16);
+}
+.found {
+  display: grid;
+  gap: var(--space-8);
+}
+.found p {
+  margin: 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.found button {
+  min-height: 50px;
+  padding: var(--space-6) var(--space-14);
+  border: 1.5px solid var(--pickLine);
+  border-radius: var(--radius-14);
+  background: var(--dashSoft);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  font-size: var(--text-15);
+  text-align: left;
+}
+.found b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.found small {
+  flex-shrink: 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.tied {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  font-size: var(--text-13);
+  color: var(--good);
+}
+.tied button {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+
+/* ---------- On the page of a customer ---------- */
+.mini {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mini li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.mini a {
+  min-height: 60px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.mini a > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.mini b,
+.mini small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini b {
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.mini small {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+
+@media (min-width: 1000px) {
+  .step {
+    min-height: 96px;
+  }
+  .numbers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .numbers > div + div {
+    border-top: 0;
+    border-left: 1px solid var(--lineSoft);
+  }
+}

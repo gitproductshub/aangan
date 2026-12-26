@@ -4,7 +4,7 @@ import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TestPanelService } from '../auth/test-panel.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
-import { fillTestBook } from '../broker/test-book.js';
+import { fillTestBook, fillTestDeals } from '../broker/test-book.js';
 import { encryptText } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
@@ -57,10 +57,14 @@ export class TestPropertiesService {
     await this.database.run(SYSTEM, (db) => writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.fill', entityType: 'listing', details: { properties: missing.length } }));
   }
 
-  /** Customers of the first test broker (Phase 5.3); the others start with an empty book. */
+  /** Customers and deals of the first test broker (Phase 5.3, 5.4); the others start with an empty book. */
   private async books(): Promise<void> {
     const broker = (await this.tests.accounts()).find((a) => a.role === 'BROKER' && a.name.endsWith(' 1'));
-    if (broker) await this.database.run({ kind: 'member', userId: broker.id, role: 'BROKER' }, (db) => fillTestBook(db, this.config.hashSecret, broker.id));
+    if (!broker) return;
+    await this.database.run({ kind: 'member', userId: broker.id, role: 'BROKER' }, async (db) => {
+      await fillTestBook(db, this.config.hashSecret, broker.id);
+      await fillTestDeals(db, this.config.hashSecret, broker.id);
+    });
   }
 
   /** What everybody sees of the test brokers (Phase 5.1). The third one has written nothing yet: his form is tried out empty. */

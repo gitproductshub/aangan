@@ -179,10 +179,13 @@ export function isNote(value) {
 export const CALENDAR_YEARS = Object.freeze([2026, 2126]);
 /** A real day of those years, written "2026-12-24". */
 export function isDay(value) {
+  const year = isRealDay(value) ? Number(value.slice(0, 4)) : 0;
+  return year >= CALENDAR_YEARS[0] && year <= CALENDAR_YEARS[1];
+}
+function isRealDay(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const year = Number(value.slice(0, 4));
   const at = new Date(`${value}T00:00:00Z`);
-  return year >= CALENDAR_YEARS[0] && year <= CALENDAR_YEARS[1] && !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === value;
+  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === value;
 }
 
 /** Who has a RERA number on Aangan (P1 21, P2, P3). */
@@ -450,6 +453,35 @@ export const isCallTime = (value, now = Date.now()) => isHourAhead(value, CALL_D
 export const CUSTOMER_VISIT_STATES = Object.freeze(['PLANNED', 'DONE', 'OFF']);
 /** A number that somebody writes down of another person. 0000000xxx = the people of the test accounts: a number nobody can have, so what they have can be edited too. */
 export const isContactPhone = (value) => isIndianMobile(value) || (typeof value === 'string' && /^0{7}\d{3}$/.test(value));
+
+// Deals of a broker and his commission (Phase 5.4): his own record.
+/** BUY = for a buyer, SELL = for an owner. */
+export const DEAL_KINDS = Object.freeze(['BUY', 'SELL', 'RENT']);
+/** From the first talk to the papers; then it is done, or nothing came of it. */
+export const OPEN_STAGES = Object.freeze(['TALK', 'SHOWN', 'PRICE', 'TOKEN', 'PAPERS']);
+export const DEAL_STAGES = Object.freeze([...OPEN_STAGES, 'DONE', 'LOST']);
+/** On rent the commission is said in months of rent (P4: "1 month's rent"), else in percent; or a plain amount. */
+const SALE_FEES = Object.freeze(['PERCENT', 'AMOUNT']);
+const RENT_FEES = Object.freeze(['MONTHS', 'AMOUNT']);
+export const DEAL_FEE_KINDS = Object.freeze(['PERCENT', 'MONTHS', 'AMOUNT']);
+export const dealFeesOf = (kind) => (kind === 'RENT' ? RENT_FEES : SALE_FEES);
+export function isDealFee(feeKind, fee, kind) {
+  if (!dealFeesOf(kind).includes(feeKind)) return false;
+  if (feeKind === 'MONTHS') return typeof fee === 'number' && fee > 0 && fee <= 12 && Math.round(fee * 100) / 100 === fee;
+  return isFee(feeKind, fee);
+}
+/** The day a commission came: today or before, at most five years back. */
+export function isPaidDay(value, now = Date.now()) {
+  if (!isRealDay(value)) return false;
+  const at = Date.parse(`${value}T00:00:00+05:30`);
+  return at <= now && at > now - 5 * 366 * 86_400_000;
+}
+/** The commission in whole rupees; null = the price is not known yet. */
+export function feeOf(feeKind, fee, amount) {
+  if (feeKind === 'AMOUNT') return fee;
+  if (amount === null || amount === undefined) return null;
+  return Math.round(feeKind === 'MONTHS' ? amount * fee : (amount * fee) / 100);
+}
 
 // Help of the customer (Phase 3.8).
 /** How many things one member may look for at the same time ("My requirements"). */

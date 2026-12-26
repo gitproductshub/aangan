@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { expectHome, loginAsAdmin, seedMember } from './panel-helpers';
 
 // The browser's OWN Back button (owner's bug, 23/12/2026), typed into a real window. A robot's Back does not follow
@@ -36,8 +36,7 @@ async function stillAsking(page: Page, seen: string[]): Promise<void> {
 for (const [times, gap] of [[1, 0], [4, 900], [12, 250], [9, 100], [9, 40]] as const) {
   test(`after one touch, Back ${times} times, ${gap} ms apart`, async ({ page }) => {
     const seen = await loginWithGoogle(page);
-    execSync('xdotool mousemove 800 700 click 1');
-    await sleep(200);
+    await touch(page, page.getByRole('heading', { level: 1 }));
     keys('alt+Left', times, gap);
     await stillAsking(page, seen);
   });
@@ -45,8 +44,7 @@ for (const [times, gap] of [[1, 0], [4, 900], [12, 250], [9, 100], [9, 40]] as c
 
 test('after "No", Back again asks again, also quickly', async ({ page }) => {
   const seen = await loginWithGoogle(page);
-  execSync('xdotool mousemove 800 700 click 1');
-  await sleep(200);
+  await touch(page, page.getByRole('heading', { level: 1 }));
   keys('alt+Left', 3, 150);
   await stillAsking(page, seen);
   await page.getByRole('button', { name: 'No, stay' }).click();
@@ -82,9 +80,9 @@ for (const [times, gap] of [[1, 0], [4, 900], [9, 100], [9, 40]] as const) {
   });
 }
 
-/** One touch of a person in the middle of this field. */
-async function touch(page: Page, label: string): Promise<void> {
-  const box = (await page.getByLabel(label).boundingBox())!;
+/** One touch of a person on this field, or on a text that opens nothing. */
+async function touch(page: Page, on: Locator): Promise<void> {
+  const box = (await on.boundingBox())!;
   const chrome = await page.evaluate(() => ({ x: window.screenX, y: window.screenY + window.outerHeight - window.innerHeight }));
   execSync(`xdotool mousemove ${Math.round(chrome.x + box.x + 40)} ${Math.round(chrome.y + box.y + 10)} click 1`);
   await sleep(200);
@@ -133,7 +131,7 @@ for (const [times, gap] of [[1, 0], [4, 900], [9, 40]] as const) {
     await page.getByRole('checkbox', { name: 'Privacy Policy' }).click();
     await page.getByLabel('Full name').fill('Ramesh Patel');
     focus();
-    await touch(page, 'City');
+    await touch(page, page.getByLabel('City'));
     keys('alt+Left', times, gap);
     await sleep(1200);
     await expect(page).toHaveURL(/\/register$/);
