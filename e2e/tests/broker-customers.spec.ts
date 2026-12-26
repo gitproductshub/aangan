@@ -24,7 +24,7 @@ test('a broker writes a customer down, calls, plans a visit, finds him again; an
   await page.getByLabel('Name', { exact: true }).fill('Zaver Malaviya');
   await page.getByLabel('Mobile number').fill(phone);
   await page.getByRole('button', { name: 'Flat', exact: true }).click();
-  await page.getByRole('group', { name: 'Bedrooms (BHK)' }).getByRole('button', { name: '3', exact: true }).click();
+  await page.getByRole('group', { name: 'Bedrooms (BHK)' }).getByRole('button', { name: '3 BHK', exact: true }).click();
   await page.getByLabel('Area', { exact: true }).fill('Zanzarda Road');
   await page.getByLabel('At most').fill('4500000');
   await save.click();
