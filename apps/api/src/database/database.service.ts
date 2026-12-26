@@ -17,6 +17,8 @@ export type DbActor =
   | { kind: 'system'; reason: string };
 
 const PING_WAIT_MS = 5000;
+/** How long a request waits for a free connection when many come at once. Prisma's own 2 seconds made errors out of a short queue (load test, 26/12/2026). */
+const FREE_LINE_WAIT_MS = 10_000;
 
 /** Error name + code + the first line of the message, with any address / user / password removed. */
 function describe(error: unknown): string {
@@ -59,7 +61,7 @@ export class DatabaseService implements OnModuleDestroy {
         set_config('app.market', ${market}, true),
         set_config('app.visitor', ${visitor}, true)`;
       return work(tx);
-    });
+    }, { maxWait: FREE_LINE_WAIT_MS });
   }
 
   /**
