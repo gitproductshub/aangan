@@ -1193,6 +1193,18 @@ His "haan" of 26/12/2026 for all three, with our advice included.
    allows, the text a little smaller if needed, long texts written shorter; only a person's name may be cut with "…", the words of what happened stay whole. Only this
    message; question cards ("Log out?") and everything else stay as they are.
 
+### Phase 4.7, technical decisions (26/12/2026)
+
+- Start: the manifest opens `/start`, a small server route that decides from two cookies without asking the API (is a session there; did a panel role use this browser last), so nothing flashes.
+  The second cookie (`aangan_panel`) holds only "1" and is only a hint: who somebody is the server says on every request. A session that turns out to be over ends on the website. An app that was
+  installed before today still opens `/app` (an iPhone never changes that): it is sent to `/start` once. A test account of "Switch panel" changes nothing.
+- One look: `components/property/` holds `PropertyTile` + `Tiles` (card) and `PropertyLook` + `Lister` + `Photos` (page). The website and the panels give them only what they add (heart, state, own
+  buttons, address, papers) through slots. `one-look.spec.ts` fails when a panel draws its own card or page; an E2E test compares every part of the card and the page in the browser.
+- For it the panel's answers also say who listed a property (only the role, like on the website) and the price history; no name, number or address more than before.
+- Home shows 3 new properties beside each other instead of 4, and "Similar properties" 3, like the website: one full row.
+- The words of the website count in the panel too: "₹45 L", "₹12,000 / mo", "Report this listing", "Similar properties".
+- Message: `useToast` measures itself and makes the letters a little smaller before anything is cut; a name goes in separately and is the only thing that is cut.
+
 ### Phase 4.6, technical decisions (26/12/2026)
 
 - Lighter pages: every page carried all texts of the seven panels (128 KB, 42 KB packed). Outside `/app` a page gets only the texts it needs (`publicTexts`, 26 KB packed); the panels

@@ -46,6 +46,7 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: property ka page | ✅ Ban gaya, aapka test baaki |
 | Website: login ke baad sampark | ✅ Ban gaya, aapka test baaki |
 | Website: speed, Google | ✅ Ban gaya, aapka test baaki |
+| App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapka test baaki |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1002,7 +1003,7 @@ dabaye. Pehle wale ke "Enquiries" me naam aur number aana chahiye.
 **Dost bulao** (Home > "Invite friends"): apna link WhatsApp par bhejo. Dost register kare aur sach me istemaal kare (poochhtaachh ya apni property),
 to 100 point. Usi phone se bane doosre khate par point nahi. Point ka kya milega, yeh aap baad me tay karoge.
 
-**Shikayat** (property ke page par sabse neeche "Something wrong here?"):
+**Shikayat** (property ke page par sabse neeche "Report this listing"):
 - Bik chuki hai, nakli hai, daam ya photo galat, kuch aur. Malik ko kabhi pata nahi chalta kisne bataya.
 - Shikayat se property apne aap nahi hatti. Super Admin ko Home par laal "Reported" dikhta hai. Property khol kar dekho kisne kya kaha, phir "Take down"
   ya "All fine, it stays".
@@ -1015,7 +1016,7 @@ hai, aur woh bhi 3 logon ke baad. Kisne diya, yeh kisi ko nahi dikhta.
 
 **Kaise check karein:**
 - Zaroorat: "What I need" > "New requirement" > Flat, budget > Save. "Fits now" dabao.
-- Shikayat: kisi aur ki property kholo > "Something wrong here?" > bhejo. Super Admin ke Home par "Reported" me 1 aana chahiye.
+- Shikayat: kisi aur ki property kholo > "Report this listing" > bhejo. Super Admin ke Home par "Reported" me 1 aana chahiye.
 - Rent papers: naam likho, neeche kaagaz me turant dikhna chahiye. Print dabao.
 
 ---
@@ -1077,7 +1078,7 @@ Broker ke saath samjhauta delete se band hua ho to Undo nahi aata, kyunki broker
 
 **Lite mode** (Settings, sab role): kam data. Photo chhoti, map aur video dabane par hi khulte hain.
 
-**Share on WhatsApp:** property ke page par. Message me kism, daam, area aur link. Link kholne wala pehle login karta hai (bina login wala page public website ke saath aayega).
+**Share:** property ke page par. WhatsApp ka message banta hai: kism, daam, area aur link.
 
 **Khaali screen:** har khaali list par ek line aur bada button ki ab kya karna hai.
 
@@ -1215,7 +1216,35 @@ Website par number kabhi nahi dikhta. Raasta yeh hai:
 
 ---
 
-## 37. Aage kya banega
+## 37. App kya kholta hai, property ka ek hi look, neeche ka message
+
+**App (phone par install kiya hua) kholne par**
+
+- Login nahi hai, ya login khatam ho gaya: public website khulti hai. Har role ke liye.
+- Customer login hai: public website khulti hai. Upar "My panel" se apna panel.
+- Broker, Builder, Developer, Vendor login hai: seedha apna panel.
+- Super Admin, Staff login hai: seedha apna panel. 30 minute wali lock screen pehle jaisi hai.
+- Web ka link (browser me) sabke liye website kholta hai.
+- Har role ke menu me, Log out ke upar, **"Back to Aangan website"** button hai. Phone par menu kholo, computer par baayein.
+
+**Property har jagah ek jaisi dikhti hai**
+
+- Chhota card aur poora page, dono panel me bilkul website jaise hain: Search property, Saved, Recently viewed, Similar properties aur Home ki list.
+- Panel me card ke photo ke kone me chhota **dil** hai: dabao to save, dobara dabao to hat jaata hai.
+- Apni property (My property) par wahi look, saath me haalat: Live, Being checked, Not finished, Not approved, Sold. Page par Edit, Change price, Mark as sold wagairah.
+- Super Admin jab property jaanchta hai to wahi look, saath me malik, poora pata, map, papers aur Approve / Reject. Uski list table hi hai.
+- Sirf roop badla hai: filter, number khulna, visit, stars, report aur din ki limit pehle jaise.
+- Daam ab website jaisa chhota likha hai: ₹45 L, ₹1.2 Cr, ₹12,000 / mo.
+
+**Neeche wala kaala message**
+
+- Hamesha ek hi line me, phone, app aur computer par, teeno bhasha me. Bahut lamba naam ho to sirf naam "…" se kat-ta hai, kaam ki baat poori dikhti hai.
+
+**Kaise check karein:** Customer se login karo > Search property > ek property kholo; doosre tab me website par wahi property kholo; dono ek jaise dikhne chahiye.
+
+---
+
+## 38. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapka test baaki. Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
