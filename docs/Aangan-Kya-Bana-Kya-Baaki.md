@@ -216,7 +216,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 10. Phone number login ke baad hi. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 11. Biki property par 30 din "Sold" ka nishaan. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 12. Purani chhodi hui listing search me neeche. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
-13. Builder ke project ka page
+13. Builder ke project ka page. **Bana (Phase 6.3), aapka test baaki** (27/12/2026)
 14. Land / Township listing **Aadha bana** (4.2): jameen bani; township Part 7 me
 15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapne OK kiya, 26/12/2026); Builder ka 6.1 me bana (27/12/2026), aapka test baaki; Vendor Part 8 me
 16. Vendor ki list: category + shehar
@@ -302,12 +302,12 @@ se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur 
 3. Team: Owner, Manager, Sales
 4. Plan aur bill
 5. Project banana aur badalna. **Bana, aapka test baaki** (27/12/2026)
-6. Flat, bungalow, dukan, office ki listing
+6. Flat, bungalow, dukan, office ki listing. **Bana, aapka test baaki** (27/12/2026)
 7. Brochure PDF. **Bana, aapka test baaki** (27/12/2026)
 8. Project ki photo aur video. **Bana, aapka test baaki** (27/12/2026)
 9. Floor plan aur 3D design. **Bana, aapka test baaki** (27/12/2026)
-10. Units: Available / Booked / Sold
-11. Price aur payment plan (sirf jaankari)
+10. Units: Available / Booked / Sold. **Bana, aapka test baaki** (27/12/2026)
+11. Price aur payment plan (sirf jaankari). **Bana, aapka test baaki** (27/12/2026)
 12. Broker ke saath samjhauta
 13. Project sab broker ko bhejna
 14. Kis broker ne kitni lead / deal di

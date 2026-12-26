@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+27/12/2026 | 6.3 Unit, daam aur website par project | units of a project (floors x units at once), free / booked / sold once only, price and payment plan as information, page of a project on the website, projects on the company page | PR #228, Live as b0a5220, staging check 296 / 296 | see git log
 27/12/2026 | 6.2 Builder ka project | project wizard in five steps, photos, video, brochure PDF, floor plans, 3D design, approval by Super Admin, seven test projects; Vercel: no preview builds of work branches (PR #226), the free limit of builds a day was used up | PR #225, Live as c7c50ff (web ddba8cf), staging check 294 / 294 | see git log
 27/12/2026 | 6.1 Builder ki company aur Verified badge | company profile, RERA + Verified badge, public page /builders/:id, Directory > Builders, Switch panel: 3 test builders | PR #223, Live as f7f8bd3, staging check 282 / 282 | see git log
 26/12/2026 | Owner OK: Part 5 (5.1 to 5.9) | He tested the whole Broker panel and said OK, and yes to all 28 questions as advised. 33 of 34 lines of Part 5 done (the last one, buying a plan, is Part 11); overall 47.2% | see git log
