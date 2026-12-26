@@ -93,7 +93,7 @@ describe('Private diary of a broker (e2e)', () => {
     it('another broker finds nothing, counts nothing, opens nothing and changes nothing', async () => {
       const mine = await fill();
       const before = [await list(`contacts/${mine.contact}`), await list(`property/${mine.property}`), await list('files')];
-      for (const path of ['contacts', 'contacts?q=Zaver', 'contacts?q=9825011111', 'property', 'property?q=Kalwa', 'notes?show=REMIND', 'notes?show=NOTES', 'files', 'files?q=Aadhaar']) expect(await list(path, other), path).toEqual({ items: [], nextCursor: null, total: 0 });
+      for (const path of ['contacts', 'contacts?q=Zaver', 'contacts?q=9825011111', 'property', 'property?q=Kalwa', 'notes?show=NOTES', 'notes?show=DONE', 'files', 'files?q=Aadhaar']) expect(await list(path, other), path).toEqual({ items: [], nextCursor: null, total: 0 });
       expect(await list('reminders', other)).toEqual([]);
       expect(await list('export', other)).toEqual({ contacts: [], properties: [], notes: [], files: [] });
       expect((await get('broker/customers/number', other).expect(200)).body).toEqual({ today: 0, notes: 0 });
@@ -123,7 +123,7 @@ describe('Private diary of a broker (e2e)', () => {
       for (const out of ['stdout', 'stderr'] as const) vi.spyOn(process[out], 'write').mockImplementation((text) => (said.push(String(text)), true));
       const mine = await fill();
       await put('contacts', { ...OWNER, phone: 'Zaverchand 12' }).expect(400);
-      const paths = ['contacts', `contacts/${mine.contact}`, 'property', `property/${mine.property}`, 'notes?show=REMIND', 'reminders', 'files', `files/${mine.file}/file`, `files/${mine.photo}/small`, 'export'];
+      const paths = ['contacts', `contacts/${mine.contact}`, 'property', `property/${mine.property}`, 'notes?show=NOTES', 'reminders', 'files', `files/${mine.file}/file`, `files/${mine.photo}/small`, 'export'];
       for (const who of [await make('CUSTOMER', 'Kiran Joshi'), await make('STAFF', 'Support'), admin]) for (const path of paths) expect((await d(path, who)).status, path).toBe(403);
       for (const path of paths) expect((await request(app.getHttpServer()).get(`/api/v1/broker/diary/${path}`)).status, path).toBe(401);
       for (const path of [`admin/members/${broker.id}`, 'admin/members?q=Zaverchand', 'admin/members?q=9825011111', 'admin/audit', 'admin/listings', 'admin/listings?q=Kalwa']) expect(JSON.stringify((await get(path, admin)).body), path).not.toMatch(SECRET);

@@ -11,13 +11,14 @@ import { ADD_ICON } from '../../../lib/panel-nav';
 import { useRefresh } from '../_admin/useRefresh';
 import { PHONE } from '../_enquiry/ContactLinks';
 import { whatOf } from '../_enquiry/enquiry-types';
+import { NoteLines } from '../_diary/NoteLines';
 import { type BrokerDay, callText } from './customer-types';
 import styles from './Customers.module.css';
 
 /** So many lines of each kind; the rest is one tap away. */
 const SHOWN = 3;
 
-/** What a broker does today (P4 "follow-up reminder", "Site visit"): who to call, the late ones first, and the visits of this week. Nothing to do = no card. */
+/** What a broker does today (P4 "follow-up reminder", "Site visit"): who to call, the late ones first, the visits of this week, and what his private diary reminds him of. Nothing to do = no card. */
 export function DayCard({ onAll }: { /** On the page of his customers: shows all calls there. */ onAll?: () => void }) {
   const { messages, locale } = usePreferences();
   const t = messages.book;
@@ -27,7 +28,7 @@ export function DayCard({ onAll }: { /** On the page of his customers: shows all
     if (res.ok) setDay(res.data);
   }, []);
   useRefresh(load);
-  if (!day || (day.calls.length === 0 && day.visits.length === 0)) return null;
+  if (!day || (day.calls.length === 0 && day.visits.length === 0 && day.notes.length === 0)) return null;
   const all = fill(t.allCalls, { n: day.callsTotal });
   return (
     <section className={`${styles.card} ${styles.day}`} aria-label={t.todayTitle}>
@@ -88,6 +89,17 @@ export function DayCard({ onAll }: { /** On the page of his customers: shows all
               </li>
             ))}
           </ul>
+        </div>
+      ) : null}
+      {day.notes.length > 0 ? (
+        <div>
+          <h2 className={styles.dayTitle}>{messages.diary.dayTitle}</h2>
+          <NoteLines notes={day.notes.slice(0, SHOWN)} />
+          {day.notes.length > SHOWN ? (
+            <Link href="/app/diary" className={styles.allCalls}>
+              {fill(messages.diary.dayAll, { n: day.notes.length })}
+            </Link>
+          ) : null}
         </div>
       ) : null}
     </section>

@@ -10,8 +10,8 @@ import { mayAdd, refuse } from '../../listings/listing-refusal.js';
 import { sealWords } from '../broker-book.js';
 import { type DiaryNote, NOTE_THERE, noteLine, OF_NOTE, own } from './diary-shapes.js';
 
-/** NOTES = without a time; REMIND = with one, the next first; DONE = ticked off. */
-export const NOTE_SHOWS = ['REMIND', 'NOTES', 'DONE'] as const;
+/** NOTES = to keep, without a time (`reminders` has the others); DONE = ticked off. */
+export const NOTE_SHOWS = ['NOTES', 'DONE'] as const;
 export type NoteShow = (typeof NOTE_SHOWS)[number];
 export interface NoteInput {
   text: string;
@@ -25,7 +25,7 @@ export interface NoteAbout {
 
 /** Reminders still open: nobody has so many, and all of them stand on one page, the late ones first. */
 const MOST_OPEN = 200;
-const SHOWN: Record<NoteShow, Prisma.BrokerNoteWhereInput> = { REMIND: { remindAt: { not: null }, doneAt: null }, NOTES: { remindAt: null, doneAt: null }, DONE: { doneAt: { not: null } } };
+const SHOWN: Record<NoteShow, Prisma.BrokerNoteWhereInput> = { NOTES: { remindAt: null, doneAt: null }, DONE: { doneAt: { not: null } } };
 export const openReminders = (brokerId: string, until: Date): Prisma.BrokerNoteWhereInput => ({ ...own(brokerId), ...NOTE_THERE, doneAt: null, remindAt: { lt: until } });
 
 /** "Private Notes aur Reminders" of a broker (P4; Phase 5.5): what was said, when to meet; alone, or about a contact or a property of his diary. */
@@ -49,7 +49,7 @@ export class DiaryNotesService {
   async reminders(member: AuthMember): Promise<DiaryNote[]> {
     mayAdd(member);
     return this.database.run(actorOf(member), async (db) => {
-      const rows = await db.brokerNote.findMany({ where: { ...own(member.userId), ...NOTE_THERE, ...SHOWN.REMIND }, orderBy: [{ remindAt: 'asc' }, { id: 'asc' }], take: MOST_OPEN, include: OF_NOTE });
+      const rows = await db.brokerNote.findMany({ where: { ...own(member.userId), ...NOTE_THERE, remindAt: { not: null }, doneAt: null }, orderBy: [{ remindAt: 'asc' }, { id: 'asc' }], take: MOST_OPEN, include: OF_NOTE });
       return rows.map((row) => noteLine(this.config.hashSecret, row));
     });
   }
