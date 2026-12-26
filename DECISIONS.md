@@ -1162,6 +1162,9 @@ What each phase holds: "Part 5 ke phase" in PROGRESS.md. When 5.9 is done, or wh
   The pincode is a question of its own without a star and stays part of the private address; one inside the address is read by itself. The same form serves customer and broker.
 - 5.3: customers, notes and visits of a broker are three tables that the database gives only to that broker. Words are encrypted; the search works with keyed hashes of the beginnings of
   names and of parts of the number (`common/search-keys.ts`, used again for the diary). Two accounts of one broker that get merged: the book goes along. "Today" is the day in India.
+- 5.9: `figuresOf` (`broker/figures.ts`) counts everything in one grouped SQL question per day in India time; dashboard and report only add up days (query-count test). No table of sums: the numbers can never differ from the deals.
+  A full-page screenshot of Playwright flips `min-width` for a moment, which shuts an open list: take such a picture of the visible part only.
+- End of Part 5, small load test on staging (26/12/2026, `tools/load-test.mjs ... 600 15 site`): 600 answers, all 200, none blocked, half within 0.8 s, 95% within 2.3 s on the free test server.
 - 5.8: a wish is an agreement of kind `NEED` without a property (`customer_needs` holds what is looked for, `customer_id` only the sender may read). A registration (`customer_claims`) is unique per property and blind index of the phone; the database function
   `customer_claim` takes the first and answers the others with name of the broker and time only. The screens ToBroker (choose, terms, last look) are shared with "Give to a broker".
 - 5.7: the network is a table of offers (`network_offers`, one open per property) with fixed terms; "I am interested" makes an agreement of kind `NETWORK` on the same engine. The database itself holds the rules: only an ACTIVE broker, no second version of the
@@ -1204,6 +1207,10 @@ Our advice stands first in each; built that way now.
 22. (5.8) The name and number of a customer never go to the other broker, not even after both said yes; the two brokers call each other. Advice: keep it, it protects the customer and the broker who has him.
 23. (5.8) A registration ("this customer was mine first") stays for good; it cannot be taken back, also when the customer is deleted from the list. Advice: keep it, it is the proof in a dispute.
 24. (5.8) At most 30 registrations a day per broker, so that nobody tries out numbers to find the customers of others. Advice: keep it.
+25. (5.9) The locked dashboard shows a "Target" bar, but nothing in the PDF says who sets a target. It shows instead the commission of all closed deals and how much of it has come. Advice: keep it; a target of his own can come later if he wants.
+26. (5.9) Today's work (calls, visits, reminders) stands below the locked dashboard, not above it. Advice: keep it, the locked design stays as it is.
+27. (5.9) "Earnings" are only what the broker wrote down as "Commission came", on that date; a period is compared with the same number of days before it. Advice: keep it, so every number is true.
+28. (5.9) Call and WhatsApp on Home open the 10 newest customers; Share offers his own page and his Live properties. Advice: keep it.
 
 ## Raat ka kaam: Part 4 public website (owner, 25/12/2026, ONLY the chat that gets his master prompt)
 

@@ -47,7 +47,7 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: login ke baad sampark | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
-| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral | 🟡 Bana, aapka test baaki |
+| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | 🟡 Bana, aapka test baaki |
 | Broker panel ka baaki hissa | 🔄 Ban raha hai (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1435,12 +1435,38 @@ Property kholo to malik ka card hai: naam, number, "Call" aur "WhatsApp".
 - Ek din me zyada se zyada 30 registration, taaki koi number andaze se na dhoondhe.
 - Super Admin ko property ke page par dikhta hai kis broker ne kab register kiya. Grahak ka naam private rehta hai.
 
-**Kaise check karein:** Switch panel > "Add test properties" > Broker 1 > "Customers" > "Test Buyer One". Aur property 16 par "Test Buyer Three" register karo: Broker 2 pehle tha.
+**Kaise check karein:** Switch panel > "Add test properties" > Broker 1 > "Customers" > "Test Buyer One". Aur "My property" me "4 BHK Bungalow, Zanzarda Road" par "Test Buyer Three" register karo: Broker 2 pehle tha.
 
 ---
 
-## 46. Aage kya banega
+## 46. Broker ka dashboard, reports aur plan
+
+**A) Dashboard (Home).** Broker login karte hi apna haal dekhta hai:
+
+1. **Kamai:** kitni commission sach me aayi. Upar "Today / Week / Month / Year" chuno. Saal me purane saal bhi dekh sakte ho.
+2. Pichhli baar se kitna zyada ya kam: aaj ka kal se, is mahine ka pichhle mahine ke utne hi dinon se.
+3. **Char button:** Listing (property daalo), Call aur WhatsApp (naye grahak ki list khulti hai, ek tap me call ya message), Share (apna page ya apni Live property WhatsApp par bhejo).
+4. **Char number:** nayi poochhtaachh, site visit, nayi listing, poori hui deal.
+5. **Recent enquiries:** jinhone abhi poocha. **My top listing:** jis property ko sabse zyada log poochte hain.
+6. Uske neeche aaj ka kaam (call, visit, reminder) aur panel ke saare page.
+
+**B) Reports.** Home > "Reports": ek saal (01/04 se 31/03) ka hisaab, mahine-wise: commission, kharid / vechan / kiraye ki deal, naye grahak, visit, poochhtaachh, samjhaute. Phone par kisi mahine ki patti dabao to sirf wahi mahina.
+
+**C) Plan and bills.** Home > "Plan and bills": free din kitne baaki, kya kya khula hai, bill (abhi koi nahi). Plan kharidna Part 11 me.
+
+**Niyam:**
+- Sirf wahi ginti hoti hai jo broker ne khud likhi: "My deals" me "Commission came". Kuch andaze se nahi.
+- Yeh sirf hisaab hai. Aangan kisi paise ka zimmedar nahi.
+- Yeh sab sirf usi broker ko dikhta hai.
+- Bik gayi property ki keemat aur kiraya kabhi ek saath nahi jode jaate; sirf commission jodi jaati hai.
+- Naye broker ko sab 0 dikhta hai aur yeh bhi ki kya karna hai.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Broker 1 > Home. "Year" dabao, phir neeche "Reports" kholo: dono jagah ek hi number.
+
+---
+
+## 47. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
-- Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
+- Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya (26/12/2026), aapka test baaki. Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.
