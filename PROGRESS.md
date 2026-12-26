@@ -8,7 +8,7 @@ Overall: 33.6% done (26/12/2026)
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
 | 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
 | 4 | Public Website | 12% | 71% | `[#######---]` | 4.1 se 4.7 bane, owner OK 26/12/2026. Baaki 7 lines apne panel ke saath: profile (Part 5, 6, 8), project (6), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
-| 5 | Broker panel | 14% | 0% | `[----------]` | Chal raha hai: 5.1 se 5.3 bane, owner ka test baaki (ginti uske OK par badhegi) |
+| 5 | Broker panel | 14% | 0% | `[----------]` | Chal raha hai: 5.1 se 5.4 bane, owner ka test baaki (ginti uske OK par badhegi) |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
@@ -341,20 +341,20 @@ Part 5 ke phase (line number neeche ki list ke; tay 26/12/2026, saare 9 ek saath
 **Profile aur listing**
 - [ ] 1. Broker profile: photo, naam, office, experience (P4 Profile): 5.1 me bana 26/12/2026, owner ka test baaki
 - [ ] 2. Property upload: ghar, flat, plot, jameen (common listing tools) (P4 Profile): 5.2 me bana 26/12/2026, owner ka test baaki
-- [ ] 3. Kharid / vechan / rent deals (P4 Profile)
+- [ ] 3. Kharid / vechan / rent deals (P4 Profile): 5.4 me bana 26/12/2026, owner ka test baaki
 
 **Lead aur deal**
 - [ ] 4. Customer lead + follow-up reminder (P4 Lead): 5.3 me bana 26/12/2026, owner ka test baaki (phone par notification Part 10 me)
 - [ ] 5. Malik se sampark, WhatsApp seedha sampark (P4 Lead): 5.3 me bana 26/12/2026, owner ka test baaki
 - [ ] 6. Site visit booking (P4 Lead): 5.3 me bana 26/12/2026, owner ka test baaki
-- [ ] 7. Deal pipeline (deal kis stage me) (P4 Lead)
+- [ ] 7. Deal pipeline (deal kis stage me) (P4 Lead): 5.4 me bana 26/12/2026, owner ka test baaki
 - [ ] 8. Inquiry status, notes, auto-reply template (P4 Lead): 5.3 me bana 26/12/2026, owner ka test baaki
 
 **Commission aur referral**
-- [ ] 9. Commission tracker: apna %, apna hisaab (sirf record) (P4 Commission, V4-7)
-- [ ] 10. Brokerage / commission calculator (P4 Commission)
+- [ ] 9. Commission tracker: apna %, apna hisaab (sirf record) (P4 Commission, V4-7): 5.4 me bana 26/12/2026, owner ka test baaki
+- [ ] 10. Brokerage / commission calculator (P4 Commission): 5.4 me bana 26/12/2026, owner ka test baaki
 - [ ] 11. Referral system (dusre dalal ko) (P4 Commission)
-- [ ] 12. Rent deal brokerage (1 mahine ka rent) + Aangan line (P4 Baaki, V4-7)
+- [ ] 12. Rent deal brokerage (1 mahine ka rent) + Aangan line (P4 Baaki, V4-7): 5.4 me bana 26/12/2026, owner ka test baaki
 
 **Mera Private Data**
 - [ ] 13. Private Contacts (P4 Private)

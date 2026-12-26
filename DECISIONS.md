@@ -1162,6 +1162,8 @@ What each phase holds: "Part 5 ke phase" in PROGRESS.md. When 5.9 is done, or wh
   The pincode is a question of its own without a star and stays part of the private address; one inside the address is read by itself. The same form serves customer and broker.
 - 5.3: customers, notes and visits of a broker are three tables that the database gives only to that broker. Words are encrypted; the search works with keyed hashes of the beginnings of
   names and of parts of the number (`common/search-keys.ts`, used again for the diary). Two accounts of one broker that get merged: the book goes along. "Today" is the day in India.
+- 5.4: `broker_deals` and `broker_deal_payments` are given only to that broker by the database, like his customers. A payment first locks its deal, so two at the same second are both counted.
+  The commission in rupees is saved with the deal (the sums need no words to be opened). The box for a place (`_customers/PlacePick`) is shared by visits and deals.
 - Nightly run (26/12/2026): it had outgrown its 15 minutes. Unit tests now have a job and a database of their own (they publish new Terms), the browser tests run in 4 parts side by side.
   Every phase also starts this run on its branch before the merge.
 
@@ -1179,6 +1181,8 @@ Our advice stands first in each; built that way now.
 8. (5.2) A broker can also be the helper of "Add a property for me". Advice: yes, owners ask exactly them; the owner still approves it.
 9. (5.3) The own customers of a broker are seen by nobody else, also not by Super Admin. Advice: keep it, the same as the private diary, until the switch (Part 10).
 10. (5.3) A visit with an own customer (no account on Aangan) is told by the broker with the ready WhatsApp message; Aangan writes nobody. Advice: keep it, it costs nothing.
+11. (5.4) A deal that is done does not mark the property as sold by itself; the app reminds the broker with a link. Advice: keep it, the owner of the property should decide.
+12. (5.4) "This year" in the commission is the financial year (from 01/04). Advice: keep it, brokers do their accounts that way.
 
 ## Raat ka kaam: Part 4 public website (owner, 25/12/2026, ONLY the chat that gets his master prompt)
 
