@@ -1,13 +1,13 @@
 # PROGRESS
 
-Overall: 24.8% done (26/12/2026)
+Overall: 33.6% done (26/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 85% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 6 lines: virus scanner (Part 12), website par Sold (Part 4), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
-| 4 | Public Website | 12% | 0% | `[----------]` | Chal raha hai: 4.1 se 4.7 bana, owner ka test baaki (poore Part ke baad ek saath) |
+| 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
+| 4 | Public Website | 12% | 71% | `[#######---]` | 4.1 se 4.7 bane, owner OK 26/12/2026. Baaki 7 lines apne panel ke saath: profile (Part 5, 6, 8), project (6), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 0% | `[----------]` | |
 | 6 | Builder panel | 10% | 0% | `[----------]` | |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
@@ -211,7 +211,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 3: Customer panel - 35 / 41
+## Part 3: Customer panel - 36 / 41
 
 Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - 3.1 (bana, owner OK 25/12/2026; PR #152, staging 6b1138e Live, 118 / 118 pass) Shuruaat: BUY / SELL / RENT switch, onboarding: line 1, 2 (+ Part 2 line 4: customer ke prakaar)
@@ -242,7 +242,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 - [x] 9. Description me phone number / link par rok ya admin review (Common p3) (3.2: rok bani, owner OK 25/12/2026)
 - [x] 10. Listing validity (60 din), renew reminder, auto-expire (Common p3, V3-7) (3.4: bana, owner OK 25/12/2026; yaad dilana app ke andar, push / email Part 10)
 - [x] 11. Har 15 din "Kya ye property abhi bhi available hai?" (Haan / Bik gayi); jawab na aaye to hide; "Last confirm: X din pehle" (V3-7) (3.4: bana, owner OK 25/12/2026)
-- [ ] 12. Sold / Rented mark: search se turant hatna; 30 din "Sold" page + "Isi jaisi property" (V3-6) (3.4 Sold, 3.5 Rented: bana, owner OK 25/12/2026; 30 din ka "Sold" page 3.6 me bana, owner OK 25/12/2026; public website par 4.4: bana, owner ka test baaki)
+- [x] 12. Sold / Rented mark: search se turant hatna; 30 din "Sold" page + "Isi jaisi property" (V3-6) (3.4 Sold, 3.5 Rented: bana, owner OK 25/12/2026; 30 din ka "Sold" page 3.6 me bana, owner OK 25/12/2026; public website par 4.4: bana, owner OK 26/12/2026)
 - [ ] 13. Free listing ek tay limit tak; limit puri hone par paid plan upgrade (P5 Bechna) (3.4: bana, owner OK 25/12/2026; paid plan Part 11) (3.5a: draft kaaran ke saath, Home par card: bana, owner OK 25/12/2026)
 - [x] 14. Seller: khud price, address + location, status Available / Offer under negotiation / Sold (P5 Bechna) (3.2: price, address + location bana, owner OK 25/12/2026; status 3.4 me bana)
 
@@ -284,7 +284,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 
 ---
 
-## Part 4: Public Website - 0 / 24
+## Part 4: Public Website - 17 / 24
 Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Website-LOCKED.dc.html`; tay 25/12/2026, owner ki "haan" 25/12/2026, saare 6 ek saath; rules: DECISIONS.md "Raat ka kaam: Part 4 public website"):
 - 4.1 Home aur dhaancha: header, footer, bhasha, theme, bade picture-button, 3 kaaran, search box, nayi property, How it works, About, Contact, cookie: line 1, 2, 18, 19, 20, 21
 - 4.2 Search aur list: Kharidna / Kiraya, budget, shehar, vistar, pincode, "Aur filter", sort, page number, sirf Live wali, chhodi hui neeche: line 4, 5, 7, 12, 14 (jameen) + 6 ki list
@@ -293,35 +293,35 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - 4.5 Login ke baad sampark: Call / WhatsApp / Save dabao -> login ya registration -> wahi property par wapas, number khule; roz ki limit, data chori par rok: line 10, 22, 23
 - Owner ke test ke liye: Switch panel ka test khata khula ho to website usi browser me test property dikhaye; bina login / asli member ko kabhi nahi (4.1 se)
 - 4.6 Speed, cache, Google par dikhna, aakhri jaanch: line 24 (Google launch par: hosting me `SITE_INDEX=on`)
-- 4.7 Owner ke 3 badlav (26/12/2026): app kya kholta hai, property ka ek hi look sab panel me, neeche wala kaala message hamesha ek line (bana, owner ka test baaki)
+- 4.7 Owner ke 3 badlav (26/12/2026): app kya kholta hai, property ka ek hi look sab panel me, neeche wala kaala message hamesha ek line (bana, owner OK 26/12/2026)
 - Apne panel ke saath, ab nahi (data hi nahi hai): line 3 banner / event / featured (Part 10, 11), 13 project (Part 6), 14 township (Part 7), 15 profile (Part 5, 6, 8), 16 vendor list (Part 8), 17 events (Part 10). Tab tak unka button band ya "Jald aa raha hai".
 
 (Footer link "Install Aangan app" from the locked website: shown only when the browser offers the install, uses `lib/install.ts`; owner 18/12/2026.)
 
-- [ ] 1. Home: ek line me platform; bade picture-button (kharidna / bechna / kiraya / broker / builder / dukan-service) (Web Home) (4.1: bana, owner ka test baaki)
-- [ ] 2. Home: 3 kaaran icon (listing free, verified log, seedha Call / WhatsApp) (Web Home) (4.1: bana, owner ka test baaki)
+- [x] 1. Home: ek line me platform; bade picture-button (kharidna / bechna / kiraya / broker / builder / dukan-service) (Web Home) (4.1: bana, owner OK 26/12/2026)
+- [x] 2. Home: 3 kaaran icon (listing free, verified log, seedha Call / WhatsApp) (Web Home) (4.1: bana, owner OK 26/12/2026)
 - [ ] 3. Home: Super Admin control wale banner, events, featured listing (Web Home)
-- [ ] 4. Bada search box + filters: Kharidna / Kiraya, shehar, budget, type; "Aur filter" (Web Search) (4.2: bana, owner ka test baaki)
+- [x] 4. Bada search box + filters: Kharidna / Kiraya, shehar, budget, type; "Aur filter" (Web Search) (4.2: bana, owner OK 26/12/2026)
 - [ ] 5. Search by budget, shehar, vistar, pincode, rajya, jilla, taluka, gaam (Web Search) (4.2: pincode sirf tab mile jab malik ne pate me likha ho; rajya, jilla, taluka doosre shehar ke saath)
-- [ ] 6. List view + Map view (lazy load), sort (newest, price, verified pehle), pagination (Web Search) (4.3: bana, owner ka test baaki)
-- [ ] 7. Sirf Public + approved + expire nahi hui listing dikhe (V3-3) (4.2: bana, owner ka test baaki)
-- [ ] 8. Property detail: gallery (swipe, zoom), video, location, price, details, Call + WhatsApp, share, similar, price history (Web Search) (4.4: bana, owner ka test baaki)
-- [ ] 9. Detail page par Aangan line (keemat, token, booking, kiraya, deposit buyer-seller ke beech) (V4-7) (4.4: bana, owner ka test baaki)
-- [ ] 10. Number aur poora pata seedha nahi (call masking); Call / WhatsApp par login phir lead (V3-3, V3-4) (4.5: bana, owner ka test baaki)
-- [ ] 11. Sold listing: 30 din "Sold" tag + "Isi jaisi property", phir page band; "Last confirm: X din pehle" (V3-6, V3-7) (4.4: bana, owner ka test baaki)
-- [ ] 12. Purani listing chhodne wale ki listing search me neeche (V3-7) (4.2: bana, owner ka test baaki)
+- [x] 6. List view + Map view (lazy load), sort (newest, price, verified pehle), pagination (Web Search) (4.3: bana, owner OK 26/12/2026)
+- [x] 7. Sirf Public + approved + expire nahi hui listing dikhe (V3-3) (4.2: bana, owner OK 26/12/2026)
+- [x] 8. Property detail: gallery (swipe, zoom), video, location, price, details, Call + WhatsApp, share, similar, price history (Web Search) (4.4: bana, owner OK 26/12/2026)
+- [x] 9. Detail page par Aangan line (keemat, token, booking, kiraya, deposit buyer-seller ke beech) (V4-7) (4.4: bana, owner OK 26/12/2026)
+- [x] 10. Number aur poora pata seedha nahi (call masking); Call / WhatsApp par login phir lead (V3-3, V3-4) (4.5: bana, owner OK 26/12/2026)
+- [x] 11. Sold listing: 30 din "Sold" tag + "Isi jaisi property", phir page band; "Last confirm: X din pehle" (V3-6, V3-7) (4.4: bana, owner OK 26/12/2026)
+- [x] 12. Purani listing chhodne wale ki listing search me neeche (V3-7) (4.2: bana, owner OK 26/12/2026)
 - [ ] 13. Project detail page (builder) (Web Search)
 - [ ] 14. Land / Township listing (Web Search) (4.2: jameen bani; township Part 7 me)
 - [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6)
 - [ ] 16. Vendor directory: category + shehar (Web Profiles)
 - [ ] 17. Events / Expo / seminar list (Web Profiles)
-- [ ] 18. How it works (3 step, pictures) (Web Baaki) (4.1: bana, owner ka test baaki)
-- [ ] 19. About aur Contact (Web Baaki) (4.1: bana, owner ka test baaki)
-- [ ] 20. Privacy Policy, Terms, Cookie consent (Web Baaki, Common p4) (4.1: bana, owner ka test baaki)
-- [ ] 21. 404 aur Offline page (Web Baaki) (4.1: bana, owner ka test baaki)
-- [ ] 22. Global search, favorites, recently viewed (Common p4) (4.5: bana, owner ka test baaki)
-- [ ] 23. Anti-scraping: phone sirf login ke baad aur din ki limit, "sab download" kahin nahi, demo me din ki limit (V5-24, V3-11) (4.5: bana, owner ka test baaki)
-- [ ] 24. Speed: pehli baar 1-2 sec (4G), har screen 0.5 sec se kam; WebP/AVIF, CDN, cache (V4-10) (4.6: bana, owner ka test baaki)
+- [x] 18. How it works (3 step, pictures) (Web Baaki) (4.1: bana, owner OK 26/12/2026)
+- [x] 19. About aur Contact (Web Baaki) (4.1: bana, owner OK 26/12/2026)
+- [x] 20. Privacy Policy, Terms, Cookie consent (Web Baaki, Common p4) (4.1: bana, owner OK 26/12/2026)
+- [x] 21. 404 aur Offline page (Web Baaki) (4.1: bana, owner OK 26/12/2026)
+- [x] 22. Global search, favorites, recently viewed (Common p4) (4.5: bana, owner OK 26/12/2026)
+- [x] 23. Anti-scraping: phone sirf login ke baad aur din ki limit, "sab download" kahin nahi, demo me din ki limit (V5-24, V3-11) (4.5: bana, owner OK 26/12/2026)
+- [x] 24. Speed: pehli baar 1-2 sec (4G), har screen 0.5 sec se kam; WebP/AVIF, CDN, cache (V4-10) (4.6: bana, owner OK 26/12/2026)
 
 ---
 

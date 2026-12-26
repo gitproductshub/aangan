@@ -16,8 +16,8 @@ Aakhri update: 26/12/2026. Har phase ke baad yeh list badalti hai.
 |---|---|---|---|
 | 1. Base: login, registration, settings | 36 | 28 | 8 |
 | 2. Super Admin (shuru ka hissa) | 29 | 24 | 5 |
-| 3. Customer panel | 41 | 35 | 6 |
-| 4. Public website | 24 | 0 | 24 |
+| 3. Customer panel | 41 | 36 | 5 |
+| 4. Public website | 24 | 17 | 7 |
 | 5. Broker panel | 34 | 0 | 34 |
 | 6. Builder panel | 23 | 0 | 23 |
 | 7. Developer panel | 17 | 0 | 17 |
@@ -34,7 +34,7 @@ Aakhri update: 26/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). **Chal raha hai:** public website, 6 phase: 4.1 se 4.6 aur aapke 3 badlav 4.7 (bana, aapka test baaki), 4.2 search, 4.3 map, 4.4 property ka page, 4.5 login ke baad sampark, 4.6 speed.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). **Agla:** Broker panel, aapki "haan" ke baad.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -137,7 +137,7 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 
 ## 3. Customer panel
 
-**Kul 41 kaam: 35 ban gaye, 6 baaki.** Login, menu aur Settings Base me ban chuke hain.
+**Kul 41 kaam: 36 ban gaye, 5 baaki.** Login, menu aur Settings Base me ban chuke hain.
 
 ### Shuruaat
 
@@ -155,7 +155,7 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 9. Description me phone number ya link par rok. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 10. Listing 60 din chale, phir renew ka reminder. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 11. Har 15 din "abhi bhi available hai?" ka sawaal. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
-12. Sold / Rented ka nishaan, 30 din ka "Sold" page. **Aadha bana:** panel me bana (aapne OK kiya, 25/12/2026); website par Part 4 me
+12. Sold / Rented ka nishaan, 30 din ka "Sold" page. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 13. Free listing ki limit, phir plan. **Aadha bana:** 3 free ki limit bani (25/12/2026, aapne OK kiya); plan payment ke saath
 14. Bechne wala khud price aur status rakhe. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 
@@ -202,32 +202,32 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 
 ## 4. Public website
 
-**Kul 24 kaam: 0 ban gaye, 24 baaki**
+**Kul 24 kaam: 17 ban gaye, 7 baaki.** Bache hue apne panel ke saath banenge.
 
-1. Home: bade photo wale button. **Bana, aapka test baaki** (4.1)
-2. Home: Aangan kyun, 3 kaaran. **Bana, aapka test baaki** (4.1)
+1. Home: bade photo wale button. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+2. Home: Aangan kyun, 3 kaaran. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 3. Home: banner, event, featured listing
-4. Bada search box aur filter **Bana, aapka test baaki** (4.2)
+4. Bada search box aur filter. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 5. Search: budget, shehar, vistar, pincode, taluka, gaam **Aadha bana** (4.2): pincode sirf tab mile jab malik ne pate me likha ho; rajya, jilla, taluka doosre shehar ke saath
-6. List aur map me dekhna, sort **Bana, aapka test baaki** (4.3)
-7. Sirf approved aur chalu listing dikhe **Bana, aapka test baaki** (4.2)
-8. Property ka page: photo, video, map, Call, WhatsApp, share **Bana, aapka test baaki** (4.4)
-9. Property page par "Aangan zimmedar nahi" line **Bana, aapka test baaki** (4.4)
-10. Phone number login ke baad hi **Bana, aapka test baaki** (4.5)
-11. Biki property par 30 din "Sold" ka nishaan **Bana, aapka test baaki** (4.4)
-12. Purani chhodi hui listing search me neeche **Bana, aapka test baaki** (4.2)
+6. List aur map me dekhna, sort. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+7. Sirf approved aur chalu listing dikhe. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+8. Property ka page: photo, video, map, Call, WhatsApp, share. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+9. Property page par "Aangan zimmedar nahi" line. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+10. Phone number login ke baad hi. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+11. Biki property par 30 din "Sold" ka nishaan. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+12. Purani chhodi hui listing search me neeche. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 13. Builder ke project ka page
 14. Land / Township listing **Aadha bana** (4.2): jameen bani; township Part 7 me
 15. Builder, Broker, Vendor ka public profile
 16. Vendor ki list: category + shehar
 17. Event / Expo ki list
-18. "Kaise kaam karta hai" page. **Bana, aapka test baaki** (4.1)
-19. About aur Contact. **Bana, aapka test baaki** (4.1)
-20. Privacy, Terms, Cookie ki ijazat. **Bana, aapka test baaki** (4.1)
-21. "Page nahi mila" aur "internet nahi" page. **Bana, aapka test baaki** (4.1)
-22. Poori website me search, favorites **Bana, aapka test baaki** (4.5)
-23. Data chori par rok: number dekhne ki din ki limit **Bana, aapka test baaki** (4.5)
-24. Speed: pehli baar 1-2 second **Bana, aapka test baaki** (4.6)
+18. "Kaise kaam karta hai" page. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+19. About aur Contact. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+20. Privacy, Terms, Cookie ki ijazat. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+21. "Page nahi mila" aur "internet nahi" page. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+22. Poori website me search, favorites. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+23. Data chori par rok: number dekhne ki din ki limit. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+24. Speed: pehli baar 1-2 second. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 
 ## 5. Broker panel
 

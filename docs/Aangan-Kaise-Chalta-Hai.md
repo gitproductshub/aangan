@@ -40,13 +40,13 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Customer: broker se becho, samjhaute, mere liye property daalo | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Customer: dashboard, Near me, Undo, bina internet, Lite mode, share | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
 | Super Admin: samjhauton ka record; test khate, test property; Back teer | ✅ Ban gaya, aapne test karke OK kiya (25/12/2026) |
-| Website: Home, Explore, Directory, About, Contact us | ✅ Ban gaya, aapka test baaki |
-| Website: search aur list | ✅ Ban gaya, aapka test baaki |
-| Website: map | ✅ Ban gaya, aapka test baaki |
-| Website: property ka page | ✅ Ban gaya, aapka test baaki |
-| Website: login ke baad sampark | ✅ Ban gaya, aapka test baaki |
-| Website: speed, Google | ✅ Ban gaya, aapka test baaki |
-| App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapka test baaki |
+| Website: Home, Explore, Directory, About, Contact us | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
+| Website: search aur list | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
+| Website: map | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
+| Website: property ka page | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
+| Website: login ke baad sampark | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
+| Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
+| App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Broker panel | ⏳ Baaki (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1247,5 +1247,5 @@ Website par number kabhi nahi dikhta. Raasta yeh hai:
 ## 38. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
-- Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapka test baaki. Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
+- Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.
