@@ -47,7 +47,7 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: login ke baad sampark | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
-| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker | 🟡 Bana, aapka test baaki |
+| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network | 🟡 Bana, aapka test baaki |
 | Broker panel ka baaki hissa | 🔄 Ban raha hai (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1385,7 +1385,32 @@ Property kholo to malik ka card hai: naam, number, "Call" aur "WhatsApp".
 
 ---
 
-## 44. Aage kya banega
+## 44. Broker Network
+
+**Kaise chalta hai:** Aangan ke sab broker ki property ek jagah. Property daalne wala shartein pehle se tay karta hai, doosre broker apna grahak laate hain. Yeh public website par nahi dikhta.
+
+1. Home > **"Broker Network"**. "All property" me sab broker ki, "My own" me aapki daali hui property.
+2. **Apni property daalna:** "Put property in" > property chuno (jo Live hai ya Aangan ke paas jaanch me hai) > shartein: commission ka hissa, kitne din.
+3. **Kisko mile**, 3 tareeke: "Open for all" (shart maanne wale ko turant), "On request" (har broker ko aap khud haan bolo), "First 5 brokers" (pehle paanch ko turant).
+4. **"On the website too?"**: dono jagah, ya sirf network me. Sirf network wali property kisi grahak ko website par nahi dikhti.
+5. **Doosre ki property lena:** property kholo > shartein padho > "I am interested" > 2 tick. "Open for all" me turant mil jaati hai, warna property wale broker ki haan ka intezaar.
+6. **Property ke page par "Who can find it":** Website aur Broker Network, dono ko alag alag chaalu ya band karo. "Change who gets it" se tareeka badlo.
+7. **Private diary se ek click:** private property ke page par "On the website" ya "In the Broker Network". Nayi property ban jaati hai, aapka private page waisa hi rehta hai.
+
+**Niyam:**
+- Daalne wala broker hamesha uska maalik rehta hai.
+- Shartein sabke liye ek jaisi, baad me mol-bhaav nahi. Shart badalni ho to nikaal kar dobara daalo.
+- Haan se pehle sirf jhalak: photo, type, area, daam aur kis broker ne daali. Malik ka naam, number aur poora pata kabhi nahi.
+- Network se nikaalne par naya broker nahi le sakta; jiske paas samjhauta chal raha hai uske paas woh khatam hone tak rehti hai.
+- Jiska samjhauta band ho gaya ho use dobara lene ke liye aapki haan chahiye.
+- Demo wale broker ko sirf ginti aur kuch property dikhti hain, broker ka naam aur commission nahi.
+- "Sirf network" wali property bhi pehle Super Admin approve karta hai.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Broker 1 > "Broker Network": Broker 2 aur 3 ki property har haal me. Test Broker 4 demo me hai: wahan sirf jhalak dikhegi.
+
+---
+
+## 45. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Aage: Broker, Builder, Developer, Vendor, Support panel, payment aur launch.
