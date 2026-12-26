@@ -14,15 +14,39 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
-  e2e-full:
-    name: Full E2E, ${{ matrix.size }}
+  # A database of its own: these tests publish new Terms, and then every member of the browser tests would have to agree again (26/12/2026).
+  unit-full:
+    name: Unit tests, also the quarantined ones
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Phone and desktop side by side: together they took longer than 15 minutes (26/12/2026).
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: aangan
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:ci-only-password@localhost:5432/aangan
+      DATABASE_SSL: "off"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @aangan/api db:migrate
+      - run: RUN_QUARANTINE=1 pnpm test
+
+  # Phone and desktop, each in two halves side by side: in one piece they took longer than 15 minutes (26/12/2026).
+  e2e-full:
+    name: Full E2E, ${{ matrix.size }} ${{ matrix.half }}/2
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         size: [phone, desktop]
+        half: [1, 2]
     services:
       postgres:
         image: postgres:17-alpine
@@ -40,15 +64,13 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm --filter @aangan/e2e exec playwright install --with-deps chromium
       - run: pnpm --filter @aangan/api db:migrate
-      - name: Unit tests, also the quarantined ones
-        if: matrix.size == 'phone'
-        run: RUN_QUARANTINE=1 pnpm test
       - run: pnpm build
-      - run: pnpm e2e:full --project=${{ matrix.size }} --no-deps
+      - run: pnpm e2e:full --project=${{ matrix.size }} --no-deps --shard=${{ matrix.half }}/2
       # Publishing the Terms makes every member agree again, so it runs alone, after the others.
-      - run: pnpm e2e:full --project=publish-${{ matrix.size }} --no-deps
+      - if: matrix.half == 1
+        run: pnpm e2e:full --project=publish-${{ matrix.size }} --no-deps
       - name: The browser's own Back button, in a real window (owner's bug, 23/12/2026)
-        if: matrix.size == 'desktop'
+        if: matrix.size == 'desktop' && matrix.half == 2
         run: |
           sudo apt-get update && sudo apt-get install -y xvfb xdotool
           REAL_BACK=1 xvfb-run -a -s "-screen 0 1400x900x24" pnpm --filter @aangan/e2e exec playwright test back-button.ui --project desktop --workers 1 --trace off
