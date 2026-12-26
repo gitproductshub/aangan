@@ -263,6 +263,7 @@ describe('Switch panel (e2e)', () => {
     expect(await ids('&status=WAITING')).toContain(realId);
     expect((await db.query('SELECT deleted_at FROM listings WHERE id = $1', [id])).rows[0].deleted_at).not.toBeNull();
   });
+  // One long test: it looks at everything that is put in, on a slow computer longer than the usual 5 seconds.
   it('"Add test properties": every kind and state, with pictures, only for test accounts; twice adds nothing twice', async () => {
     await post('admin/test-panel/empty', own()).expect(200);
     const before = (await get('admin/listings/numbers', own()).expect(200)).body;
@@ -376,5 +377,5 @@ describe('Switch panel (e2e)', () => {
     }
     const items2 = (await get('admin/audit?limit=20', own()).expect(200)).body.items.filter((r: { by: { id: string } | null; action: string }) => r.by?.id === admin.id && r.action === 'test.fill');
     expect(items2).toMatchObject([{ facts: [{ what: 'properties', to: String(TEST_PROPERTIES.length) }] }]);
-  });
+  }, 30_000);
 });
