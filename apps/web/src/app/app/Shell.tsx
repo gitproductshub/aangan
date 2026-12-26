@@ -34,7 +34,7 @@ const PLUS = 'M12 5v14M5 12h14';
 const HELP_PAGES = ['requirements', 'loan', 'papers', 'friends', 'help'] as const;
 /** Agreements (Phase 3.9): of a customer and of a broker. */
 const AGREEMENT_PAGES = ['agreements', 'with-broker', 'add-for'] as const;
-const ADD_PAGE: Partial<Record<AddItemId, string>> = { listing: '/app/listings/add', customer: '/app/customers/add', visit: '/app/customers?for=visit', requirement: '/app/requirements/add' };
+const ADD_PAGE: Partial<Record<AddItemId, string>> = { listing: '/app/listings/add', customer: '/app/customers/add', visit: '/app/customers?for=visit', deal: '/app/deals', requirement: '/app/requirements/add' };
 /** Pages with white cards on a quiet grey page (locked photos of 22 Dec). */
 const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/search', '/app/settings/demo', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/phones', '/app/settings/rera', '/app/todo', '/app/switch-panel'];
 /** Super Admin's listings: a page and one listing, without a line in the menu. */
@@ -90,7 +90,7 @@ export function Shell({ children }: { children: ReactNode }) {
   /** A broker has no line "Enquiries" in his menu; he comes from Home. */
   const onAsked = broker && pathname === '/app/enquiries';
   /** Pages of a broker without a line in the menu (Part 5). */
-  const brokerPages: Record<string, { title: string; sub: string }> = { profile: messages.brokerProfile };
+  const brokerPages: Record<string, { title: string; sub: string }> = { profile: messages.brokerProfile, deals: messages.deal };
   const brokerPage = broker ? brokerPages[pathname.split('/')[2] ?? ''] : undefined;
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
@@ -100,8 +100,14 @@ export function Shell({ children }: { children: ReactNode }) {
   const onEnquiry = (customer || broker) && /^\/app\/enquiries\/./.test(pathname);
   const numbers = useEnquiryNumbers(customer || broker);
   const today = useBookNumber(broker);
-  /** One customer of a broker, or the form for one (Phase 5.3). */
-  const bookPage = !broker || !/^\/app\/customers\/./.test(pathname) ? undefined : pathname.endsWith('/add') ? messages.book.add : pathname.endsWith('/edit') ? messages.book.change : messages.book.customer;
+  /** One customer or deal of a broker, or the form for one (Phase 5.3, 5.4). */
+  const bookPage = !broker
+    ? undefined
+    : /^\/app\/customers\/./.test(pathname)
+      ? messages.book[pathname.endsWith('/add') ? 'add' : pathname.endsWith('/edit') ? 'change' : 'customer']
+      : /^\/app\/deals\/(?!commission$|calculator$)./.test(pathname)
+        ? messages.deal[pathname.endsWith('/add') ? 'add' : pathname.endsWith('/edit') ? 'change' : 'one']
+        : undefined;
   /** So many things wait on this page: a small number at its icon. */
   const waiting = (id: SectionId) => (id === 'enquiries' && numbers ? (numbers.in ?? 0) + (numbers.out ?? 0) : id === 'customers' ? today + (numbers?.in ?? 0) : 0);
   const onAdd = /^\/app\/listings\/(add|[^/]+\/edit)$/.test(pathname);
