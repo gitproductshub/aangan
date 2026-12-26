@@ -51,7 +51,7 @@ describe('Switch panel (Phase 2.9)', () => {
 
   it('every test account with what it is good for; what is not built yet says so; opening asks first, then for the authenticator code', async () => {
     await show();
-    expect(screen.getAllByText('Coming soon')).toHaveLength(2);
+    expect(screen.getAllByText('Coming soon')).toHaveLength(1);
     expect(screen.getByRole('button', { name: /^Customer 2/ }).textContent).toContain('Buys: searches and asks');
     expect(screen.getByText('No test property')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Empty' })).toBeNull();

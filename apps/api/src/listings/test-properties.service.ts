@@ -11,7 +11,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { type KeptPhoto, ListingFilesService } from './listing-files.service.js';
 import { goesLive } from './listing-life.js';
-import { TEST_PROPERTIES, type TestPhoto, type TestProperty } from './test-properties.js';
+import { JUNAGADH, TEST_BROKERS, TEST_PROPERTIES, type TestPhoto, type TestProperty } from './test-properties.js';
 
 const SYSTEM: DbActor = { kind: 'system', reason: 'test properties' };
 const HOUR = 3_600_000;
@@ -33,6 +33,7 @@ export class TestPropertiesService {
   async fill(admin: AuthMember): Promise<number> {
     await this.twoFactor.requireFresh(admin);
     await this.tests.numbers();
+    await this.profiles();
     const there = await this.database.run(SYSTEM, (db) => db.listing.findMany({ where: { isTest: true, deletedAt: null }, select: { description: true } }));
     const missing = TEST_PROPERTIES.filter((p) => !there.some((l) => l.description === p.data.description));
     if (missing.length === 0) return 0;
@@ -48,6 +49,19 @@ export class TestPropertiesService {
     }
     await this.database.run(SYSTEM, (db) => writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.fill', entityType: 'listing', details: { properties: missing.length } }));
     return missing.length;
+  }
+
+  /** What everybody sees of the test brokers (Phase 5.1). The third one has written nothing yet: his form is tried out empty. */
+  private async profiles(): Promise<void> {
+    const brokers = (await this.tests.accounts()).filter((a) => a.role === 'BROKER');
+    await this.database.run(SYSTEM, async (db) => {
+      const areas = await db.listEntry.findMany({ where: { kind: 'AREA', parentId: JUNAGADH, hiddenAt: null }, orderBy: { nameEn: 'asc' }, take: 5, select: { id: true } });
+      for (const [at, { since, from, to, ...profile }] of TEST_BROKERS.entries()) {
+        const userId = brokers.find((b) => b.name.endsWith(` ${at + 1}`))?.id;
+        if (!userId || (await db.brokerProfile.count({ where: { userId } })) > 0) continue;
+        await db.brokerProfile.create({ data: { userId, ...profile, sinceYear: new Date().getFullYear() - since, areas: { create: areas.slice(from, to).map((a) => ({ areaId: a.id })) } } });
+      }
+    });
   }
 
   /** As the owner would write them (the database takes them only from him), then decided as if Super Admin had. */

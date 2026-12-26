@@ -1,0 +1,32 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { brokerFacts } from '../../../../components/broker/broker-text';
+import { fill } from '../../../../i18n/config';
+import { MESSAGES } from '../../../../i18n/messages';
+import { getPreferences } from '../../../../lib/preferences.server';
+import { loggedIn, readBroker, siteOrigin } from '../../../../lib/site.server';
+import { BrokerScreen } from '../../_site/BrokerScreen';
+
+interface Props {
+  params: Promise<{ id: string }>;
+}
+
+/** The name in the tab, and what WhatsApp and others show of the link. */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const [broker, { locale }] = [await readBroker(id), await getPreferences()];
+  if (!broker || broker === 'gone') return { title: 'Aangan: Broker' };
+  const t = MESSAGES[locale].site.brokers;
+  const title = `${broker.city ? fill(t.title, { n: broker.name, c: broker.city }) : broker.name} | Aangan`;
+  const description = [broker.office, brokerFacts(broker, t)].filter(Boolean).join(' · ');
+  const url = `/brokers/${id}`;
+  return { metadataBase: new URL(await siteOrigin()), title, description, alternates: { canonical: url }, openGraph: { type: 'profile', siteName: 'Aangan', url, title, description, images: ['/icons/icon-512.png'] } };
+}
+
+/** The public page of one broker (P4 Profile, V3-6; Phase 5.1). */
+export default async function BrokerPage({ params }: Props) {
+  const { id } = await params;
+  const [broker, known] = [await readBroker(id), await loggedIn()];
+  if (broker === 'gone') notFound();
+  return <BrokerScreen key={id} id={id} initial={broker} loggedIn={known} />;
+}

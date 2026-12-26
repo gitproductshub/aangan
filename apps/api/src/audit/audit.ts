@@ -25,6 +25,8 @@ export type AuditAction =
   | 'test.switch.change'
   | 'auth.register'
   | 'account.profile_update'
+  /** A broker changed what everybody sees of him (Phase 5.1). */
+  | 'broker.profile'
   | 'account.two_factor_on'
   | 'account.two_factor_off'
   | 'account.two_factor_replaced'

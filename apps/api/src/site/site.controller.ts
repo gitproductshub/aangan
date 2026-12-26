@@ -7,7 +7,9 @@ import { FindQuery, readFind } from '../listings/find-query.js';
 import { InsteadQuery, mapAnswer } from '../map/map.controller.js';
 import { MapService } from '../map/map.service.js';
 import type { MapLook } from '../map/map.types.js';
+import { type ListPage, ListQuery } from '../common/list-page.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
+import { type SiteBroker, type SiteBrokerPage, SiteBrokersService } from './site-brokers.service.js';
 import { SiteMessagesService } from './site-messages.service.js';
 import { type SiteFound, type SiteHome, type SiteMap, type SitePage, type SitePlace, type SiteProperty, SiteService } from './site.service.js';
 import { type SiteRequest, SiteWho } from './site-who.js';
@@ -15,6 +17,7 @@ import { type SiteRequest, SiteWho } from './site-who.js';
 /** Always 20 on a page (V5-35), so nobody can ask for more. */
 class SiteFindQuery extends OmitType(FindQuery, ['limit']) {}
 class SiteMapQuery extends OmitType(FindQuery, ['limit', 'cursor', 'back', 'skip', 'end']) {}
+class SiteListQuery extends OmitType(ListQuery, ['limit']) {}
 class OfCity {
   @IsOptional()
   @IsUUID()
@@ -48,6 +51,7 @@ export class SiteController {
     private readonly who: SiteWho,
     private readonly messages: SiteMessagesService,
     private readonly map: MapService,
+    private readonly brokers: SiteBrokersService,
   ) {}
 
   @Get('home')
@@ -107,6 +111,19 @@ export class SiteController {
   @Header('Cache-Control', 'public, max-age=300')
   places(@Query() { of }: OfCity): Promise<SitePlace[]> {
     return this.site.places({ kind: 'visitor' }, of);
+  }
+
+  /** Directory > Brokers (Phase 5.1). */
+  @Get('brokers')
+  @Header('Cache-Control', 'private, no-store')
+  async brokerList(@Query() query: SiteListQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<ListPage<SiteBroker>> {
+    return this.brokers.list(await this.who.of(req, res), query);
+  }
+
+  @Get('brokers/:id')
+  @Header('Cache-Control', 'private, no-store')
+  async broker(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteBrokerPage> {
+    return this.brokers.one(await this.who.of(req, res), id);
   }
 
   /** "Contact us": captcha, 3 a day from one number. */

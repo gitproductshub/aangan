@@ -24,6 +24,6 @@ import { VideoMinutesService } from './video-minutes.service.js';
   imports: [AuthModule],
   controllers: [AdminListingsController, MyListingsController, ListingFilesController, PropertiesController, FilesController],
   providers: [MyListingsService, MyLiveService, ListingFilesService, GoneFilesService, FreeListingsService, VideoMinutesService, PerDayService, PincodesService, AdminListingsService, PropertiesService, TestPropertiesService, { provide: PropertySearch, useClass: PostgresPropertySearch }],
-  exports: [AdminListingsService, GoneFilesService, MyListingsService, PerDayService, PropertiesService, PropertySearch, TestPropertiesService],
+  exports: [AdminListingsService, GoneFilesService, ListingFilesService, MyListingsService, PerDayService, PropertiesService, PropertySearch, TestPropertiesService],
 })
 export class ListingsModule {}

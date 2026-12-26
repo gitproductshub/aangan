@@ -4,7 +4,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 /** The lists as they come with the first migration (20261224180000, 20261225300000). */
 const entry = (n: number) => `01992000-0000-7000-8000-000000000${n}`;
 const [FLAT, HOUSE, BUNGALOW, PLOT, FARM, SHOP, OFFICE, FACTORY, GODOWN] = [101, 102, 103, 104, 106, 107, 108, 109, 110].map(entry) as [string, string, string, string, string, string, string, string, string];
-const JUNAGADH = entry(301);
+export const JUNAGADH = entry(301);
 
 /** Pictures in data/test-photos: drawn for this, so nobody's real home is shown. */
 export type TestPhoto = 'flats' | 'tower' | 'house' | 'bungalow' | 'plot' | 'farm' | 'shop' | 'office' | 'factory' | 'living' | 'bedroom' | 'kitchen';
@@ -18,6 +18,11 @@ export interface TestProperty {
   pin: [number, number];
   data: Omit<Prisma.ListingUncheckedCreateInput, 'ownerId' | 'price' | 'purpose' | 'description'> & { purpose: ListingPurpose; price: number; description: string };
 }
+/** Profiles of "Test Broker 1" and 2; `since`: so many years; `from`, `to`: which of the areas of Junagadh. */
+export const TEST_BROKERS: { office: string; address: string; since: number; from: number; to: number }[] = [
+  { office: 'Test Office One', address: 'First floor, near the bus stand, Junagadh', since: 12, from: 0, to: 3 },
+  { office: 'Test Office Two', address: 'Opposite the garden, Junagadh', since: 3, from: 2, to: 5 },
+];
 const inCity = { cityId: JUNAGADH, step: 'words' } as const;
 const home = { ...inCity, unit: 'SQFT', lift: true, parking: 1, amenities: ['WATER', 'SECURITY'] };
 

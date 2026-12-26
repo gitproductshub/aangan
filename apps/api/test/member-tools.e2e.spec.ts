@@ -186,6 +186,7 @@ describe('Super Admin member tools (e2e)', () => {
       agreement_events: 'who did what stays as it was; the agreement itself moves',
       agreement_versions: 'who wrote which version stays as it was; the agreement itself moves',
       agreements: 'moved with the names that stand on them (test in agreements.e2e.spec.ts)',
+      broker_profiles: 'moved when the account that stays has none (test in broker-profile.e2e.spec.ts)',
       consents: 'what that account agreed to, append-only',
       customer_profiles: 'what the closed account came for; the account that stays has its own answers',
       devices: 'logins of the closed account (ended)',

@@ -390,6 +390,87 @@
 .dirList {
   margin-top: var(--space-16);
 }
+/* A broker in the Directory */
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.people > li {
+  min-width: 0;
+  padding: var(--space-16);
+  border-radius: var(--radius-20);
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.people hr {
+  height: 1px;
+  margin: var(--space-14) 0 var(--space-12);
+  border: 0;
+  background: var(--line);
+}
+.personTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.personTop > div {
+  min-width: 0;
+}
+.personTop h2 {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.personTop p {
+  margin: 2px 0 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.personTop h2,
+.personTop p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.personEnd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.personEnd > span {
+  min-width: 0;
+  padding: var(--space-4) var(--space-10);
+  border-radius: var(--radius-20);
+  background: var(--soft);
+  color: var(--primary);
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+}
+.personEnd > a {
+  position: relative;
+  height: 38px;
+  padding: 0 var(--space-14);
+  flex-shrink: 0;
+  border-radius: var(--radius-10);
+  border: 1px solid var(--brand);
+  background: var(--card);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+/* 44px to tap. */
+.personEnd > a::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
 .soonGo {
   min-height: var(--h-44);
   padding: 0 var(--space-18);
@@ -611,6 +692,10 @@
   }
   .searchFields input {
     height: var(--h-50);
+  }
+  .people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-20);
   }
   .dir {
     background: var(--soft);

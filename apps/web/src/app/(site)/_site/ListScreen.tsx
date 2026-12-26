@@ -1,11 +1,10 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { type ListingPurpose, PAGE_SIZE, purposeFits, SEARCH_SORTS, type SearchSort } from '@aangan/validation';
-import { Icon, ICON } from '../../../components/icons';
+import { Icon } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { PropertyTile, Tiles } from '../../../components/property/PropertyTile';
 import { usePreferences } from '../../../components/PreferencesProvider';
@@ -19,6 +18,7 @@ import { nameIn } from '../../app/_property/property-types';
 import { useWhereIAm } from '../../app/_property/useWhereIAm';
 import styles from './List.module.css';
 import site from './Site.module.css';
+import { Pager } from './Pager';
 import { FUNNEL } from './site-icons';
 import { foundPath, mapPath, searchPath, type SitePage, type SiteSearch } from './site-links';
 import type { SiteFound } from './site-types';
@@ -163,36 +163,12 @@ export function ListScreen({ search, at, initial }: { search: SiteSearch; at: Si
             </div>
           )}
           {map ? null : (
-            <nav aria-label={t.pages} className={styles.pager}>
-              {page > 1 && first ? (
-                <Link href={searchPath(search, page > 2 ? { page: page - 1, before: first.id } : {})} prefetch={false}>
-                  <Icon path={ICON.chevronLeft} size={16} strokeWidth={2.4} />
-                  {t.prev}
-                </Link>
-              ) : (
-                <button type="button" disabled>
-                  <Icon path={ICON.chevronLeft} size={16} strokeWidth={2.4} />
-                  {t.prev}
-                </button>
-              )}
-              <div>
-                <p>{fill(t.pageOf, { a: page, b: pages })}</p>
-                <span aria-hidden="true">
-                  <span style={{ width: `${Math.round((page / pages) * 100)}%` }} />
-                </span>
-              </div>
-              {page < pages && last ? (
-                <Link href={searchPath(search, { page: page + 1, after: last.id })} prefetch={false}>
-                  {t.next}
-                  <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
-                </Link>
-              ) : (
-                <button type="button" disabled>
-                  {t.next}
-                  <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
-                </button>
-              )}
-            </nav>
+            <Pager
+              page={page}
+              pages={pages}
+              before={page > 1 && first ? searchPath(search, page > 2 ? { page: page - 1, before: first.id } : {}) : null}
+              after={page < pages && last ? searchPath(search, { page: page + 1, after: last.id }) : null}
+            />
           )}
         </div>
       )}

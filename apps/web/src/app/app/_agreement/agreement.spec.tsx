@@ -113,17 +113,17 @@ describe('agreements (V4, Phase 3.9)', () => {
   });
 
   it('sell with a broker: choose, more brokers in the same order, terms, last look, sent', async () => {
-    const broker = (i: number) => ({ pick: `p${i}`, name: `Broker ${i}`, city: 'Junagadh', verified: i === 1, since: iso(-90) });
+    const broker = (i: number) => ({ pick: `p${i}`, name: `Broker ${i}`, city: 'Junagadh', office: i === 1 ? 'Mehta Estate' : null, years: i === 1 ? 12 : null, photo: null, sold: 0, areas: [], verified: i === 1, since: iso(-90) });
     answers['/my-listings/l1'] = { ...flat, id: 'l1', status: 'LIVE', typeId: 't', files: [], helping: null };
     answers['/my-listings/l1/broker'] = { agreement: null };
-    answers['/brokers'] = { items: [broker(1), broker(2)], more: true, seed: 5 };
+    answers['/brokers'] = { items: [broker(1), broker(2)], more: true, area: names('Zanzarda Road'), seed: 5 };
     answers['POST /agreements'] = { id: 'a9' };
     vi.useFakeTimers();
     await show(<GiveToBroker id="l1" />);
     await act(async () => vi.advanceTimersByTimeAsync(10));
     vi.useRealTimers();
     expect(screen.getAllByText('RERA checked')).toHaveLength(1);
-    answers['/brokers'] = { items: [broker(3)], more: false, seed: 5 };
+    answers['/brokers'] = { items: [broker(3)], more: false, area: null, seed: 5 };
     await tap('Show more');
     expect(mocked.mock.calls.at(-1)?.[0]).toBe('/brokers?listingId=l1&page=1&seed=5');
     expect(screen.getAllByRole('button', { name: /^Choose: / })).toHaveLength(3);

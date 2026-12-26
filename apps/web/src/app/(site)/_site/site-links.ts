@@ -51,6 +51,16 @@ export function searchPath({ purpose, q, type, city, area, min, max, more = {}, 
   return write('/properties', { for: purpose, q, type, city, area, min, max, ...rest, tenant: tenants, road: road && '1', near: near === NEAR_START ? '1' : near, sort: sort === 'NEW' ? null : sort, view: map && 'map', page, after, before });
 }
 
+/** Directory: one tab, and a page of it. */
+export const DIRECTORY_TABS = ['builders', 'brokers', 'vendors'] as const;
+export type DirectoryTab = (typeof DIRECTORY_TABS)[number];
+export const directoryPath = (tab: DirectoryTab, { page, after, before }: SitePage = {}): string => write('/directory', { show: tab, page, after, before });
+export const brokersPath = ({ after, before }: SitePage = {}): string => write('/site/brokers', { cursor: after ?? before, back: before && !after ? '1' : null });
+/** Until builders have a panel (Part 6), the Directory opens with the brokers. */
+export function readDirectory(params: Params): { tab: DirectoryTab; at: SitePage } {
+  return { tab: DIRECTORY_TABS.find((tab) => tab === params.show) ?? 'brokers', at: readSearch(params).at };
+}
+
 /** The question to the API. `here`: the place of the phone, rounded to about 100 m; without it "near me" does not count yet. */
 export function foundPath({ purpose, q, type, city, area, min, max, more = {}, near, sort }: SiteSearch, { after, before }: SitePage = {}, here: { lat: number; lng: number } | null = null): string {
   const { tenants, road, ...rest } = more;

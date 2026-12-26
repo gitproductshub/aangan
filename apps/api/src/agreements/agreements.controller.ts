@@ -128,6 +128,11 @@ class BrokersQuery {
   @Min(0)
   @Max(1_000_000)
   seed?: number;
+
+  /** Only who works in the area of this property (Phase 5.1). */
+  @IsOptional()
+  @IsIn(['1'])
+  area?: '1';
 }
 class CodeParam {
   @IsInviteCode()

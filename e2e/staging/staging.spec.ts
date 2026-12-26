@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH'];
+const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/customers', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -1458,7 +1458,7 @@ test('Agreements: routes 401; every page of Phase 3.9 in 3 languages, Light and 
   await give('/my-listings?*', { items: [{ ...PROPERTY, status: 'LIVE' }], total: 1 });
   await give(`/my-listings/${ID}`, { ...PROPERTY, status: 'LIVE' });
   await give(`/my-listings/${ID}/broker`, { agreement: null });
-  await give('/brokers?*', { items: ['Bharat Properties and Land Consultants', 'Girnar Estate'].map((name, i) => ({ pick: `p${i}`, name, city: 'Junagadh', verified: i === 0, since: longAgo })), more: true, seed: 3 });
+  await give('/brokers?*', { items: ['Bharat Properties and Land Consultants', 'Girnar Estate'].map((name, i) => ({ pick: `p${i}`, name, city: 'Junagadh', office: i ? null : 'Bharat House, Kalwa Chowk', years: i ? null : 14, photo: null, sold: i ? 0 : 7, areas: [], verified: i === 0, since: longAgo })), more: true, area: NAMED('Moti Baug', 'मोती बाग', 'મોતી બાગ'), seed: 3 });
   await give('/helping', [
     { id: ID, code: 'ABCDEFGH', state: 'OPEN', helper: null, until: soon, agreementId: null },
     { id: ID.replace(/0$/, '1'), code: 'BCDEFGHJ', state: 'SENT', helper: 'Kiran Vyas', until: soon, agreementId: ID },
@@ -1731,6 +1731,33 @@ test('register: step 1 and step 2 buttons, consent, field rules, security check 
 });
 
 // Phase 4.7: what the installed app opens, the way back to the website in every menu, one look of a property, the black message.
+// Phase 5.1: the broker's profile. The website answers only what everybody may see; the form is looked at with a made-up broker.
+test('Broker profile: routes 401; Directory and public page without a number; the form in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  expect((await request.get(`${baseURL}/api/v1/broker/profile`)).status()).toBe(401);
+  for (const path of ['broker/profile', 'broker/profile/photo', 'broker/profile/photo/remove']) expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  const list = (await (await request.get(`${baseURL}/api/v1/site/brokers`)).json()) as { items: Record<string, unknown>[] };
+  for (const one of list.items) for (const secret of ['phone', 'email', 'userId', 'address']) expect(Object.keys(one)).not.toContain(secret);
+  expect((await request.get(`${baseURL}/api/v1/site/brokers/${ID}`)).status()).toBe(404);
+  await page.goto('/directory');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Directory');
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  const areas = ['MG Road', 'Moti Baug', 'Zanzarda Road', 'Timbawadi', 'Joshipura'].map((name, i) => ({ id: ID.replace(/0$/, String(i)), en: name, hi: null, gu: null }));
+  await give('/broker/profile', { publicId: ID, name: 'Kiran Vyas', city: 'Junagadh', office: 'Girnar Estate', address: null, years: 12, photo: null, picture: null, areaIds: [areas[0]?.id], sold: 7, choices: areas });
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    await page.goto('/app/profile');
+    await expect(page.getByRole('main').getByRole('heading', { name: 'Kiran Vyas' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: info.outputPath(`profile-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 test('Start of the app, "Back to Aangan website", the property looks like on the website, the message is one line', async ({ page, request, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
   expect(((await (await request.get(`${baseURL}/manifest.webmanifest`)).json()) as { start_url: string }).start_url).toBe('/start');

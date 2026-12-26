@@ -11,6 +11,8 @@ import styles from './Agreement.module.css';
 import { PAPER } from './AgreementsScreen';
 import { useAgreementNumbers } from './useAgreementNumbers';
 
+const FACE = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
+
 /** Home of a broker until his own panel is built (Part 5): what owners gave him, and who asks about it. */
 export function BrokerHome() {
   const messages = useMessages();
@@ -20,6 +22,7 @@ export function BrokerHome() {
   const rows = [
     ['/app/agreements', PAPER, ...t.pages.agreements, waiting],
     ['/app/enquiries', TALK, ...t.home.enquiries, asked],
+    ['/app/profile', FACE, messages.brokerProfile.title, messages.brokerProfile.homeHint, 0],
   ] as [string, string, string, string, number][];
   return (
     <div className={home.page}>

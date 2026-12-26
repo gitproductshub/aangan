@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -451,6 +451,21 @@ export const REPORT_REASONS = Object.freeze(['SOLD', 'FAKE', 'WRONG', 'OTHER']);
 export const ratingPoints = (stars) => (stars >= 4 ? RATED_GOOD : RATED_BAD);
 const RATED_GOOD = Object.freeze(['QUICK', 'POLITE', 'AS_SAID']);
 const RATED_BAD = Object.freeze(['SLOW', 'RUDE', 'NOT_AS_SAID']);
+
+/** What everybody sees of a broker (P4 Profile; Phase 5.1): the name of his office, where it is, and for how many years he does this work. */
+export function isOffice(value) {
+  const office = cleanText(value);
+  return office.length >= 2 && office.length <= LIMITS.office && !hasContact(office);
+}
+/** May be left out. */
+export function isOfficeAddress(value) {
+  return typeof value === 'string' && value.length <= LIMITS.address && !hasContact(value);
+}
+export function isExperience(value) {
+  return Number.isInteger(value) && value >= 0 && value <= LIMITS.experience;
+}
+/** In so many areas a broker works at most: who ticks every area says nothing. */
+export const MOST_BROKER_AREAS = 20;
 
 /** Agreement between two members (V4-3; Phase 3.9): how the brokerage is said, and for how long it can be made. */
 export const FEE_KINDS = Object.freeze(['PERCENT', 'AMOUNT']);

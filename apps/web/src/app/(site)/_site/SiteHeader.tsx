@@ -18,10 +18,10 @@ export const PLACES = [
   ['directory', '/directory', SITE_ICON.lines],
   ['about', '/about', SITE_ICON.info],
 ] as const;
-/** The place of the website that is open; a property belongs to "Properties". */
+/** The place of the website that is open; a property belongs to "Properties", a broker to "Directory". */
 export function usePlace(): string {
   const path = usePathname();
-  return path.startsWith('/property/') ? '/properties' : path;
+  return path.startsWith('/property/') ? '/properties' : path.startsWith('/brokers/') ? '/directory' : path;
 }
 const current = (on: boolean) => (on ? 'page' : undefined);
 

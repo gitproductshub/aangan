@@ -30,7 +30,7 @@ type TestRole = Exclude<AccountRole, 'SUPER_ADMIN'>;
 /** `ready`: its panel is built. The others open too: menu, account and settings, the rest "Coming soon". */
 const PANEL_CARDS: Record<TestRole, { icon: string; ready: boolean }> = {
   CUSTOMER: { icon: ROLE_ICONS.customer, ready: true },
-  BROKER: { icon: ROLE_ICONS.broker, ready: false },
+  BROKER: { icon: ROLE_ICONS.broker, ready: true },
   BUILDER: { icon: ROLE_ICONS.builder, ready: false },
   DEVELOPER: { icon: ROLE_ICONS.developer, ready: false },
   VENDOR: { icon: ROLE_ICONS.vendor, ready: false },

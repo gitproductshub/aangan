@@ -1,6 +1,7 @@
 import type { ListingFile, Names, PriceStep } from '../../app/_property/property-types';
 import type { Around } from '../../app/_property/MapView';
 import type { OpenLine } from '../../app/_find/find-types';
+import type { BrokerCard } from '../../../components/broker/BrokerFace';
 import type { ListingFields, PropertyForm } from '@aangan/validation';
 
 /** Answers of GET /site/... (apps/api/src/site): never who the owner is or the exact place. */
@@ -53,4 +54,18 @@ export interface SitePlace extends Names {
 export interface Contact {
   phone: string | null;
   whatsapp: string | null;
+}
+/** GET /site/brokers: 20 at a time; the id is the one of the public page (Phase 5.1). */
+interface SiteBroker extends BrokerCard {
+  id: string;
+}
+export interface SiteBrokers {
+  items: SiteBroker[];
+  nextCursor: string | null;
+  total: number;
+}
+/** GET /site/brokers/:id. */
+export interface SiteBrokerPage extends SiteBroker {
+  address: string | null;
+  picture: string | null;
 }
