@@ -3,12 +3,12 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Badge } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
+import { Tiles } from '../../../components/property/PropertyTile';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import { dateText } from '../../../lib/date';
 import { type EnquiryLine, STATE_TONE, VISIT_TONE, visitText, whatOf } from '../_enquiry/enquiry-types';
 import enquiry from '../_enquiry/Enquiry.module.css';
-import find from '../_find/Find.module.css';
 import { FoundCard } from '../_find/FoundCard';
 import { startFind } from '../_find/kept';
 import { nameIn } from '../_property/property-types';
@@ -86,11 +86,11 @@ export function BoardNewest({ mode, board }: { mode: CustomerMode; board: Board 
   return (
     <section aria-label={title} className={styles.newest}>
       <Part title={title} all={purpose === 'RENT' ? '/app/find?for=RENT' : '/app/find'} onAll={() => startFind(purpose)}>
-        <ul className={`${find.cards} ${find.likes}`}>
+        <Tiles panel>
           {items.map((l) => (
             <FoundCard key={l.id} listing={l} />
           ))}
-        </ul>
+        </Tiles>
       </Part>
     </section>
   );

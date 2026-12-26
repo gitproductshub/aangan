@@ -1,44 +1,25 @@
-import Link from 'next/link';
 import { Badge } from '../../../components/Chip';
-import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { PropertyTile } from '../../../components/property/PropertyTile';
 import { fill } from '../../../i18n/config';
 import { dateText } from '../../../lib/date';
-import { PIN } from '../_admin/MemberRows';
-import styles from './Property.module.css';
-import { Picture } from './Preview';
-import { type ListingLine, placeOf, priceOf, sizeText, STATUS_TONE, titleOf, wordsFor } from './property-types';
+import { DeleteDraft } from './DeleteDraft';
+import { headOf, type ListingLine, STATUS_TONE, wordsFor } from './property-types';
 
-/** One property of the member: picture left on a phone, on top on a computer; a tap opens its own page. */
-export function PropertyCard({ listing }: { listing: ListingLine }) {
+/** One property of the member: the card of the website, with how it stands on its photo, and the bin of a draft. */
+export function PropertyCard({ listing, onGone }: { listing: ListingLine; onGone: () => Promise<void> }) {
   const { messages, locale } = usePreferences();
   const t = wordsFor(messages.property, listing);
-  const title = titleOf(listing, t, locale);
-  const place = placeOf(listing, locale);
-  const { helping } = listing;
-  const unsent = listing.status === 'DRAFT' && listing.complete && !helping;
-  const state = helping ? fill(messages.agreement.draft[helping.state === 'SENT' ? 'waits' : 'forWho'], { n: helping.name }) : unsent ? t.limit.chip : t.status[listing.status];
+  const { helping, status } = listing;
+  const unsent = status === 'DRAFT' && listing.complete && !helping;
+  const state = helping ? fill(messages.agreement.draft[helping.state === 'SENT' ? 'waits' : 'forWho'], { n: helping.name }) : unsent ? t.limit.chip : t.status[status];
   return (
-    <Link href={`/app/listings/${listing.id}`} className={`${styles.card} ${styles.item}`} aria-label={`${title}, ${state}`}>
-      <Picture listing={listing} />
-      <span className={styles.itemBody}>
-        <Badge tone={unsent ? 'warn' : STATUS_TONE[listing.status]} className={styles.state}>
-          {state}
-        </Badge>
-        <b className={styles.itemPrice}>{priceOf(listing, messages)}</b>
-        <span className={styles.itemTitle}>{title}</span>
-        <span className={styles.itemPlace}>
-          <Icon path={PIN} size={14} />
-          {place || t.noPlace}
-        </span>
-        <span className={styles.itemFoot}>
-          {listing.size ? sizeText(listing.size, listing.unit, t) : fill(t.changedOn, { d: dateText(listing.updatedAt) })}
-          <span className={styles.changeWord}>
-            {messages.admin.view}
-            <Icon path={ICON.chevronRight} size={15} strokeWidth={2.4} />
-          </span>
-        </span>
-      </span>
-    </Link>
+    <PropertyTile
+      line={{ ...listing, sold: status === 'SOLD' }}
+      href={`/app/listings/${listing.id}`}
+      state={status === 'SOLD' ? null : <Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{state}</Badge>}
+      note={fill(t.changedOn, { d: dateText(listing.updatedAt) })}
+      corner={status === 'DRAFT' && helping?.state !== 'SENT' ? <DeleteDraft id={listing.id} name={headOf(listing, messages, locale)} onGone={onGone} /> : null}
+    />
   );
 }

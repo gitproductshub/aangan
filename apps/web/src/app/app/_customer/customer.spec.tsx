@@ -14,7 +14,7 @@ const mocked = vi.mocked(api);
 const FRESH: CustomerStart = { guide: true, kinds: [], mode: 'BUY', city: 'Junagadh', phoneMasked: '+91 98••••3210' };
 const LINE: OpenLine = {
   id: 'l1', purpose: 'SELL', sold: false, typeId: 't', type: { en: 'Flat', hi: null, gu: null }, form: 'FLAT', city: { en: 'Junagadh', hi: null, gu: null }, area: null, bhk: 3, size: null, unit: null, price: 4_500_000,
-  deposit: null, furnishing: null, tenants: [], cover: null, confirmedAt: null, negotiating: false, saved: false, mine: false,
+  deposit: null, furnishing: null, tenants: [], cover: null, confirmedAt: null, negotiating: false, saved: false, mine: false, by: 'CUSTOMER',
 };
 const BOARD: Board = { city: { en: 'Junagadh', hi: null, gu: null }, fresh: { SELL: 4, RENT: 2 }, newest: { SELL: [], RENT: [] }, saved: 3, needs: { open: 0, fits: 0 }, mine: { SELL: { live: 1, waiting: 1 }, RENT: { live: 0, waiting: 0 } }, waiting: { in: 2, out: 0 }, asked: 1, visits: [], latest: [] };
 let board: Board;

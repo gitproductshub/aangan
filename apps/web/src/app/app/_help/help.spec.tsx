@@ -111,7 +111,7 @@ describe('report, stars, friends, plan, papers (Phase 3.8)', () => {
   it('a report: "Something else" needs words', async () => {
     const done = vi.fn();
     await show(<ReportPart listingId="l1" reported={false} onDone={done} />);
-    await tap('Something wrong here?');
+    await tap('Report this listing');
     expect(button('Send to Aangan').disabled).toBe(true);
     await tap('Something else');
     expect(button('Send to Aangan').disabled).toBe(true);

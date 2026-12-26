@@ -7,6 +7,7 @@ import { api } from '../../lib/api';
 import { dropKept, keptIds } from '../../lib/kept';
 import { LOCK_AFTER_MS, longIdle, personActive } from '../../lib/activity';
 import { openLiveLine, REFRESH_EVENT } from '../../lib/live';
+import { forgetStart, notePanelRole, oldStart, startedHere } from '../../lib/start';
 import { UnfinishedGuard } from '../../components/UnfinishedGuard';
 import { BackGuard } from './BackGuard';
 import { LockScreen } from './LockScreen';
@@ -60,6 +61,7 @@ export function AppGate({ children }: { children: ReactNode }) {
   }, [admin]);
 
   useEffect(() => {
+    if (oldStart()) return window.location.replace('/start');
     let active = true;
     const check = () =>
       void api<Session>('/auth/session').then((res) => {
@@ -69,6 +71,8 @@ export function AppGate({ children }: { children: ReactNode }) {
         const who = res.ok ? res.data.member : null;
         if (who) {
           answered.current = Date.now();
+          notePanelRole(who);
+          forgetStart();
           setLocked(undefined);
           setMember(who);
           void keptIds(who.id);
@@ -76,10 +80,13 @@ export function AppGate({ children }: { children: ReactNode }) {
             if (active && c.ok && typeof c.data.current === 'boolean') setConsent({ ...c.data, of: who.id });
           });
         } else if (res.ok && res.data.locked) {
+          forgetStart();
           setLocked(res.data.locked);
           setMember(null);
         } else {
           if (res.ok) void dropKept();
+          // The app was just opened and the login is over: the website, not the login (owner rule 26/12/2026).
+          if (startedHere()) return window.location.replace('/');
           rememberThen();
           void toLogin();
         }

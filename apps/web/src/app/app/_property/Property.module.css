@@ -488,14 +488,6 @@
   align-items: center;
   justify-content: center;
 }
-.itemBox {
-  position: relative;
-}
-.itemBox > .itemBin {
-  position: absolute;
-  top: var(--space-8);
-  right: var(--space-8);
-}
 .draft .act {
   width: 100%;
   margin-top: var(--space-10);
@@ -645,63 +637,6 @@
   font-size: var(--text-13);
   color: var(--muted);
 }
-.items {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-12);
-}
-.item > img {
-  min-height: 148px;
-}
-.item {
-  height: 100%;
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  color: var(--ink);
-}
-.itemBody {
-  min-width: 0;
-  padding: var(--space-12) var(--space-14);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-}
-.itemPrice {
-  font-size: var(--text-18);
-  line-height: 1.3;
-  font-weight: var(--weight-heavy);
-}
-.itemTitle {
-  font-size: var(--text-15);
-  font-weight: var(--weight-bold);
-  overflow-wrap: anywhere;
-}
-.itemPlace {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  font-size: var(--text-13);
-  color: var(--muted);
-}
-.itemPlace svg {
-  flex-shrink: 0;
-}
-.itemFoot {
-  width: 100%;
-  margin-top: auto;
-  padding-top: var(--space-8);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-8);
-  font-size: var(--text-13);
-  color: var(--muted);
-}
 .listFoot {
   padding: var(--space-4) 0;
 }
@@ -713,55 +648,15 @@
 }
 
 /* ---------- One property ---------- */
-.screen {
-  min-width: 0;
-  max-width: 1280px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-14);
-}
 /* On a phone what can be done stands right under the price; on a computer it has its own column. */
-.main,
-.side {
-  display: contents;
-}
-.nowCard {
-  order: 1;
-}
-.aboutCard {
-  order: 2;
-}
 /* Video and papers. */
-.showCard {
-  order: 3;
-}
-.lastCard {
-  order: 4;
-}
-.screenBody,
 .part {
   padding: var(--space-16);
-}
-.screenTitle {
-  margin: var(--space-10) 0 0;
-  font-size: 1.375rem;
-  line-height: 1.25;
-  font-weight: var(--weight-heavy);
-  letter-spacing: -0.4px;
 }
 .partTitle {
   margin: 0;
   font-size: var(--text-16);
   font-weight: var(--weight-heavy);
-}
-.words {
-  margin: var(--space-16) 0 0;
-  padding-top: var(--space-14);
-  border-top: 1px solid var(--lineSoft);
-  font-size: var(--text-14);
-  line-height: 1.6;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 .nowText {
   margin: var(--space-6) 0 0;
@@ -829,9 +724,6 @@
 }
 
 /* ---------- While it is Live (Phase 3.4) ---------- */
-.talks {
-  margin-top: var(--space-10);
-}
 .why {
   margin: var(--space-12) 0 0;
   padding: var(--space-10) var(--space-12);
@@ -929,9 +821,6 @@
   .stills {
     grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   }
-  .items {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .drafts:has(> :nth-child(2)) {
     grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   }
@@ -942,12 +831,6 @@
   }
   .question {
     padding: var(--space-18) var(--space-22);
-  }
-  .moreCards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .moreCards > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
   }
   .sizeRow {
     max-width: 460px;
@@ -1013,36 +896,7 @@
   .count {
     display: none;
   }
-  .items {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-16);
-  }
-  .item {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 150px 1fr;
-  }
-  .item:hover {
-    border-color: var(--brand);
-  }
-  .screen {
-    grid-template-columns: minmax(0, 1fr) 340px;
-    align-items: start;
-  }
-  .main,
-  .side {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-14);
-  }
-  .screenBody,
   .part {
     padding: var(--space-22);
-  }
-  .main .facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .main .pictureBig {
-    height: 240px;
   }
 }

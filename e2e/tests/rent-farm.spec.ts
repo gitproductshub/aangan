@@ -49,7 +49,7 @@ test('give on rent: from Home to sent, then Live: new rent and deposit, rented',
   await next(page);
   await next(page);
   await send(page);
-  await expect(main(page)).toContainText('₹12,000 a month');
+  await expect(main(page)).toContainText('₹12,000 / mo');
   await expect(main(page)).toContainText('Family, Company');
 
   const live = await seedListing(email, { status: 'LIVE', rent: true, area: 'Joshipura' });
@@ -61,7 +61,7 @@ test('give on rent: from Home to sent, then Live: new rent and deposit, rented',
   await card.getByLabel('Deposit').fill('0');
   await card.getByRole('button', { name: 'Save' }).click();
   await expect(card).toHaveCount(0);
-  await expect(main(page)).toContainText('₹13,000 a month');
+  await expect(main(page)).toContainText('₹13,000 / mo');
   await tap(page, 'Rented out');
   await card.getByRole('button', { name: 'Rented out' }).click();
   await heading(page, 'Rented');
@@ -70,13 +70,13 @@ test('give on rent: from Home to sent, then Live: new rent and deposit, rented',
   await card.getByLabel('Rent a month').fill('14000');
   await card.getByRole('button', { name: 'Put it up again' }).click();
   await heading(page, 'It is Live');
-  await expect(main(page)).toContainText('₹14,000 a month');
+  await expect(main(page)).toContainText('₹14,000 / mo');
   await tap(page, 'Rented out');
   await card.getByRole('button', { name: 'Rented out' }).click();
   await heading(page, 'Rented');
   await page.goto('/app/listings');
   await main(page).getByRole('button', { name: /^Sold \/ rented/ }).click();
-  await expect(main(page).getByRole('link', { name: /Rented$/ })).toHaveCount(1);
+  await expect(main(page).getByRole('link', { name: /Rented/ })).toHaveCount(1);
 });
 
 test('farm land: a farmer sees it first, five short steps with big buttons; Super Admin sees the survey number', { tag: '@pr' }, async ({ page, browser }) => {
@@ -147,7 +147,7 @@ test('godown on rent, industrial land sold: load, water, zone, truck; sell turne
   await page.getByLabel('Deposit', { exact: true }).fill('200000');
   for (let i = 0; i < 3; i++) await next(page);
   await send(page);
-  for (const text of ['Godown', '₹60,000 a month', 'Deposit ₹2,00,000', '100 HP', 'GIDC', 'Pipeline', '4,200 sq ft']) await expect(main(page)).toContainText(text);
+  for (const text of ['Godown', '₹60,000 / mo', 'Deposit ₹2,00,000', '100 HP', 'GIDC', 'Pipeline', '4,200 sq ft']) await expect(main(page)).toContainText(text);
 
   await page.goto('/app/listings/add');
   await tap(page, 'Industrial land');

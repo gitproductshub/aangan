@@ -19,7 +19,7 @@ const entry = (id: string, en: string, form: string | null = null) => ({ id, en,
 const TYPES = [entry('t-flat', 'Flat', 'FLAT'), entry('t-farm', 'Farm land', 'FARM')];
 const line: OpenLine = {
   id: 'l1', purpose: 'SELL', sold: false, typeId: 't-flat', type: entry('', 'Flat'), form: 'FLAT', city: entry('', 'Junagadh'), area: entry('', 'Zanzarda Road'), bhk: 3, size: 1250, unit: 'SQFT', price: 4_500_000,
-  deposit: null, furnishing: null, tenants: [], cover: null, confirmedAt: new Date(Date.now() - 2 * 86_400_000 - 1000).toISOString(), negotiating: false, saved: false, mine: false,
+  deposit: null, furnishing: null, tenants: [], cover: null, confirmedAt: new Date(Date.now() - 2 * 86_400_000 - 1000).toISOString(), negotiating: false, saved: false, mine: false, by: 'CUSTOMER',
 };
 let page: object;
 let items: OpenLine[];
@@ -48,7 +48,7 @@ describe('finding a property (Phase 3.6)', () => {
     items = [line];
     asked = [];
     sent = [];
-    page = { ...line, files: [], near: { lat: 21.525, lng: 70.46, metres: 500 }, like: [{ ...line, id: 'l2', price: 5_000_000 }], floor: 2, floors: 4, amenities: [], water: [], description: 'Quiet street' };
+    page = { ...line, asked: null, prices: [], files: [], near: { lat: 21.525, lng: 70.46, metres: 500 }, like: [{ ...line, id: 'l2', price: 5_000_000 }], floor: 2, floors: 4, amenities: [], water: [], description: 'Quiet street' };
     mocked.mockImplementation(async (path, init) => {
       if (init?.method === 'POST') {
         sent.push({ path, body: init.body });
@@ -79,8 +79,10 @@ describe('finding a property (Phase 3.6)', () => {
     await show(<FindScreen purpose="SELL" />);
     expect(asked.filter((p) => p.startsWith('/properties?'))).toEqual([`/properties?purpose=SELL&cityId=${CITY}&limit=20`]);
     expect(screen.getByText('Found: 1')).toBeTruthy();
-    expect(screen.getByRole('link', { name: '3 BHK Flat, Zanzarda Road, Junagadh, ₹45 lakh' }).getAttribute('href')).toBe('/app/find/l1');
-    expect(screen.getByText('Last confirmed 2 days ago')).toBeTruthy();
+    // The card of the website: the same words on it.
+    const card = screen.getByRole('link', { name: /3 BHK Flat, Zanzarda Road/ });
+    expect(card.getAttribute('href')).toBe('/app/find/l1');
+    for (const text of ['For sale', '₹45 L', 'Zanzarda Road, Junagadh', '3 BHK · 1,250 sq ft', 'Listed by Customer']) expect(within(card).getByText(text)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
     await tap('Flat');
     await pick('Area', 'a-1');
@@ -110,22 +112,23 @@ describe('finding a property (Phase 3.6)', () => {
 
   it('the heart saves at once and goes back when the server says no', async () => {
     await show(<FindScreen purpose="SELL" />);
-    const heart = () => screen.getByRole('button', { name: 'Save: 3 BHK Flat' });
-    await tap('Save: 3 BHK Flat');
+    const heart = () => screen.getByRole('button', { name: 'Save: 3 BHK Flat, Zanzarda Road' });
+    await tap('Save: 3 BHK Flat, Zanzarda Road');
     expect(sent).toEqual([{ path: '/properties/l1/save', body: { on: true } }]);
     expect(heart().getAttribute('aria-pressed')).toBe('true');
     mocked.mockResolvedValueOnce({ ok: false, status: 404, error: { code: 'LISTING_GONE' } } as never);
-    await tap('Save: 3 BHK Flat');
+    await tap('Save: 3 BHK Flat, Zanzarda Road');
     expect(heart().getAttribute('aria-pressed')).toBe('true');
   });
 
   it('one property: all about it, about where it is, looked at, others like it; sold and the own one say so', async () => {
     await show(<FoundPage id="l1" />);
-    expect(screen.getByRole('heading', { name: '3 BHK Flat' })).toBeTruthy();
-    expect(screen.getByText('Quiet street')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: '3 BHK Flat, Zanzarda Road' })).toBeTruthy();
+    for (const text of ['₹45 L', 'Last confirmed 2 days ago', 'Quiet street']) expect(screen.getByText(text)).toBeTruthy();
+    for (const name of ['Call', 'WhatsApp', 'Send enquiry', 'Book a visit', '♡ Save', 'Report this listing']) expect(screen.getByRole('button', { name })).toBeTruthy();
     expect(screen.getByText('Somewhere in this circle. The exact place is not shown.')).toBeTruthy();
     expect(sent).toEqual([{ path: '/properties/l1/seen', body: {} }]);
-    expect(within(screen.getByRole('region', { name: 'Others like it' })).getByRole('link').getAttribute('href')).toBe('/app/find/l2');
+    expect(within(screen.getByRole('region', { name: 'Similar properties' })).getByRole('link').getAttribute('href')).toBe('/app/find/l2');
     cleanup();
     page = { ...page, sold: true };
     await show(<FoundPage id="l1" />);
@@ -135,7 +138,7 @@ describe('finding a property (Phase 3.6)', () => {
     page = { ...page, sold: false, mine: true };
     await show(<FoundPage id="l1" />);
     expect(screen.getByRole('link', { name: 'Open in My property' }).getAttribute('href')).toBe('/app/listings/l1');
-    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '♡ Save' })).toBeNull();
     expect(sent).toEqual([]);
     cleanup();
     mocked.mockResolvedValue({ ok: false, status: 404, error: { code: 'LISTING_GONE' } } as never);
@@ -160,7 +163,7 @@ describe('finding a property (Phase 3.6)', () => {
     rememberTap('l1', 'save');
     await show(<FoundPage id="l1" />);
     expect(sent).toContainEqual({ path: '/properties/l1/save', body: { on: true } });
-    expect(screen.getByRole('button', { name: 'Saved' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '♥ Saved' })).toBeTruthy();
   });
 
   it('saved ones and the ones looked at; an empty list says what to do', async () => {
@@ -201,7 +204,7 @@ describe('finding a property (Phase 3.6)', () => {
 
   it('share on WhatsApp: what, price, place and the link, nothing about the owner (Phase 3.10)', async () => {
     await show(<FoundPage id="l1" />);
-    const url = new URL(screen.getByRole('link', { name: 'Share on WhatsApp' }).getAttribute('href') ?? '');
+    const url = new URL(screen.getByRole('link', { name: 'Share' }).getAttribute('href') ?? '');
     expect(url.origin + url.pathname).toBe('https://wa.me/');
     expect(url.searchParams.get('text')).toBe(`See this property on Aangan: 3 BHK Flat, ₹45 lakh, Zanzarda Road, Junagadh\n${window.location.origin}/property/l1`);
   });

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Icon } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
+import look from '../../../components/property/Look.module.css';
 import { TextArea } from '../../../components/TextArea';
 import { useToast } from '../../../components/Toast';
 import { api } from '../../../lib/api';
@@ -19,21 +20,20 @@ const LEAST = 3;
 
 /** At the end of a property: "Something wrong here?" (Common p3, V3-7). Only Aangan reads it. */
 export function ReportPart({ listingId, reported, start = false, onDone }: { listingId: string; reported: boolean; /** Tapped on the website already. */ start?: boolean; onDone: () => void }) {
-  const t = useMessages().help.report;
+  const { help, site } = useMessages();
   const [asking, setAsking] = useState(start);
   if (reported) {
     return (
-      <p className={`${property.lastCard} ${styles.reported}`}>
+      <p className={styles.reported}>
         <Icon path={FLAG} size={16} />
-        {t.done}
+        {help.report.done}
       </p>
     );
   }
   return (
     <>
-      <button type="button" className={`${property.lastCard} ${styles.report}`} aria-haspopup="dialog" onClick={() => setAsking(true)}>
-        <Icon path={FLAG} size={17} />
-        {t.open}
+      <button type="button" className={look.report} aria-haspopup="dialog" onClick={() => setAsking(true)}>
+        {site.one.report}
       </button>
       {asking ? <ReportDialog listingId={listingId} onClose={() => setAsking(false)} onDone={onDone} /> : null}
     </>

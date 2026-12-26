@@ -83,7 +83,7 @@ export function ListingScreen({ id }: { id: string }) {
         side={
           <>
             {listing.reports.length > 0 ? <ReportsCard listing={listing} onDone={load} /> : null}
-          <section className={`${styles.card} ${styles.part} ${styles.nowCard}`}>
+          <section className={`${styles.card} ${styles.part}`}>
             <h3 className={styles.partTitle}>{t.owner}</h3>
             {test ? (
               // A test account (Switch panel): no member page, no email, and nobody else can own it.
@@ -132,7 +132,7 @@ export function ListingScreen({ id }: { id: string }) {
             </div>
           </section>
             {listing.agreements.length > 0 ? (
-              <section className={`${styles.card} ${styles.part} ${styles.showCard}`}>
+              <section className={`${styles.card} ${styles.part}`}>
                 <h3 className={styles.partTitle}>{messages.agreement.record.title}</h3>
                 <ul className={record.links}>
                   {listing.agreements.map((a) => (

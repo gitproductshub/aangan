@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'Aangan',
     description: 'Aangan: homes, plots and shops in Junagadh',
     id: '/',
-    start_url: '/app',
+    start_url: '/start',
     scope: '/',
     display: 'standalone',
     background_color: '#ffffff',

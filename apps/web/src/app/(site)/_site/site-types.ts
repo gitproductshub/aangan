@@ -1,14 +1,10 @@
-import type { ListingFile, Names } from '../../app/_property/property-types';
+import type { ListingFile, Names, PriceStep } from '../../app/_property/property-types';
 import type { Around } from '../../app/_property/MapView';
 import type { OpenLine } from '../../app/_find/find-types';
 import type { ListingFields, PropertyForm } from '@aangan/validation';
 
 /** Answers of GET /site/... (apps/api/src/site): never who the owner is or the exact place. */
-type ListedBy = 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR' | 'STAFF' | 'SUPER_ADMIN';
-export interface SiteLine extends Omit<OpenLine, 'saved' | 'mine' | 'away'> {
-  /** The role of the one who put it up. */
-  by: ListedBy | null;
-}
+export type SiteLine = Omit<OpenLine, 'saved' | 'mine' | 'away'>;
 export interface SiteType extends Names {
   id: string;
   form: PropertyForm;
@@ -32,7 +28,7 @@ export interface SiteProperty extends SiteLine, Omit<ListingFields, 'typeId' | '
   files: ListingFile[];
   near: Around | null;
   /** The oldest first; empty as long as the price never changed. */
-  prices: { price: number; at: string }[];
+  prices: PriceStep[];
   like: SiteLine[];
 }
 /** One property on the map. */

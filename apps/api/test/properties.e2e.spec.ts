@@ -114,6 +114,19 @@ describe('Finding a property (e2e)', () => {
     expect((await database.run({ ...actor, market: true }, (d) => d.listing.updateMany({ where: { id }, data: { price: 1 } }))).count).toBe(0);
   });
 
+  // Owner rule 26/12/2026: card and page in the panel are the same as on the website.
+  it('as on the website: who listed it only as a role, and the old prices once it changed', async () => {
+    await clean();
+    const id = await put();
+    const like = await put({ price: 4_600_000 });
+    await post(`properties/${id}/save`, buyer, { on: true }).expect(204);
+    await post(`properties/${id}/seen`, buyer).expect(204);
+    expect((await get(`properties/${id}`).expect(200)).body).toMatchObject({ by: 'CUSTOMER', prices: [], like: [{ id: like, by: 'CUSTOMER' }] });
+    for (const path of [`properties?purpose=SELL&cityId=${city}&max=4550000`, 'properties/saved', 'properties/seen']) expect((await get(path).expect(200)).body.items[0]).toMatchObject({ id, by: 'CUSTOMER' });
+    await db.query('UPDATE listings SET price = 4400000 WHERE id = $1', [id]);
+    expect((await get(`properties/${id}`).expect(200)).body.prices.map((p: { price: number }) => p.price)).toEqual([4_500_000, 4_400_000]);
+  });
+
   it('filters: words, area, kind, budget and the others', async () => {
     await clean();
     const a = await put({ area_id: area, area_text: null, price: 2_000_000, bhk: 1 });

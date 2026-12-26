@@ -5,9 +5,8 @@ import { MESSAGES } from '../../../../i18n/messages';
 import { priceText, rupees } from '../../../../lib/money';
 import { getPreferences } from '../../../../lib/preferences.server';
 import { loggedIn, readProperty, siteOrigin } from '../../../../lib/site.server';
-import { placeOf, sizeText } from '../../../app/_property/property-types';
+import { headOf, placeOf, sizeText } from '../../../app/_property/property-types';
 import { PropertyScreen } from '../../_site/PropertyScreen';
-import { headOf } from '../../_site/site-links';
 import type { SiteProperty } from '../../_site/site-types';
 
 interface Props {

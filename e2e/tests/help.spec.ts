@@ -66,7 +66,7 @@ test('report: a buyer says it is sold, Super Admin sees who and why and keeps it
   const name = `Meera ${randomUUID().slice(0, 6)}`;
   const buyer = (await other(browser, page, name)).page;
   await buyer.goto(`/app/find/${id}`);
-  await main(buyer).getByRole('button', { name: 'Something wrong here?' }).click();
+  await main(buyer).getByRole('button', { name: 'Report this listing' }).click();
   const card = buyer.getByRole('dialog');
   await card.getByRole('button', { name: 'It is already sold or rented' }).click();
   await card.getByRole('textbox').fill('He said so on the phone');

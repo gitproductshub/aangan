@@ -1,0 +1,192 @@
+/* The short card of a property: the one look of the website and of every panel (owner rule 26/12/2026). Sizes and colours of Website-LOCKED.dc.html. */
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-16);
+  grid-template-columns: minmax(0, 1fr);
+}
+.cards > li {
+  min-width: 0;
+  display: grid;
+}
+.card {
+  /* The lines of the website, also in a panel on a phone. */
+  --line: var(--wline);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-20);
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.card:hover {
+  color: var(--ink);
+}
+.picture {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--soft);
+  color: var(--primary);
+}
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.badge {
+  position: absolute;
+  top: var(--space-12);
+  right: var(--space-12);
+  max-width: calc(100% - 80px);
+  padding: 5px var(--space-10);
+  border-radius: var(--radius-20);
+  background: var(--onBrand);
+  color: var(--onTile);
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+}
+.cardBody {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-14) var(--space-16) var(--space-16);
+}
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-10);
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.cardTop > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.price {
+  color: var(--primary);
+  white-space: nowrap;
+}
+.place {
+  margin-top: var(--space-4);
+  /* Cards beside each other: what comes after it is at the same height in all of them. */
+  margin-bottom: auto;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.cardLine {
+  height: 1px;
+  margin-top: var(--space-12);
+  background: var(--line);
+}
+.facts {
+  margin-top: var(--space-10);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+  color: var(--chipInk);
+}
+.by {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: var(--radius-20);
+  background: var(--brand);
+  color: var(--onBrand);
+  font-weight: var(--weight-heavy);
+  white-space: nowrap;
+}
+.view {
+  margin-top: var(--space-12);
+  padding: var(--space-10) var(--space-12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  border-radius: var(--radius-12);
+  background: var(--soft);
+  border: 1px solid var(--pill);
+  color: var(--primary);
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.view > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.onWebText {
+  display: none;
+}
+.round {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sold {
+  background: var(--badLine);
+}
+/* A panel only: the heart or the bin in the corner of the photo, and how an own property stands. */
+.box {
+  position: relative;
+  min-width: 0;
+  display: grid;
+}
+.corner {
+  position: absolute;
+  top: var(--space-8);
+  left: var(--space-8);
+}
+.state {
+  position: absolute;
+  bottom: var(--space-12);
+  left: var(--space-12);
+  max-width: calc(100% - 24px);
+  border-radius: var(--radius-20);
+  background: var(--card);
+  display: grid;
+}
+.state > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 640px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .onPhone {
+    display: none;
+  }
+  .onWebText {
+    display: inline;
+  }
+  /* The panels have their menu at the left: two cards there, three from 1200px on. */
+  .cards:not(.panel) {
+    gap: var(--space-20);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

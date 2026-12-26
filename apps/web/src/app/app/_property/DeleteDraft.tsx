@@ -12,7 +12,7 @@ import { useRemoved } from './useUndo';
 export const BIN = 'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3';
 
 /** The bin on the card of a draft, on Home and in the list (owner, 25/12/2026): asks once, then the draft is gone; "Undo" for some seconds. */
-export function DeleteDraft({ id, name, className = '', onGone }: { id: string; /** Which one, for a screen reader. */ name: string; className?: string; onGone: () => Promise<void> }) {
+export function DeleteDraft({ id, name, onGone }: { id: string; /** Which one, for a screen reader. */ name: string; onGone: () => Promise<void> }) {
   const { messages } = usePreferences();
   const t = messages.property;
   const removed = useRemoved();
@@ -28,7 +28,7 @@ export function DeleteDraft({ id, name, className = '', onGone }: { id: string; 
   };
   return (
     <>
-      <button type="button" className={`${styles.binButton} ${className}`} aria-label={`${t.remove}: ${name}`} aria-haspopup="dialog" onClick={() => setAsking(true)}>
+      <button type="button" className={styles.binButton} aria-label={`${t.remove}: ${name}`} aria-haspopup="dialog" onClick={() => setAsking(true)}>
         <Icon path={BIN} size={19} strokeWidth={1.9} />
       </button>
       {asking ? <AskCard danger {...t.draftAsk} button={t.remove} yes={remove} onClose={() => setAsking(false)} /> : null}

@@ -24,6 +24,7 @@ import { useLogout } from './useLogout';
 
 const HOUSE = ['M5 12l-2 0l9-9l9 9l-2 0', 'M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7'];
 const LOGOUT = 'M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2M9 12h12l-3-3M18 15l3-3';
+const GLOBE = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18';
 const BELL = 'M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1';
 const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
 const MENU_LINES = 'M4 6h16M4 12h16M4 18h16';
@@ -222,6 +223,13 @@ export function Shell({ children }: { children: ReactNode }) {
     </div>
   ) : null;
 
+  // Every role, also a customer (owner rule 26/12/2026).
+  const websiteLink = (
+    <Link href="/" prefetch={false} className={styles.website}>
+      <Icon path={GLOBE} size={20} strokeWidth={1.9} />
+      {t.website}
+    </Link>
+  );
   const logoutButton = (
     <button type="button" className={styles.logout} onClick={logout} disabled={leaving}>
       <Icon path={LOGOUT} size={20} strokeWidth={1.9} />
@@ -252,6 +260,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         {trialCard}
         <div className={styles.sideSpacer} />
+        {websiteLink}
         {logoutButton}
       </aside>
 
@@ -427,6 +436,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </nav>
             {trialCard}
             <div className={styles.sideSpacer} />
+            {websiteLink}
             {logoutButton}
           </div>
           <button type="button" className={styles.drawerScrim} aria-label={messages.common.close} onClick={() => setDrawerOpen(false)} />

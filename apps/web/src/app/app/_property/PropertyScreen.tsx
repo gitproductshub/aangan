@@ -26,7 +26,7 @@ import { BIN } from './DeleteDraft';
 import { PriceCard } from './PriceCard';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
-import { confirmedText, isFull, type ListingFull, type ListingStatus, type Sent, STATUS_TONE, wordsFor } from './property-types';
+import { isFull, type ListingFull, type ListingStatus, type Sent, STATUS_TONE, wordsFor } from './property-types';
 import { Act, PropertyView } from './PropertyView';
 import { helpingText, SEND, useSend } from './Drafts';
 import { REDO, StillThereCard, useMySummary, useOwnerAct } from './StillThere';
@@ -118,14 +118,11 @@ export function PropertyScreen({ id }: { id: string }) {
           <>
             {helping ? null : <WithBroker listing={listing} />}
             {listing.ask || listing.renew ? (
-              <div className={styles.nowCard}>
-                <StillThereCard listing={listing} busy={busy} onAct={quick} />
-              </div>
+              <StillThereCard listing={listing} busy={busy} onAct={quick} />
             ) : null}
-            <section className={`${styles.card} ${styles.part} ${styles.nowCard}`}>
+            <section className={`${styles.card} ${styles.part}`}>
               <h3 className={styles.partTitle}>{now.title}</h3>
               {now.sub ? <p className={styles.nowText}>{date ? fill(now.sub, { d: dateText(date) }) : now.sub}</p> : <p className={styles.why}>{t.limit.reason}</p>}
-              {status === 'LIVE' && !listing.ask && listing.confirmedAt ? <p className={styles.nowText}>{confirmedText(listing.confirmedAt, t)}</p> : null}
               {listing.rejectReason ? (
                 <p className={styles.why}>
                   <b>{t.why}</b>

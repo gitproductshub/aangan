@@ -271,6 +271,8 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] Small necessary fixes are fine without asking (focus, loading state, clear errors, 44px tap areas); new
   features or flows need the owner first.
 - [ ] No 404 for unfinished pages: the link is off or the page says "Coming soon". Favicon present.
+- [ ] The main item of the product (listing, product, ticket ...) has ONE card and ONE page component for the public site and every logged-in area; an area adds only its own parts through slots. A test compares both in the browser.
+- [ ] The short message at the bottom (toast) is always one line, on a small phone and in every language: short texts, letters a little smaller before anything is cut, only a person's name may be cut.
 
 ## 16. App (PWA) and live updates
 
@@ -280,6 +282,7 @@ Aangan, it is added here too (CLAUDE.md section 22).
   block a bad version; zero-downtime deploy with one-click rollback.
 - [ ] Live sync: important events (logout everywhere, lock, role change, plan expiry) reach every open device at once
   (SSE or WebSocket + Redis pub/sub); until then poll every 30 seconds and on focus.
+- [ ] The installed app starts at an address of its own (`/start`) that decides on the server what opens (public site or logged-in area), without a login page in between and without a flash.
 
 ## 17. Testing
 

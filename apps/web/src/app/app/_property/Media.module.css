@@ -183,16 +183,11 @@
   border: 1px solid var(--lineSoft);
   border-radius: var(--radius-16);
 }
-.film video,
-.video {
+.film video {
   width: 100%;
   max-height: 420px;
   background: #000;
   display: block;
-}
-.video {
-  margin-top: var(--space-12);
-  border-radius: var(--radius-14);
 }
 .away {
   width: 100%;
@@ -386,52 +381,6 @@
 }
 
 /* ---------- The photos on the page of a property ---------- */
-.gallery {
-  position: relative;
-}
-.shots {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.shots li {
-  flex: 0 0 100%;
-  scroll-snap-align: start;
-}
-.shot {
-  position: relative;
-  width: 100%;
-  height: 248px;
-  padding: 0;
-  border: 0;
-  background: var(--track);
-  display: block;
-}
-.shot img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.howMany {
-  position: absolute;
-  right: var(--space-12);
-  top: var(--space-12);
-  padding: var(--space-4) var(--space-10);
-  border-radius: var(--radius-pill);
-  background: rgba(8, 28, 33, 0.72);
-  color: #fff;
-  font-size: var(--text-12-5);
-  font-weight: var(--weight-heavy);
-  pointer-events: none;
-}
-.more {
-  display: none;
-}
 
 /* ---------- The map ---------- */
 .finder {
@@ -696,47 +645,5 @@
   .here:hover,
   .setPin:hover {
     border-color: var(--brand);
-  }
-}
-@media (min-width: 1200px) {
-  .shots {
-    height: 380px;
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-  }
-  .shots li {
-    min-height: 0;
-  }
-  .shots li:first-child {
-    grid-row: span 2;
-  }
-  .shots li:only-child {
-    grid-column: span 2;
-  }
-  .shots li:nth-child(2):last-child {
-    grid-row: span 2;
-  }
-  .shots li:nth-child(n + 4) {
-    display: none;
-  }
-  .shot {
-    height: 100%;
-  }
-  .howMany {
-    display: none;
-  }
-  .more {
-    position: absolute;
-    inset: 0;
-    background: rgba(8, 28, 33, 0.5);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    font-weight: var(--weight-heavy);
   }
 }

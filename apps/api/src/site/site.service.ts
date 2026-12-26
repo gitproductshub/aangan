@@ -9,13 +9,13 @@ import { previewPhoto } from '../files/photo.js';
 import { pageWhere } from '../listings/listing-life.js';
 import { refuse } from '../listings/listing-refusal.js';
 import { type Names, names } from '../listings/listing-view.js';
+import { type Listed, type PriceStep, pricesOf, withListedBy } from '../listings/open-more.js';
 import { type Near, nearOf, PUBLIC_FULL, PUBLIC_LINE, publicFull, type PublicFull, publicLine, type PublicLine } from '../listings/open-view.js';
 import { type PropertyFilter, PropertySearch } from '../search/property-search.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 
-/** Who put it up: only the role, never the person. */
-type ListedBy = 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR' | 'STAFF' | 'SUPER_ADMIN';
-export type SiteLine = PublicLine & { by: ListedBy | null };
+/** `by`: who put it up, only the role, never the person. */
+export type SiteLine = PublicLine & Listed;
 export interface SiteType extends Names {
   id: string;
   form: PropertyForm;
@@ -33,10 +33,9 @@ export interface SiteFound extends ListPage<SiteLine> {
   area: Names | null;
 }
 /** The page of one property (Phase 4.4). */
-export interface SiteProperty extends PublicFull {
-  by: ListedBy | null;
+export interface SiteProperty extends PublicFull, Listed {
   /** What it cost, the oldest first; empty as long as the price never changed. */
-  prices: { price: number; at: string }[];
+  prices: PriceStep[];
   /** "Similar properties". */
   like: SiteLine[];
 }
@@ -69,7 +68,6 @@ const MOST_PINS = 200;
 const MOST_PAGES = 10_000;
 /** One row of the locked design. */
 const LIKE = 3;
-const MOST_PRICES = 6;
 
 const PLACE = { id: true, nameEn: true, nameHi: true, nameGu: true } as const;
 
@@ -107,10 +105,10 @@ export class SiteService {
       const row = await db.listing.findFirst({ where: { id, ...pageWhere(now) }, ...PUBLIC_FULL });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const full = publicFull(this.config.hashSecret, row, now);
-      const [by] = await db.$queryRaw<{ role: ListedBy }[]>`SELECT role FROM listings_by(ARRAY[${id}]::uuid[])`;
-      const prices = await db.listingPrice.findMany({ where: { listingId: id, purpose: row.purpose }, orderBy: [{ at: 'desc' }, { id: 'desc' }], take: MOST_PRICES, select: { price: true, at: true } });
+      const [listed] = await withListedBy(db, [full]);
+      const prices = await pricesOf(db, id, full.purpose);
       const like = await this.search.like(db, { ...full, cityId: row.cityId }, LIKE, now);
-      return { ...full, by: by?.role ?? null, prices: prices.length > 1 ? prices.reverse().map((p) => ({ price: Number(p.price), at: p.at.toISOString() })) : [], like: await this.lines(db, like) };
+      return { ...full, by: listed?.by ?? null, prices, like: await this.lines(db, like) };
     });
   }
 
@@ -170,7 +168,6 @@ export class SiteService {
   private async lines(db: Db, ids: string[]): Promise<SiteLine[]> {
     if (ids.length === 0) return [];
     const rows = await db.listing.findMany({ where: { id: { in: ids } }, select: PUBLIC_LINE });
-    const by = await db.$queryRaw<{ id: string; role: ListedBy }[]>`SELECT id, role FROM listings_by(${ids}::uuid[])`;
-    return ids.flatMap((id) => rows.filter((r) => r.id === id).map((r) => ({ ...publicLine(this.config.hashSecret, r), by: by.find((b) => b.id === id)?.role ?? null })));
+    return withListedBy(db, ids.flatMap((id) => rows.filter((r) => r.id === id).map((r) => publicLine(this.config.hashSecret, r))));
   }
 }

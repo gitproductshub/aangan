@@ -1,25 +1,32 @@
 'use client';
 
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
+import { Icon } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { CALL, Lister, WHATSAPP } from '../../../components/property/Lister';
+import look from '../../../components/property/Look.module.css';
 import { SkeletonList } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
-import { ADD_ICON, initials } from '../../../lib/panel-nav';
 import { api } from '../../../lib/api';
+import { initials } from '../../../lib/panel-nav';
 import { useRefresh } from '../_admin/useRefresh';
-import property from '../_property/Property.module.css';
-import { Icon } from '../../../components/icons';
+import type { OpenPage } from '../_find/find-types';
 import { AskDialog } from './AskDialog';
-import { AutoReply, ContactLinks, PHONE, WHATSAPP } from './ContactLinks';
+import { AutoReply, ContactLinks } from './ContactLinks';
 import type { EnquiryFull } from './enquiry-types';
-import styles from './Enquiry.module.css';
 import { VisitCard } from './VisitCard';
 
-/** On the page of a property: Call, WhatsApp and a visit (V3-4). The number opens after the enquiry and stays open. */
-export function ContactCard({ listingId, asked, broker, start = false, children }: { listingId: string; /** The enquiry of this member, if there is one. */ asked: string | null; /** The owner gave it to a broker. */ broker: boolean; /** He tapped Call on the website: it goes on at once. */ start?: boolean; children: ReactNode }) {
+/**
+ * On the page of a property: Call, WhatsApp and a visit (V3-4), in the card of the website. The number opens after the enquiry and stays open. `about` stands
+ * under the person, `children` under the buttons.
+ */
+export function ContactCard({ listing, start = false, about, children }: { listing: Pick<OpenPage, 'id' | 'by' | 'asked' | 'broker'>; /** He tapped Call on the website: it goes on at once. */ start?: boolean; about: ReactNode; children: ReactNode }) {
   const { messages } = usePreferences();
+  const { asked, broker } = listing;
   const t = broker ? { ...messages.enquiry, ...messages.enquiry.ofBroker } : messages.enquiry;
+  const { site: s } = messages;
   const toast = useToast();
+  const box = useRef<HTMLElement>(null);
   const [enquiry, setEnquiry] = useState<EnquiryFull | null>(null);
   const [asking, setAsking] = useState<'number' | 'visit' | null>(start && asked === null ? 'number' : null);
   const [visiting, setVisiting] = useState(false);
@@ -33,39 +40,36 @@ export function ContactCard({ listingId, asked, broker, start = false, children 
   const ask = () => setAsking('number');
   return (
     <>
-      <section className={`${property.card} ${property.part}`} aria-label={t.ask}>
+      <section ref={box} className={look.contact} aria-label={t.ask}>
         {enquiry ? (
           <>
-            <div className={styles.person}>
-              <span className={styles.face} aria-hidden="true">
-                {initials(enquiry.name ?? '?')}
-              </span>
-              <div>
-                <p className={styles.role}>{t.owner}</p>
-                <h3 className={styles.name}>{enquiry.name ?? t.away}</h3>
-              </div>
-            </div>
-            <ContactLinks enquiry={enquiry} />
+            <Lister by={listing.by} known={{ face: initials(enquiry.name ?? '?'), role: t.owner, name: enquiry.name ?? t.away }} />
+            {about}
+            <ContactLinks enquiry={enquiry} page />
             <AutoReply enquiry={enquiry} />
           </>
         ) : asked ? (
           <SkeletonList rows={2} label={messages.common.loading} />
         ) : (
           <>
-            <h3 className={property.partTitle}>{t.ask}</h3>
-            <p className={property.nowText}>{t.askSub}</p>
-            <div className={styles.two}>
-              <button type="button" className={`${styles.big} ${styles.call}`} aria-haspopup="dialog" onClick={ask}>
-                <Icon path={PHONE} size={19} strokeWidth={1.9} />
+            <Lister by={listing.by} />
+            {about}
+            <hr />
+            <div className={look.two}>
+              <button type="button" className={look.call} aria-haspopup="dialog" onClick={ask}>
+                <Icon path={CALL} size={18} />
                 {t.call}
               </button>
-              <button type="button" className={styles.big} aria-haspopup="dialog" onClick={ask}>
-                <Icon path={WHATSAPP} size={20} strokeWidth={1.8} />
+              <button type="button" className={look.whatsapp} aria-haspopup="dialog" onClick={ask}>
+                <Icon path={WHATSAPP} size={18} />
                 {t.whatsapp}
               </button>
             </div>
-            <button type="button" className={`${styles.big} ${styles.wide}`} aria-haspopup="dialog" onClick={() => setAsking('visit')}>
-              <Icon path={ADD_ICON.visit} size={19} strokeWidth={1.9} />
+            <p className={look.note}>{t.askSub}</p>
+            <button type="button" className={look.ask} aria-haspopup="dialog" onClick={ask}>
+              {s.one.enquire}
+            </button>
+            <button type="button" className={look.ask} aria-haspopup="dialog" onClick={() => setAsking('visit')}>
               {t.visit.book}
             </button>
           </>
@@ -75,7 +79,7 @@ export function ContactCard({ listingId, asked, broker, start = false, children 
       {enquiry ? <VisitCard enquiry={enquiry} start={visiting} onChanged={load} /> : null}
       {asking ? (
         <AskDialog
-          listingId={listingId}
+          listingId={listing.id}
           broker={broker}
           onClose={() => setAsking(null)}
           onDone={(done) => {
@@ -83,6 +87,8 @@ export function ContactCard({ listingId, asked, broker, start = false, children 
             setAsking(null);
             setEnquiry(done);
             if (asking === 'number') toast(t.opened);
+            // On a phone this card is at the end of the page; the page moves again once the dialog is gone.
+            requestAnimationFrame(() => box.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }));
           }}
         />
       ) : null}

@@ -165,9 +165,7 @@ export function AgreementPage({ id }: { id: string }) {
           {a.phone ? <PhoneLinks phone={a.phone} words={fill(t.toBroker, { n: a.number, w: what })} /> : null}
         </section>
         {a.open ? (
-          <div className={styles.whole}>
-            <PropertyView listing={a.open} state={null} side={null} />
-          </div>
+          <PropertyView listing={a.open} narrow />
         ) : (
           <section className={`${property.card} ${styles.glimpse}`} aria-label={t.glimpse}>
             <span className={enquiry.shot}>

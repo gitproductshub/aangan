@@ -85,7 +85,8 @@ test('30 minutes without use: lock screen, nothing of the page left; the authent
   await expect(page.getByRole('heading', { name: 'Aangan is locked' })).toBeVisible();
   await page.goto('/app/members');
   const code = page.getByLabel('6-digit code');
-  await code.fill(authenticatorCode(key));
+  // An old one: the code of this moment is a new, right one when the half minute of the login is just over.
+  await code.fill(authenticatorCode(key, -5));
   await expect(page.getByText('Wrong code. 4 tries left.')).toBeVisible();
   await expect(code).toHaveValue('');
   await code.fill(authenticatorCode(key, 1));

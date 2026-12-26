@@ -224,8 +224,8 @@
   justify-content: center;
   text-decoration: none;
 }
+.website,
 .logout {
-  margin-top: auto;
   width: 100%;
   height: var(--h-48);
   box-sizing: border-box;
@@ -240,6 +240,13 @@
   color: var(--badLine);
   font-size: var(--text-15);
   font-weight: var(--weight-heavy);
+}
+.website {
+  margin-top: auto;
+  margin-bottom: var(--space-10);
+  border-color: var(--line);
+  background: var(--soft);
+  color: var(--primary);
 }
 .logout:disabled {
   opacity: 0.6;

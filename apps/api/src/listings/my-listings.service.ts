@@ -17,6 +17,7 @@ import { mayAdd, refuse } from './listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
 import { PerDayService, today } from './per-day.service.js';
 import { FULL, isComplete, LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
+import { type PriceStep, pricesOf } from './open-more.js';
 import { pincodeIn } from './pincode.js';
 
 /** Where a property went: to Aangan, or straight to everybody. */
@@ -50,8 +51,11 @@ export class MyListingsService {
     });
   }
 
-  async one(member: AuthMember, id: string): Promise<ListingFull> {
-    return this.database.run(actorOf(member), async (db) => listingFull(this.config.hashSecret, await ownListing(db, member, id), new Date()));
+  async one(member: AuthMember, id: string): Promise<ListingFull & { prices: PriceStep[] }> {
+    return this.database.run(actorOf(member), async (db) => {
+      const full = listingFull(this.config.hashSecret, await ownListing(db, member, id), new Date());
+      return { ...full, prices: await pricesOf(db, id, full.purpose) };
+    });
   }
 
   /** The first tap: what kind of property. From here on everything is saved by itself. */

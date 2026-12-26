@@ -46,7 +46,7 @@ export function Preview({ listing }: { listing: ListingFull | null }) {
   );
 }
 
-export function Facts({ listing }: { listing: Pick<Shown, 'form' | 'purpose'> & Partial<Shown> }) {
+function Facts({ listing }: { listing: Pick<Shown, 'form' | 'purpose'> & Partial<Shown> }) {
   const t = usePreferences().messages.property;
   const facts = factsOf(listing, listingFacts(listing), t);
   if (facts.length === 0) return null;

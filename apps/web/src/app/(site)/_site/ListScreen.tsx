@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { type ListingPurpose, PAGE_SIZE, purposeFits, SEARCH_SORTS, type SearchSort } from '@aangan/validation';
 import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
+import { PropertyTile, Tiles } from '../../../components/property/PropertyTile';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { UnfinishedGuard } from '../../../components/UnfinishedGuard';
@@ -17,7 +18,6 @@ import { moreAnswers } from '../../app/_find/find-types';
 import { nameIn } from '../../app/_property/property-types';
 import { useWhereIAm } from '../../app/_property/useWhereIAm';
 import styles from './List.module.css';
-import { PropertyCard } from './PropertyCard';
 import site from './Site.module.css';
 import { FUNNEL } from './site-icons';
 import { foundPath, mapPath, searchPath, type SitePage, type SiteSearch } from './site-links';
@@ -142,13 +142,15 @@ export function ListScreen({ search, at, initial }: { search: SiteSearch; at: Si
       ) : !data ? (
         <div className={styles.wait}>{failed ? <LoadFailed onRetry={again} /> : <SkeletonList rows={4} label={messages.common.loading} />}</div>
       ) : (
-        <div className={going ? styles.going : undefined} aria-busy={going}>
+        <div className={[data.items.length && styles.answers, going && styles.going].filter(Boolean).join(' ')} aria-busy={going}>
           {data.items.length ? (
-            <div className={`${site.cards} ${styles.cards}`}>
+            <Tiles>
               {data.items.map((l, i) => (
-                <PropertyCard key={l.id} line={l} eager={i < 2} />
+                <li key={l.id}>
+                  <PropertyTile line={l} href={`/property/${l.id}`} eager={i < 2} />
+                </li>
               ))}
-            </div>
+            </Tiles>
           ) : (
             <div className={styles.none}>
               <p>{found ? find.nearNone : t.noneTitle}</p>

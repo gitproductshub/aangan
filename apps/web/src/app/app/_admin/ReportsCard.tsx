@@ -21,7 +21,7 @@ export function ReportsCard({ listing, onDone }: { listing: AdminListingFull; on
   const toast = useToast();
   const [asking, setAsking] = useState(false);
   return (
-    <section className={`${styles.card} ${styles.part} ${styles.nowCard}`}>
+    <section className={`${styles.card} ${styles.part}`}>
       <h3 className={styles.partTitle}>{t.title}</h3>
       <ul className={look.reports}>
         {listing.reports.map((r) => (

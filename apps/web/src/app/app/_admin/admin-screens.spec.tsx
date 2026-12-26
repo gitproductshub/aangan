@@ -372,7 +372,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Phone is lost' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     fireEvent.change(await screen.findByLabelText('6-digit code'), { target: { value: '123456' } });
-    expect(await screen.findByText('Ramesh 1: Two-step login reset')).toBeTruthy();
+    expect((await screen.findByText(/: Two-step login reset/)).parentElement?.textContent).toBe('Ramesh 1: Two-step login reset');
     expect(calls.filter((c) => c.url.endsWith('/2fa-reset')).map((c) => c.body)).toEqual([{ reason: 'Phone is lost' }, { reason: 'Phone is lost' }]);
   });
 
@@ -405,7 +405,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close account' }));
     expect((await screen.findByRole('alert')).textContent).toBe('That one is active. Keep it.');
     fireEvent.click(screen.getByRole('button', { name: 'Close account' }));
-    expect(await screen.findByText('Ramesh 1: Duplicate account closed')).toBeTruthy();
+    expect((await screen.findByText(/: Duplicate account closed/)).parentElement?.textContent).toBe('Ramesh 1: Duplicate account closed');
     expect(calls.find((c) => c.url.endsWith('/merge'))?.body).toEqual({ otherId: '7', reason: 'Same person' });
   });
 
