@@ -350,6 +350,8 @@ Format: date, decision, who approved.
   Brevo, Super Admin switch with a "Test email bhejo" button; built at the Hostinger launch (Render free blocks SMTP
   ports). The Messaging Service already has the smtp adapter slot, so it is a new switch option, not a new service.
 
+- 26/12/2026 Vercel: no preview build for work branches (`claude/*`, `git.deploymentEnabled` in apps/web/vercel.json). The free plan allows 100 deployments a day; with 38 merges in 24 hours the previews nobody
+  opened used up the other half, and the website of Phase 6.2 could not go Live ("Deployment rate limited"). The website is still built in CI for every pull request; only `main` is deployed.
 - 2026-12-16 Rate limits (owner rule, V5-24): @nestjs/throttler with two named counters, "ip" (every route, per real
   client IP; TRUST_PROXY_HOPS=2 behind Vercel + Render) and "account" (every route, per hash of the session cookie, so
   one account is limited from any IP; skipped when logged out). Login / OTP routes carry @RateLimit(route), which sets

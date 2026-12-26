@@ -3,5 +3,10 @@
   "regions": [
     "sin1"
   ],
+  "git": {
+    "deploymentEnabled": {
+      "claude/*": false
+    }
+  },
   "buildCommand": "node scripts/wait-for-api.mjs && pnpm run build"
 }
