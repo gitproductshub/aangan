@@ -416,4 +416,12 @@ describe('Public website (e2e)', () => {
     expect(Object.keys(pages.find((p) => p.id === open) ?? {})).toEqual(['id', 'at']);
     for (const id of shut) expect(pages.map((p) => p.id)).not.toContain(id);
   });
+
+  it('many people at once: an answer waits for a free line to the database, it does not fail (load test, 26/12/2026)', async () => {
+    const database = app.get(DatabaseService);
+    // More long pieces of work than there are lines: whoever comes now waits longer than 2 seconds.
+    const busy = Array.from({ length: 30 }, () => database.run({ kind: 'system', reason: 'test: every line is taken' }, (d) => d.$queryRaw`SELECT 1 FROM pg_sleep(0.7)`));
+    await http().get('/api/v1/site/home').expect(200);
+    await Promise.all(busy);
+  }, 30_000);
 });
