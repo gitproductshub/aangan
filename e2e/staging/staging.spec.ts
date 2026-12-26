@@ -797,7 +797,7 @@ const DASHBOARD = {
   cities: [{ city: 'Junagadh', members: 90 }, { city: 'Rajkot', members: 38 }],
   otherCities: 0,
   joined: Array.from({ length: 30 }, (_, i) => ({ day: new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10), members: (i * 7) % 5 })),
-  todo: { counts: { account: 6, listing: 2, rera: 3, phone: 2, demo: 0 }, late: { account: 4, listing: 0, rera: 1, phone: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, phone: longAgo, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
+  todo: { counts: { account: 6, listing: 2, rera: 3, phone: 2, project: 0, demo: 0 }, late: { account: 4, listing: 0, rera: 1, phone: 0, project: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, phone: longAgo, project: null, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
   newest: [{ id: ID, ...PERSON, status: 'PENDING', createdAt: longAgo, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], rejected: false, demoDays: 7 }],
   changes: [{ id: ID, action: 'member.approve', at: longAgo, by: { id: ID, fullName: 'Ramesh Patel', role: 'SUPER_ADMIN' }, on: { id: ID, fullName: PERSON.fullName, role: 'DEVELOPER' }, details: [] }],
 };
@@ -1775,7 +1775,7 @@ test('Projects: routes 401; my projects, one project, the steps and the page of 
   test.slow();
   const w = watch(page, baseURL ?? '');
   for (const path of ['builder/projects', 'builder/projects/summary', `builder/projects/${ID}`, 'admin/projects', 'admin/projects/numbers', `admin/projects/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
-  for (const path of ['builder/projects', ...['', '/send', '/reopen', '/remove', '/restore', '/files', '/files/order'].map((x) => `builder/projects/${ID}${x}`), `admin/projects/${ID}/approve`, `admin/projects/${ID}/reject`])
+  for (const path of ['builder/projects', ...['/save', '/send', '/reopen', '/remove', '/restore', '/files', '/files/order'].map((x) => `builder/projects/${ID}${x}`), `admin/projects/${ID}/approve`, `admin/projects/${ID}/reject`])
     expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   const place = { area: { en: 'Zanzarda Road', hi: null, gu: null }, city: { en: 'Junagadh', hi: null, gu: null } };
