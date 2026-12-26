@@ -114,6 +114,7 @@ export function ListingScreen({ id }: { id: string }) {
                 ) : null,
               )}
             </dl>
+            {listing.offWebsite ? <p className={styles.nowText}>{messages.network.onlyNet}</p> : null}
             {listing.rejectReason ? (
               <p className={styles.why}>
                 <b>{t.reason}</b>

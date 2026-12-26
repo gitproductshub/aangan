@@ -16,6 +16,7 @@ import { useRefresh } from '../_admin/useRefresh';
 import { PhoneLinks } from '../_enquiry/ContactLinks';
 import guide from '../_customer/Guide.module.css';
 import { AskCard } from '../_property/AskCard';
+import { PutUp } from '../_network/PutUp';
 import { BIN } from '../_property/DeleteDraft';
 import { Choose, PICTURES } from '../_property/MediaStep';
 import media from '../_property/Media.module.css';
@@ -45,6 +46,7 @@ export function PrivatePage({ id }: { id: string }) {
   const { owner } = p;
   const room = DIARY.photos - p.photos.length;
   const side = (
+    <>
     <section className={`${property.card} ${property.part}`} aria-label={t.kinds.OWNER}>
       <h3 className={property.partTitle}>{t.kinds.OWNER}</h3>
       {owner ? (
@@ -63,6 +65,8 @@ export function PrivatePage({ id }: { id: string }) {
         <Act icon={BIN} text={t.propertyDelete} red onClick={() => setAsking('all')} />
       </div>
     </section>
+    <PutUp property={p} />
+    </>
   );
   return (
     <>

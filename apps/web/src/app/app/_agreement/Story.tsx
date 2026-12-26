@@ -8,11 +8,13 @@ import type { AgreementAct, AgreementRecord } from './agreement-types';
 
 /** Why Aangan ended it, or what somebody wrote. */
 export const noteOf = (note: string, t: Messages['agreement']): string => (note in t.why ? t.why[note as keyof typeof t.why] : note);
-export const whoDid = (e: AgreementAct, a: AgreementRecord, t: Messages['agreement'], me: string): string => (e.mine === null ? t.aangan : e.mine ? me : a.other);
+export const whoDid = (e: AgreementAct, a: AgreementRecord, t: Messages['agreement'], me: string): string => (isBeforehand(e) ? (a.mine ? me : a.other) : e.mine === null ? t.aangan : e.mine ? me : a.other);
+/** The yes of the broker who put it into the network, given to everybody on that day. */
+const isBeforehand = (e: AgreementAct): boolean => e.what === 'ACCEPTED' && e.mine === null;
 
 /** What happened, step by step: who, when, and that both boxes were ticked (V4-6). `me`: the name instead of "You", for Super Admin. */
 export function Story({ agreement: a, me }: { agreement: AgreementRecord; me?: string }) {
-  const t = usePreferences().messages.agreement;
+  const { agreement: t, network } = usePreferences().messages;
   return (
     <section className={`${property.card} ${property.part}`}>
       <h3 className={property.partTitle}>{t.story}</h3>
@@ -23,6 +25,7 @@ export function Story({ agreement: a, me }: { agreement: AgreementRecord; me?: s
             <span>
               {whoDid(e, a, t, me ?? t.you)}, {dateText(e.at)}, {timeText(e.at)}
             </span>
+            {isBeforehand(e) && e.termsAt ? <span>{fill(network.beforehand, { d: dateText(e.termsAt) })}</span> : null}
             {e.termsAt && e.moneyAt ? <span>{fill(t.ticked, { a: timeText(e.termsAt), b: timeText(e.moneyAt) })}</span> : null}
             {e.note ? <q>{noteOf(e.note, t)}</q> : null}
           </li>

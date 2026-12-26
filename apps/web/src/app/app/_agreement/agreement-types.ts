@@ -10,8 +10,10 @@ import { type ListingFull, type ListingLine, placeOf, titleOf, wordsFor } from '
 /** Answers of GET /agreements and /agreements/:id (apps/api/src/agreements/agreement-view.ts). */
 export const AGREEMENT_TABS = ['waiting', 'sent', 'active', 'old'] as const;
 export type AgreementTab = (typeof AGREEMENT_TABS)[number];
-/** An owner to a broker, somebody's work for an owner, a broker to another broker. */
-export type AgreementKind = 'OWNER_BROKER' | 'FOR_OWNER' | 'BROKER_BROKER';
+/** An owner to a broker, somebody's work for an owner, a broker to another broker, out of the Broker Network. */
+export type AgreementKind = 'OWNER_BROKER' | 'FOR_OWNER' | 'BROKER_BROKER' | 'NETWORK';
+/** Between two brokers: a part of the commission, and only a record of it. */
+export const ofBrokers = (kind: AgreementKind): boolean => kind === 'BROKER_BROKER' || kind === 'NETWORK';
 export type AgreementState = 'PENDING' | 'COUNTER' | 'ACTIVE' | 'DONE' | 'REJECTED' | 'EXPIRED' | 'WITHDRAWN' | 'ENDED';
 export interface Terms {
   feeKind: FeeKind;
@@ -85,6 +87,8 @@ export interface StandsWith {
   name: string;
   state: 'PENDING' | 'COUNTER' | 'ACTIVE';
   until: string;
+  /** He waits for an answer (Broker Network). */
+  asks?: boolean;
 }
 /** What POST needs beside the terms: how many seconds ago each box was ticked, and in which language the line stood there. */
 export interface Ticks {
@@ -96,10 +100,10 @@ export interface Ticks {
 export const STATE_TONE: Record<AgreementState, BadgeTone> = { PENDING: 'warn', COUNTER: 'warn', ACTIVE: 'ok', DONE: 'ok', REJECTED: 'bad', EXPIRED: 'off', WITHDRAWN: 'off', ENDED: 'off' };
 /** "3 BHK Flat, Zanzarda Road, Junagadh" */
 export const propertyText = (p: Glimpse, messages: Messages, locale: Locale): string => [titleOf(p, wordsFor(messages.property, p), locale), placeOf(p, locale)].filter(Boolean).join(', ');
-export const feeText = ({ feeKind, fee }: Terms, kind: AgreementKind, t: Messages['agreement']): string => (feeKind === 'PERCENT' ? fill(kind === 'BROKER_BROKER' ? t.b2b.feeOf : t.feeOf, { n: numberText(fee) }) : rupees(fee));
+export const feeText = ({ feeKind, fee }: Terms, kind: AgreementKind, t: Messages['agreement']): string => (feeKind === 'PERCENT' ? fill(ofBrokers(kind) ? t.b2b.feeOf : t.feeOf, { n: numberText(fee) }) : rupees(fee));
 /** Every term as "label, value". */
 export function termRows(terms: Terms, kind: AgreementKind, t: Messages['agreement']): [string, string][] {
-  const brokers = kind === 'BROKER_BROKER';
+  const brokers = ofBrokers(kind);
   return [
     [brokers ? t.b2b.fee : t.fee, feeText(terms, kind, t)],
     [t.days, fill(t.daysOf, { n: terms.days })],
@@ -112,7 +116,8 @@ export function dateLine(a: AgreementLine, t: Messages['agreement']): string {
   return a.answerBy ? fill(t.answerBy, { d: dateText(a.answerBy) }) : a.state === 'ACTIVE' && a.validUntil ? fill(t.runsTo, { d: dateText(a.validUntil) }) : dateText(a.at);
 }
 /** How it stands, as a heading and one line. */
-export function nowText(a: AgreementLine, purpose: ListingPurpose, t: Messages['agreement']): [string, string] {
+export function nowText(a: AgreementLine, purpose: ListingPurpose, messages: Messages): [string, string] {
+  const t = messages.agreement;
   const n = t.now;
   const [title = '', sub = ''] =
     a.state === 'DONE'
@@ -133,6 +138,8 @@ export function nowText(a: AgreementLine, purpose: ListingPurpose, t: Messages['
               ? n.check
               : a.state === 'COUNTER'
                 ? n.counter
+                : a.kind === 'NETWORK'
+                  ? messages.network.ask
                 : a.kind === 'BROKER_BROKER'
                   ? t.b2b[purpose === 'RENT' ? 'askRent' : 'ask']
                 : purpose === 'RENT'
@@ -147,6 +154,7 @@ export function agreementWrong(code: string | undefined, t: Messages['agreement'
     case 'AGREEMENT_CHANGED':
     case 'AGREEMENT_GONE':
     case 'LISTING_SENT':
+    case 'NETWORK_CHANGED':
       return t.CHANGED;
     case 'AGREEMENT_OPEN':
       return t.OPEN;
@@ -154,6 +162,10 @@ export function agreementWrong(code: string | undefined, t: Messages['agreement'
       return t.DAY;
     case 'AGREEMENT_TOO_MANY':
       return t.MANY;
+    case 'NETWORK_FULL':
+      return t.FULL;
+    case 'NETWORK_DEMO':
+      return t.DEMO;
     case 'BROKER_GONE':
       return t.BROKER;
     case 'LISTING_CHANGED':

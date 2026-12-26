@@ -98,7 +98,7 @@ export function ChooseProperty() {
     </section>
   );
 }
-function PropertyLine({ listing: l, title }: { listing: ListingLine; title: string }) {
+export function PropertyLine({ listing: l, title }: { listing: ListingLine; title: string }) {
   const { messages, locale } = usePreferences();
   return (
     <>

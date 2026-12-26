@@ -92,7 +92,7 @@ export function Shell({ children }: { children: ReactNode }) {
   /** A broker has no line "Enquiries" in his menu; he comes from Home. */
   const onAsked = broker && pathname === '/app/enquiries';
   /** Pages of a broker without a line in the menu (Part 5). */
-  const brokerPages: Record<string, { title: string; sub: string }> = { profile: messages.brokerProfile, deals: messages.deal, diary: messages.diary };
+  const brokerPages: Record<string, { title: string; sub: string }> = { profile: messages.brokerProfile, deals: messages.deal, diary: messages.diary, network: pathname.startsWith('/app/network/put') ? { title: messages.network.put, sub: messages.network.form.fixedShort } : messages.network };
   const brokerPage = broker ? brokerPages[pathname.split('/')[2] ?? ''] : undefined;
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);

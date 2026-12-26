@@ -15,7 +15,7 @@ import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
 import agreement from '../_agreement/Agreement.module.css';
-import { dateLine, propertyText, STATE_TONE } from '../_agreement/agreement-types';
+import { dateLine, ofBrokers, propertyText, STATE_TONE } from '../_agreement/agreement-types';
 import { AgreementSheet } from '../_agreement/AgreementSheet';
 import { Story } from '../_agreement/Story';
 import { AanganLine } from '../_agreement/SureCard';
@@ -62,7 +62,7 @@ export function RecordScreen({ id }: { id: string }) {
 
   const { from, to, listing } = record;
   const helped = record.kind === 'FOR_OWNER';
-  const [first, second] = record.kind === 'BROKER_BROKER' ? [t.gave, t.got] : helped ? [t.helper, a.owner] : [a.owner, a.broker];
+  const [first, second] = ofBrokers(record.kind) ? [t.gave, t.got] : helped ? [t.helper, a.owner] : [a.owner, a.broker];
   return (
     <div className={agreement.page}>
       <div className={agreement.first}>
@@ -74,7 +74,7 @@ export function RecordScreen({ id }: { id: string }) {
             </span>
             <span>{record.number}</span>
           </div>
-          <h2 className={agreement.title}>{fill(helped ? t.lineHelp : t.line, { a: from.fullName, b: to.fullName })}</h2>
+          <h2 className={agreement.title}>{fill(record.kind === 'NETWORK' ? messages.network.line : helped ? t.lineHelp : t.line, { a: from.fullName, b: to.fullName })}</h2>
           <p className={property.nowText}>{dateLine(record, a)}</p>
         </section>
         <div className={styles.people}>

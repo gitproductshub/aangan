@@ -65,7 +65,7 @@ export function WithBrokers({ listing }: { listing: ListingFull }) {
                   <b>{a.name}</b>
                   <span className={styles.small}>{fill(a.state === 'ACTIVE' ? t.runsTo : t.answerBy, { d: dateText(a.until) })}</span>
                 </span>
-                <Badge tone={STATE_TONE[a.state]}>{t.states[a.state]}</Badge>
+                <Badge tone={STATE_TONE[a.state]}>{a.asks ? t.yourTurn : t.states[a.state]}</Badge>
                 <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
               </Link>
             </li>

@@ -1,7 +1,7 @@
 import type { AreaUnit, ContactKind, ListingPurpose, PropertyForm } from '@aangan/validation';
 import type { Looked, TileLine } from '../../../components/property/property-look';
 import type { Messages } from '../../../i18n/en';
-import type { ListingFile, Names } from '../_property/property-types';
+import type { ListingFile, ListingStatus, Names } from '../_property/property-types';
 
 /** Answers of GET /broker/diary (apps/api/src/broker/diary). */
 export interface ContactLine {
@@ -44,6 +44,8 @@ export interface PrivateFull extends PrivateLine {
   owner: ContactLine | null;
   photos: { id: string; url: string; small: string }[];
   notes: DiaryNote[];
+  /** What he made of it on Aangan (Phase 5.7). */
+  listing: { id: string; status: ListingStatus } | null;
 }
 export interface DiaryFile {
   id: string;

@@ -16,7 +16,7 @@ import styles from './Tile.module.css';
  * The short card of a property (Website-LOCKED.dc.html): the same on the website and in the panel of every role (owner rule 26/12/2026). A panel
  * only adds the heart in the corner (`corner`), how an own property stands (`state`) and other words at the end (`pill`).
  */
-export function PropertyTile({ line, href, eager = false, corner, state, pill, note }: { line: TileLine; href: string; /** On the first screen: its photo is not loaded late. */ eager?: boolean; corner?: ReactNode; state?: ReactNode; pill?: string; /** Stands there as long as the size is not known. */ note?: string }) {
+export function PropertyTile({ line, href, eager = false, corner, state, pill, note }: { line: TileLine; /** Left out = there is no page to open (what a demo sees of the network). */ href?: string; /** On the first screen: its photo is not loaded late. */ eager?: boolean; corner?: ReactNode; state?: ReactNode; pill?: string; /** Stands there as long as the size is not known. */ note?: string }) {
   const { messages, locale } = usePreferences();
   const { site: t, property } = messages;
   const kind = <Icon path={kindIcon(line.typeId, line.form)} size={44} strokeWidth={1.4} />;
@@ -26,8 +26,8 @@ export function PropertyTile({ line, href, eager = false, corner, state, pill, n
   const by = listerOf(line.by);
   const last = pill ?? (by && t.listedBy[by]);
   const { away } = line;
-  const card = (
-    <Link href={href} className={styles.card} prefetch={false}>
+  const inside = (
+    <>
       <span className={styles.picture}>
         {line.cover ? <Photo src={line.cover} first={eager} instead={kind} /> : kind}
         <span className={line.sold ? `${styles.badge} ${styles.sold}` : styles.badge}>{line.sold ? wordsFor(property, line).status.SOLD : line.purpose === 'RENT' ? t.forRent : t.forSale}</span>
@@ -52,7 +52,7 @@ export function PropertyTile({ line, href, eager = false, corner, state, pill, n
           <span>{facts || note}</span>
           {last ? <span className={styles.by}>{last}</span> : null}
         </span>
-        <span className={styles.view}>
+        {href ? <span className={styles.view}>
           <span>
             <Icon path={SITE_ICON.eye} size={16} strokeWidth={2.2} />
             <span className={styles.onPhone}>{t.viewDetails}</span>
@@ -61,9 +61,16 @@ export function PropertyTile({ line, href, eager = false, corner, state, pill, n
           <span className={styles.round}>
             <Icon path={ICON.chevronRight} size={14} strokeWidth={2.6} />
           </span>
-        </span>
+        </span> : null}
       </span>
+    </>
+  );
+  const card = href ? (
+    <Link href={href} className={styles.card} prefetch={false}>
+      {inside}
     </Link>
+  ) : (
+    <div className={styles.card}>{inside}</div>
   );
   return corner ? (
     <div className={styles.box}>
