@@ -232,6 +232,11 @@
   font-weight: var(--weight-heavy);
   overflow-wrap: anywhere;
 }
+.where {
+  margin-bottom: var(--space-12);
+  display: grid;
+  gap: var(--space-8);
+}
 .choose {
   min-height: 44px;
   padding: 0 var(--space-14);

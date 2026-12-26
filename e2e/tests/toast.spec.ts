@@ -14,6 +14,7 @@ const all = (m: Texts): string[] => {
     ...[m.common.comingSoon, m.common.undone, m.session.loggedOut, m.system.timeUp, m.lockScreen.ended, m.customer.saveFail, m.reset.done],
     ...[m.settings.saved, m.settings.failed, m.settings.phoneSent, m.settings.dataSent, m.settings.emailDoneT],
     ...[m.twoFactor.codesCopied, m.twoFactor.newPhoneDone, ...two(m.twoFactor)],
+    ...[m.brokerProfile.saved, m.brokerProfile.photoSaved, m.brokerProfile.photoGone, m.brokerProfile.photoFail, m.brokerProfile.notPhoto],
     ...[m.find.savedToast, m.find.unsaved],
     ...[m.enquiry.opened, m.enquiry.replySaved, m.enquiry.noteSaved, m.enquiry.visit.agreed, m.enquiry.visit.offDone, m.enquiry.visit.sent, ...Object.values(m.enquiry.wrong)],
     ...[...Object.values(m.agreement.done), m.agreement.help.copied, m.agreement.help.stopped, ...Object.values(m.agreement.wrong)],

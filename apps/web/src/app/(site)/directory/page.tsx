@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { pageMeta, readBrokers } from '../../../lib/site.server';
 import { DirectoryScreen } from '../_site/DirectoryScreen';
+import { brokersPath, readDirectory } from '../_site/site-links';
 
-/** Nothing to find there yet: not for Google. */
-export const metadata: Metadata = { title: 'Aangan: Directory', robots: { index: false } };
+export const generateMetadata = (): Promise<Metadata> => pageMeta('directory', '/directory');
 
-export default function DirectoryPage() {
-  return <DirectoryScreen />;
+export default async function DirectoryPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { tab, at } = readDirectory(await searchParams);
+  return <DirectoryScreen key={`${tab} ${at.after ?? at.before}`} tab={tab} at={at} initial={tab === 'brokers' ? await readBrokers(brokersPath(at)) : null} />;
 }

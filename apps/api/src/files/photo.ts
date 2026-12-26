@@ -7,6 +7,8 @@ sharp.concurrency(1);
 
 const BIG = 1600;
 const SMALL = 480;
+const FACE = 640;
+const FACE_SMALL = 192;
 /** More dots than any phone makes; a "bomb" file is refused before it is opened. */
 const MOST_PIXELS = 110_000_000;
 const FORMATS = new Set(['jpeg', 'png', 'webp']);
@@ -35,6 +37,17 @@ export function readyPhoto(input: Buffer): Promise<ReadyPhoto | null> {
 export function previewPhoto(big: Buffer): Promise<Buffer> {
   const mine = last.then(() => sharp(big).resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 72 }).toBuffer());
   last = mine.catch(() => null);
+  return mine;
+}
+
+/** The picture of a person as he sent it: a square around the face, two sizes, without the logo and without anything else that was in the file. */
+export function facePhoto(input: Buffer): Promise<{ big: Buffer; small: Buffer } | null> {
+  const size = async (across: number) => {
+    if (!FORMATS.has((await sharp(input, { limitInputPixels: MOST_PIXELS }).metadata()).format ?? '')) throw new Error('not a photo');
+    return sharp(input, { limitInputPixels: MOST_PIXELS, failOn: 'error' }).rotate().resize(across, across, { fit: 'cover', position: 'attention' }).flatten({ background: '#ffffff' }).toColourspace('srgb').webp({ quality: 80, effort: 1 }).toBuffer();
+  };
+  const mine = last.then(async () => ({ big: await size(FACE), small: await size(FACE_SMALL) })).catch(() => null);
+  last = mine;
   return mine;
 }
 

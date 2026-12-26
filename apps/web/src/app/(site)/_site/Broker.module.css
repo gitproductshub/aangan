@@ -1,0 +1,189 @@
+/* The public page of a broker (Phase 5.1). Own design (CLAUDE.md section 23) from the cards of Website-LOCKED.dc.html. Phone below 900px. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  align-items: start;
+}
+.card {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-22);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.who {
+  padding: var(--space-18);
+  background: var(--soft);
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+.who > div {
+  min-width: 0;
+}
+.face {
+  width: 92px;
+  height: 92px;
+  border: 3px solid var(--card);
+  border-radius: var(--radius-24);
+  background: var(--brand);
+  color: var(--onBrand);
+  font-size: var(--text-28);
+}
+.role {
+  display: inline-block;
+  padding: 3px var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--primary);
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+}
+.who h1 {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-23);
+  line-height: 1.25;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+.who p {
+  margin: var(--space-4) 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  color: var(--chipInk);
+}
+.numbers {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+.numbers > div {
+  padding: var(--space-14) var(--space-18);
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.numbers > div + div {
+  border-left: 1px solid var(--line);
+}
+.numbers dt {
+  font-size: var(--text-13);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.numbers dd {
+  margin: 0;
+  font-size: var(--text-20);
+  line-height: 1.3;
+  font-weight: var(--weight-heavy);
+}
+.facts {
+  margin: 0;
+  padding: var(--space-6) var(--space-18);
+}
+.facts > div {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-14);
+  font-size: var(--text-14);
+}
+.facts > div + div,
+.areas {
+  border-top: 1px solid var(--line);
+}
+.facts dt {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.facts dd {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-8) 0;
+  font-weight: var(--weight-bold);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.areas {
+  padding: var(--space-14) var(--space-18) var(--space-18);
+}
+.areas h2,
+.give h2 {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.areas ul {
+  margin: var(--space-10) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.areas li {
+  padding: var(--space-6) var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  color: var(--chipInk);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.give {
+  padding: var(--space-18);
+}
+.give p {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.give a {
+  min-height: var(--h-50);
+  margin-top: var(--space-14);
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--brand);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: var(--space-24);
+  }
+  .who {
+    padding: var(--space-28);
+    gap: var(--space-24);
+  }
+  .face {
+    width: 132px;
+    height: 132px;
+    border-radius: var(--radius-24);
+    font-size: var(--text-38);
+  }
+  .who h1 {
+    font-size: var(--text-30);
+    letter-spacing: -0.6px;
+  }
+  .numbers > div,
+  .facts,
+  .areas {
+    padding-left: var(--space-28);
+    padding-right: var(--space-28);
+  }
+  .give {
+    padding: var(--space-24);
+  }
+}

@@ -120,6 +120,7 @@ model User {
   phoneChanges    PhoneChange[]
   reraNumbers     ReraNumber[]
   adminNotes      AdminNote[]
+  brokerProfile   BrokerProfile?
   customerProfile CustomerProfile?
   listings        Listing[]
   files           ListingFile[]
@@ -701,6 +702,42 @@ model ReraNumber {
   @@map("rera_numbers")
 }
 
+/// What everybody sees of a broker (P4 "Broker profile"; Phase 5.1): on the website, and where an owner chooses one. Name and city are those of
+/// his account. Its own id stands in public addresses, never the one of the account.
+model BrokerProfile {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  /// Name of his office. Without it and the year the profile is not public yet.
+  office    String?
+  address   String?
+  /// He works as a broker since this year; the screen asks "how many years".
+  sinceYear Int?     @map("since_year") @db.SmallInt
+  /// The picture in the storage.
+  photoId   String?  @map("photo_id") @db.Uuid
+  /// Of a test account; the database writes it.
+  isTest    Boolean  @default(false) @map("is_test")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  areas BrokerArea[]
+
+  @@map("broker_profiles")
+}
+
+/// Where he works: areas of Super Admin's list.
+model BrokerArea {
+  profileId String @map("profile_id") @db.Uuid
+  areaId    String @map("area_id") @db.Uuid
+
+  profile BrokerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  area    ListEntry     @relation(fields: [areaId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, areaId])
+  @@index([areaId])
+  @@map("broker_areas")
+}
+
 /// The lists of Super Admin (P1 Master data, Phase 2.6): property types, vendor categories, cities, areas. Never deleted.
 model ListEntry {
   id        String    @id @default(uuid(7)) @db.Uuid
@@ -726,6 +763,7 @@ model ListEntry {
   needsOfType    Requirement[] @relation("needType")
   needsInCity    Requirement[] @relation("needCity")
   needsInArea    Requirement[] @relation("needArea")
+  brokers        BrokerArea[]
 
   @@index([kind, parentId, id])
   @@index([parentId])
