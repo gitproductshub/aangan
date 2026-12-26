@@ -18,7 +18,7 @@ Aakhri update: 26/12/2026. Har phase ke baad yeh list badalti hai.
 | 2. Super Admin (shuru ka hissa) | 29 | 24 | 5 |
 | 3. Customer panel | 41 | 36 | 5 |
 | 4. Public website | 24 | 17 | 7 |
-| 5. Broker panel | 34 | 0 | 34 |
+| 5. Broker panel | 34 | 33 | 1 |
 | 6. Builder panel | 23 | 0 | 23 |
 | 7. Developer panel | 17 | 0 | 17 |
 | 8. Vendor panel | 18 | 0 | 18 |
@@ -34,7 +34,7 @@ Aakhri update: 26/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) poora bana, aapka test baaki. **Agla:** Builder panel, aapke test aur "haan" ke baad.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). **Agla:** Builder panel, 9 phase, aapke prompt ke baad.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -176,7 +176,7 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 
 25. Kharidar / kirayedar ki poochhtaachh dekhna. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 26. Khud becho: lead seedha malik ko. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
-27. "Broker se becho / kiraye do". **Aadha bana:** bana (aapne OK kiya, 25/12/2026); broker ka area bhi bana (aapka test baaki); Featured broker Part 11 me
+27. "Broker se becho / kiraye do". **Aadha bana:** bana (aapne OK kiya, 25/12/2026); broker ka area bhi bana (aapne OK kiya, 26/12/2026); Featured broker Part 11 me
 28. Malik aur broker ka samjhauta. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 29. Kiraya, deposit, kise dena hai. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 30. Rent agreement aur police verification ki madad. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
@@ -218,7 +218,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 12. Purani chhodi hui listing search me neeche. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 13. Builder ke project ka page
 14. Land / Township listing **Aadha bana** (4.2): jameen bani; township Part 7 me
-15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapka test baaki); Builder Part 6, Vendor Part 8 me
+15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapne OK kiya, 26/12/2026); Builder Part 6, Vendor Part 8 me
 16. Vendor ki list: category + shehar
 17. Event / Expo ki list
 18. "Kaise kaam karta hai" page. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -231,68 +231,71 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 
 ## 5. Broker panel
 
-**Kul 34 kaam: 0 ban gaye, 34 baaki**
+**Kul 34 kaam: 33 ban gaye, 1 baaki**
 
 Banne ka order, 9 phase: 5.1 profile, 5.2 property daalna, 5.3 grahak aur lead, 5.4 deal aur commission, 5.5 private diary, 5.6 broker se
 broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dashboard.
 
 ### Profile aur listing
 
-1. Broker ka profile. **Bana, aapka test baaki** (26/12/2026)
-2. Property daalna. **Bana, aapka test baaki** (26/12/2026)
-3. Kharid, vechan, rent ki deal. **Bana, aapka test baaki** (26/12/2026)
+1. Broker ka profile. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+2. Property daalna. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+3. Kharid, vechan, rent ki deal. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 
 ### Lead aur deal
 
-4. Customer lead aur follow-up reminder. **Bana, aapka test baaki** (26/12/2026)
-5. Malik se sampark. **Bana, aapka test baaki** (26/12/2026)
-6. Site visit booking. **Bana, aapka test baaki** (26/12/2026)
-7. Deal kis stage me hai. **Bana, aapka test baaki** (26/12/2026)
-8. Inquiry ka status, notes, ready jawab. **Bana, aapka test baaki** (26/12/2026)
+4. Customer lead aur follow-up reminder. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+5. Malik se sampark. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+6. Site visit booking. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+7. Deal kis stage me hai. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+8. Inquiry ka status, notes, ready jawab. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 
 ### Commission
 
-9. Commission ka hisaab (sirf record). **Bana, aapka test baaki** (26/12/2026)
-10. Brokerage calculator. **Bana, aapka test baaki** (26/12/2026)
-11. Referral. **Bana, aapka test baaki** (26/12/2026)
-12. Rent deal ki brokerage. **Bana, aapka test baaki** (26/12/2026)
+9. Commission ka hisaab (sirf record). ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+10. Brokerage calculator. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+11. Referral. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+12. Rent deal ki brokerage. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 
 ### Mera Private Data (sirf broker ko dikhe)
 
-13. Private contacts. **Bana, aapka test baaki** (26/12/2026)
-14. Private property. **Bana, aapka test baaki** (26/12/2026)
-15. Private notes aur reminder. **Bana, aapka test baaki** (26/12/2026)
-16. Private files. **Bana, aapka test baaki** (26/12/2026)
-17. Ek click me private se public ya broker network. **Bana, aapka test baaki** (26/12/2026)
-18. Contacts import aur apna data Excel me. **Bana, aapka test baaki** (26/12/2026)
-19. Private data ki suraksha: Support ya doosre broker ko kabhi nahi. **Bana, aapka test baaki** (26/12/2026)
+13. Private contacts. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+14. Private property. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+15. Private notes aur reminder. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+16. Private files. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+17. Ek click me private se public ya broker network. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+18. Contacts import aur apna data Excel me. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+19. Private data ki suraksha: Support ya doosre broker ko kabhi nahi. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 
 ### Samjhauta (Agreement)
 
-20. Samjhauta banana aur bhejna. **Bana, aapka test baaki** (26/12/2026)
-21. Saamne wala dekhe: Sweekaar / Badlaav maango / Asweekaar. **Bana, aapka test baaki** (26/12/2026)
-22. Samjhaute ke haal: ruka, chaalu, khatam, wapas. **Bana, aapka test baaki** (26/12/2026)
-23. Record jo badla nahi ja sakta, aur PDF copy. **Bana, aapka test baaki** (26/12/2026)
-24. Dono taraf haan ke baad hi jaankari khule. **Bana, aapka test baaki** (26/12/2026)
-25. Mere samjhaute. **Bana, aapka test baaki** (26/12/2026)
+20. Samjhauta banana aur bhejna. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+21. Saamne wala dekhe: Sweekaar / Badlaav maango / Asweekaar. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+22. Samjhaute ke haal: ruka, chaalu, khatam, wapas. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+23. Record jo badla nahi ja sakta, aur PDF copy. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+24. Dono taraf haan ke baad hi jaankari khule. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+25. Mere samjhaute. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 
 ### Broker Network
 
-26. Doosre broker ko property dena. **Bana, aapka test baaki** (26/12/2026)
-27. Network me property: shartein aur approval. **Bana, aapka test baaki** (26/12/2026)
-28. Grahak ki zaroorat doosre broker ko bhejna. **Bana, aapka test baaki** (26/12/2026)
-29. Grahak register: pehle jisne kiya uska. **Bana, aapka test baaki** (26/12/2026)
-30. Malik ka number aage na jaaye. **Bana, aapka test baaki** (26/12/2026)
-31. WhatsApp share link. **Bana, aapka test baaki** (26/12/2026)
-32. Demo me network ki sirf jhalak. **Bana, aapka test baaki** (26/12/2026)
-33. Reports aur plan. **Bana, aapka test baaki** (26/12/2026), plan kharidna Part 11 me
-34. Dashboard (aakhri). **Bana, aapka test baaki** (26/12/2026)
+26. Doosre broker ko property dena. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+27. Network me property: shartein aur approval. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+28. Grahak ki zaroorat doosre broker ko bhejna. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+29. Grahak register: pehle jisne kiya uska. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+30. Malik ka number aage na jaaye. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+31. WhatsApp share link. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+32. Demo me network ki sirf jhalak. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
+33. Reports aur plan. **Aadha bana:** bana (aapne OK kiya, 26/12/2026); plan kharidna Part 11 me
+34. Dashboard (aakhri). ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 
 Baad me, abhi nahi: Excel se kai property ek saath daalna.
 
 ## 6. Builder panel
 
 **Kul 23 kaam: 0 ban gaye, 23 baaki**
+
+Banne ka order, 9 phase: 6.1 company ki profile, 6.2 project banana, 6.3 units, daam aur website, 6.4 team, 6.5 grahak aur sales, 6.6 builder
+se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur dashboard.
 
 1. Company profile, logo, banner
 2. RERA number aur Verified badge
