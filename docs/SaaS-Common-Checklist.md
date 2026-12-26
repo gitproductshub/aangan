@@ -317,7 +317,9 @@ Aangan, it is added here too (CLAUDE.md section 22).
 
 - [ ] Daily encrypted backups stored elsewhere, kept 30 days; a restore test every month.
 - [ ] A "Report a security problem" page; staff access removed the moment staff leave.
-- [ ] Load test at the end of every part; a bigger one before launch.
+- [ ] Load test at the end of every part; a bigger one before launch. Any 5xx in it is a bug to find, not noise.
+- [ ] A request that finds all database connections taken waits (about 10 s); the default of the database library (often 2 s) turns a short queue into errors. Test it.
+- [ ] Public pages carry only their own texts and code; a test follows the imports and fails when a page takes texts of the logged-in area.
 - [ ] Launch: own server (for example a VPS with Docker), CDN / firewall in front, only needed ports, SSH key only,
   automatic security updates, OWASP ZAP scan on staging.
 

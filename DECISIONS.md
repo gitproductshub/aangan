@@ -1191,7 +1191,7 @@ Advice first; until his answer it is as the advice says.
   properties (`GET /site/pages`: id and day, nothing else). All of it is built; until `SITE_INDEX=on` stands in the hosting at the launch (Part 12) every page says "noindex" and there is no
   sitemap. The test link may still be read, else WhatsApp could show no preview. "Directory" is out until there is somebody in it.
 - Load test of the website (26/12/2026, 25 to 40 at once on the free test server): some answers were errors, because Prisma waits only 2 seconds for a free line to the database. Now 10 seconds
-  (`FREE_LINE_WAIT_MS`), with a test. The test server is small: at 25 at once an answer takes 1 to 2 seconds there, alone 0.2; the size of the live server is measured in Part 12.
+  (`FREE_LINE_WAIT_MS`), with a test. The test server is small: at 25 at once an answer takes 1 to 2 seconds there, alone 0.3; the size of the live server is measured in Part 12.
 - Budget in CI: also the page of a property, and 35 KB for a page itself; the answers of the website have their p95 budget. `tools/load-test.mjs ... site` is the load test of the website.
 
 ### Phase 4.5, technical decisions (25/12/2026)
