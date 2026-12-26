@@ -132,6 +132,12 @@ export class EnquiriesService {
     return (await this.lines(db, member, rows)).map(({ line }) => line);
   }
 
+  /** Who asked last about his properties; for the dashboard of a broker (Phase 5.9). */
+  async latest(db: Db, member: AuthMember, most: number): Promise<EnquiryLine[]> {
+    const rows = await db.enquiry.findMany({ where: { toId: member.userId }, orderBy: { id: 'desc' }, take: most, select: ROW });
+    return (await this.lines(db, member, rows)).map(({ line }) => line);
+  }
+
   /** For Home: what waits, the next visits of both sides, and who asked last. */
   async forHome(db: Db, member: AuthMember, most: number, now: Date): Promise<{ waiting: EnquiryNumbers; asked: number; visits: EnquiryLine[]; latest: EnquiryLine[] }> {
     const visits = await db.enquiry.findMany({

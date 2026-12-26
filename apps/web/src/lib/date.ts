@@ -33,4 +33,4 @@ export const mondayOf = (day: string): string => addDays(day, -((at(day).getUTCD
 export const dayDate = (day: string): string => day.split('-').reverse().join('/');
 /** "Thursday" / "Thu", "December" / "Dec" in the language of the page: the names in a calendar, never in a date. */
 export const weekdayName = (day: string, locale: string, length: 'long' | 'short'): string => named(day, locale, { weekday: length });
-export const monthName = (day: string, locale: string, length: 'long' | 'short'): string => named(day, locale, { month: length });
+export const monthName = (day: string, locale: string, length: 'long' | 'short' | 'narrow'): string => named(day, locale, { month: length });

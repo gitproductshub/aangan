@@ -91,6 +91,9 @@
   --barLine: #bfe6ec;
   --barShadow: 0 18px 36px -12px rgba(8, 50, 62, 0.34), 0 3px 10px -3px rgba(8, 50, 62, 0.14), inset 0 1px 0 #ffffff;
   --shadowCard: 0 1px 2px rgba(16, 40, 50, 0.04), 0 14px 32px -18px rgba(16, 60, 75, 0.2);
+  /* Earnings card of a broker (locked Panel-UI): a bar that is not chosen, quiet words on its white box; the same on both themes */
+  --barRest: #d7f3f7;
+  --heroQuiet: #5f6f76;
   /* The sky in the greeting card (owner, 24/12/2026) */
   --skyDawn: #ffe4e1;
   --skyMorning: #fff0d6;

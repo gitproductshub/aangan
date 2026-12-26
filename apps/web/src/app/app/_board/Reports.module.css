@@ -1,0 +1,219 @@
+/* Reports of a broker (Phase 5.9). Own design (CLAUDE.md section 23): on a phone the commission as bars, a tap shows one month; on a computer
+   a table with every month and the sum. Only design tokens. */
+.page {
+  min-width: 0;
+  max-width: 1280px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+.nothing {
+  padding: var(--space-20) var(--space-16);
+}
+.yearBar {
+  padding: var(--space-8);
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+}
+.yearBar button {
+  height: var(--h-48);
+  border: 0;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.yearBar button:disabled {
+  opacity: 0.4;
+}
+.yearBar p {
+  margin: 0;
+  text-align: center;
+}
+.yearBar b,
+.yearBar span {
+  display: block;
+}
+.yearBar b {
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+}
+.yearBar span {
+  margin-top: 2px;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+
+/* ---------- Phone: commission as bars ---------- */
+.sum {
+  padding: var(--space-16);
+}
+.sumTop {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.sumTop span {
+  padding: 5px var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--primary);
+  font-size: var(--text-12-5);
+  white-space: nowrap;
+}
+.amount {
+  margin: var(--space-4) 0 var(--space-14);
+  font-size: 2rem;
+  line-height: 1.25;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -1px;
+}
+.bars {
+  display: flex;
+  gap: var(--space-4);
+}
+.bars button {
+  flex: 1;
+  min-width: 0;
+  max-width: 56px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  font-family: inherit;
+  font-size: var(--text-11);
+  font-weight: var(--weight-medium);
+}
+.bars button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: var(--weight-heavy);
+}
+.barRoom {
+  width: 100%;
+  height: 110px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.barRoom i {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--brand);
+  display: block;
+}
+/* One month is chosen: the others step back. */
+.bars:has([aria-pressed='true']) button[aria-pressed='false'] i {
+  opacity: 0.35;
+}
+.tap {
+  margin: var(--space-10) 0 0;
+  text-align: center;
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+.head {
+  margin: 0;
+  padding: var(--space-14) var(--space-16) var(--space-6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+}
+.kinds {
+  margin: 0;
+  padding: 0 var(--space-16) var(--space-4);
+  list-style: none;
+}
+.kinds li {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-14);
+  font-size: var(--text-15);
+}
+.kinds li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.kinds small {
+  display: block;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.counts {
+  margin: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.counts > div {
+  min-width: 0;
+  padding: var(--space-14) var(--space-16);
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.counts > div:nth-child(even) {
+  border-left: 1px solid var(--lineSoft);
+}
+.counts > div:nth-child(n + 3) {
+  border-top: 1px solid var(--lineSoft);
+}
+.counts dt {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.counts dd {
+  margin: 0;
+  font-size: var(--text-24);
+  line-height: 1.3;
+  font-weight: var(--weight-heavy);
+}
+.record {
+  margin: 0 var(--space-4);
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Computer: the table ---------- */
+.title {
+  margin: 0;
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+}
+.earned {
+  max-width: 180px;
+  display: block;
+}
+.deal small {
+  display: block;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.zero {
+  color: var(--muted);
+}
+@media (min-width: 1200px) {
+  .page {
+    gap: var(--space-18);
+  }
+  .yearBar {
+    width: 340px;
+  }
+}

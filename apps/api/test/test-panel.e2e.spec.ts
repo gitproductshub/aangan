@@ -306,10 +306,15 @@ describe('Switch panel (e2e)', () => {
     expect(today.visits[0].property).toBeTruthy();
     // His deals in every stage, with all, a part and nothing of the commission (Phase 5.4).
     const deals = (await get('broker/deals?show=ALL', dalal).expect(200)).body;
-    expect(deals.total).toBe(9);
+    expect(deals.total).toBe(15);
     expect(new Set(deals.items.map((d: { stage: string }) => d.stage))).toEqual(new Set(DEAL_STAGES));
     expect(deals.items[0]).toMatchObject({ name: 'Test Buyer One', property: { mine: true }, feeTotal: 45_000 });
     expect((await get('broker/deals/summary', dalal).expect(200)).body).toMatchObject({ due: { n: 2, amount: 205_500 }, running: 45_000 + 14_000 + 64_000 + 75_000 });
+    // Older deals, so Home and the report have months to compare (Phase 5.9).
+    expect((await get('broker/dashboard?period=today', dalal).expect(200)).body).toMatchObject({ earned: [6_000, 5_000], fees: { total: 440_500, came: 235_000 }, top: { property: { mine: true }, enquiries: 2 } });
+    // Three who asked about his property: a new one, one that wants to come, one he has talked to.
+    const { recent } = (await get('broker/dashboard', dalal).expect(200)).body as { recent: { name: string; status: string; visit: { state: string } | null }[] };
+    expect(recent.map((e) => [e.name, e.status, e.visit?.state ?? null])).toEqual([['Test Customer 2', 'NEW', null], ['Test Customer 3', 'NEW', 'ASKED'], ['Test Customer 4', 'CONTACTED', null]]);
     // His private diary: contacts of every kind, property with a photo, a late reminder, a paper (Phase 5.5); the other test brokers see none of it.
     const contacts = (await get('broker/diary/contacts', dalal).expect(200)).body;
     expect(contacts.items.map((c: { kind: string }) => c.kind)).toEqual(['OWNER', 'CLIENT', 'BROKER', 'OTHER']);

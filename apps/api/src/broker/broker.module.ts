@@ -15,7 +15,9 @@ import { DiaryController } from './diary/diary.controller.js';
 import { DiaryFilesService } from './diary/diary-files.service.js';
 import { DiaryNotesService } from './diary/diary-notes.service.js';
 import { DiaryPropertyService } from './diary/diary-property.service.js';
+import { ReportsController } from './reports.controller.js';
+import { ReportsService } from './reports.service.js';
 
 /** The broker's own panel (Part 5). */
-@Module({ imports: [AuthModule, EnquiriesModule, ListingsModule], controllers: [BrokerProfileController, ClaimsController, CustomersController, DealsController, DiaryController], providers: [BrokerProfileService, ClaimsService, CustomersService, DealsService, DiaryContactsService, DiaryNotesService, DiaryPropertyService, DiaryFilesService] })
+@Module({ imports: [AuthModule, EnquiriesModule, ListingsModule], controllers: [BrokerProfileController, ClaimsController, CustomersController, DealsController, DiaryController, ReportsController], providers: [BrokerProfileService, ClaimsService, CustomersService, DealsService, DiaryContactsService, DiaryNotesService, DiaryPropertyService, DiaryFilesService, ReportsService] })
 export class BrokerModule {}

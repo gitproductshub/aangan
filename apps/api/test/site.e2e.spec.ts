@@ -217,7 +217,8 @@ describe('Public website (e2e)', () => {
     await put({ lat: 22.3, lng: 70.8 });
     const answer = await find(`cityId=${city}&purpose=SELL&lat=21.52&lng=70.455&km=10&sort=NEAR`);
     expect(answer.items.map((l) => l.id)).toEqual([near, far]);
-    expect(JSON.stringify(answer)).not.toMatch(/21\.5|70\.4/);
+    // Without the times: "17:58:21.589Z" is no place on the map.
+    expect(JSON.stringify(answer).replace(/T[\d:.]+Z/g, '')).not.toMatch(/21\.5|70\.4/);
   });
 
   it('cities and areas for the filters: only names that are shown', async () => {
