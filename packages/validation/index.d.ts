@@ -40,6 +40,7 @@ export declare const LIMITS: Readonly<{
   siteMessage: number;
   office: number;
   experience: number;
+  diaryText: number;
 }>;
 /** Records on one page of a list (V5-35): the choices of a role; `null` = the public website (always 20). */
 export declare const PAGE_SIZE: number;
@@ -261,6 +262,12 @@ export declare const FEE_KINDS: readonly FeeKind[];
 export declare const AGREEMENT_DAYS: readonly number[];
 export declare function isFee(kind: FeeKind | null | undefined, value: unknown, purpose?: ListingPurpose): boolean;
 export declare function isAgreementWords(value: unknown): boolean;
+export type ContactKind = 'CLIENT' | 'OWNER' | 'BROKER' | 'OTHER';
+export declare const CONTACT_KINDS: readonly ContactKind[];
+export declare function isContactName(value: unknown): boolean;
+export declare function cleanLines(value: unknown): string;
+export declare function isDiaryText(value: unknown): boolean;
+export declare const DIARY: Readonly<{ contacts: number; properties: number; photos: number; files: number; import: number }>;
 export type DealKind = 'BUY' | 'SELL' | 'RENT';
 export type OpenStage = 'TALK' | 'SHOWN' | 'PRICE' | 'TOKEN' | 'PAPERS';
 export type DealStage = OpenStage | 'DONE' | 'LOST';

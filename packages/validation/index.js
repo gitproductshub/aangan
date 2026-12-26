@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -453,6 +453,22 @@ export const isCallTime = (value, now = Date.now()) => isHourAhead(value, CALL_D
 export const CUSTOMER_VISIT_STATES = Object.freeze(['PLANNED', 'DONE', 'OFF']);
 /** A number that somebody writes down of another person. 0000000xxx = the people of the test accounts: a number nobody can have, so what they have can be edited too. */
 export const isContactPhone = (value) => isIndianMobile(value) || (typeof value === 'string' && /^0{7}\d{3}$/.test(value));
+
+// The private diary of a broker (P4 "Mera Private Data"; Phase 5.5): only he reads it.
+export const CONTACT_KINDS = Object.freeze(['CLIENT', 'OWNER', 'BROKER', 'OTHER']);
+/** As people save a name in their phone: also with digits ("Ramesh Plot 12"); something to read has to be in it. */
+export function isContactName(value) {
+  const name = cleanText(value);
+  return name.length >= 1 && name.length <= LIMITS.fullName && /[\p{L}\p{N}]/u.test(name);
+}
+/** Words with their lines: spaces at the ends of each go, and more than one empty line. */
+export const cleanLines = (value) => String(value ?? '').split(/\r?\n/).map(cleanText).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+export function isDiaryText(value) {
+  const text = cleanLines(value);
+  return text.length >= 1 && text.length <= LIMITS.diaryText;
+}
+/** So much fits in one diary; `import`: contacts sent at once. */
+export const DIARY = Object.freeze({ contacts: 5000, properties: 500, photos: 10, files: 100, import: 200 });
 
 // Deals of a broker and his commission (Phase 5.4): his own record.
 /** BUY = for a buyer, SELL = for an owner. */

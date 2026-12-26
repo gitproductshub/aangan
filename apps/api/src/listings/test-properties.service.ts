@@ -4,12 +4,14 @@ import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TestPanelService } from '../auth/test-panel.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
+import { fillTestDiary } from '../broker/diary/test-diary.js';
 import { fillTestBook, fillTestDeals } from '../broker/test-book.js';
 import { encryptText } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
+import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 import { type KeptPhoto, ListingFilesService } from './listing-files.service.js';
 import { goesLive } from './listing-life.js';
 import { JUNAGADH, TEST_BROKERS, TEST_PROPERTIES, type TestPhoto, type TestProperty } from './test-properties.js';
@@ -23,6 +25,7 @@ const DAY = 24 * HOUR;
 export class TestPropertiesService {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(FILE_STORAGE) private readonly storage: FileStorage | null,
     private readonly database: DatabaseService,
     private readonly twoFactor: TwoFactorService,
     private readonly tests: TestPanelService,
@@ -57,7 +60,7 @@ export class TestPropertiesService {
     await this.database.run(SYSTEM, (db) => writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.fill', entityType: 'listing', details: { properties: missing.length } }));
   }
 
-  /** Customers and deals of the first test broker (Phase 5.3, 5.4); the others start with an empty book. */
+  /** Customers, deals and private diary of the first test broker (Phase 5.3 to 5.5); the others start with an empty book. */
   private async books(): Promise<void> {
     const broker = (await this.tests.accounts()).find((a) => a.role === 'BROKER' && a.name.endsWith(' 1'));
     if (!broker) return;
@@ -65,6 +68,8 @@ export class TestPropertiesService {
       await fillTestBook(db, this.config.hashSecret, broker.id);
       await fillTestDeals(db, this.config.hashSecret, broker.id);
     });
+    const [photo] = TEST_PROPERTIES.flatMap((p) => p.photos);
+    await fillTestDiary(this.database, this.storage, this.config.hashSecret, broker.id, async () => (await this.pictures([photo!])).get(photo!)!);
   }
 
   /** What everybody sees of the test brokers (Phase 5.1). The third one has written nothing yet: his form is tried out empty. */

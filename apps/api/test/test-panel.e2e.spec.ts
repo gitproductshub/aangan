@@ -309,6 +309,19 @@ describe('Switch panel (e2e)', () => {
     expect(new Set(deals.items.map((d: { stage: string }) => d.stage))).toEqual(new Set(DEAL_STAGES));
     expect(deals.items[0]).toMatchObject({ name: 'Test Buyer One', property: { mine: true }, feeTotal: 45_000 });
     expect((await get('broker/deals/summary', dalal).expect(200)).body).toMatchObject({ due: { n: 2, amount: 205_500 }, running: 45_000 + 14_000 + 64_000 + 75_000 });
+    // His private diary: contacts of every kind, property with a photo, a late reminder, a paper (Phase 5.5); the other test brokers see none of it.
+    const contacts = (await get('broker/diary/contacts', dalal).expect(200)).body;
+    expect(contacts.items.map((c: { kind: string }) => c.kind)).toEqual(['OWNER', 'CLIENT', 'BROKER', 'OTHER']);
+    for (const { name, phone } of contacts.items) expect([name, phone]).toEqual([expect.stringMatching(/^Test /), expect.stringMatching(/^0000/)]);
+    const kept = (await get('broker/diary/property', dalal).expect(200)).body;
+    expect(kept).toMatchObject({ total: 3, items: [{ place: 'Zanzarda Road', cover: expect.any(String) }, { cover: null }, { purpose: 'RENT' }] });
+    await get(kept.items[0].cover.slice('/api/v1/'.length), dalal).expect(200);
+    const paper = (await get('broker/diary/files', dalal).expect(200)).body.items[0];
+    await get(paper.url.slice('/api/v1/'.length), dalal).expect(200);
+    expect(today.notes).toHaveLength(1);
+    const [second] = (await db.query(`SELECT id FROM users WHERE full_name = 'Test Broker 2' AND is_test`)).rows;
+    const his2 = String(((await post('admin/test-panel/open', own(), { id: second.id }).expect(204)).headers['set-cookie'] as unknown as string[])[0]);
+    expect((await get('broker/diary/contacts', `${own()}; ${his2.split(';')[0]}`).expect(200)).body.total).toBe(0);
     const [two] = (await db.query(`SELECT id FROM users WHERE full_name = 'Test Customer 2' AND is_test`)).rows;
     const set = String(((await post('admin/test-panel/open', own(), { id: two.id }).expect(204)).headers['set-cookie'] as unknown as string[])[0]);
     const buyer = `${own()}; ${set.split(';')[0]}`;

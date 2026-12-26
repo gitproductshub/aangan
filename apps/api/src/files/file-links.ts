@@ -9,6 +9,8 @@ const signature = (secret: string, id: string, size: FileSize, until: number) =>
 
 /** The place of a file in the storage. */
 export const fileKey = (id: string, size: FileSize): string => `listings/${id}/${size}`;
+/** The same of a file in the private diary of a broker: encrypted, and never opened by a link. */
+export const diaryKey = (id: string, size: FileSize): string => `diary/${id}/${size}`;
 
 /** A link that opens one file for a short time, for whoever holds it (V5-24: private files, expiring signed links). */
 export function fileLink(secret: string, id: string, size: FileSize, now = Date.now()): string {

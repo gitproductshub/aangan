@@ -28,6 +28,10 @@ type ListingErrorCode =
   /** Not in the book of this broker (any more). */
   | 'CUSTOMER_GONE'
   | 'DEAL_GONE'
+  /** Not in the diary of this broker (any more). */
+  | 'DIARY_GONE'
+  /** No room for more of this kind. */
+  | 'DIARY_FULL'
   /** The commission does not fit this deal, or is missing where it is needed. */
   | 'DEAL_FEE_WRONG'
   | 'NEED_GONE'

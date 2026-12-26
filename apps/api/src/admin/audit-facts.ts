@@ -41,6 +41,8 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'listing.per_day.change': 'settings',
   'enquiry.per_day.change': 'settings',
   'member.merged': null,
+  // His own data on his own phone: written down, shown to nobody.
+  'broker.diary_export': null,
   'system.test_account_cleared': null,
   'auth.register': 'accounts',
   'account.profile_update': 'accounts',

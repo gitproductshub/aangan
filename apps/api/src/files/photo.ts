@@ -27,8 +27,8 @@ let last: Promise<unknown> = Promise.resolve();
  * A photo as a member sent it -> two new WebP pictures (V5-24): turned the right way, smaller, with the Aangan logo, and without
  * anything else that was in the file (GPS place, camera, hidden data). null = not a photo.
  */
-export function readyPhoto(input: Buffer): Promise<ReadyPhoto | null> {
-  const mine = last.then(() => make(input).catch(() => null));
+export function readyPhoto(input: Buffer, /** Not on a photo that only its owner sees. */ { mark = true } = {}): Promise<ReadyPhoto | null> {
+  const mine = last.then(() => make(input, mark).catch(() => null));
   last = mine;
   return mine;
 }
@@ -51,7 +51,7 @@ export function facePhoto(input: Buffer): Promise<{ big: Buffer; small: Buffer }
   return mine;
 }
 
-async function make(input: Buffer): Promise<ReadyPhoto | null> {
+async function make(input: Buffer, marks: boolean): Promise<ReadyPhoto | null> {
   const open = () => sharp(input, { limitInputPixels: MOST_PIXELS, failOn: 'error' });
   if (!FORMATS.has((await open().metadata()).format ?? '')) return null;
   const { data, info } = await open()
@@ -65,7 +65,7 @@ async function make(input: Buffer): Promise<ReadyPhoto | null> {
   const raw = { width: info.width, height: info.height, channels: info.channels };
   logo ??= readFile(new URL('../../data/watermark.svg', import.meta.url));
   const across = Math.round(Math.min(info.width * 0.24, 260));
-  const mark = across < 40 ? null : await sharp(await logo, { density: 200 }).resize({ width: across }).png().toBuffer();
+  const mark = !marks || across < 40 ? null : await sharp(await logo, { density: 200 }).resize({ width: across }).png().toBuffer();
   const gap = Math.round(info.width * 0.02);
   const high = mark ? ((await sharp(mark).metadata()).height ?? 0) : 0;
   // With the logo the picture has a fourth channel; it is taken off again, and `raw` says three.

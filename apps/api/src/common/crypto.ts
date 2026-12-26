@@ -22,6 +22,15 @@ export function randomToken(): string {
   return randomBytes(32).toString('base64url');
 }
 
+/** An id that sorts by its time (UUID v7), like the ones the database rows get, for a row whose id is needed before it is written. */
+export function timeId(now = Date.now()): string {
+  const bytes = randomBytes(16);
+  bytes.writeUIntBE(now, 0, 6);
+  bytes[6] = (bytes[6]! & 0x0f) | 0x70;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  return bytes.toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}
+
 const TAG_BYTES = 16;
 
 /**
@@ -49,6 +58,26 @@ export function decryptText(secret: string, purpose: string, sealed: string): st
     });
     decipher.setAuthTag(authTag);
     return Buffer.concat([decipher.update(Buffer.from(data, 'base64url')), decipher.final()]).toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
+/** A whole file, encrypted the same way; `id` is part of it, so one file can never be put in the place of another. */
+export function encryptFile(secret: string, id: string, plain: Buffer): Buffer {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', fieldKey(secret, 'broker-file'), iv, { authTagLength: TAG_BYTES }).setAAD(Buffer.from(id));
+  const data = [cipher.update(plain), cipher.final()];
+  return Buffer.concat([iv, cipher.getAuthTag(), ...data]);
+}
+
+/** The file back, or null when it is not this one or was changed. */
+export function decryptFile(secret: string, id: string, sealed: Buffer): Buffer | null {
+  if (sealed.length < 12 + TAG_BYTES) return null;
+  try {
+    const decipher = createDecipheriv('aes-256-gcm', fieldKey(secret, 'broker-file'), sealed.subarray(0, 12), { authTagLength: TAG_BYTES }).setAAD(Buffer.from(id));
+    decipher.setAuthTag(sealed.subarray(12, 12 + TAG_BYTES));
+    return Buffer.concat([decipher.update(sealed.subarray(12 + TAG_BYTES)), decipher.final()]);
   } catch {
     return null;
   }
