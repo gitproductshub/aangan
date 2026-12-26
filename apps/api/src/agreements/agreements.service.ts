@@ -7,7 +7,7 @@ import { type ListPage, type ListQuery, readListPage } from '../common/list-page
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { pageWhere, stateOf } from '../listings/listing-life.js';
+import { stateOf, upWhere } from '../listings/listing-life.js';
 import { listingFile, STILL_THERE } from '../listings/listing-files.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { FULL, type ListingFull, listingFull, type ListingRow } from '../listings/listing-view.js';
@@ -19,9 +19,10 @@ import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { AANGAN_LINE, type Lang } from './aangan-line.js';
 import { settleAgreements } from './agreement-close.js';
-import { type AgreementKind, agreementState, type AgreementTab, answerUntil, LENDS, running, tabWhere, turnOf, validUntil } from './agreement-state.js';
+import { type AgreementKind, agreementState, type AgreementTab, answerUntil, LENDS, running, tabWhere, turnOf, validUntil, BROKERS } from './agreement-state.js';
 import { type AgreementFull, type AgreementLine, agreementLine, agreementRecord, type AgreementRow, countedTerms, glimpse, numberText, RECORD, type Terms, VERSIONS } from './agreement-view.js';
 import { BrokersService } from './brokers.service.js';
+import { placesLeft } from './network-view.js';
 
 /** The two boxes: how many seconds ago each was ticked, and in which language Aangan's line stood there. */
 export interface Ticks {
@@ -55,7 +56,7 @@ const OPEN: string[] = ['PENDING', 'COUNTER', 'ACTIVE'];
 /** So many brokers of one property stand on its page. */
 const MOST_BROKERS = 50;
 /** V5-24 "a daily limit for agreements": nobody asks more brokers in one day. */
-const MOST_A_DAY = 10;
+export const MOST_A_DAY = 10;
 /** So many versions of one agreement; then talking helps more. */
 const MOST_VERSIONS = 20;
 
@@ -108,8 +109,8 @@ export class AgreementsService {
       return {
         ...record,
         phone: phone?.sealed ? decryptText(this.config.hashSecret, 'phone', phone.sealed) : null,
-        open: record.mine || record.kind === 'BROKER_BROKER' || !(record.state === 'ACTIVE' || (record.kind === 'FOR_OWNER' && record.state === 'PENDING')) ? null : await this.shared(db, row, now),
-        lent: !record.mine && record.kind === 'BROKER_BROKER' && record.state === 'ACTIVE' ? await this.lentPage(db, member, row, now) : null,
+        open: record.mine || BROKERS.includes(record.kind) || !(record.state === 'ACTIVE' || (record.kind === 'FOR_OWNER' && record.state === 'PENDING')) ? null : await this.shared(db, row, now),
+        lent: !record.mine && BROKERS.includes(record.kind) && record.state === 'ACTIVE' ? await this.lentPage(db, member, row, now) : null,
         listingId: own?.id ?? null,
       };
     });
@@ -125,12 +126,12 @@ export class AgreementsService {
   }
 
   /** The same for a broker's own property: many brokers can have it side by side (V4-8). */
-  async withBrokers(member: AuthMember, listingId: string): Promise<{ items: WithBroker[] }> {
+  async withBrokers(member: AuthMember, listingId: string): Promise<{ items: (WithBroker & { asks: boolean })[] }> {
     mayAdd(member);
     const now = new Date();
     return this.database.run(actorOf(member), async (db) => {
-      const rows = await db.agreement.findMany({ where: { listingId, fromId: member.userId, kind: 'BROKER_BROKER', status: { in: OPEN } }, orderBy: { id: 'desc' }, take: MOST_BROKERS });
-      return { items: openOnes(rows, now) };
+      const rows = await db.agreement.findMany({ where: { listingId, fromId: member.userId, kind: { in: BROKERS }, status: { in: OPEN } }, orderBy: { id: 'desc' }, take: MOST_BROKERS });
+      return { items: openOnes(rows, now).map((a) => ({ ...a, asks: rows.some((r) => r.id === a.id && r.turnId === member.userId && a.state !== 'ACTIVE') })) };
     });
   }
 
@@ -165,12 +166,12 @@ export class AgreementsService {
     const kind: AgreementKind = member.role === 'BROKER' ? 'BROKER_BROKER' : 'OWNER_BROKER';
     const now = new Date();
     const made = await this.database.run(marketOf(member), async (db) => {
-      await this.oneAtATime(db, input.listingId);
+      await oneAtATime(db, input.listingId);
       const listing = await ownListing(db, member, input.listingId);
       if (stateOf(listing, now) !== 'LIVE') throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       fits(kind, input.terms, listing.purpose);
       await settleAgreements(db, listing.id, now);
-      if ((await db.agreement.count({ where: { listingId: listing.id, kind, ...(kind === 'BROKER_BROKER' ? { toId: brokerId } : {}), status: { in: OPEN } } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
+      if ((await db.agreement.count({ where: { listingId: listing.id, ...(kind === 'BROKER_BROKER' ? { kind: { in: BROKERS }, toId: brokerId } : { kind }), status: { in: OPEN } } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
       if ((await db.agreement.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
       return this.make(db, member, { kind, listing, toId: brokerId, terms: input.terms, ticks: input.ticks }, now);
     });
@@ -183,7 +184,7 @@ export class AgreementsService {
     mayAdd(member);
     const now = new Date();
     const { id, ownerId } = await this.database.run(marketOf(member), async (db) => {
-      await this.oneAtATime(db, listingId);
+      await oneAtATime(db, listingId);
       const listing = await ownListing(db, member, listingId);
       if (listing.status !== 'DRAFT') throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
       if (!listingFull(this.config.hashSecret, listing, now).complete) throw refuse('LISTING_NOT_COMPLETE', HttpStatus.CONFLICT);
@@ -205,7 +206,9 @@ export class AgreementsService {
       if (turnOf(a, now) !== member.userId) throw changed();
       const seller = LENDS.includes(a.kind);
       // Sold, over or changed meanwhile: there is nothing to share.
-      if (seller && a.status !== 'ACTIVE' && !(await db.listing.findFirst({ where: { id: a.listingId, status: 'LIVE', ...pageWhere(now) }, select: { id: true } }))) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      if (seller && a.status !== 'ACTIVE' && !(await db.listing.findFirst({ where: { id: a.listingId, ...upWhere(now) }, select: { id: true } }))) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      if (a.offerId) await oneAtATime(db, a.listingId);
+      if (a.offerId && (await placesLeft(db, a.offerId)) === 0) throw refuse('NETWORK_FULL', HttpStatus.CONFLICT);
       await db.agreementEvent.create({ data: { agreementId: id, no, byId: member.userId, what: 'ACCEPTED', at: now, ...said(ticks, now) } });
       await db.agreement.update({ where: { id }, data: { status: 'ACTIVE', agreedNo: no, acceptedAt: now, validUntil: seller ? validUntil(now, a.versions[0]?.days ?? 0) : null, turnId: null, answerBy: null } });
       if (seller) return { row: a, listingId: null };
@@ -228,7 +231,8 @@ export class AgreementsService {
     await this.act(member, id, no, async (db, a, now) => {
       const turn = turnOf(a, now);
       const active = agreementState(a, now) === 'ACTIVE';
-      if (!LENDS.includes(a.kind) || (turn ? turn !== member.userId : !active)) throw changed();
+      // What stands in the network is fixed beforehand (V3-9).
+      if (!LENDS.includes(a.kind) || a.kind === 'NETWORK' || (turn ? turn !== member.userId : !active)) throw changed();
       const newest = a.versions[0];
       if (!newest || a.lastNo >= MOST_VERSIONS) throw refuse('AGREEMENT_TOO_MANY', HttpStatus.CONFLICT);
       fits(a.kind, terms, (newest.property as { purpose?: string }).purpose ?? 'SELL');
@@ -265,7 +269,7 @@ export class AgreementsService {
     await this.act(member, id, null, async (db, a, now) => {
       const said = await db.agreementEvent.findMany({ where: { agreementId: id, byId: member.userId, what: { in: [...MARKS] } }, select: { what: true } });
       const has = (mark: Mark) => said.some((e) => e.what === mark);
-      if (a.kind !== 'BROKER_BROKER' || a.agreedNo === null || has(what) || (what === 'FEE_PAID' && !has('DEAL_DONE'))) throw changed();
+      if (!BROKERS.includes(a.kind) || a.agreedNo === null || has(what) || (what === 'FEE_PAID' && !has('DEAL_DONE'))) throw changed();
       await db.agreementEvent.create({ data: { agreementId: id, no: a.agreedNo, byId: member.userId, what, at: now } });
       return { row: a };
     });
@@ -303,10 +307,6 @@ export class AgreementsService {
     return { id };
   }
 
-  private async oneAtATime(db: Db, listingId: string): Promise<void> {
-    await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agreements:${listingId}`}, 0))`;
-  }
-
   /** The property as the agreement opens it. The database decides it again (policy listings_shared); the papers come only for its owner. */
   private async shared(db: Db, a: AgreementRow, now: Date): Promise<ListingFull | null> {
     const row = await db.listing.findFirst({ where: { id: a.listingId, ownerId: a.fromId, deletedAt: null, ...(a.kind === 'OWNER_BROKER' ? { status: { not: 'DRAFT' } } : {}) }, include: FULL });
@@ -334,12 +334,17 @@ export async function coversOf(db: Db, hashSecret: string, ids: string[]): Promi
   return new Map(files.map((f) => [f.listingId, listingFile(hashSecret, f).small]));
 }
 
+/** One after the other: two about the same property at the same second never both count. */
+export async function oneAtATime(db: Db, listingId: string): Promise<void> {
+  await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agreements:${listingId}`}, 0))`;
+}
+
 /** Both ticks with their time, and the words of Aangan that stood there. */
-function said(ticks: Ticks, now: Date): { termsAt: Date; moneyAt: Date; line: string } {
+export function said(ticks: Ticks, now: Date): { termsAt: Date; moneyAt: Date; line: string } {
   const ago = (seconds: number) => new Date(now.getTime() - seconds * 1000);
   return { termsAt: ago(ticks.terms), moneyAt: ago(ticks.money), line: AANGAN_LINE[ticks.lang] };
 }
 /** Between two brokers it is a part of the commission, and nobody has it alone. */
-function fits(kind: string, terms: Terms, purpose: string): void {
-  if (kind === 'BROKER_BROKER' ? terms.exclusive || !isSplit(terms.feeKind, terms.fee) : !isFee(terms.feeKind, terms.fee, purpose as ListingPurpose)) throw refuse('AGREEMENT_CHANGED', HttpStatus.BAD_REQUEST);
+export function fits(kind: string, terms: Terms, purpose: string): void {
+  if (BROKERS.includes(kind) ? terms.exclusive || !isSplit(terms.feeKind, terms.fee) : !isFee(terms.feeKind, terms.fee, purpose as ListingPurpose)) throw refuse('AGREEMENT_CHANGED', HttpStatus.BAD_REQUEST);
 }

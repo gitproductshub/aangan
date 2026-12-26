@@ -4,7 +4,10 @@ import type { Db } from '../database/database.service.js';
 
 /** What a member looks for (P5 Kharidna, Rent; Phase 3.6). */
 export interface PropertyFilter {
-  purpose: ListingPurpose;
+  /** Left out = to buy and on rent. */
+  purpose?: ListingPurpose;
+  /** In the Broker Network instead of on the website, what came last first. */
+  network?: true;
   /** Words of the place: an area, a road, a city; or the kind of property. */
   q?: string;
   cityId?: string;

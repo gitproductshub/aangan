@@ -15,7 +15,7 @@ import { Idempotent } from '../../idempotency/idempotency.interceptor.js';
 import { type ContactFull, DiaryContactsService, type DiaryExport } from './diary-contacts.service.js';
 import { DIARY_FILE_KINDS, type DiaryFileKind, type DiaryFileLine, DiaryFilesService } from './diary-files.service.js';
 import { DiaryNotesService, NOTE_SHOWS, type NoteShow } from './diary-notes.service.js';
-import { DiaryPropertyService, type PropertyFull } from './diary-property.service.js';
+import { DiaryPropertyService, type Door, type PropertyFull } from './diary-property.service.js';
 import type { ContactInput, ContactLine, DiaryNote, PropertyInput, PropertyLine } from './diary-shapes.js';
 
 class SearchQuery extends ListQuery {
@@ -119,6 +119,10 @@ class PropertyBody implements PropertyInput {
   @ValidateNested()
   @Type(() => Person)
   owner!: Person | null;
+}
+class DoorBody {
+  @IsIn(['WEBSITE', 'NETWORK'])
+  door!: Door;
 }
 class NoteBody {
   @CleanLines()
@@ -289,6 +293,13 @@ export class DiaryController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async changeProperty(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: PropertyBody): Promise<void> {
     await this.property.change(member, id, body);
+  }
+
+  @Post('property/:id/put-up')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  putUp(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { door }: DoorBody): Promise<{ id: string }> {
+    return this.property.putUp(member, id, door);
   }
 
   @Post('property/:id/remove')

@@ -1,6 +1,6 @@
 import type { AreaUnit, FeeKind, ListingPurpose, PropertyForm } from '@aangan/validation';
 import type { Prisma } from '../generated/prisma/client.js';
-import type { ListingFull, ListingLine, Names } from '../listings/listing-view.js';
+import type { ListingFull, Names } from '../listings/listing-view.js';
 import type { Listed } from '../listings/open-more.js';
 import type { OpenFull } from '../listings/open-view.js';
 import { AANGAN_LINE } from './aangan-line.js';
@@ -84,7 +84,7 @@ export const RECORD = { ...VERSIONS, events: { orderBy: { id: 'asc' } } } as con
 type VersionRow = AgreementRow['versions'][number];
 
 export const numberText = (n: number): string => `AG-${String(n).padStart(5, '0')}`;
-export const glimpse = (l: ListingLine): Glimpse => ({ purpose: l.purpose, form: l.form, type: l.type, city: l.city, area: l.area, bhk: l.bhk, size: l.size, unit: l.unit, price: l.price });
+export const glimpse = (l: Glimpse): Glimpse => ({ purpose: l.purpose, form: l.form, type: l.type, city: l.city, area: l.area, bhk: l.bhk, size: l.size, unit: l.unit, price: l.price });
 function termsOf(v: VersionRow): Terms | null {
   if (v.feeKind === null || v.fee === null || v.days === null || v.exclusive === null) return null;
   return { feeKind: v.feeKind as FeeKind, fee: Number(v.fee), days: v.days, exclusive: v.exclusive, words: v.words };

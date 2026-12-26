@@ -70,9 +70,10 @@ describe('Switch panel (e2e)', () => {
     const { rows } = await db.query('SELECT role, email, status, phone_hash, google_subject_hash FROM users WHERE is_test ORDER BY id');
     expect([...new Set(rows.map((r) => r.role))]).toEqual([...TEST_ROLES]);
     const { accounts } = (await get('admin/test-panel', own()).expect(200)).body;
-    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Builder', 'Test Developer', 'Test Vendor', 'Test Staff']);
+    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Broker 4', 'Test Builder', 'Test Developer', 'Test Vendor', 'Test Staff']);
     expect(Object.keys(accounts[0]).sort()).toEqual(['id', 'name', 'role']);
-    for (const r of rows) expect(r).toMatchObject({ status: 'ACTIVE', phone_hash: null, google_subject_hash: null, email: expect.stringMatching(/@test\.aangan\.invalid$/) });
+    // The fourth broker is in a demo that does not end: what a demo sees of the Broker Network (Phase 5.7).
+    for (const r of rows) expect(r).toMatchObject({ status: r.email === 'broker4@test.aangan.invalid' ? 'DEMO' : 'ACTIVE', phone_hash: null, google_subject_hash: null, email: expect.stringMatching(/@test\.aangan\.invalid$/) });
   });
 
   it.each([...TEST_ROLES])('%s: that role, its rights only, and back again', async (role) => {
@@ -272,8 +273,8 @@ describe('Switch panel (e2e)', () => {
     expect(items).toHaveLength(TEST_PROPERTIES.length - 1);
     expect(items.every((l) => l.complete)).toBe(true);
     const count = (status: string) => items.filter((l) => l.status === status).length;
-    expect({ LIVE: count('LIVE'), WAITING: count('WAITING'), SOLD: count('SOLD'), REJECTED: count('REJECTED') }).toEqual({ LIVE: 15, WAITING: 3, SOLD: 3, REJECTED: 2 });
-    expect(items.filter((l) => l.cover).length).toBe(21);
+    expect({ LIVE: count('LIVE'), WAITING: count('WAITING'), SOLD: count('SOLD'), REJECTED: count('REJECTED') }).toEqual({ LIVE: 19, WAITING: 3, SOLD: 3, REJECTED: 2 });
+    expect(items.filter((l) => l.cover).length).toBe(25);
     expect((await get('admin/listings/numbers', own()).expect(200)).body.counts).toEqual(before.counts);
 
     // "Test Customer 1" sells and has one free place left; "Test Customer 2" finds them, a real member finds none.
@@ -319,18 +320,26 @@ describe('Switch panel (e2e)', () => {
     const paper = (await get('broker/diary/files', dalal).expect(200)).body.items[0];
     await get(paper.url.slice('/api/v1/'.length), dalal).expect(200);
     expect(today.notes).toHaveLength(1);
-    // Broker to broker in every state (Phase 5.6): two to answer, one of them with new terms; two given to him, one by an owner.
+    // Broker to broker in every state (Phase 5.6, 5.7): three to answer, one of them with new terms; three given to him, one by an owner.
     const papers = async (tab: string) => (await get(`agreements?tab=${tab}`, dalal).expect(200)).body.items as { id: string; state: string }[];
-    expect((await papers('waiting')).map((a) => a.state)).toEqual(['PENDING', 'COUNTER']);
+    expect((await papers('waiting')).map((a) => a.state)).toEqual(['PENDING', 'PENDING', 'COUNTER']);
     expect((await papers('sent')).map((a) => a.state)).toEqual(['PENDING']);
-    expect(await papers('active')).toHaveLength(3);
+    expect(await papers('active')).toHaveLength(4);
     expect((await papers('old')).map((a) => a.state)).toEqual(['EXPIRED', 'REJECTED', 'ENDED']);
     const lent = (await get('agreements/properties', dalal).expect(200)).body;
-    expect(lent).toMatchObject({ total: 2, items: [{ kind: 'OWNER_BROKER', from: 'Test Customer 4' }, { kind: 'BROKER_BROKER', from: 'Test Broker 2', terms: { fee: 40 } }] });
-    expect((await get(`agreements/${lent.items[1].id}`, dalal).expect(200)).body.acts.at(-1)).toMatchObject({ what: 'DEAL_DONE', mine: false });
+    expect(lent).toMatchObject({ total: 3, items: [{ kind: 'NETWORK', from: 'Test Broker 3' }, { kind: 'OWNER_BROKER', from: 'Test Customer 4' }, { kind: 'BROKER_BROKER', from: 'Test Broker 2', terms: { fee: 40 } }] });
+    // The Broker Network (Phase 5.7): one that he has from there, one that another broker asks him for, two that he can try, one of them only there.
+    const network = (await get('network', dalal).expect(200)).body.items as { from: string; access: string; taken: number; mine: boolean; agreement: { active: boolean } | null }[];
+    expect(network.map((n) => [n.from, n.access, n.taken, n.agreement?.active ?? null])).toEqual([['Test Broker 3', 'ASK', 0, null], ['Test Broker 2', 'OPEN', 0, null], ['Test Broker 3', 'FIVE', 1, null], ['Test Broker 3', 'OPEN', 1, true], ['Test Broker 1', 'ASK', 0, null]]);
+    expect((await get('network/mine', dalal).expect(200)).body.items.map((n: { asks: number; listing: { status: string } }) => [n.asks, n.listing.status])).toEqual([[1, 'LIVE'], [0, 'WAITING']]);
+    expect((await get(`agreements/${lent.items[2].id}`, dalal).expect(200)).body.acts.at(-1)).toMatchObject({ what: 'DEAL_DONE', mine: false });
     const [second] = (await db.query(`SELECT id FROM users WHERE full_name = 'Test Broker 2' AND is_test`)).rows;
     const his2 = String(((await post('admin/test-panel/open', own(), { id: second.id }).expect(204)).headers['set-cookie'] as unknown as string[])[0]);
     expect((await get('broker/diary/contacts', `${own()}; ${his2.split(';')[0]}`).expect(200)).body.total).toBe(0);
+    const demo = (await db.query(`SELECT id FROM users WHERE full_name = 'Test Broker 4' AND is_test`)).rows[0].id;
+    const his4 = String(((await post('admin/test-panel/open', own(), { id: demo }).expect(204)).headers['set-cookie'] as unknown as string[])[0]).split(';')[0];
+    expect((await get('network/glimpse', `${own()}; ${his4}`).expect(200)).body).toMatchObject({ total: 5, items: [{}, {}, {}, {}, {}] });
+    await get('network', `${own()}; ${his4}`).expect(403);
     const [two] = (await db.query(`SELECT id FROM users WHERE full_name = 'Test Customer 2' AND is_test`)).rows;
     const set = String(((await post('admin/test-panel/open', own(), { id: two.id }).expect(204)).headers['set-cookie'] as unknown as string[])[0]);
     const buyer = `${own()}; ${set.split(';')[0]}`;

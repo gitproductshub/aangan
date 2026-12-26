@@ -1,4 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { BROKERS } from '../agreements/agreement-state.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { openAgain } from '../auth/holds.service.js';
@@ -141,7 +142,7 @@ export class MemberToolsService {
       await db.rating.updateMany({ where: { toId: otherId, fromId: { notIn: [id, ...rated.map((r) => r.fromId)] } }, data: { toId: id } });
       // The agreements go along with the names that stand on them, and what somebody writes for him or he writes for somebody (Phase 3.9).
       // The same property given to both accounts by another broker: the one of the closed account stays with it (Phase 5.6).
-      const open = { kind: 'BROKER_BROKER', status: { in: ['PENDING', 'COUNTER', 'ACTIVE'] } };
+      const open = { kind: { in: BROKERS }, status: { in: ['PENDING', 'COUNTER', 'ACTIVE'] } };
       const both = await db.agreement.findMany({ where: { ...open, toId: id }, select: { listingId: true } });
       const twice = { NOT: { ...open, toId: otherId, listingId: { in: both.map((a) => a.listingId) } } };
       for (const [side, against] of [['fromId', 'toId'], ['toId', 'fromId']] as const) {

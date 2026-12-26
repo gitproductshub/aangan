@@ -4,9 +4,11 @@ import type { Prisma } from '../generated/prisma/client.js';
  * How an agreement stands (V4-5; Phase 3.9). Stored: what somebody did. "No answer in time" and "its days are over" come from the dates
  * here, so nothing has to run at midnight and no server that sleeps can forget one (like listings/listing-life.ts).
  */
-export type AgreementKind = 'OWNER_BROKER' | 'FOR_OWNER' | 'BROKER_BROKER';
-/** They lend a property for some days, with a commission: an owner to a broker (V3-5), a broker to a broker (V3-8). */
-export const LENDS: string[] = ['OWNER_BROKER', 'BROKER_BROKER'] satisfies AgreementKind[];
+export type AgreementKind = 'OWNER_BROKER' | 'FOR_OWNER' | 'BROKER_BROKER' | 'NETWORK';
+/** Between two brokers: given to this one by name (V3-8), or out of the Broker Network (V3-9). The commission is a part of the giver's own. */
+export const BROKERS: string[] = ['BROKER_BROKER', 'NETWORK'] satisfies AgreementKind[];
+/** They lend a property for some days, with a commission: an owner to a broker (V3-5), a broker to a broker. */
+export const LENDS: string[] = ['OWNER_BROKER', ...BROKERS];
 /** DONE = the owner confirmed what was written for him: nothing goes on after it. */
 export type AgreementState = 'PENDING' | 'COUNTER' | 'ACTIVE' | 'DONE' | 'REJECTED' | 'EXPIRED' | 'WITHDRAWN' | 'ENDED';
 /** The four lists of "My agreements" (V4-6). */

@@ -153,6 +153,7 @@ model User {
   diaryProperties BrokerProperty[]
   diaryNotes      BrokerNote[]
   diaryFiles      BrokerFile[]
+  networkOffers   NetworkOffer[]
 
   @@index([role, status])
   @@index([role, id])
@@ -341,6 +342,8 @@ model Listing {
   rejectReason     String?   @map("reject_reason")
   /// Of a test account (Phase 2.9); the database writes it and keeps it away from real members.
   isTest           Boolean   @default(false) @map("is_test")
+  /// Its broker keeps it off the website (Phase 5.7): only he sees it, whom he gave it to, and the Broker Network when it stands there.
+  offWebsite       Boolean   @default(false) @map("off_website")
   /// The owner's account is not open: nobody finds it. The database writes it (migration 20261225700000).
   ownerAway        Boolean   @default(false) @map("owner_away")
   /// How often "still available?" was not answered in time; `low`: its owner does that again and again, so it stands lower (V3-7).
@@ -353,7 +356,7 @@ model Listing {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owner        User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner        User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   files        ListingFile[]
   saved        SavedListing[]
   enquiries    Enquiry[]
@@ -365,9 +368,12 @@ model Listing {
   helper       HelperLink?
   /// Put in by a broker (Phase 5.2).
   source       ListingOwner?
-  type         ListEntry?      @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
-  city         ListEntry?      @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
-  area         ListEntry?      @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
+  offers       NetworkOffer[]
+  /// Out of the private diary of its broker.
+  fromDiary    BrokerProperty[]
+  type         ListEntry?       @relation("type", fields: [typeId], references: [id], onDelete: Restrict)
+  city         ListEntry?       @relation("city", fields: [cityId], references: [id], onDelete: Restrict)
+  area         ListEntry?       @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
   brokerVisits BrokerVisit[]
   brokerDeals  BrokerDeal[]
 
@@ -543,8 +549,10 @@ model Referral {
 model Agreement {
   id         String    @id @default(uuid(7)) @db.Uuid
   number     Int       @unique @default(0)
-  /// OWNER_BROKER, FOR_OWNER, BROKER_BROKER.
+  /// OWNER_BROKER, FOR_OWNER, BROKER_BROKER, NETWORK.
   kind       String
+  /// Of NETWORK: what stood there, with its terms.
+  offerId    String?   @map("offer_id") @db.Uuid
   listingId  String    @map("listing_id") @db.Uuid
   fromId     String    @map("from_id") @db.Uuid
   toId       String    @map("to_id") @db.Uuid
@@ -566,6 +574,7 @@ model Agreement {
   updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   listing  Listing            @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  offer    NetworkOffer?      @relation(fields: [offerId], references: [id], onDelete: Restrict)
   from     User               @relation("agreementFrom", fields: [fromId], references: [id], onDelete: Restrict)
   to       User               @relation("agreementTo", fields: [toId], references: [id], onDelete: Restrict)
   versions AgreementVersion[]
@@ -573,12 +582,42 @@ model Agreement {
   helper   HelperLink[]
 
   @@index([listingId])
+  @@index([offerId])
   @@index([fromId, id])
   @@index([toId, id])
   @@map("agreements")
 }
 
 /// One version of the terms. Only added.
+/// A property that its broker put into the Broker Network (V3-9; Phase 5.7). The terms never change; taken out and put in again is a new one.
+model NetworkOffer {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  listingId String    @map("listing_id") @db.Uuid
+  ownerId   String    @map("owner_id") @db.Uuid
+  /// As in AgreementVersion.
+  feeKind   String    @map("fee_kind")
+  fee       Decimal   @db.Decimal(12, 2)
+  days      Int       @db.SmallInt
+  words     String?
+  /// OPEN (every broker at once), ASK (its broker says yes to each), FIVE (the first five).
+  access    String
+  /// His own two ticks and Aangan's words.
+  termsAt   DateTime  @map("terms_at") @db.Timestamptz(3)
+  moneyAt   DateTime  @map("money_at") @db.Timestamptz(3)
+  line      String
+  isTest    Boolean   @default(false) @map("is_test")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz(3)
+
+  listing    Listing     @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  owner      User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  agreements Agreement[]
+
+  @@index([listingId])
+  @@index([ownerId, id])
+  @@map("network_offers")
+}
+
 model AgreementVersion {
   id          String   @id @default(uuid(7)) @db.Uuid
   agreementId String   @map("agreement_id") @db.Uuid
@@ -1271,6 +1310,8 @@ model BrokerProperty {
   searchKeys       String[]  @default([]) @map("search_keys")
   /// Whose it is: one of his contacts.
   contactId        String?   @map("contact_id") @db.Uuid
+  /// What it became on Aangan, with one tap (Phase 5.7).
+  listingId        String?   @map("listing_id") @db.Uuid
   deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(3)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -1278,6 +1319,7 @@ model BrokerProperty {
   broker  User           @relation(fields: [brokerId], references: [id], onDelete: Cascade)
   type    ListEntry      @relation(fields: [typeId], references: [id], onDelete: Restrict)
   contact BrokerContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  listing Listing?       @relation(fields: [listingId], references: [id], onDelete: SetNull)
   notes   BrokerNote[]
   files   BrokerFile[]
 
@@ -1285,6 +1327,7 @@ model BrokerProperty {
   @@index([searchKeys], type: Gin)
   @@index([typeId])
   @@index([contactId])
+  @@index([listingId])
   @@map("broker_properties")
 }
 
