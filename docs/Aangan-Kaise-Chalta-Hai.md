@@ -47,7 +47,7 @@ Aakhri update: 26/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: login ke baad sampark | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
-| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | 🟡 Bana, aapka test baaki |
+| Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
 | Broker panel ka baaki hissa | 🔄 Ban raha hai (Part 5) |
 | Builder panel | ⏳ Baaki (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
@@ -1468,5 +1468,5 @@ Property kholo to malik ka card hai: naam, number, "Call" aur "WhatsApp".
 ## 47. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
-- Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya (26/12/2026), aapka test baaki. Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
+- Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
 - Har phase ke baad is guide me us panel ka hissa judta jaayega.

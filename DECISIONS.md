@@ -1121,6 +1121,30 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
 - The order inside a panel that has not started is not decided yet; the list says so.
 
+## Raat ka kaam: Part 6 Builder panel (plan of 26/12/2026, ONLY the chat that gets his master prompt)
+
+He wants it like the Broker panel: all phases in one chat, one after the other. Counts from the moment he sends the master prompt; before that nothing of Part 6 is built.
+It covers, in this order: **6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9**. No new "haan" and no new chat between them; then stop: Part 7 waits for his test.
+What each phase holds: "Part 6 ke phase" in PROGRESS.md. When 6.9 is done, or when stopped by rule 5, CLAUDE.md section 19 and section 14 point 5 count again.
+
+Rules 1 to 6 and 11 to 14 of "Raat ka kaam: Part 5 Broker panel" (below) count here word for word, with 6.x for 5.x and "Baad me poochna hai (Builder panel)" for the questions. Instead of its rules 7 to 10:
+
+7. **Company and team (6.4):** everything belongs to one company; another company, broker, customer or vendor never gets its leads, customers, team or sums. Sales sees only the leads given to him,
+   Manager projects and team, Owner all. The check is in the server AND in the database (row-level security). A member taken out of the team loses access at once; his work stays with the company.
+8. **Units (6.3):** one unit is booked or sold only once, also when two do it in the same second: the database decides, with a test. Price and payment plan are only information, with the line
+   "Aangan zimmedar nahi" (V4-7); Aangan never takes that money.
+9. **Agreements (6.6, 6.7, 6.8):** the one engine of 3.9 / 5.6 with new kinds, no second engine. Nothing is shared before both accepted; ended = access gone at once; records are never edited or deleted.
+   The customer of a broker stays hidden from the builder until the broker gives him; first to register a customer has him (V3-9). Commission is only a record.
+10. **What waits for other Parts:** buying a plan and paying for promotion (Part 11), the vendor's own panel and directory (Part 8; until then the agreement is tried with test vendors, who get only
+    "My agreements"), phone notifications (Part 10). Say so on the screen in plain words, never a dead button. A builder in demo sees only the glimpse of the brokers and shares with 1 or 2 (V3-11): the server decides.
+
+Test accounts: Builder "Ready" in Switch panel with at least 2 companies (one with Owner, Manager and Sales), one builder in demo and 2 test vendors, beside the test brokers and customers that exist.
+A project looks the same everywhere (website, broker, builder), from one shared component, as a property does.
+
+### Baad me poochna hai (Builder panel)
+
+(empty; filled while building, advice first)
+
 ## Raat ka kaam: Part 5 Broker panel (owner, 26/12/2026, ONLY the chat that gets his master prompt)
 
 His "haan" covers, in this order, in one chat: **5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9**. No new "haan" and no new chat between them; then stop: Part 6 waits for his test.
@@ -1181,7 +1205,8 @@ What each phase holds: "Part 5 ke phase" in PROGRESS.md. When 5.9 is done, or wh
 
 ### Baad me poochna hai (Broker panel)
 
-Our advice stands first in each; built that way now.
+**Owner, 26/12/2026: yes to all 28, as advised.** They are decisions now.
+Our advice stands first in each; built that way.
 
 1. (5.1) "Verified" for brokers: advice: later, a tick by Super Admin after he has seen a paper (RERA number or shop licence). Now the Directory shows only what is true: years, sold count.
 2. (5.1) A profile is on the website as soon as office and years are saved. Advice: keep it, no approval by Super Admin; he can suspend the account, then it is gone at once.

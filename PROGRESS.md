@@ -1,15 +1,15 @@
 # PROGRESS
 
-Overall: 33.6% done (26/12/2026)
+Overall: 47.2% done (26/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
-| 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured / points ka inaam (Part 11), broker area se (Part 5) |
-| 4 | Public Website | 12% | 71% | `[#######---]` | 4.1 se 4.7 bane, owner OK 26/12/2026. Baaki 7 lines apne panel ke saath: profile (Part 5, 6, 8), project (6), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
-| 5 | Broker panel | 14% | 0% | `[----------]` | Saare 9 phase bane (5.1 se 5.9), owner ka test baaki (ginti uske OK par badhegi) |
-| 6 | Builder panel | 10% | 0% | `[----------]` | |
+| 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured broker / points ka inaam (Part 11) |
+| 4 | Public Website | 12% | 71% | `[#######---]` | 4.1 se 4.7 bane, owner OK 26/12/2026. Baaki 7 lines apne panel ke saath: profile (Part 6, 8), project (6), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
+| 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
+| 6 | Builder panel | 10% | 0% | `[----------]` | Plan tay: 9 phase (6.1 se 6.9), owner ke master prompt ke baad shuru |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
@@ -261,7 +261,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 **Bechna / Kiraye pe dena**
 - [x] 25. Kharidar / kirayedar ki poochhtaachh dekhna + seedha sampark; status New / Contacted / Closed, notes, auto-reply, spam limit (P5 Bechna, Common p3) (3.7: bana, owner OK 25/12/2026)
 - [x] 26. Khud becho: approve ke baad Public, lead seedha malik ko (V3-5) (3.4: khud daalna, approve, Live bana, owner OK 25/12/2026; lead 3.7 me bana, owner OK 25/12/2026)
-- [ ] 27. "Broker se becho / kiraye do": sirf city + area ke broker, 10 per page, rotation, top 2 Featured, hide niyam, naam se search (V3-5, V4-8) (3.9: bana, owner OK 25/12/2026; area se chunna 5.1 me bana, owner ka test baaki; Featured Part 11)
+- [ ] 27. "Broker se becho / kiraye do": sirf city + area ke broker, 10 per page, rotation, top 2 Featured, hide niyam, naam se search (V3-5, V4-8) (3.9: bana, owner OK 25/12/2026; area se chunna 5.1 me bana, owner OK 26/12/2026; Featured Part 11)
 - [x] 28. Malik -> Broker samjhauta (brokerage, validity, exclusive, shartein) (V4-2) (3.9: bana, owner OK 25/12/2026)
 - [x] 29. Rent dena: deposit + rent, kise dena (family / bachelor / company), status Available / Rent pe di (P5 Rent dena) (3.5: bana, owner OK 25/12/2026)
 - [x] 30. Rent agreement + e-stamp madad, tenant police verification form, Aangan line (P5 Rent dena, V4-7) (3.8: bana, owner OK 25/12/2026)
@@ -312,7 +312,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [x] 12. Purani listing chhodne wale ki listing search me neeche (V3-7) (4.2: bana, owner OK 26/12/2026)
 - [ ] 13. Project detail page (builder) (Web Search)
 - [ ] 14. Land / Township listing (Web Search) (4.2: jameen bani; township Part 7 me)
-- [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6) (broker ka hissa 5.1 me bana, owner ka test baaki; Builder Part 6, Vendor Part 8)
+- [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6) (broker ka hissa 5.1 me bana, owner OK 26/12/2026; Builder Part 6, Vendor Part 8)
 - [ ] 16. Vendor directory: category + shehar (Web Profiles)
 - [ ] 17. Events / Expo / seminar list (Web Profiles)
 - [x] 18. How it works (3 step, pictures) (Web Baaki) (4.1: bana, owner OK 26/12/2026)
@@ -325,7 +325,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 
 ---
 
-## Part 5: Broker panel - 0 / 34
+## Part 5: Broker panel - 33 / 34
 Part 5 ke phase (line number neeche ki list ke; tay 26/12/2026, saare 9 ek saath jab owner master prompt bheje; rules: DECISIONS.md "Raat ka kaam: Part 5 Broker panel"):
 - 5.1 Broker ki profile: photo, naam, office, experience, area; website par uska public page ("Itni property biki") aur Directory ke Brokers; "Broker se becho" me area se chunna; menu aur Switch panel me Broker "Ready": line 1 (+ Part 3 line 27 ka area, Part 4 line 15 ka broker hissa)
 - 5.2 Property daalna: broker ka form (bechna / kiraya; apni ya malik ki), pincode ka sawaal, "My property", ek look: line 2
@@ -339,55 +339,66 @@ Part 5 ke phase (line number neeche ki list ke; tay 26/12/2026, saare 9 ek saath
 - Ab nahi: plan kharidna aur referral ka inaam (Part 11), "Broker Private Data dekhna" ka switch (Part 10), Excel se bulk property (baad me).
 
 **Profile aur listing**
-- [ ] 1. Broker profile: photo, naam, office, experience (P4 Profile): 5.1 me bana 26/12/2026, owner ka test baaki
-- [ ] 2. Property upload: ghar, flat, plot, jameen (common listing tools) (P4 Profile): 5.2 me bana 26/12/2026, owner ka test baaki
-- [ ] 3. Kharid / vechan / rent deals (P4 Profile): 5.4 me bana 26/12/2026, owner ka test baaki
+- [x] 1. Broker profile: photo, naam, office, experience (P4 Profile): 5.1 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 2. Property upload: ghar, flat, plot, jameen (common listing tools) (P4 Profile): 5.2 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 3. Kharid / vechan / rent deals (P4 Profile): 5.4 me bana 26/12/2026, owner OK 26/12/2026
 
 **Lead aur deal**
-- [ ] 4. Customer lead + follow-up reminder (P4 Lead): 5.3 me bana 26/12/2026, owner ka test baaki (phone par notification Part 10 me)
-- [ ] 5. Malik se sampark, WhatsApp seedha sampark (P4 Lead): 5.3 me bana 26/12/2026, owner ka test baaki
-- [ ] 6. Site visit booking (P4 Lead): 5.3 me bana 26/12/2026, owner ka test baaki
-- [ ] 7. Deal pipeline (deal kis stage me) (P4 Lead): 5.4 me bana 26/12/2026, owner ka test baaki
-- [ ] 8. Inquiry status, notes, auto-reply template (P4 Lead): 5.3 me bana 26/12/2026, owner ka test baaki
+- [x] 4. Customer lead + follow-up reminder (P4 Lead): 5.3 me bana 26/12/2026, owner OK 26/12/2026 (phone par notification Part 10 me)
+- [x] 5. Malik se sampark, WhatsApp seedha sampark (P4 Lead): 5.3 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 6. Site visit booking (P4 Lead): 5.3 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 7. Deal pipeline (deal kis stage me) (P4 Lead): 5.4 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 8. Inquiry status, notes, auto-reply template (P4 Lead): 5.3 me bana 26/12/2026, owner OK 26/12/2026
 
 **Commission aur referral**
-- [ ] 9. Commission tracker: apna %, apna hisaab (sirf record) (P4 Commission, V4-7): 5.4 me bana 26/12/2026, owner ka test baaki
-- [ ] 10. Brokerage / commission calculator (P4 Commission): 5.4 me bana 26/12/2026, owner ka test baaki
-- [ ] 11. Referral system (dusre dalal ko) (P4 Commission): 5.8 me bana 26/12/2026, owner ka test baaki (points ka inaam Part 11 me)
-- [ ] 12. Rent deal brokerage (1 mahine ka rent) + Aangan line (P4 Baaki, V4-7): 5.4 me bana 26/12/2026, owner ka test baaki
+- [x] 9. Commission tracker: apna %, apna hisaab (sirf record) (P4 Commission, V4-7): 5.4 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 10. Brokerage / commission calculator (P4 Commission): 5.4 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 11. Referral system (dusre dalal ko) (P4 Commission): 5.8 me bana 26/12/2026, owner OK 26/12/2026 (points ka inaam Part 3 line 36 me ginta hai, Part 11)
+- [x] 12. Rent deal brokerage (1 mahine ka rent) + Aangan line (P4 Baaki, V4-7): 5.4 me bana 26/12/2026, owner OK 26/12/2026
 
 **Mera Private Data**
-- [ ] 13. Private Contacts (P4 Private): 5.5 me bana 26/12/2026, owner ka test baaki
-- [ ] 14. Private Property Notes / Listing (search me nahi) (P4 Private): 5.5 me bana 26/12/2026, owner ka test baaki
-- [ ] 15. Private Notes aur Reminders (P4 Private): 5.5 me bana 26/12/2026, owner ka test baaki (phone par notification Part 10 me)
-- [ ] 16. Private Files (P4 Private): 5.5 me bana 26/12/2026, owner ka test baaki
-- [ ] 17. Ek click me private -> Public ya Broker Network (P4 Private): 5.7 me bana 26/12/2026, owner ka test baaki
-- [ ] 18. Contacts import (phone / Excel) + apna data Excel download (P4 Private): 5.5 me bana 26/12/2026, owner ka test baaki
-- [ ] 19. Private data encrypted; sirf broker ko; Support / dusre broker ko kabhi nahi (server + database dono jagah) (P4 Private, V3-10): 5.5 me bana 26/12/2026, owner ka test baaki
+- [x] 13. Private Contacts (P4 Private): 5.5 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 14. Private Property Notes / Listing (search me nahi) (P4 Private): 5.5 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 15. Private Notes aur Reminders (P4 Private): 5.5 me bana 26/12/2026, owner OK 26/12/2026 (phone par notification Part 10 me)
+- [x] 16. Private Files (P4 Private): 5.5 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 17. Ek click me private -> Public ya Broker Network (P4 Private): 5.7 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 18. Contacts import (phone / Excel) + apna data Excel download (P4 Private): 5.5 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 19. Private data encrypted; sirf broker ko; Support / dusre broker ko kabhi nahi (server + database dono jagah) (P4 Private, V3-10): 5.5 me bana 26/12/2026, owner OK 26/12/2026
 
 **Samjhauta (Agreement) system - engine**
-- [ ] 20. Samjhauta engine: card, preview, 2 checkbox, Aangan fixed line, Bhejo / Waapas lo (V4-1, V4-3): 5.6 me bana 26/12/2026, owner ka test baaki
-- [ ] 21. Receiver window: jhalak, shartein, 2 checkbox, Sweekaar / Badlaav maango / Asweekaar, confirm popup (V4-4): 5.6 me bana 26/12/2026, owner ka test baaki
-- [ ] 22. Status machine: Pending, Counter, Chaalu, Rejected, Expired, Withdrawn, Ended; roz ka expiry job (V4-5, V4-6): 5.6 me bana 26/12/2026, owner ka test baaki
-- [ ] 23. Append-only record, har version, har click ka samay; dono ko PDF copy; Super Admin record me entry (V4-6): 5.6 me bana 26/12/2026, owner ka test baaki
-- [ ] 24. Share access backend par sirf "Chaalu" + same version par; band karte hi access hate (V4-6): 5.6 me bana 26/12/2026, owner ka test baaki
-- [ ] 25. "Mere samjhaute": Intezaar / Bheje hue / Chaalu / Purane + badge count (V4-4, V4-6): 5.6 me bana 26/12/2026, owner ka test baaki
+- [x] 20. Samjhauta engine: card, preview, 2 checkbox, Aangan fixed line, Bhejo / Waapas lo (V4-1, V4-3): 5.6 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 21. Receiver window: jhalak, shartein, 2 checkbox, Sweekaar / Badlaav maango / Asweekaar, confirm popup (V4-4): 5.6 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 22. Status machine: Pending, Counter, Chaalu, Rejected, Expired, Withdrawn, Ended; roz ka expiry job (V4-5, V4-6): 5.6 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 23. Append-only record, har version, har click ka samay; dono ko PDF copy; Super Admin record me entry (V4-6): 5.6 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 24. Share access backend par sirf "Chaalu" + same version par; band karte hi access hate (V4-6): 5.6 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 25. "Mere samjhaute": Intezaar / Bheje hue / Chaalu / Purane + badge count (V4-4, V4-6): 5.6 me bana 26/12/2026, owner OK 26/12/2026
 
 **Broker Network**
-- [ ] 26. Broker -> Broker share / transfer (naam / ID se) samjhaute ke saath (P4 Network, V4-2): 5.6 me bana 26/12/2026, owner ka test baaki
-- [ ] 27. Broker Network me property: shartein pehle se, Interested -> accept -> owner approve / auto-approve; access option: sabke liye / har request manjoor / max 5 (V3-9, V4-2): 5.7 me bana 26/12/2026, owner ka test baaki
-- [ ] 28. Grahak requirement dusre broker ko (samjhauta) (P4 Network, V4-2): 5.8 me bana 26/12/2026, owner ka test baaki
-- [ ] 29. Grahak registration: pehle register karne wale ka grahak; "Ye grahak pehle se X ne register kiya hai" (V3-9): 5.8 me bana 26/12/2026, owner ka test baaki
-- [ ] 30. Private property share par malik ka number aage nahi jaata; poori history record (P4 Network, V3-9): 5.6 me bana 26/12/2026, owner ka test baaki
-- [ ] 31. WhatsApp share link: login ke baad product me khulta hai, poori details WhatsApp me nahi (P4 Network): 5.6 me bana 26/12/2026, owner ka test baaki
-- [ ] 32. Demo me Broker Network sirf jhalak (count + 10-15 property bina pata / contact) (V3-11): 5.7 me bana 26/12/2026, owner ka test baaki
-- [ ] 33. Reports + Plan aur billing (P4 Baaki): 5.9 me bana 26/12/2026, owner ka test baaki (plan kharidna aur bill Part 11 me)
-- [ ] 34. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026): 5.9 me bana 26/12/2026, owner ka test baaki
+- [x] 26. Broker -> Broker share / transfer (naam / ID se) samjhaute ke saath (P4 Network, V4-2): 5.6 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 27. Broker Network me property: shartein pehle se, Interested -> accept -> owner approve / auto-approve; access option: sabke liye / har request manjoor / max 5 (V3-9, V4-2): 5.7 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 28. Grahak requirement dusre broker ko (samjhauta) (P4 Network, V4-2): 5.8 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 29. Grahak registration: pehle register karne wale ka grahak; "Ye grahak pehle se X ne register kiya hai" (V3-9): 5.8 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 30. Private property share par malik ka number aage nahi jaata; poori history record (P4 Network, V3-9): 5.6 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 31. WhatsApp share link: login ke baad product me khulta hai, poori details WhatsApp me nahi (P4 Network): 5.6 me bana 26/12/2026, owner OK 26/12/2026
+- [x] 32. Demo me Broker Network sirf jhalak (count + 10-15 property bina pata / contact) (V3-11): 5.7 me bana 26/12/2026, owner OK 26/12/2026
+- [ ] 33. Reports + Plan aur billing (P4 Baaki): 5.9 me bana 26/12/2026, owner OK 26/12/2026 (plan kharidna aur bill Part 11 me)
+- [x] 34. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026): 5.9 me bana 26/12/2026, owner OK 26/12/2026
 - (Baad ke phase me, abhi nahi: Bulk upload Excel / CSV (P4 Baaki))
 
 ---
 
 ## Part 6: Builder panel - 0 / 23
+Part 6 ke phase (line number neeche ki list ke; plan 26/12/2026, saare 9 ek saath jab owner master prompt bheje; rules: DECISIONS.md "Raat ka kaam: Part 6 Builder panel"):
+- 6.1 Company ki profile: logo, banner, RERA number + Verified, website par company ka page aur Directory ke Builders, menu aur Switch panel me Builder "Ready": line 1, 2 (+ Part 4 line 15 ka builder hissa)
+- 6.2 Project banana: kadam-kadam form (naya / badalna), photo, video, brochure PDF, floor plan aur 3D design, Super Admin ki manjoori: line 5, 7, 8, 9
+- 6.3 Units, daam aur website: flat / bungalow / dukan / office ke units, Available / Booked / Sold, price aur payment plan, website par project ka page: line 6, 10, 11 (+ Part 4 line 13)
+- 6.4 Team: Owner / Manager / Sales, har ek ka apna account, kaun kya dekhe: line 3
+- 6.5 Grahak aur sales: poochhtaachh ka dashboard, lead salesperson ko dena, site visit + calendar: line 16, 17, 18
+- 6.6 Builder se broker: chune hue broker ko project / units samjhaute se, har unit par commission, WhatsApp link: line 12, 15
+- 6.7 Sab brokers ko project: broker "Interested" -> builder ki manjoori, kis broker ne kitni lead / deal, commission record, demo me jhalak: line 13, 14, 22
+- 6.8 Vendor aur promotion: vendor ke saath samjhauta (project ka kaam), project ka promotion: line 19, 21
+- 6.9 Sales report, plan aur bill, dashboard, aakhri jaanch, ek QA list: line 4, 20, 23
+- Ab nahi: plan kharidna aur promotion ka paisa (Part 11), vendor ka apna panel aur vendor ki list (Part 8), phone par notification (Part 10).
 
 - [ ] 1. Company profile, logo, banner (P2 Company)
 - [ ] 2. RERA number + Verified badge (admin check) (P2 Company)
