@@ -269,21 +269,21 @@ broker, 5.7 Broker Network, 5.8 grahak ka hak aur referral, 5.9 reports aur dash
 
 ### Samjhauta (Agreement)
 
-20. Samjhauta banana aur bhejna
-21. Saamne wala dekhe: Sweekaar / Badlaav maango / Asweekaar
-22. Samjhaute ke haal: ruka, chaalu, khatam, wapas
-23. Record jo badla nahi ja sakta, aur PDF copy
-24. Dono taraf haan ke baad hi jaankari khule
-25. Mere samjhaute
+20. Samjhauta banana aur bhejna. **Bana, aapka test baaki** (26/12/2026)
+21. Saamne wala dekhe: Sweekaar / Badlaav maango / Asweekaar. **Bana, aapka test baaki** (26/12/2026)
+22. Samjhaute ke haal: ruka, chaalu, khatam, wapas. **Bana, aapka test baaki** (26/12/2026)
+23. Record jo badla nahi ja sakta, aur PDF copy. **Bana, aapka test baaki** (26/12/2026)
+24. Dono taraf haan ke baad hi jaankari khule. **Bana, aapka test baaki** (26/12/2026)
+25. Mere samjhaute. **Bana, aapka test baaki** (26/12/2026)
 
 ### Broker Network
 
-26. Doosre broker ko property dena
+26. Doosre broker ko property dena. **Bana, aapka test baaki** (26/12/2026)
 27. Network me property: shartein aur approval
 28. Grahak ki zaroorat doosre broker ko bhejna
 29. Grahak register: pehle jisne kiya uska
-30. Malik ka number aage na jaaye
-31. WhatsApp share link
+30. Malik ka number aage na jaaye. **Bana, aapka test baaki** (26/12/2026)
+31. WhatsApp share link. **Bana, aapka test baaki** (26/12/2026)
 32. Demo me network ki sirf jhalak
 33. Reports aur plan
 34. Dashboard (aakhri)
