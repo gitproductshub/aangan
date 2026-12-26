@@ -179,6 +179,9 @@ describe('Broker profile (e2e)', () => {
   it('"sold or rented out" counts his own and what an owner had given him then, once each; nobody else\'s', async () => {
     await save(broker).expect(204);
     const owner = await make('CUSTOMER', 'Meena Shah');
+    // A name of his own: other tests have a Bharat too, and by name every broker of the platform is found.
+    const name = `Bharat ${broker.id.slice(0, 8)}`;
+    await db.query('UPDATE users SET full_name = $2 WHERE id = $1', [broker.id, name]);
     const sold = { status: 'SOLD', sold_at: new Date() };
     await put(broker, sold);
     await put(broker, { ...sold, purpose: 'RENT', deposit: 1 });
@@ -188,7 +191,7 @@ describe('Broker profile (e2e)', () => {
     /** An owner's property that is given to him, and sold in the end. */
     const given = async (yes: boolean, endsFirst = false) => {
       const listingId = await put(owner);
-      const { pick } = (await get(`brokers?listingId=${listingId}&q=Bharat`, owner).expect(200)).body.items[0];
+      const { pick } = (await get(`brokers?listingId=${listingId}&q=${encodeURIComponent(name)}`, owner).expect(200)).body.items[0];
       const terms = { feeKind: 'PERCENT', fee: 1, days: 90, exclusive: false, words: null };
       const { id } = (await post('agreements', owner, { listingId, pick, terms, ticks }).expect(201)).body;
       if (yes) await post(`agreements/${id}/accept`, broker, { no: 1, ticks }).expect((r) => expect(r.status).toBeLessThan(300));
