@@ -16,7 +16,7 @@ Aakhri update: 26/12/2026
 | 2 | Super Admin (shuru ka) | 83% | ✅ ho gaya, aapke OK, lock (bachi lines lead, complaint, staff panel aur payment ke saath) |
 | 3 | Customer panel | 88% | ✅ ho gaya, aapke OK, lock (bachi 5 lines broker, payment aur launch ke saath) |
 | 4 | Public website | 71% | ✅ ho gaya, aapke OK, lock (bachi 7 lines apne panel ke saath: broker, builder, vendor, events) |
-| 5 | Broker panel | 0% | 🔄 chal raha (9 me se 4 phase bane; % aapke test ke baad badhega) |
+| 5 | Broker panel | 0% | 🔄 chal raha (9 me se 5 phase bane; % aapke test ke baad badhega) |
 | 6 | Builder panel | 0% | ⏳ baaki |
 | 7 | Developer panel | 0% | ⏳ baaki |
 | 8 | Vendor panel | 0% | ⏳ baaki |
@@ -28,7 +28,7 @@ Aakhri update: 26/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 5 Broker panel chal raha hai:** 5.1 (profile), 5.2 (property daalna), 5.3 (grahak aur lead) aur 5.4 (deal aur commission) bane, aapka test baaki. Ab 5.5 (private diary).
+**Part 5 Broker panel chal raha hai:** 5.1 (profile), 5.2 (property daalna), 5.3 (grahak aur lead), 5.4 (deal aur commission) aur 5.5 (private diary) bane, aapka test baaki. Ab 5.6 (broker se broker).
 
 Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) poora; aapne 23/12/2026 ko test karke OK kiya, ab yeh lock hai. Doosra hissa (Phase 2.2, member tools aur backup codes, aapke 4 badlav ke saath) bhi poora; aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Teesra hissa (Phase 2.2a, Terms aur Privacy aap khud badlo) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Chautha hissa (Phase 2.2b, translation apne aap ya teeno bhasha khud) bhi aapne 23/12/2026 ko test karke OK kiya, ab lock hai. Raat ka kaam (24/12/2026): Phase 2.3 (Demo), 2.4 (Suraksha), 2.5 (Staff), 2.6 (Category / shehar, RERA badge) aur 2.7 ka search ban gaye; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. "Aangan control" ka naya design computer par ban gaya; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Phone par bhi aapki 16 photo jaisa design ban gaya; aapne test karke OK kiya, ab lock hai. Aakhri hissa, dashboard, aapki photo jaisa ban gaya, aur phone ki neeche wali bar ka naya roop har role me; aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Uske baad aapke 2 badlav bane (Back par sawaal, Reset to default); aapne 24/12/2026 ko test karke OK kiya, ab lock hai. Ab aapke "haan" par mere 2 sujhaav bhi ban gaye (dekhne wale card par Back, registration / login par sawaal); aapne 25/12/2026 ko OK kiya, ab lock hai. Aaj raat (25/12/2026): dashboard ki adhoori cheezein (Phase 2.8) ban gayi. Customer panel ke phase 3.1 se 3.5 bhi usi raat ban gaye; aapne 25/12/2026 ko sab test karke OK kiya. Uske baad aapke test ke badlav (Phase 3.5a) ban gaye, aapne 25/12/2026 ko test karke OK kiya, ab lock hai. 25/12/2026: 2.9 aur Customer panel ke baaki saare phase (3.5b se 3.10) ban gaye, aur aapke 25/12/2026 ke jawab wala kaam (3.10a) bhi; aapne 25/12/2026 ko sab test karke OK kiya, ab lock hai. Agla: Part 4 public website, aapki "haan" ke baad.
 
@@ -127,6 +127,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - 🟡 (bana, aapka test baaki) Phase 5.2: **Broker property daalta hai**: apni ya kisi malik ki; malik ka naam aur number sirf usi broker ko; "My property"; pincode ka apna sawaal; Switch panel me broker ki 8 test property. Test: https://aangan-snowy.vercel.app/app/listings
 - 🟡 (bana, aapka test baaki) Phase 5.3: **Broker ke grahak**: apni list, "kab phir call karna hai" ki yaad, site visit, status, notes, Call aur tayyar WhatsApp message; Aangan se aaye grahak ko ek tap me apni list me rakhna. Test: https://aangan-snowy.vercel.app/app/customers
 - 🟡 (bana, aapka test baaki) Phase 5.4: **Broker ki deal aur commission**: kaun si deal kahan tak pahunchi, commission ka apna hisaab (kitna mila, kitna baaki), calculator. Test: https://aangan-snowy.vercel.app/app/deals
+- 🟡 (bana, aapka test baaki) Phase 5.5: **Broker ki private diary**: note aur reminder, contacts (phone ya Excel se bhi), private property, private files; sirf usi broker ko dikhti hai. Test: https://aangan-snowy.vercel.app/app/diary
 
 ## Aage kya banega
 1. Part 5: Broker panel, 9 phase ek saath (5.1 se 5.9), jab aap nayi chat me prompt bhejo
@@ -155,6 +156,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - Phase 5.2 Broker property daalta hai (26/12/2026): testing/Testing-Guide-2026-12-26-phase-5.2-broker-property.pdf
 - Phase 5.3 Broker ke grahak (26/12/2026): testing/Testing-Guide-2026-12-26-phase-5.3-broker-customers.pdf
 - Phase 5.4 Broker ki deal aur commission (26/12/2026): testing/Testing-Guide-2026-12-26-phase-5.4-broker-deals.pdf
+- Phase 5.5 Broker ki private diary (26/12/2026): testing/Testing-Guide-2026-12-26-phase-5.5-broker-diary.pdf
 - **Poora QA, Part 4 public website, 4.1 se 4.6 ek saath (26/12/2026): testing/Testing-Guide-2026-12-26-part-4-poora-QA.pdf**
 - Phase 4.6 Website: speed, Google, aakhri jaanch (26/12/2026): testing/Testing-Guide-2026-12-26-phase-4.6-speed-google.pdf
 - Phase 4.5 Website: login ke baad sampark (25/12/2026): testing/Testing-Guide-2026-12-25-phase-4.5-contact.pdf

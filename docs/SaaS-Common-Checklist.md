@@ -187,6 +187,7 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] CORS only for your own website origins.
 - [ ] The server never fetches a URL a user typed (no SSRF). Incoming webhooks only with a verified signature.
 - [ ] Payments: signature check, idempotency, replay protection; the app only charges for its own services.
+- [ ] Private data of one user: a row-level policy with that user alone (no "or admin"); writes answer only with an id, because answers kept for idempotency are readable; nothing of it in errors or logs; test every other role first.
 
 ## 10. Abuse and rate limits
 

@@ -1162,6 +1162,9 @@ What each phase holds: "Part 5 ke phase" in PROGRESS.md. When 5.9 is done, or wh
   The pincode is a question of its own without a star and stays part of the private address; one inside the address is read by itself. The same form serves customer and broker.
 - 5.3: customers, notes and visits of a broker are three tables that the database gives only to that broker. Words are encrypted; the search works with keyed hashes of the beginnings of
   names and of parts of the number (`common/search-keys.ts`, used again for the diary). Two accounts of one broker that get merged: the book goes along. "Today" is the day in India.
+- 5.5: the diary has tables of its own (`broker_contacts`, `broker_properties`, `broker_notes`, `broker_files`), with ONE policy: `broker_id = app_user_id()`. `app_can_access_user` is never used for them, so also a request of Super Admin
+  reads nothing. Texts and files are encrypted by the server before they are stored; answers of writing carry only an id (they are kept for "no double work"), errors and logs only the kind of address, never a name.
+  Contact and Excel files are read in the browser (`apps/web/src/lib/sheet.ts`, small library `fflate`), so a phone book never reaches the server unless he ticks the person.
 - 5.4: `broker_deals` and `broker_deal_payments` are given only to that broker by the database, like his customers. A payment first locks its deal, so two at the same second are both counted.
   The commission in rupees is saved with the deal (the sums need no words to be opened). The box for a place (`_customers/PlacePick`) is shared by visits and deals.
 - Nightly run (26/12/2026): it had outgrown its 15 minutes. Unit tests now have a job and a database of their own (they publish new Terms), the browser tests run in 4 parts side by side.
@@ -1183,6 +1186,8 @@ Our advice stands first in each; built that way now.
 10. (5.3) A visit with an own customer (no account on Aangan) is told by the broker with the ready WhatsApp message; Aangan writes nobody. Advice: keep it, it costs nothing.
 11. (5.4) A deal that is done does not mark the property as sold by itself; the app reminds the broker with a link. Advice: keep it, the owner of the property should decide.
 12. (5.4) "This year" in the commission is the financial year (from 01/04). Advice: keep it, brokers do their accounts that way.
+13. (5.5) The diary holds up to 5,000 contacts, 100 files and 10 photos a property. Advice: keep it while the free storage lasts; more can come with a bigger plan.
+14. (5.5) "Download in Excel" holds the diary (contacts, property, notes), not customers and deals. Advice: keep it; customers and deals can come into the reports later if he wants.
 
 ## Raat ka kaam: Part 4 public website (owner, 25/12/2026, ONLY the chat that gets his master prompt)
 
