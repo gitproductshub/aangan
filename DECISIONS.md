@@ -1162,6 +1162,8 @@ What each phase holds: "Part 5 ke phase" in PROGRESS.md. When 5.9 is done, or wh
   The pincode is a question of its own without a star and stays part of the private address; one inside the address is read by itself. The same form serves customer and broker.
 - 5.3: customers, notes and visits of a broker are three tables that the database gives only to that broker. Words are encrypted; the search works with keyed hashes of the beginnings of
   names and of parts of the number (`common/search-keys.ts`, used again for the diary). Two accounts of one broker that get merged: the book goes along. "Today" is the day in India.
+- 5.8: a wish is an agreement of kind `NEED` without a property (`customer_needs` holds what is looked for, `customer_id` only the sender may read). A registration (`customer_claims`) is unique per property and blind index of the phone; the database function
+  `customer_claim` takes the first and answers the others with name of the broker and time only. The screens ToBroker (choose, terms, last look) are shared with "Give to a broker".
 - 5.7: the network is a table of offers (`network_offers`, one open per property) with fixed terms; "I am interested" makes an agreement of kind `NETWORK` on the same engine. The database itself holds the rules: only an ACTIVE broker, no second version of the
   terms, the five places counted under a row lock, a demo gets nothing but the glimpse from a function of its own. `listings.off_website` keeps a property off the website at the one place that decides what a visitor may read.
 - 5.6: one more kind of agreement (`BROKER_BROKER`) on the engine of Phase 3.9, no second engine. What the other broker reads is the answer buyers get (`openFull`), so address, papers and owner can not come in by accident; row-level security opens the
@@ -1199,6 +1201,9 @@ Our advice stands first in each; built that way now.
 19. (5.7) "At most 5 brokers": the first five who accept the terms get it at once, without a yes of the giver. Advice: keep it, "On request" is there for a broker who wants to choose.
 20. (5.7) Until plans can be bought (Part 11) every real broker is in the demo and sees only the glimpse of the network (V3-11). Advice: fine until the launch; the test brokers show the full network.
 21. (5.7) Taking a property out of the network does not end the agreements that are running; the giver ends each one himself. Advice: keep it, both said yes to a number of days.
+22. (5.8) The name and number of a customer never go to the other broker, not even after both said yes; the two brokers call each other. Advice: keep it, it protects the customer and the broker who has him.
+23. (5.8) A registration ("this customer was mine first") stays for good; it cannot be taken back, also when the customer is deleted from the list. Advice: keep it, it is the proof in a dispute.
+24. (5.8) At most 30 registrations a day per broker, so that nobody tries out numbers to find the customers of others. Advice: keep it.
 
 ## Raat ka kaam: Part 4 public website (owner, 25/12/2026, ONLY the chat that gets his master prompt)
 
