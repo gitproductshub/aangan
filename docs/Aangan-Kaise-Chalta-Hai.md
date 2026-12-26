@@ -48,7 +48,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
-| Builder: company ka page, RERA + Verified badge | 🟡 Bana, aapka test baaki |
+| Builder: company ka page, RERA + Verified badge, project banana | 🟡 Bana, aapka test baaki |
 | Builder panel ka baaki hissa | 🔄 Ban raha hai (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
@@ -1484,7 +1484,28 @@ Builder login karke sabse pehle apni company bharta hai. Yahi page sab log dekht
 
 ---
 
-## 48. Aage kya banega
+## 48. Builder ka project
+
+Builder apna project (scheme) paanch chhote kadam me daalta hai. Jo likha jaata hai woh khud save hota rehta hai.
+
+1. Neeche "+" > "Project", ya "My projects" > "Add project".
+2. **Kadam:** kya ban raha hai aur kis haalat me (shuru hoga / ban raha hai / taiyar, kab tak) > kahan hai > kya suvidha hai > photo, floor plan, 3D design, video, brochure PDF > jaanch aur "Send to Aangan".
+3. Beech me chhod do to "Not finished" me pada rehta hai, wahin se aage badhta hai.
+4. Bhejne ke baad "Being checked". Super Admin ko "To do today" me dikhta hai aur "Projects" me khulta hai: Approve, ya wajah likhkar mana.
+5. Mana ho to builder ko wajah dikhti hai; theek karke dobara bhejta hai.
+6. Delete ek baar poochhta hai, phir "Undo" se wapas aa jaata hai.
+
+**Niyam:**
+- Pehla project bhejne se pehle company ka naam aur saal bharna zaroori hai.
+- Live project badla to dobara jaanch hoti hai; tab tak website par nahi dikhta.
+- Doosri company ko projects ki list me kuch nahi milta: khud ke hi project dikhte hain.
+- Photo se jagah ki chhupi jaankari (GPS) hat jaati hai; PDF aur video ki jaanch hoti hai.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Builder 1 > "My projects": har haalat ka ek project milega. Naya project banao aur bhejo, phir Super Admin me wapas aakar "Projects" se Approve karo.
+
+---
+
+## 49. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

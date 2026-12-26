@@ -1149,12 +1149,19 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 - 6.1: A company (`companies`) has one owner account; everything of the Part hangs on the company and the database checks it (`app_company_id()`, `app_company_role()`), so the team of 6.4 only has to change those two functions.
 - 6.1: Public address of a company = a hash of its id, like the brokers; the page is built from a white list of fields.
 - 6.1: Chhota sudhar in the tests: the test payments use the Indian day, so they pass between 18:30 and 24:00 UTC too.
+- 6.2: Projects and their files are tables of their own (`projects`, `project_files`), owned by the company; the card and the page of a project come from one place, `components/project`, for every role.
+- 6.2: The files go through the same pipeline as the photos of a property (GPS strip, new encoding, size and kind checks); a PDF is only taken when it is really a PDF.
+- 6.2: Vercel said "Deployment rate limited" once on 27/12/2026: previews of work branches are off since then (PR #226).
 
 ### Baad me poochna hai (Builder panel)
 
 Our advice stands first in each; built that way now.
 1. (6.1) Company website par tab dikhti hai jab naam aur saal bhara ho, RERA badge ke bina bhi (badge sirf approve hone par). Salah: aisa hi rakhein. Badge ke bina roka to naye builder ko koi dekhega hi nahi.
 2. (6.1) Office ka pata builder likhe to sabko dikhta hai; uska naam, phone, email kabhi nahi. Salah: aisa hi rakhein.
+3. (6.2) Live project me kuch bhi badla to Aangan dobara jaanchta hai, tab tak website se hat jaata hai; project apne aap band nahi hota (property ki tarah tareekh nahi). Salah: aisa hi rakhein.
+4. (6.2) Ek din me kitne project bheje ja sakte hain, woh "listings per day" wali ginti me hi aata hai. Salah: aisa hi rakhein.
+5. (6.2) Project ka pata website par sabko dikhta hai (property me nahi dikhta). Salah: aisa hi rakhein, log site dekhne aate hain.
+6. (6.2) Har project ka apna RERA number aur map par pin: PDF me nahi hai, isliye nahi banaya. Salah: baad me jodein, Gujarat me har project ka RERA number alag hota hai.
 
 ## Raat ka kaam: Part 5 Broker panel (owner, 26/12/2026, ONLY the chat that gets his master prompt)
 
