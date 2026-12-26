@@ -20,7 +20,7 @@ import { NEXT, UNIT_TONE, unitFail, type UnitLine } from './unit-types';
 import styles from './Units.module.css';
 
 /** Everything about one unit, and what can be done with it. */
-export function UnitCard({ unit, onTo, onChange, onRemove, onClose }: { unit: UnitLine; onTo: (to: UnitState) => void; onChange: () => void; onRemove: () => void; onClose: () => void }) {
+export function UnitCard({ unit, looks, onTo, onChange, onRemove, onClose }: { unit: UnitLine; /** Sales: nothing to tap. */ looks: boolean; onTo: (to: UnitState) => void; onChange: () => void; onRemove: () => void; onClose: () => void }) {
   const { messages } = usePreferences();
   const { projects, project, property, site } = messages;
   const t = projects.units;
@@ -40,6 +40,7 @@ export function UnitCard({ unit, onTo, onChange, onRemove, onClose }: { unit: Un
       }
       onClose={onClose}
     >
+      {looks ? null : (
       <div className={styles.cardActs}>
         {NEXT[unit.status].map((to, i) => (
           <button key={to} type="button" className={i === 0 && to !== 'AVAILABLE' ? styles.main : styles.other} onClick={() => onTo(to)}>
@@ -57,6 +58,7 @@ export function UnitCard({ unit, onTo, onChange, onRemove, onClose }: { unit: Un
           </button>
         ) : null}
       </div>
+      )}
     </InfoCard>
   );
 }

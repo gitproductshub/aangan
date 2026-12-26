@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/company', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
+const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/company', '/app/team', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -1862,6 +1862,50 @@ test('Units: routes 401; units, adding, card and payment plan in 3 languages, Li
     await page.goto(`/app/projects/${ID}`);
     await expect(main.getByText('60%')).toBeVisible();
     await shot(`units-project-${lang}-${theme}`);
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 6.4: the team of a company.
+test('Team: routes 401; the team, adding, one person, Sales on Home, out of the team, in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  const api = `${baseURL}/api/v1`;
+  for (const path of ['builder/team', 'builder/team/offers']) expect((await request.get(`${api}/${path}`)).status(), path).toBe(401);
+  for (const end of ['', '/again', '/role', '/remove'].map((x) => (x ? `/${ID}${x}` : '')).concat(`/offers/${ID}/join`)) expect((await request.post(`${api}/builder/team${end}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), end).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const now = new Date().toISOString();
+  const member = { id: ID, email: 'hitesh@example.com', fullName: 'Hitesh Shah', role: 'BUILDER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 };
+  const line = (n: number, more: object) => ({ id: ID.replace('4000', `400${n}`), name: 'Kiranbhai Vyas', email: 'kiran.vyas.junagadh.office@example.com', role: 'SALES', state: 'IN', since: now, change: true, me: false, ...more });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/builder/projects/summary', { counts: { DRAFT: 0, WAITING: 0, LIVE: 2, REJECTED: 0 }, company: true, videoMinutes: 4 });
+  await give('/builder/team?**', { items: [line(1, { role: 'MANAGER', name: 'Meenakshiben Ramanbhai Chudasama' }), line(2, {}), line(3, { state: 'INVITED' }), line(4, { state: 'LATE' })], total: 4, nextCursor: null });
+  await give('/builder/team/offers', [{ id: ID, company: 'Girnar Developers and Infrastructure Private Limited', role: 'SALES' }]);
+  const main = page.getByRole('main');
+  const as = (team?: object) => give('/auth/session', { member: { ...member, ...(team ? { team } : {}) } });
+  const shot = async (name: string) => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), name).toBe(true);
+    await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}.png`), fullPage: true });
+  };
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    await as();
+    await page.goto('/app/team');
+    await expect(main.getByText('Kiranbhai Vyas').first()).toBeVisible();
+    await shot(`team-${lang}-${theme}`);
+    await main.getByRole('button', { name: /Meenakshiben/ }).first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await shot(`team-one-${lang}-${theme}`);
+    await as({ role: 'SALES', company: 'Girnar Developers and Infrastructure Private Limited' });
+    await page.goto('/app');
+    await expect(main.getByRole('heading', { name: /Girnar Developers/ })).toBeVisible();
+    await shot(`team-sales-${lang}-${theme}`);
+    await as({ role: 'OUT', company: null });
+    await page.goto('/app');
+    await expect(page.getByText('Girnar Developers and Infrastructure')).toBeVisible();
+    await shot(`team-out-${lang}-${theme}`);
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

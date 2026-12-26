@@ -55,6 +55,9 @@ const PUBLIC: Record<string, string> = {
 };
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];
 
+// What somebody of Sales may ask for (P2 Team): each one looked at; what it gives is only of the own company, and only what is theirs.
+const SALES = ['GET builder/projects', 'GET builder/projects/:id', 'GET builder/projects/:id/units', 'GET builder/projects/:id/units/counts', 'GET builder/projects/summary'];
+
 describe('Deny by default (security audit)', () => {
   let app: INestApplication;
   beforeAll(async () => {
@@ -88,6 +91,28 @@ describe('Deny by default (security audit)', () => {
     expect(open.filter((r) => !(r in PUBLIC))).toEqual([]);
     // The list itself stays honest: no entry for a route that no longer exists.
     expect(Object.keys(PUBLIC).filter((r) => !open.includes(r))).toEqual([]);
+  });
+
+  it('the team of a company (Phase 6.4): only the reviewed routes are open to Sales, and none that a builder himself could not use', () => {
+    const open = { MANAGER: [] as string[], SALES: [] as string[], OUT: [] as string[] };
+    for (const module of app.get(ModulesContainer).values()) {
+      for (const { metatype } of module.controllers.values()) {
+        if (!metatype) continue;
+        const of = <T>(key: string, handler: object) => (Reflect.getMetadata(key, handler) ?? Reflect.getMetadata(key, metatype)) as T | undefined;
+        for (const name of Object.getOwnPropertyNames(metatype.prototype)) {
+          const handler = metatype.prototype[name] as object;
+          const method = Reflect.getMetadata(METHOD_METADATA, handler) as number | undefined;
+          const team = method === undefined ? undefined : of<(keyof typeof open)[]>('aangan:team', handler);
+          if (!team) continue;
+          expect(of<string[]>('aangan:roles', handler)).toContain('BUILDER');
+          const route = `${METHODS[method!] ?? method} ${[Reflect.getMetadata(PATH_METADATA, metatype), Reflect.getMetadata(PATH_METADATA, handler)].filter((x) => x && x !== '/').join('/')}`;
+          for (const role of team) open[role].push(route);
+        }
+      }
+    }
+    expect(open.SALES.sort()).toEqual(SALES);
+    expect(open.OUT.sort()).toEqual(['GET builder/team/offers', 'POST builder/team/offers/:id/join']);
+    for (const route of ['GET builder/company', 'POST builder/company', 'POST builder/team/:id/role']) expect(open.MANAGER).not.toContain(route);
   });
 
   it('an unplanned error answers with an error ID and no stack, path or SQL', () => {

@@ -12,14 +12,14 @@ import { usePreferences } from '../../components/PreferencesProvider';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { useToast } from '../../components/Toast';
 import { fill } from '../../i18n/config';
-import { ADD_ICON, type AddItemId, initials, PANELS, SECTION_ICON, sectionPath, type SectionId } from '../../lib/panel-nav';
+import { ADD_ICON, type AddItemId, initials, panelOf, SECTION_ICON, sectionPath, type SectionId } from '../../lib/panel-nav';
 import { useBackCloses } from '../../lib/unfinished';
 import { useScrollLock } from '../../lib/useScrollLock';
 import { DayScene, type Greeting, greetingAt } from './DayScene';
 import { BackArrow } from './BackArrow';
 import { useBookNumber } from './_customers/useBookNumber';
 import { useEnquiryNumbers } from './_enquiry/useEnquiryNumbers';
-import { useMember } from './member-context';
+import { onlyLooks, useMember } from './member-context';
 import styles from './Shell.module.css';
 import { useLogout } from './useLogout';
 
@@ -71,7 +71,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const barRef = useRef<HTMLDivElement>(null);
   const [barHeight, setBarHeight] = useState<number>();
 
-  const def = PANELS[member.role];
+  const def = panelOf(member);
   const current: SectionId = (def.nav.find((id) => id !== 'home' && pathname.startsWith(sectionPath(id))) ?? 'home') as SectionId;
   const onPlan = pathname === '/app/plan';
   const onAccount = pathname === '/app/account';
@@ -99,7 +99,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const onProjectAdd = /^\/app\/projects\/(add|[^/]+\/edit)$/.test(pathname);
   const { units } = messages.projects;
   const onUnits = /^\/app\/projects\/[^/]+\/units(\/add)?$/.test(pathname);
-  const builderPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, projects: onUnits ? (pathname.endsWith('/add') ? { title: units.add, sub: units.addSub } : units) : onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : messages.projects };
+  const builderPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, team: messages.myTeam, projects: onUnits ? (pathname.endsWith('/add') ? { title: units.add, sub: units.addSub } : units) : onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : messages.projects };
   const ownPage = (broker ? brokerPages : builder ? builderPages : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
@@ -133,7 +133,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
   const title = bookPage ?? (ownPage ? ownPage.title : onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onRecords ? (pathname === '/app/agreements' ? messages.records.title : messages.agreement.one) : onListings ? messages.listings.title : onProjects ? messages.projects.admin.title : onFind ? (pathname === '/app/find' ? messages.find.title : messages.find.one) : onSaved ? messages.find.savedTitle : oneAgreement ? messages.agreement.one : pageWords ? pageWords[0] : onAsked ? t.title.enquiries : onEnquiry ? messages.enquiry.one : onNeed ? (pathname.endsWith('/add') ? messages.help.need.add : messages.help.need.change) : helpPage ? messages.help.pages[helpPage][0] : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current]);
   const sub = bookPage ? (pathname.endsWith('/send') ? messages.agreement.b2b.page[1] : messages.book.onlyYou) : ownPage ? ownPage.sub : onPlan ? (customer ? messages.help.plan[1] : t.sub.plan) : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onRecords ? (pathname === '/app/agreements' ? messages.records.sub : messages.records.oneSub) : onListings ? messages.listings.sub : onProjects ? messages.projects.admin.sub : onFind ? messages.find.sub : onSaved ? messages.find.savedSub : oneAgreement ? messages.agreement.oneSub : pageWords ? pageWords[1] : onAsked ? t.sub.enquiries : onEnquiry ? messages.enquiry.oneSub : helpPage ? messages.help.pages[helpPage][1] : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
-  const roleLabel = t.role[member.role];
+  const roleLabel = member.team && member.team.role !== 'OUT' ? messages.myTeam.roles[member.team.role] : t.role[member.role];
 
   useEffect(() => {
     const look = () => setGreeting(greetingAt(new Date().getHours()));
@@ -430,7 +430,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   </>
                 );
                 // The other things that can be added are built in their own phase.
-                const href = customer || broker || builder ? ADD_PAGE[id] : undefined;
+                const href = customer || broker || (builder && !onlyLooks(member)) ? ADD_PAGE[id] : undefined;
                 return href ? (
                   <Link key={id} href={href} className={styles.addItem}>
                     {inside}

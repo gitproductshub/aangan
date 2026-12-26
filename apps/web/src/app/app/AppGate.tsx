@@ -15,6 +15,7 @@ import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
 import { BlockedScreen, ClosedScreen, ConsentScreen, ExpiredScreen, PendingScreen, SuspendedScreen } from './StateScreen';
 import styles from './StateScreen.module.css';
+import { OutOfTeam } from './_builder/OutOfTeam';
 import { TestBar } from './TestBar';
 import { rememberThen } from './_agreement/then';
 import { useToLogin } from './useToLogin';
@@ -196,6 +197,7 @@ function MemberView({ member, consent, onConsent, children }: { member: Member; 
     case 'DEMO_EXPIRED':
       return <ExpiredScreen />;
     default:
+      if (member.team?.role === 'OUT') return <OutOfTeam />;
       return (
         <MemberProvider value={member}>
           <Shell>{children}</Shell>

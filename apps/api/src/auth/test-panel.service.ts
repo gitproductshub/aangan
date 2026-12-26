@@ -9,6 +9,7 @@ import { LiveEvents } from '../live/live-events.js';
 import { PolicyService } from '../policy/policy.service.js';
 import { SuperAdminSetting } from '../settings/provider-setting.js';
 import { AuthError } from './auth.errors.js';
+import { accountOf } from './company-team.js';
 import type { AuthMember } from './auth.service.js';
 import { TwoFactorService } from './two-factor.service.js';
 
@@ -111,13 +112,15 @@ export class TestPanelService {
   /** The test account behind the test cookie of this Super Admin, or null: ended, somebody else's, switched off. */
   async memberOf(token: string, admin: AuthMember): Promise<AuthMember | null> {
     if (admin.role !== 'SUPER_ADMIN' || admin.status !== 'ACTIVE' || !(await this.on())) return null;
-    const session = await this.database.run(SYSTEM, (db) =>
-      db.session.findFirst({
+    const found = await this.database.run(SYSTEM, async (db) => {
+      const session = await db.session.findFirst({
         where: { tokenHash: this.hash(token), parentSessionId: admin.sessionId, revokedAt: null, expiresAt: { gt: new Date() }, user: { isTest: true } },
-        select: { id: true, user: { select: { id: true, role: true, status: true, fullName: true, email: true, rowsPerPage: true, staffRole: { select: { rights: true } } } } },
-      }),
-    );
-    if (!session) return null;
+        select: { id: true, user: { select: { id: true, role: true, status: true, fullName: true, email: true, rowsPerPage: true, demoEndsAt: true, demoStartedAt: true, createdAt: true, staffRole: { select: { rights: true } } } } },
+      });
+      return session && { session, team: (await accountOf(db, session.user)).team };
+    });
+    if (!found) return null;
+    const { session, team } = found;
     const { user } = session;
     return {
       sessionId: session.id,
@@ -132,6 +135,7 @@ export class TestPanelService {
       suspendedUntil: null,
       rowsPerPage: pageSizeFor(user.role, user.rowsPerPage),
       rights: user.staffRole?.rights ?? [],
+      team,
       test: { adminId: admin.userId, adminSessionId: admin.sessionId },
     };
   }

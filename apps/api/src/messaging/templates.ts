@@ -1,3 +1,4 @@
+import { TEAM } from '@aangan/validation';
 import type { Locale } from '../common/locale.js';
 import type { EmailMessage } from './messaging.types.js';
 
@@ -231,6 +232,37 @@ export function siteMessageEmail(to: string, { name, phone, text }: SiteMessage)
 <p style="margin:0 0 4px;font-size:12.5px;color:#5F6F76">Message</p><p style="margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap">${escapeHtml(text)}</p>`;
   return { to, subject: `Aangan: ${title.toLowerCase()}`, text: `${title}\n\nName: ${name}\nPhone: ${phone}\n\n${text}\n`, html: frame('en', KIND_COLOR.SITE, title, inner) };
 }
+
+// An invite into the team of a builder's company (Phase 6.4). All 3 languages in one email: nobody knows his language yet.
+const TEAM_TEXT: Record<Locale, { subject: string; body: string; note: string; button: string; roles: Record<TeamInvite['role'], string> }> = {
+  en: { subject: 'You are invited to a team on Aangan', body: '{company} has invited you to its team on Aangan as {role}. Make your own account with this email. The link works for {days} days.', note: 'Do you have an Aangan account with this email already? Then ask them to invite another email of yours. You do not know them? Do nothing.', button: 'Join the team', roles: { MANAGER: 'Manager', SALES: 'Sales' } },
+  hi: { subject: 'आपको Aangan पर एक टीम में बुलाया गया है', body: '{company} ने आपको Aangan पर अपनी टीम में {role} के रूप में बुलाया है। इसी ईमेल से अपना खाता बनाएं। लिंक {days} दिन चलेगा।', note: 'इस ईमेल से पहले से Aangan खाता है? तो उनसे अपने किसी दूसरे ईमेल पर बुलाने को कहें। आप उन्हें नहीं जानते? कुछ न करें।', button: 'टीम में जुड़ें', roles: { MANAGER: 'मैनेजर', SALES: 'सेल्स' } },
+  gu: { subject: 'તમને Aangan પર એક ટીમમાં બોલાવ્યા છે', body: '{company} એ તમને Aangan પર પોતાની ટીમમાં {role} તરીકે બોલાવ્યા છે. આ જ ઇમેઇલથી તમારું ખાતું બનાવો. લિંક {days} દિવસ ચાલશે.', note: 'આ ઇમેઇલથી પહેલેથી Aangan ખાતું છે? તો તેમને તમારા બીજા ઇમેઇલ પર બોલાવવા કહો. તમે તેમને ઓળખતા નથી? કંઈ ન કરો.', button: 'ટીમમાં જોડાઓ', roles: { MANAGER: 'મેનેજર', SALES: 'સેલ્સ' } },
+};
+export interface TeamInvite {
+  /** As the owner typed it: escaped here. */
+  company: string;
+  role: 'MANAGER' | 'SALES';
+  /** Built by us. */
+  url: string;
+}
+export function teamInviteEmail(to: string, { company, role, url }: TeamInvite): EmailMessage {
+  const parts = LOCALE_ORDER.map((l) => {
+    const t = TEAM_TEXT[l];
+    return { l, body: fillIn(t.body, { company, role: t.roles[role], days: String(TEAM.inviteDays) }), note: t.note, button: t.button };
+  });
+  const text = parts.map((p) => `${p.body}\n${p.button}: ${url}\n${p.note}`).join('\n\n') + '\n';
+  const blocks = parts
+    .map(
+      (p) => `<p style="margin:16px 0 8px;font-size:14px;line-height:1.6" lang="${p.l}">${escapeHtml(p.body)}</p>
+<p style="margin:0 0 8px"><a href="${escapeHtml(url)}" style="display:inline-block;background:#00838F;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px" lang="${p.l}">${p.button}</a></p>
+<p style="margin:0 0 8px;font-size:12.5px;line-height:1.6;color:#5F6F76" lang="${p.l}">${escapeHtml(p.note)}</p>`,
+    )
+    .join('');
+  return { to, subject: TEAM_TEXT.en.subject, text, html: frame('en', KIND_COLOR.SITE, TEAM_TEXT.en.subject, blocks) };
+}
+/** One pass: what a company calls itself is never read as another placeholder. */
+const fillIn = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all);
 
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

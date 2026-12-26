@@ -9,7 +9,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { UNDO_MS } from '../listings/gone-files.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
-import { companyPeople, projectCompany } from './project-company.js';
+import { companyOf, companyPeople, projectCompany } from './project-company.js';
 import { type UnitCounts, type UnitLine, unitLine } from './unit-view.js';
 
 type Answers = Omit<UnitFields, 'name'>;
@@ -137,10 +137,10 @@ export class UnitsService {
     return done;
   }
 
-  /** Of the own company; anybody else's reads as "not there". */
+  /** Of the own company, also for Sales to look at; anybody else's reads as "not there". */
   private async project(db: Db, id: string) {
-    const company = await projectCompany(db);
-    const row = await db.project.findFirst({ where: { id, companyId: company.id, deletedAt: null }, select: { kinds: true, status: true } });
+    const company = await companyOf(db);
+    const row = company && (await db.project.findFirst({ where: { id, companyId: company.id, deletedAt: null }, select: { kinds: true, status: true } }));
     if (!row) throw refuse('PROJECT_GONE', HttpStatus.NOT_FOUND);
     return row;
   }

@@ -55,6 +55,8 @@ export type AuthErrorCode =
   | 'RERA_TAKEN'
   /** Demo invite: wrong, ended, over or used up, or for another role. */
   | 'INVITE_NOT_VALID'
+  /** Into the team of a company (Phase 6.4): the invite went to another email. */
+  | 'TEAM_INVITE_EMAIL'
   /** Registration: Terms / Privacy changed while the page was open; agree to the new version. */
   | 'POLICY_CHANGED'
   /** Delete account: phone or email did not match this account. */

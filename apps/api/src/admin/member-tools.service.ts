@@ -125,6 +125,8 @@ export class MemberToolsService {
       if (kept.role !== other.role) throw refuse('MERGE_NOT_POSSIBLE', HttpStatus.BAD_REQUEST);
       // The open account must not disappear into one that is waiting, over or blocked.
       if (other.status === 'ACTIVE' && kept.status !== 'ACTIVE') throw refuse('MERGE_OTHER_ACTIVE', HttpStatus.CONFLICT);
+      // Somebody of a team has no company of his own (Phase 6.4): he leaves it first, then the two become one.
+      if ((await db.companyMember.count({ where: { userId: { in: [id, otherId] }, leftAt: null } })) > 0) throw refuse('MERGE_NOT_POSSIBLE', HttpStatus.CONFLICT);
       const now = new Date();
       await db.user.update({ where: { id: otherId }, data: { status: 'CLOSED', mergedIntoId: id } });
       // The properties, what was saved and the enquiries go along; the rest stays with the closed account.
@@ -154,7 +156,9 @@ export class MemberToolsService {
       // One public profile for one broker: the kept account's own, else that of the other one (Phase 5.1).
       if ((await db.brokerProfile.count({ where: { userId: id } })) === 0) await db.brokerProfile.updateMany({ where: { userId: otherId }, data: { userId: id } });
       // The company of a builder in the same way (Phase 6.1).
-      if ((await db.company.count({ where: { ownerId: id } })) === 0) await db.company.updateMany({ where: { ownerId: otherId }, data: { ownerId: id } });
+      const own = await db.company.findUnique({ where: { ownerId: id }, select: { id: true } });
+      if (!own) await db.company.updateMany({ where: { ownerId: otherId }, data: { ownerId: id } });
+      else await this.oneCompany(db, own.id, otherId, now);
       await db.session.updateMany({ where: { userId: otherId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'merged' } });
       await writeAudit(db, [
         memberEntry(admin, 'member.merge', id, { reason, closedId: otherId }),
@@ -163,6 +167,15 @@ export class MemberToolsService {
     });
     this.live.tell(otherId, 'session');
     this.live.tell(admin.userId, 'approvals');
+  }
+
+  /** Both had a company (Phase 6.4): projects and team go to the one that stays; whoever is in both stands in it once. */
+  private async oneCompany(db: Db, id: string, otherOwnerId: string, now: Date): Promise<void> {
+    const from = { company: { ownerId: otherOwnerId } };
+    await db.project.updateMany({ where: from, data: { companyId: id } });
+    const there = await db.companyMember.findMany({ where: { companyId: id, leftAt: null }, select: { emailHash: true } });
+    await db.companyMember.updateMany({ where: { ...from, leftAt: null, emailHash: { in: there.map((m) => m.emailHash) } }, data: { leftAt: now } });
+    await db.companyMember.updateMany({ where: from, data: { companyId: id } });
   }
 
   /**

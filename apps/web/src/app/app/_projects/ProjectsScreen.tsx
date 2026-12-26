@@ -15,6 +15,7 @@ import { SECTION_ICON } from '../../../lib/panel-nav';
 import { AddText, Nothing } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
 import members from '../_admin/Members.module.css';
+import { onlyLooks, useMember } from '../member-context';
 import { FIRST, type Place, useList } from '../_admin/useList';
 import styles from '../_property/Property.module.css';
 import { CompanyFirst } from './CompanyFirst';
@@ -41,14 +42,15 @@ export function ProjectsScreen({ units = false }: { /** The Plus: a tap goes to 
   const counts = summary?.counts;
   const all = counts && PROJECT_STATES.reduce((n, s) => n + counts[s], 0);
   const tabs: [Tab, string, number | undefined][] = [['ALL', messages.admin.all, all], ...PROJECT_STATES.filter((s) => counts?.[s] || s === tab).map((s) => [s, t.state[s], counts?.[s]] as [Tab, string, number | undefined])];
-  const add = (
+  const looks = onlyLooks(useMember());
+  const add = looks ? null : (
     <Link href="/app/projects/add" className={control.add}>
       <AddText text={t.add} />
     </Link>
   );
   return (
     <div className={styles.mine}>
-      {summary && !summary.company ? <CompanyFirst /> : null}
+      {summary && !summary.company && !looks ? <CompanyFirst /> : null}
       {units ? <h2 className={styles.whichTitle}>{t.units.which}</h2> : null}
       <div className={styles.head}>
         <div role="group" aria-label={property.show} className={`${members.tabs} ${styles.tabs}`}>
@@ -69,7 +71,7 @@ export function ProjectsScreen({ units = false }: { /** The Plus: a tap goes to 
         )
       ) : items.length === 0 ? (
         <div className={`${styles.card} ${styles.none}`}>
-          <Nothing icon={SECTION_ICON.projects} title={tab === 'ALL' ? t.none : t.noneHere} sub={tab === 'ALL' ? t.noneSub : undefined} />
+          <Nothing icon={SECTION_ICON.projects} title={tab === 'ALL' ? t.none : t.noneHere} sub={tab === 'ALL' ? (looks ? messages.myTeam.noLive : t.noneSub) : undefined} />
           {add}
         </div>
       ) : (

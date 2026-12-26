@@ -122,6 +122,7 @@ model User {
   adminNotes      AdminNote[]
   brokerProfile   BrokerProfile?
   company         Company?
+  places          CompanyMember[]
   customerProfile CustomerProfile?
   listings        Listing[]
   listingOwners   ListingOwner[]
@@ -827,8 +828,39 @@ model Company {
 
   owner    User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   projects Project[]
+  team     CompanyMember[]
 
   @@map("companies")
+}
+
+/// A place in the team of a company (P2 "Team users"; Phase 6.4): first an invite to an email, then the account that came with it. The
+/// owner himself has none. Never deleted: `leftAt` says that he is out, and the database gives him nothing of the company from then on.
+model CompanyMember {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  companyId      String    @map("company_id") @db.Uuid
+  /// Null until he has come.
+  userId         String?   @map("user_id") @db.Uuid
+  /// MANAGER or SALES.
+  role           String
+  /// As it was written in the invite; later his account has his own.
+  name           String
+  emailHash      String    @map("email_hash")
+  emailEncrypted String    @map("email_encrypted")
+  /// Keyed hash of the code in the invite email.
+  codeHash       String?   @unique @map("code_hash")
+  codeUntil      DateTime? @map("code_until") @db.Timestamptz(3)
+  joinedAt       DateTime? @map("joined_at") @db.Timestamptz(3)
+  leftAt         DateTime? @map("left_at") @db.Timestamptz(3)
+  isTest         Boolean   @default(false) @map("is_test")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, id])
+  @@index([userId])
+  @@map("company_members")
 }
 
 /// A project of a company (P2 "Project"; Phase 6.2). The database gives it only to that company and to Super Admin.

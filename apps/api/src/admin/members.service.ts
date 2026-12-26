@@ -77,6 +77,8 @@ export interface MemberDetail extends ApprovalView {
   phone: string | null;
   /** RERA badge (builder, developer): the number that has it, and the one that waits for a check. */
   rera: { verified: string | null; waiting: string | null };
+  /** Somebody of a builder's team (Phase 6.4): whose, and as what; null = in none. */
+  team: { ownerId: string; company: string | null; role: string } | null;
   /** Only a customer: what they came for (P1 "Customer ke prakaar"). */
   kinds: string[];
   demoTotalDays: number | null;
@@ -378,6 +380,7 @@ export class MembersService {
         select: { action: true, createdAt: true, details: true },
       });
       const rera = await db.reraNumber.findMany({ where: { userId: id, status: { in: ['VERIFIED', 'WAITING'] } }, select: { number: true, status: true } });
+      const place = await db.companyMember.findFirst({ where: { userId: id, leftAt: null }, select: { role: true, company: { select: { name: true, ownerId: true } } } });
       const oldEmails = await oldEmailsOf(db, this.config.hashSecret, id);
       const state = accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt, now);
       return {
@@ -385,6 +388,7 @@ export class MembersService {
         email: user.email,
         phone: user.phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', user.phoneEncrypted) : null,
         rera: { verified: rera.find((r) => r.status === 'VERIFIED')?.number ?? null, waiting: rera.find((r) => r.status === 'WAITING')?.number ?? null },
+        team: place && { ownerId: place.company.ownerId, company: place.company.name, role: place.role },
         kinds: user.customerProfile?.kinds ?? [],
         demoTotalDays: state.demo?.totalDays ?? null,
         demoEndsAt: user.demoEndsAt?.toISOString() ?? null,

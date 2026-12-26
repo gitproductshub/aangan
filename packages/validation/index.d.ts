@@ -327,6 +327,9 @@ export type RatingPoint = 'QUICK' | 'POLITE' | 'AS_SAID' | 'SLOW' | 'RUDE' | 'NO
 export declare function ratingPoints(stars: number): readonly RatingPoint[];
 
 /** The units of a project (Phase 6.3). */
+export declare const TEAM_ROLES: readonly ['MANAGER', 'SALES'];
+export type TeamRole = (typeof TEAM_ROLES)[number];
+export declare const TEAM: { readonly most: number; readonly day: number; readonly inviteDays: number };
 export declare const UNIT_STATES: readonly ['AVAILABLE', 'BOOKED', 'SOLD'];
 export type UnitState = (typeof UNIT_STATES)[number];
 export declare const UNITS: Readonly<{ once: number; project: number; steps: number; name: number; step: number }>;

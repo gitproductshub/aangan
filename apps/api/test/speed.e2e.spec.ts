@@ -62,6 +62,7 @@ const BUDGET_MS: Record<string, number> = {
 /** A company with a project of 1,000 units (Phase 6.3): `ID` is that project. */
 const BUILDER_BUDGET_MS: Record<string, number> = {
   '/api/v1/builder/projects': 200,
+  '/api/v1/builder/team': 200,
   '/api/v1/builder/projects/ID/units?limit=50': 200,
   '/api/v1/site/projects/ID': 200,
 };

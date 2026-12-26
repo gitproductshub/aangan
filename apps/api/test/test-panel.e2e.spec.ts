@@ -71,7 +71,7 @@ describe('Switch panel (e2e)', () => {
     const { rows } = await db.query('SELECT role, email, status, phone_hash, google_subject_hash FROM users WHERE is_test ORDER BY id');
     expect([...new Set(rows.map((r) => r.role))]).toEqual([...TEST_ROLES]);
     const { accounts } = (await get('admin/test-panel', own()).expect(200)).body;
-    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Broker 4', 'Test Builder 1', 'Test Builder 2', 'Test Builder 3', 'Test Developer', 'Test Vendor', 'Test Staff']);
+    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Broker 4', 'Test Builder 1', 'Test Builder 1 Manager', 'Test Builder 1 Sales 1', 'Test Builder 1 Sales 2', 'Test Builder 2', 'Test Builder 3', 'Test Developer', 'Test Vendor', 'Test Staff']);
     expect(Object.keys(accounts[0]).sort()).toEqual(['id', 'name', 'role']);
     // One broker and one builder are in a demo that does not end: what a demo sees (Phase 5.7, 6.1).
     for (const r of rows) expect(r).toMatchObject({ status: ['broker4@test.aangan.invalid', 'builder3@test.aangan.invalid'].includes(r.email) ? 'DEMO' : 'ACTIVE', phone_hash: null, google_subject_hash: null, email: expect.stringMatching(/@test\.aangan\.invalid$/) });
@@ -276,7 +276,14 @@ describe('Switch panel (e2e)', () => {
     expect(decided.filter((r) => r.fullName.startsWith('Test Builder'))).toEqual([]);
     // The companies of two test builders, one with the RERA badge; the third one starts empty (Phase 6.1).
     const companies = (await db.query(`SELECT u.full_name, c.name, (SELECT status FROM rera_numbers r WHERE r.user_id = u.id) AS rera FROM users u LEFT JOIN companies c ON c.owner_id = u.id WHERE u.is_test AND u.role = 'BUILDER' ORDER BY 1`)).rows;
-    expect(companies).toEqual([{ full_name: 'Test Builder 1', name: 'Test Shanti Developers', rera: 'VERIFIED' }, { full_name: 'Test Builder 2', name: 'Test Girnar Buildcon', rera: null }, { full_name: 'Test Builder 3', name: null, rera: null }]);
+    expect(companies).toEqual([{ full_name: 'Test Builder 1', name: 'Test Shanti Developers', rera: 'VERIFIED' }, ...['Manager', 'Sales 1', 'Sales 2'].map((team) => ({ full_name: `Test Builder 1 ${team}`, name: null, rera: null })), { full_name: 'Test Builder 2', name: 'Test Girnar Buildcon', rera: null }, { full_name: 'Test Builder 3', name: null, rera: null }]);
+    // The team of the first one: a manager and two of Sales; whoever was taken out while trying it is back (Phase 6.4).
+    const team = async () => (await db.query(`SELECT m.name, m.role FROM company_members m WHERE m.is_test AND m.left_at IS NULL ORDER BY 1`)).rows;
+    const trio = [{ name: 'Test Builder 1 Manager', role: 'MANAGER' }, { name: 'Test Builder 1 Sales 1', role: 'SALES' }, { name: 'Test Builder 1 Sales 2', role: 'SALES' }];
+    expect(await team()).toEqual(trio);
+    await db.query(`UPDATE company_members SET left_at = now() WHERE is_test AND role = 'MANAGER'`);
+    await post('admin/test-panel/fill', own()).expect(200);
+    expect(await team()).toEqual(trio);
     // Their projects, in every state, with floor plans, 3D design and a brochure; only among the test ones (Phase 6.2).
     const projects = (await get('admin/projects?test=1&limit=100', own()).expect(200)).body.items as { id: string; name: string; status: string; complete: boolean; cover: string | null }[];
     expect(projects.map((p) => p.name).sort()).toEqual(TEST_PROJECTS.filter((p) => p.as !== 'DRAFT').map((p) => p.name).sort());

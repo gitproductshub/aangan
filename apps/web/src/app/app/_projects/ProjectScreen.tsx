@@ -15,6 +15,7 @@ import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
 import { REFRESH_EVENT } from '../../../lib/live';
 import { endUnfinished } from '../../../lib/unfinished';
+import { onlyLooks, useMember } from '../member-context';
 import { useRefresh } from '../_admin/useRefresh';
 import { AskCard } from '../_property/AskCard';
 import { BIN } from '../_property/DeleteDraft';
@@ -40,6 +41,7 @@ export function ProjectScreen({ id }: { id: string }) {
   const [asking, setAsking] = useState<'edit' | 'remove' | null>(null);
   const [sending, setSending] = useState(false);
   const { summary } = useProjectSummary();
+  const looks = onlyLooks(useMember());
   const load = useCallback(async () => {
     const res = await api<ProjectFull>(`/builder/projects/${id}`);
     setFailed(res.ok ? null : res.status === 404 || res.status === 400 ? 'gone' : 'load');
@@ -97,6 +99,7 @@ export function ProjectScreen({ id }: { id: string }) {
         state={<Badge tone={complete ? 'warn' : PROJECT_TONE[status]}>{complete ? t.state.READY : t.state[status]}</Badge>}
         side={
           <>
+          {looks ? null : (
           <section className={`${styles.card} ${styles.part}`}>
             <h3 className={styles.partTitle}>{title}</h3>
             <p className={styles.nowText}>{date ? fill(sub ?? '', { d: dateText(date) }) : sub}</p>
@@ -119,13 +122,14 @@ export function ProjectScreen({ id }: { id: string }) {
               <Act icon={BIN} text={property.remove} red onClick={() => setAsking('remove')} />
             </div>
           </section>
+          )}
           <Link href={`/app/projects/${id}/units`} className={own.units} prefetch={false}>
             <span aria-hidden="true">
               <Icon path={KIND_ICON[project.kinds[0] ?? 'FLAT']} size={22} strokeWidth={1.7} />
             </span>
             <span>
               <b>{t.units.open}</b>
-              <small>{project.units.total ? fill(messages.project.free, { n: project.units.free, m: project.units.total }) : t.units.openSub}</small>
+              <small>{project.units.total ? fill(messages.project.free, { n: project.units.free, m: project.units.total }) : looks ? t.units.sub : t.units.openSub}</small>
             </span>
             <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
           </Link>

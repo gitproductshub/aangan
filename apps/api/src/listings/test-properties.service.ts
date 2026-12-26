@@ -44,6 +44,7 @@ export class TestPropertiesService {
     await this.tests.numbers();
     await this.profiles();
     await this.companies();
+    await this.team();
     const there = await this.database.run(SYSTEM, (db) => db.listing.findMany({ where: { isTest: true, deletedAt: null }, select: { description: true } }));
     const missing = TEST_PROPERTIES.filter((p) => !there.some((l) => l.description === p.data.description));
     if (missing.length > 0) await this.properties(admin, missing);
@@ -105,6 +106,21 @@ export class TestPropertiesService {
         if (!ownerId || (await db.company.count({ where: { ownerId, name: { not: null } } })) > 0) continue;
         await db.company.upsert({ where: { ownerId }, create: { ownerId, ...company }, update: company });
         if (rera && (await db.reraNumber.count({ where: { userId: ownerId } })) === 0) await db.reraNumber.create({ data: { userId: ownerId, number: rera, status: 'VERIFIED', decidedAt: new Date() } });
+      }
+    });
+  }
+
+  /** The team of the first test company: a manager and two of Sales (Phase 6.4). Who was taken out while trying it comes back. */
+  private async team(): Promise<void> {
+    const people = (await this.tests.accounts()).filter((a) => a.role === 'BUILDER');
+    const ownerId = people.find((b) => b.name === 'Test Builder 1')?.id;
+    await this.database.run(SYSTEM, async (db) => {
+      const company = ownerId && (await db.company.findUnique({ where: { ownerId }, select: { id: true } }));
+      if (!company) return;
+      for (const { id: userId, name } of people) {
+        const role = /^Test Builder 1 (Manager|Sales)/.exec(name)?.[1]?.toUpperCase();
+        if (!role || (await db.companyMember.count({ where: { userId, leftAt: null } })) > 0) continue;
+        await db.companyMember.create({ data: { companyId: company.id, userId, role, name, emailHash: `test:${userId}`, emailEncrypted: '', joinedAt: new Date() } });
       }
     });
   }

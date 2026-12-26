@@ -12,7 +12,12 @@ import type { AccountRole } from '../../lib/panel-nav';
 import styles from './TestBar.module.css';
 
 /** "Test Customer 2" as "Customer 2", in the language of the screen. */
-export const testName = (messages: Messages, role: AccountRole, name: string) => [messages.panel.role[role], /\d+$/.exec(name)?.[0]].filter(Boolean).join(' ');
+export function testName(messages: Messages, role: AccountRole, name: string): string {
+  // Somebody of the team of a builder's company: "Test Builder 1 Sales 2".
+  const [, n, team, nth] = /(?: (\d+))?(?: (Manager|Sales)(?: (\d+))?)?$/.exec(name) ?? [];
+  const words = team ? messages.invite.teamRoles[team === 'Manager' ? 'MANAGER' : 'SALES'] : null;
+  return [[messages.panel.role[role], n].filter(Boolean).join(' '), [words, nth].filter(Boolean).join(' ')].filter(Boolean).join(': ');
+}
 
 /** The whole page anew: nothing of one login stays in the memory of the other. */
 export const openAnew = (path: string) => window.location.replace(path);

@@ -714,6 +714,10 @@ export function floorsFit(listing) {
 }
 
 /** The units of a project (P2 Project; Phase 6.3): one flat, bungalow, shop or office with its number, and whether it is still free. */
+/** What somebody of a builder's team is (P2 Team; Phase 6.4). The owner stands above them. */
+export const TEAM_ROLES = ['MANAGER', 'SALES'];
+/** Open places in one team, invites of one day, and how many days an invite works. */
+export const TEAM = { most: 50, day: 20, inviteDays: 7 };
 export const UNIT_STATES = Object.freeze(['AVAILABLE', 'BOOKED', 'SOLD']);
 /** So many are put in at once, so many has one project, so many steps has a payment plan. */
 export const UNITS = Object.freeze({ once: 200, project: 1000, steps: 12, name: 20, step: 60 });

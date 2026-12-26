@@ -24,6 +24,6 @@ export async function projectCompany(db: Db): Promise<InCompany> {
 
 /** Everybody who works with the projects of this company: their open screens are told when something changed. */
 export async function companyPeople(db: Db, companyId: string): Promise<string[]> {
-  const rows = await db.company.findMany({ where: { id: companyId }, select: { ownerId: true } });
-  return rows.map((r) => r.ownerId);
+  const rows = await db.$queryRaw<{ id: string }[]>`SELECT id FROM app_company_people(${companyId}::uuid, false) AS id`;
+  return rows.map((r) => r.id);
 }

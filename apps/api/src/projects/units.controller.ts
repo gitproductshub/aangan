@@ -4,7 +4,7 @@ import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsIn, IsOp
 import { Transform } from 'class-transformer';
 import { cleanText, isPaymentPlan, LIMITS, type PaymentStep, type ProjectKind, UNIT_STATES, unitAnswerOk, type UnitFields, UNITS, type UnitState } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
-import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText } from '../common/validators.js';
@@ -73,15 +73,18 @@ class UnitsQuery extends ListQuery {
 @Controller('builder/projects/:id')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BUILDER')
+@Team('MANAGER')
 export class UnitsController {
   constructor(private readonly units: UnitsService) {}
 
   @Get('units')
+  @Team('MANAGER', 'SALES')
   list(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Query() query: UnitsQuery): Promise<ListPage<UnitLine>> {
     return this.units.list(member, id, query);
   }
 
   @Get('units/counts')
+  @Team('MANAGER', 'SALES')
   counts(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<UnitCounts> {
     return this.units.counts(member, id);
   }
