@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile'];
+const PAGES = ['/', '/explore', '/directory', '/about', '/properties', '/login', '/register', '/design', '/app', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -43,6 +43,8 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/customer/home', (r) => r.fulfill({ json: NO_BOARD }));
   // A broker's customers (Phase 5.3): nothing to do today.
   await page.route('**/api/v1/broker/customers/number', (r) => r.fulfill({ json: { today: 0 } }));
+  // With which other brokers a broker's property stands (Phase 5.6): none.
+  await page.route('**/api/v1/my-listings/*/brokers', (r) => r.fulfill({ json: { items: [] } }));
   await page.route('**/api/v1/broker/customers/day', (r) => r.fulfill({ json: { calls: [], callsTotal: 0, notes: [], visits: [] } }));
 });
 
@@ -1750,7 +1752,7 @@ test('Broker profile: routes 401; Directory and public page without a number; th
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
   const areas = ['MG Road', 'Moti Baug', 'Zanzarda Road', 'Timbawadi', 'Joshipura'].map((name, i) => ({ id: ID.replace(/0$/, String(i)), en: name, hi: null, gu: null }));
-  await give('/broker/profile', { publicId: ID, name: 'Kiran Vyas', city: 'Junagadh', office: 'Girnar Estate', address: null, years: 12, photo: null, picture: null, areaIds: [areas[0]?.id], sold: 7, choices: areas });
+  await give('/broker/profile', { publicId: ID, code: 482_913, name: 'Kiran Vyas', city: 'Junagadh', office: 'Girnar Estate', address: null, years: 12, photo: null, picture: null, areaIds: [areas[0]?.id], sold: 7, choices: areas });
   for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
     await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
     await page.goto('/app/profile');
@@ -2027,6 +2029,65 @@ test('Private diary: every route 401; notes, contacts, one contact, import, prop
       await page.goto('/app/diary/property/add');
       await expect(main.locator('button').last()).toBeDisabled();
       await shot('add');
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 5.6 (P4 Network, V3-8 to V3-10): a broker gives a property to another broker; what the other one gets, and the record.
+test('Broker to broker: routes 401; choose, terms, waiting with the WhatsApp link, active, given to me and the record in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.setTimeout(240_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['agreements/properties', `my-listings/${ID}/brokers`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  expect((await request.post(`${baseURL}/api/v1/agreements/${ID}/mark`, { data: { what: 'DEAL_DONE' }, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status()).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (role: string) => give('/auth/session', { member: { id: ID, email: 'hiren@example.com', fullName: 'Hiren Joshi', role, status: 'ACTIVE', sessionKind: role === 'SUPER_ADMIN' ? 'admin' : 'remembered', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await drawMap(page);
+  const line = { en: 'Aangan is not responsible for any payment.', hi: 'आंगन किसी भुगतान के लिए ज़िम्मेदार नहीं है।', gu: 'આંગન કોઈ ચુકવણી માટે જવાબદાર નથી.' };
+  await give('/agreements/line', line);
+  const terms = { feeKind: 'PERCENT', fee: 40, days: 90, exclusive: false, words: 'Visits only with me.' };
+  const { purpose, form, type, typeId, city, area, bhk, size, unit, price, amenities, description } = PROPERTY;
+  const until = new Date(Date.now() + 80 * 86_400_000).toISOString();
+  const property = { purpose, form, type, city, area, bhk, size, unit, price, cover: null };
+  const open = { ...property, id: ID, typeId, amenities, description, confirmedAt: longAgo, negotiating: false, sold: false, saved: false, mine: false, by: 'BROKER', files: [], near: { lat: 21.52, lng: 70.46, metres: 500 }, prices: [], rating: null, reported: false, asked: null, broker: false, like: [] };
+  const act = (what: string, mine: boolean) => ({ what, no: 1, mine, at: longAgo, note: null, termsAt: null, moneyAt: null });
+  const sent = { id: ID, number: 'AG-00007', kind: 'BROKER_BROKER', state: 'PENDING', mine: true, turn: 'OTHER', other: 'Bharat Properties and Land Consultants', property, terms, at: longAgo, answerBy: until, validUntil: null, no: 1, agreedNo: null, versions: [{ no: 1, mine: true, at: longAgo, terms }], acts: [act('SENT', true)], me: 'Hiren Joshi', acceptedAt: null, endedAt: null, line, phone: null, open: null, lent: null, listingId: ID };
+  const active = { ...sent, mine: false, state: 'ACTIVE', turn: null, answerBy: null, validUntil: until, agreedNo: 1, acceptedAt: longAgo, acts: [act('SENT', false), act('ACCEPTED', true), act('DEAL_DONE', false)], phone: '+919800000000', lent: open, listingId: null };
+  await give('/my-listings?*', { items: [{ ...PROPERTY, status: 'LIVE' }], total: 1 });
+  await give(`/my-listings/${ID}`, { ...PROPERTY, status: 'LIVE' });
+  await give('/brokers?*', { items: ['Bharat Properties and Land Consultants', 'Girnar Estate'].map((name, i) => ({ pick: `p${i}`, name, city: 'Junagadh', office: null, years: i ? null : 14, photo: null, sold: 0, areas: [], verified: false, since: longAgo, code: i ? null : 482_913, asked: i === 1 })), more: false, area: null, seed: 3 });
+  await give('/agreements/properties?*', { items: [{ id: ID, number: 'AG-00007', kind: 'BROKER_BROKER', from: sent.other, terms, validUntil: until, property: open }], total: 1 });
+  const who = (fullName: string) => ({ id: ID, fullName, role: 'BROKER', city: 'Junagadh', email: 'b@example.com', phone: '+919800000000', closed: false });
+  await give(`/admin/agreements/${ID}`, { ...active, from: who('Hiren Joshi'), to: who('Bharat Properties'), listing: { id: ID, there: true, deletedAt: null, address: 'B-402' }, test: false });
+  const main = page.getByRole('main');
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${info.project.name}-${lang}-${theme}`;
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      const see = async (path: string, name: string, shows: string) => {
+        await page.goto(`/app/${path}`);
+        await expect(main.locator(shows).first(), `${name} ${at}`).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${at}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`share-${name}-${at}.png`), fullPage: true });
+      };
+      await as('BROKER');
+      await see('with-broker', 'which', `a[href="/app/with-broker/${ID}"]`);
+      await see(`with-broker/${ID}`, 'brokers', 'ul button:disabled');
+      await main.locator('ul button').first().click();
+      await main.getByRole('button', { name: '40%', exact: true }).click();
+      await expect(main.locator('button').last()).toBeEnabled();
+      await page.screenshot({ path: info.outputPath(`share-terms-${at}.png`), fullPage: true });
+      await give(`/agreements/${ID}`, sent);
+      await see(`agreements/${ID}`, 'sent', 'a[href^="https://wa.me/?text="]');
+      await give(`/agreements/${ID}`, active);
+      await see('given', 'given', `a[href="/app/agreements/${ID}"]`);
+      await see(`agreements/${ID}`, 'active', 'dd[data-done="true"]');
+      await expect(main.locator('a[href="tel:+919800000000"]').first()).toBeVisible();
+      await as('SUPER_ADMIN');
+      await see(`agreements/${ID}`, 'record', 'ol li');
     }
   }
   expect(w.api).toEqual([]);

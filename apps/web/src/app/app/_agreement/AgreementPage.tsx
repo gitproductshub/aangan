@@ -12,6 +12,7 @@ import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
+import { PropertyLook } from '../../../components/property/PropertyLook';
 import { TextArea } from '../../../components/TextArea';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
@@ -23,7 +24,7 @@ import { TICK } from '../_admin/ControlTable';
 import { DialogFrame } from '../_admin/DialogFrame';
 import { STOP } from '../_admin/MembersTop';
 import { useRefresh } from '../_admin/useRefresh';
-import { PhoneLinks } from '../_enquiry/ContactLinks';
+import { PhoneLinks, WHATSAPP } from '../_enquiry/ContactLinks';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import find from '../_find/Find.module.css';
 import help from '../_help/Help.module.css';
@@ -34,8 +35,9 @@ import { Act, PropertyView } from '../_property/PropertyView';
 import { REDO } from '../_property/StillThere';
 import dialog from '../Settings.module.css';
 import styles from './Agreement.module.css';
-import { type AgreementFull, agreementWrong, nowText, propertyText, STATE_TONE, type Terms, type Ticks } from './agreement-types';
+import { type AgreementFull, agreementWrong, type Mark, nowText, propertyText, STATE_TONE, type Terms, type Ticks } from './agreement-types';
 import { AgreementSheet } from './AgreementSheet';
+import { Marks } from './Marks';
 import { Story } from './Story';
 import { AanganLine, SureCard } from './SureCard';
 import { TermList } from './TermList';
@@ -81,7 +83,9 @@ export function AgreementPage({ id }: { id: string }) {
   const [title, sub] = nowText(a, purpose, t);
   const myTurn = a.turn === 'ME';
   const active = a.state === 'ACTIVE';
-  const broker = a.kind === 'OWNER_BROKER';
+  const broker = a.kind !== 'FOR_OWNER';
+  /** Between two brokers. */
+  const both = a.kind === 'BROKER_BROKER';
   const open = (what: Asking) => {
     setSeen(a.no);
     setAsking(what);
@@ -114,12 +118,16 @@ export function AgreementPage({ id }: { id: string }) {
     void load();
     return null;
   };
+  const mark = async (what: Mark): Promise<string | null> => {
+    const wrong = await act('mark', { what }, t.b2b.marks.done);
+    return wrong === null ? null : agreementWrong(wrong, t.wrong);
+  };
   const what = propertyText(a.property, messages, locale);
   const sheet = <AgreementSheet agreement={a} />;
   const terms = (heading: string, list: Terms) => (
     <section className={`${property.card} ${property.part}`}>
       <h3 className={property.partTitle}>{heading}</h3>
-      <TermList terms={list} />
+      <TermList terms={list} kind={a.kind} />
     </section>
   );
   return (
@@ -140,6 +148,13 @@ export function AgreementPage({ id }: { id: string }) {
                 <Act icon={ICON.close} text={t.reject} onClick={() => open('reject')} />
               </>
             ) : null}
+            {both && a.mine && a.turn === 'OTHER' && !active ? (
+              // Only the number and the link: what it is about opens after the login (V3-10).
+              <a className={`${property.act} ${property.first}`} href={`https://wa.me/?text=${encodeURIComponent(fill(t.b2b.message, { n: a.number, l: `${window.location.origin}/app/agreements/${a.id}` }))}`} target="_blank" rel="noopener noreferrer">
+                <Icon path={WHATSAPP} size={19} strokeWidth={1.8} />
+                {t.help.whatsapp}
+              </a>
+            ) : null}
             {a.turn === 'OTHER' ? <Act icon={REDO} text={t.withdraw} onClick={() => open('withdraw')} /> : null}
             {active && a.turn === null ? <Act icon={REDO} text={t.changeTerms} onClick={() => open('change')} /> : null}
             {active ? <Act icon={STOP} text={t.end} red onClick={() => open('end')} /> : null}
@@ -157,7 +172,7 @@ export function AgreementPage({ id }: { id: string }) {
               {initials(a.other)}
             </span>
             <div>
-              <p className={enquiry.role}>{broker ? (a.mine ? t.broker : t.owner) : a.mine ? t.owner : t.helper}</p>
+              <p className={enquiry.role}>{both ? t.broker : broker ? (a.mine ? t.broker : t.owner) : a.mine ? t.owner : t.helper}</p>
               <h3 className={enquiry.name}>{a.other}</h3>
               <p className={enquiry.role}>{fill(t.sentOn, { d: dateText(a.at) })}</p>
             </div>
@@ -166,6 +181,8 @@ export function AgreementPage({ id }: { id: string }) {
         </section>
         {a.open ? (
           <PropertyView listing={a.open} narrow />
+        ) : a.lent ? (
+          <PropertyLook listing={a.lent} panel narrow side={null} />
         ) : (
           <section className={`${property.card} ${styles.glimpse}`} aria-label={t.glimpse}>
             <span className={enquiry.shot}>
@@ -176,11 +193,12 @@ export function AgreementPage({ id }: { id: string }) {
               <span className={enquiry.price}>{priceOf(a.property, messages)}</span>
               {a.property.size ? <span className={styles.small}>{sizeText(a.property.size, a.property.unit, messages.property)}</span> : null}
             </span>
-            {a.turn && !active && broker ? <p className={styles.small}>{t.glimpseSub}</p> : null}
+            {a.turn && !active && broker ? <p className={styles.small}>{both ? (a.mine ? t.b2b.hidden : t.b2b.opens) : t.glimpseSub}</p> : null}
           </section>
         )}
       </div>
       <div className={styles.second}>
+        {both && a.agreedNo !== null ? <Marks agreement={a} onMark={mark} /> : null}
         {active && a.turn && newest ? terms(t.termsNew, newest) : null}
         {active && agreed ? terms(a.turn ? t.termsNow : t.terms, agreed) : newest ? terms(t.terms, agreed ?? newest) : null}
         <AanganLine text={a.line[locale]} />
@@ -194,6 +212,7 @@ export function AgreementPage({ id }: { id: string }) {
           title={broker ? t.sure.accept : t.sure.check}
           sub={broker ? undefined : t.sure.checkSub}
           terms={newest}
+          kind={a.kind}
           boxes={[broker ? t.sure.agree : t.sure.right, t.sure.noMoney]}
           button={broker ? t.sure.yes : t.sure.right2}
           send={accept}
@@ -202,7 +221,7 @@ export function AgreementPage({ id }: { id: string }) {
       ) : null}
       {asking === 'change' && a.terms ? <ChangeCard agreement={a} start={a.terms} send={(next, ticks) => act('counter', { no: seen, terms: next, ticks }, t.done.countered)} onClose={() => setAsking(null)} /> : null}
       {asking === 'reject' ? <NoteCard title={t.noAsk.title} sub={fill(t.noAsk.sub, { n: a.other })} label={t.noAsk.note} button={t.reject} send={(note) => act('reject', { no: seen, ...(note && { note }) }, t.done.rejected)} onClose={() => setAsking(null)} /> : null}
-      {asking === 'end' ? <NoteCard needed title={t.endAsk.title} sub={fill(t.endAsk.sub, { n: a.mine ? a.other : a.me })} label={t.endAsk.note} button={t.end} send={(reason) => act('end', { reason }, t.done.ended)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'end' ? <NoteCard needed title={t.endAsk.title} sub={fill(both ? t.b2b.endSub : t.endAsk.sub, { n: a.mine ? a.other : a.me })} label={t.endAsk.note} button={t.end} send={(reason) => act('end', { reason }, t.done.ended)} onClose={() => setAsking(null)} /> : null}
       {asking === 'withdraw' ? <NoteCard title={t.backAsk.title} sub={fill(t.backAsk.sub, { n: a.other })} button={t.withdraw} send={() => act('withdraw', { no: seen }, t.done.withdrawn)} onClose={() => setAsking(null)} /> : null}
       {/* The same record beside the app: the only thing a printer gets (Help.module.css). */}
       {typeof document === 'undefined' ? null : createPortal(<div className={help.printed}>{sheet}</div>, document.body)}
@@ -248,13 +267,13 @@ function ChangeCard({ agreement: a, start, send, onClose }: { agreement: Agreeme
   const { purpose } = a.property;
   const [draft, setDraft] = useState<Draft>({ ...start, words: start.words ?? '' });
   const [sure, setSure] = useState(false);
-  const terms = termsFrom(draft, purpose);
+  const terms = termsFrom(draft, a.kind, purpose);
   const same = terms !== null && (Object.keys(start) as (keyof Terms)[]).every((key) => terms[key] === start[key]);
-  if (sure && terms) return <SureCard title={t.sure.send} terms={terms} boxes={[t.sure.read, t.sure.money]} button={t.sure.go} send={(ticks) => send(terms, ticks)} onClose={() => setSure(false)} />;
+  if (sure && terms) return <SureCard title={t.sure.send} terms={terms} kind={a.kind} boxes={[t.sure.read, t.sure.money]} button={t.sure.go} send={(ticks) => send(terms, ticks)} onClose={() => setSure(false)} />;
   return (
     <DialogFrame title={t.change} busy={false} error={null} onClose={onClose}>
       <div className={styles.inCard}>
-        <TermsForm purpose={purpose} value={draft} onChange={setDraft} />
+        <TermsForm kind={a.kind} purpose={purpose} value={draft} onChange={setDraft} />
       </div>
       <Button fullWidth disabled={!terms || same} onClick={() => setSure(true)}>
         {t.form.next}

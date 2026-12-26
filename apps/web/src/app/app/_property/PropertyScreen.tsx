@@ -20,7 +20,7 @@ import { TALK } from '../_customer/ModeJobs';
 import { useMember } from '../member-context';
 import { ShareLink } from '../_find/ShareLink';
 import { SendToOwner } from '../_agreement/SendToOwner';
-import { WithBroker } from '../_agreement/WithBroker';
+import { WithBroker, WithBrokers } from '../_agreement/WithBroker';
 import { AskCard } from './AskCard';
 import { BIN } from './DeleteDraft';
 import { OwnerCard } from './OwnerStep';
@@ -119,7 +119,7 @@ export function PropertyScreen({ id }: { id: string }) {
         state={helping ? <Badge tone="info">{fill(messages.agreement.draft.forWho, { n: helping.name })}</Badge> : <Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{unsent ? t.limit.chip : t.status[status]}</Badge>}
         side={
           <>
-            {helping || !customer ? null : <WithBroker listing={listing} />}
+            {helping ? null : customer ? <WithBroker listing={listing} /> : <WithBrokers listing={listing} />}
             <OwnerCard listing={listing} />
             {listing.ask || listing.renew ? (
               <StillThereCard listing={listing} busy={busy} onAct={quick} />

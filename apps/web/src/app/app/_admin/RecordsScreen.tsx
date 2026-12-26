@@ -88,7 +88,7 @@ export function RecordsScreen() {
       },
       { label: t.from, width: 170, cell: (r) => <p className={styles.name}>{r.from}</p> },
       { label: t.to, width: 170, cell: (r) => <p className={styles.name}>{r.other}</p> },
-      { label: a.fee, width: 130, cell: (r) => (r.terms ? feeText(r.terms, a) : '—') },
+      { label: a.fee, width: 130, cell: (r) => (r.terms ? feeText(r.terms, r.kind, a) : '—') },
       { label: messages.admin.status, width: 125, cell: state },
       { label: a.until, width: 140, cell: (r) => dateLine(r, a) },
     ];

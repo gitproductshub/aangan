@@ -61,7 +61,8 @@ export function RecordScreen({ id }: { id: string }) {
   if (!record) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
 
   const { from, to, listing } = record;
-  const broker = record.kind === 'OWNER_BROKER';
+  const helped = record.kind === 'FOR_OWNER';
+  const [first, second] = record.kind === 'BROKER_BROKER' ? [t.gave, t.got] : helped ? [t.helper, a.owner] : [a.owner, a.broker];
   return (
     <div className={agreement.page}>
       <div className={agreement.first}>
@@ -73,12 +74,12 @@ export function RecordScreen({ id }: { id: string }) {
             </span>
             <span>{record.number}</span>
           </div>
-          <h2 className={agreement.title}>{fill(broker ? t.line : t.lineHelp, { a: from.fullName, b: to.fullName })}</h2>
+          <h2 className={agreement.title}>{fill(helped ? t.lineHelp : t.line, { a: from.fullName, b: to.fullName })}</h2>
           <p className={property.nowText}>{dateLine(record, a)}</p>
         </section>
         <div className={styles.people}>
-          <Person who={from} label={broker ? a.owner : t.helper} test={record.test} />
-          <Person who={to} label={broker ? a.broker : a.owner} test={record.test} />
+          <Person who={from} label={first} test={record.test} />
+          <Person who={to} label={second} test={record.test} />
         </div>
         <section className={`${property.card} ${property.part} ${styles.property}`} aria-label={a.glimpse}>
           <div className={enquiry.person}>
@@ -110,7 +111,7 @@ export function RecordScreen({ id }: { id: string }) {
           v.terms ? (
             <section key={v.no} className={`${property.card} ${property.part}`}>
               <h3 className={property.partTitle}>{v.no === record.agreedNo ? t.agreed : fill(t.asked, { n: v.no, d: dateText(v.at) })}</h3>
-              <TermList terms={v.terms} />
+              <TermList terms={v.terms} kind={record.kind} />
             </section>
           ) : null,
         )}

@@ -1,5 +1,5 @@
-/** Links that come by WhatsApp: "Add a property for me" (Phase 3.9) and one property (Phase 3.10). */
-const LINKS = /^\/app\/(add-for\/[A-Za-z0-9]+|find\/[0-9a-f-]{36})$/;
+/** Links that come by WhatsApp: "Add a property for me" (Phase 3.9), one property (Phase 3.10), and an agreement that another broker sent (Phase 5.6). */
+const LINKS = /^\/app\/(add-for\/[A-Za-z0-9]+|(find|agreements)\/[0-9a-f-]{36})$/;
 const THEN = 'aangan:then';
 const TAPPED = 'aangan:tapped';
 /** What somebody tapped on the page of a property on the website (Phase 4.5): it goes on by itself once he is in the panel. */

@@ -143,7 +143,7 @@ export function ListingScreen({ id }: { id: string }) {
                         <Badge tone={STATE_TONE[a.state]}>{messages.agreement.states[a.state]}</Badge>
                       </div>
                       <p className={record.names}>{fill(messages.agreement.record.sub, { a: a.from, b: a.to })}</p>
-                      {a.terms ? <p className={record.small}>{[feeText(a.terms, messages.agreement), fill(messages.agreement.daysOf, { n: a.terms.days })].join('  ·  ')}</p> : null}
+                      {a.terms ? <p className={record.small}>{[feeText(a.terms, a.kind, messages.agreement), fill(messages.agreement.daysOf, { n: a.terms.days })].join('  ·  ')}</p> : null}
                       </Link>
                     </li>
                   ))}

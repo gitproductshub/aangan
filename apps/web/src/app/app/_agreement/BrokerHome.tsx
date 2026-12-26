@@ -8,7 +8,7 @@ import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { ADD_ICON, SECTION_ICON } from '../../../lib/panel-nav';
 import home from '../_customer/Customer.module.css';
-import { TALK } from '../_customer/ModeJobs';
+import { HANDS, TALK } from '../_customer/ModeJobs';
 import { DayCard } from '../_customers/DayCard';
 import { useBookNumber } from '../_customers/useBookNumber';
 import { useEnquiryNumbers } from '../_enquiry/useEnquiryNumbers';
@@ -34,7 +34,7 @@ export function BrokerHome() {
   const { today, notes } = useBookNumber(true);
   const { summary, reload } = useMySummary();
   const router = useRouter();
-  // The link "Add a property for me" was opened before the login.
+  // A link that came by WhatsApp was opened before the login.
   useEffect(() => {
     const then = takeThen();
     if (then) router.replace(then);
@@ -44,6 +44,8 @@ export function BrokerHome() {
     ['/app/deals', ADD_ICON.deal, messages.deal.title, messages.deal.homeHint, 0],
     ['/app/diary', DIARY, messages.diary.title, messages.diary.homeHint, notes],
     ['/app/listings', FORM_ICON.HOME, ...t.home.listings, 0],
+    ['/app/with-broker', HANDS, t.b2b.page[0], t.b2b.homeHint, 0],
+    ['/app/given', FORM_ICON.HOME, ...t.pages.given, 0],
     ['/app/agreements', PAPER, ...t.pages.agreements, waiting],
     ['/app/enquiries', TALK, ...t.home.enquiries, asked],
     ['/app/profile', FACE, messages.brokerProfile.title, messages.brokerProfile.homeHint, 0],
