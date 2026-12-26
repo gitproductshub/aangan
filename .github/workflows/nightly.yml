@@ -15,9 +15,14 @@ env:
 
 jobs:
   e2e-full:
-    name: Full E2E + quarantined unit tests
+    name: Full E2E, ${{ matrix.size }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Phone and desktop side by side: together they took longer than 15 minutes (26/12/2026).
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [phone, desktop]
     services:
       postgres:
         image: postgres:17-alpine
@@ -35,10 +40,15 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm --filter @aangan/e2e exec playwright install --with-deps chromium
       - run: pnpm --filter @aangan/api db:migrate
-      - run: RUN_QUARANTINE=1 pnpm test
+      - name: Unit tests, also the quarantined ones
+        if: matrix.size == 'phone'
+        run: RUN_QUARANTINE=1 pnpm test
       - run: pnpm build
-      - run: pnpm e2e:full
+      - run: pnpm e2e:full --project=${{ matrix.size }} --no-deps
+      # Publishing the Terms makes every member agree again, so it runs alone, after the others.
+      - run: pnpm e2e:full --project=publish-${{ matrix.size }} --no-deps
       - name: The browser's own Back button, in a real window (owner's bug, 23/12/2026)
+        if: matrix.size == 'desktop'
         run: |
           sudo apt-get update && sudo apt-get install -y xvfb xdotool
           REAL_BACK=1 xvfb-run -a -s "-screen 0 1400x900x24" pnpm --filter @aangan/e2e exec playwright test back-button.ui --project desktop --workers 1 --trace off

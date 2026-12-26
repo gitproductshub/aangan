@@ -1,4 +1,4 @@
-import { createCipheriv, createHmac, hkdfSync, randomBytes, randomUUID } from 'node:crypto';
+import { createCipheriv, createHmac, hkdfSync, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, type Locator, type Page } from '@playwright/test';
@@ -69,7 +69,7 @@ export async function loginAs(page: Page, email: string): Promise<void> {
 
 /** A random +91 number (10 digits, first digit 9) so tests running at the same time never clash (one number = one account). */
 export function randomPhone(): string {
-  return `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
+  return `9${String(randomInt(1e9)).padStart(9, '0')}`;
 }
 
 /** The 6-digit authenticator code of the current 30-second step, as the member's phone app would show it. */
