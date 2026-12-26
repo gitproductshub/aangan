@@ -123,7 +123,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 26/12/2026) Phase 4.7: **aapke 3 badlav**: app kholne par website (Customer) ya seedha apna panel (baaki role), har menu me "Back to Aangan website"; property ka card aur poora page har panel me bilkul website jaisa; neeche wala kaala message hamesha ek line. Test: https://aangan-snowy.vercel.app/app/find
 
 ## Aage kya banega
-1. Aapki "haan" par, Part 5: Broker panel (Phase 5.1)
+1. Part 5: Broker panel, 9 phase ek saath (5.1 se 5.9), jab aap nayi chat me prompt bhejo
 2. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 

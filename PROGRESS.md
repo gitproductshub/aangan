@@ -326,6 +326,17 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 ---
 
 ## Part 5: Broker panel - 0 / 34
+Part 5 ke phase (line number neeche ki list ke; tay 26/12/2026, saare 9 ek saath jab owner master prompt bheje; rules: DECISIONS.md "Raat ka kaam: Part 5 Broker panel"):
+- 5.1 Broker ki profile: photo, naam, office, experience, area; website par uska public page ("Itni property biki") aur Directory ke Brokers; "Broker se becho" me area se chunna; menu aur Switch panel me Broker "Ready": line 1 (+ Part 3 line 27 ka area, Part 4 line 15 ka broker hissa)
+- 5.2 Property daalna: broker ka form (bechna / kiraya; apni ya malik ki), pincode ka sawaal, "My property", ek look: line 2
+- 5.3 Grahak aur lead: grahak ki list, follow-up reminder, malik se sampark, WhatsApp, site visit, status, notes, ready jawab: line 4, 5, 6, 8
+- 5.4 Deal aur commission: kharid / vechan / rent deal, pipeline, commission tracker, calculator, rent brokerage: line 3, 7, 9, 10, 12
+- 5.5 Private diary: contacts, property, notes / reminder, files, import, Excel download, suraksha: line 13, 14, 15, 16, 18, 19
+- 5.6 Broker se broker: samjhauta engine (3.9 me bana) ka broker wala hissa poora, naam / ID se property dena, malik ka number aage nahi, WhatsApp link: line 20, 21, 22, 23, 24, 25, 26, 30, 31
+- 5.7 Broker Network: property daalna, shartein, Interested, manjoori, access, private se ek click, demo me jhalak: line 17, 27, 32
+- 5.8 Grahak ka hak aur referral: zaroorat doosre broker ko, grahak registration, dusre broker ko invite: line 11, 28, 29
+- 5.9 Reports, dashboard, aakhri jaanch, ek QA list: line 33, 34
+- Ab nahi: plan kharidna aur referral ka inaam (Part 11), "Broker Private Data dekhna" ka switch (Part 10), Excel se bulk property (baad me).
 
 **Profile aur listing**
 - [ ] 1. Broker profile: photo, naam, office, experience (P4 Profile)
