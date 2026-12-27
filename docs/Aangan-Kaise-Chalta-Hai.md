@@ -50,7 +50,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP) | 🟡 Bana, aapka test baaki |
+| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF | 🟡 Bana, aapka test baaki |
 | Developer panel ka baaki hissa | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
@@ -1764,7 +1764,23 @@ Yeh kagaz band rehte hain. Do log haan kahein, tabhi khulte hain: developer aur 
 
 ---
 
-## 62. Aage kya banega
+## 62. Investor, jameen malik, aur project ka PDF
+
+Developer ke paas ab teen tarah ke log aate hain: ghar ya plot lene wale, paisa lagane wale, aur jameen wale.
+
+1. Website par developer ke har project par "I want to invest" hai. Dabane wala chahe to rakam aur apni baat likhta hai.
+2. Company ke page par "I have land" hai: jameen kahan hai, kitni hai, apni baat.
+3. Developer: "Enquiries" me teen tab: "Buyers", "Investors", "Land owners". Naam aur number wahin, Call ya WhatsApp ek tap par. "Contacted" / "Closed" aur apna note bhi.
+4. Poochne wale ko apni list "Enquiries > What I asked developers" me dikhti hai.
+5. Investor ke liye PDF: Projects > apna project > "Project summary (PDF)". Website wali baatein apne aap; master plan, jameen, apni baat aur phone number sirf tick karne par. "Print or save as PDF" dabao, phir WhatsApp se bhejo.
+
+**Niyam:** naam aur number sirf usi developer ko (aur Super Admin ko). PDF me project ke paise ka hisaab aur 7/12 ka kagaz kabhi nahi aata. Aangan sirf milata hai: kisi paise, fayde ya nuksaan ke liye zimmedar nahi; yeh har jagah likha hai.
+
+**Kaise check karein:** Switch panel > Developer 1 > Enquiries > "Investors", phir "Land owners"; phir Projects > Test Gir Greens Township > "Project summary (PDF)".
+
+---
+
+## 63. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

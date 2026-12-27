@@ -338,8 +338,8 @@ hisaab, 7.6 document locker, 7.7 investor aur partnership, 7.8 jameen kharid / v
 8. Plot ka map: kaunsa khaali, kaunsa bika. **Bana, aapka test baaki** (27/12/2026)
 9. Project kitna aage badha. **Bana, aapka test baaki** (27/12/2026)
 10. Project ka paisa ek nazar me. **Bana, aapka test baaki** (27/12/2026)
-11. Investor ki inquiry aur project PDF
-12. Jameen malik ke saath partnership ki inquiry
+11. Investor ki inquiry aur project PDF. **Bana, aapka test baaki** (27/12/2026)
+12. Jameen malik ke saath partnership ki inquiry. **Bana, aapka test baaki** (27/12/2026)
 13. Jameen kharid / vechan
 14. Document locker: 7/12, NA order. **Bana, aapka test baaki** (27/12/2026)
 15. Reports aur plan
