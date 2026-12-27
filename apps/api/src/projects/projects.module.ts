@@ -14,5 +14,5 @@ import { UnitsController } from './units.controller.js';
 import { UnitsService } from './units.service.js';
 
 /** Projects of the builders (P2 Project, from Phase 6.2). */
-@Module({ imports: [AuthModule, ListingsModule], controllers: [MyProjectsController, AdminProjectsController, UnitsController, LeadsController, CompanyReportsController], providers: [UnitsService, LeadsService, CompanyReportsService, MyProjectsService, ProjectFilesService, AdminProjectsService] })
+@Module({ imports: [AuthModule, ListingsModule], controllers: [MyProjectsController, AdminProjectsController, UnitsController, LeadsController, CompanyReportsController], providers: [UnitsService, LeadsService, CompanyReportsService, MyProjectsService, ProjectFilesService, AdminProjectsService], exports: [CompanyReportsService] })
 export class ProjectsModule {}

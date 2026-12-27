@@ -49,12 +49,12 @@ export function CompanyBoard({ papers }: { /** Agreements that wait for the owne
     <div className={styles.board}>
       <Today data={data} papers={papers} />
       <div className={styles.two} data-one={data.sold ? undefined : ''}>
-        <Units data={data} />
-        {data.sold ? <SoldCard sold={data.sold} /> : null}
+        <UnitsCard data={data} />
+        {data.sold ? <SoldCard sold={data.sold} report={messages.builderReport.title} /> : null}
       </div>
       <div className={styles.two}>
         <Latest lines={data.latest} />
-        <Next visits={data.next} />
+        <NextVisits visits={data.next} all="/app/visits" />
       </div>
     </div>
   );
@@ -84,13 +84,15 @@ function UnitBar({ units, small }: { units: UnitCount; small?: boolean }) {
   );
 }
 
-function Units({ data: { units, projects, liveProjects } }: { data: CompanyBoardData }) {
+/** How many are left, as one bar, then project by project; `done` = percent of the work of a developer's project (Phase 7.9). */
+export function UnitsCard({ data: { units, projects, liveProjects }, title }: { data: Pick<CompanyBoardData, 'units' | 'liveProjects'> & { projects: (CompanyBoardData['projects'][number] & { done?: number | null })[] }; title?: string }) {
   const { messages } = usePreferences();
-  const { builderHome: t, project, projects: words } = messages;
+  const { builderHome: t, project, projects: words, developerHome } = messages;
+  const name = title ?? t.units;
   const sales = onlyLooks(useMember());
   if (liveProjects === 0)
     return (
-      <section className={styles.card} aria-label={t.units}>
+      <section className={styles.card} aria-label={name}>
         <Nothing
           icon={SECTION_ICON.projects}
           title={t.noLive}
@@ -106,9 +108,9 @@ function Units({ data: { units, projects, liveProjects } }: { data: CompanyBoard
       </section>
     );
   return (
-    <section className={styles.card} aria-label={t.units}>
+    <section className={styles.card} aria-label={name}>
       <div className={board.partHead}>
-        <h2>{t.units}</h2>
+        <h2>{name}</h2>
         <Link href="/app/projects">{liveProjects === 1 ? t.liveOne : fill(t.live, { n: liveProjects })}</Link>
       </div>
       <p className={styles.big}>
@@ -129,7 +131,7 @@ function Units({ data: { units, projects, liveProjects } }: { data: CompanyBoard
             <Link href={`/app/projects/${p.id}/units`}>
               <span className={styles.projectTop}>
                 <b>{p.name ?? project.noName}</b>
-                <span>{allOf(p) === 0 ? t.noUnits : fill(t.nFree, { n: p.free })}</span>
+                <span>{[p.done === null || p.done === undefined ? null : fill(developerHome.done, { n: p.done }), allOf(p) === 0 ? t.noUnits : fill(t.nFree, { n: p.free })].filter(Boolean).join(' · ')}</span>
               </span>
               {allOf(p) === 0 ? null : <UnitBar units={p} small />}
             </Link>
@@ -140,9 +142,9 @@ function Units({ data: { units, projects, liveProjects } }: { data: CompanyBoard
   );
 }
 
-function SoldCard({ sold }: { sold: NonNullable<CompanyBoardData['sold']> }) {
+export function SoldCard({ sold, report }: { sold: NonNullable<CompanyBoardData['sold']>; /** Name of the page with the whole year. */ report: string }) {
   const { messages } = usePreferences();
-  const { builderHome: t, builderReport, brokerReport } = messages;
+  const { builderHome: t, brokerReport } = messages;
   const [month, setMonth] = useState<string | null>(null);
   const one = sold.find((m) => m.month === month);
   const shown = one ?? totalSold(sold);
@@ -150,7 +152,7 @@ function SoldCard({ sold }: { sold: NonNullable<CompanyBoardData['sold']> }) {
     <section className={styles.card} aria-label={t.sold}>
       <div className={board.partHead}>
         <h2>{t.sold}</h2>
-        <Link href="/app/reports">{builderReport.title}</Link>
+        <Link href="/app/reports">{report}</Link>
       </div>
       {totalSold(sold).n === 0 ? (
         <Nothing icon={ADD_ICON.deal} title={t.soldNone} />
@@ -202,14 +204,14 @@ function Latest({ lines }: { lines: CompanyBoardData['latest'] }) {
   );
 }
 
-function Next({ visits }: { visits: CompanyBoardData['next'] }) {
+export function NextVisits({ visits, all }: { visits: CompanyBoardData['next']; all: string }) {
   const { messages } = usePreferences();
   const { builderHome: t, enquiry: e } = messages;
   return (
     <section className={board.part} aria-label={t.next}>
       <div className={board.partHead}>
         <h2>{t.next}</h2>
-        {visits.length > 0 ? <Link href="/app/visits">{t.all}</Link> : null}
+        {visits.length > 0 ? <Link href={all}>{t.all}</Link> : null}
       </div>
       <ul className={board.people}>
         {visits.length === 0 ? <li className={board.nobody}>{t.noNext}</li> : null}

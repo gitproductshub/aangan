@@ -124,6 +124,11 @@ export class PartnersService {
     });
   }
 
+  /** Who came last, investors and owners of land together, for Home (Phase 7.9). */
+  async latest(db: Db, member: AuthMember, n: number): Promise<PartnerLine[]> {
+    return (await this.lines(db, await db.partnerAsk.findMany({ where: own(member), include: PROJECT, orderBy: { id: 'desc' }, take: n }))).map(({ line }) => line);
+  }
+
   one(member: AuthMember, id: string): Promise<PartnerFull> {
     return this.database.run(actorOf(member), async (db) => {
       const row = await db.partnerAsk.findFirst({ where: { id, ...own(member) }, include: PROJECT });

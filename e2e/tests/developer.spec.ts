@@ -555,3 +555,63 @@ test('a developer sells land, finds land, says what he looks for; everybody who 
   for (const tab of ['Sent', 'Active', 'Old', 'For you']) await main(page).getByRole('button', { name: tab, exact: true }).click();
   await expect(main(page).getByText('Nothing waits for you')).toBeVisible();
 });
+
+// Phase 7.9 (P3 "Reports", "Plan aur billing", owner rule: dashboard at the end of the Part): real numbers of his own.
+test('dashboard and reports of a developer: who waits, plots, money, what was sold; plan and bills', { tag: '@pr' }, async ({ page, browser, baseURL }, info) => {
+  test.slow();
+  const phone = randomPhone();
+  const tail = phone.slice(-6);
+  await loginAs(page, await seedMember('DEVELOPER', 'ACTIVE', undefined, phone, { name: 'Jayesh Vora' }));
+  const ask = async (who: Page, path: string, data: object = {}) => {
+    const res = await who.request.post(`/api/v1/${path}`, { data, headers: { 'Idempotency-Key': crypto.randomUUID() } });
+    expect(res.ok(), `${path} ${await res.text()}`).toBe(true);
+    return res.status() === 204 ? null : await res.json();
+  };
+  const part = (name: string) => main(page).getByRole('region', { name, exact: true });
+  // Without a company there is nothing to count: only the first step.
+  await expect(main(page).getByText('Your company on Aangan')).toBeVisible();
+  await expect(part('Plots and units')).toHaveCount(0);
+
+  await ask(page, 'builder/company', { name: `Gir Land ${tail}`, since: 1998, about: null, address: null });
+  const { id } = await ask(page, 'builder/projects', { name: `Gir Greens ${tail}`, type: 'PLOTTING', kinds: ['PLOT'], stage: 'READY', readyBy: null });
+  await ask(page, `builder/projects/${id}/save`, { areaText: 'Khamdhrol Road', step: 'check' });
+  await ask(page, `builder/projects/${id}/units`, { names: ['A-1', 'A-2', 'A-3', 'A-4'], kind: 'PLOT', bhk: null, area: 1200, price: 3_000_000 });
+  await ask(page, `builder/projects/${id}/send`);
+  await page.reload();
+  await expect(part('Plots and units')).toContainText('No project is Live yet');
+  await expect(part('Money of my projects')).toContainText('Write down what you pay');
+  const admin = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  await loginAsAdmin(admin);
+  await ask(admin, `admin/projects/${id}/approve`);
+  const { items } = (await (await page.request.get(`/api/v1/builder/projects/${id}/units?limit=50`)).json()) as { items: { id: string; name: string }[] };
+  await ask(page, `builder/projects/${id}/units/${items.find((u) => u.name === 'A-1')?.id}/status`, { from: 'AVAILABLE', to: 'SOLD' });
+  await ask(page, `developer/projects/${id}/progress`, { percent: 60, works: {} });
+  await ask(page, `developer/projects/${id}/money/plan`, { amount: 20_000_000 });
+  const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+  await ask(page, `developer/projects/${id}/money`, { way: 'OUT', what: 'WORK', amount: 5_000_000, day: today, note: null });
+  await ask(page, `developer/projects/${id}/money`, { way: 'IN', what: 'BUYERS', amount: 3_000_000, day: today, note: null });
+  const investor = await (await browser.newContext({ baseURL })).newPage();
+  await loginAs(investor, await seedMember('CUSTOMER', 'ACTIVE', undefined, randomPhone(), { name: `Kiran ${tail}` }));
+  await ask(investor, `partners/projects/${id}`, { words: null, amount: 2_500_000 });
+
+  await page.reload();
+  await expect(main(page).getByRole('link', { name: /^Investors ?1/ })).toBeVisible();
+  await expect(part('Plots and units')).toContainText('3 of 4 are free');
+  await expect(part('Plots and units')).toContainText('60% done · 3 free');
+  await expect(part('Money of my projects')).toContainText('₹50 L');
+  await expect(part('Money of my projects')).toContainText('of ₹2 Cr planned');
+  await expect(part('Sold in 6 months')).toContainText('₹30 L');
+  await part('Who asked last').getByRole('link', { name: new RegExp(`Kiran ${tail}`) }).click();
+  await expect(page).toHaveURL(new RegExp('/app/enquiries/partner/'));
+
+  await page.goto('/app');
+  await part('Sold in 6 months').getByRole('link', { name: 'Reports' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Reports' })).toBeVisible();
+  await expect(part('By project')).toContainText('Paid: ₹50 L · Came in: ₹30 L');
+  if (info.project.name === 'phone') await expect(part('Money of my projects')).toContainText('₹20,00,000');
+  else await expect(main(page).getByRole('row', { name: /^Total/ })).toContainText('₹50 L');
+
+  await page.goto('/app/plan');
+  await expect(main(page).getByText('Everything of the developer panel is open for you.')).toBeVisible();
+  await expect(main(page).getByText('No bill yet')).toBeVisible();
+});

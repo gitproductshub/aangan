@@ -13,15 +13,18 @@ import { useRefresh } from '../_admin/useRefresh';
 import agreementStyles from '../_agreement/Agreement.module.css';
 import { PAPER } from '../_agreement/AgreementsScreen';
 import board from '../_board/Board.module.css';
+import { REPORT } from '../_builder/BuilderHome';
 import type { Company } from '../_builder/MyCompany';
 import home from '../_customer/Customer.module.css';
 import { HEART } from '../_find/Heart';
+import { BILL } from '../_help/MyPlan';
 import { useLeadNumbers } from '../_leads/useLeadNumbers';
+import { DeveloperBoard } from './DeveloperBoard';
 import { LAND_ICON } from './land-types';
 
-/** Home of a developer (P3; Phase 7.1): the company first, then every page of the panel that is there. The dashboard comes on top of it in Phase 7.9. */
+/** Home of a developer (P3; Phase 7.1): the company first, then every page of the panel that is there. On top of it the dashboard, once the company has its name (Phase 7.9). */
 export function DeveloperHome() {
-  const { myCompany: company, projects, lands, developerHome: t, panel } = useMessages();
+  const { myCompany: company, projects, lands, developerHome: t, panel, brokerReport, brokerPlan, builderHome } = useMessages();
   const waits = useLeadNumbers(true);
   const asked = waits ? waits.waiting + Object.values(waits.others ?? {}).reduce((a, b) => a + b, 0) : 0;
   const [own, setOwn] = useState<Pick<Company, 'publicId' | 'name'> | null>(null);
@@ -42,9 +45,12 @@ export function DeveloperHome() {
     ['/app/requirements', FILTER, ...t.needs],
     ['/app/saved', HEART, ...t.saved],
     ['/app/agreements', PAPER, ...t.agreements],
+    ['/app/reports', REPORT, brokerReport.title, t.reports],
+    ['/app/plan', BILL, brokerPlan.title, builderHome.plan],
   ] as [href: string, icon: string, name: string, hint: string, waits?: number][];
   return (
     <div className={home.page}>
+      {open ? <DeveloperBoard waits={waits} /> : null}
       <section className={home.card} aria-label={t.title}>
         <div className={home.hero} style={own ? undefined : { visibility: 'hidden' }}>
           <div className={home.heroText}>

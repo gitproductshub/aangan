@@ -7,7 +7,7 @@ import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type CompanyBoard, type CompanyReport, CompanyReportsService } from './company-reports.service.js';
 
-class YearQuery {
+export class YearQuery {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
