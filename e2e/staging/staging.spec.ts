@@ -1784,6 +1784,17 @@ test('Builder company: routes 401; Directory opens with builders; public page wi
 // Phase 7.1: the panel of a developer, looked at with a made-up one.
 const COMPANY = { publicId: ID, name: 'Sorath Township and Land Developers Private Limited', since: 1998, about: 'Townships and plotting.', address: null, city: 'Junagadh', logo: null, banner: null, rera: { verified: 'PR/GJ/JUNAGADH/RAA00002', waiting: null, refused: null } };
 const DEVELOPER = { id: ID, email: 'jayesh@example.com', fullName: 'Jayesh Vora', role: 'DEVELOPER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 };
+/** Home of a developer (Phase 7.9): made-up numbers. */
+const DEVELOPER_WAITS = { counts: { NEW: 1, CONTACTED: 1, CLOSED: 0 }, total: 2, notGiven: 0, waiting: 1, others: { INVEST: 2, LAND: 1, SALE: 0, ASKED: 0, PAPERS: 1 } };
+const DEVELOPER_BOARD = {
+  customers: { waiting: 1, notGiven: 0 }, visitsToday: 1, units: { free: 64, booked: 18, sold: 54 }, liveProjects: 2,
+  projects: [{ id: ID, name: 'Girnar Greens Township and Villas', free: 47, booked: 10, sold: 16, done: 60 }, { id: ID.replace(/0$/, '1'), name: 'Kesar Plots', free: 0, booked: 0, sold: 0, done: null }],
+  sold: Array.from({ length: 6 }, (_, i) => ({ month: `2026-${String(7 + i).padStart(2, '0')}-01`, n: i * 2, value: i * 7_250_000, noPrice: i === 5 ? 1 : 0 })),
+  money: { plan: 227_000_000, out: 133_400_000, in: 177_700_000 },
+  latest: [{ id: ID, name: 'Rameshchandra Bhagvanjibhai Chudasama', project: { id: ID, name: 'Girnar Greens Township and Villas' }, to: null, source: 'ASKED', broker: null, status: 'NEW', fresh: true, at: '2026-12-26T05:00:00.000Z', visit: null }],
+  partners: [{ id: ID.replace(/0$/, '2'), kind: 'LAND', at: '2026-12-25T05:00:00.000Z', name: 'Meenakshiben Solanki', role: 'CUSTOMER', city: 'Junagadh', project: null, details: { words: null, place: 'Khamdhrol', size: 6, unit: 'VIGHA' }, status: 'CONTACTED', fresh: false }],
+  next: [{ id: ID, at: '2027-01-04T05:30:00.000Z', state: 'ASKED', mine: false, lead: { id: ID, name: 'Rameshchandra Bhagvanjibhai Chudasama' }, project: 'Girnar Greens Township and Villas', to: null }],
+};
 test('Developer: Home and the company in 3 languages, Light and Dark; no console error', async ({ page, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
@@ -1791,6 +1802,8 @@ test('Developer: Home and the company in 3 languages, Light and Dark; no console
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/auth/session', { member: DEVELOPER });
   await give('/builder/company', COMPANY);
+  await give('/builder/leads/numbers', DEVELOPER_WAITS);
+  await give('/developer/dashboard', DEVELOPER_BOARD);
   for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
     await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
     for (const path of ['/app', '/app/company']) {
@@ -2172,6 +2185,44 @@ test('Developer land for sale: routes 401; own land, buying, wanted, the six kin
     await page.goto('/app/agreements');
     await expect(main.getByRole('button').first()).toBeVisible();
     await shot('land-agreements');
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 7.9: dashboard, reports and plan of a developer (made-up numbers).
+test('Developer dashboard: routes 401; Home, reports and plan in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['developer/dashboard', 'developer/reports', 'developer/reports?year=2025']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/auth/session', { member: DEVELOPER });
+  await give('/builder/company', COMPANY);
+  await give('/builder/leads/numbers', DEVELOPER_WAITS);
+  await give('/developer/dashboard', DEVELOPER_BOARD);
+  await give('/support/contact', { phone: '+919800000000', whatsapp: '+919800000000' });
+  const year = (i: number) => ({ sold: { n: i, value: i * 7_250_000, noPrice: 0 }, customers: i, visits: 1, INVEST: i % 3, LAND: 1, out: i * 61_250_000, in: 75_000_000 });
+  const report = { year: 2026, since: 2025, months: Array.from({ length: 9 }, (_, i) => ({ month: `2026-${String(4 + i).padStart(2, '0')}-01`, ...year(i) })), projects: [{ id: ID, name: 'Girnar Greens Township and Villas', ...year(9) }] };
+  await give('/developer/reports', report);
+  const main = page.getByRole('main');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    const shot = async (name: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${lang}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    };
+    await page.goto('/app');
+    await expect(main.locator('a[href="/app/enquiries?of=investors"]')).toContainText('2');
+    await expect(main.getByText('₹13.34').first()).toBeVisible();
+    await expect(main.locator(`a[href="/app/enquiries/partner/${ID.replace(/0$/, '2')}"]`)).toBeVisible();
+    await shot('developer-board');
+    await page.goto('/app/reports');
+    await expect(main.getByText('Girnar Greens Township and Villas')).toBeVisible();
+    await shot('developer-report');
+    await page.goto('/app/plan');
+    await expect(main.locator('li')).toHaveCount(7);
+    await shot('developer-plan');
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

@@ -30,6 +30,22 @@ type Details = Omit<MoneyFields, 'way'>;
 export const sealedMoney = (secret: string, { what, amount, day, note }: Details): string => encryptText(secret, KEY, JSON.stringify({ what, amount, day, note }));
 export const sealedPlan = (secret: string, amount: number): string => encryptText(secret, KEY, JSON.stringify({ amount }));
 const opened = <T>(secret: string, row: { detailsEncrypted: string }): T => JSON.parse(decryptText(secret, KEY, row.detailsEncrypted) ?? 'null') as T;
+/** An entry with its project; a plan has no day of its own. */
+export interface MoneyEntry {
+  projectId: string;
+  way: MoneyWay | 'PLAN';
+  amount: number;
+  /** "2026-12-27" */
+  day: string;
+}
+/** The entries of several projects at once, for their sums (Phase 7.9). */
+export async function moneyOf(db: Db, secret: string, where: Prisma.ProjectMoneyWhereInput): Promise<MoneyEntry[]> {
+  const rows = await db.projectMoney.findMany({ where, select: { projectId: true, way: true, detailsEncrypted: true } });
+  return rows.map((row) => {
+    const { amount, day } = opened<{ amount: number; day?: string }>(secret, row);
+    return { projectId: row.projectId, way: row.way as MoneyEntry['way'], amount, day: day ?? '' };
+  });
+}
 /** India's day of today, as the calendar on the wall says. */
 const today = () => new Date(new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10));
 

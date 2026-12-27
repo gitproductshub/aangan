@@ -19,7 +19,7 @@ import board from '../_board/Board.module.css';
 import home from '../_customer/Customer.module.css';
 import { CompanyBoard } from './CompanyBoard';
 
-const REPORT = 'M4 20h16M7 20v-7M12 20V5M17 20v-10';
+export const REPORT = 'M4 20h16M7 20v-7M12 20V5M17 20v-10';
 
 /** Home of a builder: the dashboard of the company once it has its name (Phase 6.9), then every page of the panel. */
 export function BuilderHome() {

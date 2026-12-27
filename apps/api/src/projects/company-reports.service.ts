@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
-import { addDays, monthOf, todayDay } from '../broker/figures.js';
+import { addDays, financialYear, monthOf, todayDay } from '../broker/figures.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { mayAdd } from '../listings/listing-refusal.js';
 import { type LeadLine, type LeadNumbers, LeadsService, type VisitLine } from './leads.service.js';
@@ -33,7 +33,7 @@ export interface CompanyBoard {
   /** The next visits, from now on. */
   next: VisitLine[];
 }
-interface Counts {
+export interface Counts {
   sold: Sold;
   customers: number;
   visits: number;
@@ -54,7 +54,6 @@ const MONTHS_SHOWN = 6;
 const PROJECTS_SHOWN = 5;
 const LINES_SHOWN = 4;
 const DAYS_AHEAD = 30;
-const yearOf = (day: string): number => Number(monthOf(day, -3).slice(0, 4));
 const nothing = (): Counts => ({ sold: { n: 0, value: 0, noPrice: 0 }, customers: 0, visits: 0 });
 /** A day in India as the moment it begins. */
 const begins = (day: string): Date => new Date(`${day}T00:00:00+05:30`);
@@ -108,7 +107,8 @@ export class CompanyReportsService {
     });
   }
 
-  async report(member: AuthMember, asked?: number): Promise<CompanyReport> {
+  /** `before` = the year of something older that the company has, beside its units. */
+  async report(member: AuthMember, asked?: number, before?: number): Promise<CompanyReport> {
     mayAdd(member);
     const now = todayDay();
     return this.database.run(actorOf(member), async (db) => {
@@ -118,8 +118,8 @@ export class CompanyReportsService {
           SELECT least(c.created_at, (SELECT min(u.sold_at) FROM project_units u JOIN projects p ON p.id = u.project_id WHERE p.company_id = c.id AND p.deleted_at IS NULL AND u.deleted_at IS NULL AND u.status = 'SOLD')) AS at
           FROM companies c WHERE c.id = ${company.id}::uuid`
         : [];
-      const since = yearOf(first ? todayDay(first.at) : now);
-      const year = Math.min(yearOf(now), Math.max(since, asked ?? yearOf(now)));
+      const since = Math.min(financialYear(first ? todayDay(first.at) : now), before ?? Infinity);
+      const year = Math.min(financialYear(now), Math.max(since, asked ?? financialYear(now)));
       const from = `${year}-04-01`;
       const until = [now, `${year + 1}-03-31`].sort()[0] as string;
       const rows = company ? await this.counted(db, company, from, until) : [];

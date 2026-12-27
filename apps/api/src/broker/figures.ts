@@ -12,6 +12,8 @@ export function monthOf(day: string, n = 0): string {
   const [year, month] = [Number(day.slice(0, 4)), Number(day.slice(5, 7))];
   return new Date(Date.UTC(year, month - 1 + n, 1)).toISOString().slice(0, 10);
 }
+/** Of the financial year, April to March: 2026 = 01/04/2026 to 31/03/2027. */
+export const financialYear = (day: string): number => Number(monthOf(day, -3).slice(0, 4));
 
 /** What a broker did or got on one day. */
 export interface Figures {
