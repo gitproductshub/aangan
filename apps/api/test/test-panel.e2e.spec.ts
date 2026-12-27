@@ -291,11 +291,14 @@ describe('Switch panel (e2e)', () => {
     await post('admin/test-panel/fill', own()).expect(200);
     expect(await team()).toEqual(trio);
     // The customers of its first project: one that nobody has yet, one who asks to come, one whose visit is fixed, one the office wrote down (Phase 6.5).
-    const leads = (await db.query(`SELECT l.source, l.status, u.full_name AS to, v.state, l.is_test, (SELECT count(*)::int FROM project_units x WHERE x.lead_id = l.id) AS units FROM project_leads l LEFT JOIN users u ON u.id = l.assigned_to LEFT JOIN project_visits v ON v.lead_id = l.id ORDER BY l.source, l.created_at`)).rows.filter((l) => l.is_test);
+    const leads = (await db.query(`SELECT l.source, l.status, u.full_name AS to, v.state, l.is_test, (SELECT count(*)::int FROM project_units x WHERE x.lead_id = l.id) AS units FROM project_leads l LEFT JOIN users u ON u.id = l.assigned_to LEFT JOIN project_visits v ON v.lead_id = l.id ORDER BY l.source, units, l.created_at`)).rows.filter((l) => l.is_test);
     expect(leads).toEqual([
       { source: 'ASKED', status: 'NEW', to: null, state: null, is_test: true, units: 0 },
       { source: 'ASKED', status: 'NEW', to: 'Test Builder 1 Sales 1', state: 'ASKED', is_test: true, units: 0 },
       { source: 'ASKED', status: 'CONTACTED', to: 'Test Builder 1 Sales 2', state: 'AGREED', is_test: true, units: 0 },
+      // Of the developer's township (Phase 7.3).
+      { source: 'ASKED', status: 'NEW', to: null, state: null, is_test: true, units: 0 },
+      { source: 'ASKED', status: 'NEW', to: null, state: 'ASKED', is_test: true, units: 0 },
       // From a broker: one who comes to see it, one who bought two flats (Phase 6.7).
       { source: 'BROKER', status: 'CONTACTED', to: null, state: 'AGREED', is_test: true, units: 0 },
       { source: 'BROKER', status: 'CONTACTED', to: null, state: null, is_test: true, units: 2 },
@@ -306,7 +309,9 @@ describe('Switch panel (e2e)', () => {
     expect(projects.map((p) => p.name).sort()).toEqual(TEST_PROJECTS.filter((p) => p.as !== 'DRAFT').map((p) => p.name).sort());
     expect(new Set(projects.map((p) => p.status))).toEqual(new Set(['WAITING', 'LIVE', 'REJECTED']));
     expect(projects.every((p) => p.complete)).toBe(true);
-    expect(projects.filter((p) => p.cover)).toHaveLength(5);
+    expect(projects.filter((p) => p.cover)).toHaveLength(TEST_PROJECTS.filter((p) => p.as !== 'DRAFT' && p.files.PHOTO).length);
+    // Those of the developers (Phase 7.3): each type once, one of them in the bin of drafts, all with their type.
+    expect((await db.query(`SELECT p.type, count(*)::int AS n FROM projects p JOIN companies c ON c.id = p.company_id JOIN users u ON u.id = c.owner_id WHERE u.role = 'DEVELOPER' AND p.is_test AND p.deleted_at IS NULL GROUP BY p.type ORDER BY p.type`)).rows).toEqual([{ type: 'COMMERCIAL', n: 1 }, { type: 'PLOTTING', n: 2 }, { type: 'RESIDENTIAL', n: 2 }, { type: 'TOWNSHIP', n: 1 }]);
     expect((await get('admin/projects?limit=100', own()).expect(200)).body.items.filter((p: { name: string }) => p.name.startsWith('Test '))).toEqual([]);
     const heights = projects.find((p) => p.name === 'Test Shanti Heights');
     const full = (await get(`admin/projects/${heights?.id}`, own()).expect(200)).body as ProjectFields & { files: { kind: string }[]; test: boolean; units: { total: number; free: number } };

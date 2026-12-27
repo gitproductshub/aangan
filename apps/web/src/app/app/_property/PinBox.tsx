@@ -21,12 +21,12 @@ export function PinMap({ pin }: { pin: Pin }) {
 }
 
 /** "On the map" in the step Place: not needed, set and changed in a card. */
-export function PinBox({ pin, city, onChange }: { pin: Pin | null; city: string | null; onChange: (pin: Pin | null) => void }) {
+export function PinBox({ pin, city, help, onChange }: { pin: Pin | null; city: string | null; /** Instead of "only you and Aangan see it". */ help?: string; onChange: (pin: Pin | null) => void }) {
   const t = usePreferences().messages.property.map;
   const [open, setOpen] = useState(false);
   return (
     <div>
-      <p className={property.hint}>{t.help}</p>
+      <p className={property.hint}>{help ?? t.help}</p>
       {pin ? (
         <>
           <PinMap pin={pin} />

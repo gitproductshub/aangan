@@ -1841,9 +1841,9 @@ test('Projects: routes 401; my projects, one project, the steps and the page of 
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   const place = { area: { en: 'Zanzarda Road', hi: null, gu: null }, city: { en: 'Junagadh', hi: null, gu: null } };
   const now = new Date().toISOString();
-  const line = { id: ID, name: 'Girnar Heights and Residency', kinds: ['FLAT', 'SHOP'], stage: 'BUILDING', readyBy: '2028-06', ...place, cover: null, status: 'WAITING', complete: true, sentAt: now, approvedAt: null, updatedAt: now };
-  const full = { ...line, cityId: ID, areaId: null, areaText: 'Zanzarda Road', address: 'Near the ring road circle', amenities: ['GYM', 'GARDEN'], about: 'Two towers.', step: 'check', rejectReason: null, files: [], from: null, units: { total: 0, free: 0, from: null, types: [] }, plan: [] };
-  const owner = { id: ID, fullName: 'Hitesh Shah', email: 'hitesh@example.com', city: 'Junagadh', company: 'Girnar Developers' };
+  const line = { id: ID, name: 'Girnar Heights and Residency', type: null, kinds: ['FLAT', 'SHOP'], stage: 'BUILDING', readyBy: '2028-06', ...place, cover: null, status: 'WAITING', complete: true, sentAt: now, approvedAt: null, updatedAt: now };
+  const full = { ...line, cityId: ID, areaId: null, areaText: 'Zanzarda Road', address: 'Near the ring road circle', pin: null, rera: null, amenities: ['GYM', 'GARDEN'], about: 'Two towers.', step: 'check', rejectReason: null, files: [], from: null, units: { total: 0, free: 0, from: null, types: [] }, plan: [] };
+  const owner = { id: ID, fullName: 'Hitesh Shah', email: 'hitesh@example.com', city: 'Junagadh', role: 'BUILDER', company: 'Girnar Developers' };
   const paged = (items: unknown[]) => ({ items, total: items.length, page: 1, pages: 1, nextCursor: null });
   const login = (role: string) => give('/auth/session', { member: { id: ID, email: 'hitesh@example.com', fullName: 'Hitesh Shah', role, status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
   await give('/account/consent', { current: true, policyVersion: '1' });
@@ -1871,6 +1871,46 @@ test('Projects: routes 401; my projects, one project, the steps and the page of 
     await login('SUPER_ADMIN');
     await look('/app/projects?show=WAITING', `admin-projects-${lang}-${theme}`);
     await look(`/app/projects/${ID}`, `admin-project-${lang}-${theme}`);
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 7.3: the projects of a developer: township, master plan, the RERA number that is still missing, and who asked.
+test('Developer projects: routes 401; list, one project, first step, enquiries and the page of Super Admin in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  expect((await request.post(`${baseURL}/api/v1/builder/projects/${ID}/fill`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status()).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const place = { area: { en: 'Khamdhrol Road', hi: null, gu: null }, city: { en: 'Junagadh', hi: null, gu: null } };
+  const now = new Date().toISOString();
+  const line = { id: ID, name: 'Girnar Greens Township and Villas', type: 'TOWNSHIP', kinds: ['PLOT', 'BUNGALOW', 'SHOP'], stage: 'BUILDING', readyBy: '2028-06', ...place, cover: null, status: 'LIVE', complete: true, sentAt: now, approvedAt: now, updatedAt: now };
+  const full = { ...line, cityId: ID, areaId: null, areaText: 'Khamdhrol Road', address: 'Beside the water tank', pin: null, rera: null, amenities: ['GARDEN'], about: 'Wide roads.', step: 'check', rejectReason: null, files: [], from: null, units: { total: 0, free: 0, from: null, types: [] }, plan: [] };
+  const lead = { id: ID, name: 'Bhavesh Solanki', source: 'ASKED', status: 'NEW', fresh: true, at: now, to: null, broker: null, visit: null, project: { id: ID, name: line.name } };
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/builder/company', COMPANY);
+  await give('/builder/leads/numbers', { counts: { NEW: 1, CONTACTED: 0, CLOSED: 0 }, total: 1, notGiven: 1, waiting: 1 });
+  await give('/builder/leads?**', { items: [lead], total: 1, page: 1, pages: 1, nextCursor: null });
+  await give('/builder/projects?**', { items: [line], total: 1, page: 1, pages: 1, nextCursor: null });
+  await give('/builder/projects/summary', { counts: { DRAFT: 0, WAITING: 0, LIVE: 1, REJECTED: 0 }, company: true, videoMinutes: 5 });
+  await give(`/builder/projects/${ID}`, full);
+  await give(`/admin/projects/${ID}`, { ...full, rera: 'PR/GJ/JUNAGADH/RAA00071', test: false, owner: { id: ID, fullName: 'Jayesh Vora', email: 'jayesh@example.com', city: 'Junagadh', role: 'DEVELOPER', company: 'Sorath Township', phone: '+919800000000', rera: null } });
+  const look = async (path: string, text: string | RegExp, name: string) => {
+    await page.goto(path);
+    await expect(page.getByRole('main').getByText(text).filter({ visible: true }).first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), name).toBe(true);
+    await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}.png`), fullPage: true });
+  };
+  for (const [lang, theme, all] of [['en', 'light', 'Township'], ['hi', 'dark', 'टाउनशिप'], ['gu', 'light', 'ટાઉનશિપ']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    await give('/auth/session', { member: DEVELOPER });
+    await look('/app/projects', all, `developer-projects-${lang}-${theme}`);
+    await look(`/app/projects/${ID}`, 'Girnar Greens Township and Villas', `developer-project-${lang}-${theme}`);
+    await look('/app/projects/add', all, `developer-add-${lang}-${theme}`);
+    await look('/app/enquiries', 'Bhavesh Solanki', `developer-enquiries-${lang}-${theme}`);
+    await give('/auth/session', { member: { ...DEVELOPER, role: 'SUPER_ADMIN' } });
+    await look(`/app/projects/${ID}`, 'PR/GJ/JUNAGADH/RAA00071', `admin-developer-project-${lang}-${theme}`);
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

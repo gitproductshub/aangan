@@ -56,7 +56,7 @@ export function AdminProject({ id }: { id: string }) {
       </span>
       <span className={members.whoText}>
         <span className={members.lineName}>{owner.company ?? owner.fullName}</span>
-        <RoleAndCity role="BUILDER" city={owner.city} />
+        <RoleAndCity role={owner.role} city={owner.city} />
       </span>
     </>
   );

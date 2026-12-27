@@ -1,4 +1,4 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { PROJECT_FILES, type ProjectFileKind } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -14,7 +14,7 @@ import { projectFile, type ProjectFileView } from './project-view.js';
 /** Files one company may add in 24 hours (V5-24 abuse limits). */
 const MOST_A_DAY = 150;
 
-/** Photos, floor plans, 3D design, video and brochure of a project, while it is a draft (P2 Project; Phase 6.2). Checked and stored like those of a property. */
+/** Photos, floor plans, master plan, 3D design, video and brochure of a project, while it is a draft (P2 Project; Phase 6.2). Checked and stored like those of a property. */
 @Injectable()
 export class ProjectFilesService {
   constructor(
@@ -78,18 +78,19 @@ export class ProjectFilesService {
     });
   }
 
-  /** A draft of the own company; held until the end, so two files at once cannot both take the last place. */
-  private async draft(db: Db, projectId: string): Promise<string> {
+  /** A draft of the own company (a master plan: of a developer); held until the end, so two files at once cannot both take the last place. */
+  private async draft(db: Db, projectId: string, kind?: ProjectFileKind): Promise<string> {
     const company = await projectCompany(db);
-    const [row] = await db.$queryRaw<{ status: string }[]>`SELECT status FROM projects WHERE id = ${projectId}::uuid AND company_id = ${company.id}::uuid AND deleted_at IS NULL FOR UPDATE`;
+    const [row] = await db.$queryRaw<{ status: string; type: string | null }[]>`SELECT status, type FROM projects WHERE id = ${projectId}::uuid AND company_id = ${company.id}::uuid AND deleted_at IS NULL FOR UPDATE`;
     if (!row) throw refuse('PROJECT_GONE', HttpStatus.NOT_FOUND);
     if (row.status !== 'DRAFT') throw refuse('PROJECT_SENT', HttpStatus.CONFLICT);
+    if (kind === 'MASTER' && !row.type) throw new BadRequestException();
     return company.id;
   }
 
   /** There is room for one more of this kind; gives the last place taken. */
   private async room(db: Db, projectId: string, kind: ProjectFileKind): Promise<number> {
-    const companyId = await this.draft(db, projectId);
+    const companyId = await this.draft(db, projectId, kind);
     if ((await db.projectFile.count({ where: { project: { companyId }, createdAt: { gt: new Date(Date.now() - 24 * 60 * 60_000) } } })) >= MOST_A_DAY) throw refuse('FILES_TOO_MANY', HttpStatus.TOO_MANY_REQUESTS);
     return this.full(db, projectId, kind);
   }

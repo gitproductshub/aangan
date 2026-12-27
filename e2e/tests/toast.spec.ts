@@ -22,7 +22,7 @@ const all = (m: Texts): string[] => {
     ...[m.lands.saved, m.lands.paperSaved, m.lands.deleted, ...Object.values(m.lands.wrong)],
     ...[m.myTeam.sent, m.myTeam.noMail, m.myTeam.testMail, m.myTeam.changed, m.myTeam.removed, m.myTeam.takenBack].map((text) => `Rameshbhai: ${text}`), ...Object.values(m.myTeam.wrong),
     ...[m.lead.given, m.lead.unitBooked, m.lead.there, m.lead.projectGone],
-    ...[m.projects.sent, m.projects.removed, m.projects.draftsFull, m.projects.companyFirst, m.projects.dayFull, m.projects.admin.approved],
+    ...[m.projects.sent, m.projects.removed, m.projects.draftsFull, m.projects.companyFirst, m.projects.dayFull, m.projects.fill.done, m.projects.admin.approved],
     ...[m.projects.units.saved, m.projects.units.removed, m.projects.units.added, m.projects.units.addedOne, m.projects.units.there, ...Object.values(m.projects.units.done).map((text) => `A-1204: ${text}`), ...Object.values(m.projects.units.wrong)],
     ...[m.find.savedToast, m.find.unsaved],
     ...[...Object.values(m.network.done), m.network.diary.made],

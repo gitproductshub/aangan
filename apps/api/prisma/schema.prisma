@@ -929,7 +929,9 @@ model Project {
   /// The step it was left on (PROJECT_STEPS).
   step         String    @default("base")
   name         String?
-  /// FLAT, BUNGALOW, SHOP, OFFICE.
+  /// TOWNSHIP, PLOTTING, RESIDENTIAL, COMMERCIAL: of a developer (Phase 7.3). null = the project of a builder.
+  type         String?
+  /// PLOT, FLAT, BUNGALOW, SHOP, OFFICE.
   kinds        String[]  @default([])
   /// SOON, BUILDING, READY.
   stage        String?
@@ -941,6 +943,11 @@ model Project {
   areaText     String?   @map("area_text")
   /// Everybody may read it: people come here to look.
   address      String?
+  /// The pin on the map: everybody sees it.
+  lat          Decimal?  @db.Decimal(9, 6)
+  lng          Decimal?  @db.Decimal(9, 6)
+  /// The RERA number of this project (owner, 27/12/2026).
+  rera         String?
   amenities    String[]  @default([])
   about        String?
   /// [{ what, percent }], together 100; only information, Aangan takes no money for anybody.

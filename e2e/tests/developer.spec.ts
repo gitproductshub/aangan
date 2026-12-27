@@ -111,3 +111,82 @@ test('Super Admin sees the land bank of a developer on his page; it is not a pag
   await page.goto('/app/land');
   await expect(page).toHaveURL(/\/app$/);
 });
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
+// Phase 7.3 (P3 Project)
+test('a developer adds a township with its master plan; it goes up; the RERA number comes later without a new check; an enquiry reaches only him', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
+  test.slow();
+  const phone = randomPhone();
+  const name = `Gir Greens ${phone.slice(-6)}`;
+  await loginAs(page, await seedMember('DEVELOPER', 'ACTIVE', undefined, phone, { name: 'Jayesh Vora' }));
+  const ask = async (who: Page, path: string, data: object) => {
+    const res = await who.request.post(`/api/v1/${path}`, { data, headers: { 'Idempotency-Key': crypto.randomUUID() } });
+    expect(res.ok(), `${path} ${await res.text()}`).toBe(true);
+  };
+  await ask(page, 'builder/company', { name: `Sorath Township ${phone.slice(-6)}`, since: 1998, about: null, address: null });
+  await page.reload();
+  await main(page).getByRole('link', { name: 'My projects' }).click();
+  await expect(main(page).getByText('No project yet')).toBeVisible();
+  await main(page).getByRole('link', { name: 'Add project' }).click();
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  await page.getByLabel('Name of the project').fill(name);
+  // Only plots: nothing more to ask. A township can hold everything.
+  await main(page).getByRole('button', { name: /^Plotting/ }).click();
+  await expect(main(page).getByRole('button', { name: 'Flats', exact: true })).toHaveCount(0);
+  await main(page).getByRole('button', { name: /^Township/ }).click();
+  await main(page).getByRole('button', { name: 'Bungalows', exact: true }).click();
+  await main(page).getByRole('button', { name: 'Ready', exact: true }).click();
+  await next.click();
+  await expect(page).toHaveURL(/\/app\/projects\/[0-9a-f-]+\/edit/);
+  await main(page).getByRole('button', { name: 'Junagadh', exact: true }).click();
+  await page.getByLabel(/^Area/).first().fill('Khamdhrol Road');
+  await next.click();
+  await next.click();
+  await page.getByRole('region', { name: 'Master plan' }).locator('input[type=file][multiple]').setInputFiles({ name: 'master.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByRole('region', { name: 'Master plan' }).getByRole('button', { name: 'Photo 1' })).toBeVisible();
+  await next.click();
+  await main(page).getByRole('button', { name: 'Send to Aangan', exact: true }).click();
+  await expect(main(page).getByText('Aangan is checking it')).toBeVisible();
+
+  const admin = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  await loginAsAdmin(admin);
+  await admin.goto('/app/projects?show=WAITING');
+  await admin.getByRole('link', { name: new RegExp(name) }).click();
+  await expect(main(admin).getByText('Developer', { exact: true }).first()).toBeVisible();
+  await main(admin).getByRole('button', { name: 'Approve' }).click();
+  await admin.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
+  await expect(admin.getByText('Project is Live')).toBeVisible();
+  await admin.context().close();
+
+  // The number came later: it goes in, and the project stays Live.
+  await page.reload();
+  await main(page).getByRole('button', { name: 'Write RERA number' }).click();
+  const card = page.getByRole('dialog');
+  await expect(card.getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
+  await card.getByLabel('RERA number').fill('PR/GJ/JUNAGADH/RAA00071');
+  await card.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(main(page).getByText('PR/GJ/JUNAGADH/RAA00071')).toBeVisible();
+  await expect(main(page).getByText('Your project is Live')).toBeVisible();
+
+  const id = page.url().split('/').pop() as string;
+  const buyer = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  await buyer.goto(`/projects/${id}`);
+  await expect(buyer.getByRole('heading', { level: 1, name })).toBeVisible();
+  await expect(buyer.getByText('PR/GJ/JUNAGADH/RAA00071').filter({ visible: true }).first()).toBeVisible();
+  await expect(buyer.getByText('Master plan').filter({ visible: true }).first()).toBeVisible();
+  await loginAs(buyer, await seedMember('CUSTOMER', 'ACTIVE', undefined, randomPhone(), { name: 'Bhavesh Solanki' }));
+  await ask(buyer, 'customer/answers', { kinds: ['BUYER'], city: 'Junagadh', mode: 'BUY' });
+  await buyer.goto(`/projects/${id}`);
+  await main(buyer).getByRole('link', { name: 'Call', exact: true }).first().click();
+  await buyer.waitForURL('**/app/find/projects/*');
+  const show = buyer.getByRole('button', { name: 'Show the number' });
+  await expect(show).toBeEnabled({ timeout: 20_000 });
+  await show.click();
+  await expect(main(buyer).getByText('You talk to Jayesh Vora')).toBeVisible();
+  await buyer.context().close();
+  await page.goto('/app/enquiries');
+  await main(page).getByRole('link', { name: /Bhavesh Solanki/ }).first().click();
+  await expect(main(page).getByRole('link', { name: 'Call', exact: true })).toHaveAttribute('href', /^tel:\+91/);
+  await expect(main(page).getByRole('button', { name: 'Give', exact: true })).toHaveCount(0);
+});

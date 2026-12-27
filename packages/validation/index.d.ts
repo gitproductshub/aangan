@@ -261,19 +261,25 @@ export type FeeKind = 'PERCENT' | 'AMOUNT';
 export declare function isCompany(value: unknown): boolean;
 export declare function isSinceYear(value: unknown, now?: Date): boolean;
 export declare function isCompanyAbout(value: unknown): boolean;
-export declare const PROJECT_KINDS: readonly ['FLAT', 'BUNGALOW', 'SHOP', 'OFFICE'];
+export declare const PROJECT_KINDS: readonly ['PLOT', 'FLAT', 'BUNGALOW', 'SHOP', 'OFFICE'];
 export type ProjectKind = (typeof PROJECT_KINDS)[number];
+export type ProjectType = 'TOWNSHIP' | 'PLOTTING' | 'RESIDENTIAL' | 'COMMERCIAL';
+export declare const PROJECT_TYPES: readonly ProjectType[];
+/** What there can be in a project of this type; null = the project of a builder. */
+export declare const projectKinds: (type: ProjectType | null) => readonly ProjectKind[];
 export declare const PROJECT_STAGES: readonly ['SOON', 'BUILDING', 'READY'];
 export type ProjectStage = (typeof PROJECT_STAGES)[number];
 export declare const PROJECT_STEPS: readonly ['base', 'place', 'words', 'media', 'check'];
 export type ProjectStep = (typeof PROJECT_STEPS)[number];
-export type ProjectFileKind = 'PHOTO' | 'PLAN' | 'DESIGN' | 'VIDEO' | 'BROCHURE';
+export type ProjectFileKind = 'PHOTO' | 'PLAN' | 'MASTER' | 'DESIGN' | 'VIDEO' | 'BROCHURE';
 export declare const PROJECT_FILES: Readonly<Record<ProjectFileKind, { as: FileKind; most: number }>>;
 export declare const PROJECT_FILE_KINDS: readonly ProjectFileKind[];
 export declare function isReadyBy(value: unknown, now?: Date): boolean;
 /** The answers about a project; null = not answered. */
 export interface ProjectFields {
   name: string | null;
+  /** What a developer develops; null = the project of a builder. */
+  type: ProjectType | null;
   kinds: ProjectKind[];
   stage: ProjectStage | null;
   /** "2027-06". */
@@ -282,6 +288,9 @@ export interface ProjectFields {
   areaId: string | null;
   areaText: string | null;
   address: string | null;
+  pin: Pin | null;
+  /** The RERA number of this project. */
+  rera: string | null;
   amenities: Amenity[];
   about: string | null;
 }

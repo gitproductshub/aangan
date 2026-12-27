@@ -42,7 +42,8 @@ export function ProjectsScreen({ units = false }: { /** The Plus: a tap goes to 
   const counts = summary?.counts;
   const all = counts && PROJECT_STATES.reduce((n, s) => n + counts[s], 0);
   const tabs: [Tab, string, number | undefined][] = [['ALL', messages.admin.all, all], ...PROJECT_STATES.filter((s) => counts?.[s] || s === tab).map((s) => [s, t.state[s], counts?.[s]] as [Tab, string, number | undefined])];
-  const looks = onlyLooks(useMember());
+  const member = useMember();
+  const looks = onlyLooks(member);
   const add = looks ? null : (
     <Link href="/app/projects/add" className={control.add}>
       <AddText text={t.add} />
@@ -71,7 +72,7 @@ export function ProjectsScreen({ units = false }: { /** The Plus: a tap goes to 
         )
       ) : items.length === 0 ? (
         <div className={`${styles.card} ${styles.none}`}>
-          <Nothing icon={SECTION_ICON.projects} title={tab === 'ALL' ? t.none : t.noneHere} sub={tab === 'ALL' ? (looks ? messages.myTeam.noLive : t.noneSub) : undefined} />
+          <Nothing icon={SECTION_ICON.projects} title={tab === 'ALL' ? t.none : t.noneHere} sub={tab === 'ALL' ? (looks ? messages.myTeam.noLive : member.role === 'DEVELOPER' ? t.developer.noneSub : t.noneSub) : undefined} />
           {add}
         </div>
       ) : (

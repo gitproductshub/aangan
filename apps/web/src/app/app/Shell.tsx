@@ -111,16 +111,16 @@ export function Shell({ children }: { children: ReactNode }) {
   const { lands } = messages;
   const landPage = pathname === '/app/land' ? lands : pathname.endsWith('/add') ? { title: lands.add, sub: lands.addSub } : pathname.endsWith('/edit') ? { title: lands.changeTitle, sub: lands.changeSub } : { title: lands.one, sub: lands.sub };
   /** Pages of a developer without a line in the menu (Part 7). */
-  const developerPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, land: landPage };
+  const developerPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, land: landPage, projects: onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : { title: messages.projects.title, sub: messages.projects.developer.sub }, enquiries: { title: pathname === '/app/enquiries' ? t.title.enquiries : messages.enquiry.one, sub: messages.lead.alone.sub } };
   const ownPage = (broker ? brokerPages : builder ? builderPages : developer ? developerPages : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
   const onNeed = helpPage === 'requirements' && pathname !== '/app/requirements';
   /** A page that no line of the menu stands for. */
-  const offMenu = (ownPage !== undefined && !(builder && /^\/app\/(projects|enquiries)/.test(pathname))) || agreementPage !== undefined || (broker && pathname.startsWith('/app/enquiries')) || helpPage !== undefined || onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onProjects || onRecords || onSwitch;
+  const offMenu = (ownPage !== undefined && !((builder || developer) && /^\/app\/(projects|enquiries)/.test(pathname))) || agreementPage !== undefined || (broker && pathname.startsWith('/app/enquiries')) || helpPage !== undefined || onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onProjects || onRecords || onSwitch;
   const onEnquiry = (customer || broker) && /^\/app\/enquiries\/./.test(pathname);
   const numbers = useEnquiryNumbers(customer || broker);
-  const leads = useLeadNumbers(builder);
+  const leads = useLeadNumbers(builder || developer);
   const { today } = useBookNumber(broker);
   /** One customer, deal, contact or private property of a broker, or the form for one (Phase 5.3 to 5.5). */
   const bookPage = !broker
@@ -443,7 +443,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   </>
                 );
                 // The other things that can be added are built in their own phase.
-                const href = builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker ? ADD_PAGE[id] : undefined;
+                const href = builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker || (developer && id === 'project') ? ADD_PAGE[id] : undefined;
                 return href ? (
                   <Link key={id} href={href} className={styles.addItem}>
                     {inside}

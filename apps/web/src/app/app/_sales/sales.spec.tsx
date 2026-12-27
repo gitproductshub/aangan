@@ -17,7 +17,7 @@ vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
 const mocked = vi.mocked(api);
 const at = '2026-12-20T06:00:00.000Z';
 const names = (en: string) => ({ en, hi: null, gu: null });
-const project = { id: 'p1', name: 'Shanti Heights', kinds: ['FLAT' as const], stage: 'BUILDING' as const, readyBy: '2028-06', city: names('Junagadh'), area: names('Zanzarda Road'), cover: null, from: 3_850_000 };
+const project = { id: 'p1', name: 'Shanti Heights', type: null, kinds: ['FLAT' as const], stage: 'BUILDING' as const, readyBy: '2028-06', city: names('Junagadh'), area: names('Zanzarda Road'), cover: null, from: 3_850_000 };
 const terms = { feeKind: 'PERCENT', fee: 2, days: 90, exclusive: false, words: null } as const;
 const offered: NetworkProject = { id: 'o1', project, from: 'Shanti Developers', terms, units: null, since: at, agreement: null };
 const deal: CompanyDeal = { id: 'd1', unit: 'A-101', price: 4_000_000, feeKind: 'PERCENT', fee: 2, amount: 80_000, soldAt: at, undoneAt: null, paidAt: null, gotAt: null, broker: 'Bharat Properties', project: { id: 'p1', name: 'Shanti Heights' }, agreementId: 'a1' };

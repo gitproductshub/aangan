@@ -60,6 +60,10 @@ export const help = {
       check: 'Look at your answers once more, then send it.',
     },
     texts: {
+      type: ['What you develop', 'Township = plots, homes and shops together. Plotting = only plots.'],
+      rera: ['RERA number', 'The number of this project. Leave it empty if you have none yet.'],
+      pin: ['On the map', 'Move the map until the pin is on the site. Everybody sees it.'],
+      master: ['Master plan', 'One picture of the whole land with roads and plots.'],
       name: ['Name', 'As it stands on the board of the site. For example Shanti Heights.'],
       kinds: ['Kind', 'Tap everything you build there. A tower with shops below: flats and shops.'],
       stage: ['How far', 'Starting soon = the work has not begun. Being built = the work goes on. Ready = people can move in.'],

@@ -1,5 +1,5 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { type PaymentStep, PROJECT_KINDS, unitHasBhk, UNIT_STATES, type UnitFields, UNITS, type UnitState } from '@aangan/validation';
+import { BadRequestException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { type PaymentStep, PROJECT_KINDS, projectKinds, type ProjectType, unitHasBhk, UNIT_STATES, type UnitFields, UNITS, type UnitState } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -58,6 +58,7 @@ export class UnitsService {
     mayAdd(member);
     return this.write(member, async (db) => {
       const project = await this.project(db, projectId);
+      if (!projectKinds(project.type as ProjectType | null).includes(answers.kind)) throw new BadRequestException();
       // Two that add at once count one after the other.
       await db.$queryRaw`SELECT id FROM projects WHERE id = ${projectId}::uuid FOR UPDATE`;
       if ((await db.projectUnit.count({ where: { projectId, deletedAt: null } })) + names.length > UNITS.project) throw refuse('UNITS_FULL', HttpStatus.CONFLICT);
@@ -147,7 +148,7 @@ export class UnitsService {
   /** Of the own company, also for Sales to look at; anybody else's reads as "not there". */
   private async project(db: Db, id: string) {
     const company = await companyOf(db);
-    const row = company && (await db.project.findFirst({ where: { id, companyId: company.id, deletedAt: null }, select: { kinds: true, status: true } }));
+    const row = company && (await db.project.findFirst({ where: { id, companyId: company.id, deletedAt: null }, select: { type: true, kinds: true, status: true } }));
     if (!row) throw refuse('PROJECT_GONE', HttpStatus.NOT_FOUND);
     return row;
   }

@@ -34,7 +34,9 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
   const { messages } = usePreferences();
   const { lead: t, enquiry: e, projects } = messages;
   const member = useMember();
-  const sales = onlyLooks(member);
+  /** One account (Phase 7.3): nobody to give a customer to. */
+  const alone = member.role === 'DEVELOPER';
+  const sales = alone || onlyLooks(member);
   const toast = useToast();
   const [lead, setLead] = useState<LeadFull | null>(null);
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
@@ -55,7 +57,7 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
     return (
       <EmptyState
         title={t.gone}
-        sub={sales ? t.goneSales : t.goneSub}
+        sub={sales && !alone ? t.goneSales : t.goneSub}
         action={
           <Link href="/app/enquiries" className={find.goFind}>
             {messages.panel.title.enquiries}
@@ -152,7 +154,7 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
             ) : null}
           </section>
         ) : null}
-        <HowFar path={path} status={lead.status} note={lead.note} label={t.note} sub={t.onlyTeam} onChanged={load} />
+        <HowFar path={path} status={lead.status} note={lead.note} label={alone ? t.alone.note : t.note} sub={alone ? t.alone.noteSub : t.onlyTeam} onChanged={load} />
         <p className={enquiry.quiet}>{e.outside}</p>
       </div>
       {open === 'give' ? <GiveCard lead={lead} onClose={() => setOpen(null)} onDone={() => done(t.given)} /> : null}

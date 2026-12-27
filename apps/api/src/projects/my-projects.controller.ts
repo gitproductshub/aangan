@@ -2,7 +2,7 @@ import type { IncomingMessage } from 'node:http';
 import { applyDecorators, Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, IsIn, IsOptional, IsString, IsUUID, MaxLength, ValidateBy, ValidateIf, type ValidationArguments } from 'class-validator';
-import { type Amenity, LIMITS, PROJECT_FILE_KINDS, PROJECT_STEPS, projectAnswerOk, type ProjectField, type ProjectFileKind, type ProjectKind, type ProjectStage, type ProjectStep } from '@aangan/validation';
+import { type Amenity, LIMITS, type Pin, PROJECT_FILE_KINDS, PROJECT_STEPS, PROJECT_TYPES, projectAnswerOk, type ProjectField, type ProjectFileKind, type ProjectKind, type ProjectStage, type ProjectStep, type ProjectType } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -28,6 +28,11 @@ class SaveProjectBody implements ProjectBody {
   @Answer()
   name?: string | null;
 
+  /** A developer says what he develops; once said it is changed, never taken away. */
+  @ValidateIf((_, value) => value !== undefined)
+  @IsIn(PROJECT_TYPES)
+  type?: ProjectType;
+
   @Answer()
   kinds?: ProjectKind[];
 
@@ -52,12 +57,28 @@ class SaveProjectBody implements ProjectBody {
   address?: string | null;
 
   @Answer()
+  pin?: Pin | null;
+
+  @CleanText()
+  @Answer()
+  rera?: string | null;
+
+  @Answer()
   amenities?: Amenity[];
 
   /** Lines stay as they were written. */
   @Trim()
   @Answer()
   about?: string | null;
+}
+/** What can be filled in without a new check, on a project that is up already (owner, 27/12/2026). */
+class FillBody {
+  @Answer()
+  pin?: Pin | null;
+
+  @CleanText()
+  @Answer()
+  rera?: string | null;
 }
 class MyProjectsQuery extends ListQuery {
   @IsOptional()
@@ -81,11 +102,11 @@ class OrderBody {
   ids!: string[];
 }
 
-/** The projects of the builder's own company (P2 Project; Phase 6.2). Every route works only on those. */
+/** The projects of the own company of a builder (P2 Project; Phase 6.2) or a developer (P3; Phase 7.3). Every route works only on those. */
 @ApiTags('builder')
 @Controller('builder/projects')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('BUILDER')
+@Roles('BUILDER', 'DEVELOPER')
 @Team('MANAGER')
 export class MyProjectsController {
   constructor(
@@ -123,6 +144,13 @@ export class MyProjectsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async save(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: SaveProjectBody): Promise<void> {
     await this.projects.save(member, id, body);
+  }
+
+  @Post(':id/fill')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async fill(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: FillBody): Promise<void> {
+    await this.projects.fill(member, id, body);
   }
 
   @Post(':id/send')

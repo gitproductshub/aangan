@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { OneLine } from '../../../components/OneLine';
 import { useMessages } from '../../../components/PreferencesProvider';
+import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { endUnfinished, useUnfinished } from '../../../lib/unfinished';
 import guide from '../_customer/Guide.module.css';
@@ -21,21 +22,22 @@ export function AddProject() {
   const messages = useMessages();
   const router = useRouter();
   const member = useMember();
-  const [project, setProject] = useState<Base>({ name: null, kinds: [], stage: null, readyBy: null });
+  const [project, setProject] = useState<Base>({ name: null, type: null, kinds: [], stage: null, readyBy: null, rera: null });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useUnfinished(project.name !== null || project.kinds.length > 0 || project.stage !== null, 'page');
-  const may = member.role === 'BUILDER' && !onlyLooks(member);
+  useUnfinished(project.name !== null || project.type !== null || project.kinds.length > 0 || project.stage !== null || project.rera !== null, 'page');
+  const developer = member.role === 'DEVELOPER';
+  const may = developer || (member.role === 'BUILDER' && !onlyLooks(member));
   useEffect(() => {
     if (!may) router.replace('/app/projects');
   }, [may, router]);
   if (!may) return null;
-  const left = projectLeft(project, 'base', messages);
+  const left = developer && project.name && !project.type ? fill(messages.property.missing, { w: messages.projects.fields.type }) : projectLeft(project, 'base', messages);
   const next = async () => {
     setBusy(true);
     setError(null);
-    const { readyBy, ...rest } = project;
-    const res = await api<{ id: string }>('/builder/projects', { method: 'POST', body: { ...rest, step: 'place', readyBy: project.stage === 'READY' || !projectAnswerOk('readyBy', readyBy) ? null : readyBy } });
+    const { readyBy, type, ...rest } = project;
+    const res = await api<{ id: string }>('/builder/projects', { method: 'POST', body: { ...rest, ...(type && { type }), step: 'place', readyBy: project.stage === 'READY' || !projectAnswerOk('readyBy', readyBy) ? null : readyBy } });
     if (res.ok) {
       await endUnfinished();
       return router.replace(`/app/projects/${res.data.id}/edit`);
@@ -58,7 +60,7 @@ export function AddProject() {
         </Button>
       }
     >
-      <BaseStep project={project} set={(answers) => setProject((p) => ({ ...p, ...answers }))} />
+      <BaseStep project={project} developer={developer} set={(answers) => setProject((p) => ({ ...p, ...answers }))} />
     </ProjectFrame>
   );
 }

@@ -14,9 +14,9 @@ import { type UnitSummary, unitsOf } from '../projects/unit-view.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 
 /** One project on its card, as everybody sees it. */
-export type SiteProjectLine = Pick<ProjectLine, 'id' | 'name' | 'kinds' | 'stage' | 'readyBy' | 'city' | 'area' | 'cover' | 'from'>;
+export type SiteProjectLine = Pick<ProjectLine, 'id' | 'name' | 'type' | 'kinds' | 'stage' | 'readyBy' | 'city' | 'area' | 'cover' | 'from'>;
 /** One project on its page (P2; Phase 6.3). How many are free of each kind, never which ones. */
-export interface SiteProject extends SiteProjectLine, Pick<ProjectFull, 'address' | 'about' | 'amenities' | 'files'> {
+export interface SiteProject extends SiteProjectLine, Pick<ProjectFull, 'address' | 'pin' | 'rera' | 'about' | 'amenities' | 'files'> {
   units: UnitSummary;
   plan: PaymentStep[];
   company: CompanyCard;
@@ -26,7 +26,7 @@ export interface SiteProject extends SiteProjectLine, Pick<ProjectFull, 'address
 
 const SYSTEM = { kind: 'system', reason: 'public pages of projects' } as const;
 const MOST_PAGES = 5000;
-const LINE = ['id', 'name', 'kinds', 'stage', 'readyBy', 'city', 'area', 'cover', 'from'] as const satisfies (keyof SiteProjectLine)[];
+const LINE = ['id', 'name', 'type', 'kinds', 'stage', 'readyBy', 'city', 'area', 'cover', 'from'] as const satisfies (keyof SiteProjectLine)[];
 const publicLine = (line: ProjectLine): SiteProjectLine => Object.fromEntries(LINE.map((field) => [field, line[field]])) as unknown as SiteProjectLine;
 
 /** The projects that are up, of companies that everybody may see. */
@@ -47,6 +47,8 @@ export class SiteProjectsService {
       return {
         ...publicLine(full),
         address: full.address,
+        pin: full.pin,
+        rera: full.rera,
         about: full.about,
         amenities: full.amenities,
         files: full.files.filter((f) => f.kind !== 'BROCHURE'),

@@ -24,6 +24,7 @@ import styles from '../_property/Property.module.css';
 import { Act } from '../_property/PropertyView';
 import { ProjectBrokers, ProjectVendors } from '../_agreement/WithBroker';
 import { CompanyFirst } from './CompanyFirst';
+import { FillIn } from './FillIn';
 import { Promote } from './Promote';
 import own from './Units.module.css';
 import { projectFail, type ProjectFull, PROJECT_TONE } from './project-types';
@@ -44,6 +45,8 @@ export function ProjectScreen({ id }: { id: string }) {
   const { summary } = useProjectSummary();
   const member = useMember();
   const looks = onlyLooks(member);
+  /** Units, brokers, vendors and the link to send are the builder's (Part 6). */
+  const builder = member.role === 'BUILDER';
   const load = useCallback(async () => {
     const res = await api<ProjectFull>(`/builder/projects/${id}`);
     setFailed(res.ok ? null : res.status === 404 || res.status === 400 ? 'gone' : 'load');
@@ -125,6 +128,8 @@ export function ProjectScreen({ id }: { id: string }) {
             </div>
           </section>
           )}
+          {looks || draft ? null : <FillIn project={project} onDone={load} />}
+          {builder ? (
           <Link href={`/app/projects/${id}/units`} className={own.units} prefetch={false}>
             <span aria-hidden="true">
               <Icon path={KIND_ICON[project.kinds[0] ?? 'FLAT']} size={22} strokeWidth={1.7} />
@@ -135,9 +140,10 @@ export function ProjectScreen({ id }: { id: string }) {
             </span>
             <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
           </Link>
-          {member.team ? null : <ProjectBrokers id={id} live={status === 'LIVE'} />}
-          {member.team ? null : <ProjectVendors id={id} live={status === 'LIVE'} />}
-          {status === 'LIVE' && !looks ? <Promote id={id} name={project.name ?? ''} /> : null}
+          ) : null}
+          {member.team || !builder ? null : <ProjectBrokers id={id} live={status === 'LIVE'} />}
+          {member.team || !builder ? null : <ProjectVendors id={id} live={status === 'LIVE'} />}
+          {status === 'LIVE' && !looks && builder ? <Promote id={id} name={project.name ?? ''} /> : null}
           </>
         }
       />

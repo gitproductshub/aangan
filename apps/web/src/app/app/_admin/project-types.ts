@@ -6,6 +6,7 @@ interface ProjectOwner {
   fullName: string;
   email: string;
   city: string | null;
+  role: 'BUILDER' | 'DEVELOPER';
   company: string | null;
 }
 export interface AdminProjectLine extends ProjectLine {
