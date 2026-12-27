@@ -17,7 +17,7 @@ Aakhri update: 27/12/2026
 | 3 | Customer panel | 88% | ✅ ho gaya, aapke OK, lock (bachi 5 lines payment aur launch ke saath) |
 | 4 | Public website | 71% | ✅ ho gaya, aapke OK, lock (bachi 7 lines apne panel ke saath: builder, vendor, events) |
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
-| 6 | Builder panel | 0% | 🔄 chal raha (9 me se 8 phase bane; % aapke test ke baad badhega) |
+| 6 | Builder panel | 0% | 🔄 chal raha (9 me se 9 phase bane; % aapke test ke baad badhega) |
 | 7 | Developer panel | 0% | ⏳ baaki |
 | 8 | Vendor panel | 0% | ⏳ baaki |
 | 9 | Support / Staff panel | 0% | ⏳ baaki |
@@ -28,7 +28,7 @@ Aakhri update: 27/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 6 Builder panel chal raha hai:** phase 6.1 se 6.8 ban gaye (company, project, unit, team, grahak, broker, commission, vendor), aapka test baaki. Aage 6.9.
+**Part 6 Builder panel chal raha hai:** phase 6.1 se 6.9 sab ban gaye (company, project, unit, team, grahak, broker, commission, vendor, report, dashboard), aapka test baaki. Aage: aapka test, phir Part 7 Developer panel (aapke "haan" ke baad).
 
 **Part 5 Broker panel poora (5.1 se 5.9):** aapne 26/12/2026 ko test karke OK kiya, 28 sawaalon par bhi aapki haan. Ab lock hai. Agla: Part 6 Builder panel, 9 phase, aapke prompt ke baad.
 
@@ -142,14 +142,15 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - 🟡 (bana, aapka test baaki) Phase 6.6: Project ek broker ko dena, samjhaute ke saath. Test: https://aangan-snowy.vercel.app/app/projects
 - 🟡 (bana, aapka test baaki) Phase 6.7: Sab brokers ko project, broker ke grahak aur commission. Test: https://aangan-snowy.vercel.app/app/brokers
 - 🟡 (bana, aapka test baaki) Phase 6.8: Vendor ko kaam, aur project ka prachar. Test: https://aangan-snowy.vercel.app/app/projects
+- 🟡 (bana, aapka test baaki) Phase 6.9: Dashboard, sales report, plan aur bill. Test: https://aangan-snowy.vercel.app/app
 
 ## Aage kya banega
-1. Part 6: Builder panel, 9 phase ek saath (6.1 se 6.9), jab aap nayi chat me prompt bhejo
+1. Aapka test: Builder panel (6.1 se 6.9). Uske OK ke baad Part 7: Developer panel (township, plot, investor), nayi chat me
 2. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-**Abhi:** Builder panel shuru karne ke liye nayi chat me prompt bhejo. Koi key ya photo nahi chahiye.
+**Abhi:** Builder panel test karo (neeche "Testing PDF" me "Part 6 poora, ek QA list"), phir "OK" likho ya jo galat ho woh batao. Koi key ya photo nahi chahiye.
 
 14 chhote sawaal website ke baare me salah ke saath likhe hain (DECISIONS.md, "Baad me poochna hai (Public website)"); salah theek lage to kuch nahi karna. Contact par company ka naam aur pata nahi dikhta, kyunki abhi mila nahi (neeche 1). Launch se pehle rent agreement apne vakil ko dikhana. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
@@ -167,6 +168,8 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- **Part 6 poora Builder panel, ek QA list (27/12/2026):** testing/Testing-Guide-2026-12-27-part-6-poora-QA.pdf
+- Phase 6.9 Builder ka dashboard, sales report aur plan (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.9-dashboard-report.pdf
 - Phase 6.8 Vendor ko kaam dena, aur project ka link sabko (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.8-vendor-work.pdf
 - Phase 6.7 Sab brokers ko project, aur commission ka hisaab (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.7-all-brokers.pdf
 - Phase 6.6 Project broker ko dena (samjhauta) (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.6-project-broker.pdf

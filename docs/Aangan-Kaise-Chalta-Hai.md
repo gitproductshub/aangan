@@ -48,8 +48,8 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
-| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam | 🟡 Bana, aapka test baaki |
-| Builder panel ka baaki hissa | 🔄 Ban raha hai (Part 6) |
+| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | 🟡 Bana, aapka test baaki |
+| Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
 | Developer panel | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
@@ -1635,7 +1635,30 @@ Builder apne project ka kaam (interior, bijli, paint, furniture) ek vendor ko sa
 
 ---
 
-## 55. Aage kya banega
+## 55. Builder ka dashboard, sales report aur plan
+
+Home ab builder ka dashboard hai: sirf asli data, kuch bhi banawati nahi.
+
+1. Upar 4 number: naye grahak, aaj ki visit, jinhe abhi kisi ko nahi diya, aur baaki samjhaute. Har number par tap karo to wahi list khulti hai.
+2. "Units": kitne khaali, booked aur bike, sab Live project ka ek saath, phir har project ka alag.
+3. "Sold in 6 months": har mahine kitna bika. Kisi mahine par tap karo to sirf wahi.
+4. Naye grahak aur aane wali visit, phir panel ke saare page.
+5. "Sales report": April se March ka saal. Har mahine bike unit, unki keemat, naye grahak, visit; phir project ke hisaab se, vyakti ke hisaab se, aur grahak kahan se aaye.
+6. "Plan and bills": demo ke kitne din baaki, kya khula hai, aur bill.
+
+**Niyam:**
+- Bikri radd karo ("Free again") to report se bhi turant hat jaati hai.
+- Jis unit ka daam nahi likha, woh ginti me aata hai par rakam me nahi; screen par saaf likha hota hai.
+- Owner aur Manager report dekhte hain. Sales ko sirf apne grahak aur visit; company ki bikri ki rakam nahi.
+- Bikri us vyakti ke naam ginti hai jiske paas woh grahak hai.
+- Website par company ke page par bhi ginti dikhti hai ki kitne unit bike (sirf Live project ke).
+- Plan sirf Owner dekhta hai. Plan kharidna Part 11 me aayega, screen par yahi likha hai.
+
+**Kaise check karein:** Switch panel > Builder 1 > Home, phir "Sales report". Phir Sales 1 ka Home dekho.
+
+---
+
+## 56. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

@@ -1145,7 +1145,7 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 
 ### Technical notes (Part 6)
 
-- The hourly reminder of this job is the scheduled task "Aangan Part 6: aage badho" (trig_01RycczmDsxHsPQsaCwmUPXg); it is deleted at the end.
+- The hourly reminder of this job is the scheduled task "Aangan Part 6: aage badho" (trig_01RycczmDsxHsPQsaCwmUPXg); deleted on 27/12/2026, when all nine phases were done.
 - 6.1: A company (`companies`) has one owner account; everything of the Part hangs on the company and the database checks it (`app_company_id()`, `app_company_role()`), so the team of 6.4 only has to change those two functions.
 - 6.1: Public address of a company = a hash of its id, like the brokers; the page is built from a white list of fields.
 - 6.1: Chhota sudhar in the tests: the test payments use the Indian day, so they pass between 18:30 and 24:00 UTC too.
@@ -1170,6 +1170,12 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 - 6.7: Staging check of Phase 6.6: 310 / 310 with website 3682b71 (one screenshot timed out while this machine was building; that test was run again alone and passed).
 - 6.8: No second engine: the agreements have one more kind, `WORK`; the vendor reads the page of the project through the same loan as a broker, but no units.
 - 6.8: Line 19 (advertisement / promotion) stays "Aadha bana": the PDF names only the words; what needs no money is built, the paid place waits for the plans of Part 11.
+- 6.9: Nothing is stored for the report: it is counted each time from units, customers and visits (one grouped question per year), so a sale that is undone is out of it at once.
+- 6.9: The final check found one thing missing and built it: "Itni property biki" on the public page of a company (V3-6) = sold units of its Live projects; hidden while it is 0.
+- 6.9: Final check of Part 6 against the PDF (P2, V3-8, V3-9, V3-11, V4-2, V4-4 to V4-7, V5-23) and the 14 rules of the plan: all 23 lines are built, line 19 "Aadha bana" (paid place: Part 11). Nothing outside the PDF was added.
+- 6.9: End of Part 6, small load test on staging (27/12/2026, `tools/load-test.mjs ... 600 15 site`): 600 answers, all 200, none blocked, half within 0.7 s, 95% within 2.1 s on the free test server.
+- 6.9: Small fix, found by the nightly run on a slow machine: heart tapped and back at once showed the old heart while the save was on its way; it stays as tapped now (`_find/Heart.tsx`), and the browser test uses a slow save.
+- 6.9: Small fix: a test account in demo has no end day; "Plan and bills" says "Free trial" for it now, also for a broker.
 
 ### Baad me poochna hai (Builder panel)
 
@@ -1196,6 +1202,8 @@ Our advice stands first in each; built that way now.
 20. (6.8) Paid prachar kya ho? Salah: website aur app me sabse upar "Featured" jagah, daam Part 11 me aap tay karein.
 21. (6.8) Vendor ko kaam sirf company ka Owner deta hai. Salah: aisa hi rakhein.
 22. (6.8) Vendor ko project ka page dikhta hai par unit ki list kabhi nahi. Salah: aisa hi rakhein.
+23. (6.9) Manager bhi poori sales report dekhta hai (bikri ki rakam ke saath). Salah: aisa hi rakhein, unit ke daam woh pehle se dekhta hai.
+24. (6.9) Bikri us Sales ke naam ginti hai jiske paas grahak hai, us ke nahi jisne "Sold" dabaya. Salah: aisa hi rakhein.
 
 ## Raat ka kaam: Part 5 Broker panel (owner, 26/12/2026, ONLY the chat that gets his master prompt)
 
