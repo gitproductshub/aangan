@@ -18,7 +18,7 @@ Aakhri update: 27/12/2026
 | 4 | Public website | 75% | ✅ ho gaya, aapke OK, lock (bachi 6 lines apne panel ke saath: township, vendor, events) |
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
-| 7 | Developer panel | 0% | 🔄 chal raha (9 me se 8 phase bane; % aapke test ke baad badhega) |
+| 7 | Developer panel | 0% | 🔄 chal raha (9 me se 9 phase bane; % aapke test ke baad badhega) |
 | 8 | Vendor panel | 0% | ⏳ baaki |
 | 9 | Support / Staff panel | 0% | ⏳ baaki |
 | 10 | Super Admin (baaki) + notifications | 0% | ⏳ baaki |
@@ -28,7 +28,7 @@ Aakhri update: 27/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 7 Developer panel chal raha hai:** phase 7.1 se 7.8 ban gaye (company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF, jameen bechna aur kharidna, "Mere samjhaute", saari enquiry ek jagah), aapka test baaki. Aage 7.9.
+**Part 7 Developer panel chal raha hai:** phase 7.1 se 7.9 ban gaye (company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF, jameen bechna aur kharidna, "Mere samjhaute", saari enquiry ek jagah, dashboard, reports, plan aur bill), aapka test baaki.
 
 **Part 6 Builder panel poora (6.1 se 6.9):** aapne 27/12/2026 ko test karke OK kiya, 24 sawaalon par bhi aapki haan. Ab lock hai. Agla: Part 7 Developer panel, 9 phase, aapke prompt ke baad.
 
@@ -153,15 +153,16 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - 🟡 (bana, aapka test baaki) Phase 7.6: Kagaz ki tijori (7/12, NA order, TP naksha). Test: https://aangan-snowy.vercel.app/app/projects
 - 🟡 (bana, aapka test baaki) Phase 7.7: Investor, jameen malik, aur project ka PDF. Test: https://aangan-snowy.vercel.app/app/enquiries
 - 🟡 (bana, aapka test baaki) Phase 7.8: Jameen bechna aur kharidna, "Mere samjhaute", saari poochhtaachh ek jagah. Test: https://aangan-snowy.vercel.app/app/listings
+- 🟡 (bana, aapka test baaki) Phase 7.9: Developer ka dashboard, reports, plan aur bill. Test: https://aangan-snowy.vercel.app/app
 
 ## Aage kya banega
-1. Part 7: Developer panel, 7.9
+1. Aapka test: Developer panel (7.1 se 7.9). Uske OK ke baad Part 8: Vendor panel, nayi chat me
 2. Baad me (aapka haan, 27/12/2026): har project ka apna RERA number aur map par pin: Part 7 ke phase 7.3 me
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-**Abhi:** Developer panel shuru karne ke liye nayi chat me master prompt bhejo. Koi key ya photo nahi chahiye.
+**Abhi:** Developer panel test karo (neeche "Testing PDF" me "Part 7 poora, ek QA list"), phir "OK" likho ya jo galat ho woh batao. Koi key ya photo nahi chahiye.
 
 14 chhote sawaal website ke baare me salah ke saath likhe hain (DECISIONS.md, "Baad me poochna hai (Public website)"); salah theek lage to kuch nahi karna. Contact par company ka naam aur pata nahi dikhta, kyunki abhi mila nahi (neeche 1). Launch se pehle rent agreement apne vakil ko dikhana. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
@@ -179,6 +180,8 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- **Part 7 poora Developer panel, ek QA list (27/12/2026):** testing/Testing-Guide-2026-12-27-part-7-poora-QA.pdf
+- Phase 7.9 Developer ka dashboard, reports, plan aur bill (27/12/2026): testing/Testing-Guide-2026-12-27-phase-7.9-dashboard-reports.pdf
 - Phase 7.8 Jameen bechna aur kharidna, "Mere samjhaute", saari poochhtaachh ek jagah (27/12/2026): testing/Testing-Guide-2026-12-27-phase-7.8-land-trade.pdf
 - Phase 7.7 Investor, jameen malik, aur project ka PDF (27/12/2026): testing/Testing-Guide-2026-12-27-phase-7.7-investors-partners.pdf
 - Phase 7.6 Kagaz ki tijori (7/12, NA order, TP naksha) (27/12/2026): testing/Testing-Guide-2026-12-27-phase-7.6-document-locker.pdf

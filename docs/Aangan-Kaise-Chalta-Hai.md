@@ -50,8 +50,8 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF, jameen bechna aur kharidna, "Mere samjhaute", saari enquiry ek jagah | 🟡 Bana, aapka test baaki |
-| Developer panel ka baaki hissa | ⏳ Baaki (Part 7) |
+| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF, jameen bechna aur kharidna, "Mere samjhaute", saari enquiry ek jagah, dashboard, reports, plan aur bill | 🟡 Bana, aapka test baaki |
+| Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
@@ -1794,7 +1794,21 @@ Developer ke paas ab teen tarah ke log aate hain: ghar ya plot lene wale, paisa 
 
 ---
 
-## 64. Aage kya banega
+## 64. Developer ka dashboard, reports, plan aur bill
+
+**Home:** upar chhe ginti: Buyers, Investors, Land owners, For my land, Papers, aaj ki visit. Tap karo to wahi list khulti hai. Neeche: kitne plot khaali / booked / bike (project ke saath kaam kitne % hua), saare project ka paisa (diya, aaya, socha hua kharch), 6 mahine ki bikri, sabse nayi poochhtaachh, aane wali visit.
+
+**"Reports":** ek saal (April se March), mahine ke hisaab se: kitna bika, kitne buyer, investor, jameen malik, kitna diya aur kitna aaya; phir project ke hisaab se. Phone par kisi mahine par tap karo to sirf wahi mahina. Teer se pichhla saal.
+
+**"Plan and bills":** abhi kaun sa plan, kya khula hai, aur bill. Plan chunna aur paisa dena Part 11 me aayega.
+
+**Niyam:** sab asli ginti hai, kuch haath se nahi likha jaata. Bikri wapas "Free" karo to ginti turant ghat jaati hai. Yeh page sirf developer khud dekhta hai.
+
+**Kaise check karein:** Switch panel > Developer 1 > Home, phir Home > "Reports", phir "Plan and bills".
+
+---
+
+## 65. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
