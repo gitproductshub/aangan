@@ -328,7 +328,7 @@ se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur 
 Banne ka order, 9 phase: 7.1 company, 7.2 land bank, 7.3 project aur master plan, 7.4 plot ka naksha aur website, 7.5 progress aur paise ka
 hisaab, 7.6 document locker, 7.7 investor aur partnership, 7.8 jameen kharid / vechan aur samjhaute, 7.9 report aur dashboard.
 
-1. Company profile, RERA badge
+1. Company profile, RERA badge. **Bana, aapka test baaki** (27/12/2026)
 2. Land bank: jameen ki details
 3. Survey number aur area
 4. NA / TP / RERA jaankari

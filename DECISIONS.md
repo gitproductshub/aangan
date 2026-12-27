@@ -1152,9 +1152,15 @@ Learned in Part 6 (technical): start the nightly full run on the branch before t
 QA steps only with button names that exist in the language file and that were tried; test companies and test projects never open on the website without a login; near the end compare the whole Part with the PDF once more
 (in Part 6 that found one missing thing).
 
+### Technical notes (Part 7)
+
+- The hourly reminder of this job is the scheduled task "Developer panel: har ghante aage badho" (trig_013tFroW9xhx9CuRf41vwciG).
+- 7.1: A developer uses the company of Part 6 (`companies`, `/builder/company`); only the rule in the database who may own one was widened. The public card says whose it is (`role`). No team: every `@Team` route stays for builders.
+- 7.1: The local database tests run on fresh copies of a migrated template, two shards per database: a second run on a used database gives false failures.
+
 ### Baad me poochna hai (Developer panel)
 
-(empty; filled while building, advice first)
+1. (7.1) Directory me developer "Builders" tab me hi dikhte hain, naam ke neeche "Developer" likha hai. Salah: aisa hi rakhein; bahut developer aa jaayein tab alag tab.
 
 ## Raat ka kaam: Part 6 Builder panel (plan of 26/12/2026, ONLY the chat that gets his master prompt)
 

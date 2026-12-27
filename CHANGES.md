@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+27/12/2026 | 7.1 Developer ki company aur Verified badge | company of a developer: name, logo, banner, since when, about, office, RERA number with the Verified badge; public page and Directory (says Developer); Home of the developer panel; Switch panel: 3 test developers | PR #245, Live as 9de403c, staging check 326 / 326 | see git log
 27/12/2026 | Plan: Part 7 Developer panel | 9 phases (7.1 to 7.9), to be built in one go like the Builder panel when he sends the master prompt (he asked for it); with the own RERA number and map pin of every project in 7.3; rules in DECISIONS.md "Raat ka kaam: Part 7 Developer panel" | see git log
 27/12/2026 | Owner OK: Part 6 (6.1 to 6.9) | He tested the whole Builder panel and said OK. 21 of 23 lines of Part 6 done (buying a plan and paid promotion are Part 11), and the project page of Part 4; overall 56.9% | see git log
 27/12/2026 | Owner rule | Builder panel: yes to all 24 questions as advised; every project gets its own RERA number (and the pin on the map) later, not now; paid promotion = the "Featured" place, price in Part 11 | DECISIONS.md "Baad me poochna hai (Builder panel)" | see git log

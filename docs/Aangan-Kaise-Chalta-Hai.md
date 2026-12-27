@@ -50,7 +50,8 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Developer panel | ⏳ Baaki (Part 7) |
+| Developer: company ka page, RERA + Verified badge | 🟡 Bana, aapka test baaki |
+| Developer panel ka baaki hissa | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
@@ -892,7 +893,7 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 2. Test khata chuno:
    - Customer 1: bechta hai (2 property pehle se). Customer 2: khareedta hai. Customer 3: khaali, naye member jaisa. Customer 4: baaki saari test property iske naam.
    - Broker 1 aur Broker 2: profile bhari hui; samjhauta aur poochhtaachh ke liye. Broker 3: khaali profile, naye broker jaisa.
-   - Builder 1, 2, 3: Builder panel, jitna bana hai (hissa 47 se aage). Developer, Vendor, Staff: khulte hain, panel "Coming soon".
+   - Builder 1, 2, 3: Builder panel, jitna bana hai (hissa 47 se aage). Developer 1, 2, 3: Developer panel, jitna bana hai. Vendor, Staff: khulte hain, panel "Coming soon".
 3. Authenticator code daalo (abhi abhi daala ho to nahi poochhta). Us role ka panel khul jaata hai, sach me kaam karta hai.
 4. Sabse upar narangi patti hai: "Testing: Customer 1" aur "Back to Super Admin". Usse aap apne panel me wapas aate ho.
 
@@ -1658,7 +1659,25 @@ Home ab builder ka dashboard hai: sirf asli data, kuch bhi banawati nahi.
 
 ---
 
-## 56. Aage kya banega
+## 56. Developer ki company
+
+Developer apni company ka page khud bharta hai, bilkul builder jaisa.
+
+1. Home > "My company": naam, kis saal se kaam, company ke baare me, office ka pata.
+2. Logo aur banner lagao. Hatane par "Undo" se wapas aata hai.
+3. RERA number bhejo. Aap (Super Admin) check karke badge dete ho, tab page par "RERA verified" dikhta hai.
+4. Naam aur saal bharte hi page website par sabko dikhta hai: Directory > "Builders", naam ke neeche "Developer" likha hota hai.
+
+**Niyam:**
+- Phone number aur email page par kabhi nahi dikhte.
+- Developer ka ek hi login hota hai. Team (Manager, Sales) sirf builder ke liye hai.
+- Account ruk jaaye ya demo khatam ho, to page website se turant hat jaata hai.
+
+**Kaise check karein:** Switch panel > Developer 1 > Home > "See the page". Phir Developer 3 (demo, abhi khaali) me company khud bharo.
+
+---
+
+## 57. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
