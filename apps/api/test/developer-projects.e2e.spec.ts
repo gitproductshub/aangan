@@ -212,14 +212,18 @@ describe('Projects of a developer (e2e)', () => {
     const queries = async (query: string) => {
       const spy = vi.spyOn(pg.Client.prototype, 'query');
       await get(`site/projects?${query}`).expect(200);
-      const n = spy.mock.calls.length;
+      // Only what it reads: the log of the approval before it may still be on its way.
+      const n = spy.mock.calls.filter((c) => /^\s*SELECT/.test((c[0] as { text?: string }).text ?? String(c[0]))).length;
       spy.mockRestore();
       return n;
     };
     const shops = { ...TOWN, name: 'Gir Shops', type: 'COMMERCIAL', kinds: ['SHOP'] };
-    await live(shops);
+    // Another company: one may send only so many a day.
+    const third = await company('DEVELOPER', 'Gir Shops');
+    await live(shops, {}, third);
+    await queries('type=COMMERCIAL');
     const before = await queries('type=COMMERCIAL');
-    for (let i = 0; i < 3; i++) await live(shops);
+    for (let i = 0; i < 3; i++) await live(shops, {}, third);
     expect(await queries('type=COMMERCIAL')).toBe(before);
   });
 });
