@@ -1168,6 +1168,8 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 - 6.7: CI of PR #236: one nightly browser job was red once because the captcha frame of Cloudflare did not load on that runner (security, search and settings tests waited for it, all others green); the job was run once again and was green. No test was skipped.
 - 6.7: Staging check of Phase 6.7: 316 of 318 at once; the two others (one test, phone and computer) read a made-up record without the new list of commissions. The server always sends that list; the test was completed and passed on the same live version.
 - 6.7: Staging check of Phase 6.6: 310 / 310 with website 3682b71 (one screenshot timed out while this machine was building; that test was run again alone and passed).
+- 6.8: No second engine: the agreements have one more kind, `WORK`; the vendor reads the page of the project through the same loan as a broker, but no units.
+- 6.8: Line 19 (advertisement / promotion) stays "Aadha bana": the PDF names only the words; what needs no money is built, the paid place waits for the plans of Part 11.
 
 ### Baad me poochna hai (Builder panel)
 
@@ -1191,6 +1193,9 @@ Our advice stands first in each; built that way now.
 17. (6.6) Demo wala builder 3 broker ke naam dekhta hai aur poore demo me 2 broker ko project de sakta hai. Salah: aisa hi rakhein.
 18. (6.7) Jo grahak builder ke paas us project me pehle se hai, use broker register nahi kar sakta. Salah: aisa hi rakhein.
 19. (6.7) Commission sirf un unit par ginta hai jo samjhaute me hain, aur unit ke likhe hue daam se. Salah: aisa hi rakhein.
+20. (6.8) Paid prachar kya ho? Salah: website aur app me sabse upar "Featured" jagah, daam Part 11 me aap tay karein.
+21. (6.8) Vendor ko kaam sirf company ka Owner deta hai. Salah: aisa hi rakhein.
+22. (6.8) Vendor ko project ka page dikhta hai par unit ki list kabhi nahi. Salah: aisa hi rakhein.
 
 ## Raat ka kaam: Part 5 Broker panel (owner, 26/12/2026, ONLY the chat that gets his master prompt)
 

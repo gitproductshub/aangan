@@ -48,7 +48,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
-| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission | 🟡 Bana, aapka test baaki |
+| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam | 🟡 Bana, aapka test baaki |
 | Builder panel ka baaki hissa | 🔄 Ban raha hai (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
@@ -1613,7 +1613,29 @@ Builder ek hi baar shart likhkar project sab brokers ke saamne rakh sakta hai.
 
 ---
 
-## 54. Aage kya banega
+## 54. Vendor ko kaam dena, aur project ka link sabko
+
+Builder apne project ka kaam (interior, bijli, paint, furniture) ek vendor ko samjhaute ke saath de sakta hai.
+
+1. Project ka page > "Give work to a vendor". Usi sheher ke vendor dikhte hain, ya naam se khojo.
+2. Kaam likho, poore kaam ka daam rupaye me, aur kitne din. Dono box tick karke bhejo.
+3. Vendor ko "My agreements" me dikhta hai. Woh haan, na, ya badlav maang sakta hai.
+4. Haan ke baad vendor ko project ka page aur phone number khulta hai. Samjhauta khatam = sab turant band.
+
+**Niyam:**
+- Haan se pehle vendor ko sirf project ka naam, photo, jagah, kaam aur daam dikhta hai.
+- Vendor ko unit ki list, grahak aur broker kabhi nahi dikhte.
+- Sirf company ka Owner kaam deta hai, Manager aur Sales nahi.
+- Daam sirf likha hua record hai. Paisa dono ke beech; Aangan zimmedar nahi.
+- Vendor ka apna poora panel Part 8 me banega. Tab tak uske Home par sirf uske samjhaute hain.
+
+**Project ka prachar:** Live project ke page par "Show it to more people": project ka khula page WhatsApp par bhejo ya link copy karo. Woh bina login khulta hai. Website par sabse upar ki paid jagah plan ke saath Part 11 me aayegi.
+
+**Kaise check karein:** Switch panel > Builder 1 > "Test Shanti Heights" > "With vendors". Phir Vendor 1 > "My agreements".
+
+---
+
+## 55. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
