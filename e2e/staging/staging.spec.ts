@@ -785,6 +785,14 @@ test('Categories and cities, RERA numbers: routes 401, the screens open; no cons
 // Phase 2.7 (search only): closed without a login; Home > box > results with answers given here.
 // Phase 2.7: Super Admin's dashboard. The numbers are made up here (a robot cannot log in on staging); the page is the Live one.
 const ID = '00000000-0000-4000-8000-000000000000';
+/** Home of a builder's company: two projects, six months, one new customer. */
+const BUILDER_BOARD = {
+  customers: { waiting: 3, notGiven: 1 }, visitsToday: 2, units: { free: 24, booked: 6, sold: 30 }, liveProjects: 2,
+  projects: [{ id: ID, name: 'Girnar Heights and Commercial Complex, Phase 2', free: 24, booked: 6, sold: 30 }, { id: ID.replace('4000', '4001'), name: 'Girnar Plaza', free: 0, booked: 0, sold: 0 }],
+  sold: Array.from({ length: 6 }, (_, i) => ({ month: `2026-${String(i + 7).padStart(2, '0')}-01`, n: i, value: i * 4_500_000, noPrice: i === 5 ? 1 : 0 })),
+  latest: [{ id: ID, name: 'Zaverchandbhai Bhagvanjibhai Malaviya', project: { id: ID, name: 'Girnar Heights' }, to: null, source: 'ASKED', broker: null, status: 'NEW', fresh: true, at: '2026-12-01T06:00:00.000Z', visit: null }],
+  next: [{ id: ID, at: '2030-12-30T05:30:00.000Z', state: 'ASKED', mine: false, lead: { id: ID, name: 'Meena Shah' }, project: 'Girnar Heights', to: null }],
+};
 const longAgo = new Date(Date.now() - 2 * 86_400_000).toISOString();
 const PERSON = { fullName: 'Rameshchandra Bhagvanjibhai Chudasama', email: 'rameshchandra.chudasama@construction.example.com', role: 'DEVELOPER', city: 'Surendranagar' };
 const DASHBOARD = {
@@ -1887,6 +1895,7 @@ test('Team: routes 401; the team, adding, one person, Sales on Home, out of the 
   await give('/builder/leads/numbers', { counts: { NEW: 0, CONTACTED: 0, CLOSED: 0 }, total: 0, notGiven: 0, waiting: 0 });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/builder/projects/summary', { counts: { DRAFT: 0, WAITING: 0, LIVE: 2, REJECTED: 0 }, company: true, videoMinutes: 4 });
+  await give('/builder/dashboard', BUILDER_BOARD);
   await give('/agreements/numbers', { waiting: 0 });
   await give('/builder/team?**', { items: [line(1, { role: 'MANAGER', name: 'Meenakshiben Ramanbhai Chudasama' }), line(2, {}), line(3, { state: 'INVITED' }), line(4, { state: 'LATE' })], total: 4, nextCursor: null });
   await give('/builder/team/offers', [{ id: ID, company: 'Girnar Developers and Infrastructure Private Limited', role: 'SALES' }]);
@@ -2058,6 +2067,7 @@ test('Projects in the Broker Network: routes 401; for all brokers, one project, 
   const agreement = { id: ID, number: 'AG-00031', kind: 'PROJECT', state: 'ACTIVE', mine: false, turn: null, other: company, me: broker, property: about, terms, at: longAgo, answerBy: null, validUntil: soon, no: 1, agreedNo: 1, versions: [{ no: 1, mine: true, at: longAgo, terms }], acts: [act('SENT', true), act('ACCEPTED', false)], acceptedAt: longAgo, endedAt: null, line: words, phone: '+919800000000', open: null, lent: null, listingId: null, customer: null, project: look, projectId: null, offered: true };
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/builder/dashboard', BUILDER_BOARD);
   await give('/builder/leads/numbers', { counts: { NEW: 0, CONTACTED: 0, CLOSED: 0 }, total: 0, notGiven: 0, waiting: 0 });
   await give('/agreements/numbers', { waiting: 1 });
   await give('/agreements/line', words);
@@ -2173,6 +2183,63 @@ test('Work on a project: routes 401; the vendors, the work and its price, what t
     await page.reload();
     await expect(main.getByText('Near the ring road circle')).toBeVisible();
     await shot(`work-active-${lang}-${theme}`);
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 6.9: Home of a builder's company, its year, the plan.
+test('Dashboard, sales report and plan of a builder: routes 401; owner, Sales and demo in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.setTimeout(240_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['builder/dashboard', 'builder/reports', 'builder/reports?year=2026']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (more: object) => give('/auth/session', { member: { id: ID, email: 'hitesh@example.com', fullName: 'Hiteshkumar Bhagvanjibhai Chudasama', role: 'BUILDER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20, ...more } });
+  const company = 'Girnar Developers and Infrastructure Private Limited';
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await give('/support/contact', { phone: null, whatsapp: null });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/builder/leads/numbers', { counts: { NEW: 2, CONTACTED: 1, CLOSED: 0 }, total: 3, notGiven: 1, waiting: 3 });
+  await give('/builder/projects/summary', { counts: { DRAFT: 0, WAITING: 0, LIVE: 2, REJECTED: 0 }, company: true, videoMinutes: 4 });
+  await give('/agreements/numbers', { waiting: 2 });
+  const none = { n: 0, value: 0, noPrice: 0 };
+  const months = Array.from({ length: 9 }, (_, i) => ({ month: `2026-${String(i + 4).padStart(2, '0')}-01`, sold: i > 3 ? { n: i, value: i * 4_500_000, noPrice: i === 8 ? 2 : 0 } : none, customers: i * 3, visits: i }));
+  const sum = { sold: { n: 30, value: 135_000_000, noPrice: 2 }, customers: 108, visits: 36 };
+  await give('/builder/reports*', { year: 2026, since: 2025, months, projects: [{ id: ID, name: BUILDER_BOARD.projects[0]?.name, ...sum }], people: [{ id: ID, name: 'Kiranbhai Rameshchandra Vyas', role: 'SALES', ...sum }, { id: null, name: null, role: null, sold: none, customers: 4, visits: 0 }], from: { ASKED: 60, OWN: 30, BROKER: 18 } });
+  const main = page.getByRole('main');
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${info.project.name}-${lang}-${theme}`;
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      const shot = async (name: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${at}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`company-${name}-${at}.png`), fullPage: true });
+      };
+      await give('/builder/dashboard', BUILDER_BOARD);
+      await as({});
+      await page.goto('/app');
+      await expect(main.getByText('Zaverchandbhai'), at).toBeVisible();
+      await expect(main.locator('a[href="/app/reports"]').first()).toBeVisible();
+      await main.locator('button[aria-pressed]').nth(3).click();
+      await shot('home');
+      await page.goto('/app/reports');
+      await expect(main.getByText('2026-27'), at).toBeVisible();
+      await expect(main.locator('a[href="/app/brokers"]')).toBeVisible();
+      await shot('reports');
+      await as({ status: 'DEMO', demo: { daysLeft: 4, totalDays: 7 } });
+      await page.goto('/app/plan');
+      await expect(main.locator('li[data-part]')).toBeVisible();
+      await shot('plan');
+      await give('/builder/dashboard', { ...BUILDER_BOARD, sold: null });
+      await as({ team: { role: 'SALES', company } });
+      await page.goto('/app');
+      await expect(main.getByText('Zaverchandbhai'), at).toBeVisible();
+      await expect(main.locator('a[href="/app/reports"]')).toHaveCount(0);
+      await shot('sales');
+      await page.goto('/app/plan');
+      await expect(main.getByText(/owner|मालिक|માલિક/).last()).toBeVisible();
+      await shot('team-plan');
+    }
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

@@ -104,6 +104,6 @@ function testUnits(projectId: string, { kind, block, floors, each, bhk, area, pr
     const floor = Math.floor(i / each);
     const status = i < sold ? 'SOLD' : i < sold + booked ? 'BOOKED' : 'AVAILABLE';
     // A higher floor costs a little more.
-    return { projectId, kind, name: `${block}-${floors > 1 ? floor + 1 : ''}${String((i % each) + 1).padStart(2, '0')}`, bhk: bhk ?? null, area, price: price + floor * 25_000, status, ...(status === 'AVAILABLE' ? {} : { bookedAt: ago(20 * HOUR) }), ...(status === 'SOLD' ? { soldAt: ago(5 * HOUR) } : {}) };
+    return { projectId, kind, name: `${block}-${floors > 1 ? floor + 1 : ''}${String((i % each) + 1).padStart(2, '0')}`, bhk: bhk ?? null, area, price: price + floor * 25_000, status, ...(status === 'AVAILABLE' ? {} : { bookedAt: ago(20 * HOUR + (status === 'SOLD' ? (i % 5) * 30 * 24 * HOUR : 0)) }), ...(status === 'SOLD' ? { soldAt: ago(5 * HOUR + (i % 5) * 30 * 24 * HOUR) } : {}) };
   });
 }

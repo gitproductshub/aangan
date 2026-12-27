@@ -152,9 +152,11 @@ export class LeadsService {
     });
   }
 
-  async numbers(member: AuthMember): Promise<LeadNumbers> {
-    return this.database.run(actorOf(member), async (db) => {
-      const company = await companyOf(db);
+  numbers(member: AuthMember): Promise<LeadNumbers> {
+    return this.database.run(actorOf(member), async (db) => this.numbersOf(db, member, await companyOf(db)));
+  }
+
+  async numbersOf(db: Db, member: AuthMember, company: InCompany | null): Promise<LeadNumbers> {
       const where = mine(member, company);
       const groups = await db.projectLead.groupBy({ by: ['status'], where, _count: true });
       const of = (status: EnquiryState) => groups.find((g) => g.status === status)?._count ?? 0;
@@ -165,7 +167,11 @@ export class LeadsService {
         counts,
         total: counts.NEW + counts.CONTACTED + counts.CLOSED,
       };
-    });
+  }
+
+  /** Who came last, for Home (Phase 6.9). */
+  async latest(db: Db, member: AuthMember, company: InCompany, n: number): Promise<LeadLine[]> {
+    return this.lines(db, member, company, await db.projectLead.findMany({ where: mine(member, company), orderBy: { id: 'desc' }, take: n }));
   }
 
   async one(member: AuthMember, id: string): Promise<LeadFull> {
@@ -273,14 +279,18 @@ export class LeadsService {
   async visits(member: AuthMember, from: Date, days: number): Promise<VisitLine[]> {
     return this.database.run(actorOf(member), async (db) => {
       const company = await companyOf(db);
-      if (!company) return [];
+      return company ? this.visitsOf(db, member, company, from, days, MOST_VISITS) : [];
+    });
+  }
+
+  async visitsOf(db: Db, member: AuthMember, company: InCompany, from: Date, days: number, most: number): Promise<VisitLine[]> {
       // Only the few words a calendar shows: a full month of a big company is hundreds of lines.
       const rows = await db.$queryRaw<{ id: string; at: Date; state: string; by: string; lead_id: string; name_encrypted: string | null; assigned_to: string | null; project: string | null }[]>`
         SELECT v.id, v.at, v.state, v.by, v.lead_id, l.name_encrypted, l.assigned_to, p.name AS project
         FROM project_visits v JOIN project_leads l ON l.id = v.lead_id LEFT JOIN projects p ON p.id = l.project_id
         WHERE l.company_id = ${company.id}::uuid AND (${company.role} <> 'SALES' OR l.assigned_to = ${member.userId}::uuid)
           AND v.at >= ${from} AND v.at < ${new Date(from.getTime() + days * DAY_MS)} AND v.state <> 'OFF'
-        ORDER BY v.at, v.id LIMIT ${MOST_VISITS}`;
+        ORDER BY v.at, v.id LIMIT ${most}`;
       const asked = rows.filter((r) => r.name_encrypted === null).map((r) => r.lead_id);
       const people = asked.length ? await peopleOf(db, [...new Set(asked)]) : [];
       const names = new Map((await db.$queryRaw<{ id: string; name: string }[]>`SELECT id, name FROM app_company_names()`).map((n) => [n.id, n.name]));
@@ -291,7 +301,6 @@ export class LeadsService {
         project: r.project,
         to: (r.assigned_to && names.get(r.assigned_to)) || null,
       }));
-    });
   }
 
   /** A free unit of the project for this customer. Booked once: of two in the same second one is told "changed" (project_units_guard). */

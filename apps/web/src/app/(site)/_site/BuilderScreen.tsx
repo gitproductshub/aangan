@@ -65,6 +65,12 @@ export function BuilderScreen({ id, initial }: { id: string; initial: SiteBuilde
               <dt>{t.sinceName}</dt>
               <dd>{company.since}</dd>
             </div>
+            {company.sold > 0 ? (
+              <div>
+                <dt>{t.sold}</dt>
+                <dd>{company.sold}</dd>
+              </div>
+            ) : null}
             {company.rera ? (
               <div>
                 <dt>{t.number}</dt>

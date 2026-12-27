@@ -83,6 +83,8 @@ export interface SiteBuilderPage extends CompanyCard {
   address: string | null;
   picture: string | null;
   banner: string | null;
+  /** So many units of them are sold (V3-6). */
+  sold: number;
   /** Its projects that are up. */
   list: ProjectTileLine[];
 }

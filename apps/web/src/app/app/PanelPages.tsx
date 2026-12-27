@@ -53,9 +53,9 @@ export function ProjectPageOf({ id }: { id: string }) {
 }
 
 /** Enquiries: the customer's, and a broker's about the properties that owners gave him (Phase 3.9); a builder's team has the customers of the company (Phase 6.5); the other roles in their own Parts, until then "Coming soon". */
-export function EnquiriesPageOf({ property, asked, forVisit }: { property: string | null; asked: boolean; forVisit: boolean }) {
+export function EnquiriesPageOf({ property, asked, forVisit, free }: { property: string | null; asked: boolean; forVisit: boolean; free: boolean }) {
   const { role } = useMember();
-  if (role === 'BUILDER') return <LeadsScreen key={String(forVisit)} forVisit={forVisit} />;
+  if (role === 'BUILDER') return <LeadsScreen key={`${forVisit} ${free}`} forVisit={forVisit} free={free} />;
   return role === 'CUSTOMER' || role === 'BROKER' ? <EnquiriesScreen key={property} property={property} asked={asked && role === 'CUSTOMER'} /> : <PanelSection section="enquiries" />;
 }
 

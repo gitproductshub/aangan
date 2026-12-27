@@ -79,7 +79,7 @@ describe('Company of a builder (e2e)', () => {
     expect(Object.keys(line).sort()).toEqual(CARD);
     expect(line).toMatchObject({ name: 'Shanti Developers', city, since: 2008, logo: null, rera: null });
     const page = (await get(`site/builders/${own.publicId}`).expect(200)).body;
-    expect(Object.keys(page).sort()).toEqual([...CARD, 'about', 'address', 'banner', 'list', 'picture'].sort());
+    expect(Object.keys(page).sort()).toEqual([...CARD, 'about', 'address', 'banner', 'list', 'picture', 'sold'].sort());
     for (const text of [JSON.stringify(line), JSON.stringify(page)]) for (const no of [phone, builder.id, 'example.com', '@', 'Hitesh']) expect(text).not.toContain(no);
     // A company is changed, never a second one.
     await save(builder, { name: 'Shanti Group', about: null, address: '' }).expect(204);

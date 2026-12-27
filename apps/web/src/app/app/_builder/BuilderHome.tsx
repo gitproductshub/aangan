@@ -12,29 +12,37 @@ import agreement from '../_agreement/Agreement.module.css';
 import { useAgreementNumbers } from '../_agreement/useAgreementNumbers';
 import { useMember } from '../member-context';
 import { useProjectSummary } from '../_projects/useProjects';
+import { BILL } from '../_help/MyPlan';
 import { FEE } from '../_sales/BrokersScreen';
 import { FORM_ICON } from '../_property/property-types';
+import board from '../_board/Board.module.css';
 import home from '../_customer/Customer.module.css';
+import { CompanyBoard } from './CompanyBoard';
 
-/** Home of a builder: every page of the panel that is built (Part 6); the dashboard on top comes at the end of the Part. */
+const REPORT = 'M4 20h16M7 20v-7M12 20V5M17 20v-10';
+
+/** Home of a builder: the dashboard of the company once it has its name (Phase 6.9), then every page of the panel. */
 export function BuilderHome() {
-  const { agreement: papers, myCompany: company, myTeam: team, projects, lead, panel, sales } = useMessages();
+  const { agreement: papers, myCompany: company, myTeam: team, projects, lead, panel, sales, builderHome, builderReport, brokerPlan } = useMessages();
   const { team: place } = useMember();
   const { summary } = useProjectSummary();
   /** Agreements are of the owner alone (Phase 6.6). */
   const waiting = useAgreementNumbers(!place);
+  const works = Boolean(summary?.company || place);
   // The company first; once it is there, its projects are the next thing to do.
-  const [title, sub, href, start] = place?.role === 'SALES' ? [fill(team.homeTitle, { c: place.company ?? '' }), team.homeSub, '/app/projects', team.homeOpen] : summary?.company || place ? [...projects.home, '/app/projects/add', projects.add] : [company.homeTitle, company.homeSub, '/app/company', company.homeStart];
+  const [title, sub, href, start] = place?.role === 'SALES' ? [fill(team.homeTitle, { c: place.company ?? '' }), team.homeSub, '/app/projects', team.homeOpen] : works ? [...builderHome.pages, '/app/projects/add', projects.add] : [company.homeTitle, company.homeSub, '/app/company', company.homeStart];
   const rows = [
     ...(place ? [] : [['/app/company', SECTION_ICON.projects, company.title, company.homeHint] as const]),
     ['/app/projects', FORM_ICON.FLAT, projects.title, projects.homeHint] as const,
     ['/app/enquiries', SECTION_ICON.enquiries, panel.title.enquiries, lead.homeHint] as const,
     ['/app/visits', ADD_ICON.visit, lead.visits, lead.visitsHint] as const,
     ...(place ? [] : [['/app/agreements', PAPER, papers.pages.agreements[0] ?? '', papers.work.homeHint, waiting] as const, ['/app/brokers', FEE, sales.title, sales.homeHint] as const]),
-    ...(place?.role === 'SALES' ? [] : [['/app/team', SECTION_ICON.customers, team.title, team.homeHint] as const]),
+    ...(place?.role === 'SALES' ? [] : [['/app/team', SECTION_ICON.customers, team.title, team.homeHint] as const, ['/app/reports', REPORT, builderReport.title, builderReport.homeHint] as const]),
+    ...(place ? [] : [['/app/plan', BILL, brokerPlan.title, builderHome.plan] as const]),
   ];
   return (
     <div className={home.page}>
+      {works ? <CompanyBoard papers={place ? null : waiting} /> : null}
       <section className={home.card} aria-label={title}>
         <div className={home.hero} style={summary ? undefined : { visibility: 'hidden' }}>
           <div className={home.heroText}>
@@ -45,7 +53,7 @@ export function BuilderHome() {
             {place?.role === 'SALES' ? start : <AddText text={start!} />}
           </Link>
         </div>
-        <ul className={home.jobs}>
+        <ul className={`${home.jobs} ${board.work}`}>
           {rows.map(([href, icon, name, hint, n = 0]) => (
             <li key={href}>
               <Link href={href} className={home.job}>

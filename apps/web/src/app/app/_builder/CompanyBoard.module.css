@@ -1,0 +1,261 @@
+/* Dashboard and sales report of a builder's company (Phase 6.9). Own design (CLAUDE.md section 23): what waits today, the units as one bar
+   (free, booked, sold), what was sold month by month, then people. Only design tokens; free / booked / sold have the colours of their chips. */
+.board {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-18);
+  --unitFree: var(--good);
+  --unitBooked: var(--orangeB);
+  --unitSold: var(--tickLine);
+}
+.today {
+  --line: var(--lineSoft);
+}
+.two {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-18);
+}
+.column {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+/* Six months have the whole card. */
+.months button {
+  max-width: none;
+}
+.card {
+  min-width: 0;
+  padding: var(--space-16);
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-22);
+  background: var(--card);
+  box-shadow: var(--shadowCard);
+}
+.big {
+  margin: var(--space-6) 0 var(--space-12);
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.big b {
+  margin-right: var(--space-4);
+  font-size: 2rem;
+  line-height: 1.25;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -1px;
+  color: var(--ink);
+}
+.bar {
+  height: 14px;
+  display: flex;
+  gap: 2px;
+}
+.bar[data-small] {
+  height: 8px;
+}
+.bar i {
+  min-width: 4px;
+  flex: 0 1 0;
+  background: var(--unitSold);
+}
+.bar i:first-child {
+  border-radius: 7px 0 0 7px;
+}
+.bar i:last-child {
+  border-radius: 0 7px 7px 0;
+}
+.bar i:only-child {
+  border-radius: 7px;
+}
+.bar i[data-state='free'] {
+  background: var(--unitFree);
+}
+.bar i[data-state='booked'] {
+  background: var(--unitBooked);
+}
+.legend {
+  margin: var(--space-12) 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.legend dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.legend dt::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--unitSold);
+}
+.legend dt[data-state='free']::before {
+  background: var(--unitFree);
+}
+.legend dt[data-state='booked']::before {
+  background: var(--unitBooked);
+}
+.legend dd {
+  margin: 0 0 0 var(--space-16);
+  font-size: var(--text-18);
+  line-height: 1.4;
+  font-weight: var(--weight-heavy);
+}
+.projects {
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--lineSoft);
+  list-style: none;
+}
+.projects li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.projects li:last-child a {
+  padding-bottom: 0;
+}
+.projects a {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: var(--space-12) 0;
+  color: var(--ink);
+  display: grid;
+  gap: var(--space-8);
+  align-content: center;
+}
+.projects a:hover b {
+  color: var(--primary);
+}
+.projectTop {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.projectTop b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+}
+.projectTop span {
+  flex-shrink: 0;
+}
+
+/* ---------- Sales report ---------- */
+.line {
+  min-height: 58px;
+  padding: var(--space-10) var(--space-16);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-14);
+  font-size: var(--text-15);
+}
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lines li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.lineText {
+  min-width: 0;
+}
+.lineText b,
+.lineText small,
+.lineSum b,
+.lineSum small {
+  display: block;
+}
+.lineText b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-bold);
+}
+.line small {
+  margin-top: 2px;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.lineSum {
+  flex-shrink: 0;
+  text-align: right;
+}
+.more {
+  min-height: 52px;
+  padding: 0 var(--space-16);
+  border-top: 1px solid var(--lineSoft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+@media (min-width: 900px) {
+  .today[data-two] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card {
+    padding: var(--space-20);
+  }
+}
+@media (min-width: 1180px) {
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .two[data-one] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.source {
+  flex: 1;
+  min-width: 0;
+}
+.threeCounts {
+  margin: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.threeCounts > div {
+  min-width: 0;
+  padding: var(--space-14) var(--space-12);
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.threeCounts > div + div {
+  border-left: 1px solid var(--lineSoft);
+}
+.threeCounts dt {
+  font-size: var(--text-13);
+  line-height: 1.3;
+  color: var(--muted);
+}
+.threeCounts dd {
+  margin: 0;
+  font-size: var(--text-24);
+  line-height: 1.3;
+  font-weight: var(--weight-heavy);
+}

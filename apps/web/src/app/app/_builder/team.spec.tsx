@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { en } from '../../../i18n/en';
 import { api } from '../../../lib/api';
@@ -23,7 +23,7 @@ const click = (name: string | RegExp) => act(async () => void fireEvent.click(sc
 
 beforeEach(() => {
   sent = [];
-  answers = { '/agreements/numbers': { waiting: 2, sent: 0, active: 0, old: 0 }, '/builder/projects/summary': { counts: { DRAFT: 0, WAITING: 0, LIVE: 1, REJECTED: 0 }, company: true, videoMinutes: 4 } };
+  answers = { '/agreements/numbers': { waiting: 2, sent: 0, active: 0, old: 0 }, '/builder/projects/summary': { counts: { DRAFT: 0, WAITING: 0, LIVE: 1, REJECTED: 0 }, company: true, videoMinutes: 4 }, '/builder/dashboard': { customers: { waiting: 0, notGiven: 0 }, visitsToday: 0, units: { free: 0, booked: 0, sold: 0 }, projects: [], liveProjects: 0, sold: null, latest: [], next: [] } };
   mocked.mockImplementation(async (path, init) => {
     if (init?.method === 'POST') {
       sent.push([path, init.body]);
@@ -60,12 +60,13 @@ describe('The team of a company (Phase 6.4)', () => {
   });
 
   it('Home: the owner has company, projects and team; a manager not the company; Sales only the projects', async () => {
-    const names = () => screen.getAllByRole('link').map((l) => l.getAttribute('href'));
+    // The dashboard above it has its own test (company-board.spec.tsx).
+    const names = () => within(screen.getByRole('region', { name: /^(All pages|Projects of Shanti)$/ })).getAllByRole('link').map((l) => l.getAttribute('href'));
     await show(<BuilderHome />);
-    expect(names()).toEqual(['/app/projects/add', '/app/company', '/app/projects', '/app/enquiries', '/app/visits', '/app/agreements', '/app/brokers', '/app/team']);
+    expect(names()).toEqual(['/app/projects/add', '/app/company', '/app/projects', '/app/enquiries', '/app/visits', '/app/agreements', '/app/brokers', '/app/team', '/app/reports', '/app/plan']);
     cleanup();
     await show(<BuilderHome />, { role: 'MANAGER', company: 'Shanti' });
-    expect(names()).toEqual(['/app/projects/add', '/app/projects', '/app/enquiries', '/app/visits', '/app/team']);
+    expect(names()).toEqual(['/app/projects/add', '/app/projects', '/app/enquiries', '/app/visits', '/app/team', '/app/reports']);
     cleanup();
     await show(<BuilderHome />, { role: 'SALES', company: 'Shanti' });
     expect(names()).toEqual(['/app/projects', '/app/projects', '/app/enquiries', '/app/visits']);

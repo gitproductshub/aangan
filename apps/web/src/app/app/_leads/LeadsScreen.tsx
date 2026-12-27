@@ -41,13 +41,13 @@ const ALL: View = { show: null, project: '', to: '', text: '', q: '', place: FIR
 let kept: { id: string; view: View } | null = null;
 
 /** "Enquiries" of a builder's company (P2 "Lead aur sales"; Phase 6.5): who asked about which project, and who of the team looks after them. Sales has only his own. */
-export function LeadsScreen({ forVisit = false }: { /** "Site visit" of the Plus: first tap for whom. */ forVisit?: boolean }) {
+export function LeadsScreen({ forVisit = false, free = false }: { /** "Site visit" of the Plus: first tap for whom. */ forVisit?: boolean; /** From Home: only those that nobody looks after yet. */ free?: boolean }) {
   const { messages } = usePreferences();
   const { lead: t, enquiry: e } = messages;
   const member = useMember();
   const sales = onlyLooks(member);
   const wide = useControlTable();
-  const [view, setView] = useState<View>(() => (kept?.id === member.id && !forVisit ? kept.view : ALL));
+  const [view, setView] = useState<View>(() => (free && !sales ? { ...ALL, show: 'FREE' } : kept?.id === member.id && !forVisit ? kept.view : ALL));
   useEffect(() => {
     kept = { id: member.id, view };
   }, [member.id, view]);

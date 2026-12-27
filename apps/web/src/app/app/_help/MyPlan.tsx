@@ -18,15 +18,26 @@ export const BILL = 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6';
 
 /** The plan of a customer (Common p3): what is free and how much of it is used. Paid plans come with the payments (Part 11). */
 export function MyPlan() {
-  const { role } = useMember();
-  return role === 'CUSTOMER' ? <CustomerPlan /> : role === 'BROKER' ? <BrokerPlan /> : <PlanContent />;
+  const { role, team } = useMember();
+  return role === 'CUSTOMER' ? <CustomerPlan /> : role === 'BROKER' || (role === 'BUILDER' && !team) ? <BusinessPlan /> : team ? <TeamPlan /> : <PlanContent />;
 }
 
-/** "Plan aur billing" of a broker (P4 Baaki, V3-11, V5-22; Phase 5.9): the free days, what is open in them, and his bills. Choosing and paying comes with the payments (Part 11). */
-function BrokerPlan() {
-  const t = useMessages().brokerPlan;
-  const { demo, status } = useMember();
-  const trial = status === 'DEMO' && demo ? demo : null;
+/** Somebody of a builder's team: the plan is that of the company (Phase 6.9). */
+function TeamPlan() {
+  const t = useMessages().builderPlan;
+  return (
+    <section className={`${property.card} ${property.part}`}>
+      <Nothing icon={BILL} title={t.teamTitle} sub={t.teamSub} />
+    </section>
+  );
+}
+
+/** "Plan aur billing" of a broker (P4 Baaki, V3-11, V5-22; Phase 5.9) and of the owner of a builder's company (P2; Phase 6.9): the free days, what is open in them, and his bills. Choosing and paying comes with the payments (Part 11). */
+function BusinessPlan() {
+  const { brokerPlan, builderPlan } = useMessages();
+  const { demo, status, role } = useMember();
+  const t = { ...brokerPlan, ...(role === 'BUILDER' && builderPlan) };
+  const trial = status === 'DEMO';
   return (
     <div className={styles.two}>
       <div className={styles.column}>
@@ -35,13 +46,13 @@ function BrokerPlan() {
             <h2 className={property.partTitle}>{useMessages().help.planPage.now}</h2>
             <Badge tone={trial ? 'warn' : 'ok'}>{trial ? t.demo : t.active}</Badge>
           </div>
-          {trial ? (
+          {trial && demo ? (
             <>
               <p className={styles.big}>
-                {trial.daysLeft === 1 ? t.leftOne : fill(t.left, { n: trial.daysLeft })} <small className={styles.ofDays}>{fill(t.of, { n: trial.totalDays })}</small>
+                {demo.daysLeft === 1 ? t.leftOne : fill(t.left, { n: demo.daysLeft })} <small className={styles.ofDays}>{fill(t.of, { n: demo.totalDays })}</small>
               </p>
               <div className={styles.track} aria-hidden="true">
-                <span style={{ width: `${Math.min(100, (trial.daysLeft / Math.max(1, trial.totalDays)) * 100)}%` }} />
+                <span style={{ width: `${Math.min(100, (demo.daysLeft / Math.max(1, demo.totalDays)) * 100)}%` }} />
               </div>
             </>
           ) : null}
