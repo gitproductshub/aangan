@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { OPEN_BUILDER } from '../broker/broker-cards.js';
+import { OPEN_COMPANY } from '../broker/broker-cards.js';
 import { type CompanyCard, companyCards, PUBLIC_COMPANY } from '../builder/company-cards.js';
 import type { ListPage, ListQuery } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -24,7 +24,7 @@ export interface SiteBuilderPage extends CompanyCard {
 
 const SYSTEM = { kind: 'system', reason: 'public pages of builders' } as const;
 
-/** Directory > Builders of the public website, and the page of one company (P2 Company, Web Profiles; Phase 6.1). Only who can work now and filled in the page. */
+/** Directory > Builders of the public website, and the page of one company (P2 Company, Web Profiles; Phase 6.1), developers among them (P3 Company; Phase 7.1). Only who can work now and filled in the page. */
 @Injectable()
 export class SiteBuildersService {
   constructor(
@@ -54,4 +54,4 @@ export class SiteBuildersService {
 }
 
 /** A test account that is open in this browser sees the test companies, everybody else the real ones; never both. */
-const open = (who: DbActor) => Prisma.sql`FROM companies c JOIN users u ON u.id = c.owner_id WHERE ${PUBLIC_COMPANY} AND ${OPEN_BUILDER} AND c.is_test = ${who.kind === 'member'}`;
+const open = (who: DbActor) => Prisma.sql`FROM companies c JOIN users u ON u.id = c.owner_id WHERE ${PUBLIC_COMPANY} AND ${OPEN_COMPANY} AND c.is_test = ${who.kind === 'member'}`;

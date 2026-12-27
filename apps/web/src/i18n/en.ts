@@ -1400,6 +1400,7 @@ export const en = {
       CUSTOMER: ['Sells: has 2 properties', 'Buys: searches and asks', 'Empty, like a new member', 'Has all the other properties'],
       BROKER: ['Gets agreements from owners', 'A second broker', 'A third broker, no profile yet'],
       BUILDER: ['Company with projects in every state', 'Manager: projects and Sales', 'Sales: only sees projects', 'Sales, a second person', 'A second company', 'In the demo, nothing filled in yet'],
+      DEVELOPER: ['Company with the RERA badge', 'A second company', 'In the demo, nothing filled in yet'],
       VENDOR: ['Interior work: agreements in every state', 'Electric and paint: a second vendor'],
     },
     empty: 'Empty',
@@ -1551,7 +1552,7 @@ export const en = {
       none: 'No builder is here yet',
       noneSub: 'Builders who fill in their company stand here.',
       back: 'All builders',
-      role: 'Builder',
+      roles: { BUILDER: 'Builder', DEVELOPER: 'Developer' },
       verified: 'RERA verified',
       since: 'Since {y}',
       sinceName: 'Working since',
@@ -1561,7 +1562,7 @@ export const en = {
       about: 'About the company',
       gone: 'This builder is not here now',
       goneSub: 'Look at the other builders.',
-      title: '{n}, builder in {c}',
+      titles: { BUILDER: '{n}, builder in {c}', DEVELOPER: '{n}, developer in {c}' },
     },
     brokers: {
       view: 'View profile',
@@ -2702,6 +2703,11 @@ export const en = {
     homeTitle: 'Projects of {c}',
     homeSub: 'What is free, what it costs, and the photos to show.',
     homeOpen: 'See projects',
+  },
+  developerHome: {
+    title: 'Your panel',
+    start: 'People look at the company first, then at its projects.',
+    aboutHelp: 'What do you develop, and where? You may leave it empty.',
   },
   myCompany: {
     title: 'My company',

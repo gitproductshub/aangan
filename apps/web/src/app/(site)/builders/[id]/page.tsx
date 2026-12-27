@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [builder, { locale }] = [await readBuilder(id), await getPreferences()];
   if (!builder || builder === 'gone') return { title: 'Aangan: Builder' };
   const t = MESSAGES[locale].site.builders;
-  const title = `${builder.city ? fill(t.title, { n: builder.name, c: builder.city }) : builder.name} | Aangan`;
+  const title = `${builder.city ? fill(t.titles[builder.role], { n: builder.name, c: builder.city }) : builder.name} | Aangan`;
   const description = [fill(t.since, { y: builder.since }), builder.rera && t.verified, builder.about?.split('\n')[0]].filter(Boolean).join(' · ').slice(0, 200);
   const url = `/builders/${id}`;
   return { metadataBase: new URL(await siteOrigin()), title, description, alternates: { canonical: url }, openGraph: { type: 'profile', siteName: 'Aangan', url, title, description, images: ['/icons/icon-512.png'] } };

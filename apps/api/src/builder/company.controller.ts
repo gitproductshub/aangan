@@ -34,11 +34,11 @@ class CompanyBody implements CompanyInput {
 }
 const PICTURE = new ParseEnumPipe(COMPANY_PICTURES);
 
-/** What everybody sees of a builder's company, changed by its owner (P2 Company; Phase 6.1). Every route works only on the company of the logged-in builder. */
+/** What everybody sees of a company, changed by its owner: a builder (P2 Company; Phase 6.1) or a developer (P3 Company; Phase 7.1). Every route works only on the company of who is logged in. */
 @ApiTags('builder')
 @Controller('builder/company')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('BUILDER')
+@Roles('BUILDER', 'DEVELOPER')
 export class CompanyController {
   constructor(private readonly company: CompanyService) {}
 

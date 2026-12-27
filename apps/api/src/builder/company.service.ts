@@ -36,7 +36,7 @@ export interface OwnCompany extends CompanyPictures {
   rera: ReraState;
 }
 
-/** "My company" of a builder (P2 Company; Phase 6.1). */
+/** "My company" of a builder (P2 Company; Phase 6.1) and of a developer (P3 Company; Phase 7.1). */
 @Injectable()
 export class CompanyService {
   constructor(

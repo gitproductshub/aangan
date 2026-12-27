@@ -3,7 +3,7 @@ import { CustomerOnly } from '../_find/CustomerOnly';
 
 export default function CompanyPage() {
   return (
-    <CustomerOnly only="BUILDER" heads="OWNER">
+    <CustomerOnly only={['BUILDER', 'DEVELOPER']} heads="OWNER">
       <MyCompany />
     </CustomerOnly>
   );

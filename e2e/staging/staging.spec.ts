@@ -1171,6 +1171,7 @@ test('Dashboard: routes 401; every card and line leads to its page; the new bott
   if (info.project.name !== 'desktop') {
     await give('/customer/start', CUSTOMER);
     await give('/my-listings/summary', SUMMARY);
+    await give('/builder/company', COMPANY);
     for (const role of ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'STAFF']) {
       await give('/auth/session', { member: { ...member, role, sessionKind: 'remembered' } });
       await page.goto('/app');
@@ -1758,7 +1759,7 @@ test('Builder company: routes 401; Directory opens with builders; public page wi
   expect((await request.get(`${baseURL}/api/v1/builder/company`)).status()).toBe(401);
   for (const path of ['', '/pictures/logo', '/pictures/banner', '/pictures/logo/remove']) expect((await request.post(`${baseURL}/api/v1/builder/company${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   const list = (await (await request.get(`${baseURL}/api/v1/site/builders`)).json()) as { items: Record<string, unknown>[] };
-  for (const one of list.items) expect(Object.keys(one).sort()).toEqual(['city', 'id', 'logo', 'name', 'rera', 'since']);
+  for (const one of list.items) expect(Object.keys(one).sort()).toEqual(['city', 'id', 'logo', 'name', 'projects', 'rera', 'role', 'since']);
   expect((await request.get(`${baseURL}/api/v1/site/builders/${ID}`)).status()).toBe(404);
   await page.goto('/directory');
   await expect(page.getByRole('button', { name: 'Builders' })).toHaveAttribute('aria-pressed', 'true');
@@ -1774,6 +1775,29 @@ test('Builder company: routes 401; Directory opens with builders; public page wi
     await expect(page.getByRole('main').getByRole('heading', { name: 'Girnar Developers' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`company-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 7.1: the panel of a developer, looked at with a made-up one.
+const COMPANY = { publicId: ID, name: 'Sorath Township and Land Developers Private Limited', since: 1998, about: 'Townships and plotting.', address: null, city: 'Junagadh', logo: null, banner: null, rera: { verified: 'PR/GJ/JUNAGADH/RAA00002', waiting: null, refused: null } };
+const DEVELOPER = { id: ID, email: 'jayesh@example.com', fullName: 'Jayesh Vora', role: 'DEVELOPER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 };
+test('Developer: Home and the company in 3 languages, Light and Dark; no console error', async ({ page, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/auth/session', { member: DEVELOPER });
+  await give('/builder/company', COMPANY);
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    for (const path of ['/app', '/app/company']) {
+      await page.goto(path);
+      await expect(page.getByRole('main').getByRole('heading', { name: 'Sorath Township' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} ${lang}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`developer${path.replaceAll('/', '-')}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    }
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

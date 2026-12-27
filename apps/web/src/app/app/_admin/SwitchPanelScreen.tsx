@@ -34,7 +34,7 @@ const PANEL_CARDS: Record<TestRole, { icon: string; ready: boolean }> = {
   CUSTOMER: { icon: ROLE_ICONS.customer, ready: true },
   BROKER: { icon: ROLE_ICONS.broker, ready: true },
   BUILDER: { icon: ROLE_ICONS.builder, ready: true },
-  DEVELOPER: { icon: ROLE_ICONS.developer, ready: false },
+  DEVELOPER: { icon: ROLE_ICONS.developer, ready: true },
   VENDOR: { icon: ROLE_ICONS.vendor, ready: false },
   STAFF: { icon: SECTION_ICON.tickets, ready: false },
 };
@@ -82,7 +82,7 @@ export function SwitchPanelScreen() {
   const change = (value: boolean) => api('/admin/test-panel/switch', { method: 'POST', body: { on: value } });
   const nameOf = ({ role, name }: Account) => testName(messages, role, name);
   /** What this one is good for: "Buys: searches and asks". */
-  const hintOf = (a: Account) => (a.role === 'CUSTOMER' || a.role === 'BROKER' || a.role === 'BUILDER' || a.role === 'VENDOR' ? t.hints[a.role][accounts.filter((x) => x.role === a.role).indexOf(a)] : undefined);
+  const hintOf = (a: Account) => (a.role !== 'STAFF' ? t.hints[a.role][accounts.filter((x) => x.role === a.role).indexOf(a)] : undefined);
 
   return (
     <>
