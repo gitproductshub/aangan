@@ -28,7 +28,8 @@ const show = async (ui: React.ReactElement, team?: Member['team']) => {
 };
 const click = async (name: string | RegExp, role = 'button') => {
   fireEvent.click(screen.getAllByRole(role, { name })[0] as HTMLElement);
-  await act(async () => {});
+  // A card loads its list after a timer of its own.
+  for (let i = 0; i < 3; i++) await act(async () => new Promise((done) => setTimeout(done)));
 };
 const SALES = { role: 'SALES', company: 'Shanti' } as const;
 

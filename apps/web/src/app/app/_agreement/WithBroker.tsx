@@ -43,19 +43,28 @@ export function WithBroker({ listing }: { listing: ListingFull }) {
 
 /** The same for a property of a broker: the other brokers who have it or were asked, each on a line, and one more (Phase 5.6). */
 export function WithBrokers({ listing }: { listing: ListingFull }) {
+  const { b2b } = usePreferences().messages.agreement;
+  return <BrokersOf path={`/my-listings/${listing.id}/brokers`} give={listing.status === 'LIVE' ? `/app/with-broker/${listing.id}` : null} title={b2b.title} sub={b2b.sub} first={b2b.page[0] ?? ''} />;
+}
+/** And for a project of a builder (Phase 6.6). */
+export function ProjectBrokers({ id, live }: { id: string; live: boolean }) {
+  const { share } = usePreferences().messages.agreement;
+  return <BrokersOf path={`/builder/projects/${id}/brokers`} give={live ? `/app/projects/${id}/brokers` : null} title={share.title} sub={share.sub} first={share.page[0] ?? ''} />;
+}
+
+function BrokersOf({ path, give, title, sub, first }: { path: string; title: string; /** The way to one more; null = not now. */ give: string | null; sub: string; first: string }) {
   const t = usePreferences().messages.agreement;
   const [items, setItems] = useState<StandsWith[] | null>(null);
   const load = useCallback(async () => {
-    const res = await api<{ items: StandsWith[] }>(`/my-listings/${listing.id}/brokers`);
+    const res = await api<{ items: StandsWith[] }>(path);
     if (res.ok) setItems(res.data.items);
-  }, [listing.id]);
+  }, [path]);
   useRefresh(load);
-  const live = listing.status === 'LIVE';
-  if (!items || (!live && items.length === 0)) return null;
+  if (!items || (!give && items.length === 0)) return null;
   return (
     <section className={`${property.card} ${property.part}`}>
-      <h3 className={property.partTitle}>{t.b2b.title}</h3>
-      {items.length === 0 ? <p className={property.nowText}>{t.b2b.sub}</p> : null}
+      <h3 className={property.partTitle}>{title}</h3>
+      {items.length === 0 ? <p className={property.nowText}>{sub}</p> : null}
       {items.length > 0 ? (
         <ul className={styles.withList}>
           {items.map((a) => (
@@ -72,10 +81,10 @@ export function WithBrokers({ listing }: { listing: ListingFull }) {
           ))}
         </ul>
       ) : null}
-      {live ? (
+      {give ? (
         <div className={property.acts}>
-          <Link href={`/app/with-broker/${listing.id}`} className={`${property.act} ${property.first}`}>
-            {items.length > 0 ? t.b2b.oneMore : t.b2b.page[0]}
+          <Link href={give} className={`${property.act} ${property.first}`}>
+            {items.length > 0 ? t.b2b.oneMore : first}
             <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
           </Link>
         </div>

@@ -23,7 +23,7 @@ const click = (name: string | RegExp) => act(async () => void fireEvent.click(sc
 
 beforeEach(() => {
   sent = [];
-  answers = { '/builder/projects/summary': { counts: { DRAFT: 0, WAITING: 0, LIVE: 1, REJECTED: 0 }, company: true, videoMinutes: 4 } };
+  answers = { '/agreements/numbers': { waiting: 2, sent: 0, active: 0, old: 0 }, '/builder/projects/summary': { counts: { DRAFT: 0, WAITING: 0, LIVE: 1, REJECTED: 0 }, company: true, videoMinutes: 4 } };
   mocked.mockImplementation(async (path, init) => {
     if (init?.method === 'POST') {
       sent.push([path, init.body]);
@@ -62,7 +62,7 @@ describe('The team of a company (Phase 6.4)', () => {
   it('Home: the owner has company, projects and team; a manager not the company; Sales only the projects', async () => {
     const names = () => screen.getAllByRole('link').map((l) => l.getAttribute('href'));
     await show(<BuilderHome />);
-    expect(names()).toEqual(['/app/projects/add', '/app/company', '/app/projects', '/app/enquiries', '/app/visits', '/app/team']);
+    expect(names()).toEqual(['/app/projects/add', '/app/company', '/app/projects', '/app/enquiries', '/app/visits', '/app/agreements', '/app/team']);
     cleanup();
     await show(<BuilderHome />, { role: 'MANAGER', company: 'Shanti' });
     expect(names()).toEqual(['/app/projects/add', '/app/projects', '/app/enquiries', '/app/visits', '/app/team']);

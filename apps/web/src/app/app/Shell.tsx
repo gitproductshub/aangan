@@ -89,7 +89,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const onSaved = pathname === '/app/saved';
   const helpPage = customer ? HELP_PAGES.find((page) => pathname === `/app/${page}` || pathname.startsWith(`/app/${page}/`)) : undefined;
   const broker = member.role === 'BROKER';
-  const agreementPage = customer || broker ? AGREEMENT_PAGES.find((page) => pathname === `/app/${page}` || pathname.startsWith(`/app/${page}/`)) : undefined;
+  /** Of a builder's company only the owner signs (Phase 6.6). */
+  const signs = member.role === 'BUILDER' && !member.team;
+  const agreementPage = customer || broker || signs ? AGREEMENT_PAGES.find((page) => (!signs || page === 'agreements') && (pathname === `/app/${page}` || pathname.startsWith(`/app/${page}/`))) : undefined;
   /** A broker gives it to another broker, an owner to one of them. */
   const pageWords = agreementPage && (pathname.startsWith('/app/add-for/') ? messages.agreement.offer.page : broker && agreementPage === 'with-broker' ? messages.agreement.b2b.page : messages.agreement.pages[agreementPage]);
   const oneAgreement = agreementPage === 'agreements' && pathname !== '/app/agreements';
@@ -102,7 +104,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const onProjectAdd = /^\/app\/projects\/(add|[^/]+\/edit)$/.test(pathname);
   const { units } = messages.projects;
   const onUnits = /^\/app\/projects\/[^/]+\/units(\/add)?$/.test(pathname);
-  const builderPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, team: messages.myTeam, visits: { title: messages.lead.visits, sub: messages.lead.visitsSub }, enquiries: pathname === '/app/enquiries' ? { title: t.title.enquiries, sub: onlyLooks(member) ? messages.lead.subSales : messages.lead.sub } : pathname.endsWith('/add') ? { title: messages.lead.add, sub: messages.lead.addSub } : { title: messages.book.customer, sub: messages.lead.onlyTeam }, projects: onUnits ? (pathname.endsWith('/add') ? { title: units.add, sub: units.addSub } : units) : onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : messages.projects };
+  const builderPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, team: messages.myTeam, visits: { title: messages.lead.visits, sub: messages.lead.visitsSub }, enquiries: pathname === '/app/enquiries' ? { title: t.title.enquiries, sub: onlyLooks(member) ? messages.lead.subSales : messages.lead.sub } : pathname.endsWith('/add') ? { title: messages.lead.add, sub: messages.lead.addSub } : { title: messages.book.customer, sub: messages.lead.onlyTeam }, projects: signs && /^\/app\/projects\/[^/]+\/brokers$/.test(pathname) ? { title: messages.agreement.share.page[0] ?? '', sub: messages.agreement.share.page[1] ?? '' } : onUnits ? (pathname.endsWith('/add') ? { title: units.add, sub: units.addSub } : units) : onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : messages.projects };
   const ownPage = (broker ? brokerPages : builder ? builderPages : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);

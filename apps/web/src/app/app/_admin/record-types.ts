@@ -22,5 +22,7 @@ export interface RecordFull extends AgreementRecord {
   to: RecordPerson;
   /** null = no property: what a customer looks for. */
   listing: { id: string; there: boolean; deletedAt: string | null; address: string | null } | null;
+  /** Of PROJECT. */
+  project: RecordFull['listing'];
   test: boolean;
 }

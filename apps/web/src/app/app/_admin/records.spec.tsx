@@ -21,7 +21,7 @@ const full: RecordFull = {
   acts: [{ what: 'SENT', no: 1, mine: true, at, note: null, termsAt: at, moneyAt: at }, { what: 'ENDED', no: 2, mine: null, at, note: 'PROPERTY_REMOVED', termsAt: null, moneyAt: null }],
   from: { id: 'm1', fullName: 'Meena Shah', role: 'CUSTOMER', city: 'Junagadh', email: 'meena@example.com', phone: '+919825011111', closed: false },
   to: { id: 'm2', fullName: 'Bharat Properties', role: 'BROKER', city: 'Junagadh', email: 'bharat@example.com', phone: '+919825022222', closed: true },
-  listing: { id: 'l1', there: false, deletedAt: at, address: 'B-402, Shanti Flats' }, test: false,
+  listing: { id: 'l1', there: false, deletedAt: at, address: 'B-402, Shanti Flats' }, project: null, test: false,
 };
 let asked: string[];
 let record: RecordFull;

@@ -44,6 +44,9 @@ const BROKER_BUDGET_MS: Record<string, number> = {
   '/api/v1/broker/reports': 300,
   '/api/v1/network?q=road': 200,
   '/api/v1/network/mine': 200,
+  // The project of 1,000 units below, given to him (Phase 6.6): `ID` is the agreement here.
+  '/api/v1/agreements/projects': 200,
+  '/api/v1/agreements/ID/units?limit=50': 200,
 };
 const REQUESTS = 200;
 const PARALLEL = 10;
@@ -65,6 +68,8 @@ const BUILDER_BUDGET_MS: Record<string, number> = {
   '/api/v1/builder/projects': 200,
   '/api/v1/builder/team': 200,
   '/api/v1/builder/projects/ID/units?limit=50': 200,
+  '/api/v1/builder/projects/ID/to-share': 300,
+  '/api/v1/builder/projects/ID/brokers': 200,
   '/api/v1/site/projects/ID': 200,
   '/api/v1/builder/leads': 200,
   '/api/v1/builder/leads/numbers': 200,
@@ -98,6 +103,7 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
   let brokerCookie: string;
   let builderCookie: string;
   let project: string;
+  let agreement: string;
 
   beforeAll(async () => {
     const config = testConfig({ RATE_LIMIT_PER_ACCOUNT: '100000', RATE_LIMIT_PER_IP: '100000' });
@@ -140,6 +146,11 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     });
     await send(`builder/projects/${project}/send`, {});
     await send(`admin/projects/${project}/approve`, {}, adminCookie);
+    await admin.query(`UPDATE users SET city = 'Junagadh', full_name = 'Test Speed Broker' WHERE id = $1`, [broker.id]);
+    const { items } = (await (await fetch(`${base}/api/v1/brokers?projectId=${project}&q=Test%20Speed`, { headers: { cookie: builderCookie } })).json()) as { items: { pick: string }[] };
+    const ticks = { terms: 3, money: 2, lang: 'en' };
+    agreement = ((await (await send(`builder/projects/${project}/brokers`, { unitIds: null, pick: items[0]?.pick, terms: { feeKind: 'PERCENT', fee: 2, days: 90, exclusive: false, words: null }, ticks })).json()) as { id: string }).id;
+    await send(`agreements/${agreement}/accept`, { no: 1, ticks }, brokerCookie);
     // Warm up (first requests open database connections).
     for (const path of Object.keys(BUDGET_MS)) await fetch(`${base}${path}`, { headers: { cookie } });
   });
@@ -150,7 +161,7 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
 
   for (const [path, budget] of [...Object.entries(BUDGET_MS), ...Object.entries(ADMIN_BUDGET_MS), ...Object.entries(BROKER_BUDGET_MS), ...Object.entries(BUILDER_BUDGET_MS)]) {
     it(`${path}: p95 under ${budget} ms`, async () => {
-      const measured = await p95(`${base}${path.replace('ID', project)}`, path in BUILDER_BUDGET_MS ? builderCookie : path in ADMIN_BUDGET_MS ? adminCookie : path in BROKER_BUDGET_MS ? brokerCookie : cookie);
+      const measured = await p95(`${base}${path.replace('ID', path in BROKER_BUDGET_MS ? agreement : project)}`, path in BUILDER_BUDGET_MS ? builderCookie : path in ADMIN_BUDGET_MS ? adminCookie : path in BROKER_BUDGET_MS ? brokerCookie : cookie);
       expect(measured, `${path} p95 ${measured.toFixed(1)} ms (budget ${budget})`).toBeLessThan(budget);
     }, 60_000);
   }

@@ -1,8 +1,9 @@
-import type { AreaUnit, FeeKind, ListingPurpose, PropertyForm } from '@aangan/validation';
+import type { AreaUnit, FeeKind, ListingPurpose, ProjectKind, PropertyForm } from '@aangan/validation';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { ListingFull, Names } from '../listings/listing-view.js';
 import type { Listed } from '../listings/open-more.js';
 import type { OpenFull } from '../listings/open-view.js';
+import type { LookedProject } from '../projects/project-view.js';
 import { AANGAN_LINE } from './aangan-line.js';
 import { type AgreementKind, type AgreementState, agreementState, turnOf } from './agreement-state.js';
 
@@ -13,7 +14,13 @@ export interface Terms {
   exclusive: boolean;
   words: string | null;
 }
-/** The property as it stood on the paper: never the address. Of NEED what a customer looks for: `area` in his broker's words, `price` = up to. */
+/** Of PROJECT: which one, and which units of it; null = all of them. */
+interface ProjectGlimpse {
+  name: string;
+  kinds: ProjectKind[];
+  units: string[] | null;
+}
+/** The property as it stood on the paper: never the address. Of NEED what a customer looks for: `area` in his broker's words, `price` = up to. Of PROJECT `price` = the lowest one. */
 export interface Glimpse {
   purpose: ListingPurpose;
   form: PropertyForm | null;
@@ -24,6 +31,7 @@ export interface Glimpse {
   size: number | null;
   unit: AreaUnit | null;
   price: number | null;
+  project?: ProjectGlimpse;
 }
 export interface AgreementLine {
   id: string;
@@ -73,8 +81,11 @@ export interface AgreementFull extends AgreementRecord {
   open: ListingFull | null;
   /** For another broker while it is active: as everybody sees a property, so never the address, the papers or anything about its owner (V3-9). */
   lent: (OpenFull & Listed) | null;
-  /** The member's own property. */
+  /** A builder's project for his broker while it is active: its page with the brochure; the units come page by page (AgreementsController.units). */
+  project: LookedProject | null;
+  /** The member's own property, or his own project. */
   listingId: string | null;
+  projectId: string | null;
   /** Of NEED, only for the broker who sent it: the customer in his book. The other one never hears who it is. */
   customer: { id: string; name: string } | null;
 }

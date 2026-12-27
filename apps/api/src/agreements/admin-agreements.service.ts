@@ -29,8 +29,10 @@ interface AgreementPerson {
 export interface AdminAgreementFull extends AgreementRecord {
   from: AgreementPerson;
   to: AgreementPerson;
-  /** The property as it is now. `there` = its page opens; deleted or not, its address stays readable here. null = there is none (NEED). */
+  /** The property as it is now. `there` = its page opens; deleted or not, its address stays readable here. null = it is not about one. */
   listing: { id: string; there: boolean; deletedAt: string | null; address: string | null } | null;
+  /** The same for the project of a builder (Phase 6.6). */
+  project: { id: string; there: boolean; deletedAt: string | null; address: string | null } | null;
   /** Of test accounts ("Switch panel"). */
   test: boolean;
 }
@@ -70,8 +72,8 @@ export class AdminAgreementsService {
         ({ where: from, ...rest }) => db.agreement.findMany({ where: { AND: [where, from] }, ...rest, include: { versions: { ...VERSIONS.versions } } }),
         () => db.agreement.count({ where }),
       );
-      const covers = await coversOf(db, this.config.hashSecret, page.items.map((a) => a.listingId));
-      return { ...page, items: page.items.map((a) => ({ ...agreementLine(a, a.fromId, covers.get(a.listingId ?? '') ?? null, now), from: a.fromName })) };
+      const covers = await coversOf(db, this.config.hashSecret, page.items);
+      return { ...page, items: page.items.map((a) => ({ ...agreementLine(a, a.fromId, covers.get(a.id) ?? null, now), from: a.fromName })) };
     });
   }
 
@@ -86,12 +88,12 @@ export class AdminAgreementsService {
 
   async one(admin: AuthMember, id: string): Promise<AdminAgreementFull> {
     return this.database.run(withTests(admin), async (db) => {
-      const row = await db.agreement.findUnique({ where: { id }, include: { ...RECORD, from: PERSON, to: PERSON, listing: { select: { id: true, deletedAt: true, addressEncrypted: true, owner: { select: { status: true } } } } } });
+      const row = await db.agreement.findUnique({ where: { id }, include: { ...RECORD, from: PERSON, to: PERSON, listing: { select: { id: true, deletedAt: true, addressEncrypted: true, owner: { select: { status: true } } } }, project: { select: { id: true, deletedAt: true, address: true } } } });
       if (!row) throw refuse('AGREEMENT_GONE', HttpStatus.NOT_FOUND);
-      const { from, to, listing } = row;
-      const covers = await coversOf(db, this.config.hashSecret, [row.listingId]);
+      const { from, to, listing, project } = row;
+      const covers = await coversOf(db, this.config.hashSecret, [row]);
       return {
-        ...agreementRecord(row, row.fromId, covers.get(row.listingId ?? '') ?? null, new Date()),
+        ...agreementRecord(row, row.fromId, covers.get(row.id) ?? null, new Date()),
         from: this.person(from, row.fromName),
         to: this.person(to, row.toName),
         listing: listing && {
@@ -100,6 +102,7 @@ export class AdminAgreementsService {
           deletedAt: listing.deletedAt?.toISOString() ?? null,
           address: listing.addressEncrypted ? decryptText(this.config.hashSecret, 'listing-address', listing.addressEncrypted) : null,
         },
+        project: project && { id: project.id, there: project.deletedAt === null, deletedAt: project.deletedAt?.toISOString() ?? null, address: project.address },
         test: row.isTest,
       };
     });

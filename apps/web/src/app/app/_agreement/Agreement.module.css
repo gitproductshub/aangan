@@ -423,3 +423,56 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ---------- A project of a builder (Phase 6.6) ---------- */
+.demo {
+  margin: var(--space-12) 0 0;
+  padding: var(--space-10) var(--space-12);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-14);
+  background: var(--warnSoft);
+  color: var(--ink);
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+.unitHead {
+  margin-bottom: var(--space-12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.unitMore {
+  min-height: 44px;
+  margin-top: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.unitRow {
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: var(--space-10) var(--space-16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.unitRow b {
+  display: block;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.unitRow > span:last-child {
+  flex-shrink: 0;
+  display: grid;
+  justify-items: end;
+  gap: var(--space-4);
+}
+.unitFoot {
+  padding: var(--space-12) var(--space-14);
+  border-top: 1px solid var(--lineSoft);
+}

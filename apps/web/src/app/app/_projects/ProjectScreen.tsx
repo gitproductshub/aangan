@@ -22,6 +22,7 @@ import { BIN } from '../_property/DeleteDraft';
 import { SEND } from '../_property/Drafts';
 import styles from '../_property/Property.module.css';
 import { Act } from '../_property/PropertyView';
+import { ProjectBrokers } from '../_agreement/WithBroker';
 import { CompanyFirst } from './CompanyFirst';
 import own from './Units.module.css';
 import { projectFail, type ProjectFull, PROJECT_TONE } from './project-types';
@@ -41,7 +42,8 @@ export function ProjectScreen({ id }: { id: string }) {
   const [asking, setAsking] = useState<'edit' | 'remove' | null>(null);
   const [sending, setSending] = useState(false);
   const { summary } = useProjectSummary();
-  const looks = onlyLooks(useMember());
+  const member = useMember();
+  const looks = onlyLooks(member);
   const load = useCallback(async () => {
     const res = await api<ProjectFull>(`/builder/projects/${id}`);
     setFailed(res.ok ? null : res.status === 404 || res.status === 400 ? 'gone' : 'load');
@@ -133,6 +135,7 @@ export function ProjectScreen({ id }: { id: string }) {
             </span>
             <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
           </Link>
+          {member.team ? null : <ProjectBrokers id={id} live={status === 'LIVE'} />}
           </>
         }
       />

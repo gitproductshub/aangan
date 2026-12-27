@@ -563,12 +563,14 @@ model Referral {
 model Agreement {
   id         String    @id @default(uuid(7)) @db.Uuid
   number     Int       @unique @default(0)
-  /// OWNER_BROKER, FOR_OWNER, BROKER_BROKER, NETWORK, NEED.
+  /// OWNER_BROKER, FOR_OWNER, BROKER_BROKER, NETWORK, NEED, PROJECT.
   kind       String
   /// Of NETWORK: what stood there, with its terms.
   offerId    String?   @map("offer_id") @db.Uuid
-  /// null = NEED: what is looked for stands in the version.
+  /// null = NEED (what is looked for stands in the version) or PROJECT.
   listingId  String?   @map("listing_id") @db.Uuid
+  /// Of PROJECT: a builder's, whole or some units of it.
+  projectId  String?   @map("project_id") @db.Uuid
   fromId     String    @map("from_id") @db.Uuid
   toId       String    @map("to_id") @db.Uuid
   /// The names as they were then.
@@ -589,6 +591,7 @@ model Agreement {
   updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   listing  Listing?           @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  project  Project?           @relation(fields: [projectId], references: [id], onDelete: Restrict)
   offer    NetworkOffer?      @relation(fields: [offerId], references: [id], onDelete: Restrict)
   from     User               @relation("agreementFrom", fields: [fromId], references: [id], onDelete: Restrict)
   to       User               @relation("agreementTo", fields: [toId], references: [id], onDelete: Restrict)
@@ -596,12 +599,27 @@ model Agreement {
   events   AgreementEvent[]
   helper   HelperLink[]
   need     CustomerNeed?
+  units    AgreementUnit[]
 
   @@index([listingId])
+  @@index([projectId])
   @@index([offerId])
   @@index([fromId, id])
   @@index([toId, id])
   @@map("agreements")
+}
+
+/// One unit a PROJECT agreement is about; none = the whole project. Only added.
+model AgreementUnit {
+  agreementId String @map("agreement_id") @db.Uuid
+  unitId      String @map("unit_id") @db.Uuid
+
+  agreement Agreement   @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  unit      ProjectUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@id([agreementId, unitId])
+  @@index([unitId])
+  @@map("agreement_units")
 }
 
 /// One version of the terms. Only added.
@@ -906,13 +924,14 @@ model Project {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  company   Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  city      ListEntry?    @relation("projectCity", fields: [cityId], references: [id], onDelete: Restrict)
-  area      ListEntry?    @relation("projectArea", fields: [areaId], references: [id], onDelete: Restrict)
-  files     ProjectFile[]
-  units     ProjectUnit[]
-  enquiries Enquiry[]
-  leads     ProjectLead[]
+  company    Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  city       ListEntry?    @relation("projectCity", fields: [cityId], references: [id], onDelete: Restrict)
+  area       ListEntry?    @relation("projectArea", fields: [areaId], references: [id], onDelete: Restrict)
+  files      ProjectFile[]
+  units      ProjectUnit[]
+  enquiries  Enquiry[]
+  leads      ProjectLead[]
+  agreements Agreement[]
 
   @@index([companyId, id])
   @@map("projects")
@@ -943,9 +962,10 @@ model ProjectUnit {
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  project Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  by      User?        @relation("unitChangedBy", fields: [changedBy], references: [id], onDelete: SetNull)
-  lead    ProjectLead? @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  project Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  by      User?           @relation("unitChangedBy", fields: [changedBy], references: [id], onDelete: SetNull)
+  lead    ProjectLead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  given   AgreementUnit[]
 
   @@index([projectId, id])
   @@index([leadId])

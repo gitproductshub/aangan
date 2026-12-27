@@ -48,7 +48,7 @@ function Drawings({ list, label }: { list: ProjectFile[]; label: string }) {
  * The page of one project (Part 6): built like the page of a property, the same on the website and in the panel of every role. What a role may do with it
  * comes from outside: `side`, `state` and `children`.
  */
-export function ProjectLook({ project, panel = false, state, side, children }: { project: LookedProject; panel?: boolean; state?: ReactNode; /** The card beside it. */ side: ReactNode; /** The brochure, and what only some see. */ children?: ReactNode }) {
+export function ProjectLook({ project, panel = false, narrow = false, state, side, children }: { project: LookedProject; panel?: boolean; /** In half a page: one column. */ narrow?: boolean; state?: ReactNode; /** The card beside it. */ side: ReactNode; /** The brochure, and what only some see. */ children?: ReactNode }) {
   const { messages, locale } = usePreferences();
   const t = messages.project;
   const Name = panel ? 'h2' : 'h1';
@@ -62,7 +62,7 @@ export function ProjectLook({ project, panel = false, state, side, children }: {
   const ready = project.stage && project.stage !== 'READY' && project.readyBy ? readyText(project, t) : null;
   const known = facts.filter(([, value]) => value);
   return (
-    <div className={[styles.split, panel && styles.panel, panel && styles.sideFirst].filter(Boolean).join(' ')}>
+    <div className={[styles.split, panel && styles.panel, narrow && styles.narrow, panel && styles.sideFirst].filter(Boolean).join(' ')}>
       <div className={styles.main}>
         <Photos files={project.files} icon={SECTION_ICON.projects} />
         <section className={styles.head}>

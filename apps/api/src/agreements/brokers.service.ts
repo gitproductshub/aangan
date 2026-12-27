@@ -10,6 +10,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { type Names, names } from '../listings/listing-view.js';
 import { ownListing } from '../listings/my-listings.service.js';
+import { companyOf } from '../projects/project-company.js';
 import { openNeeds, ownCustomer } from './needs-of.js';
 
 /** A broker as an owner sees him before anything is agreed: never a number, an email or an id of ours. */
@@ -19,7 +20,7 @@ interface BrokerLine extends BrokerCard {
   /** Aangan checked his RERA number. */
   verified: boolean;
   since: string;
-  /** Only for another broker (Phase 5.6): his ID, and that this property (or what this customer looks for) is with him already, or he was asked. */
+  /** Only for another broker (Phase 5.6): his ID. For him and for a builder: that this property (what this customer looks for, this project) is with him already, or he was asked. */
   code?: number | null;
   asked?: boolean;
 }
@@ -30,16 +31,21 @@ export interface BrokerPage {
   area: Names | null;
   /** The order of this opening: the next page goes on with it, the next opening has another one. */
   seed: number;
+  /** Of a builder in his demo (V3-11): so many there are in this city; he is told only a few of them. */
+  total?: number;
 }
 /** V4-8, V5-35: ten, then "Show more". */
 const PAGE = 10;
+/** What a builder sees and may do in his demo: a few names, and one or two brokers get a project of his (V3-11). */
+const DEMO_NAMES = 3;
+export const DEMO_SHARES = 2;
 /** Nobody reads further, and nobody copies the whole list. */
 export const MOST_PAGES = 10;
 const SEEN_DAYS = 30;
 const SYSTEM = { kind: 'system', reason: 'which brokers an owner can choose' } as const;
 const PURPOSE = 'broker-pick';
 
-export type BrokersFor = { listingId: string } | { customerId: string };
+export type BrokersFor = { listingId: string } | { customerId: string } | { projectId: string };
 /** Where they are looked for, and who has it already. */
 async function around(db: Db, member: AuthMember, about: BrokersFor): Promise<{ inCity: string[]; place: Parameters<typeof names>[0] | null; areaId: string | null; asked: Prisma.Sql }> {
   const plain = (all: (string | null | undefined)[]) => all.flatMap((n) => (n ? [n.trim().toLowerCase()] : []));
@@ -47,6 +53,14 @@ async function around(db: Db, member: AuthMember, about: BrokersFor): Promise<{ 
     await ownCustomer(db, member, about.customerId);
     const { city } = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { city: true } });
     return { inCity: plain([city]), place: null, areaId: null, asked: Prisma.sql`u.id = ANY (${await openNeeds(db, member, about.customerId, new Date())}::uuid[])` };
+  }
+  if ('projectId' in about) {
+    const company = await companyOf(db);
+    const project = company?.role === 'OWNER' ? await db.project.findFirst({ where: { id: about.projectId, companyId: company.id, deletedAt: null }, select: { areaId: true, city: true, area: true } }) : null;
+    if (!project) throw refuse('PROJECT_GONE', HttpStatus.NOT_FOUND);
+    const asked = Prisma.sql`EXISTS (SELECT 1 FROM agreements a WHERE a.project_id = ${about.projectId}::uuid AND a.to_id = u.id
+      AND ((a.status IN ('PENDING', 'COUNTER') AND a.answer_by > now()) OR (a.status = 'ACTIVE' AND a.valid_until > now())))`;
+    return { inCity: plain([project.city?.nameEn, project.city?.nameHi, project.city?.nameGu]), place: project.area, areaId: project.areaId, asked };
   }
   const { city, area, areaId } = await ownListing(db, member, about.listingId);
   const asked = Prisma.sql`EXISTS (SELECT 1 FROM agreements a WHERE a.listing_id = ${about.listingId}::uuid AND a.to_id = u.id AND a.kind IN ('BROKER_BROKER', 'NETWORK')
@@ -68,9 +82,12 @@ export class BrokersService {
     private readonly database: DatabaseService,
   ) {}
 
-  /** For a property, or for what a customer of his looks for (Phase 5.8). */
+  /** For a property, for what a customer of his looks for (Phase 5.8), or for a project (Phase 6.6). */
   async list(member: AuthMember, about: BrokersFor, { q, page = 0, seed = randomInt(1_000_000), area }: { q?: string; page?: number; seed?: number; area?: '1' }): Promise<BrokerPage> {
     mayAdd(member);
+    // A builder in his demo: always the same few of his city, whatever he asks for.
+    const demo = member.role === 'BUILDER' && member.status === 'DEMO';
+    if (demo) [q, page, area] = [undefined, 0, undefined];
     const { inCity, place, areaId, asked } = await this.database.run(actorOf(member), (db) => around(db, member, about));
     // By name any broker can be found, also of another city, or one that was not here for a while; only the first ten.
     const seen = member.test ? Prisma.empty : Prisma.sql`AND EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = u.id AND s.last_seen_at > now() - make_interval(days => ${SEEN_DAYS}::int))`;
@@ -79,19 +96,20 @@ export class BrokersService {
     const code = broker ? brokerCode(q) : null;
     const which = code ? Prisma.sql`AND b.code = ${code}::int` : q ? Prisma.sql`AND u.full_name ILIKE ${`%${q.replace(/[\\%_]/g, '\\$&')}%`}` : Prisma.sql`AND lower(trim(u.city)) = ANY (${inCity}::text[]) ${there} ${seen}`;
     return this.database.run(SYSTEM, async (db) => {
+      const from = Prisma.sql`FROM users u LEFT JOIN broker_profiles b ON b.user_id = u.id WHERE u.id <> ${member.userId}::uuid AND ${OPEN_BROKER} AND u.is_test = ${member.test !== null} ${which}`;
       const rows = await db.$queryRaw<{ id: string; verified: boolean; since: Date; code: number | null; asked: boolean }[]>`
         SELECT u.id, u.created_at AS since, b.code, ${asked} AS asked, EXISTS (SELECT 1 FROM rera_numbers n WHERE n.user_id = u.id AND n.status = 'VERIFIED') AS verified
-        FROM users u LEFT JOIN broker_profiles b ON b.user_id = u.id WHERE u.id <> ${member.userId}::uuid AND ${OPEN_BROKER} AND u.is_test = ${member.test !== null} ${which}
-        ORDER BY md5(u.id::text || ${String(seed)}::text) LIMIT ${PAGE + 1} OFFSET ${q ? 0 : page * PAGE}`;
+        ${from} ORDER BY md5(u.id::text || ${demo ? member.userId : String(seed)}::text) LIMIT ${demo ? DEMO_NAMES : PAGE + 1} OFFSET ${q ? 0 : page * PAGE}`;
       const cards = await brokerCards(db, this.config.hashSecret, rows.slice(0, PAGE).map((r) => r.id));
       return {
         items: rows.flatMap(({ id, verified, since, code: his, asked }) => {
           const card = cards.get(id);
-          return card ? [{ pick: encryptText(this.config.hashSecret, PURPOSE, id), ...card, verified, since: since.toISOString(), ...(broker && { code: his, asked }) }] : [];
+          return card ? [{ pick: encryptText(this.config.hashSecret, PURPOSE, id), ...card, verified, since: since.toISOString(), ...(broker && { code: his }), ...(member.role !== 'CUSTOMER' && { asked }) }] : [];
         }),
         more: rows.length > PAGE && !q && page + 1 < MOST_PAGES,
-        area: place && names(place),
+        area: demo ? null : place && names(place),
         seed,
+        ...(demo && { total: Number((await db.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n ${from}`)[0]?.n ?? 0) }),
       };
     });
   }

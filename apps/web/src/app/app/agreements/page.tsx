@@ -7,7 +7,7 @@ import { CustomerOnly } from '../_find/CustomerOnly';
 export default async function AgreementsPage({ searchParams }: { searchParams: Query }) {
   const asked = one((await searchParams).tab);
   return (
-    <CustomerOnly broker admin={<RecordsScreen />}>
+    <CustomerOnly broker builder admin={<RecordsScreen />}>
       <AgreementsScreen start={AGREEMENT_TABS.find((tab) => tab === asked) ?? null} />
     </CustomerOnly>
   );
