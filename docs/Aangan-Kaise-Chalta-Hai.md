@@ -50,7 +50,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika) | 🟡 Bana, aapka test baaki |
+| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab | 🟡 Bana, aapka test baaki |
 | Developer panel ka baaki hissa | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
@@ -1731,7 +1731,22 @@ Developer ke har plot ka number, size aur haal ek hi jagah: khaali, booked ya bi
 
 ---
 
-## 60. Aage kya banega
+## 60. Project kitna aage badha, aur project ke paise
+
+Do alag cheezein: kaam kitna hua, yeh sab dekhte hain. Paise, yeh sirf developer.
+
+1. Projects > apna project > "Update the work": kitne percent hua, aur kaun sa kaam baaki / chal raha / poora hai (sadak, gutter, paani, structure ...). Save karte hi website par dikhta hai, taareekh ke saath.
+2. Wahin "Money of the project": kitna kharch socha, kitna diya, kitna aaya, haath me kitna bacha, aur kis cheez par kitna gaya.
+3. "Add entry": paisa diya ya aaya, kis liye, kitna, kab, chhota note. Badal ya hata bhi sakte hain; hatane par "Undo" aata hai.
+4. Booked aur bike plots ki keemat apne aap jud kar dikhti hai.
+
+**Niyam:** paise ka hisaab koi doosra developer, builder, broker, customer, vendor ya staff kabhi nahi dekh sakta. Sirf aap, aur Super Admin. Aangan yeh hisaab check nahi karta aur kisi paise ke liye zimmedar nahi.
+
+**Kaise check karein:** Switch panel > Developer 1 > Projects > Test Gir Greens Township > "Update the work", phir "Money of the project".
+
+---
+
+## 61. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

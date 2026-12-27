@@ -1163,12 +1163,15 @@ QA steps only with button names that exist in the language file and that were tr
 - 7.3: RERA number and pin of a Live project are added by a small call of their own (once, only when empty): everything else still goes through Edit and a new check.
 - 7.4: Plots are the units of Part 6 (`project_units`); the map is drawn from their names (row = the letters, then the numbers), so nothing new is stored. The public answer has only name, size and status of a plot.
 - 7.4: The website list `/projects` (Part 4 line 14) shows the Live projects of developers, filter by type, 20 a page.
+- 7.5: Progress is said again and again, never changed: each time is a new line, so "Before" can be shown. No free words in it: it goes up at once, without a check of Aangan.
+- 7.5: The money of a project is one encrypted piece per entry; the sums are made in the server for the one who may see them.
 
 ### Baad me poochna hai (Developer panel)
 
 1. (7.1) Directory me developer "Builders" tab me hi dikhte hain, naam ke neeche "Developer" likha hai. Salah: aisa hi rakhein; bahut developer aa jaayein tab alag tab.
 2. (7.3) RERA number of a project: it is shown as the company wrote it, without "Verified" (only the number of the company is verified). Advice: keep it so; Super Admin sees the number when he approves the project.
 3. (7.4) Place the plots with the finger on the picture of the master plan? Today the map shows them in rows (A-1, A-2 ...), which works on every phone without any drawing. Advice: keep the rows now, the picture later if developers ask for it.
+4. (7.5) Photos of the work beside the progress? Advice: later. Every photo that goes on the website would need Aangan's check first.
 
 ## Raat ka kaam: Part 6 Builder panel (plan of 26/12/2026, ONLY the chat that gets his master prompt)
 
