@@ -85,7 +85,7 @@ describe('Builder to broker (e2e)', () => {
   });
   beforeEach(async () => {
     await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE role IN ('BROKER', 'BUILDER') AND city = $1`, [cityName]);
-    [builder, taker, third] = [await make('Hitesh Shah', 'BUILDER'), await make('Projecta Homes'), await make('Sharethird Realty')];
+    [builder, taker, third] = [await make('Hitesh Shah', 'BUILDER'), await make('Projecta Homes'), await make('Kesar Realty')];
     const made = await put(await company(builder, 'Shanti Developers'), 'Shanti Heights', ['A-101', 'A-102', 'A-103', 'A-104']);
     [project, units] = [made.id, made.ids];
   });
@@ -154,7 +154,7 @@ describe('Builder to broker (e2e)', () => {
     const database = app.get(DatabaseService);
     expect(await database.run(as(taker), async (tx) => (await tx.projectUnit.findMany({ select: { name: true } })).map((u) => u.name).sort())).toEqual(['A-103', 'A-104']);
     // Another broker with the whole project does not open more for this one.
-    const whole = await sent('Sharethird Realty');
+    const whole = await sent('Kesar Realty');
     await accept(whole, third).expect(200);
     expect(await names(whole, third)).toHaveLength(4);
     expect(await names(id)).toHaveLength(2);
@@ -178,7 +178,7 @@ describe('Builder to broker (e2e)', () => {
     // Each broker once at a time.
     expect((await send('Projecta Homes')).status).toBe(201);
     expect((await send('Projecta Homes')).body.code).toBe('AGREEMENT_OPEN');
-    expect((await brokers()).items.map((b) => [b.name, b.asked]).sort()).toEqual([['Projecta Homes', true], ['Sharethird Realty', false]]);
+    expect((await brokers()).items.map((b) => [b.name, b.asked]).sort()).toEqual([['Kesar Realty', false], ['Projecta Homes', true]]);
   });
 
   it('new terms and the yes to them, no, taking back; both names stay as they were', async () => {
@@ -190,16 +190,16 @@ describe('Builder to broker (e2e)', () => {
     await accept(id, builder, 2).expect(200);
     await db.query(`UPDATE companies SET name = 'New Name Developers' WHERE owner_id = $1`, [builder.id]);
     expect(await one(id, taker)).toMatchObject({ other: 'Shanti Developers', agreedNo: 2 });
-    const back = await sent('Sharethird Realty');
+    const back = await sent('Kesar Realty');
     await post(`agreements/${back}/withdraw`, builder, { no: 1 }).expect(204);
     expect(await one(back, third)).toMatchObject({ state: 'WITHDRAWN', project: null });
-    const no = await sent('Sharethird Realty');
+    const no = await sent('Kesar Realty');
     await post(`agreements/${no}/reject`, third, { no: 1, note: 'No customer for it now' }).expect(204);
     expect(await one(no, builder)).toMatchObject({ state: 'REJECTED' });
   });
 
   it('the project deleted: over at once for good; being changed or the builder stopped: closed until it is up again', async () => {
-    const [id, waits] = [await sent(), await sent('Sharethird Realty')];
+    const [id, waits] = [await sent(), await sent('Kesar Realty')];
     await accept(id).expect(200);
     await post(`builder/projects/${project}/reopen`, builder).expect(204);
     expect(await one(id, taker)).toMatchObject({ state: 'ACTIVE', project: null });
@@ -225,7 +225,7 @@ describe('Builder to broker (e2e)', () => {
   });
 
   it('two accounts of one broker made one: his agreements come along; a list of many projects asks the database as often as one (no N+1)', async () => {
-    const [id, other] = [await sent(), await sent('Sharethird Realty')];
+    const [id, other] = [await sent(), await sent('Kesar Realty')];
     await accept(id).expect(200);
     await accept(other, third).expect(200);
     const queries = async (path: string) => {
@@ -240,7 +240,7 @@ describe('Builder to broker (e2e)', () => {
     const more: string[] = [];
     for (const name of ['Shanti Park', 'Shanti Plaza']) {
       const one = await put(companyId, name, ['P-1', 'P-2']);
-      const { body } = await send('Sharethird Realty', { unitIds: [one.ids['P-1']] }, builder, one.id);
+      const { body } = await send('Kesar Realty', { unitIds: [one.ids['P-1']] }, builder, one.id);
       await accept(body.id, third).expect(200);
       more.push(body.id);
     }
