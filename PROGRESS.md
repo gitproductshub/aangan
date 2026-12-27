@@ -439,6 +439,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - 7.8 Jameen kharidne / bechne ki listing, "Mere samjhaute", saari enquiry ek jagah: line 13, 16
 - 7.9 Reports, plan aur bill, dashboard, aakhri jaanch, ek QA list: line 15, 17
 - Ab nahi: plan kharidna aur paid jagah (Part 11), Staff ka locker dekhna (Part 9), phone par notification (Part 10).
+- Baad me (owner ka haan 27/12/2026, abhi nahi bana; ginti me nahi): developer apna project / jameen broker ko samjhaute se de, jaise builder. Apna chhota phase, uske "haan" par.
 
 - [ ] 1. Company profile; RERA number + Verified badge (P3 Company): 7.1 me bana 27/12/2026, owner ka test baaki
 - [ ] 2. Land bank: jameen ki details (P3 Company): 7.2 me bana 27/12/2026, owner ka test baaki
