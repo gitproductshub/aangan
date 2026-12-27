@@ -44,7 +44,7 @@ export function AgreementsScreen({ start }: { start: AgreementTab | null }) {
   );
   const state = (a: AgreementLine) => <Badge tone={a.turn === 'ME' ? 'warn' : STATE_TONE[a.state]}>{a.turn === 'ME' ? t.yourTurn : t.states[a.state]}</Badge>;
   const terms = (a: AgreementLine) => (a.terms ? feeText(a.terms, a.kind, t) : a.mine ? '—' : t.helper);
-  const empty = { icon: PAPER, title: t.none[tab], sub: t.noneSub, action: role === 'BUILDER' ? (
+  const empty = { icon: PAPER, title: t.none[tab], sub: role === 'DEVELOPER' ? messages.developerHome.noAgreements : t.noneSub, action: role === 'BUILDER' ? (
     <Link href="/app/projects" className={find.goFind}>
       {messages.projects.title}
     </Link>

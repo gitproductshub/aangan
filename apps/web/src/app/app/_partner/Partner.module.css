@@ -1,8 +1,67 @@
 /* Investors and land owners of a developer (Phase 7.7). Own design (CLAUDE.md section 23). Only design tokens. */
+/* Six kinds of people: on a phone all of them stand there at once. */
 .tabs {
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  min-height: 44px;
+  padding: var(--space-6) var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--card);
+  color: var(--chipInk);
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+.tab[aria-current] {
+  border-color: var(--brand);
+  background: var(--soft);
+  color: var(--primary);
+  font-weight: var(--weight-bold);
+}
+.waits {
+  flex: none;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--warnBg);
+  color: var(--warnInk);
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+  line-height: 20px;
+}
+@media (min-width: 1200px) {
+  .tabs {
+    display: inline-flex;
+    justify-self: start;
+    align-self: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--radius-12);
+    background: var(--chip);
+  }
+  .tab {
+    min-height: 36px;
+    padding: 0 var(--space-14);
+    border-color: transparent;
+    border-radius: var(--radius-9);
+    background: transparent;
+    font-size: var(--text-14);
+    white-space: nowrap;
+  }
+  .tab[aria-current] {
+    border-color: transparent;
+    background: var(--card);
+  }
 }
 .all {
   min-height: 44px;

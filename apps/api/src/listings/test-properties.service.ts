@@ -79,8 +79,8 @@ export class TestPropertiesService {
     const pictures = await this.pictures([...new Set(missing.flatMap((p) => p.photos))]);
     for (const account of accounts) {
       const role = account.role;
-      if (role !== 'CUSTOMER' && role !== 'BROKER') continue;
-      const own = missing.filter((p) => account.name.endsWith(` ${p.owner}`) && (role === 'BROKER') === (p.whose !== undefined));
+      if (role !== 'CUSTOMER' && role !== 'BROKER' && role !== 'DEVELOPER') continue;
+      const own = missing.filter((p) => account.name.endsWith(` ${p.owner}`) && role === (p.developer ? 'DEVELOPER' : p.whose ? 'BROKER' : 'CUSTOMER'));
       if (own.length === 0) continue;
       const kept = this.keeper.on ? await Promise.all(own.map((p) => Promise.all(p.photos.map((name) => this.keeper.keep(pictures.get(name)!))))) : own.map(() => []);
       await this.write(account.id, role, own, kept);
@@ -143,7 +143,7 @@ export class TestPropertiesService {
   }
 
   /** As the owner would write them (the database takes them only from him), then decided as if Super Admin had. */
-  private async write(ownerId: string, role: 'CUSTOMER' | 'BROKER', own: TestProperty[], kept: KeptPhoto[][]): Promise<void> {
+  private async write(ownerId: string, role: 'CUSTOMER' | 'BROKER' | 'DEVELOPER', own: TestProperty[], kept: KeptPhoto[][]): Promise<void> {
     const made = await this.database.run({ kind: 'member', userId: ownerId, role }, async (db) => {
       const ids: string[] = [];
       for (const [at, { data, area, pin, as, whose }] of own.entries()) {

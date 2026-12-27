@@ -1,5 +1,5 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { firstUnit, LISTING_LISTS, type ListingKind, listingNotAsked, type ListingPurpose, pincodeIn, type PropertyForm, purposeFits } from '@aangan/validation';
+import { BadRequestException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { firstUnit, LISTING_LISTS, type ListingKind, listingNotAsked, type ListingPurpose, pincodeIn, type PropertyForm, purposeFits, tradesIn } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import { closeAgreements, ownerReads } from '../agreements/agreement-close.js';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
@@ -63,7 +63,7 @@ export class MyListingsService {
     mayAdd(member);
     return this.database.run(actorOf(member), async (db) => {
       await this.roomForDraft(db, member);
-      const form = fits(input.purpose, await this.entry(db, input.typeId, 'PROPERTY'));
+      const form = fits(member, input.purpose, await this.entry(db, input.typeId, 'PROPERTY'));
       // The member's own city stands there already, when Aangan works in it.
       const { city } = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { city: true } });
       const own = city ? await db.listEntry.findFirst({ where: { kind: 'CITY', hiddenAt: null, nameEn: { equals: city, mode: 'insensitive' } }, select: { id: true } }) : null;
@@ -82,7 +82,7 @@ export class MyListingsService {
       // What was hidden by Super Admin meanwhile stays where it already is, but cannot be chosen again.
       const type = body.typeId && body.typeId !== old.typeId ? await this.entry(db, body.typeId, 'PROPERTY') : old.type;
       const purpose = body.purpose ?? (old.purpose as ListingPurpose);
-      if (type) fits(purpose, type);
+      if (type) fits(member, purpose, type);
       // The price of a sale is not the rent of a month.
       const turned = purpose === old.purpose ? {} : { price: body.price ?? null, deposit: body.deposit ?? null };
       if (body.cityId && body.cityId !== old.cityId) await this.entry(db, body.cityId, 'CITY');
@@ -264,8 +264,10 @@ function others(kind: ListingKind): Prisma.ListingUpdateManyMutationInput {
   return Object.fromEntries(listingNotAsked(kind).map((field) => (field === 'survey' ? ['surveyEncrypted', null] : [field, LISTING_LISTS.includes(field) ? [] : null])));
 }
 /** Which questions this type asks; refused when it is not given on rent. */
-function fits(purpose: ListingPurpose, type: { form: string | null }): PropertyForm {
+function fits(member: AuthMember, purpose: ListingPurpose, type: { form: string | null }): PropertyForm {
   const form = (type.form ?? 'OTHER') as PropertyForm;
   if (!purposeFits(purpose, form)) throw refuse('LISTING_NOT_ON_RENT', HttpStatus.CONFLICT);
+  // A developer puts up only land for sale (Phase 7.8); his homes and shops are units of his projects.
+  if (!tradesIn(member.role, purpose, form)) throw new BadRequestException();
   return form;
 }

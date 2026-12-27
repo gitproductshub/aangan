@@ -3,7 +3,7 @@ import { SavedScreen } from '../_find/SavedScreen';
 
 export default function SavedPage() {
   return (
-    <CustomerOnly>
+    <CustomerOnly developer>
       <SavedScreen />
     </CustomerOnly>
   );

@@ -12,6 +12,7 @@ import { AddText, Nothing } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
 import members from '../_admin/Members.module.css';
 import { FIRST, type Place, useList } from '../_admin/useList';
+import { useMember } from '../member-context';
 import styles from './Property.module.css';
 import { PropertyCard } from './PropertyCard';
 import { FORM_ICON, LISTING_STATES, type ListingLine, type ListingStatus } from './property-types';
@@ -25,6 +26,7 @@ let kept: { tab: Tab; place: Place } = { tab: 'ALL', place: FIRST };
 export function MyProperty() {
   const { messages } = usePreferences();
   const t = messages.property;
+  const { role } = useMember();
   const [view, setView] = useState(kept);
   const show = (next: typeof kept) => {
     kept = next;
@@ -44,7 +46,7 @@ export function MyProperty() {
   const tabs: [Tab, string, number | undefined][] = [['ALL', messages.admin.all, all], ...LISTING_STATES.filter((s) => counts?.[s] || s === tab).map((s) => [s, s === 'SOLD' ? t.soldTab : t.status[s], counts?.[s]] as [Tab, string, number | undefined])];
   const add = (
     <Link href="/app/listings/add" className={control.add}>
-      <AddText text={t.add} />
+      <AddText text={role === 'DEVELOPER' ? messages.developerHome.sellAdd : t.add} />
     </Link>
   );
   return (

@@ -14,11 +14,11 @@ class SaveBody {
   on!: boolean;
 }
 
-/** The open properties of everybody (P5 Kharidna, Rent; Phase 3.6: customers; the other roles in their own Parts). */
+/** The open properties of everybody (P5 Kharidna, Rent; Phase 3.6: customers; Phase 7.8: a developer, only land). */
 @ApiTags('properties')
 @Controller('properties')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('CUSTOMER')
+@Roles('CUSTOMER', 'DEVELOPER')
 export class PropertiesController {
   constructor(private readonly properties: PropertiesService) {}
 

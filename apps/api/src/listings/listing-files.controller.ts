@@ -32,7 +32,7 @@ class OrderBody {
 @ApiTags('my-listings')
 @Controller('my-listings/:id/files')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('CUSTOMER', 'BROKER')
+@Roles('CUSTOMER', 'BROKER', 'DEVELOPER')
 export class ListingFilesController {
   constructor(private readonly files: ListingFilesService) {}
 

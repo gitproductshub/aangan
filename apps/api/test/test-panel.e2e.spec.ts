@@ -338,11 +338,11 @@ describe('Switch panel (e2e)', () => {
     expect((await db.query(`SELECT count(DISTINCT project_id)::int AS n, count(DISTINCT status)::int AS states, bool_and(is_test) AS test FROM project_units WHERE is_test`)).rows[0]).toEqual({ n: TEST_PROJECTS.filter((p) => p.units).length, states: 3, test: true });
     const { items } = (await get('admin/listings?test=1&limit=100', own()).expect(200)).body as { items: { id: string; status: string; purpose: string; complete: boolean; cover: string | null; owner: { fullName: string } }[] };
     // The one that a broker has not finished yet is only in his own list.
-    expect(items).toHaveLength(TEST_PROPERTIES.length - 1);
+    expect(items).toHaveLength(TEST_PROPERTIES.filter((p) => p.as !== 'DRAFT').length);
     expect(items.every((l) => l.complete)).toBe(true);
     const count = (status: string) => items.filter((l) => l.status === status).length;
-    expect({ LIVE: count('LIVE'), WAITING: count('WAITING'), SOLD: count('SOLD'), REJECTED: count('REJECTED') }).toEqual({ LIVE: 19, WAITING: 3, SOLD: 3, REJECTED: 2 });
-    expect(items.filter((l) => l.cover).length).toBe(25);
+    expect({ LIVE: count('LIVE'), WAITING: count('WAITING'), SOLD: count('SOLD'), REJECTED: count('REJECTED') }).toEqual({ LIVE: 23, WAITING: 4, SOLD: 4, REJECTED: 3 });
+    expect(items.filter((l) => l.cover).length).toBe(31);
     expect((await get('admin/listings/numbers', own()).expect(200)).body.counts).toEqual(before.counts);
 
     // "Test Customer 1" sells and has one free place left; "Test Customer 2" finds them, a real member finds none.

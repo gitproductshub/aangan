@@ -2,7 +2,6 @@
 
 import { ENQUIRY_STATES, type EnquiryState, type PartnerKind } from '@aangan/validation';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Badge, Chip, ChipGroup } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
@@ -10,36 +9,44 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { dateText } from '../../../lib/date';
 import { initials, SECTION_ICON } from '../../../lib/panel-nav';
 import { ControlLines } from '../_admin/ControlLines';
-import { type Column, ControlCard, ControlTable, ControlTabs, NameCell, useControlTable } from '../_admin/ControlTable';
+import { type Column, ControlCard, ControlTable, NameCell, useControlTable } from '../_admin/ControlTable';
 import { FIRST, type Place, useList } from '../_admin/useList';
 import customers from '../_customers/Customers.module.css';
 import { LAND_ICON } from '../_developer/land-types';
 import { RUPEE } from '../_developer/money-types';
+import { EnquiriesScreen } from '../_enquiry/EnquiriesScreen';
 import { STATE_TONE } from '../_enquiry/enquiry-types';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import { LeadsScreen } from '../_leads/LeadsScreen';
 import { useLeadNumbers } from '../_leads/useLeadNumbers';
+import { Doors } from '../_locker/DoorsCard';
 import units from '../_projects/Units.module.css';
 import styles from './Partner.module.css';
 import { detailsText, type PartnerLine } from './partner-types';
 
-export const ENQUIRIES_OF = ['buyers', 'investors', 'owners'] as const;
+export const ENQUIRIES_OF = ['buyers', 'investors', 'owners', 'land', 'papers', 'asked'] as const;
 export type EnquiriesOf = (typeof ENQUIRIES_OF)[number];
-const KIND: Record<Exclude<EnquiriesOf, 'buyers'>, PartnerKind> = { investors: 'INVEST', owners: 'LAND' };
+const KIND: Partial<Record<EnquiriesOf, PartnerKind>> = { investors: 'INVEST', owners: 'LAND' };
 
-/** All who asked a developer, one kind of people beside the other (P3; Phase 7.7): buyers of his projects, investors, owners of land. */
-export function DeveloperEnquiries({ of, forVisit }: { of: EnquiriesOf; forVisit: boolean }) {
+/** All who asked a developer, one kind of people beside the other (P3; Phase 7.7, 7.8): buyers of his projects, investors, owners of land, who wants the land he sells, who wants to see papers; and what he asked himself. */
+export function DeveloperEnquiries({ of, forVisit, property }: { of: EnquiriesOf; forVisit: boolean; property: string | null }) {
   const { messages } = usePreferences();
   const t = messages.partner;
-  const router = useRouter();
   const numbers = useLeadNumbers(true);
-  const waits: Record<EnquiriesOf, number | undefined> = { buyers: numbers?.waiting, investors: numbers?.others?.INVEST, owners: numbers?.others?.LAND };
+  const waits: Record<EnquiriesOf, number | undefined> = { buyers: numbers?.waiting, investors: numbers?.others?.INVEST, owners: numbers?.others?.LAND, land: numbers?.others?.SALE, papers: numbers?.others?.PAPERS, asked: numbers?.others?.ASKED };
+  const kind = KIND[of];
   return (
     <div className={customers.page}>
-      <div className={styles.tabs}>
-        <ControlTabs label={t.which} value={of} options={ENQUIRIES_OF.map((value) => ({ value, label: waits[value] ? `${t.tabs[value]} (${waits[value]})` : t.tabs[value] }))} onChange={(next: EnquiriesOf) => next !== of && router.push(next === 'buyers' ? '/app/enquiries' : `/app/enquiries?of=${next}`)} />
-      </div>
-      {of === 'buyers' ? <LeadsScreen key={String(forVisit)} forVisit={forVisit} /> : <PartnersList key={of} kind={KIND[of]} />}
+      <nav className={styles.tabs} aria-label={t.which}>
+        {ENQUIRIES_OF.map((value) => (
+          <Link key={value} href={value === 'buyers' ? '/app/enquiries' : `/app/enquiries?of=${value}`} className={styles.tab} aria-current={value === of ? 'page' : undefined}>
+            {t.tabs[value]}
+            {waits[value] ? ' ' : null}
+            {waits[value] ? <span className={styles.waits}>{waits[value]}</span> : null}
+          </Link>
+        ))}
+      </nav>
+      {kind ? <PartnersList key={of} kind={kind} /> : of === 'buyers' ? <LeadsScreen key={String(forVisit)} forVisit={forVisit} /> : of === 'papers' ? <Doors path="/developer/locker/doors" head={null} all /> : <EnquiriesScreen key={`${of} ${property}`} property={property} only={of === 'land' ? 'in' : 'out'} />}
     </div>
   );
 }

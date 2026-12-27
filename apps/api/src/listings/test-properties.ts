@@ -3,16 +3,17 @@ import type { Prisma } from '../generated/prisma/client.js';
 
 /** The lists as they come with the first migration (20261224180000, 20261225300000). */
 const entry = (n: number) => `01992000-0000-7000-8000-000000000${n}`;
-const [FLAT, HOUSE, BUNGALOW, PLOT, FARM, SHOP, OFFICE, FACTORY, GODOWN] = [101, 102, 103, 104, 106, 107, 108, 109, 110].map(entry) as [string, string, string, string, string, string, string, string, string];
+const [FLAT, HOUSE, BUNGALOW, PLOT, FARM, SHOP, OFFICE, FACTORY, GODOWN, ESTATE] = [101, 102, 103, 104, 106, 107, 108, 109, 110, 111].map(entry) as [string, string, string, string, string, string, string, string, string, string];
 export const JUNAGADH = entry(301);
 
 /** Pictures in data/test-photos: drawn for this, so nobody's real home is shown. */
 export type TestPhoto = 'flats' | 'tower' | 'house' | 'bungalow' | 'plot' | 'farm' | 'shop' | 'office' | 'factory' | 'living' | 'bedroom' | 'kitchen' | 'plan' | 'design' | 'building';
 export interface TestProperty {
-  /** Of which test customer: "Test Customer 1" sells and has a free place left, 4 has all the others. With `whose`: of which test broker. */
+  /** Of which test customer: "Test Customer 1" sells and has a free place left, 4 has all the others. With `whose`: of which test broker; `developer`: of which test developer (Phase 7.8). */
   owner: 1 | 2 | 3 | 4;
   /** Put in by a broker: his own, or of this owner (Phase 5.2). The number is one that nobody can have. */
   whose?: 'MINE' | { name: string; phone: string | null };
+  developer?: true;
   /** DRAFT = something is still missing; ASK = Live, and "still available?" is asked now. */
   as: 'DRAFT' | 'LIVE' | 'ASK' | 'WAITING' | 'LATE' | 'REJECTED' | 'SOLD';
   photos: TestPhoto[];
@@ -70,4 +71,13 @@ export const TEST_PROPERTIES: TestProperty[] = [
   { owner: 3, whose: { name: 'Test Owner F', phone: '0000000106' }, as: 'LIVE', photos: ['bungalow', 'bedroom', 'living'], area: 'Girnar Road', pin: [21.5269, 70.4811], data: { ...home, lift: null, typeId: BUNGALOW, purpose: 'SELL', size: 2900, price: 14_200_000, bhk: 4, floors: 2, possession: 'READY', facing: 'WEST', gated: true, description: 'Test property 26. In the Broker Network for the first five brokers.' } },
   { owner: 3, whose: { name: 'Test Owner F', phone: '0000000106' }, as: 'LIVE', photos: ['shop'], area: 'Moti Baug', pin: [21.5138, 70.4495], data: { ...inCity, typeId: SHOP, purpose: 'RENT', size: 260, unit: 'SQFT', price: 11_000, deposit: 30_000, floor: 0, floors: 2, furnishing: 'UNFURNISHED', description: 'Test property 27. In the Broker Network, its broker says yes to each one.' } },
   { owner: 3, whose: 'MINE', as: 'LIVE', photos: ['plot'], area: 'Dolatpara', pin: [21.5569, 70.4410], data: { ...inCity, typeId: PLOT, purpose: 'SELL', size: 240, unit: 'SQYD', price: 2_700_000, facing: 'EAST', description: 'Test property 28. In the Broker Network for every broker at once.' } },
+  // Land of the developers (Phase 7.8): the first one has every state, the second one two; the third is in a demo and has none.
+  { owner: 1, developer: true, as: 'LIVE', photos: ['plot', 'design'], area: 'Khamdhrol Road', pin: [21.5491, 70.4581], data: { ...inCity, typeId: PLOT, purpose: 'SELL', size: 4200, unit: 'SQYD', price: 38_000_000, facing: 'EAST', ownership: 'FREEHOLD', description: 'Test property 29. Land for a small scheme on the ring road, two sides open.' } },
+  { owner: 1, developer: true, as: 'LIVE', photos: ['farm'], area: 'Vadal Road', pin: [21.5721, 70.4902], data: { ...inCity, typeId: FARM, purpose: 'SELL', size: 14, unit: 'VIGHA', price: 21_000_000, water: ['BOREWELL'], road: true, description: 'Test property 30. Farm land beside the highway, the road goes up to it.' } },
+  { owner: 1, developer: true, as: 'WAITING', photos: ['factory'], area: 'Dolatpara', pin: [21.5575, 70.4421], data: { ...inCity, typeId: ESTATE, purpose: 'SELL', size: 6, unit: 'VIGHA', price: 30_000_000, zone: 'NA', truck: true, description: 'Test property 31. Industrial land with NA, waiting for Aangan.' } },
+  { owner: 1, developer: true, as: 'ASK', photos: ['plot'], area: 'Bilkha Road', pin: [21.5112, 70.4771], data: { ...inCity, typeId: PLOT, purpose: 'SELL', size: 900, unit: 'SQYD', price: 9_900_000, facing: 'NORTH', description: 'Test property 32. A corner plot; is it still there?' } },
+  { owner: 1, developer: true, as: 'SOLD', photos: ['farm'], area: 'Talav Darwaja', pin: [21.5179, 70.4642], data: { ...inCity, typeId: FARM, purpose: 'SELL', size: 5, unit: 'VIGHA', price: 8_200_000, water: ['WELL'], road: true, description: 'Test property 33. Farm land that is sold.' } },
+  { owner: 1, developer: true, as: 'DRAFT', photos: [], area: 'Girnar Road', pin: [21.5271, 70.4822], data: { ...inCity, step: 'price', typeId: PLOT, purpose: 'SELL', unit: 'SQYD', price: 6_000_000, description: 'Test property 34. Not finished yet, the size is missing.' } },
+  { owner: 2, developer: true, as: 'LIVE', photos: ['plot'], area: 'Joshipura', pin: [21.5411, 70.4522], data: { ...inCity, typeId: PLOT, purpose: 'SELL', size: 2600, unit: 'SQYD', price: 24_000_000, facing: 'WEST', description: 'Test property 35. Open land behind the new road.' } },
+  { owner: 2, developer: true, as: 'REJECTED', photos: [], area: 'Timbawadi', pin: [21.5081, 70.4431], data: { ...inCity, typeId: FARM, purpose: 'SELL', size: 9, unit: 'VIGHA', price: 11_000_000, water: ['WELL'], road: false, description: 'Test property 36. Refused by Aangan: photos are missing.' } },
 ];

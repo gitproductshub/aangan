@@ -3,7 +3,7 @@ import { NeedForm } from '../../_help/NeedForm';
 
 export default function AddRequirementPage() {
   return (
-    <CustomerOnly>
+    <CustomerOnly developer>
       <NeedForm />
     </CustomerOnly>
   );

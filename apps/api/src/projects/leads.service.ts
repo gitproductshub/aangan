@@ -8,6 +8,7 @@ import { type ListPage, type ListQuery, readListPage } from '../common/list-page
 import { askedKeys, searchKeys } from '../common/search-keys.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
+import { waitingOf } from '../enquiries/waiting.js';
 import { freshPartners } from '../developer/partners.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
@@ -44,14 +45,16 @@ export interface LeadFull extends LeadLine {
   note: string | null;
   units: { id: string; name: string; status: UnitState }[];
 }
+/** New investors and owners of land, enquiries about the land he sells (SALE) and visits to answer where he asked himself (ASKED), and who waits for his yes to see papers. */
+type DeveloperWaits = Record<PartnerKind | 'SALE' | 'ASKED' | 'PAPERS', number>;
 export interface LeadNumbers {
   /** New ones and visits to answer that wait for this member. */
   waiting: number;
   notGiven: number;
   counts: Record<EnquiryState, number>;
   total: number;
-  /** Of a developer: new investors and owners of land (Phase 7.7). */
-  others?: Record<PartnerKind, number>;
+  /** Of a developer: who else waits for him (Phase 7.7, 7.8). */
+  others?: DeveloperWaits;
 }
 export interface LeadPerson {
   id: string;
@@ -169,8 +172,14 @@ export class LeadsService {
         notGiven: company?.role === 'SALES' ? 0 : await db.projectLead.count({ where: { ...where, assignedTo: null, status: { not: 'CLOSED' } } }),
         counts,
         total: counts.NEW + counts.CONTACTED + counts.CLOSED,
-        ...(member.role === 'DEVELOPER' && company ? { others: await freshPartners(db, company.id) } : {}),
+        ...(member.role === 'DEVELOPER' ? { others: await this.others(db, member, company) } : {}),
       };
+  }
+
+  private async others(db: Db, member: AuthMember, company: InCompany | null): Promise<DeveloperWaits> {
+    const { in: SALE, out: ASKED } = await waitingOf(db, member);
+    const PAPERS = company ? await db.lockerDoor.count({ where: { state: 'ASKED', project: { companyId: company.id, deletedAt: null } } }) : 0;
+    return { ...(company ? await freshPartners(db, company.id) : { INVEST: 0, LAND: 0 }), SALE, ASKED, PAPERS };
   }
 
   /** Who came last, for Home (Phase 6.9). */

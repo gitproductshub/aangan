@@ -1,6 +1,6 @@
 'use client';
 
-import { hasContact, isNeedNote, isRupees, LIMITS, type ListingPurpose, MOST_NEEDS, purposeFits, searchMore } from '@aangan/validation';
+import { hasContact, isNeedNote, isRupees, LIMITS, type ListingPurpose, MOST_NEEDS, purposeFits } from '@aangan/validation';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -19,13 +19,14 @@ import { api } from '../../../lib/api';
 import { priceText, rupees } from '../../../lib/money';
 import { endUnfinished, useUnfinished } from '../../../lib/unfinished';
 import { PIN } from '../_admin/MemberRows';
-import { moreAnswers, noWish, type Wish, withPurpose, withType } from '../_find/find-types';
+import { moreAnswers, moreFor, noWish, type Wish, withPurpose, withType } from '../_find/find-types';
 import find from '../_find/Find.module.css';
 import { useLists } from '../_find/useLists';
 import { Ask, Star } from '../_property/Ask';
 import { NumberField, Pick } from '../_property/fields';
 import property from '../_property/Property.module.css';
 import { type Entry, nameIn, typeIcon } from '../_property/property-types';
+import { useMember } from '../member-context';
 import styles from './Help.module.css';
 import { bodyOf, helpWrong, type Need, wishOf } from './help-types';
 
@@ -61,6 +62,7 @@ export function NeedForm({ need }: { need?: Need }) {
   const p = messages.property;
   const router = useRouter();
   const toast = useToast();
+  const { role } = useMember();
   const [wish, setWish] = useState<Wish>(() => (need ? wishOf(need) : noWish('SELL')));
   const [note, setNote] = useState(need?.note ?? '');
   const [dirty, setDirty] = useState(false);
@@ -80,7 +82,7 @@ export function NeedForm({ need }: { need?: Need }) {
   const noteGood = note.trim() === '' || isNeedNote(note.trim());
   const left = !wish.typeId ? t.kindMissing : !wish.cityId ? t.cityMissing : max === null || !isRupees(max) ? t.maxMissing : !minGood ? t.minWrong : !noteGood ? t.wordsWrong : null;
   const answers = moreAnswers(messages);
-  const asked = searchMore(wish);
+  const asked = moreFor(wish, role);
 
   const named = (list: Entry[]) => list.map((e) => ({ value: e.id, label: nameIn(e, locale) }));
   const nameOf = (list: Entry[], id: string | null, none: string) => {
@@ -106,15 +108,17 @@ export function NeedForm({ need }: { need?: Need }) {
     <div className={styles.form}>
       <div className={styles.column}>
         <Ask title={t.q.kind} star>
-          <OptionGroup
-            label={messages.find.forWhat}
-            options={[
-              { value: 'SELL', label: messages.find.buy },
-              { value: 'RENT', label: messages.find.rent },
-            ]}
-            value={wish.purpose}
-            onChange={(next: ListingPurpose) => change((w) => withPurpose(w, next))}
-          />
+          {role === 'DEVELOPER' ? null : (
+            <OptionGroup
+              label={messages.find.forWhat}
+              options={[
+                { value: 'SELL', label: messages.find.buy },
+                { value: 'RENT', label: messages.find.rent },
+              ]}
+              value={wish.purpose}
+              onChange={(next: ListingPurpose) => change((w) => withPurpose(w, next))}
+            />
+          )}
           <div role="group" aria-label={messages.find.kind} className={property.types}>
             {types
               .filter((type) => purposeFits(wish.purpose, type.form ?? 'OTHER'))
@@ -168,7 +172,7 @@ export function NeedForm({ need }: { need?: Need }) {
               rows={3}
               style={{ minHeight: 88 }}
               value={note}
-              placeholder={t.wordsPh}
+              placeholder={role === 'DEVELOPER' ? messages.developerHome.needPh : t.wordsPh}
               help={t.wordsHelp}
               error={hasContact(note) ? t.wordsWrong : undefined}
               maxLength={LIMITS.note}

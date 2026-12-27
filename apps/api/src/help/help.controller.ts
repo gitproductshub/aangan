@@ -101,22 +101,26 @@ export class HelpController {
   ) {}
 
   @Get('requirements')
+  @Roles('CUSTOMER', 'DEVELOPER')
   list(@CurrentMember() member: AuthMember, @Query() { closed, ...page }: NeedsQuery): Promise<ListPage<Need>> {
     return this.needs.list(member, closed !== '1', page);
   }
 
   @Get('requirements/:id')
+  @Roles('CUSTOMER', 'DEVELOPER')
   one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<Need> {
     return this.needs.one(member, id);
   }
 
   @Post('requirements')
+  @Roles('CUSTOMER', 'DEVELOPER')
   @Idempotent()
   add(@CurrentMember() member: AuthMember, @Body() body: NeedBody): Promise<{ id: string }> {
     return this.needs.add(member, body);
   }
 
   @Post('requirements/:id')
+  @Roles('CUSTOMER', 'DEVELOPER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async change(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: NeedBody): Promise<void> {
@@ -124,6 +128,7 @@ export class HelpController {
   }
 
   @Post('requirements/:id/open')
+  @Roles('CUSTOMER', 'DEVELOPER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async setOpen(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { open }: OpenBody): Promise<void> {
@@ -131,6 +136,7 @@ export class HelpController {
   }
 
   @Post('reports')
+  @Roles('CUSTOMER', 'DEVELOPER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async report(@CurrentMember() member: AuthMember, @Body() { listingId, reason, note }: ReportBody): Promise<void> {

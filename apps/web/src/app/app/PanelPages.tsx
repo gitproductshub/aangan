@@ -58,7 +58,7 @@ export function ProjectPageOf({ id }: { id: string }) {
 /** Enquiries: the customer's, and a broker's about the properties that owners gave him (Phase 3.9); a builder's team has the customers of the company (Phase 6.5), a developer who asked about his projects (Phase 7.3); the other roles in their own Parts, until then "Coming soon". */
 export function EnquiriesPageOf({ property, asked, forVisit, free, of }: { property: string | null; asked: boolean; forVisit: boolean; free: boolean; of: string | undefined }) {
   const { role } = useMember();
-  if (role === 'DEVELOPER') return <DeveloperEnquiries of={ENQUIRIES_OF.find((x) => x === of) ?? 'buyers'} forVisit={forVisit} />;
+  if (role === 'DEVELOPER') return <DeveloperEnquiries of={ENQUIRIES_OF.find((x) => x === of) ?? 'buyers'} forVisit={forVisit} property={property} />;
   if (role === 'BUILDER') return <LeadsScreen key={`${forVisit} ${free}`} forVisit={forVisit} free={free} />;
   return role === 'CUSTOMER' || role === 'BROKER' ? <EnquiriesScreen key={property} property={property} asked={asked && role === 'CUSTOMER'} /> : <PanelSection section="enquiries" />;
 }
@@ -73,14 +73,16 @@ export function PanelSection({ section }: { section: string }) {
   const t = usePreferences().messages.panel;
   const member = useMember();
   const router = useRouter();
-  const known = isSectionOf(member.role, section);
+  /** "My property"; a developer has it as "Land for sale", from Home (Phase 7.8). */
+  const sells = section === 'listings' && ['CUSTOMER', 'BROKER', 'DEVELOPER'].includes(member.role);
+  const known = sells || isSectionOf(member.role, section);
 
   useEffect(() => {
     if (!known) router.replace('/app');
   }, [known, router]);
 
   if (!known) return null;
-  if (section === 'listings' && (member.role === 'CUSTOMER' || member.role === 'BROKER')) return <MyProperty />;
+  if (sells) return <MyProperty />;
   return (
     <EmptyState
       title={t.soonTitle}

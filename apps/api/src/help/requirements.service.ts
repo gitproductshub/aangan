@@ -1,5 +1,5 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
-import { type Furnishing, type ListingPurpose, MOST_NEEDS, type Possession, type PropertyForm, purposeFits, searchMore, type Tenant, type Zone } from '@aangan/validation';
+import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
+import { type Furnishing, type ListingPurpose, MOST_NEEDS, type Possession, type PropertyForm, purposeFits, searchMore, type Tenant, tradesIn, type Zone } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
@@ -78,7 +78,7 @@ export class RequirementsService {
   async add(member: AuthMember, input: NeedInput): Promise<{ id: string }> {
     mayAdd(member);
     return this.database.run(actorOf(member), async (db) => {
-      const data = await this.checked(db, input);
+      const data = await this.checked(db, member, input);
       await this.room(db, member);
       return db.requirement.create({ data: { userId: member.userId, ...data }, select: { id: true } });
     });
@@ -87,7 +87,7 @@ export class RequirementsService {
   async change(member: AuthMember, id: string, input: NeedInput): Promise<void> {
     mayAdd(member);
     await this.database.run(actorOf(member), async (db) => {
-      const data = await this.checked(db, input);
+      const data = await this.checked(db, member, input);
       const { count } = await db.requirement.updateMany({ where: { id, userId: member.userId, closedAt: null }, data });
       if (count === 0) throw refuse('NEED_GONE', HttpStatus.NOT_FOUND);
     });
@@ -112,13 +112,14 @@ export class RequirementsService {
   }
 
   /** Kind and place are in the lists, and only what is asked about this kind is kept (a plot has no bedrooms). */
-  private async checked(db: Db, { purpose, typeId, cityId, areaId, min, max, note, ...more }: NeedInput) {
+  private async checked(db: Db, member: AuthMember, { purpose, typeId, cityId, areaId, min, max, note, ...more }: NeedInput) {
     const entries = await db.listEntry.findMany({ where: { id: { in: [typeId, cityId, ...(areaId ? [areaId] : [])] }, hiddenAt: null }, select: { id: true, kind: true, parentId: true, form: true } });
     const type = entries.find((e) => e.id === typeId && e.kind === 'PROPERTY');
     const place = entries.some((e) => e.id === cityId && e.kind === 'CITY') && (!areaId || entries.some((e) => e.id === areaId && e.kind === 'AREA' && e.parentId === cityId));
     if (!type || !place) throw refuse('LIST_ENTRY_GONE', HttpStatus.CONFLICT);
     const form = (type.form ?? 'OTHER') as PropertyForm;
     if (!purposeFits(purpose, form)) throw refuse('LISTING_NOT_ON_RENT', HttpStatus.CONFLICT);
+    if (!tradesIn(member.role, purpose, form)) throw new BadRequestException();
     const asked = searchMore({ form, purpose });
     return {
       purpose,

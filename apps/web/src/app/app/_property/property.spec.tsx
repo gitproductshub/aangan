@@ -36,7 +36,7 @@ const READY = { cityId: CITY, areaText: 'Main road', size: 900, price: 2_000_000
 const TYPES = (['FLAT', 'LAND', 'FARM', 'FACTORY'] as const).map((form, i) => ({ id: `01992000-0000-7000-8000-00000000090${i}`, en: ['Flat', 'Plot', 'Farm', 'Godown'][i], hi: null, gu: null, form }));
 const settle = (ms = 0) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 const open = async () => {
-  renderWithPrefs(<EditProperty id="l1" />, { locale: 'en' });
+  renderWithPrefs(<MemberProvider value={{ role: 'CUSTOMER' } as Member}><EditProperty id="l1" /></MemberProvider>, { locale: 'en' });
   await settle();
   // The areas of the only city come after it is chosen.
   await settle();
@@ -290,7 +290,7 @@ describe('Add property, step by step', () => {
 
   it('"?" explains only this step, in the language of the app; another one can be tapped', async () => {
     vi.useRealTimers();
-    await act(async () => void renderWithPrefs(<EditProperty id="l1" />, { locale: 'en' }));
+    await act(async () => void renderWithPrefs(<MemberProvider value={{ role: 'CUSTOMER' } as Member}><EditProperty id="l1" /></MemberProvider>, { locale: 'en' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Help for this step' }));
     const card = within(screen.getByRole('dialog'));
     expect(await card.findByText('Area or road')).toBeTruthy();

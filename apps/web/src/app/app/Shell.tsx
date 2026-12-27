@@ -113,11 +113,13 @@ export function Shell({ children }: { children: ReactNode }) {
   const { units } = messages.projects;
   const onUnits = /^\/app\/projects\/[^/]+\/units(\/add)?$/.test(pathname);
   const builderPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, team: messages.myTeam, reports: messages.builderReport, plan: { title: messages.brokerPlan.title, sub: signs ? t.sub.plan : messages.builderPlan.teamPage }, ...(signs && { brokers: messages.sales }), visits: { title: messages.lead.visits, sub: messages.lead.visitsSub }, enquiries: pathname === '/app/enquiries' ? { title: t.title.enquiries, sub: onlyLooks(member) ? messages.lead.subSales : messages.lead.sub } : pathname.endsWith('/add') ? { title: messages.lead.add, sub: messages.lead.addSub } : { title: messages.book.customer, sub: messages.lead.onlyTeam }, projects: signs && /^\/app\/projects\/[^/]+\/brokers$/.test(pathname) ? { title: messages.agreement.share.page[0] ?? '', sub: messages.agreement.share.page[1] ?? '' } : signs && /^\/app\/projects\/[^/]+\/vendors$/.test(pathname) ? { title: messages.agreement.work.page[0] ?? '', sub: messages.agreement.work.page[1] ?? '' } : signs && /^\/app\/projects\/[^/]+\/open$/.test(pathname) ? { title: messages.sales.all.page[0] ?? '', sub: messages.sales.all.page[1] ?? '' } : onUnits ? (pathname.endsWith('/add') ? { title: units.add, sub: units.addSub } : units) : onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : messages.projects };
+  const onAdd = /^\/app\/listings\/(add|[^/]+\/edit)$/.test(pathname);
   const developer = member.role === 'DEVELOPER';
-  const { lands } = messages;
+  const { lands, developerHome: trade } = messages;
+  const asPage = ([title = '', sub = '']: readonly string[]) => ({ title, sub });
   const landPage = pathname === '/app/land' ? lands : pathname.endsWith('/add') ? { title: lands.add, sub: lands.addSub } : pathname.endsWith('/edit') ? { title: lands.changeTitle, sub: lands.changeSub } : { title: lands.one, sub: lands.sub };
   /** Pages of a developer without a line in the menu (Part 7). */
-  const developerPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, land: landPage, projects: onMoney ? messages.projectMoney : onLocker ? messages.locker : /^\/app\/projects\/[^/]+\/summary$/.test(pathname) ? messages.summary : onUnits ? (pathname.endsWith('/add') ? { title: messages.projects.plots.addPage, sub: messages.projects.plots.addSub } : messages.projects.plots) : onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : { title: messages.projects.title, sub: messages.projects.developer.sub }, enquiries: { title: pathname === '/app/enquiries' ? t.title.enquiries : messages.enquiry.one, sub: messages.lead.alone.sub } };
+  const developerPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, listings: onAdd ? { title: trade.sellAdd, sub: messages.property.addSub } : asPage(trade.sell), ...(pathname.startsWith('/app/find/projects/') ? {} : { find: pathname === '/app/find' ? asPage(trade.find) : { title: lands.one, sub: trade.find[1] ?? '' } }), saved: asPage(trade.saved), requirements: pathname === '/app/requirements' ? asPage(trade.needs) : { title: pathname.endsWith('/add') ? messages.help.need.add : messages.help.need.change, sub: trade.needs[0] ?? '' }, agreements: pathname === '/app/agreements' ? asPage(trade.agreements) : { title: messages.agreement.one, sub: messages.agreement.oneSub }, land: landPage, projects: onMoney ? messages.projectMoney : onLocker ? messages.locker : /^\/app\/projects\/[^/]+\/summary$/.test(pathname) ? messages.summary : onUnits ? (pathname.endsWith('/add') ? { title: messages.projects.plots.addPage, sub: messages.projects.plots.addSub } : messages.projects.plots) : onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : { title: messages.projects.title, sub: messages.projects.developer.sub }, enquiries: { title: pathname === '/app/enquiries' ? t.title.enquiries : messages.enquiry.one, sub: pathname.startsWith('/app/enquiries/land/') ? messages.enquiry.oneSub : pathname === '/app/enquiries' ? trade.askedSub : messages.lead.alone.sub } };
   const ownPage = lockerPage ?? partnerPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
@@ -143,8 +145,7 @@ export function Shell({ children }: { children: ReactNode }) {
             ? messages.diary[pathname.endsWith('/add') ? 'propertyAdd' : pathname.endsWith('/edit') ? 'propertyChange' : 'propertyOne']
             : undefined;
   /** So many things wait on this page: a small number at its icon. */
-  const waiting = (id: SectionId) => (id === 'enquiries' && leads ? leads.waiting + (leads.others?.INVEST ?? 0) + (leads.others?.LAND ?? 0) : id === 'enquiries' && numbers ? (numbers.in ?? 0) + (numbers.out ?? 0) : id === 'customers' ? today + (numbers?.in ?? 0) : 0);
-  const onAdd = /^\/app\/listings\/(add|[^/]+\/edit)$/.test(pathname);
+  const waiting = (id: SectionId) => (id === 'enquiries' && leads ? leads.waiting + Object.values(leads.others ?? {}).reduce((a, b) => a + b, 0) : id === 'enquiries' && numbers ? (numbers.in ?? 0) + (numbers.out ?? 0) : id === 'customers' ? today + (numbers?.in ?? 0) : 0);
   const soft = SOFT_PAGES.includes(pathname) || builder || developer || (vendor && pathname === '/app') || ownPage !== undefined || agreementPage !== undefined || (broker && (pathname === '/app' || pathname.startsWith('/app/customers') || pathname.startsWith('/app/enquiries') || pathname.startsWith('/app/listings'))) || (superAdmin && (pathname === '/app' || onListings || onProjects || onRecords)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || onPlan || helpPage !== undefined || pathname.startsWith('/app/listings')));
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
@@ -439,17 +440,18 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
             <div className={styles.addGrid}>
               {def.add.map((id) => {
+                const [name, hint] = developer && id === 'listing' ? messages.developerHome.sell : t.items[id];
                 const inside = (
                   <>
                     <span className={styles.addIcon}>
                       <Icon path={ADD_ICON[id]} size={20} strokeWidth={1.9} />
                     </span>
-                    <span className={styles.addName}>{t.items[id][0]}</span>
-                    <span className={styles.addHint}>{t.items[id][1]}</span>
+                    <span className={styles.addName}>{name}</span>
+                    <span className={styles.addHint}>{hint}</span>
                   </>
                 );
                 // The other things that can be added are built in their own phase.
-                const href = builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker || (developer && id === 'project') ? ADD_PAGE[id] : undefined;
+                const href = builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker || developer ? ADD_PAGE[id] : undefined;
                 return href ? (
                   <Link key={id} href={href} className={styles.addItem}>
                     {inside}

@@ -151,6 +151,9 @@ export interface ListingKind {
 export type Whose = 'OWNER' | 'MINE';
 export declare const WHOSE: readonly Whose[];
 export declare function purposeFits(purpose: ListingPurpose, form: PropertyForm): boolean;
+export declare const LAND_FORMS: readonly PropertyForm[];
+/** What this role may buy and sell: a developer only land (Phase 7.8), everybody else each kind. */
+export declare function tradesIn(role: string, purpose: string, form: string | null | undefined): boolean;
 export type AreaUnit = 'SQFT' | 'SQYD' | 'SQM' | 'VIGHA' | 'GUNTHA' | 'ACRE';
 export declare const AREA_UNITS: readonly AreaUnit[];
 export declare function unitsOf(form: PropertyForm | null): readonly AreaUnit[];
