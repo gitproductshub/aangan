@@ -1,7 +1,8 @@
 import type { ServerResponse } from 'node:http';
 import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiTags, OmitType } from '@nestjs/swagger';
-import { IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { PROJECT_TYPES, type ProjectType } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, IsFullName, IsIndianMobile, IsSiteMessage, Trim } from '../common/validators.js';
@@ -17,7 +18,7 @@ import { RateLimit } from '../rate-limit/rate-limit.js';
 import { type SiteBuilderPage, SiteBuildersService } from './site-builders.service.js';
 import { type SiteBroker, type SiteBrokerPage, SiteBrokersService } from './site-brokers.service.js';
 import { SiteMessagesService } from './site-messages.service.js';
-import { type SiteProject, SiteProjectsService } from './site-projects.service.js';
+import { type SiteProject, type SiteProjectLine, SiteProjectsService } from './site-projects.service.js';
 import { type SiteFound, type SiteHome, type SiteMap, type SitePage, type SitePlace, type SiteProperty, SiteService } from './site.service.js';
 import { type SiteRequest, SiteWho } from './site-who.js';
 
@@ -25,6 +26,11 @@ import { type SiteRequest, SiteWho } from './site-who.js';
 class SiteFindQuery extends OmitType(FindQuery, ['limit']) {}
 class SiteMapQuery extends OmitType(FindQuery, ['limit', 'cursor', 'back', 'skip', 'end']) {}
 class SiteListQuery extends OmitType(ListQuery, ['limit']) {}
+class SiteProjectsQuery extends SiteListQuery {
+  @IsOptional()
+  @IsIn(PROJECT_TYPES)
+  type?: ProjectType;
+}
 class OfCity {
   @IsOptional()
   @IsUUID()
@@ -143,6 +149,13 @@ export class SiteController {
   @Header('Cache-Control', 'private, no-store')
   async builder(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteBuilderPage> {
     return this.builders.one(await this.who.of(req, res), id);
+  }
+
+  /** Township and plotting: the projects of developers (Phase 7.4). */
+  @Get('projects')
+  @Header('Cache-Control', 'private, no-store')
+  async projectList(@Query() { type, ...query }: SiteProjectsQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<ListPage<SiteProjectLine>> {
+    return this.projects.list(await this.who.of(req, res), query, type);
   }
 
   /** The page of one project (Phase 6.3). */

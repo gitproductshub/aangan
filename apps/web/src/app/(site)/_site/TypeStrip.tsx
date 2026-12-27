@@ -14,7 +14,7 @@ const REST_MS = 1800;
  * The kinds of property. On a computer they stand in rows; on a phone they are one strip that moves on by itself, without an end, and follows
  * the finger. Who wants less motion gets a strip that stands still.
  */
-export function TypeStrip({ label, types, chosen, onPick }: { label: string; types: SiteType[]; chosen: string | undefined; onPick: (type?: string) => void }) {
+export function TypeStrip({ label, types, chosen, onPick, more }: { label: string; types: SiteType[]; chosen: string | undefined; onPick: (type?: string) => void; /** One more at the end that leads to a page of its own. */ more?: { text: string; go: () => void } }) {
   const { messages, locale } = usePreferences();
   const box = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -78,12 +78,22 @@ export function TypeStrip({ label, types, chosen, onPick }: { label: string; typ
     if (move.current.dragged <= 4) onPick(type);
     move.current.dragged = 0;
   };
-  const chips = (copy: boolean) =>
-    [undefined, ...types].map((e) => (
+  const leave = () => {
+    if (move.current.dragged <= 4) more?.go();
+    move.current.dragged = 0;
+  };
+  const chips = (copy: boolean) => [
+    ...[undefined, ...types].map((e) => (
       <button key={e?.id ?? 'all'} type="button" aria-pressed={copy ? undefined : chosen === e?.id} data-on={chosen === e?.id || undefined} tabIndex={copy ? -1 : undefined} onClick={() => pick(e?.id)}>
         {e ? nameIn(e, locale) : messages.site.allTypes}
       </button>
-    ));
+    )),
+    more ? (
+      <button key="more" type="button" tabIndex={copy ? -1 : undefined} onClick={leave}>
+        {more.text}
+      </button>
+    ) : null,
+  ];
   return (
     <div ref={box} role="group" aria-label={label} className={styles.strip} onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
       <div ref={track} className={styles.track}>

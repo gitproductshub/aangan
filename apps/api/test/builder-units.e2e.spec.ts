@@ -163,7 +163,11 @@ describe('Units of a project (e2e)', () => {
     await post(at(`/units/${id}/save`), { ...FLAT, name: 'A-9', all: true }, rival).expect(404);
     await post(at(`/units/${id}/remove`), {}, rival).expect(404);
     await post(at('/plan'), { steps: [] }, rival).expect(404);
-    for (const role of ['BROKER', 'CUSTOMER', 'VENDOR', 'DEVELOPER']) {
+    // A developer has units of his own (Phase 7.4): this one is not there for him.
+    const developer = await make('DEVELOPER');
+    await get(at('/units'), developer).expect(404);
+    await change(id, 'AVAILABLE', 'SOLD', developer).expect(404);
+    for (const role of ['BROKER', 'CUSTOMER', 'VENDOR']) {
       const other = await make(role);
       await get(at('/units'), other).expect(403);
       await change(id, 'AVAILABLE', 'SOLD', other).expect(403);
@@ -183,7 +187,7 @@ describe('Units of a project (e2e)', () => {
     await live();
     const { body } = await get(`site/projects/${project}`).expect(200);
     expect(body).toMatchObject({ name: 'Shanti Heights', from: 3_850_000, brochures: 1, units: { total: 2, free: 1 }, company: { name: 'Shanti Developers', city: 'Junagadh', projects: 1 } });
-    expect(Object.keys(body).sort()).toEqual(['about', 'address', 'amenities', 'area', 'brochures', 'city', 'company', 'cover', 'files', 'from', 'id', 'kinds', 'name', 'pin', 'plan', 'readyBy', 'rera', 'stage', 'type', 'units']);
+    expect(Object.keys(body).sort()).toEqual(['about', 'address', 'amenities', 'area', 'brochures', 'city', 'company', 'cover', 'files', 'from', 'id', 'kinds', 'name', 'pin', 'plan', 'plots', 'readyBy', 'rera', 'stage', 'type', 'units']);
     const text = JSON.stringify(body);
     for (const never of ['A-101', 'A-102', builder.id, 'Rates.pdf', 'Hitesh']) expect(text).not.toContain(never);
     await get(`site/projects/${project}/brochures`).expect(401);

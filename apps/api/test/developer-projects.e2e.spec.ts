@@ -148,4 +148,82 @@ describe('Projects of a developer (e2e)', () => {
     for (const path of ['builder/leads/people', 'builder/visits?from=2026-12-01&days=7', 'builder/team', 'builder/reports']) await get(path, developer).expect(403);
     await post(`builder/leads/${lead}/give`, { to: null }, developer).expect(403);
   });
+
+  // Phase 7.4 (P3 "Plot-wise availability map").
+  const plots = (id: string, names: string[], more: object = {}, who = developer) => post(`builder/projects/${id}/units`, { names, kind: 'PLOT', bhk: null, area: 1800, price: 2_700_000, ...more }, who);
+  it('plots: a whole row at once; the map says number, size and status of each one to everybody, its price and who has it only to him', async () => {
+    const id = await live();
+    expect((await plots(id, ['A-1', 'A-2', 'A-3']).expect(200)).body).toEqual({ added: 3, there: 0 });
+    await post(`builder/projects/${id}/units`, { names: ['V-1'], kind: 'BUNGALOW', bhk: 3, area: 1900, price: 8_500_000 }, developer).expect(200);
+    await plots(id, ['X-1'], { kind: 'FLAT' }).expect(200);
+    const map = (await get(`builder/projects/${id}/plots`, developer).expect(200)).body as { id: string; name: string; status: string }[];
+    expect(map.map((p) => p.name)).toEqual(['A-1', 'A-2', 'A-3']);
+    const buyer = await make('CUSTOMER', 'Bhavesh Solanki');
+    const lead = (await post('enquiries', { projectId: id, captchaToken: 'x' }, buyer).expect(200)).body.id;
+    // Booked for somebody who asked.
+    await post(`builder/leads/${lead}/unit`, { unitId: map[0]?.id }, developer).expect(204);
+    await post(`builder/projects/${id}/units/${map[1]?.id}/status`, { from: 'AVAILABLE', to: 'SOLD' }, developer).expect(204);
+    expect((await get(`builder/projects/${id}/plots`, developer).expect(200)).body).toMatchObject([{ name: 'A-1', status: 'BOOKED', price: 2_700_000, customer: { id: lead, name: 'Bhavesh Solanki' } }, { name: 'A-2', status: 'SOLD', customer: null }, { name: 'A-3', status: 'AVAILABLE' }]);
+    const { body } = await get(`site/projects/${id}`).expect(200);
+    expect(body.plots).toEqual([{ name: 'A-1', area: 1800, status: 'BOOKED' }, { name: 'A-2', area: 1800, status: 'SOLD' }, { name: 'A-3', area: 1800, status: 'AVAILABLE' }]);
+    // Of a bungalow it is only said how many are free; of nothing who has it.
+    expect(JSON.stringify(body)).not.toMatch(/V-1|X-1|Bhavesh|"customer"/);
+    expect((await get(`admin/projects/${id}`, admin).expect(200)).body.plots).toHaveLength(3);
+    // Nobody else changes or reads them.
+    for (const who of [await company('DEVELOPER', 'Other Town'), builder, await make('CUSTOMER', 'Asha Mehta')]) {
+      expect([403, 404]).toContain((await get(`builder/projects/${id}/plots`, who)).status);
+      expect([403, 404]).toContain((await post(`builder/projects/${id}/units/${map[2]?.id}/status`, { from: 'AVAILABLE', to: 'SOLD' }, who)).status);
+    }
+    await get(`builder/projects/${id}/plots`).expect(401);
+  });
+
+  it('two at the same second: a plot is booked once', async () => {
+    const id = await live();
+    await plots(id, ['A-1']).expect(200);
+    const [plot] = (await get(`builder/projects/${id}/plots`, developer)).body as { id: string }[];
+    const answers = await Promise.all(['BOOKED', 'SOLD', 'BOOKED', 'SOLD'].map((to) => post(`builder/projects/${id}/units/${plot?.id}/status`, { from: 'AVAILABLE', to }, developer)));
+    expect(answers.map((a) => a.status).sort()).toEqual([204, 409, 409, 409]);
+    expect(answers.filter((a) => a.status === 409).every((a) => a.body.code === 'UNIT_CHANGED')).toBe(true);
+  });
+
+  it('Township and plotting on the website: only projects of developers that are up, by their type; 20 on a page in the same number of questions', async () => {
+    const [town, plotting] = [await live(), await live({ ...TOWN, name: 'Kesar Plots', type: 'PLOTTING', kinds: ['PLOT'] })];
+    const tower = await live({ ...TOWN, type: undefined, kinds: ['FLAT'] }, {}, builder);
+    const waiting = await start({ ...TOWN, name: 'Not up' });
+    const all = async (query = '') => {
+      const ids: string[] = [];
+      let cursor = '';
+      do {
+        const { body } = await get(`site/projects?${query}${cursor && `&cursor=${cursor}`}`).expect(200);
+        ids.push(...body.items.map((p: { id: string }) => p.id));
+        cursor = body.nextCursor ?? '';
+      } while (cursor);
+      return ids;
+    };
+    const everything = await all();
+    expect(everything).toEqual(expect.arrayContaining([town, plotting]));
+    for (const no of [tower, waiting]) expect(everything).not.toContain(no);
+    expect(new Set(everything).size).toBe(everything.length);
+    const onlyPlots = await all('type=PLOTTING');
+    expect(onlyPlots).toContain(plotting);
+    expect(onlyPlots).not.toContain(town);
+    await get('site/projects?type=FARM').expect(400);
+    await get('site/projects?limit=100').expect(400);
+    const queries = async (query: string) => {
+      const spy = vi.spyOn(pg.Client.prototype, 'query');
+      await get(`site/projects?${query}`).expect(200);
+      // Only what it reads: the log of the approval before it may still be on its way.
+      const n = spy.mock.calls.filter((c) => /^\s*SELECT/.test((c[0] as { text?: string }).text ?? String(c[0]))).length;
+      spy.mockRestore();
+      return n;
+    };
+    const shops = { ...TOWN, name: 'Gir Shops', type: 'COMMERCIAL', kinds: ['SHOP'] };
+    // Another company: one may send only so many a day.
+    const third = await company('DEVELOPER', 'Gir Shops');
+    await live(shops, {}, third);
+    await queries('type=COMMERCIAL');
+    const before = await queries('type=COMMERCIAL');
+    for (let i = 0; i < 3; i++) await live(shops, {}, third);
+    expect(await queries('type=COMMERCIAL')).toBe(before);
+  });
 });

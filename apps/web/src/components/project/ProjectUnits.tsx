@@ -6,6 +6,7 @@ import { Icon } from '../icons';
 import { usePreferences } from '../PreferencesProvider';
 import { Part } from '../property/PropertyLook';
 import { KIND_ICON, type LookedProject, typeText } from './project-look';
+import { yards } from './plots';
 import styles from './Project.module.css';
 
 const TAG = 'M4 4h8l8 8l-8 8l-8-8zM8 8h.01';
@@ -27,7 +28,7 @@ export function ProjectUnits({ project: { units, plan }, panel }: { project: Pic
                 </span>
                 <span className={styles.typeName}>
                   <b>{typeText(u, t, property)}</b>
-                  {u.area ? <span>{fill(t.sqft, { n: span(u.area, numberText) })}</span> : null}
+                  {u.area ? <span>{fill(u.kind === 'PLOT' ? t.sqyd : t.sqft, { n: span(u.area, (n) => numberText(u.kind === 'PLOT' ? yards(n) : n)) })}</span> : null}
                 </span>
                 <span className={styles.typePrice}>
                   {u.price ? <b>{span(u.price, (n) => priceText(n, site.money))}</b> : null}

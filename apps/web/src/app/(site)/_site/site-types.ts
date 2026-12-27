@@ -88,6 +88,12 @@ export interface SiteBuilderPage extends CompanyCard {
   /** Its projects that are up. */
   list: ProjectTileLine[];
 }
+/** GET /site/projects: township and plotting (Phase 7.4). */
+export interface SiteTowns {
+  items: ProjectTileLine[];
+  nextCursor: string | null;
+  total: number;
+}
 /** GET /site/projects/:id (Phase 6.3). */
 export interface SiteProject extends LookedProject, Pick<ProjectTileLine, 'cover'> {
   company: CompanyCard;

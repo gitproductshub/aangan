@@ -1,4 +1,4 @@
-import type { PaymentStep, ProjectKind, UnitFields, UnitState } from '@aangan/validation';
+import { type PaymentStep, type ProjectKind, type UnitFields, UNITS, type UnitState } from '@aangan/validation';
 import type { Db } from '../database/database.service.js';
 import type { ProjectUnit } from '../generated/prisma/client.js';
 
@@ -21,6 +21,8 @@ export interface UnitSummary {
   from: number | null;
   types: UnitType[];
 }
+/** One plot on the map of a developer's project (P3 "Plot-wise availability map"; Phase 7.4): number, size, status. Its price and who has it are never here. */
+export type PlotLine = Pick<UnitLine, 'name' | 'area' | 'status'>;
 /** For the company itself. */
 export interface UnitCounts {
   total: number;
@@ -64,6 +66,12 @@ export async function unitsOf(db: Db, projectIds: string[]): Promise<Map<string,
       return [id, { total: types.reduce((n, t) => n + t.total, 0), free: types.reduce((n, t) => n + t.free, 0), from: types.map((t) => t.price?.[0] ?? null).reduce(least, null), types }];
     }),
   );
+}
+
+/** The plots of one project, for everybody who sees the project: at most UNITS.project of them, so the map is whole at once. */
+export async function plotsOf(db: Db, projectId: string): Promise<PlotLine[]> {
+  const rows = await db.projectUnit.findMany({ where: { projectId, kind: 'PLOT', deletedAt: null }, select: { name: true, area: true, status: true }, orderBy: { id: 'asc' }, take: UNITS.project });
+  return rows.map((row) => ({ ...row, status: row.status as UnitState }));
 }
 
 /** `names`: the customers this member has (leadNames); Sales reads no other one. */

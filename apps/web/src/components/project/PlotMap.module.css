@@ -1,0 +1,136 @@
+/* The map of the plots (P3; Phase 7.4). Own design (CLAUDE.md section 23). Only design tokens. */
+.map {
+  padding: var(--space-14) var(--space-16) var(--space-16);
+  display: grid;
+  gap: var(--space-14);
+}
+.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-18);
+}
+.legend li,
+.legend button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--muted);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.legend button {
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--card);
+}
+.legend button[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--pickTint);
+  color: var(--ink);
+}
+.legend b {
+  color: var(--ink);
+}
+.legend [data-state] {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+.row {
+  margin: 0 0 var(--space-8);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.row span {
+  color: var(--muted);
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+}
+.plots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--space-6);
+}
+.plot {
+  width: 100%;
+  height: 58px;
+  min-width: 0;
+  padding: 0 2px;
+  border-radius: var(--radius-9);
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font: inherit;
+}
+.plot b,
+.plot span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plot b {
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.plot span {
+  font-size: var(--text-11);
+  font-weight: var(--weight-bold);
+}
+/* Never only the colour: a booked one is striped, a sold one is grey with its number struck through. */
+.map [data-state='AVAILABLE'] {
+  border: 1.5px solid var(--good);
+  background: var(--okBg);
+  color: var(--okInk);
+}
+.map [data-state='BOOKED'] {
+  border: 1.5px solid var(--warnInk);
+  background: repeating-linear-gradient(135deg, var(--warnBg) 0 6px, var(--warnSoft) 6px 12px);
+  color: var(--warnInk);
+}
+.map [data-state='SOLD'] {
+  border: 1.5px solid var(--line);
+  background: var(--chip);
+  color: var(--muted);
+}
+.plot[data-state='SOLD'] b {
+  text-decoration: line-through;
+}
+button.plot {
+  cursor: pointer;
+}
+button.plot:hover {
+  box-shadow: 0 0 0 2px var(--brand);
+}
+.plot[data-dim] {
+  opacity: 0.28;
+}
+.more {
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--primary);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-13);
+  line-height: 1.5;
+}

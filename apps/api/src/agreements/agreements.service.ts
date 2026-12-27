@@ -20,7 +20,7 @@ import { openFull, openFullOf, openLine, type OpenLine, openLineOf } from '../li
 import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { lookedProject, type LookedProject, PROJECT_FULL, PROJECT_LINE, projectFull, projectLine, type ProjectLine } from '../projects/project-view.js';
-import { unitsOf } from '../projects/unit-view.js';
+import { plotsOf, unitsOf } from '../projects/unit-view.js';
 import { AANGAN_LINE, type Lang } from './aangan-line.js';
 import { settleAgreements } from './agreement-close.js';
 import { type AgreementKind, agreementState, type AgreementTab, answerUntil, LENDS, running, tabWhere, turnOf, validUntil, BROKERS, SHARES } from './agreement-state.js';
@@ -377,7 +377,7 @@ export class AgreementsService {
   /** A project as the agreement opens it: the numbers of units and the lowest price are those of the units it is about. */
   private async lentProject(db: Db, a: AgreementRow): Promise<LookedProject | null> {
     const row = a.projectId && (await db.project.findUnique({ where: { id: a.projectId }, include: PROJECT_FULL }));
-    return row ? lookedProject(projectFull(this.config.hashSecret, row, (await unitsOf(db, [row.id])).get(row.id))) : null;
+    return row ? lookedProject(projectFull(this.config.hashSecret, row, (await unitsOf(db, [row.id])).get(row.id), await plotsOf(db, row.id))) : null;
   }
 
   /** For another broker: only what everybody may see of a property. The sealed answers do not even leave the database (open-view.ts). */

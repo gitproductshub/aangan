@@ -7,11 +7,12 @@ import { Button } from '../../../components/Button';
 import { Icon } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { KIND_ICON, typeText } from '../../../components/project/project-look';
+import { sizeText, YARD, yards } from '../../../components/project/plots';
 import { TextField } from '../../../components/TextField';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
-import { numberText, priceText } from '../../../lib/money';
+import { priceText } from '../../../lib/money';
 import { DialogFrame } from '../_admin/DialogFrame';
 import { Fact, InfoCard, StateLine } from '../_admin/InfoCard';
 import { TickBox } from '../_admin/TickBox';
@@ -34,7 +35,7 @@ export function UnitCard({ unit, looks, onTo, onChange, onRemove, onClose }: { u
       facts={
         <>
           <Fact label={projects.fields.kinds}>{typeText(unit, project, property)}</Fact>
-          <Fact label={t.size}>{unit.area ? fill(project.sqft, { n: numberText(unit.area) }) : '—'}</Fact>
+          <Fact label={t.size}>{unit.area ? sizeText(unit.kind, unit.area, project) : '—'}</Fact>
           <Fact label={t.price}>{unit.price ? priceText(unit.price, site.money) : t.priceOpen}</Fact>
           {unit.customer ? (
             <Fact label={messages.book.customer}>
@@ -107,7 +108,7 @@ export function ChangeUnit({ projectId, unit, onClose, onDone }: { projectId: st
   return (
     <DialogFrame title={`${t.change}: ${unit.name}`} busy={busy} error={error} onClose={onClose}>
       <TextField label={t.number} value={name} maxLength={UNITS.name} autoComplete="off" onChange={(e) => setName(e.target.value)} error={good.name ? undefined : t.missing.name} />
-      <NumberField label={t.sizeSqft} digits={8} value={area} onChange={setArea} error={good.area ? undefined : t.missing.size} />
+      <NumberField label={unit.kind === 'PLOT' ? projects.plots.size : t.sizeSqft} digits={8} value={area && unit.kind === 'PLOT' ? yards(area) : area} onChange={(n) => setArea(n && unit.kind === 'PLOT' ? n * YARD : n)} error={good.area ? undefined : t.missing.size} />
       <NumberField label={t.price} prefix="₹" digits={10} value={price} onChange={setPrice} help={price && good.price ? priceText(price, site.money) : undefined} error={good.price ? undefined : t.missing.price} />
       <button type="button" role="checkbox" aria-checked={all} className={styles.tick} onClick={() => setAll(!all)}>
         <TickBox />

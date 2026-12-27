@@ -65,6 +65,37 @@
   font-size: var(--text-14);
   font-weight: var(--weight-heavy);
 }
+/* The plots of a developer on their map (Phase 7.4). */
+.mapCard {
+  border: 1px solid var(--lineSoft);
+  border-radius: var(--radius-20);
+  background: var(--card);
+}
+.mapHead {
+  padding: var(--space-14) var(--space-16) 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10);
+}
+.mapHead > :last-child {
+  margin-inline-start: auto;
+}
+.mapHelp {
+  margin: 0;
+  padding: var(--space-12) var(--space-16) 0;
+  color: var(--muted);
+  font-size: var(--text-14);
+}
+@media (max-width: 639px) {
+  .mapHead > * {
+    width: 100%;
+    justify-content: center;
+  }
+  .mapHead > :first-child {
+    justify-content: flex-start;
+  }
+}
 /* On the page of the project: the way to its units. */
 .units {
   min-height: 72px;

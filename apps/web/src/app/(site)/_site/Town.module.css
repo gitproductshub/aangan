@@ -1,0 +1,22 @@
+/* Township and plotting (Phase 7.4): the types to tap. Only design tokens. */
+.types {
+  padding: var(--space-14) var(--space-18) var(--space-18);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.types button {
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.types button[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--onBrand);
+}

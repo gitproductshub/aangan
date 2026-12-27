@@ -9,12 +9,14 @@ import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { KIND_ICON, typeText } from '../../../components/project/project-look';
+import { PlotMap } from '../../../components/project/PlotMap';
+import { sizeText } from '../../../components/project/plots';
 import { SkeletonList } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
-import { numberText, priceText } from '../../../lib/money';
+import { priceText } from '../../../lib/money';
 import { ControlLines } from '../_admin/ControlLines';
 import { AddText, type Column, ControlCard, ControlTable, NameCell, RowButton, useControlTable } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
@@ -55,13 +57,19 @@ export function UnitsScreen({ id }: { id: string }) {
   const [view, setView] = useState(ALL);
   const [open, setOpen] = useState<Open>(null);
   const change = (next: Partial<View>) => setView((v) => ({ ...v, place: FIRST, ...next }));
-  const looks = onlyLooks(useMember());
+  const member = useMember();
+  const looks = onlyLooks(member);
+  /** A developer has plots: they stand on a map, tapped there (P3; Phase 7.4). The list is the one of a builder. */
+  const land = member.role === 'DEVELOPER';
+  const [asList, setAsList] = useState(false);
+  const [plots, setPlots] = useState<UnitLine[] | null>(null);
   const load = useCallback(async () => {
-    const [one, numbers] = await Promise.all([api<ProjectFull>(`/builder/projects/${id}`), api<UnitCounts>(`/builder/projects/${id}/units/counts`)]);
+    const [one, numbers, map] = await Promise.all([api<ProjectFull>(`/builder/projects/${id}`), api<UnitCounts>(`/builder/projects/${id}/units/counts`), land ? api<UnitLine[]>(`/builder/projects/${id}/plots`) : null]);
+    if (map?.ok) setPlots(map.data);
     setFailed(one.ok ? null : one.status === 404 || one.status === 400 ? 'gone' : 'load');
     if (one.ok) setProject(one.data);
     if (numbers.ok) setCounts(numbers.data);
-  }, [id]);
+  }, [id, land]);
   useRefresh(load);
   const { show, q } = view;
   const list = useList<UnitLine>(`/builder/projects/${id}/units?${new URLSearchParams({ ...(show && { status: show }), ...(q && { q }) })}`, view.place, (place) => setView((v) => ({ ...v, place })));
@@ -89,9 +97,10 @@ export function UnitsScreen({ id }: { id: string }) {
     return null;
   };
 
+  const hasPlots = project.kinds.includes('PLOT');
   const add = looks ? null : (
     <Link href={`/app/projects/${id}/units/add`} className={control.add}>
-      <AddText text={t.add} />
+      <AddText text={hasPlots ? projects.plots.add : t.add} />
     </Link>
   );
   const plan = looks && !project.plan.length ? null : (
@@ -114,9 +123,19 @@ export function UnitsScreen({ id }: { id: string }) {
   );
   const search = <MemberSearch text={view.text} q={q} label={t.search} placeholder={t.search} book onText={(text) => setView((v) => ({ ...v, text }))} onSearch={(next) => change({ q: next })} />;
   const price = (u: UnitLine) => (u.price ? priceText(u.price, site.money) : t.priceOpen);
-  const size = (u: UnitLine) => (u.area ? fill(words.sqft, { n: numberText(u.area) }) : null);
+  const size = (u: UnitLine) => (u.area ? sizeText(u.kind, u.area, words) : null);
   const none = counts?.total === 0;
-  const empty = none ? { icon: KIND_ICON.FLAT, title: t.none, sub: looks ? undefined : t.noneSub, action: add } : { icon: KIND_ICON.FLAT, title: t.noneHere };
+  const empty = none ? { icon: KIND_ICON[hasPlots ? 'PLOT' : 'FLAT'], title: hasPlots ? projects.plots.none : t.none, sub: looks ? undefined : hasPlots ? projects.plots.noneSub : t.noneSub, action: add } : { icon: KIND_ICON.FLAT, title: t.noneHere };
+  const onMap = !asList && (plots?.length ?? 0) > 0;
+  const ways = plots?.length ? (
+    <div role="group" aria-label={`${projects.plots.map} / ${projects.plots.list}`} className={members.tabs}>
+      {[true, false].map((map) => (
+        <button key={String(map)} type="button" aria-pressed={onMap === map} className={members.tab} onClick={() => setAsList(!map)}>
+          {map ? projects.plots.map : projects.plots.list}
+        </button>
+      ))}
+    </div>
+  ) : null;
   const columns: Column<UnitLine>[] = [
     { label: t.number, cell: (u) => <NameCell square mark={<Icon path={KIND_ICON[u.kind]} size={18} />} name={u.name} sub={typeText(u, words, property)} /> },
     { label: t.size, width: 150, cell: (u) => size(u) ?? '—' },
@@ -136,11 +155,21 @@ export function UnitsScreen({ id }: { id: string }) {
         </span>
         {plan}
       </section>
-      {wide ? (
+      {onMap ? (
+        <section className={styles.mapCard} aria-label={words.plotMap}>
+          <div className={styles.mapHead}>
+            {ways}
+            {add}
+          </div>
+          <p className={styles.mapHelp}>{projects.plots.help}</p>
+          <PlotMap plots={plots ?? []} onPick={(unit) => setOpen({ unit, what: 'card' })} />
+        </section>
+      ) : wide ? (
         <ControlCard
           head={tabs}
           right={
             <div className={customers.tools}>
+              {ways}
               {search}
               {none ? null : add}
             </div>
@@ -168,6 +197,7 @@ export function UnitsScreen({ id }: { id: string }) {
         </ControlCard>
       ) : (
         <>
+          {ways}
           {tabs}
           {none ? null : search}
           <ControlLines

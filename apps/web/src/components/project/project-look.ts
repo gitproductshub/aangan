@@ -2,6 +2,7 @@ import type { Amenity, PaymentStep, Pin, ProjectFileKind, ProjectKind, ProjectSt
 import { fill, type Locale } from '../../i18n/config';
 import type { Messages } from '../../i18n/en';
 import { FORM_ICON, type KeptFile, nameIn, type Names } from '../../app/app/_property/property-types';
+import type { Plot } from './plots';
 
 export type ProjectFile = KeptFile<ProjectFileKind>;
 /** One project on its short card. Every answer of the API that is shown as a card has these (apps/api/src/projects/project-view.ts). */
@@ -45,6 +46,8 @@ export interface LookedProject extends Omit<ProjectTileLine, 'cover'> {
   amenities: Amenity[];
   files: ProjectFile[];
   units: UnitSummary;
+  /** The map of the plots of a developer (Phase 7.4); empty where there are none. */
+  plots: Plot[];
   plan: PaymentStep[];
 }
 

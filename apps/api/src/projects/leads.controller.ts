@@ -184,7 +184,6 @@ export class LeadsController {
 
   /** Units are booked by the owner and a manager (Phase 6.4). */
   @Post('leads/:id/unit')
-  @Roles('BUILDER')
   @Team('MANAGER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
