@@ -9,7 +9,7 @@ Overall: 47.2% done (27/12/2026)
 | 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured broker / points ka inaam (Part 11) |
 | 4 | Public Website | 12% | 71% | `[#######---]` | 4.1 se 4.7 bane, owner OK 26/12/2026. Baaki 7 lines apne panel ke saath: profile (Part 6, 8), project (6), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
-| 6 | Builder panel | 10% | 0% | `[----------]` | Chal raha hai: 6.1 se 6.8 bane, owner ka test baaki (ginti uske OK par badhegi) |
+| 6 | Builder panel | 10% | 0% | `[----------]` | Chal raha hai: 6.1 se 6.9 bane, owner ka test baaki (ginti uske OK par badhegi) |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
@@ -312,7 +312,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [x] 12. Purani listing chhodne wale ki listing search me neeche (V3-7) (4.2: bana, owner OK 26/12/2026)
 - [ ] 13. Project detail page (builder) (Web Search): 6.3 me bana 27/12/2026, owner ka test baaki
 - [ ] 14. Land / Township listing (Web Search) (4.2: jameen bani; township Part 7 me)
-- [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6) (broker ka hissa 5.1 me bana, owner OK 26/12/2026; Builder Part 6, Vendor Part 8)
+- [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6) (broker ka hissa 5.1 me bana, owner OK 26/12/2026; Builder ka hissa 6.1 aur 6.9 me bana 27/12/2026, owner ka test baaki; Vendor Part 8)
 - [ ] 16. Vendor directory: category + shehar (Web Profiles)
 - [ ] 17. Events / Expo / seminar list (Web Profiles)
 - [x] 18. How it works (3 step, pictures) (Web Baaki) (4.1: bana, owner OK 26/12/2026)
@@ -403,7 +403,7 @@ Part 6 ke phase (line number neeche ki list ke; plan 26/12/2026, saare 9 ek saat
 - [ ] 1. Company profile, logo, banner (P2 Company): 6.1 me bana 27/12/2026, owner ka test baaki
 - [ ] 2. RERA number + Verified badge (admin check) (P2 Company): 6.1 me bana 27/12/2026, owner ka test baaki
 - [ ] 3. Team users: Owner / Manager / Sales (sirf apni lead); har member ka apna account (P2 Company, V5-23): 6.4 me bana 27/12/2026, owner ka test baaki
-- [ ] 4. Plan aur billing (P2 Company)
+- [ ] 4. Plan aur billing (P2 Company): 6.9 me bana 27/12/2026, owner ka test baaki
 - [ ] 5. Create / Edit project wizard (P2 Project): 6.2 me bana 27/12/2026, owner ka test baaki
 - [ ] 6. Flat, bungalow, dukan, office ki listing (P2 Project): 6.3 me bana 27/12/2026, owner ka test baaki
 - [ ] 7. Brochure PDF upload (P2 Project): 6.2 me bana 27/12/2026, owner ka test baaki
@@ -419,10 +419,10 @@ Part 6 ke phase (line number neeche ki list ke; plan 26/12/2026, saare 9 ek saat
 - [ ] 17. Lead assignment salesperson ko (P2 Lead): 6.5 me bana 27/12/2026, owner ka test baaki
 - [ ] 18. Site visit booking + calendar (P2 Lead): 6.5 me bana 27/12/2026, owner ka test baaki
 - [ ] 19. Project advertisement / promotion (P2 Lead): link bhejna 6.8 me bana, paid jagah Part 11
-- [ ] 20. Sales report aur customer lead (P2 Lead)
+- [ ] 20. Sales report aur customer lead (P2 Lead): 6.9 me bana 27/12/2026, owner ka test baaki
 - [ ] 21. Builder -> Vendor samjhauta; project ke liye vendor chunna (V4-2, P6 Jodne ke feature): 6.8 me bana 27/12/2026, owner ka test baaki
 - [ ] 22. Demo me brokers list sirf jhalak; share sirf 1-2 broker; "Mere samjhaute" (V3-11, V4-6): 6.7 me bana 27/12/2026, owner ka test baaki
-- [ ] 23. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026)
+- [ ] 23. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026): 6.9 me bana 27/12/2026, owner ka test baaki
 
 ---
 

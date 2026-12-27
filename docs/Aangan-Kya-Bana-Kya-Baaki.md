@@ -300,7 +300,7 @@ se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur 
 1. Company profile, logo, banner. **Bana, aapka test baaki** (27/12/2026)
 2. RERA number aur Verified badge. **Bana, aapka test baaki** (27/12/2026)
 3. Team: Owner, Manager, Sales. **Bana, aapka test baaki** (27/12/2026)
-4. Plan aur bill
+4. Plan aur bill. **Bana, aapka test baaki** (27/12/2026)
 5. Project banana aur badalna. **Bana, aapka test baaki** (27/12/2026)
 6. Flat, bungalow, dukan, office ki listing. **Bana, aapka test baaki** (27/12/2026)
 7. Brochure PDF. **Bana, aapka test baaki** (27/12/2026)
@@ -316,10 +316,10 @@ se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur 
 17. Lead salesperson ko dena. **Bana, aapka test baaki** (27/12/2026)
 18. Site visit aur calendar. **Bana, aapka test baaki** (27/12/2026)
 19. Project ka promotion. **Aadha bana:** link bhejna 6.8 me bana, paid jagah Part 11
-20. Sales report
+20. Sales report. **Bana, aapka test baaki** (27/12/2026)
 21. Vendor ke saath samjhauta. **Bana, aapka test baaki** (27/12/2026)
 22. Demo me broker ki sirf jhalak. **Bana, aapka test baaki** (27/12/2026)
-23. Dashboard (aakhri)
+23. Dashboard (aakhri). **Bana, aapka test baaki** (27/12/2026)
 
 ## 7. Developer panel
 
