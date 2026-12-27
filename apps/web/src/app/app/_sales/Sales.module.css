@@ -1,0 +1,107 @@
+/* What brokers sell of a builder's project (Phase 6.7): their customers, the units sold and the commission. Own design (CLAUDE.md section 23). */
+.deals,
+.people {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.deals > li,
+.people > li {
+  padding: var(--space-14) 0;
+}
+.deals > li + li,
+.people > li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.dealTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.dealTop > :first-child {
+  min-width: 0;
+}
+.dealTop > :last-child {
+  flex-shrink: 0;
+  display: grid;
+  justify-items: end;
+  gap: var(--space-4);
+}
+.dealTop b,
+.dealTop a {
+  display: block;
+  font-size: var(--text-15);
+  line-height: 1.4;
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.dealTop a {
+  color: var(--primary);
+}
+.dealTop small {
+  display: block;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.steps {
+  margin: var(--space-8) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.give {
+  min-height: 44px;
+  padding: 0 var(--space-14);
+  flex-shrink: 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--card);
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.record {
+  margin: var(--space-14) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.toAgreement {
+  min-height: var(--h-50);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+  text-align: center;
+}
+.money {
+  font-weight: var(--weight-heavy);
+  white-space: nowrap;
+}
+.owed {
+  color: var(--warnInk);
+  font-weight: var(--weight-heavy);
+}
+.on {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  font-weight: var(--weight-bold);
+}
+@media (min-width: 1000px) {
+  /* On a phone the terms and the button come before the long page of the project; on a computer they stand right of it. */
+  .swap > :first-child {
+    order: 1;
+  }
+  .give:hover {
+    border-color: var(--brand);
+  }
+}

@@ -25,6 +25,7 @@ import find from '../_find/Find.module.css';
 import help from '../_help/Help.module.css';
 import { AboutPicture } from '../_agreement/AboutPicture';
 import property from '../_property/Property.module.css';
+import { DealList } from '../_sales/DealParts';
 import { sizeText } from '../_property/property-types';
 import { Fact } from './InfoCard';
 import members from './Members.module.css';
@@ -77,7 +78,7 @@ export function RecordScreen({ id }: { id: string }) {
             </span>
             <span>{record.number}</span>
           </div>
-          <h2 className={agreement.title}>{fill(record.kind === 'NETWORK' ? messages.network.line : project ? a.share.line : wish ? a.need.line : helped ? t.lineHelp : t.line, { a: from.fullName, b: to.fullName })}</h2>
+          <h2 className={agreement.title}>{fill(record.kind === 'NETWORK' ? messages.network.line : project ? (record.offered ? a.share.lineAll : a.share.line) : wish ? a.need.line : helped ? t.lineHelp : t.line, { a: from.fullName, b: to.fullName })}</h2>
           <p className={property.nowText}>{dateLine(record, a)}</p>
         </section>
         <div className={styles.people}>
@@ -119,6 +120,12 @@ export function RecordScreen({ id }: { id: string }) {
             </section>
           ) : null,
         )}
+        {record.deals.length > 0 ? (
+          <section className={`${property.card} ${property.part}`} aria-label={messages.sales.here}>
+            <h3 className={property.partTitle}>{messages.sales.here}</h3>
+            <DealList deals={record.deals} />
+          </section>
+        ) : null}
         <AanganLine text={record.line[locale]} />
         <Story agreement={record} me={record.me} />
         <Button fullWidth variant="secondary" onClick={() => window.print()}>

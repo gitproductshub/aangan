@@ -10,7 +10,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { UNDO_MS } from '../listings/gone-files.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
-import { leadNames } from './leads.service.js';
+import { leadNames, sellersOf } from './leads.service.js';
 import { companyOf, companyPeople, projectCompany } from './project-company.js';
 import { type UnitCounts, type UnitLine, unitLine } from './unit-view.js';
 
@@ -90,8 +90,8 @@ export class UnitsService {
   /** Booked, sold, or free again. It counts only when it still is what the member saw: of two in the same second one is told "changed" (the row is locked, project_units_guard). */
   async status(member: AuthMember, projectId: string, id: string, from: UnitState, to: UnitState): Promise<void> {
     mayAdd(member);
-    await this.write(member, async (db) => {
-      const { name } = await this.unit(db, projectId, id);
+    const sellers = await this.write(member, async (db) => {
+      const { name, leadId } = await this.unit(db, projectId, id);
       const now = new Date();
       const { count } = await db.projectUnit.updateMany({
         where: { id, projectId, status: from, deletedAt: null },
@@ -99,7 +99,10 @@ export class UnitsService {
       });
       if (count === 0) throw refuse('UNIT_CHANGED', HttpStatus.CONFLICT);
       await this.log(db, member, 'unit.status', projectId, { unit: name, from, to });
+      return sellersOf(db, leadId ? [leadId] : []);
     });
+    // The broker who brought the buyer.
+    for (const who of sellers) this.live.tell(who, 'agreements');
   }
 
   /** Only a free one; "Undo" for some minutes. */

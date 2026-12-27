@@ -11,6 +11,8 @@ import { dateText } from '../../../lib/date';
 import { useRefresh } from '../_admin/useRefresh';
 import property from '../_property/Property.module.css';
 import type { ListingFull } from '../_property/property-types';
+import { ForAllCard } from '../_sales/ForAllCard';
+import type { ProjectOffer } from '../_sales/sales-types';
 import styles from './Agreement.module.css';
 import { STATE_TONE, type StandsWith } from './agreement-types';
 
@@ -49,16 +51,25 @@ export function WithBrokers({ listing }: { listing: ListingFull }) {
 /** And for a project of a builder (Phase 6.6). */
 export function ProjectBrokers({ id, live }: { id: string; live: boolean }) {
   const { share } = usePreferences().messages.agreement;
-  return <BrokersOf path={`/builder/projects/${id}/brokers`} give={live ? `/app/projects/${id}/brokers` : null} title={share.title} sub={share.sub} first={share.page[0] ?? ''} />;
+  const [offer, setOffer] = useState<ProjectOffer | null | undefined>(undefined);
+  const [round, setRound] = useState(0);
+  return (
+    <>
+      <BrokersOf key={round} path={`/builder/projects/${id}/brokers`} give={live ? `/app/projects/${id}/brokers` : null} title={share.title} sub={share.sub} first={share.page[0] ?? ''} onOffer={setOffer} />
+      {offer === undefined || (!live && !offer) ? null : <ForAllCard id={id} offer={offer} onChange={() => setRound((n) => n + 1)} />}
+    </>
+  );
 }
 
-function BrokersOf({ path, give, title, sub, first }: { path: string; title: string; /** The way to one more; null = not now. */ give: string | null; sub: string; first: string }) {
+function BrokersOf({ path, give, title, sub, first, onOffer }: { path: string; title: string; /** The way to one more; null = not now. */ give: string | null; sub: string; first: string; /** Of a project: how it stands in the Broker Network. */ onOffer?: (offer: ProjectOffer | null) => void }) {
   const t = usePreferences().messages.agreement;
   const [items, setItems] = useState<StandsWith[] | null>(null);
   const load = useCallback(async () => {
-    const res = await api<{ items: StandsWith[] }>(path);
-    if (res.ok) setItems(res.data.items);
-  }, [path]);
+    const res = await api<{ items: StandsWith[]; offer?: ProjectOffer | null }>(path);
+    if (!res.ok) return;
+    setItems(res.data.items);
+    onOffer?.(res.data.offer ?? null);
+  }, [path, onOffer]);
   useRefresh(load);
   if (!items || (!give && items.length === 0)) return null;
   return (

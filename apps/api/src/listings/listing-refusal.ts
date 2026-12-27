@@ -33,6 +33,8 @@ type ListingErrorCode =
   | 'LEAD_THERE'
   | 'CUSTOMER_NO_PHONE'
   | 'CLAIMS_FULL'
+  /** The number in the book is another one than the one that was registered (Phase 6.7). */
+  | 'CLAIM_CHANGED'
   | 'NEED_EMPTY'
   | 'DEAL_GONE'
   /** Not in the diary of this broker (any more). */
@@ -85,6 +87,8 @@ type ListingErrorCode =
   | 'PROJECT_NOT_COMPLETE'
   /** Decided or taken back meanwhile. */
   | 'PROJECT_CHANGED'
+  /** Not for all brokers any more, or with other terms now; open already (Phase 6.7). */
+  | 'OFFER_CHANGED'
   /** The company has no name or year yet: nothing of it is shown to anybody. */
   | 'COMPANY_FIRST'
   /** A salesperson does not do this. */

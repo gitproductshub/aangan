@@ -12,7 +12,10 @@ export interface LeadLine {
   project: { id: string; name: string | null };
   /** Who looks after them; null = not given yet. */
   to: { id: string; name: string } | null;
-  source: 'ASKED' | 'OWN';
+  /** BROKER = given by a broker who sells the project (Phase 6.7). */
+  source: 'ASKED' | 'OWN' | 'BROKER';
+  /** That broker. */
+  broker: string | null;
   status: EnquiryState;
   fresh: boolean;
   at: string;

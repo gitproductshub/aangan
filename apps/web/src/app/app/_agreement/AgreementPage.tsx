@@ -33,6 +33,8 @@ import property from '../_property/Property.module.css';
 import { sizeText } from '../_property/property-types';
 import { Act, PropertyView } from '../_property/PropertyView';
 import { REDO } from '../_property/StillThere';
+import { DealsCard } from '../_sales/DealsCard';
+import { SellerCustomers } from '../_sales/SellerCustomers';
 import dialog from '../Settings.module.css';
 import styles from './Agreement.module.css';
 import { ProjectView } from '../_projects/ProjectView';
@@ -91,8 +93,8 @@ export function AgreementPage({ id }: { id: string }) {
   const both = ofBrokers(a.kind);
   /** Of a builder (Phase 6.6). */
   const project = a.kind === 'PROJECT';
-  /** What stands in the network is fixed: nobody bargains (V3-9). */
-  const fixed = a.kind === 'NETWORK';
+  /** What stands in the network is fixed: nobody bargains (V3-9); a project for all brokers too. */
+  const fixed = a.kind === 'NETWORK' || a.offered;
   const open = (what: Asking) => {
     setSeen(a.no);
     setAsking(what);
@@ -199,6 +201,9 @@ export function AgreementPage({ id }: { id: string }) {
           </div>
           {a.phone ? <PhoneLinks phone={a.phone} words={fill(t.toBroker, { n: a.number, w: what })} /> : null}
         </section>
+        {/* The work comes before the long list of units. */}
+        {project && a.agreedNo !== null && !a.mine ? <SellerCustomers id={a.id} builder={a.other} active={active} /> : null}
+        {project && a.agreedNo !== null ? <DealsCard id={a.id} mine={a.mine} other={a.other} active={active} /> : null}
         {a.open ? (
           <PropertyView listing={a.open} narrow />
         ) : a.lent ? (

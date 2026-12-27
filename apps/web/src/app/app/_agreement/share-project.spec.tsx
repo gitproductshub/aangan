@@ -19,7 +19,7 @@ const project = { id: 'p1', name: 'Shanti Heights', kinds: ['FLAT' as const], st
 const units = ['A-101', 'A-102', 'S-01'].map((name, i) => ({ id: `u${i}`, name, kind: i < 2 ? 'FLAT' : 'SHOP', bhk: i < 2 ? 2 : null, price: 4_000_000 - i * 100_000 }));
 const terms = { feeKind: 'PERCENT', fee: 2, days: 90, exclusive: false, words: null } as const;
 const asked: AgreementFull = {
-  id: 'a1', number: 'AG-00031', kind: 'PROJECT', state: 'PENDING', mine: false, turn: 'ME', other: 'Shanti Developers', me: 'Bharat Properties', terms, at: iso(-1), answerBy: iso(6), validUntil: null,
+  id: 'a1', number: 'AG-00031', kind: 'PROJECT', state: 'PENDING', mine: false, turn: 'ME', offered: false, other: 'Shanti Developers', me: 'Bharat Properties', terms, at: iso(-1), answerBy: iso(6), validUntil: null,
   property: { purpose: 'SELL', form: null, type: null, ...place, bhk: null, size: null, unit: null, price: 3_900_000, cover: null, project: { name: 'Shanti Heights', kinds: ['FLAT'], units: ['A-102', 'S-01'] } },
   no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: iso(-1), terms }], acts: [{ what: 'SENT', no: 1, mine: false, at: iso(-1), note: null, termsAt: iso(-1), moneyAt: iso(-1) }], acceptedAt: null, endedAt: null, line: { en: 'Aangan only keeps the record.', hi: '', gu: '' }, phone: null, open: null, lent: null, listingId: null, customer: null, project: null, projectId: null,
 };
@@ -135,7 +135,7 @@ describe('a project of a builder to a broker (P2, V4-2; Phase 6.6)', () => {
     expect(screen.getByRole('link', { name: 'Give to one more broker' }).getAttribute('href')).toBe('/app/projects/p1/brokers');
     cleanup();
     const person = (fullName: string, role: string) => ({ id: fullName, fullName, role, city: 'Junagadh', email: 'x@example.com', phone: null, closed: false });
-    answers['/admin/agreements/a1'] = { ...asked, mine: true, me: 'Shanti Developers', other: 'Hiren Joshi', from: person('Shanti Developers', 'BUILDER'), to: person('Hiren Joshi', 'BROKER'), listing: null, project: { id: 'p1', there: true, deletedAt: null, address: 'Near the ring road' }, test: false };
+    answers['/admin/agreements/a1'] = { ...asked, mine: true, me: 'Shanti Developers', other: 'Hiren Joshi', from: person('Shanti Developers', 'BUILDER'), to: person('Hiren Joshi', 'BROKER'), listing: null, project: { id: 'p1', there: true, deletedAt: null, address: 'Near the ring road' }, deals: [], test: false };
     await show(<RecordScreen id="a1" />, 'SUPER_ADMIN');
     expect(screen.getByRole('heading', { name: 'Shanti Developers gave a project to Hiren Joshi' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Open the project' }).getAttribute('href')).toBe('/app/projects/p1');

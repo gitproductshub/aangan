@@ -83,7 +83,7 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
             </span>
             <div>
               <h2 className={enquiry.name}>{name ?? e.away}</h2>
-              <p className={enquiry.role}>{fill(source === 'OWN' ? t.writtenOn : e.askedOn, { d: dateText(lead.at) })}</p>
+              <p className={enquiry.role}>{fill(source === 'BROKER' ? messages.sales.leadSub : source === 'OWN' ? t.writtenOn : e.askedOn, { d: dateText(lead.at), n: lead.broker ?? '' })}</p>
             </div>
           </div>
           {lead.phone ? <PhoneLinks phone={lead.phone} words={project.name ? fill(t.toCustomer, { p: project.name }) : ''} onUse={contacted} /> : <p className={enquiry.quiet}>{name ? e.noPhone : e.away}</p>}
@@ -109,8 +109,8 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
           enquiry={{ id, name, side: 'in', visit: lead.visit }}
           path={path}
           open={project.name !== null}
-          words={source === 'OWN' ? { ...t.visit, titleIn: t.visitTitle } : { titleIn: t.visitTitle }}
-          sure={source === 'OWN'}
+          words={source !== 'ASKED' ? { ...t.visit, titleIn: t.visitTitle } : { titleIn: t.visitTitle }}
+          sure={source !== 'ASKED'}
           start={plan}
           onChanged={load}
         />

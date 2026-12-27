@@ -66,35 +66,44 @@ export function ClaimsCard({ listingId, open = true }: { listingId: string; /** 
           <Act icon={ADD_ICON.customer} text={t.add} first onClick={() => setAsking(true)} />
         </div>
       ) : null}
-      {asking ? <RegisterDialog listingId={listingId} onDone={done} onClose={() => setAsking(false)} /> : null}
-      {taken ? (
-        <InfoCard
-          mark={initials(taken.by)}
-          name={t.taken}
-          under={<p className={styles.takenSub}>{fill(t.takenSub, { n: taken.by })}</p>}
-          facts={
-            <>
-              <Fact label={messages.book.customer}>{taken.name}</Fact>
-              <Fact label={t.first}>{taken.by}</Fact>
-              <Fact label={t.at}>
-                {dateText(taken.at)}, {timeText(taken.at)}
-              </Fact>
-            </>
-          }
-          buttons={[
-            <Button key="ok" fullWidth onClick={() => setTaken(null)}>
-              {messages.common.close}
-            </Button>,
-          ]}
-          onClose={() => setTaken(null)}
-        />
-      ) : null}
+      {asking ? <RegisterDialog path="/broker/claims" about={{ listingId }} onDone={done} onClose={() => setAsking(false)} /> : null}
+      {taken ? <TakenCard answer={taken} name={taken.name} onClose={() => setTaken(null)} /> : null}
     </section>
   );
 }
 
-/** Which of his customers? One with a number: by it the database knows whether somebody else was first. */
-function RegisterDialog({ listingId, onDone, onClose }: { listingId: string; onDone: (answer: ClaimAnswer, name: string) => void; onClose: () => void }) {
+/** Somebody was first: which broker and when; or the builder knows them already (then nobody can register them). */
+export function TakenCard({ answer: { state, by, at }, name, onClose }: { answer: ClaimAnswer; name: string; onClose: () => void }) {
+  const { messages } = usePreferences();
+  const { claims: t, sales } = messages;
+  return (
+    <InfoCard
+      mark={initials(by ?? name)}
+      name={state === 'THEIRS' ? sales.customers.theirs : t.taken}
+      under={<p className={styles.takenSub}>{by ? fill(t.takenSub, { n: by }) : sales.customers.theirsSub}</p>}
+      facts={
+        <>
+          <Fact label={messages.book.customer}>{name}</Fact>
+          {by ? <Fact label={t.first}>{by}</Fact> : null}
+          {at ? (
+            <Fact label={t.at}>
+              {dateText(at)}, {timeText(at)}
+            </Fact>
+          ) : null}
+        </>
+      }
+      buttons={[
+        <Button key="ok" fullWidth onClick={onClose}>
+          {messages.common.close}
+        </Button>,
+      ]}
+      onClose={onClose}
+    />
+  );
+}
+
+/** Which of his customers? One with a number: by it the database knows whether somebody else was first. `about`: for which property or project. */
+export function RegisterDialog({ path, about, onDone, onClose }: { path: string; about?: object; onDone: (answer: ClaimAnswer, name: string) => void; onClose: () => void }) {
   const { messages, locale } = usePreferences();
   const t = messages.claims;
   const [text, setText] = useState('');
@@ -124,7 +133,7 @@ function RegisterDialog({ listingId, onDone, onClose }: { listingId: string; onD
     if (!chosen) return;
     setBusy(true);
     setError(null);
-    const res = await api<ClaimAnswer>('/broker/claims', { method: 'POST', body: { listingId, customerId: chosen.id } });
+    const res = await api<ClaimAnswer>(path, { method: 'POST', body: { ...about, customerId: chosen.id } });
     if (res.ok) return onDone(res.data, chosen.name);
     setBusy(false);
     setError(claimWrong(res.error.code, messages));

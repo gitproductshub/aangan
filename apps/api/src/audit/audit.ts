@@ -108,6 +108,8 @@ export type AuditAction =
   | 'unit.add'
   | 'unit.status'
   | 'unit.remove'
+  | 'project.open'
+  | 'project.fee_paid'
   | 'project.approve'
   | 'project.reject'
   | 'listing.approve'

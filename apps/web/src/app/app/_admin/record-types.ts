@@ -1,4 +1,5 @@
 import type { AccountRole } from '../../../lib/panel-nav';
+import type { Deal } from '../_sales/sales-types';
 import type { AgreementLine, AgreementRecord } from '../_agreement/agreement-types';
 
 /** Answers of /admin/agreements (apps/api/src/agreements/admin-agreements.service.ts), as the one who sent it reads them: `other` was asked. */
@@ -24,5 +25,7 @@ export interface RecordFull extends AgreementRecord {
   listing: { id: string; there: boolean; deletedAt: string | null; address: string | null } | null;
   /** Of PROJECT. */
   project: RecordFull['listing'];
+  /** Units sold by it, and the commission as both wrote it down. */
+  deals: Deal[];
   test: boolean;
 }

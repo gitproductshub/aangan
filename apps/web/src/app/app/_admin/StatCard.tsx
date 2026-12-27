@@ -19,7 +19,8 @@ export function StatCard({
   tone: string | undefined;
   icon: string;
   label: string;
-  value: number | undefined;
+  /** A sum of money comes as text. */
+  value: number | string | undefined;
   sub?: string;
   subTone?: string;
   href?: string;

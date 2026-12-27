@@ -3,7 +3,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { LENDS } from './agreement-state.js';
 
 /** Why Aangan or a date closed it, not one of the two; the screen has words for these. */
-type CloseReason = 'PROPERTY_REMOVED' | 'PROJECT_REMOVED' | 'OWNER_CHANGED' | 'NETWORK_OUT';
+type CloseReason = 'PROPERTY_REMOVED' | 'PROJECT_REMOVED' | 'OWNER_CHANGED' | 'NETWORK_OUT' | 'PROJECT_OUT';
 const OPEN = { OR: [{ status: { in: ['PENDING', 'COUNTER'] } }, { status: 'ACTIVE', kind: { in: LENDS } }] } satisfies Prisma.AgreementWhereInput;
 const NO_TURN = { turnId: null, answerBy: null } as const;
 
@@ -12,7 +12,7 @@ export const closeAgreements = (db: Db, listingIds: string[], why: CloseReason):
 /** The same for projects of a builder. */
 export const closeProjects = (db: Db, projectIds: string[]): Promise<string[]> => closeOnes(db, { projectId: { in: projectIds }, ...OPEN }, 'PROJECT_REMOVED');
 /** Taken out of the network: who only asked gets no answer any more; who has it by agreement keeps it until that ends. */
-export const closeAsked = (db: Db, offerId: string): Promise<string[]> => closeOnes(db, { offerId, status: 'PENDING' }, 'NETWORK_OUT');
+export const closeAsked = (db: Db, offer: { offerId: string } | { projectOfferId: string }): Promise<string[]> => closeOnes(db, { ...offer, status: 'PENDING' }, 'offerId' in offer ? 'NETWORK_OUT' : 'PROJECT_OUT');
 
 async function closeOnes(db: Db, where: Prisma.AgreementWhereInput, why: CloseReason): Promise<string[]> {
   const rows = await db.agreement.findMany({ where, select: { id: true, status: true, lastNo: true, fromId: true, toId: true } });

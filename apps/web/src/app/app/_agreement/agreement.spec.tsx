@@ -20,7 +20,7 @@ const flat = { purpose: 'SELL', form: 'FLAT', type: names('Flat'), city: names('
 const terms = { feeKind: 'PERCENT', fee: 1.5, days: 90, exclusive: false, words: null } as const;
 const line = { en: 'Aangan only keeps the record.', hi: 'आंगन', gu: 'આંગન' };
 const base: AgreementFull = {
-  id: 'a1', number: 'AG-00007', kind: 'OWNER_BROKER', state: 'PENDING', mine: false, turn: 'ME', other: 'Meena Shah', me: 'Bharat Properties', property: { ...flat }, terms, at: iso(-1), answerBy: iso(6), validUntil: null,
+  id: 'a1', number: 'AG-00007', kind: 'OWNER_BROKER', state: 'PENDING', mine: false, turn: 'ME', offered: false, other: 'Meena Shah', me: 'Bharat Properties', property: { ...flat }, terms, at: iso(-1), answerBy: iso(6), validUntil: null,
   no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: iso(-1), terms }], acts: [{ what: 'SENT', no: 1, mine: false, at: iso(-1), note: null, termsAt: iso(-1), moneyAt: iso(-1) }], acceptedAt: null, endedAt: null, line, phone: null, open: null, lent: null, listingId: null, customer: null, project: null, projectId: null,
 };
 let answers: Record<string, unknown>;

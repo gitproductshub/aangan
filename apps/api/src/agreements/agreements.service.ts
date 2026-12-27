@@ -298,8 +298,8 @@ export class AgreementsService {
     await this.act(member, id, no, async (db, a, now) => {
       const turn = turnOf(a, now);
       const active = agreementState(a, now) === 'ACTIVE';
-      // What stands in the network is fixed beforehand (V3-9).
-      if (!LENDS.includes(a.kind) || a.kind === 'NETWORK' || (turn ? turn !== member.userId : !active)) throw changed();
+      // What stands there for all brokers is fixed beforehand (V3-9, V4-2).
+      if (!LENDS.includes(a.kind) || a.kind === 'NETWORK' || a.projectOfferId || (turn ? turn !== member.userId : !active)) throw changed();
       const newest = a.versions[0];
       if (!newest || a.lastNo >= MOST_VERSIONS) throw refuse('AGREEMENT_TOO_MANY', HttpStatus.CONFLICT);
       fits(a.kind, terms, (newest.property as { purpose?: string }).purpose ?? 'SELL');

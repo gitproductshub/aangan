@@ -12,7 +12,7 @@ const at = '2026-12-20T06:00:00.000Z';
 const names = (en: string) => ({ en, hi: null, gu: null });
 const terms = { feeKind: 'PERCENT', fee: 1.5, days: 90, exclusive: false, words: null } as const;
 const line: RecordLine = {
-  id: 'a1', number: 'AG-00012', kind: 'OWNER_BROKER', state: 'ENDED', mine: true, turn: null, from: 'Meena Shah', other: 'Bharat Properties',
+  id: 'a1', number: 'AG-00012', kind: 'OWNER_BROKER', state: 'ENDED', mine: true, turn: null, offered: false, from: 'Meena Shah', other: 'Bharat Properties',
   property: { purpose: 'SELL', form: 'FLAT', type: names('Flat'), city: names('Junagadh'), area: names('Zanzarda Road'), bhk: 3, size: 1250, unit: 'SQFT', price: 4_500_000, cover: null }, terms, at, answerBy: null, validUntil: null,
 };
 const full: RecordFull = {
@@ -21,7 +21,7 @@ const full: RecordFull = {
   acts: [{ what: 'SENT', no: 1, mine: true, at, note: null, termsAt: at, moneyAt: at }, { what: 'ENDED', no: 2, mine: null, at, note: 'PROPERTY_REMOVED', termsAt: null, moneyAt: null }],
   from: { id: 'm1', fullName: 'Meena Shah', role: 'CUSTOMER', city: 'Junagadh', email: 'meena@example.com', phone: '+919825011111', closed: false },
   to: { id: 'm2', fullName: 'Bharat Properties', role: 'BROKER', city: 'Junagadh', email: 'bharat@example.com', phone: '+919825022222', closed: true },
-  listing: { id: 'l1', there: false, deletedAt: at, address: 'B-402, Shanti Flats' }, project: null, test: false,
+  listing: { id: 'l1', there: false, deletedAt: at, address: 'B-402, Shanti Flats' }, project: null, deals: [], test: false,
 };
 let asked: string[];
 let record: RecordFull;
