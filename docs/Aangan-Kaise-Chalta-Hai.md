@@ -50,7 +50,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA) | 🟡 Bana, aapka test baaki |
+| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath | 🟡 Bana, aapka test baaki |
 | Developer panel ka baaki hissa | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
@@ -1697,7 +1697,25 @@ Developer apni har jameen ek jagah likh kar rakhta hai: jo uski hai, aur jo naza
 
 ---
 
-## 58. Aage kya banega
+## 58. Developer ke project aur master plan
+
+Developer apna project waise hi likhta hai jaise builder, bas pehle batata hai ki wo kya bana raha hai.
+
+1. Projects > "Add project". Pehla sawaal: Township, Plotting, Residential ya Commercial. Usi ke hisaab se aage ke sawaal aate hain (plotting me sirf plot).
+2. Naam, haal, jagah, suvidhayen, photo. "Master plan" = poori jameen ka naksha, upar se dekha hua.
+3. "Send" ke baad Super Admin dekhta hai. Uske "Approve" ke baad hi project website par aata hai.
+4. **Har project ka apna RERA number aur map par pin** (builder aur developer dono): project banate waqt, ya baad me project ke page par "Write RERA number" aur "Set the pin on the map". Baad me jodne par project dobara check nahi hota.
+
+**Niyam:**
+- RERA number aur pin zaroori nahi hain. Purane project bina inke bhi Live rehte hain.
+- Number wahi dikhta hai jo company ne likha. Approve karte waqt Super Admin use dekhta hai.
+- Developer ka ek hi khata hai, team nahi (team sirf builder ke liye).
+
+**Kaise check karein:** Switch panel > Developer 1 > Projects: har kism ka ek test project. Phir Super Admin > Projects me jo ruka hai use kholo aur "Approve" dabao.
+
+---
+
+## 59. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
