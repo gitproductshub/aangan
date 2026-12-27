@@ -1389,7 +1389,7 @@ test('Help: routes 401; every page of Phase 3.8 in 3 languages, Light and Dark; 
   const need = { id: ID, purpose: 'SELL', typeId: PROPERTY.typeId, cityId: ID, areaId: ID, min: null, max: 4_500_000, bhk: 3, furnishing: null, tenant: null, possession: 'READY', zone: null, road: false, note: 'Near a school', type: PROPERTY.type, form: 'FLAT', city: PROPERTY.city, area: NAMED('Moti Baug', 'मोती बाग', 'મોતી બાગ'), open: true, at: longAgo, found: 12 };
   await give('/requirements?*', { items: [need, { ...need, id: ID.replace(/0$/, '1'), purpose: 'RENT', max: 12_000, found: 0 }], total: 2 });
   const home = { ...PROPERTY, pin: null, address: null, sold: false, saved: false, mine: false, by: 'CUSTOMER', prices: [], asked: ID, reported: false, rating: { stars: 4.3, n: 3 }, confirmedAt: longAgo, cover: null, files: [] };
-  await give(`/enquiries/${ID}`, { id: ID, side: 'out', at: longAgo, name: 'Ramesh Patel', property: home, visit: null, status: null, fresh: false, phone: '+919800000000', note: null, autoReply: null, rating: { stars: 4, points: ['POLITE'] } });
+  await give(`/enquiries/${ID}`, { id: ID, side: 'out', at: longAgo, name: 'Ramesh Patel', contact: null, project: null, property: home, visit: null, status: null, fresh: false, phone: '+919800000000', note: null, autoReply: null, rating: { stars: 4, points: ['POLITE'] } });
   await give(`/properties/${ID}/seen`, {});
   await give(`/properties/${ID}`, { ...home, near: { lat: 21.52, lng: 70.46, metres: 500 }, like: [] });
   await give(`/admin/listings/${ID}`, { ...LISTED('LIVE'), reports: [{ id: ID, reason: 'SOLD', note: 'He said so on the phone', at: longAgo, by: { id: ID, ...PERSON, role: 'CUSTOMER' } }] });
