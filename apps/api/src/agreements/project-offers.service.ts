@@ -11,7 +11,7 @@ import { today } from '../listings/per-day.service.js';
 import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { type LookedProject, lookedProject, PROJECT_FULL, PROJECT_LINE, projectFull, projectLine, type ProjectLine } from '../projects/project-view.js';
-import { plotsOf, unitsOf } from '../projects/unit-view.js';
+import { unitsOf } from '../projects/unit-view.js';
 import { closeAsked, settleAgreements } from './agreement-close.js';
 import { answerUntil } from './agreement-state.js';
 import type { Terms } from './agreement-view.js';
@@ -105,7 +105,7 @@ export class ProjectOffersService {
       if (!line) throw refuse('OFFER_CHANGED', HttpStatus.NOT_FOUND);
       const page = await this.database.run(SYSTEM, async (all) => {
         const row = await all.project.findUniqueOrThrow({ where: { id: projectId }, include: PROJECT_FULL });
-        return lookedProject(projectFull(this.config.hashSecret, row, (await unitsOf(all, [projectId])).get(projectId), await plotsOf(all, projectId)));
+        return lookedProject(await projectFull(all, this.config.hashSecret, row));
       });
       return { ...line, page: { ...page, files: page.files.filter((f) => f.kind !== 'BROCHURE') } };
     });

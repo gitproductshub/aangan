@@ -786,3 +786,42 @@ const LAND_ANSWERS = {
 export const landAnswerOk = (field, value) => LAND_ANSWERS[field](value);
 /** A size says of what. */
 export const landSizeFits = ({ size, unit }) => (size === null) === (unit === null);
+
+// How far a developer's project is, for everybody to see (P3 "Project progress update"; Phase 7.5): one number and the kinds of work, ticked. No words of
+// his own: it goes up at once, without a check of Aangan.
+/** Of land: levelled, roads, drains, water, power, wall and gate. Of a building: base, frame, bricks, finishing. In the order they come. */
+export const PROJECT_WORKS = Object.freeze(['LEVEL', 'ROADS', 'DRAINS', 'WATER', 'POWER', 'WALL', 'BASE', 'FRAME', 'BRICKS', 'FINISH', 'GARDEN']);
+export const WORK_STATES = Object.freeze(['TODO', 'NOW', 'DONE']);
+const LAND_WORKS = ['LEVEL', 'ROADS', 'DRAINS', 'WALL'];
+const BUILDING_WORKS = ['BASE', 'FRAME', 'BRICKS', 'FINISH'];
+/** The kinds of work that a project of this type can have. */
+export const projectWorks = (type, kinds) => {
+  const land = type === 'TOWNSHIP' || type === 'PLOTTING';
+  const building = kinds.some((kind) => kind !== 'PLOT');
+  return PROJECT_WORKS.filter((work) => (LAND_WORKS.includes(work) ? land : BUILDING_WORKS.includes(work) ? building : true));
+};
+/** What he left out is not said. */
+export function isProjectWorks(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.entries(value).every(([work, state]) => PROJECT_WORKS.includes(work) && WORK_STATES.includes(state));
+}
+export const isPercent = (value) => Number.isInteger(value) && value >= 0 && value <= 100;
+
+// The money of a project, only for its developer (P3 "Project financial overview"; Phase 7.5). His own notes: Aangan takes and pays nothing.
+export const PROJECT_MONEY = Object.freeze({ entries: 2000, most: 100_000_000_000 });
+export const MONEY_WAYS = Object.freeze(['OUT', 'IN']);
+/** What it was for, or where it came from. */
+export const MONEY_FOR = Object.freeze({
+  OUT: Object.freeze(['LAND', 'PAPERS', 'WORK', 'MATERIAL', 'LABOUR', 'ADS', 'OTHER']),
+  IN: Object.freeze(['BUYERS', 'OWN', 'PARTNER', 'LOAN', 'OTHER']),
+});
+export const isMoneyAmount = (value) => Number.isInteger(value) && value >= 1 && value <= PROJECT_MONEY.most;
+const MONEY_ANSWERS = {
+  way: (value) => MONEY_WAYS.includes(value),
+  what: (value) => MONEY_WAYS.some((way) => MONEY_FOR[way].includes(value)),
+  amount: isMoneyAmount,
+  day: (value) => isPaperDay(value),
+  note: (value) => value === null || isWords(value, 2, 120),
+};
+export const moneyAnswerOk = (field, value) => MONEY_ANSWERS[field](value);
+/** Money that came in did not come in for cement. */
+export const moneyFits = ({ way, what }) => MONEY_WAYS.includes(way) && MONEY_FOR[way].includes(what);

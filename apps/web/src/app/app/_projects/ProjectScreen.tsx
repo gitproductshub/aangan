@@ -22,6 +22,7 @@ import { BIN, PEN } from '../_property/DeleteDraft';
 import { SEND } from '../_property/Drafts';
 import styles from '../_property/Property.module.css';
 import { Act } from '../_property/PropertyView';
+import { WorkCard } from '../_developer/WorkCard';
 import { ProjectBrokers, ProjectVendors } from '../_agreement/WithBroker';
 import { CompanyFirst } from './CompanyFirst';
 import { FillIn } from './FillIn';
@@ -140,6 +141,7 @@ export function ProjectScreen({ id }: { id: string }) {
             </span>
             <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
           </Link>
+          {builder ? null : <WorkCard project={project} looks={looks} onDone={load} />}
           {member.team || !builder ? null : <ProjectBrokers id={id} live={status === 'LIVE'} />}
           {member.team || !builder ? null : <ProjectVendors id={id} live={status === 'LIVE'} />}
           {status === 'LIVE' && !looks && builder ? <Promote id={id} name={project.name ?? ''} /> : null}

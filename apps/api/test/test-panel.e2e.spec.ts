@@ -317,6 +317,8 @@ describe('Switch panel (e2e)', () => {
     const full = (await get(`admin/projects/${heights?.id}`, own()).expect(200)).body as ProjectFields & { files: { kind: string }[]; test: boolean; units: { total: number; free: number } };
     expect(new Set(full.files.map((f) => f.kind))).toEqual(new Set(['PHOTO', 'PLAN', 'DESIGN', 'BROCHURE']));
     for (const f of PROJECT_FIELDS) expect(projectAnswerOk(f, full[f]), f).toBe(true);
+    // How far three of them are, and the money of two (Phase 7.5); the money stands there without a readable word.
+    expect((await db.query(`SELECT (SELECT count(DISTINCT project_id)::int FROM project_progress WHERE is_test) AS said, (SELECT count(DISTINCT project_id)::int FROM project_money WHERE is_test) AS money, (SELECT count(*)::int FROM project_money WHERE is_test AND details_encrypted LIKE '%land%') AS open`)).rows[0]).toEqual({ said: 3, money: 2, open: 0 });
     // Units and plots of six of them, free, booked and sold, with a payment plan (Phase 6.3); a second time nothing is added twice.
     expect(full).toMatchObject({ units: { total: 50 }, plan: expect.arrayContaining([{ what: 'Booking', percent: 10 }]) });
     expect(full.units.free).toBeLessThan(full.units.total);

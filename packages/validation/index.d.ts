@@ -387,3 +387,32 @@ export declare function isPaperDay(value: unknown, now?: number): value is strin
 export declare function isLandPaper(paper: LandPaper, value: unknown): boolean;
 export declare function landAnswerOk(field: keyof LandFields, value: unknown): boolean;
 export declare function landSizeFits(land: Pick<LandFields, 'size' | 'unit'>): boolean;
+
+// How far a developer's project is (Phase 7.5).
+export type ProjectWork = 'LEVEL' | 'ROADS' | 'DRAINS' | 'WATER' | 'POWER' | 'WALL' | 'BASE' | 'FRAME' | 'BRICKS' | 'FINISH' | 'GARDEN';
+export type WorkState = 'TODO' | 'NOW' | 'DONE';
+export type ProjectWorks = Partial<Record<ProjectWork, WorkState>>;
+export declare const PROJECT_WORKS: readonly ProjectWork[];
+export declare const WORK_STATES: readonly WorkState[];
+export declare function projectWorks(type: ProjectType | null, kinds: readonly ProjectKind[]): ProjectWork[];
+export declare function isProjectWorks(value: unknown): value is ProjectWorks;
+export declare function isPercent(value: unknown): value is number;
+
+// The money of a project (Phase 7.5).
+export type MoneyWay = 'OUT' | 'IN';
+export type MoneyFor = 'LAND' | 'PAPERS' | 'WORK' | 'MATERIAL' | 'LABOUR' | 'ADS' | 'BUYERS' | 'OWN' | 'PARTNER' | 'LOAN' | 'OTHER';
+export interface MoneyFields {
+  way: MoneyWay;
+  what: MoneyFor;
+  /** Whole rupees. */
+  amount: number;
+  /** "2026-12-27" */
+  day: string;
+  note: string | null;
+}
+export declare const PROJECT_MONEY: Readonly<{ entries: number; most: number }>;
+export declare const MONEY_WAYS: readonly MoneyWay[];
+export declare const MONEY_FOR: Readonly<Record<MoneyWay, readonly MoneyFor[]>>;
+export declare function isMoneyAmount(value: unknown): value is number;
+export declare function moneyAnswerOk(field: keyof MoneyFields, value: unknown): boolean;
+export declare function moneyFits(entry: Pick<MoneyFields, 'way' | 'what'>): boolean;
