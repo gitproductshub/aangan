@@ -312,9 +312,9 @@ se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur 
 13. Project sab broker ko bhejna
 14. Kis broker ne kitni lead / deal di
 15. WhatsApp share link
-16. Customer ki inquiry
-17. Lead salesperson ko dena
-18. Site visit aur calendar
+16. Customer ki inquiry. **Bana, aapka test baaki** (27/12/2026)
+17. Lead salesperson ko dena. **Bana, aapka test baaki** (27/12/2026)
+18. Site visit aur calendar. **Bana, aapka test baaki** (27/12/2026)
 19. Project ka promotion
 20. Sales report
 21. Vendor ke saath samjhauta

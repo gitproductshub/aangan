@@ -48,7 +48,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
-| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team | 🟡 Bana, aapka test baaki |
+| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit | 🟡 Bana, aapka test baaki |
 | Builder panel ka baaki hissa | 🔄 Ban raha hai (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
@@ -1549,7 +1549,28 @@ Builder apni company me log jodta hai. Har ek ka apna login, apne email se.
 
 ---
 
-## 51. Aage kya banega
+## 51. Project ke grahak aur site visit
+
+Jo bhi grahak website par kisi project ke baare me poochhta hai, uska naam aur number company ko milta hai.
+
+1. Menu > "Enquiries": sab grahak ek list me. Upar tab: Not given yet, New, Contacted, Closed. Project aur team ke insaan se bhi chhaant sakte ho.
+2. Grahak par tap: number, Call, WhatsApp, kaun sambhalta hai, visit, unit, baat kahan tak pahunchi, team ka note.
+3. "Give to somebody else": grahak kisi Sales ko do. Har naam ke neeche likha hai uske paas kitne khule grahak hain.
+4. "Add customer": jo grahak office aaya ya phone kiya, use khud likho.
+5. "Visits": mahine ka calendar. Grahak visit maang sakta hai, company haan kare ya doosra samay de.
+6. "Book a unit": khaali unit us grahak ke naam book.
+
+**Niyam:**
+- Sales ko sirf apne grahak dikhte hain. Grahak kisi aur ko diya, to pehle wale ko usi pal dikhna band.
+- Owner aur Manager ko company ke sab grahak dikhte hain. Doosri company ko kabhi nahi.
+- Ek unit ek hi baar book hoti hai, do log ek saath dabayein tab bhi.
+- Wahi number usi project me do baar nahi judta.
+
+**Kaise check karein:** Switch panel > Builder 1 > "Enquiries": 4 test grahak. Phir "Builder 1 Sales 1": sirf uske 2.
+
+---
+
+## 52. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

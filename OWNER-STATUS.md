@@ -17,7 +17,7 @@ Aakhri update: 27/12/2026
 | 3 | Customer panel | 88% | ✅ ho gaya, aapke OK, lock (bachi 5 lines payment aur launch ke saath) |
 | 4 | Public website | 71% | ✅ ho gaya, aapke OK, lock (bachi 7 lines apne panel ke saath: builder, vendor, events) |
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
-| 6 | Builder panel | 0% | 🔄 chal raha (9 me se 4 phase bane; % aapke test ke baad badhega) |
+| 6 | Builder panel | 0% | 🔄 chal raha (9 me se 5 phase bane; % aapke test ke baad badhega) |
 | 7 | Developer panel | 0% | ⏳ baaki |
 | 8 | Vendor panel | 0% | ⏳ baaki |
 | 9 | Support / Staff panel | 0% | ⏳ baaki |
@@ -28,7 +28,7 @@ Aakhri update: 27/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 6 Builder panel chal raha hai:** phase 6.1 se 6.4 ban gaye (company, project, unit, website par project aur team), aapka test baaki. Aage 6.5 se 6.9.
+**Part 6 Builder panel chal raha hai:** phase 6.1 se 6.5 ban gaye (company, project, unit, team, grahak aur visit), aapka test baaki. Aage 6.6 se 6.9.
 
 **Part 5 Broker panel poora (5.1 se 5.9):** aapne 26/12/2026 ko test karke OK kiya, 28 sawaalon par bhi aapki haan. Ab lock hai. Agla: Part 6 Builder panel, 9 phase, aapke prompt ke baad.
 
@@ -138,6 +138,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - 🟡 (bana, aapka test baaki) Phase 6.2: Project banana: kadam-kadam form, photo, video, brochure PDF, floor plan, 3D design, Super Admin ki manjoori. Test: https://aangan-snowy.vercel.app/app/projects
 - 🟡 (bana, aapka test baaki) Phase 6.3: Unit (Free / Booked / Sold), daam, payment plan, website par project ka page. Test: https://aangan-snowy.vercel.app/app/projects
 - 🟡 (bana, aapka test baaki) Phase 6.4: Team: Owner, Manager, Sales, sabka apna login. Test: https://aangan-snowy.vercel.app/app/team
+- 🟡 (bana, aapka test baaki) Phase 6.5: Grahak aur sales: poochhtaachh, kaun sambhale, site visit. Test: https://aangan-snowy.vercel.app/app/enquiries
 
 ## Aage kya banega
 1. Part 6: Builder panel, 9 phase ek saath (6.1 se 6.9), jab aap nayi chat me prompt bhejo
@@ -163,6 +164,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 6.5 Project ke grahak aur site visit (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.5-customers.pdf
 - Phase 6.4 Company ki team (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.4-team.pdf
 - Phase 6.3 Unit, daam aur website par project (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.3-units.pdf
 - Phase 6.2 Builder ka project (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.2-project.pdf
