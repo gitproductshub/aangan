@@ -355,27 +355,31 @@ export class LeadsService {
   private async lines(db: Db, member: AuthMember, company: InCompany | null, rows: Prisma.ProjectLeadGetPayload<object>[]): Promise<LeadLine[]> {
     if (rows.length === 0) return [];
     const ids = rows.map((r) => r.id);
-    const people = await peopleOf(db, ids);
-    const names = await db.$queryRaw<{ id: string; name: string }[]>`SELECT id, name FROM app_company_names()`;
-    const projects = await db.project.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.projectId))] } }, select: { id: true, name: true } });
-    const visits = await db.$queryRaw<{ lead_id: string; at: Date; state: string; by: string }[]>`SELECT DISTINCT ON (lead_id) lead_id, at, state, by FROM project_visits WHERE lead_id = ANY(${ids}::uuid[]) ORDER BY lead_id, created_at DESC, id`;
-    const brokers = new Map((await db.$queryRaw<{ id: string; name: string }[]>`SELECT * FROM lead_brokers(${ids}::uuid[])`).map((b) => [b.id, b.name]));
-    const last = new Map(visits.map((v) => [v.lead_id, v]));
+    // One question for all that stands beside a lead: project, who looks after it, last visit, who brought the customer.
+    const beside = await db.$queryRaw<{ id: string; project: string | null; to: string | null; broker: string | null; at: Date | null; state: string; by: string; person: string | null; person_name: string | null; away: boolean }[]>`
+      SELECT l.id, p.name AS project, n.name AS to, b.name AS broker, v.at, v.state, v.by, h.id AS person, h.name AS person_name, h.away
+      FROM project_leads l
+      LEFT JOIN projects p ON p.id = l.project_id
+      LEFT JOIN app_company_names() n ON n.id = l.assigned_to
+      LEFT JOIN lead_brokers(${ids}::uuid[]) b ON b.id = l.id
+      LEFT JOIN lead_people(${ids}::uuid[]) h ON h.id = l.id
+      LEFT JOIN LATERAL (SELECT at, state, by FROM project_visits WHERE lead_id = l.id ORDER BY created_at DESC, id LIMIT 1) v ON true
+      WHERE l.id = ANY(${ids}::uuid[])`;
+    const of = new Map(beside.map((x) => [x.id, x]));
     return rows.map((r) => {
-      const to = names.find((n) => n.id === r.assignedTo);
-      const visit = last.get(r.id);
+      const x = of.get(r.id);
       const my = r.assignedTo === member.userId || (r.assignedTo === null && company?.role !== 'SALES');
       return {
         id: r.id,
-        name: nameOf(this.config.hashSecret, r, people),
-        project: { id: r.projectId, name: projects.find((p) => p.id === r.projectId)?.name ?? null },
-        to: to ? { id: to.id, name: to.name } : null,
+        name: x?.person ? (x.away ? null : x.person_name) : open(this.config.hashSecret, r.nameEncrypted),
+        project: { id: r.projectId, name: x?.project ?? null },
+        to: r.assignedTo && x?.to ? { id: r.assignedTo, name: x.to } : null,
         source: r.source as LeadLine['source'],
-        broker: brokers.get(r.id) ?? null,
+        broker: x?.broker ?? null,
         status: r.status as EnquiryState,
         fresh: my && r.status === 'NEW' && r.openedAt === null,
         at: r.createdAt.toISOString(),
-        visit: visit ? visitOf(visit) : null,
+        visit: x?.at ? visitOf({ at: x.at, state: x.state, by: x.by }) : null,
       };
     });
   }

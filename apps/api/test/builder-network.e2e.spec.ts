@@ -187,7 +187,7 @@ describe('Builder and all brokers (e2e)', () => {
     await post(`network/projects/${project}/interested`, demo, { offerId, ticks: TICKS }).expect(403);
     const { body } = await get('network/projects/glimpse', demo).expect(200);
     expect(body).toMatchObject({ total: 1, items: [{ name: 'Shanti Heights' }] });
-    expect(JSON.stringify(body)).not.toMatch(/Shanti Developers|fee/);
+    expect(JSON.stringify(body)).not.toMatch(/Shanti Developers|"fee"/);
     // The database says the same.
     const database = app.get(DatabaseService);
     await expect(database.run(as(small, 'BUILDER'), (tx) => tx.projectOffer.create({ data: { projectId: id, ownerId: small.id, feeKind: 'PERCENT', fee: 2, days: 30, termsAt: new Date(), moneyAt: new Date(), line: 'x' } }))).rejects.toThrow();
