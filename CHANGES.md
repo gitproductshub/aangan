@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+27/12/2026 | Owner OK: Part 6 (6.1 to 6.9) | He tested the whole Builder panel and said OK. 21 of 23 lines of Part 6 done (buying a plan and paid promotion are Part 11), and the project page of Part 4; overall 56.9% | see git log
 27/12/2026 | Owner rule | Builder panel: yes to all 24 questions as advised; every project gets its own RERA number (and the pin on the map) later, not now; paid promotion = the "Featured" place, price in Part 11 | DECISIONS.md "Baad me poochna hai (Builder panel)" | see git log
 27/12/2026 | 6.9 Builder ka dashboard, sales report aur plan | dashboard of a company (what waits, units, what was sold, newest customers, next visits), sales report of a financial year, plan and bills; final check of Part 6 and one QA list | PR #240, Live as 63f944c, staging check 324 / 324 | see git log
 27/12/2026 | 6.8 Vendor ko kaam dena, aur project ka link sabko | the work on a project given to a vendor by an agreement (the work, one price, days), vendor Home with his agreements, the open page of a project sent on WhatsApp | PR #238, Live as 2a50514, staging check 322 / 322 | see git log
