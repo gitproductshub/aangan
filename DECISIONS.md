@@ -1161,11 +1161,14 @@ QA steps only with button names that exist in the language file and that were tr
 - 7.2: The day of a paper is typed (DD/MM/YYYY, the lines come by themselves): the calendar of Aangan starts in 2026, an NA order can be many years old.
 - 7.3: Projects of a developer use the engine of Part 6 (`projects`, `project_files`, units, leads); new is `projects.type` (null = a builder's), `rera`, `lat` / `lng` and the file kind MASTER. The database takes a type only for the company of a developer.
 - 7.3: RERA number and pin of a Live project are added by a small call of their own (once, only when empty): everything else still goes through Edit and a new check.
+- 7.4: Plots are the units of Part 6 (`project_units`); the map is drawn from their names (row = the letters, then the numbers), so nothing new is stored. The public answer has only name, size and status of a plot.
+- 7.4: The website list `/projects` (Part 4 line 14) shows the Live projects of developers, filter by type, 20 a page.
 
 ### Baad me poochna hai (Developer panel)
 
 1. (7.1) Directory me developer "Builders" tab me hi dikhte hain, naam ke neeche "Developer" likha hai. Salah: aisa hi rakhein; bahut developer aa jaayein tab alag tab.
 2. (7.3) RERA number of a project: it is shown as the company wrote it, without "Verified" (only the number of the company is verified). Advice: keep it so; Super Admin sees the number when he approves the project.
+3. (7.4) Place the plots with the finger on the picture of the master plan? Today the map shows them in rows (A-1, A-2 ...), which works on every phone without any drawing. Advice: keep the rows now, the picture later if developers ask for it.
 
 ## Raat ka kaam: Part 6 Builder panel (plan of 26/12/2026, ONLY the chat that gets his master prompt)
 
