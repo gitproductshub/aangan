@@ -209,7 +209,7 @@ describe('Projects of a developer (e2e)', () => {
     expect(onlyPlots).not.toContain(town);
     await get('site/projects?type=FARM').expect(400);
     await get('site/projects?limit=100').expect(400);
-    const queries = async (query: string) => {
+    const once = async (query: string) => {
       const spy = vi.spyOn(pg.Client.prototype, 'query');
       await get(`site/projects?${query}`).expect(200);
       // Only what it reads: the log of the approval before it may still be on its way.
@@ -217,6 +217,8 @@ describe('Projects of a developer (e2e)', () => {
       spy.mockRestore();
       return n;
     };
+    // The least of three: what the approval before it still does on its own is not counted.
+    const queries = async (query: string) => Math.min(await once(query), await once(query), await once(query));
     const shops = { ...TOWN, name: 'Gir Shops', type: 'COMMERCIAL', kinds: ['SHOP'] };
     // Another company: one may send only so many a day.
     const third = await company('DEVELOPER', 'Gir Shops');

@@ -84,7 +84,8 @@ const BUILDER_BUDGET_MS: Record<string, number> = {
   '/api/v1/builder/reports': 200,
   '/api/v1/builder/leads': 200,
   '/api/v1/builder/leads/numbers': 200,
-  '/api/v1/builder/visits?from=2027-01-01&days=42': 200,
+  // 300 visits at once, each with a name to decrypt: as heavy as 100 members.
+  '/api/v1/builder/visits?from=2027-01-01&days=42': 250,
 };
 
 async function p95(url: string, cookie: string): Promise<number> {

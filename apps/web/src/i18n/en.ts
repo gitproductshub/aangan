@@ -2448,7 +2448,7 @@ export const en = {
     nothing: 'Nothing of this kind',
     record: 'Counted from what was written here. Aangan is not responsible for any payment.',
     ofMember: 'Only this developer and you can see it',
-    wrong: { GONE: 'This entry is not here any more.', FULL: 'This project has the most entries it can.', OTHER: 'That did not work. Try again.' },
+    wrong: { GONE: 'This entry is not here any more.', FULL: 'No more entries fit in here.', OTHER: 'That did not work. Try again.' },
     work: {
       title: 'How far the work is',
       none: 'Nothing said yet. Buyers like to see that the work goes on.',
