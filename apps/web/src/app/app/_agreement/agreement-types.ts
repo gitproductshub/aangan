@@ -38,6 +38,8 @@ export interface AgreementLine {
   /** Who has to answer now. */
   turn: 'ME' | 'OTHER' | null;
   other: string;
+  /** Of PROJECT: out of what a builder offers to every broker; the broker asked, the terms are fixed (Phase 6.7). */
+  offered: boolean;
   property: Glimpse;
   terms: Terms | null;
   at: string;
@@ -168,7 +170,7 @@ export function nowText(a: AgreementLine, purpose: ListingPurpose, messages: Mes
                 : a.kind === 'NETWORK'
                   ? messages.network.ask
                 : a.kind === 'PROJECT'
-                  ? t.share.ask
+                  ? (a.offered ? t.share.askAll : t.share.ask)
                 : a.kind === 'NEED'
                   ? t.need.ask
                 : a.kind === 'BROKER_BROKER'
@@ -186,6 +188,7 @@ export function agreementWrong(code: string | undefined, t: Messages['agreement'
     case 'AGREEMENT_GONE':
     case 'LISTING_SENT':
     case 'NETWORK_CHANGED':
+    case 'OFFER_CHANGED':
       return t.CHANGED;
     case 'AGREEMENT_OPEN':
       return t.OPEN;

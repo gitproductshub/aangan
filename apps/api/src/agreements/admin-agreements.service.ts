@@ -11,6 +11,10 @@ import { memberSearch } from '../search/member-search.js';
 import { type Stand, STANDS, standWhere } from './agreement-state.js';
 import { type AgreementLine, agreementLine, type AgreementRecord, agreementRecord, RECORD, VERSIONS } from './agreement-view.js';
 import { coversOf } from './agreements.service.js';
+import { type DealLine, dealLine } from './project-sales.service.js';
+
+/** So many stand on the page of one record. */
+const MOST_DEALS = 100;
 
 /** As the one who sent it reads it: `other` is the one who was asked. */
 export interface AdminAgreementLine extends AgreementLine {
@@ -33,6 +37,8 @@ export interface AdminAgreementFull extends AgreementRecord {
   listing: { id: string; there: boolean; deletedAt: string | null; address: string | null } | null;
   /** The same for the project of a builder (Phase 6.6). */
   project: { id: string; there: boolean; deletedAt: string | null; address: string | null } | null;
+  /** What was sold of the project by it, with the commission: the newest ones (Phase 6.7). */
+  deals: DealLine[];
   /** Of test accounts ("Switch panel"). */
   test: boolean;
 }
@@ -103,6 +109,7 @@ export class AdminAgreementsService {
           address: listing.addressEncrypted ? decryptText(this.config.hashSecret, 'listing-address', listing.addressEncrypted) : null,
         },
         project: project && { id: project.id, there: project.deletedAt === null, deletedAt: project.deletedAt?.toISOString() ?? null, address: project.address },
+        deals: project ? (await db.projectDeal.findMany({ where: { agreementId: id }, orderBy: { id: 'desc' }, take: MOST_DEALS })).map(dealLine) : [],
         test: row.isTest,
       };
     });

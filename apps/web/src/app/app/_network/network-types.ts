@@ -6,6 +6,7 @@ import type { Terms } from '../_agreement/agreement-types';
 import type { OpenLine } from '../_find/find-types';
 import type { ListingLine } from '../_property/property-types';
 
+export const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
 /** Answers of /network and /my-listings/:id/doors (apps/api/src/agreements/network-view.ts). */
 export interface Offer {
   id: string;

@@ -37,6 +37,8 @@ export interface AgreementLine {
   id: string;
   number: string;
   kind: AgreementKind;
+  /** Of PROJECT: the broker said yes to what the builder fixed for all brokers (Phase 6.7); its terms never change. */
+  offered: boolean;
   state: AgreementState;
   /** This member sent the first one. */
   mine: boolean;
@@ -117,6 +119,7 @@ export function agreementLine(a: AgreementRow, userId: string, cover: string | n
     id: a.id,
     number: numberText(a.number),
     kind: a.kind as AgreementKind,
+    offered: a.projectOfferId !== null,
     state: agreementState(a, now),
     mine,
     turn: turn === null ? null : turn === userId ? 'ME' : 'OTHER',

@@ -105,16 +105,21 @@ export interface CustomerClaim {
   property: OpenLine | null;
 }
 export interface ClaimAnswer {
-  state: 'YOURS' | 'SAME' | 'TAKEN';
-  by: string;
-  at: string;
+  /** THEIRS = a project whose builder knows this customer already (Phase 6.7). */
+  state: 'YOURS' | 'SAME' | 'TAKEN' | 'THEIRS';
+  by: string | null;
+  at: string | null;
 }
-export function claimWrong(code: string | undefined, { book, claims }: Messages): string {
+export function claimWrong(code: string | undefined, { agreement, book, claims, sales }: Messages): string {
   switch (code) {
     case 'CLAIMS_FULL':
       return claims.full;
     case 'CUSTOMER_NO_PHONE':
       return claims.noPhone;
+    case 'CLAIM_CHANGED':
+      return sales.customers.changed;
+    case 'AGREEMENT_GONE':
+      return agreement.wrong.CHANGED;
     default:
       return bookWrong(code, book.wrong);
   }

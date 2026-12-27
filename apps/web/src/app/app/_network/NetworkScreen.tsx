@@ -25,10 +25,10 @@ import { FORM_ICON, STATUS_TONE, wordsFor } from '../_property/property-types';
 import { fill } from '../../../i18n/config';
 import { useMember } from '../member-context';
 import styles from './Network.module.css';
-import { type MyNetworkLine, type NetworkGlimpse, type NetworkLine, standOf, takenText } from './network-types';
+import { NetworkProjects } from './NetworkProjects';
+import { LOCK, type MyNetworkLine, type NetworkGlimpse, type NetworkLine, standOf, takenText } from './network-types';
 
-const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
-type Tab = 'all' | 'mine';
+type Tab = 'all' | 'projects' | 'mine';
 interface View {
   tab: Tab;
   purpose: ListingPurpose | null;
@@ -40,7 +40,7 @@ const ALL: View = { tab: 'all', purpose: null, text: '', q: '', place: FIRST };
 /** Coming back from one shows the same page of the list (this tab of the browser), only to the same broker. */
 let kept: { id: string; view: View } | null = null;
 
-/** The Broker Network (P4 Network, V3-9; Phase 5.7): what all brokers put in, with terms that are fixed; and his own ones. */
+/** The Broker Network (P4 Network, V3-9; Phase 5.7): what all brokers put in, with terms that are fixed; the projects of builders for all brokers (Phase 6.7); and his own ones. */
 export function NetworkScreen() {
   const { messages } = usePreferences();
   const t = messages.network;
@@ -65,6 +65,7 @@ export function NetworkScreen() {
           label={t.which}
           options={[
             { value: 'all', label: t.tabs.all },
+            { value: 'projects', label: messages.agreement.share.tabs.projects },
             { value: 'mine', label: t.tabs.mine },
           ]}
           value={tab}
@@ -72,10 +73,12 @@ export function NetworkScreen() {
         />
         <div className={diary.topRight}>
           {all && !demo ? <MemberSearch text={view.text} q={q} label={t.search} placeholder={t.search} book onText={(text) => setView((v) => ({ ...v, text }))} onSearch={(next) => change({ q: next })} /> : null}
-          {put}
+          {tab === 'projects' ? null : put}
         </div>
       </div>
-      {!all ? (
+      {tab === 'projects' ? (
+        <NetworkProjects demo={demo} place={view.place} onPlace={(place) => setView((v) => ({ ...v, place }))} />
+      ) : !all ? (
         <Mine place={view.place} onPlace={(place) => setView((v) => ({ ...v, place }))} />
       ) : demo ? (
         <Glimpse />

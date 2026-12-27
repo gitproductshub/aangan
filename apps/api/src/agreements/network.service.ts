@@ -48,7 +48,7 @@ export class NetworkService {
   ) {}
 
   async list(member: AuthMember, filter: NetworkFilter, page: ListQuery): Promise<ListPage<NetworkLine>> {
-    whole(member);
+    wholeNetwork(member);
     return this.database.run(marketOf(member), async (db) => {
       const found = await this.search.find(db, member.role, { ...filter, network: true }, page, new Date());
       return { ...found, items: await this.lines(db, member, found.items.map((r) => r.id)) };
@@ -56,7 +56,7 @@ export class NetworkService {
   }
 
   async one(member: AuthMember, listingId: string): Promise<NetworkLine> {
-    whole(member);
+    wholeNetwork(member);
     return this.database.run(marketOf(member), async (db) => {
       const row = await db.listing.findFirst({ where: { id: listingId, ...upWhere(new Date()) }, select: { id: true } });
       const [line] = row ? await this.lines(db, member, [row.id]) : [];
@@ -137,7 +137,7 @@ export class NetworkService {
       const [offer] = await db.networkOffer.updateManyAndReturn({ where: { listingId, ownerId: member.userId, endedAt: null }, data: { endedAt: new Date() }, select: { id: true } });
       if (!offer) throw refuse('NETWORK_CHANGED', HttpStatus.CONFLICT);
       await ownerLog(db, member, 'listing.network', listingId, { on: false });
-      return closeAsked(db, offer.id);
+      return closeAsked(db, { offerId: offer.id });
     });
     for (const who of others) this.live.tell(who, 'agreements');
   }
@@ -155,7 +155,7 @@ export class NetworkService {
 
   /** "I am interested" (V4-2): yes to the terms that stand there. Then its broker says yes, or he said it beforehand and it is shared at once. */
   async interested(member: AuthMember, listingId: string, offerId: string, ticks: Ticks): Promise<{ id: string; active: boolean }> {
-    whole(member);
+    wholeNetwork(member);
     const now = new Date();
     const { to, ...made } = await this.database.run(marketOf(member), async (db) => {
       await oneAtATime(db, listingId);
@@ -216,7 +216,7 @@ export class NetworkService {
 }
 
 /** Everything of the network is for brokers whose account is active; a demo sees the glimpse (V3-11). */
-function whole(member: AuthMember): void {
+export function wholeNetwork(member: AuthMember): void {
   mayAdd(member);
   if (member.status !== 'ACTIVE') throw refuse('NETWORK_DEMO', HttpStatus.FORBIDDEN);
 }

@@ -12,12 +12,13 @@ import agreement from '../_agreement/Agreement.module.css';
 import { useAgreementNumbers } from '../_agreement/useAgreementNumbers';
 import { useMember } from '../member-context';
 import { useProjectSummary } from '../_projects/useProjects';
+import { FEE } from '../_sales/BrokersScreen';
 import { FORM_ICON } from '../_property/property-types';
 import home from '../_customer/Customer.module.css';
 
 /** Home of a builder: every page of the panel that is built (Part 6); the dashboard on top comes at the end of the Part. */
 export function BuilderHome() {
-  const { agreement: papers, myCompany: company, myTeam: team, projects, lead, panel } = useMessages();
+  const { agreement: papers, myCompany: company, myTeam: team, projects, lead, panel, sales } = useMessages();
   const { team: place } = useMember();
   const { summary } = useProjectSummary();
   /** Agreements are of the owner alone (Phase 6.6). */
@@ -29,7 +30,7 @@ export function BuilderHome() {
     ['/app/projects', FORM_ICON.FLAT, projects.title, projects.homeHint] as const,
     ['/app/enquiries', SECTION_ICON.enquiries, panel.title.enquiries, lead.homeHint] as const,
     ['/app/visits', ADD_ICON.visit, lead.visits, lead.visitsHint] as const,
-    ...(place ? [] : [['/app/agreements', PAPER, papers.pages.agreements[0] ?? '', papers.share.homeHint, waiting] as const]),
+    ...(place ? [] : [['/app/agreements', PAPER, papers.pages.agreements[0] ?? '', papers.share.homeHint, waiting] as const, ['/app/brokers', FEE, sales.title, sales.homeHint] as const]),
     ...(place?.role === 'SALES' ? [] : [['/app/team', SECTION_ICON.customers, team.title, team.homeHint] as const]),
   ];
   return (

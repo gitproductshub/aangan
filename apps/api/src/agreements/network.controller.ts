@@ -12,6 +12,7 @@ import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { TermsBody, TicksOnly } from './agreements.controller.js';
 import type { MyNetworkLine, NetworkGlimpse, NetworkLine } from './network-view.js';
 import { type Doors, NetworkService } from './network.service.js';
+import { type NetworkProject, type NetworkProjectPage, ProjectOffersService, type ProjectsGlimpse } from './project-offers.service.js';
 
 class NetworkQuery extends ListQuery {
   @IsOptional()
@@ -57,7 +58,10 @@ class InterestedBody extends TicksOnly {
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BROKER')
 export class NetworkController {
-  constructor(private readonly network: NetworkService) {}
+  constructor(
+    private readonly network: NetworkService,
+    private readonly projects: ProjectOffersService,
+  ) {}
 
   @Get('network')
   list(@CurrentMember() member: AuthMember, @Query() { purpose, q, ...page }: NetworkQuery): Promise<ListPage<NetworkLine>> {
@@ -72,6 +76,28 @@ export class NetworkController {
   @Get('network/mine')
   mine(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<MyNetworkLine>> {
     return this.network.mine(member, page);
+  }
+
+  /** Projects that their builders give to every broker (V4-2; Phase 6.7). */
+  @Get('network/projects')
+  projectList(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<NetworkProject>> {
+    return this.projects.list(member, page);
+  }
+
+  @Get('network/projects/glimpse')
+  projectGlimpse(@CurrentMember() member: AuthMember): Promise<ProjectsGlimpse> {
+    return this.projects.glimpse(member);
+  }
+
+  @Get('network/projects/:id')
+  project(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<NetworkProjectPage> {
+    return this.projects.one(member, id);
+  }
+
+  @Post('network/projects/:id/interested')
+  @Idempotent()
+  projectInterested(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { offerId, ticks }: InterestedBody): Promise<{ id: string }> {
+    return this.projects.interested(member, id, offerId, ticks);
   }
 
   @Get('network/:id')

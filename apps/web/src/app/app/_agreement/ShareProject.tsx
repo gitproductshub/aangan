@@ -20,6 +20,7 @@ import property from '../_property/Property.module.css';
 import { ProjectPicture } from './AboutPicture';
 import styles from './Agreement.module.css';
 import { unitsOf } from './agreement-types';
+import { OfferToAll } from '../_sales/OfferToAll';
 import { ToBroker } from './ToBroker';
 
 /** Answer of GET /builder/projects/:id/to-share (apps/api/src/agreements/project-shares.service.ts). */
@@ -31,7 +32,7 @@ interface ToShare {
 const SHOWN = 24;
 
 /** A project to a broker (P2 Broker ko Project Share; Phase 6.6): first the whole project or some units, then a broker, then the commission for each unit. */
-export function ShareProject({ id }: { id: string }) {
+export function ShareProject({ id, all = false }: { id: string; /** To every broker, on terms that are fixed (Phase 6.7). */ all?: boolean }) {
   const { messages, locale } = usePreferences();
   const t = messages.agreement.share;
   const router = useRouter();
@@ -72,6 +73,7 @@ export function ShareProject({ id }: { id: string }) {
       ) : null}
     </section>
   );
+  if (ready && all) return <OfferToAll id={id} price={from} which={which} unitIds={some?.map((u) => u.id) ?? null} />;
   if (ready)
     return <ToBroker kind="PROJECT" purpose="SELL" price={from} which={which} quiet={t.hidden} about={`projectId=${id}`} send={(answer) => api<{ id: string }>(`/builder/projects/${id}/brokers`, { method: 'POST', body: { unitIds: some?.map((u) => u.id) ?? null, ...answer } })} />;
   const types = new Map<string, ToShare['units']>();
@@ -108,7 +110,7 @@ export function ShareProject({ id }: { id: string }) {
             </OneLine>
           )}
           <Button fullWidth disabled={!good} onClick={() => setReady(true)}>
-            {t.next}
+            {all ? messages.sales.all.next : t.next}
           </Button>
         </section>
       </div>

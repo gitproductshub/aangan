@@ -13,15 +13,14 @@ import styles from '../property/Tile.module.css';
 import { kindsText, placeText, type ProjectTileLine, readyText } from './project-look';
 
 /** The short card of a project: the card of a property (Website-LOCKED.dc.html), the same on the website and in every panel (Part 6). A panel adds how an own one stands (`state`). */
-export function ProjectTile({ line, href, corner, state, note }: { line: ProjectTileLine; href: string; corner?: ReactNode; state?: ReactNode; /** Stands there as long as it is not known when it is ready. */ note?: string }) {
+export function ProjectTile({ line, href, corner, state, note }: { line: ProjectTileLine; /** Left out = there is no page to open (what a demo sees of the network). */ href?: string; corner?: ReactNode; state?: ReactNode; /** Stands there as long as it is not known when it is ready. */ note?: string }) {
   const { messages, locale } = usePreferences();
   const { site, project: t, property } = messages;
   const last = (line.stage === 'READY' ? null : readyText(line, t)) ?? note;
   const kind = <Icon path={SECTION_ICON.projects} size={44} strokeWidth={1.4} />;
-  return (
-    <div className={styles.box}>
-      <Link href={href} className={styles.card} prefetch={false}>
-        <span className={styles.picture}>
+  const inside = (
+    <>
+      <span className={styles.picture}>
           {line.cover ? <Photo src={line.cover} instead={kind} /> : kind}
           {line.stage ? <span className={styles.badge}>{t.stages[line.stage]}</span> : null}
           {state ? <span className={styles.state}>{state}</span> : null}
@@ -37,18 +36,30 @@ export function ProjectTile({ line, href, corner, state, note }: { line: Project
             <span>{kindsText(line.kinds, t)}</span>
             {last ? <span className={styles.by}>{last}</span> : null}
           </span>
-          <span className={styles.view}>
-            <span>
-              <Icon path={SITE_ICON.eye} size={16} strokeWidth={2.2} />
-              <span className={styles.onPhone}>{site.viewDetails}</span>
-              <span className={styles.onWebText}>{site.viewDetailsWeb}</span>
+          {href ? (
+            <span className={styles.view}>
+              <span>
+                <Icon path={SITE_ICON.eye} size={16} strokeWidth={2.2} />
+                <span className={styles.onPhone}>{site.viewDetails}</span>
+                <span className={styles.onWebText}>{site.viewDetailsWeb}</span>
+              </span>
+              <span className={styles.round}>
+                <Icon path={ICON.chevronRight} size={14} strokeWidth={2.6} />
+              </span>
             </span>
-            <span className={styles.round}>
-              <Icon path={ICON.chevronRight} size={14} strokeWidth={2.6} />
-            </span>
-          </span>
+          ) : null}
         </span>
-      </Link>
+    </>
+  );
+  return (
+    <div className={styles.box}>
+      {href ? (
+        <Link href={href} className={styles.card} prefetch={false}>
+          {inside}
+        </Link>
+      ) : (
+        <div className={styles.card}>{inside}</div>
+      )}
       {corner ? <div className={styles.corner}>{corner}</div> : null}
     </div>
   );

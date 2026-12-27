@@ -119,7 +119,7 @@ export function LeadsScreen({ forVisit = false }: { /** "Site visit" of the Plus
         label: messages.book.customer,
         cell: (l) => (
           <Link href={href(l)} className={enquiry.cellLink}>
-            <NameCell mark={initials(l.name ?? '?')} name={name(l)} sub={l.source === 'OWN' ? t.ownShort : undefined} />
+            <NameCell mark={initials(l.name ?? '?')} name={name(l)} sub={l.broker ? fill(messages.sales.from, { n: l.broker }) : l.source === 'OWN' ? t.ownShort : undefined} />
           </Link>
         ),
       },
@@ -170,7 +170,7 @@ export function LeadsScreen({ forVisit = false }: { /** "Site visit" of the Plus
           mark: initials(l.name ?? '?'),
           name: name(l),
           badge: leadState(l, messages),
-          sub: <p className={units.lineSub}>{of(l)}</p>,
+          sub: <p className={units.lineSub}>{l.broker ? `${of(l)} · ${fill(messages.sales.from, { n: l.broker })}` : of(l)}</p>,
           third: (
             <p className={units.lineSub}>
               {isAhead(l.visit) ? <b className={styles.when}>{visitText(l.visit.at)}</b> : dateText(l.at)}

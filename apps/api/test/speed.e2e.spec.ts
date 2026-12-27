@@ -47,6 +47,10 @@ const BROKER_BUDGET_MS: Record<string, number> = {
   // The project of 1,000 units below, given to him (Phase 6.6): `ID` is the agreement here.
   '/api/v1/agreements/projects': 200,
   '/api/v1/agreements/ID/units?limit=50': 200,
+  // For all brokers, his customers and the commission of it (Phase 6.7).
+  '/api/v1/network/projects?limit=50': 200,
+  '/api/v1/agreements/ID/customers?limit=50': 200,
+  '/api/v1/agreements/ID/deals?limit=50': 200,
 };
 const REQUESTS = 200;
 const PARALLEL = 10;
@@ -70,6 +74,8 @@ const BUILDER_BUDGET_MS: Record<string, number> = {
   '/api/v1/builder/projects/ID/units?limit=50': 200,
   '/api/v1/builder/projects/ID/to-share': 300,
   '/api/v1/builder/projects/ID/brokers': 200,
+  '/api/v1/builder/brokers': 200,
+  '/api/v1/builder/deals': 200,
   '/api/v1/site/projects/ID': 200,
   '/api/v1/builder/leads': 200,
   '/api/v1/builder/leads/numbers': 200,

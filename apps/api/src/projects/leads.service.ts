@@ -28,8 +28,10 @@ export interface LeadLine {
   project: { id: string; name: string | null };
   /** Who looks after them; null = not given yet. */
   to: { id: string; name: string } | null;
-  /** ASKED = through Aangan, OWN = written down by the company. */
-  source: 'ASKED' | 'OWN';
+  /** ASKED = through Aangan, OWN = written down by the company, BROKER = a broker gave them (Phase 6.7). */
+  source: 'ASKED' | 'OWN' | 'BROKER';
+  /** Which broker brought them. */
+  broker: string | null;
   status: EnquiryState;
   /** New for the one who reads it. */
   fresh: boolean;
@@ -87,10 +89,19 @@ const customerKey = (secret: string, projectId: string, phone: string) => keyedH
 /** How somebody who asked through Aangan is found by the company (lead_keys). */
 export const keysOf = (secret: string, projectId: string, name: string, phone: string | null) => ({ keys: searchKeys(secret, name, phone), customer: phone && customerKey(secret, projectId, phone) });
 
+/** What a broker gives to a builder's company: sealed like everything it writes down itself. */
+export const givenLead = (secret: string, projectId: string, name: string, phone: string) => ({ name: seal(secret, name), phone: seal(secret, phone), ...keysOf(secret, projectId, name, phone) });
+
 /** Whose open screens change with this lead. Read by Aangan itself: the customer does not know who works there. */
 export async function tellWatchers(database: DatabaseService, live: LiveEvents, leadId: string, not?: string): Promise<void> {
   const people = await database.run({ kind: 'system', reason: 'who has this lead' }, (db) => db.$queryRaw<{ id: string }[]>`SELECT id FROM lead_watchers(${leadId}::uuid) AS id`);
   for (const { id } of people) if (id !== not) live.tell(id, 'enquiries');
+}
+
+/** The brokers who brought these customers hear how it goes on (Phase 6.7). Asked by somebody of the company. */
+export async function sellersOf(db: Db, leadIds: string[]): Promise<string[]> {
+  if (leadIds.length === 0) return [];
+  return (await db.$queryRaw<{ id: string }[]>`SELECT id FROM project_sellers(${leadIds}::uuid[]) AS id`).map((r) => r.id);
 }
 
 /** The names of these leads, as far as the one who asks has them. */
@@ -286,32 +297,36 @@ export class LeadsService {
   /** A free unit of the project for this customer. Booked once: of two in the same second one is told "changed" (project_units_guard). */
   async book(member: AuthMember, id: string, unitId: string): Promise<void> {
     mayAdd(member);
-    const people = await this.database.run(actorOf(member), async (db) => {
+    const { people, sellers } = await this.database.run(actorOf(member), async (db) => {
       const { row, company } = await this.lead(db, id);
       const unit = await db.projectUnit.findFirst({ where: { id: unitId, projectId: row.projectId, deletedAt: null }, select: { name: true } });
       if (!unit) throw refuse('UNIT_GONE', HttpStatus.NOT_FOUND);
       const { count } = await db.projectUnit.updateMany({ where: { id: unitId, status: 'AVAILABLE', deletedAt: null }, data: { status: 'BOOKED', bookedAt: new Date(), changedBy: member.userId, leadId: id } });
       if (count === 0) throw refuse('UNIT_CHANGED', HttpStatus.CONFLICT);
       await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: 'unit.status', entityType: 'project', entityId: row.projectId, details: { unit: unit.name, from: 'AVAILABLE', to: 'BOOKED' } });
-      return companyPeople(db, company.id);
+      return { people: await companyPeople(db, company.id), sellers: await sellersOf(db, [id]) };
     });
+    for (const who of sellers) this.live.tell(who, 'agreements');
     for (const who of people) if (who !== member.userId) this.live.tell(who, 'projects');
   }
 
   private async change(member: AuthMember, id: string, data: Prisma.ProjectLeadUncheckedUpdateInput): Promise<void> {
-    await this.database.run(actorOf(member), async (db) => {
+    const sellers = await this.database.run(actorOf(member), async (db) => {
       await this.lead(db, id);
       await db.projectLead.update({ where: { id }, data });
+      return data.status ? sellersOf(db, [id]) : [];
     });
+    for (const who of sellers) this.live.tell(who, 'agreements');
     await tellWatchers(this.database, this.live, id, member.userId);
   }
 
   private async visit(member: AuthMember, id: string, work: (db: Db, row: { enquiryId: string | null }) => Promise<number>): Promise<void> {
-    const enquiryId = await this.database.run(actorOf(member), async (db) => {
+    const { enquiryId, sellers } = await this.database.run(actorOf(member), async (db) => {
       const { row } = await this.lead(db, id);
       if ((await work(db, row)) === 0) throw refuse('VISIT_CHANGED', HttpStatus.CONFLICT);
-      return row.enquiryId;
+      return { enquiryId: row.enquiryId, sellers: await sellersOf(db, [id]) };
     });
+    for (const who of sellers) this.live.tell(who, 'agreements');
     await tellWatchers(this.database, this.live, id, member.userId);
     await this.tellCustomer(enquiryId);
   }
@@ -340,25 +355,31 @@ export class LeadsService {
   private async lines(db: Db, member: AuthMember, company: InCompany | null, rows: Prisma.ProjectLeadGetPayload<object>[]): Promise<LeadLine[]> {
     if (rows.length === 0) return [];
     const ids = rows.map((r) => r.id);
-    const people = await peopleOf(db, ids);
-    const names = await db.$queryRaw<{ id: string; name: string }[]>`SELECT id, name FROM app_company_names()`;
-    const projects = await db.project.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.projectId))] } }, select: { id: true, name: true } });
-    const visits = await db.$queryRaw<{ lead_id: string; at: Date; state: string; by: string }[]>`SELECT DISTINCT ON (lead_id) lead_id, at, state, by FROM project_visits WHERE lead_id = ANY(${ids}::uuid[]) ORDER BY lead_id, created_at DESC, id`;
-    const last = new Map(visits.map((v) => [v.lead_id, v]));
+    // One question for all that stands beside a lead: project, who looks after it, last visit, who brought the customer.
+    const beside = await db.$queryRaw<{ id: string; project: string | null; to: string | null; broker: string | null; at: Date | null; state: string; by: string; person: string | null; person_name: string | null; away: boolean }[]>`
+      SELECT l.id, p.name AS project, n.name AS to, b.name AS broker, v.at, v.state, v.by, h.id AS person, h.name AS person_name, h.away
+      FROM project_leads l
+      LEFT JOIN projects p ON p.id = l.project_id
+      LEFT JOIN app_company_names() n ON n.id = l.assigned_to
+      LEFT JOIN lead_brokers(${ids}::uuid[]) b ON b.id = l.id
+      LEFT JOIN lead_people(${ids}::uuid[]) h ON h.id = l.id
+      LEFT JOIN LATERAL (SELECT at, state, by FROM project_visits WHERE lead_id = l.id ORDER BY created_at DESC, id LIMIT 1) v ON true
+      WHERE l.id = ANY(${ids}::uuid[])`;
+    const of = new Map(beside.map((x) => [x.id, x]));
     return rows.map((r) => {
-      const to = names.find((n) => n.id === r.assignedTo);
-      const visit = last.get(r.id);
+      const x = of.get(r.id);
       const my = r.assignedTo === member.userId || (r.assignedTo === null && company?.role !== 'SALES');
       return {
         id: r.id,
-        name: nameOf(this.config.hashSecret, r, people),
-        project: { id: r.projectId, name: projects.find((p) => p.id === r.projectId)?.name ?? null },
-        to: to ? { id: to.id, name: to.name } : null,
+        name: x?.person ? (x.away ? null : x.person_name) : open(this.config.hashSecret, r.nameEncrypted),
+        project: { id: r.projectId, name: x?.project ?? null },
+        to: r.assignedTo && x?.to ? { id: r.assignedTo, name: x.to } : null,
         source: r.source as LeadLine['source'],
+        broker: x?.broker ?? null,
         status: r.status as EnquiryState,
         fresh: my && r.status === 'NEW' && r.openedAt === null,
         at: r.createdAt.toISOString(),
-        visit: visit ? visitOf(visit) : null,
+        visit: x?.at ? visitOf({ at: x.at, state: x.state, by: x.by }) : null,
       };
     });
   }
