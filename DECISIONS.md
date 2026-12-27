@@ -1169,6 +1169,8 @@ QA steps only with button names that exist in the language file and that were tr
 - 7.6: The database itself (row-level security, `locker_is_open`) gives a paper to nobody without an open door; a step out of order (asked, agreed, open) is refused by a trigger, whoever writes.
 - 7.7: One table for both kinds (`partner_asks`), words encrypted; the database lets only who asked, that developer and Super Admin read a row, and nobody changes what was asked.
 - 7.7: The summary is made in the browser of the developer from the public page of his project; nothing of it is kept, and it has no way to his money or the locker.
+- 7.8: One engine: the listing, search, requirement and enquiry of a customer are opened for the role DEVELOPER; the server itself allows only land forms and only SELL, also for a direct address.
+- 7.8: "My agreements" is the page of the one agreement engine. V4-2 names no kind for a developer, so no button starts one.
 
 ### Baad me poochna hai (Developer panel)
 
@@ -1178,6 +1180,7 @@ QA steps only with button names that exist in the language file and that were tr
 4. (7.5) Photos of the work beside the progress? Advice: later. Every photo that goes on the website would need Aangan's check first.
 5. (7.6) A paper stays open for 7 days, a link works for 5 minutes. Advice: keep both.
 6. (7.7) Who invests sees only the form, no "expected profit" anywhere. Advice: keep it so, else Aangan would seem to promise it.
+7. (7.8) Agreements of a developer: the PDF names no agreement that he can make, so "My agreements" is there and empty. Should he be able to give his project or his land to a broker, like a builder does? Advice: yes, later as its own small phase, the same agreement as the builder has.
 
 ## Raat ka kaam: Part 6 Builder panel (plan of 26/12/2026, ONLY the chat that gets his master prompt)
 

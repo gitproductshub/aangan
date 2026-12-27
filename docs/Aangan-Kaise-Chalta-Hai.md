@@ -50,7 +50,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF | 🟡 Bana, aapka test baaki |
+| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF, jameen bechna aur kharidna, "Mere samjhaute", saari enquiry ek jagah | 🟡 Bana, aapka test baaki |
 | Developer panel ka baaki hissa | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
@@ -1780,7 +1780,21 @@ Developer ke paas ab teen tarah ke log aate hain: ghar ya plot lene wale, paisa 
 
 ---
 
-## 63. Aage kya banega
+## 63. Developer: jameen bechna, kharidna, aur saari enquiry ek jagah
+
+1. **Bechna:** Home > "Land for sale" > "Add land for sale". Plot, kheti ki jameen ya industrial jameen; sirf bechne ke liye, kiraye par nahi. Aangan ki jaanch ke baad website par.
+2. **Kharidna:** Home > "Buy land": sab ki bikne wali jameen. Pasand aaye to dil par tap, malik se poochne ke liye "Send enquiry".
+3. **"Land I look for":** ek baar batao kaisi jameen chahiye (ilaaka, daam tak); jo milti hai woh dikhti hai.
+4. **"Enquiries" me chhe tab:** Buyers, Investors, Land owners, For my land (aapki jameen kisko chahiye), Papers (kagaz kaun dekhna chahta hai), Asked by me (aapne kisse poocha). Neeche ke bar ki laal ginti me sab jude hain.
+5. **"My agreements":** For you / Sent / Active / Old.
+
+**Niyam:** developer ko makaan, dukaan ya kiraye ki property yahan nahi dikhti, sirf jameen. Naam aur number sirf un dono ko jinke beech baat hai.
+
+**Kaise check karein:** Switch panel > Developer 1 > Home > "Land for sale", phir "Buy land", phir Enquiries ke chhe tab.
+
+---
+
+## 64. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
