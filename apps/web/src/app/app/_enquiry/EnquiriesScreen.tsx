@@ -17,6 +17,7 @@ import { FIRST, type Place, useList } from '../_admin/useList';
 import { TALK } from '../_customer/ModeJobs';
 import { BookTabs } from '../_customers/BookTabs';
 import land from '../_developer/Land.module.css';
+import { RUPEE } from '../_developer/money-types';
 import { LOCK } from '../_diary/DiaryFrame';
 import find from '../_find/Find.module.css';
 import { useMember } from '../member-context';
@@ -127,9 +128,21 @@ export function EnquiriesScreen({ property, asked: startOut = false }: { propert
       </p>
     </Link>
   ) : null;
+  const partners = numbers?.partners ? (
+    <Link href="/app/partners" className={land.safe}>
+      <span aria-hidden="true">
+        <Icon path={RUPEE} size={20} strokeWidth={1.9} />
+      </span>
+      <p>
+        <b>{withNumber(messages.partner.list, numbers.partners)}</b>
+        {messages.partner.listSub}
+      </p>
+    </Link>
+  ) : null;
   const reply = (
     <>
       {papers}
+      {partners}
       {side === 'in' ? <ReplyCard /> : null}
     </>
   );

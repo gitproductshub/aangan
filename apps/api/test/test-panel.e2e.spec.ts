@@ -330,6 +330,8 @@ describe('Switch panel (e2e)', () => {
     expect((await request(app.getHttpServer()).get(url).set('Cookie', own()).expect(200)).headers['content-type']).toBe('application/pdf');
     await post(`admin/locker/doors/${waits?.id}/open`, own()).expect(204);
     expect((await doors('show=OPEN&test=1')).map((d) => d.name).sort()).toEqual(['Test Broker 1', 'Test Customer 1']);
+    // Two who want to invest in the township, and one with land (Phase 7.7).
+    expect((await db.query(`SELECT kind, count(*)::int AS n FROM partner_asks WHERE is_test GROUP BY kind ORDER BY kind`)).rows).toEqual([{ kind: 'INVEST', n: 2 }, { kind: 'LAND', n: 1 }]);
     // Units and plots of six of them, free, booked and sold, with a payment plan (Phase 6.3); a second time nothing is added twice.
     expect(full).toMatchObject({ units: { total: 50 }, plan: expect.arrayContaining([{ what: 'Booking', percent: 10 }]) });
     expect(full.units.free).toBeLessThan(full.units.total);

@@ -3,6 +3,8 @@ import styles from './TextField.module.css';
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'prefix'> {
   label: string;
+  /** The answer is needed: a red star (owner, 25/12/2026). */
+  star?: boolean;
   /** Small grey line under the field, e.g. "For calls and WhatsApp". */
   help?: string;
   /** Mistake in simple words, e.g. "Enter your 10-digit mobile number." Shown instead of help. */
@@ -11,7 +13,7 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   prefix?: string;
 }
 
-export function TextField({ label, help, error, prefix, id, className, ...rest }: TextFieldProps) {
+export function TextField({ label, star, help, error, prefix, id, className, ...rest }: TextFieldProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const noteId = `${inputId}-note`;
@@ -22,6 +24,11 @@ export function TextField({ label, help, error, prefix, id, className, ...rest }
     <div className={[styles.field, className].filter(Boolean).join(' ')}>
       <label htmlFor={inputId} className={styles.label}>
         {label}
+        {star ? (
+          <span className={styles.star} aria-hidden="true">
+            *
+          </span>
+        ) : null}
       </label>
       <div className={styles.row}>
         {prefix ? (

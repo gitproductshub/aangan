@@ -830,3 +830,16 @@ export const moneyFits = ({ way, what }) => MONEY_WAYS.includes(way) && MONEY_FO
 export const LOCKER_PAPERS = Object.freeze(['LAND712', 'NA', 'TP']);
 /** `most` files of one paper; `days` it stays open; `minutes` a link works; `asks` one member may send in 24 hours. */
 export const LOCKER = Object.freeze({ most: 10, days: 7, minutes: 5, asks: 10 });
+
+// ---------- Investors and land owners ask a developer (P3 Investor; Phase 7.7) ----------
+export const PARTNER_KINDS = Object.freeze(['INVEST', 'LAND']);
+/** Letters of the own words; so many one member may send in 24 hours. */
+export const PARTNER = Object.freeze({ words: 600, asks: 10 });
+const PARTNER_ANSWERS = {
+  words: (value) => value === null || isWords(value, 2, PARTNER.words),
+  amount: (value) => value === null || isMoneyAmount(value),
+  place: (value) => isWords(value, 2, 120),
+  size: (value) => value === null || isSize(value),
+  unit: (value) => value === null || AREA_UNITS.includes(value),
+};
+export const partnerAnswerOk = (field, value) => PARTNER_ANSWERS[field](value);

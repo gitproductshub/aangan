@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { EnquiryState, UnitState } from '@aangan/validation';
+import type { EnquiryState, PartnerKind, UnitState } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -8,6 +8,7 @@ import { type ListPage, type ListQuery, readListPage } from '../common/list-page
 import { askedKeys, searchKeys } from '../common/search-keys.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
+import { freshPartners } from '../developer/partners.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
@@ -49,6 +50,8 @@ export interface LeadNumbers {
   notGiven: number;
   counts: Record<EnquiryState, number>;
   total: number;
+  /** Of a developer: new investors and owners of land (Phase 7.7). */
+  others?: Record<PartnerKind, number>;
 }
 export interface LeadPerson {
   id: string;
@@ -166,6 +169,7 @@ export class LeadsService {
         notGiven: company?.role === 'SALES' ? 0 : await db.projectLead.count({ where: { ...where, assignedTo: null, status: { not: 'CLOSED' } } }),
         counts,
         total: counts.NEW + counts.CONTACTED + counts.CLOSED,
+        ...(member.role === 'DEVELOPER' && company ? { others: await freshPartners(db, company.id) } : {}),
       };
   }
 

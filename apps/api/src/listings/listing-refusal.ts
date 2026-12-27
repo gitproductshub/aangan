@@ -50,6 +50,8 @@ type ListingErrorCode =
   | 'LOCKER_GONE'
   | 'LOCKER_CHANGED'
   | 'LOCKER_DAY_FULL'
+  | 'PARTNER_GONE'
+  | 'PARTNER_DAY_FULL'
   /** The commission does not fit this deal, or is missing where it is needed. */
   | 'DEAL_FEE_WRONG'
   | 'NEED_GONE'

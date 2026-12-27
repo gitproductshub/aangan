@@ -18,6 +18,7 @@ import { DeveloperHome } from './_developer/DeveloperHome';
 import { EnquiriesScreen } from './_enquiry/EnquiriesScreen';
 import { EnquiryPage } from './_enquiry/EnquiryPage';
 import { LeadPage } from './_leads/LeadPage';
+import { DeveloperEnquiries, ENQUIRIES_OF } from './_partner/DeveloperEnquiries';
 import { LeadsScreen } from './_leads/LeadsScreen';
 import { ProjectScreen } from './_projects/ProjectScreen';
 import { ProjectsScreen } from './_projects/ProjectsScreen';
@@ -55,9 +56,10 @@ export function ProjectPageOf({ id }: { id: string }) {
 }
 
 /** Enquiries: the customer's, and a broker's about the properties that owners gave him (Phase 3.9); a builder's team has the customers of the company (Phase 6.5), a developer who asked about his projects (Phase 7.3); the other roles in their own Parts, until then "Coming soon". */
-export function EnquiriesPageOf({ property, asked, forVisit, free }: { property: string | null; asked: boolean; forVisit: boolean; free: boolean }) {
+export function EnquiriesPageOf({ property, asked, forVisit, free, of }: { property: string | null; asked: boolean; forVisit: boolean; free: boolean; of: string | undefined }) {
   const { role } = useMember();
-  if (role === 'BUILDER' || role === 'DEVELOPER') return <LeadsScreen key={`${forVisit} ${free}`} forVisit={forVisit} free={free} />;
+  if (role === 'DEVELOPER') return <DeveloperEnquiries of={ENQUIRIES_OF.find((x) => x === of) ?? 'buyers'} forVisit={forVisit} />;
+  if (role === 'BUILDER') return <LeadsScreen key={`${forVisit} ${free}`} forVisit={forVisit} free={free} />;
   return role === 'CUSTOMER' || role === 'BROKER' ? <EnquiriesScreen key={property} property={property} asked={asked && role === 'CUSTOMER'} /> : <PanelSection section="enquiries" />;
 }
 

@@ -421,3 +421,21 @@ export declare function moneyFits(entry: Pick<MoneyFields, 'way' | 'what'>): boo
 export type LockerPaper = 'LAND712' | 'NA' | 'TP';
 export declare const LOCKER_PAPERS: readonly LockerPaper[];
 export declare const LOCKER: Readonly<{ most: number; days: number; minutes: number; asks: number }>;
+
+/** Investors and land owners ask a developer (P3 Investor; Phase 7.7). */
+export type PartnerKind = 'INVEST' | 'LAND';
+export const PARTNER_KINDS: readonly PartnerKind[];
+export const PARTNER: { readonly words: number; readonly asks: number };
+/** Who wants to invest: own words and an amount, if wanted. */
+export interface InvestAsk {
+  words: string | null;
+  amount: number | null;
+}
+/** Who has land and looks for a partner: where, how big (a size says of what), own words. */
+export interface LandAsk {
+  words: string | null;
+  place: string;
+  size: number | null;
+  unit: AreaUnit | null;
+}
+export function partnerAnswerOk(field: keyof InvestAsk | keyof LandAsk, value: unknown): boolean;

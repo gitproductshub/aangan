@@ -17,6 +17,7 @@ import { fillTestBook, fillTestDeals } from '../broker/test-book.js';
 import { encryptText } from '../common/crypto.js';
 import { fillTestLands } from '../developer/test-lands.js';
 import { fillTestLocker } from '../developer/test-locker.js';
+import { fillTestPartners } from '../developer/test-partners.js';
 import { fillTestWork } from '../developer/test-work.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
@@ -61,6 +62,7 @@ export class TestPropertiesService {
     await fillTestLands(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestWork(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestLocker(this.database, this.storage, this.config.hashSecret, await this.tests.accounts(), withTests(admin));
+    await fillTestPartners(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestAgreements(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestShares(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestWorks(this.database, this.config.hashSecret, await this.tests.accounts());

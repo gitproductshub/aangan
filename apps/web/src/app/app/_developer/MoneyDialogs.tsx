@@ -34,7 +34,7 @@ function useSave({ base, onDone }: Props) {
 }
 
 /** Rupees, with the same said shortly below: "₹1.2 crore". So one zero too many is seen. */
-function Rupees({ label, value, onChange }: { label: string; value: number | null; onChange: (value: number | null) => void }) {
+export function Rupees({ label, value, onChange }: { label: string; value: number | null; onChange: (value: number | null) => void }) {
   const { site, projectMoney: t } = usePreferences().messages;
   return <NumberField label={label} prefix="₹" digits={12} value={value} help={value && value >= 1000 ? priceText(value, site.money) : undefined} error={value !== null && !isMoneyAmount(value) ? t.amountWrong : undefined} onChange={onChange} />;
 }

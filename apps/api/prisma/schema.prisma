@@ -166,6 +166,7 @@ model User {
   leadsGiven      ProjectLead[]         @relation("leadGivenTo")
   leadsAdded      ProjectLead[]         @relation("leadAddedBy")
   lockerDoors     LockerDoor[]
+  partnerAsks PartnerAsk[]
 
   @@index([role, status])
   @@index([role, id])
@@ -866,6 +867,7 @@ model Company {
   team     CompanyMember[]
   leads    ProjectLead[]
   lands    Land[]
+  asks     PartnerAsk[]
 
   @@map("companies")
 }
@@ -973,6 +975,7 @@ model Project {
   papers     LockerFile[]
   doors      LockerDoor[]
   looks      LockerLook[]
+  partners   PartnerAsk[]
   enquiries  Enquiry[]
   leads      ProjectLead[]
   agreements Agreement[]
@@ -1944,4 +1947,34 @@ model GoneFile {
   goneAt DateTime @default(now()) @map("gone_at") @db.Timestamptz(3)
 
   @@map("gone_files")
+}
+
+/// An investor asks about a project, or a land owner asks a developer to build together (P3 Investor; Phase 7.7).
+model PartnerAsk {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  /// INVEST or LAND.
+  kind             String
+  /// Of an INVEST always that of the project; the database writes it.
+  companyId        String    @map("company_id") @db.Uuid
+  projectId        String?   @map("project_id") @db.Uuid
+  fromId           String    @map("from_id") @db.Uuid
+  /// What they wrote, one encrypted piece.
+  detailsEncrypted String    @map("details_encrypted")
+  /// NEW, CONTACTED, CLOSED: how far the developer is.
+  status           String    @default("NEW")
+  openedAt         DateTime? @map("opened_at") @db.Timestamptz(3)
+  noteEncrypted    String?   @map("note_encrypted")
+  isTest           Boolean   @default(false) @map("is_test")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  from    User     @relation(fields: [fromId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, fromId])
+  @@index([companyId, kind, id])
+  @@index([fromId, id])
+  @@index([projectId])
+  @@map("partner_asks")
 }

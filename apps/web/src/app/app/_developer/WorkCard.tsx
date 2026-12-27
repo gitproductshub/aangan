@@ -13,6 +13,7 @@ import { api } from '../../../lib/api';
 import { dayDate } from '../../../lib/date';
 import { DialogFrame } from '../_admin/DialogFrame';
 import { LOCK } from '../_diary/DiaryFrame';
+import { PAPER } from '../_locker/PaperFiles';
 import type { ProjectFull } from '../_projects/project-types';
 import units from '../_projects/Units.module.css';
 import { NumberField, Pick } from '../_property/fields';
@@ -59,6 +60,18 @@ export function WorkCard({ project, looks, onDone }: { project: ProjectFull; loo
         </span>
         <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
       </Link>
+      {looks ? null : (
+        <Link href={`/app/projects/${project.id}/summary`} className={units.units} prefetch={false}>
+          <span aria-hidden="true">
+            <Icon path={PAPER} size={22} strokeWidth={1.9} />
+          </span>
+          <span>
+            <b>{messages.summary.open}</b>
+            <small>{messages.summary.openSub}</small>
+          </span>
+          <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
+        </Link>
+      )}
       {open ? <WorkDialog project={project} onClose={() => setOpen(false)} onDone={onDone} /> : null}
     </>
   );

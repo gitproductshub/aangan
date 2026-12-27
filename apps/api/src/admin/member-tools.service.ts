@@ -161,6 +161,10 @@ export class MemberToolsService {
       const own = await db.company.findUnique({ where: { ownerId: id }, select: { id: true } });
       if (!own) await db.company.updateMany({ where: { ownerId: otherId }, data: { ownerId: id } });
       else await this.oneCompany(db, own.id, otherId, now);
+      // What he asked developers (Phase 7.7); the same asked by both accounts stays with the closed one. Not from himself.
+      const askedToo = await db.partnerAsk.findMany({ where: { fromId: id }, select: { projectId: true, companyId: true } });
+      const again = askedToo.map((a) => ({ projectId: a.projectId, companyId: a.companyId }));
+      await db.partnerAsk.updateMany({ where: { fromId: otherId, company: { ownerId: { not: id } }, NOT: again }, data: { fromId: id } });
       await db.session.updateMany({ where: { userId: otherId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'merged' } });
       await writeAudit(db, [
         memberEntry(admin, 'member.merge', id, { reason, closedId: otherId }),
@@ -176,6 +180,9 @@ export class MemberToolsService {
     const from = { company: { ownerId: otherOwnerId } };
     await db.project.updateMany({ where: from, data: { companyId: id } });
     await db.land.updateMany({ where: from, data: { companyId: id } });
+    // Who asked both to build together stands there once.
+    const asked = await db.partnerAsk.findMany({ where: { companyId: id, kind: 'LAND' }, select: { fromId: true } });
+    await db.partnerAsk.updateMany({ where: { ...from, NOT: { kind: 'LAND', fromId: { in: asked.map((a) => a.fromId) } } }, data: { companyId: id } });
     const there = await db.companyMember.findMany({ where: { companyId: id, leftAt: null }, select: { emailHash: true } });
     await db.companyMember.updateMany({ where: { ...from, leftAt: null, emailHash: { in: there.map((m) => m.emailHash) } }, data: { leftAt: now } });
     await db.companyMember.updateMany({ where: from, data: { companyId: id } });

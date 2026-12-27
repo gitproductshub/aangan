@@ -7,6 +7,10 @@
   font-weight: var(--weight-bold);
   color: var(--ink);
 }
+.star {
+  margin-left: 3px;
+  color: var(--errorInk);
+}
 .row {
   margin-top: var(--space-6);
   display: flex;

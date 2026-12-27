@@ -2067,6 +2067,47 @@ test('Document locker: routes 401; papers, who may see them, asking, my requests
   expect(w.errors).toEqual([]);
 });
 
+// Phase 7.7: investors and owners of land (made-up), and the summary of a project.
+test('Investors and land owners: routes 401; asking, my list, the developer and the summary in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  const api = `${baseURL}/api/v1`;
+  for (const path of ['partners', `partners/projects/${ID}`, `partners/companies/${ID}`, 'developer/partners?kind=INVEST', `developer/partners/${ID}`]) expect((await request.get(`${api}/${path}`)).status(), path).toBe(401);
+  for (const path of [`partners/projects/${ID}`, `partners/companies/${ID}`, `developer/partners/${ID}/opened`, `developer/partners/${ID}/status`, `developer/partners/${ID}/note`]) expect((await request.post(`${api}/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const list = (item: object) => ({ items: [item], total: 1, page: 1, pageSize: 20, nextCursor: null });
+  const project = { id: ID, name: 'Girnar Greens Township and Villas' };
+  const invest = { id: ID, kind: 'INVEST', at: longAgo, name: PERSON.fullName, role: 'CUSTOMER', city: 'Surendranagar', project, details: { words: 'I would like to know how it works.', amount: 2_500_000 }, status: 'CONTACTED', fresh: false };
+  const land = { ...invest, kind: 'LAND', project: null, details: { words: null, place: 'Khamdhrol road, after the canal', size: 6, unit: 'VIGHA' }, status: 'NEW', fresh: true };
+  const place = { area: { en: 'Khamdhrol Road', hi: null, gu: null }, city: { en: 'Junagadh', hi: null, gu: null } };
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/builder/company', COMPANY);
+  await give('/builder/leads/numbers', { counts: { NEW: 0, CONTACTED: 0, CLOSED: 0 }, total: 0, notGiven: 0, waiting: 0, others: { INVEST: 1, LAND: 1 } });
+  await give('/enquiries/numbers', { in: 0, out: 0, papers: 0, partners: 2 });
+  await give(`/partners/projects/${ID}`, { company: COMPANY.name, project: project.name, own: false, asked: null });
+  await give(`/partners/companies/${ID}`, { company: COMPANY.name, project: null, own: false, asked: { at: longAgo, details: land.details } });
+  await give('/partners?*', list({ id: ID, kind: 'INVEST', at: longAgo, details: invest.details, companyId: ID, projectId: ID, company: COMPANY.name, project: project.name }));
+  await give('/developer/partners?*', list(land));
+  await give(`/developer/partners/${ID}`, { ...invest, phone: '+919800000000', note: null });
+  await give('/developer/lands?*', { items: [], total: 0, page: 1, pageSize: 50, nextCursor: null });
+  await give(`/site/projects/${ID}`, { ...project, ...place, type: 'TOWNSHIP', kinds: ['PLOT'], stage: 'BUILDING', readyBy: '2028-06', cover: null, from: 2_700_000, address: 'Beside the water tank', pin: null, rera: null, about: 'Wide roads.', amenities: ['GARDEN'], files: [], units: { total: 40, free: 30, from: 2_700_000, types: [{ kind: 'PLOT', bhk: null, total: 40, free: 30, area: [1350, 1800], price: [2_700_000, 3_600_000] }] }, plots: [], progress: null, papers: ['LAND712'], plan: [{ what: 'Booking', percent: 10 }, { what: 'Papers', percent: 90 }], brochures: 0, company: { id: ID, role: 'DEVELOPER', name: COMPANY.name, projects: 1, city: 'Junagadh', since: 1998, logo: null, rera: null } });
+  const main = page.getByRole('main');
+  const customer = { ...DEVELOPER, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER' };
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    for (const [name, member, path, text] of [['invest', customer, `/app/invest/${ID}`, project.name], ['partner', customer, `/app/partner/${ID}`, 'Khamdhrol road'], ['partners', customer, '/app/partners', project.name], ['owners', DEVELOPER, '/app/enquiries?of=owners', PERSON.fullName], ['investor', DEVELOPER, `/app/enquiries/partner/${ID}`, 'I would like to know'], ['summary', DEVELOPER, `/app/projects/${ID}/summary`, project.name]] as const) {
+      await give('/auth/session', { member });
+      await page.goto(path);
+      await expect(main.getByText(text).filter({ visible: true }).first(), `${name} ${lang}`).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${lang}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 6.3: the units of a project (made-up builder) and the public page of a project.
 test('Units: routes 401; units, adding, card and payment plan in 3 languages, Light and Dark; the public page of a project; no console error', async ({ page, request, baseURL }, info) => {
   test.slow();

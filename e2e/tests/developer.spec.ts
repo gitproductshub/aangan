@@ -399,3 +399,86 @@ test('papers of a project: into the locker, somebody asks, the developer says ye
   await expect(main(buyer).getByRole('button', { name: 'Ask again' })).toBeVisible();
   await Promise.all([admin.context().close(), buyer.context().close()]);
 });
+
+// Phase 7.7 (P3 "Investor inquiry, project summary PDF for investor", "partnership inquiry with land owner"; V4-7).
+test('an investor and an owner of land ask the developer; the summary of the project has only what is ticked', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
+  test.slow();
+  const phone = randomPhone();
+  const tail = phone.slice(-6);
+  await loginAs(page, await seedMember('DEVELOPER', 'ACTIVE', undefined, phone, { name: 'Jayesh Vora' }));
+  const ask = async (who: Page, path: string, data: object = {}) => {
+    const res = await who.request.post(`/api/v1/${path}`, { data, headers: { 'Idempotency-Key': crypto.randomUUID() } });
+    expect(res.ok(), `${path} ${await res.text()}`).toBe(true);
+    return res.status() === 204 ? null : await res.json();
+  };
+  const other = async () => (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  await ask(page, 'builder/company', { name: `Gir Land ${tail}`, since: 1998, about: null, address: null });
+  const none = { state: null, no: null, on: null };
+  await ask(page, 'developer/lands', { name: `Canal land ${tail}`, place: 'Khamdhrol', address: null, surveys: `77/${tail}`, size: 12, unit: 'VIGHA', pin: null, note: null, papers: { NA: none, TP: none, PERMIT: none, RERA: none } });
+  const { id } = await ask(page, 'builder/projects', { name: `Gir Greens ${tail}`, type: 'PLOTTING', kinds: ['PLOT'], stage: 'READY', readyBy: null });
+  // Not checked by Aangan yet: no summary.
+  await page.goto(`/app/projects/${id}/summary`);
+  await expect(main(page).getByText('First the project has to be Live')).toBeVisible();
+  await ask(page, `builder/projects/${id}/save`, { areaText: 'Khamdhrol Road', step: 'check' });
+  await ask(page, `builder/projects/${id}/send`);
+  const admin = await other();
+  await loginAsAdmin(admin);
+  await ask(admin, `admin/projects/${id}/approve`);
+
+  const buyer = await other();
+  const buyerPhone = randomPhone();
+  await loginAs(buyer, await seedMember('CUSTOMER', 'ACTIVE', undefined, buyerPhone, { name: `Kiran ${tail}` }));
+  await buyer.goto(`/projects/${id}`);
+  await expect(buyer.getByText('Aangan is not responsible for any money.', { exact: false }).first()).toBeVisible();
+  await buyer.getByRole('link', { name: 'I want to invest' }).click();
+  await expect(buyer.getByRole('heading', { level: 1, name: 'I want to invest' })).toBeVisible();
+  await main(buyer).getByLabel(/About how much/).fill('2500000');
+  await main(buyer).getByLabel(/Your words/).fill('How does it work?');
+  await main(buyer).getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(main(buyer).getByText('The developer sees it now and calls you.')).toBeVisible();
+  // Land: from the page of the company.
+  await main(buyer).getByRole('link', { name: 'See the project' }).click();
+  await buyer.getByRole('link', { name: 'See the company' }).first().click();
+  await buyer.getByRole('link', { name: 'I have land' }).click();
+  await expect(main(buyer).getByRole('button', { name: 'Send', exact: true })).toBeDisabled();
+  await main(buyer).getByLabel('Where is your land?').fill('Dolatpara');
+  await main(buyer).getByLabel('Size').fill('4');
+  await main(buyer).getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(main(buyer).getByText('4 Vigha, Dolatpara')).toBeVisible();
+  await buyer.goto('/app/enquiries');
+  await main(buyer).getByRole('link', { name: /What I asked developers \(2\)/ }).click();
+  await expect(main(buyer).getByText(`Gir Greens ${tail}`).filter({ visible: true }).first()).toBeVisible();
+
+  // The developer: each kind of people in its own tab, name and number, how far it is.
+  await page.goto('/app/enquiries');
+  await main(page).getByRole('button', { name: 'Investors (1)' }).click();
+  await main(page).getByRole('link', { name: new RegExp(`Kiran ${tail}`) }).first().click();
+  await expect(main(page).getByText('How does it work?')).toBeVisible();
+  await expect(main(page).getByRole('link', { name: 'Call' })).toHaveAttribute('href', new RegExp(buyerPhone.slice(-10)));
+  await main(page).getByRole('button', { name: 'Contacted' }).click();
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  await page.goBack();
+  await main(page).getByRole('button', { name: 'Land owners (1)' }).click();
+  await expect(main(page).getByText(/4 vigha, Dolatpara/i).filter({ visible: true }).first()).toBeVisible();
+
+  // The summary: the land and the number go in only when ticked.
+  await page.goto(`/app/projects/${id}`);
+  await main(page).getByRole('link', { name: /Project summary \(PDF\)/ }).click();
+  const sheet = main(page).getByRole('article');
+  await expect(sheet.getByRole('heading', { name: `Gir Greens ${tail}` })).toBeVisible();
+  await expect(sheet.getByText(/Aangan is not responsible for any money, profit or loss/)).toBeVisible();
+  await expect(sheet.getByText(`77/${tail}`)).toHaveCount(0);
+  await main(page).getByRole('button', { name: 'Land', exact: true }).click();
+  await expect(sheet.getByText(`77/${tail}`)).toBeVisible();
+  await main(page).getByRole('button', { name: 'Your words' }).click();
+  await main(page).getByLabel('To the investor').fill('The road is ready');
+  await expect(sheet.getByText('The road is ready')).toBeVisible();
+  await page.evaluate(() => { window.print = () => document.body.setAttribute('data-printed', '1'); });
+  await main(page).getByRole('button', { name: 'Print or save as PDF' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-printed', '1');
+  // On paper: only the sheet.
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('body > div > article').getByText('The road is ready')).toBeVisible();
+  await expect(page.getByRole('main')).toBeHidden();
+  await Promise.all([admin.context().close(), buyer.context().close()]);
+});
