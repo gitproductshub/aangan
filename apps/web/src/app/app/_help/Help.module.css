@@ -466,6 +466,12 @@
   font-size: 12px;
   text-align: center;
 }
+.paper .sheetPicture {
+  width: 100%;
+  height: auto;
+  margin: 0 0 10px;
+  display: block;
+}
 .signs {
   margin-top: 28px;
   display: grid;

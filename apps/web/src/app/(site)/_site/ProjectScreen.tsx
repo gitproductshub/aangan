@@ -6,6 +6,7 @@ import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { DeveloperAsk } from '../../../components/project/DeveloperAsk';
 import { ProjectCompany } from '../../../components/project/ProjectCompany';
 import { ProjectLook } from '../../../components/project/ProjectLook';
 import type { ProjectFile } from '../../../components/project/project-look';
@@ -108,6 +109,7 @@ export function ProjectScreen({ id, initial, loggedIn }: { id: string; initial: 
                   {t.seeCompany}
                 </Link>
               </div>
+              {project.type ? <DeveloperAsk words={t.invest} href={`/app/invest/${id}`} onClick={() => rememberPage(`/app/invest/${id}`)} /> : null}
               <p className={look.money}>{messages.site.one.money}</p>
             </>
           }

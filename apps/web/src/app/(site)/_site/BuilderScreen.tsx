@@ -6,10 +6,12 @@ import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { DeveloperAsk } from '../../../components/project/DeveloperAsk';
 import { ProjectTile } from '../../../components/project/ProjectTile';
 import look from '../../../components/property/Look.module.css';
 import { Tiles } from '../../../components/property/PropertyTile';
 import { SkeletonList } from '../../../components/Skeleton';
+import { rememberPage } from '../../app/_agreement/then';
 import { ReraNumber } from '../../app/ReraNumber';
 import broker from './Broker.module.css';
 import styles from './Builder.module.css';
@@ -88,6 +90,7 @@ export function BuilderScreen({ id, initial }: { id: string; initial: SiteBuilde
           </dl>
         </div>
       </article>
+      {company.role === 'DEVELOPER' ? <DeveloperAsk words={t.land} href={`/app/partner/${id}`} onClick={() => rememberPage(`/app/partner/${id}`)} /> : null}
       {company.list.length ? (
         <section aria-labelledby="projects">
           <h2 id="projects" className={look.similar}>

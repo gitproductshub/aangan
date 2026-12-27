@@ -9,6 +9,8 @@ export interface EnquiryNumbers {
   out: number;
   /** So often he asked to see the papers of a project (Phase 7.6). */
   papers?: number;
+  /** So often he asked a developer to invest or to build together (Phase 7.7). */
+  partners?: number;
 }
 
 /** New enquiries and visits that wait for an answer; kept fresh by the live line. null while unknown, or not for this role. */

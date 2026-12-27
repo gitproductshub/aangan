@@ -7,6 +7,7 @@ import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { ProjectCompany } from '../../../components/project/ProjectCompany';
 import { ProjectLook } from '../../../components/project/ProjectLook';
+import { DeveloperAsk } from '../../../components/project/DeveloperAsk';
 import look from '../../../components/property/Look.module.css';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
@@ -77,6 +78,7 @@ export function FoundProject({ id }: { id: string }) {
               {t.seeCompany}
             </Link>
           </ContactBox>
+          {project.type ? <DeveloperAsk words={t.invest} href={`/app/invest/${id}`} /> : null}
           <p className={look.money}>{messages.site.one.money}</p>
         </>
       }

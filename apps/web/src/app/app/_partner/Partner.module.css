@@ -1,0 +1,24 @@
+/* Investors and land owners of a developer (Phase 7.7). Own design (CLAUDE.md section 23). Only design tokens. */
+.tabs {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.all {
+  min-height: 44px;
+  padding: 0 var(--space-18);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: var(--brand);
+  color: var(--onBrand);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+.words {
+  margin: var(--space-10) 0 0;
+  font-size: var(--text-15);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

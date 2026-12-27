@@ -296,7 +296,7 @@ describe('Document locker of a project (e2e)', () => {
     expect((await get(`admin/locker?only=${door}`, admin).expect(200)).body).toMatchObject({ total: 1, items: [{ id: door, agreedAt: expect.any(String) }] });
     expect((await get('admin/locker?late=1&limit=100', admin).expect(200)).body.items.map((d: { id: string }) => d.id)).not.toContain(door);
     expect((await get('admin/locker?show=ALL&test=1&limit=100', admin).expect(200)).body.items.map((d: { id: string }) => d.id)).not.toContain(door);
-    expect((await get('enquiries/numbers', buyer).expect(200)).body).toEqual({ in: 0, out: 0, papers: 1 });
+    expect((await get('enquiries/numbers', buyer).expect(200)).body).toEqual({ in: 0, out: 0, papers: 1, partners: 0 });
     await say(door, 'refuse', admin).expect(204);
     expect(await mineOf()).toMatchObject({ state: 'REFUSED', closedBy: 'AANGAN' });
     expect([await waiting(), await todo()].flat()).not.toContain(door);

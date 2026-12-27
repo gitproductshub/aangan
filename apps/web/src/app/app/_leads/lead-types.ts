@@ -1,4 +1,4 @@
-import type { EnquiryState, UnitState } from '@aangan/validation';
+import type { EnquiryState, PartnerKind, UnitState } from '@aangan/validation';
 import type { BadgeTone } from '../../../components/Chip';
 import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
@@ -31,6 +31,8 @@ export interface LeadNumbers {
   notGiven: number;
   counts: Record<EnquiryState, number>;
   total: number;
+  /** Of a developer: new investors and owners of land (Phase 7.7). */
+  others?: Record<PartnerKind, number>;
 }
 export interface LeadPerson {
   id: string;

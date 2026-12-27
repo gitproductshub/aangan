@@ -20,7 +20,7 @@ const all = (m: Texts): string[] => {
     ...[m.brokerProfile.saved, m.brokerProfile.photoSaved, m.brokerProfile.photoGone, m.brokerProfile.photoFail, m.brokerProfile.notPhoto],
     ...[m.myCompany.saved, m.myCompany.logo.saved, m.myCompany.logo.gone, m.myCompany.banner.saved, m.myCompany.banner.gone],
     ...[m.projectMoney.saved, m.projectMoney.deleted, m.projectMoney.planSaved, m.projectMoney.work.saved, ...Object.values(m.projectMoney.wrong)],
-    ...[m.locker.added, m.locker.removed, ...Object.values(m.locker.done), m.locker.ask.sent, m.locker.ask.stopped, ...Object.values(m.locker.wrong)],
+    ...[m.locker.added, m.locker.removed, ...Object.values(m.locker.done), m.locker.ask.sent, m.locker.ask.stopped, ...Object.values(m.locker.wrong), m.partner.sent],
     ...[m.lands.saved, m.lands.paperSaved, m.lands.deleted, ...Object.values(m.lands.wrong)],
     ...[m.myTeam.sent, m.myTeam.noMail, m.myTeam.testMail, m.myTeam.changed, m.myTeam.removed, m.myTeam.takenBack].map((text) => `Rameshbhai: ${text}`), ...Object.values(m.myTeam.wrong),
     ...[m.lead.given, m.lead.unitBooked, m.lead.there, m.lead.projectGone],
