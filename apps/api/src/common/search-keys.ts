@@ -26,5 +26,7 @@ export function searchKeys(secret: string, name: string, phone: string | null): 
 export function askedKeys(secret: string, asked: string): string[] {
   const digits = asked.replace(/\D/g, '');
   if (digits.length >= DIGITS && !/\p{L}/u.test(asked)) return [key(secret, `#${digits.length > 10 ? digits.slice(-10) : digits}`)];
-  return wordsOf(asked).map((word) => key(secret, [...word].slice(0, LETTERS).join('')));
+  return askedWords(secret, asked);
 }
+/** The same without phone numbers: "123/1" are two words. */
+export const askedWords = (secret: string, asked: string): string[] => wordsOf(asked).map((word) => key(secret, [...word].slice(0, LETTERS).join('')));

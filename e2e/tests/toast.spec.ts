@@ -19,6 +19,7 @@ const all = (m: Texts): string[] => {
     ...[m.deal.saved, m.deal.cameSaved, m.deal.takenOut, m.deal.deleted, ...Object.values(m.deal.wrong)],
     ...[m.brokerProfile.saved, m.brokerProfile.photoSaved, m.brokerProfile.photoGone, m.brokerProfile.photoFail, m.brokerProfile.notPhoto],
     ...[m.myCompany.saved, m.myCompany.logo.saved, m.myCompany.logo.gone, m.myCompany.banner.saved, m.myCompany.banner.gone],
+    ...[m.lands.saved, m.lands.paperSaved, m.lands.deleted, ...Object.values(m.lands.wrong)],
     ...[m.myTeam.sent, m.myTeam.noMail, m.myTeam.testMail, m.myTeam.changed, m.myTeam.removed, m.myTeam.takenBack].map((text) => `Rameshbhai: ${text}`), ...Object.values(m.myTeam.wrong),
     ...[m.lead.given, m.lead.unitBooked, m.lead.there, m.lead.projectGone],
     ...[m.projects.sent, m.projects.removed, m.projects.draftsFull, m.projects.companyFirst, m.projects.dayFull, m.projects.admin.approved],

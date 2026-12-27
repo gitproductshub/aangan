@@ -1,0 +1,308 @@
+/* The land bank of a developer (P3; Phase 7.2). Own design (CLAUDE.md section 23): how far the papers of each land are leads. Only design tokens. */
+.page,
+.column {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-14);
+}
+.page {
+  max-width: 1280px;
+}
+.heading {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.name {
+  color: inherit;
+  text-decoration: none;
+}
+.name:hover {
+  color: var(--primary);
+}
+
+/* ---------- NA, TP, permission, RERA in one line ---------- */
+.marks {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) 7px;
+}
+td .marks {
+  margin: 0;
+  column-gap: var(--space-10);
+}
+.marks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.marks li::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px solid var(--tickLine);
+}
+.marks li[data-state='APPLIED'] {
+  color: var(--warnInk);
+}
+.marks li[data-state='DONE'] {
+  color: var(--okInk);
+}
+.marks li[data-state='REFUSED'] {
+  color: var(--errorInk);
+}
+.marks li:not([data-state='NONE'])::before {
+  border: 0;
+  background: currentcolor;
+}
+
+/* ---------- Who can see it ---------- */
+.safe {
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-16);
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.safe > span,
+.mark {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: var(--radius-12);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.safe p {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.safe b {
+  display: block;
+  font-size: var(--text-14);
+  color: var(--ink);
+}
+
+/* ---------- One land ---------- */
+.two {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.card {
+  min-width: 0;
+  padding: var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-18);
+  background: var(--card);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.head > div {
+  min-width: 0;
+}
+.head h2 {
+  margin: 0 0 2px;
+  font-size: var(--text-18);
+  line-height: 1.3;
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.mark {
+  width: 48px;
+  height: 48px;
+}
+.facts {
+  margin: var(--space-14) 0 0;
+}
+.facts > div {
+  padding: var(--space-10) 0;
+  border-top: 1px solid var(--lineSoft);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+  font-size: var(--text-14);
+  line-height: 1.45;
+}
+.facts dt {
+  max-width: 45%;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  text-align: right;
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}
+.map {
+  margin-top: var(--space-12);
+}
+.note {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- The papers, one under the other ---------- */
+.steps {
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  position: relative;
+  min-height: 60px;
+  padding: 0 0 var(--space-14) 30px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+}
+.steps li:last-child {
+  min-height: 44px;
+  padding-bottom: 0;
+}
+.steps li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid var(--tickLine);
+  border-radius: 50%;
+  background: var(--card);
+  z-index: 1;
+}
+.steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 20px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--track);
+}
+.steps li[data-state='APPLIED']::before {
+  border-color: var(--warnInk);
+}
+.steps li[data-state='DONE']::before {
+  border-color: var(--good);
+  background: var(--good);
+}
+.steps li[data-state='DONE']:not(:last-child)::after {
+  background: var(--good);
+}
+.steps li[data-state='REFUSED']::before {
+  border-color: var(--errorInk);
+  background: var(--errorInk);
+}
+.stepText {
+  flex: 1;
+  min-width: 0;
+}
+.stepText p {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  font-size: var(--text-14);
+  line-height: 1.5;
+}
+.stepText small {
+  display: block;
+  margin-top: var(--space-4);
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.changeOne {
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px -8px -10px 0;
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-12);
+  background: transparent;
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.changeOne:hover {
+  background: var(--soft);
+}
+
+/* ---------- Writing a paper down ---------- */
+.paper {
+  display: grid;
+  gap: var(--space-12);
+}
+.paper + .paper {
+  padding-top: var(--space-14);
+  border-top: 1px solid var(--lineSoft);
+}
+.paperMore {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+.inCard {
+  margin-top: var(--space-12);
+}
+
+/* The unit has no label over it: as low as the box beside it. */
+.unit {
+  align-self: end;
+}
+
+/* On a phone: what it is, how far the papers are, then the map. */
+@media (max-width: 899px) {
+  .two > .column {
+    display: contents;
+  }
+  .two .last {
+    order: 1;
+  }
+}
+@media (min-width: 900px) {
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-18);
+    align-items: start;
+  }
+  .card {
+    padding: var(--space-18);
+  }
+  .paperMore {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

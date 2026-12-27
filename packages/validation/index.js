@@ -737,3 +737,36 @@ export function isPaymentPlan(value) {
   const ok = value.every((s) => s !== null && typeof s === 'object' && typeof s.what === 'string' && cleanText(s.what).length >= 2 && cleanText(s.what).length <= UNITS.step && !hasContact(s.what) && whole(1, 100)(s.percent));
   return ok && (value.length === 0 || value.reduce((n, s) => n + s.percent, 0) === 100);
 }
+
+// The land bank of a developer (P3 Company; Phase 7.2): his own record.
+/** So many lands of one company; letters of its name, of the survey numbers, and of the number of a paper. */
+export const LAND = Object.freeze({ lands: 500, name: 60, surveys: 200, no: 60 });
+/** Farm land made building land, the town plan (TP), the permission to develop, RERA: in the order they come. */
+export const LAND_PAPERS = Object.freeze(['NA', 'TP', 'PERMIT', 'RERA']);
+/** null = not yet. */
+export const LAND_PAPER_STATES = Object.freeze(['APPLIED', 'DONE', 'REFUSED']);
+/** The day on a paper: also many years ago, never after today (India). */
+export function isPaperDay(value, now = Date.now()) {
+  return isRealDay(value) && value >= '1950-01-01' && value <= new Date(now + 5.5 * 3_600_000).toISOString().slice(0, 10);
+}
+const isWords = (value, from, to) => typeof value === 'string' && cleanText(value).length >= from && cleanText(value).length <= to;
+export function isLandPaper(paper, value) {
+  if (value === null || typeof value !== 'object' || Object.keys(value).sort().join() !== 'no,on,state') return false;
+  const { state, no, on } = value;
+  if (state === null) return no === null && on === null;
+  return LAND_PAPER_STATES.includes(state) && (no === null || (paper === 'RERA' ? typeof no === 'string' && isRera(no) : isWords(no, 1, LAND.no))) && (on === null || isPaperDay(on));
+}
+const LAND_ANSWERS = {
+  name: (value) => isWords(value, 2, LAND.name),
+  place: (value) => isWords(value, 2, LIMITS.city),
+  address: (value) => value === null || isWords(value, 2, LIMITS.address),
+  surveys: (value) => value === null || (isWords(value, 1, LAND.surveys) && /\p{N}/u.test(value)),
+  size: (value) => value === null || isSize(value),
+  unit: (value) => value === null || AREA_UNITS.includes(value),
+  pin: (value) => value === null || isPin(value),
+  note: (value) => value === null || isDiaryText(value),
+  papers: (value) => value !== null && typeof value === 'object' && Object.keys(value).length === LAND_PAPERS.length && LAND_PAPERS.every((paper) => isLandPaper(paper, value[paper] ?? null)),
+};
+export const landAnswerOk = (field, value) => LAND_ANSWERS[field](value);
+/** A size says of what. */
+export const landSizeFits = ({ size, unit }) => (size === null) === (unit === null);

@@ -15,6 +15,8 @@ import { initials } from '../../../lib/panel-nav';
 import settings from '../Settings.module.css';
 import state from '../StateScreen.module.css';
 import { ActionDialog, type MemberAction } from './ActionDialog';
+import { LandsOf } from '../_developer/LandsOf';
+import { useMember } from '../member-context';
 import { ReraNumber } from '../ReraNumber';
 import styles from './Admin.module.css';
 import { LoadFailed } from '../../../components/LoadFailed';
@@ -26,6 +28,7 @@ import { useRefresh } from './useRefresh';
 export function MemberScreen({ id }: { id: string }) {
   const { messages, locale } = usePreferences();
   const t = messages.admin;
+  const superAdmin = useMember().role === 'SUPER_ADMIN';
   const [member, setMember] = useState<MemberDetail | null>(null);
   const [problem, setProblem] = useState<'missing' | 'failed' | null>(null);
   const [action, setAction] = useState<MemberAction | null>(null);
@@ -156,6 +159,7 @@ export function MemberScreen({ id }: { id: string }) {
               </div>
             </section>
           ) : null}
+          {member.role === 'DEVELOPER' && superAdmin ? <LandsOf ownerId={member.id} /> : null}
           <MemberTools member={member} onDone={() => void load()} />
           <section className={settings.card} aria-label={t.history}>
             <p className={settings.heading}>{t.history}</p>

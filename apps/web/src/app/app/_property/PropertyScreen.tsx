@@ -24,7 +24,7 @@ import { SendToOwner } from '../_agreement/SendToOwner';
 import { WithBroker, WithBrokers } from '../_agreement/WithBroker';
 import { DoorsCard } from '../_network/DoorsCard';
 import { AskCard } from './AskCard';
-import { BIN } from './DeleteDraft';
+import { BIN, PEN } from './DeleteDraft';
 import { OwnerCard } from './OwnerStep';
 import { PriceCard } from './PriceCard';
 import { failText } from './property-errors';
@@ -35,7 +35,6 @@ import { helpingText, SEND, useSend } from './Drafts';
 import { REDO, StillThereCard, useMySummary, useOwnerAct } from './StillThere';
 import { useRemoved } from './useUndo';
 
-const PEN = 'M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4M13.5 6.5l4 4';
 const TWO = 'M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2';
 const RUPEE = 'M18 5H7h3a4 4 0 0 1 0 8H7l6 6M7 9h11';
 

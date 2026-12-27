@@ -108,8 +108,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const onUnits = /^\/app\/projects\/[^/]+\/units(\/add)?$/.test(pathname);
   const builderPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, team: messages.myTeam, reports: messages.builderReport, plan: { title: messages.brokerPlan.title, sub: signs ? t.sub.plan : messages.builderPlan.teamPage }, ...(signs && { brokers: messages.sales }), visits: { title: messages.lead.visits, sub: messages.lead.visitsSub }, enquiries: pathname === '/app/enquiries' ? { title: t.title.enquiries, sub: onlyLooks(member) ? messages.lead.subSales : messages.lead.sub } : pathname.endsWith('/add') ? { title: messages.lead.add, sub: messages.lead.addSub } : { title: messages.book.customer, sub: messages.lead.onlyTeam }, projects: signs && /^\/app\/projects\/[^/]+\/brokers$/.test(pathname) ? { title: messages.agreement.share.page[0] ?? '', sub: messages.agreement.share.page[1] ?? '' } : signs && /^\/app\/projects\/[^/]+\/vendors$/.test(pathname) ? { title: messages.agreement.work.page[0] ?? '', sub: messages.agreement.work.page[1] ?? '' } : signs && /^\/app\/projects\/[^/]+\/open$/.test(pathname) ? { title: messages.sales.all.page[0] ?? '', sub: messages.sales.all.page[1] ?? '' } : onUnits ? (pathname.endsWith('/add') ? { title: units.add, sub: units.addSub } : units) : onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : messages.projects };
   const developer = member.role === 'DEVELOPER';
+  const { lands } = messages;
+  const landPage = pathname === '/app/land' ? lands : pathname.endsWith('/add') ? { title: lands.add, sub: lands.addSub } : pathname.endsWith('/edit') ? { title: lands.changeTitle, sub: lands.changeSub } : { title: lands.one, sub: lands.sub };
   /** Pages of a developer without a line in the menu (Part 7). */
-  const developerPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany };
+  const developerPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, land: landPage };
   const ownPage = (broker ? brokerPages : builder ? builderPages : developer ? developerPages : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);

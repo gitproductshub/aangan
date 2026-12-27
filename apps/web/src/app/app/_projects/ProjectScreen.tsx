@@ -18,7 +18,7 @@ import { endUnfinished } from '../../../lib/unfinished';
 import { onlyLooks, useMember } from '../member-context';
 import { useRefresh } from '../_admin/useRefresh';
 import { AskCard } from '../_property/AskCard';
-import { BIN } from '../_property/DeleteDraft';
+import { BIN, PEN } from '../_property/DeleteDraft';
 import { SEND } from '../_property/Drafts';
 import styles from '../_property/Property.module.css';
 import { Act } from '../_property/PropertyView';
@@ -30,7 +30,6 @@ import { projectFail, type ProjectFull, PROJECT_TONE } from './project-types';
 import { ProjectView } from './ProjectView';
 import { useProjectSummary } from './useProjects';
 
-const PEN = 'M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4M13.5 6.5l4 4';
 
 /** One project of the own company: how it stands, everything about it, and what can be done with it. */
 export function ProjectScreen({ id }: { id: string }) {

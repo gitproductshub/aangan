@@ -21,11 +21,11 @@ const FLAT = '01992000-0000-7000-8000-000000000101';
 const PLOT = '01992000-0000-7000-8000-000000000105';
 const on = (days: number, hour = 11) => visitAt(new Date(Date.now() + days * DAY + 5.5 * 3_600_000).toISOString().slice(0, 10), hour);
 const OWNER = { kind: 'OWNER', name: 'Zaverchand Malaviya', phone: '9825011111' };
-const HOME = { purpose: 'SELL', typeId: FLAT, place: 'Kalwa Chowk', address: 'B-402, Shanti Flats', price: 4_500_000, size: 1200, unit: 'SQFT', bhk: 3, note: 'Wants it quiet', contactId: null, owner: null };
+const HOME = { purpose: 'SELL', typeId: FLAT, place: 'Kalwa Chowk', address: 'B-402, Ratnasagar Flats', price: 4_500_000, size: 1200, unit: 'SQFT', bhk: 3, note: 'Wants it quiet', contactId: null, owner: null };
 const NOTE = { text: 'Meet him\nabout the papers', remindAt: null, contactId: null, propertyId: null };
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << >>\nsecret paper inside\n%%EOF');
 /** What nobody but the broker may ever read. */
-const SECRET = /Zaverchand|Malaviya|9825011111|Kalwa|Shanti|quiet|Meet him|Aadhaar|secret paper/i;
+const SECRET = /Zaverchand|Malaviya|9825011111|Kalwa|Ratnasagar|quiet|Meet him|Aadhaar|secret paper/i;
 
 // The private diary of a broker (P4 "Mera Private Data", V3-10; Phase 5.5): the tests that nobody else gets anything come first.
 describe('Private diary of a broker (e2e)', () => {
@@ -226,7 +226,7 @@ describe('Private diary of a broker (e2e)', () => {
       const small = `/api/v1/broker/diary/files/${first}/small`;
       expect(await list(`property/${id}`)).toMatchObject({ cover: small, photos: [{ id: first, small }, { id: second }] });
       expect(await list('files')).toMatchObject({ total: 0 });
-      for (const q of ['kalwa', 'shanti']) expect(await list(`property?q=${q}`)).toMatchObject({ total: 1, items: [{ id, cover: small }] });
+      for (const q of ['kalwa', 'ratnasagar']) expect(await list(`property?q=${q}`)).toMatchObject({ total: 1, items: [{ id, cover: small }] });
       expect(await list('property?purpose=RENT')).toMatchObject({ total: 1, items: [{ place: 'Moti Baug' }] });
       expect((await get('my-listings').expect(200)).body.total).toBe(0);
       await put(`property/${id}`, { ...HOME, price: null, size: null, unit: null, bhk: null, note: null, address: null }).expect(204);
