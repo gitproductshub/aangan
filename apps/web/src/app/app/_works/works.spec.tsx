@@ -16,7 +16,7 @@ const mocked = vi.mocked(api);
 const iso = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 const names = (en: string) => ({ en, hi: null, gu: null });
 const place = { city: names('Junagadh'), area: names('Zanzarda Road') };
-const looked = { id: 'p1', name: 'Shanti Heights', kinds: ['FLAT' as const], stage: 'BUILDING' as const, readyBy: '2028-06', ...place, cover: null, from: null, address: 'Near the ring road', about: 'Two towers.', amenities: [], files: [], units: { total: 0, free: 0, from: null, types: [] }, plots: [], plan: [] };
+const looked = { id: 'p1', name: 'Shanti Heights', kinds: ['FLAT' as const], stage: 'BUILDING' as const, readyBy: '2028-06', ...place, cover: null, from: null, address: 'Near the ring road', about: 'Two towers.', amenities: [], files: [], units: { total: 0, free: 0, from: null, types: [] }, plots: [], progress: null, plan: [] };
 const terms = { feeKind: 'AMOUNT', fee: 450_000, days: 90, exclusive: false, words: 'Kitchen and wardrobes for 12 flats.' } as const;
 const asked: AgreementFull = {
   id: 'w1', number: 'AG-00041', kind: 'WORK', state: 'PENDING', mine: false, turn: 'ME', offered: false, other: 'Shanti Developers', me: 'Kala Interiors', terms, at: iso(-1), answerBy: iso(6), validUntil: null,

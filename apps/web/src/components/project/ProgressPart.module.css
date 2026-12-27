@@ -1,0 +1,92 @@
+/* How far a project is (P3; Phase 7.5). Own design (CLAUDE.md section 23). Only design tokens. */
+.part {
+  padding: var(--space-14) var(--space-16) var(--space-16);
+  display: grid;
+  gap: var(--space-12);
+}
+.big {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-6);
+  color: var(--muted);
+  font-size: var(--text-15);
+}
+.big b {
+  color: var(--ink);
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -1px;
+}
+.big small {
+  margin-inline-start: auto;
+  font-size: var(--text-13);
+}
+.bar {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--chip);
+}
+.bar i {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--good);
+  display: block;
+}
+.works {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0 var(--space-24);
+}
+.works li {
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+.works li > span {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.works li[data-state='DONE'] > span {
+  border-color: var(--good);
+  background: var(--okBg);
+  color: var(--okInk);
+}
+.works li[data-state='NOW'] > span {
+  border: 6px solid var(--orangeB);
+}
+.works em {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: var(--text-13);
+  font-style: normal;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.before {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-14);
+  color: var(--muted);
+  font-size: var(--text-13);
+}
+.before b {
+  color: var(--ink);
+}

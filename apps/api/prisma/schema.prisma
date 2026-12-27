@@ -962,11 +962,13 @@ model Project {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  company    Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  city       ListEntry?     @relation("projectCity", fields: [cityId], references: [id], onDelete: Restrict)
-  area       ListEntry?     @relation("projectArea", fields: [areaId], references: [id], onDelete: Restrict)
+  company    Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  city       ListEntry?        @relation("projectCity", fields: [cityId], references: [id], onDelete: Restrict)
+  area       ListEntry?        @relation("projectArea", fields: [areaId], references: [id], onDelete: Restrict)
   files      ProjectFile[]
   units      ProjectUnit[]
+  progress   ProjectProgress[]
+  money      ProjectMoney[]
   enquiries  Enquiry[]
   leads      ProjectLead[]
   agreements Agreement[]
@@ -976,6 +978,45 @@ model Project {
 
   @@index([companyId, id])
   @@map("projects")
+}
+
+/// How far a developer's project is, for everybody (P3 "Project progress update"; Phase 7.5): one line a day.
+model ProjectProgress {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  day       DateTime @db.Date
+  percent   Int
+  /// { ROADS: "DONE", WATER: "NOW" }
+  works     Json     @default("{}")
+  /// Of a test company; the database writes it.
+  isTest    Boolean  @default(false) @map("is_test")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, day])
+  @@map("project_progress")
+}
+
+/// The money of a developer's project (P3 "Project financial overview"; Phase 7.5): his own notes, for nobody but him; Super Admin may look.
+model ProjectMoney {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  projectId        String    @map("project_id") @db.Uuid
+  /// PLAN (what the whole may cost, one line), OUT, IN.
+  way              String
+  /// { what, amount, day, note }, in one piece.
+  detailsEncrypted String    @map("details_encrypted")
+  /// Of a test company; the database writes it.
+  isTest           Boolean   @default(false) @map("is_test")
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, way, id])
+  @@map("project_money")
 }
 
 /// One flat, bungalow, shop or office of a project (P2 "Units inventory"; Phase 6.3). Booked and sold once: the database decides (project_units_guard).
@@ -1531,7 +1572,7 @@ model ProjectOffer {
   projectId String    @map("project_id") @db.Uuid
   ownerId   String    @map("owner_id") @db.Uuid
   /// Some units of it; none = the whole project.
-  unitIds   String[]  @default([])  @map("unit_ids") @db.Uuid
+  unitIds   String[]  @default([]) @map("unit_ids") @db.Uuid
   feeKind   String    @map("fee_kind")
   fee       Decimal   @db.Decimal(12, 2)
   days      Int       @db.SmallInt

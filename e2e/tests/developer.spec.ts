@@ -247,3 +247,73 @@ test('plots: a row at once, the map, booked with a tap, the number, size and sta
   await expect(main(guest).getByRole('link', { name: /./ }).first()).toBeVisible();
   await guest.context().close();
 });
+
+// Phase 7.5 (P3 "Project progress update", "Project financial overview").
+test('how far the work is, for everybody; the money of the project: planned, paid, came in, changed, deleted with Undo, only for him', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
+  test.slow();
+  const phone = randomPhone();
+  const tail = phone.slice(-6);
+  await loginAs(page, await seedMember('DEVELOPER', 'ACTIVE', undefined, phone, { name: 'Jayesh Vora' }));
+  const ask = async (who: Page, path: string, data: object) => {
+    const res = await who.request.post(`/api/v1/${path}`, { data, headers: { 'Idempotency-Key': crypto.randomUUID() } });
+    expect(res.ok(), `${path} ${await res.text()}`).toBe(true);
+    return res.status() === 204 ? null : await res.json();
+  };
+  await ask(page, 'builder/company', { name: `Gir Land ${tail}`, since: 1998, about: null, address: null });
+  const { id } = await ask(page, 'builder/projects', { name: `Gir Greens ${tail}`, type: 'PLOTTING', kinds: ['PLOT'], stage: 'READY', readyBy: null });
+  await ask(page, `builder/projects/${id}/save`, { areaText: 'Khamdhrol Road', step: 'check' });
+  await page.goto(`/app/projects/${id}`);
+  await main(page).getByRole('button', { name: 'Update the work' }).click();
+  const card = page.getByRole('dialog');
+  await card.getByLabel('How much is done, in %').fill('140');
+  await expect(card.getByRole('button', { name: 'Save' })).toBeDisabled();
+  await card.getByLabel('How much is done, in %').fill('45');
+  await card.getByRole('group', { name: 'Roads' }).getByRole('button', { name: 'Done' }).click();
+  await card.getByRole('group', { name: 'Water line' }).getByRole('button', { name: 'Going on' }).click();
+  await card.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Work updated')).toBeVisible();
+  await expect(main(page).getByText('45%').first()).toBeVisible();
+
+  await main(page).getByRole('link', { name: /Money of the project/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Money of the project' })).toBeVisible();
+  await expect(main(page).getByText('Only for you', { exact: true })).toBeVisible();
+  await expect(main(page).getByText(/Aangan is not responsible/)).toBeVisible();
+  await main(page).getByRole('button', { name: 'Write planned cost' }).click();
+  await card.getByLabel('Planned cost').fill('20000000');
+  await expect(card.getByText('₹2 Cr')).toBeVisible();
+  await card.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Planned cost saved')).toBeVisible();
+  await main(page).getByRole('button', { name: 'Add entry' }).click();
+  await card.getByRole('button', { name: 'Land', exact: true }).click();
+  await card.getByLabel('Amount').fill('5000000');
+  await card.getByLabel('Note').fill('Sale deed');
+  // Typed and not saved: Back asks first.
+  await page.goBack();
+  await page.getByRole('button', { name: 'No, continue' }).click();
+  await card.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Entry saved')).toBeVisible();
+  await expect(main(page).getByText('of ₹2 Cr planned')).toBeVisible();
+  await expect(main(page).getByText('₹1.5 Cr left of the plan')).toBeVisible();
+  await main(page).getByRole('button', { name: 'View: Land' }).click();
+  await card.getByRole('button', { name: 'Delete' }).click();
+  await card.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(main(page).getByRole('button', { name: 'View: Land' })).toBeVisible();
+  await ask(page, `builder/projects/${id}/send`, {});
+
+  const admin = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  await loginAsAdmin(admin);
+  await ask(admin, `admin/projects/${id}/approve`, {});
+  await admin.goto(`/app/projects/${id}`);
+  await main(admin).getByRole('link', { name: /Money of the project/ }).click();
+  await expect(main(admin).getByText('of ₹2 Cr planned')).toBeVisible();
+  await expect(main(admin).getByRole('button', { name: 'Add entry' })).toHaveCount(0);
+  await admin.context().close();
+  const guest = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  await guest.goto(`/projects/${id}`);
+  await expect(guest.getByRole('heading', { name: 'How far the work is' })).toBeVisible();
+  await expect(guest.getByText('45%', { exact: true })).toBeVisible();
+  await expect(guest.getByText('Roads', { exact: true })).toBeVisible();
+  await expect(guest.getByText(/planned|Sale deed/)).toHaveCount(0);
+  await guest.context().close();
+});

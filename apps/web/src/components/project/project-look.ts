@@ -3,6 +3,7 @@ import { fill, type Locale } from '../../i18n/config';
 import type { Messages } from '../../i18n/en';
 import { FORM_ICON, type KeptFile, nameIn, type Names } from '../../app/app/_property/property-types';
 import type { Plot } from './plots';
+import type { Progress } from './ProgressPart';
 
 export type ProjectFile = KeptFile<ProjectFileKind>;
 /** One project on its short card. Every answer of the API that is shown as a card has these (apps/api/src/projects/project-view.ts). */
@@ -48,6 +49,8 @@ export interface LookedProject extends Omit<ProjectTileLine, 'cover'> {
   units: UnitSummary;
   /** The map of the plots of a developer (Phase 7.4); empty where there are none. */
   plots: Plot[];
+  /** How far a developer is (Phase 7.5); null = nothing said. */
+  progress: Progress | null;
   plan: PaymentStep[];
 }
 

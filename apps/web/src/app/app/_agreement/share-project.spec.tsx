@@ -109,7 +109,7 @@ describe('a project of a builder to a broker (P2, V4-2; Phase 6.6)', () => {
   });
 
   it('active: the units as they stand now, the page of the project, and it in "Given to me"', async () => {
-    const looked = { ...project, address: 'Near the ring road', about: 'Two towers.', amenities: [], files: [], units: { total: 2, free: 1, from: 3_900_000, types: [] }, plots: [], plan: [] };
+    const looked = { ...project, address: 'Near the ring road', about: 'Two towers.', amenities: [], files: [], units: { total: 2, free: 1, from: 3_900_000, types: [] }, plots: [], progress: null, plan: [] };
     answers['/agreements/a1'] = { ...asked, state: 'ACTIVE', turn: null, agreedNo: 1, answerBy: null, validUntil: iso(80), phone: '+919800000001', project: looked };
     answers['/agreements/a1/units'] = page([{ id: 'u1', name: 'A-102', kind: 'FLAT', bhk: 2, area: 950, price: 3_900_000, status: 'AVAILABLE' }]);
     await show(<AgreementPage id="a1" />, 'BROKER');

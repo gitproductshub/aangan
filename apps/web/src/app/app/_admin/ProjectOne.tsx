@@ -14,8 +14,10 @@ import { api } from '../../../lib/api';
 import { dateText, timeText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
 import { endUnfinished } from '../../../lib/unfinished';
+import { RUPEE } from '../_developer/money-types';
 import { PROJECT_TONE } from '../_projects/project-types';
 import { ProjectView } from '../_projects/ProjectView';
+import units from '../_projects/Units.module.css';
 import styles from '../_property/Property.module.css';
 import { Act } from '../_property/PropertyView';
 import { TICK } from './ControlTable';
@@ -66,6 +68,19 @@ export function AdminProject({ id }: { id: string }) {
         project={project}
         state={<Badge tone={PROJECT_TONE[status]}>{t.state[status]}</Badge>}
         side={
+          <>
+          {owner.role === 'DEVELOPER' ? (
+            <Link href={`/app/projects/${id}/money`} className={units.units} prefetch={false}>
+              <span aria-hidden="true">
+                <Icon path={RUPEE} size={22} strokeWidth={1.9} />
+              </span>
+              <span>
+                <b>{messages.projectMoney.title}</b>
+                <small>{messages.projectMoney.ofMember}</small>
+              </span>
+              <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
+            </Link>
+          ) : null}
           <section className={`${styles.card} ${styles.part}`}>
             <h3 className={styles.partTitle}>{words.company}</h3>
             {test ? (
@@ -120,6 +135,7 @@ export function AdminProject({ id }: { id: string }) {
               {down ? <Act icon={STOP} text={t.down} red onClick={() => setOpen('reject')} /> : null}
             </div>
           </section>
+          </>
         }
       />
       {open ? (

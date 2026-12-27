@@ -1,3 +1,4 @@
+import type { Progress } from '../../../components/project/ProgressPart';
 import type { Plot } from '../../../components/project/plots';
 import type { PaymentStep, ProjectFields, ProjectStep } from '@aangan/validation';
 import type { BadgeTone } from '../../../components/Chip';
@@ -23,6 +24,7 @@ export interface ProjectFull extends ProjectLine, Omit<ProjectFields, 'name' | '
   files: ProjectFile[];
   units: UnitSummary;
   plots: Plot[];
+  progress: Progress | null;
   plan: PaymentStep[];
 }
 export interface MyProjectsSummary {

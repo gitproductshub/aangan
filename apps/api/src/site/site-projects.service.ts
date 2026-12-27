@@ -10,8 +10,9 @@ import { fileKey } from '../files/file-links.js';
 import { previewPhoto } from '../files/photo.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { refuse } from '../listings/listing-refusal.js';
-import { PROJECT_FULL, PROJECT_LINE, projectFull, type ProjectFull, type ProjectFileView, projectLine, type ProjectLine } from '../projects/project-view.js';
-import { type PlotLine, type UnitSummary, plotsOf, unitsOf } from '../projects/unit-view.js';
+import { PROJECT_FULL, PROJECT_LINE, projectFile, projectFull, type ProjectFull, type ProjectFileView, projectLine, type ProjectLine } from '../projects/project-view.js';
+import type { ProgressView } from '../projects/project-progress.js';
+import { type PlotLine, type UnitSummary, unitsOf } from '../projects/unit-view.js';
 import { dailyPage } from './daily-list.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 
@@ -22,6 +23,7 @@ export interface SiteProject extends SiteProjectLine, Pick<ProjectFull, 'address
   units: UnitSummary;
   /** Which plot of a developer is free, booked or sold (P3; Phase 7.4): that is what this map is for. */
   plots: PlotLine[];
+  progress: ProgressView | null;
   plan: PaymentStep[];
   company: CompanyCard;
   /** So many PDFs, for who is logged in: a number may stand in them. */
@@ -45,7 +47,7 @@ export class SiteProjectsService {
   one(who: DbActor, id: string): Promise<SiteProject> {
     return this.database.run(SYSTEM, async (db) => {
       const row = await this.open(db, who, id);
-      const full = projectFull(this.config.hashSecret, row, (await unitsOf(db, [id])).get(id), await plotsOf(db, id));
+      const full = await projectFull(db, this.config.hashSecret, row);
       const [company] = await companyCards(db, this.config.hashSecret, [row.companyId]);
       if (!company) throw refuse('PROJECT_GONE', HttpStatus.NOT_FOUND);
       return {
@@ -58,6 +60,7 @@ export class SiteProjectsService {
         files: full.files.filter((f) => f.kind !== 'BROCHURE'),
         units: full.units,
         plots: full.plots,
+        progress: full.progress,
         plan: full.plan,
         company,
         brochures: full.files.filter((f) => f.kind === 'BROCHURE').length,
@@ -78,7 +81,7 @@ export class SiteProjectsService {
 
   /** The brochures, for a member who is logged in. */
   brochures(who: DbActor, id: string): Promise<ProjectFileView[]> {
-    return this.database.run(SYSTEM, async (db) => projectFull(this.config.hashSecret, await this.open(db, who, id)).files.filter((f) => f.kind === 'BROCHURE'));
+    return this.database.run(SYSTEM, async (db) => (await this.open(db, who, id)).files.filter((f) => f.kind === 'BROCHURE').map((f) => projectFile(this.config.hashSecret, f)));
   }
 
   /** Its first photo for WhatsApp and others, when somebody sends the link around. */
