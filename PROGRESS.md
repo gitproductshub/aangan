@@ -10,7 +10,7 @@ Overall: 56.9% done (27/12/2026)
 | 4 | Public Website | 12% | 75% | `[########--]` | 4.1 se 4.7 bane, owner OK 26/12/2026; project ka page (6.3) owner OK 27/12/2026. Baaki 6 lines apne panel ke saath: profile (Part 8), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
-| 7 | Developer panel | 6% | 0% | `[----------]` | |
+| 7 | Developer panel | 6% | 0% | `[----------]` | Plan tay: 9 phase (7.1 se 7.9), owner ke master prompt ke baad shuru |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
@@ -399,7 +399,7 @@ Part 6 ke phase (line number neeche ki list ke; plan 26/12/2026, saare 9 ek saat
 - 6.8 Vendor aur promotion: vendor ke saath samjhauta (project ka kaam), project ka promotion: line 19, 21
 - 6.9 Sales report, plan aur bill, dashboard, aakhri jaanch, ek QA list: line 4, 20, 23
 - Ab nahi: plan kharidna aur promotion ka paisa (Part 11), vendor ka apna panel aur vendor ki list (Part 8), phone par notification (Part 10).
-- Baad me (owner ka haan 27/12/2026, abhi nahi bana; ginti me nahi): har project ka apna RERA number + map par pin. Salah: Part 7 ke saath.
+- Baad me (owner ka haan 27/12/2026, abhi nahi bana; ginti me nahi): har project ka apna RERA number + map par pin: Phase 7.3 me.
 
 - [x] 1. Company profile, logo, banner (P2 Company): 6.1 me bana 27/12/2026, owner OK 27/12/2026
 - [x] 2. RERA number + Verified badge (admin check) (P2 Company): 6.1 me bana 27/12/2026, owner OK 27/12/2026
@@ -428,6 +428,17 @@ Part 6 ke phase (line number neeche ki list ke; plan 26/12/2026, saare 9 ek saat
 ---
 
 ## Part 7: Developer panel - 0 / 17
+Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saath jab owner master prompt bheje; rules: DECISIONS.md "Raat ka kaam: Part 7 Developer panel"):
+- 7.1 Company: profile, logo, banner, RERA number + Verified, website par company ka page aur Directory ke "Builders" tab me, menu aur Switch panel me Developer "Ready": line 1
+- 7.2 Land bank: apni jameen ka record, survey number, area, NA / TP / RERA, development permission ka status: line 2, 3, 4, 5
+- 7.3 Project: township, plotting, commercial, residential; master plan; Super Admin ki manjoori. Saath me builder aur developer dono ke har project ka apna RERA number + map par pin (owner ka haan 27/12/2026): line 6, 7
+- 7.4 Plot ka naksha: har plot ka number, size, status (Available / Booked / Sold); website par township / plotting project ka page: line 8 (+ Part 4 line 14)
+- 7.5 Project kitna aage badha (sabko dikhe) aur project ke paise ka hisaab (sirf developer ko): line 9, 10
+- 7.6 Document locker: 7/12, NA order, TP naksha; band tijori, sirf admin-verified log: line 14
+- 7.7 Investor ki enquiry + project ka summary PDF; jameen malik ke saath partnership ki enquiry: line 11, 12
+- 7.8 Jameen kharidne / bechne ki listing, "Mere samjhaute", saari enquiry ek jagah: line 13, 16
+- 7.9 Reports, plan aur bill, dashboard, aakhri jaanch, ek QA list: line 15, 17
+- Ab nahi: plan kharidna aur paid jagah (Part 11), Staff ka locker dekhna (Part 9), phone par notification (Part 10).
 
 - [ ] 1. Company profile; RERA number + Verified badge (P3 Company)
 - [ ] 2. Land bank: jameen ki details (P3 Company)
