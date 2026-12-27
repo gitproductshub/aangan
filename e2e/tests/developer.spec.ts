@@ -190,3 +190,57 @@ test('a developer adds a township with its master plan; it goes up; the RERA num
   await expect(main(page).getByRole('link', { name: 'Call', exact: true })).toHaveAttribute('href', /^tel:\+91/);
   await expect(main(page).getByRole('button', { name: 'Give', exact: true })).toHaveCount(0);
 });
+
+// Phase 7.4 (P3 "Plot-wise availability map").
+test('plots: a row at once, the map, booked with a tap, the number, size and status of each for everybody; Township and plotting on the website', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
+  test.slow();
+  const phone = randomPhone();
+  const tail = phone.slice(-6);
+  const name = `Kesar Plots ${tail}`;
+  await loginAs(page, await seedMember('DEVELOPER', 'ACTIVE', undefined, phone, { name: 'Jayesh Vora' }));
+  const ask = async (who: Page, path: string, data: object) => {
+    const res = await who.request.post(`/api/v1/${path}`, { data, headers: { 'Idempotency-Key': crypto.randomUUID() } });
+    expect(res.ok(), `${path} ${await res.text()}`).toBe(true);
+    return res.status() === 204 ? null : await res.json();
+  };
+  await ask(page, 'builder/company', { name: `Kesar Land ${tail}`, since: 1998, about: null, address: null });
+  const { id } = await ask(page, 'builder/projects', { name, type: 'PLOTTING', kinds: ['PLOT'], stage: 'READY', readyBy: null });
+  await ask(page, `builder/projects/${id}/save`, { areaText: 'Khamdhrol Road', address: 'Beside the water tank', step: 'check' });
+  await page.goto(`/app/projects/${id}/units`);
+  await expect(main(page).getByText('No plots yet').first()).toBeVisible();
+  await main(page).getByRole('link', { name: 'Add plots' }).first().click();
+  await page.getByLabel('Row or block').fill('A');
+  await page.getByLabel('Last number').fill('12');
+  await expect(main(page).getByText('A-1 to A-12: 12 plots')).toBeVisible();
+  // Typed in square yards, as land is said here.
+  await page.getByLabel('Size (sq yard)').fill('200');
+  await main(page).getByRole('button', { name: 'Add 12 plots' }).click();
+  const map = page.getByRole('region', { name: 'Plot map' });
+  await expect(map.getByRole('button', { name: 'Plot A-12, 200 sq yd, Free' })).toBeVisible();
+  await map.getByRole('button', { name: 'Plot A-3, 200 sq yd, Free' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Book', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^Yes/ }).click();
+  await expect(map.getByRole('button', { name: 'Plot A-3, 200 sq yd, Booked' })).toBeVisible();
+  await map.getByRole('button', { name: /^Booked/ }).click();
+  await main(page).getByRole('button', { name: 'List', exact: true }).click();
+  await expect(main(page).getByText('A-3', { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await ask(page, `builder/projects/${id}/send`, {});
+
+  const admin = await (await browser.newContext({ baseURL })).newPage();
+  await loginAsAdmin(admin);
+  await ask(admin, `admin/projects/${id}/approve`, {});
+  await admin.context().close();
+  const guest = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  await guest.goto(`/projects/${id}`);
+  const open = guest.getByRole('region', { name: 'Row A' });
+  await expect(open.getByRole('img', { name: 'Plot A-3, 200 sq yd, Booked' })).toBeVisible();
+  await expect(open.getByRole('button')).toHaveCount(0);
+  await guest.goto('/properties?for=SELL');
+  await guest.getByRole('button', { name: 'Township / plotting', exact: true }).first().click();
+  await expect(guest).toHaveURL(/\/projects$/);
+  await expect(guest.getByRole('heading', { level: 1, name: 'Township and plotting' })).toBeVisible();
+  await guest.getByRole('button', { name: 'Plotting', exact: true }).click();
+  await expect(guest).toHaveURL(/type=PLOTTING/);
+  await expect(main(guest).getByRole('link', { name: /./ }).first()).toBeVisible();
+  await guest.context().close();
+});

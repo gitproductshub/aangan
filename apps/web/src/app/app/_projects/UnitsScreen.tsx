@@ -159,11 +159,10 @@ export function UnitsScreen({ id }: { id: string }) {
         <section className={styles.mapCard} aria-label={words.plotMap}>
           <div className={styles.mapHead}>
             {ways}
-            {tabs}
             {add}
           </div>
           <p className={styles.mapHelp}>{projects.plots.help}</p>
-          <PlotMap plots={plots ?? []} only={show} onPick={(unit) => setOpen({ unit, what: 'card' })} />
+          <PlotMap plots={plots ?? []} onPick={(unit) => setOpen({ unit, what: 'card' })} />
         </section>
       ) : wide ? (
         <ControlCard

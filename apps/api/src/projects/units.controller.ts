@@ -91,7 +91,6 @@ export class UnitsController {
 
   /** For the map of the plots. */
   @Get('plots')
-  @Roles('DEVELOPER')
   plots(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<UnitLine[]> {
     return this.units.plots(member, id);
   }

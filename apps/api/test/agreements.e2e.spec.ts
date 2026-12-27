@@ -51,7 +51,7 @@ describe('Agreements (e2e)', () => {
     return row.id;
   };
   const pickOf = async (listing: string, name: string, who = owner): Promise<string> => (await get(`brokers?listingId=${listing}&q=${encodeURIComponent(name)}`, who).expect(200)).body.items[0].pick;
-  const send = async (listing: string, terms: object = TERMS) => (await post('agreements', owner, { listingId: listing, pick: await pickOf(listing, 'Bharat'), terms, ticks: TICKS }).expect(201)).body.id as string;
+  const send = async (listing: string, terms: object = TERMS) => (await post('agreements', owner, { listingId: listing, pick: await pickOf(listing, 'Bharat Properties'), terms, ticks: TICKS }).expect(201)).body.id as string;
   const one = async (id: string, who: Person) => (await get(`agreements/${id}`, who).expect(200)).body;
   const tab = async (name: string, who: Person) => (await get(`agreements?tab=${name}`, who).expect(200)).body.items.map((a: { id: string }) => a.id);
   const accept = (id: string, who: Person, no = 1) => post(`agreements/${id}/accept`, who, { no, ticks: TICKS });
@@ -163,7 +163,7 @@ describe('Agreements (e2e)', () => {
     await get(`my-listings/${listing}`, broker).expect(404);
 
     // One broker at a time.
-    expect((await post('agreements', owner, { listingId: listing, pick: await pickOf(listing, 'Bharat'), terms: TERMS, ticks: TICKS }).expect(409)).body.code).toBe('AGREEMENT_OPEN');
+    expect((await post('agreements', owner, { listingId: listing, pick: await pickOf(listing, 'Bharat Properties'), terms: TERMS, ticks: TICKS }).expect(409)).body.code).toBe('AGREEMENT_OPEN');
 
     // Ended with a reason by one of them: closed at once, the record stays.
     await post(`agreements/${id}/end`, owner, { reason: 'x' }).expect(400);
@@ -235,7 +235,7 @@ describe('Agreements (e2e)', () => {
 
   it('what does not fit is refused: terms, property, broker, too many a day', async () => {
     const listing = await put();
-    const pick = await pickOf(listing, 'Bharat');
+    const pick = await pickOf(listing, 'Bharat Properties');
     const body = (terms: object, more: object = {}) => ({ listingId: listing, pick, terms: { ...TERMS, ...terms }, ticks: TICKS, ...more });
     for (const bad of [{ fee: 0 }, { fee: 21 }, { fee: 1.234 }, { feeKind: 'AMOUNT', fee: 1.5 }, { feeKind: 'MONTHS' }, { days: 45 }, { exclusive: null }, { words: 'Call me on 98250 12345' }, { words: 'x'.repeat(501) }, { more: 1 }]) await post('agreements', owner, body(bad)).expect(400);
     const rent = await put(owner, { purpose: 'RENT', price: 12_000, deposit: 24_000, tenants: ['FAMILY'], furnishing: 'SEMI' });

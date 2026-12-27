@@ -14,9 +14,11 @@ const FIRST = 60;
  * The map of the plots (P3 "Plot-wise availability map"; Phase 7.4): every plot with number, size and status, row by row as they stand on the
  * land. The same for everybody; only the developer himself can tap one (`onPick`).
  */
-export function PlotMap<T extends Plot>({ plots, only = null, onPick }: { plots: readonly T[]; /** The others step back. */ only?: UnitState | null; onPick?: (plot: T) => void }) {
+export function PlotMap<T extends Plot>({ plots, onPick }: { plots: readonly T[]; onPick?: (plot: T) => void }) {
   const { project: t } = usePreferences().messages;
   const [all, setAll] = useState(false);
+  /** Tapped in the legend of his own map: the others step back. */
+  const [only, setOnly] = useState<UnitState | null>(null);
   const cut = !onPick && !all && plots.length > FIRST + 12;
   const rows = plotRows(plots);
   let room = cut ? FIRST : Infinity;
@@ -28,13 +30,26 @@ export function PlotMap<T extends Plot>({ plots, only = null, onPick }: { plots:
   return (
     <div className={styles.map}>
       <ul className={styles.legend}>
-        {UNIT_STATES.map((state) => (
-          <li key={state}>
-            <span data-state={state} aria-hidden="true" />
-            {t.states[state]}
-            <b>{plots.filter((p) => p.status === state).length}</b>
-          </li>
-        ))}
+        {UNIT_STATES.map((state) => {
+          const inside = (
+            <>
+              <span data-state={state} aria-hidden="true" />
+              {t.states[state]}{' '}
+              <b>{plots.filter((p) => p.status === state).length}</b>
+            </>
+          );
+          return (
+            <li key={state}>
+              {onPick ? (
+                <button type="button" aria-pressed={only === state} onClick={() => setOnly(only === state ? null : state)}>
+                  {inside}
+                </button>
+              ) : (
+                inside
+              )}
+            </li>
+          );
+        })}
       </ul>
       {shown.map(({ row, plots: own, n }) => (
         <section key={row} aria-label={row ? fill(t.plotRow, { r: row }) : t.kinds.PLOT}>

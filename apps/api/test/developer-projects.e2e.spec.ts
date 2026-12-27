@@ -216,8 +216,10 @@ describe('Projects of a developer (e2e)', () => {
       spy.mockRestore();
       return n;
     };
-    // One of its type, and a page of all of them.
-    await live({ ...TOWN, name: 'Gir Shops', type: 'COMMERCIAL', kinds: ['SHOP'] });
-    expect(await queries('')).toBe(await queries('type=COMMERCIAL'));
+    const shops = { ...TOWN, name: 'Gir Shops', type: 'COMMERCIAL', kinds: ['SHOP'] };
+    await live(shops);
+    const before = await queries('type=COMMERCIAL');
+    for (let i = 0; i < 3; i++) await live(shops);
+    expect(await queries('type=COMMERCIAL')).toBe(before);
   });
 });

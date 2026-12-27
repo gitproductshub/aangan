@@ -12,13 +12,26 @@
   flex-wrap: wrap;
   gap: var(--space-8) var(--space-18);
 }
-.legend li {
+.legend li,
+.legend button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-6);
   color: var(--muted);
   font-size: var(--text-14);
   font-weight: var(--weight-bold);
+}
+.legend button {
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--card);
+}
+.legend button[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--pickTint);
+  color: var(--ink);
 }
 .legend b {
   color: var(--ink);

@@ -28,12 +28,15 @@ describe('the map of the plots', () => {
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByRole('region', { name: 'Row A' })).toBeTruthy();
   });
-  it('his own map: a tap opens the plot; the others step back when only one state is looked for', () => {
+  it('his own map: a tap opens the plot; a tap in the legend: the others step back', () => {
     const onPick = vi.fn();
-    show([plot('A-1'), plot('A-2', 'SOLD')], { onPick, only: 'SOLD' });
+    show([plot('A-1'), plot('A-2', 'SOLD')], { onPick });
     fireEvent.click(screen.getByRole('button', { name: 'Plot A-2, 200 sq yd, Sold' }));
     expect(onPick).toHaveBeenCalledWith(plot('A-2', 'SOLD'));
-    expect(screen.getByRole('button', { name: /A-1/ }).dataset.dim).toBe('true');
+    const first = screen.getByRole('button', { name: /A-1/ });
+    expect(first.dataset.dim).toBeUndefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Sold 1' }));
+    expect(first.dataset.dim).toBe('true');
   });
   it('a long one shows the first 60, then all', () => {
     show(Array.from({ length: 90 }, (_, i) => plot(`A-${i + 1}`)));
