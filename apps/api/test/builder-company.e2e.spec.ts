@@ -14,9 +14,9 @@ import { testConfig } from './test-config.js';
 
 type Person = Awaited<ReturnType<typeof memberWithSessions>>;
 /** All that somebody without a login gets of a company. A new field is added here on purpose, or this file fails. */
-const CARD = ['city', 'id', 'logo', 'name', 'projects', 'rera', 'since'];
+const CARD = ['city', 'id', 'logo', 'name', 'projects', 'rera', 'role', 'since'];
 
-// The company of a builder (P2 Company, Web Profiles); Phase 6.1.
+// The company of a builder (P2 Company, Web Profiles; Phase 6.1) and of a developer (P3 Company; Phase 7.1).
 describe('Company of a builder (e2e)', () => {
   let app: INestApplication;
   let db: pg.Client;
@@ -59,7 +59,7 @@ describe('Company of a builder (e2e)', () => {
     await db.connect();
   });
   beforeEach(async () => {
-    await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE role = 'BUILDER' AND city = $1`, [city]);
+    await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE role IN ('BUILDER', 'DEVELOPER') AND city = $1`, [city]);
     builder = await make();
   });
   afterAll(async () => {
@@ -95,7 +95,7 @@ describe('Company of a builder (e2e)', () => {
   it('only a builder has it, and only its own; the database says the same', async () => {
     await save(builder).expect(204);
     await get('builder/company').expect(401);
-    for (const role of ['CUSTOMER', 'BROKER', 'VENDOR', 'DEVELOPER', 'STAFF', 'SUPER_ADMIN']) {
+    for (const role of ['CUSTOMER', 'BROKER', 'VENDOR', 'STAFF', 'SUPER_ADMIN']) {
       const who = await make(role);
       await get('builder/company', who).expect(403);
       await save(who).expect(403);
@@ -112,6 +112,34 @@ describe('Company of a builder (e2e)', () => {
     // A broker never gets one, also not by a mistake of ours.
     const broker = await make('BROKER');
     await expect(database.run(as(broker, 'BROKER'), (d) => d.company.create({ data: { ownerId: broker.id } }))).rejects.toThrow();
+  });
+
+  // Phase 7.1 (P3 Company): the same page and the same rules; only the word on it is another.
+  it('a developer has one too: among the builders in the Directory, said to be a developer; nobody else touches it; two accounts, one company', async () => {
+    const developer = await make('DEVELOPER');
+    expect((await mine(developer)).publicId).toBeNull();
+    await save(developer, { name: 'Sorath Township' }).expect(204);
+    await save(builder).expect(204);
+    const id = (await mine(developer)).publicId as string;
+    const list = (await directory()) as { id: string; role: string }[];
+    expect(list.find((c) => c.id === id)?.role).toBe('DEVELOPER');
+    expect(list.filter((c) => c.id !== id).every((c) => c.role !== undefined)).toBe(true);
+    const page = (await get(`site/builders/${id}`).expect(200)).body;
+    expect(page).toMatchObject({ role: 'DEVELOPER', name: 'Sorath Township', list: [], sold: 0 });
+    for (const no of [phone, developer.id, '@', 'Hitesh']) expect(JSON.stringify(page)).not.toContain(no);
+    const database = app.get(DatabaseService);
+    for (const [who, role] of [[builder, 'BUILDER'], [await make('DEVELOPER'), 'DEVELOPER']] as const) {
+      expect(await database.run({ kind: 'member', userId: who.id, role }, (d) => d.company.count({ where: { ownerId: developer.id } }))).toBe(0);
+      expect((await database.run({ kind: 'member', userId: who.id, role }, (d) => d.company.updateMany({ where: { ownerId: developer.id }, data: { name: 'Stolen' } }))).count).toBe(0);
+    }
+    // One login only: no team.
+    await get('builder/team', developer).expect(403);
+    await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE id = $1`, [developer.id]);
+    expect(await onSite(id)).toBe(404);
+    await db.query(`UPDATE users SET status = 'ACTIVE' WHERE id = $1`, [developer.id]);
+    const kept = await make('DEVELOPER');
+    await post(`admin/members/${kept.id}/merge`, await make('SUPER_ADMIN'), { otherId: developer.id, reason: 'Same person with two accounts' }).expect((r) => expect(r.status).toBeLessThan(300));
+    expect((await mine(kept)).publicId).toBe(id);
   });
 
   it('gone from the website while the account cannot work: suspended, blocked, demo over, closed', async () => {

@@ -52,7 +52,7 @@ export function BuilderScreen({ id, initial }: { id: string; initial: SiteBuilde
         {t.back}
       </Link>
       <article className={`${broker.card} ${styles.company}`} aria-labelledby="company">
-        <CompanyHead name={company.name} city={company.city} logo={company.picture} banner={company.banner} verified={company.rera !== null} />
+        <CompanyHead role={company.role} name={company.name} city={company.city} logo={company.picture} banner={company.banner} verified={company.rera !== null} />
         <div className={styles.under} data-two={company.about ? true : undefined}>
           {company.about ? (
             <section className={styles.about} aria-label={t.about}>

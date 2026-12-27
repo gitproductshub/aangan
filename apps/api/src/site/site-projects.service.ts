@@ -1,7 +1,7 @@
 import { buffer } from 'node:stream/consumers';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { PaymentStep } from '@aangan/validation';
-import { OPEN_BUILDER } from '../broker/broker-cards.js';
+import { OPEN_COMPANY } from '../broker/broker-cards.js';
 import { type CompanyCard, companyCards, PUBLIC_COMPANY } from '../builder/company-cards.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
@@ -97,4 +97,4 @@ export async function projectsOfCompany(db: Db, secret: string, companyId: strin
 
 /** A test account that is open in this browser sees the test projects, everybody else the real ones; never both. */
 const openProjects = (who: DbActor) =>
-  Prisma.sql`FROM projects p JOIN companies c ON c.id = p.company_id JOIN users u ON u.id = c.owner_id WHERE p.status = 'LIVE' AND p.deleted_at IS NULL AND ${PUBLIC_COMPANY} AND ${OPEN_BUILDER} AND c.is_test = ${who.kind === 'member'}`;
+  Prisma.sql`FROM projects p JOIN companies c ON c.id = p.company_id JOIN users u ON u.id = c.owner_id WHERE p.status = 'LIVE' AND p.deleted_at IS NULL AND ${PUBLIC_COMPANY} AND ${OPEN_COMPANY} AND c.is_test = ${who.kind === 'member'}`;

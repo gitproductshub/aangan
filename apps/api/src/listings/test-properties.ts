@@ -26,9 +26,11 @@ export const TEST_BROKERS: { office: string; address: string; since: number; fro
   { office: 'Test Office Two', address: 'Opposite the garden, Junagadh', since: 3, from: 2, to: 5 },
 ];
 /** Companies of "Test Builder 1" and 2; the first one has the RERA badge. */
-export const TEST_COMPANIES: { name: string; sinceYear: number; about: string; address: string; rera: string | null }[] = [
-  { name: 'Test Shanti Developers', sinceYear: 2006, about: 'We build homes in Junagadh: flats, bungalows and shops. This is a test company, nothing here can be bought.', address: 'Second floor, near the bus stand, Junagadh', rera: 'PR/GJ/JUNAGADH/TEST/00001' },
-  { name: 'Test Girnar Buildcon', sinceYear: 2015, about: 'Offices and shops on the main roads. This is a test company.', address: 'Opposite the garden, Junagadh', rera: null },
+export const TEST_COMPANIES: { owner: string; name: string; sinceYear: number; about: string; address: string; rera: string | null }[] = [
+  { owner: 'Test Builder 1', name: 'Test Shanti Developers', sinceYear: 2006, about: 'We build homes in Junagadh: flats, bungalows and shops. This is a test company, nothing here can be bought.', address: 'Second floor, near the bus stand, Junagadh', rera: 'PR/GJ/JUNAGADH/TEST/00001' },
+  { owner: 'Test Builder 2', name: 'Test Girnar Buildcon', sinceYear: 2015, about: 'Offices and shops on the main roads. This is a test company.', address: 'Opposite the garden, Junagadh', rera: null },
+  { owner: 'Test Developer 1', name: 'Test Sorath Township', sinceYear: 1998, about: 'We develop land around Junagadh: townships and plotting with roads, water and light. This is a test company, nothing here can be bought.', address: 'Ring road, Junagadh', rera: 'PR/GJ/JUNAGADH/TEST/00002' },
+  { owner: 'Test Developer 2', name: 'Test Vadal Land Developers', sinceYear: 2012, about: 'Plotting and commercial land near the highway. This is a test company.', address: 'Vadal Road, Junagadh', rera: null },
 ];
 const inCity = { cityId: JUNAGADH, step: 'words' } as const;
 const home = { ...inCity, unit: 'SQFT', lift: true, parking: 1, amenities: ['WATER', 'SECURITY'] };

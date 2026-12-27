@@ -19,11 +19,12 @@ import { useUnfinished } from '../../../lib/unfinished';
 import { Ask } from '../_property/Ask';
 import { OnePicture } from '../_property/OnePicture';
 import property from '../_property/Property.module.css';
+import { useMember } from '../member-context';
 import { type Rera, ReraRow } from '../ReraRow';
 import styles from './MyCompany.module.css';
 
 /** GET /builder/company (apps/api/src/builder/company.service.ts). */
-interface Company {
+export interface Company {
   publicId: string | null;
   name: string | null;
   since: number | null;
@@ -43,11 +44,12 @@ interface Answers {
 const answersOf = (c: Company): Answers => ({ name: c.name ?? '', since: c.since === null ? '' : String(c.since), about: c.about ?? '', address: c.address ?? '' });
 const same = (a: Answers, b: Answers) => cleanText(a.name) === cleanText(b.name) && a.since === b.since && a.about.trim() === b.about.trim() && cleanText(a.address) === cleanText(b.address);
 
-/** "My company" of a builder (P2 Company; Phase 6.1): on top the page as everybody sees it, with its pictures; below what is written about it. */
+/** "My company" of a builder (P2 Company; Phase 6.1) and of a developer (P3 Company; Phase 7.1): on top the page as everybody sees it, with its pictures; below what is written about it. */
 export function MyCompany() {
   const { messages } = usePreferences();
   const t = messages.myCompany;
   const common = messages.brokerProfile;
+  const developer = useMember().role === 'DEVELOPER';
   const toast = useToast();
   const [company, setCompany] = useState<Company | null>(null);
   const [answers, setAnswers] = useState<Answers | null>(null);
@@ -95,6 +97,7 @@ export function MyCompany() {
       <section className={`${property.card} ${styles.look}`} aria-label={t.look}>
         <CompanyHead
           level={2}
+          role={developer ? 'DEVELOPER' : 'BUILDER'}
           name={cleanText(name)}
           blank={t.noName}
           city={company.city}
@@ -127,7 +130,7 @@ export function MyCompany() {
         <div className={styles.wide}>
           <Ask title={t.about} side={<span className={styles.count}>{`${about.length} / ${LIMITS.companyAbout}`}</span>}>
             <div className={property.bare}>
-              <TextArea label={t.about} rows={4} value={about} maxLength={LIMITS.companyAbout} onChange={(e) => change({ about: e.target.value })} onBlur={leave('about')} help={t.aboutHelp} error={left.about && !aboutOk ? t.aboutHint : undefined} />
+              <TextArea label={t.about} rows={4} value={about} maxLength={LIMITS.companyAbout} onChange={(e) => change({ about: e.target.value })} onBlur={leave('about')} help={developer ? messages.developerHome.aboutHelp : t.aboutHelp} error={left.about && !aboutOk ? t.aboutHint : undefined} />
             </div>
           </Ask>
         </div>

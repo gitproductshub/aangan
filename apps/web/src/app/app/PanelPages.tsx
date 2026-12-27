@@ -14,6 +14,7 @@ import { AdminProject } from './_admin/ProjectOne';
 import { AdminProjects } from './_admin/ProjectsScreen';
 import { BuilderHome } from './_builder/BuilderHome';
 import { CustomerHome } from './_customer/CustomerHome';
+import { DeveloperHome } from './_developer/DeveloperHome';
 import { EnquiriesScreen } from './_enquiry/EnquiriesScreen';
 import { EnquiryPage } from './_enquiry/EnquiryPage';
 import { LeadPage } from './_leads/LeadPage';
@@ -33,6 +34,7 @@ export function PanelHome() {
   if (role === 'CUSTOMER') return <CustomerHome />;
   if (role === 'BROKER') return <BrokerHome />;
   if (role === 'BUILDER') return <BuilderHome />;
+  if (role === 'DEVELOPER') return <DeveloperHome />;
   if (role === 'VENDOR') return <VendorHome />;
   return <EmptyState title={t.homeTitle} sub={t.homeSub} />;
 }

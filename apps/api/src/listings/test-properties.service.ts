@@ -105,12 +105,12 @@ export class TestPropertiesService {
     });
   }
 
-  /** What everybody sees of the test builders (Phase 6.1). The third one has written nothing yet: the form is tried out empty. */
+  /** What everybody sees of the test builders (Phase 6.1) and developers (Phase 7.1). The third one of each has written nothing yet: the form is tried out empty. */
   private async companies(): Promise<void> {
-    const builders = (await this.tests.accounts()).filter((a) => a.role === 'BUILDER');
+    const accounts = await this.tests.accounts();
     await this.database.run(SYSTEM, async (db) => {
-      for (const [at, { rera, ...company }] of TEST_COMPANIES.entries()) {
-        const ownerId = builders.find((b) => b.name === `Test Builder ${at + 1}`)?.id;
+      for (const { owner, rera, ...company } of TEST_COMPANIES) {
+        const ownerId = accounts.find((a) => a.name === owner)?.id;
         if (!ownerId || (await db.company.count({ where: { ownerId, name: { not: null } } })) > 0) continue;
         await db.company.upsert({ where: { ownerId }, create: { ownerId, ...company }, update: company });
         if (rera && (await db.reraNumber.count({ where: { userId: ownerId } })) === 0) await db.reraNumber.create({ data: { userId: ownerId, number: rera, status: 'VERIFIED', decidedAt: new Date() } });

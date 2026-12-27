@@ -41,7 +41,7 @@ const READY = 'Your dashboard is ready';
 test('Switch panel: the other panels open too; off = closed, and back to default; logging out while testing ends everything', async ({ page }) => {
   await loginAsAdmin(page);
   await page.goto('/app/switch-panel');
-  for (const [role, seen] of [['Broker 1', 'My top listing'], ['Builder 1', 'My company'], ['Builder 1: Manager', 'Team'], ['Builder 1: Sales 1', 'My projects'], ['Developer', READY], ['Vendor 1', 'Work from builders'], ['Vendor 2', 'My agreements'], ['Staff', READY]] as const) {
+  for (const [role, seen] of [['Broker 1', 'My top listing'], ['Builder 1', 'My company'], ['Builder 1: Manager', 'Team'], ['Builder 1: Sales 1', 'My projects'], ['Developer 1', 'My company'], ['Vendor 1', 'Work from builders'], ['Vendor 2', 'My agreements'], ['Staff', READY]] as const) {
     await open(page, role);
     await expect(page.getByText(seen).first()).toBeVisible();
     await page.getByRole('button', { name: 'Back to Super Admin' }).click();

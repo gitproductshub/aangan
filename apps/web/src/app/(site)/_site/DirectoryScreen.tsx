@@ -57,7 +57,7 @@ function Brokers({ at, initial }: { at: SitePage; initial: SiteBrokers | null })
 function Builders({ at, initial }: { at: SitePage; initial: SiteBuilders | null }) {
   const { site, project } = usePreferences().messages;
   const t = site.builders;
-  return <People tab="builders" at={at} initial={initial} words={t} line={(c) => ({ photo: c.logo, sub: [c.city, c.projects > 1 ? fill(project.count, { n: c.projects }) : c.projects === 1 ? project.countOne : fill(t.since, { y: c.since })], end: c.rera ? t.verified : '' })} />;
+  return <People tab="builders" at={at} initial={initial} words={t} line={(c) => ({ photo: c.logo, sub: [c.role === 'DEVELOPER' ? t.roles.DEVELOPER : null, c.city, c.projects > 1 ? fill(project.count, { n: c.projects }) : c.projects === 1 ? project.countOne : fill(t.since, { y: c.since })], end: c.rera ? t.verified : '' })} />;
 }
 
 interface Line {
