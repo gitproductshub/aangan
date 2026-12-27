@@ -1123,6 +1123,39 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
 - The order inside a panel that has not started is not decided yet; the list says so.
 
+## Raat ka kaam: Part 7 Developer panel (plan of 27/12/2026, ONLY the chat that gets his master prompt)
+
+He asked for a master prompt like that of the Builder panel: all phases in one chat, one after the other. Counts from the moment he sends it; before that nothing of Part 7 is built.
+It covers, in this order: **7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9**. No new "haan" and no new chat between them; then stop: Part 8 waits for his test.
+What each phase holds: "Part 7 ke phase" in PROGRESS.md. When 7.9 is done, or when stopped by rule 5, CLAUDE.md section 19 and section 14 point 5 count again.
+
+Rules 1 to 6 and 11 to 14 of "Raat ka kaam: Part 5 Broker panel" (below) count here word for word, with 7.x for 5.x and "Baad me poochna hai (Developer panel)" for the questions. Instead of its rules 7 to 10:
+
+7. **What is private to the developer (7.2, 7.5):** the land bank (survey number, exact place, papers, permission) and the money of a project belong to one company. Nobody else gets them: no other developer,
+   builder, broker, customer, vendor or staff; not in lists, search, counts, errors, logs or the website. The check is in the server AND in the database (row-level security). Tests first. Super Admin sees them (CLAUDE.md section 5).
+8. **Projects and plots (7.3, 7.4):** the engine of Part 6 (company, projects, files, units, approval, customers) is used and widened, not built a second time; what the builder has and he said OK to stays as it is.
+   A project looks the same everywhere, from the shared component. A plot is booked or sold only once, also when two do it in the same second: the database decides, with a test.
+   The team (Owner / Manager / Sales) stands in the PDF only for the builder: a developer has one account.
+   RERA number of its own and the pin on the map: for every project, of a builder too, filled in when wanted; an old project without them stays Live and is not checked again for that.
+9. **Document locker (7.6), the most careful part:** encrypted, the file store never open to the public, a signed link that ends after minutes, each look written down (who, when, which paper). A paper opens only for
+   somebody whom Super Admin has verified for it, and never by itself. Safest way until he says otherwise: a person asks, the developer says yes, Super Admin verifies, then it opens for a fixed time; each of the two can take it
+   back at once. The website and the summary PDF may say "7/12 is there", never show the paper. Tests first: everybody else gets nothing, also with a copied link.
+10. **Investor and land owner (7.7, 7.8):** Aangan only brings the two together: the line "Aangan zimmedar nahi" (V4-7) on the project, the PDF, the enquiry and the partnership page. The summary PDF holds only what the website
+   shows and what the developer ticked himself; no sum of his own accounts, no survey number unless ticked, never a promise of profit in our words. Name and number of an investor or a land owner go only to that developer.
+   "Mere samjhaute": the one engine that exists; V4-2 names no new kind for a developer, so none is invented (a question for him, advice first).
+
+Test accounts: Developer "Ready" in Switch panel with at least 2 companies and one developer in demo; test customers who ask as investor and as land owner, one of them verified for the locker and one not; "Add test
+properties" brings land, projects in every state, plots, papers (made up, marked as test) and enquiries, so that he can try each one with a tap.
+In demo a developer has all his own tools open (V3-11: own tools open, data of others only a glimpse).
+
+Learned in Part 6 (technical): start the nightly full run on the branch before the PR is merged; a new call that Home or a shared page makes for a role needs an answer in ALL older staging tests that open that page;
+QA steps only with button names that exist in the language file and that were tried; test companies and test projects never open on the website without a login; near the end compare the whole Part with the PDF once more
+(in Part 6 that found one missing thing).
+
+### Baad me poochna hai (Developer panel)
+
+(empty; filled while building, advice first)
+
 ## Raat ka kaam: Part 6 Builder panel (plan of 26/12/2026, ONLY the chat that gets his master prompt)
 
 He wants it like the Broker panel: all phases in one chat, one after the other. Counts from the moment he sends the master prompt; before that nothing of Part 6 is built.
@@ -1180,7 +1213,7 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 ### Baad me poochna hai (Builder panel)
 
 **Owner, 27/12/2026: yes to all 24, as advised ("sab salah theek").** They are decisions now. The same day he tested all nine phases (6.1 to 6.9): OK. The builder panel is locked.
-- Point 6: every project gets its own RERA number, LATER ("baad me jodo"); with it the pin of the project on the map, as advised. Approved, not built. Not started without his "haan" to the job; our advice: together with Part 7 (Developer), whose projects need the same two fields.
+- Point 6: every project gets its own RERA number, LATER ("baad me jodo"); with it the pin of the project on the map, as advised. Approved, not built. Phase 7.3 builds it, once he sends the master prompt of Part 7.
 - Point 20: paid promotion of a project = the "Featured" place on top of the website and the app; he sets the price in Part 11.
 Our advice stands first in each; built that way now.
 1. (6.1) Company website par tab dikhti hai jab naam aur saal bhara ho, RERA badge ke bina bhi (badge sirf approve hone par). Salah: aisa hi rakhein. Badge ke bina roka to naye builder ko koi dekhega hi nahi.
