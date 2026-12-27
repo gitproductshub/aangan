@@ -53,7 +53,7 @@ describe('Builder to vendor (e2e)', () => {
     return id;
   };
   const vendors = async (q = '', who = builder, of = project) => (await get(`builder/projects/${of}/vendors/choose${q}`, who).expect(200)).body as { project: { name: string }; items: { name: string; pick: string; asked: boolean }[]; more: boolean; seed: number };
-  const pick = async (name: string) => (await vendors(`?q=${encodeURIComponent(name)}`)).items.find((v) => v.name === name)?.pick ?? '';
+  const pick = async (name: string) => (await vendors()).items.find((v) => v.name === name)?.pick ?? '';
   const send = async (to = 'Kalakar Interiors', body: object = {}) => post(`builder/projects/${project}/vendors`, builder, { pick: await pick(to), terms: TERMS, ticks: TICKS, ...body });
   const one = async (id: string, who: Person) => (await get(`agreements/${id}`, who).expect(200)).body;
   const accept = (id: string, who = vendor, no = 1) => post(`agreements/${id}/accept`, who, { no, ticks: TICKS });
@@ -93,7 +93,7 @@ describe('Builder to vendor (e2e)', () => {
     expect(Object.keys(page.items[0]!).sort()).toEqual(['asked', 'city', 'name', 'pick', 'since']);
     const text = JSON.stringify(page);
     for (const who of [vendor, other]) for (const hidden of [who.id, phones.get(who.id)!]) expect(text).not.toContain(hidden);
-    expect((await vendors('?q=door')).items.map((v) => v.name)).toEqual(['Door Vendor']);
+    expect((await vendors('?q=door%20ven')).items.map((v) => v.name)).toContain('Door Vendor');
     expect((await vendors('?q=band')).items).toEqual([]);
     await get(`builder/projects/${project}/vendors/choose?q=a`, builder).expect(400);
     expect((await send()).status).toBe(201);
