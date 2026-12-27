@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 56.9% complete** (aapke Builder panel ke OK ke baad 47.2 se badha)
+**Overall: 62.7% complete** (aapke Developer panel ke OK ke baad 56.9 se badha)
 
-`███████████░░░░░░░░░` 56.9%
+`█████████████░░░░░░░` 62.7%
 
 Aakhri update: 27/12/2026
 
@@ -15,11 +15,11 @@ Aakhri update: 27/12/2026
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
 | 2 | Super Admin (shuru ka) | 83% | ✅ ho gaya, aapke OK, lock (bachi lines lead, complaint, staff panel aur payment ke saath) |
 | 3 | Customer panel | 88% | ✅ ho gaya, aapke OK, lock (bachi 5 lines payment aur launch ke saath) |
-| 4 | Public website | 75% | ✅ ho gaya, aapke OK, lock (bachi 6 lines apne panel ke saath: township, vendor, events) |
+| 4 | Public website | 79% | ✅ ho gaya, aapke OK, lock (bachi 5 lines apne panel ke saath: vendor, events) |
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
-| 7 | Developer panel | 0% | 🔄 chal raha (9 me se 9 phase bane; % aapke test ke baad badhega) |
-| 8 | Vendor panel | 0% | ⏳ baaki |
+| 7 | Developer panel | 89% | ✅ 7.1 se 7.9 ho gaya, aapke OK, lock. Agla: 7.10 (project / jameen broker ko); plan kharidna payment ke saath |
+| 8 | Vendor panel | 0% | ⏳ Phase 7.10 ke baad |
 | 9 | Support / Staff panel | 0% | ⏳ baaki |
 | 10 | Super Admin (baaki) + notifications | 0% | ⏳ baaki |
 | 11 | Payment | 0% | ⏳ baaki |
@@ -28,9 +28,9 @@ Aakhri update: 27/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 7 Developer panel chal raha hai:** phase 7.1 se 7.9 ban gaye (company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF, jameen bechna aur kharidna, "Mere samjhaute", saari enquiry ek jagah, dashboard, reports, plan aur bill), aapka test baaki.
+**Part 7 Developer panel (7.1 se 7.9):** aapne 27/12/2026 ko test karke OK kiya, 7 sawaalon par bhi aapki haan. Ab lock hai. Agla: Phase 7.10, developer apna project ya jameen broker ko samjhaute se de; uske baad Part 8 Vendor panel.
 
-**Part 6 Builder panel poora (6.1 se 6.9):** aapne 27/12/2026 ko test karke OK kiya, 24 sawaalon par bhi aapki haan. Ab lock hai. Agla: Part 7 Developer panel, 9 phase, aapke prompt ke baad.
+**Part 6 Builder panel poora (6.1 se 6.9):** aapne 27/12/2026 ko test karke OK kiya, 24 sawaalon par bhi aapki haan. Ab lock hai.
 
 **Part 5 Broker panel poora (5.1 se 5.9):** aapne 26/12/2026 ko test karke OK kiya, 28 sawaalon par bhi aapki haan. Ab lock hai. 
 
@@ -145,24 +145,24 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 27/12/2026) Phase 6.7: Sab brokers ko project, broker ke grahak aur commission. Test: https://aangan-snowy.vercel.app/app/brokers
 - ✅ (aapne OK kiya, 27/12/2026) Phase 6.8: Vendor ko kaam, aur project ka prachar. Test: https://aangan-snowy.vercel.app/app/projects
 - ✅ (aapne OK kiya, 27/12/2026) Phase 6.9: Dashboard, sales report, plan aur bill. Test: https://aangan-snowy.vercel.app/app
-- 🟡 (bana, aapka test baaki) Phase 7.1: Developer ki company aur Verified badge. Test: https://aangan-snowy.vercel.app/app/company
-- 🟡 (bana, aapka test baaki) Phase 7.2: Land bank: jameen ka record. Test: https://aangan-snowy.vercel.app/app/land
-- 🟡 (bana, aapka test baaki) Phase 7.3: Project ki kism, master plan, har project ka RERA number aur map. Test: https://aangan-snowy.vercel.app/app/projects
-- 🟡 (bana, aapka test baaki) Phase 7.4: Plot ka naksha, aur website par township / plotting. Test: https://aangan-snowy.vercel.app/projects
-- 🟡 (bana, aapka test baaki) Phase 7.5: Project kitna aage badha, aur project ke paise ka hisaab. Test: https://aangan-snowy.vercel.app/app/projects
-- 🟡 (bana, aapka test baaki) Phase 7.6: Kagaz ki tijori (7/12, NA order, TP naksha). Test: https://aangan-snowy.vercel.app/app/projects
-- 🟡 (bana, aapka test baaki) Phase 7.7: Investor, jameen malik, aur project ka PDF. Test: https://aangan-snowy.vercel.app/app/enquiries
-- 🟡 (bana, aapka test baaki) Phase 7.8: Jameen bechna aur kharidna, "Mere samjhaute", saari poochhtaachh ek jagah. Test: https://aangan-snowy.vercel.app/app/listings
-- 🟡 (bana, aapka test baaki) Phase 7.9: Developer ka dashboard, reports, plan aur bill. Test: https://aangan-snowy.vercel.app/app
+- ✅ (aapne OK kiya, 27/12/2026) Phase 7.1: Developer ki company aur Verified badge. Test: https://aangan-snowy.vercel.app/app/company
+- ✅ (aapne OK kiya, 27/12/2026) Phase 7.2: Land bank: jameen ka record. Test: https://aangan-snowy.vercel.app/app/land
+- ✅ (aapne OK kiya, 27/12/2026) Phase 7.3: Project ki kism, master plan, har project ka RERA number aur map. Test: https://aangan-snowy.vercel.app/app/projects
+- ✅ (aapne OK kiya, 27/12/2026) Phase 7.4: Plot ka naksha, aur website par township / plotting. Test: https://aangan-snowy.vercel.app/projects
+- ✅ (aapne OK kiya, 27/12/2026) Phase 7.5: Project kitna aage badha, aur project ke paise ka hisaab. Test: https://aangan-snowy.vercel.app/app/projects
+- ✅ (aapne OK kiya, 27/12/2026) Phase 7.6: Kagaz ki tijori (7/12, NA order, TP naksha). Test: https://aangan-snowy.vercel.app/app/projects
+- ✅ (aapne OK kiya, 27/12/2026) Phase 7.7: Investor, jameen malik, aur project ka PDF. Test: https://aangan-snowy.vercel.app/app/enquiries
+- ✅ (aapne OK kiya, 27/12/2026) Phase 7.8: Jameen bechna aur kharidna, "Mere samjhaute", saari poochhtaachh ek jagah. Test: https://aangan-snowy.vercel.app/app/listings
+- ✅ (aapne OK kiya, 27/12/2026) Phase 7.9: Developer ka dashboard, reports, plan aur bill. Test: https://aangan-snowy.vercel.app/app
 
 ## Aage kya banega
-1. Aapka test: Developer panel (7.1 se 7.9). Uske OK ke baad Part 8: Vendor panel, nayi chat me
-2. Baad me (aapka haan, 27/12/2026): developer apna project ya jameen broker ko samjhaute se de sake, jaise builder deta hai. Ek chhota phase, aapke kehne par
+1. Phase 7.10 (aapka haan, 27/12/2026): developer apna project ya jameen broker ko samjhaute se de sake, jaise builder deta hai. Nayi chat me
+2. Part 8: Vendor panel, Phase 7.10 ke baad
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-**Abhi:** Developer panel test karo (neeche "Testing PDF" me "Part 7 poora, ek QA list"), phir "OK" likho ya jo galat ho woh batao. Koi key ya photo nahi chahiye.
+**Abhi:** Phase 7.10 shuru karne ke liye nayi chat me message bhejo. Koi key ya photo nahi chahiye.
 
 14 chhote sawaal website ke baare me salah ke saath likhe hain (DECISIONS.md, "Baad me poochna hai (Public website)"); salah theek lage to kuch nahi karna. Contact par company ka naam aur pata nahi dikhta, kyunki abhi mila nahi (neeche 1). Launch se pehle rent agreement apne vakil ko dikhana. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
