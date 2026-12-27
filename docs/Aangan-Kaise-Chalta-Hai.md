@@ -50,8 +50,8 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF, jameen bechna aur kharidna, "Mere samjhaute", saari enquiry ek jagah, dashboard, reports, plan aur bill | 🟡 Bana, aapka test baaki |
-| Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
+| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF, jameen bechna aur kharidna, "Mere samjhaute", saari enquiry ek jagah, dashboard, reports, plan aur bill | ✅ Ban gaya, aapne OK kiya (27/12/2026) |
+| Developer panel ka baaki hissa | ⏳ project / jameen broker ko dena: Phase 7.10 (agla); plan kharidna Part 11 me |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |

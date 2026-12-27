@@ -17,10 +17,10 @@ Aakhri update: 27/12/2026. Har phase ke baad yeh list badalti hai.
 | 1. Base: login, registration, settings | 36 | 28 | 8 |
 | 2. Super Admin (shuru ka hissa) | 29 | 24 | 5 |
 | 3. Customer panel | 41 | 36 | 5 |
-| 4. Public website | 24 | 18 | 6 |
+| 4. Public website | 24 | 19 | 5 |
 | 5. Broker panel | 34 | 33 | 1 |
 | 6. Builder panel | 23 | 21 | 2 |
-| 7. Developer panel | 17 | 0 | 17 |
+| 7. Developer panel | 18 | 16 | 2 |
 | 8. Vendor panel | 18 | 0 | 18 |
 | 9. Support / Staff panel | 30 | 0 | 30 |
 | 10. Super Admin (baaki hissa) + notifications | 36 | 0 | 36 |
@@ -34,7 +34,7 @@ Aakhri update: 27/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi bana, aapka test baaki. **Agla:** Vendor panel, Developer panel par aapke OK ke baad.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). **Agla:** Phase 7.10, developer apna project ya jameen broker ko de; phir Vendor panel.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -202,7 +202,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 
 ## 4. Public website
 
-**Kul 24 kaam: 18 ban gaye, 6 baaki.** Bache hue apne panel ke saath banenge.
+**Kul 24 kaam: 19 ban gaye, 5 baaki.** Bache hue apne panel ke saath banenge.
 
 1. Home: bade photo wale button. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 2. Home: Aangan kyun, 3 kaaran. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -217,7 +217,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 11. Biki property par 30 din "Sold" ka nishaan. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 12. Purani chhodi hui listing search me neeche. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 13. Builder ke project ka page. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
-14. Land / Township listing. **Bana, aapka test baaki** (jameen 4.2 me, township aur plotting 7.4 me, 27/12/2026)
+14. Land / Township listing. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapne OK kiya, 26/12/2026); Builder ka bana (aapne OK kiya, 27/12/2026); Vendor Part 8 me
 16. Vendor ki list: category + shehar
 17. Event / Expo ki list
@@ -323,28 +323,30 @@ se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur 
 
 ## 7. Developer panel
 
-**Kul 17 kaam: 0 ban gaye, 17 baaki**
+**Kul 18 kaam: 16 ban gaye, 2 baaki**
 
 Banne ka order, 9 phase: 7.1 company, 7.2 land bank, 7.3 project aur master plan, 7.4 plot ka naksha aur website, 7.5 progress aur paise ka
-hisaab, 7.6 document locker, 7.7 investor aur partnership, 7.8 jameen kharid / vechan aur samjhaute, 7.9 report aur dashboard.
+hisaab, 7.6 document locker, 7.7 investor aur partnership, 7.8 jameen kharid / vechan aur samjhaute, 7.9 report aur dashboard. Phir 7.10: project ya
+jameen broker ko.
 
-1. Company profile, RERA badge. **Bana, aapka test baaki** (27/12/2026)
-2. Land bank: jameen ki details. **Bana, aapka test baaki** (27/12/2026)
-3. Survey number aur area. **Bana, aapka test baaki** (27/12/2026)
-4. NA / TP / RERA jaankari. **Bana, aapka test baaki** (27/12/2026)
-5. Permission ka status. **Bana, aapka test baaki** (27/12/2026)
-6. Township, plotting, commercial project. **Bana, aapka test baaki** (27/12/2026)
-7. Master plan. **Bana, aapka test baaki** (27/12/2026)
-8. Plot ka map: kaunsa khaali, kaunsa bika. **Bana, aapka test baaki** (27/12/2026)
-9. Project kitna aage badha. **Bana, aapka test baaki** (27/12/2026)
-10. Project ka paisa ek nazar me. **Bana, aapka test baaki** (27/12/2026)
-11. Investor ki inquiry aur project PDF. **Bana, aapka test baaki** (27/12/2026)
-12. Jameen malik ke saath partnership ki inquiry. **Bana, aapka test baaki** (27/12/2026)
-13. Jameen kharid / vechan. **Bana, aapka test baaki** (27/12/2026)
-14. Document locker: 7/12, NA order. **Bana, aapka test baaki** (27/12/2026)
-15. Reports aur plan. **Bana, aapka test baaki** (27/12/2026)
-16. Mere samjhaute. **Bana, aapka test baaki** (27/12/2026)
-17. Dashboard (aakhri). **Bana, aapka test baaki** (27/12/2026)
+1. Company profile, RERA badge. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+2. Land bank: jameen ki details. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+3. Survey number aur area. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+4. NA / TP / RERA jaankari. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+5. Permission ka status. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+6. Township, plotting, commercial project. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+7. Master plan. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+8. Plot ka map: kaunsa khaali, kaunsa bika. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+9. Project kitna aage badha. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+10. Project ka paisa ek nazar me. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+11. Investor ki inquiry aur project PDF. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+12. Jameen malik ke saath partnership ki inquiry. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+13. Jameen kharid / vechan. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+14. Document locker: 7/12, NA order. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+15. Reports aur plan. **Aadha bana:** reports aur plan ka page bana (aapne OK kiya, 27/12/2026); plan kharidna Part 11 me
+16. Mere samjhaute. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+17. Dashboard (aakhri). ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+18. Apna project ya jameen broker ko samjhaute se dena. **Agla kaam** (Phase 7.10, aapka haan 27/12/2026)
 
 ## 8. Vendor panel
 

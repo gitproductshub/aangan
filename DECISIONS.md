@@ -1179,8 +1179,8 @@ QA steps only with button names that exist in the language file and that were tr
 
 ### Baad me poochna hai (Developer panel)
 
-**Owner, 27/12/2026: yes to all 7, as advised ("Salah sab theek hai").** They are decisions now. His test of the nine phases is still open.
-- Point 7: a developer may give his project or his land to a broker by an agreement, LATER, as its own small phase, the same agreement as the builder has. Approved, not built. Not started without his "haan" to the job.
+**Owner, 27/12/2026: yes to all 7, as advised ("Salah sab theek hai").** They are decisions now. The same day he tested all nine phases (7.1 to 7.9): OK. The developer panel is locked.
+- Point 7: a developer may give his project or his land to a broker by an agreement, as its own small phase, the same agreement as the builder has. **Phase 7.10, before Part 8 (his yes of 27/12/2026), in a new chat.** Not built yet.
 - Points 3 and 4 (plots on the picture of the master plan, photos of the work): not now, later only if developers ask for it and he says yes.
 
 1. (7.1) Directory me developer "Builders" tab me hi dikhte hain, naam ke neeche "Developer" likha hai. Salah: aisa hi rakhein; bahut developer aa jaayein tab alag tab.
