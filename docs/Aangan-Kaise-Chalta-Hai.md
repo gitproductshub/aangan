@@ -48,7 +48,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
-| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit | 🟡 Bana, aapka test baaki |
+| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, broker ko project | 🟡 Bana, aapka test baaki |
 | Builder panel ka baaki hissa | 🔄 Ban raha hai (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
@@ -1570,7 +1570,27 @@ Jo bhi grahak website par kisi project ke baare me poochhta hai, uska naam aur n
 
 ---
 
-## 52. Aage kya banega
+## 52. Project broker ko dena (samjhauta)
+
+Builder apna poora project ya sirf kuch unit ek broker ko bechne ke liye deta hai.
+
+1. Project ka page > "Give to a broker". Pehle chuno: poora project ya kuch unit.
+2. Broker chuno (naam se khoj), phir commission har unit par (percent ya rupaye), kitne din, aur koi khaas baat.
+3. Do tick lagakar "Send agreement". Broker ko WhatsApp par sirf link jaata hai; project ka naam bhi usme nahi hota.
+4. Broker haan, na, ya shart badalne ko kehta hai. Dono haan karein tabhi samjhauta chalu.
+
+**Niyam:**
+- Haan se pehle broker ko sirf photo, ilaaka, daam aur unit dikhte hain. Pata, brochure aur phone number haan ke baad.
+- Kuch unit diye to broker ko sirf wahi dikhte hain. Unit book ya bik jaaye to use usi waqt pata chalta hai.
+- Samjhauta khatam, ya project hataya: broker ko usi pal dikhna band. Record hamesha rehta hai, badla ya hataya nahi ja sakta.
+- Commission sirf likha hua record hai. Paisa dono ke beech; Aangan zimmedar nahi.
+- Demo wala builder: brokers ki ginti aur 3 naam, aur zyada se zyada 2 broker ko de sakta hai.
+
+**Kaise check karein:** Switch panel > Builder 1 > "Test Shanti Heights" > "Give to a broker". Phir Broker 1 > "Agreements".
+
+---
+
+## 53. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
