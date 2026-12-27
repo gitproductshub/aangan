@@ -157,7 +157,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 
 ## Aage kya banega
 1. Aapka test: Developer panel (7.1 se 7.9). Uske OK ke baad Part 8: Vendor panel, nayi chat me
-2. Baad me (aapka haan, 27/12/2026): har project ka apna RERA number aur map par pin: Part 7 ke phase 7.3 me
+2. Baad me (aapka haan, 27/12/2026): developer apna project ya jameen broker ko samjhaute se de sake, jaise builder deta hai. Ek chhota phase, aapke kehne par
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 

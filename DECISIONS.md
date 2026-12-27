@@ -1179,6 +1179,10 @@ QA steps only with button names that exist in the language file and that were tr
 
 ### Baad me poochna hai (Developer panel)
 
+**Owner, 27/12/2026: yes to all 7, as advised ("Salah sab theek hai").** They are decisions now. His test of the nine phases is still open.
+- Point 7: a developer may give his project or his land to a broker by an agreement, LATER, as its own small phase, the same agreement as the builder has. Approved, not built. Not started without his "haan" to the job.
+- Points 3 and 4 (plots on the picture of the master plan, photos of the work): not now, later only if developers ask for it and he says yes.
+
 1. (7.1) Directory me developer "Builders" tab me hi dikhte hain, naam ke neeche "Developer" likha hai. Salah: aisa hi rakhein; bahut developer aa jaayein tab alag tab.
 2. (7.3) RERA number of a project: it is shown as the company wrote it, without "Verified" (only the number of the company is verified). Advice: keep it so; Super Admin sees the number when he approves the project.
 3. (7.4) Place the plots with the finger on the picture of the master plan? Today the map shows them in rows (A-1, A-2 ...), which works on every phone without any drawing. Advice: keep the rows now, the picture later if developers ask for it.
