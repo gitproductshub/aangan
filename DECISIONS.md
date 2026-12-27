@@ -1179,6 +1179,9 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 
 ### Baad me poochna hai (Builder panel)
 
+**Owner, 27/12/2026: yes to all 24, as advised ("sab salah theek").** They are decisions now. His test of the nine phases is still open.
+- Point 6: every project gets its own RERA number, LATER ("baad me jodo"); with it the pin of the project on the map, as advised. Approved, not built. Not started without his "haan" to the job; our advice: together with Part 7 (Developer), whose projects need the same two fields.
+- Point 20: paid promotion of a project = the "Featured" place on top of the website and the app; he sets the price in Part 11.
 Our advice stands first in each; built that way now.
 1. (6.1) Company website par tab dikhti hai jab naam aur saal bhara ho, RERA badge ke bina bhi (badge sirf approve hone par). Salah: aisa hi rakhein. Badge ke bina roka to naye builder ko koi dekhega hi nahi.
 2. (6.1) Office ka pata builder likhe to sabko dikhta hai; uska naam, phone, email kabhi nahi. Salah: aisa hi rakhein.
