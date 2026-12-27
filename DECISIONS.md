@@ -1162,6 +1162,12 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 - 6.5: Small fix: a new black message was too long for 360px; the nightly test found it before the merge.
 - 6.6: No second engine: the agreements of Phase 3.9 / 5.6 have one more kind, `PROJECT`; the units stand with the agreement (`agreement_units`) and are read live from the project.
 - 6.6: Small fix: tests that shared a made-up broker name with an older test have names of their own.
+- 6.7: The commission is worked out by the database when a unit is sold to a customer whom the broker gave (`project_deals`); undone when the sale is undone, never deleted.
+- 6.7: Who registered a customer first is decided by the same table and the same keyed hash as in Phase 5.8.
+- 6.7: Speed: the list of customers of a company was a little over its 200 ms on the machine of GitHub. All that stands beside a customer is now one question to the database, and "which company, which role" keeps its plan; every page of a builder is quicker.
+- 6.7: CI of PR #236: one nightly browser job was red once because the captcha frame of Cloudflare did not load on that runner (security, search and settings tests waited for it, all others green); the job was run once again and was green. No test was skipped.
+- 6.7: Staging check of Phase 6.7: 316 of 318 at once; the two others (one test, phone and computer) read a made-up record without the new list of commissions. The server always sends that list; the test was completed and passed on the same live version.
+- 6.7: Staging check of Phase 6.6: 310 / 310 with website 3682b71 (one screenshot timed out while this machine was building; that test was run again alone and passed).
 
 ### Baad me poochna hai (Builder panel)
 
@@ -1183,6 +1189,8 @@ Our advice stands first in each; built that way now.
 15. (6.5) Jo grahak ek project me kisi Sales ke paas hai woh dobara poochhe to usi ke paas rehta hai. Salah: aisa hi rakhein.
 16. (6.6) Samjhauta aur commission sirf company ka Owner dekhta aur karta hai, Manager nahi. Salah: aisa hi rakhein.
 17. (6.6) Demo wala builder 3 broker ke naam dekhta hai aur poore demo me 2 broker ko project de sakta hai. Salah: aisa hi rakhein.
+18. (6.7) Jo grahak builder ke paas us project me pehle se hai, use broker register nahi kar sakta. Salah: aisa hi rakhein.
+19. (6.7) Commission sirf un unit par ginta hai jo samjhaute me hain, aur unit ke likhe hue daam se. Salah: aisa hi rakhein.
 
 ## Raat ka kaam: Part 5 Broker panel (owner, 26/12/2026, ONLY the chat that gets his master prompt)
 

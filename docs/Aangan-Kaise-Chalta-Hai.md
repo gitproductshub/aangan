@@ -48,7 +48,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Website: speed, Google | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | App kya kholta hai, property ka ek hi look, ek line ka message | ✅ Ban gaya, aapne test karke OK kiya (26/12/2026) |
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
-| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, broker ko project | 🟡 Bana, aapka test baaki |
+| Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission | 🟡 Bana, aapka test baaki |
 | Builder panel ka baaki hissa | 🔄 Ban raha hai (Part 6) |
 | Developer panel | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
@@ -1590,7 +1590,30 @@ Builder apna poora project ya sirf kuch unit ek broker ko bechne ke liye deta ha
 
 ---
 
-## 53. Aage kya banega
+## 53. Sab brokers ko project, aur commission ka hisaab
+
+Builder ek hi baar shart likhkar project sab brokers ke saamne rakh sakta hai.
+
+1. Project ka page > "Offer to all brokers": poora project ya kuch unit, commission, kitne din. Sabke liye ek hi shart.
+2. Broker ko woh "Broker Network" > "Projects" me dikhta hai. Woh "I am interested" dabata hai.
+3. Builder "Agreements" me haan ya na karta hai. Haan ke baad hi pata, brochure aur phone number khulte hain.
+4. Broker samjhaute ke page par apna grahak register karta hai, phir jab chahe "Give to builder" dabata hai.
+5. Grahak unit kharide, builder unit "Sold" kare: commission apne aap likh jaata hai. Builder "I have paid" aur broker "Commission came" dabata hai.
+6. Builder ka naya page "Brokers and commission": kis broker ne kitne grahak diye, kitne unit bike, kitna dena baaki.
+
+**Niyam:**
+- Broker jab tak grahak builder ko na de, builder ko uska naam ya number nahi dikhta.
+- Jo broker grahak ko pehle register kare, grahak usi ka. Doosre broker ko sirf itna pata chalta hai ki pehle se register hai.
+- Bikri radd ho jaaye to commission bhi apne aap hat jaata hai, par record me likha rehta hai.
+- Commission sirf record hai. Paisa dono ke beech; Aangan zimmedar nahi.
+- Demo wale broker ko sirf ginti aur kuch project ki jhalak; builder ka naam aur commission plan ke baad.
+- "Take it out" se project naye brokers ko dikhna band. Jinke saath samjhauta chalu hai, unka chalta rehta hai.
+
+**Kaise check karein:** Switch panel > Builder 1 > "Brokers and commission". Phir Broker 1 > "Broker Network" > "Projects".
+
+---
+
+## 54. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

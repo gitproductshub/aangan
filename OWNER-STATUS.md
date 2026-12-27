@@ -17,7 +17,7 @@ Aakhri update: 27/12/2026
 | 3 | Customer panel | 88% | ✅ ho gaya, aapke OK, lock (bachi 5 lines payment aur launch ke saath) |
 | 4 | Public website | 71% | ✅ ho gaya, aapke OK, lock (bachi 7 lines apne panel ke saath: builder, vendor, events) |
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
-| 6 | Builder panel | 0% | 🔄 chal raha (9 me se 6 phase bane; % aapke test ke baad badhega) |
+| 6 | Builder panel | 0% | 🔄 chal raha (9 me se 7 phase bane; % aapke test ke baad badhega) |
 | 7 | Developer panel | 0% | ⏳ baaki |
 | 8 | Vendor panel | 0% | ⏳ baaki |
 | 9 | Support / Staff panel | 0% | ⏳ baaki |
@@ -28,7 +28,7 @@ Aakhri update: 27/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 6 Builder panel chal raha hai:** phase 6.1 se 6.6 ban gaye (company, project, unit, team, grahak, broker ko project), aapka test baaki. Aage 6.7 se 6.9.
+**Part 6 Builder panel chal raha hai:** phase 6.1 se 6.7 ban gaye (company, project, unit, team, grahak, broker, commission), aapka test baaki. Aage 6.8 aur 6.9.
 
 **Part 5 Broker panel poora (5.1 se 5.9):** aapne 26/12/2026 ko test karke OK kiya, 28 sawaalon par bhi aapki haan. Ab lock hai. Agla: Part 6 Builder panel, 9 phase, aapke prompt ke baad.
 
@@ -140,6 +140,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - 🟡 (bana, aapka test baaki) Phase 6.4: Team: Owner, Manager, Sales, sabka apna login. Test: https://aangan-snowy.vercel.app/app/team
 - 🟡 (bana, aapka test baaki) Phase 6.5: Grahak aur sales: poochhtaachh, kaun sambhale, site visit. Test: https://aangan-snowy.vercel.app/app/enquiries
 - 🟡 (bana, aapka test baaki) Phase 6.6: Project ek broker ko dena, samjhaute ke saath. Test: https://aangan-snowy.vercel.app/app/projects
+- 🟡 (bana, aapka test baaki) Phase 6.7: Sab brokers ko project, broker ke grahak aur commission. Test: https://aangan-snowy.vercel.app/app/brokers
 
 ## Aage kya banega
 1. Part 6: Builder panel, 9 phase ek saath (6.1 se 6.9), jab aap nayi chat me prompt bhejo
@@ -165,6 +166,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 6.7 Sab brokers ko project, aur commission ka hisaab (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.7-all-brokers.pdf
 - Phase 6.6 Project broker ko dena (samjhauta) (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.6-project-broker.pdf
 - Phase 6.5 Project ke grahak aur site visit (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.5-customers.pdf
 - Phase 6.4 Company ki team (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.4-team.pdf
