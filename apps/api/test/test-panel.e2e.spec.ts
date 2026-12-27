@@ -71,7 +71,7 @@ describe('Switch panel (e2e)', () => {
     const { rows } = await db.query('SELECT role, email, status, phone_hash, google_subject_hash FROM users WHERE is_test ORDER BY id');
     expect([...new Set(rows.map((r) => r.role))]).toEqual([...TEST_ROLES]);
     const { accounts } = (await get('admin/test-panel', own()).expect(200)).body;
-    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Broker 4', 'Test Builder 1', 'Test Builder 1 Manager', 'Test Builder 1 Sales 1', 'Test Builder 1 Sales 2', 'Test Builder 2', 'Test Builder 3', 'Test Developer', 'Test Vendor', 'Test Staff']);
+    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Broker 4', 'Test Builder 1', 'Test Builder 1 Manager', 'Test Builder 1 Sales 1', 'Test Builder 1 Sales 2', 'Test Builder 2', 'Test Builder 3', 'Test Developer', 'Test Vendor 1', 'Test Vendor 2', 'Test Staff']);
     expect(Object.keys(accounts[0]).sort()).toEqual(['id', 'name', 'role']);
     // One broker and one builder are in a demo that does not end: what a demo sees (Phase 5.7, 6.1).
     for (const r of rows) expect(r).toMatchObject({ status: ['broker4@test.aangan.invalid', 'builder3@test.aangan.invalid'].includes(r.email) ? 'DEMO' : 'ACTIVE', phone_hash: null, google_subject_hash: null, email: expect.stringMatching(/@test\.aangan\.invalid$/) });
@@ -213,7 +213,7 @@ describe('Switch panel (e2e)', () => {
     await open('VENDOR');
     // Only his own lines: other test files leave lines in this database too.
     const items = (await get('admin/audit?limit=20', own()).expect(200)).body.items.filter((r: { by: { id: string } | null }) => r.by?.id === admin.id);
-    expect(items[0]).toMatchObject({ action: 'test.open', by: { id: admin.id }, on: { fullName: 'Test Vendor' } });
+    expect(items[0]).toMatchObject({ action: 'test.open', by: { id: admin.id }, on: { fullName: 'Test Vendor 1' } });
     expect(items[1]).toMatchObject({ action: 'test.switch.change', facts: [{ what: 'switchPanel', from: 'false', to: 'true' }] });
   });
 

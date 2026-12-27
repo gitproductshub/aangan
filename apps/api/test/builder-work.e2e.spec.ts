@@ -52,7 +52,7 @@ describe('Builder to vendor (e2e)', () => {
     await db.query(`INSERT INTO project_units (id, project_id, kind, name, bhk, area, price, updated_at) VALUES ($1, $2, 'FLAT', 'A-101', 2, 950, 4000000, now())`, [randomUUID(), id]);
     return id;
   };
-  const vendors = async (q = '', who = builder, of = project) => (await get(`builder/projects/${of}/vendors/choose${q}`, who).expect(200)).body as { project: { name: string }; items: { name: string; pick: string; asked: boolean }[]; more: boolean; seed: number };
+  const vendors = async (q = '', who = builder, of = project) => (await get(`builder/projects/${of}/vendors/choose${q}`, who).expect(200)).body as { items: { name: string; pick: string; asked: boolean }[]; more: boolean; seed: number };
   const pick = async (name: string) => (await vendors()).items.find((v) => v.name === name)?.pick ?? '';
   const send = async (to = 'Kalakar Interiors', body: object = {}) => post(`builder/projects/${project}/vendors`, builder, { pick: await pick(to), terms: TERMS, ticks: TICKS, ...body });
   const one = async (id: string, who: Person) => (await get(`agreements/${id}`, who).expect(200)).body;
@@ -88,7 +88,6 @@ describe('Builder to vendor (e2e)', () => {
     await make('Band Vendor', 'VENDOR', 'BLOCKED');
     await make('Kalakar Broker', 'BROKER');
     const page = await vendors();
-    expect(page.project.name).toBe('Karigar Heights');
     expect(page.items.map((v) => v.name).sort()).toEqual(['Kalakar Interiors', 'Vijli Electric']);
     expect(Object.keys(page.items[0]!).sort()).toEqual(['asked', 'city', 'name', 'pick', 'since']);
     const text = JSON.stringify(page);

@@ -74,6 +74,8 @@ const BUILDER_BUDGET_MS: Record<string, number> = {
   '/api/v1/builder/projects/ID/units?limit=50': 200,
   '/api/v1/builder/projects/ID/to-share': 300,
   '/api/v1/builder/projects/ID/brokers': 200,
+  '/api/v1/builder/projects/ID/vendors': 200,
+  '/api/v1/builder/projects/ID/vendors/choose': 200,
   '/api/v1/builder/brokers': 200,
   '/api/v1/builder/deals': 200,
   '/api/v1/site/projects/ID': 200,

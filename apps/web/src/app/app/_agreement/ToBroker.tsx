@@ -2,7 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { ListingPurpose } from '@aangan/validation';
+import { isAgreementWords, type ListingPurpose } from '@aangan/validation';
 import { type BrokerCard, BrokerFace } from '../../../components/broker/BrokerFace';
 import { brokerFacts } from '../../../components/broker/broker-text';
 import { Button } from '../../../components/Button';
@@ -15,6 +15,7 @@ import { SkeletonList } from '../../../components/Skeleton';
 import { TextField } from '../../../components/TextField';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
+import type { Messages } from '../../../i18n/en';
 import { api, type ApiResult } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
 import { endUnfinished, useUnfinished } from '../../../lib/unfinished';
@@ -31,10 +32,10 @@ import { type Draft, firstTerms, TermsForm, termsFrom } from './TermsForm';
 
 /** "482 913": read aloud on the phone. */
 export const idText = (code: number): string => String(code).replace(/^(\d{3})/, '$1 ');
-/** Answer of GET /brokers (apps/api/src/agreements/brokers.service.ts). */
-interface Broker extends BrokerCard {
+/** Answer of GET /brokers (apps/api/src/agreements/brokers.service.ts); of a vendor only name, city and since when (project-works.service.ts). */
+interface Broker extends Partial<Omit<BrokerCard, 'name' | 'city'>>, Pick<BrokerCard, 'name' | 'city'> {
   pick: string;
-  verified: boolean;
+  verified?: boolean;
   since: string;
   /** Only a broker is told these two: the ID of the other one, and that it stands with him already. */
   code?: number | null;
@@ -44,18 +45,20 @@ interface BrokerPage {
   items: Broker[];
   more: boolean;
   /** The area of the property, when it is one of the list. */
-  area: Names | null;
+  area?: Names | null;
   seed: number;
   /** Of a builder in his demo: so many there are; he is told only a few names (V3-11). */
   total?: number;
 }
 
-/** First a broker, then the terms, then the last look (V3-5, V4-3, V4-8): a property, or what a customer looks for. Nothing is shared before the broker says yes. */
-export function ToBroker({ kind, purpose, price, which, quiet, about, send }: { kind: AgreementKind; purpose: ListingPurpose; price: number | null; /** What goes to him, as a card. */ which: ReactNode; /** What he never sees. */ quiet: string; /** Asked with the list of brokers: who has it already. */ about: string; send: (given: { pick: string; terms: Terms; ticks: Ticks }) => Promise<ApiResult<{ id: string }>> }) {
+/** First a broker, then the terms, then the last look (V3-5, V4-3, V4-8): a property, or what a customer looks for. The same for the work on a project to a vendor (Phase 6.8). Nothing is shared before the yes. */
+export function ToBroker({ kind, purpose, price, which, quiet, list, send }: { kind: AgreementKind; purpose: ListingPurpose; price: number | null; /** What goes to him, as a card. */ which: ReactNode; /** What he never sees. */ quiet: string; /** The list to choose from, up to where the search words are added. */ list: string; send: (given: { pick: string; terms: Terms; ticks: Ticks }) => Promise<ApiResult<{ id: string }>> }) {
   const t = usePreferences().messages.agreement;
   const router = useRouter();
   const toast = useToast();
   const brokers = ofBrokers(kind);
+  const work = kind === 'WORK';
+  const pick = { ...t.pick, ...(work && t.work.pick) };
   const [broker, setBroker] = useState<Broker | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [sure, setSure] = useState(false);
@@ -63,7 +66,7 @@ export function ToBroker({ kind, purpose, price, which, quiet, about, send }: { 
   if (!broker) {
     return (
       <div className={styles.form}>
-        <Brokers about={about} which={which} sub={kind === 'PROJECT' ? t.share.brokersSub : brokers ? t.b2b.brokersSub : t.pick.brokersSub} onPick={setBroker} />
+        <Brokers list={list} which={which} sub={work ? t.work.vendorsSub : kind === 'PROJECT' ? t.share.brokersSub : brokers ? t.b2b.brokersSub : t.pick.brokersSub} words={pick} onPick={setBroker} />
       </div>
     );
   }
@@ -81,14 +84,14 @@ export function ToBroker({ kind, purpose, price, which, quiet, about, send }: { 
   return (
     <div className={styles.form}>
       <div className={styles.first}>
-        <section className={`${property.card} ${styles.brokerRow}`} aria-label={t.pick.chosen}>
-          <BrokerFace name={broker.name} photo={broker.photo} />
+        <section className={`${property.card} ${styles.brokerRow}`} aria-label={pick.chosen}>
+          <BrokerFace name={broker.name} photo={broker.photo ?? null} />
           <div>
-            <span className={styles.small}>{t.pick.chosen}</span>
+            <span className={styles.small}>{pick.chosen}</span>
             <b>{broker.name}</b>
           </div>
           <button type="button" className={styles.choose} onClick={() => setBroker(null)}>
-            {t.pick.other}
+            {pick.other}
           </button>
         </section>
         {which}
@@ -99,7 +102,7 @@ export function ToBroker({ kind, purpose, price, which, quiet, about, send }: { 
         <section className={`${property.card} ${styles.foot}`}>
           {terms ? null : (
             <OneLine className={property.leftLine} role="status">
-              {value.words.trim() && value.fee !== null ? t.form.wordsWrong : kind === 'PROJECT' ? t.share.missing : brokers ? t.b2b.missing : t.form.missing}
+              {!isAgreementWords(value.words.trim()) ? t.form.wordsWrong : work ? t.work.missing : kind === 'PROJECT' ? t.share.missing : brokers ? t.b2b.missing : t.form.missing}
             </OneLine>
           )}
           <Button fullWidth disabled={!terms} onClick={() => setSure(true)}>
@@ -113,9 +116,9 @@ export function ToBroker({ kind, purpose, price, which, quiet, about, send }: { 
 }
 
 /** Ten brokers of the city in another order every time, then "Show more"; or any broker by name. */
-function Brokers({ about, which, sub, onPick }: { about: string; which: ReactNode; sub: string; onPick: (broker: Broker) => void }) {
+function Brokers({ list, which, sub, words: t, onPick }: { list: string; which: ReactNode; sub: string; words: Messages['agreement']['pick']; onPick: (broker: Broker) => void }) {
   const { messages, locale } = usePreferences();
-  const { b2b, share, pick: t } = messages.agreement;
+  const { b2b, share } = messages.agreement;
   const broker = useMember().role === 'BROKER';
   const [near, setNear] = useState(false);
   const [text, setText] = useState('');
@@ -129,14 +132,14 @@ function Brokers({ about, which, sub, onPick }: { about: string; which: ReactNod
     async (next: { page: number; seed: number; before: Broker[] } | null) => {
       const mine = ++latest.current;
       setBusy(true);
-      const res = await api<BrokerPage>(`/brokers?${about}&${new URLSearchParams({ ...(asked ? { q: asked } : near && { area: '1' }), ...(next && { page: String(next.page), seed: String(next.seed) }) })}`);
+      const res = await api<BrokerPage>(`${list}${new URLSearchParams({ ...(asked ? { q: asked } : near && { area: '1' }), ...(next && { page: String(next.page), seed: String(next.seed) }) })}`);
       // A slower, older answer (typed on meanwhile) never replaces a newer one.
       if (mine !== latest.current) return;
       setBusy(false);
       setFailed(!res.ok);
       if (res.ok) setShown({ ...res.data, page: next?.page ?? 0, items: [...(next?.before ?? []), ...res.data.items] });
     },
-    [about, asked, near],
+    [list, asked, near],
   );
   useEffect(() => {
     const timer = window.setTimeout(() => void load(null), asked ? 300 : 0);
@@ -189,11 +192,11 @@ function Brokers({ about, which, sub, onPick }: { about: string; which: ReactNod
           <ul className={styles.list} aria-busy={busy}>
             {shown.items.map((b) => (
               <li key={b.pick} className={styles.brokerRow}>
-                <BrokerFace name={b.name} photo={b.photo} />
+                <BrokerFace name={b.name} photo={b.photo ?? null} />
                 <div>
                   <b>{b.name}</b>
                   <span className={styles.small}>{[b.office, b.city].filter(Boolean).join('  ·  ')}</span>
-                  <span className={styles.small}>{brokerFacts(b, messages.site.brokers) || fill(t.since, { d: dateText(b.since) })}</span>
+                  <span className={styles.small}>{brokerFacts({ years: b.years ?? null, sold: b.sold ?? 0 }, messages.site.brokers) || fill(t.since, { d: dateText(b.since) })}</span>
                   {b.code ? <span className={styles.small}>{fill(b2b.id, { n: idText(b.code) })}</span> : null}
                   {b.verified ? <Badge tone="verified">{t.checked}</Badge> : null}
                 </div>

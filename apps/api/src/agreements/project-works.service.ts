@@ -10,7 +10,7 @@ import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { today } from '../listings/per-day.service.js';
 import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
-import { projectLine, type ProjectLine } from '../projects/project-view.js';
+import { projectLine } from '../projects/project-view.js';
 import { settleAgreements } from './agreement-close.js';
 import type { Terms } from './agreement-view.js';
 import { fits, makeAgreement, MOST_A_DAY, openOnes, projectIsUp, type Ticks, type WithBroker } from './agreements.service.js';
@@ -28,7 +28,6 @@ interface VendorLine {
   asked: boolean;
 }
 export interface VendorPage {
-  project: ProjectLine;
   items: VendorLine[];
   more: boolean;
   /** The order of this opening, as with the brokers (V4-8). */
@@ -75,7 +74,6 @@ export class ProjectWorksService {
         ORDER BY md5(u.id::text || ${String(seed)}::text) LIMIT ${PAGE + 1} OFFSET ${q ? 0 : page * PAGE}`,
     );
     return {
-      project: projectLine(this.config.hashSecret, row),
       items: found.slice(0, PAGE).map(({ id, since, ...v }) => ({ pick: encryptText(this.config.hashSecret, PURPOSE, id), ...v, since: since.toISOString() })),
       more: found.length > PAGE && !q && page + 1 < MOST_PAGES,
       seed,

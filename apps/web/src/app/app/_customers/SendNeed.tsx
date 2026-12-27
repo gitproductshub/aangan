@@ -42,5 +42,5 @@ export function SendNeed({ id }: { id: string }) {
       </span>
     </section>
   );
-  return <ToBroker kind="NEED" purpose={c.purpose} price={c.max} which={which} quiet={t.hidden} about={`customerId=${id}`} send={(given) => api<{ id: string }>('/broker/needs', { method: 'POST', body: { customerId: id, ...given } })} />;
+  return <ToBroker kind="NEED" purpose={c.purpose} price={c.max} which={which} quiet={t.hidden} list={`/brokers?customerId=${id}&`} send={(given) => api<{ id: string }>('/broker/needs', { method: 'POST', body: { customerId: id, ...given } })} />;
 }

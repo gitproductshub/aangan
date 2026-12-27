@@ -13,13 +13,13 @@ export function AgreementSheet({ agreement: a, helper }: { agreement: AgreementR
   const [from, to] = a.mine ? [a.me, a.other] : [a.other, a.me];
   const { records } = messages;
   const about = aboutOf(a, messages, locale);
-  const [first, second] = a.kind === 'PROJECT' ? [t.share.builder, t.broker] : a.kind === 'NEED' ? [t.need.gave, t.need.got] : ofBrokers(a.kind) ? [records.gave, records.got] : a.kind === 'OWNER_BROKER' ? [t.owner, t.broker] : [helper ?? t.helper, t.owner];
+  const [first, second] = a.kind === 'WORK' ? [t.share.builder, t.work.vendor] : a.kind === 'PROJECT' ? [t.share.builder, t.broker] : a.kind === 'NEED' ? [t.need.gave, t.need.got] : ofBrokers(a.kind) ? [records.gave, records.got] : a.kind === 'OWNER_BROKER' ? [t.owner, t.broker] : [helper ?? t.helper, t.owner];
   const rows: [string, string][] = [
     [t.states[a.state], a.state === 'ACTIVE' && a.validUntil ? fill(t.runsTo, { d: dateText(a.validUntil) }) : at(a.endedAt ?? a.acceptedAt ?? a.at)],
     [first, from],
     [second, to],
-    [a.kind === 'PROJECT' ? t.share.glimpse : a.kind === 'NEED' ? t.need.glimpse : t.glimpse, [about.what, about.price].filter(Boolean).join(', ')],
-    ...(a.property.project ? [[t.share.which, unitsOf(a.property.project.units, t)] as [string, string]] : []),
+    [a.property.project ? t.share.glimpse : a.kind === 'NEED' ? t.need.glimpse : t.glimpse, [about.what, about.price].filter(Boolean).join(', ')],
+    ...(a.kind === 'PROJECT' && a.property.project ? [[t.share.which, unitsOf(a.property.project.units, t)] as [string, string]] : []),
   ];
   return (
     <article className={help.paper}>

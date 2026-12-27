@@ -93,6 +93,8 @@ export function AgreementPage({ id }: { id: string }) {
   const both = ofBrokers(a.kind);
   /** Of a builder (Phase 6.6). */
   const project = a.kind === 'PROJECT';
+  /** The work on his project, to a vendor (Phase 6.8). */
+  const work = a.kind === 'WORK';
   /** What stands in the network is fixed: nobody bargains (V3-9); a project for all brokers too. */
   const fixed = a.kind === 'NETWORK' || a.offered;
   const open = (what: Asking) => {
@@ -158,7 +160,7 @@ export function AgreementPage({ id }: { id: string }) {
                 <Act icon={ICON.close} text={t.reject} onClick={() => open('reject')} />
               </>
             ) : null}
-            {(both || project) && a.mine && a.turn === 'OTHER' && !active ? (
+            {(both || project || work) && a.mine && a.turn === 'OTHER' && !active ? (
               // Only the number and the link: what it is about opens after the login (V3-10).
               <a className={`${property.act} ${property.first}`} href={`https://wa.me/?text=${encodeURIComponent(fill(t.b2b.message, { n: a.number, l: `${window.location.origin}/app/agreements/${a.id}` }))}`} target="_blank" rel="noopener noreferrer">
                 <Icon path={WHATSAPP} size={19} strokeWidth={1.8} />
@@ -194,7 +196,7 @@ export function AgreementPage({ id }: { id: string }) {
               {initials(a.other)}
             </span>
             <div>
-              <p className={enquiry.role}>{project ? (a.mine ? t.broker : t.share.builder) : both ? t.broker : broker ? (a.mine ? t.broker : t.owner) : a.mine ? t.owner : t.helper}</p>
+              <p className={enquiry.role}>{work ? (a.mine ? t.work.vendor : t.share.builder) : project ? (a.mine ? t.broker : t.share.builder) : both ? t.broker : broker ? (a.mine ? t.broker : t.owner) : a.mine ? t.owner : t.helper}</p>
               <h3 className={enquiry.name}>{a.other}</h3>
               <p className={enquiry.role}>{fill(t.sentOn, { d: dateText(a.at) })}</p>
             </div>
@@ -210,11 +212,11 @@ export function AgreementPage({ id }: { id: string }) {
           <PropertyLook listing={a.lent} panel narrow side={null} />
         ) : a.project ? (
           <>
-            <SharedUnits id={a.id} />
+            {project ? <SharedUnits id={a.id} /> : null}
             <ProjectView project={a.project} side={null} narrow />
           </>
         ) : (
-          <section className={`${property.card} ${styles.glimpse}`} aria-label={project ? t.share.glimpse : wish ? t.need.glimpse : t.glimpse}>
+          <section className={`${property.card} ${styles.glimpse}`} aria-label={project || work ? t.share.glimpse : wish ? t.need.glimpse : t.glimpse}>
             <span className={enquiry.shot}>
               <AboutPicture agreement={a} />
             </span>
@@ -222,9 +224,9 @@ export function AgreementPage({ id }: { id: string }) {
               <b>{what}</b>
               {price ? <span className={enquiry.price}>{price}</span> : null}
               {a.property.size ? <span className={styles.small}>{sizeText(a.property.size, a.property.unit, messages.property)}</span> : null}
-              {a.property.project ? <span className={styles.small}>{unitsOf(a.property.project.units, t)}</span> : null}
+              {project && a.property.project ? <span className={styles.small}>{unitsOf(a.property.project.units, t)}</span> : null}
             </span>
-            {a.turn && !active && broker ? <p className={styles.small}>{project ? (a.mine ? t.share.hidden : t.share.opens) : wish ? (a.mine ? t.need.hidden : fill(t.need.opens, { n: a.other })) : both ? (a.mine ? t.b2b.hidden : t.b2b.opens) : t.glimpseSub}</p> : null}
+            {a.turn && !active && broker ? <p className={styles.small}>{work ? (a.mine ? t.work.hidden : t.work.opens) : project ? (a.mine ? t.share.hidden : t.share.opens) : wish ? (a.mine ? t.need.hidden : fill(t.need.opens, { n: a.other })) : both ? (a.mine ? t.b2b.hidden : t.b2b.opens) : t.glimpseSub}</p> : null}
           </section>
         )}
       </div>
@@ -253,7 +255,7 @@ export function AgreementPage({ id }: { id: string }) {
       ) : null}
       {asking === 'change' && a.terms ? <ChangeCard agreement={a} start={a.terms} send={(next, ticks) => act('counter', { no: seen, terms: next, ticks }, t.done.countered)} onClose={() => setAsking(null)} /> : null}
       {asking === 'reject' ? <NoteCard title={t.noAsk.title} sub={fill(t.noAsk.sub, { n: a.other })} label={t.noAsk.note} button={t.reject} send={(note) => act('reject', { no: seen, ...(note && { note }) }, t.done.rejected)} onClose={() => setAsking(null)} /> : null}
-      {asking === 'end' ? <NoteCard needed title={t.endAsk.title} sub={fill(project ? t.share.endSub : wish ? t.need.endSub : both ? t.b2b.endSub : t.endAsk.sub, { n: a.mine ? a.other : a.me })} label={t.endAsk.note} button={t.end} send={(reason) => act('end', { reason }, t.done.ended)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'end' ? <NoteCard needed title={t.endAsk.title} sub={fill(work ? t.work.endSub : project ? t.share.endSub : wish ? t.need.endSub : both ? t.b2b.endSub : t.endAsk.sub, { n: a.mine ? a.other : a.me })} label={t.endAsk.note} button={t.end} send={(reason) => act('end', { reason }, t.done.ended)} onClose={() => setAsking(null)} /> : null}
       {asking === 'withdraw' ? <NoteCard title={t.backAsk.title} sub={fill(t.backAsk.sub, { n: a.other })} button={t.withdraw} send={() => act('withdraw', { no: seen }, t.done.withdrawn)} onClose={() => setAsking(null)} /> : null}
       {/* The same record beside the app: the only thing a printer gets (Help.module.css). */}
       {typeof document === 'undefined' ? null : createPortal(<div className={help.printed}>{sheet}</div>, document.body)}

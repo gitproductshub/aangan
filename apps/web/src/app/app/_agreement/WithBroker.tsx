@@ -61,7 +61,13 @@ export function ProjectBrokers({ id, live }: { id: string; live: boolean }) {
   );
 }
 
-function BrokersOf({ path, give, title, sub, first, onOffer }: { path: string; title: string; /** The way to one more; null = not now. */ give: string | null; sub: string; first: string; /** Of a project: how it stands in the Broker Network. */ onOffer?: (offer: ProjectOffer | null) => void }) {
+/** The vendors who work on it (V4-2 "project ka kaam", P6; Phase 6.8). */
+export function ProjectVendors({ id, live }: { id: string; live: boolean }) {
+  const { work } = usePreferences().messages.agreement;
+  return <BrokersOf path={`/builder/projects/${id}/vendors`} give={live ? `/app/projects/${id}/vendors` : null} title={work.title} sub={work.sub} first={work.page[0] ?? ''} more={work.more} />;
+}
+
+function BrokersOf({ path, give, title, sub, first, more, onOffer }: { path: string; title: string; /** The way to one more; null = not now. */ give: string | null; sub: string; first: string; /** For one more of them; else "Give to one more broker". */ more?: string; /** Of a project: how it stands in the Broker Network. */ onOffer?: (offer: ProjectOffer | null) => void }) {
   const t = usePreferences().messages.agreement;
   const [items, setItems] = useState<StandsWith[] | null>(null);
   const load = useCallback(async () => {
@@ -73,7 +79,7 @@ function BrokersOf({ path, give, title, sub, first, onOffer }: { path: string; t
   useRefresh(load);
   if (!items || (!give && items.length === 0)) return null;
   return (
-    <section className={`${property.card} ${property.part}`}>
+    <section className={`${property.card} ${property.part}`} aria-label={title}>
       <h3 className={property.partTitle}>{title}</h3>
       {items.length === 0 ? <p className={property.nowText}>{sub}</p> : null}
       {items.length > 0 ? (
@@ -95,7 +101,7 @@ function BrokersOf({ path, give, title, sub, first, onOffer }: { path: string; t
       {give ? (
         <div className={property.acts}>
           <Link href={give} className={`${property.act} ${property.first}`}>
-            {items.length > 0 ? t.b2b.oneMore : first}
+            {items.length > 0 ? (more ?? t.b2b.oneMore) : first}
             <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
           </Link>
         </div>
