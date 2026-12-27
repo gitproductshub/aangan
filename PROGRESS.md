@@ -1,15 +1,15 @@
 # PROGRESS
 
-Overall: 47.2% done (27/12/2026)
+Overall: 56.9% done (27/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
 | 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured broker / points ka inaam (Part 11) |
-| 4 | Public Website | 12% | 71% | `[#######---]` | 4.1 se 4.7 bane, owner OK 26/12/2026. Baaki 7 lines apne panel ke saath: profile (Part 6, 8), project (6), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
+| 4 | Public Website | 12% | 75% | `[########--]` | 4.1 se 4.7 bane, owner OK 26/12/2026; project ka page (6.3) owner OK 27/12/2026. Baaki 6 lines apne panel ke saath: profile (Part 8), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
-| 6 | Builder panel | 10% | 0% | `[----------]` | Chal raha hai: 6.1 se 6.9 bane, owner ka test baaki (ginti uske OK par badhegi) |
+| 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
 | 7 | Developer panel | 6% | 0% | `[----------]` | |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
@@ -284,7 +284,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 
 ---
 
-## Part 4: Public Website - 17 / 24
+## Part 4: Public Website - 18 / 24
 Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Website-LOCKED.dc.html`; tay 25/12/2026, owner ki "haan" 25/12/2026, saare 6 ek saath; rules: DECISIONS.md "Raat ka kaam: Part 4 public website"):
 - 4.1 Home aur dhaancha: header, footer, bhasha, theme, bade picture-button, 3 kaaran, search box, nayi property, How it works, About, Contact, cookie: line 1, 2, 18, 19, 20, 21
 - 4.2 Search aur list: Kharidna / Kiraya, budget, shehar, vistar, pincode, "Aur filter", sort, page number, sirf Live wali, chhodi hui neeche: line 4, 5, 7, 12, 14 (jameen) + 6 ki list
@@ -310,9 +310,9 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [x] 10. Number aur poora pata seedha nahi (call masking); Call / WhatsApp par login phir lead (V3-3, V3-4) (4.5: bana, owner OK 26/12/2026)
 - [x] 11. Sold listing: 30 din "Sold" tag + "Isi jaisi property", phir page band; "Last confirm: X din pehle" (V3-6, V3-7) (4.4: bana, owner OK 26/12/2026)
 - [x] 12. Purani listing chhodne wale ki listing search me neeche (V3-7) (4.2: bana, owner OK 26/12/2026)
-- [ ] 13. Project detail page (builder) (Web Search): 6.3 me bana 27/12/2026, owner ka test baaki
+- [x] 13. Project detail page (builder) (Web Search) (6.3: bana, owner OK 27/12/2026)
 - [ ] 14. Land / Township listing (Web Search) (4.2: jameen bani; township Part 7 me)
-- [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6) (broker ka hissa 5.1 me bana, owner OK 26/12/2026; Builder ka hissa 6.1 aur 6.9 me bana 27/12/2026, owner ka test baaki; Vendor Part 8)
+- [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6) (broker ka hissa 5.1 me bana, owner OK 26/12/2026; Builder ka hissa 6.1 aur 6.9 me bana, owner OK 27/12/2026; Vendor Part 8)
 - [ ] 16. Vendor directory: category + shehar (Web Profiles)
 - [ ] 17. Events / Expo / seminar list (Web Profiles)
 - [x] 18. How it works (3 step, pictures) (Web Baaki) (4.1: bana, owner OK 26/12/2026)
@@ -387,7 +387,7 @@ Part 5 ke phase (line number neeche ki list ke; tay 26/12/2026, saare 9 ek saath
 
 ---
 
-## Part 6: Builder panel - 0 / 23
+## Part 6: Builder panel - 21 / 23
 Part 6 ke phase (line number neeche ki list ke; plan 26/12/2026, saare 9 ek saath jab owner master prompt bheje; rules: DECISIONS.md "Raat ka kaam: Part 6 Builder panel"):
 - 6.1 Company ki profile: logo, banner, RERA number + Verified, website par company ka page aur Directory ke Builders, menu aur Switch panel me Builder "Ready": line 1, 2 (+ Part 4 line 15 ka builder hissa)
 - 6.2 Project banana: kadam-kadam form (naya / badalna), photo, video, brochure PDF, floor plan aur 3D design, Super Admin ki manjoori: line 5, 7, 8, 9
@@ -401,29 +401,29 @@ Part 6 ke phase (line number neeche ki list ke; plan 26/12/2026, saare 9 ek saat
 - Ab nahi: plan kharidna aur promotion ka paisa (Part 11), vendor ka apna panel aur vendor ki list (Part 8), phone par notification (Part 10).
 - Baad me (owner ka haan 27/12/2026, abhi nahi bana; ginti me nahi): har project ka apna RERA number + map par pin. Salah: Part 7 ke saath.
 
-- [ ] 1. Company profile, logo, banner (P2 Company): 6.1 me bana 27/12/2026, owner ka test baaki
-- [ ] 2. RERA number + Verified badge (admin check) (P2 Company): 6.1 me bana 27/12/2026, owner ka test baaki
-- [ ] 3. Team users: Owner / Manager / Sales (sirf apni lead); har member ka apna account (P2 Company, V5-23): 6.4 me bana 27/12/2026, owner ka test baaki
-- [ ] 4. Plan aur billing (P2 Company): 6.9 me bana 27/12/2026, owner ka test baaki
-- [ ] 5. Create / Edit project wizard (P2 Project): 6.2 me bana 27/12/2026, owner ka test baaki
-- [ ] 6. Flat, bungalow, dukan, office ki listing (P2 Project): 6.3 me bana 27/12/2026, owner ka test baaki
-- [ ] 7. Brochure PDF upload (P2 Project): 6.2 me bana 27/12/2026, owner ka test baaki
-- [ ] 8. Project photo aur video (P2 Project): 6.2 me bana 27/12/2026, owner ka test baaki
-- [ ] 9. Floor plan aur 3D design (P2 Project): 6.2 me bana 27/12/2026, owner ka test baaki
-- [ ] 10. Units inventory: Available / Booked / Sold (P2 Project): 6.3 me bana 27/12/2026, owner ka test baaki
-- [ ] 11. Price aur payment plan (sirf jaankari + Aangan line) (P2 Project, V4-7): 6.3 me bana 27/12/2026, owner ka test baaki
-- [ ] 12. Builder -> Broker samjhauta (project / units, har unit commission) (P2 Share, V4-2): 6.6 me bana 27/12/2026, owner ka test baaki
-- [ ] 13. Sab brokers ko project; broker "Interested" -> builder approve (P2 Share, V4-2): 6.7 me bana 27/12/2026, owner ka test baaki
-- [ ] 14. Kis broker ne kitni lead / deal; commission record (P2 Share): 6.7 me bana 27/12/2026, owner ka test baaki
-- [ ] 15. WhatsApp share link (login ke baad product me) (P2 Share): 6.6 me bana 27/12/2026, owner ka test baaki
-- [ ] 16. Customer inquiry dashboard (P2 Lead): 6.5 me bana 27/12/2026, owner ka test baaki
-- [ ] 17. Lead assignment salesperson ko (P2 Lead): 6.5 me bana 27/12/2026, owner ka test baaki
-- [ ] 18. Site visit booking + calendar (P2 Lead): 6.5 me bana 27/12/2026, owner ka test baaki
-- [ ] 19. Project advertisement / promotion (P2 Lead): link bhejna 6.8 me bana, paid jagah Part 11
-- [ ] 20. Sales report aur customer lead (P2 Lead): 6.9 me bana 27/12/2026, owner ka test baaki
-- [ ] 21. Builder -> Vendor samjhauta; project ke liye vendor chunna (V4-2, P6 Jodne ke feature): 6.8 me bana 27/12/2026, owner ka test baaki
-- [ ] 22. Demo me brokers list sirf jhalak; share sirf 1-2 broker; "Mere samjhaute" (V3-11, V4-6): 6.7 me bana 27/12/2026, owner ka test baaki
-- [ ] 23. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026): 6.9 me bana 27/12/2026, owner ka test baaki
+- [x] 1. Company profile, logo, banner (P2 Company): 6.1 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 2. RERA number + Verified badge (admin check) (P2 Company): 6.1 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 3. Team users: Owner / Manager / Sales (sirf apni lead); har member ka apna account (P2 Company, V5-23): 6.4 me bana 27/12/2026, owner OK 27/12/2026
+- [ ] 4. Plan aur billing (P2 Company) (6.9: free din, kya khula hai aur bill ka page bana, owner OK 27/12/2026; plan kharidna aur asli bill Part 11)
+- [x] 5. Create / Edit project wizard (P2 Project): 6.2 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 6. Flat, bungalow, dukan, office ki listing (P2 Project): 6.3 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 7. Brochure PDF upload (P2 Project): 6.2 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 8. Project photo aur video (P2 Project): 6.2 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 9. Floor plan aur 3D design (P2 Project): 6.2 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 10. Units inventory: Available / Booked / Sold (P2 Project): 6.3 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 11. Price aur payment plan (sirf jaankari + Aangan line) (P2 Project, V4-7): 6.3 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 12. Builder -> Broker samjhauta (project / units, har unit commission) (P2 Share, V4-2): 6.6 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 13. Sab brokers ko project; broker "Interested" -> builder approve (P2 Share, V4-2): 6.7 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 14. Kis broker ne kitni lead / deal; commission record (P2 Share): 6.7 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 15. WhatsApp share link (login ke baad product me) (P2 Share): 6.6 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 16. Customer inquiry dashboard (P2 Lead): 6.5 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 17. Lead assignment salesperson ko (P2 Lead): 6.5 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 18. Site visit booking + calendar (P2 Lead): 6.5 me bana 27/12/2026, owner OK 27/12/2026
+- [ ] 19. Project advertisement / promotion (P2 Lead) (6.8: project ka link bhejna bana, owner OK 27/12/2026; paid "Featured" jagah Part 11)
+- [x] 20. Sales report aur customer lead (P2 Lead): 6.9 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 21. Builder -> Vendor samjhauta; project ke liye vendor chunna (V4-2, P6 Jodne ke feature): 6.8 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 22. Demo me brokers list sirf jhalak; share sirf 1-2 broker; "Mere samjhaute" (V3-11, V4-6): 6.7 me bana 27/12/2026, owner OK 27/12/2026
+- [x] 23. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026): 6.9 me bana 27/12/2026, owner OK 27/12/2026
 
 ---
 

@@ -17,9 +17,9 @@ Aakhri update: 27/12/2026. Har phase ke baad yeh list badalti hai.
 | 1. Base: login, registration, settings | 36 | 28 | 8 |
 | 2. Super Admin (shuru ka hissa) | 29 | 24 | 5 |
 | 3. Customer panel | 41 | 36 | 5 |
-| 4. Public website | 24 | 17 | 7 |
+| 4. Public website | 24 | 18 | 6 |
 | 5. Broker panel | 34 | 33 | 1 |
-| 6. Builder panel | 23 | 0 | 23 |
+| 6. Builder panel | 23 | 21 | 2 |
 | 7. Developer panel | 17 | 0 | 17 |
 | 8. Vendor panel | 18 | 0 | 18 |
 | 9. Support / Staff panel | 30 | 0 | 30 |
@@ -34,7 +34,7 @@ Aakhri update: 27/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). **Agla:** Builder panel, 9 phase, aapke prompt ke baad.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). **Agla:** Developer panel, aapke "haan" ke baad.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -202,7 +202,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 
 ## 4. Public website
 
-**Kul 24 kaam: 17 ban gaye, 7 baaki.** Bache hue apne panel ke saath banenge.
+**Kul 24 kaam: 18 ban gaye, 6 baaki.** Bache hue apne panel ke saath banenge.
 
 1. Home: bade photo wale button. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 2. Home: Aangan kyun, 3 kaaran. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -216,9 +216,9 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 10. Phone number login ke baad hi. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 11. Biki property par 30 din "Sold" ka nishaan. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 12. Purani chhodi hui listing search me neeche. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
-13. Builder ke project ka page. **Bana (Phase 6.3), aapka test baaki** (27/12/2026)
+13. Builder ke project ka page. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 14. Land / Township listing **Aadha bana** (4.2): jameen bani; township Part 7 me
-15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapne OK kiya, 26/12/2026); Builder ka 6.1 me bana (27/12/2026), aapka test baaki; Vendor Part 8 me
+15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapne OK kiya, 26/12/2026); Builder ka bana (aapne OK kiya, 27/12/2026); Vendor Part 8 me
 16. Vendor ki list: category + shehar
 17. Event / Expo ki list
 18. "Kaise kaam karta hai" page. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -292,34 +292,34 @@ Baad me, abhi nahi: Excel se kai property ek saath daalna.
 
 ## 6. Builder panel
 
-**Kul 23 kaam: 0 ban gaye, 23 baaki**
+**Kul 23 kaam: 21 ban gaye, 2 baaki**
 
 Banne ka order, 9 phase: 6.1 company ki profile, 6.2 project banana, 6.3 units, daam aur website, 6.4 team, 6.5 grahak aur sales, 6.6 builder
 se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur dashboard.
 
-1. Company profile, logo, banner. **Bana, aapka test baaki** (27/12/2026)
-2. RERA number aur Verified badge. **Bana, aapka test baaki** (27/12/2026)
-3. Team: Owner, Manager, Sales. **Bana, aapka test baaki** (27/12/2026)
-4. Plan aur bill. **Bana, aapka test baaki** (27/12/2026)
-5. Project banana aur badalna. **Bana, aapka test baaki** (27/12/2026)
-6. Flat, bungalow, dukan, office ki listing. **Bana, aapka test baaki** (27/12/2026)
-7. Brochure PDF. **Bana, aapka test baaki** (27/12/2026)
-8. Project ki photo aur video. **Bana, aapka test baaki** (27/12/2026)
-9. Floor plan aur 3D design. **Bana, aapka test baaki** (27/12/2026)
-10. Units: Available / Booked / Sold. **Bana, aapka test baaki** (27/12/2026)
-11. Price aur payment plan (sirf jaankari). **Bana, aapka test baaki** (27/12/2026)
-12. Broker ke saath samjhauta. **Bana, aapka test baaki** (27/12/2026)
-13. Project sab broker ko bhejna. **Bana, aapka test baaki** (27/12/2026)
-14. Kis broker ne kitni lead / deal di. **Bana, aapka test baaki** (27/12/2026)
-15. WhatsApp share link. **Bana, aapka test baaki** (27/12/2026)
-16. Customer ki inquiry. **Bana, aapka test baaki** (27/12/2026)
-17. Lead salesperson ko dena. **Bana, aapka test baaki** (27/12/2026)
-18. Site visit aur calendar. **Bana, aapka test baaki** (27/12/2026)
+1. Company profile, logo, banner. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+2. RERA number aur Verified badge. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+3. Team: Owner, Manager, Sales. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+4. Plan aur bill. **Aadha bana:** page bana (aapne OK kiya, 27/12/2026); plan kharidna Part 11 me
+5. Project banana aur badalna. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+6. Flat, bungalow, dukan, office ki listing. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+7. Brochure PDF. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+8. Project ki photo aur video. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+9. Floor plan aur 3D design. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+10. Units: Available / Booked / Sold. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+11. Price aur payment plan (sirf jaankari). ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+12. Broker ke saath samjhauta. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+13. Project sab broker ko bhejna. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+14. Kis broker ne kitni lead / deal di. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+15. WhatsApp share link. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+16. Customer ki inquiry. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+17. Lead salesperson ko dena. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+18. Site visit aur calendar. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 19. Project ka promotion. **Aadha bana:** link bhejna 6.8 me bana, paid jagah Part 11
-20. Sales report. **Bana, aapka test baaki** (27/12/2026)
-21. Vendor ke saath samjhauta. **Bana, aapka test baaki** (27/12/2026)
-22. Demo me broker ki sirf jhalak. **Bana, aapka test baaki** (27/12/2026)
-23. Dashboard (aakhri). **Bana, aapka test baaki** (27/12/2026)
+20. Sales report. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+21. Vendor ke saath samjhauta. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+22. Demo me broker ki sirf jhalak. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
+23. Dashboard (aakhri). ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 
 ## 7. Developer panel
 

@@ -1179,7 +1179,7 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 
 ### Baad me poochna hai (Builder panel)
 
-**Owner, 27/12/2026: yes to all 24, as advised ("sab salah theek").** They are decisions now. His test of the nine phases is still open.
+**Owner, 27/12/2026: yes to all 24, as advised ("sab salah theek").** They are decisions now. The same day he tested all nine phases (6.1 to 6.9): OK. The builder panel is locked.
 - Point 6: every project gets its own RERA number, LATER ("baad me jodo"); with it the pin of the project on the map, as advised. Approved, not built. Not started without his "haan" to the job; our advice: together with Part 7 (Developer), whose projects need the same two fields.
 - Point 20: paid promotion of a project = the "Featured" place on top of the website and the app; he sets the price in Part 11.
 Our advice stands first in each; built that way now.
