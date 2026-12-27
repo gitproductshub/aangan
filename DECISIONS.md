@@ -1159,10 +1159,13 @@ QA steps only with button names that exist in the language file and that were tr
 - 7.1: The local database tests run on fresh copies of a migrated template, two shards per database: a second run on a used database gives false failures.
 - 7.2: Table `lands`: all that he writes is one encrypted piece, plus keyed hashes to find it. Row-level security gives it only to the owner of the company and to Super Admin for reading; also the server's own system actor gets nothing (the final delete is the SQL function `diary_sweep`).
 - 7.2: The day of a paper is typed (DD/MM/YYYY, the lines come by themselves): the calendar of Aangan starts in 2026, an NA order can be many years old.
+- 7.3: Projects of a developer use the engine of Part 6 (`projects`, `project_files`, units, leads); new is `projects.type` (null = a builder's), `rera`, `lat` / `lng` and the file kind MASTER. The database takes a type only for the company of a developer.
+- 7.3: RERA number and pin of a Live project are added by a small call of their own (once, only when empty): everything else still goes through Edit and a new check.
 
 ### Baad me poochna hai (Developer panel)
 
 1. (7.1) Directory me developer "Builders" tab me hi dikhte hain, naam ke neeche "Developer" likha hai. Salah: aisa hi rakhein; bahut developer aa jaayein tab alag tab.
+2. (7.3) RERA number of a project: it is shown as the company wrote it, without "Verified" (only the number of the company is verified). Advice: keep it so; Super Admin sees the number when he approves the project.
 
 ## Raat ka kaam: Part 6 Builder panel (plan of 26/12/2026, ONLY the chat that gets his master prompt)
 

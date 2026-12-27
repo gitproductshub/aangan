@@ -333,8 +333,8 @@ hisaab, 7.6 document locker, 7.7 investor aur partnership, 7.8 jameen kharid / v
 3. Survey number aur area. **Bana, aapka test baaki** (27/12/2026)
 4. NA / TP / RERA jaankari. **Bana, aapka test baaki** (27/12/2026)
 5. Permission ka status. **Bana, aapka test baaki** (27/12/2026)
-6. Township, plotting, commercial project
-7. Master plan
+6. Township, plotting, commercial project. **Bana, aapka test baaki** (27/12/2026)
+7. Master plan. **Bana, aapka test baaki** (27/12/2026)
 8. Plot ka map: kaunsa khaali, kaunsa bika
 9. Project kitna aage badha
 10. Project ka paisa ek nazar me
