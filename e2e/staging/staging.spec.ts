@@ -2443,7 +2443,7 @@ test('Broker to broker: routes 401; choose, terms, waiting with the WhatsApp lin
   await give('/brokers?*', { items: ['Bharat Properties and Land Consultants', 'Girnar Estate'].map((name, i) => ({ pick: `p${i}`, name, city: 'Junagadh', office: null, years: i ? null : 14, photo: null, sold: 0, areas: [], verified: false, since: longAgo, code: i ? null : 482_913, asked: i === 1 })), more: false, area: null, seed: 3 });
   await give('/agreements/properties?*', { items: [{ id: ID, number: 'AG-00007', kind: 'BROKER_BROKER', from: sent.other, terms, validUntil: until, property: open }], total: 1 });
   const who = (fullName: string) => ({ id: ID, fullName, role: 'BROKER', city: 'Junagadh', email: 'b@example.com', phone: '+919800000000', closed: false });
-  await give(`/admin/agreements/${ID}`, { ...active, from: who('Hiren Joshi'), to: who('Bharat Properties'), listing: { id: ID, there: true, deletedAt: null, address: 'B-402' }, test: false });
+  await give(`/admin/agreements/${ID}`, { ...active, from: who('Hiren Joshi'), to: who('Bharat Properties'), listing: { id: ID, there: true, deletedAt: null, address: 'B-402' }, test: false, deals: [] });
   const main = page.getByRole('main');
   for (const lang of ['en', 'hi', 'gu']) {
     for (const theme of ['light', 'dark']) {
