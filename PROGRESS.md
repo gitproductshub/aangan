@@ -10,7 +10,7 @@ Overall: 56.9% done (27/12/2026)
 | 4 | Public Website | 12% | 75% | `[########--]` | 4.1 se 4.7 bane, owner OK 26/12/2026; project ka page (6.3) owner OK 27/12/2026. Baaki 6 lines apne panel ke saath: profile (Part 8), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
-| 7 | Developer panel | 6% | 0% | `[----------]` | Chal raha hai: 7.1 se 7.6 bane, owner ka test baaki (ginti uske OK par badhegi) |
+| 7 | Developer panel | 6% | 0% | `[----------]` | Chal raha hai: 7.1 se 7.7 bane, owner ka test baaki (ginti uske OK par badhegi) |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
@@ -450,8 +450,8 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - [ ] 8. Plot-wise availability map (number, size, status) (P3 Project): 7.4 me bana 27/12/2026, owner ka test baaki
 - [ ] 9. Project progress update (P3 Project): 7.5 me bana 27/12/2026, owner ka test baaki
 - [ ] 10. Project financial overview (P3 Project): 7.5 me bana 27/12/2026, owner ka test baaki
-- [ ] 11. Investor inquiry + investor ke liye project summary PDF (P3 Investor)
-- [ ] 12. Land owner partnership inquiry + Aangan line (P3 Investor, V4-7)
+- [ ] 11. Investor inquiry + investor ke liye project summary PDF (P3 Investor): 7.7 me bana 27/12/2026, owner ka test baaki
+- [ ] 12. Land owner partnership inquiry + Aangan line (P3 Investor, V4-7): 7.7 me bana 27/12/2026, owner ka test baaki
 - [ ] 13. Jameen kharid / vechan listing (P3 Investor)
 - [ ] 14. Document locker (7/12, NA order, TP nakso): sirf admin-verified ko; encrypted, signed link (P3 Investor, V5-24): 7.6 me bana 27/12/2026, owner ka test baaki
 - [ ] 15. Reports; plan aur billing (P3 Investor)

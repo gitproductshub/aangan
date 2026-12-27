@@ -1167,6 +1167,8 @@ QA steps only with button names that exist in the language file and that were tr
 - 7.5: The money of a project is one encrypted piece per entry; the sums are made in the server for the one who may see them.
 - 7.6: Locker files are encrypted before they reach the storage, opened only through the API (`locker/open/:id`, signed, 5 minutes, only in the login it was made for), and never have a public address.
 - 7.6: The database itself (row-level security, `locker_is_open`) gives a paper to nobody without an open door; a step out of order (asked, agreed, open) is refused by a trigger, whoever writes.
+- 7.7: One table for both kinds (`partner_asks`), words encrypted; the database lets only who asked, that developer and Super Admin read a row, and nobody changes what was asked.
+- 7.7: The summary is made in the browser of the developer from the public page of his project; nothing of it is kept, and it has no way to his money or the locker.
 
 ### Baad me poochna hai (Developer panel)
 
@@ -1175,6 +1177,7 @@ QA steps only with button names that exist in the language file and that were tr
 3. (7.4) Place the plots with the finger on the picture of the master plan? Today the map shows them in rows (A-1, A-2 ...), which works on every phone without any drawing. Advice: keep the rows now, the picture later if developers ask for it.
 4. (7.5) Photos of the work beside the progress? Advice: later. Every photo that goes on the website would need Aangan's check first.
 5. (7.6) A paper stays open for 7 days, a link works for 5 minutes. Advice: keep both.
+6. (7.7) Who invests sees only the form, no "expected profit" anywhere. Advice: keep it so, else Aangan would seem to promise it.
 
 ## Raat ka kaam: Part 6 Builder panel (plan of 26/12/2026, ONLY the chat that gets his master prompt)
 
