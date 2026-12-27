@@ -31,10 +31,10 @@ export function AddProperty({ rent }: { rent: boolean }) {
   const messages = useMessages();
   const router = useRouter();
   const { role } = useMember();
-  const may = role === 'CUSTOMER' || role === 'BROKER';
+  const may = role === 'CUSTOMER' || role === 'BROKER' || role === 'DEVELOPER';
   const { summary } = useMySummary(may);
   const [types, setTypes] = useState<Entry[] | null>(null);
-  const [purpose, setPurpose] = useState<ListingPurpose>(rent ? 'RENT' : 'SELL');
+  const [purpose, setPurpose] = useState<ListingPurpose>(rent && role !== 'DEVELOPER' ? 'RENT' : 'SELL');
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

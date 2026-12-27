@@ -186,11 +186,11 @@ class StartBody {
   typeId!: string;
 }
 
-/** "My agreements" of customers, brokers, builders and vendors (V4; Phase 3.9, 6.6, 6.8). No @Team: for a builder's company only its owner signs, and only he reads them. */
+/** "My agreements" of customers, brokers, builders, vendors and developers (V4; Phase 3.9, 6.6, 6.8, 7.8). No @Team: for a builder's company only its owner signs, and only he reads them. */
 @ApiTags('agreements')
 @Controller()
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('CUSTOMER', 'BROKER', 'BUILDER', 'VENDOR')
+@Roles('CUSTOMER', 'BROKER', 'BUILDER', 'VENDOR', 'DEVELOPER')
 export class AgreementsController {
   constructor(
     private readonly agreements: AgreementsService,

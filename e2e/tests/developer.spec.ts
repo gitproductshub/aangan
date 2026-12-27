@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
+import { loginAs, loginAsAdmin, randomPhone, seedListing, seedMember } from './panel-helpers';
 
 // Part 7: the developer's panel.
 const main = (page: Page) => page.getByRole('main');
@@ -451,14 +451,14 @@ test('an investor and an owner of land ask the developer; the summary of the pro
 
   // The developer: each kind of people in its own tab, name and number, how far it is.
   await page.goto('/app/enquiries');
-  await main(page).getByRole('button', { name: 'Investors (1)' }).click();
+  await main(page).getByRole('link', { name: 'Investors 1' }).click();
   await main(page).getByRole('link', { name: new RegExp(`Kiran ${tail}`) }).first().click();
   await expect(main(page).getByText('How does it work?')).toBeVisible();
   await expect(main(page).getByRole('link', { name: 'Call' })).toHaveAttribute('href', new RegExp(buyerPhone.slice(-10)));
   await main(page).getByRole('button', { name: 'Contacted' }).click();
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   await page.goBack();
-  await main(page).getByRole('button', { name: 'Land owners (1)' }).click();
+  await main(page).getByRole('link', { name: 'Land owners 1' }).click();
   await expect(main(page).getByText(/4 vigha, Dolatpara/i).filter({ visible: true }).first()).toBeVisible();
 
   // The summary: the land and the number go in only when ticked.
@@ -481,4 +481,77 @@ test('an investor and an owner of land ask the developer; the summary of the pro
   await expect(page.locator('body > div > article').getByText('The road is ready')).toBeVisible();
   await expect(page.getByRole('main')).toBeHidden();
   await Promise.all([admin.context().close(), buyer.context().close()]);
+});
+
+// Phase 7.8 (P3 "Jameen kharidne aur bechne ke liye listing", V4-6)
+test('a developer sells land, finds land, says what he looks for; everybody who asked him stands in one place', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
+  test.slow();
+  const phone = randomPhone();
+  const tail = phone.slice(-6);
+  const email = await seedMember('DEVELOPER', 'ACTIVE', undefined, phone, { name: `Jayesh ${tail}` });
+  const ownerPhone = randomPhone();
+  const owner = await seedMember('CUSTOMER', 'ACTIVE', undefined, ownerPhone, { name: `Ramesh ${tail}` });
+  const PLOT = '01992000-0000-7000-8000-000000000104';
+  await seedListing(owner, { status: 'LIVE', typeId: PLOT, bhk: null, area: `Canal Road ${tail}`, price: 9_100_000 });
+  await seedListing(owner, { status: 'LIVE', area: `Canal Road ${tail}` });
+  const own = await seedListing(email, { status: 'LIVE', typeId: PLOT, bhk: null, area: `Vadal Road ${tail}`, price: 8_200_000 });
+  await loginAs(page, email);
+
+  // Selling: from Home, only land, never on rent.
+  await page.goto('/app');
+  await main(page).getByRole('link', { name: /Land for sale/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Land for sale' })).toBeVisible();
+  await expect(main(page).getByText(`Vadal Road ${tail}`).first()).toBeVisible();
+  await main(page).getByRole('link', { name: 'Add land for sale' }).click();
+  await expect(main(page).getByRole('button', { name: 'Give on rent' })).toHaveCount(0);
+  await expect(main(page).getByRole('button', { name: 'Flat', exact: true })).toHaveCount(0);
+  await main(page).getByRole('button', { name: 'Farm', exact: true }).click();
+  await expect(main(page).getByText('Step 2 / 6')).toBeVisible();
+
+  // Buying: the plot of the owner is there, his flat is not.
+  await page.goto('/app/find');
+  await expect(page.getByRole('heading', { level: 1, name: 'Buy land' })).toBeVisible();
+  await main(page).getByPlaceholder('Area or road').fill(`Canal Road ${tail}`);
+  await expect(main(page).getByText('Found: 1', { exact: true })).toBeVisible();
+  await main(page).getByRole('link', { name: /Plot/ }).first().click();
+  const card = main(page).getByRole('region', { name: 'Contact the owner' });
+  await card.getByRole('button', { name: 'Send enquiry' }).click();
+  const show = page.getByRole('button', { name: 'Show the number' });
+  await expect(show).toBeEnabled({ timeout: 20_000 });
+  await show.click();
+  await expect(card.getByRole('link', { name: 'Call' })).toHaveAttribute('href', `tel:+91${ownerPhone}`);
+
+  // What he looks for.
+  await page.goto('/app/requirements/add');
+  await expect(main(page).getByText('Bedrooms (BHK)')).toHaveCount(0);
+  await main(page).getByRole('button', { name: 'Plot', exact: true }).click();
+  await main(page).getByLabel('Up to').fill('9500000');
+  await main(page).getByRole('button', { name: 'Save requirement' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Land I look for' })).toBeVisible();
+  await expect(main(page).getByRole('link', { name: 'Change' })).toBeVisible();
+
+  // Somebody wants his land: it stands in his own enquiries, with name and number.
+  const buyer = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  const buyerPhone = randomPhone();
+  await loginAs(buyer, await seedMember('CUSTOMER', 'ACTIVE', undefined, buyerPhone, { name: `Kiran ${tail}` }));
+  await buyer.goto(`/app/find/${own}`);
+  await expect(main(buyer).getByText('Developer', { exact: true }).first()).toBeVisible();
+  await main(buyer).getByRole('button', { name: 'Send enquiry' }).click();
+  await expect(buyer.getByRole('button', { name: 'Show the number' })).toBeEnabled({ timeout: 20_000 });
+  await buyer.getByRole('button', { name: 'Show the number' }).click();
+  await expect(main(buyer).getByText(`Jayesh ${tail}`)).toBeVisible();
+  await page.goto('/app/enquiries');
+  await main(page).getByRole('link', { name: /^For my land 1$/ }).click();
+  await main(page).getByRole('link', { name: new RegExp(`Kiran ${tail}`) }).first().click();
+  await expect(page).toHaveURL(/\/app\/enquiries\/land\//);
+  await expect(main(page).getByRole('link', { name: 'Call' })).toHaveAttribute('href', new RegExp(buyerPhone.slice(-10)));
+  await main(page).getByRole('button', { name: 'Contacted' }).click();
+  await expect(main(page).getByRole('button', { name: 'Contacted' })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/app/enquiries?of=asked');
+  await expect(main(page).getByText(new RegExp(`Canal Road ${tail}`)).filter({ visible: true }).first()).toBeVisible();
+
+  // "Mere samjhaute" (V4-6): the four lists are there; nothing can be sent to him yet.
+  await page.goto('/app/agreements');
+  for (const tab of ['Sent', 'Active', 'Old', 'For you']) await main(page).getByRole('button', { name: tab, exact: true }).click();
+  await expect(main(page).getByText('Nothing waits for you')).toBeVisible();
 });

@@ -38,13 +38,14 @@ interface View {
 let kept: { key: string; view: View } | null = null;
 
 /** "Poochhtaachh" (P5 Bechna, Kiraye pe dena): who asked about my property, and what I asked about myself. */
-export function EnquiriesScreen({ property, asked: startOut = false }: { property: string | null; /** Opened for what the member asked himself. */ asked?: boolean }) {
+export function EnquiriesScreen({ property, asked: startOut = false, only }: { property: string | null; /** Opened for what the member asked himself. */ asked?: boolean; /** Of a developer (Phase 7.8): only this side, his own page has the tabs. */ only?: EnquirySide }) {
   const { messages, locale } = usePreferences();
   const t = messages.enquiry;
   const wide = useControlTable();
   const { id, role } = useMember();
-  const key = `${id} ${property}`;
-  const [view, setView] = useState<View>(() => (kept?.key === key && !startOut ? kept.view : { side: startOut ? 'out' : 'in', status: null, property, place: FIRST }));
+  const key = [id, property, only].join(' ');
+  const one = (e: EnquiryLine) => `/app/enquiries/${only ? 'land/' : ''}${e.id}`;
+  const [view, setView] = useState<View>(() => (kept?.key === key && !startOut ? kept.view : { side: only ?? (startOut ? 'out' : 'in'), status: null, property, place: FIRST }));
   useEffect(() => {
     kept = { key, view };
   }, [key, view]);
@@ -56,7 +57,7 @@ export function EnquiriesScreen({ property, asked: startOut = false }: { propert
 
   const withNumber = (text: string, n: number | undefined) => (n ? `${text} (${n})` : text);
   // A broker does not ask here himself: beside it stand the customers he wrote down (Phase 5.3).
-  const tabs = role === 'BROKER' ? <BookTabs value="asked" /> : (
+  const tabs = only ? null : role === 'BROKER' ? <BookTabs value="asked" /> : (
     <OptionGroup
       label={t.which}
       look={wide ? 'compact' : 'tabs'}
@@ -112,10 +113,10 @@ export function EnquiriesScreen({ property, asked: startOut = false }: { propert
   );
   const empty =
     side === 'out'
-      ? { icon: TALK, title: t.noOut, sub: t.noOutSub, action: go('/app/find', messages.find.title) }
+      ? { icon: TALK, title: t.noOut, sub: t.noOutSub, action: go('/app/find', only ? (messages.developerHome.find[0] ?? '') : messages.find.title) }
       : narrowed
         ? { icon: TALK, title: t.noInState, sub: t.noInStateSub, action: all }
-        : { icon: TALK, title: t.noIn, sub: t.noInSub, action: role === 'BROKER' ? undefined : go('/app/listings/add', messages.property.add) };
+        : { icon: TALK, title: t.noIn, sub: t.noInSub, action: role === 'BROKER' ? undefined : go('/app/listings/add', only ? messages.developerHome.sellAdd : messages.property.add) };
   // Only who asked for the papers of a project (Phase 7.6) has the way to them.
   const papers = numbers?.papers ? (
     <Link href="/app/locker" className={land.safe}>
@@ -141,8 +142,8 @@ export function EnquiriesScreen({ property, asked: startOut = false }: { propert
   ) : null;
   const reply = (
     <>
-      {papers}
-      {partners}
+      {only === 'in' ? null : papers}
+      {only === 'in' ? null : partners}
       {side === 'in' ? <ReplyCard /> : null}
     </>
   );
@@ -152,7 +153,7 @@ export function EnquiriesScreen({ property, asked: startOut = false }: { propert
       {
         label: side === 'in' ? t.person : t.property,
         cell: (e) => (
-          <Link href={`/app/enquiries/${e.id}`} className={styles.cellLink}>
+          <Link href={one(e)} className={styles.cellLink}>
             <NameCell square={side === 'out'} mark={mark(e)} name={lead(e)} />
           </Link>
         ),
@@ -165,7 +166,7 @@ export function EnquiriesScreen({ property, asked: startOut = false }: { propert
         label: messages.admin.view,
         width: 70,
         cell: (e) => (
-          <Link href={`/app/enquiries/${e.id}`} className={styles.arrow} aria-label={`${t.one}: ${lead(e)}`}>
+          <Link href={one(e)} className={styles.arrow} aria-label={`${t.one}: ${lead(e)}`}>
             <Icon path={ICON.chevronRight} size={16} strokeWidth={2.2} />
           </Link>
         ),
@@ -174,7 +175,7 @@ export function EnquiriesScreen({ property, asked: startOut = false }: { propert
     return (
       <div className={styles.page}>
         {reply}
-        <ControlCard head={tabs} right={filters}>
+        <ControlCard head={tabs ?? filters} right={tabs ? filters : null}>
           <ControlTable list={list} columns={columns} empty={empty} />
         </ControlCard>
       </div>
@@ -200,7 +201,7 @@ export function EnquiriesScreen({ property, asked: startOut = false }: { propert
           <ul className={`${find.card} ${styles.lines}`}>
             {list.items.map((e) => (
               <li key={e.id}>
-                <Link href={`/app/enquiries/${e.id}`} className={styles.line}>
+                <Link href={one(e)} className={styles.line}>
                   <span className={side === 'out' ? styles.shot : styles.face} aria-hidden="true">
                     {mark(e)}
                   </span>

@@ -155,12 +155,14 @@ export class LockerService {
     await this.changed(member, { id, deletedAt: { gte: undoSince() } }, { deletedAt: null });
   }
 
-  doors(member: AuthMember, projectId: string, page: ListQuery): Promise<ListPage<DoorLine>> {
+  /** Of one project; without: of all his projects (Phase 7.8). */
+  doors(member: AuthMember, projectId: string | null, page: ListQuery): Promise<ListPage<DoorLine & { project: { id: string; name: string | null } }>> {
     return this.database.run(actorOf(member), async (db) => {
-      await this.own(db, member, projectId);
-      const where: Prisma.LockerDoorWhereInput = { projectId };
-      const found = await readListPage(member.role, page, 'desc', ({ where: from, ...rest }) => db.lockerDoor.findMany({ where: { AND: [where, from] }, ...rest }), () => db.lockerDoor.count({ where }));
-      return { ...found, items: await this.lines(db, found.items) };
+      if (projectId) await this.own(db, member, projectId);
+      const where: Prisma.LockerDoorWhereInput = projectId ? { projectId } : { project: { company: { ownerId: member.userId }, deletedAt: null } };
+      const found = await readListPage(member.role, page, 'desc', ({ where: from, ...rest }) => db.lockerDoor.findMany({ where: { AND: [where, from] }, ...rest, include: { project: { select: { id: true, name: true } } } }), () => db.lockerDoor.count({ where }));
+      const lines = await this.lines(db, found.items);
+      return { ...found, items: lines.map((l, i) => ({ ...l, project: found.items[i]!.project })) };
     });
   }
 

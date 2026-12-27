@@ -31,8 +31,8 @@ export interface LeadNumbers {
   notGiven: number;
   counts: Record<EnquiryState, number>;
   total: number;
-  /** Of a developer: new investors and owners of land (Phase 7.7). */
-  others?: Record<PartnerKind, number>;
+  /** Of a developer: who else waits for him: investors, owners of land, who wants his land, a visit to answer, who wants the papers (Phase 7.7, 7.8). */
+  others?: Record<PartnerKind | 'SALE' | 'ASKED' | 'PAPERS', number>;
 }
 export interface LeadPerson {
   id: string;

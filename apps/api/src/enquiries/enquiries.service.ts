@@ -9,12 +9,13 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import { fileLink } from '../files/file-links.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { askedBefore } from '../listings/asked-before.js';
+import { type EnquiryNumbers, toMe, waitingOf } from './waiting.js';
 import { pageWhere } from '../listings/listing-life.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import type { Names } from '../listings/listing-view.js';
 import { openLine, type OpenLine, openLineOf } from '../listings/open-view.js';
 import { PerDayService, today } from '../listings/per-day.service.js';
-import { marketOf } from '../listings/properties.service.js';
+import { marketOf, openTo } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { keysOf, tellWatchers } from '../projects/leads.service.js';
 
@@ -61,11 +62,6 @@ export interface EnquiryFull extends EnquiryLine {
   /** What this member said about the owner; only for the one who asked. */
   rating: { stars: number; points: RatingPoint[] } | null;
 }
-/** What waits for this member: new enquiries and visits to answer. */
-export interface EnquiryNumbers {
-  in: number;
-  out: number;
-}
 interface Filter {
   side: EnquirySide;
   status?: EnquiryState;
@@ -111,7 +107,7 @@ export class EnquiriesService {
     const { id, toId } = await this.database.run(marketOf(member), async (db) => {
       // One at a time per member: two taps never make two, and never pass the number of the day.
       await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`enquiries:${member.userId}`}, 0))`;
-      const listing = await db.listing.findFirst({ where: { id: listingId, ...pageWhere(now) }, select: { ownerId: true, status: true } });
+      const listing = await db.listing.findFirst({ where: { id: listingId, ...openTo(member, now) }, select: { ownerId: true, status: true } });
       if (!listing) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       if (listing.ownerId === member.userId) throw refuse('ENQUIRY_OWN', HttpStatus.CONFLICT);
       if (listing.status !== 'LIVE') throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
@@ -165,7 +161,7 @@ export class EnquiriesService {
 
   async list(member: AuthMember, { side, status, listingId }: Filter, page: ListQuery): Promise<ListPage<EnquiryLine>> {
     mayAdd(member);
-    const where: Prisma.EnquiryWhereInput = { ...(side === 'in' ? { toId: member.userId, status } : { fromId: member.userId }), listingId };
+    const where: Prisma.EnquiryWhereInput = { ...(side === 'in' ? { ...toMe(member), status } : { fromId: member.userId }), listingId };
     return this.database.run(marketOf(member), async (db) => {
       const found = await readListPage(member.role, page, 'desc', ({ where: from, ...rest }) => db.enquiry.findMany({ where: { AND: [where, from] }, ...rest, select: ROW }), () => db.enquiry.count({ where }));
       return { ...found, items: (await this.lines(db, member, found.items)).map(({ line }) => line) };
@@ -175,15 +171,7 @@ export class EnquiriesService {
   /** `papers`: so often he asked to see the papers of a project (Phase 7.6). */
   async numbers(member: AuthMember): Promise<EnquiryNumbers & { papers: number; partners: number }> {
     mayAdd(member);
-    return this.database.run(marketOf(member), async (db) => ({ ...(await this.waiting(db, member)), papers: await db.lockerDoor.count({ where: { userId: member.userId } }), partners: await db.partnerAsk.count({ where: { fromId: member.userId } }) }));
-  }
-
-  private async waiting(db: Db, member: AuthMember): Promise<EnquiryNumbers> {
-    const asked = (by: 'FROM' | 'TO') => ({ visitState: 'ASKED', visitBy: by, visitAt: { gt: new Date() } });
-    return {
-      in: await db.enquiry.count({ where: { toId: member.userId, OR: [{ status: 'NEW', openedAt: null }, asked('FROM')] } }),
-      out: await db.enquiry.count({ where: { fromId: member.userId, ...asked('TO') } }),
-    };
+    return this.database.run(marketOf(member), async (db) => ({ ...(await waitingOf(db, member)), papers: await db.lockerDoor.count({ where: { userId: member.userId } }), partners: await db.partnerAsk.count({ where: { fromId: member.userId } }) }));
   }
 
   /** Visits that are agreed, from this moment on; for the day of a broker (Phase 5.3). */
@@ -209,13 +197,13 @@ export class EnquiriesService {
     const latest = await db.enquiry.findMany({ where: { toId: member.userId, status: { not: 'CLOSED' } }, orderBy: { id: 'desc' }, take: most, select: ROW });
     const lines = (await this.lines(db, member, [...visits, ...latest.filter((l) => !visits.some((v) => v.id === l.id))])).map(({ line }) => line);
     const of = (rows: Row[]) => rows.flatMap((r) => lines.filter((l) => l.id === r.id));
-    return { waiting: await this.waiting(db, member), asked: await db.enquiry.count({ where: { fromId: member.userId } }), visits: of(visits), latest: of(latest) };
+    return { waiting: await waitingOf(db, member), asked: await db.enquiry.count({ where: { fromId: member.userId } }), visits: of(visits), latest: of(latest) };
   }
 
   async one(member: AuthMember, id: string): Promise<EnquiryFull> {
     mayAdd(member);
     return this.database.run(marketOf(member), async (db) => {
-      const row = await db.enquiry.findFirst({ where: { id, OR: [{ fromId: member.userId }, { toId: member.userId }] }, select: { ...ROW, noteEncrypted: true } });
+      const row = await db.enquiry.findFirst({ where: { id, OR: [{ fromId: member.userId }, toMe(member)] }, select: { ...ROW, noteEncrypted: true } });
       const [found] = row ? await this.lines(db, member, [row]) : [];
       if (!row || !found) throw refuse('ENQUIRY_GONE', HttpStatus.NOT_FOUND);
       const { line, person } = found;
@@ -290,14 +278,14 @@ export class EnquiriesService {
 
   private async asOwner(member: AuthMember, id: string, data: Prisma.EnquiryUpdateManyMutationInput, only: Prisma.EnquiryWhereInput = {}, quiet = false): Promise<void> {
     mayAdd(member);
-    const { count } = await this.database.run(marketOf(member), (db) => db.enquiry.updateMany({ where: { id, toId: member.userId, ...only }, data }));
+    const { count } = await this.database.run(marketOf(member), (db) => db.enquiry.updateMany({ where: { id, ...toMe(member), ...only }, data }));
     if (count === 0 && !quiet) throw refuse('ENQUIRY_GONE', HttpStatus.NOT_FOUND);
   }
 
   private async visit(member: AuthMember, id: string, change: (db: Db, row: { listingId: string | null; status: string }, mine: 'FROM' | 'TO') => Promise<{ count: number }>): Promise<void> {
     mayAdd(member);
     const { other, project } = await this.database.run(marketOf(member), async (db) => {
-      const row = await db.enquiry.findFirst({ where: { id, OR: [{ fromId: member.userId }, { toId: member.userId }] }, select: { fromId: true, toId: true, listingId: true, projectId: true, status: true } });
+      const row = await db.enquiry.findFirst({ where: { id, OR: [{ fromId: member.userId }, toMe(member)] }, select: { fromId: true, toId: true, listingId: true, projectId: true, status: true } });
       if (!row) throw refuse('ENQUIRY_GONE', HttpStatus.NOT_FOUND);
       const mine = row.fromId === member.userId ? 'FROM' : 'TO';
       if ((await change(db, row, mine)).count === 0) throw refuse('VISIT_CHANGED', HttpStatus.CONFLICT);

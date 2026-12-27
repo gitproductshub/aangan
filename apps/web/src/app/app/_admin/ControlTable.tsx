@@ -27,10 +27,12 @@ export function ControlTabs<T extends string>(props: { label: string; options: O
 export function ControlCard({ head, right, children }: { head: ReactNode; right?: ReactNode; children: ReactNode }) {
   return (
     <div className={`${members.panel} ${styles.card}`}>
-      <div className={styles.head}>
-        {head}
-        {right}
-      </div>
+      {head || right ? (
+        <div className={styles.head}>
+          {head}
+          {right}
+        </div>
+      ) : null}
       {children}
     </div>
   );

@@ -2108,6 +2108,75 @@ test('Investors and land owners: routes 401; asking, my list, the developer and 
   expect(w.errors).toEqual([]);
 });
 
+// Phase 7.8: land of a developer (sell, buy, wanted), everybody who asked in one place, "My agreements" (made-up answers).
+test('Developer land for sale: routes 401; own land, buying, wanted, the six kinds of enquiries and agreements in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  expect((await request.get(`${baseURL}/api/v1/developer/locker/doors`)).status()).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const list = (...items: object[]) => ({ items, total: items.length, page: 1, pageSize: 20, nextCursor: null });
+  const PLOT = { id: '01992000-0000-7000-8000-000000000104', ...NAMED('Plot', 'प्लॉट', 'પ્લોટ'), form: 'LAND' };
+  const land = { ...PROPERTY, status: 'LIVE', typeId: PLOT.id, type: NAMED('Plot', 'प्लॉट', 'પ્લોટ'), form: 'LAND', bhk: null, floor: null, floors: null, lift: null, size: 900, unit: 'SQYD', cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 2), confirmedAt: longAgo };
+  const found = { ...land, pin: null, address: null, sold: false, saved: false, mine: false, by: 'CUSTOMER', prices: [], asked: null };
+  const asked = { id: ID, side: 'in', at: longAgo, name: PERSON.fullName, property: found, visit: null, status: 'NEW', fresh: true, phone: '+919800000000', note: null, autoReply: null, rating: null };
+  const need = { id: ID, purpose: 'SELL', typeId: PLOT.id, cityId: ID, areaId: ID, min: null, max: 9_500_000, bhk: null, furnishing: null, tenant: null, possession: null, zone: 'RESIDENTIAL', road: true, note: null, type: land.type, form: 'LAND', city: PROPERTY.city, area: NAMED('Moti Baug', 'मोती बाग', 'મોતી બાગ'), open: true, at: longAgo, found: 4 };
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/auth/session', { member: DEVELOPER });
+  await give('/builder/company', COMPANY);
+  await give('/builder/leads/numbers', { counts: { NEW: 0, CONTACTED: 0, CLOSED: 0 }, total: 0, notGiven: 0, waiting: 0, others: { INVEST: 1, LAND: 1, SALE: 2, ASKED: 0, PAPERS: 1 } });
+  await give('/lists/CITY', [{ id: ID, ...PROPERTY.city, form: null }]);
+  await give('/lists/AREA?*', [{ id: ID, ...NAMED('Moti Baug', 'मोती बाग', 'મોતી બાગ'), form: null }]);
+  await give('/lists/PROPERTY', [PLOT, { id: PROPERTY.typeId, ...PROPERTY.type, form: 'FLAT' }]);
+  await give('/my-listings/summary', { ...SUMMARY, most: null, counts: { ...NO_LISTINGS.counts, LIVE: 1 }, used: 1 });
+  await give('/my-listings?*', list(land));
+  await give('/properties?*', list(found));
+  await give('/requirements?*', list(need));
+  await give('/enquiries?*', list(asked));
+  await give('/enquiries/numbers', { in: 1, out: 0 });
+  await give(`/enquiries/${ID}`, asked);
+  await give('/developer/locker/doors?*', list({ id: ID, state: 'ASKED', at: longAgo, until: null, name: PERSON.fullName, role: 'CUSTOMER', city: 'Surendranagar', phone: null, project: { id: ID, name: 'Girnar Greens Township and Villas' } }));
+  await give('/agreements?*', { items: [], total: 0 });
+  await give('/agreements/numbers', { waiting: 0 });
+  await drawMap(page);
+  const main = page.getByRole('main');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    const shot = async (name: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${lang}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    };
+    await page.goto('/app/listings');
+    await expect(main.locator('li a').first()).toBeVisible();
+    await shot('land-sell');
+    // Land only, never on rent: one type is left of the two, and nothing to choose between selling and renting.
+    await page.goto('/app/listings/add');
+    await expect(main.locator('button[aria-pressed]')).toHaveCount(1);
+    await shot('land-add');
+    await page.goto('/app/find');
+    await expect(main.locator('li a').first()).toBeVisible();
+    await shot('land-find');
+    await page.goto('/app/requirements');
+    await expect(main.locator('a[href*="/app/requirements/"]').first()).toBeVisible();
+    await shot('land-needs');
+    for (const of of ['land', 'papers', 'asked']) {
+      await page.goto(`/app/enquiries?of=${of}`);
+      await expect(main.locator('nav a')).toHaveCount(6);
+      await expect(main.locator('nav a[aria-current=page]')).toHaveCount(1);
+      await expect(main.getByText(PERSON.fullName).filter({ visible: true }).first(), `${of} ${lang}`).toBeVisible();
+      await shot(`asked-${of}`);
+    }
+    await page.goto(`/app/enquiries/land/${ID}`);
+    await expect(main.getByText('+91 98000 00000')).toBeVisible();
+    await shot('land-asked');
+    await page.goto('/app/agreements');
+    await expect(main.getByRole('button').first()).toBeVisible();
+    await shot('land-agreements');
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 6.3: the units of a project (made-up builder) and the public page of a project.
 test('Units: routes 401; units, adding, card and payment plan in 3 languages, Light and Dark; the public page of a project; no console error', async ({ page, request, baseURL }, info) => {
   test.slow();

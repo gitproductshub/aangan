@@ -1,4 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { LAND_FORMS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -22,6 +23,9 @@ const LIKE = 3;
 
 export const marketOf = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role, market: true });
 
+/** What this member may open: a developer only land that is for sale (P3; Phase 7.8), the others everything that is up. */
+export const openTo = (m: AuthMember, now: Date): Prisma.ListingWhereInput => ({ AND: [pageWhere(now), m.role === 'DEVELOPER' ? { purpose: 'SELL', type: { form: { in: [...LAND_FORMS] } } } : {}] });
+
 /** Finding a property (P5 Kharidna, Rent; Phase 3.6): the search, one property, the saved ones and the ones looked at. */
 @Injectable()
 export class PropertiesService {
@@ -34,7 +38,7 @@ export class PropertiesService {
   async find(member: AuthMember, filter: PropertyFilter, page: ListQuery): Promise<ListPage<FoundLine>> {
     mayAdd(member);
     return this.database.run(marketOf(member), async (db) => {
-      const found = await this.search.find(db, member.role, filter, page, new Date());
+      const found = await this.search.find(db, member.role, member.role === 'DEVELOPER' ? { ...filter, purpose: 'SELL', forms: LAND_FORMS } : filter, page, new Date());
       return { ...found, items: await this.lines(db, member, found.items.map((r) => r.id), filter.near) };
     });
   }
@@ -43,7 +47,7 @@ export class PropertiesService {
     mayAdd(member);
     const now = new Date();
     return this.database.run(marketOf(member), async (db) => {
-      const row = await db.listing.findFirst({ where: { id, ...pageWhere(now) }, ...openFullOf(member.userId) });
+      const row = await db.listing.findFirst({ where: { id, ...openTo(member, now) }, ...openFullOf(member.userId) });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const full = openFull(this.config.hashSecret, member.userId, row, now);
       const [listed] = await withListedBy(db, [full]);
@@ -83,7 +87,7 @@ export class PropertiesService {
   private async put(member: AuthMember, which: OwnList, id: string): Promise<void> {
     mayAdd(member);
     await this.database.run(marketOf(member), async (db) => {
-      const row = await db.listing.findFirst({ where: { id, ...pageWhere(new Date()) }, select: { ownerId: true } });
+      const row = await db.listing.findFirst({ where: { id, ...openTo(member, new Date()) }, select: { ownerId: true } });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const mark = { userId: member.userId, listingId: id };
       if (which === 'saved') await db.savedListing.createMany({ data: mark, skipDuplicates: true });

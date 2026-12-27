@@ -52,7 +52,9 @@ export function PropertyScreen({ id }: { id: string }) {
   const removed = useRemoved();
   const { role } = useMember();
   const customer = role === 'CUSTOMER';
-  const may = customer || role === 'BROKER';
+  /** He sells his land himself (Phase 7.8). */
+  const developer = role === 'DEVELOPER';
+  const may = customer || role === 'BROKER' || developer;
   const [listing, setListing] = useState<ListingFull | null>(null);
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -124,7 +126,7 @@ export function PropertyScreen({ id }: { id: string }) {
         state={helping ? <Badge tone="info">{fill(messages.agreement.draft.forWho, { n: helping.name })}</Badge> : <Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{unsent ? t.limit.chip : t.status[status]}</Badge>}
         side={
           <>
-            {helping ? null : customer ? <WithBroker listing={listing} /> : <><DoorsCard listing={listing} onChange={load} /><WithBrokers listing={listing} />{status === 'DRAFT' ? null : <ClaimsCard listingId={id} open={status === 'LIVE'} />}</>}
+            {helping || developer ? null : customer ? <WithBroker listing={listing} /> : <><DoorsCard listing={listing} onChange={load} /><WithBrokers listing={listing} />{status === 'DRAFT' ? null : <ClaimsCard listingId={id} open={status === 'LIVE'} />}</>}
             <OwnerCard listing={listing} />
             {listing.ask || listing.renew ? (
               <StillThereCard listing={listing} busy={busy} onAct={quick} />
@@ -170,7 +172,7 @@ export function PropertyScreen({ id }: { id: string }) {
                 {up ? <Act icon={RUPEE} text={t.newPrice} onClick={() => setAsking('price')} /> : null}
                 {status === 'DRAFT' || status === 'REJECTED' || status === 'SOLD' ? null : editButton}
                 {status === 'DRAFT' || status === 'WAITING' ? null : (
-                  <Link href={`/app/enquiries?property=${id}`} className={styles.act} aria-label={messages.enquiry.ofThis}>
+                  <Link href={`/app/enquiries?${developer ? 'of=land&' : ''}property=${id}`} className={styles.act} aria-label={messages.enquiry.ofThis}>
                     <Icon path={TALK} size={18} strokeWidth={1.9} />
                     {messages.panel.title.enquiries}
                   </Link>

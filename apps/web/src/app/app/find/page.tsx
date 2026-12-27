@@ -6,7 +6,7 @@ import { FindScreen } from '../_find/FindScreen';
 export default async function FindPage({ searchParams }: { searchParams: Query }) {
   const purpose = one((await searchParams).for) === 'RENT' ? 'RENT' : 'SELL';
   return (
-    <CustomerOnly>
+    <CustomerOnly developer>
       <FindScreen purpose={purpose} />
     </CustomerOnly>
   );

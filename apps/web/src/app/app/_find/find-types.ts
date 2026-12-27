@@ -1,6 +1,7 @@
 import { type Furnishing, FURNISHINGS, type ListingFields, type ListingPurpose, type Possession, POSSESSIONS, type PropertyForm, purposeFits, SEARCH_BHK, searchMore, type SearchMore, type SearchSort, type Tenant, TENANTS, type Zone, ZONES } from '@aangan/validation';
 import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
+import type { AccountRole } from '../../../lib/panel-nav';
 import type { Around } from '../_property/MapView';
 import type { Entry, Listed, ListingLine, PriceStep, Shown } from '../_property/property-types';
 
@@ -67,6 +68,8 @@ export function withPurpose(wish: Wish, purpose: ListingPurpose): Wish {
   const stays = wish.typeId !== null && purposeFits(purpose, wish.form ?? 'OTHER');
   return withType(next, stays ? ({ id: wish.typeId, form: wish.form } as Entry) : null);
 }
+/** What can be asked about it; a developer looks only for land, also before he chose the kind (Phase 7.8). */
+export const moreFor = (wish: Wish, role: AccountRole): SearchMore[] => searchMore(role === 'DEVELOPER' && !wish.form ? { ...wish, form: 'LAND' } : wish);
 /** So many filters are set beside kind, city and words. */
 export const moreCount = (wish: Wish): number => Object.keys(wish.more).length;
 export const isNarrow = (w: Wish): boolean => Boolean(w.q || w.near || w.areaId || w.typeId || w.min || w.max || moreCount(w));

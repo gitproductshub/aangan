@@ -3,7 +3,7 @@ import { NeedsScreen } from '../_help/NeedsScreen';
 
 export default function RequirementsPage() {
   return (
-    <CustomerOnly>
+    <CustomerOnly developer>
       <NeedsScreen />
     </CustomerOnly>
   );

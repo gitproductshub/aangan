@@ -1,4 +1,4 @@
-import type { Furnishing, ListingPurpose, Possession, SearchSort, Tenant, Zone } from '@aangan/validation';
+import type { Furnishing, ListingPurpose, Possession, PropertyForm, SearchSort, Tenant, Zone } from '@aangan/validation';
 import type { ListPage, ListQuery } from '../common/list-page.js';
 import type { Db } from '../database/database.service.js';
 
@@ -13,6 +13,8 @@ export interface PropertyFilter {
   cityId?: string;
   areaId?: string;
   typeId?: string;
+  /** Only these kinds (a developer looks for land; Phase 7.8). */
+  forms?: readonly PropertyForm[];
   /** Rupees; on rent: a month. */
   min?: number;
   max?: number;

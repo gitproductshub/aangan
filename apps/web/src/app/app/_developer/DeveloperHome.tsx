@@ -8,15 +8,22 @@ import { api } from '../../../lib/api';
 import { SECTION_ICON } from '../../../lib/panel-nav';
 import { AddText } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
+import { FILTER, SEARCH } from '../_admin/ListTools';
 import { useRefresh } from '../_admin/useRefresh';
+import agreementStyles from '../_agreement/Agreement.module.css';
+import { PAPER } from '../_agreement/AgreementsScreen';
 import board from '../_board/Board.module.css';
 import type { Company } from '../_builder/MyCompany';
 import home from '../_customer/Customer.module.css';
+import { HEART } from '../_find/Heart';
+import { useLeadNumbers } from '../_leads/useLeadNumbers';
 import { LAND_ICON } from './land-types';
 
 /** Home of a developer (P3; Phase 7.1): the company first, then every page of the panel that is there. The dashboard comes on top of it in Phase 7.9. */
 export function DeveloperHome() {
-  const { myCompany: company, projects, lands, developerHome: t } = useMessages();
+  const { myCompany: company, projects, lands, developerHome: t, panel } = useMessages();
+  const waits = useLeadNumbers(true);
+  const asked = waits ? waits.waiting + Object.values(waits.others ?? {}).reduce((a, b) => a + b, 0) : 0;
   const [own, setOwn] = useState<Pick<Company, 'publicId' | 'name'> | null>(null);
   useRefresh(
     useCallback(async () => {
@@ -28,8 +35,14 @@ export function DeveloperHome() {
   const rows = [
     ['/app/company', SECTION_ICON.projects, company.title, company.homeHint],
     ['/app/projects', SECTION_ICON.projects, projects.title, projects.developer.homeHint],
+    ['/app/enquiries', SECTION_ICON.enquiries, panel.title.enquiries, t.askedHint, asked],
     ['/app/land', LAND_ICON, lands.title, lands.homeHint],
-  ] as const;
+    ['/app/listings', SECTION_ICON.home, ...t.sell],
+    ['/app/find', SEARCH, ...t.find],
+    ['/app/requirements', FILTER, ...t.needs],
+    ['/app/saved', HEART, ...t.saved],
+    ['/app/agreements', PAPER, ...t.agreements],
+  ] as [href: string, icon: string, name: string, hint: string, waits?: number][];
   return (
     <div className={home.page}>
       <section className={home.card} aria-label={t.title}>
@@ -43,7 +56,7 @@ export function DeveloperHome() {
           </Link>
         </div>
         <ul className={`${home.jobs} ${board.work}`}>
-          {rows.map(([href, icon, name, hint]) => (
+          {rows.map(([href, icon, name, hint, n = 0]) => (
             <li key={href}>
               <Link href={href} className={home.job}>
                 <span className={home.jobIcon}>
@@ -53,6 +66,7 @@ export function DeveloperHome() {
                   <b>{name}</b>
                   <span>{hint}</span>
                 </span>
+                {n > 0 ? <span className={agreementStyles.count}>{n}</span> : null}
                 <Icon path={ICON.chevronRight} size={18} className={home.go} />
               </Link>
             </li>

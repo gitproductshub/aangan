@@ -2,10 +2,9 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import type { ReportReason } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DatabaseService } from '../database/database.service.js';
-import { pageWhere } from '../listings/listing-life.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { today } from '../listings/per-day.service.js';
-import { marketOf } from '../listings/properties.service.js';
+import { marketOf, openTo } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
 
 /** One member never needs more in a day; more is somebody who plays with it. */
@@ -26,7 +25,7 @@ export class ReportsService {
     const mine = { fromId: member.userId };
     await this.database.run(marketOf(member), async (db) => {
       await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`reports:${member.userId}`}, 0))`;
-      const listing = await db.listing.findFirst({ where: { id: listingId, ...pageWhere(now) }, select: { ownerId: true, status: true } });
+      const listing = await db.listing.findFirst({ where: { id: listingId, ...openTo(member, now) }, select: { ownerId: true, status: true } });
       if (!listing) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       if (listing.ownerId === member.userId || listing.status !== 'LIVE') throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       if (await db.listingReport.findFirst({ where: { listingId, ...mine }, select: { id: true } })) throw refuse('REPORTED_ALREADY', HttpStatus.CONFLICT);

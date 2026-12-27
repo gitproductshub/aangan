@@ -125,6 +125,7 @@ function conditions(f: PropertyFilter, now: Date): Sql[] {
     if (value !== undefined) all.push(condition());
   };
   add(f.purpose, () => sql`l.purpose = ${f.purpose}`);
+  add(f.forms, () => sql`EXISTS (SELECT 1 FROM list_entries k WHERE k.id = l.type_id AND k.form = ANY(${[...(f.forms ?? [])]}::text[]))`);
   add(f.cityId, () => sql`l.city_id = ${f.cityId}::uuid`);
   // An area that an owner wrote himself, by the same name, is the same area.
   add(f.areaId, () => sql`(l.area_id = ${f.areaId}::uuid OR lower(l.area_text) IN (SELECT lower(n) FROM list_entries a, unnest(ARRAY[a.name_en, a.name_hi, a.name_gu]) n WHERE a.id = ${f.areaId}::uuid))`);

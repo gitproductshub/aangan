@@ -89,6 +89,12 @@ export class DeveloperLockerController {
 export class DeveloperLockerFilesController {
   constructor(private readonly locker: LockerService) {}
 
+  /** Who asked to see papers, of all his projects (Phase 7.8). */
+  @Get('doors')
+  doors(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<DoorLine>> {
+    return this.locker.doors(member, null, page);
+  }
+
   @Post('files/:id/remove')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)

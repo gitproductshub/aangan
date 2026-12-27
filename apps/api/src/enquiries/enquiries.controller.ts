@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 import { ENQUIRY_SIDES, ENQUIRY_STATES, type EnquirySide, type EnquiryState, LIMITS, type RatingPoint, ratingPoints } from '@aangan/validation';
@@ -8,7 +8,8 @@ import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, IsVisitTime } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
-import { EnquiriesService, type EnquiryFull, type EnquiryLine, type EnquiryNumbers } from './enquiries.service.js';
+import { EnquiriesService, type EnquiryFull, type EnquiryLine } from './enquiries.service.js';
+import type { EnquiryNumbers } from './waiting.js';
 
 class AskBody {
   /** About a property ... */
@@ -74,20 +75,22 @@ class RateBody {
   points!: RatingPoint[];
 }
 
-/** Enquiries of both sides: customers, and a broker about the properties that owners gave him (Phase 3.9); the other roles in their own Parts. */
+/** Enquiries of both sides: customers, and a broker about the properties that owners gave him (Phase 3.9), a developer about land (Phase 7.8); the other roles in their own Parts. */
 @ApiTags('enquiries')
 @Controller('enquiries')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('CUSTOMER', 'BROKER')
+@Roles('CUSTOMER', 'BROKER', 'DEVELOPER')
 export class EnquiriesController {
   constructor(private readonly enquiries: EnquiriesService) {}
 
   /** Call / WhatsApp / visit: after this both see each other's name and number (V3-4). */
   @Post()
-  @Roles('CUSTOMER')
+  @Roles('CUSTOMER', 'DEVELOPER')
   @Idempotent()
   @HttpCode(HttpStatus.OK)
   ask(@CurrentMember() member: AuthMember, @Body() { listingId, projectId, captchaToken }: AskBody): Promise<EnquiryFull> {
+    // About a project asks its buyer; a developer who wants to build together has his own way (partners).
+    if (projectId && member.role !== 'CUSTOMER') throw new BadRequestException();
     return projectId ? this.enquiries.askProject(member, projectId, captchaToken) : this.enquiries.ask(member, listingId ?? '', captchaToken);
   }
 
@@ -110,13 +113,13 @@ export class EnquiriesController {
 
   /** The builder's words stand beside the number of the company; he writes them, not his team. */
   @Get('auto-reply')
-  @Roles('CUSTOMER', 'BROKER', 'BUILDER')
+  @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER')
   autoReply(@CurrentMember() member: AuthMember): Promise<{ text: string | null }> {
     return this.enquiries.autoReply(member);
   }
 
   @Post('auto-reply')
-  @Roles('CUSTOMER', 'BROKER', 'BUILDER')
+  @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async setAutoReply(@CurrentMember() member: AuthMember, @Body() { text }: TextBody): Promise<void> {
@@ -165,7 +168,7 @@ export class EnquiriesController {
 
   /** Only the one who asked (Common p3 "Rating"). */
   @Post(':id/rating')
-  @Roles('CUSTOMER')
+  @Roles('CUSTOMER', 'DEVELOPER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async rate(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { stars, points }: RateBody): Promise<void> {

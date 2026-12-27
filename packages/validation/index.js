@@ -312,6 +312,9 @@ export const LISTING_PURPOSES = Object.freeze(['SELL', 'RENT']);
 /** A plot and farm land are only sold (P5: on rent are home, flat, shop, office; factory, godown and industrial land either way). */
 const RENT_FORMS = Object.freeze(['FLAT', 'HOME', 'SHOP', 'FACTORY', 'ESTATE', 'OTHER']);
 export const purposeFits = (purpose, form) => purpose !== 'RENT' || RENT_FORMS.includes(form);
+/** A developer buys and sells land (P3; Phase 7.8): plots, farm land, industrial land, never a home or a shop. */
+export const LAND_FORMS = Object.freeze(['LAND', 'FARM', 'ESTATE']);
+export const tradesIn = (role, purpose, form) => role !== 'DEVELOPER' || (purpose === 'SELL' && LAND_FORMS.includes(form));
 export const AREA_UNITS = Object.freeze(['SQFT', 'SQYD', 'SQM', 'VIGHA', 'GUNTHA', 'ACRE']);
 /** Farm land is said in these here (P5 Farmer). */
 const FARM_UNITS = Object.freeze(['VIGHA', 'GUNTHA', 'ACRE']);

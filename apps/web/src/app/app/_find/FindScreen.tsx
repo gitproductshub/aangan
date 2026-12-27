@@ -1,6 +1,6 @@
 'use client';
 
-import { LIMITS, type ListingPurpose, NEAR_KM, purposeFits, SEARCH_SORTS, searchMore, type SearchMore, type SearchSort } from '@aangan/validation';
+import { LIMITS, type ListingPurpose, NEAR_KM, purposeFits, SEARCH_SORTS, type SearchMore, type SearchSort } from '@aangan/validation';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Chip, ChipGroup } from '../../../components/Chip';
@@ -20,7 +20,7 @@ import guide from '../_customer/Guide.module.css';
 import { type Entry, nameIn, typeIcon } from '../_property/property-types';
 import { useWhereIAm } from '../_property/useWhereIAm';
 import { useMember } from '../member-context';
-import { BUDGET, findPath, isNarrow, moreAnswers, moreCount, NEAR_START_KM, noWish, type Wish, withPurpose, withType } from './find-types';
+import { BUDGET, findPath, isNarrow, moreAnswers, moreCount, moreFor, NEAR_START_KM, noWish, type Wish, withPurpose, withType } from './find-types';
 import styles from './Find.module.css';
 import { type FindView, keepFind, keptFind } from './kept';
 import { Results } from './Results';
@@ -37,7 +37,7 @@ export function FindScreen({ purpose }: { purpose: ListingPurpose }) {
   const { messages, locale } = usePreferences();
   const t = messages.find;
   const p = messages.property;
-  const { id: memberId } = useMember();
+  const { id: memberId, role } = useMember();
   const [view, setView] = useState(() => keptFind(memberId, purpose));
   useEffect(() => keepFind(memberId, view), [memberId, view]);
   const patch = (next: Partial<FindView>) => setView((v) => ({ ...v, ...next }));
@@ -94,7 +94,7 @@ export function FindScreen({ purpose }: { purpose: ListingPurpose }) {
     );
   };
 
-  const asked = searchMore(wish);
+  const asked = moreFor(wish, role);
   const answers = moreAnswers(messages);
   const setMore = (key: SearchMore, value: string | number | true) => {
     const { [key]: now, ...rest } = wish.more;
@@ -119,15 +119,17 @@ export function FindScreen({ purpose }: { purpose: ListingPurpose }) {
     <div className={styles.page}>
       <section className={`${styles.card} ${styles.ask}`} aria-label={t.title}>
         <div className={styles.top}>
-          <OptionGroup
-            label={t.forWhat}
-            options={[
-              { value: 'SELL', label: t.buy },
-              { value: 'RENT', label: t.rent },
-            ]}
-            value={wish.purpose}
-            onChange={(next: ListingPurpose) => change((w) => withPurpose(w, next))}
-          />
+          {role === 'DEVELOPER' ? null : (
+            <OptionGroup
+              label={t.forWhat}
+              options={[
+                { value: 'SELL', label: t.buy },
+                { value: 'RENT', label: t.rent },
+              ]}
+              value={wish.purpose}
+              onChange={(next: ListingPurpose) => change((w) => withPurpose(w, next))}
+            />
+          )}
           <FieldBox className={styles.search}>
             <Icon path={SEARCH} size={18} />
             <input type="search" aria-label={t.where} placeholder={t.wherePh} value={text} maxLength={LIMITS.search} autoComplete="off" enterKeyHint="search" onChange={(e) => patch({ text: e.target.value })} />
