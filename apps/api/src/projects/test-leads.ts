@@ -7,11 +7,15 @@ const DAY = 24 * 3_600_000;
 const SYSTEM: DbActor = { kind: 'system', reason: 'test leads' };
 /** 11:00 in India, so many days from today. */
 const eleven = (days: number) => new Date(Math.ceil((Date.now() + days * DAY) / DAY) * DAY + 5.5 * 3_600_000);
-/** Who asked about "Test Shanti Heights" (Phase 6.5): one that nobody has yet, one who wants to come, one whose visit is fixed, one the office wrote down. */
+/** Who asked about a project. "Test Shanti Heights" of a builder (Phase 6.5): one that nobody has yet, one who wants to come, one whose visit is fixed, one the office wrote down. The township of a developer (Phase 7.3): a new one, and one who wants to come. */
+const HEIGHTS = 'Test Shanti Heights';
+const GREENS = 'Test Gir Greens Township';
 const ASKED = [
-  { from: 'Test Customer 2', to: null, as: 'NEW' },
-  { from: 'Test Customer 3', to: 'Test Builder 1 Sales 1', as: 'ASKS' },
-  { from: 'Test Customer 4', to: 'Test Builder 1 Sales 2', as: 'FIXED' },
+  { about: HEIGHTS, from: 'Test Customer 2', to: null, as: 'NEW' },
+  { about: HEIGHTS, from: 'Test Customer 3', to: 'Test Builder 1 Sales 1', as: 'ASKS' },
+  { about: HEIGHTS, from: 'Test Customer 4', to: 'Test Builder 1 Sales 2', as: 'FIXED' },
+  { about: GREENS, from: 'Test Customer 2', to: null, as: 'NEW' },
+  { about: GREENS, from: 'Test Customer 3', to: null, as: 'ASKS' },
 ] as const;
 const OWN = { name: 'Test Visitor Meena', phone: '0000000901', to: 'Test Builder 1 Sales 1' };
 
@@ -19,13 +23,14 @@ const OWN = { name: 'Test Visitor Meena', phone: '0000000901', to: 'Test Builder
 export async function fillTestLeads(database: DatabaseService, secret: string, people: TestPerson[]): Promise<void> {
   const idOf = (name: string) => people.find((p) => p.name === name)?.id;
   const owner = idOf('Test Builder 1');
-  const project = await database.run(SYSTEM, (db) => db.project.findFirst({ where: { isTest: true, name: 'Test Shanti Heights', status: 'LIVE', deletedAt: null }, select: { id: true } }));
-  if (!owner || !project) return;
-  const projectId = project.id;
+  const live = await database.run(SYSTEM, (db) => db.project.findMany({ where: { isTest: true, name: { in: [HEIGHTS, GREENS] }, status: 'LIVE', deletedAt: null }, select: { id: true, name: true } }));
+  const projectOf = (name: string) => live.find((p) => p.name === name)?.id;
+  if (!owner) return;
   const asOwner: DbActor = { kind: 'member', userId: owner, role: 'BUILDER' };
-  for (const { from, to, as } of ASKED) {
+  for (const { about, from, to, as } of ASKED) {
     const who = idOf(from);
-    if (!who) continue;
+    const projectId = projectOf(about);
+    if (!who || !projectId) continue;
     const id = await database.run({ kind: 'member', userId: who, role: 'CUSTOMER', market: true }, async (db) => {
       if ((await db.enquiry.count({ where: { projectId, fromId: who } })) > 0) return null;
       const me = await db.user.findUniqueOrThrow({ where: { id: who }, select: { fullName: true, phoneEncrypted: true } });
@@ -39,6 +44,8 @@ export async function fillTestLeads(database: DatabaseService, secret: string, p
     const assignedTo = to && idOf(to);
     if (id && assignedTo) await database.run(asOwner, (db) => db.projectLead.update({ where: { id }, data: { assignedTo, ...(as === 'FIXED' ? { status: 'CONTACTED', openedAt: new Date() } : {}) } }));
   }
+  const projectId = projectOf(HEIGHTS);
+  if (!projectId) return;
   await database.run(asOwner, async (db) => {
     const company = await db.company.findUnique({ where: { ownerId: owner }, select: { id: true } });
     if (!company || (await db.projectLead.count({ where: { projectId, source: 'OWN' } })) > 0) return;

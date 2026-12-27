@@ -135,10 +135,10 @@ export function EditProject({ id }: { id: string }) {
       }
     >
       {at > 0 ? <StepBack key={step} onBack={() => go(PROJECT_STEPS[at - 1])} /> : <LeaveBack notSaved={saved === 'failed'} />}
-      {step === 'base' ? <BaseStep project={project} set={set} /> : null}
+      {step === 'base' ? <BaseStep project={project} set={set} developer={project.type !== null} /> : null}
       {step === 'place' ? <ProjectPlace project={project} set={set} /> : null}
       {step === 'words' ? <ProjectWords project={project} set={set} /> : null}
-      {step === 'media' ? <ProjectMedia list={project.files} files={files} minutes={minutes} /> : null}
+      {step === 'media' ? <ProjectMedia project={project} list={project.files} files={files} minutes={minutes} /> : null}
       {last && !company ? <CompanyFirst /> : null}
       {last ? <ProjectCheck project={project} onGo={go} /> : null}
     </ProjectFrame>

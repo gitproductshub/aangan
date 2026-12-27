@@ -45,7 +45,9 @@ export function LeadsScreen({ forVisit = false, free = false }: { /** "Site visi
   const { messages } = usePreferences();
   const { lead: t, enquiry: e } = messages;
   const member = useMember();
-  const sales = onlyLooks(member);
+  /** One account: nobody to give a customer to, and nothing is written down by a team (Phase 7.3). */
+  const alone = member.role === 'DEVELOPER';
+  const sales = alone || onlyLooks(member);
   const wide = useControlTable();
   const [view, setView] = useState<View>(() => (free && !sales ? { ...ALL, show: 'FREE' } : kept?.id === member.id && !forVisit ? kept.view : ALL));
   useEffect(() => {
@@ -62,7 +64,7 @@ export function LeadsScreen({ forVisit = false, free = false }: { /** "Site visi
   const name = (l: LeadLine) => l.name ?? e.away;
   const of = (l: LeadLine) => l.project.name ?? t.projectShut;
 
-  const add = (
+  const add = alone ? undefined : (
     <Link href="/app/enquiries/add" className={control.add}>
       <AddText text={t.add} />
     </Link>
@@ -102,7 +104,7 @@ export function LeadsScreen({ forVisit = false, free = false }: { /** "Site visi
           </button>
         ),
       }
-    : { icon: SECTION_ICON.customers, title: t.none, sub: sales ? t.noneSales : t.noneSub, action: add };
+    : { icon: SECTION_ICON.customers, title: alone ? t.alone.none : t.none, sub: alone ? t.alone.noneSub : sales ? t.noneSales : t.noneSub, action: add };
   const hint = forVisit ? (
     <p className={`${customers.card} ${customers.hint}`} role="note">
       {t.whoVisits}

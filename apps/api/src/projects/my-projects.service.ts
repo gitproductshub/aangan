@@ -1,5 +1,5 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { ProjectFields, ProjectStep } from '@aangan/validation';
+import { BadRequestException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { cleanRera, type Pin, type ProjectFields, projectKinds, type ProjectKind, type ProjectStep, type ProjectType } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import { closeProjects } from '../agreements/agreement-close.js';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
@@ -18,6 +18,13 @@ import { unitsOf } from './unit-view.js';
 
 /** Projects that are being written at the same time: nobody needs more, and nothing can be flooded. */
 const MOST_DRAFTS = 20;
+/** As the columns are. */
+const columns = ({ pin, rera, ...body }: ProjectBody) => ({ ...body, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }), ...(rera === undefined ? {} : { rera: rera && cleanRera(rera) }) });
+/** Plots, flats, shops: what fits to this type. Plotting is only plots, so that is not asked. */
+const fitting = (type: ProjectType | null, kinds: ProjectKind[]) => {
+  const may = projectKinds(type);
+  return may.length === 1 ? [...may] : may.filter((k) => kinds.includes(k));
+};
 export type ProjectBody = Partial<ProjectFields> & { step?: ProjectStep };
 export interface MyProjects {
   counts: Record<ProjectState, number>;
@@ -27,7 +34,7 @@ export interface MyProjects {
   videoMinutes: number;
 }
 
-/** The projects of a builder's company (P2 Project; Phase 6.2), from the first question to "sent". The database gives only those of the own company. */
+/** The projects of a builder's company (P2 Project; Phase 6.2) or a developer's (P3; Phase 7.3), from the first question to "sent". The database gives only those of the own company. */
 @Injectable()
 export class MyProjectsService {
   constructor(
@@ -71,14 +78,16 @@ export class MyProjectsService {
   /** The answers of the first step make the draft; from here on everything is saved by itself. */
   async start(member: AuthMember, body: ProjectBody): Promise<{ id: string }> {
     mayAdd(member);
+    const type = body.type ?? null;
+    if ((member.role === 'DEVELOPER') !== (type !== null)) throw new BadRequestException();
     return this.database.run(actorOf(member), async (db) => {
-      // The first project of a builder who has written nothing about the company yet.
+      // The first project of a member who has written nothing about the company yet.
       if (!(await companyOf(db))) await db.company.upsert({ where: { ownerId: member.userId }, create: { ownerId: member.userId }, update: {} });
       const company = await projectCompany(db);
       await this.roomForDraft(db, company.id);
       const { city } = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { city: true } });
       const own = city ? await db.listEntry.findFirst({ where: { kind: 'CITY', hiddenAt: null, nameEn: { equals: city, mode: 'insensitive' } }, select: { id: true } }) : null;
-      return db.project.create({ data: { ...body, companyId: company.id, cityId: own?.id ?? null }, select: { id: true } });
+      return db.project.create({ data: { ...columns(body), kinds: fitting(type, body.kinds ?? []), companyId: company.id, cityId: own?.id ?? null }, select: { id: true } });
     });
   }
 
@@ -92,9 +101,26 @@ export class MyProjectsService {
       if (body.cityId && body.cityId !== old.cityId) await this.entry(db, body.cityId, 'CITY', null);
       const cityId = body.cityId === undefined ? old.cityId : body.cityId;
       if (body.areaId && body.areaId !== old.areaId) await this.entry(db, body.areaId, 'AREA', cityId);
+      const type = body.type ?? (old.type as ProjectType | null);
+      if ((member.role === 'DEVELOPER') !== (type !== null)) throw new BadRequestException();
+      const kinds = body.kinds || body.type ? { kinds: fitting(type, body.kinds ?? (old.kinds as ProjectKind[])) } : {};
       const moved = cityId !== old.cityId && !body.areaId ? { areaId: null } : {};
-      const { count } = await db.project.updateMany({ where: { id, status: 'DRAFT', deletedAt: null }, data: { ...body, ...moved } });
+      const { count } = await db.project.updateMany({ where: { id, status: 'DRAFT', deletedAt: null }, data: { ...columns(body), ...kinds, ...moved } });
       if (count === 0) throw refuse('PROJECT_SENT', HttpStatus.CONFLICT);
+    });
+  }
+
+  /** RERA number and pin of a project that was sent or is up: what is still empty is filled in, without a new check. What stands there already is changed with "Edit". */
+  async fill(member: AuthMember, id: string, { pin, rera }: { pin?: Pin | null; rera?: string | null }): Promise<void> {
+    mayAdd(member);
+    if (!pin && !rera) throw new BadRequestException();
+    await this.database.run(actorOf(member), async (db) => {
+      await projectCompany(db);
+      const old = await this.own(db, id);
+      if (old.status === 'DRAFT') throw refuse('PROJECT_CHANGED', HttpStatus.CONFLICT);
+      const { count } = await db.project.updateMany({ where: { id, status: old.status, deletedAt: null, ...(pin ? { lat: null } : {}), ...(rera ? { rera: null } : {}) }, data: columns({ ...(pin && { pin }), ...(rera && { rera }) }) });
+      if (count === 0) throw refuse('PROJECT_CHANGED', HttpStatus.CONFLICT);
+      await this.log(db, member, 'project.fill', id);
     });
   }
 

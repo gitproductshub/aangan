@@ -12,7 +12,7 @@ export const undoSince = (now = Date.now()): Date => new Date(now - UNDO_MS);
 const AT_ONCE = 50;
 type AnyKind = FileKind | ProjectFileKind;
 const PICTURE = ['big', 'small'] as const;
-const SIZES: Record<AnyKind, readonly FileSize[]> = { PHOTO: PICTURE, PLAN: PICTURE, DESIGN: PICTURE, VIDEO: ['file'], PDF: ['file'], BROCHURE: ['file'] };
+const SIZES: Record<AnyKind, readonly FileSize[]> = { PHOTO: PICTURE, PLAN: PICTURE, MASTER: PICTURE, DESIGN: PICTURE, VIDEO: ['file'], PDF: ['file'], BROCHURE: ['file'] };
 
 /**
  * Files that were deleted, alone or with their draft, leave the storage when "Undo" is over (Common p4; Phase 3.10). Looked at every minute;

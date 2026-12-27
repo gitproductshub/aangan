@@ -133,7 +133,7 @@ export function AdminProjects({ show: first, late: onlyLate }: { show: Show; lat
         </>
       ),
     },
-    { label: t.fields.kinds, width: 170, cell: (p) => kindsText(p.kinds, words) },
+    { label: t.fields.kinds, width: 190, cell: (p) => kindsText(p, words) },
     { label: messages.admin.status, width: 140, cell: (p) => <State project={p} /> },
     { label: listings.since, width: 150, cell: (p) => (p.sentAt ? whenText(messages.admin, p.sentAt) : '—') },
   ];

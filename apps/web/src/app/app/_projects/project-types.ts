@@ -16,7 +16,7 @@ export interface ProjectLine extends ProjectTileLine {
   approvedAt: string | null;
   updatedAt: string;
 }
-export interface ProjectFull extends ProjectLine, Omit<ProjectFields, 'name' | 'kinds' | 'stage' | 'readyBy'> {
+export interface ProjectFull extends ProjectLine, Omit<ProjectFields, 'name' | 'type' | 'kinds' | 'stage' | 'readyBy'> {
   step: ProjectStep;
   rejectReason: string | null;
   files: ProjectFile[];

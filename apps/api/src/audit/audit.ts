@@ -102,6 +102,7 @@ export type AuditAction =
   // Super Admin about a property (P1 Listing, Phase 3.4); written on its owner.
   // A builder with the projects of the company, and what Super Admin decided about one (Phase 6.2).
   | 'project.send'
+  | 'project.fill'
   | 'project.reopen'
   | 'project.remove'
   | 'project.restore'

@@ -14,7 +14,7 @@ export function ProjectPreview({ project }: { project: Partial<LookedProject> })
   const place = placeText({ area: project.area ?? null, city: project.city ?? null }, locale);
   const { stage = null, readyBy = null } = project;
   const facts = [
-    [t.fields.kinds, kindsText(project.kinds ?? [], words)],
+    [t.fields.kinds, kindsText({ type: project.type ?? null, kinds: project.kinds ?? [] }, words)],
     [t.fields.stage, stage ? words.stages[stage] : ''],
     [t.fields.readyBy, stage === 'READY' ? '' : (readyText({ stage, readyBy }, words) ?? '')],
   ].filter(([, value]) => value);

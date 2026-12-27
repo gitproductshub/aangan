@@ -1,12 +1,16 @@
 'use client';
 
+import type { Pin } from '@aangan/validation';
+import dynamic from 'next/dynamic';
 import { type ReactNode, useCallback, useState } from 'react';
 import { SITE_ICON } from '../../app/(site)/_site/site-icons';
+import { MapOnTap } from '../../app/app/_property/MapOnTap';
 import { PhotoCard } from '../../app/app/_property/PhotoCard';
+import { useMap } from '../../app/app/_property/useMap';
 import { fill } from '../../i18n/config';
 import { priceText } from '../../lib/money';
 import { SECTION_ICON } from '../../lib/panel-nav';
-import { Icon } from '../icons';
+import { Icon, ICON } from '../icons';
 import { usePreferences } from '../PreferencesProvider';
 import { Photo } from '../property/Photo';
 import { Photos } from '../property/Photos';
@@ -20,9 +24,19 @@ import { ProjectUnits } from './ProjectUnits';
 const PAPER = 'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h4';
 const STAR = 'M12 3l2.6 5.3l5.9.9l-4.3 4.1l1 5.8L12 16.4l-5.2 2.7l1-5.8L3.5 9.2l5.9-.9z';
 const PLAN = 'M4 4h16v16H4zM4 12h6M14 4v6M10 12v8M14 14h6';
+/** Land with its roads, seen from above. */
+const MASTER = 'M3 6l6-3l6 3l6-3v15l-6 3l-6-3l-6 3zM9 3v15M15 6v15M3 12l6-2l6 3l6-2';
 const CUBE = 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5';
 
-/** Floor plans or 3D pictures: whole, never cut, and big with a tap. */
+// The map comes only when it is looked at.
+const MapView = dynamic(() => import('../../app/app/_property/MapView').then((m) => m.MapView), { ssr: false });
+/** Exactly where it is: a project wants to be found. */
+function PlaceMap({ pin, panel }: { pin: Pin; panel: boolean }) {
+  const { look, broken } = useMap(undefined, panel ? '/map/look' : '/site/map-look');
+  return <MapView look={look} view={{ ...pin, zoom: 16 }} label={usePreferences().messages.project.map} still onBroken={broken} />;
+}
+
+/** Floor plans, a master plan or 3D pictures: whole, never cut, and big with a tap. */
 function Drawings({ list, label }: { list: ProjectFile[]; label: string }) {
   const { messages } = usePreferences();
   const { one } = messages.site;
@@ -54,10 +68,11 @@ export function ProjectLook({ project, panel = false, narrow = false, state, sid
   const Name = panel ? 'h2' : 'h1';
   const Title = panel ? 'h3' : 'h2';
   const of = (kind: ProjectFile['kind']) => project.files.filter((f) => f.kind === kind);
-  const [plans, designs] = [of('PLAN'), of('DESIGN')];
+  const [plans, master, designs] = [of('PLAN'), of('MASTER'), of('DESIGN')];
   const facts: [string, string | null][] = [
-    [t.what, kindsText(project.kinds, t)],
+    [t.what, kindsText(project, t)],
     [t.address, project.address],
+    [t.reraNumber, project.rera],
   ];
   const ready = project.stage && project.stage !== 'READY' && project.readyBy ? readyText(project, t) : null;
   const known = facts.filter(([, value]) => value);
@@ -102,6 +117,11 @@ export function ProjectLook({ project, panel = false, narrow = false, state, sid
             </dl>
           </>
         ) : null}
+        {master.length ? (
+          <Part sub={panel} icon={MASTER} title={t.master}>
+            <Drawings list={master} label={t.master} />
+          </Part>
+        ) : null}
         <ProjectUnits project={project} panel={panel} />
         {project.about ? (
           <Part sub={panel} icon={PAPER} title={t.about}>
@@ -128,6 +148,19 @@ export function ProjectLook({ project, panel = false, narrow = false, state, sid
         {designs.length ? (
           <Part sub={panel} icon={CUBE} title={t.designs}>
             <Drawings list={designs} label={t.look3d} />
+          </Part>
+        ) : null}
+        {project.pin ? (
+          <Part sub={panel} icon={SITE_ICON.pin} title={t.map}>
+            <div className={own.map}>
+              <MapOnTap>
+                <PlaceMap pin={project.pin} panel={panel} />
+              </MapOnTap>
+              <a href={`https://www.google.com/maps/search/?api=1&query=${project.pin.lat},${project.pin.lng}`} target="_blank" rel="noreferrer">
+                {messages.property.map.google}
+                <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
+              </a>
+            </div>
           </Part>
         ) : null}
         {children}

@@ -135,3 +135,19 @@
     white-space: nowrap;
   }
 }
+
+/* Where it is: the map does not move, the link opens the way there. */
+.map {
+  padding: var(--space-14) var(--space-16) var(--space-16);
+  display: grid;
+  gap: var(--space-10);
+}
+.map a {
+  min-height: 44px;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}

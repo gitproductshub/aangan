@@ -1,4 +1,4 @@
-import type { Amenity, PaymentStep, ProjectFileKind, ProjectKind, ProjectStage } from '@aangan/validation';
+import type { Amenity, PaymentStep, Pin, ProjectFileKind, ProjectKind, ProjectStage, ProjectType } from '@aangan/validation';
 import { fill, type Locale } from '../../i18n/config';
 import type { Messages } from '../../i18n/en';
 import { FORM_ICON, type KeptFile, nameIn, type Names } from '../../app/app/_property/property-types';
@@ -8,6 +8,8 @@ export type ProjectFile = KeptFile<ProjectFileKind>;
 export interface ProjectTileLine {
   id: string;
   name: string | null;
+  /** What a developer develops (Phase 7.3); null = the project of a builder. */
+  type: ProjectType | null;
   kinds: ProjectKind[];
   stage: ProjectStage | null;
   /** "2027-06". */
@@ -36,6 +38,9 @@ export interface UnitSummary {
 /** One project on its page. */
 export interface LookedProject extends Omit<ProjectTileLine, 'cover'> {
   address: string | null;
+  pin: Pin | null;
+  /** The RERA number of this project, as its company wrote it. */
+  rera: string | null;
   about: string | null;
   amenities: Amenity[];
   files: ProjectFile[];
@@ -43,9 +48,12 @@ export interface LookedProject extends Omit<ProjectTileLine, 'cover'> {
   plan: PaymentStep[];
 }
 
-export const KIND_ICON: Record<ProjectKind, string> = { FLAT: FORM_ICON.FLAT, BUNGALOW: FORM_ICON.HOME, SHOP: FORM_ICON.SHOP, OFFICE: 'M4 8h16v11H4zM9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16' };
-/** "Flats, shops". */
-export const kindsText = (kinds: readonly ProjectKind[], t: Messages['project']): string => kinds.map((k) => t.kinds[k]).join(', ');
+export const KIND_ICON: Record<ProjectKind, string> = { PLOT: 'M4 4h16v16H4zM4 12h16M12 4v16', FLAT: FORM_ICON.FLAT, BUNGALOW: FORM_ICON.HOME, SHOP: FORM_ICON.SHOP, OFFICE: 'M4 8h16v11H4zM9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16' };
+/** "Flats, shops"; of a developer "Township: plots, shops", and only "Plotting" where there is nothing else. */
+export const kindsText = ({ type, kinds }: Pick<ProjectTileLine, 'type' | 'kinds'>, t: Messages['project']): string => {
+  const list = kinds.map((k) => t.kinds[k]).join(', ');
+  return !type ? list : type === 'PLOTTING' || !list ? t.types[type] : `${t.types[type]}: ${list}`;
+};
 /** "2 BHK flat", "Shop". */
 export const typeText = ({ kind, bhk }: Pick<UnitType, 'kind' | 'bhk'>, t: Messages['project'], property: Messages['property']): string => (bhk ? `${fill(property.bhkOf, { n: bhk })} ${t.one[kind]}` : t.one[kind]);
 /** The month as "06/2027", never with a name (owner rule 22/12/2026). */

@@ -1,4 +1,4 @@
-import { type Amenity, type PaymentStep, type ProjectFields, type ProjectFileKind, type ProjectKind, projectMissing, type ProjectStage, type ProjectStep } from '@aangan/validation';
+import { type Amenity, type PaymentStep, PROJECT_FILES, type ProjectFields, type ProjectFileKind, type ProjectKind, projectMissing, type ProjectStage, type ProjectStep, type ProjectType } from '@aangan/validation';
 import { fileLink } from '../files/file-links.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { STILL_THERE } from '../listings/listing-files.js';
@@ -28,6 +28,8 @@ export interface ProjectLine {
   status: ProjectState;
   /** Everything needed is answered: a draft can be sent. */
   complete: boolean;
+  /** Of a developer (Phase 7.3); null = the project of a builder. */
+  type: ProjectType | null;
   kinds: ProjectKind[];
   stage: ProjectStage | null;
   readyBy: string | null;
@@ -40,7 +42,7 @@ export interface ProjectLine {
   approvedAt: string | null;
   updatedAt: string;
 }
-export interface ProjectFull extends ProjectLine, Omit<ProjectFields, 'name' | 'kinds' | 'stage' | 'readyBy'> {
+export interface ProjectFull extends ProjectLine, Omit<ProjectFields, 'name' | 'type' | 'kinds' | 'stage' | 'readyBy'> {
   step: ProjectStep;
   rejectReason: string | null;
   files: ProjectFileView[];
@@ -49,8 +51,8 @@ export interface ProjectFull extends ProjectLine, Omit<ProjectFields, 'name' | '
 }
 
 /** One project on its page: what everybody may see of it, and its brochures only where somebody is logged in. */
-export type LookedProject = Pick<ProjectFull, 'id' | 'name' | 'kinds' | 'stage' | 'readyBy' | 'city' | 'area' | 'from' | 'address' | 'about' | 'amenities' | 'files' | 'units' | 'plan'>;
-export const lookedProject = ({ id, name, kinds, stage, readyBy, city, area, from, address, about, amenities, files, units, plan }: ProjectFull): LookedProject => ({ id, name, kinds, stage, readyBy, city, area, from, address, about, amenities, files, units, plan });
+export type LookedProject = Pick<ProjectFull, 'id' | 'name' | 'type' | 'kinds' | 'stage' | 'readyBy' | 'city' | 'area' | 'from' | 'address' | 'pin' | 'rera' | 'about' | 'amenities' | 'files' | 'units' | 'plan'>;
+export const lookedProject = ({ id, name, type, kinds, stage, readyBy, city, area, from, address, pin, rera, about, amenities, files, units, plan }: ProjectFull): LookedProject => ({ id, name, type, kinds, stage, readyBy, city, area, from, address, pin, rera, about, amenities, files, units, plan });
 
 const NAMES = { select: { nameEn: true, nameHi: true, nameGu: true } } as const;
 /** With the first photo, or with everything that was added. */
@@ -58,7 +60,7 @@ export const PROJECT_LINE = { city: NAMES, area: NAMES, files: { where: { ...STI
 export const PROJECT_FULL = { city: NAMES, area: NAMES, files: { where: STILL_THERE, orderBy: { position: 'asc' } } } as const satisfies Prisma.ProjectInclude;
 export type ProjectRow = Prisma.ProjectGetPayload<{ include: typeof PROJECT_FULL }>;
 
-const isPicture = (kind: string) => kind === 'PHOTO' || kind === 'PLAN' || kind === 'DESIGN';
+const isPicture = (kind: string) => PROJECT_FILES[kind as ProjectFileKind].as === 'PHOTO';
 export function projectFile(secret: string, f: Omit<ProjectFileView, 'kind' | 'url' | 'small'> & { kind: string }): ProjectFileView {
   const picture = isPicture(f.kind);
   return { id: f.id, kind: f.kind as ProjectFileKind, url: fileLink(secret, f.id, picture ? 'big' : 'file'), small: picture ? fileLink(secret, f.id, 'small') : null, name: f.name, bytes: f.bytes, width: f.width, height: f.height, seconds: f.seconds };
@@ -66,6 +68,7 @@ export function projectFile(secret: string, f: Omit<ProjectFileView, 'kind' | 'u
 
 const answers = (row: ProjectRow): ProjectFields => ({
   name: row.name,
+  type: row.type as ProjectType | null,
   kinds: row.kinds as ProjectKind[],
   stage: row.stage as ProjectStage | null,
   readyBy: row.readyBy,
@@ -73,6 +76,8 @@ const answers = (row: ProjectRow): ProjectFields => ({
   areaId: row.areaId,
   areaText: row.areaText,
   address: row.address,
+  pin: row.lat && row.lng ? { lat: Number(row.lat), lng: Number(row.lng) } : null,
+  rera: row.rera,
   amenities: row.amenities as Amenity[],
   about: row.about,
 });
@@ -85,6 +90,7 @@ export function projectLine(secret: string, row: ProjectRow, units: UnitSummary 
     name: row.name,
     status: row.status as ProjectState,
     complete: isWhole(row),
+    type: row.type as ProjectType | null,
     kinds: row.kinds as ProjectKind[],
     stage: row.stage as ProjectStage | null,
     readyBy: row.readyBy,

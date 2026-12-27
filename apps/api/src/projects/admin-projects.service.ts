@@ -6,7 +6,7 @@ import { decryptText } from '../common/crypto.js';
 import { LATE_MS, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService } from '../database/database.service.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { AccountRole, Prisma } from '../generated/prisma/client.js';
 import { refuse } from '../listings/listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
 import { companyPeople } from './project-company.js';
@@ -19,6 +19,8 @@ interface ProjectOwner {
   fullName: string;
   email: string;
   city: string | null;
+  /** BUILDER or DEVELOPER. */
+  role: AccountRole;
   company: string | null;
 }
 export interface AdminProjectLine extends ProjectLine {
@@ -42,11 +44,11 @@ export interface ProjectNumbers {
   total: number;
 }
 
-const OWNER = { id: true, fullName: true, email: true, city: true } as const satisfies Prisma.UserSelect;
+const OWNER = { id: true, fullName: true, email: true, city: true, role: true } as const satisfies Prisma.UserSelect;
 const COMPANY = { company: { select: { name: true, owner: { select: OWNER } } } } as const satisfies Prisma.ProjectInclude;
 const THERE = { deletedAt: null, company: { owner: { status: { not: 'CLOSED' } } } } as const satisfies Prisma.ProjectWhereInput;
 
-/** Super Admin about the projects of the builders (P1 "Listing approval queue"; Phase 6.2). */
+/** Super Admin about the projects of the builders and developers (P1 "Listing approval queue"; Phase 6.2). */
 @Injectable()
 export class AdminProjectsService {
   constructor(

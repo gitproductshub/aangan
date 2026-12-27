@@ -1,6 +1,6 @@
 'use client';
 
-import { AMENITIES, FILE_RULES, hasContact, LIMITS, PROJECT_FILE_KINDS, PROJECT_FILES, PROJECT_KINDS, PROJECT_STAGES, PROJECT_STEPS, projectAnswerOk, type ProjectField, type ProjectFields, type ProjectFileKind, projectMissing, type ProjectStep } from '@aangan/validation';
+import { AMENITIES, FILE_RULES, hasContact, isRera, LIMITS, PROJECT_FILE_KINDS, PROJECT_FILES, PROJECT_STAGES, PROJECT_STEPS, PROJECT_TYPES, projectAnswerOk, type ProjectField, type ProjectFields, type ProjectFileKind, projectKinds, projectMissing, type ProjectStep } from '@aangan/validation';
 import { useState } from 'react';
 import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
@@ -13,22 +13,28 @@ import type { Messages } from '../../../i18n/en';
 import { Ask } from '../_property/Ask';
 import { CityAndArea } from '../_property/CityAndArea';
 import { Pick, PickMany } from '../_property/fields';
+import { PinBox } from '../_property/PinBox';
 import { MediaBlocks } from '../_property/MediaBlocks';
 import styles from '../_property/Property.module.css';
+import { FORM_ICON } from '../_property/property-types';
 import type { Files } from '../_property/useFiles';
 import type { ProjectFull } from './project-types';
 import own from './Projects.module.css';
 
+const TYPE_ICON: Record<NonNullable<ProjectFields['type']>, string> = { TOWNSHIP: FORM_ICON.ESTATE, PLOTTING: KIND_ICON.PLOT, RESIDENTIAL: FORM_ICON.HOME, COMMERCIAL: FORM_ICON.SHOP };
+
 export interface Base {
   name: ProjectFields['name'];
+  type: ProjectFields['type'];
   kinds: ProjectFields['kinds'];
   stage: ProjectFields['stage'];
   readyBy: ProjectFields['readyBy'];
+  rera: ProjectFields['rera'];
 }
 export type SetAnswers = (answers: Partial<ProjectFields>, shown?: Partial<ProjectFull>) => void;
 
 /** What each step asks. */
-const ASKS: Record<ProjectStep, ProjectField[]> = { base: ['name', 'kinds', 'stage', 'readyBy'], place: ['cityId', 'areaId', 'areaText', 'address'], words: ['amenities', 'about'], media: [], check: [] };
+const ASKS: Record<ProjectStep, ProjectField[]> = { base: ['name', 'rera', 'type', 'kinds', 'stage', 'readyBy'], place: ['cityId', 'areaId', 'areaText', 'address', 'pin'], words: ['amenities', 'about'], media: [], check: [] };
 
 /** Why "Next" or "Send" is off, in one line: what is missing first, then what is written wrong. */
 export function projectLeft(project: Partial<ProjectFields>, step: ProjectStep | undefined, { projects: t, property }: Messages): string | null {
@@ -38,8 +44,19 @@ export function projectLeft(project: Partial<ProjectFields>, step: ProjectStep |
   return wrong ? fill(property.notRight, { w: t.fields[wrong] }) : null;
 }
 
+/** The RERA number of this project, not of the company (owner, 27/12/2026). */
+export function ReraAsk({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
+  const { projects: t, rera } = usePreferences().messages;
+  const [left, setLeft] = useState(false);
+  return (
+    <Ask title={t.q.rera}>
+      <TextField label={t.fields.rera} className={styles.bare} placeholder={rera.example} value={value ?? ''} maxLength={LIMITS.rera} autoComplete="off" help={t.reraHelp} onChange={(e) => onChange(e.target.value || null)} onBlur={() => setLeft(true)} error={left && value && !isRera(value) ? t.reraHint : undefined} />
+    </Ask>
+  );
+}
+
 /** "What are you building?": name, kinds, how far, and when it is ready. */
-export function BaseStep({ project, set }: { project: Base; set: (answers: Partial<Base>) => void }) {
+export function BaseStep({ project, set, developer }: { /** He says what he develops first; a builder is not asked. */ developer: boolean; project: Base; set: (answers: Partial<Base>) => void }) {
   const { messages } = usePreferences();
   const { projects: t, project: words, property } = messages;
   const [left, setLeft] = useState(false);
@@ -52,6 +69,7 @@ export function BaseStep({ project, set }: { project: Base; set: (answers: Parti
     setHalf(both);
     set({ readyBy: both.y && both.m ? `${both.y}-${both.m}` : null });
   };
+  const kinds = projectKinds(project.type);
   const none = { value: '', label: property.choose };
   const months = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
   const years = Array.from({ length: 11 }, (_, i) => String(now.getFullYear() + i));
@@ -71,17 +89,34 @@ export function BaseStep({ project, set }: { project: Base; set: (answers: Parti
           error={hasContact(project.name) ? property.noContact : left && !projectAnswerOk('name', project.name || '') ? t.nameHint : undefined}
         />
       </Ask>
-      <Ask star title={t.q.kinds}>
-        <div role="group" aria-label={t.fields.kinds} className={own.kinds}>
-          {PROJECT_KINDS.map((k) => (
-            <button key={k} type="button" aria-pressed={project.kinds.includes(k)} className={own.kind} onClick={() => set({ kinds: PROJECT_KINDS.filter((x) => (x === k) !== project.kinds.includes(x)) })}>
-              <Icon path={KIND_ICON[k]} size={24} strokeWidth={1.7} />
-              {words.kinds[k]}
-            </button>
-          ))}
-        </div>
-        <p className={styles.hint}>{t.kindsHint}</p>
-      </Ask>
+      {developer ? (
+        <Ask star title={t.q.type}>
+          <div role="group" aria-label={t.fields.type} className={own.types}>
+            {PROJECT_TYPES.map((type) => (
+              <button key={type} type="button" aria-pressed={project.type === type} className={own.type} onClick={() => set({ type, kinds: projectKinds(type).filter((k) => projectKinds(type).length === 1 || project.kinds.includes(k)) })}>
+                <Icon path={TYPE_ICON[type]} size={24} strokeWidth={1.7} />
+                <span>
+                  <b>{words.types[type]}</b>
+                  <small>{t.typeSub[type]}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </Ask>
+      ) : null}
+      {(developer ? project.type !== null : true) && kinds.length > 1 ? (
+        <Ask star title={t.q.kinds}>
+          <div role="group" aria-label={t.fields.kinds} className={own.kinds}>
+            {kinds.map((k) => (
+              <button key={k} type="button" aria-pressed={project.kinds.includes(k)} className={own.kind} onClick={() => set({ kinds: kinds.filter((x) => (x === k) !== project.kinds.includes(x)) })}>
+                <Icon path={KIND_ICON[k]} size={24} strokeWidth={1.7} />
+                {words.kinds[k]}
+              </button>
+            ))}
+          </div>
+          <p className={styles.hint}>{t.kindsHint}</p>
+        </Ask>
+      ) : null}
       <Ask star title={t.q.stage}>
         <Pick bare label={t.fields.stage} options={PROJECT_STAGES.map((s) => ({ value: s, label: words.stages[s] }))} value={project.stage} onChange={(stage) => set({ stage })} />
       </Ask>
@@ -94,6 +129,7 @@ export function BaseStep({ project, set }: { project: Base; set: (answers: Parti
           <p className={styles.hint}>{t.readyHint}</p>
         </Ask>
       ) : null}
+      <ReraAsk value={project.rera} onChange={(rera) => set({ rera })} />
     </>
   );
 }
@@ -107,6 +143,9 @@ export function ProjectPlace({ project, set }: { project: ProjectFull; set: SetA
         <div className={styles.bare}>
           <TextArea label={t.fields.address} rows={2} style={{ minHeight: 80 }} value={project.address ?? ''} maxLength={LIMITS.address} autoComplete="off" placeholder={t.addressPh} help={t.addressHelp} error={hasContact(project.address) ? property.noContact : undefined} onChange={(e) => set({ address: e.target.value || null })} />
         </div>
+      </Ask>
+      <Ask title={t.fields.pin}>
+        <PinBox pin={project.pin} city={project.city?.en ?? null} help={t.pinHelp} onChange={(pin) => set({ pin })} />
       </Ask>
     </>
   );
@@ -128,8 +167,8 @@ export function ProjectWords({ project, set }: { project: ProjectFull; set: SetA
   );
 }
 
-/** Photos, floor plans, 3D design, one video and the brochure (P2 Project). */
-export function ProjectMedia({ list, files, minutes }: { list: readonly ProjectFile[]; files: Files<ProjectFileKind>; minutes: number | null }) {
+/** Photos, floor plans, 3D design, one video and the brochure (P2 Project); of a developer the master plan too, and no floor plan where there are only plots. */
+export function ProjectMedia({ project: { type, kinds }, list, files, minutes }: { project: Pick<ProjectFull, 'type' | 'kinds'>; list: readonly ProjectFile[]; files: Files<ProjectFileKind>; minutes: number | null }) {
   const { projects: t, project: words, property } = usePreferences().messages;
   const f = property.files;
   const n = (kind: ProjectFileKind) => ({ n: PROJECT_FILES[kind].most, mb: FILE_RULES[PROJECT_FILES[kind].as].bytes / 1024 / 1024 });
@@ -140,7 +179,8 @@ export function ProjectMedia({ list, files, minutes }: { list: readonly ProjectF
       from={t.fileFrom}
       blocks={[
         { kind: 'PHOTO', title: f.photos, hints: [fill(f.photosHelp, n('PHOTO'))] },
-        { kind: 'PLAN', title: words.plan, hints: [t.planHint, fill(f.photosHelp, n('PLAN'))] },
+        ...(type ? [{ kind: 'MASTER' as const, title: words.master, hints: [t.masterHint, fill(f.photosHelp, n('MASTER'))] }] : []),
+        ...(kinds.join() === 'PLOT' ? [] : [{ kind: 'PLAN' as const, title: words.plan, hints: [t.planHint, fill(f.photosHelp, n('PLAN'))] }]),
         { kind: 'DESIGN', title: words.look3d, hints: [t.designHint, fill(f.photosHelp, n('DESIGN'))] },
         { kind: 'VIDEO', title: f.video, hints: minutes === null ? [] : [`${fill(f.videoHelp, { ...n('VIDEO'), m: minutes })} ${f.videoLong}`], add: f.addVideo },
         { kind: 'BROCHURE', title: words.brochure, hints: [t.brochureHint, fill(f.papersMax, n('BROCHURE'))], add: f.addPdf },
@@ -154,8 +194,8 @@ export function ProjectCheck({ project, onGo }: { project: ProjectFull; onGo: (s
   const { messages, locale } = usePreferences();
   const { projects: t, project: words, property } = messages;
   const lines: Record<Exclude<ProjectStep, 'check'>, (string | null)[]> = {
-    base: [project.name, kindsText(project.kinds, words), project.stage ? words.stages[project.stage] : null, project.stage === 'READY' ? null : readyText(project, words)],
-    place: [placeText(project, locale), project.address],
+    base: [project.name, project.rera, kindsText(project, words), project.stage ? words.stages[project.stage] : null, project.stage === 'READY' ? null : readyText(project, words)],
+    place: [placeText(project, locale), project.address, project.pin ? t.pinSet : null],
     words: [...project.amenities.map((a) => property.amenity[a]), project.about],
     media: PROJECT_FILE_KINDS.map((kind) => {
       const n = project.files.filter((f) => f.kind === kind).length;

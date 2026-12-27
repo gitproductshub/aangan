@@ -539,13 +539,25 @@ export function isCompanyAbout(value) {
   return typeof value === 'string' && value.length <= LIMITS.companyAbout && !hasContact(value);
 }
 /** A project of a builder (P2 Project; Phase 6.2): what is built, how far it is, and the questions of its steps. */
-export const PROJECT_KINDS = Object.freeze(['FLAT', 'BUNGALOW', 'SHOP', 'OFFICE']);
+export const PROJECT_KINDS = Object.freeze(['PLOT', 'FLAT', 'BUNGALOW', 'SHOP', 'OFFICE']);
+/** What a developer develops (P3 Project; Phase 7.3), and what there can be in it. A builder's project has no type. */
+const TYPE_KINDS = Object.freeze({
+  TOWNSHIP: PROJECT_KINDS,
+  PLOTTING: Object.freeze(['PLOT']),
+  RESIDENTIAL: Object.freeze(['FLAT', 'BUNGALOW']),
+  COMMERCIAL: Object.freeze(['SHOP', 'OFFICE']),
+});
+export const PROJECT_TYPES = Object.freeze(Object.keys(TYPE_KINDS));
+const BUILDER_KINDS = Object.freeze(PROJECT_KINDS.filter((kind) => kind !== 'PLOT'));
+export const projectKinds = (type) => (type ? TYPE_KINDS[type] : BUILDER_KINDS);
 export const PROJECT_STAGES = Object.freeze(['SOON', 'BUILDING', 'READY']);
 export const PROJECT_STEPS = Object.freeze(['base', 'place', 'words', 'media', 'check']);
 /** Its files: `as` = how one is checked and stored (FILE_RULES), `most` = so many of this kind. */
 export const PROJECT_FILES = Object.freeze({
   PHOTO: Object.freeze({ as: 'PHOTO', most: 15 }),
   PLAN: Object.freeze({ as: 'PHOTO', most: 10 }),
+  // The master plan of a developer's project: the whole land with its roads and plots.
+  MASTER: Object.freeze({ as: 'PHOTO', most: 5 }),
   DESIGN: Object.freeze({ as: 'PHOTO', most: 10 }),
   VIDEO: Object.freeze({ as: 'VIDEO', most: 1 }),
   BROCHURE: Object.freeze({ as: 'PDF', most: 3 }),
@@ -559,6 +571,7 @@ export function isReadyBy(value, now = new Date()) {
 }
 const PROJECT_ANSWERS = {
   name: (value) => isCompany(value) && cleanText(value).length <= LIMITS.project,
+  type: (value) => PROJECT_TYPES.includes(value),
   kinds: (value) => someOf(PROJECT_KINDS)(value),
   stage: (value) => PROJECT_STAGES.includes(value),
   readyBy: (value) => isReadyBy(value),
@@ -566,6 +579,9 @@ const PROJECT_ANSWERS = {
   areaId: (value) => id(value),
   areaText: (value) => publicText(LIMITS.listName)(value),
   address: (value) => publicText(LIMITS.address)(value),
+  pin: (value) => isPin(value),
+  // Of this project, not of the company (owner, 27/12/2026).
+  rera: (value) => typeof value === 'string' && isRera(value),
   amenities: (value) => someOf(AMENITIES)(value),
   about: (value) => publicText(LIMITS.description)(value),
 };

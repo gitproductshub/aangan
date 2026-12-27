@@ -33,7 +33,7 @@ export function ProjectTile({ line, href, corner, state, note }: { line: Project
           <span className={styles.place}>{placeText(line, locale) || property.noPlace}</span>
           <span className={styles.cardLine} />
           <span className={styles.facts}>
-            <span>{kindsText(line.kinds, t)}</span>
+            <span>{line.type ? t.types[line.type] : kindsText(line, t)}</span>
             {last ? <span className={styles.by}>{last}</span> : null}
           </span>
           {href ? (

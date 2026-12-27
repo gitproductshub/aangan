@@ -1,6 +1,6 @@
 'use client';
 
-import { PROJECT_KINDS, type ProjectKind, unitAnswerOk, unitHasBhk, UNITS } from '@aangan/validation';
+import { type ProjectKind, projectKinds, unitAnswerOk, unitHasBhk, UNITS } from '@aangan/validation';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../../components/Button';
@@ -92,7 +92,7 @@ function Form({ project }: { project: ProjectFull }) {
       <div className={help.column}>
         <Ask star title={t.q.kind}>
           <div role="group" aria-label={t.q.kind} className={`${projects.kinds} ${styles.kinds}`}>
-            {PROJECT_KINDS.map((k) => (
+            {projectKinds(project.type).map((k) => (
               <button
                 key={k}
                 type="button"

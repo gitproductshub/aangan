@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project || project === 'gone') return { title: 'Aangan: Project' };
   const { project: t, site } = MESSAGES[locale];
   const title = [project.name ?? t.noName, project.from && fill(t.from, { p: priceText(project.from, site.money) })].filter(Boolean).join(' · ');
-  const description = [kindsText(project.kinds, t), placeText(project, locale), project.company.name].filter(Boolean).join(' · ');
+  const description = [kindsText(project, t), placeText(project, locale), project.company.name].filter(Boolean).join(' · ');
   const images = project.cover ? [{ url: `/api/v1/site/projects/${id}/photo`, width: 1200, height: 630 }] : [];
   const url = `/projects/${id}`;
   return { metadataBase: new URL(await siteOrigin()), title: `${title} | Aangan`, description, alternates: { canonical: url }, openGraph: { type: 'website', siteName: 'Aangan', url, title, description, images } };

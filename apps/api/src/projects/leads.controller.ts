@@ -94,11 +94,11 @@ class VisitsQuery {
   days!: number;
 }
 
-/** Customers of a builder's company and their visits (P2 "Lead aur sales"; Phase 6.5): Sales has only the ones given to him. */
+/** Customers of a builder's company and their visits (P2 "Lead aur sales"; Phase 6.5): Sales has only the ones given to him. A developer has one account: he reads and answers who asked (Phase 7.3), nothing is given to anybody. */
 @ApiTags('builder')
 @Controller('builder')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('BUILDER')
+@Roles('BUILDER', 'DEVELOPER')
 @Team('MANAGER', 'SALES')
 export class LeadsController {
   constructor(private readonly leads: LeadsService) {}
@@ -114,17 +114,20 @@ export class LeadsController {
   }
 
   @Get('leads/people')
+  @Roles('BUILDER')
   @Team('MANAGER')
   people(@CurrentMember() member: AuthMember): Promise<LeadPerson[]> {
     return this.leads.people(member);
   }
 
   @Get('visits')
+  @Roles('BUILDER')
   visits(@CurrentMember() member: AuthMember, @Query() { from, days }: VisitsQuery): Promise<VisitLine[]> {
     return this.leads.visits(member, new Date(`${from}T00:00:00+05:30`), days);
   }
 
   @Post('leads')
+  @Roles('BUILDER')
   @Idempotent()
   add(@CurrentMember() member: AuthMember, @Body() body: NewLeadBody): Promise<{ id: string }> {
     return this.leads.add(member, body);
@@ -136,6 +139,7 @@ export class LeadsController {
   }
 
   @Post('leads/:id/give')
+  @Roles('BUILDER')
   @Team('MANAGER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -180,6 +184,7 @@ export class LeadsController {
 
   /** Units are booked by the owner and a manager (Phase 6.4). */
   @Post('leads/:id/unit')
+  @Roles('BUILDER')
   @Team('MANAGER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
