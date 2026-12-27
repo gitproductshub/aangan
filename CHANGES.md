@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+27/12/2026 | 6.5 Project ke grahak aur site visit | customers of the projects: who asked, given to a person of the team (Sales sees only the own ones), site visits in a calendar, a unit booked for a customer | PR #232, Live as 0dfcfad, staging check 306 / 306 | see git log
 27/12/2026 | 6.4 Company ki team | team of a company: Owner, Manager and Sales with own login by email invitation; what each may do is checked in the server and in the database; removed = out at once, the work stays | PR #229, Live as 3492496, staging check 300 / 300 | see git log
 27/12/2026 | 6.3 Unit, daam aur website par project | units of a project (floors x units at once), free / booked / sold once only, price and payment plan as information, page of a project on the website, projects on the company page | PR #228, Live as b0a5220, staging check 296 / 296 | see git log
 27/12/2026 | 6.2 Builder ka project | project wizard in five steps, photos, video, brochure PDF, floor plans, 3D design, approval by Super Admin, seven test projects; Vercel: no preview builds of work branches (PR #226), the free limit of builds a day was used up | PR #225, Live as c7c50ff (web ddba8cf), staging check 294 / 294 | see git log

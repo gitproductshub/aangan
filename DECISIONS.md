@@ -1157,6 +1157,9 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 - 6.3: CI of PR #228: the phone browser job was red once because the captcha frame of Cloudflare did not load on that runner (the security test that only looks for the frame failed too, the desktop job at the same time was green); the job was run once again and was green. No test was skipped.
 - 6.4: Company and role of the one who asks come from two database functions (`app_company_id`, `app_company_role`) that the row-level security of every builder table uses; the guard `@Team` says the same per route, a route without it is for the owner only.
 - 6.4: A team member is an account of its own with role BUILDER and a place in `company_members`; one open place per person and per email (unique index).
+- 6.5: A customer of a project (`project_leads`) belongs to the company; name and number of one who asked stay in the enquiry and are read through the database function `lead_people`, only by who may see that lead.
+- 6.5: Speed: the key of the encrypted fields is made once per purpose, and the calendar reads only what it shows (a month with 300 visits).
+- 6.5: Small fix: a new black message was too long for 360px; the nightly test found it before the merge.
 
 ### Baad me poochna hai (Builder panel)
 
@@ -1173,6 +1176,9 @@ Our advice stands first in each; built that way now.
 10. (6.4) Sales Live project aur khaali unit dekhta hai, par khud book nahi karta. Salah: aisa hi rakhein, galat booking se bachega.
 11. (6.4) Manager sirf Sales ko jod ya hata sakta hai; Manager ko sirf Owner. Salah: aisa hi rakhein.
 12. (6.4) Team me sirf woh email jud sakta hai jo Aangan par naya ho. Salah: aisa hi rakhein (ek email = ek khata).
+13. (6.5) Manager bhi company ke sab grahak dekhta hai aur Sales ko deta hai. Salah: aisa hi rakhein.
+14. (6.5) Sales khud unit book nahi karta, Owner ya Manager karta hai. Salah: aisa hi rakhein.
+15. (6.5) Jo grahak ek project me kisi Sales ke paas hai woh dobara poochhe to usi ke paas rehta hai. Salah: aisa hi rakhein.
 
 ## Raat ka kaam: Part 5 Broker panel (owner, 26/12/2026, ONLY the chat that gets his master prompt)
 
