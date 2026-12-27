@@ -50,7 +50,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Developer: company ka page, RERA + Verified badge | 🟡 Bana, aapka test baaki |
+| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA) | 🟡 Bana, aapka test baaki |
 | Developer panel ka baaki hissa | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
@@ -1677,7 +1677,27 @@ Developer apni company ka page khud bharta hai, bilkul builder jaisa.
 
 ---
 
-## 57. Aage kya banega
+## 57. Land bank: jameen ka record
+
+Developer apni har jameen ek jagah likh kar rakhta hai: jo uski hai, aur jo nazar me hai.
+
+1. Home > "Land bank" > "Add land". Sirf naam aur gaon / area zaroori hai, baaki baad me bhi likh sakte hain.
+2. Survey number (ek se zyada bhi), size (vigha, acre, guntha ...), pata, map par jagah, aur note.
+3. Kagaz ki 4 seedhiyan: NA, TP, development permission, RERA. Har ek ke liye "Not yet", "Applied", "Received" ya "Refused", saath me number aur tareekh.
+4. List me har jameen ke neeche 4 nishaan: hara = mil gaya, orange = arzi di, laal = mana hua, khaali = abhi nahi.
+5. Search naam, jagah aur survey number se.
+6. "Delete" ke baad 10 minute tak "Undo".
+
+**Niyam:**
+- Yeh record sirf us developer ko dikhta hai, aur aapko (Super Admin > Members > developer > "Land bank"). Doosre developer, builder, broker, customer, vendor aur Staff ko kabhi nahi.
+- Website par iska ek shabd bhi nahi jaata.
+- Database me bhi sab band taale me (encrypted) likha hota hai.
+
+**Kaise check karein:** Switch panel > Developer 1 > Home > "Land bank": 4 test jameen. "Test Vanthali corner" kholo, TP ke saamne "Change" dabao. Phir Developer 2 kholo: usme Developer 1 ki koi jameen nahi dikhti.
+
+---
+
+## 58. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

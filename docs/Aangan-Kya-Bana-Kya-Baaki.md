@@ -329,10 +329,10 @@ Banne ka order, 9 phase: 7.1 company, 7.2 land bank, 7.3 project aur master plan
 hisaab, 7.6 document locker, 7.7 investor aur partnership, 7.8 jameen kharid / vechan aur samjhaute, 7.9 report aur dashboard.
 
 1. Company profile, RERA badge. **Bana, aapka test baaki** (27/12/2026)
-2. Land bank: jameen ki details
-3. Survey number aur area
-4. NA / TP / RERA jaankari
-5. Permission ka status
+2. Land bank: jameen ki details. **Bana, aapka test baaki** (27/12/2026)
+3. Survey number aur area. **Bana, aapka test baaki** (27/12/2026)
+4. NA / TP / RERA jaankari. **Bana, aapka test baaki** (27/12/2026)
+5. Permission ka status. **Bana, aapka test baaki** (27/12/2026)
 6. Township, plotting, commercial project
 7. Master plan
 8. Plot ka map: kaunsa khaali, kaunsa bika

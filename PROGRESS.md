@@ -10,7 +10,7 @@ Overall: 56.9% done (27/12/2026)
 | 4 | Public Website | 12% | 75% | `[########--]` | 4.1 se 4.7 bane, owner OK 26/12/2026; project ka page (6.3) owner OK 27/12/2026. Baaki 6 lines apne panel ke saath: profile (Part 8), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
-| 7 | Developer panel | 6% | 0% | `[----------]` | Chal raha hai: 7.1 bana, owner ka test baaki (ginti uske OK par badhegi) |
+| 7 | Developer panel | 6% | 0% | `[----------]` | Chal raha hai: 7.1 se 7.2 bane, owner ka test baaki (ginti uske OK par badhegi) |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
@@ -441,10 +441,10 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - Ab nahi: plan kharidna aur paid jagah (Part 11), Staff ka locker dekhna (Part 9), phone par notification (Part 10).
 
 - [ ] 1. Company profile; RERA number + Verified badge (P3 Company): 7.1 me bana 27/12/2026, owner ka test baaki
-- [ ] 2. Land bank: jameen ki details (P3 Company)
-- [ ] 3. Survey number aur area (P3 Company)
-- [ ] 4. NA / TP / RERA jaankari (P3 Company)
-- [ ] 5. Development permission status (P3 Company)
+- [ ] 2. Land bank: jameen ki details (P3 Company): 7.2 me bana 27/12/2026, owner ka test baaki
+- [ ] 3. Survey number aur area (P3 Company): 7.2 me bana 27/12/2026, owner ka test baaki
+- [ ] 4. NA / TP / RERA jaankari (P3 Company): 7.2 me bana 27/12/2026, owner ka test baaki
+- [ ] 5. Development permission status (P3 Company): 7.2 me bana 27/12/2026, owner ka test baaki
 - [ ] 6. Township / plotting; commercial / residential project (P3 Project)
 - [ ] 7. Master plan upload (P3 Project)
 - [ ] 8. Plot-wise availability map (number, size, status) (P3 Project)

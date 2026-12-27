@@ -18,7 +18,7 @@ Aakhri update: 27/12/2026
 | 4 | Public website | 75% | ✅ ho gaya, aapke OK, lock (bachi 6 lines apne panel ke saath: township, vendor, events) |
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
-| 7 | Developer panel | 0% | 🔄 chal raha (9 me se 1 phase bane; % aapke test ke baad badhega) |
+| 7 | Developer panel | 0% | 🔄 chal raha (9 me se 2 phase bane; % aapke test ke baad badhega) |
 | 8 | Vendor panel | 0% | ⏳ baaki |
 | 9 | Support / Staff panel | 0% | ⏳ baaki |
 | 10 | Super Admin (baaki) + notifications | 0% | ⏳ baaki |
@@ -28,7 +28,7 @@ Aakhri update: 27/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 7 Developer panel chal raha hai:** phase 7.1 ban gaya (company ka page, RERA + Verified badge), aapka test baaki. Aage 7.2 se 7.9.
+**Part 7 Developer panel chal raha hai:** phase 7.1 se 7.2 ban gaye (company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA)), aapka test baaki. Aage 7.3 se 7.9.
 
 **Part 6 Builder panel poora (6.1 se 6.9):** aapne 27/12/2026 ko test karke OK kiya, 24 sawaalon par bhi aapki haan. Ab lock hai. Agla: Part 7 Developer panel, 9 phase, aapke prompt ke baad.
 
@@ -146,9 +146,10 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 27/12/2026) Phase 6.8: Vendor ko kaam, aur project ka prachar. Test: https://aangan-snowy.vercel.app/app/projects
 - ✅ (aapne OK kiya, 27/12/2026) Phase 6.9: Dashboard, sales report, plan aur bill. Test: https://aangan-snowy.vercel.app/app
 - 🟡 (bana, aapka test baaki) Phase 7.1: Developer ki company aur Verified badge. Test: https://aangan-snowy.vercel.app/app/company
+- 🟡 (bana, aapka test baaki) Phase 7.2: Land bank: jameen ka record. Test: https://aangan-snowy.vercel.app/app/land
 
 ## Aage kya banega
-1. Part 7: Developer panel, 7.2 se 7.9
+1. Part 7: Developer panel, 7.3 se 7.9
 2. Baad me (aapka haan, 27/12/2026): har project ka apna RERA number aur map par pin: Part 7 ke phase 7.3 me
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
@@ -172,6 +173,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 7.2 Land bank: jameen ka record (27/12/2026): testing/Testing-Guide-2026-12-27-phase-7.2-land-bank.pdf
 - Phase 7.1 Developer ki company aur Verified badge (27/12/2026): testing/Testing-Guide-2026-12-27-phase-7.1-developer-company.pdf
 - **Part 6 poora Builder panel, ek QA list (27/12/2026):** testing/Testing-Guide-2026-12-27-part-6-poora-QA.pdf
 - Phase 6.9 Builder ka dashboard, sales report aur plan (27/12/2026): testing/Testing-Guide-2026-12-27-phase-6.9-dashboard-report.pdf
