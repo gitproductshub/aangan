@@ -11,7 +11,7 @@ import { SOON_DAYS } from './demo.service.js';
 import { actorOf, DAY_MS, MEMBER_ROLES, type MemberListView, type MemberRole, ROW, view, weekStart } from './members.service.js';
 
 /** What can wait for Super Admin now. A later Part adds its own kind here (see DECISIONS.md). */
-export const TODO_KINDS = ['account', 'listing', 'project', 'rera', 'phone', 'demo'] as const;
+export const TODO_KINDS = ['account', 'listing', 'project', 'rera', 'locker', 'phone', 'demo'] as const;
 export type TodoKind = (typeof TODO_KINDS)[number];
 
 /** One line of "To do today". */
@@ -106,6 +106,9 @@ function todoSql(now: Date, day?: string): Prisma.Sql {
     UNION ALL
     SELECT 'rera', 0, r.created_at, r.id, r.user_id
       FROM rera_numbers r JOIN users u ON u.id = r.user_id AND u.status <> 'CLOSED' WHERE r.status = 'WAITING' AND ${between('r.created_at', day)}
+    UNION ALL
+    SELECT 'locker', 0, d.agreed_at, d.id, d.user_id
+      FROM locker_doors d JOIN users u ON u.id = d.user_id AND u.status <> 'CLOSED' WHERE d.state = 'AGREED' AND ${between('d.agreed_at', day)}
     UNION ALL
     SELECT 'phone', 0, p.created_at, p.id, p.user_id
       FROM phone_changes p JOIN users u ON u.id = p.user_id AND u.status <> 'CLOSED' WHERE p.status = 'WAITING' AND ${between('p.created_at', day)}

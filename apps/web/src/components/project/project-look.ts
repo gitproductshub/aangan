@@ -1,4 +1,4 @@
-import type { Amenity, PaymentStep, Pin, ProjectFileKind, ProjectKind, ProjectStage, ProjectType } from '@aangan/validation';
+import type { Amenity, LockerPaper, PaymentStep, Pin, ProjectFileKind, ProjectKind, ProjectStage, ProjectType } from '@aangan/validation';
 import { fill, type Locale } from '../../i18n/config';
 import type { Messages } from '../../i18n/en';
 import { FORM_ICON, type KeptFile, nameIn, type Names } from '../../app/app/_property/property-types';
@@ -51,6 +51,8 @@ export interface LookedProject extends Omit<ProjectTileLine, 'cover'> {
   plots: Plot[];
   /** How far a developer is (Phase 7.5); null = nothing said. */
   progress: Progress | null;
+  /** Which papers its company keeps in the locker (Phase 7.6), never the papers themselves. */
+  papers?: LockerPaper[];
   plan: PaymentStep[];
 }
 

@@ -1,6 +1,6 @@
 import { buffer } from 'node:stream/consumers';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { PaymentStep, ProjectType } from '@aangan/validation';
+import type { LockerPaper, PaymentStep, ProjectType } from '@aangan/validation';
 import { OPEN_COMPANY } from '../broker/broker-cards.js';
 import { type CompanyCard, companyCards, PUBLIC_COMPANY } from '../builder/company-cards.js';
 import type { ListPage, ListQuery } from '../common/list-page.js';
@@ -24,6 +24,7 @@ export interface SiteProject extends SiteProjectLine, Pick<ProjectFull, 'address
   /** Which plot of a developer is free, booked or sold (P3; Phase 7.4): that is what this map is for. */
   plots: PlotLine[];
   progress: ProgressView | null;
+  papers: LockerPaper[];
   plan: PaymentStep[];
   company: CompanyCard;
   /** So many PDFs, for who is logged in: a number may stand in them. */
@@ -61,6 +62,7 @@ export class SiteProjectsService {
         units: full.units,
         plots: full.plots,
         progress: full.progress,
+        papers: full.papers,
         plan: full.plan,
         company,
         brochures: full.files.filter((f) => f.kind === 'BROCHURE').length,

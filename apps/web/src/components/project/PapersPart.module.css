@@ -1,0 +1,39 @@
+/* Which papers a developer has for a project (Phase 7.6). Only design tokens. */
+.part {
+  padding: 0 var(--space-16) var(--space-16);
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-10);
+}
+.list li {
+  padding: var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-10);
+  align-items: center;
+}
+.list span {
+  grid-row: span 2;
+  color: var(--primary);
+  display: flex;
+}
+.list b {
+  font-size: var(--text-14);
+}
+.list small {
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+.note {
+  margin: var(--space-12) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}

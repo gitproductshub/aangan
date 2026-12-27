@@ -20,6 +20,7 @@ import tile from '../property/Tile.module.css';
 import { PlotMap } from './PlotMap';
 import { KIND_ICON, kindsText, type LookedProject, placeText, type ProjectFile, readyText } from './project-look';
 import { PROGRESS_ICON, ProgressPart } from './ProgressPart';
+import { PapersPart } from './PapersPart';
 import own from './Project.module.css';
 import { ProjectUnits } from './ProjectUnits';
 
@@ -64,7 +65,7 @@ function Drawings({ list, label }: { list: ProjectFile[]; label: string }) {
  * The page of one project (Part 6): built like the page of a property, the same on the website and in the panel of every role. What a role may do with it
  * comes from outside: `side`, `state` and `children`.
  */
-export function ProjectLook({ project, panel = false, narrow = false, state, side, children }: { project: LookedProject; panel?: boolean; /** In half a page: one column. */ narrow?: boolean; state?: ReactNode; /** The card beside it. */ side: ReactNode; /** The brochure, and what only some see. */ children?: ReactNode }) {
+export function ProjectLook({ project, panel = false, narrow = false, state, side, askPapers, children }: { project: LookedProject; panel?: boolean; /** In half a page: one column. */ narrow?: boolean; state?: ReactNode; /** The card beside it. */ side: ReactNode; /** Asking to see the land papers. */ askPapers?: ReactNode; /** The brochure, and what only some see. */ children?: ReactNode }) {
   const { messages, locale } = usePreferences();
   const t = messages.project;
   const Name = panel ? 'h2' : 'h1';
@@ -160,6 +161,11 @@ export function ProjectLook({ project, panel = false, narrow = false, state, sid
         {designs.length ? (
           <Part sub={panel} icon={CUBE} title={t.designs}>
             <Drawings list={designs} label={t.look3d} />
+          </Part>
+        ) : null}
+        {project.papers?.length ? (
+          <Part sub={panel} icon={PAPER} title={t.papers.title}>
+            <PapersPart papers={project.papers}>{askPapers}</PapersPart>
           </Part>
         ) : null}
         {project.pin ? (

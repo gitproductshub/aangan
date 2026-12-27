@@ -16,6 +16,8 @@ import { type Column, ControlCard, ControlTable, NameCell, Nothing, useControlTa
 import { FIRST, type Place, useList } from '../_admin/useList';
 import { TALK } from '../_customer/ModeJobs';
 import { BookTabs } from '../_customers/BookTabs';
+import land from '../_developer/Land.module.css';
+import { LOCK } from '../_diary/DiaryFrame';
 import find from '../_find/Find.module.css';
 import { useMember } from '../member-context';
 import { AskedPicture } from './AskedPicture';
@@ -113,7 +115,24 @@ export function EnquiriesScreen({ property, asked: startOut = false }: { propert
       : narrowed
         ? { icon: TALK, title: t.noInState, sub: t.noInStateSub, action: all }
         : { icon: TALK, title: t.noIn, sub: t.noInSub, action: role === 'BROKER' ? undefined : go('/app/listings/add', messages.property.add) };
-  const reply = side === 'in' ? <ReplyCard /> : null;
+  // Only who asked for the papers of a project (Phase 7.6) has the way to them.
+  const papers = numbers?.papers ? (
+    <Link href="/app/locker" className={land.safe}>
+      <span aria-hidden="true">
+        <Icon path={LOCK} size={20} strokeWidth={1.9} />
+      </span>
+      <p>
+        <b>{withNumber(messages.locker.ask.list, numbers.papers)}</b>
+        {messages.locker.ask.listSub}
+      </p>
+    </Link>
+  ) : null;
+  const reply = (
+    <>
+      {papers}
+      {side === 'in' ? <ReplyCard /> : null}
+    </>
+  );
 
   if (wide) {
     const columns: Column<EnquiryLine>[] = [

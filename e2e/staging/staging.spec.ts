@@ -805,7 +805,7 @@ const DASHBOARD = {
   cities: [{ city: 'Junagadh', members: 90 }, { city: 'Rajkot', members: 38 }],
   otherCities: 0,
   joined: Array.from({ length: 30 }, (_, i) => ({ day: new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10), members: (i * 7) % 5 })),
-  todo: { counts: { account: 6, listing: 2, rera: 3, phone: 2, project: 0, demo: 0 }, late: { account: 4, listing: 0, rera: 1, phone: 0, project: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, phone: longAgo, project: null, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
+  todo: { counts: { account: 6, listing: 2, rera: 3, locker: 1, phone: 2, project: 0, demo: 0 }, late: { account: 4, listing: 0, rera: 1, locker: 0, phone: 0, project: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, locker: longAgo, phone: longAgo, project: null, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
   newest: [{ id: ID, ...PERSON, status: 'PENDING', createdAt: longAgo, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], rejected: false, demoDays: 7 }],
   changes: [{ id: ID, action: 'member.approve', at: longAgo, by: { id: ID, fullName: 'Ramesh Patel', role: 'SUPER_ADMIN' }, on: { id: ID, fullName: PERSON.fullName, role: 'DEVELOPER' }, details: [] }],
 };
@@ -1602,7 +1602,7 @@ test('Dashboard: my notes, a day of the calendar, From - To in 3 languages, Ligh
   await give('/admin/notes', NOTES);
   await give('/admin/listings/numbers*', NUMBERS);
   await give('/admin/notes/*/done', {});
-  await give('/admin/todo/day?*', { ...DASHBOARD.todo, counts: { account: 1, listing: 0, rera: 0, phone: 0, demo: 0 }, first: DASHBOARD.todo.first.slice(0, 1) });
+  await give('/admin/todo/day?*', { ...DASHBOARD.todo, counts: { account: 1, listing: 0, rera: 0, locker: 0, phone: 0, demo: 0 }, first: DASHBOARD.todo.first.slice(0, 1) });
   await give('/admin/dashboard/joined?*', { by: 'month', days: ['2026-10-01', '2026-11-01', '2026-12-01'].map((day, i) => ({ day, members: 20 + i })) });
   // Notes, the day and From - To: the three buttons that open a small card, in this order.
   const opens = page.locator('main button[aria-expanded]');
@@ -2020,6 +2020,48 @@ test('Progress and money of a project: routes 401; saying it, the money, an entr
     await main.getByRole('button', { name: add }).first().click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await shot(`money-add-${lang}-${theme}`);
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 7.6: the papers of a project (made-up developer, asker and Super Admin): locked for everybody else.
+test('Document locker: routes 401; papers, who may see them, asking, my requests and Super Admin in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  const api = `${baseURL}/api/v1`;
+  for (const path of ['locker', `locker/projects/${ID}`, `locker/files/${ID}/link`, `locker/open/${ID}?until=9999999999&sig=x`, `developer/projects/${ID}/locker`, `developer/projects/${ID}/locker/doors`, `developer/projects/${ID}/locker/looks`, 'admin/locker', `admin/locker/projects/${ID}/files`, `admin/locker/projects/${ID}/looks`]) expect((await request.get(`${api}/${path}`)).status(), path).toBe(401);
+  for (const path of [`locker/projects/${ID}/ask`, `developer/locker/doors/${ID}/yes`, `admin/locker/doors/${ID}/open`, `developer/locker/files/${ID}/remove`]) expect((await request.post(`${api}/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const list = (item: object) => ({ items: [item], total: 1, page: 1, pageSize: 20, nextCursor: null });
+  const ends = new Date(Date.now() + 5 * 86_400_000).toISOString();
+  const project = { id: ID, name: 'Girnar Greens Township and Villas' };
+  const file = (paper: string, kind: string) => ({ id: ID, paper, kind, bytes: 840_000, at: longAgo });
+  const files = [file('LAND712', 'PDF'), file('NA', 'PHOTO')];
+  const person = { id: ID, name: 'Rameshchandra Bhagvanjibhai Chudasama', phone: '+919800000000', role: 'CUSTOMER', city: 'Surendranagar', at: longAgo, looks: 3, lastLook: longAgo };
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/builder/company', COMPANY);
+  await give('/builder/leads/numbers', { counts: { NEW: 0, CONTACTED: 0, CLOSED: 0 }, total: 0, notGiven: 0, waiting: 0 });
+  await give('/enquiries/numbers', { in: 0, out: 0, papers: 1 });
+  await give(`/developer/projects/${ID}/locker`, files);
+  await give(`/developer/projects/${ID}/locker/doors?*`, list({ ...person, state: 'ASKED', endsAt: null }));
+  await give(`/developer/projects/${ID}/locker/looks?*`, list({ id: ID, name: person.name, paper: 'LAND712', at: longAgo }));
+  await give(`/locker/projects/${ID}`, { name: project.name, company: COMPANY.name, papers: ['LAND712', 'NA'], own: false, door: { id: ID, state: 'OPEN', at: longAgo, endsAt: ends, project, files } });
+  await give('/locker?*', list({ id: ID, state: 'OPEN', at: longAgo, endsAt: ends, project, files: [] }));
+  await give('/admin/locker?*', list({ ...person, userId: ID, state: 'AGREED', endsAt: null, agreedAt: longAgo, project, company: COMPANY.name }));
+  const main = page.getByRole('main');
+  const customer = { ...DEVELOPER, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'CUSTOMER' };
+  const admin = { ...DEVELOPER, email: 'admin@example.com', fullName: 'Ramesh Patel', role: 'SUPER_ADMIN', sessionKind: 'admin', rights: [] };
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    for (const [name, member, path, text] of [['lock', DEVELOPER, `/app/projects/${ID}/locker`, person.name], ['lock-ask', customer, `/app/locker/${ID}`, project.name], ['lock-mine', customer, '/app/locker', project.name], ['lock-admin', admin, '/app/settings/locker', person.name]] as const) {
+      await give('/auth/session', { member });
+      await page.goto(path);
+      await expect(main.getByText(text).filter({ visible: true }).first(), `${name} ${lang}`).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${lang}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    }
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

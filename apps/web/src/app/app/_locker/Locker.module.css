@@ -1,0 +1,196 @@
+/* The papers of a project (P3; Phase 7.6). Own design (CLAUDE.md section 23): three papers beside each other, then who wants to see them. Only design tokens. */
+.page {
+  min-width: 0;
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-14);
+}
+.narrow {
+  max-width: 720px;
+}
+.three {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+.card {
+  min-width: 0;
+  padding: var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-18);
+  background: var(--card);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.mark {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: var(--radius-12);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.head h2,
+.head h3 {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.head p,
+.quiet {
+  margin: 2px 0 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.files {
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.files li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  border-bottom: 1px solid var(--line);
+}
+.files li:last-child {
+  border-bottom: 0;
+}
+.file {
+  min-width: 0;
+  min-height: 52px;
+  flex: 1;
+  padding: var(--space-8) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.file span {
+  min-width: 0;
+  flex: 1;
+}
+.file b {
+  display: block;
+  font-size: var(--text-14);
+}
+.file small {
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+.file em {
+  font-style: normal;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--primary);
+}
+.bin {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  color: var(--errorInk);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.none {
+  margin: var(--space-12) 0 0;
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.pair {
+  margin-top: var(--space-10);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-10);
+}
+.steps {
+  margin: var(--space-14) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: var(--space-12);
+}
+.steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.steps li::before {
+  content: counter(step);
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.steps li[data-done] {
+  color: var(--ink);
+}
+.steps li[data-done]::before {
+  content: '✓';
+  background: var(--primary);
+  color: var(--card);
+}
+.state {
+  margin: var(--space-14) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-14);
+}
+.acts {
+  margin-top: var(--space-14);
+  display: grid;
+  gap: var(--space-10);
+}
+.link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  color: var(--primary);
+  text-decoration: none;
+}
+@media (min-width: 900px) {
+  .three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}

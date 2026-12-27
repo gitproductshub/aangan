@@ -54,6 +54,11 @@ export function FoundProject({ id }: { id: string }) {
     <ProjectLook
       panel
       project={project}
+      askPapers={
+        <Link href={`/app/locker/${id}`} prefetch={false} className={look.ask}>
+          {t.papers.ask}
+        </Link>
+      }
       side={
         <>
           <ContactBox

@@ -317,3 +317,85 @@ test('how far the work is, for everybody; the money of the project: planned, pai
   await expect(guest.getByText(/planned|Sale deed/)).toHaveCount(0);
   await guest.context().close();
 });
+
+// Phase 7.6 (P3 "Document locker 7/12, NA order, TP nakso only admin-verified").
+test('papers of a project: into the locker, somebody asks, the developer says yes, Aangan opens; closed again at once', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
+  test.slow();
+  const phone = randomPhone();
+  const tail = phone.slice(-6);
+  await loginAs(page, await seedMember('DEVELOPER', 'ACTIVE', undefined, phone, { name: 'Jayesh Vora' }));
+  const ask = async (who: Page, path: string, data: object = {}) => {
+    const res = await who.request.post(`/api/v1/${path}`, { data, headers: { 'Idempotency-Key': crypto.randomUUID() } });
+    expect(res.ok(), `${path} ${await res.text()}`).toBe(true);
+    return res.status() === 204 ? null : await res.json();
+  };
+  const other = async () => (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  await ask(page, 'builder/company', { name: `Gir Land ${tail}`, since: 1998, about: null, address: null });
+  const { id } = await ask(page, 'builder/projects', { name: `Gir Greens ${tail}`, type: 'PLOTTING', kinds: ['PLOT'], stage: 'READY', readyBy: null });
+  await ask(page, `builder/projects/${id}/save`, { areaText: 'Khamdhrol Road', step: 'check' });
+  await ask(page, `builder/projects/${id}/send`);
+  const admin = await other();
+  await loginAsAdmin(admin);
+  await ask(admin, `admin/projects/${id}/approve`);
+
+  await page.goto(`/app/projects/${id}`);
+  await main(page).getByRole('link', { name: /Papers of the project/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Papers of the project' })).toBeVisible();
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), main(page).getByRole('group', { name: '7/12' }).getByRole('button', { name: 'PDF' }).click()]);
+  await chooser.setFiles({ name: 'survey.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << >>\n%%EOF') });
+  await expect(page.getByText('Paper is in the locker')).toBeVisible();
+  // Deleted by mistake: Undo.
+  await main(page).getByRole('button', { name: 'Delete: 7/12' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(main(page).getByRole('button', { name: /^Open: 7\/12, PDF/ })).toBeVisible();
+
+  // The website says only that it is there; the way to it goes through the login.
+  const buyer = await other();
+  await buyer.goto(`/projects/${id}`);
+  await expect(buyer.getByRole('heading', { name: 'Land papers' })).toBeVisible();
+  await expect(buyer.getByText('7/12', { exact: true })).toBeVisible();
+  await loginAs(buyer, await seedMember('CUSTOMER', 'ACTIVE', undefined, undefined, { name: `Kiran ${tail}` }));
+  await buyer.goto(`/projects/${id}`);
+  await buyer.getByRole('link', { name: 'Ask to see the papers' }).click();
+  await main(buyer).getByRole('button', { name: 'Ask to see the papers' }).click();
+  await expect(main(buyer).getByText('Waits for the company')).toBeVisible();
+  await expect(main(buyer).getByRole('button', { name: /^Open: / })).toHaveCount(0);
+
+  await page.reload();
+  const openDoor = (who: Page) => main(who).getByRole('button', { name: new RegExp(`Kiran ${tail}`) }).first().click();
+  await openDoor(page);
+  await page.getByRole('dialog').getByRole('button', { name: 'Yes, may see' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Yes, may see' }).click();
+  await expect(page.getByText('Aangan checks now')).toBeVisible();
+
+  await admin.goto('/app/settings/locker');
+  await openDoor(admin);
+  await expect(admin.getByRole('dialog').getByText(`Gir Greens ${tail}`)).toBeVisible();
+  await admin.getByRole('dialog').getByRole('button', { name: 'Checked, open' }).click();
+  await admin.getByRole('dialog').getByRole('button', { name: 'Checked, open' }).click();
+  await expect(admin.getByText('Papers are open')).toBeVisible();
+
+  await buyer.reload();
+  await expect(main(buyer).getByText('Open for you')).toBeVisible();
+  const [tab, sheet] = await Promise.all([buyer.waitForEvent('popup'), buyer.context().waitForEvent('response', (res) => res.url().includes('/locker/open/')), main(buyer).getByRole('button', { name: /^Open: 7\/12, PDF/ }).click()]);
+  expect(sheet.status()).toBe(200);
+  await tab.close();
+  await buyer.goto('/app/enquiries');
+  await main(buyer).getByRole('link', { name: /Papers I asked for \(1\)/ }).click();
+  await expect(main(buyer).getByText(`Gir Greens ${tail}`).first()).toBeVisible();
+
+  await page.reload();
+  await main(page).getByRole('button', { name: 'Who looked' }).click();
+  await expect(main(page).getByText(new RegExp(`Kiran ${tail}`)).first()).toBeVisible();
+  await main(page).getByRole('button', { name: 'Who wants to see them' }).click();
+  await openDoor(page);
+  await page.getByRole('dialog').getByRole('button', { name: 'Close again' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close again' }).click();
+  await expect(page.getByText('Closed again')).toBeVisible();
+  await buyer.goto(`/app/locker/${id}`);
+  await expect(main(buyer).getByText('Closed', { exact: true })).toBeVisible();
+  await expect(main(buyer).getByRole('button', { name: /^Open: / })).toHaveCount(0);
+  await expect(main(buyer).getByRole('button', { name: 'Ask again' })).toBeVisible();
+  await Promise.all([admin.context().close(), buyer.context().close()]);
+});

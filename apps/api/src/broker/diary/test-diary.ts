@@ -34,26 +34,30 @@ const NOTES: { text: string; at?: [number, number]; done?: boolean }[] = [
   { text: 'Send photos of the plot', at: [-2, 10], done: true },
 ];
 /** One page with one line. */
-const PAPER = Buffer.from(`%PDF-1.4
+export function testPaper(line: string): Buffer {
+  const text = `BT /F1 20 Tf 40 100 Td (${line}) Tj ET`;
+  return Buffer.from(`%PDF-1.4
 1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
-3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
-4 0 obj<</Length 52>>stream
-BT /F1 20 Tf 40 100 Td (Test paper, only for you) Tj ET
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 520 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
+4 0 obj<</Length ${text.length}>>stream
+${text}
 endstream endobj
 5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
 trailer<</Root 1 0 R>>
 %%EOF`);
+}
 
 /** The private diary of a test broker (Phase 5.5), written as himself: the database takes it from nobody else. */
 export async function fillTestDiary(database: DatabaseService, storage: FileStorage | null, secret: string, brokerId: string, picture: () => Promise<{ big: Buffer; small: Buffer }>): Promise<void> {
   const himself: DbActor = { kind: 'member', userId: brokerId, role: 'BROKER' };
   if ((await database.run(himself, (db) => db.brokerContact.count({ where: own(brokerId) }))) > 0) return;
   const [photoId, paperId] = [timeId(), timeId()];
+  const paper = testPaper('Test paper, only for you');
   if (storage) {
     const { big, small } = await picture();
     await storeSealed(storage, secret, photoId, [['big', big], ['small', small]]);
-    await storeSealed(storage, secret, paperId, [['file', PAPER]]);
+    await storeSealed(storage, secret, paperId, [['file', paper]]);
   }
   await database.run(himself, async (db) => {
     let owner: string | null = null;
@@ -69,6 +73,6 @@ export async function fillTestDiary(database: DatabaseService, storage: FileStor
     }
     for (const { text, at, done } of [...NOTES].reverse()) await db.brokerNote.create({ data: { brokerId, textEncrypted: sealWords(secret, text), remindAt: at ? on(...at) : null, doneAt: done ? new Date() : null } });
     const name = 'Test paper';
-    if (storage) await db.brokerFile.create({ data: { id: paperId, brokerId, kind: 'PDF', bytes: PAPER.length, nameEncrypted: sealWords(secret, name), searchKeys: searchKeys(secret, name, null) } });
+    if (storage) await db.brokerFile.create({ data: { id: paperId, brokerId, kind: 'PDF', bytes: paper.length, nameEncrypted: sealWords(secret, name), searchKeys: searchKeys(secret, name, null) } });
   });
 }

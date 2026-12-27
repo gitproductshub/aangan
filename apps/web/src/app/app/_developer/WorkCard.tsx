@@ -12,6 +12,7 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dayDate } from '../../../lib/date';
 import { DialogFrame } from '../_admin/DialogFrame';
+import { LOCK } from '../_diary/DiaryFrame';
 import type { ProjectFull } from '../_projects/project-types';
 import units from '../_projects/Units.module.css';
 import { NumberField, Pick } from '../_property/fields';
@@ -20,7 +21,7 @@ import { Act } from '../_property/PropertyView';
 import { RUPEE, workFail } from './money-types';
 import styles from './Money.module.css';
 
-/** Beside the project of a developer (P3 Project; Phase 7.5): how far the work is, with one button to say it, and the way to its money. */
+/** Beside the project of a developer (P3 Project; Phase 7.5): how far the work is, with one button to say it, and the way to its money and its papers. */
 export function WorkCard({ project, looks, onDone }: { project: ProjectFull; looks: boolean; onDone: () => Promise<void> }) {
   const { messages } = usePreferences();
   const { projectMoney: money, project: words } = messages;
@@ -45,6 +46,16 @@ export function WorkCard({ project, looks, onDone }: { project: ProjectFull; loo
         <span>
           <b>{money.title}</b>
           <small>{money.openSub}</small>
+        </span>
+        <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
+      </Link>
+      <Link href={`/app/projects/${project.id}/locker`} className={units.units} prefetch={false}>
+        <span aria-hidden="true">
+          <Icon path={LOCK} size={22} strokeWidth={1.9} />
+        </span>
+        <span>
+          <b>{messages.locker.title}</b>
+          <small>{looks ? messages.locker.sub : messages.locker.openSub}</small>
         </span>
         <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
       </Link>

@@ -162,9 +162,9 @@ describe('Enquiries (e2e)', () => {
   it('the owner: new, contacted, closed, his own note; filters and what is new', async () => {
     const [flat, plot] = [await put(), await put()];
     const [a, b] = [await ask(flat), await ask(plot)];
-    expect((await get('enquiries/numbers', owner).expect(200)).body).toEqual({ in: 2, out: 0 });
+    expect((await get('enquiries/numbers', owner).expect(200)).body).toEqual({ in: 2, out: 0, papers: 0 });
     await post(`enquiries/${a.id}/opened`, owner).expect(204);
-    expect((await get('enquiries/numbers', owner).expect(200)).body).toEqual({ in: 1, out: 0 });
+    expect((await get('enquiries/numbers', owner).expect(200)).body).toEqual({ in: 1, out: 0, papers: 0 });
     await post(`enquiries/${a.id}/status`, owner, { status: 'CONTACTED' }).expect(204);
     await post(`enquiries/${a.id}/note`, owner, { text: '  Wants it   by March ' }).expect(204);
     expect(await one(a.id, owner)).toMatchObject({ status: 'CONTACTED', note: 'Wants it by March', fresh: false });

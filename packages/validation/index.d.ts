@@ -416,3 +416,8 @@ export declare const MONEY_FOR: Readonly<Record<MoneyWay, readonly MoneyFor[]>>;
 export declare function isMoneyAmount(value: unknown): value is number;
 export declare function moneyAnswerOk(field: keyof MoneyFields, value: unknown): boolean;
 export declare function moneyFits(entry: Pick<MoneyFields, 'way' | 'what'>): boolean;
+
+// Document locker of a project (Phase 7.6).
+export type LockerPaper = 'LAND712' | 'NA' | 'TP';
+export declare const LOCKER_PAPERS: readonly LockerPaper[];
+export declare const LOCKER: Readonly<{ most: number; days: number; minutes: number; asks: number }>;

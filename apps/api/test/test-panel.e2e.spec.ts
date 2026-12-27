@@ -319,6 +319,17 @@ describe('Switch panel (e2e)', () => {
     for (const f of PROJECT_FIELDS) expect(projectAnswerOk(f, full[f]), f).toBe(true);
     // How far three of them are, and the money of two (Phase 7.5); the money stands there without a readable word.
     expect((await db.query(`SELECT (SELECT count(DISTINCT project_id)::int FROM project_progress WHERE is_test) AS said, (SELECT count(DISTINCT project_id)::int FROM project_money WHERE is_test) AS money, (SELECT count(*)::int FROM project_money WHERE is_test AND details_encrypted LIKE '%land%') AS open`)).rows[0]).toEqual({ said: 3, money: 2, open: 0 });
+    // Papers of two of them in the locker; one customer sees them, one waits for Super Admin, one for the developer (Phase 7.6). Super Admin sees them only among the test ones.
+    expect((await db.query(`SELECT count(*)::int AS n, count(DISTINCT project_id)::int AS projects FROM locker_files WHERE is_test AND deleted_at IS NULL`)).rows[0]).toEqual({ n: 5, projects: 2 });
+    const doors = async (query: string) => (await get(`admin/locker?${query}&limit=100`, own()).expect(200)).body.items as { id: string; name: string; state: string; project: { id: string } }[];
+    expect((await doors('show=ALL&test=1')).map((d) => [d.name, d.state]).sort()).toEqual([['Test Broker 1', 'AGREED'], ['Test Customer 1', 'OPEN'], ['Test Customer 2', 'ASKED']]);
+    expect((await doors('show=ALL')).filter((d) => d.name.startsWith('Test '))).toEqual([]);
+    const [waits] = await doors('test=1');
+    const [sheet] = (await get(`admin/locker/projects/${waits?.project.id}/files`, own()).expect(200)).body as { id: string }[];
+    const { url } = (await get(`locker/files/${sheet?.id}/link`, own()).expect(200)).body as { url: string };
+    expect((await request(app.getHttpServer()).get(url).set('Cookie', own()).expect(200)).headers['content-type']).toBe('application/pdf');
+    await post(`admin/locker/doors/${waits?.id}/open`, own()).expect(204);
+    expect((await doors('show=OPEN&test=1')).map((d) => d.name).sort()).toEqual(['Test Broker 1', 'Test Customer 1']);
     // Units and plots of six of them, free, booked and sold, with a payment plan (Phase 6.3); a second time nothing is added twice.
     expect(full).toMatchObject({ units: { total: 50 }, plan: expect.arrayContaining([{ what: 'Booking', percent: 10 }]) });
     expect(full.units.free).toBeLessThan(full.units.total);

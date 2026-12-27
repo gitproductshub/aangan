@@ -67,6 +67,7 @@ class TodoCountsResponse implements Record<TodoKind, number> {
   listing!: number;
   project!: number;
   rera!: number;
+  locker!: number;
   phone!: number;
   demo!: number;
 }

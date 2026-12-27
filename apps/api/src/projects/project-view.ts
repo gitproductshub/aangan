@@ -1,8 +1,9 @@
-import { type Amenity, type PaymentStep, PROJECT_FILES, type ProjectFields, type ProjectFileKind, type ProjectKind, projectMissing, type ProjectStage, type ProjectStep, type ProjectType } from '@aangan/validation';
+import { type Amenity, type LockerPaper, type PaymentStep, PROJECT_FILES, type ProjectFields, type ProjectFileKind, type ProjectKind, projectMissing, type ProjectStage, type ProjectStep, type ProjectType } from '@aangan/validation';
 import type { Db } from '../database/database.service.js';
 import { fileLink } from '../files/file-links.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { STILL_THERE } from '../listings/listing-files.js';
+import { lockerPapers } from './project-papers.js';
 import { type ProgressView, progressOf } from './project-progress.js';
 import { type PlotLine, type UnitSummary, NO_UNITS, planOf, plotsOf, unitsOf } from './unit-view.js';
 import { type Names, names } from '../listings/listing-view.js';
@@ -53,12 +54,14 @@ export interface ProjectFull extends ProjectLine, Omit<ProjectFields, 'name' | '
   plots: PlotLine[];
   /** How far the work is, said by a developer; null = nothing yet. */
   progress: ProgressView | null;
+  /** Which papers a developer keeps for it ("7/12 is there", Phase 7.6); the papers themselves are never here. */
+  papers: LockerPaper[];
   plan: PaymentStep[];
 }
 
 /** One project on its page: what everybody may see of it, and its brochures only where somebody is logged in. */
-export type LookedProject = Pick<ProjectFull, 'id' | 'name' | 'type' | 'kinds' | 'stage' | 'readyBy' | 'city' | 'area' | 'from' | 'address' | 'pin' | 'rera' | 'about' | 'amenities' | 'files' | 'units' | 'plots' | 'progress' | 'plan'>;
-export const lookedProject = ({ id, name, type, kinds, stage, readyBy, city, area, from, address, pin, rera, about, amenities, files, units, plots, progress, plan }: ProjectFull): LookedProject => ({ id, name, type, kinds, stage, readyBy, city, area, from, address, pin, rera, about, amenities, files, units, plots, progress, plan });
+export type LookedProject = Pick<ProjectFull, 'id' | 'name' | 'type' | 'kinds' | 'stage' | 'readyBy' | 'city' | 'area' | 'from' | 'address' | 'pin' | 'rera' | 'about' | 'amenities' | 'files' | 'units' | 'plots' | 'progress' | 'papers' | 'plan'>;
+export const lookedProject = ({ id, name, type, kinds, stage, readyBy, city, area, from, address, pin, rera, about, amenities, files, units, plots, progress, papers, plan }: ProjectFull): LookedProject => ({ id, name, type, kinds, stage, readyBy, city, area, from, address, pin, rera, about, amenities, files, units, plots, progress, papers, plan });
 
 const NAMES = { select: { nameEn: true, nameHi: true, nameGu: true } } as const;
 /** With the first photo, or with everything that was added. */
@@ -122,6 +125,7 @@ export async function projectFull(db: Db, secret: string, row: ProjectRow): Prom
     units,
     plots: await plotsOf(db, row.id),
     progress: await progressOf(db, row.id),
+    papers: row.type ? ((await lockerPapers(db, [row.id])).get(row.id) ?? []) : [],
     plan: planOf(row.paymentPlan),
   };
 }
