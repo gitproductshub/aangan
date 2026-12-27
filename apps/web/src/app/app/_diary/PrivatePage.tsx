@@ -17,7 +17,7 @@ import { PhoneLinks } from '../_enquiry/ContactLinks';
 import guide from '../_customer/Guide.module.css';
 import { AskCard } from '../_property/AskCard';
 import { PutUp } from '../_network/PutUp';
-import { BIN } from '../_property/DeleteDraft';
+import { BIN, PEN } from '../_property/DeleteDraft';
 import { Choose, PICTURES } from '../_property/MediaBlocks';
 import media from '../_property/Media.module.css';
 import property from '../_property/Property.module.css';
@@ -29,7 +29,6 @@ import { NotThere } from './NotThere';
 import { useOne, useRemove } from './useDiary';
 import { useSend } from './useSend';
 
-const PEN = 'M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4M13.5 6.5l4 4';
 const BOOK = 'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h4';
 
 /** One private property: the page that every property has, and beside it whose it is; the photos, the address and the notes are only here. */

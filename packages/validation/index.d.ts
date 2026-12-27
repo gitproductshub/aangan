@@ -152,6 +152,7 @@ export type Whose = 'OWNER' | 'MINE';
 export declare const WHOSE: readonly Whose[];
 export declare function purposeFits(purpose: ListingPurpose, form: PropertyForm): boolean;
 export type AreaUnit = 'SQFT' | 'SQYD' | 'SQM' | 'VIGHA' | 'GUNTHA' | 'ACRE';
+export declare const AREA_UNITS: readonly AreaUnit[];
 export declare function unitsOf(form: PropertyForm | null): readonly AreaUnit[];
 export declare function firstUnit(form: PropertyForm): AreaUnit | null;
 export type Facing = 'EAST' | 'WEST' | 'NORTH' | 'SOUTH' | 'NORTH_EAST' | 'NORTH_WEST' | 'SOUTH_EAST' | 'SOUTH_WEST';
@@ -349,3 +350,31 @@ export interface PaymentStep {
   percent: number;
 }
 export declare function isPaymentPlan(value: unknown): value is PaymentStep[];
+export declare const LAND: Readonly<{ lands: number; name: number; surveys: number; no: number }>;
+export type LandPaper = 'NA' | 'TP' | 'PERMIT' | 'RERA';
+export declare const LAND_PAPERS: readonly LandPaper[];
+export type LandPaperState = 'APPLIED' | 'DONE' | 'REFUSED';
+export declare const LAND_PAPER_STATES: readonly LandPaperState[];
+export interface PaperLine {
+  /** null = not yet. */
+  state: LandPaperState | null;
+  no: string | null;
+  /** "2026-04-15" */
+  on: string | null;
+}
+/** What a developer writes about one land. */
+export interface LandFields {
+  name: string;
+  place: string;
+  address: string | null;
+  surveys: string | null;
+  size: number | null;
+  unit: AreaUnit | null;
+  pin: Pin | null;
+  note: string | null;
+  papers: Record<LandPaper, PaperLine>;
+}
+export declare function isPaperDay(value: unknown, now?: number): value is string;
+export declare function isLandPaper(paper: LandPaper, value: unknown): boolean;
+export declare function landAnswerOk(field: keyof LandFields, value: unknown): boolean;
+export declare function landSizeFits(land: Pick<LandFields, 'size' | 'unit'>): boolean;

@@ -41,6 +41,9 @@ type ListingErrorCode =
   | 'DIARY_GONE'
   /** No room for more of this kind. */
   | 'DIARY_FULL'
+  /** Not in the land bank of this developer (any more); no room for more (Phase 7.2). */
+  | 'LAND_GONE'
+  | 'LANDS_FULL'
   /** The commission does not fit this deal, or is missing where it is needed. */
   | 'DEAL_FEE_WRONG'
   | 'NEED_GONE'

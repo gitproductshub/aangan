@@ -280,6 +280,9 @@ describe('Switch panel (e2e)', () => {
     // Two developers have one as well, the third one is empty (Phase 7.1).
     const developers = (await db.query(`SELECT u.full_name, c.name, (SELECT status FROM rera_numbers r WHERE r.user_id = u.id) AS rera FROM users u LEFT JOIN companies c ON c.owner_id = u.id WHERE u.is_test AND u.role = 'DEVELOPER' ORDER BY 1`)).rows;
     expect(developers).toEqual([{ full_name: 'Test Developer 1', name: 'Test Sorath Township', rera: 'VERIFIED' }, { full_name: 'Test Developer 2', name: 'Test Vadal Land Developers', rera: null }, { full_name: 'Test Developer 3', name: null, rera: null }]);
+    // The land bank: four lands with papers in every state, one of the second developer, twice adds nothing twice; the third one starts empty (Phase 7.2).
+    const lands = (await db.query(`SELECT u.full_name, count(l.id)::int AS n, bool_and(l.is_test) AS test FROM users u JOIN companies c ON c.owner_id = u.id JOIN lands l ON l.company_id = c.id WHERE u.is_test GROUP BY 1 ORDER BY 1`)).rows;
+    expect(lands).toEqual([{ full_name: 'Test Developer 1', n: 4, test: true }, { full_name: 'Test Developer 2', n: 1, test: true }]);
     // The team of the first one: a manager and two of Sales; whoever was taken out while trying it is back (Phase 6.4).
     const team = async () => (await db.query(`SELECT m.name, m.role FROM company_members m WHERE m.is_test AND m.left_at IS NULL ORDER BY 1`)).rows;
     const trio = [{ name: 'Test Builder 1 Manager', role: 'MANAGER' }, { name: 'Test Builder 1 Sales 1', role: 'SALES' }, { name: 'Test Builder 1 Sales 2', role: 'SALES' }];

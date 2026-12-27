@@ -175,6 +175,7 @@ export class MemberToolsService {
   private async oneCompany(db: Db, id: string, otherOwnerId: string, now: Date): Promise<void> {
     const from = { company: { ownerId: otherOwnerId } };
     await db.project.updateMany({ where: from, data: { companyId: id } });
+    await db.land.updateMany({ where: from, data: { companyId: id } });
     const there = await db.companyMember.findMany({ where: { companyId: id, leftAt: null }, select: { emailHash: true } });
     await db.companyMember.updateMany({ where: { ...from, leftAt: null, emailHash: { in: there.map((m) => m.emailHash) } }, data: { leftAt: now } });
     await db.companyMember.updateMany({ where: from, data: { companyId: id } });

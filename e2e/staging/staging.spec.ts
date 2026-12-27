@@ -1803,6 +1803,34 @@ test('Developer: Home and the company in 3 languages, Light and Dark; no console
   expect(w.errors).toEqual([]);
 });
 
+// Phase 7.2: the land bank, looked at with a made-up developer and a made-up Super Admin.
+const LAND = { id: ID, name: 'Khamdhrol road land behind the old mill, big part', place: 'Khamdhrol', address: 'Khamdhrol road, after the canal', surveys: '123/1, 123/2, 125 paiki', size: 32.5, unit: 'VIGHA', pin: null, note: 'All papers are here.', at: '2026-12-01T10:00:00Z', papers: { NA: { state: 'DONE', no: 'NA/JND/778/26', on: '2024-11-20' }, TP: { state: 'APPLIED', no: null, on: '2026-06-02' }, PERMIT: { state: 'REFUSED', no: 'DEV/0142', on: null }, RERA: { state: null, no: null, on: null } } };
+test('Land bank: routes 401; list, one land, writing one down and the page of Super Admin in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['developer/lands', `developer/lands/${ID}`, `admin/lands/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['', `/${ID}`, `/${ID}/remove`, `/${ID}/restore`]) expect((await request.post(`${baseURL}/api/v1/developer/lands${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/auth/session', { member: DEVELOPER });
+  await give('/builder/company', COMPANY);
+  await give('/developer/lands?**', { items: [LAND], total: 1, nextCursor: null });
+  await give(`/developer/lands/${ID}`, LAND);
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    for (const path of ['/app/land', `/app/land/${ID}`, `/app/land/${ID}/edit`, '/app/land/add']) {
+      await page.goto(path);
+      const there = page.getByRole('main');
+      await expect(path.endsWith('/add') ? there.getByPlaceholder('123/1, 123/2') : path.endsWith('/edit') ? there.locator('input').first() : there.getByText('Khamdhrol road land').first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} ${lang}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`land${path.replace(ID, 'one').replaceAll('/', '-')}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 6.2: the projects of a builder, looked at with a made-up builder and a made-up Super Admin.
 test('Projects: routes 401; my projects, one project, the steps and the page of Super Admin in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
   test.slow();

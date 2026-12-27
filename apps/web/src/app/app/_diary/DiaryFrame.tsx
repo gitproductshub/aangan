@@ -14,7 +14,7 @@ import { nameIn } from '../_property/property-types';
 import styles from './Diary.module.css';
 import { type ContactLine, type DiaryNote, diaryWrong, type PrivateFull } from './diary-types';
 
-const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
+export const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
 const DOWN = 'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 11l5 5l5-5M12 4v12';
 const PAGE = { notes: '/app/diary', contacts: '/app/diary/contacts', property: '/app/diary/property', files: '/app/diary/files' } as const;
 export type DiaryTab = keyof typeof PAGE;

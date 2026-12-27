@@ -12,10 +12,11 @@ import { useRefresh } from '../_admin/useRefresh';
 import board from '../_board/Board.module.css';
 import type { Company } from '../_builder/MyCompany';
 import home from '../_customer/Customer.module.css';
+import { LAND_ICON } from './land-types';
 
 /** Home of a developer (P3; Phase 7.1): the company first, then every page of the panel that is there. The dashboard comes on top of it in Phase 7.9. */
 export function DeveloperHome() {
-  const { myCompany: company, developerHome: t } = useMessages();
+  const { myCompany: company, lands, developerHome: t } = useMessages();
   const [own, setOwn] = useState<Pick<Company, 'publicId' | 'name'> | null>(null);
   useRefresh(
     useCallback(async () => {
@@ -24,7 +25,10 @@ export function DeveloperHome() {
     }, []),
   );
   const open = own?.publicId ?? null;
-  const rows = [['/app/company', SECTION_ICON.projects, company.title, company.homeHint] as const];
+  const rows = [
+    ['/app/company', SECTION_ICON.projects, company.title, company.homeHint],
+    ['/app/land', LAND_ICON, lands.title, lands.homeHint],
+  ] as const;
   return (
     <div className={home.page}>
       <section className={home.card} aria-label={t.title}>

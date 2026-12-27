@@ -864,8 +864,30 @@ model Company {
   projects Project[]
   team     CompanyMember[]
   leads    ProjectLead[]
+  lands    Land[]
 
   @@map("companies")
+}
+
+/// Land that a developer has or watches (P3 "Land bank"; Phase 7.2): his own record. The database gives it only to him, and to Super Admin to look at.
+model Land {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  companyId        String    @map("company_id") @db.Uuid
+  /// All that he wrote (LandDetails), in one piece.
+  detailsEncrypted String    @map("details_encrypted")
+  /// Keyed hashes of the beginnings of its words, to find it.
+  searchKeys       String[]  @default([]) @map("search_keys")
+  /// Of a test account; the database writes it.
+  isTest           Boolean   @default(false) @map("is_test")
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, id])
+  @@index([searchKeys], type: Gin)
+  @@map("lands")
 }
 
 /// A place in the team of a company (P2 "Team users"; Phase 6.4): first an invite to an email, then the account that came with it. The
