@@ -459,3 +459,31 @@ BEGIN
   END IF;
 END
 $$;
+
+-- 9. "Which company, which role" are asked several times in every question of a builder: in plpgsql a connection keeps their plan, in sql it is made anew each time ----
+CREATE OR REPLACE FUNCTION app_company_id() RETURNS uuid
+  LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public
+  AS $$
+BEGIN
+  RETURN (
+    SELECT c.id FROM companies c WHERE c.owner_id = app_user_id()
+    UNION ALL
+    SELECT m.company_id FROM company_members m JOIN companies c ON c.id = m.company_id JOIN users u ON u.id = c.owner_id JOIN users own ON own.id = m.user_id
+      WHERE m.user_id = app_user_id() AND m.left_at IS NULL AND own.status = 'ACTIVE' AND u.status IN ('ACTIVE', 'DEMO')
+    LIMIT 1
+  );
+END
+$$;
+CREATE OR REPLACE FUNCTION app_company_role() RETURNS text
+  LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public
+  AS $$
+BEGIN
+  RETURN (
+    SELECT 'OWNER' FROM companies c WHERE c.owner_id = app_user_id()
+    UNION ALL
+    SELECT m.role FROM company_members m JOIN companies c ON c.id = m.company_id JOIN users u ON u.id = c.owner_id JOIN users own ON own.id = m.user_id
+      WHERE m.user_id = app_user_id() AND m.left_at IS NULL AND own.status = 'ACTIVE' AND u.status IN ('ACTIVE', 'DEMO')
+    LIMIT 1
+  );
+END
+$$;
