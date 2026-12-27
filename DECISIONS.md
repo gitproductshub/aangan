@@ -1154,7 +1154,7 @@ QA steps only with button names that exist in the language file and that were tr
 
 ### Technical notes (Part 7)
 
-- The hourly reminder of this job is the scheduled task "Developer panel: har ghante aage badho" (trig_013tFroW9xhx9CuRf41vwciG).
+- The hourly reminder of this job is the scheduled task "Developer panel: har ghante aage badho" (trig_013tFroW9xhx9CuRf41vwciG); deleted on 27/12/2026, when all nine phases were done.
 - 7.1: A developer uses the company of Part 6 (`companies`, `/builder/company`); only the rule in the database who may own one was widened. The public card says whose it is (`role`). No team: every `@Team` route stays for builders.
 - 7.1: The local database tests run on fresh copies of a migrated template, two shards per database: a second run on a used database gives false failures.
 - 7.2: Table `lands`: all that he writes is one encrypted piece, plus keyed hashes to find it. Row-level security gives it only to the owner of the company and to Super Admin for reading; also the server's own system actor gets nothing (the final delete is the SQL function `diary_sweep`).
@@ -1171,6 +1171,11 @@ QA steps only with button names that exist in the language file and that were tr
 - 7.7: The summary is made in the browser of the developer from the public page of his project; nothing of it is kept, and it has no way to his money or the locker.
 - 7.8: One engine: the listing, search, requirement and enquiry of a customer are opened for the role DEVELOPER; the server itself allows only land forms and only SELL, also for a direct address.
 - 7.8: "My agreements" is the page of the one agreement engine. V4-2 names no kind for a developer, so no button starts one.
+- 7.9: Home and Reports of a developer have their own two addresses (`developer/dashboard`, `developer/reports`) on top of the counting of Part 6; those of a builder stay closed for him.
+- 7.9: "Of ... planned" on Home stands only when every project with money has a plan; else the two sums would not belong together. The report starts with the year of the oldest entry, the land is often paid years before.
+- 7.9: Final check of Part 7 against the PDF (P3, V3-11, V4-6, V4-7, V5-24) and the 14 rules of the plan: all 17 lines are built. Nothing outside the PDF was added.
+- 7.9: End of Part 7, small load test on staging (27/12/2026, `tools/load-test.mjs ... 600 15 site`): 600 answers, all 200, none blocked, half within 0.8 s, 95% within 2.1 s on the free test server.
+- 7.9: Staging check of 7.7: 1 of 346 failed at first ("google" was "fail"): Google did not answer once at the start of the new version; the server asked again after 5 minutes, ok, and the test passed when it ran again.
 
 ### Baad me poochna hai (Developer panel)
 

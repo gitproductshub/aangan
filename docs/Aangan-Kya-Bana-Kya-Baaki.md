@@ -34,7 +34,7 @@ Aakhri update: 27/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). **Agla:** Developer panel, 9 phase, aapke prompt ke baad.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi bana, aapka test baaki. **Agla:** Vendor panel, Developer panel par aapke OK ke baad.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -342,9 +342,9 @@ hisaab, 7.6 document locker, 7.7 investor aur partnership, 7.8 jameen kharid / v
 12. Jameen malik ke saath partnership ki inquiry. **Bana, aapka test baaki** (27/12/2026)
 13. Jameen kharid / vechan. **Bana, aapka test baaki** (27/12/2026)
 14. Document locker: 7/12, NA order. **Bana, aapka test baaki** (27/12/2026)
-15. Reports aur plan
+15. Reports aur plan. **Bana, aapka test baaki** (27/12/2026)
 16. Mere samjhaute. **Bana, aapka test baaki** (27/12/2026)
-17. Dashboard (aakhri)
+17. Dashboard (aakhri). **Bana, aapka test baaki** (27/12/2026)
 
 ## 8. Vendor panel
 
