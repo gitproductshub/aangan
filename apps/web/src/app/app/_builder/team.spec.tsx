@@ -23,7 +23,7 @@ const click = (name: string | RegExp) => act(async () => void fireEvent.click(sc
 
 beforeEach(() => {
   sent = [];
-  answers = { '/builder/projects/summary': { counts: { DRAFT: 0, WAITING: 0, LIVE: 1, REJECTED: 0 }, company: true, videoMinutes: 4 } };
+  answers = { '/agreements/numbers': { waiting: 2, sent: 0, active: 0, old: 0 }, '/builder/projects/summary': { counts: { DRAFT: 0, WAITING: 0, LIVE: 1, REJECTED: 0 }, company: true, videoMinutes: 4 } };
   mocked.mockImplementation(async (path, init) => {
     if (init?.method === 'POST') {
       sent.push([path, init.body]);
