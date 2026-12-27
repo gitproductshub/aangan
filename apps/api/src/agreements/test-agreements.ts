@@ -9,7 +9,7 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const ago = (days: number) => new Date(Date.now() - days * DAY);
 
-type Role = 'CUSTOMER' | 'BROKER' | 'BUILDER';
+type Role = 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'VENDOR';
 export interface TestPerson {
   id: string;
   role: string;
@@ -59,8 +59,8 @@ export async function fillTestAgreements(database: DatabaseService, secret: stri
   }
 }
 
-/** One agreement as it would have gone, each step as the member who does it. `other` = the amount of the new terms. */
-export async function writeTest(database: DatabaseService, from: TestPerson, to: TestPerson, a: { terms: Terms; as: As; other?: number }, find: About): Promise<void> {
+/** One agreement as it would have gone, each step as the member who does it. `other` = the amount of the new terms, `note` = why it was said no to or ended. */
+export async function writeTest(database: DatabaseService, from: TestPerson, to: TestPerson, a: { terms: Terms; as: As; other?: number; note?: string }, find: About): Promise<void> {
   const as = (who: TestPerson): DbActor => ({ kind: 'member', userId: who.id, role: who.role as Role, market: true });
   const days = { PENDING: 1, COUNTER: 2, EXPIRED: 9, REJECTED: 12, ENDED: 20, ACTIVE: 4, DEAL: 10 }[a.as];
   const said = (at: Date) => ({ at, termsAt: at, moneyAt: at, line: AANGAN_LINE.en });
@@ -85,7 +85,7 @@ export async function writeTest(database: DatabaseService, from: TestPerson, to:
       await db.agreementEvent.create({ data: { agreementId, no: 2, byId: to.id, what: 'COUNTER', ...said(at) } });
       await change({ status: 'COUNTER', lastNo: 2, turnId: from.id, answerBy: answerUntil(at) });
     } else if (a.as === 'REJECTED') {
-      await db.agreementEvent.create({ data: { agreementId, no: 1, byId: to.id, what: 'REJECTED', at, note: 'I have no customer for it now.' } });
+      await db.agreementEvent.create({ data: { agreementId, no: 1, byId: to.id, what: 'REJECTED', at, note: a.note ?? 'I have no customer for it now.' } });
       await change({ status: 'REJECTED', turnId: null, answerBy: null, endedAt: at });
     } else {
       await db.agreementEvent.create({ data: { agreementId, no: 1, byId: to.id, what: 'ACCEPTED', ...said(at) } });
@@ -96,7 +96,7 @@ export async function writeTest(database: DatabaseService, from: TestPerson, to:
   const later = new Date(at.getTime() + 4 * DAY);
   await database.run(as(from), async (db) => {
     if (a.as === 'DEAL') return void (await db.agreementEvent.create({ data: { agreementId: id.id, no: 1, byId: from.id, what: 'DEAL_DONE', at: later } }));
-    await db.agreementEvent.create({ data: { agreementId: id.id, no: 1, byId: from.id, what: 'ENDED', at: later, note: 'I show it myself for now.' } });
+    await db.agreementEvent.create({ data: { agreementId: id.id, no: 1, byId: from.id, what: 'ENDED', at: later, note: a.note ?? 'I show it myself for now.' } });
     await db.agreement.update({ where: { id: id.id }, data: { status: 'ENDED', endedAt: later, turnId: null, answerBy: null } });
   });
 }

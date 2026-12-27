@@ -69,7 +69,7 @@ export class ProjectSharesService {
     mayAdd(member);
     return this.database.run(marketOf(member), async (db) => {
       await ownProject(db, projectId);
-      const rows = await db.agreement.findMany({ where: { projectId, fromId: member.userId, status: { in: OPEN } }, orderBy: { id: 'desc' }, take: MOST_BROKERS });
+      const rows = await db.agreement.findMany({ where: { projectId, fromId: member.userId, kind: 'PROJECT', status: { in: OPEN } }, orderBy: { id: 'desc' }, take: MOST_BROKERS });
       const offer = await db.projectOffer.findFirst({ where: { projectId, endedAt: null } });
       const units = offer?.unitIds.length ? await db.projectUnit.findMany({ where: { id: { in: offer.unitIds }, deletedAt: null }, orderBy: { id: 'asc' }, select: { name: true } }) : null;
       return {
@@ -106,7 +106,7 @@ export class ProjectSharesService {
 }
 
 /** Other brokers this builder gave a project to, ever: in a demo it is one or two (V3-11). */
-const askedInDemo = async (db: Db, member: AuthMember, toId: string): Promise<number> => (await db.agreement.groupBy({ by: ['toId'], where: { fromId: member.userId, projectId: { not: null }, toId: { not: toId } } })).length;
+const askedInDemo = async (db: Db, member: AuthMember, toId: string): Promise<number> => (await db.agreement.groupBy({ by: ['toId'], where: { fromId: member.userId, kind: 'PROJECT', toId: { not: toId } } })).length;
 
 /** Of the own company; anybody else's reads as "not there". */
 export async function ownProject(db: Db, id: string) {

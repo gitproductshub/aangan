@@ -186,11 +186,11 @@ class StartBody {
   typeId!: string;
 }
 
-/** "My agreements" of customers, brokers and builders (V4; Phase 3.9, 6.6). No @Team: for a builder's company only its owner signs, and only he reads them. */
+/** "My agreements" of customers, brokers, builders and vendors (V4; Phase 3.9, 6.6, 6.8). No @Team: for a builder's company only its owner signs, and only he reads them. */
 @ApiTags('agreements')
 @Controller()
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('CUSTOMER', 'BROKER', 'BUILDER')
+@Roles('CUSTOMER', 'BROKER', 'BUILDER', 'VENDOR')
 export class AgreementsController {
   constructor(
     private readonly agreements: AgreementsService,
@@ -322,6 +322,7 @@ export class AgreementsController {
   }
 
   @Get('brokers')
+  @Roles('CUSTOMER', 'BROKER', 'BUILDER')
   choose(@CurrentMember() member: AuthMember, @Query() { listingId = '', customerId, projectId, ...rest }: BrokersQuery): Promise<BrokerPage> {
     return this.brokers.list(member, projectId ? { projectId } : customerId ? { customerId } : { listingId }, rest);
   }
