@@ -132,7 +132,7 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
         ) : (
           <p className={`${property.card} ${property.part} ${enquiry.quiet}`}>{t.projectShut}</p>
         )}
-        {lead.units.length > 0 || (!sales && project.name) ? (
+        {lead.units.length > 0 || ((alone || !sales) && project.name) ? (
           <section className={`${property.card} ${property.part}`} aria-label={t.units}>
             <h3 className={property.partTitle}>{t.units}</h3>
             {lead.units.length ? (
@@ -147,7 +147,7 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
             ) : (
               <p className={property.nowText}>{t.unitsNone}</p>
             )}
-            {!sales && project.name ? (
+            {(alone || !sales) && project.name ? (
               <div className={property.acts}>
                 <Act icon={FORM_ICON.FLAT} text={t.bookUnit} onClick={() => setOpen('unit')} />
               </div>

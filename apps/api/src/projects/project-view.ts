@@ -2,7 +2,7 @@ import { type Amenity, type PaymentStep, PROJECT_FILES, type ProjectFields, type
 import { fileLink } from '../files/file-links.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { STILL_THERE } from '../listings/listing-files.js';
-import { type UnitSummary, NO_UNITS, planOf } from './unit-view.js';
+import { type PlotLine, type UnitSummary, NO_UNITS, planOf } from './unit-view.js';
 import { type Names, names } from '../listings/listing-view.js';
 
 export const PROJECT_STATES = ['DRAFT', 'WAITING', 'LIVE', 'REJECTED'] as const;
@@ -47,12 +47,14 @@ export interface ProjectFull extends ProjectLine, Omit<ProjectFields, 'name' | '
   rejectReason: string | null;
   files: ProjectFileView[];
   units: UnitSummary;
+  /** The map of its plots; empty where there are none. */
+  plots: PlotLine[];
   plan: PaymentStep[];
 }
 
 /** One project on its page: what everybody may see of it, and its brochures only where somebody is logged in. */
-export type LookedProject = Pick<ProjectFull, 'id' | 'name' | 'type' | 'kinds' | 'stage' | 'readyBy' | 'city' | 'area' | 'from' | 'address' | 'pin' | 'rera' | 'about' | 'amenities' | 'files' | 'units' | 'plan'>;
-export const lookedProject = ({ id, name, type, kinds, stage, readyBy, city, area, from, address, pin, rera, about, amenities, files, units, plan }: ProjectFull): LookedProject => ({ id, name, type, kinds, stage, readyBy, city, area, from, address, pin, rera, about, amenities, files, units, plan });
+export type LookedProject = Pick<ProjectFull, 'id' | 'name' | 'type' | 'kinds' | 'stage' | 'readyBy' | 'city' | 'area' | 'from' | 'address' | 'pin' | 'rera' | 'about' | 'amenities' | 'files' | 'units' | 'plots' | 'plan'>;
+export const lookedProject = ({ id, name, type, kinds, stage, readyBy, city, area, from, address, pin, rera, about, amenities, files, units, plots, plan }: ProjectFull): LookedProject => ({ id, name, type, kinds, stage, readyBy, city, area, from, address, pin, rera, about, amenities, files, units, plots, plan });
 
 const NAMES = { select: { nameEn: true, nameHi: true, nameGu: true } } as const;
 /** With the first photo, or with everything that was added. */
@@ -104,6 +106,6 @@ export function projectLine(secret: string, row: ProjectRow, units: UnitSummary 
   };
 }
 
-export function projectFull(secret: string, row: ProjectRow, units: UnitSummary = NO_UNITS): ProjectFull {
-  return { ...projectLine(secret, row, units), ...answers(row), step: row.step as ProjectStep, rejectReason: row.rejectReason, files: row.files.map((f) => projectFile(secret, f)), units, plan: planOf(row.paymentPlan) };
+export function projectFull(secret: string, row: ProjectRow, units: UnitSummary = NO_UNITS, plots: PlotLine[] = []): ProjectFull {
+  return { ...projectLine(secret, row, units), ...answers(row), step: row.step as ProjectStep, rejectReason: row.rejectReason, files: row.files.map((f) => projectFile(secret, f)), units, plots, plan: planOf(row.paymentPlan) };
 }

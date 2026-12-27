@@ -96,6 +96,7 @@ export function ProjectScreen({ id }: { id: string }) {
     router.push('/app/projects');
     return null;
   };
+  const plots = project.kinds.includes('PLOT');
   return (
     <>
       {complete && !company ? <CompanyFirst /> : null}
@@ -129,18 +130,16 @@ export function ProjectScreen({ id }: { id: string }) {
           </section>
           )}
           {looks || draft ? null : <FillIn project={project} onDone={load} />}
-          {builder ? (
           <Link href={`/app/projects/${id}/units`} className={own.units} prefetch={false}>
             <span aria-hidden="true">
               <Icon path={KIND_ICON[project.kinds[0] ?? 'FLAT']} size={22} strokeWidth={1.7} />
             </span>
             <span>
-              <b>{t.units.open}</b>
-              <small>{project.units.total ? fill(messages.project.free, { n: project.units.free, m: project.units.total }) : looks ? t.units.sub : t.units.openSub}</small>
+              <b>{plots ? t.plots.title : t.units.open}</b>
+              <small>{project.units.total ? fill(messages.project.free, { n: project.units.free, m: project.units.total }) : plots ? t.plots.openSub : looks ? t.units.sub : t.units.openSub}</small>
             </span>
             <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
           </Link>
-          ) : null}
           {member.team || !builder ? null : <ProjectBrokers id={id} live={status === 'LIVE'} />}
           {member.team || !builder ? null : <ProjectVendors id={id} live={status === 'LIVE'} />}
           {status === 'LIVE' && !looks && builder ? <Promote id={id} name={project.name ?? ''} /> : null}

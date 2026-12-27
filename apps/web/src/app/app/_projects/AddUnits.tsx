@@ -9,6 +9,7 @@ import { LoadFailed } from '../../../components/LoadFailed';
 import { OneLine } from '../../../components/OneLine';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { KIND_ICON } from '../../../components/project/project-look';
+import { YARD } from '../../../components/project/plots';
 import { SkeletonList } from '../../../components/Skeleton';
 import { TextField } from '../../../components/TextField';
 import { useToast } from '../../../components/Toast';
@@ -50,6 +51,7 @@ function Form({ project }: { project: ProjectFull }) {
   const { messages } = usePreferences();
   const { project: words, site, property: p } = messages;
   const t = messages.projects.units;
+  const land = messages.projects.plots;
   const router = useRouter();
   const toast = useToast();
   const only = project.kinds.length === 1 ? (project.kinds[0] ?? null) : null;
@@ -68,14 +70,17 @@ function Form({ project }: { project: ProjectFull }) {
     set(value);
   };
   const ask = touched((next: Partial<NamesAsk>) => setNames((now) => ({ ...now, ...next })));
+  /** A plot is typed in square yards; everything is kept in square feet. */
+  const plot = kind === 'PLOT';
+  const feet = plot && area !== null ? area * YARD : area;
   const list = unitNames(names);
   const { missing } = t;
-  const left = !kind ? missing.kind : !list ? (names.how === 'one' && names.one.trim() ? missing.name : missing.names) : list.length > UNITS.once ? missing.tooMany : !unitAnswerOk('area', area) ? missing.size : !unitAnswerOk('price', price) ? missing.price : null;
+  const left = !kind ? missing.kind : !list ? (names.how === 'one' && names.one.trim() ? missing.name : missing.names) : list.length > UNITS.once ? missing.tooMany : !unitAnswerOk('area', feet) ? missing.size : !unitAnswerOk('price', price) ? missing.price : null;
   const units = `/app/projects/${project.id}/units`;
   const save = async () => {
     setBusy(true);
     setError(null);
-    const res = await api<{ added: number; there: number }>(`/builder/projects/${project.id}/units`, { method: 'POST', body: { kind, names: list, bhk: kind && unitHasBhk(kind) ? bhk : null, area, price } });
+    const res = await api<{ added: number; there: number }>(`/builder/projects/${project.id}/units`, { method: 'POST', body: { kind, names: list, bhk: kind && unitHasBhk(kind) ? bhk : null, area: feet, price } });
     if (!res.ok) {
       setBusy(false);
       setError(unitFail(res.error.code, messages));
@@ -115,20 +120,20 @@ function Form({ project }: { project: ProjectFull }) {
           </Ask>
         ) : null}
         <Ask star title={t.q.names}>
-          <Pick bare label={t.q.names} options={(['floors', 'row', 'one'] as const).map((value) => ({ value, label: t.how[value] }))} value={names.how} onChange={(how) => how && ask({ how })} />
+          <Pick bare label={t.q.names} options={(plot ? (['row', 'one'] as const) : (['floors', 'row', 'one'] as const)).map((value) => ({ value, label: t.how[value] }))} value={names.how} onChange={(how) => how && ask({ how })} />
           {names.how === 'one' ? (
-            <TextField label={t.number} placeholder={t.onePh} value={names.one} maxLength={UNITS.name} autoComplete="off" onChange={(e) => ask({ one: e.target.value })} />
+            <TextField label={t.number} placeholder={plot ? land.onePh : t.onePh} value={names.one} maxLength={UNITS.name} autoComplete="off" onChange={(e) => ask({ one: e.target.value })} />
           ) : (
             <>
               <div className={styles.numbers}>
-                <TextField label={t.block} placeholder={t.blockPh} value={names.block} maxLength={8} autoComplete="off" onChange={(e) => ask({ block: e.target.value })} />
+                <TextField label={plot ? land.row : t.block} placeholder={t.blockPh} value={names.block} maxLength={8} autoComplete="off" onChange={(e) => ask({ block: e.target.value })} />
                 {names.how === 'floors' ? number(t.perFloor, names.each, (each) => ask({ each }), 2) : null}
                 {number(names.how === 'floors' ? t.fromFloor : t.first, names.from, (from) => ask({ from }), names.how === 'floors' ? 2 : 4)}
                 {number(names.how === 'floors' ? t.toFloor : t.last, names.to, (to) => ask({ to }), names.how === 'floors' ? 2 : 4)}
               </div>
               {list && list.length <= UNITS.once ? (
                 <p className={styles.preview} role="status">
-                  {fill(t.preview, { a: list[0] ?? '', b: list.at(-1) ?? '', n: list.length })}
+                  {fill(plot ? land.preview : t.preview, { a: list[0] ?? '', b: list.at(-1) ?? '', n: list.length })}
                 </p>
               ) : null}
             </>
@@ -137,7 +142,7 @@ function Form({ project }: { project: ProjectFull }) {
       </div>
       <div className={help.column}>
         <Ask title={t.q.money}>
-          <NumberField label={t.sizeSqft} digits={8} value={area} onChange={touched(setArea)} error={unitAnswerOk('area', area) ? undefined : missing.size} />
+          <NumberField label={plot ? land.size : t.sizeSqft} digits={plot ? 7 : 8} value={area} onChange={touched(setArea)} error={unitAnswerOk('area', feet) ? undefined : missing.size} />
           <NumberField label={t.priceEach} prefix="₹" digits={10} value={price} onChange={touched(setPrice)} help={price && unitAnswerOk('price', price) ? priceText(price, site.money) : t.priceHint} error={unitAnswerOk('price', price) ? undefined : missing.price} />
           <p className={property.hint}>{site.one.money}</p>
         </Ask>
@@ -153,7 +158,7 @@ function Form({ project }: { project: ProjectFull }) {
             </OneLine>
           ) : null}
           <Button fullWidth disabled={left !== null || busy} aria-busy={busy} onClick={() => void save()}>
-            {list && !left && list.length > 1 ? fill(t.addMany, { n: list.length }) : list && !left ? t.addOne : t.add}
+            {list && !left && list.length > 1 ? fill(plot ? land.addMany : t.addMany, { n: list.length }) : list && !left ? (plot ? land.addOne : t.addOne) : plot ? land.add : t.add}
           </Button>
         </div>
       </div>

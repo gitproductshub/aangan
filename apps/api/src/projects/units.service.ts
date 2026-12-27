@@ -44,6 +44,16 @@ export class UnitsService {
     });
   }
 
+  /** All plots of the project for its map, with everything a tap shows (P3; Phase 7.4). */
+  async plots(member: AuthMember, projectId: string): Promise<UnitLine[]> {
+    return this.database.run(actorOf(member), async (db) => {
+      await this.project(db, projectId);
+      const rows = await db.projectUnit.findMany({ where: { projectId, kind: 'PLOT', deletedAt: null }, orderBy: { id: 'asc' }, take: UNITS.project });
+      const names = await leadNames(db, this.config.hashSecret, rows.flatMap((u) => u.leadId ?? []));
+      return rows.map((u) => unitLine(u, names));
+    });
+  }
+
   async counts(member: AuthMember, projectId: string): Promise<UnitCounts> {
     return this.database.run(actorOf(member), async (db) => {
       await this.project(db, projectId);

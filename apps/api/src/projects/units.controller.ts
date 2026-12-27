@@ -68,11 +68,11 @@ class UnitsQuery extends ListQuery {
   q?: string;
 }
 
-/** The units of a project of the own company (P2; Phase 6.3). */
+/** The units of a project of the own company (P2; Phase 6.3), and the plots of a developer (P3; Phase 7.4). */
 @ApiTags('builder')
 @Controller('builder/projects/:id')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('BUILDER')
+@Roles('BUILDER', 'DEVELOPER')
 @Team('MANAGER')
 export class UnitsController {
   constructor(private readonly units: UnitsService) {}
@@ -87,6 +87,13 @@ export class UnitsController {
   @Team('MANAGER', 'SALES')
   counts(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<UnitCounts> {
     return this.units.counts(member, id);
+  }
+
+  /** For the map of the plots. */
+  @Get('plots')
+  @Roles('DEVELOPER')
+  plots(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<UnitLine[]> {
+    return this.units.plots(member, id);
   }
 
   @Post('units')

@@ -317,10 +317,10 @@ describe('Switch panel (e2e)', () => {
     const full = (await get(`admin/projects/${heights?.id}`, own()).expect(200)).body as ProjectFields & { files: { kind: string }[]; test: boolean; units: { total: number; free: number } };
     expect(new Set(full.files.map((f) => f.kind))).toEqual(new Set(['PHOTO', 'PLAN', 'DESIGN', 'BROCHURE']));
     for (const f of PROJECT_FIELDS) expect(projectAnswerOk(f, full[f]), f).toBe(true);
-    // Units of three of them, free, booked and sold, with a payment plan (Phase 6.3); a second time nothing is added twice.
+    // Units and plots of six of them, free, booked and sold, with a payment plan (Phase 6.3); a second time nothing is added twice.
     expect(full).toMatchObject({ units: { total: 50 }, plan: expect.arrayContaining([{ what: 'Booking', percent: 10 }]) });
     expect(full.units.free).toBeLessThan(full.units.total);
-    expect((await db.query(`SELECT count(DISTINCT project_id)::int AS n, count(DISTINCT status)::int AS states, bool_and(is_test) AS test FROM project_units WHERE is_test`)).rows[0]).toEqual({ n: 3, states: 3, test: true });
+    expect((await db.query(`SELECT count(DISTINCT project_id)::int AS n, count(DISTINCT status)::int AS states, bool_and(is_test) AS test FROM project_units WHERE is_test`)).rows[0]).toEqual({ n: TEST_PROJECTS.filter((p) => p.units).length, states: 3, test: true });
     const { items } = (await get('admin/listings?test=1&limit=100', own()).expect(200)).body as { items: { id: string; status: string; purpose: string; complete: boolean; cover: string | null; owner: { fullName: string } }[] };
     // The one that a broker has not finished yet is only in his own list.
     expect(items).toHaveLength(TEST_PROPERTIES.length - 1);

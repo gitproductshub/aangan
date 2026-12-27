@@ -17,7 +17,8 @@ import { Photos } from '../property/Photos';
 import { Part } from '../property/PropertyLook';
 import styles from '../property/Look.module.css';
 import tile from '../property/Tile.module.css';
-import { kindsText, type LookedProject, placeText, type ProjectFile, readyText } from './project-look';
+import { PlotMap } from './PlotMap';
+import { KIND_ICON, kindsText, type LookedProject, placeText, type ProjectFile, readyText } from './project-look';
 import own from './Project.module.css';
 import { ProjectUnits } from './ProjectUnits';
 
@@ -120,6 +121,11 @@ export function ProjectLook({ project, panel = false, narrow = false, state, sid
         {master.length ? (
           <Part sub={panel} icon={MASTER} title={t.master}>
             <Drawings list={master} label={t.master} />
+          </Part>
+        ) : null}
+        {project.plots.length ? (
+          <Part sub={panel} icon={KIND_ICON.PLOT} title={t.plotMap}>
+            <PlotMap plots={project.plots} />
           </Part>
         ) : null}
         <ProjectUnits project={project} panel={panel} />

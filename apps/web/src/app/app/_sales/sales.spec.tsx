@@ -113,7 +113,7 @@ describe('a project for all brokers (V4-2; Phase 6.7)', () => {
   });
 
   it('interested: the fixed terms once more, both boxes; changed meanwhile says so', async () => {
-    answers['/network/projects/p1'] = { ...offered, page: { ...project, about: null, address: null, amenities: [], files: [], units: { free: 4, total: 6, types: [] }, plan: [] } };
+    answers['/network/projects/p1'] = { ...offered, page: { ...project, about: null, address: null, amenities: [], files: [], units: { free: 4, total: 6, types: [] }, plots: [], plan: [] } };
     answers['/agreements/line'] = { en: 'Aangan only keeps the record.', hi: '', gu: '' };
     await show(<NetworkProjectOne id="p1" />, { role: 'BROKER' });
     expect(text()).toContain('Builder: Shanti Developers');

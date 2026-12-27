@@ -20,7 +20,7 @@ import styles from './List.module.css';
 import site from './Site.module.css';
 import { Pager } from './Pager';
 import { FUNNEL } from './site-icons';
-import { foundPath, mapPath, searchPath, type SitePage, type SiteSearch } from './site-links';
+import { foundPath, mapPath, searchPath, type SitePage, type SiteSearch, townPath } from './site-links';
 import type { SiteFound } from './site-types';
 import { TypeStrip } from './TypeStrip';
 import { useAnswer } from './useAnswer';
@@ -134,7 +134,7 @@ export function ListScreen({ search, at, initial }: { search: SiteSearch; at: Si
             </button>
           </div>
           <hr />
-          <TypeStrip label={t.type} types={kinds} chosen={search.type} onPick={pickType} />
+          <TypeStrip label={t.type} types={kinds} chosen={search.type} onPick={pickType} more={search.purpose === 'SELL' ? { text: t.town.chip, go: () => router.push(townPath()) } : undefined} />
         </section>
       </div>
       {map && total ? (

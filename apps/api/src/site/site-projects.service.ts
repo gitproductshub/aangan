@@ -1,8 +1,9 @@
 import { buffer } from 'node:stream/consumers';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { PaymentStep } from '@aangan/validation';
+import type { PaymentStep, ProjectType } from '@aangan/validation';
 import { OPEN_COMPANY } from '../broker/broker-cards.js';
 import { type CompanyCard, companyCards, PUBLIC_COMPANY } from '../builder/company-cards.js';
+import type { ListPage, ListQuery } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
 import { fileKey } from '../files/file-links.js';
@@ -10,7 +11,8 @@ import { previewPhoto } from '../files/photo.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { refuse } from '../listings/listing-refusal.js';
 import { PROJECT_FULL, PROJECT_LINE, projectFull, type ProjectFull, type ProjectFileView, projectLine, type ProjectLine } from '../projects/project-view.js';
-import { type UnitSummary, unitsOf } from '../projects/unit-view.js';
+import { type PlotLine, type UnitSummary, plotsOf, unitsOf } from '../projects/unit-view.js';
+import { dailyPage } from './daily-list.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 
 /** One project on its card, as everybody sees it. */
@@ -18,6 +20,8 @@ export type SiteProjectLine = Pick<ProjectLine, 'id' | 'name' | 'type' | 'kinds'
 /** One project on its page (P2; Phase 6.3). How many are free of each kind, never which ones. */
 export interface SiteProject extends SiteProjectLine, Pick<ProjectFull, 'address' | 'pin' | 'rera' | 'about' | 'amenities' | 'files'> {
   units: UnitSummary;
+  /** Which plot of a developer is free, booked or sold (P3; Phase 7.4): that is what this map is for. */
+  plots: PlotLine[];
   plan: PaymentStep[];
   company: CompanyCard;
   /** So many PDFs, for who is logged in: a number may stand in them. */
@@ -41,7 +45,7 @@ export class SiteProjectsService {
   one(who: DbActor, id: string): Promise<SiteProject> {
     return this.database.run(SYSTEM, async (db) => {
       const row = await this.open(db, who, id);
-      const full = projectFull(this.config.hashSecret, row, (await unitsOf(db, [id])).get(id));
+      const full = projectFull(this.config.hashSecret, row, (await unitsOf(db, [id])).get(id), await plotsOf(db, id));
       const [company] = await companyCards(db, this.config.hashSecret, [row.companyId]);
       if (!company) throw refuse('PROJECT_GONE', HttpStatus.NOT_FOUND);
       return {
@@ -53,10 +57,22 @@ export class SiteProjectsService {
         amenities: full.amenities,
         files: full.files.filter((f) => f.kind !== 'BROCHURE'),
         units: full.units,
+        plots: full.plots,
         plan: full.plan,
         company,
         brochures: full.files.filter((f) => f.kind === 'BROCHURE').length,
       };
+    });
+  }
+
+  /** Township, plotting and the other projects of developers (P1 "Land / Township listing", P3; Phase 7.4), 20 on a page, every day in another order. */
+  list(who: DbActor, page: ListQuery, type?: ProjectType): Promise<ListPage<SiteProjectLine>> {
+    return this.database.run(SYSTEM, async (db) => {
+      const found = await dailyPage<{ id: string }>(db, page, Prisma.sql`p.id`, Prisma.sql`p.id`, Prisma.sql`${openProjects(who)} AND ${type ? Prisma.sql`p.type = ${type}` : Prisma.sql`p.type IS NOT NULL`}`);
+      const ids = found.items.map((r) => r.id);
+      const rows = await db.project.findMany({ where: { id: { in: ids } }, include: PROJECT_LINE });
+      const units = await unitsOf(db, ids);
+      return { ...found, items: ids.flatMap((id) => rows.filter((r) => r.id === id).map((row) => publicLine(projectLine(this.config.hashSecret, row, units.get(id))))) };
     });
   }
 

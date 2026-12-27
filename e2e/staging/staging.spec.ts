@@ -1842,7 +1842,7 @@ test('Projects: routes 401; my projects, one project, the steps and the page of 
   const place = { area: { en: 'Zanzarda Road', hi: null, gu: null }, city: { en: 'Junagadh', hi: null, gu: null } };
   const now = new Date().toISOString();
   const line = { id: ID, name: 'Girnar Heights and Residency', type: null, kinds: ['FLAT', 'SHOP'], stage: 'BUILDING', readyBy: '2028-06', ...place, cover: null, status: 'WAITING', complete: true, sentAt: now, approvedAt: null, updatedAt: now };
-  const full = { ...line, cityId: ID, areaId: null, areaText: 'Zanzarda Road', address: 'Near the ring road circle', pin: null, rera: null, amenities: ['GYM', 'GARDEN'], about: 'Two towers.', step: 'check', rejectReason: null, files: [], from: null, units: { total: 0, free: 0, from: null, types: [] }, plan: [] };
+  const full = { ...line, cityId: ID, areaId: null, areaText: 'Zanzarda Road', address: 'Near the ring road circle', pin: null, rera: null, amenities: ['GYM', 'GARDEN'], about: 'Two towers.', step: 'check', rejectReason: null, files: [], from: null, units: { total: 0, free: 0, from: null, types: [] }, plots: [], plan: [] };
   const owner = { id: ID, fullName: 'Hitesh Shah', email: 'hitesh@example.com', city: 'Junagadh', role: 'BUILDER', company: 'Girnar Developers' };
   const paged = (items: unknown[]) => ({ items, total: items.length, page: 1, pages: 1, nextCursor: null });
   const login = (role: string) => give('/auth/session', { member: { id: ID, email: 'hitesh@example.com', fullName: 'Hitesh Shah', role, status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
@@ -1885,7 +1885,7 @@ test('Developer projects: routes 401; list, one project, first step, enquiries a
   const place = { area: { en: 'Khamdhrol Road', hi: null, gu: null }, city: { en: 'Junagadh', hi: null, gu: null } };
   const now = new Date().toISOString();
   const line = { id: ID, name: 'Girnar Greens Township and Villas', type: 'TOWNSHIP', kinds: ['PLOT', 'BUNGALOW', 'SHOP'], stage: 'BUILDING', readyBy: '2028-06', ...place, cover: null, status: 'LIVE', complete: true, sentAt: now, approvedAt: now, updatedAt: now };
-  const full = { ...line, cityId: ID, areaId: null, areaText: 'Khamdhrol Road', address: 'Beside the water tank', pin: null, rera: null, amenities: ['GARDEN'], about: 'Wide roads.', step: 'check', rejectReason: null, files: [], from: null, units: { total: 0, free: 0, from: null, types: [] }, plan: [] };
+  const full = { ...line, cityId: ID, areaId: null, areaText: 'Khamdhrol Road', address: 'Beside the water tank', pin: null, rera: null, amenities: ['GARDEN'], about: 'Wide roads.', step: 'check', rejectReason: null, files: [], from: null, units: { total: 0, free: 0, from: null, types: [] }, plots: [], plan: [] };
   const lead = { id: ID, name: 'Bhavesh Solanki', source: 'ASKED', status: 'NEW', fresh: true, at: now, to: null, broker: null, visit: null, project: { id: ID, name: line.name } };
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
@@ -1943,7 +1943,7 @@ test('Units: routes 401; units, adding, card and payment plan in 3 languages, Li
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give(`/builder/projects/${ID}`, {
     ...{ id: ID, name: 'Girnar Heights and Residency', kinds: ['FLAT', 'SHOP'], stage: 'BUILDING', readyBy: '2028-06', ...place, cover: null, status: 'LIVE', complete: true, sentAt: now, approvedAt: now, updatedAt: now, from: 3850000 },
-    ...{ cityId: ID, areaId: null, areaText: 'Zanzarda Road', address: 'Near the ring road circle', amenities: [], about: null, step: 'check', rejectReason: null, files: [], units, plan: [{ what: 'Booking', percent: 40 }, { what: 'Keys', percent: 60 }] },
+    ...{ cityId: ID, areaId: null, areaText: 'Zanzarda Road', address: 'Near the ring road circle', amenities: [], about: null, step: 'check', rejectReason: null, files: [], units, plots: [], plan: [{ what: 'Booking', percent: 40 }, { what: 'Keys', percent: 60 }] },
   });
   const line = (n: number, status: string) => ({ id: ID.replace('4000', `400${n}`), name: `A-10${n}`, kind: 'FLAT', bhk: 2, area: 950, price: 3850000, status, bookedAt: status === 'AVAILABLE' ? null : now, soldAt: status === 'SOLD' ? now : null });
   await give(`/builder/projects/${ID}/units/counts`, { total: 3, counts: { AVAILABLE: 1, BOOKED: 1, SOLD: 1 } });
@@ -2084,7 +2084,7 @@ test('Project share: routes 401; which units, brokers, the terms, what the broke
   const act = (what: string, mine: boolean) => ({ what, no: 1, mine, at: longAgo, note: null, termsAt: longAgo, moneyAt: longAgo });
   const property = { purpose: 'SELL', form: null, type: null, ...place, bhk: null, size: null, unit: null, price: 3850000, cover: null, project: { name: project.name, kinds: ['FLAT'], units: ['A-101', 'A-102', 'A-103'] } };
   const asked = { id: ID, number: 'AG-00031', kind: 'PROJECT', state: 'PENDING', mine: false, turn: 'ME', other: 'Girnar Developers and Infrastructure Private Limited', me: 'Bharat Properties', property, terms, at: longAgo, answerBy: soon, validUntil: null, no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: longAgo, terms }], acts: [act('SENT', false)], acceptedAt: null, endedAt: null, line, phone: null, open: null, lent: null, listingId: null, customer: null, project: null, projectId: null, offered: false };
-  const active = { ...asked, state: 'ACTIVE', turn: null, answerBy: null, validUntil: soon, agreedNo: 1, acts: [act('SENT', false), act('ACCEPTED', true)], phone: '+919800000000', project: { ...project, address: 'Near the ring road circle', about: 'Two towers.', amenities: ['GYM'], files: [], units: { total: 3, free: 2, from: 3850000, types: [{ kind: 'FLAT', bhk: 2, total: 3, free: 2, area: [950, 950], price: [3850000, 3950000] }] }, plan: [] } };
+  const active = { ...asked, state: 'ACTIVE', turn: null, answerBy: null, validUntil: soon, agreedNo: 1, acts: [act('SENT', false), act('ACCEPTED', true)], phone: '+919800000000', project: { ...project, address: 'Near the ring road circle', about: 'Two towers.', amenities: ['GYM'], files: [], units: { total: 3, free: 2, from: 3850000, types: [{ kind: 'FLAT', bhk: 2, total: 3, free: 2, area: [950, 950], price: [3850000, 3950000] }] }, plots: [], plan: [] } };
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/builder/leads/numbers', { counts: { NEW: 0, CONTACTED: 0, CLOSED: 0 }, total: 0, notGiven: 0, waiting: 0 });
@@ -2149,7 +2149,7 @@ test('Projects in the Broker Network: routes 401; for all brokers, one project, 
   const company = 'Girnar Developers and Infrastructure Private Limited';
   const broker = 'Bharat Properties and Land Consultants';
   const terms = { feeKind: 'PERCENT', fee: 2, days: 90, exclusive: false, words: 'Paid when the booking amount has come.' };
-  const look = { ...project, address: 'Near the ring road circle', about: 'Two towers.', amenities: ['GYM'], files: [], units: { total: 30, free: 12, from: 3850000, types: [{ kind: 'FLAT', bhk: 2, total: 30, free: 12, area: [950, 950], price: [3850000, 3950000] }] }, plan: [] };
+  const look = { ...project, address: 'Near the ring road circle', about: 'Two towers.', amenities: ['GYM'], files: [], units: { total: 30, free: 12, from: 3850000, types: [{ kind: 'FLAT', bhk: 2, total: 30, free: 12, area: [950, 950], price: [3850000, 3950000] }] }, plots: [], plan: [] };
   const line = { id: ID, project, from: company, terms, units: 12, since: longAgo, agreement: null };
   const deal = { id: ID, unit: 'A-101', price: 38500000, feeKind: 'PERCENT', fee: 2, amount: 770000, soldAt: longAgo, undoneAt: null, paidAt: null, gotAt: null };
   const deals = [deal, { ...deal, id: other, unit: 'A-102', paidAt: longAgo }, { ...deal, id: ID.replace('4000', '4001'), unit: 'A-103', undoneAt: longAgo }];
@@ -2236,13 +2236,13 @@ test('Work on a project: routes 401; the vendors, the work and its price, what t
   const act = (what: string, mine: boolean) => ({ what, no: 1, mine, at: longAgo, note: null, termsAt: longAgo, moneyAt: longAgo });
   const property = { purpose: 'SELL', form: null, type: null, ...place, bhk: null, size: null, unit: null, price: null, cover: null, project: { name: project.name, kinds: ['FLAT'], units: null } };
   const asked = { id: ID, number: 'AG-00041', kind: 'WORK', state: 'PENDING', mine: false, turn: 'ME', other: 'Girnar Developers and Infrastructure Private Limited', me: 'Kala Interiors', property, terms, at: longAgo, answerBy: soon, validUntil: null, no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: longAgo, terms }], acts: [act('SENT', false)], acceptedAt: null, endedAt: null, line, phone: null, open: null, lent: null, listingId: null, customer: null, project: null, projectId: null, offered: false };
-  const active = { ...asked, state: 'ACTIVE', turn: null, answerBy: null, validUntil: soon, agreedNo: 1, acts: [act('SENT', false), act('ACCEPTED', true)], phone: '+919800000000', project: { ...project, address: 'Near the ring road circle', about: 'Two towers.', amenities: ['GYM'], files: [], units: { total: 0, free: 0, from: null, types: [] }, plan: [] } };
+  const active = { ...asked, state: 'ACTIVE', turn: null, answerBy: null, validUntil: soon, agreedNo: 1, acts: [act('SENT', false), act('ACCEPTED', true)], phone: '+919800000000', project: { ...project, address: 'Near the ring road circle', about: 'Two towers.', amenities: ['GYM'], files: [], units: { total: 0, free: 0, from: null, types: [] }, plots: [], plan: [] } };
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
   await give('/builder/leads/numbers', { counts: { NEW: 0, CONTACTED: 0, CLOSED: 0 }, total: 0, notGiven: 0, waiting: 0 });
   await give('/agreements/numbers', { waiting: 1 });
   await give('/agreements/line', line);
-  await give(`/builder/projects/${ID}`, { ...project, address: 'Near the ring road circle', about: null, amenities: [], files: [], status: 'LIVE', complete: true, sentAt: longAgo, approvedAt: longAgo, updatedAt: longAgo, cityId: ID, areaId: null, areaText: null, step: 'check', rejectReason: null, units: { total: 0, free: 0, from: null, types: [] }, plan: [] });
+  await give(`/builder/projects/${ID}`, { ...project, address: 'Near the ring road circle', about: null, amenities: [], files: [], status: 'LIVE', complete: true, sentAt: longAgo, approvedAt: longAgo, updatedAt: longAgo, cityId: ID, areaId: null, areaText: null, step: 'check', rejectReason: null, units: { total: 0, free: 0, from: null, types: [] }, plots: [], plan: [] });
   await give(`/builder/projects/${ID}/brokers`, { items: [], offer: null });
   await give(`/builder/projects/${ID}/vendors`, { items: [{ id: ID, name: 'Kala Interiors', state: 'ACTIVE', until: soon, asks: false }] });
   await give(`/builder/projects/${ID}/vendors/choose?*`, { items: ['Kala Interiors and Modular Kitchens', 'Vijli Electric'].map((name, i) => ({ pick: `p${i}`, name, city: 'Junagadh', since: longAgo, asked: i === 1 })), more: false, seed: 3 });

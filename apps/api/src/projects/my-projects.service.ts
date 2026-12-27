@@ -14,7 +14,7 @@ import { VideoMinutesService } from '../listings/video-minutes.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { companyOf, projectCompany } from './project-company.js';
 import { isWhole, PROJECT_FULL, PROJECT_LINE, PROJECT_STATES, type ProjectFull, projectFull, type ProjectLine, projectLine, type ProjectRow, type ProjectState } from './project-view.js';
-import { unitsOf } from './unit-view.js';
+import { plotsOf, unitsOf } from './unit-view.js';
 
 /** Projects that are being written at the same time: nobody needs more, and nothing can be flooded. */
 const MOST_DRAFTS = 20;
@@ -72,7 +72,7 @@ export class MyProjectsService {
   }
 
   async one(member: AuthMember, id: string): Promise<ProjectFull> {
-    return this.database.run(actorOf(member), async (db) => projectFull(this.config.hashSecret, await this.own(db, id), (await unitsOf(db, [id])).get(id)));
+    return this.database.run(actorOf(member), async (db) => projectFull(this.config.hashSecret, await this.own(db, id), (await unitsOf(db, [id])).get(id), await plotsOf(db, id)));
   }
 
   /** The answers of the first step make the draft; from here on everything is saved by itself. */
