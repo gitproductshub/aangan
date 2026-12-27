@@ -42,6 +42,12 @@ test('search a property: words, budget, order, open it, save it, find it again; 
   await page.waitForURL(`**/app/find/${cheap}`);
   await expect(page.getByRole('heading', { name: `2 BHK Flat, ${road}` })).toBeVisible();
   await expect(main(page)).not.toContainText('Ramesh');
+  // A slow line: the save is still on its way when he goes back.
+  await page.route('**/api/v1/properties/*/save', async (route) => {
+    await new Promise((done) => setTimeout(done, 1_500));
+    await route.continue();
+  });
+  const saving = page.waitForResponse('**/api/v1/properties/*/save');
   await main(page).getByRole('button', { name: '♡ Save' }).click();
   await expect(main(page).getByRole('button', { name: '♥ Saved' })).toBeVisible();
   // Back: the same search, as it was left.
@@ -50,6 +56,7 @@ test('search a property: words, budget, order, open it, save it, find it again; 
   await expect(main(page).getByRole('button', { name: 'More filters (1)' })).toBeVisible();
   await expect(cards.first().getByRole('button', { name: /^Save: / })).toHaveAttribute('aria-pressed', 'true');
 
+  await saving;
   await page.goto('/app/saved');
   await expect(cards).toHaveCount(1);
   await main(page).getByRole('button', { name: 'Recently viewed' }).click();
