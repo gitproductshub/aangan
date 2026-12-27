@@ -336,8 +336,8 @@ hisaab, 7.6 document locker, 7.7 investor aur partnership, 7.8 jameen kharid / v
 6. Township, plotting, commercial project. **Bana, aapka test baaki** (27/12/2026)
 7. Master plan. **Bana, aapka test baaki** (27/12/2026)
 8. Plot ka map: kaunsa khaali, kaunsa bika. **Bana, aapka test baaki** (27/12/2026)
-9. Project kitna aage badha
-10. Project ka paisa ek nazar me
+9. Project kitna aage badha. **Bana, aapka test baaki** (27/12/2026)
+10. Project ka paisa ek nazar me. **Bana, aapka test baaki** (27/12/2026)
 11. Investor ki inquiry aur project PDF
 12. Jameen malik ke saath partnership ki inquiry
 13. Jameen kharid / vechan
