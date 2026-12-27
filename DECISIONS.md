@@ -1157,6 +1157,8 @@ QA steps only with button names that exist in the language file and that were tr
 - The hourly reminder of this job is the scheduled task "Developer panel: har ghante aage badho" (trig_013tFroW9xhx9CuRf41vwciG).
 - 7.1: A developer uses the company of Part 6 (`companies`, `/builder/company`); only the rule in the database who may own one was widened. The public card says whose it is (`role`). No team: every `@Team` route stays for builders.
 - 7.1: The local database tests run on fresh copies of a migrated template, two shards per database: a second run on a used database gives false failures.
+- 7.2: Table `lands`: all that he writes is one encrypted piece, plus keyed hashes to find it. Row-level security gives it only to the owner of the company and to Super Admin for reading; also the server's own system actor gets nothing (the final delete is the SQL function `diary_sweep`).
+- 7.2: The day of a paper is typed (DD/MM/YYYY, the lines come by themselves): the calendar of Aangan starts in 2026, an NA order can be many years old.
 
 ### Baad me poochna hai (Developer panel)
 
