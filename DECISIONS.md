@@ -1160,6 +1160,8 @@ A project looks the same everywhere (website, broker, builder), from one shared 
 - 6.5: A customer of a project (`project_leads`) belongs to the company; name and number of one who asked stay in the enquiry and are read through the database function `lead_people`, only by who may see that lead.
 - 6.5: Speed: the key of the encrypted fields is made once per purpose, and the calendar reads only what it shows (a month with 300 visits).
 - 6.5: Small fix: a new black message was too long for 360px; the nightly test found it before the merge.
+- 6.6: No second engine: the agreements of Phase 3.9 / 5.6 have one more kind, `PROJECT`; the units stand with the agreement (`agreement_units`) and are read live from the project.
+- 6.6: Small fix: tests that shared a made-up broker name with an older test have names of their own.
 
 ### Baad me poochna hai (Builder panel)
 
@@ -1179,6 +1181,8 @@ Our advice stands first in each; built that way now.
 13. (6.5) Manager bhi company ke sab grahak dekhta hai aur Sales ko deta hai. Salah: aisa hi rakhein.
 14. (6.5) Sales khud unit book nahi karta, Owner ya Manager karta hai. Salah: aisa hi rakhein.
 15. (6.5) Jo grahak ek project me kisi Sales ke paas hai woh dobara poochhe to usi ke paas rehta hai. Salah: aisa hi rakhein.
+16. (6.6) Samjhauta aur commission sirf company ka Owner dekhta aur karta hai, Manager nahi. Salah: aisa hi rakhein.
+17. (6.6) Demo wala builder 3 broker ke naam dekhta hai aur poore demo me 2 broker ko project de sakta hai. Salah: aisa hi rakhein.
 
 ## Raat ka kaam: Part 5 Broker panel (owner, 26/12/2026, ONLY the chat that gets his master prompt)
 

@@ -308,10 +308,10 @@ se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur 
 9. Floor plan aur 3D design. **Bana, aapka test baaki** (27/12/2026)
 10. Units: Available / Booked / Sold. **Bana, aapka test baaki** (27/12/2026)
 11. Price aur payment plan (sirf jaankari). **Bana, aapka test baaki** (27/12/2026)
-12. Broker ke saath samjhauta
+12. Broker ke saath samjhauta. **Bana, aapka test baaki** (27/12/2026)
 13. Project sab broker ko bhejna
 14. Kis broker ne kitni lead / deal di
-15. WhatsApp share link
+15. WhatsApp share link. **Bana, aapka test baaki** (27/12/2026)
 16. Customer ki inquiry. **Bana, aapka test baaki** (27/12/2026)
 17. Lead salesperson ko dena. **Bana, aapka test baaki** (27/12/2026)
 18. Site visit aur calendar. **Bana, aapka test baaki** (27/12/2026)
