@@ -66,7 +66,8 @@ export function RecordScreen({ id }: { id: string }) {
   const thing = record.listing ?? project;
   const helped = record.kind === 'FOR_OWNER';
   const wish = record.kind === 'NEED';
-  const [first, second] = project ? [a.share.builder, a.broker] : wish ? [a.need.gave, a.need.got] : ofBrokers(record.kind) ? [t.gave, t.got] : helped ? [t.helper, a.owner] : [a.owner, a.broker];
+  const work = record.kind === 'WORK';
+  const [first, second] = work ? [a.share.builder, a.work.vendor] : project ? [a.share.builder, a.broker] : wish ? [a.need.gave, a.need.got] : ofBrokers(record.kind) ? [t.gave, t.got] : helped ? [t.helper, a.owner] : [a.owner, a.broker];
   return (
     <div className={agreement.page}>
       <div className={agreement.first}>
@@ -78,7 +79,7 @@ export function RecordScreen({ id }: { id: string }) {
             </span>
             <span>{record.number}</span>
           </div>
-          <h2 className={agreement.title}>{fill(record.kind === 'NETWORK' ? messages.network.line : project ? (record.offered ? a.share.lineAll : a.share.line) : wish ? a.need.line : helped ? t.lineHelp : t.line, { a: from.fullName, b: to.fullName })}</h2>
+          <h2 className={agreement.title}>{fill(record.kind === 'NETWORK' ? messages.network.line : work ? a.work.line : project ? (record.offered ? a.share.lineAll : a.share.line) : wish ? a.need.line : helped ? t.lineHelp : t.line, { a: from.fullName, b: to.fullName })}</h2>
           <p className={property.nowText}>{dateLine(record, a)}</p>
         </section>
         <div className={styles.people}>
@@ -93,7 +94,7 @@ export function RecordScreen({ id }: { id: string }) {
             <span className={agreement.glimpseText}>
               <b>{aboutOf(record, messages, locale).what}</b>
               <span className={enquiry.price}>{aboutOf(record, messages, locale).price}</span>
-              {record.property.project ? <span className={agreement.small}>{unitsOf(record.property.project.units, a)}</span> : null}
+              {record.property.project && !work ? <span className={agreement.small}>{unitsOf(record.property.project.units, a)}</span> : null}
               {record.property.size ? <span className={agreement.small}>{sizeText(record.property.size, record.property.unit, messages.property)}</span> : null}
             </span>
           </div>

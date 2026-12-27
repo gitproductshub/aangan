@@ -15,7 +15,9 @@ import { ProjectSalesController } from './project-sales.controller.js';
 import { ProjectSalesService } from './project-sales.service.js';
 import { ProjectSharesController } from './project-shares.controller.js';
 import { ProjectSharesService } from './project-shares.service.js';
+import { ProjectWorksController } from './project-works.controller.js';
+import { ProjectWorksService } from './project-works.service.js';
 
 /** Agreements between two members, "Sell with a broker" and "Add a property for me" (V4, P5 Extra; Phase 3.9). */
-@Module({ imports: [AuthModule, ListingsModule], controllers: [AgreementsController, AdminAgreementsController, NetworkController, ProjectSharesController, ProjectSalesController], providers: [AdminAgreementsService, AgreementsService, BrokersService, HelpingService, NeedsService, NetworkService, ProjectOffersService, ProjectSalesService, ProjectSharesService] })
+@Module({ imports: [AuthModule, ListingsModule], controllers: [AgreementsController, AdminAgreementsController, NetworkController, ProjectSharesController, ProjectSalesController, ProjectWorksController], providers: [AdminAgreementsService, AgreementsService, BrokersService, HelpingService, NeedsService, NetworkService, ProjectOffersService, ProjectSalesService, ProjectSharesService, ProjectWorksService] })
 export class AgreementsModule {}

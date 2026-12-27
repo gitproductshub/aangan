@@ -30,7 +30,7 @@ export function BuilderHome() {
     ['/app/projects', FORM_ICON.FLAT, projects.title, projects.homeHint] as const,
     ['/app/enquiries', SECTION_ICON.enquiries, panel.title.enquiries, lead.homeHint] as const,
     ['/app/visits', ADD_ICON.visit, lead.visits, lead.visitsHint] as const,
-    ...(place ? [] : [['/app/agreements', PAPER, papers.pages.agreements[0] ?? '', papers.share.homeHint, waiting] as const, ['/app/brokers', FEE, sales.title, sales.homeHint] as const]),
+    ...(place ? [] : [['/app/agreements', PAPER, papers.pages.agreements[0] ?? '', papers.work.homeHint, waiting] as const, ['/app/brokers', FEE, sales.title, sales.homeHint] as const]),
     ...(place?.role === 'SALES' ? [] : [['/app/team', SECTION_ICON.customers, team.title, team.homeHint] as const]),
   ];
   return (

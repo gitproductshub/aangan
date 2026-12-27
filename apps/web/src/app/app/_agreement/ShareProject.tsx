@@ -75,7 +75,7 @@ export function ShareProject({ id, all = false }: { id: string; /** To every bro
   );
   if (ready && all) return <OfferToAll id={id} price={from} which={which} unitIds={some?.map((u) => u.id) ?? null} />;
   if (ready)
-    return <ToBroker kind="PROJECT" purpose="SELL" price={from} which={which} quiet={t.hidden} about={`projectId=${id}`} send={(answer) => api<{ id: string }>(`/builder/projects/${id}/brokers`, { method: 'POST', body: { unitIds: some?.map((u) => u.id) ?? null, ...answer } })} />;
+    return <ToBroker kind="PROJECT" purpose="SELL" price={from} which={which} quiet={t.hidden} list={`/brokers?projectId=${id}&`} send={(answer) => api<{ id: string }>(`/builder/projects/${id}/brokers`, { method: 'POST', body: { unitIds: some?.map((u) => u.id) ?? null, ...answer } })} />;
   const types = new Map<string, ToShare['units']>();
   for (const u of units) {
     const name = typeText(u, messages.project, messages.property);

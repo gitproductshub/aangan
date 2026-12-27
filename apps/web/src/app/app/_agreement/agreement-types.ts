@@ -12,8 +12,8 @@ import { type ListingFull, type ListingLine, placeOf, priceOf, titleOf, wordsFor
 /** Answers of GET /agreements and /agreements/:id (apps/api/src/agreements/agreement-view.ts). */
 export const AGREEMENT_TABS = ['waiting', 'sent', 'active', 'old'] as const;
 export type AgreementTab = (typeof AGREEMENT_TABS)[number];
-/** An owner to a broker, somebody's work for an owner, a broker to another broker, out of the Broker Network, what a customer looks for, a project of a builder to a broker. */
-export type AgreementKind = 'OWNER_BROKER' | 'FOR_OWNER' | 'BROKER_BROKER' | 'NETWORK' | 'NEED' | 'PROJECT';
+/** An owner to a broker, somebody's work for an owner, a broker to another broker, out of the Broker Network, what a customer looks for, a project of a builder to a broker, the work on it to a vendor. */
+export type AgreementKind = 'OWNER_BROKER' | 'FOR_OWNER' | 'BROKER_BROKER' | 'NETWORK' | 'NEED' | 'PROJECT' | 'WORK';
 /** Between two brokers: a part of the commission, and only a record of it. */
 export const ofBrokers = (kind: AgreementKind): boolean => kind === 'BROKER_BROKER' || kind === 'NETWORK' || kind === 'NEED';
 export type AgreementState = 'PENDING' | 'COUNTER' | 'ACTIVE' | 'DONE' | 'REJECTED' | 'EXPIRED' | 'WITHDRAWN' | 'ENDED';
@@ -25,7 +25,7 @@ export interface Terms {
   words: string | null;
 }
 type Glimpse = Pick<ListingLine, 'purpose' | 'form' | 'type' | 'city' | 'area' | 'bhk' | 'size' | 'unit' | 'price' | 'cover'> & {
-  /** Of PROJECT; `units` null = the whole project, and `price` = the lowest one. */
+  /** Of PROJECT and WORK; `units` null = the whole project, and `price` = the lowest one. */
   project?: { name: string; kinds: ProjectKind[]; units: string[] | null };
 };
 export interface AgreementLine {
@@ -133,6 +133,8 @@ export const feeText = ({ feeKind, fee }: Terms, kind: AgreementKind, t: Message
 /** Every term as "label, value". */
 export function termRows(terms: Terms, kind: AgreementKind, t: Messages['agreement']): [string, string][] {
   const brokers = ofBrokers(kind);
+  // First what is done, then what it costs.
+  if (kind === 'WORK') return [[t.work.words, terms.words ?? ''], [t.work.fee, feeText(terms, kind, t)], [t.days, fill(t.daysOf, { n: terms.days })]];
   return [
     [kind === 'PROJECT' ? t.share.fee : kind === 'NEED' ? t.need.fee : brokers ? t.b2b.fee : t.fee, feeText(terms, kind, t)],
     [t.days, fill(t.daysOf, { n: terms.days })],
@@ -171,6 +173,8 @@ export function nowText(a: AgreementLine, purpose: ListingPurpose, messages: Mes
                   ? messages.network.ask
                 : a.kind === 'PROJECT'
                   ? (a.offered ? t.share.askAll : t.share.ask)
+                : a.kind === 'WORK'
+                  ? t.work.ask
                 : a.kind === 'NEED'
                   ? t.need.ask
                 : a.kind === 'BROKER_BROKER'
@@ -205,6 +209,8 @@ export function agreementWrong(code: string | undefined, t: Messages['agreement'
       return t.WISH;
     case 'BROKER_GONE':
       return t.BROKER;
+    case 'VENDOR_GONE':
+      return t.VENDOR;
     case 'LISTING_CHANGED':
     case 'LISTING_GONE':
       return t.LISTING;

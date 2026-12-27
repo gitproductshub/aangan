@@ -131,7 +131,7 @@ export class AgreementsService {
         phone: phone?.sealed ? decryptText(this.config.hashSecret, 'phone', phone.sealed) : null,
         open: record.mine || BROKERS.includes(record.kind) || !(record.state === 'ACTIVE' || (record.kind === 'FOR_OWNER' && record.state === 'PENDING')) ? null : await this.shared(db, row, now),
         lent: !record.mine && SHARES.includes(record.kind) && record.state === 'ACTIVE' ? await this.lentPage(db, member, row, now) : null,
-        project: !record.mine && record.kind === 'PROJECT' && record.state === 'ACTIVE' ? await this.lentProject(db, row) : null,
+        project: !record.mine && (record.kind === 'PROJECT' || record.kind === 'WORK') && record.state === 'ACTIVE' ? await this.lentProject(db, row) : null,
         listingId: own?.id ?? null,
         projectId: record.mine && row.projectId && (await db.project.count({ where: { id: row.projectId, deletedAt: null } })) > 0 ? row.projectId : null,
         customer: need && { id: need.customer.id, name: openWords(this.config.hashSecret, need.customer.nameEncrypted) ?? '' },
@@ -185,7 +185,7 @@ export class AgreementsService {
   /** The same for the projects of builders (P2 Broker ko Project Share; Phase 6.6). */
   async lentProjects(member: AuthMember, page: ListQuery): Promise<ListPage<LentProject>> {
     mayAdd(member);
-    const where = { toId: member.userId, projectId: { not: null }, ...running(new Date()) } satisfies Prisma.AgreementWhereInput;
+    const where = { toId: member.userId, ...running(new Date()), kind: 'PROJECT' } satisfies Prisma.AgreementWhereInput;
     return this.database.run(marketOf(member), async (db) => {
       const found = await readListPage(
         member.role,
@@ -211,7 +211,7 @@ export class AgreementsService {
   async lentUnits(member: AuthMember, id: string, { status, q, ...page }: ListQuery & { status?: UnitState; q?: string }): Promise<ListPage<LentUnit>> {
     mayAdd(member);
     return this.database.run(marketOf(member), async (db) => {
-      const a = await db.agreement.findFirst({ where: { id, toId: member.userId, projectId: { not: null }, ...running(new Date()) }, select: { projectId: true } });
+      const a = await db.agreement.findFirst({ where: { id, toId: member.userId, ...running(new Date()), kind: 'PROJECT' }, select: { projectId: true } });
       if (!a?.projectId) throw refuse('AGREEMENT_GONE', HttpStatus.NOT_FOUND);
       const where: Prisma.ProjectUnitWhereInput = { projectId: a.projectId, deletedAt: null, ...(status ? { status } : {}), ...(q ? { name: { contains: q, mode: 'insensitive' } } : {}) };
       const found = await readListPage(
@@ -429,7 +429,8 @@ export function said(ticks: Ticks, now: Date): { termsAt: Date; moneyAt: Date; l
   const ago = (seconds: number) => new Date(now.getTime() - seconds * 1000);
   return { termsAt: ago(ticks.terms), moneyAt: ago(ticks.money), line: AANGAN_LINE[ticks.lang] };
 }
-/** Between two brokers it is a part of the commission, of a project a percent of the price of each unit or rupees per unit (V4-2); nobody has them alone. */
+/** Between two brokers it is a part of the commission, of a project a percent of the price of each unit or rupees per unit (V4-2); nobody has them alone. The work of a vendor: what he does, and the price of all of it in rupees. */
 export function fits(kind: string, terms: Terms, purpose: string): void {
+  if (kind === 'WORK' && (terms.feeKind !== 'AMOUNT' || !terms.words?.trim())) throw refuse('AGREEMENT_CHANGED', HttpStatus.BAD_REQUEST);
   if ((kind !== 'OWNER_BROKER' && terms.exclusive) || (BROKERS.includes(kind) ? !isSplit(terms.feeKind, terms.fee) : !isFee(terms.feeKind, terms.fee, purpose as ListingPurpose))) throw refuse('AGREEMENT_CHANGED', HttpStatus.BAD_REQUEST);
 }

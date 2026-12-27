@@ -106,5 +106,5 @@ export function GiveToBroker({ id }: { id: string }) {
       <PropertyLine listing={{ ...listing, cover: listing.files.find((f) => f.kind === 'PHOTO')?.small ?? null }} title={titleOf(listing, wordsFor(messages.property, listing), locale)} />
     </section>
   );
-  return <ToBroker kind={kind} purpose={listing.purpose} price={listing.price} which={which} quiet={kind === 'BROKER_BROKER' ? t.b2b.hidden : t.glimpseSub} about={`listingId=${id}`} send={(given) => api<{ id: string }>('/agreements', { method: 'POST', body: { listingId: id, ...given } })} />;
+  return <ToBroker kind={kind} purpose={listing.purpose} price={listing.price} which={which} quiet={kind === 'BROKER_BROKER' ? t.b2b.hidden : t.glimpseSub} list={`/brokers?listingId=${id}&`} send={(given) => api<{ id: string }>('/agreements', { method: 'POST', body: { listingId: id, ...given } })} />;
 }

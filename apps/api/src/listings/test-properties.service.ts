@@ -6,6 +6,7 @@ import { fillTestEnquiries } from '../enquiries/test-enquiries.js';
 import { fillTestNetwork } from '../agreements/test-network.js';
 import { fillTestSales } from '../agreements/test-sales.js';
 import { fillTestShares } from '../agreements/test-shares.js';
+import { fillTestWorks } from '../agreements/test-works.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TestPanelService } from '../auth/test-panel.service.js';
@@ -55,6 +56,7 @@ export class TestPropertiesService {
     const projects = await fillTestProjects(this.database, this.keeper, await this.tests.accounts(), (names) => this.pictures(names));
     await fillTestAgreements(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestShares(this.database, this.config.hashSecret, await this.tests.accounts());
+    await fillTestWorks(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestNetwork(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestNeeds(this.database, this.config, await this.tests.accounts());
     await fillTestEnquiries(this.database, await this.tests.accounts());

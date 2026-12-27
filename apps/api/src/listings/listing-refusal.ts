@@ -68,6 +68,7 @@ type ListingErrorCode =
   | 'NETWORK_FULL'
   /** The account of this broker is not open now. */
   | 'BROKER_GONE'
+  | 'VENDOR_GONE'
   | 'BUILDER_GONE'
   /** The link does not work (any more). */
   | 'HELP_GONE'
