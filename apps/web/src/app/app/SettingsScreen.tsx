@@ -67,6 +67,7 @@ export function SettingsScreen() {
     ? ([
         ["/app/settings/demo", messages.control.demo],
         ...requests,
+        ["/app/settings/locker", messages.control.locker],
         ["/app/settings/lists", messages.control.lists],
         ["/app/settings/listings", messages.control.listings],
         ["/app/projects", messages.control.projects],

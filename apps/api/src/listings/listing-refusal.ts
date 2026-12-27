@@ -46,6 +46,10 @@ type ListingErrorCode =
   | 'MONEY_GONE'
   | 'MONEY_FULL'
   | 'LANDS_FULL'
+  /** The papers of a project (Phase 7.6): not there, not for this member, or something was decided meanwhile. */
+  | 'LOCKER_GONE'
+  | 'LOCKER_CHANGED'
+  | 'LOCKER_DAY_FULL'
   /** The commission does not fit this deal, or is missing where it is needed. */
   | 'DEAL_FEE_WRONG'
   | 'NEED_GONE'

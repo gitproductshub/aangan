@@ -7,6 +7,8 @@ import { useRefresh } from '../_admin/useRefresh';
 export interface EnquiryNumbers {
   in: number;
   out: number;
+  /** So often he asked to see the papers of a project (Phase 7.6). */
+  papers?: number;
 }
 
 /** New enquiries and visits that wait for an answer; kept fresh by the live line. null while unknown, or not for this role. */

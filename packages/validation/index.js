@@ -825,3 +825,8 @@ const MONEY_ANSWERS = {
 export const moneyAnswerOk = (field, value) => MONEY_ANSWERS[field](value);
 /** Money that came in did not come in for cement. */
 export const moneyFits = ({ way, what }) => MONEY_WAYS.includes(way) && MONEY_FOR[way].includes(what);
+
+// ---------- Document locker of a project (Phase 7.6) ----------
+export const LOCKER_PAPERS = Object.freeze(['LAND712', 'NA', 'TP']);
+/** `most` files of one paper; `days` it stays open; `minutes` a link works; `asks` one member may send in 24 hours. */
+export const LOCKER = Object.freeze({ most: 10, days: 7, minutes: 5, asks: 10 });

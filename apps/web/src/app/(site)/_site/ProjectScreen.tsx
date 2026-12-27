@@ -67,6 +67,11 @@ export function ProjectScreen({ id, initial, loggedIn }: { id: string; initial: 
       <div className={styles.under}>
         <ProjectLook
           project={project}
+          askPapers={
+            <Link href={`/app/locker/${id}`} prefetch={false} className={look.ask} onClick={() => rememberPage(`/app/locker/${id}`)}>
+              {t.papers.ask}
+            </Link>
+          }
           side={
             <>
               <div className={look.contact}>

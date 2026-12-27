@@ -172,9 +172,10 @@ export class EnquiriesService {
     });
   }
 
-  async numbers(member: AuthMember): Promise<EnquiryNumbers> {
+  /** `papers`: so often he asked to see the papers of a project (Phase 7.6). */
+  async numbers(member: AuthMember): Promise<EnquiryNumbers & { papers: number }> {
     mayAdd(member);
-    return this.database.run(marketOf(member), (db) => this.waiting(db, member));
+    return this.database.run(marketOf(member), async (db) => ({ ...(await this.waiting(db, member)), papers: await db.lockerDoor.count({ where: { userId: member.userId } }) }));
   }
 
   private async waiting(db: Db, member: AuthMember): Promise<EnquiryNumbers> {
