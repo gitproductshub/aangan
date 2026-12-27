@@ -1165,6 +1165,8 @@ QA steps only with button names that exist in the language file and that were tr
 - 7.4: The website list `/projects` (Part 4 line 14) shows the Live projects of developers, filter by type, 20 a page.
 - 7.5: Progress is said again and again, never changed: each time is a new line, so "Before" can be shown. No free words in it: it goes up at once, without a check of Aangan.
 - 7.5: The money of a project is one encrypted piece per entry; the sums are made in the server for the one who may see them.
+- 7.6: Locker files are encrypted before they reach the storage, opened only through the API (`locker/open/:id`, signed, 5 minutes, only in the login it was made for), and never have a public address.
+- 7.6: The database itself (row-level security, `locker_is_open`) gives a paper to nobody without an open door; a step out of order (asked, agreed, open) is refused by a trigger, whoever writes.
 
 ### Baad me poochna hai (Developer panel)
 
@@ -1172,6 +1174,7 @@ QA steps only with button names that exist in the language file and that were tr
 2. (7.3) RERA number of a project: it is shown as the company wrote it, without "Verified" (only the number of the company is verified). Advice: keep it so; Super Admin sees the number when he approves the project.
 3. (7.4) Place the plots with the finger on the picture of the master plan? Today the map shows them in rows (A-1, A-2 ...), which works on every phone without any drawing. Advice: keep the rows now, the picture later if developers ask for it.
 4. (7.5) Photos of the work beside the progress? Advice: later. Every photo that goes on the website would need Aangan's check first.
+5. (7.6) A paper stays open for 7 days, a link works for 5 minutes. Advice: keep both.
 
 ## Raat ka kaam: Part 6 Builder panel (plan of 26/12/2026, ONLY the chat that gets his master prompt)
 
