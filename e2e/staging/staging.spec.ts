@@ -2140,7 +2140,7 @@ test('Work on a project: routes 401; the vendors, the work and its price, what t
   await give('/builder/leads/numbers', { counts: { NEW: 0, CONTACTED: 0, CLOSED: 0 }, total: 0, notGiven: 0, waiting: 0 });
   await give('/agreements/numbers', { waiting: 1 });
   await give('/agreements/line', line);
-  await give(`/builder/projects/${ID}`, { ...project, address: 'Near the ring road circle', about: null, amenities: [], files: [], status: 'LIVE' });
+  await give(`/builder/projects/${ID}`, { ...project, address: 'Near the ring road circle', about: null, amenities: [], files: [], status: 'LIVE', complete: true, sentAt: longAgo, approvedAt: longAgo, updatedAt: longAgo, cityId: ID, areaId: null, areaText: null, step: 'check', rejectReason: null, units: { total: 0, free: 0, from: null, types: [] }, plan: [] });
   await give(`/builder/projects/${ID}/brokers`, { items: [], offer: null });
   await give(`/builder/projects/${ID}/vendors`, { items: [{ id: ID, name: 'Kala Interiors', state: 'ACTIVE', until: soon, asks: false }] });
   await give(`/builder/projects/${ID}/vendors/choose?*`, { items: ['Kala Interiors and Modular Kitchens', 'Vijli Electric'].map((name, i) => ({ pick: `p${i}`, name, city: 'Junagadh', since: longAgo, asked: i === 1 })), more: false, seed: 3 });
