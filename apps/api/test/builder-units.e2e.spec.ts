@@ -192,7 +192,7 @@ describe('Units of a project (e2e)', () => {
     expect((await get(`site/projects/${project}/photo`).expect(200)).headers['content-type']).toBe('image/jpeg');
     expect((await get('site/pages')).body).toContainEqual({ id: project, at: expect.any(String), of: 'projects' });
     const { body: company } = await get(`site/builders/${body.company.id}`).expect(200);
-    expect(company).toMatchObject({ projects: 1, list: [{ id: project, from: 3_850_000 }] });
+    expect(company).toMatchObject({ projects: 1, sold: 1, list: [{ id: project, from: 3_850_000 }] });
 
     // A new price and a booking are seen at once, without a new check.
     await post(at(`/units/${(await unit('A-102')).id}/save`), { ...FLAT, name: 'A-102', price: 4_100_000, all: false }).expect(200);

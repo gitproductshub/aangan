@@ -33,7 +33,8 @@ test('Demo: "N days left" shows, and View plans opens the plan screen', { tag: '
   await expect(page.getByText('Demo: 5 days left')).toBeVisible({ visible: phone });
   if (!phone) await expect(page.getByRole('link', { name: 'Free trial · 5 days left' }).first()).toBeVisible();
   await page.goto('/app/plan');
-  await expect(page.getByText('Plans and payment').first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Plan and bills' })).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('5 days left');
   await expect(page.getByRole('navigation', { name: phone ? 'Bottom menu' : 'Menu', exact: true })).toBeVisible();
 });
 

@@ -9,7 +9,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
-import { dayDate, monthName, todayDay } from '../../../lib/date';
+import { dayDate, monthName } from '../../../lib/date';
 import { rupees } from '../../../lib/money';
 import { ADD_ICON } from '../../../lib/panel-nav';
 import { AddText, type Column, ControlCard, ControlTable, Nothing, useControlTable } from '../_admin/ControlTable';
@@ -22,8 +22,8 @@ import { whatOf } from '../_enquiry/enquiry-types';
 import { Picture } from '../_property/Preview';
 import type { MonthFigures, ReportData } from './board-types';
 import styles from './Reports.module.css';
+import { YearBar } from './YearBar';
 
-const LEFT = 'M15 6l-6 6l6 6';
 const COUNTS = ['customers', 'visits', 'enquiries', 'agreements'] as const;
 type Row = MonthFigures & { id: string };
 
@@ -76,27 +76,6 @@ export function ReportsScreen() {
       )}
       <Asked asked={data.asked} />
       <p className={styles.record}>{t.record}</p>
-    </div>
-  );
-}
-
-function YearBar({ data: { year, since, months }, onPick }: { data: ReportData; onPick: (year: number) => void }) {
-  const t = usePreferences().messages.brokerReport;
-  // The running year has no month after this one.
-  const [last] = months.slice(-1);
-  const running = months.length < 12 || last === undefined || last.month === `${todayDay().slice(0, 7)}-01`;
-  return (
-    <div className={`${book.card} ${styles.yearBar}`}>
-      <button type="button" aria-label={t.prev} disabled={year <= since} onClick={() => onPick(year - 1)}>
-        <Icon path={LEFT} size={20} strokeWidth={2.2} />
-      </button>
-      <p>
-        <b>{`${year}-${String(year + 1).slice(2)}`}</b>
-        <span>{fill(t.fromTo, { a: `01/04/${year}`, b: `31/03/${year + 1}` })}</span>
-      </p>
-      <button type="button" aria-label={t.next} disabled={running} onClick={() => onPick(year + 1)}>
-        <Icon path={ICON.chevronRight} size={20} strokeWidth={2.2} />
-      </button>
     </div>
   );
 }

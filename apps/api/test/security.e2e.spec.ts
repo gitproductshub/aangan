@@ -57,6 +57,7 @@ const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];
 
 // What somebody of Sales may ask for (P2 Team): each one looked at; what it gives is only of the own company, and only what is theirs.
 const SALES = [
+  'GET builder/dashboard',
   ...['GET builder/leads', 'GET builder/leads/:id', 'GET builder/leads/numbers'],
   ...['GET builder/projects', 'GET builder/projects/:id', 'GET builder/projects/:id/units', 'GET builder/projects/:id/units/counts', 'GET builder/projects/summary', 'GET builder/visits'],
   ...['POST builder/leads', 'POST builder/leads/:id/note', 'POST builder/leads/:id/opened', 'POST builder/leads/:id/status', 'POST builder/leads/:id/visit', 'POST builder/leads/:id/visit/answer'],

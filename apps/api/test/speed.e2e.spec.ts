@@ -79,6 +79,8 @@ const BUILDER_BUDGET_MS: Record<string, number> = {
   '/api/v1/builder/brokers': 200,
   '/api/v1/builder/deals': 200,
   '/api/v1/site/projects/ID': 200,
+  '/api/v1/builder/dashboard': 300,
+  '/api/v1/builder/reports': 200,
   '/api/v1/builder/leads': 200,
   '/api/v1/builder/leads/numbers': 200,
   '/api/v1/builder/visits?from=2027-01-01&days=42': 200,

@@ -16,6 +16,8 @@ export interface SiteBuilderPage extends CompanyCard {
   /** The logo, big. */
   picture: string | null;
   banner: string | null;
+  /** So many units of its projects that are up are sold (V3-6). */
+  sold: number;
   /** Those that are up. */
   list: SiteProjectLine[];
 }
@@ -39,11 +41,14 @@ export class SiteBuildersService {
 
   one(who: DbActor, id: string): Promise<SiteBuilderPage> {
     return this.database.run(SYSTEM, async (db) => {
-      const [row] = await db.$queryRaw<{ about: string | null; address: string | null; logo_id: string | null; banner_id: string | null }[]>`SELECT c.about, c.address, c.logo_id, c.banner_id ${open(who)} AND c.id = ${id}::uuid`;
+      const [row] = await db.$queryRaw<{ about: string | null; address: string | null; logo_id: string | null; banner_id: string | null; sold: number }[]>`
+        SELECT c.about, c.address, c.logo_id, c.banner_id,
+          (SELECT count(*)::int FROM project_units u JOIN projects p ON p.id = u.project_id WHERE p.company_id = c.id AND p.status = 'LIVE' AND p.deleted_at IS NULL AND u.status = 'SOLD' AND u.deleted_at IS NULL) AS sold
+        ${open(who)} AND c.id = ${id}::uuid`;
       const [card] = row ? await companyCards(db, this.config.hashSecret, [id]) : [];
       if (!row || !card) throw refuse('BUILDER_GONE', HttpStatus.NOT_FOUND);
       const link = (file: string | null) => file && fileLink(this.config.hashSecret, file, 'big');
-      return { ...card, about: row.about, address: row.address, picture: link(row.logo_id), banner: link(row.banner_id), list: await projectsOfCompany(db, this.config.hashSecret, id) };
+      return { ...card, about: row.about, address: row.address, picture: link(row.logo_id), banner: link(row.banner_id), sold: row.sold, list: await projectsOfCompany(db, this.config.hashSecret, id) };
     });
   }
 }
