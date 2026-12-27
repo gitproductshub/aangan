@@ -50,7 +50,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab | 🟡 Bana, aapka test baaki |
+| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP) | 🟡 Bana, aapka test baaki |
 | Developer panel ka baaki hissa | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
@@ -1746,7 +1746,25 @@ Do alag cheezein: kaam kitna hua, yeh sab dekhte hain. Paise, yeh sirf developer
 
 ---
 
-## 61. Aage kya banega
+## 61. Kagaz ki tijori: 7/12, NA order, TP naksha
+
+Yeh kagaz band rehte hain. Do log haan kahein, tabhi khulte hain: developer aur Super Admin.
+
+1. Developer: Projects > apna project > "Papers of the project": 7/12, NA order, TP map ki photo ya PDF rakho.
+2. Website par sirf itna dikhta hai: "7/12: with the company". Kagaz kabhi nahi.
+3. Jise dekhna ho: project ke page par "Ask to see the papers". Developer ko uska naam aur number dikhta hai.
+4. Developer "Yes, may see" ya "No" kehta hai.
+5. Phir Super Admin ke paas aata hai: Settings > "Papers of projects". Aap jaanch kar "Checked, open" ya "Refuse" karte ho.
+6. Kagaz 7 din khulte hain, sirf usi ke login me. Developer aur Super Admin dono kabhi bhi "Close again" kar sakte hain; usi waqt band.
+7. Kaun, kab, kaun sa kagaz dekha: sab "Who looked" me likha jaata hai.
+
+**Niyam:** link kisi aur ko bhejne se kuch nahi khulta. Staff ko yeh kagaz kabhi nahi dikhte. Aangan nahi kehta ki kagaz sahi hain: paisa dene se pehle vakil se poochein.
+
+**Kaise check karein:** Switch panel > Developer 1 > Test Gir Greens Township > "Papers of the project"; phir Customer 1 (khula) aur Customer 3 (band).
+
+---
+
+## 62. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
