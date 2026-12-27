@@ -65,7 +65,7 @@ describe('Builder to broker (e2e)', () => {
   const brokers = async (q = '', who = builder, of = project) => (await get(`brokers?projectId=${of}${q}`, who).expect(200)).body as { items: { name: string; pick: string; asked: boolean }[]; more: boolean; total?: number };
   const pick = async (name: string, who = builder, of = project) => (await brokers('', who, of)).items.find((b) => b.name === name)?.pick ?? '';
   const send = async (to: string, body: object = {}, who = builder, of = project) => post(`builder/projects/${of}/brokers`, who, { unitIds: null, pick: await pick(to, who, of), terms: TERMS, ticks: TICKS, ...body });
-  const sent = async (to = 'Taker Homes', body: object = {}) => (await (await send(to, body)).status, (await get(`builder/projects/${project}/brokers`, builder).expect(200)).body.items[0].id as string);
+  const sent = async (to = 'Projecta Homes', body: object = {}) => (await (await send(to, body)).status, (await get(`builder/projects/${project}/brokers`, builder).expect(200)).body.items[0].id as string);
   const one = async (id: string, who: Person) => (await get(`agreements/${id}`, who).expect(200)).body;
   const accept = (id: string, who = taker, no = 1) => post(`agreements/${id}/accept`, who, { no, ticks: TICKS });
   const lent = async (who = taker) => (await get('agreements/projects', who).expect(200)).body.items;
@@ -85,7 +85,7 @@ describe('Builder to broker (e2e)', () => {
   });
   beforeEach(async () => {
     await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE role IN ('BROKER', 'BUILDER') AND city = $1`, [cityName]);
-    [builder, taker, third] = [await make('Hitesh Shah', 'BUILDER'), await make('Taker Homes'), await make('Third Realty')];
+    [builder, taker, third] = [await make('Hitesh Shah', 'BUILDER'), await make('Projecta Homes'), await make('Sharethird Realty')];
     const made = await put(await company(builder, 'Shanti Developers'), 'Shanti Heights', ['A-101', 'A-102', 'A-103', 'A-104']);
     [project, units] = [made.id, made.ids];
   });
@@ -99,7 +99,7 @@ describe('Builder to broker (e2e)', () => {
   });
 
   it('before the yes the broker reads name, place, price and commission, and nothing else', async () => {
-    const id = await sent('Taker Homes', { unitIds: [units['A-102'], units['A-103']] });
+    const id = await sent('Projecta Homes', { unitIds: [units['A-102'], units['A-103']] });
     const line = await one(id, taker);
     expect(line).toMatchObject({ kind: 'PROJECT', state: 'PENDING', turn: 'ME', mine: false, other: 'Shanti Developers', phone: null, project: null, projectId: null, listingId: null, terms: TERMS });
     expect(line.property).toMatchObject({ purpose: 'SELL', city: { en: cityName }, area: { en: 'Zanzarda Road' }, price: 4_100_000, project: { name: 'Shanti Heights', kinds: ['FLAT'], units: expect.arrayContaining(['A-102', 'A-103']) } });
@@ -113,7 +113,7 @@ describe('Builder to broker (e2e)', () => {
     expect(await database.run(as(taker), (tx) => tx.project.count())).toBe(0);
     expect(await database.run(as(taker), (tx) => tx.projectUnit.count())).toBe(0);
     // The builder reads his own copy, and finds the project again.
-    expect(await one(id, builder)).toMatchObject({ mine: true, turn: 'OTHER', other: 'Taker Homes', me: 'Shanti Developers', projectId: project, project: null });
+    expect(await one(id, builder)).toMatchObject({ mine: true, turn: 'OTHER', other: 'Projecta Homes', me: 'Shanti Developers', projectId: project, project: null });
     // Nobody else has it.
     await get(`agreements/${id}`, third).expect(404);
     expect((await get('agreements/numbers', taker).expect(200)).body).toEqual({ waiting: 1 });
@@ -141,12 +141,12 @@ describe('Builder to broker (e2e)', () => {
     await get(`agreements/${id}/units`, taker).expect(404);
     expect(await lent()).toEqual([]);
     // The record stays, and he can be asked again.
-    expect((await send('Taker Homes')).status).toBe(201);
+    expect((await send('Projecta Homes')).status).toBe(201);
   });
 
   it('some units: the broker is told of those and of no other one, in lists, sums and in the database', async () => {
     const chosen = [units['A-103']!, units['A-104']!];
-    const id = await sent('Taker Homes', { unitIds: chosen });
+    const id = await sent('Projecta Homes', { unitIds: chosen });
     await accept(id).expect(200);
     expect(await names(id)).toEqual(['A-103', 'A-104']);
     expect((await one(id, taker)).project.units).toMatchObject({ total: 2, free: 2, from: 4_200_000 });
@@ -154,7 +154,7 @@ describe('Builder to broker (e2e)', () => {
     const database = app.get(DatabaseService);
     expect(await database.run(as(taker), async (tx) => (await tx.projectUnit.findMany({ select: { name: true } })).map((u) => u.name).sort())).toEqual(['A-103', 'A-104']);
     // Another broker with the whole project does not open more for this one.
-    const whole = await sent('Third Realty');
+    const whole = await sent('Sharethird Realty');
     await accept(whole, third).expect(200);
     expect(await names(whole, third)).toHaveLength(4);
     expect(await names(id)).toHaveLength(2);
@@ -165,41 +165,41 @@ describe('Builder to broker (e2e)', () => {
 
   it('a unit that is gone meanwhile, somebody else’s, a broken fee: refused', async () => {
     await post(`builder/projects/${project}/units/${units['A-102']}/status`, builder, { from: 'AVAILABLE', to: 'BOOKED' }).expect(204);
-    expect((await send('Taker Homes', { unitIds: [units['A-101'], units['A-102']] })).body.code).toBe('UNIT_CHANGED');
+    expect((await send('Projecta Homes', { unitIds: [units['A-101'], units['A-102']] })).body.code).toBe('UNIT_CHANGED');
     const other = await make('Rival', 'BUILDER');
     const his = await put(await company(other, 'Rival Developers'), 'Rival Park', ['R-1']);
-    expect((await send('Taker Homes', { unitIds: [his.ids['R-1']] })).body.code).toBe('UNIT_CHANGED');
-    expect((await post(`builder/projects/${his.id}/brokers`, builder, { unitIds: null, pick: await pick('Taker Homes'), terms: TERMS, ticks: TICKS })).status).toBe(404);
+    expect((await send('Projecta Homes', { unitIds: [his.ids['R-1']] })).body.code).toBe('UNIT_CHANGED');
+    expect((await post(`builder/projects/${his.id}/brokers`, builder, { unitIds: null, pick: await pick('Projecta Homes'), terms: TERMS, ticks: TICKS })).status).toBe(404);
     await get(`builder/projects/${his.id}/to-share`, builder).expect(404);
     await get(`builder/projects/${his.id}/brokers`, builder).expect(404);
     await get(`brokers?projectId=${his.id}`, builder).expect(404);
-    for (const terms of [{ ...TERMS, fee: 25 }, { ...TERMS, exclusive: true }, { ...TERMS, fee: 0 }, { ...TERMS, days: 45 }, { ...TERMS, words: 'Call 9825012345' }]) expect((await send('Taker Homes', { terms })).status, JSON.stringify(terms)).toBe(400);
-    expect((await send('Taker Homes', { unitIds: [] })).status).toBe(400);
+    for (const terms of [{ ...TERMS, fee: 25 }, { ...TERMS, exclusive: true }, { ...TERMS, fee: 0 }, { ...TERMS, days: 45 }, { ...TERMS, words: 'Call 9825012345' }]) expect((await send('Projecta Homes', { terms })).status, JSON.stringify(terms)).toBe(400);
+    expect((await send('Projecta Homes', { unitIds: [] })).status).toBe(400);
     // Each broker once at a time.
-    expect((await send('Taker Homes')).status).toBe(201);
-    expect((await send('Taker Homes')).body.code).toBe('AGREEMENT_OPEN');
-    expect((await brokers()).items.map((b) => [b.name, b.asked]).sort()).toEqual([['Taker Homes', true], ['Third Realty', false]]);
+    expect((await send('Projecta Homes')).status).toBe(201);
+    expect((await send('Projecta Homes')).body.code).toBe('AGREEMENT_OPEN');
+    expect((await brokers()).items.map((b) => [b.name, b.asked]).sort()).toEqual([['Projecta Homes', true], ['Sharethird Realty', false]]);
   });
 
   it('new terms and the yes to them, no, taking back; both names stay as they were', async () => {
     const id = await sent();
     await post(`agreements/${id}/counter`, taker, { no: 1, terms: { ...TERMS, feeKind: 'AMOUNT', fee: 90_000 }, ticks: TICKS }).expect(204);
     expect(await one(id, builder)).toMatchObject({ state: 'COUNTER', turn: 'ME', terms: { feeKind: 'AMOUNT', fee: 90_000 } });
-    expect((await get(`builder/projects/${project}/brokers`, builder)).body.items).toMatchObject([{ name: 'Taker Homes', state: 'COUNTER', asks: true }]);
+    expect((await get(`builder/projects/${project}/brokers`, builder)).body.items).toMatchObject([{ name: 'Projecta Homes', state: 'COUNTER', asks: true }]);
     await accept(id, builder, 1).expect(409);
     await accept(id, builder, 2).expect(200);
     await db.query(`UPDATE companies SET name = 'New Name Developers' WHERE owner_id = $1`, [builder.id]);
     expect(await one(id, taker)).toMatchObject({ other: 'Shanti Developers', agreedNo: 2 });
-    const back = await sent('Third Realty');
+    const back = await sent('Sharethird Realty');
     await post(`agreements/${back}/withdraw`, builder, { no: 1 }).expect(204);
     expect(await one(back, third)).toMatchObject({ state: 'WITHDRAWN', project: null });
-    const no = await sent('Third Realty');
+    const no = await sent('Sharethird Realty');
     await post(`agreements/${no}/reject`, third, { no: 1, note: 'No customer for it now' }).expect(204);
     expect(await one(no, builder)).toMatchObject({ state: 'REJECTED' });
   });
 
   it('the project deleted: over at once for good; being changed or the builder stopped: closed until it is up again', async () => {
-    const [id, waits] = [await sent(), await sent('Third Realty')];
+    const [id, waits] = [await sent(), await sent('Sharethird Realty')];
     await accept(id).expect(200);
     await post(`builder/projects/${project}/reopen`, builder).expect(204);
     expect(await one(id, taker)).toMatchObject({ state: 'ACTIVE', project: null });
@@ -225,7 +225,7 @@ describe('Builder to broker (e2e)', () => {
   });
 
   it('two accounts of one broker made one: his agreements come along; a list of many projects asks the database as often as one (no N+1)', async () => {
-    const [id, other] = [await sent(), await sent('Third Realty')];
+    const [id, other] = [await sent(), await sent('Sharethird Realty')];
     await accept(id).expect(200);
     await accept(other, third).expect(200);
     const queries = async (path: string) => {
@@ -240,7 +240,7 @@ describe('Builder to broker (e2e)', () => {
     const more: string[] = [];
     for (const name of ['Shanti Park', 'Shanti Plaza']) {
       const one = await put(companyId, name, ['P-1', 'P-2']);
-      const { body } = await send('Third Realty', { unitIds: [one.ids['P-1']] }, builder, one.id);
+      const { body } = await send('Sharethird Realty', { unitIds: [one.ids['P-1']] }, builder, one.id);
       await accept(body.id, third).expect(200);
       more.push(body.id);
     }
