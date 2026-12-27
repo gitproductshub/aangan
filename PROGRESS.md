@@ -10,7 +10,7 @@ Overall: 56.9% done (27/12/2026)
 | 4 | Public Website | 12% | 75% | `[########--]` | 4.1 se 4.7 bane, owner OK 26/12/2026; project ka page (6.3) owner OK 27/12/2026. Baaki 6 lines apne panel ke saath: profile (Part 8), township (7), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
-| 7 | Developer panel | 6% | 0% | `[----------]` | Chal raha hai: 7.1 se 7.3 bane, owner ka test baaki (ginti uske OK par badhegi) |
+| 7 | Developer panel | 6% | 0% | `[----------]` | Chal raha hai: 7.1 se 7.4 bane, owner ka test baaki (ginti uske OK par badhegi) |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
@@ -311,7 +311,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [x] 11. Sold listing: 30 din "Sold" tag + "Isi jaisi property", phir page band; "Last confirm: X din pehle" (V3-6, V3-7) (4.4: bana, owner OK 26/12/2026)
 - [x] 12. Purani listing chhodne wale ki listing search me neeche (V3-7) (4.2: bana, owner OK 26/12/2026)
 - [x] 13. Project detail page (builder) (Web Search) (6.3: bana, owner OK 27/12/2026)
-- [ ] 14. Land / Township listing (Web Search) (4.2: jameen bani; township Part 7 me)
+- [ ] 14. Land / Township listing (Web Search) (4.2: jameen bani; township aur plotting ki list 7.4 me bani 27/12/2026, owner ka test baaki)
 - [ ] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6) (broker ka hissa 5.1 me bana, owner OK 26/12/2026; Builder ka hissa 6.1 aur 6.9 me bana, owner OK 27/12/2026; Vendor Part 8)
 - [ ] 16. Vendor directory: category + shehar (Web Profiles)
 - [ ] 17. Events / Expo / seminar list (Web Profiles)
@@ -447,7 +447,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - [ ] 5. Development permission status (P3 Company): 7.2 me bana 27/12/2026, owner ka test baaki
 - [ ] 6. Township / plotting; commercial / residential project (P3 Project): 7.3 me bana 27/12/2026, owner ka test baaki
 - [ ] 7. Master plan upload (P3 Project): 7.3 me bana 27/12/2026, owner ka test baaki
-- [ ] 8. Plot-wise availability map (number, size, status) (P3 Project)
+- [ ] 8. Plot-wise availability map (number, size, status) (P3 Project): 7.4 me bana 27/12/2026, owner ka test baaki
 - [ ] 9. Project progress update (P3 Project)
 - [ ] 10. Project financial overview (P3 Project)
 - [ ] 11. Investor inquiry + investor ke liye project summary PDF (P3 Investor)

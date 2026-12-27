@@ -217,7 +217,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 11. Biki property par 30 din "Sold" ka nishaan. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 12. Purani chhodi hui listing search me neeche. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 13. Builder ke project ka page. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
-14. Land / Township listing **Aadha bana** (4.2): jameen bani; township Part 7 me
+14. Land / Township listing. **Bana, aapka test baaki** (jameen 4.2 me, township aur plotting 7.4 me, 27/12/2026)
 15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapne OK kiya, 26/12/2026); Builder ka bana (aapne OK kiya, 27/12/2026); Vendor Part 8 me
 16. Vendor ki list: category + shehar
 17. Event / Expo ki list
@@ -335,7 +335,7 @@ hisaab, 7.6 document locker, 7.7 investor aur partnership, 7.8 jameen kharid / v
 5. Permission ka status. **Bana, aapka test baaki** (27/12/2026)
 6. Township, plotting, commercial project. **Bana, aapka test baaki** (27/12/2026)
 7. Master plan. **Bana, aapka test baaki** (27/12/2026)
-8. Plot ka map: kaunsa khaali, kaunsa bika
+8. Plot ka map: kaunsa khaali, kaunsa bika. **Bana, aapka test baaki** (27/12/2026)
 9. Project kitna aage badha
 10. Project ka paisa ek nazar me
 11. Investor ki inquiry aur project PDF

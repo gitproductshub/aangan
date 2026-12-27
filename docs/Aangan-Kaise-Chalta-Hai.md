@@ -50,7 +50,7 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Broker: profile, website par uska page, Directory, property daalna, grahak, deal aur commission, private diary, broker se broker, Broker Network, grahak ka hak, referral, dashboard, reports, plan | ✅ Ban gaya, aapne OK kiya (26/12/2026) |
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath | 🟡 Bana, aapka test baaki |
+| Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika) | 🟡 Bana, aapka test baaki |
 | Developer panel ka baaki hissa | ⏳ Baaki (Part 7) |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
@@ -1715,7 +1715,23 @@ Developer apna project waise hi likhta hai jaise builder, bas pehle batata hai k
 
 ---
 
-## 59. Aage kya banega
+## 59. Plot ka naksha
+
+Developer ke har plot ka number, size aur haal ek hi jagah: khaali, booked ya bika.
+
+1. Projects > apna project > "Plots and units". Upar "Map" = rang se: khaali, booked, bika. "List" = wahi plot line me.
+2. "Add plots": ek plot, ya poori line ek saath (jaise A-1 se A-24), size aur daam ke saath.
+3. Map par ek plot dabao: kaun lega, "Booked" ya "Sold" karo, ya wapas khaali karo.
+4. Website par project ke page par yahi naksha sabko dikhta hai: number, size, haal. **Kisne liya, yeh website par kabhi nahi dikhta.**
+5. Website par nayi list "Township and plotting": saare developer ke Live project, kism ke hisaab se.
+
+**Niyam:** ek plot sirf ek baar booked ya bika ho sakta hai, chahe do log ek saath dabayein.
+
+**Kaise check karein:** Switch panel > Developer 1 > Projects > Test Gir Greens Township > "Plots and units": ek khaali plot dabao, book karo, phir project ka page dekho.
+
+---
+
+## 60. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
