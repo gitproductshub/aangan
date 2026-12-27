@@ -146,8 +146,9 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 
 ## Aage kya banega
 1. Aapka test: Builder panel (6.1 se 6.9). Uske OK ke baad Part 7: Developer panel (township, plot, investor), nayi chat me
-2. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
-3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
+2. Baad me (aapka haan, 27/12/2026): har project ka apna RERA number aur map par pin. Salah: Part 7 ke saath
+3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
+4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
 **Abhi:** Builder panel test karo (neeche "Testing PDF" me "Part 6 poora, ek QA list"), phir "OK" likho ya jo galat ho woh batao. Koi key ya photo nahi chahiye.

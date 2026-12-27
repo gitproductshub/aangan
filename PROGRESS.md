@@ -399,6 +399,7 @@ Part 6 ke phase (line number neeche ki list ke; plan 26/12/2026, saare 9 ek saat
 - 6.8 Vendor aur promotion: vendor ke saath samjhauta (project ka kaam), project ka promotion: line 19, 21
 - 6.9 Sales report, plan aur bill, dashboard, aakhri jaanch, ek QA list: line 4, 20, 23
 - Ab nahi: plan kharidna aur promotion ka paisa (Part 11), vendor ka apna panel aur vendor ki list (Part 8), phone par notification (Part 10).
+- Baad me (owner ka haan 27/12/2026, abhi nahi bana; ginti me nahi): har project ka apna RERA number + map par pin. Salah: Part 7 ke saath.
 
 - [ ] 1. Company profile, logo, banner (P2 Company): 6.1 me bana 27/12/2026, owner ka test baaki
 - [ ] 2. RERA number + Verified badge (admin check) (P2 Company): 6.1 me bana 27/12/2026, owner ka test baaki
