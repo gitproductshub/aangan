@@ -236,7 +236,10 @@ test('plots: a row at once, the map, booked with a tap, the number, size and sta
   await expect(open.getByRole('img', { name: 'Plot A-3, 200 sq yd, Booked' })).toBeVisible();
   await expect(open.getByRole('button')).toHaveCount(0);
   await guest.goto('/properties?for=SELL');
-  await guest.getByRole('button', { name: 'Township / plotting', exact: true }).first().click();
+  // The strip moves on by itself on a phone: with the keyboard it waits.
+  const more = guest.getByRole('button', { name: 'Township / plotting', exact: true }).first();
+  await more.focus();
+  await more.press('Enter');
   await expect(guest).toHaveURL(/\/projects$/);
   await expect(guest.getByRole('heading', { level: 1, name: 'Township and plotting' })).toBeVisible();
   await guest.getByRole('button', { name: 'Plotting', exact: true }).click();

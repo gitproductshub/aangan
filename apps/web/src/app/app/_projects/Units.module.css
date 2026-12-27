@@ -90,6 +90,10 @@
 @media (max-width: 639px) {
   .mapHead > * {
     width: 100%;
+    justify-content: center;
+  }
+  .mapHead > :first-child {
+    justify-content: flex-start;
   }
 }
 /* On the page of the project: the way to its units. */
