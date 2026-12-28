@@ -38,6 +38,7 @@ jobs:
       contents: read
       packages: write
     strategy:
+      fail-fast: false
       matrix:
         app: [api, web]
     env:
@@ -59,7 +60,12 @@ jobs:
       - name: Send to the registry
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker push "$REGISTRY/aangan-$APP:${GITHUB_SHA::7}"
+          # The registry said "denied" once at the very end of a push (28/12/2026): try again, what is there is not sent twice.
+          for try in 1 2 3; do
+            docker push "$REGISTRY/aangan-$APP:${GITHUB_SHA::7}" && exit 0
+            sleep 20
+          done
+          exit 1
 
   # Only when BOTH images are there does "main" point to them: the server never sees half a version.
   release:
