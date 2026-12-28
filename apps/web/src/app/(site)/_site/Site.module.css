@@ -388,9 +388,9 @@
   max-width: none;
 }
 .dirFilters {
-  padding: 0 var(--space-12) var(--space-12);
+  margin-top: var(--space-14);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 260px));
   gap: var(--space-8);
 }
 .dirSelect {

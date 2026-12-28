@@ -127,7 +127,7 @@ export function MyShop() {
         </Ask>
         <Ask title={t.categories} star region side={<Count n={categoryIds.length} />}>
           <p className={property.hint}>{fill(t.categoriesSub, { n: MOST_SHOP_CATEGORIES })}</p>
-          <Chips label={t.categories} choices={shop.categories} on={categoryIds} most={MOST_SHOP_CATEGORIES} onTap={(id) => change({ categoryIds: flip(categoryIds, id) })} />
+          <Chips label={t.categories} whole choices={shop.categories} on={categoryIds} most={MOST_SHOP_CATEGORIES} onTap={(id) => change({ categoryIds: flip(categoryIds, id) })} />
         </Ask>
         <Ask title={t.hours} region>
           <div className={styles.times}>
@@ -181,13 +181,13 @@ function Count({ n }: { n: number }) {
   return n ? <span className={look.count}>{fill(t.count, { n })}</span> : null;
 }
 /** Many small choices, up to so many. */
-function Chips({ label, choices, on, most, onTap }: { label: string; choices: Choice[]; on: string[]; most: number; onTap: (id: string) => void }) {
+function Chips({ label, whole, choices, on, most, onTap }: { label: string; /** All in sight: nothing scrolls inside. */ whole?: boolean; choices: Choice[]; on: string[]; most: number; onTap: (id: string) => void }) {
   const { messages, locale } = usePreferences();
   if (!choices.length) return null;
   const full = on.length >= most;
   return (
     <>
-      <div role="group" aria-label={label} className={look.areas}>
+      <div role="group" aria-label={label} className={whole ? `${look.areas} ${styles.whole}` : look.areas}>
         {choices.map((c) => (
           <Chip key={c.id} selected={on.includes(c.id)} disabled={full && !on.includes(c.id)} onClick={() => onTap(c.id)}>
             {nameIn(c, locale)}

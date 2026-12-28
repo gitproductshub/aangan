@@ -46,8 +46,8 @@ export function DirectoryScreen({ tab, at, filter, initial }: { tab: DirectoryTa
             ))}
           </div>
         </div>
-        {tab === 'vendors' ? <VendorFilters filter={filter} kinds={(initial as SiteVendors | null)?.categories} /> : null}
       </section>
+      {tab === 'vendors' ? <VendorFilters filter={filter} kinds={(initial as SiteVendors | null)?.categories} /> : null}
       <div className={styles.dirList}>{tab === 'brokers' ? <Brokers at={at} initial={initial as SiteBrokers | null} /> : tab === 'builders' ? <Builders at={at} initial={initial as SiteBuilders | null} /> : <Vendors at={at} filter={filter} initial={initial as SiteVendors | null} />}</div>
     </div>
   );

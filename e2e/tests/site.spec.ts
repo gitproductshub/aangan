@@ -9,7 +9,7 @@ const wide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900;
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Main menu' }).filter({ visible: true });
 const seen = (page: Page) => page.getByRole('button', { name: 'OK' }).click();
 
-test('the five pages of the website open from its menu; what is not ready says "Coming soon"', { tag: '@pr' }, async ({ page }) => {
+test('the five pages of the website open from its menu', { tag: '@pr' }, async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find your home, plot, land or shop');
   for (const [link, title] of [['Explore', 'Why Aangan'], ['Directory', 'Directory'], ['About', 'About Aangan'], ['Properties', 'properties for Buy'], ['Home', 'Find your home, plot, land or shop']] as const) {
@@ -19,7 +19,7 @@ test('the five pages of the website open from its menu; what is not ready says "
   }
   await page.goto('/directory');
   await page.getByRole('button', { name: 'Vendors' }).click();
-  await expect(page.getByText('Vendors: Coming soon')).toBeVisible();
+  await expect(page.getByLabel('Kind of work')).toBeVisible();
   // Not for Google before the launch.
   expect((await page.request.get('/')).headers()['x-robots-tag']).toBe('noindex, nofollow');
 });
