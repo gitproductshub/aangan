@@ -46,7 +46,7 @@ export function ProjectScreen({ id }: { id: string }) {
   const { summary } = useProjectSummary();
   const member = useMember();
   const looks = onlyLooks(member);
-  /** Units, brokers, vendors and the link to send are the builder's (Part 6). */
+  /** Vendors and the link to send are the builder's (Part 6). */
   const builder = member.role === 'BUILDER';
   const load = useCallback(async () => {
     const res = await api<ProjectFull>(`/builder/projects/${id}`);
@@ -142,7 +142,7 @@ export function ProjectScreen({ id }: { id: string }) {
             <Icon path={ICON.chevronRight} size={18} strokeWidth={2.4} />
           </Link>
           {builder ? null : <WorkCard project={project} looks={looks} onDone={load} />}
-          {member.team || !builder ? null : <ProjectBrokers id={id} live={status === 'LIVE'} />}
+          {member.team ? null : <ProjectBrokers id={id} live={status === 'LIVE'} />}
           {member.team || !builder ? null : <ProjectVendors id={id} live={status === 'LIVE'} />}
           {status === 'LIVE' && !looks && builder ? <Promote id={id} name={project.name ?? ''} /> : null}
           </>

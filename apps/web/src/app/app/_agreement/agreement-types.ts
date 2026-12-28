@@ -26,7 +26,7 @@ export interface Terms {
 }
 type Glimpse = Pick<ListingLine, 'purpose' | 'form' | 'type' | 'city' | 'area' | 'bhk' | 'size' | 'unit' | 'price' | 'cover'> & {
   /** Of PROJECT and WORK; `units` null = the whole project, and `price` = the lowest one. */
-  project?: { name: string; kinds: ProjectKind[]; units: string[] | null };
+  project?: { name: string; kinds: ProjectKind[]; units: string[] | null; /** Of a developer (Phase 7.10); without it of a builder. */ developer?: true };
 };
 export interface AgreementLine {
   id: string;
@@ -119,9 +119,17 @@ export interface Ticks {
 export const STATE_TONE: Record<AgreementState, BadgeTone> = { PENDING: 'warn', COUNTER: 'warn', ACTIVE: 'ok', DONE: 'ok', REJECTED: 'bad', EXPIRED: 'off', WITHDRAWN: 'off', ENDED: 'off' };
 /** "3 BHK Flat, Zanzarda Road, Junagadh" */
 const propertyText = (p: Glimpse, messages: Messages, locale: Locale): string => [titleOf(p, wordsFor(messages.property, p), locale), placeOf(p, locale)].filter(Boolean).join(', ');
+type Kinds = readonly ProjectKind[] | undefined;
+/** The words of a project that has nothing but plots say "plot" (Phase 7.10). */
+export const shareWords = (t: Messages['agreement'], kinds: Kinds): Messages['agreement']['share'] => (kinds?.length && kinds.every((k) => k === 'PLOT') ? { ...t.share, ...t.share.plots } : t.share);
 /** "Whole project", or "3 units: A-101, A-102, A-103". */
-export const unitsOf = (units: readonly string[] | null, t: Messages['agreement']): string => (units ? `${unitCount(units.length, t)}: ${units.join(', ')}` : t.share.whole);
-export const unitCount = (n: number, t: Messages['agreement']): string => (n === 1 ? t.share.oneUnit : fill(t.share.units, { n }));
+export const unitsOf = (units: readonly string[] | null, t: Messages['agreement'], kinds?: Kinds): string => (units ? `${unitCount(units.length, t, kinds)}: ${units.join(', ')}` : t.share.whole);
+export function unitCount(n: number, t: Messages['agreement'], kinds?: Kinds): string {
+  const words = shareWords(t, kinds);
+  return n === 1 ? words.oneUnit : fill(words.units, { n });
+}
+/** Whose project it is: "Builder" or "Developer". */
+export const companyWord = ({ property: { project } }: Pick<AgreementLine, 'property'>, t: Messages['agreement']): string => (project?.developer ? t.share.developer : t.share.builder);
 /** What an agreement is about: the property and its price, a project, or what a customer looks for and up to how much. */
 export function aboutOf({ kind, property: p }: Pick<AgreementLine, 'kind' | 'property'>, messages: Messages, locale: Locale): { what: string; price: string | null } {
   if (p.project) return { what: [p.project.name, placeText(p, locale)].filter(Boolean).join(', '), price: p.price ? fill(messages.project.from, { p: priceText(p.price, messages.site.money) }) : null };

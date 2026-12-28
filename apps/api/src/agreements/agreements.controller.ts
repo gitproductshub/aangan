@@ -186,7 +186,7 @@ class StartBody {
   typeId!: string;
 }
 
-/** "My agreements" of customers, brokers, builders, vendors and developers (V4; Phase 3.9, 6.6, 6.8, 7.8). No @Team: for a builder's company only its owner signs, and only he reads them. */
+/** "My agreements" of customers, brokers, builders, vendors and developers (V4; Phase 3.9, 6.6, 6.8, 7.8, 7.10). No @Team: for a builder's company only its owner signs, and only he reads them. */
 @ApiTags('agreements')
 @Controller()
 @UseGuards(SessionGuard, RolesGuard)
@@ -217,7 +217,7 @@ export class AgreementsController {
 
   /** With which broker this property of the member is, or who was asked; null = nobody. */
   @Get('my-listings/:id/broker')
-  @Roles('CUSTOMER')
+  @Roles('CUSTOMER', 'DEVELOPER')
   withBroker(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ agreement: WithBroker | null }> {
     return this.agreements.withBroker(member, id);
   }
@@ -255,9 +255,9 @@ export class AgreementsController {
     return this.agreements.one(member, id);
   }
 
-  /** An owner asks a broker; a broker gives his property to another broker. */
+  /** An owner asks a broker, a developer for his land; a broker gives his property to another broker. */
   @Post('agreements')
-  @Roles('CUSTOMER', 'BROKER')
+  @Roles('CUSTOMER', 'BROKER', 'DEVELOPER')
   @Idempotent()
   send(@CurrentMember() member: AuthMember, @Body() body: SendBody): Promise<{ id: string }> {
     return this.agreements.send(member, body);
@@ -322,7 +322,7 @@ export class AgreementsController {
   }
 
   @Get('brokers')
-  @Roles('CUSTOMER', 'BROKER', 'BUILDER')
+  @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER')
   choose(@CurrentMember() member: AuthMember, @Query() { listingId = '', customerId, projectId, ...rest }: BrokersQuery): Promise<BrokerPage> {
     return this.brokers.list(member, projectId ? { projectId } : customerId ? { customerId } : { listingId }, rest);
   }

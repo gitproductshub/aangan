@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 28/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 28/12/2026 (Phase 7.10 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -53,7 +53,8 @@ Aakhri update: 28/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
 | Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF, jameen bechna aur kharidna, "Mere samjhaute", saari enquiry ek jagah, dashboard, reports, plan aur bill | ✅ Ban gaya, aapne OK kiya (27/12/2026) |
-| Developer panel ka baaki hissa | ⏳ project / jameen broker ko dena: Phase 7.10 (agla); plan kharidna Part 11 me |
+| Developer: project ya jameen broker ko samjhaute se dena, brokers aur commission ka hisaab | 🧪 Ban gaya (28/12/2026), aapka test baaki |
+| Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
@@ -1810,7 +1811,20 @@ Developer ke paas ab teen tarah ke log aate hain: ghar ya plot lene wale, paisa 
 
 ---
 
-## 65. Aage kya banega
+## 65. Developer: project ya jameen broker ko dena
+
+Developer ab apna kaam broker se bikwa sakta hai, bilkul builder jaisa. Pehle samjhauta, phir jaankari.
+
+1. **Project:** Projects > ek project kholo > "Give to a broker". "Whole project" ya "Some plots" (plot par tap karke chuno). Phir broker chuno, commission likho, ek baar dekho aur bhejo.
+2. **Broker** ko pehle sirf naam, ilaaka aur commission dikhta hai. Uske "Accept" ke baad hi pata, brochure, number aur plot khulte hain. Jo plot nahi diye, woh use kabhi nahi dikhte. Woh shartein badalne ko bhi keh sakta hai, ya mana kar sakta hai.
+3. **Jameen:** "Land for sale" me apni Live jameen kholo > "Choose a broker". Ek jameen ek waqt me ek hi broker ke paas. Samjhauta chalu ho tab tak us jameen ki nayi enquiry us broker ko jaati hai.
+4. **"Brokers and commission"** (Home se): kaunse broker ne kitne grahak diye, kaunsa plot bika, kitna commission dena baaki. "Commission paid" likhne ke baad broker "mil gaya" likhta hai. Yeh sirf hisaab hai; paisa Aangan ke bahar hota hai, Aangan zimmedar nahi.
+5. **Free trial me:** 3 broker ke naam dikhte hain, aur project + jameen milakar 2 broker ko de sakte hain. Plan ke saath sab.
+6. Har samjhauta Super Admin > Agreements me hamesha ke liye rehta hai, "Developer" likha hua.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Developer 1 > ek project > "Give to a broker" > "Some plots" > Broker 1 ko bhejo. Phir Broker 1 kholo > "Agreements" > Accept. Phir "Given to me" me project dikhega.
+
+## 66. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

@@ -21,7 +21,7 @@ type Of = 'property' | 'projects';
 /** Coming back from one shows the same list (this tab of the browser). */
 let kept: { of: Of; place: Place } = { of: 'property', place: FIRST };
 
-/** "Given to me" of a broker (P4 Network; Phase 5.6): what owners and other brokers gave him by agreement, and the projects of builders (Phase 6.6). A tap opens the agreement with the property. */
+/** "Given to me" of a broker (P4 Network; Phase 5.6): what owners and other brokers gave him by agreement, and the projects of builders and developers (Phase 6.6, 7.10). A tap opens the agreement with the property. */
 export function GivenScreen() {
   const t = usePreferences().messages.agreement;
   const [view, setView] = useState(kept);
@@ -72,7 +72,7 @@ function Projects({ place, onPlace }: Listed) {
     <Given list={list} title={t.share.noGiven} sub={t.share.noGivenSub}>
       {(a) => (
         <>
-          <ProjectTile line={a.project} href={`/app/agreements/${a.id}`} note={a.units === null ? t.share.whole : unitCount(a.units, t)} />
+          <ProjectTile line={a.project} href={`/app/agreements/${a.id}`} note={a.units === null ? t.share.whole : unitCount(a.units, t, a.project.kinds)} />
           <Under a={a} fee={a.terms && feeText(a.terms, 'PROJECT', t)} />
         </>
       )}

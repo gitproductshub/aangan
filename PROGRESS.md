@@ -10,7 +10,7 @@ Overall: 62.7% done (28/12/2026)
 | 4 | Public Website | 12% | 79% | `[########--]` | 4.1 se 4.7 bane, owner OK 26/12/2026; project ka page (6.3) owner OK 27/12/2026; township / plotting ki list (7.4) owner OK 27/12/2026. Baaki 5 lines apne panel ke saath: profile (Part 8), vendor list (8), banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
-| 7 | Developer panel | 6% | 89% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. Baaki 2 lines: 7.10 (project / jameen broker ko, agla kaam), plan kharidna (Part 11) |
+| 7 | Developer panel | 6% | 89% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. Baaki 2 lines: 7.10 (project / jameen broker ko: bana 28/12/2026, owner ka OK baaki), plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 0% | `[----------]` | |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
@@ -440,7 +440,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - 7.8 Jameen kharidne / bechne ki listing, "Mere samjhaute", saari enquiry ek jagah: line 13, 16
 - 7.9 Reports, plan aur bill, dashboard, aakhri jaanch, ek QA list: line 15, 17
 - Ab nahi: plan kharidna aur paid jagah (Part 11), Staff ka locker dekhna (Part 9), phone par notification (Part 10).
-- 7.10 Developer se broker: apna project (ya kuch plot) aur apni bikau jameen broker ko samjhaute se, jaise builder deta hai (Phase 6.6): line 18. Owner ne 27/12/2026 ko "haan" kaha: Part 8 se pehle, nayi chat me. Phase 12.1a (test site Hostinger par) 28/12/2026 ko poora; ab agla kaam yahi.
+- 7.10 Developer se broker: apna project (ya kuch plot) aur apni bikau jameen broker ko samjhaute se, jaise builder deta hai (Phase 6.6): line 18. Owner ne 27/12/2026 ko "haan" kaha: Part 8 se pehle, nayi chat me. Phase 12.1a (test site Hostinger par) 28/12/2026 ko poora. 7.10 BANA 28/12/2026, owner ka OK baaki.
 - 7.11 Owner ke 6 badlav (28/12/2026, "OK all done"), 7.10 ke turant baad usi chat me: time AM / PM, keyboard khula to neeche ki patti gayab, website par ad banner + Super Admin ka Banner page (Part 4 line 3 aur Part 10 line 5 ka banner hissa), har role ka poora side menu, chhota back button, chhote icon. Poori list: DECISIONS.md "Phase 7.11: his 6 changes"
 
 - [x] 1. Company profile; RERA number + Verified badge (P3 Company): 7.1 me bana 27/12/2026, owner OK 27/12/2026
@@ -460,7 +460,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - [ ] 15. Reports; plan aur billing (P3 Investor) (7.9: reports, free din, kya khula hai aur bill ka page bana, owner OK 27/12/2026; plan kharidna aur asli bill Part 11)
 - [x] 16. "Mere samjhaute" (jahan laagu) (V4-6): 7.8 me bana 27/12/2026, owner OK 27/12/2026
 - [x] 17. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026): 7.9 me bana 27/12/2026, owner OK 27/12/2026
-- [ ] 18. Developer apna project ya jameen broker ko samjhaute se de, jaise builder (owner ka haan 27/12/2026, PDF ke baad joda): Phase 7.10, agla kaam
+- [ ] 18. Developer apna project ya jameen broker ko samjhaute se de, jaise builder (owner ka haan 27/12/2026, PDF ke baad joda): Phase 7.10 bana 28/12/2026, tests pass; owner ka OK baaki
 
 ---
 

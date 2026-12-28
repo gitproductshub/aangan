@@ -18,11 +18,11 @@ class DealsQuery extends ListQuery {
   state?: DealState;
 }
 
-/** Whom brokers bring to a builder's project, and the commission (P2, V3-8, V3-9; Phase 6.7). No @Team: of a company only its owner reads commission. */
+/** Whom brokers bring to the project of a builder or a developer, and the commission (P2, V3-8, V3-9; Phase 6.7, 7.10). No @Team: of a company only its owner reads commission. */
 @ApiTags('agreements')
 @Controller()
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('BUILDER')
+@Roles('BUILDER', 'DEVELOPER')
 export class ProjectSalesController {
   constructor(private readonly sales: ProjectSalesService) {}
 
@@ -48,7 +48,7 @@ export class ProjectSalesController {
   }
 
   @Get('agreements/:id/deals')
-  @Roles('BROKER', 'BUILDER')
+  @Roles('BROKER', 'BUILDER', 'DEVELOPER')
   dealsOf(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Query() page: ListQuery): Promise<ListPage<DealLine>> {
     return this.sales.dealsOf(member, id, page);
   }

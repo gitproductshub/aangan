@@ -40,7 +40,7 @@ import styles from './Agreement.module.css';
 import { ProjectView } from '../_projects/ProjectView';
 import { SharedUnits } from './SharedUnits';
 import { AboutPicture } from './AboutPicture';
-import { aboutOf, type AgreementFull, agreementWrong, type Mark, nowText, ofBrokers, STATE_TONE, type Terms, type Ticks, unitsOf } from './agreement-types';
+import { aboutOf, type AgreementFull, agreementWrong, companyWord, type Mark, nowText, ofBrokers, STATE_TONE, type Terms, type Ticks, unitsOf } from './agreement-types';
 import { AgreementSheet } from './AgreementSheet';
 import { Marks } from './Marks';
 import { Story } from './Story';
@@ -91,8 +91,9 @@ export function AgreementPage({ id }: { id: string }) {
   const broker = a.kind !== 'FOR_OWNER';
   /** Between two brokers. */
   const both = ofBrokers(a.kind);
-  /** Of a builder (Phase 6.6). */
+  /** Of a builder (Phase 6.6) or a developer (Phase 7.10). */
   const project = a.kind === 'PROJECT';
+  const developer = a.property.project?.developer === true;
   /** The work on his project, to a vendor (Phase 6.8). */
   const work = a.kind === 'WORK';
   /** What stands in the network is fixed: nobody bargains (V3-9); a project for all brokers too. */
@@ -196,7 +197,7 @@ export function AgreementPage({ id }: { id: string }) {
               {initials(a.other)}
             </span>
             <div>
-              <p className={enquiry.role}>{work ? (a.mine ? t.work.vendor : t.share.builder) : project ? (a.mine ? t.broker : t.share.builder) : both ? t.broker : broker ? (a.mine ? t.broker : t.owner) : a.mine ? t.owner : t.helper}</p>
+              <p className={enquiry.role}>{work ? (a.mine ? t.work.vendor : companyWord(a, t)) : project ? (a.mine ? t.broker : companyWord(a, t)) : both ? t.broker : broker ? (a.mine ? t.broker : t.owner) : a.mine ? t.owner : t.helper}</p>
               <h3 className={enquiry.name}>{a.other}</h3>
               <p className={enquiry.role}>{fill(t.sentOn, { d: dateText(a.at) })}</p>
             </div>
@@ -204,8 +205,8 @@ export function AgreementPage({ id }: { id: string }) {
           {a.phone ? <PhoneLinks phone={a.phone} words={fill(t.toBroker, { n: a.number, w: what })} /> : null}
         </section>
         {/* The work comes before the long list of units. */}
-        {project && a.agreedNo !== null && !a.mine ? <SellerCustomers id={a.id} builder={a.other} active={active} /> : null}
-        {project && a.agreedNo !== null ? <DealsCard id={a.id} mine={a.mine} other={a.other} active={active} /> : null}
+        {project && a.agreedNo !== null && !a.mine ? <SellerCustomers id={a.id} company={a.other} developer={developer} active={active} /> : null}
+        {project && a.agreedNo !== null ? <DealsCard id={a.id} mine={a.mine} developer={developer} other={a.other} active={active} /> : null}
         {a.open ? (
           <PropertyView listing={a.open} narrow />
         ) : a.lent ? (
@@ -224,7 +225,7 @@ export function AgreementPage({ id }: { id: string }) {
               <b>{what}</b>
               {price ? <span className={enquiry.price}>{price}</span> : null}
               {a.property.size ? <span className={styles.small}>{sizeText(a.property.size, a.property.unit, messages.property)}</span> : null}
-              {project && a.property.project ? <span className={styles.small}>{unitsOf(a.property.project.units, t)}</span> : null}
+              {project && a.property.project ? <span className={styles.small}>{unitsOf(a.property.project.units, t, a.property.project.kinds)}</span> : null}
             </span>
             {a.turn && !active && broker ? <p className={styles.small}>{work ? (a.mine ? t.work.hidden : t.work.opens) : project ? (a.mine ? t.share.hidden : t.share.opens) : wish ? (a.mine ? t.need.hidden : fill(t.need.opens, { n: a.other })) : both ? (a.mine ? t.b2b.hidden : t.b2b.opens) : t.glimpseSub}</p> : null}
           </section>

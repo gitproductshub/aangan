@@ -23,8 +23,12 @@ import { ToBroker } from './ToBroker';
 /** "Broker se becho" from Home: which of the properties that are live? */
 export function ChooseProperty() {
   const { messages, locale } = usePreferences();
-  const { b2b, pick: t } = messages.agreement;
-  const broker = useMember().role === 'BROKER';
+  const { b2b, pick } = messages.agreement;
+  const { role } = useMember();
+  const broker = role === 'BROKER';
+  /** He sells land only (Phase 7.10). */
+  const developer = role === 'DEVELOPER';
+  const t = developer ? pick.land : pick;
   const [items, setItems] = useState<ListingLine[] | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
@@ -41,7 +45,7 @@ export function ChooseProperty() {
         sub={broker ? b2b.noneSub : t.noneSub}
         action={
           <Link href="/app/listings/add" className={find.goFind}>
-            {messages.property.add}
+            {developer ? messages.developerHome.sellAdd : messages.property.add}
           </Link>
         }
       />

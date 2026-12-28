@@ -19,13 +19,13 @@ import { AskCard } from '../_property/AskCard';
 import property from '../_property/Property.module.css';
 import { Act } from '../_property/PropertyView';
 import styles from './Sales.module.css';
-import type { SellerCustomer } from './sales-types';
+import { salesWords, type SellerCustomer } from './sales-types';
 
-/** Whom a broker brings to a builder's project (V3-9; Phase 6.7): first to register has them; name and number go to the builder with one tap, then he reads how it goes on. */
-export function SellerCustomers({ id, builder, active }: { /** The agreement. */ id: string; builder: string; active: boolean }) {
+/** Whom a broker brings to the project of a builder or a developer (V3-9; Phase 6.7, 7.10): first to register has them; name and number go to the company with one tap, then he reads how it goes on. */
+export function SellerCustomers({ id, company, developer = false, active }: { /** The agreement. */ id: string; company: string; developer?: boolean; active: boolean }) {
   const { messages } = usePreferences();
-  const { sales, claims, enquiry, projects } = messages;
-  const t = sales.customers;
+  const { claims, enquiry, projects } = messages;
+  const t = salesWords(messages, developer).customers;
   const toast = useToast();
   const path = `/agreements/${id}/customers`;
   const [place, setPlace] = useState(FIRST);
@@ -93,8 +93,8 @@ export function SellerCustomers({ id, builder, active }: { /** The agreement. */
         </div>
       ) : null}
       {adding ? <RegisterDialog path={path} onDone={added} onClose={() => setAdding(false)} /> : null}
-      {taken ? <TakenCard {...taken} onClose={() => setTaken(null)} /> : null}
-      {giving ? <AskCard title={fill(t.giveAsk[0] ?? '', { n: giving.name })} sub={fill(t.giveAsk[1] ?? '', { b: builder })} button={t.give} yes={give} onClose={() => setGiving(null)} /> : null}
+      {taken ? <TakenCard {...taken} words={t} onClose={() => setTaken(null)} /> : null}
+      {giving ? <AskCard title={fill(t.giveAsk[0] ?? '', { n: giving.name })} sub={fill(t.giveAsk[1] ?? '', { b: company })} button={t.give} yes={give} onClose={() => setGiving(null)} /> : null}
     </section>
   );
 }

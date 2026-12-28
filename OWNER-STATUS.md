@@ -18,7 +18,7 @@ Aakhri update: 28/12/2026
 | 4 | Public website | 79% | ✅ ho gaya, aapke OK, lock (bachi 5 lines apne panel ke saath: vendor, events) |
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
-| 7 | Developer panel | 89% | ✅ 7.1 se 7.9 ho gaya, aapke OK, lock. Agla: 7.10 (project / jameen broker ko); plan kharidna payment ke saath |
+| 7 | Developer panel | 89% | ✅ 7.1 se 7.9 ho gaya, aapke OK, lock. 7.10 (project / jameen broker ko) bana, aapka test baaki; plan kharidna payment ke saath |
 | 8 | Vendor panel | 0% | ⏳ Phase 7.10 ke baad |
 | 9 | Support / Staff panel | 0% | ⏳ baaki |
 | 10 | Super Admin (baaki) + notifications | 0% | ⏳ baaki |
@@ -154,6 +154,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 27/12/2026) Phase 7.7: Investor, jameen malik, aur project ka PDF. Test: https://aangans.duckdns.org:8443/app/enquiries
 - ✅ (aapne OK kiya, 27/12/2026) Phase 7.8: Jameen bechna aur kharidna, "Mere samjhaute", saari poochhtaachh ek jagah. Test: https://aangans.duckdns.org:8443/app/listings
 - ✅ (aapne OK kiya, 27/12/2026) Phase 7.9: Developer ka dashboard, reports, plan aur bill. Test: https://aangans.duckdns.org:8443/app
+- 🧪 (bana 28/12/2026, aapka test baaki) Phase 7.10: Developer apna project (poora ya kuch plot) aur apni bikau jameen broker ko samjhaute se de. Test: https://aangans.duckdns.org:8443/app/projects
 - ✅ (aapne OK kiya, 28/12/2026) Phase 12.1a: poora Aangan aapke Hostinger server par, naye version khud aate hain. Test: https://aangans.duckdns.org:8443
 
 ## Aage kya banega
@@ -182,6 +183,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 7.10 Developer apna project ya jameen broker ko de (28/12/2026): testing/Testing-Guide-2026-12-28-phase-7.10-developer-broker.pdf
 - Phase 12.1a Aangan aapke server par (28/12/2026): testing/Testing-Guide-2026-12-28-phase-12.1a-hostinger.pdf
 - **Part 7 poora Developer panel, ek QA list (27/12/2026):** testing/Testing-Guide-2026-12-27-part-7-poora-QA.pdf
 - Phase 7.9 Developer ka dashboard, reports, plan aur bill (27/12/2026): testing/Testing-Guide-2026-12-27-phase-7.9-dashboard-reports.pdf
