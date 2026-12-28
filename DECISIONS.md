@@ -1284,6 +1284,11 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 - 8.1: Hours are minutes after midnight (steps of 30), both or none; a shop open past midnight is not possible yet (nobody asked). "Open now" is counted in India's time, in the browser.
 - 8.1: No area chosen = the whole city. The filter by city compares the typed city of the account with the three names in the list, as for brokers.
 - 8.1: The number of the vendor is not on the public page before Phase 8.3 (Call / WhatsApp).
+- 8.2: `vendor_services` and `vendor_files`, both seen only by who may see the shop itself (row-level security through `vendor_shops`). The list of services is paged in the panel; the public page gets all of them at once (at most 50 lines and 33 files, two questions to the database).
+- 8.2: Files use the keeper of Phase 3.3 (location taken out, virus scan, signed links); photos of services and old work leave the storage when "Undo" is over. 100 files a day for one shop.
+- 8.2: A rate belongs to one unit (`RATE_UNITS` in the shared schema); both or none, also checked by the database.
+- 8.2: Two accounts of one vendor made one: services and old work of the other one come along.
+- 8.2: The side menu shows a price tag for Services, because its gear was the same as the one of Settings; the bar at the bottom keeps its locked icons.
 
 ## Raat ka kaam: Part 7 Developer panel (plan of 27/12/2026, ONLY the chat that gets his master prompt)
 

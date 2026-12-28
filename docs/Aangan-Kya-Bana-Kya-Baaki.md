@@ -358,8 +358,8 @@ Banne ka order, 8 phase: 8.1 dukan ka profile aur website par vendors, 8.2 rate 
 1. Categories (architect, interior, electric, painter, furniture...) **Bana, aapka test baaki** (8.1, 29/12/2026)
 2. Dukan ka profile: naam, photo, address, samay **Bana, aapka test baaki** (8.1, 29/12/2026)
 3. Category aur kaam ka area **Bana, aapka test baaki** (8.1, 29/12/2026)
-4. Product / service ki photo aur rate
-5. Pehle ke kaam ki photo / video
+4. Product / service ki photo aur rate **Bana, aapka test baaki** (8.2, 29/12/2026)
+5. Pehle ke kaam ki photo / video **Bana, aapka test baaki** (8.2, 29/12/2026)
 6. Customer ki inquiry
 7. Call aur WhatsApp button
 8. Google Maps par jagah

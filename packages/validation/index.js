@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80, serviceAbout: 300, rate: 9_999_999 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -547,6 +547,21 @@ export function isBannerLink(value) {
     return false;
   }
 }
+
+/** What a vendor offers, with its rate (P6 "Product / service photo and rate list"; Phase 8.2): ₹45 for one square foot, for one job ... */
+export const RATE_UNITS = Object.freeze(['JOB', 'PIECE', 'SQFT', 'RFT', 'DAY', 'HOUR', 'VISIT', 'MONTH', 'KG', 'LITRE']);
+export const MOST_SERVICES = 50;
+/** May be left out. */
+export function isServiceAbout(value) {
+  return typeof value === 'string' && value.length <= LIMITS.serviceAbout && !hasContact(value);
+}
+/** Whole rupees. */
+export function isRate(value) {
+  return Number.isInteger(value) && value >= 1 && value <= LIMITS.rate;
+}
+/** Photos and videos of old work: `as` = how one is checked and stored (FILE_RULES), `most` = so many of this kind. */
+export const SHOP_FILES = Object.freeze({ PHOTO: Object.freeze({ as: 'PHOTO', most: 30 }), VIDEO: Object.freeze({ as: 'VIDEO', most: 3 }) });
+export const SHOP_FILE_KINDS = Object.freeze(Object.keys(SHOP_FILES));
 
 /** The shop of a vendor (P6; Phase 8.1). */
 export function isShop(value) {

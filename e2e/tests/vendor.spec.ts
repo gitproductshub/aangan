@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { loginAs, randomPhone, seedMember } from './panel-helpers';
 
@@ -50,5 +51,50 @@ test('a vendor writes about the shop; everybody finds it by its work in the Dire
   for (const secret of [phone, 'example.com', 'Kalaben Rathod']) expect(html).not.toContain(secret);
   await visitor.goto(`/vendors/${randomUUID()}`);
   await expect(visitor.getByText('This shop is not here now').filter({ visible: true }).first()).toBeVisible();
+  await visitor.context().close();
+});
+
+// Phase 8.2 (P6 "Product / service photo and rate list", Portfolio)
+test('a vendor adds a service with photo and rate and old work; everybody sees them on the page of the shop', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
+  await loginAs(page, await seedMember('VENDOR', 'ACTIVE', undefined, randomPhone(), { name: 'Kalaben Rathod' }));
+  const key = () => ({ 'Idempotency-Key': randomUUID() });
+  const { categories } = (await (await page.request.get('/api/v1/vendor/shop')).json()) as { categories: { id: string }[] };
+  const shop = { name: `Kala Works ${randomPhone().slice(-6)}`, address: null, opensAt: null, closesAt: null, closedDays: [], categoryIds: [categories[0]?.id], areaIds: [] };
+  expect((await page.request.post('/api/v1/vendor/shop', { data: shop, headers: key() })).ok()).toBe(true);
+  const picture = { name: 'kitchen.webp', mimeType: 'image/webp', buffer: readFileSync(new URL('../../apps/api/data/test-photos/kitchen.webp', import.meta.url)) };
+
+  await page.goto('/app/services');
+  await main(page).getByRole('button', { name: 'Add the first one' }).click();
+  const card = page.getByRole('dialog', { name: 'Add service' });
+  await card.locator('input[type=file]').setInputFiles(picture);
+  await card.getByLabel('Name', { exact: true }).fill('Modular kitchen');
+  await card.getByLabel('Rate').fill('1250');
+  // Back in the middle of it asks first.
+  await page.evaluate(() => history.back());
+  await page.getByRole('alertdialog').getByRole('button', { name: /^No/ }).click();
+  await card.getByRole('button', { name: 'Sq ft' }).click();
+  await card.getByRole('button', { name: 'Save' }).click();
+  await expect(main(page).getByText('₹1,250 per sq ft')).toBeVisible();
+  await expect(main(page).getByRole('listitem').or(main(page).getByRole('row')).locator('img').first()).toBeVisible();
+
+  await page.goto('/app/old-work');
+  await main(page).locator('input[type=file][accept="image/*"][multiple]').first().setInputFiles([picture, { ...picture, name: 'two.webp' }]);
+  await expect(main(page).getByText('2 / 30')).toBeVisible();
+  await main(page).getByRole('button', { name: 'Photo 2' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).last().click();
+  await expect(main(page).getByText('1 / 30')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(main(page).getByText('2 / 30')).toBeVisible();
+
+  const visitor = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  const address = (await main(page).getByRole('link', { name: 'See my shop' }).getAttribute('href')) as string;
+  await visitor.goto(address);
+  const offers = visitor.getByRole('region', { name: 'Services and rates' });
+  await expect(offers.getByRole('heading', { name: 'Modular kitchen' })).toBeVisible();
+  await expect(offers.getByText('₹1,250 per sq ft')).toBeVisible();
+  await offers.getByRole('button', { name: 'Photo: Modular kitchen' }).click();
+  await visitor.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect(visitor.getByRole('region', { name: 'Old work' }).getByRole('listitem')).toHaveCount(2);
   await visitor.context().close();
 });

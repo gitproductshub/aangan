@@ -62,3 +62,141 @@
   margin: 0;
   white-space: nowrap;
 }
+
+/* What it offers, and old work (Phase 8.2). */
+.work {
+  margin-top: var(--space-16);
+  padding: var(--space-18);
+}
+.work > h2 {
+  margin: 0;
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+}
+.services,
+.photos {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.services li {
+  min-width: 0;
+  padding: var(--space-14) 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-14);
+}
+.services li + li {
+  border-top: 1px solid var(--line);
+}
+.services li > div {
+  min-width: 0;
+}
+.servicePhoto {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-16);
+  background: var(--soft);
+}
+.servicePhoto img,
+.photos img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.services h3 {
+  margin: 0;
+  font-size: var(--text-15);
+  line-height: 1.35;
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.rate {
+  margin: var(--space-4) 0 0;
+  color: var(--primary);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.about {
+  margin: var(--space-4) 0 0;
+  color: var(--muted);
+  font-size: var(--text-14);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.more {
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.photos {
+  margin-top: var(--space-14);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.photos button {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  display: block;
+}
+.films {
+  margin-top: var(--space-14);
+  display: grid;
+  gap: var(--space-14);
+}
+.films video {
+  width: 100%;
+  max-height: 420px;
+  border-radius: var(--radius-16);
+  background: #000;
+}
+@media (min-width: 900px) {
+  .work {
+    margin-top: var(--space-24);
+    padding: var(--space-24) var(--space-28) var(--space-28);
+  }
+  .services {
+    margin-top: var(--space-14);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-14);
+  }
+  .services li,
+  .services li + li {
+    padding: var(--space-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-18);
+  }
+  .servicePhoto {
+    width: 116px;
+    height: 116px;
+  }
+  .photos {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-12);
+  }
+  .films {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .more {
+    width: auto;
+    padding: 0 var(--space-24);
+  }
+}

@@ -185,6 +185,10 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.team.errEmail;
     case 'STAFF_ROLE_NAME_USED':
       return m.staff.errName;
+    case 'SERVICES_FULL':
+      return m.myServices.errFull;
+    case 'SERVICE_GONE':
+      return m.myServices.errGone;
     case 'BANNERS_FULL':
       return m.banners.errFull;
     case 'BANNER_NO_PHOTO':

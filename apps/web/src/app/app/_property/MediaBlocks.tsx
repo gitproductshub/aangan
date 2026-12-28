@@ -7,6 +7,7 @@ import { OneLine } from '../../../components/OneLine';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import { sizeOfFile } from '../../../lib/money';
+import { PICTURES } from '../../../lib/page-icons';
 import guide from '../_customer/Guide.module.css';
 import { Ask } from './Ask';
 import { AskCard } from './AskCard';
@@ -20,7 +21,6 @@ import type { Files, Job } from './useFiles';
 import { useFileRemoved } from './useUndo';
 
 const CAMERA = 'M5 7h1a2 2 0 0 0 2-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2M9 13a3 3 0 1 0 6 0a3 3 0 0 0-6 0';
-export const PICTURES = 'M15 8h.01M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 16l4.5-4.5a2 2 0 0 1 2.8 0L16 16M14 14l1.2-1.2a2 2 0 0 1 2.8 0L20 15';
 const FILM = 'M15 10l4.6-2.3A1 1 0 0 1 21 8.6v6.8a1 1 0 0 1-1.4.9L15 14zM3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z';
 const PAPER = 'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h4';
 const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
@@ -38,7 +38,7 @@ interface MediaBlock<Kind extends string> {
 }
 
 /** The files of a property or a project, kind by kind: pictures with their order (the first photo is the cover), one video, PDFs. All of it can wait. */
-export function MediaBlocks<Kind extends string>({ blocks, list, files, from }: { blocks: MediaBlock<Kind>[]; /** "It goes away from this property." */ from?: string; list: readonly KeptFile<Kind>[]; files: Files<Kind> }) {
+export function MediaBlocks<Kind extends string>({ blocks, list, files, from, cover = true }: { /** The first photo stands for all of it. */ cover?: boolean; blocks: MediaBlock<Kind>[]; /** "It goes away from this property." */ from?: string; list: readonly KeptFile<Kind>[]; files: Files<Kind> }) {
   const { messages } = usePreferences();
   const t = messages.property.files;
   const [open, setOpen] = useState<string | null>(null);
@@ -147,7 +147,7 @@ export function MediaBlocks<Kind extends string>({ blocks, list, files, from }: 
                 <li key={p.id} className={drag === p.id ? styles.held : undefined} draggable onDragStart={() => setDrag(p.id)} onDragEnd={() => setDrag(null)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e, kind, i)}>
                   <button type="button" className={styles.tile} aria-label={fill(t.photoOf, { n: i + 1 })} onClick={() => setOpen(p.id)}>
                     <img src={p.small ?? p.url} alt="" loading="lazy" draggable={false} />
-                    {i === 0 && kind === 'PHOTO' ? <span className={styles.cover}>{t.cover}</span> : null}
+                    {i === 0 && cover && kind === 'PHOTO' ? <span className={styles.cover}>{t.cover}</span> : null}
                   </button>
                 </li>
               ))}
@@ -158,7 +158,7 @@ export function MediaBlocks<Kind extends string>({ blocks, list, files, from }: 
                 </li>
               ))}
             </ul>
-            {kind === 'PHOTO' ? <p className={property.hint}>{t.hint}</p> : null}
+            {kind === 'PHOTO' ? <p className={property.hint}>{cover ? t.hint : t.hintNoCover}</p> : null}
           </>
         ) : null}
       </>
@@ -190,7 +190,7 @@ export function MediaBlocks<Kind extends string>({ blocks, list, files, from }: 
           <div className={styles.does}>
             {act(ICON.chevronLeft, t.left, () => move(shown, at, at - 1), { off: at === 0 })}
             {act(ICON.chevronRight, t.right, () => move(shown, at, at + 1), { off: at === shown.length - 1 })}
-            {shown[at]?.kind === 'PHOTO' ? act(PICTURES, at === 0 ? t.isCover : t.makeCover, () => move(shown, at, 0), { off: at === 0 }) : null}
+            {cover && shown[at]?.kind === 'PHOTO' ? act(PICTURES, at === 0 ? t.isCover : t.makeCover, () => move(shown, at, 0), { off: at === 0 }) : null}
             {act(BIN, t.remove, () => setAsking(shown[at] ?? null), { red: true })}
           </div>
         </PhotoCard>

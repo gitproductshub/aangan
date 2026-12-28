@@ -1,4 +1,8 @@
-import type { Names } from '../../app/app/_property/property-types';
+import type { RateUnit } from '@aangan/validation';
+import type { KeptFile, Names } from '../../app/app/_property/property-types';
+import { fill } from '../../i18n/config';
+import type { Messages } from '../../i18n/en';
+import { rupees } from '../../lib/money';
 
 /** What everybody may know of a shop (apps/api/src/vendor/shop-cards.ts). */
 export interface ShopCard {
@@ -16,6 +20,20 @@ export interface ShopHours {
   closesAt: number | null;
   closedDays: number[];
 }
+/** One thing a shop sells or does (apps/api/src/vendor/shop-work.ts). */
+export interface ShopService {
+  id: string;
+  name: string;
+  about: string | null;
+  /** Whole rupees for one `unit`; both or none. */
+  rate: number | null;
+  unit: RateUnit | null;
+  photo: string | null;
+  picture: string | null;
+}
+export type ShopFile = KeptFile<'PHOTO' | 'VIDEO'>;
+/** "₹45 per sq ft", or "Ask for the price". */
+export const rateText = ({ rate, unit }: Pick<ShopService, 'rate' | 'unit'>, t: Messages['site']['vendors']) => (rate === null || unit === null ? t.ask : fill(t.per[unit], { r: rupees(rate) }));
 /** Monday first, as in the calendar. */
 export const WEEK = [1, 2, 3, 4, 5, 6, 0] as const;
 

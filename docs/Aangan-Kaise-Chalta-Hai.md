@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 8.1 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 8.2 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -56,7 +56,7 @@ Aakhri update: 29/12/2026 (Phase 8.1 tak; Part 1 poora, Super Admin ka shuru ka 
 | Developer: project ya jameen broker ko samjhaute se dena, brokers aur commission ka hisaab | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Aapke badlav (7.11): time AM / PM, website par ad banner + Super Admin ka Banner page, poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button aur icon | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Vendor: dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors | 🔄 Bana, aapka test baaki |
+| Vendor: dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video) | 🔄 Bana, aapka test baaki |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -1862,7 +1862,22 @@ Vendor ka panel ab chalu hai. Sabse pehle woh apni dukaan bharta hai.
 
 **Kaise check karein:** Switch panel > "Add test properties" > Vendor 1 > "My shop". Phir website > Directory > "Vendors" > "Kind of work" me "Furniture" chuno. Vendor 4 abhi khaali hai: usme khud dukaan bhar kar dekho.
 
-## 69. Aage kya banega
+## 69. Vendor: saaman aur service ki rate list, purana kaam
+
+Log vendor se sabse pehle photo aur rate poochhte hain. Dono woh yahan ek baar likh deta hai.
+
+1. **"Services and rates"** (Home, side menu > "Services", ya phone par neeche ka Plus > "Service"). "Add service" dabao: naam zaroori hai, baaki khaali chhod sakte hain.
+2. **Rate:** poore rupaye me, aur kis cheez ka: poora kaam, ek nag, sq ft, running foot, din, ghanta, visit, mahina, kilo, litre. Rate na likho to website par "Ask for the price" aata hai.
+3. Har service ki ek photo ho sakti hai. 50 service tak.
+4. **"Old work"** (side menu): purane kaam ki 30 photo aur 3 video tak. Photo par tap karke aage-peeche karo ya hatao.
+5. Hatane par neeche "Undo" aata hai; das minute tak wapas aa sakta hai.
+6. **Website:** dono dukaan ke page par neeche dikhte hain. Photo par tap karne se badi hoti hai.
+
+**Niyam:** service ke naam ya jaankari me phone number ya email likhne nahi deta. Photo me chhupi hui jagah (GPS) hat jaati hai. Dukaan ka naam aur kaam bhare bina yeh kisi ko nahi dikhta; page khud bata deta hai.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Vendor 1 > "Services". Phir "See my shop". Vendor 4 khaali hai: usme khud pehli service jodo.
+
+## 70. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

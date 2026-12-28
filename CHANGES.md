@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+29/12/2026 | 8.2 Service, rate aur purana kaam | "Services and rates" of a vendor (up to 50, photo, whole rupees for one of 10 units, or "Ask for the price"; delete with Undo; the Plus of the bar opens the card); "Old work" (30 photos, 3 videos, order, delete with Undo); both on the public page of the shop; test shops have rates and old work | see git log
 29/12/2026 | 8.1 Vendor ki dukaan | table of shops with kinds of work (Super Admin's list) and areas; page "My shop" of a vendor; public page of a shop with its week and "Open now"; Directory > Vendors with kind of work and city in the address; side menu and Home of a vendor; Switch panel: Vendor "Ready", 4 test vendors, one in the demo | see git log
 28/12/2026 | Plan: Part 8 Vendor panel | 8 phases (8.1 to 8.8), to be built in one go when he sends the master prompt, each one complete before the next, not before 02:41 AM on 29/12/2026 (his credits); rules in DECISIONS.md "Raat ka kaam: Part 8 Vendor panel" | see git log
 28/12/2026 | Owner OK | He tested everything built so far, 7.10 and 7.11 included: OK. Both locked | see git log

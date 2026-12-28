@@ -1,4 +1,4 @@
-import type { ShopCard, ShopHours } from '../../../components/vendor/shop-look';
+import type { ShopCard, ShopFile, ShopHours, ShopService } from '../../../components/vendor/shop-look';
 import type { ListingFile, Names, PriceStep } from '../../app/_property/property-types';
 import type { Around } from '../../app/_property/MapView';
 import type { OpenLine } from '../../app/_find/find-types';
@@ -113,6 +113,8 @@ export interface SiteVendors {
 export interface SiteVendorPage extends ShopCard, ShopHours {
   address: string | null;
   picture: string | null;
+  services: ShopService[];
+  files: ShopFile[];
 }
 /** GET /site/projects: township and plotting (Phase 7.4). */
 export interface SiteTowns {

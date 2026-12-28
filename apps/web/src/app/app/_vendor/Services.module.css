@@ -1,0 +1,55 @@
+/* "Services and rates" and "Old work" of a vendor (Phase 8.2). Only design tokens. */
+.photoOff {
+  min-height: 44px;
+  margin-left: var(--space-8);
+}
+.photoRow .photoOff,
+button.photoOff {
+  border-color: transparent;
+  background: transparent;
+  color: var(--bad);
+}
+.rate {
+  font-weight: var(--weight-heavy);
+}
+.about {
+  margin: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--muted);
+  font-size: var(--text-13);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.lineRate {
+  margin: var(--space-4) 0 0;
+  color: var(--primary);
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.remove {
+  min-height: 44px;
+  margin: var(--space-8) auto 0;
+  padding: 0 var(--space-16);
+  border: 0;
+  background: transparent;
+  color: var(--bad);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  display: block;
+}
+.strip {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-14);
+  line-height: 1.45;
+}
+.strip a {
+  color: var(--link);
+  font-weight: var(--weight-bold);
+}
+.head {
+  margin-bottom: var(--space-14);
+}

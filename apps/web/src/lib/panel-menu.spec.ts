@@ -44,7 +44,7 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
     expect(words('BROKER')).toEqual(['Home', 'Customers', 'Listings', 'Enquiries', 'Deals', 'Diary', 'Friends', 'Agreements', 'Reports', 'Profile', 'Plan', 'Settings']);
     expect(words('BUILDER')).toEqual(['Home', 'Projects', 'Enquiries', 'Visits', 'Brokers', 'Agreements', 'Company', 'Team', 'Reports', 'Plan', 'Settings']);
     expect(words('DEVELOPER')).toEqual(['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings']);
-    expect(words('VENDOR')).toEqual(['Home', 'Shop', 'Agreements', 'Settings']);
+    expect(words('VENDOR')).toEqual(['Home', 'Shop', 'Services', 'Old work', 'Agreements', 'Settings']);
     expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Projects', 'Agreements', 'Banner', 'Switch panel', 'Settings']);
   });
 

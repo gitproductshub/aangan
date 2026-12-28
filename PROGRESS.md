@@ -11,7 +11,7 @@ Overall: 63.0% done (29/12/2026)
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
-| 8 | Vendor panel | 6% | 0% | `[----------]` | 8.1 bana, owner ka test baaki (29/12/2026) |
+| 8 | Vendor panel | 6% | 0% | `[----------]` | 8.1 aur 8.2 bana, owner ka test baaki (29/12/2026) |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
@@ -480,8 +480,8 @@ Part 8 ke phase (line number neeche ki list ke; plan 28/12/2026, saare 8 ek saat
 - [ ] 1. Categories Super Admin se (local advertiser, architect, interior, surveyor, plywood, electric, painter, appliances, furniture, tiles, paint, kheti machinery, solar) (P6 Categories): 8.1 me bana 29/12/2026, owner ka test baaki
 - [ ] 2. Business profile: dukan ka naam, photo, address, samay (P6): 8.1 me bana 29/12/2026, owner ka test baaki
 - [ ] 3. Category aur service area chunna (P6): 8.1 me bana 29/12/2026, owner ka test baaki
-- [ ] 4. Product / service photo + rate list (P6)
-- [ ] 5. Portfolio upload (photo, video) (P6)
+- [ ] 4. Product / service photo + rate list (P6): 8.2 me bana 29/12/2026, owner ka test baaki
+- [ ] 5. Portfolio upload (photo, video) (P6): 8.2 me bana 29/12/2026, owner ka test baaki
 - [ ] 6. Customer inquiry dashboard + Aangan line (vendor ka daam vendor-grahak ke beech) (P6, V4-7)
 - [ ] 7. Call aur WhatsApp button (P6)
 - [ ] 8. Google Maps location (P6)

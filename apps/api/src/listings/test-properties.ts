@@ -33,12 +33,6 @@ export const TEST_COMPANIES: { owner: string; name: string; sinceYear: number; a
   { owner: 'Test Developer 1', name: 'Test Sorath Township', sinceYear: 1998, about: 'We develop land around Junagadh: townships and plotting with roads, water and light. This is a test company, nothing here can be bought.', address: 'Ring road, Junagadh', rera: 'PR/GJ/JUNAGADH/TEST/00002' },
   { owner: 'Test Developer 2', name: 'Test Vadal Land Developers', sinceYear: 2012, about: 'Plotting and commercial land near the highway. This is a test company.', address: 'Vadal Road, Junagadh', rera: null },
 ];
-/** Shops of "Test Vendor 1" to 3 (Phase 8.1); the fourth one, in the demo, has written nothing yet. `does`: from Super Admin's list; `from`, `to`: which of the areas of Junagadh, none = the whole city. */
-export const TEST_SHOPS: { owner: string; name: string; address: string; opensAt: number; closesAt: number; closedDays: number[]; does: string[]; from: number; to: number }[] = [
-  { owner: 'Test Vendor 1', name: 'Test Interior Studio', address: 'First floor, near the bus stand, Junagadh', opensAt: 600, closesAt: 1200, closedDays: [0], does: [entry(203), entry(209)], from: 0, to: 4 },
-  { owner: 'Test Vendor 2', name: 'Test Electric and Paint House', address: 'Opposite the garden, Junagadh', opensAt: 540, closesAt: 1260, closedDays: [], does: [entry(206), entry(211)], from: 0, to: 0 },
-  { owner: 'Test Vendor 3', name: 'Test Tiles and Solar', address: 'Ring road, Junagadh', opensAt: 570, closesAt: 1170, closedDays: [0, 3], does: [entry(210), entry(213)], from: 2, to: 5 },
-];
 const inCity = { cityId: JUNAGADH, step: 'words' } as const;
 const home = { ...inCity, unit: 'SQFT', lift: true, parking: 1, amenities: ['WATER', 'SECURITY'] };
 
