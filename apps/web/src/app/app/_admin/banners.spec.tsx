@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithPrefs } from '../../../test-utils';
 import type { Banner } from './BannerDialog';
@@ -27,8 +27,6 @@ describe('Super Admin > Banner (Phase 7.11)', () => {
     gone = [];
     // The table of a computer.
     window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
-    URL.createObjectURL = vi.fn(() => 'blob:x');
-    URL.revokeObjectURL = vi.fn();
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       if (init?.method === 'HEAD') return new Response(null, { status: gone.includes(String(url)) ? 404 : 200 });
       const path = String(url).replace('/api/v1', '');
@@ -70,7 +68,7 @@ describe('Super Admin > Banner (Phase 7.11)', () => {
     expect((screen.getByLabelText('Link of the button') as HTMLInputElement).value).toBe('/projects/9');
     expect(save().disabled).toBe(true);
     fireEvent.change(document.querySelector('input[type=file]') as Element, { target: { files: [new File(['x'], 'x.jpg')] } });
-    expect(save().disabled).toBe(false);
+    await waitFor(() => expect(save().disabled).toBe(false));
     gone = ['/projects/9'];
     await tap('Save');
     expect([sent, screen.getByText('This page is not on the website.').textContent]).toEqual([[], 'This page is not on the website.']);

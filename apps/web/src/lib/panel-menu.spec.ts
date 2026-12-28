@@ -36,7 +36,7 @@ function rolesOf(page: string): string[] {
   const guard = /<CustomerOnly([^\n]*)>/.exec(text)?.[1];
   if (guard === undefined) return [];
   const only = /only=(\{\[[^\]]*\]\}|"[A-Z]+")/.exec(guard)?.[1]?.match(/[A-Z]{3,}/g);
-  return [...(only ?? ['CUSTOMER', ...['broker', 'builder', 'vendor', 'developer'].filter((r) => new RegExp(`\\s${r}(\\s|$)`).test(guard)).map((r) => r.toUpperCase())]), ...(guard.includes('admin=') ? ['SUPER_ADMIN'] : [])];
+  return [...(only ?? ['CUSTOMER', ...['broker', 'builder', 'vendor', 'developer'].filter((r) => guard.split(/\s+/).includes(r)).map((r) => r.toUpperCase())]), ...(guard.includes('admin=') ? ['SUPER_ADMIN'] : [])];
 }
 
 describe('the menu at the side, every role (owner rule 28/12/2026)', () => {

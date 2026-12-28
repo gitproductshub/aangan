@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { BANNER_KINDS, type BannerKind, cleanText, isBannerLink, isBannerText, LIMITS } from '@aangan/validation';
 import { Icon } from '../../../components/icons';
 import { OptionGroup } from '../../../components/OptionGroup';
@@ -13,6 +13,7 @@ import { smallPhoto } from '../../../lib/shrink';
 import { upload } from '../../../lib/upload';
 import { AdSlide } from '../../(site)/_site/AdBanner';
 import ad from '../../(site)/_site/AdBanner.module.css';
+import { ctaOf } from '../../(site)/_site/ad-link';
 import styles from './Banners.module.css';
 import { ReasonDialog } from './ReasonDialog';
 
@@ -49,12 +50,11 @@ export function BannerDialog({ banner, onClose, onDone }: { banner?: Banner; onC
   const [texts, setTexts] = useState<Record<Text, string>>({ title: banner?.title ?? '', line: banner?.line ?? '', by: banner?.by ?? '', place: banner?.place ?? '', price: banner?.price ?? '' });
   const [link, setLink] = useState(banner?.link ?? '');
   const [shown, setShown] = useState(banner?.shown ?? true);
-  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+  const [photo, setPhoto] = useState<{ body: Blob; url: string } | null>(null);
   const [left, setLeft] = useState<Partial<Record<Text | 'link', true>>>({});
   const box = useRef<HTMLInputElement>(null);
   /** Added already; only the photo did not arrive: the next try goes on from there. */
   const added = useRef(banner?.id);
-  useEffect(() => () => void (photo && URL.revokeObjectURL(photo.url)), [photo]);
 
   const ok = (field: Text, most: number) => (field !== 'title' && cleanText(texts[field]) === '') || isBannerText(texts[field], most);
   const picture = photo?.url ?? banner?.photo;
@@ -66,10 +66,17 @@ export function BannerDialog({ banner, onClose, onDone }: { banner?: Banner; onC
     if (!res.ok) return res;
     const id = (added.current ??= res.data.id);
     if (photo) {
-      const sent = await upload(`/admin/banners/${id}/photo`, await smallPhoto(photo.file), () => undefined);
+      const sent = await upload(`/admin/banners/${id}/photo`, photo.body, () => undefined);
       if (!sent.ok) return sent;
     }
     return shown === (banner?.shown ?? false) ? res : api(`/admin/banners/${id}/${shown ? 'on' : 'off'}`, { method: 'POST' });
+  };
+  /** Made small at once, so he sees what goes up. */
+  const choose = async (file: File) => {
+    const body = await smallPhoto(file);
+    const reader = new FileReader();
+    reader.onload = () => setPhoto({ body, url: String(reader.result) });
+    reader.readAsDataURL(body);
   };
   const field = (name: Text, most: number): ReactNode => (
     <TextField
@@ -106,7 +113,7 @@ export function BannerDialog({ banner, onClose, onDone }: { banner?: Banner; onC
             const file = e.target.files?.[0];
             // The same file may be chosen again.
             e.target.value = '';
-            if (file) setPhoto({ file, url: URL.createObjectURL(file) });
+            if (file) void choose(file);
           }}
         />
       </div>
@@ -139,7 +146,7 @@ export function BannerDialog({ banner, onClose, onDone }: { banner?: Banner; onC
         <p className={styles.label}>{t.preview}</p>
         {/* Only to look at: its button goes nowhere from here. */}
         <div className={`${ad.banner} ${styles.preview}`} inert>
-          <AdSlide slide={{ kind, title: cleanText(texts.title) || t.ph.title, line: cleanText(texts.line), by: cleanText(texts.by), place: cleanText(texts.place), price: cleanText(texts.price), link: isBannerLink(link) ? link : '/', photo: picture ? <img src={picture} alt="" /> : <Icon path={MEGAPHONE} size={60} strokeWidth={1.2} /> }} />
+          <AdSlide slide={{ kind, title: cleanText(texts.title) || t.ph.title, line: cleanText(texts.line), by: cleanText(texts.by), place: cleanText(texts.place), price: cleanText(texts.price), word: ctaOf(link), photo: picture ? <img src={picture} alt="" /> : <Icon path={MEGAPHONE} size={60} strokeWidth={1.2} /> }} />
         </div>
       </div>
     </ReasonDialog>

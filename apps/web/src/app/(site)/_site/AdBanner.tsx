@@ -9,7 +9,7 @@ import { fill } from '../../../i18n/config';
 import { MEGAPHONE } from '../../../lib/page-icons';
 import { initials } from '../../../lib/panel-nav';
 import styles from './AdBanner.module.css';
-import { ctaOf } from './ad-link';
+import { type AdCta, ctaOf } from './ad-link';
 import type { SiteAd } from './site-types';
 
 const EVERY_MS = 5000;
@@ -20,15 +20,15 @@ const PLACE = 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.
 const RUPEE = 'M6 4h12M6 9h12M14 20L7 13h2a4 4 0 0 0 0-9';
 const TICK = 'M5 12l5 5l10-10';
 
-/** What one slide shows. `own`: Aangan's own, without a photo. */
-export type Slide = Omit<SiteAd, 'id' | 'photo'> & { photo: ReactNode; own?: boolean };
+/** What one slide shows. `own`: Aangan's own, without a photo. No `link` = only to look at (the preview of Super Admin). */
+export type Slide = Omit<SiteAd, 'id' | 'photo' | 'link'> & { photo: ReactNode; link?: string; word: AdCta; own?: boolean };
 
 /** One ad as in Website-LOCKED.dc.html; what Super Admin left empty is not there. The preview of his form is the same one. */
-export function AdSlide({ slide: { kind, title, line, by, place, price, link, photo, own }, count, active = true }: { slide: Slide; count?: string; active?: boolean }) {
+export function AdSlide({ slide: { kind, title, line, by, place, price, link, word, photo, own }, count, active = true }: { slide: Slide; count?: string; active?: boolean }) {
   const t = useMessages().site.ad;
   const cta = (
     <>
-      {own ? t.book : t.go[ctaOf(link)]}
+      {own ? t.book : t.go[word]}
       <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
     </>
   );
@@ -74,7 +74,9 @@ export function AdSlide({ slide: { kind, title, line, by, place, price, link, ph
               ) : null}
             </span>
           ) : null}
-          {link.startsWith('/') ? (
+          {link === undefined ? (
+            <span className={styles.go}>{cta}</span>
+          ) : link.startsWith('/') ? (
             <Link href={link} className={styles.go} prefetch={false}>
               {cta}
             </Link>
@@ -140,12 +142,12 @@ export function AdBanner({ ads }: { ads: SiteAd[] }) {
       ) : null}
       <div className={styles.slides}>
         {ads.map(({ photo, ...ad }, i) => (
-          <AdSlide key={ad.id} count={count(i)} active={i === at} slide={{ ...ad, photo: i === 0 || i === at || later ? <Photo src={photo.small} wide={photo.big} first={i === 0} instead={<Icon path={MEGAPHONE} size={60} strokeWidth={1.2} />} /> : null }} />
+          <AdSlide key={ad.id} count={count(i)} active={i === at} slide={{ ...ad, word: ctaOf(ad.link), photo: i === 0 || i === at || later ? <Photo src={photo.small} wide={photo.big} first={i === 0} instead={<Icon path={MEGAPHONE} size={60} strokeWidth={1.2} />} /> : null }} />
         ))}
         <AdSlide
           count={count(ads.length)}
           active={at === ads.length}
-          slide={{ own: true, kind: 'AANGAN', title: t.ownTitle, line: t.ownLine, by: 'Aangan Ads', place: t.ownPlace, price: t.ownPrice, link: '/about#contact', photo: <Icon path={MEGAPHONE} size={60} strokeWidth={1.2} /> }}
+          slide={{ own: true, kind: 'AANGAN', title: t.ownTitle, line: t.ownLine, by: 'Aangan Ads', place: t.ownPlace, price: t.ownPrice, link: '/about#contact', word: 'more', photo: <Icon path={MEGAPHONE} size={60} strokeWidth={1.2} /> }}
         />
       </div>
     </section>

@@ -45,7 +45,9 @@ test('@pr banner: Super Admin puts one on the website with photo, link and order
   await expect(visitor).toHaveURL(/\/projects$/);
 
   const act = async (name: string) => (await openLine(page, line)).getByRole('button', { name }).first().click();
+  const off = page.waitForResponse((r) => r.url().endsWith('/off') && r.ok());
   await act('Turn off');
+  await off;
   await expect(line).toContainText('Off');
   await visitor.goto('/');
   await expect(visitor.getByRole('link', { name: 'Book this spot', includeHidden: true })).toHaveAttribute('href', '/about#contact');
