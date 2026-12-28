@@ -642,6 +642,15 @@ How (technical, decided by Claude Code; check each point again when starting):
 - Memory of all three together at rest: about 300 MB.
 - Installing Docker with apt can restart other programs on Ubuntu 24.04 (`needrestart`): the next script must switch that off and must refuse when apt wants to upgrade or remove anything.
 
+### 28/12/2026 STRICT (owner): the other product on the server is never touched
+- His words, 28/12/2026: the other product belongs to him and a friend, it has real customers; nothing of it may be changed, not by him and not by Claude Code, strictly. No domain. He uses Aangan as the
+  installed app on the phone, on a computer by its address.
+- An hour before he had said yes to one own file in that product's nginx + reload. This stricter word wins: nginx, its files, its certificates (certbot) and ports 80 / 443 are NOT used at all, not even
+  a reload. The draft `tools/server/aangan.sh` still has that part and refuses to run until it is taken out.
+- New way (technical, Claude Code): Aangan in Docker with its own door on its own port (8443 when free), its own certificate. An app can be installed only over HTTPS, and a certificate for the server's own name needs
+  port 80 / 443; so a free name (DuckDNS, no cost, not an own domain) proved by DNS. The address then looks like https://<name>.duckdns.org:8443. Second choice: Tailscale Funnel (no open port, but slower).
+- Limits so the other product always has room: memory and processor of Aangan are capped; installing Docker must not upgrade, remove or restart anything (checked before), else stop and ask.
+
 ## 2026-12-17 Repo public: free GitHub security on
 - Owner made the repo public (17 Dec): Actions minutes are now unlimited, and GitHub's own secret scanning, push
   protection and CodeQL are free. Before that, a full check (gitleaks over all 141 commits incl. PR refs, every PDF's

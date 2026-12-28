@@ -7,6 +7,8 @@
 # adds ONE file of its own and says "reload"; the other product is looked at before and after, and when anything about it is
 # different the file is taken out again. Keys stand only in /etc/aangan/api.env (root alone can read it).
 # This script does not renew itself: whoever may change the repository must not become root here.
+# NOT READY (28/12/2026): the part with nginx goes out, Aangan gets a door of its own (DECISIONS.md "STRICT (owner)").
+echo "Yeh script abhi taiyaar nahi hai. Kuch nahi kiya."; exit 1
 set -uo pipefail
 export LC_ALL=C
 umask 077
