@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 62.7% complete** (aapke Developer panel ke OK ke baad 56.9 se badha)
+**Overall: 63.0% complete** (aapke 7.10 aur 7.11 ke OK ke baad 62.7 se badha)
 
-`█████████████░░░░░░░` 62.7%
+`█████████████░░░░░░░` 63.0%
 
 Aakhri update: 28/12/2026
 
@@ -18,7 +18,7 @@ Aakhri update: 28/12/2026
 | 4 | Public website | 79% | ✅ ho gaya, aapke OK, lock (bachi 5 lines apne panel ke saath: vendor, events) |
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
-| 7 | Developer panel | 89% | ✅ 7.1 se 7.9 ho gaya, aapke OK, lock. 7.10 (project / jameen broker ko) bana, aapka test baaki; plan kharidna payment ke saath |
+| 7 | Developer panel | 94% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 8 | Vendor panel | 0% | ⏳ agla kaam |
 | 9 | Support / Staff panel | 0% | ⏳ baaki |
 | 10 | Super Admin (baaki) + notifications | 0% | ⏳ baaki |
@@ -28,7 +28,7 @@ Aakhri update: 28/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 7 Developer panel (7.1 se 7.9):** aapne 27/12/2026 ko test karke OK kiya, 7 sawaalon par bhi aapki haan. Ab lock hai. Phase 7.10 (developer apna project ya jameen broker ko samjhaute se de) aur Phase 7.11 (aapke badlav) ban gaye, aapka test baaki. Uske baad Part 8 Vendor panel.
+**Part 7 Developer panel (7.1 se 7.9):** aapne 27/12/2026 ko test karke OK kiya, 7 sawaalon par bhi aapki haan. Ab lock hai. Phase 7.10 (developer apna project ya jameen broker ko samjhaute se de) aur Phase 7.11 (aapke badlav) bhi aapne 28/12/2026 ko test karke OK kiye. Agla: Part 8 Vendor panel, 8 phase, aapke master prompt se.
 
 **Part 6 Builder panel poora (6.1 se 6.9):** aapne 27/12/2026 ko test karke OK kiya, 24 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -154,12 +154,12 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 27/12/2026) Phase 7.7: Investor, jameen malik, aur project ka PDF. Test: https://aangans.duckdns.org:8443/app/enquiries
 - ✅ (aapne OK kiya, 27/12/2026) Phase 7.8: Jameen bechna aur kharidna, "Mere samjhaute", saari poochhtaachh ek jagah. Test: https://aangans.duckdns.org:8443/app/listings
 - ✅ (aapne OK kiya, 27/12/2026) Phase 7.9: Developer ka dashboard, reports, plan aur bill. Test: https://aangans.duckdns.org:8443/app
-- 🧪 (bana 28/12/2026, aapka test baaki) Phase 7.10: Developer apna project (poora ya kuch plot) aur apni bikau jameen broker ko samjhaute se de. Test: https://aangans.duckdns.org:8443/app/projects
-- 🧪 (bana 28/12/2026, aapka test baaki) Phase 7.11: time AM / PM, website par ad banner aur Super Admin ka Banner page, har role ka poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button, chhote icon. Test: https://aangans.duckdns.org:8443
+- ✅ (aapne OK kiya, 28/12/2026) Phase 7.10: Developer apna project (poora ya kuch plot) aur apni bikau jameen broker ko samjhaute se de. Test: https://aangans.duckdns.org:8443/app/projects
+- ✅ (aapne OK kiya, 28/12/2026) Phase 7.11: time AM / PM, website par ad banner aur Super Admin ka Banner page, har role ka poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button, chhote icon. Test: https://aangans.duckdns.org:8443
 - ✅ (aapne OK kiya, 28/12/2026) Phase 12.1a: poora Aangan aapke Hostinger server par, naye version khud aate hain. Test: https://aangans.duckdns.org:8443
 
 ## Aage kya banega
-1. Part 8: Vendor panel, chhote phase me, aapke "haan" ke baad
+1. Part 8: Vendor panel, 8 phase (8.1 se 8.8), aapke master prompt se
 2. Part 9: Support / Staff panel
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath

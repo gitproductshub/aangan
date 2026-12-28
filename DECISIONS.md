@@ -1249,6 +1249,35 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
 - The order inside a panel that has not started is not decided yet; the list says so.
 
+## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
+
+He tested everything built so far (7.10 and 7.11 included) and said OK on 28/12/2026: locked. He asked for a master prompt like that of the panels before: all phases in one chat, one after the other, the next only
+when the one before is complete and green. Counts from the moment he sends it; before that nothing of Part 8 is built. Work starts at 02:41 AM India time on 29/12/2026, not before (his credits come back at 02:40).
+It covers, in this order: **8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8**. No new "haan" and no new chat between them; then stop: Part 9 waits for his test.
+What each phase holds: "Part 8 ke phase" in PROGRESS.md. When 8.8 is done, or when stopped by rule 5, CLAUDE.md section 19 and section 14 point 5 count again.
+
+Rules 1 to 6, 11, 13 and 14 of "Raat ka kaam: Part 5 Broker panel" (below) count here word for word, with 8.x for 5.x and "Baad me poochna hai (Vendor panel)" for the questions; "Live" = the Hostinger server and
+the GitHub check "Website" green (CLAUDE.md section 18), and `tools/main-is-green.sh` green before the next phase starts. Instead of its rules 7 to 10 and 12:
+
+7. **Reuse, not a second engine:** the public page, photo and areas of a business (5.1, 6.1), files (3.3), enquiries (3.7), Call / WhatsApp, map (3.5b), agreements (kind `WORK`, 6.8), plan page (6.9). Categories come from
+   Super Admin's list, which exists. Screens he said OK to change only where the PDF puts something of the vendor on them (Directory, page of a property).
+8. **Private:** the enquiries of a vendor (name, number, words of the customer) belong only to that vendor and that customer, checked in the server AND in the database (row-level security), tests first. The website shows
+   of a vendor only what he wrote for his public page. Photos lose their GPS; videos and photos follow the file rules that exist.
+9. **Rating and Verified:** a review only by a customer who really asked this vendor on Aangan, one per customer and vendor, never by himself or a test account for a real one (the database decides). Verified is given
+   only by Super Admin, with the change log. No made-up stars or numbers: none yet = say so.
+10. **Money and paid places:** nothing is sold now. Paid listing, Featured and buying a plan are Part 11: no dead button, no fake "Featured". "Najdiki service" = same city and area, in fair turn. The line "Aangan zimmedar
+    nahi" (V4-7) on the enquiry of a vendor and the Home Setup Package. In demo (V3-11): own profile and enquiries fully open, Featured and "higher up in najdiki service" only a glimpse.
+12. **Reminder:** ONE hourly scheduled task into the same chat at minute 41 from 02:41 AM on (`CRON_TZ=Asia/Kolkata 41 2-23 * * *`): it starts the work and, when a usage limit or an error stopped it, goes on from the files.
+    When a run comes while the work is going on, it changes nothing. Delete it when all is done or stopped by rule 5.
+
+Test accounts: Vendor "Ready" in Switch panel with at least 3 test vendors of different categories (the 2 of 6.8 stay) and one in demo; "Add test properties" brings shops with rates, old work, enquiries, reviews and work
+requests in every state.
+Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part 7" and its technical notes; also (7.11) try layouts with the longest value, a time like "23/12/2026, 10:48 PM".
+
+### Baad me poochna hai (Vendor panel)
+
+1. Question 8 of the Developer panel (work for a vendor, and "all brokers at once", for a developer too): his master prompt has the line "haan" for it, as advised. If he took that line out: do not build it, ask again.
+
 ## Raat ka kaam: Part 7 Developer panel (plan of 27/12/2026, ONLY the chat that gets his master prompt)
 
 He asked for a master prompt like that of the Builder panel: all phases in one chat, one after the other. Counts from the moment he sends it; before that nothing of Part 7 is built.
