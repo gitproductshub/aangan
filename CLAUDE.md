@@ -168,11 +168,12 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   the shared schema, never only into one screen.
 
 ## 4. Tech stack (final, PDF point 12)
-- Frontend (website + 7 panels, PWA): Next.js + TypeScript, on Vercel.
-- Backend API: NestJS (Node.js + TypeScript), on Render. API under `/api/v1` (versioned; PDF point 12 of V4).
-- Database: PostgreSQL + Prisma on Supabase (database only). Files: Supabase Storage.
+- Frontend (website + 7 panels, PWA): Next.js + TypeScript.
+- Backend API: NestJS (Node.js + TypeScript). API under `/api/v1` (versioned; PDF point 12 of V4).
+- Database: PostgreSQL + Prisma. Files: any storage that speaks S3 (now `versitygw`).
 - Login, OTP and all rules in OUR backend (not Supabase Auth). Docker file from day one.
-- Development on free plans. After completion: Hostinger KVM 2 (Mumbai) with Docker, no code change.
+- Since 28/12/2026 all of it runs in Docker on one Hostinger server (test, until 27/01/2027); Vercel, Render and Supabase are no longer used
+  (owner). Later his own server: same script, empty database, then with backups. No code change.
 - Frontend in 3 layers: design tokens (one file) -> components -> screens. No business rule in the frontend.
 
 ## 5. Rules that must never break
@@ -194,8 +195,7 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - OTP / messages (V5 point 20): one Messaging Service with adapters; Email OTP now over SMTP (V5 point 25).
   Code emails (owner rule 19 Dec): the code on ONE line on every phone (one unbroken number, also in the subject); no
   "double tap" hint (email apps allow no copy button).
-  Email provider (owner rule 15 Dec, CHANGES.md): staging = Brevo SMTP on port 2525 (not Gmail; Render free blocks
-  587 / 465); live (Hostinger) = own domain (no-reply@...) with SPF / DKIM / DMARC (steps in Part 12). Super Admin >
+  Email provider (owner rule 15 Dec, CHANGES.md): staging = Brevo SMTP on port 2525 (not Gmail); live (Hostinger) = own domain (no-reply@...) with SPF / DKIM / DMARC (steps in Part 12). Super Admin >
   Settings > Login aur OTP > "Email provider" switch, like Captcha / Payment, with 2FA confirm + change log.
   Logins / keys / passwords only in the hosting Environment Variables.
 - Captcha (V5 point 25): one Captcha Service with adapters, like Payment and OTP. Cloudflare Turnstile ON now
@@ -258,7 +258,7 @@ its card there from the list in DECISIONS.md "Dashboard: later cards".
    (clear message), so we can always go one step back.
 4. If an error is not fixed in 2 tries: stop, go back to the last working commit, make the task smaller,
    and tell the owner in one line.
-5. Deploy to the free test link (Vercel/Render) and run the Done ki checklist (section 18).
+5. Merge (the test server fetches the version by itself) and run the Done ki checklist (section 18).
 6. End of phase: self-check against the PDF + DECISIONS.md, update PROGRESS.md (section 8), OWNER-STATUS.md
    (section 17) and the owner guide (section 22), make the Testing PDF
    (section 9), log in CHANGES.md, merge to main (section 12), then send the owner only the link + 3-5 test steps.
@@ -291,10 +291,10 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
 - Build every feature for real from the first day: real Google login (real OAuth app), real Email OTP
   (real email service), real database, real file storage, real push notifications, real payment flow
   (UPI QR mode now). No mock, no fake data in the product, no "demo-only" shortcuts, no "we will connect later".
-- When you need an ID or key (Google Client ID / Secret, email service key, Supabase keys, VAPID keys, etc.):
+- When you need an ID or key (Google Client ID / Secret, email service key, VAPID keys, etc.):
   1. Stop and ask the owner for it in simple Hinglish.
   2. Give him exact steps: which website, which buttons, what to copy (with the exact names on that screen).
-  3. Tell him WHERE to paste it: the hosting "Environment Variables" page (Vercel / Render / Supabase),
+  3. Tell him WHERE to paste it: the server (`aangan keys` / `aangan extra` in hPanel > Web console),
      never in this chat, never in code or git. Then continue.
 - Use free plans of real services during development. Only the hosting moves later (Hostinger KVM 2);
   the product itself must already work end to end.
@@ -314,8 +314,8 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
    committed in `testing/`). When he writes "OK", mark the phase done everywhere (PROGRESS.md `[x]`, OWNER-STATUS.md, guide).
    Start the next phase only after he says "haan" to it (section 19).
 5. Git: Claude Code does the branch work and the merge to `main` itself (pull request, wait for tests/CI to pass,
-   then merge; never a direct push to main). If the owner must press any button (for example in GitHub, Vercel,
-   Render settings), tell him exactly which page and which button.
+   then merge; never a direct push to main). If the owner must press any button (for example in GitHub or
+   hPanel), tell him exactly which page and which button.
 6. Stop and ask the owner only when an account or key is needed, with full step-by-step instructions
    (section 11: keys only in the hosting Environment Variables page, never in chat).
 
@@ -352,8 +352,8 @@ Before making the PDF, Claude Code itself checks every feature of the phase agai
    The exact message is always:
    "CLAUDE.md, PROGRESS.md, DECISIONS.md aur CHANGES.md padho. Agla kaam: <phase number aur naam>. Seedha wahin se shuru karo."
 
-## 15. Supabase aur apna server, dono par bina badle (owner rule, 15 Dec 2026)
-The same code must run on Supabase (staging now) and on plain PostgreSQL in Docker (own server, Hostinger) with no change.
+## 15. Kisi bhi PostgreSQL par bina badle (owner rule, 15 Dec 2026)
+Supabase is no longer used (28/12/2026). The code still runs on any PostgreSQL, plain in Docker (now) or a managed one, with no change.
 1. Every migration runs on plain PostgreSQL too. Supabase-only parts (anon / authenticated roles etc.) run only if
    that role exists (`IF EXISTS` check), otherwise they are skipped.
 2. CI runs migrations and ALL database tests on BOTH databases on every PR, and both must pass (owner rule 15 Dec,
@@ -361,7 +361,7 @@ The same code must run on Supabase (staging now) and on plain PostgreSQL in Dock
    non-superuser owner with CREATEROLE + BYPASSRLS; anon / authenticated / service_role roles present; row-level
    security on). Never only plain PostgreSQL. Before telling the owner a database change works, also run the tests
    locally on a Supabase-like database.
-3. File storage only through an S3-compatible adapter (Supabase Storage now; any S3-like storage later, no code change).
+3. File storage only through an S3-compatible adapter (any S3-like storage, no code change).
 4. No Supabase-specific feature in app code (no Supabase Auth, no Supabase client / REST API, no Realtime, no Edge
    Functions). Everything goes through our own backend; Supabase is only "a PostgreSQL database + S3 storage".
 
@@ -383,14 +383,13 @@ The same code must run on Supabase (staging now) and on plain PostgreSQL in Dock
 
 ## 18. Done ki checklist (owner rule, 16 Dec 2026): before EVERY "ho gaya"
 Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of these pass:
-1. The new version is Live on Render AND Vercel, API first, then web (Vercel waits for the API by itself:
-   `apps/web/scripts/wait-for-api.mjs`). `/api/v1/health/ready` = ok with the new version.
-   Stuck deploy (owner rule 16 Dec): the Vercel build waits ONLY when the commit changes the API code (Render
-   buildFilter paths); otherwise it builds at once. It waits max 30 minutes (owner rule 16 Dec), then the build FAILS with a clear message
-   (never hangs). Render deploys on every main commit (`autoDeployTrigger: commit`), never on "checks pass" (that also
-   waited for Vercel's own status: both waited for each other). If the web build stopped or Render did not deploy,
-   Claude Code finds out why (Render Events / Vercel log), fixes it, redeploys, and checks point 1 again.
-2. Real browser test on the staging URL: `pnpm --filter @aangan/e2e e2e:staging` (Playwright, phone 360px + desktop):
+1. The new version is Live on the test server (Hostinger, since 28/12/2026): https://aangans.duckdns.org:8443. After a merge that changes code GitHub
+   builds the images ("Images"), the server fetches them by itself (looks every 2 minutes; a version that does not start is left out, the old one
+   stays), and "Website" (`website.yml`) waits for the new version and then runs point 2. Red = Claude Code finds out why and fixes it.
+   STRICT (owner): the server also carries his friend's product with real customers; nothing of it is ever touched (DECISIONS.md 28/12/2026).
+   Claude Code has no login there: what must be done on it, the owner does in hPanel > Web console, one step per message (`tools/server/aangan.sh`).
+2. Real browser test on the staging URL (`e2e/staging`, Playwright, phone 360px + desktop): "Website" on GitHub does it after every version. From a cloud
+   session the address cannot be opened (only port 443 goes out), so read its result there. It checks
    every button / flow of the phase, all API calls 2xx (only answers that are right, like 401 when logged out, are
    listed as exceptions), not one console error from our code (Cloudflare's own iframe messages are not ours).
    Add every new page and flow of the phase to `e2e/staging/staging.spec.ts`.
@@ -402,11 +401,10 @@ Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of 
 6. Merge (owner rule 17 Dec): ONLY with `tools/merge-when-green.sh <PR number>`. It waits until EVERY GitHub check
    (Semgrep, gitleaks and all others) is complete and green, on 3 polls in a row; any pending / failed / missing check =
    no merge. Never merge by hand or with a raw API call, also not for docs-only PRs (their scans still must be green).
-   Until the website runs on Hostinger (owner, 28/12/2026): Vercel's red mark "Account is blocked." alone does not stop a merge; both tools know it. Take it out after the move.
    After the merge (owner rule 28/12/2026): run `tools/main-is-green.sh`, and also at the start of every session. It looks at the checks that run on
-   `main` after the merge, the Vercel deploy and the last nightly test. Red = find out why and fix it BEFORE the next job starts, and say in
+   `main` after the merge, the last nightly test and the last look at the website (every 3 hours). Red = find out why and fix it BEFORE the next job starts, and say in
    the last message what was red, why, and what was done. Never leave it for the owner to find.
-   A commit with only documents does not put the website up again (`apps/web/scripts/skip-docs.mjs`; it compares with the version that is Live).
+   A commit with only documents does not put the website up again (paths in `images.yml`).
 7. Owner guide and the "Kya bana, kya baaki" list (section 22): the phase's functionality is in `docs/Aangan-Kaise-Chalta-Hai.pdf` (words only, no screenshots) (and new common rules in
    `docs/SaaS-Common-Checklist.pdf`).
 8. Only after 1-7 pass: tell the owner "ho gaya" with the link + 3-5 steps and the Testing PDF.
@@ -417,7 +415,7 @@ Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of 
   this one, (4) what is needed from the owner (key, photo, decision, test), or "Kuch nahi".
 - The owner does the QA himself: the last message of a phase also says what was built and exactly what to test and how.
 - Inside a job he has said yes to, never ask the owner for permission or "OK" in the middle. Do every job end to end yourself: code -> wait for green CI
-  -> merge -> Render + Vercel deploy -> Playwright test on staging -> Testing PDF + OWNER-STATUS / PROGRESS update ->
+  -> merge -> the server fetches it -> "Website" check green -> Testing PDF + OWNER-STATUS / PROGRESS update ->
   then ONE message to the owner (link + 3-5 test steps). Then stop and wait for his "haan".
 - Ask him only when: (1) he must make a key / account, (2) a new feature or decision that is not in the PDF,
   (3) anything that deletes, costs money or touches live data.

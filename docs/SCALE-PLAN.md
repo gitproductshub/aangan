@@ -9,7 +9,7 @@ Is file ko owner ka naya rule (CLAUDE.md section 21) aur V5-10 (background queue
 
 | Users | Setup | Andaazan kharcha / mahina |
 |---|---|---|
-| **1,000** (abhi, staging) | Free plans: Vercel + Render + Supabase | Rs 0 |
+| **1,000** (abhi, staging) | Hostinger KVM 2 par sab (Docker), 28/12/2026 se | plan ka daam |
 | **50,000** (Part 12, Hostinger) | 1 VPS (KVM 2) par sab: web, API, worker, Redis, PgBouncer, PostgreSQL (Docker). Cloudflare free (cache + CDN). Roz ka off-site backup | Rs 1,500 - 3,000 |
 | **5 lakh** | 2-3 app server + 1 load balancer; worker alag server; **alag Database server** + 1 read replica; Redis alag; Cloudflare Pro | Rs 25,000 - 50,000 |
 | **50 lakh** | 6-10 app server (auto-add), 2-3 worker, DB bada + 2 read replica, bade tables partition, **search engine alag** (Meilisearch / OpenSearch), CDN par images | Rs 1.5 - 3 lakh |

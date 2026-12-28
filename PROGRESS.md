@@ -1,6 +1,6 @@
 # PROGRESS
 
-Overall: 62.7% done (27/12/2026)
+Overall: 62.7% done (28/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
@@ -89,9 +89,10 @@ Owner ke 2 badlav (24/12/2026): (1) kaam ke beech Back dabane par sawaal "Cancel
 
 Owner ke "haan" par 2 sujhaav (24/12/2026): (1) sirf dekhne wale card, side menu aur Plus par Back sirf usi ko band karta hai; (2) aadhe bhare registration aur login ke code par Back pehle poochta hai. Har role, aage bhi. PR #146 aur #147, website 606da2f Live (API wahi, 140f0f8), 114 / 114 pass; owner OK (25/12/2026), lock. Testing PDF `testing/Testing-Guide-2026-12-24-back-cards-login.pdf`.
 
-Test links (staging): website https://aangan-snowy.vercel.app , API https://aangan-api-staging.onrender.com
-(health: `/api/v1/health/ready`, docs: `/api/v1/docs`). Render free: pehli request ~1 min (server so jaata hai).
+Test link (staging, 28/12/2026 se Hostinger): website https://aangans.duckdns.org:8443 (API usi pate par: `/api/v1/health/ready`, docs `/api/v1/docs`). Vercel, Render, Supabase ab use nahi hote.
 Sudhar (23/12/2026, owner haan): Super Admin / staff ka 30 minute idle logout pakka: khuli screen ki apni jaanch aur list refresh ab "use" nahi gini jaati; padhna / likhna gina jaata hai. Koi screen nahi badli. PR #111, Staging cac8a9c Live, 74 / 74 pass; owner OK 24/12/2026. Testing PDF `testing/Testing-Guide-2026-12-23-idle-logout-fix.pdf`
+
+12.1a (28/12/2026): poora Aangan (website, API, database, files) owner ke Hostinger server par, Docker me, apne darwaze 8443 par; naya version khud aata hai (jaancha: 2adbdd7), GitHub ki "Website" jaanch har version par 351 test aur har 3 ghante ek nazar. Owner OK 28/12/2026. Testing PDF `testing/Testing-Guide-2026-12-28-phase-12.1a-hostinger.pdf`.
 
 ## Agla kya hai
 Part 1 ke saare phase ban gaye aur owner ne test karke OK kiya (19/12/2026). Part 2 Super Admin (basic) chal raha hai. Phase 2.1 poora, owner OK 23/12/2026. Phase 2.2 bhi poora, owner OK 23/12/2026. Phase 2.2a (Terms / Privacy edit) poora, owner OK 23/12/2026. Phase 2.2b (translation apne aap ya khud) poora, owner OK 23/12/2026. Phase 2.3 (demo control) aur 2.4 (suraksha, change log, doosra Super Admin), 2.5 (staff, role, phone badalne ki approval), 2.6 (category / shehar, RERA badge), 2.7 ka search poore, owner OK 24/12/2026. "Aangan control" ka naya design computer par bana, owner OK 24/12/2026; phone par bhi bana, owner OK 24/12/2026. 2.7 ka dashboard bhi poora, owner OK 24/12/2026. Agla (owner haan 25/12/2026, ek raat): 2.8, phir 3.1 se 3.4, samay bacha to 3.5 (DECISIONS.md "Raat ki chhoot 25/12/2026").
@@ -439,7 +440,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - 7.8 Jameen kharidne / bechne ki listing, "Mere samjhaute", saari enquiry ek jagah: line 13, 16
 - 7.9 Reports, plan aur bill, dashboard, aakhri jaanch, ek QA list: line 15, 17
 - Ab nahi: plan kharidna aur paid jagah (Part 11), Staff ka locker dekhna (Part 9), phone par notification (Part 10).
-- 7.10 Developer se broker: apna project (ya kuch plot) aur apni bikau jameen broker ko samjhaute se, jaise builder deta hai (Phase 6.6): line 18. Owner ne 27/12/2026 ko "haan" kaha: Part 8 se pehle, nayi chat me. 28/12/2026: pehle Phase 12.1a (test site Hostinger par), phir 7.10.
+- 7.10 Developer se broker: apna project (ya kuch plot) aur apni bikau jameen broker ko samjhaute se, jaise builder deta hai (Phase 6.6): line 18. Owner ne 27/12/2026 ko "haan" kaha: Part 8 se pehle, nayi chat me. Phase 12.1a (test site Hostinger par) 28/12/2026 ko poora; ab agla kaam yahi.
 
 - [x] 1. Company profile; RERA number + Verified badge (P3 Company): 7.1 me bana 27/12/2026, owner OK 27/12/2026
 - [x] 2. Land bank: jameen ki details (P3 Company): 7.2 me bana 27/12/2026, owner OK 27/12/2026
@@ -592,7 +593,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 
 ## Part 12: Launch prep (security, speed, live server) - 0 / 17
 
-- [ ] 1. Hostinger KVM 2 (Mumbai) par Docker: app + API + Postgres + Redis, Docker non-root, bina code badle (V4-10, V3-12) (12.1a: test site Hostinger par, owner ka faisla 28/12/2026, CHAL RAHA HAI: script taiyaar, server par lagana baaki, Phase 7.10 se pehle; asli launch baad me)
+- [ ] 1. Hostinger KVM 2 (Mumbai) par Docker: app + API + Postgres + Redis, Docker non-root, bina code badle (V4-10, V3-12) (12.1a: test site Hostinger par, owner ka faisla 28/12/2026, BANA, owner OK 28/12/2026; asli launch, Redis aur backup apne server par baad me)
 - [ ] 2. Cloudflare aage: firewall, DDoS, CDN, Brotli / HTTP2 (V4-10, V5-24)
 - [ ] 3. Server: sirf zaroori port, SSH key-only, root login band, auto security update, galat login IP band (V5-24 "Server")
 - [ ] 4. Roz encrypted backup, alag jagah, 30 din; restore test har mahine (V5-24 "Backup")
@@ -601,7 +602,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - [ ] 7. OWASP ZAP scan testing link par; penetration-test checklist (V5-24 "Code")
 - [ ] 8. Test / live keys alag; har 90 din keys badalna (V5-24 "Teen duniya")
 - [ ] 9. Super Admin panel alag address, chahein to IP allowlist (V5-24 "Login")
-- [ ] 10. Owner accounts par 2FA (GitHub, Google, Vercel, Render, Supabase, domain, email) - step by step guide (V5-24 "Owner")
+- [ ] 10. Owner accounts par 2FA (GitHub, Google, Hostinger, Cloudflare, Brevo, domain, email) - step by step guide (V5-24 "Owner")
 - [ ] 11. Domain lock; SPF / DKIM / DMARC (V5-24 "Owner"); live par email apne domain se (no-reply@...), owner ko DNS steps dena (owner rule 15/12/2026)
 - [ ] 12. Hack hone par plan (emergency switch, rollback, users ko suchna); data leak par 72 ghante me suchna (V5-24 "Process", "Data")
 - [ ] 13. "Security problem batao" page (V5-24 "Process")

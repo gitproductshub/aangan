@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { buildPoolConfig } from './pool-config.js';
-import { SUPABASE_ROOT_CA } from './supabase-ca.js';
 
 describe('buildPoolConfig', () => {
-  it('requires a verified TLS connection, trusting the Supabase root CA', () => {
-    const cfg = buildPoolConfig('postgresql://u:p@pooler.supabase.com:5432/postgres', 'verify', 5);
-    expect(cfg.ssl).toMatchObject({ rejectUnauthorized: true });
-    expect((cfg.ssl as { ca: string[] }).ca).toContain(SUPABASE_ROOT_CA);
+  it('requires a verified TLS connection', () => {
+    const cfg = buildPoolConfig('postgresql://u:p@db.example.com:5432/postgres', 'verify', 5);
+    expect(cfg.ssl).toEqual({ rejectUnauthorized: true });
     expect(cfg.max).toBe(5);
   });
 

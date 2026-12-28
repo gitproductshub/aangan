@@ -66,7 +66,6 @@ test('API and website are Live with the newest version, health ok', async ({ req
   expect(['ok', 'off']).toContain(body.translation);
   // Photos, videos and PDFs: the storage takes our keys and our bucket is there (Phase 3.3).
   expect(body.storage).toBe('ok');
-  // The API is only built again when its own code changed (render.yaml), so each has its own newest version.
   if (process.env.EXPECT_VERSION) expect(process.env.EXPECT_VERSION.startsWith(body.version)).toBe(true);
   const web = (await (await request.get(`${baseURL}/app-version`)).json()) as { version: string };
   if (process.env.EXPECT_WEB_VERSION) expect(process.env.EXPECT_WEB_VERSION.startsWith(web.version)).toBe(true);
@@ -85,7 +84,7 @@ test('rate limit: one shared IP (CGNAT) is not blocked by 40 quick Send OTP trie
 });
 
 // Validation rule (V5-28): the server never trusts the page; a wrong email is refused with 400 before anything else.
-// Phase 1.6: the Google keys work (hourly check) and the callback route answers through the website (Vercel rewrite).
+// Phase 1.6: the Google keys work (hourly check) and the callback route answers through the website (rewrite).
 // A robot cannot pass the real captcha or log in to Google, so the full flow is covered by the E2E with the test stand-in.
 test('Google login: keys accepted by Google; a callback without this browser\'s flow goes back to /login with a message', async ({ page, request, baseURL }) => {
   const ready = (await (await request.get(`${baseURL}/api/v1/health/ready`)).json()) as { google?: string };
@@ -656,7 +655,7 @@ test('Aangan control: tables with the right columns on a computer; lines and the
   expect(w.errors).toEqual([]);
 });
 
-// Phase 1.12: security headers, request ID, live line through the Vercel proxy, idempotency.
+// Phase 1.12: security headers, request ID, live line through the door of the server, idempotency.
 test('strict CSP with a fresh nonce on every page; request ID on API answers', async ({ request, baseURL }) => {
   const a = (await request.get(`${baseURL}/login`)).headers()['content-security-policy'] ?? '';
   const b = (await request.get(`${baseURL}/login`)).headers()['content-security-policy'] ?? '';

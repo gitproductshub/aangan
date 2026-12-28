@@ -1,6 +1,6 @@
 # Aangan: kya ban gaya, kya baaki hai
 
-Aakhri update: 27/12/2026. Har phase ke baad yeh list badalti hai.
+Aakhri update: 28/12/2026. Har phase ke baad yeh list badalti hai.
 
 ## Yeh list kaise padhein
 
@@ -488,7 +488,7 @@ Baad me, abhi nahi: app ke andar chat.
 
 **Kul 17 kaam: 0 ban gaye, 17 baaki**
 
-1. Apna server (Hostinger, Mumbai)
+1. Apna server (Hostinger, Mumbai). **Aadha bana:** test wala Aangan server par chal raha hai (aapne OK kiya, 28/12/2026); launch wala apna server, backup ke saath, baad me
 2. Cloudflare aage: hamle se bachav aur speed
 3. Server ki suraksha
 4. Roz backup, aur har mahine wapas laane ka test

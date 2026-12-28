@@ -7,7 +7,7 @@ const now = new Date().toISOString().replace(/\D/g, '').slice(0, 12);
 const env = {
   ...process.env,
   APP_BUILD: process.env.APP_BUILD ?? now,
-  APP_VERSION: process.env.APP_VERSION ?? process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? `b${now}`,
+  APP_VERSION: process.env.APP_VERSION ?? `b${now}`,
 };
 // Run Next's own program with node directly: no shell needed.
 const next = createRequire(import.meta.url).resolve('next/dist/bin/next');
