@@ -1,6 +1,6 @@
 # SaaS Common Checklist (for any new product)
 
-Version 1, 19/12/2026 (last change 24/12/2026). Learned while building Aangan. Kept up to date: every time a new common rule is added in
+Version 1, 19/12/2026 (last change 28/12/2026). Learned while building Aangan. Kept up to date: every time a new common rule is added in
 Aangan, it is added here too (CLAUDE.md section 22).
 
 ## Owner ke liye (kaise use karein)
@@ -304,6 +304,10 @@ Aangan, it is added here too (CLAUDE.md section 22).
   one grouped PR, LTS versions only.
 - [ ] One work branch at a time; merge to main only through a pull request when EVERY check is green (use a script
   that waits for all checks, three green polls in a row); delete the branch after the merge. Branch protection on.
+- [ ] After every merge look at main too (checks on main, the deploy, the last nightly test), with a script. Red = find
+  out why and fix it before the next job, and tell the owner without being asked.
+- [ ] Documents-only commits do not redeploy the web. Compare with the version that is LIVE, never with the commit
+  before, or code whose deploy failed stays behind. A skipped build may still count in the host's daily limit.
 - [ ] Deploy API first, then web; the web build waits for the new API version (with a maximum wait and a clear
   failure). Check the live version on the health endpoint before saying "done".
 - [ ] Dead code check (knip) before every phase ends; remove unused code and packages.
@@ -333,6 +337,6 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] Browser test on the staging link passes (phone + desktop), no console errors.
 - [ ] No 404 anywhere; favicon present.
 - [ ] Screenshots (phone + desktop, light + dark) in the Testing PDF.
-- [ ] Merged only through the all-green merge script.
+- [ ] Merged only through the all-green merge script, and main is green after the merge.
 - [ ] PROGRESS / OWNER-STATUS / CHANGES / DECISIONS / functionality guide updated.
 - [ ] Only then one message to the owner: link + 3-5 test steps.

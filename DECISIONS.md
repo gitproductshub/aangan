@@ -352,6 +352,11 @@ Format: date, decision, who approved.
 
 - 26/12/2026 Vercel: no preview build for work branches (`claude/*`, `git.deploymentEnabled` in apps/web/vercel.json). The free plan allows 100 deployments a day; with 38 merges in 24 hours the previews nobody
   opened used up the other half, and the website of Phase 6.2 could not go Live ("Deployment rate limited"). The website is still built in CI for every pull request; only `main` is deployed.
+- 28/12/2026 Red marks on `main` (the owner found them on GitHub, his "Ha" to two rules). All 262 commits were looked at: 19 are red. 6 = the daily limit of Vercel, 8 = a test really failed
+  after the merge or in the nightly run (all fixed in a later commit, none switched off), 5 = GitHub / build / deploy trouble. An old mark never changes; the fix is in a later commit.
+  (1) `apps/web/scripts/skip-docs.mjs` (Vercel "Ignored Build Step"): only documents changed = the website is not put up again. It compares with the LIVE version, not with the commit before:
+  the code of #234 came Live only through the documents of #235. Vercel counts a skipped build in its limit of 100 a day too, so this saves build time, not the limit; the limit is safe since the
+  previews are off (#226): the busiest 24 hours ever had 52 commits on `main`. (2) `tools/main-is-green.sh` after every merge and at the start of a session (CLAUDE.md section 18 point 6).
 - 2026-12-16 Rate limits (owner rule, V5-24): @nestjs/throttler with two named counters, "ip" (every route, per real
   client IP; TRUST_PROXY_HOPS=2 behind Vercel + Render) and "account" (every route, per hash of the session cookie, so
   one account is limited from any IP; skipped when logged out). Login / OTP routes carry @RateLimit(route), which sets

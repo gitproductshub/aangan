@@ -402,6 +402,10 @@ Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of 
 6. Merge (owner rule 17 Dec): ONLY with `tools/merge-when-green.sh <PR number>`. It waits until EVERY GitHub check
    (Semgrep, gitleaks and all others) is complete and green, on 3 polls in a row; any pending / failed / missing check =
    no merge. Never merge by hand or with a raw API call, also not for docs-only PRs (their scans still must be green).
+   After the merge (owner rule 28/12/2026): run `tools/main-is-green.sh`, and also at the start of every session. It looks at the checks that run on
+   `main` after the merge, the Vercel deploy and the last nightly test. Red = find out why and fix it BEFORE the next job starts, and say in
+   the last message what was red, why, and what was done. Never leave it for the owner to find.
+   A commit with only documents does not put the website up again (`apps/web/scripts/skip-docs.mjs`; it compares with the version that is Live).
 7. Owner guide and the "Kya bana, kya baaki" list (section 22): the phase's functionality is in `docs/Aangan-Kaise-Chalta-Hai.pdf` (words only, no screenshots) (and new common rules in
    `docs/SaaS-Common-Checklist.pdf`).
 8. Only after 1-7 pass: tell the owner "ho gaya" with the link + 3-5 steps and the Testing PDF.
