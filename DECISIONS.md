@@ -603,6 +603,30 @@ Format: date, decision, who approved.
   Security also cancels an older run of the same PR. Roughly half the minutes. Merges still only by
   tools/merge-when-green.sh: while GitHub runs nothing, nothing is merged (PR #54, docs only, waits).
 
+## 28/12/2026 Test site moves to Hostinger now (Phase 12.1a), before Phase 7.10
+What happened: Vercel paused the whole team on 28/12/2026 ("Edge Requests", 1.4M of 1M a month on the free plan) until 27/01/2027: the website answers 402. The API (Render) and the
+database (Supabase) work. Most likely cause (not measured): the staging tests of Claude Code on the real address, 340+ after every phase.
+The owner's words, 28/12/2026: he bought Hostinger KVM 2 on 27/12/2026, for one month (it ends 27/01/2027, renewal Rs 2,099). Ubuntu is on it. ANOTHER product of his already runs there, without
+Docker. Aangan goes there now, only for testing, not for customers yet. He does not want to use a domain: people use Aangan as an app. This wins over CLAUDE.md section 14.1 (no paid plan
+before Part 12) for this server only. The address of the server stands in his message, never in this public repository.
+How (technical, decided by Claude Code; check each point again when starting):
+1. Look first, read only: Ubuntu version, memory, disk, open ports, the web server and address of his other product. That product is never stopped, changed or restarted; the system is never
+   installed again. Before the first change: a snapshot in hPanel. If something of ours would touch it (same port, its web server), choose another way or ask him.
+2. This cloud session cannot log in to the server (only HTTPS goes out). So: ONE script in this repository that he starts once in the Browser terminal of hPanel. After that the server
+   fetches each new version by itself (images built by GitHub Actions, public registry), with health check and one-step way back. No key of the server in GitHub.
+3. Address without a domain: the free host name of the server, with HTTPS (needed for installing the app, login and Google). To be proved first: that a free certificate is given for
+   it, and which port is free next to the other product. People do not see it inside the installed app.
+4. Database and files stay on Supabase at first: nothing is moved, nothing is lost when the plan of one month ends. The server is in Mumbai (check), Supabase in Singapore: measure the speed. Too slow = the
+   database on the server, with an encrypted backup every day at another place, before anybody uses it.
+5. Keys: he copies them from Render to the server himself, into a file only the system can read (the script asks for them). Never in chat, code or git. HASH_SECRET must be the SAME as on Render,
+   or codes, logins and hidden numbers do not fit any more. Look for every other key that already encrypts or hashes data.
+6. New address also in: Google login (redirect address), Cloudflare Turnstile (host names), emails with links, `API_ORIGIN`, TRUST_PROXY_HOPS, the staging tests, `wait-for-api`, CLAUDE.md section 18.
+7. Whoever has the app installed from the old address installs it once from the new one (an installed app belongs to its address). Tell the owner before the switch.
+8. Vercel and Render stay as they are until he said OK to the new one; nothing there is deleted. His project "orderx" is in the same Vercel team and is paused too.
+9. `tools/main-is-green.sh` said "green" while the website was down: it must also open the website and the API. The new server gets a check of its own that tells when the site is down.
+10. Real customers later = Part 12, not now: own server only for Aangan or room proved by a load test, daily backup elsewhere + restore test, firewall, SSH by key only, virus scanner, ZAP scan, fresh database, renewal
+   paid for longer. An own domain is advised for that day: the host name belongs to this one server, so another server = everybody installs again; emails (no-reply@...) need one too. His decision then.
+
 ## 2026-12-17 Repo public: free GitHub security on
 - Owner made the repo public (17 Dec): Actions minutes are now unlimited, and GitHub's own secret scanning, push
   protection and CodeQL are free. Before that, a full check (gitleaks over all 141 commits incl. PR refs, every PDF's

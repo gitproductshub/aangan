@@ -156,13 +156,14 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 27/12/2026) Phase 7.9: Developer ka dashboard, reports, plan aur bill. Test: https://aangan-snowy.vercel.app/app
 
 ## Aage kya banega
-1. Phase 7.10 (aapka haan, 27/12/2026): developer apna project ya jameen broker ko samjhaute se de sake, jaise builder deta hai. Nayi chat me
-2. Part 8: Vendor panel, Phase 7.10 ke baad
+1. Phase 12.1a (aapka faisla, 28/12/2026): test website aapke Hostinger server par, bina apne domain ke. Nayi chat me
+2. Phase 7.10 (aapka haan, 27/12/2026): developer apna project ya jameen broker ko samjhaute se de sake, jaise builder deta hai. Nayi chat me
+3. Part 8: Vendor panel, Phase 7.10 ke baad
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 
 ## Aapko kya karna hai
-**Abhi:** Phase 7.10 shuru karne ke liye nayi chat me message bhejo. Koi key ya photo nahi chahiye.
+**Abhi:** test website band hai (Vercel ki mahine ki free had paar hui, 28/12/2026). Use Hostinger par le jaane ke liye nayi chat me message bhejo. Purani chaabiyan (keys) Render se server par aap khud daaloge, kadam us chat me milenge. **27/01/2027 se pehle** Hostinger plan renew karna, warna server band ho jayega.
 
 14 chhote sawaal website ke baare me salah ke saath likhe hain (DECISIONS.md, "Baad me poochna hai (Public website)"); salah theek lage to kuch nahi karna. Contact par company ka naam aur pata nahi dikhta, kyunki abhi mila nahi (neeche 1). Launch se pehle rent agreement apne vakil ko dikhana. Ola Maps ki free key banakar Render me daalo, naam `OLA_MAPS_API_KEY` (steps chat me diye; tab tak Free map chalta hai), phir Aangan control > Map me chuno. Photo rakhne ki key aapne Render me daal di (25/12/2026). Kisi screen ki photo nahi chahiye. Google ki muft translation key zaroori nahi, jab chaho Render me daalo (steps Phase 2.2b ki Testing PDF me). Baaki: neeche ke 1 aur 2 aapne baad ke liye pending rakhe hain (20/12/2026), jab aap chahein tab.
 1. (Pending) Terms / Privacy me company ki jaankari: ab aap khud bhar sakte ho (Settings > Edit Terms & Privacy, jin sections par "Fill the [ ]" likha hai), ya mujhe ek message me do: company ka poora legal naam, address, website link, shikayat adhikari (Grievance Officer) ka naam + email + phone, aur Refund policy ka link. Tab tak /terms aur /privacy par ye [bracket] me dikhte hain.
