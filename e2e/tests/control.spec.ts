@@ -88,7 +88,7 @@ test('@pr second Super Admin: added with an email only, access closed and opened
 
 // Owner, 24/12/2026: only the places of the cards change. Computer: Aangan control left, theme right under Legal, Settings in the
 // side menu. Phone: control, Legal, theme. Other roles keep the page of before.
-test('@pr Settings of Super Admin: Aangan control first, theme in its old place; Settings under Members on a computer', async ({ page, browser }, info) => {
+test('@pr Settings of Super Admin: Aangan control first, theme in its old place; Settings the last line of the menu on a computer', async ({ page, browser }, info) => {
   const phone = info.project.name === 'phone';
   const card = (p: Page, name: string) => p.getByRole('region', { name, exact: true });
   const box = async (p: Page, name: string) => {
@@ -103,7 +103,7 @@ test('@pr Settings of Super Admin: Aangan control first, theme in its old place;
     await expect(side).toBeHidden();
     await page.goto('/app/settings');
   } else {
-    await expect(side.getByRole('link')).toHaveText(['Home', 'Approvals', 'Members', 'Settings']);
+    await expect(side.getByRole('link')).toHaveText(['Home', 'Approvals', 'Members', 'Listings', 'Projects', 'Agreements', 'Banner', 'Switch panel', 'Settings']);
     await side.getByRole('link', { name: 'Settings' }).click();
     await expect(side.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
   }
@@ -127,7 +127,7 @@ test('@pr Settings of Super Admin: Aangan control first, theme in its old place;
   if (phone) expect(first.y).toBeLessThan(second.y);
   else {
     expect(first.x).toBeLessThan(second.x);
-    await expect(broker.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveCount(3);
+    await expect(broker.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveCount(12);
   }
   await other.close();
 });

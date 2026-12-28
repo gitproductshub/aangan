@@ -63,9 +63,9 @@ async function logOut2(page: import('@playwright/test').Page) {
 test('Every role gets its own menu', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'menus are the same on the phone drawer; checked once on desktop');
   const menus: Record<string, string[]> = {
-    CUSTOMER: ['Home', 'Enquiries', 'Listings'],
-    DEVELOPER: ['Home', 'Projects', 'Enquiries'],
-    VENDOR: ['Home', 'Services', 'Enquiries'],
+    CUSTOMER: ['Home', 'Search', 'Saved', 'My property', 'Enquiries', 'What I need', 'Agreements', 'Papers', 'Loan', 'Settings'],
+    DEVELOPER: ['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings'],
+    VENDOR: ['Home', 'Services', 'Enquiries', 'Settings'],
   };
   for (const [role, labels] of Object.entries(menus)) {
     await loginAs(page, await seedMember(role, 'ACTIVE'));
