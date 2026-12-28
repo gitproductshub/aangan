@@ -113,7 +113,7 @@
 }
 .own .photo {
   background: var(--onBrand);
-  color: var(--pickLine);
+  color: #80deea;
 }
 .facts {
   order: 3;
