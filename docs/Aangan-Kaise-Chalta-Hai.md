@@ -53,8 +53,8 @@ Aakhri update: 28/12/2026 (Phase 7.11 tak; Part 1 poora, Super Admin ka shuru ka
 | Builder: company ka page, RERA + Verified badge, project banana, unit aur daam, team, grahak aur visit, brokers aur commission, vendor ko kaam, dashboard, sales report, plan | ✅ Ban gaya, aapne OK kiya |
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
 | Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF, jameen bechna aur kharidna, "Mere samjhaute", saari enquiry ek jagah, dashboard, reports, plan aur bill | ✅ Ban gaya, aapne OK kiya (27/12/2026) |
-| Developer: project ya jameen broker ko samjhaute se dena, brokers aur commission ka hisaab | 🧪 Ban gaya (28/12/2026), aapka test baaki |
-| Aapke badlav (7.11): time AM / PM, website par ad banner + Super Admin ka Banner page, poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button aur icon | 🧪 Ban gaya (28/12/2026), aapka test baaki |
+| Developer: project ya jameen broker ko samjhaute se dena, brokers aur commission ka hisaab | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
+| Aapke badlav (7.11): time AM / PM, website par ad banner + Super Admin ka Banner page, poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button aur icon | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
