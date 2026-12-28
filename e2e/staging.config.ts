@@ -15,7 +15,7 @@ export default defineConfig({
   workers: 4,
   reporter: 'list',
   use: {
-    baseURL: process.env.STAGING_URL ?? 'https://aangan-snowy.vercel.app',
+    baseURL: process.env.STAGING_URL ?? 'https://aangans.duckdns.org:8443',
     trace: 'off',
     screenshot: 'only-on-failure',
     launchOptions: { executablePath: process.env.PW_CHROMIUM_PATH || undefined },

@@ -1,0 +1,130 @@
+name: Website
+
+# Is the website of the test server Live, and does every page work? (Phase 12.1a, CLAUDE.md section 18 points 1 and 2)
+# - After every new version (when "Images" is done): waits until the server has fetched it, then the whole staging check.
+# - Every 3 hours: only "does it answer", so a stopped server is seen (tools/main-is-green.sh reads the last run).
+# - When this check itself changes in a pull request: the whole check against the version that is Live now.
+# It only opens the website like a visitor: no key, no login, no way into the server.
+#
+# About 1 in 16 of GitHub's computers cannot get through to the server at all, on no port (measured 28/12/2026: the way
+# between two networks, not Aangan). So three look, one that gets through is enough; and a part that landed on such a
+# computer is done again on another one. If none gets through, it is red.
+on:
+  workflow_run:
+    workflows: [Images]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/website.yml"
+      - ".github/actions/website-part/**"
+
+permissions:
+  contents: read
+
+# A newer version makes the check of the older one useless.
+concurrency:
+  group: website-${{ github.event_name }}-${{ github.head_ref || 'main' }}
+  cancel-in-progress: true
+
+env:
+  STAGING_URL: https://aangans.duckdns.org:8443
+
+jobs:
+  look:
+    name: Look ${{ matrix.n }}
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3]
+    outputs:
+      live: ${{ steps.look.outputs.live }} # only written by one that saw it
+    steps:
+      - name: API and website answer, with the newest version
+        id: look
+        env:
+          WANT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+        run: |
+          # The server looks for a new version every 2 minutes. Without a new version to wait for, 3 minutes are enough.
+          start=$(date +%s); end=$(( start + ${WANT:+9 * 60 + }180 )); reached=
+          while :; do
+            code=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$STAGING_URL/app-version" || true)
+            [ "$code" = 000 ] || reached=yes
+            api=$(curl -fsS -m 15 "$STAGING_URL/api/v1/health/ready" || true)
+            web=$(curl -fsS -m 15 "$STAGING_URL/app-version" || true)
+            echo "api: $api"; echo "web: $web"
+            if [ "$(jq -r .status <<<"$api" 2>/dev/null)" = ok ] && [ -n "$web" ]; then
+              a=$(jq -r .version <<<"$api"); w=$(jq -r .version <<<"$web")
+              if [ -z "$WANT" ] || [ "$a$w" = "${WANT::7}${WANT::7}" ]; then break; fi
+            fi
+            now=$(date +%s)
+            if [ -z "$reached" ] && [ $(( now - start )) -ge 100 ]; then echo "::warning::This GitHub computer cannot get through to the server."; exit 0; fi
+            [ "$now" -ge "$end" ] && { echo "::error::The website is not Live${WANT:+ with version ${WANT::7}}."; exit 1; }
+            sleep 15
+          done
+          echo "live=yes" >> "$GITHUB_OUTPUT"
+          curl -sS -o /dev/null -w 'connect %{time_connect}s, certificate %{time_appconnect}s, first byte %{time_starttransfer}s\n' "$STAGING_URL/"
+
+  live:
+    name: Website is Live
+    needs: look
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - env:
+          LIVE: ${{ needs.look.outputs.live }}
+        run: '[ "$LIVE" = yes ] || { echo "::error::Nobody gets through to the website."; exit 1; }'
+
+  pages:
+    name: Every page, ${{ matrix.size }} ${{ matrix.part }}/2
+    needs: live
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [phone-360, desktop]
+        part: [1, 2]
+    outputs:
+      phone-360-1: ${{ steps.missed.outputs.phone-360-1 }}
+      phone-360-2: ${{ steps.missed.outputs.phone-360-2 }}
+      desktop-1: ${{ steps.missed.outputs.desktop-1 }}
+      desktop-2: ${{ steps.missed.outputs.desktop-2 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: part
+        uses: ./.github/actions/website-part
+        with: { size: "${{ matrix.size }}", part: "${{ matrix.part }}" }
+      - id: missed
+        if: steps.part.outputs.reached == 'no'
+        run: echo "${{ matrix.size }}-${{ matrix.part }}=missed" >> "$GITHUB_OUTPUT"
+
+  again:
+    name: Again on another computer, ${{ matrix.size }} ${{ matrix.part }}/2
+    needs: pages
+    if: contains(join(needs.pages.outputs.*, ' '), 'missed')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [phone-360, desktop]
+        part: [1, 2]
+    steps:
+      - if: needs.pages.outputs[format('{0}-{1}', matrix.size, matrix.part)] == 'missed'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: needs.pages.outputs[format('{0}-{1}', matrix.size, matrix.part)] == 'missed'
+        id: part
+        uses: ./.github/actions/website-part
+        with: { size: "${{ matrix.size }}", part: "${{ matrix.part }}" }
+      - if: steps.part.outputs.reached == 'no'
+        run: |
+          echo "::error::The second computer does not get through either."
+          exit 1
