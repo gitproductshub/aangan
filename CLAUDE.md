@@ -402,6 +402,7 @@ Never tell the owner "ho gaya" / send the test link or Testing PDF until ALL of 
 6. Merge (owner rule 17 Dec): ONLY with `tools/merge-when-green.sh <PR number>`. It waits until EVERY GitHub check
    (Semgrep, gitleaks and all others) is complete and green, on 3 polls in a row; any pending / failed / missing check =
    no merge. Never merge by hand or with a raw API call, also not for docs-only PRs (their scans still must be green).
+   Until the website runs on Hostinger (owner, 28/12/2026): Vercel's red mark "Account is blocked." alone does not stop a merge; both tools know it. Take it out after the move.
    After the merge (owner rule 28/12/2026): run `tools/main-is-green.sh`, and also at the start of every session. It looks at the checks that run on
    `main` after the merge, the Vercel deploy and the last nightly test. Red = find out why and fix it BEFORE the next job starts, and say in
    the last message what was red, why, and what was done. Never leave it for the owner to find.

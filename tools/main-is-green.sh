@@ -2,7 +2,7 @@
 # After a merge and before the next job: is `main` green? (owner's yes of 28/12/2026)
 # Usage: tools/main-is-green.sh [commit=newest of main] [max-minutes=9]
 # Waits until every check of the commit is finished, then says what is red: a failed check, a deploy that did not go
-# through, the last nightly test. Exit 0 = green, 1 = red (fix it first and tell the owner), 2 = not finished yet.
+# through, the last nightly test. Vercel's "Account is blocked." is named but not red (owner, 28/12/2026, until Hostinger). Exit 0 = green, 1 = red (fix it first and tell the owner), 2 = not finished yet.
 set -uo pipefail
 REPO="${REPO:-gitproductshub/aangan}"
 MAX_MIN="${2:-9}"
@@ -11,7 +11,7 @@ deadline=$(( $(date +%s) + MAX_MIN * 60 ))
 stable=0
 while :; do
   runs=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[]|{n:.name,s:.status,c:(.conclusion//"")}]') || exit 2
-  stat=$(gh api "repos/$REPO/commits/$SHA/status" --jq '[.statuses[]|{n:(.context+" ("+(.description//"")+")"),s:(if .state=="pending" then "pending" else "completed" end),c:.state}]') || exit 2
+  stat=$(gh api "repos/$REPO/commits/$SHA/status" --jq '[.statuses[]|select((.context=="Vercel" and .state=="failure" and .description=="Account is blocked.")|not)|{n:(.context+" ("+(.description//"")+")"),s:(if .state=="pending" then "pending" else "completed" end),c:.state}]') || exit 2
   all=$(jq -n --argjson a "$runs" --argjson b "$stat" '$a+$b')
   left=$(jq '[.[]|select(.s!="completed")]|length' <<<"$all")
   # Twice the same: a check that starts a little later is not missed.
