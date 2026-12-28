@@ -651,6 +651,19 @@ How (technical, decided by Claude Code; check each point again when starting):
   port 80 / 443; so a free name (DuckDNS, no cost, not an own domain) proved by DNS. The address then looks like https://<name>.duckdns.org:8443. Second choice: Tailscale Funnel (no open port, but slower).
 - Limits so the other product always has room: memory and processor of Aangan are capped; installing Docker must not upgrade, remove or restart anything (checked before), else stop and ask.
 
+### 28/12/2026 Everything on the Hostinger server, easy to move later (owner)
+- His words, 28/12/2026: website, API, database, files, all of it on this server; Vercel, Render and Supabase go. The place is his friend's plan, for one month, only for testing. After it he takes his own
+  server; Aangan must go there easily, without doing everything again, and the friend's product must not suffer. This wins over points 4, 5 and 8 of "Test site moves to Hostinger now".
+- What stays outside, because it cannot live on a server: Google login, Cloudflare Turnstile, Brevo (email), GitHub (code and ready images), Sentry.
+- How (technical, Claude Code): five boxes in Docker, all with the prefix `aangan-`: door (HTTPS), website, API, PostgreSQL 17, S3 storage. Only the door has a port to the outside. Data in Aangan's own folder.
+  To do in the code: `config.ts` refuses a database without TLS and storage without https outside development; allow both only for a name inside the private Docker network. Storage program: choose and test one that speaks S3
+  and is still maintained. HASH_SECRET, database password and storage keys are made on the server when it starts empty.
+- Moving: `aangan pack` = one encrypted file with database, files and keys; on the new server `aangan install` with that file. Test it in CI or here: pack, empty machine, install, same data. The free name
+  (DuckDNS) is then pointed to the new server, so the address stays and nobody installs the app again (same port needed). To be done BEFORE 27/01/2027, when the plan ends.
+- Every night a backup of the database and files; it must also lie somewhere else than on this server (place still to be chosen, free).
+- Vercel, Render and Supabase are switched off only after he said OK to the new site; deleting them is asked again then.
+- Open question to him: start empty (recommended: fewer keys to copy, clean) or bring the test data of Supabase along.
+
 ## 2026-12-17 Repo public: free GitHub security on
 - Owner made the repo public (17 Dec): Actions minutes are now unlimited, and GitHub's own secret scanning, push
   protection and CodeQL are free. Before that, a full check (gitleaks over all 141 commits incl. PR refs, every PDF's

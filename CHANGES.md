@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+28/12/2026 | Owner rule | Everything (website, API, database, files) runs on the Hostinger server; Vercel, Render and Supabase go after his OK. One month of testing on his friend's plan, then his own server: moving must be easy | DECISIONS.md "Everything on the Hostinger server" | see git log
 28/12/2026 | Owner rule | STRICT: the other product on the Hostinger server (his and his friend's, with customers) is never touched, also not its nginx, not even a reload. Aangan gets its own door (own port, own free name) | DECISIONS.md "STRICT (owner)" | see git log
 28/12/2026 | 12.1a (step 1) | Ready Docker images of website and API on every change of `main`; website image repaired (icons, offline page, address of the API); look-only script for the server | .github/workflows/images.yml, apps/*/Dockerfile, tools/server/look.sh | see git log
 28/12/2026 | Owner rule | Until the website is on Hostinger, a merge may go on when only Vercel is red ("Account is blocked.") | tools/merge-when-green.sh, tools/main-is-green.sh, CLAUDE.md section 18 point 6 | see git log
