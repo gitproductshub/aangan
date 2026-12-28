@@ -8,5 +8,6 @@
       "claude/*": false
     }
   },
+  "ignoreCommand": "node scripts/skip-docs.mjs",
   "buildCommand": "node scripts/wait-for-api.mjs && pnpm run build"
 }
