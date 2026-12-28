@@ -1296,7 +1296,12 @@ QA steps only with button names that exist in the language file and that were tr
 ### Baad me poochna hai (Developer panel)
 
 **Owner, 27/12/2026: yes to all 7, as advised ("Salah sab theek hai").** They are decisions now. The same day he tested all nine phases (7.1 to 7.9): OK. The developer panel is locked.
-- Point 7: a developer may give his project or his land to a broker by an agreement, as its own small phase, the same agreement as the builder has. **Phase 7.10, before Part 8 (his yes of 27/12/2026), in a new chat.** Not built yet.
+- Point 7: a developer may give his project or his land to a broker by an agreement, as its own small phase, the same agreement as the builder has. **Phase 7.10, before Part 8 (his yes of 27/12/2026), in a new chat.** Built 28/12/2026:
+  - His project = the same agreement as the builder's (kind PROJECT, Phase 6.6), with the customers a broker brings and the record of the commission, because both hang on that agreement.
+  - His land for sale = the agreement an owner has with a broker (kind OWNER_BROKER, Phase 3.8): one broker at a time; while it is active new enquiries go to that broker. No second engine.
+  - Free trial (V3-11): 3 names of brokers and at most 2 brokers, projects and land counted together; the server and the database both check it.
+  - The paper says itself that a developer gave it (`developer` in what is written down), so both sides and the record of Super Admin say "Developer", also years later.
+  - Not built, because he asked only for the agreement: offering to all brokers at once (6.7) and giving work to a vendor (6.8). Question 8 below.
 - Points 3 and 4 (plots on the picture of the master plan, photos of the work): not now, later only if developers ask for it and he says yes.
 
 1. (7.1) Directory me developer "Builders" tab me hi dikhte hain, naam ke neeche "Developer" likha hai. Salah: aisa hi rakhein; bahut developer aa jaayein tab alag tab.
@@ -1306,6 +1311,7 @@ QA steps only with button names that exist in the language file and that were tr
 5. (7.6) A paper stays open for 7 days, a link works for 5 minutes. Advice: keep both.
 6. (7.7) Who invests sees only the form, no "expected profit" anywhere. Advice: keep it so, else Aangan would seem to promise it.
 7. (7.8) Agreements of a developer: the PDF names no agreement that he can make, so "My agreements" is there and empty. Should he be able to give his project or his land to a broker, like a builder does? Advice: yes, later as its own small phase, the same agreement as the builder has.
+8. (7.10, 28/12/2026) Developer ka project "sab brokers ke liye ek saath" kholna (builder me hai) aur vendor ko kaam dena: developer ko bhi chahiye? Salah: haan, Vendor panel (Part 8) ke saath.
 
 ## Raat ka kaam: Part 6 Builder panel (plan of 26/12/2026, ONLY the chat that gets his master prompt)
 

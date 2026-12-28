@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+28/12/2026 | 7.10 Developer apna project ya jameen broker ko de | a developer gives a project (whole or some plots) and his land for sale to a broker by an agreement, the same engine as the builder's (6.6) and the owner's (3.8); page "Brokers and commission" for him; in the free trial 3 names and 2 brokers, project and land together; words say plot and developer; test data | DECISIONS.md "Phase 7.10" | see git log
 28/12/2026 | Owner rule | Phase 7.11 (after 7.10, same chat): time with AM / PM, bottom bar away while the keyboard is open, ad banner on Home + Super Admin page "Banner", full side menu per role, smaller back arrow, smaller big icons | DECISIONS.md "Phase 7.11: his 6 changes" | see git log
 28/12/2026 | Owner rule | The page with the list of the API (`/api/v1/docs`) stays on for testing and is locked at launch; written in OWNER-STATUS so that it is not forgotten | DECISIONS.md "Aangan is Live on the Hostinger server" | see git log
 28/12/2026 | 12.1a, owner OK | Aangan runs on the Hostinger server, he uses it. Vercel, Render and Supabase taken out of code, checks and documents; GitHub's "Website" check after every version and every 3 hours; `aangan extra` for the optional keys | DECISIONS.md "Aangan is Live on the Hostinger server" | see git log

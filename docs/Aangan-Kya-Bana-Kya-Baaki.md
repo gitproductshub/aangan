@@ -346,7 +346,7 @@ jameen broker ko.
 15. Reports aur plan. **Aadha bana:** reports aur plan ka page bana (aapne OK kiya, 27/12/2026); plan kharidna Part 11 me
 16. Mere samjhaute. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 17. Dashboard (aakhri). ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
-18. Apna project ya jameen broker ko samjhaute se dena. **Agla kaam** (Phase 7.10, aapka haan 27/12/2026)
+18. Apna project ya jameen broker ko samjhaute se dena. **Bana, aapka test baaki** (Phase 7.10, 28/12/2026)
 
 ## 8. Vendor panel
 
