@@ -1,3 +1,4 @@
+import type { ShopCard, ShopHours } from '../../../components/vendor/shop-look';
 import type { ListingFile, Names, PriceStep } from '../../app/_property/property-types';
 import type { Around } from '../../app/_property/MapView';
 import type { OpenLine } from '../../app/_find/find-types';
@@ -100,6 +101,18 @@ export interface SiteBuilderPage extends CompanyCard {
   sold: number;
   /** Its projects that are up. */
   list: ProjectTileLine[];
+}
+/** GET /site/vendors: 20 at a time, with what can be chosen above the list (Phase 8.1). */
+export interface SiteVendors {
+  items: ShopCard[];
+  nextCursor: string | null;
+  total: number;
+  categories: SitePlace[];
+}
+/** GET /site/vendors/:id. */
+export interface SiteVendorPage extends ShopCard, ShopHours {
+  address: string | null;
+  picture: string | null;
 }
 /** GET /site/projects: township and plotting (Phase 7.4). */
 export interface SiteTowns {

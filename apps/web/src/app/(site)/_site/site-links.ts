@@ -54,12 +54,19 @@ export function searchPath({ purpose, q, type, city, area, min, max, more = {}, 
 /** Directory: one tab, and a page of it. */
 export const DIRECTORY_TABS = ['builders', 'brokers', 'vendors'] as const;
 export type DirectoryTab = (typeof DIRECTORY_TABS)[number];
-export const directoryPath = (tab: DirectoryTab, { page, after, before }: SitePage = {}): string => write('/directory', { show: tab, page, after, before });
+/** What a vendor does, and in which city. */
+export interface VendorFilter {
+  kind?: string;
+  city?: string;
+}
+export const directoryPath = (tab: DirectoryTab, { page, after, before }: SitePage = {}, { kind, city }: VendorFilter = {}): string => write('/directory', { show: tab, kind, city, page, after, before });
 /** The question to the API for one tab. */
-export const peoplePath = (tab: 'builders' | 'brokers', { after, before }: SitePage = {}): string => write(`/site/${tab}`, { cursor: after ?? before, back: before && !after ? '1' : null });
+export const peoplePath = (tab: DirectoryTab, { after, before }: SitePage = {}, { kind, city }: VendorFilter = {}): string => write(`/site/${tab}`, { category: kind, city, cursor: after ?? before, back: before && !after ? '1' : null });
 /** The Directory opens with the builders, as in the locked design (Phase 6.1). */
-export function readDirectory(params: Params): { tab: DirectoryTab; at: SitePage } {
-  return { tab: DIRECTORY_TABS.find((tab) => tab === params.show) ?? 'builders', at: readSearch(params).at };
+export function readDirectory(params: Params): { tab: DirectoryTab; at: SitePage; filter: VendorFilter } {
+  const tab = DIRECTORY_TABS.find((name) => name === params.show) ?? 'builders';
+  const { search, at } = readSearch({ ...params, type: params.kind });
+  return { tab, at, filter: tab === 'vendors' ? { kind: search.type, city: search.city } : {} };
 }
 
 /** Township and plotting (Phase 7.4): the projects of developers, all or of one type. */

@@ -35,7 +35,7 @@ export const sinceYearOf = (years: number, now = new Date()): number => now.getF
 
 const NAMES = { nameEn: true, nameHi: true, nameGu: true } as const;
 /** The city of an account is typed: it is one of the list when it has its name in any of the three languages. */
-const isIn = (typed: string | null, { en, hi, gu }: Names): boolean => [en, hi, gu].some((n) => n?.trim().toLowerCase() === typed?.trim().toLowerCase());
+export const isIn = (typed: string | null, { en, hi, gu }: Names): boolean => [en, hi, gu].some((n) => n?.trim().toLowerCase() === typed?.trim().toLowerCase());
 
 /** The cards of these accounts, by account id. The caller decides who may be shown; three questions to the database, however many they are. */
 export async function brokerCards(db: Db, secret: string, userIds: string[]): Promise<Map<string, BrokerCard>> {

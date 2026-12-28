@@ -5,8 +5,9 @@ import { actorOf } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
-import { DatabaseService, type Db } from '../database/database.service.js';
+import { DatabaseService } from '../database/database.service.js';
 import { fileLink } from '../files/file-links.js';
+import { areasOfCity } from '../listings/city-areas.js';
 import { GoneFilesService } from '../listings/gone-files.service.js';
 import { FileKeeper } from '../listings/file-keeper.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
@@ -41,10 +42,6 @@ export interface OwnBrokerProfile extends Pictures {
   choices: (Names & { id: string })[];
 }
 
-const NAME = { id: true, nameEn: true, nameHi: true, nameGu: true } as const;
-/** A list for a form is short. */
-const MOST_CHOICES = 500;
-
 /** "My profile" of a broker (P4 Profile; Phase 5.1). */
 @Injectable()
 export class BrokerProfileService {
@@ -59,7 +56,7 @@ export class BrokerProfileService {
     return this.database.run(actorOf(member), async (db) => {
       const user = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { fullName: true, city: true, brokerProfile: { include: { areas: { select: { areaId: true } } } } } });
       const own = user.brokerProfile;
-      const choices = await this.choices(db, user.city);
+      const choices = await areasOfCity(db, user.city);
       const [sold] = await db.$queryRaw<{ n: bigint }[]>`SELECT n FROM broker_sold(ARRAY[${member.userId}::uuid])`;
       return {
         publicId: own?.office && own.sinceYear ? own.id : null,
@@ -81,7 +78,7 @@ export class BrokerProfileService {
     mayAdd(member);
     await this.database.run(actorOf(member), async (db) => {
       const { city } = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { city: true } });
-      const allowed = new Set((await this.choices(db, city)).map((c) => c.id));
+      const allowed = new Set((await areasOfCity(db, city)).map((c) => c.id));
       const areas = [...new Set(input.areaIds)];
       if (areas.length > MOST_BROKER_AREAS || areas.some((id) => !allowed.has(id))) throw refuse('LIST_ENTRY_GONE', HttpStatus.CONFLICT);
       const data = { office: input.office, address: input.address, sinceYear: sinceYearOf(input.years) };
@@ -120,14 +117,5 @@ export class BrokerProfileService {
       return own?.photo_id;
     });
     if (before) await this.gone.takeAway(before, 'PHOTO');
-  }
-
-  /** The areas of his city. His city is typed, so it is found by its name in any of the three languages. */
-  private async choices(db: Db, city: string | null) {
-    const known = city?.trim();
-    if (!known) return [];
-    const like = { equals: known, mode: 'insensitive' } as const;
-    const place = await db.listEntry.findFirst({ where: { kind: 'CITY', hiddenAt: null, OR: [{ nameEn: like }, { nameHi: like }, { nameGu: like }] }, select: { id: true } });
-    return place ? db.listEntry.findMany({ where: { kind: 'AREA', parentId: place.id, hiddenAt: null }, orderBy: { nameEn: 'asc' }, take: MOST_CHOICES, select: NAME }) : [];
   }
 }

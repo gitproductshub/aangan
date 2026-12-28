@@ -35,7 +35,7 @@ const PANEL_CARDS: Record<TestRole, { icon: string; ready: boolean }> = {
   BROKER: { icon: ROLE_ICONS.broker, ready: true },
   BUILDER: { icon: ROLE_ICONS.builder, ready: true },
   DEVELOPER: { icon: ROLE_ICONS.developer, ready: true },
-  VENDOR: { icon: ROLE_ICONS.vendor, ready: false },
+  VENDOR: { icon: ROLE_ICONS.vendor, ready: true },
   STAFF: { icon: SECTION_ICON.tickets, ready: false },
 };
 interface Account {

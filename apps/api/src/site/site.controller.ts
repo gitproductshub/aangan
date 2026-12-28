@@ -20,6 +20,7 @@ import { type SiteBroker, type SiteBrokerPage, SiteBrokersService } from './site
 import { SiteMessagesService } from './site-messages.service.js';
 import { type SiteProject, type SiteProjectLine, SiteProjectsService } from './site-projects.service.js';
 import { type SiteFound, type SiteHome, type SiteMap, type SitePage, type SitePlace, type SiteProperty, SiteService } from './site.service.js';
+import { type SiteVendorPage, type SiteVendors, SiteVendorsService, type VendorFilter } from './site-vendors.service.js';
 import { type SiteRequest, SiteWho } from './site-who.js';
 
 /** Always 20 on a page (V5-35), so nobody can ask for more. */
@@ -30,6 +31,15 @@ class SiteProjectsQuery extends SiteListQuery {
   @IsOptional()
   @IsIn(PROJECT_TYPES)
   type?: ProjectType;
+}
+class SiteVendorsQuery extends SiteListQuery implements VendorFilter {
+  @IsOptional()
+  @IsUUID()
+  category?: string;
+
+  @IsOptional()
+  @IsUUID()
+  city?: string;
 }
 class OfCity {
   @IsOptional()
@@ -67,6 +77,7 @@ export class SiteController {
     private readonly brokers: SiteBrokersService,
     private readonly builders: SiteBuildersService,
     private readonly projects: SiteProjectsService,
+    private readonly vendors: SiteVendorsService,
   ) {}
 
   @Get('home')
@@ -149,6 +160,19 @@ export class SiteController {
   @Header('Cache-Control', 'private, no-store')
   async builder(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteBuilderPage> {
     return this.builders.one(await this.who.of(req, res), id);
+  }
+
+  /** Directory > Vendors: category and city (Phase 8.1). */
+  @Get('vendors')
+  @Header('Cache-Control', 'private, no-store')
+  async vendorList(@Query() { category, city, ...page }: SiteVendorsQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteVendors> {
+    return this.vendors.list(await this.who.of(req, res), page, { category, city });
+  }
+
+  @Get('vendors/:id')
+  @Header('Cache-Control', 'private, no-store')
+  async vendor(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteVendorPage> {
+    return this.vendors.one(await this.who.of(req, res), id);
   }
 
   /** Township and plotting: the projects of developers (Phase 7.4). */

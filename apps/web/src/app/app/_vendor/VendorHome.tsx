@@ -1,0 +1,63 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { Icon, ICON } from '../../../components/icons';
+import { useMessages } from '../../../components/PreferencesProvider';
+import { api } from '../../../lib/api';
+import { PAPER } from '../../../lib/page-icons';
+import { ROLE_ICONS } from '../../../lib/role-icons';
+import control from '../_admin/ControlTable.module.css';
+import agreement from '../_agreement/Agreement.module.css';
+import { useAgreementNumbers } from '../_agreement/useAgreementNumbers';
+import board from '../_board/Board.module.css';
+import home from '../_customer/Customer.module.css';
+import enquiry from '../_enquiry/Enquiry.module.css';
+import type { OwnShop } from './vendor-types';
+
+/** Home of a vendor (Part 8): the shop first, until everybody can see it; then every page of the panel. */
+export function VendorHome() {
+  const { agreement: papers, myShop: t } = useMessages();
+  const waiting = useAgreementNumbers();
+  const [shop, setShop] = useState<OwnShop | null>(null);
+  useEffect(() => void api<OwnShop>('/vendor/shop').then((res) => res.ok && setShop(res.data)), []);
+  const rows = [
+    ['/app/shop', ROLE_ICONS.vendor, t.title, t.homeHint, 0],
+    ['/app/agreements', PAPER, papers.pages.agreements[0] ?? '', papers.work.list.VENDOR, waiting],
+  ] as const;
+  const open = shop?.publicId;
+  const title = open ? (shop.name ?? '') : t.homeTitle;
+  return (
+    <div className={home.page}>
+      <section className={home.card} aria-label={title}>
+        <div className={home.hero} style={shop ? undefined : { visibility: 'hidden' }}>
+          <div className={home.heroText}>
+            <h2 className={home.heroTitle}>{title}</h2>
+            <p className={home.heroSub}>{open ? t.open : t.homeSub}</p>
+          </div>
+          <Link href={open ? `/vendors/${open}` : '/app/shop'} className={control.add} prefetch={false}>
+            {open ? t.openSee : t.homeStart}
+          </Link>
+        </div>
+        <ul className={`${home.jobs} ${board.work}`}>
+          {rows.map(([href, icon, name, hint, n]) => (
+            <li key={href}>
+              <Link href={href} className={home.job}>
+                <span className={home.jobIcon}>
+                  <Icon path={icon} size={21} strokeWidth={1.9} />
+                </span>
+                <span className={home.jobText}>
+                  <b>{name}</b>
+                  <span>{hint}</span>
+                </span>
+                {n > 0 ? <span className={agreement.count}>{n}</span> : null}
+                <Icon path={ICON.chevronRight} size={18} className={home.go} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className={enquiry.quiet}>{papers.work.homeSoon}</p>
+    </div>
+  );
+}

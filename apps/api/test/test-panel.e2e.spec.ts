@@ -71,10 +71,10 @@ describe('Switch panel (e2e)', () => {
     const { rows } = await db.query('SELECT role, email, status, phone_hash, google_subject_hash FROM users WHERE is_test ORDER BY id');
     expect([...new Set(rows.map((r) => r.role))]).toEqual([...TEST_ROLES]);
     const { accounts } = (await get('admin/test-panel', own()).expect(200)).body;
-    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Broker 4', 'Test Builder 1', 'Test Builder 1 Manager', 'Test Builder 1 Sales 1', 'Test Builder 1 Sales 2', 'Test Builder 2', 'Test Builder 3', 'Test Developer 1', 'Test Developer 2', 'Test Developer 3', 'Test Vendor 1', 'Test Vendor 2', 'Test Staff']);
+    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Broker 4', 'Test Builder 1', 'Test Builder 1 Manager', 'Test Builder 1 Sales 1', 'Test Builder 1 Sales 2', 'Test Builder 2', 'Test Builder 3', 'Test Developer 1', 'Test Developer 2', 'Test Developer 3', 'Test Vendor 1', 'Test Vendor 2', 'Test Vendor 3', 'Test Vendor 4', 'Test Staff']);
     expect(Object.keys(accounts[0]).sort()).toEqual(['id', 'name', 'role']);
-    // One broker, one builder and one developer are in a demo that does not end: what a demo sees (Phase 5.7, 6.1).
-    for (const r of rows) expect(r).toMatchObject({ status: ['broker4@test.aangan.invalid', 'builder3@test.aangan.invalid', 'developer3@test.aangan.invalid'].includes(r.email) ? 'DEMO' : 'ACTIVE', phone_hash: null, google_subject_hash: null, email: expect.stringMatching(/@test\.aangan\.invalid$/) });
+    // One of each kind of business is in a demo that does not end: what a demo sees (Phase 5.7, 6.1).
+    for (const r of rows) expect(r).toMatchObject({ status: ['broker4@test.aangan.invalid', 'builder3@test.aangan.invalid', 'developer3@test.aangan.invalid', 'vendor4@test.aangan.invalid'].includes(r.email) ? 'DEMO' : 'ACTIVE', phone_hash: null, google_subject_hash: null, email: expect.stringMatching(/@test\.aangan\.invalid$/) });
   });
 
   it.each([...TEST_ROLES])('%s: that role, its rights only, and back again', async (role) => {

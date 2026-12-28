@@ -1,0 +1,64 @@
+/* The public page of a shop (Phase 8.1): what the page of a broker does not have. Only design tokens. */
+.kinds {
+  margin: var(--space-10) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.kinds li {
+  padding: 3px var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--primary);
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+}
+.hours {
+  padding: var(--space-18);
+}
+.hours > div {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.hours h2 {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.now {
+  flex-shrink: 0;
+  padding: 3px var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  color: var(--chipInk);
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+}
+.now[data-open='true'] {
+  background: var(--soft);
+  color: var(--primary);
+}
+.hours dl {
+  margin: var(--space-10) 0 0;
+}
+.hours dl > div {
+  padding: var(--space-6) 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-14);
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.hours dl > [data-today] {
+  color: var(--ink);
+  font-weight: var(--weight-heavy);
+}
+.hours dd {
+  margin: 0;
+  white-space: nowrap;
+}

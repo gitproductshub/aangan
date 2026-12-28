@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -528,7 +528,6 @@ export function isOfficeAddress(value) {
 export function isExperience(value) {
   return Number.isInteger(value) && value >= 0 && value <= LIMITS.experience;
 }
-/** The company of a builder (P2 Company; Phase 6.1), for everybody to read: its name, since which year, a few words. */
 /** Whose ad stands on the public Home (Phase 7.11). */
 export const BANNER_KINDS = Object.freeze(['BUILDER', 'BROKER', 'OWNER', 'AANGAN']);
 /** One line of a banner: 2 characters to so many. Super Admin writes it, so a phone number may stand in it. */
@@ -549,6 +548,27 @@ export function isBannerLink(value) {
   }
 }
 
+/** The shop of a vendor (P6; Phase 8.1). */
+export function isShop(value) {
+  const name = cleanText(value);
+  return name.length >= 2 && name.length <= LIMITS.shop && !hasContact(name);
+}
+/** So many things one shop does, from Super Admin's list. */
+export const MOST_SHOP_CATEGORIES = 5;
+export const MOST_SHOP_AREAS = 20;
+/** Opening hours, in minutes after midnight, on every half hour; both or none. */
+export const SHOP_HOUR_STEP = 30;
+const isShopTime = (value) => Number.isInteger(value) && value >= 0 && value <= 1440 && value % SHOP_HOUR_STEP === 0;
+export function areShopHours(opensAt, closesAt) {
+  if (opensAt === null && closesAt === null) return true;
+  return isShopTime(opensAt) && isShopTime(closesAt) && opensAt < closesAt;
+}
+/** The days on which it is closed, 0 = Sunday; one day at least it is open. */
+export function areClosedDays(value) {
+  return Array.isArray(value) && value.length <= 6 && new Set(value).size === value.length && value.every((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+}
+
+/** The company of a builder (P2 Company; Phase 6.1), for everybody to read: its name, since which year, a few words. */
 export function isCompany(value) {
   const name = cleanText(value);
   return name.length >= 2 && name.length <= LIMITS.company && !hasContact(name);

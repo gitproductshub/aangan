@@ -48,6 +48,8 @@ const PUBLIC: Record<string, string> = {
   'GET site/projects': 'Township and plotting: the projects of developers that are up, own list of fields; 20 on a page (developer-projects.e2e.spec.ts)',
   'GET site/projects/:id': 'public page of one project that is up, own list of fields: prices and how many units are free, never which one (builder-units.e2e.spec.ts); only of the plots of a developer number, size and status, as the PDF asks (developer-projects.e2e.spec.ts)',
   'GET site/projects/:id/photo': 'its first photo for link previews, only of an open project of a real company',
+  'GET site/vendors': 'Directory > Vendors: what a vendor wrote for everybody, own list of fields, never number, email or account id (vendor-shop.e2e.spec.ts); 20 on a page',
+  'GET site/vendors/:id': 'public page of one shop: as site/vendors',
   'GET site/brokers/:id': 'public page of one broker: as site/brokers',
   'POST site/message': '"Contact us" of the website; captcha, 3 a day from one number, 50 a day in all',
   'GET files/:id/:size': 'one photo / video / PDF: needs the signed link, which the API gives only to who may see it; 1-2 hours',

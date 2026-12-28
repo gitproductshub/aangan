@@ -39,3 +39,12 @@ export const dayOf = (text: string): string => text.split('/').reverse().join('-
 /** "Thursday" / "Thu", "December" / "Dec" in the language of the page: the names in a calendar, never in a date. */
 export const weekdayName = (day: string, locale: string, length: 'long' | 'short'): string => named(day, locale, { weekday: length });
 export const monthName = (day: string, locale: string, length: 'long' | 'short' | 'narrow'): string => named(day, locale, { month: length });
+/** Opening hours are kept as minutes after midnight: 570 = "9:30 AM", 1440 = midnight. */
+export const minuteText = (minutes: number): string => clock(Math.floor(minutes / 60) % 24, minutes % 60);
+/** The weekday (0 = Sunday) and the minutes after midnight in India now. */
+export function indiaNow(now = Date.now()): { weekday: number; minutes: number } {
+  const there = new Date(now + 5.5 * 3_600_000);
+  return { weekday: there.getUTCDay(), minutes: there.getUTCHours() * 60 + there.getUTCMinutes() };
+}
+/** "Sunday" of 0, in the language of the page. */
+export const weekdayText = (weekday: number, locale: string, length: 'long' | 'short' = 'long'): string => weekdayName(`2023-01-0${weekday + 1}`, locale, length);

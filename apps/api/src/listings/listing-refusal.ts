@@ -84,6 +84,8 @@ type ListingErrorCode =
   /** The account of this broker is not open now. */
   | 'BROKER_GONE'
   | 'VENDOR_GONE'
+  /** The shop of a vendor is not on the website now (Phase 8.1). */
+  | 'SHOP_GONE'
   | 'BUILDER_GONE'
   /** The link does not work (any more). */
   | 'HELP_GONE'

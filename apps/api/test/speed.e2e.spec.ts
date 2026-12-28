@@ -66,6 +66,7 @@ const BUDGET_MS: Record<string, number> = {
   '/api/v1/site/map?purpose=SELL': 200,
   '/api/v1/site/brokers': 200,
   '/api/v1/site/builders': 200,
+  '/api/v1/site/vendors': 200,
   '/api/v1/site/projects': 200,
 };
 /** A company with a project of 1,000 units (Phase 6.3) and 300 customers (Phase 6.5): `ID` is that project. */

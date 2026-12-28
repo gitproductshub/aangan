@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 28/12/2026 (Phase 7.11 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 8.1 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -56,7 +56,7 @@ Aakhri update: 28/12/2026 (Phase 7.11 tak; Part 1 poora, Super Admin ka shuru ka
 | Developer: project ya jameen broker ko samjhaute se dena, brokers aur commission ka hisaab | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Aapke badlav (7.11): time AM / PM, website par ad banner + Super Admin ka Banner page, poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button aur icon | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Vendor panel | ⏳ Baaki (Part 8) |
+| Vendor: dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors | 🔄 Bana, aapka test baaki |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -897,7 +897,7 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 2. Test khata chuno:
    - Customer 1: bechta hai (2 property pehle se). Customer 2: khareedta hai. Customer 3: khaali, naye member jaisa. Customer 4: baaki saari test property iske naam.
    - Broker 1 aur Broker 2: profile bhari hui; samjhauta aur poochhtaachh ke liye. Broker 3: khaali profile, naye broker jaisa.
-   - Builder 1, 2, 3: Builder panel, jitna bana hai (hissa 47 se aage). Developer 1, 2, 3: Developer panel, jitna bana hai. Vendor, Staff: khulte hain, panel "Coming soon".
+   - Builder 1, 2, 3: Builder panel, jitna bana hai (hissa 47 se aage). Developer 1, 2, 3: Developer panel, jitna bana hai. Vendor 1, 2, 3, 4: Vendor panel, jitna bana hai (hissa 68 se aage). Staff: khulta hai, panel "Coming soon".
 3. Authenticator code daalo (abhi abhi daala ho to nahi poochhta). Us role ka panel khul jaata hai, sach me kaam karta hai.
 4. Sabse upar narangi patti hai: "Testing: Customer 1" aur "Back to Super Admin". Usse aap apne panel me wapas aate ho.
 
@@ -1121,7 +1121,7 @@ Website bina login ke sab dekh sakte hain: https://aangans.duckdns.org:8443
 - **Home:** search box (Buy / Rent / Near me, shehar ya vistar, prakaar, budget) aur 6 sabse nayi property. Ek bhi Live property na ho to yeh hissa nahi dikhta.
 - **Card par:** photo, prakaar aur vistar, daam, size, aur kisne daali (sirf role: Customer, Broker...). Naam, number aur pata kabhi nahi.
 - **Explore:** teen kaaran, aur bade button: khareedna, bechna, kiraya, broker, builder, developer, dukan / service.
-- **Directory:** Brokers (hissa 38) aur Builders (hissa 47) chalu hain. Vendors abhi "Coming soon".
+- **Directory:** Brokers (hissa 38) aur Builders (hissa 47) chalu hain. Vendors bhi (hissa 68).
 - **About:** Aangan ke baare me, kaise kaam karta hai, aur **Contact us**. Message Super Admin ke email par aata hai. Ek number se din me 3 message. Call aur WhatsApp ke button aapke support number par jaate hain.
 - **Kaun si property dikhti hai:** sirf Approve ki hui, chalu, asli. Test khaton ki property website par sirf tab dikhti hai jab usi browser me Switch panel ka test khata khula ho.
 - Test link Google me nahi aata; launch par chalu hoga.
@@ -1632,7 +1632,7 @@ Builder apne project ka kaam (interior, bijli, paint, furniture) ek vendor ko sa
 - Vendor ko unit ki list, grahak aur broker kabhi nahi dikhte.
 - Sirf company ka Owner kaam deta hai, Manager aur Sales nahi.
 - Daam sirf likha hua record hai. Paisa dono ke beech; Aangan zimmedar nahi.
-- Vendor ka apna poora panel Part 8 me banega. Tab tak uske Home par sirf uske samjhaute hain.
+- Vendor ka apna panel: hissa 68 se aage.
 
 **Project ka prachar:** Live project ke page par "Show it to more people": project ka khula page WhatsApp par bhejo ya link copy karo. Woh bina login khulta hai. Website par sabse upar ki paid jagah plan ke saath Part 11 me aayegi.
 
@@ -1848,7 +1848,21 @@ Website ke Home par sabse upar, search box se pehle, ek ad banner hai. Har 5 sec
 
 **Kaise check karein:** phone par search me tap karo, patti gayab honi chahiye. Keyboard band karo, wapas aani chahiye.
 
-## 68. Aage kya banega
+## 68. Vendor: meri dukaan aur website par uska page
+
+Vendor ka panel ab chalu hai. Sabse pehle woh apni dukaan bharta hai.
+
+1. **"My shop"** (Home > "Fill in", ya side menu > "Shop"). Zaroori sirf do cheez: dukaan ka naam aur kya kaam karte ho (Interior designer, Electric shop, Furniture...; 5 tak). Kaam ki yeh list aap banate ho: Super Admin > Settings > "Categories and cities" > "Vendor types".
+2. Baaki khaali chhod sakte hain: photo, khulne aur band hone ka samay, kis din band, kaam ke ilaake (20 tak; kuch na chuno to poora shehar), dukaan ka pata.
+3. "Save shop" ke baad dukaan turant website par dikhti hai. "See my shop" se woh apna page dekh sakta hai.
+4. **Website > Directory > "Vendors":** har dukaan ka card. Upar do dabbe: kaam ka prakaar aur shehar.
+5. **Dukaan ka page:** naam, photo, kaam, pata, ilaake, poore hafte ka samay, aur "Open now" ya "Closed now".
+
+**Niyam:** website par wahi dikhta hai jo vendor ne is page ke liye likha. Uska phone number, email aur apna naam kabhi nahi. Naam ya pate me phone number likhne nahi deta. Account band ya suspend ho to page bhi gayab.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Vendor 1 > "My shop". Phir website > Directory > "Vendors" > "Kind of work" me "Furniture" chuno. Vendor 4 abhi khaali hai: usme khud dukaan bhar kar dekho.
+
+## 69. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
