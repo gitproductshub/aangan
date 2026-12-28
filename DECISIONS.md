@@ -682,6 +682,8 @@ How (technical, decided by Claude Code; check each point again when starting):
   networks, not Aangan. So three look and one is enough; a part that landed on such a computer runs again on another. If a member ever says "does not open": try another network first.
 - A cloud session of Claude Code can only open port 443, so it cannot open the address itself; it reads the result of "Website".
 - `aangan extra` on the server: support number, Sentry address, translation key (optional; they were on Render). The website's own Sentry address is the repository variable `NEXT_PUBLIC_SENTRY_DSN`.
+- Speed test (28/12/2026): the property page was twice over the line of 200 ms (299, 203) while other tests ran beside it on the same GitHub computer; alone it measures 101-129 ms. It is now measured
+  alone (own Playwright project `speed`, after the others). The limits are the same; the numbers of every run stand in the log.
 - The CI job on a "Supabase-like" database stays: it is the only test where the app is not the superuser of its database, as on any managed PostgreSQL later.
 
 ## 2026-12-17 Repo public: free GitHub security on

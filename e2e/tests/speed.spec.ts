@@ -91,13 +91,13 @@ async function measure(page: Page, path: string, origin: string): Promise<Measur
 }
 
 for (const path of PAGES) {
-  test(`speed budget ${path}: phone on Slow 4G`, { tag: '@pr' }, async ({ page, baseURL }, info) => {
-    // Once per run is enough (phone conditions are set here); the desktop project skips it.
-    test.skip(info.project.name !== 'phone', 'measured once, under phone conditions');
+  test(`speed budget ${path}: phone on Slow 4G`, { tag: '@pr' }, async ({ page, baseURL }) => {
+    // Runs in its own project (`speed`), alone, under phone conditions.
     test.setTimeout(60_000);
     const at = path === '/property/' ? path + (await seedListing(await seedMember('CUSTOMER', 'ACTIVE'), { status: 'LIVE', area: 'Speed Road' })) : path;
     const m = await measure(page, at, new URL(baseURL ?? 'http://localhost:3000').origin);
-    info.annotations.push({ type: 'speed', description: `${path}: ${JSON.stringify(m)}` });
+    // In the log of every run, so that a page getting slower is seen before it is over the line.
+    process.stdout.write(`speed ${path} ${JSON.stringify(m)}\n`);
     expect.soft(m.fcpMs, 'First Contentful Paint (ms)').toBeLessThan(BUDGET.fcpMs);
     expect.soft(m.lcpMs, 'Largest Contentful Paint (ms)').toBeLessThan(BUDGET.lcpMs);
     expect.soft(m.tbtMs, 'Total Blocking Time (ms)').toBeLessThan(BUDGET.tbtMs);
