@@ -4,7 +4,7 @@
 
 `█████████████░░░░░░░` 63.0%
 
-Aakhri update: 28/12/2026
+Aakhri update: 29/12/2026
 
 **Har panel me kya ban gaya, kya baaki: [Aangan-Kya-Bana-Kya-Baaki.pdf](docs/Aangan-Kya-Bana-Kya-Baaki.pdf)**
 
@@ -19,7 +19,7 @@ Aakhri update: 28/12/2026
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
 | 7 | Developer panel | 94% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
-| 8 | Vendor panel | 0% | ⏳ agla kaam |
+| 8 | Vendor panel | 0% | 🔄 8.1 bana, aapka test baaki |
 | 9 | Support / Staff panel | 0% | ⏳ baaki |
 | 10 | Super Admin (baaki) + notifications | 0% | ⏳ baaki |
 | 11 | Payment | 0% | ⏳ baaki |
@@ -27,6 +27,8 @@ Aakhri update: 28/12/2026
 
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
+
+**Part 8 Vendor panel chal raha hai:** 8.1 bana aur test server par hai. Aapka test baaki hai, isliye % abhi nahi badha. Agla: 8.2 (saaman aur service ki photo, rate list, purana kaam).
 
 **Part 7 Developer panel (7.1 se 7.9):** aapne 27/12/2026 ko test karke OK kiya, 7 sawaalon par bhi aapki haan. Ab lock hai. Phase 7.10 (developer apna project ya jameen broker ko samjhaute se de) aur Phase 7.11 (aapke badlav) bhi aapne 28/12/2026 ko test karke OK kiye. Agla: Part 8 Vendor panel, 8 phase, aapke master prompt se.
 
@@ -157,6 +159,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 28/12/2026) Phase 7.10: Developer apna project (poora ya kuch plot) aur apni bikau jameen broker ko samjhaute se de. Test: https://aangans.duckdns.org:8443/app/projects
 - ✅ (aapne OK kiya, 28/12/2026) Phase 7.11: time AM / PM, website par ad banner aur Super Admin ka Banner page, har role ka poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button, chhote icon. Test: https://aangans.duckdns.org:8443
 - ✅ (aapne OK kiya, 28/12/2026) Phase 12.1a: poora Aangan aapke Hostinger server par, naye version khud aate hain. Test: https://aangans.duckdns.org:8443
+- 🔄 (bana, aapka test baaki, 29/12/2026) Phase 8.1: Vendor apni dukaan ka page khud bharta hai (naam, photo, kaam, samay, ilaake, pata); website par dukaan ka page aur Directory me Vendors, kaam aur shehar se. Test: https://aangans.duckdns.org:8443/directory?show=vendors
 
 ## Aage kya banega
 1. Part 8: Vendor panel, 8 phase (8.1 se 8.8), aapke master prompt se
@@ -184,6 +187,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 8.1 Vendor ki dukaan (29/12/2026): testing/Testing-Guide-2026-12-29-phase-8.1-vendor-dukaan.pdf
 - Phase 7.11 Aapke badlav: time, banner, menu, icon (28/12/2026): testing/Testing-Guide-2026-12-28-phase-7.11-aapke-badlav.pdf
 - Phase 7.10 Developer apna project ya jameen broker ko de (28/12/2026): testing/Testing-Guide-2026-12-28-phase-7.10-developer-broker.pdf
 - Phase 12.1a Aangan aapke server par (28/12/2026): testing/Testing-Guide-2026-12-28-phase-12.1a-hostinger.pdf

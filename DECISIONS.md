@@ -1278,6 +1278,13 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 
 1. Question 8 of the Developer panel (work for a vendor, and "all brokers at once", for a developer too): his master prompt has the line "haan" for it, as advised. If he took that line out: do not build it, ask again.
 
+### Part 8, technical (decided by Claude Code)
+
+- 8.1: `vendor_shops` (one per vendor, row-level security, marked test by the database), `vendor_categories`, `vendor_areas`. Public when it has a name and one kind of work that Super Admin did not hide.
+- 8.1: Hours are minutes after midnight (steps of 30), both or none; a shop open past midnight is not possible yet (nobody asked). "Open now" is counted in India's time, in the browser.
+- 8.1: No area chosen = the whole city. The filter by city compares the typed city of the account with the three names in the list, as for brokers.
+- 8.1: The number of the vendor is not on the public page before Phase 8.3 (Call / WhatsApp).
+
 ## Raat ka kaam: Part 7 Developer panel (plan of 27/12/2026, ONLY the chat that gets his master prompt)
 
 He asked for a master prompt like that of the Builder panel: all phases in one chat, one after the other. Counts from the moment he sends it; before that nothing of Part 7 is built.

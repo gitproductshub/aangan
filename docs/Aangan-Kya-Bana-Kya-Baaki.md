@@ -1,6 +1,6 @@
 # Aangan: kya ban gaya, kya baaki hai
 
-Aakhri update: 28/12/2026. Har phase ke baad yeh list badalti hai.
+Aakhri update: 29/12/2026. Har phase ke baad yeh list badalti hai.
 
 ## Yeh list kaise padhein
 
@@ -218,8 +218,8 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 12. Purani chhodi hui listing search me neeche. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 13. Builder ke project ka page. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 14. Land / Township listing. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
-15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapne OK kiya, 26/12/2026); Builder ka bana (aapne OK kiya, 27/12/2026); Vendor Part 8 me
-16. Vendor ki list: category + shehar
+15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapne OK kiya, 26/12/2026); Builder ka bana (aapne OK kiya, 27/12/2026); Vendor ka bana, aapka test baaki (8.1, 29/12/2026)
+16. Vendor ki list: category + shehar. **Bana, aapka test baaki** (8.1, 29/12/2026)
 17. Event / Expo ki list
 18. "Kaise kaam karta hai" page. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 19. About aur Contact. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -355,9 +355,9 @@ jameen broker ko.
 Banne ka order, 8 phase: 8.1 dukan ka profile aur website par vendors, 8.2 rate list aur purana kaam, 8.3 poochhtaachh, Call / WhatsApp aur map,
 8.4 rating aur Verified, 8.5 builder ka kaam aur samjhaute, 8.6 najdiki service aur Home Setup Package, 8.7 free din aur plan, 8.8 dashboard.
 
-1. Categories (architect, interior, electric, painter, furniture...)
-2. Dukan ka profile: naam, photo, address, samay
-3. Category aur kaam ka area
+1. Categories (architect, interior, electric, painter, furniture...) **Bana, aapka test baaki** (8.1, 29/12/2026)
+2. Dukan ka profile: naam, photo, address, samay **Bana, aapka test baaki** (8.1, 29/12/2026)
+3. Category aur kaam ka area **Bana, aapka test baaki** (8.1, 29/12/2026)
 4. Product / service ki photo aur rate
 5. Pehle ke kaam ki photo / video
 6. Customer ki inquiry
