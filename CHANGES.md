@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+28/12/2026 | Owner rule (staging) | PR #266 merged, website Live with c480845; tools/main-is-green.sh after the merge: green. This entry is the first commit of documents only under the new rule | see git log
 28/12/2026 | Owner rule | After every merge (and at the start of a session) `main` is looked at too: checks, Vercel deploy, last nightly test. Red = fixed before the next job, and the owner is told in the last message | CLAUDE.md section 18 point 6, tools/main-is-green.sh | see git log
 28/12/2026 | Owner rule | A change of documents only does not put the website up again; code that is not Live yet always goes up | apps/web/scripts/skip-docs.mjs | see git log
 27/12/2026 | Owner OK: Part 7 (7.1 to 7.9) | He tested the whole Developer panel and said OK. 16 of 18 lines of Part 7 done (left: Phase 7.10, buying a plan in Part 11), and the township list of Part 4; overall 62.7% | see git log
