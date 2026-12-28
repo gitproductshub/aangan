@@ -9,13 +9,13 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
 import { useRefresh } from '../_admin/useRefresh';
+import { useMember } from '../member-context';
 import property from '../_property/Property.module.css';
 import type { ListingFull } from '../_property/property-types';
 import { ForAllCard } from '../_sales/ForAllCard';
 import type { ProjectOffer } from '../_sales/sales-types';
 import styles from './Agreement.module.css';
 import { STATE_TONE, type StandsWith } from './agreement-types';
-
 
 /** On the page of a property that is live: give it to a broker, or with whom it is now. */
 export function WithBroker({ listing }: { listing: ListingFull }) {
@@ -48,15 +48,16 @@ export function WithBrokers({ listing }: { listing: ListingFull }) {
   const { b2b } = usePreferences().messages.agreement;
   return <BrokersOf path={`/my-listings/${listing.id}/brokers`} give={listing.status === 'LIVE' ? `/app/with-broker/${listing.id}` : null} title={b2b.title} sub={b2b.sub} first={b2b.page[0] ?? ''} />;
 }
-/** And for a project of a builder (Phase 6.6). */
+/** And for a project of a builder (Phase 6.6) or a developer (Phase 7.10). Only a builder offers it to every broker at once (Phase 6.7). */
 export function ProjectBrokers({ id, live }: { id: string; live: boolean }) {
   const { share } = usePreferences().messages.agreement;
   const [offer, setOffer] = useState<ProjectOffer | null | undefined>(undefined);
   const [round, setRound] = useState(0);
+  const builder = useMember().role === 'BUILDER';
   return (
     <>
       <BrokersOf key={round} path={`/builder/projects/${id}/brokers`} give={live ? `/app/projects/${id}/brokers` : null} title={share.title} sub={share.sub} first={share.page[0] ?? ''} onOffer={setOffer} />
-      {offer === undefined || (!live && !offer) ? null : <ForAllCard id={id} offer={offer} onChange={() => setRound((n) => n + 1)} />}
+      {!builder || offer === undefined || (!live && !offer) ? null : <ForAllCard id={id} offer={offer} onChange={() => setRound((n) => n + 1)} />}
     </>
   );
 }

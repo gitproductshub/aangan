@@ -3039,6 +3039,7 @@ export const en = {
     needs: ['Land I look for', 'Say it once, see what fits'],
     saved: ['Saved land', 'What you liked and looked at'],
     agreements: ['My agreements', 'Waiting, sent, active, old'],
+    brokers: 'Whom they brought, what they sold, commission',
     needPh: 'On the main road, with water',
     noAgreements: 'An agreement that you make on Aangan stands here, and stays here.',
     done: '{n}% done',
@@ -3057,7 +3058,7 @@ export const en = {
   developerPlan: {
     after: 'After that you choose a plan. Your data stays; your projects are hidden until then.',
     activeSub: 'Everything of the developer panel is open for you.',
-    opens: ['Company page and RERA badge', 'Land bank', 'Projects, master plan, plot map', 'Work and money of a project', 'Papers in the locker', 'Buyers, investors, land owners', 'Land for sale and land you look for'],
+    opens: ['Company page and RERA badge', 'Land bank', 'Projects, master plan, plot map', 'Work and money of a project', 'Papers in the locker', 'Buyers, investors, land owners', 'Land for sale and land you look for', 'Agreements with brokers'],
   },
   myCompany: {
     title: 'My company',
@@ -3290,6 +3291,19 @@ export const en = {
     },
     from: 'From broker {n}',
     leadSub: 'Given by broker {n} on {d}',
+    /** The same page and card of a developer's project (Phase 7.10). */
+    developer: {
+      noneSub: 'Open one of your projects and give it to a broker.',
+      paidBy: 'Developer: paid',
+      customers: {
+        sub: 'Whoever registers a customer first keeps them for this project. The developer sees name and number only when you give them.',
+        give: 'Give to developer',
+        giveAsk: ['Give {n} to the developer?', '{b} gets the name and number and can call. You stay the broker of this customer and see here how it goes on.'],
+        given: 'Customer given to the developer',
+        theirs: 'The developer knows this customer',
+        theirsSub: 'This number is already in the list of the developer for this project. So it can not be registered for you.',
+      },
+    },
     /** The builder offers one project to every broker. */
     all: {
       title: 'For all brokers',
@@ -3442,6 +3456,13 @@ export const en = {
       given: 'Sent. The answer comes here.',
     },
     pick: {
+      /** Of a developer: his land for sale (Phase 7.10). */
+      land: {
+        title: 'Which land?',
+        sub: 'Choose the land a broker shall sell for you.',
+        none: 'No land is live yet',
+        noneSub: 'First put up land for sale. When it is live, you can give it to a broker.',
+      },
       title: 'Which property?',
       sub: 'Choose the property a broker shall sell or rent out for you.',
       none: 'No property is live yet',
@@ -3509,6 +3530,17 @@ export const en = {
       title: 'With brokers',
       sub: 'Brokers bring you buyers. You agree on the commission for each unit first.',
       builder: 'Builder',
+      developer: 'Developer',
+      demoLand: '{n} brokers work in your city. In the free trial you see 3 of them and can give your projects and land to 2. With a plan you see all.',
+      /** A project with nothing but plots (Phase 7.10). */
+      plots: {
+        wholeSub: 'All {n} free plots, and those that come later.',
+        wholeNone: 'Also the plots that you add later.',
+        some: 'Some plots',
+        oneUnit: '1 plot',
+        units: '{n} plots',
+        needUnit: 'Tap at least one plot',
+      },
       glimpse: 'The project',
       which: 'Units',
       what: 'What do you give?',
@@ -3549,7 +3581,7 @@ export const en = {
         projects: 'Projects',
       },
       noGiven: 'No project given to you yet',
-      noGivenSub: 'When you accept an agreement of a builder, the project stands here.',
+      noGivenSub: 'When you accept an agreement of a builder or a developer, the project stands here.',
       form: {
         kind: 'How much for each unit?',
         percentHelp: 'Paid when a unit is sold to their buyer.',

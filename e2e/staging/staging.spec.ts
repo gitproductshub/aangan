@@ -3301,3 +3301,79 @@ test('screenshots for the Testing PDF (Light and Dark)', async ({ page, context,
     await page.screenshot({ path: info.outputPath(`register2-${info.project.name}-${theme}.png`), fullPage: true });
   }
 });
+
+// Phase 7.10: a project and the land for sale of a developer to a broker (made-up answers).
+test('Developer and brokers: routes 401; some plots, the paper on both sides, his brokers, his land in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.setTimeout(180_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of [`builder/projects/${ID}/to-share`, `my-listings/${ID}/broker`, 'builder/brokers']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const soon = new Date(Date.now() + 60 * 86_400_000).toISOString();
+  const place = { city: PROPERTY.city, area: NAMED('Khamdhrol Road', 'खामध्रोल रोड', 'ખામધ્રોળ રોડ') };
+  const project = { id: ID, name: 'Girnar Greens Plotting and Farms', type: 'PLOTTING', kinds: ['PLOT'], stage: 'READY', readyBy: null, ...place, cover: null, from: 1600000 };
+  const plot = (n: number) => ({ id: ID.replace('4000', `40${10 + n}`), name: `A-${1 + n}`, kind: 'PLOT', bhk: null, area: 1800, price: 1600000 + n * 50000, status: 'AVAILABLE' });
+  const terms = { feeKind: 'PERCENT', fee: 2, days: 90, exclusive: false, words: 'Paid when the booking amount has come.' };
+  const words = { en: 'Aangan only keeps the record of this agreement. Aangan is not responsible for any payment, loss or dispute.', hi: 'आंगन सिर्फ इस समझौते का रिकॉर्ड रखता है।', gu: 'આંગન ફક્ત આ કરારનો રેકોર્ડ રાખે છે.' };
+  const act = (what: string, mine: boolean) => ({ what, no: 1, mine, at: longAgo, note: null, termsAt: longAgo, moneyAt: longAgo });
+  const about = { purpose: 'SELL', form: null, type: null, ...place, bhk: null, size: null, unit: null, price: 1600000, cover: null, project: { name: project.name, kinds: ['PLOT'], units: ['A-1', 'A-2', 'A-3'], developer: true } };
+  const look = { ...project, address: 'Beside the water tank', about: 'Plots with road and water.', amenities: [], files: [], units: { total: 3, free: 3, from: 1600000, types: [] }, plots: [], progress: null, plan: [] };
+  const paper = { id: ID, number: 'AG-00061', kind: 'PROJECT', state: 'ACTIVE', mine: false, turn: null, other: COMPANY.name, me: 'Bharat Properties', property: about, terms, at: longAgo, answerBy: null, validUntil: soon, no: 1, agreedNo: 1, versions: [{ no: 1, mine: false, at: longAgo, terms }], acts: [act('SENT', false), act('ACCEPTED', true)], acceptedAt: longAgo, endedAt: null, line: words, phone: '+919800000000', open: null, lent: null, listingId: null, customer: null, project: look, projectId: null, offered: false };
+  const deal = { id: ID, unit: 'A-1', price: 1600000, feeKind: 'PERCENT', fee: 2, amount: 32000, soldAt: longAgo, undoneAt: null, paidAt: null, gotAt: null };
+  const broker = 'Bharat Properties and Land Consultants';
+  const PLOT = { id: '01992000-0000-7000-8000-000000000104', ...NAMED('Plot', 'प्लॉट', 'પ્લોટ'), form: 'LAND' };
+  const land = { ...PROPERTY, status: 'LIVE', typeId: PLOT.id, type: NAMED('Plot', 'प्लॉट', 'પ્લોટ'), form: 'LAND', bhk: null, floor: null, floors: null, lift: null, size: 900, unit: 'SQYD', cover: FILE(1, 'PHOTO').small, files: PROPERTY.files.slice(0, 2), confirmedAt: longAgo };
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/builder/leads/numbers', { counts: { NEW: 0, CONTACTED: 0, CLOSED: 0 }, total: 0, notGiven: 0, waiting: 0 });
+  await give('/builder/company', COMPANY);
+  await give('/enquiries/numbers', { in: 0, out: 0 });
+  await give('/agreements/numbers', { waiting: 1 });
+  await give('/agreements/line', words);
+  await give(`/builder/projects/${ID}/to-share`, { project, units: Array.from({ length: 24 }, (_, n) => plot(n)) });
+  await give('/brokers?*', { items: [broker, 'Girnar Estate'].map((name, i) => ({ pick: `p${i}`, name, city: 'Junagadh', office: null, years: i ? null : 14, photo: null, sold: 0, areas: [], verified: i === 0, since: longAgo, asked: i === 1 })), more: false, area: null, seed: 3, total: 14 });
+  await give(`/agreements/${ID}`, paper);
+  await give(`/agreements/${ID}/units?*`, { items: [plot(0), plot(1), plot(2)], total: 3, nextCursor: null });
+  await give(`/agreements/${ID}/customers?*`, { items: [{ id: ID, customer: { id: ID, name: 'Meera Joshi' }, at: longAgo, givenAt: null, now: null }], total: 1, nextCursor: null });
+  await give(`/agreements/${ID}/deals?*`, { items: [deal], total: 1, nextCursor: null });
+  await give('/builder/brokers?*', { items: [{ id: ID, name: broker, active: true, projects: 1, registered: 4, given: 3, deals: 1, amount: 32000, open: 32000 }], total: 1, sums: { brokers: 1, given: 3, deals: 1, open: 32000 } });
+  await give('/builder/deals?*', { items: [{ ...deal, broker, project: { id: ID, name: project.name }, agreementId: ID }], total: 1, nextCursor: null });
+  await give('/my-listings/summary', { ...SUMMARY, most: null, counts: { ...NO_LISTINGS.counts, LIVE: 1 }, used: 1 });
+  await give('/my-listings?*', { items: [land], total: 1, page: 1, pageSize: 20, nextCursor: null });
+  await give(`/my-listings/${ID}`, land);
+  await give(`/my-listings/${ID}/broker`, { agreement: null });
+  await drawMap(page);
+  const main = page.getByRole('main');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    const shot = async (name: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${lang}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    };
+    await give('/auth/session', { member: DEVELOPER });
+    await page.goto(`/app/projects/${ID}/brokers`);
+    await main.getByRole('radio').nth(1).click();
+    await main.getByRole('button', { name: 'A-2', exact: true }).click();
+    await shot('dev-plots');
+    await main.getByRole('button').last().click();
+    await expect(main.getByText('Girnar Estate')).toBeVisible();
+    await shot('dev-choose');
+    await page.goto('/app/brokers');
+    await expect(main.getByText(broker).first()).toBeVisible();
+    await shot('dev-brokers');
+    await main.getByRole('group').first().getByRole('button').nth(1).click();
+    await expect(main.getByText(/A-1/).first()).toBeVisible();
+    await shot('dev-commission');
+    await page.goto('/app/with-broker');
+    await expect(main.locator('a[href*="/app/with-broker/"]').first()).toBeVisible();
+    await shot('dev-land');
+    await page.goto(`/app/listings/${ID}`);
+    await expect(main.locator(`a[href="/app/with-broker/${ID}"]`)).toBeVisible();
+    await shot('dev-land-one');
+    await give('/auth/session', { member: { ...DEVELOPER, role: 'BROKER' } });
+    await page.goto(`/app/agreements/${ID}`);
+    await expect(main.getByText('Meera Joshi')).toBeVisible();
+    await shot('dev-paper');
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});

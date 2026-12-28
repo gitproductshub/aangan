@@ -140,4 +140,29 @@ describe('a project of a builder to a broker (P2, V4-2; Phase 6.6)', () => {
     expect(screen.getByRole('heading', { name: 'Shanti Developers gave a project to Hiren Joshi' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Open the project' }).getAttribute('href')).toBe('/app/projects/p1');
   });
+
+  it('of a developer (Phase 7.10): some plots, in his words; not "for all brokers"; the broker reads who gives it', async () => {
+    const plotting = { ...project, name: 'Kesar Plots', kinds: ['PLOT' as const] };
+    answers['/builder/projects/p1/to-share'] = { project: plotting, units: ['01', '02'].map((name, i) => ({ id: `u${i}`, name, kind: 'PLOT', bhk: null, price: 1_600_000 })) };
+    answers['/brokers'] = { ...(answers['/brokers'] as object), total: 9 };
+    await show(<ShareProject id="p1" />, 'DEVELOPER');
+    await tap(screen.getByRole('radio', { name: /Some plots/ }));
+    expect(text()).toContain('Tap at least one plot');
+    await tap(button('02'));
+    await tap(button('Choose a broker'));
+    expect(text()).toContain('1 plot: 02');
+    expect(text()).toContain('9 brokers work in your city. In the free trial you see 3 of them and can give your projects and land to 2.');
+    cleanup();
+    answers['/builder/projects/p1/brokers'] = { items: [], offer: null };
+    await show(<ProjectBrokers id="p1" live />, 'DEVELOPER');
+    expect(screen.getByRole('link', { name: 'Give to a broker' }).getAttribute('href')).toBe('/app/projects/p1/brokers');
+    expect(text()).not.toContain('all brokers');
+    cleanup();
+    answers['/agreements/a1/customers'] = page([]);
+    answers['/agreements/a1/deals'] = page([{ id: 'd1', unit: '02', price: 1_600_000, feeKind: 'PERCENT', fee: 2, amount: 32_000, soldAt: iso(-1), undoneAt: null, paidAt: null, gotAt: null }]);
+    answers['/agreements/a1'] = { ...asked, state: 'ACTIVE', turn: null, agreedNo: 1, answerBy: null, validUntil: iso(80), other: 'Sorath Township', property: { ...asked.property, project: { name: 'Kesar Plots', kinds: ['PLOT'], units: ['02'], developer: true } } };
+    await show(<AgreementPage id="a1" />, 'BROKER');
+    for (const words of ['Developer', 'The developer sees name and number only when you give them', 'Developer: paid', '1 plot: 02']) expect(text()).toContain(words);
+    expect(text()).not.toMatch(/builder/i);
+  });
 });

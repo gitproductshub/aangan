@@ -19,7 +19,7 @@ import { PickMany } from '../_property/fields';
 import property from '../_property/Property.module.css';
 import { ProjectPicture } from './AboutPicture';
 import styles from './Agreement.module.css';
-import { unitsOf } from './agreement-types';
+import { shareWords, unitsOf } from './agreement-types';
 import { OfferToAll } from '../_sales/OfferToAll';
 import { ToBroker } from './ToBroker';
 
@@ -31,10 +31,9 @@ interface ToShare {
 /** So many of one kind are shown at first. */
 const SHOWN = 24;
 
-/** A project to a broker (P2 Broker ko Project Share; Phase 6.6): first the whole project or some units, then a broker, then the commission for each unit. */
+/** A project to a broker (P2 Broker ko Project Share; Phase 6.6, of a developer 7.10): first the whole project or some units, then a broker, then the commission for each unit. */
 export function ShareProject({ id, all = false }: { id: string; /** To every broker, on terms that are fixed (Phase 6.7). */ all?: boolean }) {
   const { messages, locale } = usePreferences();
-  const t = messages.agreement.share;
   const router = useRouter();
   const [given, setGiven] = useState<ToShare | null>(null);
   const [failed, setFailed] = useState(false);
@@ -52,6 +51,7 @@ export function ShareProject({ id, all = false }: { id: string; /** To every bro
   if (!given) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
 
   const { project, units } = given;
+  const t = shareWords(messages.agreement, project.kinds);
   const some = how === 'some' ? units.filter((u) => chosen.includes(u.id)) : null;
   const prices = (some ?? units).flatMap((u) => u.price ?? []);
   const from = prices.length ? Math.min(...prices) : null;
@@ -63,7 +63,7 @@ export function ShareProject({ id, all = false }: { id: string; /** To every bro
       <span className={enquiry.lineText}>
         <b>{project.name}</b>
         <span className={enquiry.lineSub}>{placeText(project, locale)}</span>
-        {ready ? <span className={enquiry.lineSub}>{unitsOf(some?.map((u) => u.name) ?? null, messages.agreement)}</span> : null}
+        {ready ? <span className={enquiry.lineSub}>{unitsOf(some?.map((u) => u.name) ?? null, messages.agreement, project.kinds)}</span> : null}
         {from ? <span className={enquiry.price}>{fill(messages.project.from, { p: priceText(from, messages.site.money) })}</span> : null}
       </span>
       {ready ? (

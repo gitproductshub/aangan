@@ -31,11 +31,11 @@ class ShareBody extends OpenBody {
   pick!: string;
 }
 
-/** A project of a builder to a broker (P2 Broker ko Project Share; Phase 6.6). No @Team: only the owner of the company signs for it. */
+/** A project of a builder or a developer to a broker (P2 Broker ko Project Share; Phase 6.6, 7.10). No @Team: only the owner of the company signs for it. */
 @ApiTags('agreements')
 @Controller('builder/projects/:id')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('BUILDER')
+@Roles('BUILDER', 'DEVELOPER')
 export class ProjectSharesController {
   constructor(
     private readonly shares: ProjectSharesService,
@@ -58,14 +58,16 @@ export class ProjectSharesController {
     return this.shares.send(member, id, body);
   }
 
-  /** For every broker, on terms that stay (V4-2; Phase 6.7). */
+  /** For every broker, on terms that stay (V4-2; Phase 6.7): only of a builder. */
   @Post('open')
+  @Roles('BUILDER')
   @Idempotent()
   open(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: OpenBody): Promise<{ id: string }> {
     return this.offers.open(member, id, body);
   }
 
   @Post('open/out')
+  @Roles('BUILDER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async close(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {

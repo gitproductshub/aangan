@@ -23,9 +23,10 @@ import { useRefresh } from '../_admin/useRefresh';
 import customers from '../_customers/Customers.module.css';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import find from '../_find/Find.module.css';
+import { useMember } from '../member-context';
 import { MarkDeal } from './DealParts';
 import styles from './Sales.module.css';
-import { amountText, type CompanyBroker, type CompanyBrokers, type CompanyDeal, dealFee, dealState } from './sales-types';
+import { amountText, type CompanyBroker, type CompanyBrokers, type CompanyDeal, dealFee, dealState, salesWords } from './sales-types';
 
 /** Two hands over a coin. */
 export const FEE = 'M12 3a4.500 4.500 0 1 0 0 9a4.500 4.500 0 0 0 0-9zM12 5.600v3.800M3 16.500l3.500-1.500h4l3 1.500h-4M3 21h9l8.500-4.500-1.500-1.500-4 1.500';
@@ -39,7 +40,7 @@ interface View {
 /** Coming back from an agreement shows the same list (this tab of the browser). */
 let kept: View = { tab: 'brokers', show: 'all', place: FIRST };
 
-/** "Kis broker ne kitni lead / deal" and "Commission ka record" (P2; Phase 6.7): only for the owner of the company. */
+/** "Kis broker ne kitni lead / deal" and "Commission ka record" (P2; Phase 6.7, of a developer 7.10): only for the owner of the company. */
 export function BrokersScreen() {
   const { messages } = usePreferences();
   const t = messages.sales;
@@ -82,6 +83,8 @@ export function BrokersScreen() {
   );
 }
 
+const useSalesWords = () => salesWords(usePreferences().messages, useMember().role === 'DEVELOPER');
+
 interface Listed {
   /** On a computer in the card of the list; null on a phone. */
   tabs: ReactNode;
@@ -91,7 +94,8 @@ interface Listed {
 /** Every broker who sold or sells something for the company. A tap opens his newest agreement. */
 function Brokers({ tabs, place, onPlace }: Listed) {
   const { messages } = usePreferences();
-  const { sales: t, site } = messages;
+  const { site } = messages;
+  const t = useSalesWords();
   const list = useList<CompanyBroker>('/builder/brokers', place, onPlace);
   const href = (b: CompanyBroker) => `/app/agreements/${b.id}`;
   const count = (b: CompanyBroker) => (b.projects === 1 ? t.projectOne : fill(t.projects, { n: b.projects }));
@@ -156,7 +160,8 @@ function Brokers({ tabs, place, onPlace }: Listed) {
 /** Every unit that a customer of a broker bought, and whether his commission is paid. A record, never a payment. */
 function Deals({ tabs, show, onShow, place, onPlace }: Listed & { show: Show; onShow: (next: Show) => void }) {
   const { messages } = usePreferences();
-  const { agreement, sales: t, site } = messages;
+  const { agreement, site } = messages;
+  const t = useSalesWords();
   const [open, setOpen] = useState<CompanyDeal | null>(null);
   const [paying, setPaying] = useState<CompanyDeal | null>(null);
   const list = useList<CompanyDeal>(`/builder/deals${show === 'all' ? '' : `?state=${show}`}`, place, onPlace);

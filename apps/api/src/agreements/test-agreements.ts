@@ -9,7 +9,7 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const ago = (days: number) => new Date(Date.now() - days * DAY);
 
-type Role = 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'VENDOR';
+type Role = 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'VENDOR' | 'DEVELOPER';
 export interface TestPerson {
   id: string;
   role: string;
@@ -23,6 +23,7 @@ interface TestAgreement {
   to: string;
   terms: Terms;
   as: As;
+  other?: number;
 }
 /** How it stands: also "new terms", "no answer in time" and one where a side said "deal done". */
 type As = 'PENDING' | 'COUNTER' | 'ACTIVE' | 'DEAL' | 'REJECTED' | 'EXPIRED' | 'ENDED';
@@ -30,7 +31,7 @@ type As = 'PENDING' | 'COUNTER' | 'ACTIVE' | 'DEAL' | 'REJECTED' | 'EXPIRED' | '
 type About = (db: Db) => Promise<{ data: Pick<Prisma.AgreementUncheckedCreateInput, 'kind' | 'listingId' | 'projectId'>; about: Glimpse; after?: (agreementId: string) => Promise<unknown> } | null>;
 const half: Terms = { feeKind: 'PERCENT', fee: 50, days: 90, exclusive: false, words: null };
 
-/** Of the test brokers, one in every state (Phase 5.6): what waits, what was sent, what is active, the old ones. */
+/** Of the test brokers and owners, one in every state (Phase 5.6): what waits, what was sent, what is active, the old ones. */
 const AGREEMENTS: TestAgreement[] = [
   { kind: 'BROKER_BROKER', property: 17, from: 'Test Broker 1', to: 'Test Broker 2', terms: { ...half, days: 30 }, as: 'ENDED' },
   { kind: 'BROKER_BROKER', property: 17, from: 'Test Broker 1', to: 'Test Broker 3', terms: { ...half, fee: 30 }, as: 'REJECTED' },
@@ -41,6 +42,10 @@ const AGREEMENTS: TestAgreement[] = [
   { kind: 'BROKER_BROKER', property: 24, from: 'Test Broker 2', to: 'Test Broker 1', terms: { ...half, fee: 40, days: 60 }, as: 'DEAL' },
   { kind: 'BROKER_BROKER', property: 23, from: 'Test Broker 2', to: 'Test Broker 1', terms: { ...half, feeKind: 'AMOUNT', fee: 7500 }, as: 'PENDING' },
   { kind: 'OWNER_BROKER', property: 3, from: 'Test Customer 4', to: 'Test Broker 1', terms: { ...half, fee: 2, words: 'Keys are with the guard.' }, as: 'ACTIVE' },
+  // Land for sale of the developers (Phase 7.10). Who asked about the first two stays with the developer: neither is active.
+  { kind: 'OWNER_BROKER', property: 29, from: 'Test Developer 1', to: 'Test Broker 2', terms: { ...half, feeKind: 'AMOUNT', fee: 200_000 }, as: 'COUNTER', other: 300_000 },
+  { kind: 'OWNER_BROKER', property: 30, from: 'Test Developer 1', to: 'Test Broker 1', terms: { ...half, fee: 1 }, as: 'PENDING' },
+  { kind: 'OWNER_BROKER', property: 35, from: 'Test Developer 2', to: 'Test Broker 1', terms: { ...half, fee: 1, days: 180, words: 'Please call one day before a visit.' }, as: 'ACTIVE' },
 ];
 
 /** Written step by step as the two people themselves: the database takes a yes from nobody else. What was tried out already stays as it is. */

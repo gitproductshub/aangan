@@ -11,8 +11,8 @@ import { DealList, MarkDeal } from './DealParts';
 import styles from './Sales.module.css';
 import type { Deal } from './sales-types';
 
-/** Units sold by one agreement, and whether the commission is paid and came (V3-8; Phase 6.7): the builder and the broker read the same. */
-export function DealsCard({ id, mine, other, active }: { /** The agreement. */ id: string; /** The builder reads it. */ mine: boolean; other: string; active: boolean }) {
+/** Units sold by one agreement, and whether the commission is paid and came (V3-8; Phase 6.7): the company and the broker read the same. */
+export function DealsCard({ id, mine, developer = false, other, active }: { /** The agreement. */ id: string; /** The company reads it. */ mine: boolean; developer?: boolean; other: string; active: boolean }) {
   const { sales: t } = usePreferences().messages;
   const [place, setPlace] = useState(FIRST);
   const [asking, setAsking] = useState<string | null>(null);
@@ -27,6 +27,7 @@ export function DealsCard({ id, mine, other, active }: { /** The agreement. */ i
         <>
           <DealList
             deals={list.items}
+            developer={developer}
             act={(d) =>
               d.undoneAt || (mine ? d.paidAt : d.gotAt) ? null : (
                 <div className={property.acts}>

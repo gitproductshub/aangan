@@ -15,7 +15,7 @@ import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
 import agreement from '../_agreement/Agreement.module.css';
-import { aboutOf, dateLine, ofBrokers, STATE_TONE, unitsOf } from '../_agreement/agreement-types';
+import { aboutOf, companyWord, dateLine, ofBrokers, STATE_TONE, unitsOf } from '../_agreement/agreement-types';
 import { AgreementSheet } from '../_agreement/AgreementSheet';
 import { Story } from '../_agreement/Story';
 import { AanganLine } from '../_agreement/SureCard';
@@ -67,7 +67,7 @@ export function RecordScreen({ id }: { id: string }) {
   const helped = record.kind === 'FOR_OWNER';
   const wish = record.kind === 'NEED';
   const work = record.kind === 'WORK';
-  const [first, second] = work ? [a.share.builder, a.work.vendor] : project ? [a.share.builder, a.broker] : wish ? [a.need.gave, a.need.got] : ofBrokers(record.kind) ? [t.gave, t.got] : helped ? [t.helper, a.owner] : [a.owner, a.broker];
+  const [first, second] = work ? [companyWord(record, a), a.work.vendor] : project ? [companyWord(record, a), a.broker] : wish ? [a.need.gave, a.need.got] : ofBrokers(record.kind) ? [t.gave, t.got] : helped ? [t.helper, a.owner] : [a.owner, a.broker];
   return (
     <div className={agreement.page}>
       <div className={agreement.first}>
@@ -94,7 +94,7 @@ export function RecordScreen({ id }: { id: string }) {
             <span className={agreement.glimpseText}>
               <b>{aboutOf(record, messages, locale).what}</b>
               <span className={enquiry.price}>{aboutOf(record, messages, locale).price}</span>
-              {record.property.project && !work ? <span className={agreement.small}>{unitsOf(record.property.project.units, a)}</span> : null}
+              {record.property.project && !work ? <span className={agreement.small}>{unitsOf(record.property.project.units, a, record.property.project.kinds)}</span> : null}
               {record.property.size ? <span className={agreement.small}>{sizeText(record.property.size, record.property.unit, messages.property)}</span> : null}
             </span>
           </div>
@@ -124,7 +124,7 @@ export function RecordScreen({ id }: { id: string }) {
         {record.deals.length > 0 ? (
           <section className={`${property.card} ${property.part}`} aria-label={messages.sales.here}>
             <h3 className={property.partTitle}>{messages.sales.here}</h3>
-            <DealList deals={record.deals} />
+            <DealList deals={record.deals} developer={record.property.project?.developer} />
           </section>
         ) : null}
         <AanganLine text={record.line[locale]} />

@@ -31,14 +31,22 @@ export interface BrokerPage {
   area: Names | null;
   /** The order of this opening: the next page goes on with it, the next opening has another one. */
   seed: number;
-  /** Of a builder in his demo (V3-11): so many there are in this city; he is told only a few of them. */
+  /** Of a builder or a developer in his demo (V3-11): so many there are in this city; he is told only a few of them. */
   total?: number;
 }
 /** V4-8, V5-35: ten, then "Show more". */
 const PAGE = 10;
-/** What a builder sees and may do in his demo: a few names, and one or two brokers get a project of his (V3-11). */
+/** What a builder or a developer sees and may do in his demo: a few names, and one or two brokers get something of his (V3-11). */
 const DEMO_NAMES = 3;
-export const DEMO_SHARES = 2;
+const DEMO_SHARES = 2;
+const inDemo = (member: AuthMember): boolean => (member.role === 'BUILDER' || member.role === 'DEVELOPER') && member.status === 'DEMO';
+/** Two at the most were asked ever, project and land together; the one who was asked before can be asked again. One after the other, so two at once never make three. */
+export async function demoAllows(db: Db, member: AuthMember, toId: string): Promise<void> {
+  if (!inDemo(member)) return;
+  await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`shares:${member.userId}`}, 0))`;
+  const others = await db.agreement.groupBy({ by: ['toId'], where: { fromId: member.userId, kind: { in: ['PROJECT', 'OWNER_BROKER'] }, toId: { not: toId } } });
+  if (others.length >= DEMO_SHARES) throw refuse('NETWORK_DEMO', HttpStatus.CONFLICT);
+}
 /** Nobody reads further, and nobody copies the whole list. */
 export const MOST_PAGES = 10;
 const SEEN_DAYS = 30;
@@ -85,8 +93,8 @@ export class BrokersService {
   /** For a property, for what a customer of his looks for (Phase 5.8), or for a project (Phase 6.6). */
   async list(member: AuthMember, about: BrokersFor, { q, page = 0, seed = randomInt(1_000_000), area }: { q?: string; page?: number; seed?: number; area?: '1' }): Promise<BrokerPage> {
     mayAdd(member);
-    // A builder in his demo: always the same few of his city, whatever he asks for.
-    const demo = member.role === 'BUILDER' && member.status === 'DEMO';
+    // In the demo of a company: always the same few of the city, whatever he asks for.
+    const demo = inDemo(member);
     if (demo) [q, page, area] = [undefined, 0, undefined];
     const { inCity, place, areaId, asked } = await this.database.run(actorOf(member), (db) => around(db, member, about));
     // By name any broker can be found, also of another city, or one that was not here for a while; only the first ten.

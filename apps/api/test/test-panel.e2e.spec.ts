@@ -302,6 +302,8 @@ describe('Switch panel (e2e)', () => {
       // From a broker: one who comes to see it, one who bought two flats (Phase 6.7).
       { source: 'BROKER', status: 'CONTACTED', to: null, state: 'AGREED', is_test: true, units: 0 },
       { source: 'BROKER', status: 'CONTACTED', to: null, state: null, is_test: true, units: 2 },
+      // The same for the developer's township: two plots (Phase 7.10).
+      { source: 'BROKER', status: 'CONTACTED', to: null, state: null, is_test: true, units: 2 },
       { source: 'OWN', status: 'CONTACTED', to: 'Test Builder 1 Sales 1', state: null, is_test: true, units: 1 },
     ]);
     // Their projects, in every state, with floor plans, 3D design and a brochure; only among the test ones (Phase 6.2).
@@ -395,15 +397,16 @@ describe('Switch panel (e2e)', () => {
     expect(today.notes).toHaveLength(1);
     // Broker to broker in every state (Phase 5.6 to 5.8): four to answer, one of them with new terms and one about a customer; three given to him, one by an owner.
     const papers = async (tab: string) => (await get(`agreements?tab=${tab}`, dalal).expect(200)).body.items as { id: string; state: string }[];
-    expect((await papers('waiting')).map((a) => a.state)).toEqual(['PENDING', 'PENDING', 'PENDING', 'PENDING', 'COUNTER']);
+    expect((await papers('waiting')).map((a) => a.state)).toEqual(['PENDING', 'PENDING', 'PENDING', 'PENDING', 'PENDING', 'COUNTER']);
     expect((await papers('sent')).map((a) => a.state)).toEqual(['PENDING', 'PENDING', 'PENDING']);
-    expect(await papers('active')).toHaveLength(6);
-    expect((await papers('old')).map((a) => a.state)).toEqual(['ENDED', 'EXPIRED', 'REJECTED', 'ENDED']);
-    // Of the test builders (Phase 6.6): a whole project that he sells, and one that waits for his answer.
-    expect((await get('agreements/projects', dalal).expect(200)).body).toMatchObject({ total: 1, items: [{ project: { name: 'Test Shanti Heights' } }] });
+    expect(await papers('active')).toHaveLength(8);
+    expect((await papers('old')).map((a) => a.state)).toEqual(['ENDED', 'ENDED', 'EXPIRED', 'REJECTED', 'ENDED']);
+    // Of a test builder (Phase 6.6) and a test developer (Phase 7.10): a whole project of each that he sells.
+    const projectsLent = (await get('agreements/projects', dalal).expect(200)).body.items as { id: string; project: { name: string } }[];
+    expect(projectsLent.map((p) => p.project.name).sort()).toEqual(['Test Gir Greens Township', 'Test Shanti Heights']);
     // For all brokers (Phase 6.7): he asked for one, the other one its builder gave him to answer (the other two brokers have one to try each); and whom he brought to the one he sells, with two commissions.
     expect((await get('network/projects', dalal).expect(200)).body.items.map((p: { project: { name: string }; agreement: { active: boolean } | null }) => [p.project.name, p.agreement?.active ?? null])).toEqual([['Test Girnar Square', false], ['Test Shanti Villas', false]]);
-    const sells = (await get('agreements/projects', dalal).expect(200)).body.items[0].id;
+    const sells = projectsLent.find((p) => p.project.name === 'Test Shanti Heights')?.id;
     expect((await get(`agreements/${sells}/customers`, dalal).expect(200)).body.items).toMatchObject([
       { customer: { name: 'Test Buyer One' }, now: { status: 'CONTACTED', units: [{ status: 'SOLD' }, { status: 'SOLD' }] } },
       { customer: { name: 'Test Buyer Three' }, now: { visit: { state: 'AGREED' }, units: [] } },
@@ -411,7 +414,7 @@ describe('Switch panel (e2e)', () => {
     ]);
     expect((await get(`agreements/${sells}/deals`, dalal).expect(200)).body.items.filter((d: { paidAt: string | null }) => d.paidAt)).toHaveLength(1);
     const lent = (await get('agreements/properties', dalal).expect(200)).body;
-    expect(lent).toMatchObject({ total: 3, items: [{ kind: 'NETWORK', from: 'Test Broker 3' }, { kind: 'OWNER_BROKER', from: 'Test Customer 4' }, { kind: 'BROKER_BROKER', from: 'Test Broker 2', terms: { fee: 40 } }] });
+    expect(lent).toMatchObject({ total: 4, items: [{ kind: 'NETWORK', from: 'Test Broker 3' }, { kind: 'OWNER_BROKER', from: 'Test Developer 2' }, { kind: 'OWNER_BROKER', from: 'Test Customer 4' }, { kind: 'BROKER_BROKER', from: 'Test Broker 2', terms: { fee: 40 } }] });
     // Whoever registered a customer first has him (Phase 5.8): one is his, for the other one Test Broker 2 was first.
     const shared = (await db.query(`SELECT id FROM listings WHERE description LIKE 'Test property 16.%' AND is_test AND deleted_at IS NULL`)).rows[0].id;
     const all = (await get('broker/customers?limit=50', dalal).expect(200)).body.items as { id: string; name: string }[];
@@ -422,7 +425,7 @@ describe('Switch panel (e2e)', () => {
     const network = (await get('network', dalal).expect(200)).body.items as { from: string; access: string; taken: number; mine: boolean; agreement: { active: boolean } | null }[];
     expect(network.map((n) => [n.from, n.access, n.taken, n.agreement?.active ?? null])).toEqual([['Test Broker 3', 'ASK', 0, null], ['Test Broker 2', 'OPEN', 0, null], ['Test Broker 3', 'FIVE', 1, null], ['Test Broker 3', 'OPEN', 1, true], ['Test Broker 1', 'ASK', 0, null]]);
     expect((await get('network/mine', dalal).expect(200)).body.items.map((n: { asks: number; listing: { status: string } }) => [n.asks, n.listing.status])).toEqual([[1, 'LIVE'], [0, 'WAITING']]);
-    expect((await get(`agreements/${lent.items[2].id}`, dalal).expect(200)).body.acts.at(-1)).toMatchObject({ what: 'DEAL_DONE', mine: false });
+    expect((await get(`agreements/${lent.items[3].id}`, dalal).expect(200)).body.acts.at(-1)).toMatchObject({ what: 'DEAL_DONE', mine: false });
     const [second] = (await db.query(`SELECT id FROM users WHERE full_name = 'Test Broker 2' AND is_test`)).rows;
     const his2 = String(((await post('admin/test-panel/open', own(), { id: second.id }).expect(204)).headers['set-cookie'] as unknown as string[])[0]);
     expect((await get('broker/diary/contacts', `${own()}; ${his2.split(';')[0]}`).expect(200)).body.total).toBe(0);

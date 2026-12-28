@@ -19,6 +19,8 @@ interface ProjectGlimpse {
   name: string;
   kinds: ProjectKind[];
   units: string[] | null;
+  /** Of a developer (Phase 7.10); without it of a builder. */
+  developer?: true;
 }
 /** The property as it stood on the paper: never the address. Of NEED what a customer looks for: `area` in his broker's words, `price` = up to. Of PROJECT `price` = the lowest one. */
 export interface Glimpse {

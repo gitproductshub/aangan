@@ -5,6 +5,9 @@ import type { Messages } from '../../../i18n/en';
 import { rupees } from '../../../lib/money';
 import { feeText, type Terms } from '../_agreement/agreement-types';
 
+/** The words of a builder's project, or of a developer's (Phase 7.10). */
+export const salesWords = ({ sales }: Messages, developer: boolean): Messages['sales'] => (developer ? { ...sales, ...sales.developer, customers: { ...sales.customers, ...sales.developer.customers } } : sales);
+
 /** Answers of apps/api/src/agreements/project-offers.service.ts and project-sales.service.ts (Phase 6.7). */
 export interface NetworkProject {
   /** The offer: with it he says yes. */

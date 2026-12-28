@@ -25,7 +25,7 @@ import { AANGAN_LINE, type Lang } from './aangan-line.js';
 import { settleAgreements } from './agreement-close.js';
 import { type AgreementKind, agreementState, type AgreementTab, answerUntil, LENDS, running, tabWhere, turnOf, validUntil, BROKERS, SHARES } from './agreement-state.js';
 import { type AgreementFull, type AgreementLine, agreementLine, agreementRecord, type AgreementRow, countedTerms, type Glimpse, glimpse, numberText, RECORD, type Terms, VERSIONS } from './agreement-view.js';
-import { BrokersService } from './brokers.service.js';
+import { BrokersService, demoAllows } from './brokers.service.js';
 import { placesLeft } from './network-view.js';
 
 /** The two boxes: how many seconds ago each was ticked, and in which language Aangan's line stood there. */
@@ -238,6 +238,7 @@ export class AgreementsService {
       fits(kind, input.terms, listing.purpose);
       await settleAgreements(db, { listingId: listing.id }, now);
       if ((await db.agreement.count({ where: { listingId: listing.id, ...(kind === 'BROKER_BROKER' ? { kind: { in: SHARES }, toId: brokerId } : { kind }), status: { in: OPEN } } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
+      await demoAllows(db, member, brokerId);
       if ((await db.agreement.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
       return makeAgreement(db, member, { kind, listingId: listing.id, about: this.paper(listing, now), toId: brokerId, terms: input.terms, ticks: input.ticks }, now);
     });

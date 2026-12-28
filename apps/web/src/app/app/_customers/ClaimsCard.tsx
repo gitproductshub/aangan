@@ -72,15 +72,15 @@ export function ClaimsCard({ listingId, open = true }: { listingId: string; /** 
   );
 }
 
-/** Somebody was first: which broker and when; or the builder knows them already (then nobody can register them). */
-export function TakenCard({ answer: { state, by, at }, name, onClose }: { answer: ClaimAnswer; name: string; onClose: () => void }) {
+/** Somebody was first: which broker and when; or the company of the project knows them already (then nobody can register them; `words` say it). */
+export function TakenCard({ answer: { state, by, at }, name, words, onClose }: { answer: ClaimAnswer; name: string; words?: { theirs: string; theirsSub: string }; onClose: () => void }) {
   const { messages } = usePreferences();
-  const { claims: t, sales } = messages;
+  const { claims: t } = messages;
   return (
     <InfoCard
       mark={initials(by ?? name)}
-      name={state === 'THEIRS' ? sales.customers.theirs : t.taken}
-      under={<p className={styles.takenSub}>{by ? fill(t.takenSub, { n: by }) : sales.customers.theirsSub}</p>}
+      name={state === 'THEIRS' && words ? words.theirs : t.taken}
+      under={by || words ? <p className={styles.takenSub}>{by ? fill(t.takenSub, { n: by }) : words?.theirsSub}</p> : null}
       facts={
         <>
           <Fact label={messages.book.customer}>{name}</Fact>

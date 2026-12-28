@@ -47,7 +47,7 @@ interface BrokerPage {
   /** The area of the property, when it is one of the list. */
   area?: Names | null;
   seed: number;
-  /** Of a builder in his demo: so many there are; he is told only a few names (V3-11). */
+  /** Of a builder or a developer in his demo: so many there are; he is told only a few names (V3-11). */
   total?: number;
 }
 
@@ -119,7 +119,8 @@ export function ToBroker({ kind, purpose, price, which, quiet, list, send }: { k
 function Brokers({ list, which, sub, words: t, onPick }: { list: string; which: ReactNode; sub: string; words: Messages['agreement']['pick']; onPick: (broker: Broker) => void }) {
   const { messages, locale } = usePreferences();
   const { b2b, share } = messages.agreement;
-  const broker = useMember().role === 'BROKER';
+  const { role } = useMember();
+  const broker = role === 'BROKER';
   const [near, setNear] = useState(false);
   const [text, setText] = useState('');
   const [shown, setShown] = useState<(BrokerPage & { page: number }) | null>(null);
@@ -175,7 +176,7 @@ function Brokers({ list, which, sub, words: t, onPick }: { list: string; which: 
             <TextField label={broker ? b2b.search : t.search} type="search" value={text} maxLength={60} autoComplete="off" onChange={(e) => setText(e.target.value)} />
           </div>
           ) : (
-            <p className={styles.demo}>{fill(share.demo, { n: shown.total })}</p>
+            <p className={styles.demo}>{fill(role === 'DEVELOPER' ? share.demoLand : share.demo, { n: shown.total })}</p>
           )}
         </section>
       </div>

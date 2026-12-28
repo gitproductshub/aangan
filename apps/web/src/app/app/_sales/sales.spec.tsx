@@ -136,7 +136,7 @@ describe('customers of a broker and the commission (V3-8, V3-9; Phase 6.7)', () 
       { id: 'c1', customer: { id: 'b1', name: 'Zaver Malaviya' }, at, givenAt: null, now: null },
       { id: 'c2', customer: { id: 'b2', name: 'Ramesh Patel' }, at, givenAt: at, now: { status: 'CONTACTED', visit: { at: '2027-01-12T05:30:00.000Z', state: 'AGREED' }, units: [{ name: 'A-101', status: 'BOOKED' }] } },
     ]);
-    await show(<SellerCustomers id="a1" builder="Shanti Developers" active />, { role: 'BROKER' });
+    await show(<SellerCustomers id="a1" company="Shanti Developers" active />, { role: 'BROKER' });
     expect(text()).toContain('Only you see them');
     expect(text()).toContain('Given on 20/12/2026');
     expect(text()).toContain('Visit 12/01/2027, 11:00');
@@ -151,7 +151,7 @@ describe('customers of a broker and the commission (V3-8, V3-9; Phase 6.7)', () 
     expect(sent.at(-1)).toEqual({ path: '/agreements/a1/customers/c1/give', body: {} });
     cleanup();
     // Over: what was, nothing to do.
-    await show(<SellerCustomers id="a1" builder="Shanti Developers" active={false} />, { role: 'BROKER' });
+    await show(<SellerCustomers id="a1" company="Shanti Developers" active={false} />, { role: 'BROKER' });
     expect(screen.queryByRole('button', { name: /Give|Register/ })).toBeNull();
   });
 
@@ -159,7 +159,7 @@ describe('customers of a broker and the commission (V3-8, V3-9; Phase 6.7)', () 
     answers['/agreements/a1/customers'] = page([]);
     answers['/broker/customers'] = { items: [{ id: 'b1', name: 'Zaver Malaviya', phone: '9876501234', purpose: 'SELL', type: null, areaText: null, bhk: 3, max: null }] };
     answers['POST /agreements/a1/customers'] = { state: 'THEIRS', by: null, at: null };
-    await show(<SellerCustomers id="a1" builder="Shanti Developers" active />, { role: 'BROKER' });
+    await show(<SellerCustomers id="a1" company="Shanti Developers" active />, { role: 'BROKER' });
     await tap(button('Register a customer'));
     await tap(screen.getByRole('radio', { name: /Zaver Malaviya/ }));
     await tap(button('Register'));

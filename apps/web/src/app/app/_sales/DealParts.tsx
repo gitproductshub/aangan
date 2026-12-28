@@ -13,11 +13,11 @@ import { agreementWrong } from '../_agreement/agreement-types';
 import { AskCard } from '../_property/AskCard';
 import property from '../_property/Property.module.css';
 import own from './Sales.module.css';
-import { amountText, type Deal, dealFee, dealState } from './sales-types';
+import { amountText, type Deal, dealFee, dealState, salesWords } from './sales-types';
 
 /** What each side wrote down about the commission of one unit (V3-8). */
-function DealMarks({ deal: d }: { deal: Deal }) {
-  const t = usePreferences().messages.sales;
+function DealMarks({ deal: d, developer }: { deal: Deal; developer: boolean }) {
+  const t = salesWords(usePreferences().messages, developer);
   return (
     <dl className={styles.marks}>
       {[
@@ -36,7 +36,7 @@ function DealMarks({ deal: d }: { deal: Deal }) {
 }
 
 /** One line for each unit that was sold: the date and what was agreed, the commission, and how it stands. `act`: what can be written down. */
-export function DealList<T extends Deal>({ deals, act }: { deals: T[]; act?: (deal: T) => ReactNode }) {
+export function DealList<T extends Deal>({ deals, developer = false, act }: { deals: T[]; /** Of a developer's project. */ developer?: boolean; act?: (deal: T) => ReactNode }) {
   const { agreement, sales: t } = usePreferences().messages;
   return (
     <ul className={own.deals}>
@@ -56,7 +56,7 @@ export function DealList<T extends Deal>({ deals, act }: { deals: T[]; act?: (de
                 <Badge tone={tone}>{text}</Badge>
               </span>
             </div>
-            {d.undoneAt ? <p className={property.nowText}>{fill(t.undone, { d: dateText(d.undoneAt) })}</p> : <DealMarks deal={d} />}
+            {d.undoneAt ? <p className={property.nowText}>{fill(t.undone, { d: dateText(d.undoneAt) })}</p> : <DealMarks deal={d} developer={developer} />}
             {act?.(d)}
           </li>
         );
@@ -65,8 +65,8 @@ export function DealList<T extends Deal>({ deals, act }: { deals: T[]; act?: (de
   );
 }
 
-/** "Commission paid" of the builder, "Commission came" of the broker: asked once, written down for good. No money goes through Aangan. */
-export function MarkDeal({ path, paid, other, onDone, onClose }: { path: string; /** The builder writes that it is paid; else the broker that it came. */ paid: boolean; other: string; onDone: () => void; onClose: () => void }) {
+/** "Commission paid" of the company, "Commission came" of the broker: asked once, written down for good. No money goes through Aangan. */
+export function MarkDeal({ path, paid, other, onDone, onClose }: { path: string; /** The company writes that it is paid; else the broker that it came. */ paid: boolean; other: string; onDone: () => void; onClose: () => void }) {
   const { agreement, sales: t } = usePreferences().messages;
   const toast = useToast();
   const [title, sub] = paid ? t.paidAsk : t.gotAsk;
