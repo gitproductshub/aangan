@@ -441,6 +441,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - 7.9 Reports, plan aur bill, dashboard, aakhri jaanch, ek QA list: line 15, 17
 - Ab nahi: plan kharidna aur paid jagah (Part 11), Staff ka locker dekhna (Part 9), phone par notification (Part 10).
 - 7.10 Developer se broker: apna project (ya kuch plot) aur apni bikau jameen broker ko samjhaute se, jaise builder deta hai (Phase 6.6): line 18. Owner ne 27/12/2026 ko "haan" kaha: Part 8 se pehle, nayi chat me. Phase 12.1a (test site Hostinger par) 28/12/2026 ko poora; ab agla kaam yahi.
+- 7.11 Owner ke 6 badlav (28/12/2026, "OK all done"), 7.10 ke turant baad usi chat me: time AM / PM, keyboard khula to neeche ki patti gayab, website par ad banner + Super Admin ka Banner page (Part 4 line 3 aur Part 10 line 5 ka banner hissa), har role ka poora side menu, chhota back button, chhote icon. Poori list: DECISIONS.md "Phase 7.11: his 6 changes"
 
 - [x] 1. Company profile; RERA number + Verified badge (P3 Company): 7.1 me bana 27/12/2026, owner OK 27/12/2026
 - [x] 2. Land bank: jameen ki details (P3 Company): 7.2 me bana 27/12/2026, owner OK 27/12/2026
