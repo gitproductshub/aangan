@@ -12,7 +12,7 @@ export interface AppConfig {
   corsOrigins: string[];
   apiDocs: boolean;
   version: string;
-  /** How many proxies sit in front of the API (Render = 1, Vercel rewrite + Render = 2). Used to find the real IP. */
+  /** How many proxies sit in front of the API (the door of our server = 1). Used to find the real IP. */
   trustProxyHops: number;
   /**
    * Behind Cloudflare (live, Part 12): take the visitor IP from CF-Connecting-IP. Only switch on when the server accepts
@@ -71,7 +71,7 @@ export interface AppConfig {
    */
   translation: TranslationConfig | null;
   /**
-   * Photos, videos and PDFs (Phase 3.3): any storage that speaks S3 (staging: Supabase Storage). null = no or half keys: the server
+   * Photos, videos and PDFs (Phase 3.3): any storage that speaks S3 (now: the files box on our server). null = no or half keys: the server
    * runs, only files cannot be added; /health/ready says it (owner, 25 Dec 2026: this must never stop a deploy).
    */
   storage: StorageConfig | null;
@@ -215,7 +215,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
   // API docs are on by default in development and staging, off in production unless switched on.
   const apiDocs = env.API_DOCS ? env.API_DOCS === 'true' : environment !== 'production';
 
-  const version = env.APP_VERSION ?? env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev';
+  const version = env.APP_VERSION ?? 'dev';
 
   const trustProxyHops = Number(env.TRUST_PROXY_HOPS ?? 1);
   if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0 || trustProxyHops > 5) {

@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 28/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -8,7 +8,9 @@ Aakhri update: 27/12/2026 (Part 1 poora, Super Admin ka shuru ka hissa, lock scr
   ho. Koi technical shabd nahi.
 - Testing PDF har phase ki alag hoti hai (us phase me kya bana). Yeh guide poore product ki ek kitaab hai: har phase ke
   baad isme naye panel / screen judte jaate hain.
-- Test link: **https://aangan-snowy.vercel.app/login** (pehli baar server jaagne me 1 minute lag sakta hai).
+- Test link: **https://aangans.duckdns.org:8443/login** (`:8443` ke saath poora pata; phone par ek baar app install kar lo, phir pata yaad rakhne ki zaroorat nahi).
+- Aangan ab aapke Hostinger server par chalta hai (28/12/2026). Naya version khud aata hai, aapko kuch nahi karna. Bina `:8443` wala pata doosre product ka hai, wahan login mat karna.
+- Aangan na khule to pehle doosre network (Wi-Fi / mobile data) se dekho, phir mujhe batao ki kis network par nahi khula.
 - Har screen ke neeche "Kaise check karein" hai. Jo likha hai waisa na ho, to screenshot ke saath batao.
 
 ## Abhi kya ban chuka hai (panel ke hisaab se)
@@ -923,7 +925,7 @@ Settings > Aangan control > Map.
   what" me likha jaata hai, "Reset to default" = Free map.
 
 **Niyam:**
-- "No key yet" wali company chun nahi sakte. Key sirf Render me daalte hain, kabhi chat me nahi. Ola ka naam: `OLA_MAPS_API_KEY`.
+- "No key yet" wali company chun nahi sakte. Key sirf apne server par daalte hain, kabhi chat me nahi. Ola ka naam: `OLA_MAPS_API_KEY`.
 - Company band ho jaaye ya uski free limit khatam ho: Free map apne aap aa jaata hai, thodi der baad company dobara aazmayi jaati hai.
 - Company badalne se kisi property ka pin nahi hilta.
 - Free map: koi kharcha nahi. Road aur area jaanta hai, apartment kam. Likhte-likhte nahi dhoondhta, search ka button dabana hota hai.
@@ -1110,7 +1112,7 @@ Broker ke saath samjhauta delete se band hua ho to Undo nahi aata, kyunki broker
 
 ## 31. Website: Home, Explore, Directory, About, Contact us
 
-Website bina login ke sab dekh sakte hain: https://aangan-snowy.vercel.app
+Website bina login ke sab dekh sakte hain: https://aangans.duckdns.org:8443
 
 - **Upar:** Aangan, bhasha (English / Hindi / Gujarati), theme (Light / Dark / System), Register, List property free, Log in. Login ho to Register ki jagah nahi, "My panel" dikhta hai.
 - **Menu:** Home, Properties, Explore, Directory, About. Computer par upar, phone par neeche.
@@ -1128,7 +1130,7 @@ Website bina login ke sab dekh sakte hain: https://aangan-snowy.vercel.app
 
 ## 32. Website: search aur list
 
-Website > Properties (https://aangan-snowy.vercel.app/properties), bina login ke.
+Website > Properties (https://aangans.duckdns.org:8443/properties), bina login ke.
 
 - **Upar bada number:** itni property mili. **Buy / Rent** ek tap me badalta hai.
 - **Prakaar ki patti:** Flat, House, Plot, Land... Phone par patti khud dheere chalti hai, ungli se bhi khiskao.

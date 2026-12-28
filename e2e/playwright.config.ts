@@ -9,6 +9,7 @@ const CI = Boolean(process.env.CI);
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 
 const PUBLISH = '**/policy-publish.spec.ts';
+const SPEED = '**/speed.spec.ts';
 const phone = { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } };
 const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } };
 
@@ -34,11 +35,13 @@ export default defineConfig({
     launchOptions: { executablePath },
   },
   projects: [
-    { name: 'phone', testIgnore: PUBLISH, use: phone },
-    { name: 'desktop', testIgnore: PUBLISH, use: desktop },
+    { name: 'phone', testIgnore: [PUBLISH, SPEED], use: phone },
+    { name: 'desktop', testIgnore: [PUBLISH, SPEED], use: desktop },
     // Publishing the Terms / Privacy makes EVERY member agree again, also the ones other tests use: these run alone, at the end.
     { name: 'publish-phone', testMatch: PUBLISH, dependencies: ['phone', 'desktop'], use: phone },
     { name: 'publish-desktop', testMatch: PUBLISH, dependencies: ['publish-phone'], use: desktop },
+    // Speed is measured with nothing else running: a test beside it takes the processor and the page looks slower than it is.
+    { name: 'speed', testMatch: SPEED, dependencies: ['publish-desktop'], use: phone },
   ],
   webServer: [
     {

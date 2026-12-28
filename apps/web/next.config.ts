@@ -4,9 +4,6 @@ import type { NextConfig } from 'next';
 
 // The browser talks only to this site; /api/v1/* is forwarded to the backend API. One origin means
 // first-party cookies (login) and no cross-site requests. On the live server a reverse proxy does the same.
-if (process.env.VERCEL && !process.env.API_ORIGIN) {
-  throw new Error('API_ORIGIN must be set in the Vercel project Environment Variables');
-}
 const apiOrigin = (process.env.API_ORIGIN ?? 'http://localhost:4000').replace(/\/+$/, '');
 if (!/^https?:\/\//.test(apiOrigin)) throw new Error('API_ORIGIN must start with http:// or https://');
 

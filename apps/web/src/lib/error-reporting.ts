@@ -1,5 +1,5 @@
 /**
- * Website error alerts (V5-24 "Sentry alerts"), only when NEXT_PUBLIC_SENTRY_DSN is set (Vercel Environment Variables).
+ * Website error alerts (V5-24 "Sentry alerts"), only when NEXT_PUBLIC_SENTRY_DSN is set (when the image is built: images.yml).
  * The Sentry code is loaded only after the page is ready (first load stays fast) and only then; errors that happen
  * before are kept (max 10) and sent then. Nothing personal: no IP, cookies, form values, addresses with their query,
  * no screen recording; texts are cleaned of emails, phone numbers and codes.

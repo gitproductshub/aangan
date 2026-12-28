@@ -14,7 +14,7 @@ export class RecaptchaAdapter implements CaptchaAdapter {
     this.siteKey = keys.siteKey;
   }
 
-  // The visitor's IP is not sent (it is optional): behind Vercel + Render the IP the API sees can differ from the one
+  // The visitor's IP is not sent (it is optional): behind proxies the IP the API sees can differ from the one
   // that solved the check (mobile data, IPv4 / IPv6), and a mismatch must never block a real person (16 Dec staging).
   async verify(token: string): Promise<CaptchaCheck> {
     const answer = await siteVerify(VERIFY_URL, {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The whole of Aangan on one server, next to another product (Phase 12.1a, 28/12/2026; plan: DECISIONS.md).
 # In the Browser terminal, as root:   bash aangan.sh install
-# Later, by hand:  aangan status | update | rollback | keys | logs [api|web|door|db|files] | remove
+# Later, by hand:  aangan status | update | rollback | keys | extra | logs [api|web|door|db|files] | remove
 #
 # Five boxes in Docker, all named aangan-...: door (HTTPS on port 8443), web, api, db (PostgreSQL), files (S3 storage).
 # STRICT (owner, 28/12/2026): the other product is never touched. This script never writes to, stops, restarts or reloads
@@ -106,18 +106,42 @@ ask_keys() {
   done
   ok "$name.duckdns.org ab is server par aata hai"
   out="GOOGLE_REDIRECT_URI=https://$name.duckdns.org:$PORT/api/v1/auth/google/callback"$'\n'
-  ask GOOGLE_CLIENT_ID "Render > aangan-api-staging > Environment" '\.apps\.googleusercontent\.com$' "ant me .apps.googleusercontent.com hota hai"; out+="GOOGLE_CLIENT_ID=$ANSWER"$'\n'
-  ask GOOGLE_CLIENT_SECRET "Render > Environment" '^[^[:space:]]{10,}$' "bahut chhota hai"; out+="GOOGLE_CLIENT_SECRET=$ANSWER"$'\n'
-  ask TURNSTILE_SITE_KEY "Render > Environment" '^[^[:space:]]{10,}$' "bahut chhota hai"; out+="TURNSTILE_SITE_KEY=$ANSWER"$'\n'
-  ask TURNSTILE_SECRET_KEY "Render > Environment" '^[^[:space:]]{10,}$' "bahut chhota hai"; out+="TURNSTILE_SECRET_KEY=$ANSWER"$'\n'
-  ask BREVO_SMTP_LOGIN "Render > Environment" '^[^[:space:]]+@[^[:space:]]+$' "yeh email jaisa hota hai"; out+="BREVO_SMTP_LOGIN=$ANSWER"$'\n'
-  ask BREVO_SMTP_KEY "Render > Environment" '^[^[:space:]]{10,}$' "bahut chhota hai"; out+="BREVO_SMTP_KEY=$ANSWER"$'\n'
-  ask BREVO_FROM "Render > Environment" '@[^[:space:]]+\.' "isme email hota hai"; out+="BREVO_FROM=$ANSWER"$'\n'
+  ask GOOGLE_CLIENT_ID "Google Cloud > Google Auth Platform > Clients > Aangan staging" '\.apps\.googleusercontent\.com$' "ant me .apps.googleusercontent.com hota hai"; out+="GOOGLE_CLIENT_ID=$ANSWER"$'\n'
+  ask GOOGLE_CLIENT_SECRET "wahi page > Client secrets" '^[^[:space:]]{10,}$' "bahut chhota hai"; out+="GOOGLE_CLIENT_SECRET=$ANSWER"$'\n'
+  ask TURNSTILE_SITE_KEY "Cloudflare > Turnstile > Aangan" '^[^[:space:]]{10,}$' "bahut chhota hai"; out+="TURNSTILE_SITE_KEY=$ANSWER"$'\n'
+  ask TURNSTILE_SECRET_KEY "Cloudflare > Turnstile > Aangan" '^[^[:space:]]{10,}$' "bahut chhota hai"; out+="TURNSTILE_SECRET_KEY=$ANSWER"$'\n'
+  ask BREVO_SMTP_LOGIN "Brevo > SMTP & API > Login" '^[^[:space:]]+@[^[:space:]]+$' "yeh email jaisa hota hai"; out+="BREVO_SMTP_LOGIN=$ANSWER"$'\n'
+  ask BREVO_SMTP_KEY "Brevo > SMTP & API > SMTP key" '^[^[:space:]]{10,}$' "bahut chhota hai"; out+="BREVO_SMTP_KEY=$ANSWER"$'\n'
+  ask BREVO_FROM "bhejne wale ka naam aur email, jaise Aangan <naam@gmail.com>" '@[^[:space:]]+\.' "isme email hota hai"; out+="BREVO_FROM=$ANSWER"$'\n'
   ask SUPER_ADMIN_EMAIL "aapka email, jisse Super Admin login hoga" '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' "poora email likho" show; out+="SUPER_ADMIN_EMAIL=$ANSWER"$'\n'
   mkdir -p "$ETC"
   printf 'NAME=%s\nHOST=%s.duckdns.org\n' "$name" "$name" > "$SITE"
   printf 'DUCKDNS_TOKEN=%s\n' "$token" > "$ETC/door.env"
   printf '%s' "$out" > "$ETC/asked.env"
+}
+# Keys Aangan also runs without: support number, error alerts, translation of the Terms. Empty Enter = as it is now.
+ask_extra() {
+  local n where shape line had out=
+  say ""; say "3 cheezein. Jo aapke paas na ho uspar khaali Enter dabao. Paste karne par KUCH DIKHTA NAHI, yeh sahi hai."
+  for n in SUPPORT_PHONE SENTRY_DSN GEMINI_API_KEY; do
+    case $n in
+      SUPPORT_PHONE) where="madad wala number: +91 aur 10 ank"; shape='^\+91[6-9][0-9]{9}$';;
+      SENTRY_DSN) where="Sentry > node-nestjs project > Client Keys (DSN)"; shape='^https://[^[:space:]]+@[^[:space:]]+$';;
+      *) where="Google AI Studio > API key"; shape='^[^[:space:]]{20,}$';;
+    esac
+    had=$(sed -n "s/^$n=//p" "$ETC/extra.env" 2>/dev/null)
+    while :; do
+      printf '\n%s\n  (%s)\n  paste karke Enter, ya khaali Enter: ' "$n" "$where"; IFS= read -rs line || die "adhoora reh gaya"; say ""
+      line=$(clean_value "$line"); line=$(clean_value "${line#"$n="}")
+      [ "$n" != SUPPORT_PHONE ] || line=${line// /}
+      if [ -z "$line" ]; then if [ -n "$had" ]; then ok "wahi rahega"; else say "  [--] khaali chhoda"; fi; line=$had; break; fi
+      if [[ $line =~ $shape ]]; then ok "mil gaya (${#line} akshar)"; break; fi
+      say "  Yeh theek nahi lagta. Phir se, ya khaali Enter."
+    done
+    [ -z "$line" ] || out+="$n=$line"$'\n'
+  done
+  touch "$ETC/extra.env"; cp -p "$ETC/extra.env" "$ETC/extra.old"
+  printf '%s' "$out" > "$ETC/extra.env"
 }
 random() { head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40; }
 write_keys() { # what this server makes itself (once: a new HASH_SECRET would lock out everybody) + what he typed
@@ -128,7 +152,7 @@ write_keys() { # what this server makes itself (once: a new HASH_SECRET would lo
     printf '%s\n' APP_ENV=staging API_DOCS=true TRUST_PROXY_HOPS=1 DATABASE_POOL_MAX=10 DATABASE_SSL=off \
       "DATABASE_URL=postgresql://postgres:$DB_PASSWORD@aangan-db:5432/aangan" "HASH_SECRET=$HASH_SECRET" \
       S3_ENDPOINT=http://aangan-files:7070 S3_REGION=us-east-1 "S3_ACCESS_KEY_ID=$S3_ID" "S3_SECRET_ACCESS_KEY=$S3_SECRET"
-    cat "$ETC/asked.env"
+    cat "$ETC/asked.env"; [ ! -f "$ETC/extra.env" ] || cat "$ETC/extra.env"
   } > "$KEYS.new" && mv "$KEYS.new" "$KEYS"
   printf 'POSTGRES_DB=aangan\nPOSTGRES_PASSWORD=%s\n' "$DB_PASSWORD" > "$ETC/db.env"
   printf 'ROOT_ACCESS_KEY=%s\nROOT_SECRET_KEY=%s\n' "$S3_ID" "$S3_SECRET" > "$ETC/files.env"
@@ -306,6 +330,19 @@ case "${1:-}" in
     docker rm -f aangan-door >/dev/null 2>&1
     v=$(state current); if [ -n "$v" ]; then deploy "$v" || die "nayi keys ke saath shuru nahi hua"; fi
     ok "Nayi keys lag gayi: https://$HOST:$PORT";;
+  extra)
+    load_site; only_one 300
+    v=$(state current); [ -n "$v" ] || die "Aangan abhi laga nahi hai"
+    ask_extra
+    # The saved copy must know about these keys too, or its next "keys" would leave them out.
+    [ "$0" -ef /usr/local/sbin/aangan ] || install -m 755 "$0" /usr/local/sbin/aangan || die "script save nahi hui"
+    write_keys; say ""; say "Aangan in keys ke saath shuru ho raha hai (1 minute, ruko)"
+    if ! deploy "$v"; then
+      mv "$ETC/extra.old" "$ETC/extra.env"; write_keys; deploy "$v"
+      die "in keys ke saath shuru nahi hua, isliye pehle wali keys wapas laga di"
+    fi
+    rm -f "$ETC/extra.old"
+    say ""; say "===== HO GAYA: https://$HOST:$PORT =====";;
   update)
     load_site; only_one 1
     v=$(newest) && [ -n "$v" ] || { say "naya version nahi dekh saka"; exit 0; }
@@ -340,5 +377,5 @@ case "${1:-}" in
     docker images --format '{{.Repository}}:{{.Tag}}' | grep "^$REGISTRY/aangan-" | while read -r img; do docker rmi "$img" >/dev/null 2>&1; done
     rm -rf "$VAR" "$ETC" /usr/local/sbin/aangan
     ok "Aangan hat gaya";;
-  *) say "aangan install | status | update | rollback | keys | logs [api|web|door|db|files] | remove";;
+  *) say "aangan install | status | update | rollback | keys | extra | logs [api|web|door|db|files] | remove";;
 esac

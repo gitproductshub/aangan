@@ -49,7 +49,7 @@ export class LiveController {
   ) {}
 
   /**
-   * Proof that events stream through every proxy in front (Vercel rewrite now, nginx on Hostinger later): "ready" at
+   * Proof that events stream through every proxy in front (door of the server, website): "ready" at
    * once, "done" 3 s later. A proxy that collects the answer would deliver both together. No login, no data.
    */
   @Get('probe')

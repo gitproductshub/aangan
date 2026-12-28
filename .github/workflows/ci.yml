@@ -187,6 +187,9 @@ jobs:
       - run: pnpm e2e:pr --project=${{ matrix.size }} --no-deps
       # Publishing the Terms makes every member agree again, so it runs alone, after the others.
       - run: pnpm e2e:pr --project=publish-${{ matrix.size }} --no-deps
+      # Speed alone, with nothing else running (phone conditions, once is enough).
+      - if: matrix.size == 'phone'
+        run: pnpm e2e:pr --project=speed --no-deps --workers=1
 
   # The one CI check branch protection requires: green when every job passed or was skipped (docs-only PR).
   passed:

@@ -39,7 +39,7 @@ interface Ask {
 }
 
 /**
- * Any storage that speaks S3 (CLAUDE.md section 15 point 3): Supabase Storage now, another one later with other settings only.
+ * Any storage that speaks S3 (CLAUDE.md section 15 point 3): the files box on our server now, another one later with other settings only.
  * One private bucket, made by itself the first time.
  */
 export class S3Storage implements FileStorage {

@@ -69,6 +69,9 @@ jobs:
       # Publishing the Terms makes every member agree again, so it runs alone, after the others.
       - if: matrix.half == 1
         run: pnpm e2e:full --project=publish-${{ matrix.size }} --no-deps
+      # Speed alone, with nothing else running (phone conditions, once is enough).
+      - if: matrix.size == 'phone' && matrix.half == 2
+        run: pnpm e2e:full --project=speed --no-deps --workers=1
       - name: The browser's own Back button, in a real window (owner's bug, 23/12/2026)
         if: matrix.size == 'desktop' && matrix.half == 2
         run: |

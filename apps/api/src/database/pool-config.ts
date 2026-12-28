@@ -1,6 +1,4 @@
-import { rootCertificates } from 'node:tls';
 import type { PoolConfig } from 'pg';
-import { SUPABASE_ROOT_CA } from './supabase-ca.js';
 
 export type DatabaseSsl = 'verify' | 'off';
 
@@ -9,7 +7,7 @@ const OVERRIDING_PARAMS = ['sslmode', 'sslrootcert', 'sslcert', 'sslkey', 'ssl',
 
 /**
  * Pool settings for PostgreSQL. With `verify`, TLS is required and the server certificate is checked
- * (normal public CAs + the Supabase root CA), so the connection cannot be silently intercepted.
+ * (normal public CAs), so the connection cannot be silently intercepted.
  */
 export function buildPoolConfig(databaseUrl: string, ssl: DatabaseSsl, max: number): PoolConfig {
   const url = new URL(databaseUrl);
@@ -17,7 +15,7 @@ export function buildPoolConfig(databaseUrl: string, ssl: DatabaseSsl, max: numb
 
   return {
     connectionString: url.toString(),
-    ssl: ssl === 'off' ? false : { ca: [...rootCertificates, SUPABASE_ROOT_CA], rejectUnauthorized: true },
+    ssl: ssl === 'off' ? false : { rejectUnauthorized: true },
     max,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,

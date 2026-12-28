@@ -158,11 +158,9 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...DEPLOY, APP_ENV: 'production', API_DOCS: 'true' }).apiDocs).toBe(true);
   });
 
-  it('reads the version from the hosting commit', () => {
-    expect(loadConfig({ ...DB, RENDER_GIT_COMMIT: 'abcdef1234567' }).version).toBe('abcdef1');
-    expect(loadConfig({ ...DB, APP_VERSION: '1.2.3', RENDER_GIT_COMMIT: 'abcdef1' }).version).toBe(
-      '1.2.3',
-    );
+  it('reads the version of the image', () => {
+    expect(loadConfig(DB).version).toBe('dev');
+    expect(loadConfig({ ...DB, APP_VERSION: 'abcdef1' }).version).toBe('abcdef1');
   });
 
   it('splits CORS origins', () => {

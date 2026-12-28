@@ -672,6 +672,21 @@ How (technical, decided by Claude Code; check each point again when starting):
   the real server: the real certificate, the time from Mumbai, Docker's install by apt (Docker was already here).
 - The script does not renew itself, on purpose: whoever may write to the repository must not become root on a server with another product.
 
+### 28/12/2026 Aangan is Live on the Hostinger server; Vercel, Render and Supabase are out (owner)
+- He put it there himself with `aangan.sh`, uses the Super Admin panel on it and said OK, 28/12/2026: only Hostinger from now on, every check on GitHub green. The code, files and checks of the
+  three are taken out (`render.yaml`, `vercel.json`, wait-for-api, skip-docs, Supabase certificate, the "Account is blocked." exception). Switching off / deleting there he does himself, step by
+  step; his project "orderx" in the same Vercel account is not touched.
+- Address: https://aangans.duckdns.org:8443. Without `:8443` the other product answers (its nginx takes every name); that cannot be changed without touching it.
+- Proved on the real server: certificate, a new version by itself (e585b3f -> 2adbdd7, within 2 minutes of the image being ready), 351 staging tests, other product unchanged before and after.
+- GitHub's "Website" check (`website.yml`): after every version all pages, every 3 hours one look. About 1 in 16 GitHub computers gets through to the server on NO port (also not 443): the way between two
+  networks, not Aangan. So three look and one is enough; a part that landed on such a computer runs again on another. If a member ever says "does not open": try another network first.
+- A cloud session of Claude Code can only open port 443, so it cannot open the address itself; it reads the result of "Website".
+- `aangan extra` on the server: support number, Sentry address, translation key (optional; they were on Render). The website's own Sentry address is the repository variable `NEXT_PUBLIC_SENTRY_DSN`.
+- Vercel's red mark came from its GitHub app; the owner took `aangan` out of it on GitHub (Settings > Installations > Vercel > Repository access), 28/12/2026. The app itself stays for "orderx".
+- Speed test (28/12/2026): the property page was twice over the line of 200 ms (299, 203) while other tests ran beside it on the same GitHub computer; alone it measures 101-129 ms. It is now measured
+  alone (own Playwright project `speed`, after the others). The limits are the same; the numbers of every run stand in the log.
+- The CI job on a "Supabase-like" database stays: it is the only test where the app is not the superuser of its database, as on any managed PostgreSQL later.
+
 ## 2026-12-17 Repo public: free GitHub security on
 - Owner made the repo public (17 Dec): Actions minutes are now unlimited, and GitHub's own secret scanning, push
   protection and CodeQL are free. Before that, a full check (gitleaks over all 141 commits incl. PR refs, every PDF's
