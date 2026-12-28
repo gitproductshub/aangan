@@ -599,7 +599,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - [ ] 4. Roz encrypted backup, alag jagah, 30 din; restore test har mahine (V5-24 "Backup")
 - [ ] 5. Redis cache, DB indexes, read replica jab zaroorat (V4-10); rate limit ki ginti Redis me (`REDIS_URL`), taaki kai server par bhi sahi gine (owner rule 16/12/2026)
 - [ ] 6. Load test (10,000 users), speed check 1-2 sec / 0.5 sec (V4-10, V5-19)
-- [ ] 7. OWASP ZAP scan testing link par; penetration-test checklist (V5-24 "Code")
+- [ ] 7. OWASP ZAP scan testing link par; penetration-test checklist (V5-24 "Code"). Yahin: API ki list wala page (`/api/v1/docs`) launch par band (`API_DOCS=false` launch wale server ki script me; test server par `true` hai, 28/12/2026)
 - [ ] 8. Test / live keys alag; har 90 din keys badalna (V5-24 "Teen duniya")
 - [ ] 9. Super Admin panel alag address, chahein to IP allowlist (V5-24 "Login")
 - [ ] 10. Owner accounts par 2FA (GitHub, Google, Hostinger, Cloudflare, Brevo, domain, email) - step by step guide (V5-24 "Owner")
