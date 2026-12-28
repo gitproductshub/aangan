@@ -72,7 +72,7 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Dates (owner rule 22/12/2026): every date is written DD/MM/YYYY, like 17/12/2026, never a month name, the same in en / hi /
   gu: all screens of the website and the 7 panels, emails, SMS, invoices, exports, Terms / Privacy, and everything for the
   owner (OWNER-STATUS, PROGRESS, CHANGES, guides, Testing PDF, chat). In code only `dateText` / `timeText` from
-  `apps/web/src/lib/date.ts` (test `lib/date.spec.ts` enforces it). "Today" / "Yesterday", "2 days" and 09:42 stay. Only
+  `apps/web/src/lib/date.ts` (test `lib/date.spec.ts` enforces it). "Today" / "Yesterday" and "2 days" stay. Time (owner rule 28/12/2026, built in Phase 7.11): always 12 hours with AM / PM, "6:03 PM", never 24 hours. Only
   file names keep YYYY-MM-DD (no "/" allowed there). This wins over dates in the locked photos and files.
 - Settings and Manage account are two pages (owner rule 23/12/2026), the same for every role: `/app/settings` = theme, text
   size, language, install, Terms / Privacy, Log out. `/app/account` = profile, email change, devices, two-step login, data

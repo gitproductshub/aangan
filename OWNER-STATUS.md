@@ -157,7 +157,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 28/12/2026) Phase 12.1a: poora Aangan aapke Hostinger server par, naye version khud aate hain. Test: https://aangans.duckdns.org:8443
 
 ## Aage kya banega
-1. Phase 7.10 (aapka haan, 27/12/2026): developer apna project ya jameen broker ko samjhaute se de sake, jaise builder deta hai. Nayi chat me
+1. Phase 7.10 (aapka haan, 27/12/2026): developer apna project ya jameen broker ko samjhaute se de sake, jaise builder deta hai. Nayi chat me. Usi chat me phir Phase 7.11, aapke 6 badlav (28/12/2026): time AM / PM, keyboard ke waqt neeche ki patti gayab, website par ad banner, har role ka poora side menu, chhota back button, chhote icon
 2. Part 8: Vendor panel, Phase 7.10 ke baad
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath

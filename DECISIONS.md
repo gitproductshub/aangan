@@ -691,6 +691,29 @@ How (technical, decided by Claude Code; check each point again when starting):
   alone (own Playwright project `speed`, after the others). The limits are the same; the numbers of every run stand in the log.
 - The CI job on a "Supabase-like" database stays: it is the only test where the app is not the superuser of its database, as on any managed PostgreSQL later.
 
+## 28/12/2026 Phase 7.11: his 6 changes, right after Phase 7.10 in the same chat (owner: "OK all done")
+He saw this list with today's state and the advice, and said yes to all of it. Order: first 7.10 complete (merged, checked), then 7.11, then ONE message to him. For every role and the website, phone and computer,
+where nothing else is said. They win over the older lines (24-hour time, short side menu, 44px arrow, Super Admin's menu "as he approved it").
+1. Time: 12 hours with AM / PM everywhere, "6:03 PM", "11:00 AM" (no zero in front; AM / PM in Latin letters in en / hi / gu); also the hours to choose for a visit, tables, PDFs, exports, emails. Never 24 hours. All of it from
+   `apps/web/src/lib/date.ts` (`timeText`, and `indiaTime().time`, which is shown as it is in several places); a test refuses another way. Midnight = 12:00 AM, noon = 12:00 PM. Dates stay DD/MM/YYYY.
+2. Bottom bar on a phone: gone while the phone's keyboard is open, back when it closes. Today only a rule for very low screens (`Shell.module.css`, max-height 440px) does it, which a tall phone does not meet. Not for a
+   field that opens no keyboard (tick, date buttons). What sticks above the bar (toast, a save bar) must not leave a hole. A test for it.
+3. Ad banner on the public Home, ABOVE the search box: the `adSlides` part of `design-reference/Website-LOCKED.dc.html`, exactly (computer `webonly`, phone `mobonly`): changes every 5 seconds, bars to choose, swipe. The ads
+   in the design are samples, never shown as real. Super Admin gets a page "Banner": photo, title, line, link of the button, on / off, order (change log; same-origin or https links only). Nothing put in = only the slide
+   "Advertise your property here" of the design, its button to Contact. Taking money for it: Part 11; events: Part 10. The speed limits of the Home stay (`e2e/tests/speed.spec.ts`).
+4. Side menu (computer) and the menu that opens from the bottom bar (phone): every page of the role that is built, in the order below; only what this member may open (a Sales person of a builder does not see Plan). The 5 icons of the
+   bottom bar stay. Long menus scroll inside; Log out and "Back to Aangan website" always reachable. A page that a later Part builds goes into the menu by itself or a test fails.
+   - Customer: Home, Search, Saved, My property, Enquiries, What I need, Agreements, Papers, Loan, Settings
+   - Broker: Home, Customers, Listings, Enquiries, Deals, Diary, Friends, Agreements, Reports, Profile, Plan, Settings
+   - Builder: Home, Projects, Enquiries, Visits, Brokers, Agreements, Company, Team, Reports, Plan, Settings
+   - Developer: Home, Projects, Land, Property for sale, Enquiries, Investors, Agreements, Company, Reports, Plan, Settings (and what 7.10 adds)
+   - Super Admin: Home, Approvals, Members, Listings, Projects, Agreements, Banner, Switch panel, Settings
+   - Vendor, Staff: with their panels (Part 8, 9).
+5. Back arrow beside the title (`BackArrow`, now 44px): 36px to see, phone and computer; the area to tap stays 44px. Only this button.
+6. Big icons on the Home of the customer (`heroMark`: house, tag, key): phone 68 -> 48px, computer 84 -> 56px, the picture inside in the same measure. Look at all panels on a computer too; an icon that is as much too big is made
+   smaller the same way and named in the Testing PDF.
+7. The small cards on that Home: "My rent property up" on one line (shorter words), all four cards equally high, en / hi / gu at 360px.
+
 ## 2026-12-17 Repo public: free GitHub security on
 - Owner made the repo public (17 Dec): Actions minutes are now unlimited, and GitHub's own secret scanning, push
   protection and CodeQL are free. Before that, a full check (gitleaks over all 141 commits incl. PR refs, every PDF's
