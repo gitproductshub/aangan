@@ -1800,7 +1800,7 @@ test('Shop of a vendor: routes 401; Directory > Vendors with kind of work and ci
   await page.getByRole('button', { name: 'Vendors' }).click();
   await expect(page.getByRole('button', { name: 'Vendors' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByLabel('Kind of work').selectOption({ label: list.categories[0]?.en ?? '' });
-  await expect(page).toHaveURL(new RegExp(`kind=${list.categories[0]?.id}`));
+  await expect(page).toHaveURL((url) => url.searchParams.get('kind') === list.categories[0]?.id);
   await expect(page.getByRole('main').getByText(/^(No shop of this kind here|View shop)$/).first()).toBeVisible();
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   await give('/account/consent', { current: true, policyVersion: '1' });

@@ -230,6 +230,7 @@ describe('Super Admin member tools (e2e)', () => {
       sessions: 'ended by the merge',
       two_factor_backup_codes: 'useless without the account',
       users: 'merged_into_id itself',
+      vendor_shops: 'moved when the account that stays has none (test in vendor-shop.e2e.spec.ts)',
     };
     const tables = await db.query(`SELECT DISTINCT conrelid::regclass::text AS name FROM pg_constraint WHERE contype = 'f' AND confrelid = 'users'::regclass ORDER BY 1`);
     expect(tables.rows.map((t) => t.name)).toEqual(Object.keys(stays));
