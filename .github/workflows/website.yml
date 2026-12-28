@@ -69,4 +69,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm --filter @aangan/e2e exec playwright install --with-deps chromium
-      - run: pnpm --filter @aangan/e2e e2e:staging --project=${{ matrix.size }} --shard=${{ matrix.part }}/2
+      # Each part runs on another computer of GitHub. On 28/12/2026 one of them never got through while three others did:
+      # say that at once, and stop after 10 failures (a cancelled job does not print why a page failed).
+      - name: Can this computer reach the website?
+        run: curl -sS -o /dev/null --retry 4 --retry-all-errors --retry-delay 5 -m 20 -w '%{http_code} in %{time_total}s\n' "$STAGING_URL/app-version"
+      - run: pnpm --filter @aangan/e2e e2e:staging --project=${{ matrix.size }} --shard=${{ matrix.part }}/2 --max-failures=10
