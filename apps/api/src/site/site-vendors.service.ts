@@ -1,3 +1,4 @@
+import type { Pin } from '@aangan/validation';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { OPEN_VENDOR } from '../broker/broker-cards.js';
 import type { ListPage, ListQuery } from '../common/list-page.js';
@@ -8,7 +9,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { refuse } from '../listings/listing-refusal.js';
 import { type Names, names } from '../listings/listing-view.js';
 import { PUBLIC_SHOP, type ShopCard, shopCards } from '../vendor/shop-cards.js';
-import { kinds } from '../vendor/shop.service.js';
+import { kinds, pinOf } from '../vendor/shop.service.js';
 import { type ServiceView, type ShopFileView, shopWork } from '../vendor/shop-work.js';
 import { dailyPage } from './daily-list.js';
 
@@ -22,6 +23,8 @@ export interface SiteVendorPage extends ShopCard {
   opensAt: number | null;
   closesAt: number | null;
   closedDays: number[];
+  /** Exactly where it is, when the vendor put it on the map (Phase 8.3). */
+  pin: Pin | null;
   /** The picture, big. */
   picture: string | null;
   /** What it offers with its rates, and photos and videos of old work (Phase 8.2). */
@@ -55,11 +58,11 @@ export class SiteVendorsService {
 
   one(who: DbActor, id: string): Promise<SiteVendorPage> {
     return this.database.run(SYSTEM, async (db) => {
-      const [row] = await db.$queryRaw<{ address: string | null; photo_id: string | null; opens_at: number | null; closes_at: number | null; closed_days: number[] }[]>`
-        SELECT s.address, s.photo_id, s.opens_at, s.closes_at, s.closed_days ${open(who)} AND s.id = ${id}::uuid`;
+      const [row] = await db.$queryRaw<{ address: string | null; photo_id: string | null; opens_at: number | null; closes_at: number | null; closed_days: number[]; lat: unknown; lng: unknown }[]>`
+        SELECT s.address, s.photo_id, s.opens_at, s.closes_at, s.closed_days, s.lat, s.lng ${open(who)} AND s.id = ${id}::uuid`;
       const [card] = row ? await shopCards(db, this.config.hashSecret, [id]) : [];
       if (!row || !card) throw refuse('SHOP_GONE', HttpStatus.NOT_FOUND);
-      return { ...card, address: row.address, opensAt: row.opens_at, closesAt: row.closes_at, closedDays: row.closed_days, picture: row.photo_id && fileLink(this.config.hashSecret, row.photo_id, 'big'), ...(await shopWork(db, this.config.hashSecret, id)) };
+      return { ...card, address: row.address, opensAt: row.opens_at, closesAt: row.closes_at, closedDays: row.closed_days, pin: pinOf(row), picture: row.photo_id && fileLink(this.config.hashSecret, row.photo_id, 'big'), ...(await shopWork(db, this.config.hashSecret, id)) };
     });
   }
 }

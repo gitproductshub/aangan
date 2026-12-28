@@ -1,5 +1,5 @@
-/** Links that come by WhatsApp: "Add a property for me" (Phase 3.9), one property (Phase 3.10), and an agreement that another broker sent (Phase 5.6); and a project on the website whose brochure needs the login (Phase 6.3), or whose papers he wants to see (Phase 7.6), or one who wants to invest or has land (Phase 7.7). */
-const LINKS = /^\/(app\/(add-for\/[A-Za-z0-9]+|(find|find\/projects|agreements|locker|invest|partner)\/[0-9a-f-]{36})|projects\/[0-9a-f-]{36})$/;
+/** Links that come by WhatsApp: "Add a property for me" (Phase 3.9), one property (Phase 3.10), and an agreement that another broker sent (Phase 5.6); and a project on the website whose brochure needs the login (Phase 6.3), or whose papers he wants to see (Phase 7.6), the shop of a vendor (Phase 8.3), or one who wants to invest or has land (Phase 7.7). */
+const LINKS = /^\/(app\/(add-for\/[A-Za-z0-9]+|(find|find\/projects|find\/vendors|agreements|locker|invest|partner)\/[0-9a-f-]{36})|projects\/[0-9a-f-]{36})$/;
 const THEN = 'aangan:then';
 const TAPPED = 'aangan:tapped';
 /** What somebody tapped on the page of a property on the website (Phase 4.5): it goes on by itself once he is in the panel. */

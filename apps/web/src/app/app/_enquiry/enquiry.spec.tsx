@@ -5,6 +5,7 @@ import { dateText } from '../../../lib/date';
 import { renderWithPrefs } from '../../../test-utils';
 import type { OpenLine } from '../_find/find-types';
 import { type Member, MemberProvider } from '../member-context';
+import { FoundShop } from '../_find/FoundShop';
 import { ContactCard } from './ContactCard';
 import { EnquiriesScreen } from './EnquiriesScreen';
 import { EnquiryPage } from './EnquiryPage';
@@ -17,15 +18,17 @@ vi.mock('../../../components/Captcha', () => ({ Captcha: ({ onToken }: { onToken
 const mocked = vi.mocked(api);
 const DAY = 86_400_000;
 const flat = { id: 'l1', purpose: 'SELL', sold: false, typeId: 't', type: { id: '', en: 'Flat', hi: null, gu: null }, form: 'FLAT', city: { id: '', en: 'Junagadh', hi: null, gu: null }, area: { id: '', en: 'Zanzarda Road', hi: null, gu: null }, bhk: 3, size: 1250, unit: 'SQFT', price: 4_500_000, deposit: null, furnishing: null, tenants: [], cover: null, confirmedAt: null, negotiating: false, saved: false, mine: false } as unknown as OpenLine;
-const base: EnquiryFull = { id: 'e1', side: 'out', at: new Date(Date.now() - DAY).toISOString(), name: 'Meera Joshi', property: flat, project: null, contact: null, visit: null, status: null, fresh: false, phone: '+919876543210', note: null, autoReply: 'Call after 6.', rating: null, broker: false };
+const base: EnquiryFull = { id: 'e1', side: 'out', at: new Date(Date.now() - DAY).toISOString(), name: 'Meera Joshi', property: flat, project: null, toShop: false, shop: null, words: null, contact: null, visit: null, status: null, fresh: false, phone: '+919876543210', note: null, autoReply: 'Call after 6.', rating: null, broker: false };
 let one: EnquiryFull;
 let lines: EnquiryFull[];
 let asked: string[];
 let sent: { path: string; body: unknown }[];
 let refuse: string | null;
+const shop = { id: 's1', name: 'Soni Interiors', city: 'Junagadh', photo: null, picture: null, categories: [{ en: 'Interior', hi: null, gu: null }], areas: [], address: null, opensAt: null, closesAt: null, closedDays: [], pin: null, services: [], files: [] };
+const toShop: EnquiryFull = { ...base, property: null, toShop: true, shop, words: 'Kitchen, 90 sq ft', name: 'Soni Interiors' };
 let n = 0;
-const show = async (ui: React.ReactElement) => {
-  const member: Member = { id: `q${++n}`, fullName: 'Kiran Vyas', email: 'kiran@example.com', role: 'CUSTOMER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 };
+const show = async (ui: React.ReactElement, role: Member['role'] = 'CUSTOMER') => {
+  const member: Member = { id: `q${++n}`, fullName: 'Kiran Vyas', email: 'kiran@example.com', role, status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 };
   renderWithPrefs(<MemberProvider value={member}>{ui}</MemberProvider>, { locale: 'en' });
   await act(async () => {});
 };
@@ -47,7 +50,7 @@ beforeEach(() => {
       return { ok: true, data: (path === '/enquiries' ? one : undefined) as never };
     }
     asked.push(path);
-    const data = path === '/enquiries/numbers' ? { in: 2, out: 0 } : path === '/enquiries/auto-reply' ? { text: null } : path.startsWith('/enquiries?') ? { items: lines, total: lines.length } : one;
+    const data = path === '/enquiries/numbers' ? { in: 2, out: 0 } : path === '/enquiries/auto-reply' ? { text: null } : path.startsWith('/site/vendors/') ? shop : path.startsWith('/enquiries/of-shop/') ? { id: null } : path.startsWith('/enquiries?') ? { items: lines, total: lines.length } : one;
     return { ok: true, data: data as never };
   });
 });
@@ -176,5 +179,58 @@ describe('all enquiries', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Please call after 6.' } });
     await tap('Save');
     expect(sent).toEqual([{ path: '/enquiries/auto-reply', body: { text: 'Please call after 6.' } }]);
+  });
+});
+
+describe('the shop of a vendor (P6, V4-7; Phase 8.3)', () => {
+  it('a customer writes what he needs, or nothing; then the number opens, no visit, and who is not responsible', async () => {
+    one = toShop;
+    await show(<FoundShop id="s1" />);
+    expect(document.querySelector('a[href^="tel:"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Book a visit' })).toBeNull();
+    expect(screen.getByText(/Price and payment are only between you and the shop. Aangan is not responsible./)).toBeTruthy();
+    await tap('Call');
+    fireEvent.change(screen.getByLabelText('What do you need?'), { target: { value: 'Kitchen, 90 sq ft' } });
+    await tap('I am human');
+    await tap('Show the number');
+    expect(sent).toEqual([{ path: '/enquiries', body: { shopId: 's1', words: 'Kitchen, 90 sq ft', captchaToken: 'tok' } }]);
+    expect(screen.getByRole('link', { name: 'Call' }).getAttribute('href')).toBe('tel:+919876543210');
+    const wa = new URL(screen.getByRole('link', { name: 'WhatsApp' }).getAttribute('href') ?? '').searchParams.get('text');
+    expect(wa).toContain('Soni Interiors, Junagadh');
+    expect(wa).toContain('/vendors/s1');
+    expect(screen.queryByText('Come and see it')).toBeNull();
+  });
+
+  it('the vendor sees who asked and what is needed; no tabs, no visits', async () => {
+    lines = [
+      { ...toShop, side: 'in', name: 'Kiran Joshi', status: 'NEW', fresh: true },
+      { ...toShop, id: 'e2', side: 'in', name: 'Meena Shah', status: 'CONTACTED', words: null },
+    ];
+    await show(<EnquiriesScreen property={null} />, 'VENDOR');
+    expect(asked.some((p) => p.startsWith('/enquiries?side=in'))).toBe(true);
+    expect(screen.queryByRole('radio', { name: /I asked/ })).toBeNull();
+    const [first, second] = screen.getAllByRole('listitem');
+    expect(first?.textContent).toMatch(/Kiran Joshi.*New.*Kitchen, 90 sq ft/);
+    expect(second?.textContent).toMatch(/Meena Shah.*Contacted.*Wants to talk to you/);
+    lines = [];
+    cleanup();
+    await show(<EnquiriesScreen property={null} />, 'VENDOR');
+    expect(screen.getByRole('link', { name: 'My shop' }).getAttribute('href')).toBe('/app/shop');
+  });
+
+  it('one of them: words, number, state and note; the customer has his words and the shop', async () => {
+    one = { ...toShop, side: 'in', name: 'Kiran Joshi', status: 'NEW', autoReply: null };
+    await show(<EnquiryPage id="e1" />, 'VENDOR');
+    expect(screen.getByRole('heading', { name: 'What is needed' }).nextSibling?.textContent).toBe('Kitchen, 90 sq ft');
+    expect(screen.getByText(/only between you and the customer/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: 'Call' }));
+    await act(async () => {});
+    expect(sent).toContainEqual({ path: '/enquiries/e1/status', body: { status: 'CONTACTED' } });
+    cleanup();
+    one = toShop;
+    await show(<EnquiryPage id="e1" />);
+    expect(screen.getByRole('heading', { name: 'You wrote' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Soni Interiors, Junagadh/ }).getAttribute('href')).toBe('/app/find/vendors/s1');
+    expect(screen.queryByText('How far are you?')).toBeNull();
   });
 });

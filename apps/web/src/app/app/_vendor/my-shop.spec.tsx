@@ -9,7 +9,7 @@ import type { OwnShop } from './vendor-types';
 vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
 const mocked = vi.mocked(api);
 const many = (what: string, n: number) => Array.from({ length: n }, (_, i) => ({ id: `${what}${i}`, en: `${what} ${i}`, hi: null, gu: null }));
-const empty: OwnShop = { publicId: null, name: null, city: 'Junagadh', address: null, opensAt: null, closesAt: null, closedDays: [], photo: null, picture: null, categoryIds: [], areaIds: [], categories: many('Work', 13), areas: many('Area', 3) };
+const empty: OwnShop = { publicId: null, name: null, city: 'Junagadh', address: null, opensAt: null, closesAt: null, closedDays: [], pin: null, photo: null, picture: null, categoryIds: [], areaIds: [], categories: many('Work', 13), areas: many('Area', 3) };
 let answer: OwnShop;
 let sent: unknown[];
 const show = async (ui = <MyShop />) => {
@@ -25,7 +25,7 @@ beforeEach(() => {
   sent = [];
   mocked.mockImplementation(async (path, init) => {
     if (init?.method === 'POST') sent.push(init.body);
-    return { ok: true, data: init?.method === 'POST' ? undefined : path === '/agreements/numbers' ? { waiting: 2 } : answer } as never;
+    return { ok: true, data: init?.method === 'POST' ? undefined : path === '/agreements/numbers' ? { waiting: 2 } : path === '/enquiries/numbers' ? { in: 3, out: 0 } : answer } as never;
   });
 });
 afterEach(cleanup);
@@ -50,7 +50,7 @@ describe('My shop of a vendor (P6; Phase 8.1)', () => {
     answer = { ...empty, publicId: 's1', name: 'Kala Interiors', categoryIds: ['Work0', 'Work1', 'Work2', 'Work3', 'Work4'], opensAt: 570, closesAt: 1200, closedDays: [0], areaIds: ['Area1'] };
     fireEvent.click(save());
     await act(async () => {});
-    expect(sent).toEqual([{ name: 'Kala Interiors', address: null, opensAt: 570, closesAt: 1200, closedDays: [0], categoryIds: answer.categoryIds, areaIds: ['Area1'] }]);
+    expect(sent).toEqual([{ name: 'Kala Interiors', address: null, opensAt: 570, closesAt: 1200, closedDays: [0], pin: null, categoryIds: answer.categoryIds, areaIds: ['Area1'] }]);
     expect(screen.getByRole('link', { name: 'See my shop' }).getAttribute('href')).toBe('/vendors/s1');
     expect(screen.getByText('Junagadh', { exact: false, selector: 'p' }).textContent).toContain('9:30\u00a0AM to 8:00\u00a0PM');
     expect(save().disabled).toBe(true);
@@ -58,8 +58,9 @@ describe('My shop of a vendor (P6; Phase 8.1)', () => {
 
   it('Home: first the shop, then what everybody sees', async () => {
     await show(<VendorHome />);
-    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/app/shop', '/app/shop', '/app/services', '/app/old-work', '/app/agreements']);
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/app/shop', '/app/enquiries', '/app/shop', '/app/services', '/app/old-work', '/app/agreements']);
     expect(screen.getByRole('link', { name: /2$/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /^Enquiries.*3$/ })).toBeTruthy();
     cleanup();
     answer = { ...empty, publicId: 's1', name: 'Kala Interiors' };
     await show(<VendorHome />);

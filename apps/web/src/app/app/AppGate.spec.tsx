@@ -83,7 +83,7 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     ['CUSTOMER', 10, ['Home', 'Search', 'Saved']],
     ['BUILDER', 11, ['Home', 'Projects', 'Enquiries']],
     ['DEVELOPER', 12, ['Home', 'Projects', 'Land']],
-    ['VENDOR', 6, ['Home', 'Shop', 'Services']],
+    ['VENDOR', 7, ['Home', 'Enquiries', 'Shop']],
     ['SUPER_ADMIN', 9, ['Home', 'Approvals', 'Members']],
     ['STAFF', 4, ['Home', 'Tickets', 'Members']],
   ])('%s has its own menu of %i lines, Settings at the end', async (role, many, first) => {

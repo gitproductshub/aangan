@@ -97,6 +97,13 @@
   font-size: var(--text-13);
   color: var(--primary);
 }
+.said {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-15);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
 .quiet {
   margin: var(--space-10) 0 0;
   font-size: var(--text-13);
@@ -105,6 +112,9 @@
 }
 .check {
   margin: var(--space-14) 0;
+}
+.need {
+  margin-top: var(--space-14);
 }
 
 /* ---------- A visit ---------- */
@@ -319,6 +329,15 @@
 .go {
   flex-shrink: 0;
   color: var(--muted);
+}
+/* What a customer needs: two lines of it, the rest inside. */
+.wants {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
 }
 .cellLink {
   min-height: 44px;

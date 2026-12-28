@@ -725,7 +725,7 @@ const publicText = (most) => (value) => text(most)(value) && !hasContact(value);
 const someOf = (values) => (value) => Array.isArray(value) && new Set(value).size === value.length && value.every(oneOf(values));
 const id = (value) => typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 /** A place on the map, in India. */
-const isPin = (value) => typeof value === 'object' && value !== null && Object.keys(value).length === 2 && value.lat >= 6 && value.lat <= 38 && value.lng >= 68 && value.lng <= 98;
+export const isPin = (value) => typeof value === 'object' && value !== null && Object.keys(value).length === 2 && value.lat >= 6 && value.lat <= 38 && value.lng >= 68 && value.lng <= 98;
 const ANSWERS = {
   typeId: id,
   cityId: id,

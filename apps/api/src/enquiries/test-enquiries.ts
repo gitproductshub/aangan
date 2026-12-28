@@ -1,3 +1,4 @@
+import { encryptText } from '../common/crypto.js';
 import type { DatabaseService, DbActor } from '../database/database.service.js';
 import type { TestPerson } from '../agreements/test-agreements.js';
 
@@ -12,10 +13,19 @@ const ASKED = [
   { from: 'Test Customer 2', to: 'Test Developer 1', property: 29, as: 'NEW' },
   { from: 'Test Developer 1', to: 'Test Customer 4', property: 6, as: 'NEW' },
 ] as const;
+/** What customers asked the test shops (Phase 8.3): each state, with words and without. The shop in the demo has none: so one sees it empty. */
+const ASKED_SHOP = [
+  { from: 'Test Customer 4', to: 'Test Vendor 1', as: 'CLOSED', words: 'Wardrobe for one bedroom, with a mirror.', note: 'Work done, all paid.' },
+  { from: 'Test Customer 3', to: 'Test Vendor 1', as: 'CONTACTED', words: 'I have a new 3 BHK flat. Kitchen and two wardrobes. What would it cost?', note: 'Goes to see the flat on Sunday.' },
+  { from: 'Test Customer 2', to: 'Test Vendor 1', as: 'NEW', words: 'Modular kitchen for a flat near the bus stand, about 90 sq ft. Can you come this week?' },
+  { from: 'Test Customer 2', to: 'Test Vendor 2', as: 'NEW', words: null },
+  { from: 'Test Customer 4', to: 'Test Vendor 2', as: 'CONTACTED', words: 'Two fans and one light do not work.' },
+  { from: 'Test Customer 3', to: 'Test Vendor 3', as: 'NEW', words: 'Solar panels for the roof of my house, 3 kW.' },
+] as const;
 
 /** Enquiries of the test accounts. Each step as the member himself; what is there already stays as it is. */
-export async function fillTestEnquiries(database: DatabaseService, people: TestPerson[]): Promise<void> {
-  const as = (userId: string, name: string): DbActor => ({ kind: 'member', userId, role: name.includes('Broker') ? 'BROKER' : name.includes('Developer') ? 'DEVELOPER' : 'CUSTOMER', market: true });
+export async function fillTestEnquiries(database: DatabaseService, secret: string, people: TestPerson[]): Promise<void> {
+  const as = (userId: string, name: string): DbActor => ({ kind: 'member', userId, role: name.includes('Broker') ? 'BROKER' : name.includes('Developer') ? 'DEVELOPER' : name.includes('Vendor') ? 'VENDOR' : 'CUSTOMER', market: true });
   for (const { from, to, property, as: state } of ASKED) {
     const who = people.find((p) => p.name === from);
     const owner = people.find((p) => p.name === to);
@@ -28,5 +38,18 @@ export async function fillTestEnquiries(database: DatabaseService, people: TestP
       return (await db.enquiry.create({ data: { listingId: listing.id, fromId: who.id, toId: owner.id, ...visit }, select: { id: true } })).id;
     });
     if (id && state === 'CONTACTED') await database.run(as(owner.id, to), (db) => db.enquiry.update({ where: { id }, data: { status: state, openedAt: new Date() } }));
+  }
+  for (const { from, to, as: state, words, ...more } of ASKED_SHOP) {
+    const who = people.find((p) => p.name === from);
+    const owner = people.find((p) => p.name === to);
+    if (!who || !owner) continue;
+    const shop = await database.run(as(owner.id, to), (db) => db.vendorShop.findUnique({ where: { userId: owner.id }, select: { id: true, name: true } }));
+    if (!shop?.name) continue;
+    const id = await database.run(as(who.id, from), async (db) => {
+      if ((await db.enquiry.count({ where: { fromId: who.id, shopId: shop.id } })) > 0) return null;
+      return (await db.enquiry.create({ data: { shopId: shop.id, fromId: who.id, toId: owner.id, wordsEncrypted: words && encryptText(secret, 'enquiry-words', words) }, select: { id: true } })).id;
+    });
+    const noteEncrypted = 'note' in more ? encryptText(secret, 'enquiry-note', more.note) : null;
+    if (id && state !== 'NEW') await database.run(as(owner.id, to), (db) => db.enquiry.update({ where: { id }, data: { status: state, openedAt: new Date(), noteEncrypted } }));
   }
 }

@@ -21,15 +21,16 @@ import { useUnfinished } from '../../../lib/unfinished';
 import look from '../_broker/MyProfile.module.css';
 import { Ask } from '../_property/Ask';
 import { OnePicture } from '../_property/OnePicture';
+import { PinBox } from '../_property/PinBox';
 import property from '../_property/Property.module.css';
 import { nameIn } from '../_property/property-types';
 import styles from './MyShop.module.css';
 import type { Choice, OwnShop } from './vendor-types';
 
-type Answers = Pick<OwnShop, 'opensAt' | 'closesAt' | 'closedDays' | 'categoryIds' | 'areaIds'> & { name: string; address: string };
-const answersOf = (s: OwnShop): Answers => ({ name: s.name ?? '', address: s.address ?? '', opensAt: s.opensAt, closesAt: s.closesAt, closedDays: s.closedDays, categoryIds: s.categoryIds, areaIds: s.areaIds });
+type Answers = Pick<OwnShop, 'opensAt' | 'closesAt' | 'closedDays' | 'pin' | 'categoryIds' | 'areaIds'> & { name: string; address: string };
+const answersOf = (s: OwnShop): Answers => ({ name: s.name ?? '', address: s.address ?? '', opensAt: s.opensAt, closesAt: s.closesAt, closedDays: s.closedDays, pin: s.pin, categoryIds: s.categoryIds, areaIds: s.areaIds });
 /** The same answers, however they are written or in which order they were tapped. */
-const plain = ({ name, address, closedDays, categoryIds, areaIds, ...hours }: Answers) => JSON.stringify([cleanText(name), cleanText(address), hours.opensAt, hours.closesAt, ...[closedDays, categoryIds, areaIds].map((list) => [...list].sort())]);
+const plain = ({ name, address, pin, closedDays, categoryIds, areaIds, ...hours }: Answers) => JSON.stringify([cleanText(name), cleanText(address), hours.opensAt, hours.closesAt, pin?.lat, pin?.lng, ...[closedDays, categoryIds, areaIds].map((list) => [...list].sort())]);
 const TIMES = Array.from({ length: 1440 / SHOP_HOUR_STEP + 1 }, (_, i) => i * SHOP_HOUR_STEP);
 
 /** "My shop" of a vendor (P6 Business profile, category and service area; Phase 8.1): left how everybody sees it, right what he writes. */
@@ -154,6 +155,9 @@ export function MyShop() {
         </Ask>
         <Ask title={t.address}>
           <TextField label={t.address} className={property.bare} value={address} maxLength={LIMITS.address} autoComplete="off" onChange={(e) => change({ address: e.target.value })} onBlur={() => setLeft({ ...left, address: true })} help={t.addressSub} error={left.address && !addressOk ? t.addressHint : undefined} />
+        </Ask>
+        <Ask title={t.pin} region>
+          <PinBox pin={answers.pin} city={shop.city} help={t.pinSub} onChange={(pin) => change({ pin })} />
         </Ask>
         <section className={`${property.card} ${property.foot}`}>
           {error ? (

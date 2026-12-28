@@ -33,6 +33,14 @@ interface EnquiryProject {
   area: Names | null;
   cover: string | null;
 }
+/** The shop of a vendor (Phase 8.3), as everybody sees it. */
+interface EnquiryShop {
+  id: string;
+  name: string;
+  city: string | null;
+  photo: string | null;
+  categories: Names[];
+}
 export interface EnquiryLine {
   id: string;
   side: EnquirySide;
@@ -43,6 +51,11 @@ export interface EnquiryLine {
   property: OpenLine | null;
   /** Asked about a project of a builder (Phase 6.5); null = a property, or it is not up any more. */
   project: EnquiryProject | null;
+  /** It went to the shop of a vendor: `shop` is null when that one is not open any more. */
+  toShop: boolean;
+  shop: EnquiryShop | null;
+  /** What the customer wrote to the shop. */
+  words: string | null;
   visit: Visit | null;
   /** How far the owner is; only for him. */
   status: EnquiryState | null;
@@ -62,13 +75,15 @@ export interface EnquiryFull extends EnquiryLine {
   /** What this member said about the owner; only for the one who asked. */
   rating: { stars: number; points: RatingPoint[] } | null;
 }
+/** What it is about beside a property. */
+type Business = { projectId: string } | { shopId: string };
 interface Filter {
   side: EnquirySide;
   status?: EnquiryState;
   listingId?: string;
 }
 
-const ROW = { id: true, listingId: true, projectId: true, fromId: true, toId: true, status: true, openedAt: true, visitAt: true, visitState: true, visitBy: true, createdAt: true } as const satisfies Prisma.EnquirySelect;
+const ROW = { id: true, listingId: true, projectId: true, shopId: true, wordsEncrypted: true, fromId: true, toId: true, status: true, openedAt: true, visitAt: true, visitState: true, visitBy: true, createdAt: true } as const satisfies Prisma.EnquirySelect;
 type Row = Prisma.EnquiryGetPayload<{ select: typeof ROW }>;
 interface Person {
   id: string;
@@ -83,6 +98,9 @@ interface ProjectRow extends Omit<EnquiryProject, 'cover'> {
   enquiry: string;
   area_text: string | null;
   cover: string | null;
+}
+interface ShopRow extends EnquiryShop {
+  enquiry: string;
 }
 
 /** Call, WhatsApp, enquiry and visit (V3-4, V3-5, P5; Phase 3.7): the numbers open only between the two people of an enquiry. */
@@ -122,19 +140,9 @@ export class EnquiriesService {
 
   /** The same for a project (P2 "Customer inquiry"; Phase 6.5): it goes to the company, which gives it to somebody of its team. */
   async askProject(member: AuthMember, projectId: string, token: string | undefined): Promise<EnquiryFull> {
-    mayAdd(member);
-    const before = await this.ofProject(member, projectId);
-    if (before.id) return this.one(member, before.id);
-    await this.captcha.human(token);
-    const most = await this.perDay.most('enquiries');
-    const now = new Date();
-    const id = await this.database.run(marketOf(member), async (db) => {
-      await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`enquiries:${member.userId}`}, 0))`;
-      const same = await db.enquiry.findFirst({ where: { projectId, fromId: member.userId }, select: { id: true } });
-      if (same) return same.id;
-      if ((await db.enquiry.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= most) throw refuse('ENQUIRY_DAY_FULL', HttpStatus.CONFLICT);
+    const id = await this.askOnce(member, { projectId }, token, async (db) => {
       const me = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { fullName: true, phoneEncrypted: true } });
-      const made = await this.toCompany(db, member.userId, projectId);
+      const made = await this.toBusiness(db, member.userId, { projectId });
       // The company finds him by name and number; nobody reads them out of these keys.
       const { keys, customer } = keysOf(this.config.hashSecret, projectId, me.fullName ?? '', me.phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', me.phoneEncrypted)?.replace(/^\+91/, '') ?? null : null);
       await db.$executeRaw`SELECT lead_keys(${made}::uuid, ${keys}::text[], ${customer})`;
@@ -144,18 +152,48 @@ export class EnquiriesService {
     return this.one(member, id);
   }
 
-  /** The database says to whom it goes, and whether this project takes one (enquiries_people). */
-  private async toCompany(db: Db, fromId: string, projectId: string): Promise<string> {
+  /** The same for the shop of a vendor (P6 "Customer inquiry"; Phase 8.3), with what the customer needs in his own words. */
+  async askShop(member: AuthMember, shopId: string, words: string | null, token: string | undefined): Promise<EnquiryFull> {
+    const wordsEncrypted = words && encryptText(this.config.hashSecret, 'enquiry-words', words);
+    let toId: string | null = null;
+    const id = await this.askOnce(member, { shopId }, token, async (db) => {
+      const made = await this.toBusiness(db, member.userId, { shopId, wordsEncrypted });
+      ({ toId } = await db.enquiry.findUniqueOrThrow({ where: { id: made }, select: { toId: true } }));
+      return made;
+    });
+    if (toId) this.live.tell(toId, 'enquiries');
+    return this.one(member, id);
+  }
+
+  /** Asked before: the same enquiry opens again, without a check and without counting. Else a person, and within the number of the day. */
+  private async askOnce(member: AuthMember, about: Business, token: string | undefined, make: (db: Db) => Promise<string>): Promise<string> {
+    mayAdd(member);
+    const before = await this.before(member, about);
+    if (before.id) return before.id;
+    await this.captcha.human(token);
+    const most = await this.perDay.most('enquiries');
+    return this.database.run(marketOf(member), async (db) => {
+      await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`enquiries:${member.userId}`}, 0))`;
+      const same = await db.enquiry.findFirst({ where: { ...about, fromId: member.userId }, select: { id: true } });
+      if (same) return same.id;
+      if ((await db.enquiry.count({ where: { fromId: member.userId, createdAt: { gte: today(new Date()) } } })) >= most) throw refuse('ENQUIRY_DAY_FULL', HttpStatus.CONFLICT);
+      return make(db);
+    });
+  }
+
+  /** The database says to whom it goes, and whether this project or shop takes one (enquiries_people). */
+  private async toBusiness(db: Db, fromId: string, about: Business & { wordsEncrypted?: string | null }): Promise<string> {
     try {
-      return (await db.enquiry.create({ data: { projectId, fromId, toId: fromId }, select: { id: true } })).id;
+      return (await db.enquiry.create({ data: { ...about, fromId, toId: fromId }, select: { id: true } })).id;
     } catch (error) {
       if (String(error).includes('takes no enquiry')) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       throw error;
     }
   }
 
-  async ofProject(member: AuthMember, projectId: string): Promise<{ id: string | null }> {
-    const row = await this.database.run(marketOf(member), (db) => db.enquiry.findFirst({ where: { projectId, fromId: member.userId }, select: { id: true } }));
+  /** His enquiry about this project or to this shop, when there is one. */
+  async before(member: AuthMember, about: Business): Promise<{ id: string | null }> {
+    const row = await this.database.run(marketOf(member), (db) => db.enquiry.findFirst({ where: { ...about, fromId: member.userId }, select: { id: true } }));
     return { id: row?.id ?? null };
   }
 
@@ -259,7 +297,7 @@ export class EnquiriesService {
     const said = { stars, points: ratingPoints(stars).filter((p) => points.includes(p)) };
     await this.database.run(marketOf(member), async (db) => {
       // A company is not rated: whoever of its team answered would get the stars of its owner.
-      const row = await db.enquiry.findFirst({ where: { id, fromId: member.userId, projectId: null }, select: { toId: true } });
+      const row = await db.enquiry.findFirst({ where: { id, fromId: member.userId, projectId: null, shopId: null }, select: { toId: true } });
       if (!row) throw refuse('ENQUIRY_GONE', HttpStatus.NOT_FOUND);
       const people = { fromId: member.userId, toId: row.toId };
       await db.rating.upsert({ where: { fromId_toId: people }, create: { ...people, ...said }, update: said });
@@ -285,7 +323,7 @@ export class EnquiriesService {
   private async visit(member: AuthMember, id: string, change: (db: Db, row: { listingId: string | null; status: string }, mine: 'FROM' | 'TO') => Promise<{ count: number }>): Promise<void> {
     mayAdd(member);
     const { other, project } = await this.database.run(marketOf(member), async (db) => {
-      const row = await db.enquiry.findFirst({ where: { id, OR: [{ fromId: member.userId }, toMe(member)] }, select: { fromId: true, toId: true, listingId: true, projectId: true, status: true } });
+      const row = await db.enquiry.findFirst({ where: { id, shopId: null, OR: [{ fromId: member.userId }, toMe(member)] }, select: { fromId: true, toId: true, listingId: true, projectId: true, status: true } });
       if (!row) throw refuse('ENQUIRY_GONE', HttpStatus.NOT_FOUND);
       const mine = row.fromId === member.userId ? 'FROM' : 'TO';
       if ((await change(db, row, mine)).count === 0) throw refuse('VISIT_CHANGED', HttpStatus.CONFLICT);
@@ -302,6 +340,8 @@ export class EnquiriesService {
     const listings = await db.listing.findMany({ where: { id: { in: rows.flatMap((r) => r.listingId ?? []) }, deletedAt: null }, ...openLineOf(member.userId) });
     const asked = rows.filter((r) => r.projectId !== null);
     const projects = asked.length ? await projectsOf(db, asked.map((r) => r.id)) : [];
+    const toShops = rows.filter((r) => r.shopId !== null);
+    const shops = toShops.length ? await db.$queryRaw<ShopRow[]>`SELECT * FROM enquiry_shops(${toShops.map((r) => r.id)}::uuid[])` : [];
     return rows.map((r) => {
       const side = r.toId === member.userId ? 'in' : 'out';
       const person = people.find((p) => p.id === r.id);
@@ -313,6 +353,9 @@ export class EnquiriesService {
         name: person && !person.away ? person.name : null,
         property: listing ? openLine(this.config.hashSecret, member.userId, listing) : null,
         project: projectLine(this.config.hashSecret, projects.find((p) => p.enquiry === r.id)),
+        toShop: r.shopId !== null,
+        shop: shopLine(this.config.hashSecret, shops.find((s) => s.enquiry === r.id)),
+        words: r.wordsEncrypted ? decryptText(this.config.hashSecret, 'enquiry-words', r.wordsEncrypted) : null,
         visit: r.visitAt ? { at: r.visitAt.toISOString(), state: r.visitState as Visit['state'], mine: r.visitBy === (side === 'in' ? 'TO' : 'FROM') } : null,
         status: side === 'in' ? (r.status as EnquiryState) : null,
         fresh: side === 'in' && r.status === 'NEW' && r.openedAt === null,
@@ -327,3 +370,4 @@ export class EnquiriesService {
 const projectsOf = (db: Db, ids: string[]) => db.$queryRaw<ProjectRow[]>`SELECT * FROM enquiry_projects(${ids}::uuid[])`;
 const projectLine = (secret: string, row: ProjectRow | undefined): EnquiryProject | null =>
   row ? { id: row.id, name: row.name, city: row.city, area: row.area ?? (row.area_text ? { en: row.area_text, hi: null, gu: null } : null), cover: row.cover && fileLink(secret, row.cover, 'small') } : null;
+const shopLine = (secret: string, row: ShopRow | undefined): EnquiryShop | null => (row ? { id: row.id, name: row.name, city: row.city, photo: row.photo && fileLink(secret, row.photo, 'small'), categories: row.categories } : null);

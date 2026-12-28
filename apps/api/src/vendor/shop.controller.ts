@@ -1,8 +1,8 @@
 import type { IncomingMessage } from 'node:http';
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsInt, IsUUID, ValidateBy } from 'class-validator';
-import { areClosedDays, areShopHours, isOfficeAddress, isShop, MOST_SHOP_AREAS, MOST_SHOP_CATEGORIES } from '@aangan/validation';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsInt, IsOptional, IsUUID, ValidateBy } from 'class-validator';
+import { areClosedDays, areShopHours, isOfficeAddress, isPin, isShop, MOST_SHOP_AREAS, MOST_SHOP_CATEGORIES, type Pin } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -29,6 +29,11 @@ class ShopBody implements ShopInput {
 
   @ValidateBy({ name: 'closedDays', validator: { validate: areClosedDays, defaultMessage: () => 'closedDays' } })
   closedDays!: number[];
+
+  /** Not sent = it stays as it is. */
+  @IsOptional()
+  @ValidateBy({ name: 'pin', validator: { validate: isPin, defaultMessage: () => 'pin' } })
+  pin?: Pin | null;
 
   @IsArray()
   @ArrayMinSize(1)

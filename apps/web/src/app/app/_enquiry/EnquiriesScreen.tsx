@@ -20,9 +20,10 @@ import land from '../_developer/Land.module.css';
 import { RUPEE } from '../_developer/money-types';
 import { LOCK } from '../_diary/DiaryFrame';
 import find from '../_find/Find.module.css';
+import { nameIn } from '../_property/property-types';
 import { useMember } from '../member-context';
 import { AskedPicture } from './AskedPicture';
-import { askedText, type EnquiryLine, isAhead, STATE_TONE, VISIT_TONE, visitText } from './enquiry-types';
+import { askedText, type EnquiryLine, isAhead, STATE_TONE, VISIT_TONE, visitText, wordsOf } from './enquiry-types';
 import styles from './Enquiry.module.css';
 import { ReplyCard } from './ReplyCard';
 import { useEnquiryNumbers } from './useEnquiryNumbers';
@@ -37,12 +38,13 @@ interface View {
 /** Coming back from one enquiry shows the same list (this tab of the browser, this login). */
 let kept: { key: string; view: View } | null = null;
 
-/** "Poochhtaachh" (P5 Bechna, Kiraye pe dena): who asked about my property, and what I asked about myself. */
+/** "Poochhtaachh" (P5 Bechna, Kiraye pe dena): who asked about my property, and what I asked about myself. A vendor has who asked his shop, and what they need (P6; Phase 8.3). */
 export function EnquiriesScreen({ property, asked: startOut = false, only }: { property: string | null; /** Opened for what the member asked himself. */ asked?: boolean; /** Of a developer (Phase 7.8): only this side, his own page has the tabs. */ only?: EnquirySide }) {
   const { messages, locale } = usePreferences();
-  const t = messages.enquiry;
   const wide = useControlTable();
   const { id, role } = useMember();
+  const vendor = role === 'VENDOR';
+  const t = wordsOf(messages, vendor ? 'shop' : 'owner');
   const key = [id, property, only].join(' ');
   const one = (e: EnquiryLine) => `/app/enquiries/${only ? 'land/' : ''}${e.id}`;
   const [view, setView] = useState<View>(() => (kept?.key === key && !startOut ? kept.view : { side: only ?? (startOut ? 'out' : 'in'), status: null, property, place: FIRST }));
@@ -57,7 +59,7 @@ export function EnquiriesScreen({ property, asked: startOut = false, only }: { p
 
   const withNumber = (text: string, n: number | undefined) => (n ? `${text} (${n})` : text);
   // A broker does not ask here himself: beside it stand the customers he wrote down (Phase 5.3).
-  const tabs = only ? null : role === 'BROKER' ? <BookTabs value="asked" /> : (
+  const tabs = only || vendor ? null : role === 'BROKER' ? <BookTabs value="asked" /> : (
     <OptionGroup
       label={t.which}
       look={wide ? 'compact' : 'tabs'}
@@ -95,8 +97,9 @@ export function EnquiriesScreen({ property, asked: startOut = false, only }: { p
     ) : e.status ? (
       <Badge tone={STATE_TONE[e.status]}>{t.states[e.status]}</Badge>
     ) : null;
-  const what = (e: EnquiryLine) => askedText(e, messages, locale) ?? t.noProperty;
-  const who = (e: EnquiryLine) => e.name ?? t.away;
+  const what = (e: EnquiryLine) => (vendor ? (e.words ?? t.ofShop.noWords) : (askedText(e, messages, locale) ?? (e.toShop ? t.ofShop.closed : t.noProperty)));
+  // The name of a shop leads already: here is what it does.
+  const who = (e: EnquiryLine) => (side === 'out' && e.shop ? e.shop.categories.map((c) => nameIn(c, locale)).join(', ') : (e.name ?? t.away));
   /** For the owner the person leads, for who asked the property. */
   const mark = (e: EnquiryLine) => (side === 'out' ? <span className={styles.fill}><AskedPicture enquiry={e} /></span> : initials(e.name ?? '?'));
   const [lead, second] = side === 'in' ? [who, what] : [what, who];
@@ -116,7 +119,7 @@ export function EnquiriesScreen({ property, asked: startOut = false, only }: { p
       ? { icon: TALK, title: t.noOut, sub: t.noOutSub, action: go('/app/find', only ? (messages.developerHome.find[0] ?? '') : messages.find.title) }
       : narrowed
         ? { icon: TALK, title: t.noInState, sub: t.noInStateSub, action: all }
-        : { icon: TALK, title: t.noIn, sub: t.noInSub, action: role === 'BROKER' ? undefined : go('/app/listings/add', only ? messages.developerHome.sellAdd : messages.property.add) };
+        : { icon: TALK, title: t.noIn, sub: t.noInSub, action: role === 'BROKER' ? undefined : vendor ? go('/app/shop', messages.myShop.title) : go('/app/listings/add', only ? messages.developerHome.sellAdd : messages.property.add) };
   // Only who asked for the papers of a project (Phase 7.6) has the way to them.
   const papers = numbers?.papers ? (
     <Link href="/app/locker" className={land.safe}>
@@ -158,8 +161,8 @@ export function EnquiriesScreen({ property, asked: startOut = false, only }: { p
           </Link>
         ),
       },
-      { label: side === 'in' ? t.property : t.owner, width: side === 'in' ? 300 : 200, cell: second },
-      { label: t.visitWord, width: 160, cell: (e) => (isAhead(e.visit) ? visitText(e.visit.at) : '—') },
+      { label: vendor ? t.ofShop.wants : side === 'in' ? t.property : t.owner, width: vendor ? 460 : side === 'in' ? 300 : 200, cell: vendor ? (e) => <span className={styles.wants}>{second(e)}</span> : second },
+      ...(vendor ? [] : [{ label: t.visitWord, width: 160, cell: (e: EnquiryLine) => (isAhead(e.visit) ? visitText(e.visit.at) : '—') }]),
       { label: messages.admin.status, width: 130, cell: (e) => state(e) ?? '—' },
       { label: t.since, width: 110, cell: (e) => dateText(e.at) },
       {

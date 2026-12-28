@@ -70,7 +70,7 @@ export class TestPropertiesService {
     await fillTestWorks(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestNetwork(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestNeeds(this.database, this.config, await this.tests.accounts());
-    await fillTestEnquiries(this.database, await this.tests.accounts());
+    await fillTestEnquiries(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestLeads(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestSales(this.database, this.config.hashSecret, await this.tests.accounts());
     return missing.length + projects;

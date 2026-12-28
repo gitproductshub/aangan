@@ -435,28 +435,32 @@ model ListingPrice {
 
 /// One person asked about one property (V3-4; Phase 3.7): both see each other's name and number then. The database writes to_id and is_test.
 model Enquiry {
-  id            String    @id @default(uuid(7)) @db.Uuid
-  /// A property, or a project of a builder (Phase 6.5): one of the two.
-  listingId     String?   @map("listing_id") @db.Uuid
-  projectId     String?   @map("project_id") @db.Uuid
-  fromId        String    @map("from_id") @db.Uuid
-  toId          String    @map("to_id") @db.Uuid
+  id             String    @id @default(uuid(7)) @db.Uuid
+  /// A property, a project of a builder (Phase 6.5) or the shop of a vendor (Phase 8.3): one of the three.
+  listingId      String?   @map("listing_id") @db.Uuid
+  projectId      String?   @map("project_id") @db.Uuid
+  shopId         String?   @map("shop_id") @db.Uuid
+  fromId         String    @map("from_id") @db.Uuid
+  toId           String    @map("to_id") @db.Uuid
   /// NEW, CONTACTED, CLOSED: how far the owner is with it.
-  status        String    @default("NEW")
+  status         String    @default("NEW")
   /// The owner's own note, only for him.
-  noteEncrypted String?   @map("note_encrypted")
-  openedAt      DateTime? @map("opened_at") @db.Timestamptz(3)
-  visitAt       DateTime? @map("visit_at") @db.Timestamptz(3)
+  noteEncrypted  String?   @map("note_encrypted")
+  /// What the customer needs from the shop; it never changes.
+  wordsEncrypted String?   @map("words_encrypted")
+  openedAt       DateTime? @map("opened_at") @db.Timestamptz(3)
+  visitAt        DateTime? @map("visit_at") @db.Timestamptz(3)
   /// ASKED, AGREED, OFF.
-  visitState    String?   @map("visit_state")
+  visitState     String?   @map("visit_state")
   /// FROM, TO: who proposed this time; the other one answers.
-  visitBy       String?   @map("visit_by")
-  isTest        Boolean   @default(false) @map("is_test")
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  visitBy        String?   @map("visit_by")
+  isTest         Boolean   @default(false) @map("is_test")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   listing         Listing?         @relation(fields: [listingId], references: [id], onDelete: Cascade)
   project         Project?         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  shop            VendorShop?      @relation(fields: [shopId], references: [id], onDelete: Cascade)
   lead            ProjectLead?
   from            User             @relation("asked", fields: [fromId], references: [id], onDelete: Cascade)
   to              User             @relation("askedBy", fields: [toId], references: [id], onDelete: Cascade)
@@ -464,6 +468,7 @@ model Enquiry {
 
   @@unique([listingId, fromId, toId])
   @@unique([projectId, fromId])
+  @@unique([shopId, fromId])
   @@index([fromId, id])
   @@index([toId, status, id])
   @@index([fromId, createdAt])
@@ -858,6 +863,9 @@ model VendorShop {
   closesAt   Int?     @map("closes_at") @db.SmallInt
   /// 0 = Sunday.
   closedDays Int[]    @default([]) @map("closed_days") @db.SmallInt
+  /// Its pin on the map, for everybody (Phase 8.3); both or none.
+  lat        Decimal? @db.Decimal(9, 6)
+  lng        Decimal? @db.Decimal(9, 6)
   /// The picture in the storage.
   photoId    String?  @map("photo_id") @db.Uuid
   /// Of a test account; the database writes it.
@@ -870,6 +878,7 @@ model VendorShop {
   areas      VendorArea[]
   services   VendorService[]
   files      VendorFile[]
+  enquiries  Enquiry[]
 
   @@map("vendor_shops")
 }

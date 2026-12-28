@@ -1,3 +1,4 @@
+import type { Pin } from '@aangan/validation';
 import type { ShopHours } from '../../../components/vendor/shop-look';
 import type { Names } from '../_property/property-types';
 
@@ -8,6 +9,7 @@ export interface OwnShop extends ShopHours {
   name: string | null;
   city: string | null;
   address: string | null;
+  pin: Pin | null;
   photo: string | null;
   picture: string | null;
   categoryIds: string[];

@@ -188,6 +188,8 @@ export interface Pin {
   lat: number;
   lng: number;
 }
+/** In India. */
+export declare const isPin: (value: unknown) => boolean;
 /** Everything the owner writes about a property; null = not answered. */
 export interface ListingFields {
   typeId: string | null;

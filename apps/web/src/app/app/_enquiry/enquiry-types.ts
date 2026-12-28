@@ -21,6 +21,14 @@ interface EnquiryProject {
   area: Names | null;
   cover: string | null;
 }
+/** The shop of a vendor that a customer asked (Phase 8.3). */
+interface EnquiryShop {
+  id: string;
+  name: string;
+  city: string | null;
+  photo: string | null;
+  categories: Names[];
+}
 export interface EnquiryLine {
   id: string;
   side: EnquirySide;
@@ -29,6 +37,11 @@ export interface EnquiryLine {
   name: string | null;
   property: OpenLine | null;
   project: EnquiryProject | null;
+  /** To the shop of a vendor; `shop` is null when it is not open now. */
+  toShop: boolean;
+  shop: EnquiryShop | null;
+  /** What the customer needs from the shop, in his own words. */
+  words: string | null;
   visit: Visit | null;
   status: EnquiryState | null;
   fresh: boolean;
@@ -57,16 +70,24 @@ export const isAhead = (visit: Visit | null): visit is Visit => visit !== null &
 /** "3 BHK Flat, Zanzarda Road, Junagadh" */
 export const whatOf = (l: OpenLine, messages: Messages, locale: Locale): string => [titleOf(l, wordsFor(messages.property, l), locale), placeOf(l, locale)].filter(Boolean).join(', ');
 
-/** The property or project of an enquiry in one line; null = not open now. */
-export function askedText({ property, project }: Pick<EnquiryLine, 'property' | 'project'>, messages: Messages, locale: Locale): string | null {
+type About = Pick<EnquiryLine, 'property' | 'project' | 'shop'>;
+/** The property, project or shop of an enquiry in one line; null = not open now. */
+export function askedText({ property, project, shop }: About, messages: Messages, locale: Locale): string | null {
   if (property) return whatOf(property, messages, locale);
+  if (shop) return [shop.name, shop.city].filter(Boolean).join(', ');
   return project && [project.name ?? messages.project.noName, ...[project.area, project.city].flatMap((n) => (n ? [nameIn(n, locale)] : []))].join(', ');
 }
 /** Still there to be seen. */
-export const stillUp = ({ property, project }: Pick<EnquiryLine, 'property' | 'project'>): boolean => (property ? !property.sold : project !== null);
+export const stillUp = ({ property, project }: About): boolean => (property ? !property.sold : project !== null);
 type Words = Messages['enquiry'];
-/** The words of an enquiry: to an owner, to the broker of the owner, or to the company of a project. */
-export function wordsOf({ enquiry: e }: Messages, to: 'owner' | 'broker' | 'builder'): Words {
+type To = 'owner' | 'broker' | 'builder' | 'shop';
+export const toWhom = ({ toShop, contact }: Pick<EnquiryFull, 'toShop' | 'contact'>): To => (toShop ? 'shop' : contact === null ? 'owner' : 'builder');
+/** The words of an enquiry: to an owner, to the broker of the owner, to the company of a project, or to a shop. */
+export function wordsOf({ enquiry: e }: Messages, to: To): Words {
+  if (to === 'shop') {
+    const { closed, ...s } = e.ofShop;
+    return { ...e, ...s, noProperty: closed, wrong: { ...e.wrong, CLOSED: closed } };
+  }
   if (to !== 'builder') return to === 'broker' ? { ...e, ...e.ofBroker } : e;
   const { visitNone, closed, ...p } = e.ofProject;
   return { ...e, ...p, noProperty: closed, visit: { ...e.visit, none: visitNone }, wrong: { ...e.wrong, CLOSED: closed } };
