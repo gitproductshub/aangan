@@ -217,7 +217,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
       cleanup();
       serve(queue(() => [row('1', { createdAt })]));
       show(<ApprovalsScreen />, admin, lang);
-      await screen.findByText('07/06/2026, 09:05');
+      await screen.findByText('07/06/2026, 9:05 AM');
       cleanup();
     }
   });

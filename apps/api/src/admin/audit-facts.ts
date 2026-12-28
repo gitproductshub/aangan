@@ -118,6 +118,14 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'list.change': 'settings',
   'list.remove': 'settings',
   'list.back': 'settings',
+  'banner.add': 'settings',
+  'banner.change': 'settings',
+  'banner.photo': 'settings',
+  'banner.on': 'settings',
+  'banner.off': 'settings',
+  'banner.order': 'settings',
+  'banner.remove': 'settings',
+  'banner.restore': 'settings',
   'system.super_admin_created': 'team',
   'team.super_admin_add': 'team',
   'team.access_close': 'team',
@@ -134,7 +142,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -193,6 +201,15 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'member.rera_refuse':
     case 'member.rera_remove':
       add('rera', null, d.to);
+      break;
+    case 'banner.add':
+    case 'banner.change':
+    case 'banner.photo':
+    case 'banner.on':
+    case 'banner.off':
+    case 'banner.remove':
+    case 'banner.restore':
+      facts.push({ what: 'banner', role: null, from: d.from === d.to ? null : text(d.from), to: text(d.to) });
       break;
     case 'list.add':
     case 'list.change':

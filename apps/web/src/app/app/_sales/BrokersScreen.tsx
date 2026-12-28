@@ -10,6 +10,7 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
 import { priceText } from '../../../lib/money';
+import { FEE } from '../../../lib/page-icons';
 import { initials, SECTION_ICON } from '../../../lib/panel-nav';
 import { ControlLines } from '../_admin/ControlLines';
 import lines from '../_admin/ControlLines.module.css';
@@ -28,8 +29,6 @@ import { MarkDeal } from './DealParts';
 import styles from './Sales.module.css';
 import { amountText, type CompanyBroker, type CompanyBrokers, type CompanyDeal, dealFee, dealState, salesWords } from './sales-types';
 
-/** Two hands over a coin. */
-export const FEE = 'M12 3a4.500 4.500 0 1 0 0 9a4.500 4.500 0 0 0 0-9zM12 5.600v3.800M3 16.500l3.500-1.500h4l3 1.500h-4M3 21h9l8.500-4.500-1.500-1.500-4 1.500';
 type Tab = 'brokers' | 'deals';
 type Show = 'all' | 'open' | 'paid';
 interface View {

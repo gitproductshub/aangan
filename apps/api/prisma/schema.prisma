@@ -1545,6 +1545,29 @@ model MapUsage {
   @@map("map_usage")
 }
 
+/// The ad banner on top of the public Home (Phase 7.11). Super Admin writes it; the row-level security shows others only what is on.
+model SiteBanner {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  /// Whose ad: BUILDER, BROKER, OWNER or AANGAN.
+  kind      String
+  title     String
+  line      String?
+  byName    String?   @map("by_name")
+  place     String?
+  price     String?
+  link      String
+  /// Its picture in the storage; without one it is not on the website.
+  photoId   String?   @map("photo_id") @db.Uuid
+  shown     Boolean   @default(false)
+  position  Int
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([position, id])
+  @@map("site_banners")
+}
+
 /// "My notes" on Super Admin's dashboard (Phase 2.8). Only its writer sees it (row-level security); the text is encrypted.
 model AdminNote {
   id            String    @id @default(uuid(7)) @db.Uuid

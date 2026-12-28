@@ -8,9 +8,9 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { TextArea } from '../../../components/TextArea';
 import { useToast } from '../../../components/Toast';
 import { api } from '../../../lib/api';
+import { TALK } from '../../../lib/page-icons';
 import { DialogFrame } from '../_admin/DialogFrame';
 import { useRefresh } from '../_admin/useRefresh';
-import { TALK } from '../_customer/ModeJobs';
 import { wrongText } from './enquiry-types';
 import styles from './Enquiry.module.css';
 

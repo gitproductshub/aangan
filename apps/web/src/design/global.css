@@ -25,6 +25,13 @@ body {
   body:has([data-site-rail]) {
     --siteBar: 138px;
   }
+  /* The bar is gone while the keyboard of the phone is open (lib/keyboard.ts). */
+  html[data-keyboard] body:has([data-site-bar]) {
+    --siteBar: 0px;
+  }
+  html[data-keyboard] [data-site-bar] {
+    display: none;
+  }
 }
 a {
   color: var(--link);

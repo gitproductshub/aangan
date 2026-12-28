@@ -4,17 +4,19 @@ import Link from 'next/link';
 import { Icon, ICON } from '../../../components/icons';
 import { PropertyTile, Tiles } from '../../../components/property/PropertyTile';
 import { useMessages } from '../../../components/PreferencesProvider';
+import { AdBanner } from './AdBanner';
 import { SearchBox } from './SearchBox';
 import styles from './Site.module.css';
 import type { SiteHome } from './site-types';
 import { useAnswer } from './useAnswer';
 
-/** Start page of the website: the search box and the newest properties. Without a property the second part is not there. */
+/** Start page of the website: the ad banner, the search box and the newest properties. Without a property the last part is not there. */
 export function HomeScreen({ initial }: { initial: SiteHome | null }) {
   const t = useMessages().site;
   const { data: home } = useAnswer(initial, '/site/home');
   return (
     <div className={`${styles.wrap} ${styles.homePage}`}>
+      <AdBanner ads={home?.ads ?? []} />
       <SearchBox types={home?.types ?? []} />
       {home?.newest.length ? (
         <section aria-labelledby="newest">

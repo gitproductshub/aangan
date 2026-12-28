@@ -83,6 +83,15 @@ export type AuditAction =
   | 'list.change'
   | 'list.remove'
   | 'list.back'
+  // The ad banner on the public Home (Phase 7.11).
+  | 'banner.add'
+  | 'banner.change'
+  | 'banner.photo'
+  | 'banner.on'
+  | 'banner.off'
+  | 'banner.order'
+  | 'banner.remove'
+  | 'banner.restore'
   // A member's own property (Phase 3.2).
   | 'listing.send'
   | 'listing.reopen'

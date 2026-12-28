@@ -31,7 +31,7 @@ test('contact with an owner: the number opens after the enquiry, the owner sees 
   await show.click();
   // Straight on to the day and the hour.
   await buyer.getByRole('group', { name: 'Which day?' }).getByRole('button').nth(2).click();
-  await buyer.getByRole('button', { name: '11:00' }).click();
+  await buyer.getByRole('button', { name: '11:00 AM' }).click();
   await buyer.getByRole('button', { name: 'Send this time' }).click();
   await expect(card.getByText('Ramesh Patel')).toBeVisible();
   await expect(card.getByRole('link', { name: 'Call' })).toHaveAttribute('href', `tel:+91${phone}`);

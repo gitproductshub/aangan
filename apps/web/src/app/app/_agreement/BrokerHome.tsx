@@ -5,30 +5,25 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
+import { BILL, DIARY, FACE, PAPER, REPORT, TALK } from '../../../lib/page-icons';
 import { ADD_ICON, SECTION_ICON } from '../../../lib/panel-nav';
 import { Board } from '../_board/Board';
 import board from '../_board/Board.module.css';
 import home from '../_customer/Customer.module.css';
-import { HANDS, TALK } from '../_customer/ModeJobs';
+import { HANDS } from '../_customer/ModeJobs';
 import { DayCard } from '../_customers/DayCard';
 import { useBookNumber } from '../_customers/useBookNumber';
 import { useEnquiryNumbers } from '../_enquiry/useEnquiryNumbers';
 import { AddText } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
-import { BILL } from '../_help/MyPlan';
 import { Drafts } from '../_property/Drafts';
 import { FORM_ICON } from '../_property/property-types';
 import { StillThere, useMySummary } from '../_property/StillThere';
 import styles from './Agreement.module.css';
-import { PAPER } from './AgreementsScreen';
 import { takeThen } from './then';
 import { useAgreementNumbers } from './useAgreementNumbers';
 
-const DIARY = 'M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 4v16M13 8h2M13 12h2';
 const NETWORK = 'M12 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM5 21a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM19 21a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5zM10.6 8.6L6.4 16.3M13.4 8.6l4.2 7.7M7.5 18.5h9';
-const FACE = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
-
-const REPORT = 'M4 20h16M7 20v-7M12 20V5M17 20v-10';
 
 /** Home of a broker: his dashboard as in the locked Panel-UI (Phase 5.9), then what waits for him today, then every page of his panel. */
 export function BrokerHome() {

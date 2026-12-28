@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
+import { PAPER } from '../../../lib/page-icons';
 import styles from '../_agreement/Agreement.module.css';
-import { PAPER } from '../_agreement/AgreementsScreen';
 import { useAgreementNumbers } from '../_agreement/useAgreementNumbers';
 import home from '../_customer/Customer.module.css';
 

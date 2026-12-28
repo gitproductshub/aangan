@@ -18,6 +18,7 @@ import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 import { api, type ApiResult } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
+import { PAPER } from '../../../lib/page-icons';
 import { endUnfinished, useUnfinished } from '../../../lib/unfinished';
 import { Nothing } from '../_admin/ControlTable';
 import enquiry from '../_enquiry/Enquiry.module.css';
@@ -26,7 +27,6 @@ import property from '../_property/Property.module.css';
 import { nameIn, type Names } from '../_property/property-types';
 import styles from './Agreement.module.css';
 import { type AgreementKind, ofBrokers, type Terms, type Ticks } from './agreement-types';
-import { PAPER } from './AgreementsScreen';
 import { SureCard } from './SureCard';
 import { type Draft, firstTerms, TermsForm, termsFrom } from './TermsForm';
 

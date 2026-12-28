@@ -42,6 +42,12 @@ export declare const LIMITS: Readonly<{
   experience: number;
   company: number;
   companyAbout: number;
+  bannerTitle: number;
+  bannerLine: number;
+  bannerSmall: number;
+  bannerLink: number;
+  /** So many banners at the most. */
+  banners: number;
   project: number;
   diaryText: number;
 }>;
@@ -261,6 +267,10 @@ export declare const PINCODE: RegExp;
 export declare function pincodeIn(value: unknown): string;
 export declare function cleanPincodeInput(value: unknown): string;
 export type FeeKind = 'PERCENT' | 'AMOUNT';
+export type BannerKind = 'BUILDER' | 'BROKER' | 'OWNER' | 'AANGAN';
+export declare const BANNER_KINDS: readonly BannerKind[];
+export declare function isBannerText(value: unknown, most: number): boolean;
+export declare function isBannerLink(value: unknown): boolean;
 export declare function isCompany(value: unknown): boolean;
 export declare function isSinceYear(value: unknown, now?: Date): boolean;
 export declare function isCompanyAbout(value: unknown): boolean;

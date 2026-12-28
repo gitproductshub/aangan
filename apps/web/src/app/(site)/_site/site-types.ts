@@ -4,7 +4,7 @@ import type { OpenLine } from '../../app/_find/find-types';
 import type { BrokerCard } from '../../../components/broker/BrokerFace';
 import type { CompanyCard } from '../../../components/company/CompanyHead';
 import type { LookedProject, ProjectTileLine } from '../../../components/project/project-look';
-import type { ListingFields, PropertyForm } from '@aangan/validation';
+import type { BannerKind, ListingFields, PropertyForm } from '@aangan/validation';
 
 /** Answers of GET /site/... (apps/api/src/site): never who the owner is or the exact place. */
 export type SiteLine = Omit<OpenLine, 'saved' | 'mine' | 'away'>;
@@ -12,7 +12,20 @@ export interface SiteType extends Names {
   id: string;
   form: PropertyForm;
 }
+/** One ad on top of Home (Phase 7.11), as Super Admin wrote it. */
+export interface SiteAd {
+  id: string;
+  kind: BannerKind;
+  title: string;
+  line: string | null;
+  by: string | null;
+  place: string | null;
+  price: string | null;
+  link: string;
+  photo: { big: string; small: string };
+}
 export interface SiteHome {
+  ads: SiteAd[];
   newest: SiteLine[];
   types: SiteType[];
 }

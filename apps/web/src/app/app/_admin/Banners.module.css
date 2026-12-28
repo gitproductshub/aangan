@@ -1,0 +1,121 @@
+/* Super Admin > Banner (Phase 7.11). */
+.thumb {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  display: block;
+}
+.wideThumb,
+.formThumb {
+  width: 84px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: var(--radius-12);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.formThumb {
+  width: 112px;
+  height: 72px;
+}
+.link {
+  max-width: 100%;
+  margin: var(--space-4) 0 0;
+  /* One line, and a long link never makes the table wider. */
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  color: var(--muted);
+  font-size: var(--text-13);
+}
+.note,
+.full {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-14);
+  line-height: 1.45;
+}
+.note a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--link);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+.arrows {
+  display: inline-flex;
+  gap: var(--space-6);
+}
+.arrows button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--card);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.arrows button:disabled {
+  opacity: 0.35;
+}
+.more {
+  margin-top: var(--space-12);
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  color: var(--muted);
+  font-size: var(--text-13);
+}
+.more .arrows button {
+  width: 44px;
+  height: 44px;
+}
+.remove {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 var(--space-8);
+  border: 0;
+  background: transparent;
+  color: var(--bad);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.photoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+}
+.photoRow button {
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--brand);
+  border-radius: var(--radius-12);
+  background: var(--soft);
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.photoRow p {
+  margin: var(--space-6) 0 0;
+  color: var(--muted);
+  font-size: var(--text-12);
+  line-height: 1.4;
+}
+.label {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.preview {
+  max-width: 360px;
+  margin: 0 auto;
+}

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Icon } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
-import { SEARCH } from './ListTools';
+import { SEARCH } from '../../../lib/page-icons';
 import members from './Members.module.css';
 import { startNewSearch } from './search-kept';
 import styles from './Search.module.css';

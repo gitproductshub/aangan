@@ -40,11 +40,13 @@ export function previewPhoto(big: Buffer): Promise<Buffer> {
   return mine;
 }
 
-/** Pictures that stand for somebody: a face (a square around it), a logo (all of it, on white), the banner of a company (wide). */
+/** Pictures that stand for somebody: a face (a square around it), a logo (all of it, on white), the banner of a company (wide), an ad. */
 const SHAPES = {
   FACE: { size: [FACE, FACE], small: [FACE_SMALL, FACE_SMALL], fit: 'cover' },
   LOGO: { size: [FACE, FACE], small: [FACE_SMALL, FACE_SMALL], fit: 'contain' },
   BANNER: { size: [1500, 500], small: [750, 250], fit: 'cover' },
+  /** The ad on the public Home: small enough for a phone on 4G, where it stands on top. */
+  AD: { size: [1200, 760], small: [720, 456], fit: 'cover' },
 } as const;
 export type PictureShape = keyof typeof SHAPES;
 

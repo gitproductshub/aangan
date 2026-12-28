@@ -34,7 +34,7 @@ test('a contact with a reminder and a private property; another broker opens the
   await dialog.getByRole('button', { name: 'Yes', exact: true }).click();
   await dialog.getByRole('group', { name: 'Day' }).getByRole('button').nth(1).click();
   await dialog.getByRole('button', { name: 'Save' }).click();
-  await expect(part(page, 'Notes')).toContainText('11:00');
+  await expect(part(page, 'Notes')).toContainText('11:00 AM');
 
   // His property: whose it is stands there already.
   await part(page, 'Property').getByRole('link', { name: 'Add property' }).click();

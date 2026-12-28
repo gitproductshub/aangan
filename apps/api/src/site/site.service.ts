@@ -1,10 +1,10 @@
 import { buffer } from 'node:stream/consumers';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { PropertyForm } from '@aangan/validation';
+import { type BannerKind, LIMITS, type PropertyForm } from '@aangan/validation';
 import type { ListPage, ListQuery } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
-import { fileKey } from '../files/file-links.js';
+import { fileKey, fileLink } from '../files/file-links.js';
 import { previewPhoto } from '../files/photo.js';
 import { pageWhere } from '../listings/listing-life.js';
 import { refuse } from '../listings/listing-refusal.js';
@@ -20,7 +20,21 @@ export interface SiteType extends Names {
   id: string;
   form: PropertyForm;
 }
+/** One ad on top of the Home page (Phase 7.11): what Super Admin wrote. */
+export interface SiteAd {
+  id: string;
+  kind: BannerKind;
+  title: string;
+  line: string | null;
+  by: string | null;
+  place: string | null;
+  price: string | null;
+  link: string;
+  photo: { big: string; small: string };
+}
 export interface SiteHome {
+  /** In Super Admin's order; empty = only our own "Advertise your property here". */
+  ads: SiteAd[];
   /** The newest open properties, to buy and on rent. */
   newest: SiteLine[];
   /** Kinds of property for the search box: Super Admin's list. */
@@ -82,7 +96,13 @@ export class SiteService {
   ) {}
 
   home(who: DbActor): Promise<SiteHome> {
-    return this.database.run(who, async (db) => ({ newest: await this.lines(db, await this.search.newest(db, NEWEST, new Date())), types: await this.types(db) }));
+    return this.database.run(who, async (db) => ({ ads: await this.ads(db), newest: await this.lines(db, await this.search.newest(db, NEWEST, new Date())), types: await this.types(db) }));
+  }
+
+  private async ads(db: Db): Promise<SiteAd[]> {
+    const rows = await db.siteBanner.findMany({ where: { shown: true, photoId: { not: null }, deletedAt: null }, orderBy: [{ position: 'asc' }, { id: 'asc' }], take: LIMITS.banners });
+    const link = (id: string, size: 'big' | 'small') => fileLink(this.config.hashSecret, id, size);
+    return rows.flatMap(({ id, kind, title, line, byName, place, price, link: to, photoId }) => (photoId ? [{ id, kind: kind as BannerKind, title, line, by: byName, place, price, link: to, photo: { big: link(photoId, 'big'), small: link(photoId, 'small') } }] : []));
   }
 
   find(who: DbActor, filter: PropertyFilter, page: ListQuery): Promise<SiteFound> {

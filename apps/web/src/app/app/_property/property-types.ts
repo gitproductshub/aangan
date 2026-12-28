@@ -1,3 +1,4 @@
+import { LAND } from '../../../lib/page-icons';
 import { type AreaUnit, type FileKind, type ListingField, type ListingFields, type ListingKind, type ListingPurpose, type ListingStep, type PropertyForm, TENANTS, type Whose } from '@aangan/validation';
 import { fill, type Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
@@ -136,7 +137,7 @@ export const FORM_ICON: Record<PropertyForm, string> = {
   FLAT: 'M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16',
   HOME: 'M5 12l-2 0l9-9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
   SHOP: 'M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4M5 21V10.85M19 21V10.85M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4',
-  LAND: 'M3 7l6-3l6 3l6-3v13l-6 3l-6-3l-6 3zM9 4v13M15 7v13',
+  LAND,
   FARM: 'M12 10a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3M12 14a6 6 0 0 1 6-6h3v1a6 6 0 0 1-6 6h-3M12 20V10',
   FACTORY: 'M3 21h18M5 21V10l5 3.5V10l5 3.5V6l4 2v13M9 17.5h1M14 17.5h1',
   ESTATE: 'M3 21h18M4 21V8l5-3v16M9 9h7a2 2 0 0 1 2 2v10M13 13h1M13 17h1M20 21v-6',

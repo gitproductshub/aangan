@@ -47,7 +47,7 @@ export interface EnquiryFull extends EnquiryLine {
 
 export const STATE_TONE: Record<EnquiryState, BadgeTone> = { NEW: 'warn', CONTACTED: 'ok', CLOSED: 'off' };
 export const VISIT_TONE: Record<Visit['state'], BadgeTone> = { ASKED: 'warn', AGREED: 'ok', OFF: 'off' };
-/** "27/12/2026, 11:00" */
+/** "27/12/2026, 11:00 AM" */
 export function visitText(at: string): string {
   const { day, time } = indiaTime(at);
   return `${dayDate(day)}, ${time}`;

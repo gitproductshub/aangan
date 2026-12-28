@@ -4,22 +4,18 @@ import Link from 'next/link';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
+import { BILL, FEE, PAPER, REPORT } from '../../../lib/page-icons';
 import { ADD_ICON, SECTION_ICON } from '../../../lib/panel-nav';
 import { AddText } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
-import { PAPER } from '../_agreement/AgreementsScreen';
 import agreement from '../_agreement/Agreement.module.css';
 import { useAgreementNumbers } from '../_agreement/useAgreementNumbers';
 import { useMember } from '../member-context';
 import { useProjectSummary } from '../_projects/useProjects';
-import { BILL } from '../_help/MyPlan';
-import { FEE } from '../_sales/BrokersScreen';
 import { FORM_ICON } from '../_property/property-types';
 import board from '../_board/Board.module.css';
 import home from '../_customer/Customer.module.css';
 import { CompanyBoard } from './CompanyBoard';
-
-export const REPORT = 'M4 20h16M7 20v-7M12 20V5M17 20v-10';
 
 /** Home of a builder: the dashboard of the company once it has its name (Phase 6.9), then every page of the panel. */
 export function BuilderHome() {

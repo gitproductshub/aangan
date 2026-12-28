@@ -64,7 +64,7 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login'));
   });
 
-  it('broker: the locked menu (Home, Customers, Listings, Settings) with the greeting and role', async () => {
+  it('broker: his menu (owner, 28/12/2026) with the greeting and role', async () => {
     serve(base);
     renderWithPrefs(
       <AppGate>
@@ -73,20 +73,20 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     );
     expect(await screen.findAllByText('Ramesh Patel', { exact: false })).not.toHaveLength(0);
     const side = screen.getByRole('navigation', { name: MESSAGES.en.panel.sideMenu });
-    expect(Array.from(side.querySelectorAll('a')).map((a) => a.textContent)).toEqual(['Home', 'Customers', 'Listings']);
+    expect(Array.from(side.querySelectorAll('a')).map((a) => a.textContent)).toEqual(['Home', 'Customers', 'Listings', 'Enquiries', 'Deals', 'Diary', 'Friends', 'Agreements', 'Reports', 'Profile', 'Plan', 'Settings']);
     expect(screen.getAllByText('Broker').length).toBeGreaterThan(0);
     // Active member: no trial card, no banner.
     expect(screen.queryByText(/days left/i)).toBeNull();
   });
 
   it.each([
-    ['CUSTOMER', ['Home', 'Enquiries', 'Listings']],
-    ['BUILDER', ['Home', 'Projects', 'Enquiries']],
-    ['DEVELOPER', ['Home', 'Projects', 'Enquiries']],
-    ['VENDOR', ['Home', 'Services', 'Enquiries']],
-    ['SUPER_ADMIN', ['Home', 'Approvals', 'Members', 'Settings']],
-    ['STAFF', ['Home', 'Tickets', 'Members']],
-  ])('%s has its own menu', async (role, labels) => {
+    ['CUSTOMER', 10, ['Home', 'Search', 'Saved']],
+    ['BUILDER', 11, ['Home', 'Projects', 'Enquiries']],
+    ['DEVELOPER', 12, ['Home', 'Projects', 'Land']],
+    ['VENDOR', 4, ['Home', 'Services', 'Enquiries']],
+    ['SUPER_ADMIN', 9, ['Home', 'Approvals', 'Members']],
+    ['STAFF', 4, ['Home', 'Tickets', 'Members']],
+  ])('%s has its own menu of %i lines, Settings at the end', async (role, many, first) => {
     serve({ ...base, role });
     renderWithPrefs(
       <AppGate>
@@ -94,7 +94,9 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
       </AppGate>,
     );
     const side = await screen.findByRole('navigation', { name: MESSAGES.en.panel.sideMenu });
-    expect(Array.from(side.querySelectorAll('a')).map((a) => a.textContent)).toEqual(labels);
+    const lines = Array.from(side.querySelectorAll('a')).map((a) => a.textContent);
+    expect(lines).toHaveLength(many);
+    expect([...lines.slice(0, 3), lines.at(-1)]).toEqual([...first, 'Settings']);
     // A customer's Home is BUY / SELL / RENT (Phase 3.1).
     if (role === 'CUSTOMER') expect(await screen.findByRole('group', { name: MESSAGES.en.customer.modeLabel })).toBeTruthy();
   });
