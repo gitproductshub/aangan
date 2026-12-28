@@ -3,7 +3,7 @@
 // blocked. Sends TOTAL requests with CONCURRENCY at a time from this one machine to the public routes a login page
 // uses, or (`site`) the pages and answers of the public website (Part 4), and reports status codes, 429 count and latency.
 // Usage: node tools/load-test.mjs [baseUrl] [total] [concurrency] [login|site]
-const base = process.argv[2] ?? 'https://aangan-snowy.vercel.app';
+const base = process.argv[2] ?? 'https://aangans.duckdns.org:8443';
 const total = Number(process.argv[3] ?? 2000);
 const concurrency = Number(process.argv[4] ?? 50);
 const SITE = ['/', '/properties?for=SELL', '/about', '/api/v1/site/home', '/api/v1/site/properties?purpose=SELL&sort=CHEAP', '/api/v1/site/properties?purpose=RENT', '/api/v1/site/map?purpose=SELL', '/api/v1/site/places'];
