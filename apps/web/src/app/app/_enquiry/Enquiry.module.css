@@ -178,7 +178,8 @@
 .hours {
   margin-bottom: var(--space-18);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* "11:00 AM" stays on one line. */
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   gap: var(--space-8);
 }
 

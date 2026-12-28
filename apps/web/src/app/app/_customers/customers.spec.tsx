@@ -32,8 +32,8 @@ describe('customers of a broker (P4, Phase 5.3)', () => {
   it('says how late a call is, by the days in India', () => {
     expect(callText(on(-1), t)).toEqual({ text: '1 day late', tone: 'bad' });
     expect(callText(on(-4), t).text).toBe('4 days late');
-    expect(callText(on(0, 19), t)).toEqual({ text: 'Today, 19:00', tone: 'warn' });
-    expect(callText(on(2), t)).toEqual({ text: `${dayDate(addDays(todayDay(), 2))}, 11:00`, tone: 'off' });
+    expect(callText(on(0, 19), t)).toEqual({ text: 'Today, 7:00\u00a0PM', tone: 'warn' });
+    expect(callText(on(2), t)).toEqual({ text: `${dayDate(addDays(todayDay(), 2))}, 11:00\u00a0AM`, tone: 'off' });
     expect([on(-1), on(0, 19), on(1, 8)].map(isDue)).toEqual([true, true, false]);
   });
 
@@ -56,7 +56,7 @@ describe('customers of a broker (P4, Phase 5.3)', () => {
     expect(screen.getByRole('link', { name: /Kiran/ }).getAttribute('href')).toBe('/app/enquiries/e1');
   });
 
-  it('called: the day brings 11:00 with it; without a reminder nothing else is needed', async () => {
+  it('called: the day brings 11:00 AM with it; without a reminder nothing else is needed', async () => {
     renderWithPrefs(<CallDialog customer={one} called onClose={vi.fn()} onDone={vi.fn()} />, { locale: 'en' });
     const save = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);

@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { OptionGroup } from '../../../components/OptionGroup';
 import { useMessages } from '../../../components/PreferencesProvider';
+import { HEART } from '../../../lib/page-icons';
 import { Nothing } from '../_admin/ControlTable';
 import { CLOCK } from '../_admin/MembersTop';
 import { FIRST, type Place } from '../_admin/useList';
 import type { OpenLine } from './find-types';
 import styles from './Find.module.css';
-import { HEART } from './Heart';
 import { Results } from './Results';
 import { useKeep } from './useKeep';
 

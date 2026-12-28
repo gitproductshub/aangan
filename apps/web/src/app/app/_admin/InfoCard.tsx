@@ -4,13 +4,12 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import type { BadgeTone } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { BAG } from '../../../lib/page-icons';
 import type { AccountRole } from '../../../lib/panel-nav';
 import { useBackCloses } from '../../../lib/unfinished';
 import { useScrollLock } from '../../../lib/useScrollLock';
 import { ALERT, PIN } from './MemberRows';
 import styles from './Members.module.css';
-
-export const BAG = 'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18';
 
 /** One line of the card: what it is left, its value right. */
 export function Fact({ label, children }: { label: string; children: ReactNode }) {

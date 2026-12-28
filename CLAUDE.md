@@ -72,7 +72,7 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
 - Dates (owner rule 22/12/2026): every date is written DD/MM/YYYY, like 17/12/2026, never a month name, the same in en / hi /
   gu: all screens of the website and the 7 panels, emails, SMS, invoices, exports, Terms / Privacy, and everything for the
   owner (OWNER-STATUS, PROGRESS, CHANGES, guides, Testing PDF, chat). In code only `dateText` / `timeText` from
-  `apps/web/src/lib/date.ts` (test `lib/date.spec.ts` enforces it). "Today" / "Yesterday" and "2 days" stay. Time (owner rule 28/12/2026, built in Phase 7.11): always 12 hours with AM / PM, "6:03 PM", never 24 hours. Only
+  `apps/web/src/lib/date.ts` (test `lib/date.spec.ts` enforces it). "Today" / "Yesterday" and "2 days" stay. Time (owner rule 28/12/2026): always 12 hours with AM / PM, "6:03 PM", never 24 hours. Only
   file names keep YYYY-MM-DD (no "/" allowed there). This wins over dates in the locked photos and files.
 - Settings and Manage account are two pages (owner rule 23/12/2026), the same for every role: `/app/settings` = theme, text
   size, language, install, Terms / Privacy, Log out. `/app/account` = profile, email change, devices, two-step login, data
@@ -83,7 +83,7 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   panel when already logged in. After any change to it run `e2e/tests/back-button.ui.spec.ts` (the browser's own Back: a
   robot's Back hides such bugs).
 - Arrow beside the title (owner rule 25/12/2026, every role, everything built so far AND later): every panel page except Home has the round
-  arrow left of its title, phone and computer: `BackArrow`, already in `Shell`, so a new page or panel gets it by itself. It goes to the page
+  arrow (36px to see, 44px to tap: owner, 28/12/2026) left of its title, phone and computer: `BackArrow`, already in `Shell`, so a new page or panel gets it by itself. It goes to the page
   before; unsaved work asks first; the first page of a visit goes to the page it belongs to (`parentOf` in `lib/page-before.ts`: a new address
   whose parent is not simply the part before the last "/" is added there). Never build a "back" link of your own into a page (`back-arrow.spec.ts`).
 - Open card = page behind stands still (owner rule 24/12/2026, whole platform, everything built so far AND later): while any
@@ -110,6 +110,9 @@ Aangan is a real-estate platform for Junagadh (first city): a public website + 7
   (`_admin/ResetToDefault.tsx`) under its Save: "These are the default settings." or the button "Reset to default", which first lists
   what goes back to what, then authenticator code + change log like any save. The server gives the defaults (one place in the code,
   never typed in the frontend). Every new setting in a later Part gets it too.
+- Side menu (owner rule 28/12/2026): the side menu (computer) and the drawer (phone) have every built page of the role, in his order, only what this member may open: one list, `lib/panel-menu.ts`. A page of a later Part goes in there
+  in the same phase (`panel-menu.spec.ts` fails otherwise). Long menus scroll inside; "Back to Aangan website" and "Log out" always stay in sight. The bottom bar is gone while the phone's keyboard is open (`lib/keyboard.ts`).
+- Banner (owner rule 28/12/2026): the ads on top of the public Home come only from Super Admin > Banner (`AdBanner`, `_admin/BannersScreen`); without one only "Advertise your property here". Never a sample ad. Money for it: Part 11.
 - Bottom bar (owner, 24/12/2026, new look the same day): on a phone EVERY role and EVERY page has the floating bar of
   `design-reference/superadmin-dashboard` (Shell.tsx `.bnav`): rounded, see-through, 68px high, 14px from the sides and the end of the screen, ONLY icons
   (no names under them; the name is the `aria-label`), the chosen tab in a small soft circle, the Plus as a turned square inside the bar.

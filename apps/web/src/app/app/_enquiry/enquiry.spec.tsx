@@ -94,7 +94,7 @@ describe('contact with an owner (V3-4, Phase 3.7)', () => {
     const days = screen.getByRole('group', { name: 'Which day?' }).querySelectorAll('button');
     expect(days.length).toBeGreaterThanOrEqual(13);
     fireEvent.click(days[2]!);
-    fireEvent.click(screen.getByRole('button', { name: '11:00' }));
+    fireEvent.click(screen.getByRole('button', { name: /^11:00.AM$/ }));
     await tap('Send this time');
     const visit = sent.at(-1) as { path: string; body: { at: string } };
     expect(visit.path).toBe('/enquiries/e1/visit');

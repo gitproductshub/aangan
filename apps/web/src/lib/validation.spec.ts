@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isBannerLink,
+  isBannerText,
   cleanBackupInput,
   cleanEmail,
   cleanOtpInput,
@@ -129,5 +131,11 @@ describe('property (Phase 3.2)', () => {
     expect(isVisitTime(visitAt('2026-12-24', 11), now)).toBe(false);
     expect(isVisitTime(visitAt('2027-03-01', 11), now)).toBe(false);
     expect([0, 1, 99, 100, 2.5].map((n) => isPerDay(n))).toEqual([false, true, true, false, false]);
+  });
+  it('the link of an ad is a page of our website or a secure address, never a script; its words are short', () => {
+    const good = ['/', '/projects', '/properties?for=RENT', '/about#contact', 'https://example.com', 'https://example.com/a?b=1#c'];
+    const bad = ['', 'projects', '//example.com', '/\\example.com', 'http://example.com', 'javascript:alert(1)', 'https:example.com', 'https://user:pw@example.com', 'https://localhost', 'https://example.com/a b', `/a${String.fromCharCode(0)}b`, `/${'a'.repeat(300)}`, null];
+    expect([good.filter(isBannerLink), bad.filter(isBannerLink)]).toEqual([good, []]);
+    expect([isBannerText('ab', 60), isBannerText(' a ', 60), isBannerText('a'.repeat(61), 60), isBannerText('', 60)]).toEqual([true, false, false, false]);
   });
 });

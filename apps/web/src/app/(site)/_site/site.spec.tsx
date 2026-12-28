@@ -1,8 +1,10 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
 import { location, push, renderWithPrefs, replace } from '../../../test-utils';
 import { PropertyTile } from '../../../components/property/PropertyTile';
+import { ctaOf } from './ad-link';
+import { AdBanner } from './AdBanner';
 import { ContactCard } from './ContactCard';
 import { HomeScreen } from './HomeScreen';
 import { groupPins } from './map-pins';
@@ -10,7 +12,7 @@ import { ListScreen } from './ListScreen';
 import { SpotCard } from './SpotCard';
 import { SiteHeader } from './SiteHeader';
 import { foundPath, mapPath, readSearch, searchPath } from './site-links';
-import type { SiteLine } from './site-types';
+import type { SiteAd, SiteLine } from './site-types';
 
 vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
 vi.mock('../../../components/Captcha', () => ({ Captcha: ({ onToken }: { onToken: (t: string) => void }) => <button type="button" onClick={() => onToken('tok')}>I am human</button> }));
@@ -32,15 +34,65 @@ beforeEach(() => {
   location.pathname = '/property/1';
 });
 
+describe('the ad banner on top of Home (owner, 28/12/2026)', () => {
+  const ad = (n: number, more: Partial<SiteAd> = {}): SiteAd => ({ id: `ad${n}`, kind: 'BUILDER', title: `Ad number ${n}`, line: null, by: null, place: null, price: null, link: '/projects/7', photo: { big: `/big${n}`, small: `/small${n}` }, ...more });
+  const active = (box: HTMLElement) => box.querySelector('[data-active="true"] h2')?.textContent;
+  afterEach(() => vi.useRealTimers());
+
+  it('without an ad only "Advertise your property here", to Contact, with nothing to change to', () => {
+    const { container } = renderWithPrefs(<AdBanner ads={[]} />);
+    expect(active(container)).toBe('Advertise your property here');
+    expect(screen.getByRole('link', { name: 'Book this spot' }).getAttribute('href')).toBe('/about#contact');
+    expect([screen.queryAllByRole('button').length, container.querySelector('img'), container.textContent?.includes('1 / 1')]).toEqual([0, null, false]);
+  });
+
+  it('the next one every 5 seconds, our own last; a bar or a swipe chooses; it waits while somebody is on it', () => {
+    vi.useFakeTimers();
+    const { container } = renderWithPrefs(<AdBanner ads={[ad(1), ad(2, { link: 'https://example.com' })]} />);
+    const section = screen.getByRole('region', { name: 'Ad' });
+    const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+    expect([active(container), container.querySelectorAll('img').length]).toEqual(['Ad number 1', 1]);
+    wait(5000);
+    expect([active(container), container.querySelectorAll('img').length]).toEqual(['Ad number 2', 2]);
+    wait(5000);
+    expect(active(container)).toBe('Advertise your property here');
+    wait(5000);
+    expect(active(container)).toBe('Ad number 1');
+    fireEvent.click(screen.getByRole('button', { name: 'Ad 2' }));
+    expect(active(container)).toBe('Ad number 2');
+    const swipe = (from: number, to: number) => {
+      fireEvent.touchStart(section, { touches: [{ clientX: from }] });
+      fireEvent.touchEnd(section, { changedTouches: [{ clientX: to }] });
+    };
+    swipe(200, 180);
+    expect(active(container)).toBe('Ad number 2');
+    swipe(100, 200);
+    expect(active(container)).toBe('Ad number 1');
+    swipe(200, 100);
+    fireEvent.mouseEnter(section);
+    wait(20_000);
+    expect(active(container)).toBe('Ad number 2');
+  });
+
+  it('shows only what was filled in; another website opens in a new tab and learns nothing', () => {
+    const { container } = renderWithPrefs(<AdBanner ads={[ad(1, { link: 'https://example.com/a', by: 'Shanti Homes', price: '₹32 lakh' })]} />);
+    const link = container.querySelector('[data-active="true"] a');
+    expect([link?.textContent, link?.getAttribute('target'), link?.getAttribute('rel')]).toEqual(['See more', '_blank', 'noopener nofollow sponsored']);
+    const text = container.querySelector('[data-active="true"]')?.textContent;
+    for (const word of ['Ad · Builder', '1 / 2', 'SH', '₹32 lakh']) expect(text).toContain(word);
+    expect(['/projects/7', '/property/7', '/properties?for=RENT', '/projects', '/brokers/7', '/about', 'https://a.b/property/1'].map(ctaOf)).toEqual(['project', 'property', 'list', 'list', 'profile', 'more', 'more']);
+  });
+});
+
 describe('start page of the website', () => {
   it('shows the newest properties with their price and who listed them; without one the part is not there', () => {
-    const { unmount } = renderWithPrefs(<HomeScreen initial={{ newest: [line], types }} />);
+    const { unmount } = renderWithPrefs(<HomeScreen initial={{ ads: [], newest: [line], types }} />);
     const card = screen.getByRole('link', { name: /Zanzarda Road/ });
     expect(card.getAttribute('href')).toBe('/property/p1');
     expect(card.textContent).toContain('₹85 L');
     expect(card.textContent).toContain('Listed by Aangan');
     unmount();
-    renderWithPrefs(<HomeScreen initial={{ newest: [], types }} />);
+    renderWithPrefs(<HomeScreen initial={{ ads: [], newest: [], types }} />);
     expect(screen.queryByRole('heading', { name: 'New properties' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'See all' })).toBeNull();
   });
@@ -54,7 +106,7 @@ describe('start page of the website', () => {
   });
 
   it('the search takes only what was chosen; land is not offered on rent, the budgets change with buy or rent', () => {
-    renderWithPrefs(<HomeScreen initial={{ newest: [], types }} />);
+    renderWithPrefs(<HomeScreen initial={{ ads: [], newest: [], types }} />);
     fireEvent.change(screen.getByLabelText('Property type'), { target: { value: LAND } });
     fireEvent.change(screen.getByLabelText('Budget'), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));

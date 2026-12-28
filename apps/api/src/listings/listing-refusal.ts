@@ -2,6 +2,10 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import type { AuthMember } from '../auth/auth.service.js';
 
 type ListingErrorCode =
+  /** The ads on the public Home (Phase 7.11): all places taken, on without a photo, the list is another one by now. */
+  | 'BANNERS_FULL'
+  | 'BANNER_NO_PHOTO'
+  | 'BANNERS_CHANGED'
   | 'LISTING_GONE'
   /** It is not a draft (any more). */
   | 'LISTING_SENT'

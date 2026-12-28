@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 28/12/2026 (Phase 7.10 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 28/12/2026 (Phase 7.11 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -54,6 +54,7 @@ Aakhri update: 28/12/2026 (Phase 7.10 tak; Part 1 poora, Super Admin ka shuru ka
 | Builder panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
 | Developer: company ka page, RERA + Verified badge, jameen ka record (survey number, size, NA / TP / permission / RERA), project (township, plotting, residential, commercial) master plan ke saath, har plot ka naksha (khaali / booked / bika), project kitna aage badha, project ke paise ka hisaab, kagaz ki tijori (7/12, NA, TP), investor aur jameen malik ki poochhtaachh, project ka PDF, jameen bechna aur kharidna, "Mere samjhaute", saari enquiry ek jagah, dashboard, reports, plan aur bill | ✅ Ban gaya, aapne OK kiya (27/12/2026) |
 | Developer: project ya jameen broker ko samjhaute se dena, brokers aur commission ka hisaab | 🧪 Ban gaya (28/12/2026), aapka test baaki |
+| Aapke badlav (7.11): time AM / PM, website par ad banner + Super Admin ka Banner page, poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button aur icon | 🧪 Ban gaya (28/12/2026), aapka test baaki |
 | Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
 | Vendor panel | ⏳ Baaki (Part 8) |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
@@ -1824,7 +1825,30 @@ Developer ab apna kaam broker se bikwa sakta hai, bilkul builder jaisa. Pehle sa
 
 **Kaise check karein:** Switch panel > "Add test properties" > Developer 1 > ek project > "Give to a broker" > "Some plots" > Broker 1 ko bhejo. Phir Broker 1 kholo > "Agreements" > Accept. Phir "Given to me" me project dikhega.
 
-## 66. Aage kya banega
+## 66. Website ka ad banner, aur Super Admin ka Banner page
+
+Website ke Home par sabse upar, search box se pehle, ek ad banner hai. Har 5 second me agla ad aata hai. Upar ki patli lakeeron par tap karke, ya ungli se khiskakar, koi bhi ad chun sakte ho.
+
+1. Super Admin > side menu > "Banner" > "Add banner".
+2. Photo chuno, kiska ad hai chuno (Builder, Broker, Owner, Aangan), title likho, aur button ka link daalo. Link ke liye website par woh page kholo aur uska pata copy karke daal do.
+3. Title ke neeche ki line, naam, jagah aur price khaali chhod sakte ho; khaali cheez website par nahi dikhti. Neeche "How it looks on a phone" me turant dikhta hai ki ad kaisa lagega.
+4. List me har ad ko chalu ya band karo, teer se upar neeche karo (wahi kram website par), badlo ya hatao. Hatane ke baad "Undo" se wapas aa jaata hai.
+5. Aakhri slide hamesha "Advertise your property here" hai; uska button Contact par le jaata hai. Koi ad na ho to sirf yahi dikhta hai. Namoone ka ad kabhi nahi dikhta.
+6. Jo aap likhte ho wahi teeno bhasha me dikhta hai. Ek saath 8 ad tak. Paisa lena abhi haath se; app me payment Part 11 me aayega.
+7. "Who changed what" me likha rehta hai kisne kab kya badla.
+
+**Kaise check karein:** ek banner jodo > website kholo > sabse upar dikhega. Phir "Turn off" karo > website dobara kholo > gayab.
+
+## 67. Time, side menu, keyboard aur back button (28/12/2026)
+
+1. **Time:** har jagah 12 ghante ka, jaise 6:03 PM. Visit ka time chunne me bhi, PDF aur email me bhi.
+2. **Side menu:** computer par bayein taraf, phone par neeche ki patti ke aakhri button se. Us role ke saare bane hue kaam ek ke neeche ek. Lamba ho to menu andar hi khisakta hai; "Back to Aangan website" aur "Log out" hamesha dikhte hain. Team ke Sales wale ko sirf uske kaam dikhte hain, plan ya paisa nahi.
+3. **Neeche ki patti:** phone ka keyboard khulte hi gayab, band hote hi wapas.
+4. **Back button:** title ke paas wala teer chhota dikhta hai, dabane ki jagah pehle jitni badi hai.
+
+**Kaise check karein:** phone par search me tap karo, patti gayab honi chahiye. Keyboard band karo, wapas aani chahiye.
+
+## 68. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

@@ -5,12 +5,11 @@ import { Icon } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { useToast } from '../../../components/Toast';
 import { api } from '../../../lib/api';
+import { HEART } from '../../../lib/page-icons';
 import { useMember } from '../member-context';
 import { failText } from '../_property/property-errors';
 import styles from './Find.module.css';
 import { useKeep } from './useKeep';
-
-export const HEART = 'M19.5 12.572l-7.5 7.428l-7.5-7.428a5 5 0 1 1 7.5-6.566a5 5 0 1 1 7.5 6.572';
 
 /** What was just tapped: the list behind may be asked before the save has arrived (he went back at once), and would show the old heart. */
 const justNow = new Map<string, { on: boolean; at: number }>();

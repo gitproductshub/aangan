@@ -64,7 +64,7 @@ const DAY = 86_400_000;
 /** Whole days between today and that day in India: below 0 = late. */
 const daysTo = (at: string): number => Math.round((Date.parse(indiaTime(at).day) - Date.parse(todayDay())) / DAY);
 export const isDue = (at: string): boolean => daysTo(at) <= 0;
-/** "Today, 11:00", "2 days late", "28/12/2026, 11:00". */
+/** "Today, 11:00 AM", "2 days late", "28/12/2026, 11:00 AM". */
 export function callText(at: string, t: Messages['book']): { text: string; tone: BadgeTone } {
   const days = daysTo(at);
   const { day, time } = indiaTime(at);

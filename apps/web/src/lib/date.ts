@@ -6,10 +6,11 @@ export function dateText(iso: string): string {
   return `${two(at.getDate())}/${two(at.getMonth() + 1)}/${at.getFullYear()}`;
 }
 
-/** "09:42", 24 hours. */
+/** "6:03 PM": every time in the product has 12 hours, the same in all three languages (owner rule 28/12/2026). Midnight = 12:00 AM, noon = 12:00 PM. */
+const clock = (hours: number, minutes: number) => `${hours % 12 || 12}:${two(minutes)}\u00a0${hours < 12 ? 'AM' : 'PM'}`;
 export function timeText(iso: string): string {
   const at = new Date(iso);
-  return `${two(at.getHours())}:${two(at.getMinutes())}`;
+  return clock(at.getHours(), at.getMinutes());
 }
 
 /* Days of a calendar: "2026-12-24", counted in UTC so that no time zone or clock change moves one. */
@@ -17,10 +18,10 @@ const at = (day: string) => new Date(`${day}T00:00:00Z`);
 const named = (day: string, locale: string, part: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...part, timeZone: 'UTC' }).format(at(day));
 /** Today in India, where Aangan works, wherever the screen is. */
 export const todayDay = (): string => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
-/** A meeting at a place: day and hour in India, also on a phone in another country. */
+/** A meeting at a place: day and time ("11:00 AM") in India, also on a phone in another country. */
 export function indiaTime(iso: string): { day: string; time: string } {
-  const there = new Date(Date.parse(iso) + 5.5 * 3_600_000).toISOString();
-  return { day: there.slice(0, 10), time: there.slice(11, 16) };
+  const there = new Date(Date.parse(iso) + 5.5 * 3_600_000);
+  return { day: there.toISOString().slice(0, 10), time: clock(there.getUTCHours(), there.getUTCMinutes()) };
 }
 export function addDays(day: string, n: number): string {
   const to = at(day);

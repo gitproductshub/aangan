@@ -214,7 +214,7 @@
   color: var(--muted);
 }
 .time {
-  width: 58px;
+  width: 76px;
   flex-shrink: 0;
   color: var(--primary);
   font-size: var(--text-16);

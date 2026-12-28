@@ -1,13 +1,13 @@
 import type { CustomerMode } from '@aangan/validation';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
+import { HEART, TALK } from '../../../lib/page-icons';
 import members from '../_admin/Members.module.css';
 import { CLOCK } from '../_admin/MembersTop';
 import { StatCard } from '../_admin/StatCard';
-import { HEART } from '../_find/Heart';
 import { startFind } from '../_find/kept';
 import { FORM_ICON, type MySummary, nameIn } from '../_property/property-types';
-import { TALK } from './ModeJobs';
+import styles from './Customer.module.css';
 import type { Board } from './useBoard';
 
 const SPARK = 'M12 3l2.2 5.8L20 11l-5.800 2.200L12 19l-2.200-5.800L4 11l5.800-2.200z';
@@ -54,7 +54,7 @@ export function BoardNumbers({ mode, board: b, summary }: { mode: CustomerMode; 
     RENT: [fresh('RENT'), mine('RENT'), enquiries, saved],
   };
   return (
-    <section className={members.stats} aria-label={t.title}>
+    <section className={`${members.stats} ${styles.numbers}`} aria-label={t.title}>
       {cards[mode].map(({ tone, waits, ...card }) => (
         <StatCard key={card.label} {...card} tone={members[tone]} subTone={waits ? members.warnText : undefined} />
       ))}

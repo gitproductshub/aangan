@@ -65,7 +65,7 @@ test('a customer asks about a project; the owner gives them to Sales, who fixes 
   await main(sales).getByRole('link', { name: /Meera Joshi/ }).first().click();
   const plan = sales.getByRole('dialog');
   await plan.getByRole('group', { name: 'Which day?' }).getByRole('button').nth(1).click();
-  await plan.getByRole('button', { name: '11:00' }).click();
+  await plan.getByRole('button', { name: '11:00 AM' }).click();
   await plan.getByRole('button', { name: 'Send this time' }).click();
   await expect(main(sales).getByText('Waiting for an answer from Meera Joshi.')).toBeVisible();
   await expect(main(sales).getByRole('button', { name: 'Book a unit' })).toHaveCount(0);

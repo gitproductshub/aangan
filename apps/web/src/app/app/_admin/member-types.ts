@@ -107,7 +107,7 @@ export function stateLabel(t: Messages['admin'], m: MemberRow, locale: string): 
 /** In the approval queue: Super Admin has not said yes or no yet. */
 export const isWaiting = (m: MemberRow) => m.status === 'PENDING' && !m.rejected;
 
-/** "Today, 09:42" or "18/12/2026". */
+/** "Today, 9:42 AM" or "18/12/2026". */
 export function joinedText(t: Messages['admin'], iso: string): string {
   return new Date(iso).toDateString() === new Date().toDateString() ? `${t.today}, ${timeText(iso)}` : dateText(iso);
 }
@@ -120,7 +120,7 @@ export function dayText(t: Messages['admin'], iso: string): string {
   return day === now.toDateString() ? t.today : day === yesterday.toDateString() ? t.yesterday : dateText(iso);
 }
 
-/** "Today, 09:42", "Yesterday, 17:20" or "20/12/2026, 11:05". */
+/** "Today, 9:42 AM", "Yesterday, 5:20 PM" or "20/12/2026, 11:05 AM". */
 export const whenText = (t: Messages['admin'], iso: string) => `${dayText(t, iso)}, ${timeText(iso)}`;
 
 /** How long someone waits: "2 days", "18 hours", "5 minutes". */
@@ -185,6 +185,19 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.team.errEmail;
     case 'STAFF_ROLE_NAME_USED':
       return m.staff.errName;
+    case 'BANNERS_FULL':
+      return m.banners.errFull;
+    case 'BANNER_NO_PHOTO':
+      return m.banners.errPhoto;
+    case 'BANNERS_CHANGED':
+      return m.admin.changed;
+    case 'BANNER_LINK_GONE':
+      return m.banners.errLink;
+    case 'FILE_NOT_PHOTO':
+      return m.brokerProfile.notPhoto;
+    case 'FILE_TOO_BIG':
+    case 'FILES_OFF':
+      return m.brokerProfile.photoFail;
     case 'MAP_KEY_MISSING':
       return m.maps.errKey;
     case 'LISTING_CHANGED':

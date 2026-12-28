@@ -5,12 +5,11 @@ import { cleanPhoneInput, isIndianMobile, LIMITS } from '@aangan/validation';
 import { FieldBox } from '../../../components/FieldBox';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
+import { SEARCH } from '../../../lib/page-icons';
 import { MEMBER_ROLES, type MemberRole } from './member-types';
 import styles from './Members.module.css';
 
 export const FILTER = 'M4 6h16M7 12h10M10 18h4';
-export const SEARCH = 'M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6';
-
 const isNumber = (text: string) => /^[+\d\s-]+$/.test(text.trim());
 /** What is really searched: 2+ letters; a number only when all 10 digits are there (part of a phone cannot be found), or `paper`: the number on an agreement; `book`: a broker's own customers, also by a part of the number. */
 function searchFor(text: string, paper = false, book = false): string {

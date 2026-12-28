@@ -164,6 +164,6 @@ describe('Customer Home', () => {
     expect(within(screen.getByRole('region', { name: 'Newest enquiries' })).getByText('Ravi Vyas')).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'New in Junagadh' })).toBeNull();
     await tap('Rent');
-    expect(numbers().map(([text]) => text)).toEqual(['New on rent2Junagadh, last 7 days', 'My rent property up0Buyers can see it', 'New enquiries2Wait for your answer', 'Saved3What you liked']);
+    expect(numbers().map(([text]) => text)).toEqual(['New on rent2Junagadh, last 7 days', 'My rentals up0Buyers can see it', 'New enquiries2Wait for your answer', 'Saved3What you liked']);
   });
 });

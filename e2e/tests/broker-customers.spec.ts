@@ -41,7 +41,7 @@ test('a broker writes a customer down, calls, plans a visit, finds him again; an
   await dialog.getByRole('button', { name: new RegExp(shown(day(2))) }).click();
   await dialog.getByLabel('About what?').fill('Loan papers');
   await dialog.getByRole('button', { name: 'Save' }).click();
-  await expect(part(page, 'Next call')).toContainText(`${shown(day(2))}, 11:00`);
+  await expect(part(page, 'Next call')).toContainText(`${shown(day(2))}, 11:00 AM`);
   await expect(part(page, 'Next call')).toContainText('Loan papers');
   await expect(part(page, 'My notes')).toContainText('Wants to see it with family');
   await expect(page.getByRole('button', { name: 'Contacted' })).toHaveAttribute('aria-pressed', 'true');
@@ -49,9 +49,9 @@ test('a broker writes a customer down, calls, plans a visit, finds him again; an
   // A visit of his own property.
   await page.getByRole('button', { name: 'Plan a visit' }).click();
   await dialog.getByRole('button', { name: new RegExp(shown(day(1))) }).click();
-  await dialog.getByRole('button', { name: '17:00' }).click();
+  await dialog.getByRole('button', { name: '5:00 PM' }).click();
   await dialog.getByRole('button', { name: 'Save the visit' }).click();
-  await expect(part(page, 'Visits')).toContainText(`${shown(day(1))}, 17:00`);
+  await expect(part(page, 'Visits')).toContainText(`${shown(day(1))}, 5:00 PM`);
   await expect(part(page, 'Visits').getByRole('link')).toHaveAttribute('href', /\/app\/listings\//);
   await expect(part(page, 'Customer').getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', /our%20visit%20is%20on/);
   const url = page.url();
@@ -114,7 +114,7 @@ test('who asked on Aangan becomes his customer; "Site visit" of the Plus asks fo
   await dialog.getByLabel('Which property?').selectOption({ label: 'Another place' });
   await dialog.getByLabel('Which place?').fill('House near the bus stand');
   await dialog.getByRole('button', { name: new RegExp(shown(day(1))) }).click();
-  await dialog.getByRole('button', { name: '10:00' }).click();
+  await dialog.getByRole('button', { name: '10:00 AM' }).click();
   await dialog.getByRole('button', { name: 'Save the visit' }).click();
   await expect(part(page, 'Visits')).toContainText('House near the bus stand');
   await page.getByRole('button', { name: 'Shown' }).click();

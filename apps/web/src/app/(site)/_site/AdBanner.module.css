@@ -1,0 +1,394 @@
+/* The ad banner on top of Home: every size from Website-LOCKED.dc.html. First the phone, also for the preview of Super Admin; `.site` from 900px is the computer. */
+.banner {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-12) var(--space-14) var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-24);
+  background: var(--card);
+  color: var(--ink);
+  touch-action: pan-y;
+}
+.site {
+  margin-bottom: var(--space-16);
+}
+.bars > div {
+  display: flex;
+  gap: 5px;
+}
+.bars button {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+}
+/* A finger needs more than the thin line. */
+.bars button::after {
+  content: '';
+  position: absolute;
+  inset: -12px 0 -14px;
+}
+.bars button::before {
+  content: '';
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.bars button[data-past='true']::before {
+  background: var(--brand);
+}
+.slides {
+  display: grid;
+}
+.slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  transition:
+    opacity 0.35s ease,
+    visibility 0.35s;
+}
+.slide[data-active='false'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* On a phone the parts of the words stand between the photo and the button. */
+.words,
+.end {
+  display: contents;
+}
+.top {
+  order: 1;
+  position: relative;
+  margin-top: var(--space-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tag {
+  padding: 6px var(--space-12);
+  border-radius: var(--radius-20);
+  background: var(--onBrand);
+  color: #fff;
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+  letter-spacing: 0.2px;
+}
+.own .tag {
+  background: var(--brand);
+  color: var(--onBrand);
+}
+.count {
+  color: var(--muted);
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+}
+.photo {
+  order: 2;
+  position: relative;
+  height: 150px;
+  flex-shrink: 0;
+  margin-top: var(--space-10);
+  overflow: hidden;
+  border-radius: var(--radius-16);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.own .photo {
+  background: var(--onBrand);
+  color: #80deea;
+}
+.facts {
+  order: 3;
+  min-height: 38px;
+  box-sizing: border-box;
+  margin-top: var(--space-10);
+  padding: var(--space-6) var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-10);
+  background: var(--chip);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  font-size: var(--text-13);
+}
+.place,
+.price {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.place b {
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}
+.place svg {
+  width: 14px;
+  height: 14px;
+}
+.place > span {
+  display: flex;
+  flex-shrink: 0;
+}
+.price {
+  margin-left: auto;
+  padding: var(--space-4) var(--space-10);
+  border-radius: 8px;
+  background: var(--brand);
+  color: var(--onBrand);
+}
+.price b {
+  font-weight: var(--weight-heavy);
+}
+.price > span {
+  display: none;
+}
+.by {
+  order: 4;
+  align-self: flex-start;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-top: var(--space-12);
+  padding: var(--space-4) var(--space-12) var(--space-4) var(--space-4);
+  border: 1px solid var(--brand);
+  border-radius: var(--radius-20);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-13);
+}
+.by b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-heavy);
+}
+.by > span {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-11);
+  font-weight: var(--weight-heavy);
+}
+.by > .tick {
+  width: 16px;
+  height: 16px;
+  background: var(--verifiedInk);
+  color: #fff;
+}
+.title {
+  order: 5;
+  margin: var(--space-12) 0 0;
+  padding: var(--space-10) var(--space-12);
+  border-radius: var(--radius-12);
+  background: var(--soft);
+  font-size: var(--text-18);
+  line-height: 24px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
+}
+.line {
+  order: 6;
+  margin: var(--space-10) 2px 0;
+  color: var(--chipInk);
+  font-size: var(--text-14);
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+/* All slides are as high as the highest one, and their buttons stand in the same place. */
+.go {
+  order: 7;
+  height: var(--h-46);
+  flex-shrink: 0;
+  margin-top: auto;
+  border-radius: var(--radius-12);
+  background: var(--brand);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+  white-space: nowrap;
+}
+.go:hover {
+  color: var(--onBrand);
+}
+.line,
+.title:has(+ .facts),
+.title:has(+ .end) {
+  margin-bottom: var(--space-14);
+}
+
+@media (min-width: 900px) {
+  .site {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 28px;
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .site .bars {
+    padding: var(--space-16) var(--space-24);
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: center;
+  }
+  .site .bars > div {
+    width: min(560px, 60%);
+    gap: 6px;
+  }
+  .site .slide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+  .site .photo {
+    min-height: 330px;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+  .site .photo > svg {
+    width: 120px;
+    height: 120px;
+    stroke-width: 1;
+  }
+  .site .words {
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 30px var(--space-36) var(--space-28);
+    display: flex;
+    flex-direction: column;
+  }
+  .site .words > * {
+    order: 0;
+  }
+  .site .top {
+    margin: 0;
+  }
+  .site .count {
+    font-size: var(--text-13);
+    font-weight: var(--weight-heavy);
+  }
+  .site .title {
+    margin: var(--space-20) 0 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 34px;
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+  }
+  .site .line {
+    margin: var(--space-10) 0 0;
+    font-size: var(--text-16);
+    line-height: 1.6;
+  }
+  .site .facts {
+    margin-top: var(--space-22);
+    padding: 0;
+    border: 0;
+    background: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
+  }
+  .site .place,
+  .site .price {
+    padding: var(--space-12) var(--space-14);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    gap: var(--space-10);
+  }
+  .site .price {
+    margin: 0;
+    border-color: var(--brand);
+  }
+  .site .place b {
+    font-size: var(--text-15);
+  }
+  .site .price b {
+    font-size: 19px;
+  }
+  .site .place > span,
+  .site .price > span {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: var(--radius-11);
+    background: var(--soft);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .site .price > span {
+    background: #fff;
+    color: var(--verifiedInk);
+  }
+  .site .place svg {
+    width: 20px;
+    height: 20px;
+  }
+  .site .end {
+    margin-top: auto;
+    padding-top: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+  }
+  .site .by {
+    align-self: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    gap: var(--space-10);
+    font-size: var(--text-15);
+  }
+  .site .by > span {
+    width: 40px;
+    height: 40px;
+    font-size: var(--text-13);
+  }
+  .site .by > .tick {
+    width: 20px;
+    height: 20px;
+  }
+  .site .go {
+    height: var(--h-50);
+    margin: 0 0 0 auto;
+    padding: 0 var(--space-24);
+    border-radius: var(--radius-14);
+  }
+}

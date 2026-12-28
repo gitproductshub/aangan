@@ -139,7 +139,7 @@ describe('customers of a broker and the commission (V3-8, V3-9; Phase 6.7)', () 
     await show(<SellerCustomers id="a1" company="Shanti Developers" active />, { role: 'BROKER' });
     expect(text()).toContain('Only you see them');
     expect(text()).toContain('Given on 20/12/2026');
-    expect(text()).toContain('Visit 12/01/2027, 11:00');
+    expect(text()).toContain('Visit 12/01/2027, 11:00\u00a0AM');
     expect(text()).toContain('A-101: Booked');
     await tap(button('Give to builder: Zaver Malaviya'));
     const card = within(screen.getByRole('dialog', { name: 'Give Zaver Malaviya to the builder?' }));

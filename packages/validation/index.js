@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -529,6 +529,26 @@ export function isExperience(value) {
   return Number.isInteger(value) && value >= 0 && value <= LIMITS.experience;
 }
 /** The company of a builder (P2 Company; Phase 6.1), for everybody to read: its name, since which year, a few words. */
+/** Whose ad stands on the public Home (Phase 7.11). */
+export const BANNER_KINDS = Object.freeze(['BUILDER', 'BROKER', 'OWNER', 'AANGAN']);
+/** One line of a banner: 2 characters to so many. Super Admin writes it, so a phone number may stand in it. */
+export function isBannerText(value, most) {
+  if (typeof value !== 'string') return false;
+  const text = cleanText(value);
+  return text.length >= 2 && text.length <= most;
+}
+/** Where its button goes: a page of our own website ("/projects/..."), or a secure address ("https://..."). Nothing else, so no script. */
+export function isBannerLink(value) {
+  if (typeof value !== 'string' || value.length > LIMITS.bannerLink || /[\s\\\p{Cc}]/u.test(value)) return false;
+  if (value.startsWith('/')) return !value.startsWith('//');
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && value.toLowerCase().startsWith('https://') && url.hostname.includes('.') && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 export function isCompany(value) {
   const name = cleanText(value);
   return name.length >= 2 && name.length <= LIMITS.company && !hasContact(name);

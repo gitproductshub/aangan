@@ -714,6 +714,16 @@ where nothing else is said. They win over the older lines (24-hour time, short s
    smaller the same way and named in the Testing PDF.
 7. The small cards on that Home: "My rent property up" on one line (shorter words), all four cards equally high, en / hi / gu at 360px.
 
+Built 28/12/2026. Decided while building:
+- Banner: "Advertise your property here" is always the last slide, also when there are ads, so the place sells itself; alone it has no bars and no count. The rows of the locked design (whose ad, name of the advertiser, place,
+  price) are fields of the form too; he may leave them empty and then the row is not there. Only Aangan's own slide has the tick: it is not checked who the advertiser is.
+- The word on the button comes from the link (project, property, listings, profile, else "See more"). A link to a page of our website that is not there is refused at once. Another website opens in a new tab.
+- What he writes stands there in every language as he wrote it. At most 8 ads. Removing has Undo (10 minutes). No authenticator code: nothing of a member is touched; the change log has every step.
+- Speed: only the photo of the first slide is loaded with the page, the others 2.5 seconds later; two sizes (phone, computer). It does not move by itself for somebody whose phone asks for less movement.
+- Side menu: `lib/panel-menu.ts` is the one list. `panel-menu.spec.ts` fails when a page is built that is neither in the menu nor in the list of pages that belong to another one, with the reason.
+- Keyboard: the bar goes only when a field for typing has the focus AND the screen got lower (`lib/keyboard.ts`), so a tick, a date button or turning the phone changes nothing.
+- Big icons: all panels looked at on a computer. Only the customer's Home had icons of that size; the other panels stay as they are.
+
 ## 2026-12-17 Repo public: free GitHub security on
 - Owner made the repo public (17 Dec): Actions minutes are now unlimited, and GitHub's own secret scanning, push
   protection and CodeQL are free. Before that, a full check (gitleaks over all 141 commits incl. PR refs, every PDF's

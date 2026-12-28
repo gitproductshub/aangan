@@ -42,6 +42,7 @@ export class GoneFilesService implements OnModuleDestroy {
     if (!this.storage) return;
     const before = undoSince();
     await this.takeDiary(before);
+    await this.takeBanners(before);
     const files = await this.database.run({ kind: 'system', reason: 'deleted files' }, (db) =>
       db.listingFile.findMany({
         where: { inStorage: true, OR: [{ deletedAt: { lte: before } }, { listing: { status: 'DRAFT', deletedAt: { lte: before } } }] },
@@ -51,6 +52,13 @@ export class GoneFilesService implements OnModuleDestroy {
     );
     await this.take(files);
     await this.takeProjects(before);
+  }
+
+  /** The photo of a banner that Super Admin took away (Phase 7.11). */
+  private async takeBanners(before: Date): Promise<void> {
+    const rows = await this.database.run({ kind: 'system', reason: 'deleted banners' }, (db) => db.siteBanner.findMany({ where: { deletedAt: { lte: before }, photoId: { not: null } }, select: { id: true, photoId: true }, take: AT_ONCE }));
+    const gone = await this.gone(rows.map((r) => ({ id: r.photoId ?? '', kind: 'PHOTO' })));
+    if (gone.length > 0) await this.database.run({ kind: 'system', reason: 'deleted banners' }, (db) => db.siteBanner.updateMany({ where: { photoId: { in: gone } }, data: { photoId: null } }));
   }
 
   /** The same of the projects of the builders (Phase 6.2). */

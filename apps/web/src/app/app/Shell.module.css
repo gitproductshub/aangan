@@ -33,9 +33,9 @@
   height: calc(100vh - var(--testBar, 0px));
   height: calc(100dvh - var(--testBar, 0px));
   box-sizing: border-box;
+  /* Only on a very low screen: else the menu scrolls inside (.menuRoom). */
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
   padding: var(--space-18) var(--space-16) var(--space-22);
   background: var(--side);
   border-right: 1.5px solid var(--sideLine);
@@ -113,11 +113,19 @@
   color: var(--primary);
   border: 1px solid var(--line);
 }
+.menuRoom {
+  flex: 1 1 0;
+  min-height: 150px;
+  margin: var(--space-16) -8px var(--space-14) 0;
+  padding-right: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
 .menu {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  margin-top: var(--space-16);
 }
 .menuItem {
   display: flex;
@@ -228,6 +236,7 @@
 .logout {
   width: 100%;
   height: var(--h-48);
+  flex-shrink: 0;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -242,7 +251,6 @@
   font-weight: var(--weight-heavy);
 }
 .website {
-  margin-top: auto;
   margin-bottom: var(--space-10);
   border-color: var(--line);
   background: var(--soft);
@@ -250,9 +258,6 @@
 }
 .logout:disabled {
   opacity: 0.6;
-}
-.sideSpacer {
-  min-height: var(--space-18);
 }
 
 /* ---------- Header ---------- */
@@ -409,8 +414,17 @@
 .mobHead > div {
   min-width: 0;
 }
-.goBack {
-  flex-shrink: 0;
+/* 36px to see, 44px to tap (owner rule 28/12/2026). */
+.goBack.goBack {
+  position: relative;
+  width: 36px;
+  height: 36px;
+}
+.goBack::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
 }
 .mobTitle {
   margin: var(--space-4) 0 0;
@@ -543,11 +557,9 @@
 .diamond svg {
   transform: rotate(-45deg);
 }
-/* An old phone browser makes the page as small as the keyboard leaves room: the bar would stand on the keyboard. */
-@media (max-width: 500px) and (max-height: 440px) {
-  .bottomNav.bottomNav {
-    display: none;
-  }
+/* Gone while the keyboard of the phone is open (owner rule 28/12/2026; lib/keyboard.ts), with the room that the page keeps for it. */
+:global(html[data-keyboard]) .bottom {
+  display: none;
 }
 
 /* ---------- Add sheet + drawer (phone) ---------- */

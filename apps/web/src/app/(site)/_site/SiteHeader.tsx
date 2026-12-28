@@ -7,6 +7,7 @@ import { Icon, ICON } from '../../../components/icons';
 import { LanguageSwitch } from '../../../components/LanguageSwitch';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { ThemeMenu } from '../../../components/ThemeMenu';
+import { useKeyboard } from '../../../lib/keyboard';
 import styles from './Site.module.css';
 import { SITE_ICON } from './site-icons';
 import { listPath } from './site-links';
@@ -102,6 +103,7 @@ export function SiteBar() {
   const { site: t, common } = useMessages();
   const place = usePlace();
   const { far } = useScrolled();
+  useKeyboard();
   return (
     <div className={styles.bar} data-site-bar>
       {far ? (

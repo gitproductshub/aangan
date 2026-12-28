@@ -4,6 +4,7 @@ import { Badge } from '../../../components/Chip';
 import { Icon } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
+import { BILL } from '../../../lib/page-icons';
 import { Nothing, TICK } from '../_admin/ControlTable';
 import property from '../_property/Property.module.css';
 import { isFull } from '../_property/property-types';
@@ -12,9 +13,6 @@ import { useMember } from '../member-context';
 import { LOCK, PlanContent } from '../StateScreen';
 import { AskAangan } from './AskAangan';
 import styles from './Help.module.css';
-
-/** A bill with its torn end. */
-export const BILL = 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6';
 
 /** The plan of a customer (Common p3): what is free and how much of it is used. Paid plans come with the payments (Part 11). */
 export function MyPlan() {

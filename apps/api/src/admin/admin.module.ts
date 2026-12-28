@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { AccountModule } from '../account/account.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { AuditLogService } from './audit-log.service.js';
+import { BannersController } from './banners.controller.js';
+import { BannersService } from './banners.service.js';
 import { ControlController } from './control.controller.js';
 import { DashboardController } from './dashboard.controller.js';
 import { DashboardService } from './dashboard.service.js';
@@ -34,7 +36,7 @@ import { TestPanelController } from './test-panel.controller.js';
 /** Super Admin panel (Part 2). Every controller here: SessionGuard + RolesGuard + @Roles. */
 @Module({
   imports: [AuthModule, AccountModule, PolicyModule, TranslationModule, ListingsModule],
-  controllers: [DashboardController, NotesController, MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, StaffController, PhoneChangeController, ReraController, ListsController, SearchController, TestPanelController],
-  providers: [DashboardService, NotesService, MembersService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, AuditLogService, TeamService, StaffRolesService, ListsService, { provide: SearchService, useClass: PostgresSearch }],
+  controllers: [DashboardController, NotesController, MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, StaffController, PhoneChangeController, ReraController, ListsController, SearchController, TestPanelController, BannersController],
+  providers: [DashboardService, NotesService, MembersService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, AuditLogService, TeamService, StaffRolesService, ListsService, BannersService, { provide: SearchService, useClass: PostgresSearch }],
 })
 export class AdminModule {}

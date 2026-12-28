@@ -9,6 +9,7 @@ import { LoadFailed } from '../../../components/LoadFailed';
 import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
+import { PAPER } from '../../../lib/page-icons';
 import { type Column, ControlCard, ControlTable, NameCell, Nothing, useControlTable } from '../_admin/ControlTable';
 import { FIRST, type Place, useList } from '../_admin/useList';
 import enquiry from '../_enquiry/Enquiry.module.css';
@@ -18,7 +19,6 @@ import { AboutPicture } from './AboutPicture';
 import { AGREEMENT_TABS, type AgreementLine, type AgreementTab, aboutOf, dateLine, feeText, STATE_TONE } from './agreement-types';
 import { useAgreementNumbers } from './useAgreementNumbers';
 
-export const PAPER = 'M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M9 13h6M9 17h4';
 interface View {
   tab: AgreementTab;
   place: Place;
