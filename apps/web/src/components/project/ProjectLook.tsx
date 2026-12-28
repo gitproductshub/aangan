@@ -1,18 +1,15 @@
 'use client';
 
-import type { Pin } from '@aangan/validation';
-import dynamic from 'next/dynamic';
 import { type ReactNode, useCallback, useState } from 'react';
 import { SITE_ICON } from '../../app/(site)/_site/site-icons';
-import { MapOnTap } from '../../app/app/_property/MapOnTap';
 import { PhotoCard } from '../../app/app/_property/PhotoCard';
-import { useMap } from '../../app/app/_property/useMap';
 import { fill } from '../../i18n/config';
 import { priceText } from '../../lib/money';
 import { SECTION_ICON } from '../../lib/panel-nav';
-import { Icon, ICON } from '../icons';
+import { Icon } from '../icons';
 import { usePreferences } from '../PreferencesProvider';
 import { Photo } from '../property/Photo';
+import { PlaceMap } from '../property/PlaceMap';
 import { Photos } from '../property/Photos';
 import { Part } from '../property/PropertyLook';
 import styles from '../property/Look.module.css';
@@ -30,14 +27,6 @@ const PLAN = 'M4 4h16v16H4zM4 12h6M14 4v6M10 12v8M14 14h6';
 /** Land with its roads, seen from above. */
 const MASTER = 'M3 6l6-3l6 3l6-3v15l-6 3l-6-3l-6 3zM9 3v15M15 6v15M3 12l6-2l6 3l6-2';
 const CUBE = 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5';
-
-// The map comes only when it is looked at.
-const MapView = dynamic(() => import('../../app/app/_property/MapView').then((m) => m.MapView), { ssr: false });
-/** Exactly where it is: a project wants to be found. */
-function PlaceMap({ pin, panel }: { pin: Pin; panel: boolean }) {
-  const { look, broken } = useMap(undefined, panel ? '/map/look' : '/site/map-look');
-  return <MapView look={look} view={{ ...pin, zoom: 16 }} label={usePreferences().messages.project.map} still onBroken={broken} />;
-}
 
 /** Floor plans, a master plan or 3D pictures: whole, never cut, and big with a tap. */
 function Drawings({ list, label }: { list: ProjectFile[]; label: string }) {
@@ -170,15 +159,7 @@ export function ProjectLook({ project, panel = false, narrow = false, state, sid
         ) : null}
         {project.pin ? (
           <Part sub={panel} icon={SITE_ICON.pin} title={t.map}>
-            <div className={own.map}>
-              <MapOnTap>
-                <PlaceMap pin={project.pin} panel={panel} />
-              </MapOnTap>
-              <a href={`https://www.google.com/maps/search/?api=1&query=${project.pin.lat},${project.pin.lng}`} target="_blank" rel="noreferrer">
-                {messages.property.map.google}
-                <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />
-              </a>
-            </div>
+            <PlaceMap pin={project.pin} panel={panel} label={t.map} className={own.map} />
           </Part>
         ) : null}
         {children}

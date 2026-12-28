@@ -1,8 +1,10 @@
 'use client';
 
+import { LIMITS } from '@aangan/validation';
 import { useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Captcha } from '../../../components/Captcha';
+import { TextArea } from '../../../components/TextArea';
 import type { Messages } from '../../../i18n/en';
 import { api } from '../../../lib/api';
 import { DialogFrame } from '../_admin/DialogFrame';
@@ -10,8 +12,12 @@ import property from '../_property/Property.module.css';
 import { type EnquiryFull, wrongText } from './enquiry-types';
 import styles from './Enquiry.module.css';
 
-/** The first Call / WhatsApp / visit about a property or a project (V3-4): what happens now, the check against robots (V5-25), then the number opens. */
-export function AskDialog({ about, words: t, onClose, onDone }: { /** One of the two. */ about: { listingId: string } | { projectId: string }; words: Messages['enquiry']; onClose: () => void; onDone: (enquiry: EnquiryFull) => void }) {
+/** What an enquiry is about: one of the three. */
+export type AskAbout = { listingId: string } | { projectId: string } | { shopId: string };
+
+/** The first Call / WhatsApp / visit about a property or a project, or to a shop (V3-4): what happens now, the check against robots (V5-25), then the number opens. */
+export function AskDialog({ about, words: t, onClose, onDone }: { about: AskAbout; words: Messages['enquiry']; onClose: () => void; onDone: (enquiry: EnquiryFull) => void }) {
+  const [need, setNeed] = useState('');
   const [token, setToken] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -19,7 +25,7 @@ export function AskDialog({ about, words: t, onClose, onDone }: { /** One of the
   const go = async () => {
     setBusy(true);
     setError(null);
-    const res = await api<EnquiryFull>('/enquiries', { method: 'POST', body: { ...about, captchaToken: token } });
+    const res = await api<EnquiryFull>('/enquiries', { method: 'POST', body: { ...about, ...(need.trim() && { words: need }), captchaToken: token } });
     if (res.ok) return onDone(res.data);
     setBusy(false);
     setError(wrongText(res.error.code, t.wrong));
@@ -30,6 +36,11 @@ export function AskDialog({ about, words: t, onClose, onDone }: { /** One of the
   return (
     <DialogFrame title={t.ask} busy={busy} error={error} onClose={onClose}>
       <p className={property.askText}>{t.sure}</p>
+      {'shopId' in about ? (
+        <div className={styles.need}>
+          <TextArea label={t.ofShop.need} rows={3} style={{ minHeight: 88 }} value={need} placeholder={t.ofShop.needPh} help={t.ofShop.needSub} maxLength={LIMITS.note} autoComplete="off" onChange={(e) => setNeed(e.target.value)} />
+        </div>
+      ) : null}
       <div className={styles.check}>
         <Captcha onToken={setToken} resetKey={round} />
       </div>

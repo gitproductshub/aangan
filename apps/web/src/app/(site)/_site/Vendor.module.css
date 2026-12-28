@@ -15,6 +15,19 @@
   font-size: var(--text-12);
   font-weight: var(--weight-heavy);
 }
+/* The shop, how to reach it, and what it offers; on a computer the last one stands under the first. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  align-items: start;
+}
+.side {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
 .hours {
   padding: var(--space-18);
 }
@@ -167,7 +180,33 @@
   border-radius: var(--radius-16);
   background: #000;
 }
+.map {
+  margin-top: var(--space-14);
+  display: grid;
+  gap: var(--space-10);
+}
+.map a {
+  min-height: 44px;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.split > .offers {
+  margin-top: 0;
+}
 @media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-24);
+  }
+  .side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
   .work {
     margin-top: var(--space-24);
     padding: var(--space-24) var(--space-28) var(--space-28);
@@ -175,7 +214,7 @@
   .services {
     margin-top: var(--space-14);
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: var(--space-14);
   }
   .services li,

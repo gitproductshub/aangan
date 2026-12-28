@@ -1,4 +1,5 @@
 import type { Readable } from 'node:stream';
+import type { Pin } from '@aangan/validation';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { actorOf } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
@@ -18,6 +19,8 @@ export interface ShopInput {
   opensAt: number | null;
   closesAt: number | null;
   closedDays: number[];
+  /** On the map, for everybody (Phase 8.3). */
+  pin?: Pin | null;
   categoryIds: string[];
   areaIds: string[];
 }
@@ -28,11 +31,12 @@ export interface ShopPictures {
 }
 type Choice = Names & { id: string };
 /** His own shop, as he changes it. */
-export interface OwnShop extends Omit<ShopInput, 'name'>, ShopPictures {
+export interface OwnShop extends Omit<ShopInput, 'name' | 'pin'>, ShopPictures {
   /** Of its public page; null = everybody sees nothing yet, because something is missing. */
   publicId: string | null;
   name: string | null;
   city: string | null;
+  pin: Pin | null;
   /** What Super Admin's list has, and the areas of his city. */
   categories: Choice[];
   areas: Choice[];
@@ -65,6 +69,7 @@ export class ShopService {
         opensAt: own?.opensAt ?? null,
         closesAt: own?.closesAt ?? null,
         closedDays: own?.closedDays ?? [],
+        pin: own ? pinOf(own) : null,
         ...this.pictures(own?.photoId),
         categoryIds,
         areaIds: (own?.areas ?? []).map((a) => a.areaId).filter((id) => areas.some((a) => a.id === id)),
@@ -74,8 +79,9 @@ export class ShopService {
     });
   }
 
-  async save(member: AuthMember, { categoryIds, areaIds, ...data }: ShopInput): Promise<void> {
+  async save(member: AuthMember, { categoryIds, areaIds, pin, ...rest }: ShopInput): Promise<void> {
     mayAdd(member);
+    const data = { ...rest, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }) };
     await this.database.run(actorOf(member), async (db) => {
       const { city } = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { city: true } });
       const known = new Set([...(await kinds(db)), ...(await areasOfCity(db, city))].map((e) => e.id));
@@ -120,5 +126,6 @@ export class ShopService {
   }
 }
 
+export const pinOf = ({ lat, lng }: { lat: unknown; lng: unknown }): Pin | null => (lat && lng ? { lat: Number(lat), lng: Number(lng) } : null);
 /** What a shop can do: Super Admin's list, in his order. */
 export const kinds = (db: Db) => db.listEntry.findMany({ where: { kind: 'VENDOR', hiddenAt: null }, orderBy: { id: 'asc' }, take: MOST_CATEGORIES, select: NAME });

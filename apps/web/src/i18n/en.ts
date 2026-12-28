@@ -1708,6 +1708,7 @@ export const en = {
       openNow: 'Open now',
       closedNow: 'Closed now',
       fromTo: '{a} to {b}',
+      map: 'On the map',
       address: 'Address',
       gone: 'This shop is not here now',
       goneSub: 'Look at the other shops.',
@@ -2242,6 +2243,8 @@ export const en = {
     ofBroker: { ask: 'Contact the broker', askSub: 'The owner gave this property to a broker. The broker gets your name and number. Then you see the number of the broker.', sure: 'Your name and number go to the broker of this property. Then the number of the broker opens for you.', owner: 'Broker' },
     /** The same, about a project of a builder (Phase 6.5). */
     ofProject: { ask: 'Contact the builder', askSub: 'The builder gets your name and number. Then you see the number of the company.', sure: 'Your name and number go to the company that builds this project. Then its number opens for you.', owner: 'Builder', talk: 'You talk to {n}', toOwner: 'Hello, I saw your project on Aangan: {w}. {l}', visitNone: 'Choose a day and a time. The builder says yes or gives another time.', closed: 'This project is not open now' },
+    /** The same, to the shop of a vendor (Phase 8.3). */
+    ofShop: { ask: 'Contact the shop', askSub: 'The shop gets your name and number. Then you see its number.', sure: 'Your name and number go to this shop. Then its number opens for you.', owner: 'Shop', need: 'What do you need?', needPh: 'Paint for two rooms, next week', needSub: 'The shop reads this. You can leave it empty.', wants: 'What is needed', wrote: 'You wrote', noWords: 'Wants to talk to you', toOwner: 'Hello, I saw your shop on Aangan: {w}. {l}', toBuyer: 'Hello, you asked my shop on Aangan: {w}.', closed: 'This shop is not open now', outside: 'Price and payment are only between you and the shop. Aangan is not responsible.', outsideIn: 'Price and payment are only between you and the customer. Aangan is not responsible.', pageSub: 'What it does, its rates and its number', notePh: 'Go there on Sunday and give a price', noInSub: 'When a customer asks your shop, the name, number and need stand here.', homeHint: 'Customers who asked your shop' },
     ask: 'Contact the owner',
     askSub: 'The owner gets your name and number. Then you see the number of the owner.',
     sure: 'Your name and number go to the owner of this property. Then the number of the owner opens for you.',
@@ -3312,13 +3315,15 @@ export const en = {
     address: 'Address of the shop',
     addressSub: 'So that people can come to you.',
     addressHint: 'No phone number or email here.',
+    pin: 'Where is it on the map?',
+    pinSub: 'Everybody sees the pin, so that people find your shop.',
     count: '{n} chosen',
     full: 'That is the most. Take one away first.',
     save: 'Save shop',
     saved: 'Shop saved',
     fail: 'Not saved. Try again.',
     missing: 'Missing: {x}',
-    note: 'Your phone number and email never stand there.',
+    note: 'Your number opens only for a customer who asks you.',
     homeTitle: 'Your shop on Aangan',
     homeSub: 'People look for a shop by what it does and where. Fill it in once.',
     homeStart: 'Fill in',
@@ -3845,7 +3850,6 @@ export const en = {
       },
       /** Under "My agreements": of a vendor, of a builder; and the column of a builder's list. */
       list: { VENDOR: 'With builders, on their projects', BUILDER: 'With brokers and vendors', fee: 'Commission or price' },
-      homeSoon: 'The questions of customers are being built. They come here.',
     },
     need: {
       page: 'Send to a broker',

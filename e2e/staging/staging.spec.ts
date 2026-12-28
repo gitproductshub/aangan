@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/app/banner', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/directory?show=vendors', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
+const PAGES = ['/', '/app/banner', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/directory?show=vendors', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -3523,6 +3523,56 @@ test('Services, rates and old work of a vendor: routes 401; the pages and their 
     await page.goto('/app/old-work');
     await expect(main.getByText('0 / 30')).toBeVisible();
     await shot('old-work');
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 8.3: a customer asks a shop; looked at with a made-up customer and vendor.
+test('Enquiries of a vendor: routes 401; the shop for a customer, the question, the enquiries of the vendor in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  expect((await request.get(`${baseURL}/api/v1/enquiries/of-shop/${ID}`)).status()).toBe(401);
+  expect((await request.post(`${baseURL}/api/v1/enquiries`, { data: { shopId: ID }, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status()).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (role: string) => give('/auth/session', { member: { id: ID, email: 'kala@example.com', fullName: 'Kalaben Rathod', role, status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/customer/start', CUSTOMER);
+  await drawMap(page);
+  const categories = [NAMED('Interior designer', 'इंटीरियर डिज़ाइनर', 'ઇન્ટીરિયર ડિઝાઇનર'), NAMED('Furniture', 'फर्नीचर', 'ફર્નિચર')];
+  const shop = { id: ID, name: 'Shree Kala Interiors and Modular Kitchens', city: 'Junagadh', photo: null, picture: null, categories, areas: [], address: '12, Station Road', opensAt: 570, closesAt: 1290, closedDays: [0], pin: { lat: 21.52, lng: 70.46 }, services: [], files: [] };
+  await give(`/site/vendors/${ID}`, shop);
+  await give(`/enquiries/of-shop/${ID}`, { id: null });
+  const words = 'Kitchen and two wardrobes for a new 3 BHK flat near the bus stand. What would it cost, and when can you come to see it?';
+  const one = { id: ID, side: 'in', at: longAgo, name: 'Venkataramanan Krishnamoorthy', property: null, project: null, contact: null, toShop: true, shop, words, visit: null, status: 'NEW', fresh: false, broker: false, phone: '+919800000000', note: null, autoReply: null, rating: null };
+  await give('/enquiries?*', { items: [one, { ...one, id: ID.replace(/0$/, '1'), name: 'Meera Joshi', words: null, status: 'CONTACTED' }], total: 2 });
+  await give('/enquiries/numbers', { in: 1, out: 0 });
+  await give('/enquiries/auto-reply', { text: null });
+  await give(`/enquiries/${ID}`, one);
+  const main = page.getByRole('main');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    const shot = async (what: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), what).toBe(true);
+      await page.screenshot({ path: info.outputPath(`${what}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    };
+    await as('CUSTOMER');
+    await page.goto(`/app/find/vendors/${ID}`);
+    await expect(main.locator('a[href*="21.52,70.46"]')).toBeVisible();
+    await shot('found-shop');
+    await main.locator('button[aria-haspopup="dialog"]').first().click();
+    await expect(page.getByRole('dialog').locator('textarea')).toBeVisible();
+    await shot('ask-shop');
+    await as('VENDOR');
+    await page.goto('/app/enquiries');
+    const lines = main.locator('a[href^="/app/enquiries/"]');
+    await expect(lines.first()).toBeVisible();
+    await shot('vendor-enquiries');
+    await lines.first().click();
+    await page.waitForURL(`**/app/enquiries/${ID}`);
+    await expect(main.getByText(words)).toBeVisible();
+    await expect(main.locator('a[href^="https://wa.me/919800000000"]')).toBeVisible();
+    await shot('vendor-enquiry');
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

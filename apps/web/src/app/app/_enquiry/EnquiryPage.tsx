@@ -28,7 +28,7 @@ import property from '../_property/Property.module.css';
 import { priceOf } from '../_property/property-types';
 import { AskedPicture } from './AskedPicture';
 import { AutoReply, ContactLinks } from './ContactLinks';
-import { askedText, type EnquiryFull, stillUp, whatOf, wordsOf, wrongText } from './enquiry-types';
+import { askedText, type EnquiryFull, stillUp, toWhom, whatOf, wordsOf, wrongText } from './enquiry-types';
 import styles from './Enquiry.module.css';
 import { VisitCard } from './VisitCard';
 
@@ -63,8 +63,8 @@ export function EnquiryPage({ id }: { id: string }) {
       />
     );
   if (!enquiry) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
-  const { side, property: l, project } = enquiry;
-  const t = wordsOf(messages, enquiry.contact === null ? 'owner' : 'builder');
+  const { side, property: l, project, shop, toShop } = enquiry;
+  const t = wordsOf(messages, toWhom(enquiry));
   const mine = side === 'in';
   // Called or written: that is what "Contacted" means, so nobody has to tap it.
   const contacted = mine && enquiry.status === 'NEW' ? () => void api(`/enquiries/${id}/status`, { method: 'POST', body: { status: 'CONTACTED' } }).then(load) : undefined;
@@ -85,10 +85,16 @@ export function EnquiryPage({ id }: { id: string }) {
           <AutoReply enquiry={enquiry} />
           {broker && enquiry.name ? <KeepCustomer enquiryId={id} /> : null}
         </section>
-        <VisitCard enquiry={enquiry} open={stillUp(enquiry)} words={t.visit} onChanged={load} />
+        {toShop ? null : <VisitCard enquiry={enquiry} open={stillUp(enquiry)} words={t.visit} onChanged={load} />}
       </div>
       <div className={styles.column}>
-        {l ? (
+        {toShop && (mine || enquiry.words) ? (
+          <section className={`${property.card} ${property.part}`}>
+            <h3 className={property.partTitle}>{mine ? t.ofShop.wants : t.ofShop.wrote}</h3>
+            <p className={enquiry.words ? styles.said : styles.quiet}>{enquiry.words ?? t.ofShop.noWords}</p>
+          </section>
+        ) : null}
+        {toShop && mine ? null : l ? (
           <Link href={!mine ? `/app/find/${l.id}` : broker && !l.mine ? '/app/agreements?tab=active' : `/app/listings/${l.id}`} className={`${property.card} ${styles.which}`}>
             <span className={styles.shot}>
               <Picture listing={l} />
@@ -99,8 +105,8 @@ export function EnquiryPage({ id }: { id: string }) {
             </span>
             <Icon path={ICON.chevronRight} size={18} className={styles.go} />
           </Link>
-        ) : project ? (
-          <Link href={`/app/find/projects/${project.id}`} className={`${property.card} ${styles.which}`}>
+        ) : (project ?? shop) ? (
+          <Link href={project ? `/app/find/projects/${project.id}` : `/app/find/vendors/${shop?.id}`} className={`${property.card} ${styles.which}`}>
             <span className={styles.shot}>
               <AskedPicture enquiry={enquiry} />
             </span>
@@ -112,15 +118,15 @@ export function EnquiryPage({ id }: { id: string }) {
         ) : (
           <p className={`${property.card} ${property.part} ${styles.quiet}`}>{t.noProperty}</p>
         )}
-        {mine ? <HowFar path={`/enquiries/${id}`} status={enquiry.status} note={enquiry.note} onChanged={load} /> : enquiry.name === null || enquiry.contact !== null ? null : <RateCard enquiryId={id} rating={enquiry.rating} onChanged={load} />}
-        <p className={styles.quiet}>{t.outside}</p>
+        {mine ? <HowFar path={`/enquiries/${id}`} example={t.notePh} status={enquiry.status} note={enquiry.note} onChanged={load} /> : toShop || enquiry.name === null || enquiry.contact !== null ? null : <RateCard enquiryId={id} rating={enquiry.rating} onChanged={load} />}
+        <p className={styles.quiet}>{toShop && mine ? t.ofShop.outsideIn : t.outside}</p>
       </div>
     </div>
   );
 }
 
 /** Only for who was asked: New / Contacted / Closed and a note. `sub`: who else reads it (a company, Phase 6.5). */
-export function HowFar({ path, label, sub, onChanged, ...e }: { path: string; /** Whose note it is, when not "My note". */ label?: string; status: EnquiryState | null; note: string | null; sub?: string; onChanged: () => Promise<void> }) {
+export function HowFar({ path, label, example, sub, onChanged, ...e }: { path: string; /** Whose note it is, when not "My note". */ label?: string; /** What such a note can say. */ example?: string; status: EnquiryState | null; note: string | null; sub?: string; onChanged: () => Promise<void> }) {
   const { messages } = usePreferences();
   const t = messages.enquiry;
   const toast = useToast();
@@ -143,7 +149,7 @@ export function HowFar({ path, label, sub, onChanged, ...e }: { path: string; /*
       <div className={styles.how}>
         <OptionGroup label={t.status} value={e.status ?? 'NEW'} options={ENQUIRY_STATES.map((s) => ({ value: s, label: t.states[s] }))} onChange={(status: EnquiryState) => void send('status', { status }, messages.settings.saved)} />
       </div>
-      <TextArea label={label ?? t.note} rows={3} style={{ minHeight: 88 }} value={note ?? e.note ?? ''} placeholder={t.notePh} help={sub ?? t.statusSub} maxLength={LIMITS.note} autoComplete="off" onChange={(x) => setNote(x.target.value)} />
+      <TextArea label={label ?? t.note} rows={3} style={{ minHeight: 88 }} value={note ?? e.note ?? ''} placeholder={example ?? t.notePh} help={sub ?? t.statusSub} maxLength={LIMITS.note} autoComplete="off" onChange={(x) => setNote(x.target.value)} />
       <Button fullWidth variant="secondary" className={styles.save} disabled={!dirty || busy} onClick={() => void send('note', { text: note ?? '' }, t.noteSaved)}>
         {t.saveNote}
       </Button>

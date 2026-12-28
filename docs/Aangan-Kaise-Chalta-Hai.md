@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 8.2 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 8.3 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -56,7 +56,7 @@ Aakhri update: 29/12/2026 (Phase 8.2 tak; Part 1 poora, Super Admin ka shuru ka 
 | Developer: project ya jameen broker ko samjhaute se dena, brokers aur commission ka hisaab | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Aapke badlav (7.11): time AM / PM, website par ad banner + Super Admin ka Banner page, poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button aur icon | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Vendor: dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video) | 🔄 Bana, aapka test baaki |
+| Vendor: dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map | 🔄 Bana, aapka test baaki |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -1877,7 +1877,22 @@ Log vendor se sabse pehle photo aur rate poochhte hain. Dono woh yahan ek baar l
 
 **Kaise check karein:** Switch panel > "Add test properties" > Vendor 1 > "Services". Phir "See my shop". Vendor 4 khaali hai: usme khud pehli service jodo.
 
-## 70. Aage kya banega
+## 70. Vendor: customer ki poochhtaachh, Call / WhatsApp aur map
+
+Customer website par dukaan dekhta hai aur wahin se poochhta hai. Vendor ko sab ek jagah milta hai.
+
+1. **Customer:** dukaan ke page par "Call", "WhatsApp" ya "Send enquiry" dabata hai. Login nahi hai to pehle login, phir wapas usi dukaan par.
+2. "What do you need?" me likh sakta hai (khaali bhi chalega). "Show the number" ke baad dukaan ka number, Call aur WhatsApp khulte hain. Dukaan ko uska naam aur number milta hai.
+3. **Vendor:** Home, side menu ya phone par neeche "Enquiries". Nayi poochhtaachh ki ginti laal gol me dikhti hai.
+4. Ek par tap karo: kya chahiye, number, Call, WhatsApp. Neeche "New / Contacted / Closed" aur apna note (sirf vendor ko dikhta hai). Call ya WhatsApp dabate hi "Contacted" ho jaata hai.
+5. **"My words to everybody who asks":** ek baar likho, har poochhne wale ko number ke saath dikhega.
+6. **Map:** "My shop" me "Where is it on the map?" par pin lagao. Dukaan ke page par map aur "Open in Google Maps" aata hai.
+
+**Niyam:** ek customer ek dukaan se ek hi baar poochhta hai; dobara jaane par number seedha khula milta hai. Uske likhe shabd baad me badalte nahi. Vendor ki poochhtaachh kisi doosre vendor ko kabhi nahi dikhti. Daam aur payment sirf dukaan aur customer ke beech hai, Aangan zimmedar nahi; yeh line dono taraf likhi hai.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Customer 1 > website > Directory > Vendors > "Test Interior Studio" > "Call". Phir Vendor 1 > "Enquiries".
+
+## 71. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

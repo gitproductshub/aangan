@@ -136,12 +136,12 @@ describe('Customer Home', () => {
 
   it('the dashboard: other numbers in every mode, each opens what is behind it; the next visit and who asked (Phase 3.10)', async () => {
     start = { ...FRESH, guide: false };
-    const people = { at: '2026-12-24T10:00:00.000Z', property: LINE, broker: false, project: null };
+    const people = { at: '2026-12-24T10:00:00.000Z', property: LINE, broker: false, project: null, toShop: false, shop: null, words: null };
     board = {
       ...BOARD,
       newest: { SELL: [LINE], RENT: [] },
-      visits: [{ ...people, project: null, id: 'e1', side: 'out', name: 'Meena Shah', visit: { at: new Date(Date.now() + 86_400_000).toISOString(), state: 'AGREED', mine: true }, status: null, fresh: false }],
-      latest: [{ ...people, project: null, id: 'e2', side: 'in', name: 'Ravi Vyas', visit: null, status: 'NEW', fresh: true }],
+      visits: [{ ...people, id: 'e1', side: 'out', name: 'Meena Shah', visit: { at: new Date(Date.now() + 86_400_000).toISOString(), state: 'AGREED', mine: true }, status: null, fresh: false }],
+      latest: [{ ...people, id: 'e2', side: 'in', name: 'Ravi Vyas', visit: null, status: 'NEW', fresh: true }],
     };
     await open();
     const numbers = () => within(screen.getByRole('region', { name: 'My numbers' })).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);

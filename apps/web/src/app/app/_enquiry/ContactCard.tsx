@@ -12,7 +12,7 @@ import { api } from '../../../lib/api';
 import { initials } from '../../../lib/panel-nav';
 import { useRefresh } from '../_admin/useRefresh';
 import type { OpenPage } from '../_find/find-types';
-import { AskDialog } from './AskDialog';
+import { type AskAbout, AskDialog } from './AskDialog';
 import { AutoReply, ContactLinks } from './ContactLinks';
 import { type EnquiryFull, stillUp, wordsOf } from './enquiry-types';
 import { VisitCard } from './VisitCard';
@@ -41,7 +41,7 @@ export function ContactCard({ listing, start = false, about, children }: { listi
 }
 
 /** The number opens after the enquiry and stays open. `head`: whom it goes to, before and after; `children` stands under the buttons. */
-export function ContactBox({ about, asked, words: t, start, head, children }: { about: { listingId: string } | { projectId: string }; /** His enquiry, when he asked before. */ asked: string | null; words: Messages['enquiry']; start: boolean; head: (enquiry: EnquiryFull | null) => ReactNode; children?: ReactNode }) {
+export function ContactBox({ about, asked, words: t, start, head, children }: { about: AskAbout; /** His enquiry, when he asked before. */ asked: string | null; words: Messages['enquiry']; start: boolean; head: (enquiry: EnquiryFull | null) => ReactNode; children?: ReactNode }) {
   const { messages } = usePreferences();
   const { site: s } = messages;
   const toast = useToast();
@@ -86,14 +86,16 @@ export function ContactBox({ about, asked, words: t, start, head, children }: { 
             <button type="button" className={look.ask} aria-haspopup="dialog" onClick={ask}>
               {s.one.enquire}
             </button>
-            <button type="button" className={look.ask} aria-haspopup="dialog" onClick={() => setAsking('visit')}>
-              {t.visit.book}
-            </button>
+            {'shopId' in about ? null : (
+              <button type="button" className={look.ask} aria-haspopup="dialog" onClick={() => setAsking('visit')}>
+                {t.visit.book}
+              </button>
+            )}
           </>
         )}
         {children}
       </section>
-      {enquiry ? <VisitCard enquiry={enquiry} open={stillUp(enquiry)} words={t.visit} start={visiting} onChanged={load} /> : null}
+      {enquiry && !enquiry.toShop ? <VisitCard enquiry={enquiry} open={stillUp(enquiry)} words={t.visit} start={visiting} onChanged={load} /> : null}
       {asking ? (
         <AskDialog
           about={about}

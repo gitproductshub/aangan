@@ -55,17 +55,17 @@ export function ProjectPageOf({ id }: { id: string }) {
   return role === 'SUPER_ADMIN' ? <AdminProject id={id} /> : role === 'BUILDER' || role === 'DEVELOPER' ? <ProjectScreen id={id} /> : <PanelSection section="projects" />;
 }
 
-/** Enquiries: the customer's, and a broker's about the properties that owners gave him (Phase 3.9); a builder's team has the customers of the company (Phase 6.5), a developer who asked about his projects (Phase 7.3); the other roles in their own Parts, until then "Coming soon". */
+/** Enquiries: the customer's, and a broker's about the properties that owners gave him (Phase 3.9); a builder's team has the customers of the company (Phase 6.5), a developer who asked about his projects (Phase 7.3), a vendor who asked his shop (Phase 8.3); the other roles in their own Parts, until then "Coming soon". */
 export function EnquiriesPageOf({ property, asked, forVisit, free, of }: { property: string | null; asked: boolean; forVisit: boolean; free: boolean; of: string | undefined }) {
   const { role } = useMember();
   if (role === 'DEVELOPER') return <DeveloperEnquiries of={ENQUIRIES_OF.find((x) => x === of) ?? 'buyers'} forVisit={forVisit} property={property} />;
   if (role === 'BUILDER') return <LeadsScreen key={`${forVisit} ${free}`} forVisit={forVisit} free={free} />;
-  return role === 'CUSTOMER' || role === 'BROKER' ? <EnquiriesScreen key={property} property={property} asked={asked && role === 'CUSTOMER'} /> : <PanelSection section="enquiries" />;
+  return role === 'CUSTOMER' || role === 'BROKER' || role === 'VENDOR' ? <EnquiriesScreen key={property} property={property} asked={asked && role === 'CUSTOMER'} /> : <PanelSection section="enquiries" />;
 }
 
 export function EnquiryPageOf({ id, plan }: { id: string; plan: boolean }) {
   const { role } = useMember();
-  return role === 'BUILDER' || role === 'DEVELOPER' ? <LeadPage id={id} plan={plan} /> : role === 'CUSTOMER' || role === 'BROKER' ? <EnquiryPage id={id} /> : <PanelSection section="enquiries" />;
+  return role === 'BUILDER' || role === 'DEVELOPER' ? <LeadPage id={id} plan={plan} /> : role === 'CUSTOMER' || role === 'BROKER' || role === 'VENDOR' ? <EnquiryPage id={id} /> : <PanelSection section="enquiries" />;
 }
 
 /** A menu page that is not built yet: "Coming soon" (never a 404). A page that is not in this role's menu goes Home. */

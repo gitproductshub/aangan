@@ -1277,6 +1277,7 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 ### Baad me poochna hai (Vendor panel)
 
 1. Question 8 of the Developer panel (work for a vendor, and "all brokers at once", for a developer too): his master prompt has the line "haan" for it, as advised. If he took that line out: do not build it, ask again.
+2. (8.3) Abhi sirf customer hi vendor se poochh sakta hai. Kya broker, builder aur developer bhi dukaan se seedha poochh sakein? Salah: haan, unhe bhi painter ya interior wale ki zaroorat padti hai (builder project ka kaam alag se de sakta hai).
 
 ### Part 8, technical (decided by Claude Code)
 
@@ -1289,6 +1290,11 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 - 8.2: A rate belongs to one unit (`RATE_UNITS` in the shared schema); both or none, also checked by the database.
 - 8.2: Two accounts of one vendor made one: services and old work of the other one come along.
 - 8.2: The side menu shows a price tag for Services, because its gear was the same as the one of Settings; the bar at the bottom keeps its locked icons.
+- 8.3: The enquiries of Phase 3.7 got a third kind (property, project, shop) instead of a second engine: same daily limit, same captcha, same states, note and automatic answer. A shop has no visit (the database refuses it).
+- 8.3: One enquiry per customer and shop. The words of the customer are sealed like a phone number and can never be changed; only that customer, that vendor and Super Admin can open them (row-level security and the service, both tested).
+- 8.3: The place of a shop is public, because a shop wants to be found; that of a property stays hidden as before.
+- 8.3: The page of a shop is one component for the website and the panel (`components/vendor/ShopLook.tsx`), the map one component for projects and shops (`PlaceMap`).
+- 8.3: Stars for a vendor come in 8.4; until then the enquiry of a shop shows none.
 
 ## Raat ka kaam: Part 7 Developer panel (plan of 27/12/2026, ONLY the chat that gets his master prompt)
 

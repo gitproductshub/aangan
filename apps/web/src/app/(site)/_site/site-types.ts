@@ -5,7 +5,7 @@ import type { OpenLine } from '../../app/_find/find-types';
 import type { BrokerCard } from '../../../components/broker/BrokerFace';
 import type { CompanyCard } from '../../../components/company/CompanyHead';
 import type { LookedProject, ProjectTileLine } from '../../../components/project/project-look';
-import type { BannerKind, ListingFields, PropertyForm } from '@aangan/validation';
+import type { BannerKind, ListingFields, Pin, PropertyForm } from '@aangan/validation';
 
 /** Answers of GET /site/... (apps/api/src/site): never who the owner is or the exact place. */
 export type SiteLine = Omit<OpenLine, 'saved' | 'mine' | 'away'>;
@@ -112,6 +112,8 @@ export interface SiteVendors {
 /** GET /site/vendors/:id. */
 export interface SiteVendorPage extends ShopCard, ShopHours {
   address: string | null;
+  /** On the map, when the vendor put it there (Phase 8.3). */
+  pin: Pin | null;
   picture: string | null;
   services: ShopService[];
   files: ShopFile[];

@@ -138,6 +138,7 @@ export class MemberToolsService {
       await db.enquiry.updateMany({ where: { toId: otherId, fromId: { not: id }, listing: { enquiries: { none: { toId: id } } } }, data: { toId: id } });
       await db.enquiry.updateMany({ where: { fromId: otherId, toId: { not: id }, listing: { enquiries: { none: { fromId: id } } } }, data: { fromId: id } });
       await db.enquiry.updateMany({ where: { fromId: otherId, toId: { not: id }, project: { enquiries: { none: { fromId: id } } } }, data: { fromId: id } });
+      await db.enquiry.updateMany({ where: { fromId: otherId, toId: { not: id }, shop: { enquiries: { none: { fromId: id } } } }, data: { fromId: id } });
       // What he looks for, the friends he invited, and the stars he got (Phase 3.8); who rated both accounts counts once.
       await db.requirement.updateMany({ where: { userId: otherId }, data: { userId: id } });
       await db.referral.updateMany({ where: { fromId: otherId, toId: { not: id } }, data: { fromId: id } });
@@ -159,8 +160,12 @@ export class MemberToolsService {
       if ((await db.brokerProfile.count({ where: { userId: id } })) === 0) await db.brokerProfile.updateMany({ where: { userId: otherId }, data: { userId: id } });
       // The shop of a vendor too (Phase 8.1); two shops: what the other one offered comes into the one that stays (Phase 8.2).
       const shop = await db.vendorShop.findUnique({ where: { userId: id }, select: { id: true } });
-      if (!shop) await db.vendorShop.updateMany({ where: { userId: otherId }, data: { userId: id } });
-      else {
+      if (!shop) {
+        await db.vendorShop.updateMany({ where: { userId: otherId }, data: { userId: id } });
+        await db.enquiry.updateMany({ where: { toId: otherId, shopId: { not: null } }, data: { toId: id } });
+      } else {
+        const known = await db.enquiry.findMany({ where: { shopId: shop.id }, select: { fromId: true } });
+        await db.enquiry.updateMany({ where: { shop: { userId: otherId }, fromId: { notIn: known.map((e) => e.fromId) } }, data: { shopId: shop.id, toId: id } });
         await db.vendorService.updateMany({ where: { shop: { userId: otherId } }, data: { shopId: shop.id } });
         await db.vendorFile.updateMany({ where: { shop: { userId: otherId } }, data: { shopId: shop.id } });
       }

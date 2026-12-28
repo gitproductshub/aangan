@@ -15,6 +15,7 @@ export function parentOf(path: string): string {
   if (/^\/app\/enquiries\/(partner|land)\//.test(path)) return '/app/enquiries';
   if (path === '/app/partners') return '/app/enquiries';
   if (path.startsWith('/app/find/projects/')) return '/app/find';
+  if (path.startsWith('/app/find/vendors/')) return '/app/enquiries?side=out';
   if (path.startsWith('/app/network/projects/')) return '/app/network';
   return PARENTS[path] ?? (path.split('/').slice(0, -1).join('/') || '/app');
 }

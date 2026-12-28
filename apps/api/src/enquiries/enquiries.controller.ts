@@ -13,7 +13,7 @@ import type { EnquiryNumbers } from './waiting.js';
 
 class AskBody {
   /** About a property ... */
-  @ValidateIf((body: AskBody) => body.projectId === undefined)
+  @ValidateIf((body: AskBody) => body.projectId === undefined && body.shopId === undefined)
   @IsUUID()
   listingId?: string;
 
@@ -21,6 +21,17 @@ class AskBody {
   @IsOptional()
   @IsUUID()
   projectId?: string;
+
+  /** ... or to the shop of a vendor (Phase 8.3), with what the customer needs in his own words. */
+  @IsOptional()
+  @IsUUID()
+  shopId?: string;
+
+  @IsOptional()
+  @CleanText()
+  @IsString()
+  @MaxLength(LIMITS.note)
+  words?: string;
 
   /** Token from the captcha widget (V5-25: enquiry). */
   @IsOptional()
@@ -75,11 +86,11 @@ class RateBody {
   points!: RatingPoint[];
 }
 
-/** Enquiries of both sides: customers, and a broker about the properties that owners gave him (Phase 3.9), a developer about land (Phase 7.8); the other roles in their own Parts. */
+/** Enquiries of both sides: customers, and a broker about the properties that owners gave him (Phase 3.9), a developer about land (Phase 7.8), a vendor from his customers (Phase 8.3); the other roles in their own Parts. */
 @ApiTags('enquiries')
 @Controller('enquiries')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('CUSTOMER', 'BROKER', 'DEVELOPER')
+@Roles('CUSTOMER', 'BROKER', 'DEVELOPER', 'VENDOR')
 export class EnquiriesController {
   constructor(private readonly enquiries: EnquiriesService) {}
 
@@ -88,9 +99,10 @@ export class EnquiriesController {
   @Roles('CUSTOMER', 'DEVELOPER')
   @Idempotent()
   @HttpCode(HttpStatus.OK)
-  ask(@CurrentMember() member: AuthMember, @Body() { listingId, projectId, captchaToken }: AskBody): Promise<EnquiryFull> {
+  ask(@CurrentMember() member: AuthMember, @Body() { listingId, projectId, shopId, words, captchaToken }: AskBody): Promise<EnquiryFull> {
     // About a project asks its buyer; a developer who wants to build together has his own way (partners).
-    if (projectId && member.role !== 'CUSTOMER') throw new BadRequestException();
+    if ((projectId || shopId) && member.role !== 'CUSTOMER') throw new BadRequestException();
+    if (shopId) return this.enquiries.askShop(member, shopId, words || null, captchaToken);
     return projectId ? this.enquiries.askProject(member, projectId, captchaToken) : this.enquiries.ask(member, listingId ?? '', captchaToken);
   }
 
@@ -108,18 +120,25 @@ export class EnquiriesController {
   @Get('of-project/:id')
   @Roles('CUSTOMER')
   ofProject(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ id: string | null }> {
-    return this.enquiries.ofProject(member, id);
+    return this.enquiries.before(member, { projectId: id });
+  }
+
+  /** The same for the shop of a vendor. */
+  @Get('of-shop/:id')
+  @Roles('CUSTOMER')
+  ofShop(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ id: string | null }> {
+    return this.enquiries.before(member, { shopId: id });
   }
 
   /** The builder's words stand beside the number of the company; he writes them, not his team. */
   @Get('auto-reply')
-  @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER')
+  @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR')
   autoReply(@CurrentMember() member: AuthMember): Promise<{ text: string | null }> {
     return this.enquiries.autoReply(member);
   }
 
   @Post('auto-reply')
-  @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER')
+  @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async setAutoReply(@CurrentMember() member: AuthMember, @Body() { text }: TextBody): Promise<void> {

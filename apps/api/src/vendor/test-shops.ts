@@ -11,6 +11,8 @@ interface TestShop {
   opensAt: number;
   closesAt: number;
   closedDays: number[];
+  /** On the map (Phase 8.3). */
+  pin?: [lat: number, lng: number];
   /** From Super Admin's list. */
   does: string[];
   /** Which of the areas of Junagadh; none = the whole city. */
@@ -23,7 +25,7 @@ interface TestShop {
 /** Shops of "Test Vendor 1" to 3 (Phase 8.1) with rates and old work (Phase 8.2); the fourth one, in the demo, has written nothing yet. */
 const TEST_SHOPS: TestShop[] = [
   {
-    owner: 'Test Vendor 1', name: 'Test Interior Studio', address: 'First floor, near the bus stand, Junagadh', opensAt: 600, closesAt: 1200, closedDays: [0], does: does(203, 209), areas: [0, 4],
+    owner: 'Test Vendor 1', name: 'Test Interior Studio', address: 'First floor, near the bus stand, Junagadh', opensAt: 600, closesAt: 1200, closedDays: [0], pin: [21.5205, 70.4622], does: does(203, 209), areas: [0, 4],
     offers: [
       { name: 'Modular kitchen', about: 'Cupboards, stone top and fitting. Three colours to choose from.', rate: 1250, unit: 'SQFT', photo: 'kitchen' },
       { name: 'Living room, complete', about: 'Sofa, wall unit, lights and paint in one go.', rate: 185_000, unit: 'JOB', photo: 'living' },
@@ -33,7 +35,7 @@ const TEST_SHOPS: TestShop[] = [
     work: ['kitchen', 'living', 'bedroom', 'design', 'flats', 'bungalow'],
   },
   {
-    owner: 'Test Vendor 2', name: 'Test Electric and Paint House', address: 'Opposite the garden, Junagadh', opensAt: 540, closesAt: 1260, closedDays: [], does: does(206, 211), areas: [0, 0],
+    owner: 'Test Vendor 2', name: 'Test Electric and Paint House', address: 'Opposite the garden, Junagadh', opensAt: 540, closesAt: 1260, closedDays: [], pin: [21.5289, 70.4571], does: does(206, 211), areas: [0, 0],
     offers: [
       { name: 'Electrician comes to your home', about: 'Small repairs on the same day.', rate: 250, unit: 'VISIT' },
       { name: 'Wiring of a new house', rate: 45, unit: 'SQFT', photo: 'building' },
@@ -54,9 +56,12 @@ const TEST_SHOPS: TestShop[] = [
 /** "Add test properties": only what is not there; what somebody wrote while trying it stays. */
 export async function fillTestShops(database: DatabaseService, keeper: FileKeeper, people: { id: string; name: string }[], pictures: (names: TestPhoto[]) => Promise<Map<TestPhoto, { big: Buffer; small: Buffer }>>): Promise<void> {
   const why = { kind: 'system', reason: 'test shops' } as const;
-  for (const { owner, does, areas, offers, work, ...shop } of TEST_SHOPS) {
+  for (const { owner, does, areas, offers, work, pin, ...said } of TEST_SHOPS) {
     const userId = people.find((p) => p.name === owner)?.id;
     if (!userId) continue;
+    const place = pin && { lat: pin[0], lng: pin[1] };
+    const shop = { ...said, ...place };
+    if (place) await database.run(why, (db) => db.vendorShop.updateMany({ where: { userId, name: said.name, lat: null }, data: place }));
     const empty = await database.run(why, async (db) => {
       const own = await db.vendorShop.findUnique({ where: { userId }, select: { id: true, name: true, _count: { select: { services: true, files: true } } } });
       if (own?.name) return own._count.services + own._count.files === 0 ? own.id : null;

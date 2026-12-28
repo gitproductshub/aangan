@@ -6,22 +6,25 @@ import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { api } from '../../../lib/api';
 import { PAPER, PICTURES, TAG } from '../../../lib/page-icons';
+import { SECTION_ICON } from '../../../lib/panel-nav';
 import { ROLE_ICONS } from '../../../lib/role-icons';
 import control from '../_admin/ControlTable.module.css';
 import agreement from '../_agreement/Agreement.module.css';
 import { useAgreementNumbers } from '../_agreement/useAgreementNumbers';
 import board from '../_board/Board.module.css';
 import home from '../_customer/Customer.module.css';
-import enquiry from '../_enquiry/Enquiry.module.css';
+import { useEnquiryNumbers } from '../_enquiry/useEnquiryNumbers';
 import type { OwnShop } from './vendor-types';
 
 /** Home of a vendor (Part 8): the shop first, until everybody can see it; then every page of the panel. */
 export function VendorHome() {
-  const { agreement: papers, myShop: t, myServices } = useMessages();
+  const { agreement: papers, enquiry, myShop: t, myServices, panel } = useMessages();
   const waiting = useAgreementNumbers();
+  const asked = useEnquiryNumbers(true);
   const [shop, setShop] = useState<OwnShop | null>(null);
   useEffect(() => void api<OwnShop>('/vendor/shop').then((res) => res.ok && setShop(res.data)), []);
   const rows = [
+    ['/app/enquiries', SECTION_ICON.enquiries, panel.title.enquiries, enquiry.ofShop.homeHint, asked?.in ?? 0],
     ['/app/shop', ROLE_ICONS.vendor, t.title, t.homeHint, 0],
     ['/app/services', TAG, myServices.title, myServices.homeHint, 0],
     ['/app/old-work', PICTURES, myServices.work, myServices.workSub, 0],
@@ -59,7 +62,6 @@ export function VendorHome() {
           ))}
         </ul>
       </section>
-      <p className={enquiry.quiet}>{papers.work.homeSoon}</p>
     </div>
   );
 }
