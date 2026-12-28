@@ -3,6 +3,10 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+28/12/2026 | 12.1a (step 2) | Install script for the server: door, website, API, database, files in five boxes, own port 8443, new versions by themselves, way back; image of the door; API accepts database / storage inside Docker without TLS | tools/server/aangan.sh, tools/server/door, images.yml, config.ts | see git log
+28/12/2026 | Owner rule | Test server: database starts empty, no backup, no limits for Aangan. His own server later: empty again, then real with backups | DECISIONS.md "Everything on the Hostinger server" | see git log
+28/12/2026 | Owner rule | Everything (website, API, database, files) runs on the Hostinger server; Vercel, Render and Supabase go after his OK. One month of testing on his friend's plan, then his own server: moving must be easy | DECISIONS.md "Everything on the Hostinger server" | see git log
+28/12/2026 | Owner rule | STRICT: the other product on the Hostinger server (his and his friend's, with customers) is never touched, also not its nginx, not even a reload. Aangan gets its own door (own port, own free name) | DECISIONS.md "STRICT (owner)" | see git log
 28/12/2026 | 12.1a (step 1) | Ready Docker images of website and API on every change of `main`; website image repaired (icons, offline page, address of the API); look-only script for the server | .github/workflows/images.yml, apps/*/Dockerfile, tools/server/look.sh | see git log
 28/12/2026 | Owner rule | Until the website is on Hostinger, a merge may go on when only Vercel is red ("Account is blocked.") | tools/merge-when-green.sh, tools/main-is-green.sh, CLAUDE.md section 18 point 6 | see git log
 28/12/2026 | Owner rule | The test site moves to his Hostinger server now (Phase 12.1a), before Phase 7.10; without an own domain; his other product on that server is not touched. Reason: Vercel paused the website until 27/01/2027 (monthly free limit) | DECISIONS.md "Test site moves to Hostinger now" | see git log

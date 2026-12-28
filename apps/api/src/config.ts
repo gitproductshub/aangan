@@ -230,9 +230,9 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
   }
   const ssl = (env.DATABASE_SSL ?? 'verify') as DatabaseSsl;
   if (ssl !== 'verify' && ssl !== 'off') throw new Error('DATABASE_SSL must be verify or off');
-  // An unencrypted database connection is only allowed on a developer machine / CI.
-  if (ssl === 'off' && environment !== 'development') {
-    throw new Error('DATABASE_SSL=off is only allowed in development');
+  // Without TLS only on a developer machine / CI, or inside the private Docker network of one server.
+  if (ssl === 'off' && environment !== 'development' && !insideDocker(new URL(databaseUrl))) {
+    throw new Error('DATABASE_SSL=off is only allowed in development or for a database in the same Docker network');
   }
   const poolMax = Number(env.DATABASE_POOL_MAX ?? 5);
   if (!Number.isInteger(poolMax) || poolMax < 1 || poolMax > 50) {
@@ -295,8 +295,8 @@ function loadMaps(env: NodeJS.ProcessEnv, environment: AppEnvironment): AppConfi
 function loadStorage(env: NodeJS.ProcessEnv, environment: AppEnvironment): StorageConfig | null {
   const [endpoint, region, accessKeyId, secretAccessKey] = ['S3_ENDPOINT', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'].map((n) => env[n]?.trim());
   if (!endpoint || !region || !accessKeyId || !secretAccessKey || !URL.canParse(endpoint)) return null;
-  const { protocol } = new URL(endpoint);
-  if (protocol !== 'https:' && !(protocol === 'http:' && environment === 'development')) return null;
+  const url = new URL(endpoint);
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && (environment === 'development' || insideDocker(url)))) return null;
   return { endpoint: endpoint.replace(/\/+$/, ''), region, accessKeyId, secretAccessKey, bucket: env.S3_BUCKET?.trim() || 'aangan-files' };
 }
 
@@ -332,6 +332,14 @@ function requireForDeploy(env: NodeJS.ProcessEnv): void {
     missing.push(...started.filter((n) => !env[n]));
   }
   if (missing.length > 0) throw new Error(`Missing settings: ${missing.join(', ')}`);
+}
+
+/**
+ * The own server (28/12/2026): database and storage stand beside the API in one private Docker network, where a program is
+ * called by a plain name ("aangan-db"). A name without a dot does not exist on the internet, so nothing leaves the server.
+ */
+function insideDocker(url: URL): boolean {
+  return /^[a-z][a-z0-9-]*$/i.test(url.hostname) && url.hostname !== 'localhost';
 }
 
 /** URL check whose error names the setting but never shows its value (a database URL holds a password). */

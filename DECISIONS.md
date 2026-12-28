@@ -642,6 +642,36 @@ How (technical, decided by Claude Code; check each point again when starting):
 - Memory of all three together at rest: about 300 MB.
 - Installing Docker with apt can restart other programs on Ubuntu 24.04 (`needrestart`): the next script must switch that off and must refuse when apt wants to upgrade or remove anything.
 
+### 28/12/2026 STRICT (owner): the other product on the server is never touched
+- His words, 28/12/2026: the other product belongs to him and a friend, it has real customers; nothing of it may be changed, not by him and not by Claude Code, strictly. No domain. He uses Aangan as the
+  installed app on the phone, on a computer by its address.
+- An hour before he had said yes to one own file in that product's nginx + reload. This stricter word wins: nginx, its files, its certificates (certbot) and ports 80 / 443 are NOT used at all, not even
+  a reload. The draft `tools/server/aangan.sh` still has that part and refuses to run until it is taken out.
+- New way (technical, Claude Code): Aangan in Docker with its own door on its own port (8443 when free), its own certificate. An app can be installed only over HTTPS, and a certificate for the server's own name needs
+  port 80 / 443; so a free name (DuckDNS, no cost, not an own domain) proved by DNS. The address then looks like https://<name>.duckdns.org:8443. Second choice: Tailscale Funnel (no open port, but slower).
+- Limits so the other product always has room: memory and processor of Aangan are capped; installing Docker must not upgrade, remove or restart anything (checked before), else stop and ask.
+
+### 28/12/2026 Everything on the Hostinger server, easy to move later (owner)
+- His words, 28/12/2026: website, API, database, files, all of it on this server; Vercel, Render and Supabase go. The place is his friend's plan, for one month, only for testing. After it he takes his own
+  server; Aangan must go there easily, without doing everything again, and the friend's product must not suffer. This wins over points 4, 5 and 8 of "Test site moves to Hostinger now".
+- What stays outside, because it cannot live on a server: Google login, Cloudflare Turnstile, Brevo (email), GitHub (code and ready images), Sentry.
+- How (technical, Claude Code): five boxes in Docker, all with the prefix `aangan-`: door (HTTPS), website, API, PostgreSQL 17, S3 storage. Only the door has a port to the outside. Data in Aangan's own folder.
+  To do in the code: `config.ts` refuses a database without TLS and storage without https outside development; allow both only for a name inside the private Docker network. Storage program: choose and test one that speaks S3
+  and is still maintained. HASH_SECRET, database password and storage keys are made on the server when it starts empty.
+- Vercel, Render and Supabase are switched off only after he said OK to the new site; deleting them is asked again then.
+- His answer the same day: the database starts EMPTY. On this server NO backup and NO limits for Aangan (memory, processor): it is only a test for one month, nothing is lost when the data goes. On his own server
+  later the database starts empty again; from that day it is real, and there backups and all of Part 12 are needed. So no "pack and carry" is built: the same install script runs on the new server.
+
+### 28/12/2026 The install script `tools/server/aangan.sh` (technical, tested here on an Ubuntu 24.04 with a stand-in for the other product)
+- Door = Caddy with the DuckDNS part (own image `aangan-door`): certificate proved by DNS, so ports 80 / 443 are never needed; it renews by itself. Address https://<name>.duckdns.org:8443.
+- Files = `versitygw` 1.12 (speaks S3, plain files on the disk, maintained). Database = the same PostgreSQL 17 as in CI. Both have no port to the outside. `config.ts`: without TLS only under a plain name inside Docker.
+- HASH_SECRET, database password and storage keys are made on the server; he types 10 things (free name + token, 7 keys from Render, his email). A wrong Google key is found by our own start check.
+- The other product: the script only asks its start page before and after (Docker, and at the end). Different answer = Aangan's door is shut and it stops. If installing Docker would upgrade or remove anything, it is not installed.
+- New version: started beside the old one, looked at, then the door switches: 220 requests during a change, all 200. A version that does not start is left out; `aangan rollback` goes back one.
+- Tested: empty install, wrong name / token / key, new version, broken version, rollback, photo storage through our own code (also parts of a video), live line, 7 pages in a real browser, remove. NOT tested here, only on
+  the real server: the real certificate, the time from Mumbai, Docker's install by apt (Docker was already here).
+- The script does not renew itself, on purpose: whoever may write to the repository must not become root on a server with another product.
+
 ## 2026-12-17 Repo public: free GitHub security on
 - Owner made the repo public (17 Dec): Actions minutes are now unlimited, and GitHub's own secret scanning, push
   protection and CodeQL are free. Before that, a full check (gitleaks over all 141 commits incl. PR refs, every PDF's
