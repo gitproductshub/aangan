@@ -301,7 +301,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 
 - [x] 1. Home: ek line me platform; bade picture-button (kharidna / bechna / kiraya / broker / builder / dukan-service) (Web Home) (4.1: bana, owner OK 26/12/2026)
 - [x] 2. Home: 3 kaaran icon (listing free, verified log, seedha Call / WhatsApp) (Web Home) (4.1: bana, owner OK 26/12/2026)
-- [ ] 3. Home: Super Admin control wale banner, events, featured listing (Web Home)
+- [ ] 3. Home: Super Admin control wale banner, events, featured listing (Web Home) (banner 7.11 me bana 28/12/2026, owner ka OK baaki; events Part 10, featured Part 11)
 - [x] 4. Bada search box + filters: Kharidna / Kiraya, shehar, budget, type; "Aur filter" (Web Search) (4.2: bana, owner OK 26/12/2026)
 - [ ] 5. Search by budget, shehar, vistar, pincode, rajya, jilla, taluka, gaam (Web Search) (4.2: pincode sirf tab mile jab malik ne pate me likha ho; rajya, jilla, taluka doosre shehar ke saath)
 - [x] 6. List view + Map view (lazy load), sort (newest, price, verified pehle), pagination (Web Search) (4.3: bana, owner OK 26/12/2026)
@@ -441,7 +441,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - 7.9 Reports, plan aur bill, dashboard, aakhri jaanch, ek QA list: line 15, 17
 - Ab nahi: plan kharidna aur paid jagah (Part 11), Staff ka locker dekhna (Part 9), phone par notification (Part 10).
 - 7.10 Developer se broker: apna project (ya kuch plot) aur apni bikau jameen broker ko samjhaute se, jaise builder deta hai (Phase 6.6): line 18. Owner ne 27/12/2026 ko "haan" kaha: Part 8 se pehle, nayi chat me. Phase 12.1a (test site Hostinger par) 28/12/2026 ko poora. 7.10 BANA 28/12/2026, owner ka OK baaki.
-- 7.11 Owner ke 6 badlav (28/12/2026, "OK all done"), 7.10 ke turant baad usi chat me: time AM / PM, keyboard khula to neeche ki patti gayab, website par ad banner + Super Admin ka Banner page (Part 4 line 3 aur Part 10 line 5 ka banner hissa), har role ka poora side menu, chhota back button, chhote icon. Poori list: DECISIONS.md "Phase 7.11: his 6 changes"
+- 7.11 Owner ke 6 badlav (28/12/2026, "OK all done"): BANA 28/12/2026, tests pass, owner ka OK baaki: time AM / PM, keyboard khula to neeche ki patti gayab, website par ad banner + Super Admin ka Banner page (Part 4 line 3 aur Part 10 line 5 ka banner hissa), har role ka poora side menu, chhota back button, chhote icon. Poori list: DECISIONS.md "Phase 7.11: his 6 changes"
 
 - [x] 1. Company profile; RERA number + Verified badge (P3 Company): 7.1 me bana 27/12/2026, owner OK 27/12/2026
 - [x] 2. Land bank: jameen ki details (P3 Company): 7.2 me bana 27/12/2026, owner OK 27/12/2026
@@ -534,7 +534,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - [ ] 2. Complaint aur report management (P1 Listing)
 - [ ] 3. Spam / banned words list, reviews moderation, support tickets inbox (P1 Listing)
 - [ ] 4. Featured / premium listing aur advertisement management (P1 Plan)
-- [ ] 5. Banner management: local advertiser banner, seminar events (P1 Plan)
+- [ ] 5. Banner management: local advertiser banner, seminar events (P1 Plan) (banner 7.11 me bana 28/12/2026, owner ka OK baaki; events yahin)
 - [ ] 6. Event / expo management (Akshay Tritiya, Dhanteras, Diwali) (P1 Plan)
 - [ ] 7. Home page aur website content control (P1 Content)
 - [ ] 8. Translations edit (en / hi / gu) (P1 Content)

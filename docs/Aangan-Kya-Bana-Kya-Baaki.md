@@ -34,7 +34,7 @@ Aakhri update: 28/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). **Agla:** Phase 7.10, developer apna project ya jameen broker ko de; phir Vendor panel.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). Phase 7.10 (project ya jameen broker ko) aur 7.11 (aapke badlav) ban gaye, aapka test baaki. **Agla:** Part 8, Vendor panel.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -206,7 +206,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 
 1. Home: bade photo wale button. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 2. Home: Aangan kyun, 3 kaaran. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
-3. Home: banner, event, featured listing
+3. Home: banner, event, featured listing. **Aadha bana**: banner ban gaya (Phase 7.11, 28/12/2026, aapka test baaki); event Part 10 me, featured Part 11 me
 4. Bada search box aur filter. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 5. Search: budget, shehar, vistar, pincode, taluka, gaam **Aadha bana** (4.2): pincode sirf tab mile jab malik ne pate me likha ho; rajya, jilla, taluka doosre shehar ke saath
 6. List aur map me dekhna, sort. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -423,7 +423,7 @@ Baad me, abhi nahi: app ke andar chat.
 2. Complaint sambhalna
 3. Galat shabd ki list, review ki jaanch, support tickets
 4. Featured listing aur ads
-5. Banner
+5. Banner aur seminar ke event. **Aadha bana**: banner ka page ban gaya (Phase 7.11, 28/12/2026, aapka test baaki); event yahin
 6. Event / Expo
 7. Home page aur website badalna
 8. App ke shabd 3 bhasha me badalna
