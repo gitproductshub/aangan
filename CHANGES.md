@@ -3,6 +3,7 @@
 Format: date (DD/MM/YYYY) | phase | what changed | commit
 Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE.md section 16).
 
+28/12/2026 | Owner rule | The test site moves to his Hostinger server now (Phase 12.1a), before Phase 7.10; without an own domain; his other product on that server is not touched. Reason: Vercel paused the website until 27/01/2027 (monthly free limit) | DECISIONS.md "Test site moves to Hostinger now" | see git log
 28/12/2026 | Owner rule (staging) | PR #266 merged, website Live with c480845; tools/main-is-green.sh after the merge: green. This entry is the first commit of documents only under the new rule | see git log
 28/12/2026 | Owner rule | After every merge (and at the start of a session) `main` is looked at too: checks, Vercel deploy, last nightly test. Red = fixed before the next job, and the owner is told in the last message | CLAUDE.md section 18 point 6, tools/main-is-green.sh | see git log
 28/12/2026 | Owner rule | A change of documents only does not put the website up again; code that is not Live yet always goes up | apps/web/scripts/skip-docs.mjs | see git log

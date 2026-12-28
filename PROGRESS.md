@@ -439,7 +439,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 - 7.8 Jameen kharidne / bechne ki listing, "Mere samjhaute", saari enquiry ek jagah: line 13, 16
 - 7.9 Reports, plan aur bill, dashboard, aakhri jaanch, ek QA list: line 15, 17
 - Ab nahi: plan kharidna aur paid jagah (Part 11), Staff ka locker dekhna (Part 9), phone par notification (Part 10).
-- 7.10 Developer se broker: apna project (ya kuch plot) aur apni bikau jameen broker ko samjhaute se, jaise builder deta hai (Phase 6.6): line 18. Owner ne 27/12/2026 ko "haan" kaha: Part 8 se pehle, nayi chat me.
+- 7.10 Developer se broker: apna project (ya kuch plot) aur apni bikau jameen broker ko samjhaute se, jaise builder deta hai (Phase 6.6): line 18. Owner ne 27/12/2026 ko "haan" kaha: Part 8 se pehle, nayi chat me. 28/12/2026: pehle Phase 12.1a (test site Hostinger par), phir 7.10.
 
 - [x] 1. Company profile; RERA number + Verified badge (P3 Company): 7.1 me bana 27/12/2026, owner OK 27/12/2026
 - [x] 2. Land bank: jameen ki details (P3 Company): 7.2 me bana 27/12/2026, owner OK 27/12/2026
@@ -592,7 +592,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 
 ## Part 12: Launch prep (security, speed, live server) - 0 / 17
 
-- [ ] 1. Hostinger KVM 2 (Mumbai) par Docker: app + API + Postgres + Redis, Docker non-root, bina code badle (V4-10, V3-12)
+- [ ] 1. Hostinger KVM 2 (Mumbai) par Docker: app + API + Postgres + Redis, Docker non-root, bina code badle (V4-10, V3-12) (12.1a: test site Hostinger par, owner ka faisla 28/12/2026, AGLA KAAM, Phase 7.10 se pehle; asli launch baad me)
 - [ ] 2. Cloudflare aage: firewall, DDoS, CDN, Brotli / HTTP2 (V4-10, V5-24)
 - [ ] 3. Server: sirf zaroori port, SSH key-only, root login band, auto security update, galat login IP band (V5-24 "Server")
 - [ ] 4. Roz encrypted backup, alag jagah, 30 din; restore test har mahine (V5-24 "Backup")
