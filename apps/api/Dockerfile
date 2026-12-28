@@ -30,6 +30,9 @@ COPY --chown=node:node apps/api/data ./apps/api/data
 COPY --from=deps --chown=node:node /repo/packages/validation ./packages/validation
 COPY --from=build --chown=node:node /repo/apps/api/dist ./apps/api/dist
 WORKDIR /repo/apps/api
+# The version /health/ready names. Empty = the host names it (Render: RENDER_GIT_COMMIT).
+ARG APP_VERSION=
+RUN printf '%s' "$APP_VERSION" > /repo/VERSION
 # Never run as root inside the container (V5-24).
 USER node
 EXPOSE 4000
@@ -37,4 +40,4 @@ HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
   CMD wget -qO- "http://127.0.0.1:${PORT}/api/v1/health" > /dev/null || exit 1
 # Apply pending database migrations (always backward-compatible, V5-19), then start.
 # When this start fails, Render keeps the old version and does not try again: a new commit under apps/api starts the next try.
-CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/main.js"]
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && V=$(cat /repo/VERSION) && if [ -n \"$V\" ]; then export APP_VERSION=$V; fi && exec node dist/main.js"]

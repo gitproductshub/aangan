@@ -1,0 +1,79 @@
+name: Images
+
+# Every new version of `main` as two ready Docker images (website + API) in GitHub's public registry. The own server
+# (Hostinger, Phase 12.1a) fetches them by itself; GitHub has no key of that server. Nothing secret is inside an image:
+# all keys come from the server's own settings file when it starts.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.base.json"
+      - ".dockerignore"
+      - ".github/workflows/images.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One after the other, so an older version never ends up on top of a newer one.
+concurrency:
+  group: images
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io/gitproductshub
+
+jobs:
+  build:
+    name: Image of the ${{ matrix.app }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        app: [api, web]
+    env:
+      APP: ${{ matrix.app }}
+      TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Public address (every visitor's browser gets it), optional: Settings > Secrets and variables > Actions > Variables.
+      SENTRY_DSN_WEB: ${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: |
+          args=(--build-arg "APP_VERSION=${GITHUB_SHA::7}")
+          if [ "$APP" = web ]; then args+=(--build-arg "NEXT_PUBLIC_SENTRY_DSN=$SENTRY_DSN_WEB"); fi
+          docker build -f "apps/$APP/Dockerfile" "${args[@]}" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=${GITHUB_SHA::7}" \
+            -t "$REGISTRY/aangan-$APP:${GITHUB_SHA::7}" .
+      - name: Send to the registry
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$REGISTRY/aangan-$APP:${GITHUB_SHA::7}"
+
+  # Only when BOTH images are there does "main" point to them: the server never sees half a version.
+  release:
+    name: Newest version
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      packages: write
+    env:
+      TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for app in web api; do
+            docker buildx imagetools create -t "$REGISTRY/aangan-$app:main" "$REGISTRY/aangan-$app:${GITHUB_SHA::7}"
+          done

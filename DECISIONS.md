@@ -627,6 +627,21 @@ How (technical, decided by Claude Code; check each point again when starting):
 10. Real customers later = Part 12, not now: own server only for Aangan or room proved by a load test, daily backup elsewhere + restore test, firewall, SSH by key only, virus scanner, ZAP scan, fresh database, renewal
    paid for longer. An own domain is advised for that day: the host name belongs to this one server, so another server = everybody installs again; emails (no-reply@...) need one too. His decision then.
 
+### 28/12/2026 Phase 12.1a, step 1: what is known, what is ready
+- Owner, 28/12/2026: until the move, a merge may go on when ONLY Vercel is red. Done narrowly: `merge-when-green.sh` and `main-is-green.sh` skip only the
+  mark of "Vercel" with the text "Account is blocked."; every other red mark stops as before. Taken out again after the move.
+- Seen from outside (nothing changed there): Ubuntu 24.04 (nginx 1.24.0). Ports 80 and 443 belong to nginx of his other product, with its own free certificate.
+- A free certificate for the server's own name is possible: the host names of Hostinger stand on the Public Suffix List, so the weekly limit counts for each server alone.
+- Address without a port number: only one program can have 443, so nginx has to pass our name on to Aangan: one NEW file of ours and a "reload" (nginx reads its files again, no
+  stop, open visits go on), after `nginx -t` said yes. No line of the other product is changed. Asked him first, because he said "do not change". Without his yes: another port (`:8443`), but
+  the free certificate also needs port 80 or 443, so that way needs a free name elsewhere (DNS check).
+- `tools/server/look.sh`: only looks (memory, ports, nginx names, firewall, speed to Mumbai / Singapore); he sends its page in the chat. The next script is written after that.
+- `.github/workflows/images.yml`: every code change on `main` makes two images (website, API) in GitHub's public registry, by plain docker commands; the name `main` moves only when both
+  are there. No secret is in an image.
+- Found by running both images here: the website image had no icons and no offline page, and its server did not know the address of the API (public pages would be empty). Both repaired.
+- Memory of all three together at rest: about 300 MB.
+- Installing Docker with apt can restart other programs on Ubuntu 24.04 (`needrestart`): the next script must switch that off and must refuse when apt wants to upgrade or remove anything.
+
 ## 2026-12-17 Repo public: free GitHub security on
 - Owner made the repo public (17 Dec): Actions minutes are now unlimited, and GitHub's own secret scanning, push
   protection and CodeQL are free. Before that, a full check (gitleaks over all 141 commits incl. PR refs, every PDF's
