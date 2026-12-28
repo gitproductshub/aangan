@@ -28,7 +28,7 @@ import { LiveEvents } from '../live/live-events.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 import { FileKeeper, type KeptPhoto } from './file-keeper.service.js';
 import { goesLive } from './listing-life.js';
-import { JUNAGADH, TEST_BROKERS, TEST_COMPANIES, TEST_PROPERTIES, type TestPhoto, type TestProperty } from './test-properties.js';
+import { JUNAGADH, TEST_BROKERS, TEST_COMPANIES, TEST_PROPERTIES, TEST_SHOPS, type TestPhoto, type TestProperty } from './test-properties.js';
 
 const SYSTEM: DbActor = { kind: 'system', reason: 'test properties' };
 const HOUR = 3_600_000;
@@ -54,6 +54,7 @@ export class TestPropertiesService {
     await this.profiles();
     await this.companies();
     await this.team();
+    await this.shops();
     const there = await this.database.run(SYSTEM, (db) => db.listing.findMany({ where: { isTest: true, deletedAt: null }, select: { description: true } }));
     const missing = TEST_PROPERTIES.filter((p) => !there.some((l) => l.description === p.data.description));
     if (missing.length > 0) await this.properties(admin, missing);
@@ -123,6 +124,21 @@ export class TestPropertiesService {
         if (!ownerId || (await db.company.count({ where: { ownerId, name: { not: null } } })) > 0) continue;
         await db.company.upsert({ where: { ownerId }, create: { ownerId, ...company }, update: company });
         if (rera && (await db.reraNumber.count({ where: { userId: ownerId } })) === 0) await db.reraNumber.create({ data: { userId: ownerId, number: rera, status: 'VERIFIED', decidedAt: new Date() } });
+      }
+    });
+  }
+
+  /** What everybody sees of the test vendors (Phase 8.1). */
+  private async shops(): Promise<void> {
+    const accounts = await this.tests.accounts();
+    await this.database.run(SYSTEM, async (db) => {
+      const areas = await db.listEntry.findMany({ where: { kind: 'AREA', parentId: JUNAGADH, hiddenAt: null }, orderBy: { nameEn: 'asc' }, take: 5, select: { id: true } });
+      for (const { owner, does, from, to, ...shop } of TEST_SHOPS) {
+        const userId = accounts.find((a) => a.name === owner)?.id;
+        if (!userId || (await db.vendorShop.count({ where: { userId, name: { not: null } } })) > 0) continue;
+        const { id: shopId } = await db.vendorShop.upsert({ where: { userId }, create: { userId, ...shop }, update: shop, select: { id: true } });
+        await db.vendorCategory.createMany({ data: does.map((categoryId) => ({ shopId, categoryId })), skipDuplicates: true });
+        await db.vendorArea.createMany({ data: areas.slice(from, to).map((a) => ({ shopId, areaId: a.id })), skipDuplicates: true });
       }
     });
   }

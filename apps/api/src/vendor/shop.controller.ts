@@ -1,0 +1,82 @@
+import type { IncomingMessage } from 'node:http';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
+import { ApiConsumes, ApiTags } from '@nestjs/swagger';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsInt, IsUUID, ValidateBy } from 'class-validator';
+import { areClosedDays, areShopHours, isOfficeAddress, isShop, MOST_SHOP_AREAS, MOST_SHOP_CATEGORIES } from '@aangan/validation';
+import type { AuthMember } from '../auth/auth.service.js';
+import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
+import { CleanText, OrNull } from '../common/validators.js';
+import { Idempotent } from '../idempotency/idempotency.interceptor.js';
+import { type OwnShop, type ShopInput, type ShopPictures, ShopService } from './shop.service.js';
+
+class ShopBody implements ShopInput {
+  @CleanText()
+  @ValidateBy({ name: 'name', validator: { validate: (v) => typeof v === 'string' && isShop(v), defaultMessage: () => 'name' } })
+  name!: string;
+
+  @OrNull()
+  @CleanText()
+  @ValidateBy({ name: 'address', validator: { validate: isOfficeAddress, defaultMessage: () => 'address' } })
+  address!: string | null;
+
+  @ValidateBy({ name: 'hours', validator: { validate: (v, of) => areShopHours(v, (of?.object as ShopBody).closesAt), defaultMessage: () => 'hours' } })
+  opensAt!: number | null;
+
+  @OrNull()
+  @IsInt()
+  closesAt!: number | null;
+
+  @ValidateBy({ name: 'closedDays', validator: { validate: areClosedDays, defaultMessage: () => 'closedDays' } })
+  closedDays!: number[];
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(MOST_SHOP_CATEGORIES)
+  @ArrayUnique()
+  @IsUUID(undefined, { each: true })
+  categoryIds!: string[];
+
+  @IsArray()
+  @ArrayMaxSize(MOST_SHOP_AREAS)
+  @ArrayUnique()
+  @IsUUID(undefined, { each: true })
+  areaIds!: string[];
+}
+
+/** What everybody sees of a vendor, changed by himself (P6; Phase 8.1). Every route works only on the logged-in vendor. */
+@ApiTags('vendor')
+@Controller('vendor/shop')
+@UseGuards(SessionGuard, RolesGuard)
+@Roles('VENDOR')
+export class ShopController {
+  constructor(private readonly shop: ShopService) {}
+
+  @Get()
+  read(@CurrentMember() member: AuthMember): Promise<OwnShop> {
+    return this.shop.read(member);
+  }
+
+  @Post()
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async save(@CurrentMember() member: AuthMember, @Body() body: ShopBody): Promise<void> {
+    await this.shop.save(member, { ...body, address: body.address || null });
+  }
+
+  /** The request body is the picture itself. */
+  @Post('photo')
+  @Idempotent()
+  @ApiConsumes('application/octet-stream')
+  @HttpCode(HttpStatus.OK)
+  photo(@CurrentMember() member: AuthMember, @Req() req: IncomingMessage): Promise<ShopPictures> {
+    return this.shop.photo(member, req);
+  }
+
+  @Post('photo/remove')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async removePhoto(@CurrentMember() member: AuthMember): Promise<void> {
+    await this.shop.removePhoto(member);
+  }
+}

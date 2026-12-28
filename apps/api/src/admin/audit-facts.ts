@@ -64,6 +64,7 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'auth.register': 'accounts',
   'account.profile_update': 'accounts',
   'broker.profile': 'accounts',
+  'vendor.shop': 'accounts',
   'company.profile': 'accounts',
   'company.invite': 'accounts',
   'company.join': 'accounts',

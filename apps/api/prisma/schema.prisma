@@ -121,6 +121,7 @@ model User {
   reraNumbers     ReraNumber[]
   adminNotes      AdminNote[]
   brokerProfile   BrokerProfile?
+  vendorShop VendorShop?
   company         Company?
   places          CompanyMember[]
   customerProfile CustomerProfile?
@@ -844,6 +845,59 @@ model BrokerProfile {
   @@map("broker_profiles")
 }
 
+/// The shop of a vendor (P6 "Business profile"; Phase 8.1): what everybody sees of it. The city is the one of his account. Its own id stands in public
+/// addresses, never the one of the account.
+model VendorShop {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @unique @map("user_id") @db.Uuid
+  /// Without a name and a category it is not public yet.
+  name       String?
+  address    String?
+  /// Minutes after midnight, both or none.
+  opensAt    Int?     @map("opens_at") @db.SmallInt
+  closesAt   Int?     @map("closes_at") @db.SmallInt
+  /// 0 = Sunday.
+  closedDays Int[]    @default([]) @map("closed_days") @db.SmallInt
+  /// The picture in the storage.
+  photoId    String?  @map("photo_id") @db.Uuid
+  /// Of a test account; the database writes it.
+  isTest     Boolean  @default(false) @map("is_test")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categories VendorCategory[]
+  areas      VendorArea[]
+
+  @@map("vendor_shops")
+}
+
+/// What a shop does, from Super Admin's list.
+model VendorCategory {
+  shopId     String @map("shop_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+
+  shop     VendorShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  category ListEntry  @relation("shopCategory", fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, categoryId])
+  @@index([categoryId])
+  @@map("vendor_categories")
+}
+
+/// Where a shop works; none = the whole city.
+model VendorArea {
+  shopId String @map("shop_id") @db.Uuid
+  areaId String @map("area_id") @db.Uuid
+
+  shop VendorShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  area ListEntry  @relation("shopArea", fields: [areaId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, areaId])
+  @@index([areaId])
+  @@map("vendor_areas")
+}
+
 /// The company of a builder (P2 "Company"; Phase 6.1): what everybody sees of it. The city is the one of the owner's account, the RERA number in
 /// `rera_numbers`. Its own id stands in public addresses, never the one of the account.
 model Company {
@@ -1257,6 +1311,8 @@ model ListEntry {
   diaryProperties BrokerProperty[]
   projectsInCity  Project[]        @relation("projectCity")
   projectsInArea  Project[]        @relation("projectArea")
+  shopsOfCategory VendorCategory[] @relation("shopCategory")
+  shopsInArea     VendorArea[]     @relation("shopArea")
 
   @@index([kind, parentId, id])
   @@index([parentId])

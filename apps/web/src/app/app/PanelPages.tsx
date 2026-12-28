@@ -24,7 +24,7 @@ import { ProjectScreen } from './_projects/ProjectScreen';
 import { ProjectsScreen } from './_projects/ProjectsScreen';
 import { MyProperty } from './_property/MyProperty';
 import { PropertyScreen } from './_property/PropertyScreen';
-import { VendorHome } from './_works/VendorHome';
+import { VendorHome } from './_vendor/VendorHome';
 import { useMember } from './member-context';
 
 /** Home of the panel: Super Admin's dashboard, the customer's BUY / SELL / RENT; the dashboard of another role comes at the end of its Part (until then a clear ready screen). */

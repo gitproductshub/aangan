@@ -27,7 +27,6 @@ const ELSEWHERE: Record<string, string> = {
   'DEVELOPER find': 'Home of a developer (not in the list of the owner)',
   'DEVELOPER saved': 'Home of a developer (not in the list of the owner)',
   'DEVELOPER requirements': 'Home of a developer (not in the list of the owner)',
-  'VENDOR agreements': 'Home of a vendor, until his panel comes (Part 8)',
 };
 /** The roles that a page names in its guard (`CustomerOnly`, `AdminOnly`); none = every role decides inside the page. */
 function rolesOf(page: string): string[] {
@@ -45,6 +44,7 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
     expect(words('BROKER')).toEqual(['Home', 'Customers', 'Listings', 'Enquiries', 'Deals', 'Diary', 'Friends', 'Agreements', 'Reports', 'Profile', 'Plan', 'Settings']);
     expect(words('BUILDER')).toEqual(['Home', 'Projects', 'Enquiries', 'Visits', 'Brokers', 'Agreements', 'Company', 'Team', 'Reports', 'Plan', 'Settings']);
     expect(words('DEVELOPER')).toEqual(['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings']);
+    expect(words('VENDOR')).toEqual(['Home', 'Shop', 'Agreements', 'Settings']);
     expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Projects', 'Agreements', 'Banner', 'Switch panel', 'Settings']);
   });
 
@@ -55,7 +55,7 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
 
   it('every page that is built has its line for each role that may open it, or a written reason; every line has its page', () => {
     const built = readdirSync(app, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(path.join(app, d.name, 'page.tsx')) && !d.name.startsWith('[')).map((d) => d.name);
-    const roles = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'SUPER_ADMIN'] as const;
+    const roles = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'SUPER_ADMIN'] as const;
     const lines = (role: AccountRole) => menuOf({ role }).map(({ href }) => href.replace(/^\/app\/?|\?.*$/g, ''));
     const without = built.flatMap((page) => {
       if (ELSEWHERE[page]) return [];

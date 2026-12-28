@@ -387,6 +387,18 @@
 .dirTabs .segment {
   max-width: none;
 }
+.dirFilters {
+  padding: 0 var(--space-12) var(--space-12);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.dirSelect {
+  min-width: 0;
+}
+.dirSelect > span {
+  flex-grow: 1;
+}
 .dirList {
   margin-top: var(--space-16);
 }

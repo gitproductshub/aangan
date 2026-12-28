@@ -157,6 +157,8 @@ export class MemberToolsService {
       await db.helperLink.updateMany({ where: { helperId: otherId, ownerId: { not: id } }, data: { helperId: id } });
       // One public profile for one broker: the kept account's own, else that of the other one (Phase 5.1).
       if ((await db.brokerProfile.count({ where: { userId: id } })) === 0) await db.brokerProfile.updateMany({ where: { userId: otherId }, data: { userId: id } });
+      // The shop of a vendor too (Phase 8.1).
+      if ((await db.vendorShop.count({ where: { userId: id } })) === 0) await db.vendorShop.updateMany({ where: { userId: otherId }, data: { userId: id } });
       // The company of a builder or a developer in the same way (Phase 6.1, 7.1).
       const own = await db.company.findUnique({ where: { ownerId: id }, select: { id: true } });
       if (!own) await db.company.updateMany({ where: { ownerId: otherId }, data: { ownerId: id } });

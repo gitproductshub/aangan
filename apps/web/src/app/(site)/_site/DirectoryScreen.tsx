@@ -9,20 +9,22 @@ import { EmptyState } from '../../../components/EmptyState';
 import { Icon } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { SelectBox } from '../../../components/SelectBox';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
+import { nameIn } from '../../app/_property/property-types';
 import { Pager } from './Pager';
 import styles from './Site.module.css';
 import { SITE_ICON } from './site-icons';
-import { DIRECTORY_TABS, directoryPath, type DirectoryTab, peoplePath, type SitePage } from './site-links';
-import type { SiteBrokers, SiteBuilders } from './site-types';
+import { DIRECTORY_TABS, directoryPath, type DirectoryTab, peoplePath, type SitePage, type VendorFilter } from './site-links';
+import type { SiteBrokers, SiteBuilders, SitePlace, SiteVendors } from './site-types';
 import { useAnswer } from './useAnswer';
+import { usePlaces } from './usePlaces';
 
-/** Directory (Website-LOCKED.dc.html): builders (Phase 6.1) and brokers (Phase 5.1); vendors come with their panel (Part 8). */
-export function DirectoryScreen({ tab, at, initial }: { tab: DirectoryTab; at: SitePage; initial: SiteBrokers | SiteBuilders | null }) {
-  const { site: t, common } = usePreferences().messages;
+/** Directory (Website-LOCKED.dc.html): builders (Phase 6.1), brokers (Phase 5.1) and vendors with kind of work and city (Phase 8.1). */
+export function DirectoryScreen({ tab, at, filter, initial }: { tab: DirectoryTab; at: SitePage; filter: VendorFilter; initial: SiteBrokers | SiteBuilders | SiteVendors | null }) {
+  const { site: t } = usePreferences().messages;
   const router = useRouter();
-  const which = DIRECTORY_TABS.indexOf(tab);
   return (
     <div className={`${styles.wrap} ${styles.page}`}>
       <section className={styles.dir} aria-labelledby="directory">
@@ -44,8 +46,9 @@ export function DirectoryScreen({ tab, at, initial }: { tab: DirectoryTab; at: S
             ))}
           </div>
         </div>
+        {tab === 'vendors' ? <VendorFilters filter={filter} kinds={(initial as SiteVendors | null)?.categories} /> : null}
       </section>
-      <div className={styles.dirList}>{tab === 'brokers' ? <Brokers at={at} initial={initial as SiteBrokers | null} /> : tab === 'builders' ? <Builders at={at} initial={initial as SiteBuilders | null} /> : <EmptyState title={`${t.dirTabs[which]}: ${common.comingSoon}`} sub={t.soonDir} />}</div>
+      <div className={styles.dirList}>{tab === 'brokers' ? <Brokers at={at} initial={initial as SiteBrokers | null} /> : tab === 'builders' ? <Builders at={at} initial={initial as SiteBuilders | null} /> : <Vendors at={at} filter={filter} initial={initial as SiteVendors | null} />}</div>
     </div>
   );
 }
@@ -59,6 +62,31 @@ function Builders({ at, initial }: { at: SitePage; initial: SiteBuilders | null 
   const t = site.builders;
   return <People tab="builders" at={at} initial={initial} words={t} line={(c) => ({ photo: c.logo, sub: [c.role === 'DEVELOPER' ? t.roles.DEVELOPER : null, c.city, c.projects > 1 ? fill(project.count, { n: c.projects }) : c.projects === 1 ? project.countOne : fill(t.since, { y: c.since })], end: c.rera ? t.verified : '' })} />;
 }
+/** The choice changes the address, so Back, a reload and a shared link show the same. */
+function VendorFilters({ filter, kinds: known }: { filter: VendorFilter; kinds: SitePlace[] | undefined }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.site.vendors;
+  const router = useRouter();
+  const cities = usePlaces();
+  const { data } = useAnswer<Pick<SiteVendors, 'categories'>>(known ? { categories: known } : null, peoplePath('vendors', {}, filter));
+  const one = (key: keyof VendorFilter, label: string, all: string, list: SitePlace[]) => {
+    const options = [{ value: '', label: all }, ...list.map((p) => ({ value: p.id, label: nameIn(p, locale) }))];
+    return <SelectBox label={label} value={filter[key] ?? ''} text={options.find((o) => o.value === filter[key])?.label ?? all} options={options} onChange={(value) => router.replace(directoryPath('vendors', {}, { ...filter, [key]: value || undefined }), { scroll: false })} className={styles.dirSelect} />;
+  };
+  return (
+    <div className={styles.dirFilters}>
+      {one('kind', t.kind, t.allKinds, data?.categories ?? [])}
+      {one('city', t.city, t.allCities, cities)}
+    </div>
+  );
+}
+function Vendors({ at, filter, initial }: { at: SitePage; filter: VendorFilter; initial: SiteVendors | null }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.site.vendors;
+  const chosen = !!(filter.kind || filter.city);
+  const words = chosen ? { view: t.view, none: t.noneFound, noneSub: t.noneFoundSub, all: t.showAll } : t;
+  return <People tab="vendors" at={at} filter={filter} initial={initial} words={words} line={(s) => ({ photo: s.photo, sub: s.categories.map((c) => nameIn(c, locale)), end: s.city ?? '' })} />;
+}
 
 interface Line {
   photo: string | null;
@@ -66,11 +94,18 @@ interface Line {
   end: string;
 }
 /** The cards of one tab, 20 at a time. */
-function People<T extends { id: string; name: string }>({ tab, at, initial, words, line }: { tab: 'builders' | 'brokers'; at: SitePage; initial: { items: T[]; total: number } | null; words: { view: string; none: string; noneSub: string }; line: (of: T) => Line }) {
+function People<T extends { id: string; name: string }>({ tab, at, filter, initial, words, line }: { tab: DirectoryTab; at: SitePage; filter?: VendorFilter; initial: { items: T[]; total: number } | null; words: { view: string; none: string; noneSub: string; all?: string }; line: (of: T) => Line }) {
   const { common } = usePreferences().messages;
-  const { data, failed, again } = useAnswer(initial, peoplePath(tab, at));
+  const { data, failed, again } = useAnswer(initial, peoplePath(tab, at, filter));
   if (!data) return failed ? <LoadFailed onRetry={again} /> : <SkeletonList rows={4} label={common.loading} />;
-  if (data.items.length === 0) return <EmptyState title={words.none} sub={words.noneSub} />;
+  if (data.items.length === 0) {
+    const all = words.all ? (
+      <Link href={directoryPath(tab)} replace scroll={false} className={styles.soonGo}>
+        {words.all}
+      </Link>
+    ) : undefined;
+    return <EmptyState title={words.none} sub={words.noneSub} action={all} />;
+  }
   const pages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
   const page = Math.min(at.page ?? 1, pages);
   const [first, last] = [data.items[0], data.items.at(-1)];
@@ -103,8 +138,8 @@ function People<T extends { id: string; name: string }>({ tab, at, initial, word
         <Pager
           page={page}
           pages={pages}
-          before={page > 1 && first ? directoryPath(tab, page > 2 ? { page: page - 1, before: first.id } : {}) : null}
-          after={page < pages && last ? directoryPath(tab, { page: page + 1, after: last.id }) : null}
+          before={page > 1 && first ? directoryPath(tab, page > 2 ? { page: page - 1, before: first.id } : {}, filter) : null}
+          after={page < pages && last ? directoryPath(tab, { page: page + 1, after: last.id }, filter) : null}
         />
       ) : null}
     </>

@@ -1,0 +1,28 @@
+/* "My shop" of a vendor (Phase 8.1): what the page of a broker does not have. Only design tokens. */
+.times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.time {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-6);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.time select {
+  width: 100%;
+  height: var(--h-50);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--text-16);
+}
+.label {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}

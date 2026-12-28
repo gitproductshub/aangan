@@ -9,7 +9,6 @@ import { ProjectVendors } from '../_agreement/WithBroker';
 import { type Member, MemberProvider } from '../member-context';
 import { Promote } from '../_projects/Promote';
 import { GiveWork } from './GiveWork';
-import { VendorHome } from './VendorHome';
 
 vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
 const mocked = vi.mocked(api);
@@ -100,13 +99,6 @@ describe('the work on a project to a vendor (V4-2, P6; Phase 6.8)', () => {
     expect(text()).toContain('Near the ring road');
     expect(screen.queryByRole('region', { name: 'Units' })).toBeNull();
     expect(mocked.mock.calls.some(([path]) => /units|deals|claims/.test(path))).toBe(false);
-  });
-
-  it('Home of a vendor: his agreements, and what comes later in plain words', async () => {
-    await show(<VendorHome />, 'VENDOR');
-    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/app/agreements']);
-    expect(screen.getByRole('link', { name: /2$/ })).toBeTruthy();
-    expect(text()).toContain('are being built');
   });
 
   it('on the page of the project: its vendors and the link for everybody; Super Admin: the record', async () => {

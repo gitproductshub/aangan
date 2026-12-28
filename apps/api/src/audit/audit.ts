@@ -27,6 +27,7 @@ export type AuditAction =
   | 'account.profile_update'
   /** A broker changed what everybody sees of him (Phase 5.1). */
   | 'broker.profile'
+  | 'vendor.shop'
   /** A builder changed what everybody sees of the company (Phase 6.1). */
   | 'company.profile'
   /** The team of a company (Phase 6.4). */

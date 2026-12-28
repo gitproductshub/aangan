@@ -1,12 +1,11 @@
 'use client';
 
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { LIMITS, NEAR_KM, searchMore, type SearchMore } from '@aangan/validation';
 import { Button } from '../../../components/Button';
 import { Chip, ChipGroup } from '../../../components/Chip';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
-import { api } from '../../../lib/api';
 import { priceText, rupees } from '../../../lib/money';
 import { DialogFrame } from '../../app/_admin/DialogFrame';
 import { BUDGET, moreAnswers } from '../../app/_find/find-types';
@@ -16,15 +15,7 @@ import site from './Site.module.css';
 import { FUNNEL } from './site-icons';
 import { NEAR_START, type SiteMore, type SiteSearch } from './site-links';
 import type { SitePlace, SiteType } from './site-types';
-
-function usePlaces(of?: string): SitePlace[] {
-  const [found, setFound] = useState<{ of: string; list: SitePlace[] } | null>(null);
-  const path = `/site/places${of === undefined ? '' : `?of=${of}`}`;
-  useEffect(() => {
-    if (of !== '') void api<SitePlace[]>(path).then((res) => res.ok && setFound({ of: path, list: res.data }));
-  }, [of, path]);
-  return found?.of === path ? found.list : [];
-}
+import { usePlaces } from './usePlaces';
 
 /** "More filters" of the website: the place, the budget and what is asked about this kind of property. Nothing changes before "Show". */
 export function FilterCard({ search, kind, onClose, onShow }: { search: SiteSearch; kind: SiteType | undefined; onClose: () => void; onShow: (next: SiteSearch) => void }) {

@@ -48,6 +48,7 @@ export declare const LIMITS: Readonly<{
   bannerLink: number;
   /** So many banners at the most. */
   banners: number;
+  shop: number;
   project: number;
   diaryText: number;
 }>;
@@ -311,6 +312,12 @@ export type ProjectField = keyof ProjectFields;
 export declare const PROJECT_FIELDS: readonly ProjectField[];
 export declare function projectAnswerOk(field: ProjectField, value: unknown): boolean;
 export declare function projectMissing(project: Partial<ProjectFields>, step?: ProjectStep): ProjectField[];
+export declare function isShop(value: unknown): boolean;
+export declare const MOST_SHOP_CATEGORIES: number;
+export declare const MOST_SHOP_AREAS: number;
+export declare const SHOP_HOUR_STEP: number;
+export declare function areShopHours(opensAt: unknown, closesAt: unknown): boolean;
+export declare function areClosedDays(value: unknown): boolean;
 export declare function isOffice(value: unknown): boolean;
 export declare function isOfficeAddress(value: unknown): boolean;
 export declare function isExperience(value: unknown): boolean;
