@@ -1,0 +1,29 @@
+name: Part of the website check
+description: Opens one part of all pages on the test server; a GitHub computer that cannot get through says so instead.
+inputs:
+  size: { description: phone-360 or desktop, required: true }
+  part: { description: 1 or 2, required: true }
+outputs:
+  reached: { description: yes or no, value: "${{ steps.reach.outputs.reached }}" }
+runs:
+  using: composite
+  steps:
+    - id: reach
+      shell: bash
+      run: |
+        if curl -sS -o /dev/null --retry 2 --retry-all-errors --retry-delay 5 -m 15 -w '%{http_code} in %{time_total}s\n' "$STAGING_URL/app-version"; then
+          echo "reached=yes" >> "$GITHUB_OUTPUT"
+        else
+          echo "reached=no" >> "$GITHUB_OUTPUT"; echo "::warning::This GitHub computer cannot get through to the server."
+        fi
+    - if: steps.reach.outputs.reached == 'yes'
+      uses: ./.github/actions/setup
+    - if: steps.reach.outputs.reached == 'yes'
+      shell: bash
+      env:
+        SIZE: ${{ inputs.size }}
+        PART: ${{ inputs.part }}
+      run: |
+        pnpm --filter @aangan/e2e exec playwright install --with-deps chromium
+        # Stop after 10 failures: a cancelled job does not print why a page failed.
+        pnpm --filter @aangan/e2e e2e:staging "--project=$SIZE" "--shard=$PART/2" --max-failures=10
