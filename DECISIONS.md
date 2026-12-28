@@ -683,6 +683,8 @@ How (technical, decided by Claude Code; check each point again when starting):
 - A cloud session of Claude Code can only open port 443, so it cannot open the address itself; it reads the result of "Website".
 - `aangan extra` on the server: support number, Sentry address, translation key (optional; they were on Render). The website's own Sentry address is the repository variable `NEXT_PUBLIC_SENTRY_DSN`.
 - Vercel's red mark came from its GitHub app; the owner took `aangan` out of it on GitHub (Settings > Installations > Vercel > Repository access), 28/12/2026. The app itself stays for "orderx".
+- Done by the owner, 28/12/2026: support number and Sentry address put on the server with `aangan extra` (its first real run, worked); Render service suspended (answers 503), Supabase project paused.
+  No translation key was ever set on Render, so automatic translation stays off until he makes one. Deleting both only later, after asking him.
 - Speed test (28/12/2026): the property page was twice over the line of 200 ms (299, 203) while other tests ran beside it on the same GitHub computer; alone it measures 101-129 ms. It is now measured
   alone (own Playwright project `speed`, after the others). The limits are the same; the numbers of every run stand in the log.
 - The CI job on a "Supabase-like" database stays: it is the only test where the app is not the superuser of its database, as on any managed PostgreSQL later.
