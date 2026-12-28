@@ -9,12 +9,12 @@ import { Switch } from '../../../components/Switch';
 import { TextField } from '../../../components/TextField';
 import { api, type ApiResult } from '../../../lib/api';
 import { MEGAPHONE } from '../../../lib/page-icons';
-import { smallPhoto } from '../../../lib/shrink';
 import { upload } from '../../../lib/upload';
 import { AdSlide } from '../../(site)/_site/AdBanner';
 import ad from '../../(site)/_site/AdBanner.module.css';
 import { ctaOf } from '../../(site)/_site/ad-link';
 import styles from './Banners.module.css';
+import { type ChosenPhoto, PhotoPick } from './PhotoPick';
 import { ReasonDialog } from './ReasonDialog';
 
 /** GET /admin/banners (apps/api/src/admin/banners.service.ts). */
@@ -50,9 +50,8 @@ export function BannerDialog({ banner, onClose, onDone }: { banner?: Banner; onC
   const [texts, setTexts] = useState<Record<Text, string>>({ title: banner?.title ?? '', line: banner?.line ?? '', by: banner?.by ?? '', place: banner?.place ?? '', price: banner?.price ?? '' });
   const [link, setLink] = useState(banner?.link ?? '');
   const [shown, setShown] = useState(banner?.shown ?? true);
-  const [photo, setPhoto] = useState<{ body: Blob; url: string } | null>(null);
+  const [photo, setPhoto] = useState<ChosenPhoto | null>(null);
   const [left, setLeft] = useState<Partial<Record<Text | 'link', true>>>({});
-  const box = useRef<HTMLInputElement>(null);
   /** Added already; only the photo did not arrive: the next try goes on from there. */
   const added = useRef(banner?.id);
 
@@ -71,13 +70,6 @@ export function BannerDialog({ banner, onClose, onDone }: { banner?: Banner; onC
     }
     return shown === (banner?.shown ?? false) ? res : api(`/admin/banners/${id}/${shown ? 'on' : 'off'}`, { method: 'POST' });
   };
-  /** Made small at once, so he sees what goes up. */
-  const choose = async (file: File) => {
-    const body = await smallPhoto(file);
-    const reader = new FileReader();
-    reader.onload = () => setPhoto({ body, url: String(reader.result) });
-    reader.readAsDataURL(body);
-  };
   const field = (name: Text, most: number): ReactNode => (
     <TextField
       key={name}
@@ -94,29 +86,7 @@ export function BannerDialog({ banner, onClose, onDone }: { banner?: Banner; onC
   );
   return (
     <ReasonDialog title={banner ? t.changeTitle : t.add} sub={t.formSub} button={messages.staff.save} noReason blocked={!picture || !TEXTS.every(([name, most]) => ok(name, most)) || !isBannerLink(link)} send={send} onClose={onClose} onDone={onDone}>
-      <div className={styles.photoRow}>
-        <span className={styles.formThumb}>{picture ? <img src={picture} alt="" className={styles.thumb} /> : <Icon path={MEGAPHONE} size={24} />}</span>
-        <div>
-          <button type="button" data-first onClick={() => box.current?.click()}>
-            {picture ? t.photoNext : t.photoAdd}
-          </button>
-          <p>{t.photoHelp}</p>
-        </div>
-        <input
-          ref={box}
-          type="file"
-          accept="image/*"
-          hidden
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            // The same file may be chosen again.
-            e.target.value = '';
-            if (file) void choose(file);
-          }}
-        />
-      </div>
+      <PhotoPick picture={picture} empty={<Icon path={MEGAPHONE} size={24} />} words={t} onChoose={setPhoto} />
       <div>
         <p className={styles.label}>{t.kind}</p>
         <OptionGroup label={t.kind} value={kind} onChange={setKind} options={BANNER_KINDS.map((value) => ({ value, label: t.kinds[value] }))} />

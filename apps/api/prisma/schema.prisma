@@ -121,7 +121,7 @@ model User {
   reraNumbers     ReraNumber[]
   adminNotes      AdminNote[]
   brokerProfile   BrokerProfile?
-  vendorShop VendorShop?
+  vendorShop      VendorShop?
   company         Company?
   places          CompanyMember[]
   customerProfile CustomerProfile?
@@ -167,7 +167,7 @@ model User {
   leadsGiven      ProjectLead[]         @relation("leadGivenTo")
   leadsAdded      ProjectLead[]         @relation("leadAddedBy")
   lockerDoors     LockerDoor[]
-  partnerAsks PartnerAsk[]
+  partnerAsks     PartnerAsk[]
 
   @@index([role, status])
   @@index([role, id])
@@ -868,8 +868,54 @@ model VendorShop {
   user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   categories VendorCategory[]
   areas      VendorArea[]
+  services   VendorService[]
+  files      VendorFile[]
 
   @@map("vendor_shops")
+}
+
+/// One thing a shop sells or does, with its rate (P6 "Product / service photo and rate list"; Phase 8.2).
+model VendorService {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  shopId    String    @map("shop_id") @db.Uuid
+  name      String
+  about     String?
+  /// Whole rupees for one `unit`; both or none ("Ask for the price").
+  rate      Int?
+  /// RATE_UNITS of the shared schema.
+  unit      String?
+  /// The picture in the storage.
+  photoId   String?   @map("photo_id") @db.Uuid
+  /// Taken away; it stays some minutes longer, for "Undo".
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  shop VendorShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, id])
+  @@map("vendor_services")
+}
+
+/// Photos and videos of the old work of a shop (P6 Portfolio; Phase 8.2).
+model VendorFile {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  shopId    String    @map("shop_id") @db.Uuid
+  /// PHOTO, VIDEO.
+  kind      String
+  position  Int
+  bytes     Int
+  width     Int?
+  height    Int?
+  seconds   Int?
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  inStorage Boolean   @default(true) @map("in_storage")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  shop VendorShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, kind, position])
+  @@map("vendor_files")
 }
 
 /// What a shop does, from Super Admin's list.

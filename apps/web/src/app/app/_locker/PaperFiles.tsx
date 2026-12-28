@@ -5,7 +5,7 @@ import { Icon } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { dateText } from '../../../lib/date';
 import { sizeOfFile } from '../../../lib/money';
-import { PICTURES } from '../_property/MediaBlocks';
+import { PICTURES } from '../../../lib/page-icons';
 import type { PaperFile } from './locker-types';
 import styles from './Locker.module.css';
 

@@ -39,7 +39,7 @@ const HELP_PAGES = ['requirements', 'loan', 'papers', 'friends', 'help'] as cons
 const AGREEMENT_PAGES = ['agreements', 'with-broker', 'add-for', 'given'] as const;
 /** The customers of a builder's company stand in "Enquiries" (Phase 6.5). */
 const BUILDER_ADD: Partial<Record<AddItemId, string>> = { customer: '/app/enquiries/add', visit: '/app/enquiries?for=visit' };
-const ADD_PAGE: Partial<Record<AddItemId, string>> = { listing: '/app/listings/add', customer: '/app/customers/add', visit: '/app/customers?for=visit', deal: '/app/deals', requirement: '/app/requirements/add', project: '/app/projects/add', unit: '/app/projects?for=units' };
+const ADD_PAGE: Partial<Record<AddItemId, string>> = { listing: '/app/listings/add', customer: '/app/customers/add', visit: '/app/customers?for=visit', deal: '/app/deals', requirement: '/app/requirements/add', project: '/app/projects/add', unit: '/app/projects?for=units', service: '/app/services?add=1' };
 /** Pages with white cards on a quiet grey page (locked photos of 22 Dec). */
 const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/search', '/app/settings/demo', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/phones', '/app/settings/rera', '/app/settings/locker', '/app/todo', '/app/switch-panel'];
 /** Super Admin's listings: a page and one listing. */
@@ -143,13 +143,13 @@ export function Shell({ children }: { children: ReactNode }) {
   /** Pages of a developer (Part 7). */
   const developerPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, brokers: messages.sales, 'with-broker': asPage(messages.agreement.pages['with-broker']), reports: messages.brokerReport, plan: { title: messages.brokerPlan.title, sub: t.sub.plan }, listings: onAdd ? { title: trade.sellAdd, sub: messages.property.addSub } : asPage(trade.sell), ...(pathname.startsWith('/app/find/projects/') ? {} : { find: pathname === '/app/find' ? asPage(trade.find) : { title: lands.one, sub: trade.find[1] ?? '' } }), saved: asPage(trade.saved), requirements: pathname === '/app/requirements' ? asPage(trade.needs) : { title: pathname.endsWith('/add') ? messages.help.need.add : messages.help.need.change, sub: trade.needs[0] ?? '' }, agreements: pathname === '/app/agreements' ? asPage(trade.agreements) : { title: messages.agreement.one, sub: messages.agreement.oneSub }, land: landPage, projects: /^\/app\/projects\/[^/]+\/brokers$/.test(pathname) ? asPage(messages.agreement.share.page) : onMoney ? messages.projectMoney : onLocker ? messages.locker : /^\/app\/projects\/[^/]+\/summary$/.test(pathname) ? messages.summary : onUnits ? (pathname.endsWith('/add') ? { title: messages.projects.plots.addPage, sub: messages.projects.plots.addSub } : messages.projects.plots) : onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : { title: messages.projects.title, sub: messages.projects.developer.sub }, enquiries: { title: pathname === '/app/enquiries' ? t.title.enquiries : messages.enquiry.one, sub: pathname.startsWith('/app/enquiries/land/') ? messages.enquiry.oneSub : pathname === '/app/enquiries' ? trade.askedSub : messages.lead.alone.sub } };
   /** Pages of a vendor (Part 8). */
-  const vendorPages: Record<string, { title: string; sub: string }> = { shop: messages.myShop };
+  const vendorPages: Record<string, { title: string; sub: string }> = { shop: messages.myShop, services: messages.myServices, 'old-work': { title: messages.myServices.work, sub: messages.myServices.workSub } };
   const ownPage = lockerPage ?? partnerPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
   const onNeed = helpPage === 'requirements' && pathname !== '/app/requirements';
   /** A page that no tab of the bottom bar stands for. */
-  const offMenu = (ownPage !== undefined && !((builder || developer) && /^\/app\/(projects|enquiries)/.test(pathname))) || agreementPage !== undefined || (broker && pathname.startsWith('/app/enquiries')) || helpPage !== undefined || onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onProjects || onRecords || onSwitch || onBanner;
+  const offMenu = (ownPage !== undefined && !((builder || developer) && /^\/app\/(projects|enquiries)/.test(pathname)) && !(vendor && current === 'services')) || agreementPage !== undefined || (broker && pathname.startsWith('/app/enquiries')) || helpPage !== undefined || onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onProjects || onRecords || onSwitch || onBanner;
   const onEnquiry = (customer || broker) && /^\/app\/enquiries\/./.test(pathname);
   const numbers = useEnquiryNumbers(customer || broker);
   const leads = useLeadNumbers(builder || developer);
@@ -482,7 +482,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   </>
                 );
                 // The other things that can be added are built in their own phase.
-                const href = builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker || developer ? ADD_PAGE[id] : undefined;
+                const href = builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker || developer || vendor ? ADD_PAGE[id] : undefined;
                 return href ? (
                   <Link key={id} href={href} className={styles.addItem}>
                     {inside}

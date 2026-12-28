@@ -58,7 +58,7 @@ describe('My shop of a vendor (P6; Phase 8.1)', () => {
 
   it('Home: first the shop, then what everybody sees', async () => {
     await show(<VendorHome />);
-    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/app/shop', '/app/shop', '/app/agreements']);
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/app/shop', '/app/shop', '/app/services', '/app/old-work', '/app/agreements']);
     expect(screen.getByRole('link', { name: /2$/ })).toBeTruthy();
     cleanup();
     answer = { ...empty, publicId: 's1', name: 'Kala Interiors' };

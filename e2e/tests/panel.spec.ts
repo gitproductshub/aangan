@@ -65,7 +65,7 @@ test('Every role gets its own menu', async ({ page }, info) => {
   const menus: Record<string, string[]> = {
     CUSTOMER: ['Home', 'Search', 'Saved', 'My property', 'Enquiries', 'What I need', 'Agreements', 'Papers', 'Loan', 'Settings'],
     DEVELOPER: ['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings'],
-    VENDOR: ['Home', 'Shop', 'Agreements', 'Settings'],
+    VENDOR: ['Home', 'Shop', 'Services', 'Old work', 'Agreements', 'Settings'],
   };
   for (const [role, labels] of Object.entries(menus)) {
     await loginAs(page, await seedMember(role, 'ACTIVE'));

@@ -8,9 +8,10 @@ import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
-import { openNow, type ShopHours, WEEK } from '../../../components/vendor/shop-look';
+import { openNow, rateText, type ShopFile, type ShopHours, type ShopService, WEEK } from '../../../components/vendor/shop-look';
 import { fill } from '../../../i18n/config';
 import { indiaNow, minuteText, weekdayText } from '../../../lib/date';
+import { PhotoCard } from '../../app/_property/PhotoCard';
 import { nameIn } from '../../app/_property/property-types';
 import broker from './Broker.module.css';
 import property from './Property.module.css';
@@ -87,7 +88,92 @@ export function VendorScreen({ id, initial }: { id: string; initial: SiteVendorP
         </article>
         <Hours {...shop} />
       </div>
+      <Services services={shop.services} />
+      <OldWork files={shop.files} />
     </div>
+  );
+}
+
+const FIRST_SERVICES = 8;
+const FIRST_PHOTOS = 12;
+
+/** What the shop sells or does, with its rates (P6; Phase 8.2). A tap on a photo makes it big. */
+function Services({ services }: { services: ShopService[] }) {
+  const { messages } = usePreferences();
+  const t = messages.site.vendors;
+  const [all, setAll] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  if (services.length === 0) return null;
+  const seen = all ? services : services.slice(0, FIRST_SERVICES);
+  const photos = seen.flatMap((s) => (s.picture ? [{ id: s.id, url: s.picture, width: null, height: null }] : []));
+  return (
+    <section className={`${broker.card} ${styles.work}`} aria-labelledby="services">
+      <h2 id="services">{t.services}</h2>
+      <ul className={styles.services}>
+        {seen.map((s) => (
+          <li key={s.id}>
+            {s.photo ? (
+              <button type="button" className={styles.servicePhoto} aria-label={fill(t.photoOf, { n: s.name })} onClick={() => setOpen(s.id)}>
+                <img src={s.photo} alt="" loading="lazy" />
+              </button>
+            ) : null}
+            <div>
+              <h3>{s.name}</h3>
+              <p className={styles.rate}>{rateText(s, t)}</p>
+              {s.about ? <p className={styles.about}>{s.about}</p> : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {seen.length < services.length ? (
+        <button type="button" className={styles.more} onClick={() => setAll(true)}>
+          {fill(t.more, { n: services.length })}
+        </button>
+      ) : null}
+      {open ? <PhotoCard photos={photos} at={photos.findIndex((p) => p.id === open)} onAt={(at) => setOpen(photos[at]?.id ?? null)} onClose={() => setOpen(null)} zoom={{ more: messages.site.one.zoomIn, less: messages.site.one.zoomOut }} /> : null}
+    </section>
+  );
+}
+
+/** Photos and videos of what the shop has done (P6 Portfolio; Phase 8.2). */
+function OldWork({ files }: { files: ShopFile[] }) {
+  const { messages } = usePreferences();
+  const t = messages.site.vendors;
+  const [all, setAll] = useState(false);
+  const [open, setOpen] = useState<number | null>(null);
+  if (files.length === 0) return null;
+  const photos = files.filter((f) => f.kind === 'PHOTO');
+  const seen = all ? photos : photos.slice(0, FIRST_PHOTOS);
+  return (
+    <section className={`${broker.card} ${styles.work}`} aria-labelledby="work">
+      <h2 id="work">{t.oldWork}</h2>
+      {seen.length ? (
+        <ul className={styles.photos}>
+          {seen.map((p, i) => (
+            <li key={p.id}>
+              <button type="button" aria-label={fill(messages.property.files.photoOf, { n: i + 1 })} onClick={() => setOpen(i)}>
+                <img src={p.small ?? p.url} alt="" loading="lazy" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {seen.length < photos.length ? (
+        <button type="button" className={styles.more} onClick={() => setAll(true)}>
+          {fill(t.morePhotos, { n: photos.length })}
+        </button>
+      ) : null}
+      {photos.length < files.length ? (
+        <div className={styles.films}>
+          {files
+            .filter((f) => f.kind === 'VIDEO')
+            .map((v) => (
+              <video key={v.id} src={v.url} controls playsInline preload="metadata" aria-label={messages.property.files.video} />
+            ))}
+        </div>
+      ) : null}
+      {open !== null ? <PhotoCard photos={photos} at={open} onAt={setOpen} onClose={() => setOpen(null)} zoom={{ more: messages.site.one.zoomIn, less: messages.site.one.zoomOut }} /> : null}
+    </section>
   );
 }
 

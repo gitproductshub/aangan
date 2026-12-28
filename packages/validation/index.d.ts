@@ -49,6 +49,8 @@ export declare const LIMITS: Readonly<{
   /** So many banners at the most. */
   banners: number;
   shop: number;
+  serviceAbout: number;
+  rate: number;
   project: number;
   diaryText: number;
 }>;
@@ -312,6 +314,14 @@ export type ProjectField = keyof ProjectFields;
 export declare const PROJECT_FIELDS: readonly ProjectField[];
 export declare function projectAnswerOk(field: ProjectField, value: unknown): boolean;
 export declare function projectMissing(project: Partial<ProjectFields>, step?: ProjectStep): ProjectField[];
+export declare const RATE_UNITS: readonly ['JOB', 'PIECE', 'SQFT', 'RFT', 'DAY', 'HOUR', 'VISIT', 'MONTH', 'KG', 'LITRE'];
+export type RateUnit = (typeof RATE_UNITS)[number];
+export declare const MOST_SERVICES: number;
+export declare function isServiceAbout(value: unknown): boolean;
+export declare function isRate(value: unknown): boolean;
+export type ShopFileKind = 'PHOTO' | 'VIDEO';
+export declare const SHOP_FILES: Readonly<Record<ShopFileKind, { as: FileKind; most: number }>>;
+export declare const SHOP_FILE_KINDS: readonly ShopFileKind[];
 export declare function isShop(value: unknown): boolean;
 export declare const MOST_SHOP_CATEGORIES: number;
 export declare const MOST_SHOP_AREAS: number;

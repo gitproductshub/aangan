@@ -18,6 +18,7 @@ const all = (m: Texts): string[] => {
     ...[m.diary.known, m.diary.noteSaved, m.diary.deleted, m.diary.excelDone, ...Object.values(m.diary.wrong)],
     ...[m.deal.saved, m.deal.cameSaved, m.deal.takenOut, m.deal.deleted, ...Object.values(m.deal.wrong)],
     ...[m.brokerProfile.saved, m.brokerProfile.photoSaved, m.brokerProfile.photoGone, m.brokerProfile.photoFail, m.brokerProfile.notPhoto],
+    ...[m.myServices.errFull, m.myServices.errGone, m.property.removed],
     ...[m.myShop.saved, m.myShop.photo.saved, m.myShop.photo.gone],
     ...[m.myCompany.saved, m.myCompany.logo.saved, m.myCompany.logo.gone, m.myCompany.banner.saved, m.myCompany.banner.gone],
     ...[m.banners.removed, m.banners.errFull, m.banners.errPhoto, m.admin.changed, m.brokerProfile.photoFail],

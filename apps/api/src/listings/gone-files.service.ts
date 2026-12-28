@@ -52,6 +52,7 @@ export class GoneFilesService implements OnModuleDestroy {
     );
     await this.take(files);
     await this.takeProjects(before);
+    await this.takeShops(before);
   }
 
   /** The photo of a banner that Super Admin took away (Phase 7.11). */
@@ -68,6 +69,21 @@ export class GoneFilesService implements OnModuleDestroy {
     );
     const ids = await this.gone(files);
     if (ids.length > 0) await this.database.run({ kind: 'system', reason: 'deleted project files' }, (db) => db.projectFile.updateMany({ where: { id: { in: ids } }, data: { inStorage: false } }));
+  }
+
+  /** Of the vendors: old work, and the photo of a service that was taken away (Phase 8.2). */
+  private async takeShops(before: Date): Promise<void> {
+    const why = { kind: 'system', reason: 'deleted files of shops' } as const;
+    const [files, services] = await this.database.run(why, async (db) => [
+      await db.vendorFile.findMany({ where: { inStorage: true, deletedAt: { lte: before } }, select: { id: true, kind: true }, take: AT_ONCE }),
+      await db.vendorService.findMany({ where: { photoId: { not: null }, deletedAt: { lte: before } }, select: { photoId: true }, take: AT_ONCE }),
+    ]);
+    const ids = await this.gone([...files, ...services.map((s) => ({ id: s.photoId ?? '', kind: 'PHOTO' }))]);
+    if (ids.length === 0) return;
+    await this.database.run(why, async (db) => {
+      await db.vendorFile.updateMany({ where: { id: { in: ids } }, data: { inStorage: false } });
+      await db.vendorService.updateMany({ where: { photoId: { in: ids } }, data: { photoId: null } });
+    });
   }
 
   /** The diaries of the brokers: nobody can look into them here, the database only says which files have to go. */
