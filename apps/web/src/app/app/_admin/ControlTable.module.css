@@ -201,10 +201,11 @@
   padding: var(--space-18);
   border-top: 1px solid var(--line);
 }
+/* Too narrow for both: the time (never cut in two, see lib/date.ts) goes below the day. */
 .date {
   font-size: var(--text-12-5);
+  line-height: 1.4;
   color: var(--muted);
-  white-space: nowrap;
 }
 .fact {
   font-weight: var(--weight-medium);

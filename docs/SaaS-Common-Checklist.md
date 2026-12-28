@@ -293,6 +293,7 @@ Aangan, it is added here too (CLAUDE.md section 22).
   important flows at phone and desktop size on every PR; the full suite nightly.
 - [ ] After every deploy: a browser test on the staging link (phone + desktop): every flow of the phase, all API calls
   right, no console error from our own code.
+- [ ] Layout tests use the longest value a field can have (a time like "23/12/2026, 10:48 PM"), never "now": else a table that is too wide shows only at some hours of the day.
 - [ ] Flaky test: 1 automatic retry, then quarantine with a dated note; never quarantine a test that fails because the
   product is broken.
 

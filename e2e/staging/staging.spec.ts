@@ -593,7 +593,10 @@ test('Staff, roles, phone number changes: routes 401, the screens open; no conso
 test('Aangan control: tables with the right columns on a computer; lines and the card in the middle on a phone; nothing wider than the screen', async ({ page, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
   const id = '00000000-0000-4000-8000-000000000000';
-  const at = new Date().toISOString();
+  // The longest a time can be: "23/12/2026, 10:48 PM".
+  const late = new Date(Date.now() - 5 * 86_400_000);
+  late.setHours(22, 48);
+  const at = late.toISOString();
   const list = (item: object) => ({ items: [item], total: 1, page: 1, pageSize: 20 });
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   const who = { id, fullName: 'Rameshchandra Bhagvanjibhai Chudasama', role: 'DEVELOPER', status: 'ACTIVE', city: 'Surendranagar' };
