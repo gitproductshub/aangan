@@ -1,6 +1,6 @@
 name: Images
 
-# Every new version of `main` as two ready Docker images (website + API) in GitHub's public registry. The own server
+# Every new version of `main` as ready Docker images (website, API, and the door: HTTPS) in GitHub's public registry. The own server
 # (Hostinger, Phase 12.1a) fetches them by itself; GitHub has no key of that server. Nothing secret is inside an image:
 # all keys come from the server's own settings file when it starts.
 on:
@@ -14,6 +14,7 @@ on:
       - "pnpm-workspace.yaml"
       - "tsconfig.base.json"
       - ".dockerignore"
+      - "tools/server/door/**"
       - ".github/workflows/images.yml"
   workflow_dispatch:
 
@@ -40,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [api, web]
+        app: [api, web, door]
     env:
       APP: ${{ matrix.app }}
       TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -52,7 +53,8 @@ jobs:
         run: |
           args=(--build-arg "APP_VERSION=${GITHUB_SHA::7}")
           if [ "$APP" = web ]; then args+=(--build-arg "NEXT_PUBLIC_SENTRY_DSN=$SENTRY_DSN_WEB"); fi
-          docker build -f "apps/$APP/Dockerfile" "${args[@]}" \
+          file="apps/$APP/Dockerfile"; if [ "$APP" = door ]; then file=tools/server/door/Dockerfile; args=(); fi
+          docker build -f "$file" "${args[@]}" \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.version=${GITHUB_SHA::7}" \
@@ -67,7 +69,7 @@ jobs:
           done
           exit 1
 
-  # Only when BOTH images are there does "main" point to them: the server never sees half a version.
+  # Only when ALL images are there does "main" point to them: the server never sees half a version.
   release:
     name: Newest version
     needs: build
@@ -80,6 +82,6 @@ jobs:
     steps:
       - run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          for app in web api; do
+          for app in door web api; do
             docker buildx imagetools create -t "$REGISTRY/aangan-$app:main" "$REGISTRY/aangan-$app:${GITHUB_SHA::7}"
           done

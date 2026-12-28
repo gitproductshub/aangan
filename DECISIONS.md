@@ -658,11 +658,19 @@ How (technical, decided by Claude Code; check each point again when starting):
 - How (technical, Claude Code): five boxes in Docker, all with the prefix `aangan-`: door (HTTPS), website, API, PostgreSQL 17, S3 storage. Only the door has a port to the outside. Data in Aangan's own folder.
   To do in the code: `config.ts` refuses a database without TLS and storage without https outside development; allow both only for a name inside the private Docker network. Storage program: choose and test one that speaks S3
   and is still maintained. HASH_SECRET, database password and storage keys are made on the server when it starts empty.
-- Moving: `aangan pack` = one encrypted file with database, files and keys; on the new server `aangan install` with that file. Test it in CI or here: pack, empty machine, install, same data. The free name
-  (DuckDNS) is then pointed to the new server, so the address stays and nobody installs the app again (same port needed). To be done BEFORE 27/01/2027, when the plan ends.
-- Every night a backup of the database and files; it must also lie somewhere else than on this server (place still to be chosen, free).
 - Vercel, Render and Supabase are switched off only after he said OK to the new site; deleting them is asked again then.
-- Open question to him: start empty (recommended: fewer keys to copy, clean) or bring the test data of Supabase along.
+- His answer the same day: the database starts EMPTY. On this server NO backup and NO limits for Aangan (memory, processor): it is only a test for one month, nothing is lost when the data goes. On his own server
+  later the database starts empty again; from that day it is real, and there backups and all of Part 12 are needed. So no "pack and carry" is built: the same install script runs on the new server.
+
+### 28/12/2026 The install script `tools/server/aangan.sh` (technical, tested here on an Ubuntu 24.04 with a stand-in for the other product)
+- Door = Caddy with the DuckDNS part (own image `aangan-door`): certificate proved by DNS, so ports 80 / 443 are never needed; it renews by itself. Address https://<name>.duckdns.org:8443.
+- Files = `versitygw` 1.12 (speaks S3, plain files on the disk, maintained). Database = the same PostgreSQL 17 as in CI. Both have no port to the outside. `config.ts`: without TLS only under a plain name inside Docker.
+- HASH_SECRET, database password and storage keys are made on the server; he types 10 things (free name + token, 7 keys from Render, his email). A wrong Google key is found by our own start check.
+- The other product: the script only asks its start page before and after (Docker, and at the end). Different answer = Aangan's door is shut and it stops. If installing Docker would upgrade or remove anything, it is not installed.
+- New version: started beside the old one, looked at, then the door switches: 220 requests during a change, all 200. A version that does not start is left out; `aangan rollback` goes back one.
+- Tested: empty install, wrong name / token / key, new version, broken version, rollback, photo storage through our own code (also parts of a video), live line, 7 pages in a real browser, remove. NOT tested here, only on
+  the real server: the real certificate, the time from Mumbai, Docker's install by apt (Docker was already here).
+- The script does not renew itself, on purpose: whoever may write to the repository must not become root on a server with another product.
 
 ## 2026-12-17 Repo public: free GitHub security on
 - Owner made the repo public (17 Dec): Actions minutes are now unlimited, and GitHub's own secret scanning, push

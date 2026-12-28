@@ -187,6 +187,17 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...DB, DATABASE_POOL_MAX: '0' })).toThrow('DATABASE_POOL_MAX');
   });
 
+  it('own server: database and storage without TLS only under a plain name inside the private Docker network', () => {
+    const inside = { ...DEPLOY, APP_ENV: 'staging', DATABASE_SSL: 'off', DATABASE_URL: 'postgresql://postgres:x@aangan-db:5432/aangan' };
+    expect(loadConfig(inside).database.ssl).toBe('off');
+    for (const host of ['localhost', '127.0.0.1', 'db.example.com', '[::1]']) {
+      expect(() => loadConfig({ ...inside, DATABASE_URL: `postgresql://postgres:x@${host}:5432/aangan` })).toThrow('DATABASE_SSL=off');
+    }
+    const keys = { S3_REGION: 'local', S3_ACCESS_KEY_ID: 'id', S3_SECRET_ACCESS_KEY: 'secret' };
+    expect(loadConfig({ ...inside, ...keys, S3_ENDPOINT: 'http://aangan-files:7070' }).storage?.endpoint).toBe('http://aangan-files:7070');
+    expect(loadConfig({ ...inside, ...keys, S3_ENDPOINT: 'http://files.example.com' }).storage).toBeNull();
+  });
+
   it('allows an unencrypted database connection only in development', () => {
     expect(loadConfig({ ...DB, DATABASE_SSL: 'off' }).database.ssl).toBe('off');
     expect(() => loadConfig({ ...DEPLOY, DATABASE_SSL: 'off', APP_ENV: 'staging' })).toThrow(

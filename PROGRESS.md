@@ -592,7 +592,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 
 ## Part 12: Launch prep (security, speed, live server) - 0 / 17
 
-- [ ] 1. Hostinger KVM 2 (Mumbai) par Docker: app + API + Postgres + Redis, Docker non-root, bina code badle (V4-10, V3-12) (12.1a: test site Hostinger par, owner ka faisla 28/12/2026, CHAL RAHA HAI: kadam 1 server ki jaanch, Phase 7.10 se pehle; asli launch baad me)
+- [ ] 1. Hostinger KVM 2 (Mumbai) par Docker: app + API + Postgres + Redis, Docker non-root, bina code badle (V4-10, V3-12) (12.1a: test site Hostinger par, owner ka faisla 28/12/2026, CHAL RAHA HAI: script taiyaar, server par lagana baaki, Phase 7.10 se pehle; asli launch baad me)
 - [ ] 2. Cloudflare aage: firewall, DDoS, CDN, Brotli / HTTP2 (V4-10, V5-24)
 - [ ] 3. Server: sirf zaroori port, SSH key-only, root login band, auto security update, galat login IP band (V5-24 "Server")
 - [ ] 4. Roz encrypted backup, alag jagah, 30 din; restore test har mahine (V5-24 "Backup")
