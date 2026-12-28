@@ -161,6 +161,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 2. Part 8: Vendor panel, Phase 7.10 ke baad
 3. Part 10 me (aapke kehne par joda, 23/12/2026): translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
+5. **Launch par yaad se (aapka faisla, 28/12/2026): API ki list wala page LOCK karna hai** (https://aangans.duckdns.org:8443/api/v1/docs ). Test server par abhi khula hai, launch ke baad kisi ko nahi khulna chahiye. Claude Code khud karega aur kholkar jaanchega
 
 ## Aapko kya karna hai
 **Abhi:** Aangan ab poora aapke Hostinger server par chalta hai (28/12/2026): https://aangans.duckdns.org:8443 . Vercel (sirf Aangan), Render aur Supabase aapne band kar diye (28/12/2026); kuch hafte sab theek chale to Render aur Supabase delete kar sakte ho. Baaki chhote kaam, jab time ho: Google aur Cloudflare me purana Vercel wala pata hatana; DuckDNS ka token badalna (badalne ke turant baad server ke Terminal me `aangan keys`). Friend ke product ko haath nahi lagta. Yeh plan 27/01/2027 tak hai; uske baad aapke apne server par wahi script chalegi, naye khaali database aur roz ke backup ke saath.
