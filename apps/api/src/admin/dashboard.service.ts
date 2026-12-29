@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DEMO_ROLES } from '../auth/demo-setting.service.js';
 import { HoldsService } from '../auth/holds.service.js';
+import { PAGE_SIZE } from '@aangan/validation';
 import { LATE_MS, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { indiaDay } from '../common/india-day.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
@@ -165,25 +166,31 @@ export class DashboardService {
   async todo(admin: AuthMember, input: ListQuery & { kind?: TodoKind; day?: string }): Promise<ListPage<TodoRow>> {
     const now = new Date();
     const all = todoSql(now, input.day);
-    const kind = input.kind ? Prisma.sql`w.kind = ${input.kind}` : Prisma.sql`true`;
+    const kind = input.kind ? Prisma.sql`t.kind = ${input.kind}` : Prisma.sql`true`;
     return this.database.run(actorOf(admin), async (db) => {
+      const read = (from: Prisma.Sql, way: Prisma.Sql, take: number, skip: number) => db.$queryRaw<(TodoSql & { n: Count })[]>`
+        SELECT w.id, w.kind, w.at, w.user_id AS "memberId", w.n, ${PERSON}
+        FROM (SELECT t.*, count(*) OVER () AS n FROM ${all} t WHERE ${kind}) w JOIN users u ON u.id = w.user_id
+        WHERE ${from}
+        ORDER BY w.part ${way}, w.at ${way}, w.id ${way}
+        LIMIT ${take} OFFSET ${skip}`;
+      // Working out what waits is the expensive part: the first page and how many there are come from one question.
+      let first: (TodoSql & { n: Count })[] | null = null;
       const page = await readListPage(
         admin.role,
         input,
         'asc',
         ({ where, orderBy, skip, take }) => {
+          if (first) return Promise.resolve(first);
           const up = orderBy.id === 'asc';
-          const way = up ? Prisma.sql`ASC` : Prisma.sql`DESC`;
-          const from = where.id ? Prisma.sql`(w.part, w.at, w.id) ${up ? Prisma.sql`>` : Prisma.sql`<`} (${this.place(input.cursor ?? '')})` : Prisma.sql`true`;
-          return db.$queryRaw<TodoSql[]>`
-            SELECT w.id, w.kind, w.at, w.user_id AS "memberId", ${PERSON}
-            FROM ${all} w JOIN users u ON u.id = w.user_id
-            WHERE ${kind} AND ${from}
-            ORDER BY w.part ${way}, w.at ${way}, w.id ${way}
-            LIMIT ${take} OFFSET ${skip}`;
+          return read(where.id ? Prisma.sql`(w.part, w.at, w.id) ${up ? Prisma.sql`>` : Prisma.sql`<`} (${this.place(input.cursor ?? '')})` : Prisma.sql`true`, up ? Prisma.sql`ASC` : Prisma.sql`DESC`, take, skip);
         },
         async () => {
-          const [row] = await db.$queryRaw<{ n: Count }[]>`SELECT count(*) AS n FROM ${all} w WHERE ${kind}`;
+          if (!input.cursor && !input.end) {
+            first = await read(Prisma.sql`true`, Prisma.sql`ASC`, (input.limit ?? PAGE_SIZE) + 1, 0);
+            return Number(first[0]?.n ?? 0);
+          }
+          const [row] = await db.$queryRaw<{ n: Count }[]>`SELECT count(*) AS n FROM ${all} t WHERE ${kind}`;
           return Number(row?.n ?? 0);
         },
       );
