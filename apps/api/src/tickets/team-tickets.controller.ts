@@ -2,8 +2,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseEnumPipe, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
-import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, ValidateIf } from 'class-validator';
-import { TICKET_CATEGORIES, TICKET_PRIORITIES, type TicketCategory, type TicketPriority } from '@aangan/validation';
+import { IsBoolean, IsIn, IsOptional, IsString, IsInt, IsPositive, IsUUID, Max, MaxLength, ValidateIf } from 'class-validator';
+import { LIMITS, TICKET_CATEGORIES, TICKET_PRIORITIES, type TicketCategory, type TicketPriority } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { OrStaffWith, Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -12,7 +12,7 @@ import { CleanLines, CleanText, IsAanganEmail, IsFullName, IsIndianMobile, IsTic
 import { FILE_SIZES, type FileSize } from '../files/file-links.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { answerWithFile, TicketFileQuery } from './my-tickets.controller.js';
-import { type ReadyReplyView, type TeamTicketFull, type TeamTicketLine, TeamTicketsService, TICKET_VIEWS, type TicketNumbers, type TicketPerson, type TicketView } from './team-tickets.service.js';
+import { type ReadyReplyView, SENT_TO, type SentTo, type TeamTicketFull, type TeamTicketLine, TeamTicketsService, TICKET_VIEWS, type TicketNumbers, type TicketPerson, type TicketView } from './team-tickets.service.js';
 import { AFTER, type After, BY_HAND, type HandTicket, type TicketChange, TicketWorkService } from './ticket-work.service.js';
 
 const YES = ['1'] as const;
@@ -31,6 +31,13 @@ class TicketListQuery extends ListQuery {
   @IsOptional()
   @IsIn(YES)
   late?: '1';
+
+  /** The number of a ticket; or name, full 10-digit phone or email of the member. */
+  @IsOptional()
+  @CleanText()
+  @IsString()
+  @MaxLength(LIMITS.search)
+  q?: string;
 }
 class PersonQuery {
   @ValidateIf((q: PersonQuery) => q.email === undefined)
@@ -104,6 +111,20 @@ class AssignBody {
   to!: string | null;
 }
 
+class MergeBody {
+  /** The number of the ticket that goes on. */
+  @IsInt()
+  @IsPositive()
+  @Max(999_999_999)
+  number!: number;
+}
+class SendOnBody extends WordsBody {
+  /** null = looked at, back to who has it. */
+  @ValidateIf((b: SendOnBody) => b.to !== null)
+  @IsIn(SENT_TO)
+  to!: SentTo | null;
+}
+
 /** The inbox of support (P7 "Support tickets"; Phase 9.3): staff with the right, and Super Admin. */
 @ApiTags('support')
 @Controller('tickets')
@@ -117,8 +138,8 @@ export class TeamTicketsController {
   ) {}
 
   @Get()
-  list(@CurrentMember() by: AuthMember, @Query() { view, category, urgent, late, ...page }: TicketListQuery): Promise<ListPage<TeamTicketLine>> {
-    return this.tickets.list(by, { view, category, urgent: urgent === '1', late: late === '1' }, page);
+  list(@CurrentMember() by: AuthMember, @Query() { view, category, urgent, late, q, ...page }: TicketListQuery): Promise<ListPage<TeamTicketLine>> {
+    return this.tickets.list(by, { view, category, urgent: urgent === '1', late: late === '1', q }, page);
   }
 
   @Get('numbers')
@@ -178,6 +199,20 @@ export class TeamTicketsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   assign(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { to }: AssignBody): Promise<void> {
     return this.work.assign(by, id, to);
+  }
+
+  @Post(':id/merge')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  merge(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { number }: MergeBody): Promise<{ id: string }> {
+    return this.work.merge(by, id, number);
+  }
+
+  @Post(':id/send-on')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  sendOn(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { to, words }: SendOnBody): Promise<void> {
+    return this.work.sendOn(by, id, to, words);
   }
 
   /** Not kept for a repeat: the answer holds a full number. */

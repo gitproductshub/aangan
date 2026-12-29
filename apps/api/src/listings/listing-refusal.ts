@@ -6,6 +6,7 @@ type ListingErrorCode =
   | 'TICKET_TAKEN'
   | 'TICKET_NO_ACCOUNT'
   | 'TICKET_PERSON_WRONG'
+  | 'TICKET_NOT_SAME'
   /** The ads on the public Home (Phase 7.11): all places taken, on without a photo, the list is another one by now. */
   | 'BANNERS_FULL'
   | 'BANNER_NO_PHOTO'

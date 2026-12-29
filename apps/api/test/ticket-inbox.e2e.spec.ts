@@ -94,7 +94,7 @@ describe('Inbox of support (Phase 9.3, e2e)', () => {
     const who = await member('VENDOR', 'Paresh Vora');
     const { id, number } = await make(who, { errorCode: 'a1b2c3d4e5' });
     const seen = await one(id, agent);
-    expect(seen).toMatchObject({ number, status: 'NEW', priority: 'NORMAL', category: 'LISTING', source: 'APP', member: { id: who.id, name: 'Paresh Vora', role: 'VENDOR', city: 'Junagadh' }, screen: '/app/listings', errorCode: 'a1b2c3d4e5', appVersion: '2026-12-29.1', assigned: null, lead: false, listing: null, others: 0, list: [{ words: WORDS, by: null, internal: false }] });
+    expect(seen).toMatchObject({ number, status: 'NEW', priority: 'NORMAL', category: 'LISTING', source: 'APP', member: { id: who.id, name: 'Paresh Vora', role: 'VENDOR', city: 'Junagadh' }, screen: '/app/listings', errorCode: 'a1b2c3d4e5', appVersion: '2026-12-29.1', assigned: null, lead: false, listing: null, others: 0, otherList: [], sentTo: null, list: [{ words: WORDS, by: null, internal: false }] });
     expect(seen.phone).toMatch(/^\+91 \d\d••••\d{4}$/);
     expect(seen.email).toMatch(/^t-••••@example\.com$/);
     expect(JSON.stringify(seen)).not.toContain(who.phone);
@@ -246,6 +246,117 @@ describe('Inbox of support (Phase 9.3, e2e)', () => {
     expect((await his(fresh.id)).status).toBe('SOLVED');
     await post(`my-tickets/${waiting.id}/reply`, who, { words: 'I was away.' }).expect(200);
     expect(await one(waiting.id, agent)).toMatchObject({ status: 'OPEN', assigned: { id: agent.id } });
+  });
+
+  it('search: by the number of a ticket, a name, the full phone or the whole email; only what he may see', async () => {
+    const who = await member('BUILDER', `Zaverbhai ${randomUUID().slice(0, 8)}`);
+    const [free, his, over] = [await make(who), await make(who), await make(who)];
+    await post(`tickets/${his.id}/assign`, other, { to: other.id }).expect(204);
+    await post(`tickets/${over.id}/change`, agent, { status: 'SOLVED' }).expect(204);
+    const found = (q: string, by: Person) => ids(`view=ANY&q=${encodeURIComponent(q)}`, by);
+    const name = (await db.query('SELECT full_name FROM users WHERE id = $1', [who.id])).rows[0].full_name as string;
+    for (const q of [name, name.slice(3).toUpperCase(), who.phone, `+91 ${who.phone}`, who.email]) expect(await found(q, agent), q).toEqual([over.id, free.id]);
+    expect(await found(name, lead)).toEqual([over.id, his.id, free.id]);
+    expect([await found(String(free.number), agent), await found(`#${free.number}`, agent), await found(String(his.number), agent)]).toEqual([[free.id], [free.id], []]);
+    // Staff see an email shortened: a part of it finds nobody. Super Admin finds by its start.
+    const start = who.email.slice(0, 20);
+    expect([await found(start, agent), await found(`${start}@`, agent), (await found(start, admin)).length]).toEqual([[], [], 3]);
+    expect(await found(who.phone.slice(0, 9), agent)).toEqual([]);
+    expect(await ids(`view=FREE&q=${who.phone}`, agent)).toEqual([free.id]);
+    // His other tickets stand on the page of one.
+    const seen = await one(free.id, agent);
+    expect([seen.others, seen.otherList.map((o: { number: number }) => o.number)]).toEqual([1, [over.number]]);
+    expect((await one(free.id, lead)).others).toBe(2);
+  });
+
+  it('a duplicate goes on in the other ticket: words, pictures and answers in one place, for the member too; nothing gets lost', async () => {
+    const who = await member();
+    const first = await make(who);
+    const pic = (await file(`my-tickets/${first.id}/messages/${first.messageId}/files?kind=PHOTO`, who, photo).expect(200)).body.id as string;
+    const second = await make(who, { words: 'Still the same.', category: 'LOGIN' });
+    await post(`tickets/${first.id}/change`, agent, { priority: 'URGENT' }).expect(204);
+    await post(`tickets/${second.id}/answer`, agent, { words: 'Which phone do you have?', after: 'WAITING' }).expect(200);
+    const stranger = await make(await member());
+    expect((await post(`tickets/${first.id}/merge`, agent, { number: stranger.number }).expect(409)).body.code).toBe('TICKET_NOT_SAME');
+    for (const number of [first.number, 999_999_999]) await post(`tickets/${first.id}/merge`, agent, { number }).expect(409);
+    for (const number of ['x', 0, undefined]) await post(`tickets/${first.id}/merge`, agent, { number }).expect(400);
+    expect((await post(`tickets/${first.id}/merge`, agent, { number: second.number }).expect(200)).body).toEqual({ id: second.id });
+    // He waited for us in the first one, so he does now; urgent stays urgent.
+    const seen = await one(second.id, agent);
+    expect(seen).toMatchObject({ id: second.id, status: 'OPEN', priority: 'URGENT', others: 0, assigned: { id: agent.id } });
+    expect(seen.list.filter((m: { words: string }) => m.words).map((m: { words: string }) => m.words)).toEqual([WORDS, 'Still the same.', 'Which phone do you have?']);
+    expect(seen.list.at(-1)).toMatchObject({ event: 'MERGED', detail: String(first.number) });
+    expect(await one(first.id, agent)).toEqual(seen);
+    for (const q of [first.number, second.number]) expect(await ids(`view=ANY&q=${q}`, agent)).toEqual([second.id]);
+    expect(await ids('view=DONE', agent)).not.toContain(first.id);
+    // The member: one ticket, also under the old address; his picture opens.
+    const his = (await get(`my-tickets/${first.id}`, who).expect(200)).body;
+    expect(his).toMatchObject({ id: second.id, number: second.number });
+    expect((await get('my-tickets?limit=20', who).expect(200)).body.items.map((t: { id: string }) => t.id)).toEqual([second.id]);
+    const url = his.list[0].files[0].url as string;
+    expect(url).toContain(pic);
+    await get(url.replace('/api/v1/', ''), who).expect(200);
+    await get(seen.list[0].files[0].url.replace('/api/v1/', ''), agent).expect(200);
+    await post(`my-tickets/${first.id}/reply`, who, { words: 'An old Samsung.' }).expect(200);
+    expect((await one(second.id, agent)).list.at(-1)).toMatchObject({ words: 'An old Samsung.' });
+    // Whatever is done under the old address is done in the one that goes on.
+    await post(`tickets/${first.id}/note`, agent, { words: 'Known problem.' }).expect(200);
+    // Who gets the ticket gets what was said in the duplicate too.
+    await post(`tickets/${second.id}/assign`, lead, { to: other.id }).expect(204);
+    expect((await one(second.id, other)).list.map((m: { words: string | null }) => m.words)).toEqual(expect.arrayContaining([WORDS, 'Known problem.']));
+    await get(`tickets/${first.id}`, agent).expect(404);
+    // Another one into this: the first goes along.
+    const third = await make(who, { words: 'And once more.' });
+    await post(`tickets/${second.id}/merge`, lead, { number: third.number }).expect(200);
+    expect((await one(first.id, lead)).id).toBe(third.id);
+    expect((await one(third.id, lead)).list.filter((m: { words: string }) => m.words)).toHaveLength(6);
+    // The database: never two persons together, never apart again, and what stands in a duplicate stays.
+    const change = (id: string, data: object) => service().run(as(lead), (d) => d.ticket.updateMany({ where: { id }, data }));
+    await expect(change(stranger.id, { mergedIntoId: third.id, status: 'CLOSED' })).rejects.toThrow();
+    for (const data of [{ mergedIntoId: null }, { status: 'OPEN' }, { category: 'FAKE' }]) await expect(change(first.id, data)).rejects.toThrow();
+    const log = (await get('admin/audit?group=tickets&limit=20', admin).expect(200)).body.items;
+    expect(log[0]).toMatchObject({ action: 'ticket.merge', facts: [{ what: 'ticket', from: String(second.number), to: String(third.number) }] });
+  });
+
+  it('sent on to Super Admin or the developer: with a word why, only for the team; the ticket stays where it is; looked at and back', async () => {
+    const who = await member();
+    const { id, number } = await make(who);
+    const tell = vi.spyOn(app.get(LiveEvents), 'tell');
+    await post(`tickets/${id}/send-on`, agent, { to: 'ADMIN', words: 'He asks for his money back.' }).expect(204);
+    await vi.waitFor(() => expect(tell.mock.calls.map(([to]) => to)).toEqual(expect.arrayContaining([admin.id, lead.id])));
+    expect(tell.mock.calls.map(([to]) => to)).not.toContain(who.id);
+    expect(await one(id, agent)).toMatchObject({ sentTo: 'ADMIN', status: 'OPEN', assigned: { id: agent.id } });
+    for (const boss of [lead, admin]) expect(await ids('view=SENT', boss)).toContain(id);
+    expect((await get('tickets/numbers', admin).expect(200)).body.sent).toBeGreaterThan(0);
+    expect(JSON.stringify((await get(`my-tickets/${id}`, who).expect(200)).body)).not.toMatch(/money back|SENT_ON|ADMIN/);
+    await post(`tickets/${id}/send-on`, agent, { to: 'DEVELOPER', words: 'It is a bug after all.' }).expect(204);
+    expect((await one(id, admin)).sentTo).toBe('DEVELOPER');
+    await post(`tickets/${id}/send-on`, admin, { to: null, words: 'Put right, tell him.' }).expect(204);
+    const back = await one(id, agent);
+    expect(back).toMatchObject({ sentTo: null, assigned: { id: agent.id } });
+    expect(back.list.slice(-3).map((m: { event: string; detail: string | null; internal: boolean }) => [m.event, m.detail, m.internal])).toEqual([['SENT_ON', 'ADMIN', true], ['SENT_ON', 'DEVELOPER', true], ['LOOKED_AT', null, true]]);
+    await post(`tickets/${id}/send-on`, admin, { to: null, words: 'Once more.' }).expect(409);
+    for (const wrong of [{ to: 'BROKER', words: 'x' }, { to: 'ADMIN' }, { to: 'ADMIN', words: ' ' }]) await post(`tickets/${id}/send-on`, agent, wrong).expect(400);
+    // Solved: nobody has to look at it any more.
+    await post(`tickets/${id}/send-on`, agent, { to: 'ADMIN', words: 'Again.' }).expect(204);
+    await post(`tickets/${id}/answer`, agent, { words: 'It works again.', after: 'SOLVED' }).expect(200);
+    expect(await one(id, agent)).toMatchObject({ status: 'SOLVED', sentTo: null });
+    await post(`tickets/${id}/send-on`, agent, { to: 'ADMIN', words: 'Again.' }).expect(409);
+    const log = (await get('admin/audit?group=tickets&limit=20', admin).expect(200)).body.items;
+    expect(log.find((l: { action: string }) => l.action === 'ticket.send_on').facts).toEqual([{ what: 'ticket', role: null, from: null, to: String(number) }, { what: 'ticketSent', role: null, from: null, to: 'ADMIN' }]);
+    tell.mockRestore();
+  });
+
+  it('the team opens a closed ticket again; only that is possible with it', async () => {
+    const who = await member();
+    const { id } = await make(who);
+    await post(`tickets/${id}/change`, agent, { status: 'SOLVED' }).expect(204);
+    await db.query(`UPDATE tickets SET waits_since = now() - interval '8 days' WHERE id = $1`, [id]);
+    await app.get(TicketCloserService).closeDue();
+    for (const body of [{ priority: 'URGENT' }, { status: 'SOLVED' }]) await post(`tickets/${id}/change`, agent, body).expect(409);
+    await post(`tickets/${id}/change`, agent, { status: 'OPEN' }).expect(204);
+    expect(await one(id, agent)).toMatchObject({ status: 'OPEN', closesAt: null });
+    expect((await get(`my-tickets/${id}`, who).expect(200)).body.list.map((m: { event: string | null }) => m.event)).toEqual([null, 'SOLVED', 'CLOSED', 'OPENED']);
   });
 
   it('ready replies in 3 languages, for the kind of ticket and for all', async () => {

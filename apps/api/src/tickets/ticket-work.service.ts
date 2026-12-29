@@ -11,10 +11,10 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { Sent } from '../listings/file-keeper.service.js';
 import { refuse } from '../listings/listing-refusal.js';
-import { TeamTicketsService } from './team-tickets.service.js';
+import { type SentTo, TeamTicketsService } from './team-tickets.service.js';
 import { TicketFilesService } from './ticket-files.service.js';
 import { TicketNewsService } from './ticket-news.service.js';
-import { openContact, sealTicket } from './ticket-shapes.js';
+import { openContact, sealTicket, standsIn } from './ticket-shapes.js';
 
 /** What a ticket is after an answer: still in work, waits for the member, or solved. */
 export const AFTER = ['OPEN', 'WAITING', 'SOLVED'] as const;
@@ -39,6 +39,9 @@ export interface TicketChange {
   status?: After;
 }
 
+const HELD = { id: true, number: true, userId: true, contactEncrypted: true, status: true, category: true, priority: true, assignedTo: true, askedAt: true, answeredAt: true, dueAt: true, escalatedTo: true } as const;
+type Held = Prisma.TicketGetPayload<{ select: typeof HELD }>;
+
 /** The inbox of support: what is done with a ticket. Each step stands in the ticket itself, with who did it, and in the change log. */
 @Injectable()
 export class TicketWorkService {
@@ -51,38 +54,41 @@ export class TicketWorkService {
   ) {}
 
   /** To the member, in the app and by email. Who answers a free ticket has it from then on. */
-  async answer(by: AuthMember, id: string, words: string, after: After): Promise<{ messageId: string }> {
+  async answer(by: AuthMember, asked: string, words: string, after: After): Promise<{ messageId: string }> {
     const now = new Date();
     const done = await this.database.run(actorOf(by), async (db) => {
-      const ticket = await this.hold(db, id);
+      const ticket = await this.hold(db, asked);
+      const { id } = ticket;
       if (!ticket.userId) throw refuse('TICKET_NO_ACCOUNT', HttpStatus.CONFLICT);
       if (ticket.status === 'CLOSED') throw refuse('TICKET_CHANGED', HttpStatus.CONFLICT);
       await db.ticket.update({ where: { id }, data: { ...this.standing(ticket, after, now), assignedTo: ticket.assignedTo ?? by.userId, unread: true } });
       const messageId = await this.say(db, by, id, { wordsEncrypted: sealTicket(this.config.hashSecret, words) }, now);
       if (after === 'SOLVED' && ticket.status !== 'SOLVED') await this.say(db, by, id, { event: 'SOLVED' }, new Date(now.getTime() + 1));
       await this.log(db, by, 'ticket.answer', id, { ticket: ticket.number, to: after });
-      return { messageId, userId: ticket.userId, number: ticket.number };
+      return { id, messageId, userId: ticket.userId, number: ticket.number };
     });
     this.news.toMember(done.userId);
-    void this.news.mail(done.userId, { id, number: done.number }, words, after === 'SOLVED');
+    void this.news.mail(done.userId, { id: done.id, number: done.number }, words, after === 'SOLVED');
     return { messageId: done.messageId };
   }
 
   /** Only for the team. */
-  note(by: AuthMember, id: string, words: string): Promise<{ messageId: string }> {
+  note(by: AuthMember, asked: string, words: string): Promise<{ messageId: string }> {
     return this.database.run(actorOf(by), async (db) => {
-      const { number } = await this.hold(db, id);
+      const { id, number } = await this.hold(db, asked);
       const messageId = await this.say(db, by, id, { internal: true, wordsEncrypted: sealTicket(this.config.hashSecret, words) });
       await this.log(db, by, 'ticket.note', id, { ticket: number });
       return { messageId };
     });
   }
 
-  async change(by: AuthMember, id: string, { category, priority, status }: TicketChange): Promise<void> {
+  async change(by: AuthMember, asked: string, { category, priority, status }: TicketChange): Promise<void> {
     const now = new Date();
     const told = await this.database.run(actorOf(by), async (db) => {
-      const ticket = await this.hold(db, id);
-      if (ticket.status === 'CLOSED') throw refuse('TICKET_CHANGED', HttpStatus.CONFLICT);
+      const ticket = await this.hold(db, asked);
+      const { id } = ticket;
+      // A closed one is opened again first.
+      if (ticket.status === 'CLOSED' && (status !== 'OPEN' || category || priority)) throw refuse('TICKET_CHANGED', HttpStatus.CONFLICT);
       const data: Prisma.TicketUncheckedUpdateInput = {};
       const events: { event: string; detail?: string; internal?: boolean }[] = [];
       if (category && category !== ticket.category) {
@@ -96,9 +102,9 @@ export class TicketWorkService {
         events.push({ event: 'PRIORITY', detail: priority, internal: true });
       }
       const moved = status && status !== ticket.status ? status : null;
-      const open = moved === 'OPEN' && ticket.status === 'SOLVED';
+      const open = moved === 'OPEN' && (ticket.status === 'SOLVED' || ticket.status === 'CLOSED');
       if (moved) {
-        Object.assign(data, moved === 'OPEN' ? { status: 'OPEN', waitsSince: null } : this.standing(ticket, moved, now), { assignedTo: ticket.assignedTo ?? by.userId });
+        Object.assign(data, moved === 'OPEN' ? { status: 'OPEN', waitsSince: null, closedAt: null } : this.standing(ticket, moved, now), { assignedTo: ticket.assignedTo ?? by.userId });
         events.push(moved === 'SOLVED' ? { event: 'SOLVED' } : open ? { event: 'OPENED' } : { event: 'STATUS', detail: moved, internal: true });
         if (moved === 'SOLVED') data.unread = true;
       }
@@ -106,19 +112,20 @@ export class TicketWorkService {
       await db.ticket.update({ where: { id }, data });
       for (const [i, event] of events.entries()) await this.say(db, by, id, event, new Date(now.getTime() + i));
       await this.log(db, by, 'ticket.change', id, { ticket: ticket.number, ...(data.category !== undefined && { category }), ...(data.priority !== undefined && { priority }), ...(moved && { to: moved }) });
-      return { userId: ticket.userId, number: ticket.number, solved: moved === 'SOLVED', seen: moved === 'SOLVED' || open };
+      return { id, userId: ticket.userId, number: ticket.number, solved: moved === 'SOLVED', seen: moved === 'SOLVED' || open };
     });
     if (!told?.userId || !told.seen) return;
     this.news.toMember(told.userId);
-    if (told.solved) void this.news.mail(told.userId, { id, number: told.number }, null, true);
+    if (told.solved) void this.news.mail(told.userId, { id: told.id, number: told.number }, null, true);
   }
 
   /** To himself, back to the pile (null), or, by a Team Lead and Super Admin, to anybody who works on tickets. */
-  async assign(by: AuthMember, id: string, to: string | null): Promise<void> {
+  async assign(by: AuthMember, asked: string, to: string | null): Promise<void> {
     const lead = by.role === 'SUPER_ADMIN' || by.rights.includes('tickets.lead');
     if (!lead && to !== null && to !== by.userId) throw refuse('TICKET_PERSON_WRONG', HttpStatus.FORBIDDEN);
     await this.database.run(actorOf(by), async (db) => {
-      const ticket = await this.hold(db, id);
+      const ticket = await this.hold(db, asked);
+      const { id } = ticket;
       if (ticket.status === 'CLOSED') throw refuse('TICKET_CHANGED', HttpStatus.CONFLICT);
       if (ticket.assignedTo === to) return;
       if (!lead && ticket.assignedTo !== null && ticket.assignedTo !== by.userId) throw refuse('TICKET_TAKEN', HttpStatus.CONFLICT);
@@ -128,7 +135,61 @@ export class TicketWorkService {
       await this.log(db, by, 'ticket.assign', id, { ticket: ticket.number, to: person?.name ?? null });
       await db.ticket.update({ where: { id }, data: { assignedTo: to } });
     });
-    this.news.toTeam(id);
+    this.news.toTeam(asked);
+  }
+
+  /** A duplicate (P7): what was said in this one stands from now on in the other one of the same person, which goes on. */
+  async merge(by: AuthMember, id: string, number: number): Promise<{ id: string }> {
+    const now = new Date();
+    const done = await this.database.run(actorOf(by), async (db) => {
+      const into = (await db.ticket.findUnique({ where: { number }, select: { id: true } }))?.id;
+      if (!into) throw refuse('TICKET_NOT_SAME', HttpStatus.CONFLICT);
+      // Always in the same order, so that two of the team never wait for each other.
+            const held = new Map<string, Held>();
+      for (const one of [id, into].sort()) held.set(one, await this.hold(db, one));
+      const [from, to] = [held.get(id)!, held.get(into)!];
+      if (from.id === to.id || from.userId !== to.userId) throw refuse('TICKET_NOT_SAME', HttpStatus.CONFLICT);
+      if (from.status === 'CLOSED' || to.status === 'CLOSED') throw refuse('TICKET_CHANGED', HttpStatus.CONFLICT);
+      const waits = from.status === 'NEW' || from.status === 'OPEN';
+      const has = to.assignedTo ?? from.assignedTo ?? by.userId;
+      await db.ticket.update({
+        where: { id: to.id },
+        data: {
+          assignedTo: has,
+          ...(from.escalatedTo && !to.escalatedTo && { escalatedTo: from.escalatedTo, escalatedAt: now }),
+          ...(from.priority === 'URGENT' && { priority: 'URGENT' }),
+          ...(from.askedAt > to.askedAt && { askedAt: from.askedAt }),
+          // Nobody answered either: by the earlier time. He still waits for us in the duplicate: so he does in this one.
+          ...(!to.answeredAt && !from.answeredAt && from.dueAt < to.dueAt && { dueAt: from.dueAt }),
+          ...(waits && to.status !== 'NEW' && to.status !== 'OPEN' && { status: 'OPEN', waitsSince: null }),
+        },
+      });
+      await db.ticket.updateMany({ where: { mergedIntoId: from.id }, data: { mergedIntoId: to.id, assignedTo: has } });
+      await db.ticket.update({ where: { id: from.id }, data: { mergedIntoId: to.id, status: 'CLOSED', closedAt: now, waitsSince: null, assignedTo: has, unread: false } });
+      await this.say(db, by, to.id, { event: 'MERGED', detail: String(from.number) }, now);
+      await this.log(db, by, 'ticket.merge', to.id, { ticket: to.number, from: from.number });
+      return { id: to.id, userId: to.userId };
+    });
+    if (done.userId) this.news.toMember(done.userId);
+    this.news.toTeam(done.id);
+    return { id: done.id };
+  }
+
+  /** On to Super Admin, or for the developer (P7 "escalate"), with a word why; null = looked at, back to who has it. The ticket itself stays with him. */
+  async sendOn(by: AuthMember, id: string, to: SentTo | null, words: string): Promise<void> {
+    const ticketId = await this.database.run(actorOf(by), async (db) => {
+      const ticket = await this.hold(db, id);
+      if (ticket.status === 'CLOSED' || ticket.status === 'SOLVED' || (to === null && !ticket.escalatedTo)) throw refuse('TICKET_CHANGED', HttpStatus.CONFLICT);
+      await db.ticket.update({
+        where: { id: ticket.id },
+        data: { escalatedTo: to, escalatedAt: to && new Date(), assignedTo: ticket.assignedTo ?? by.userId, ...(ticket.status === 'NEW' && { status: 'OPEN' }) },
+      });
+      await this.say(db, by, ticket.id, { event: to ? 'SENT_ON' : 'LOOKED_AT', ...(to && { detail: to }), internal: true, wordsEncrypted: sealTicket(this.config.hashSecret, words) });
+      await this.log(db, by, 'ticket.send_on', ticket.id, { ticket: ticket.number, to });
+      return ticket.id;
+    });
+    if (to) this.news.toLeads(ticketId);
+    else this.news.toTeam(ticketId);
   }
 
   /** After a call, a WhatsApp message or an email: the member finds it under "My tickets" like his own. */
@@ -166,14 +227,14 @@ export class TicketWorkService {
   }
 
   /** "Show number", "Call", "WhatsApp": who asked is written down (owner, 29/12/2026). */
-  phone(by: AuthMember, id: string): Promise<{ phone: string }> {
+  phone(by: AuthMember, asked: string): Promise<{ phone: string }> {
     return this.database.run(actorOf(by), async (db) => {
-      const ticket = await this.hold(db, id);
+      const ticket = await this.hold(db, asked);
       const user = ticket.userId ? await db.user.findUnique({ where: { id: ticket.userId }, select: { phoneEncrypted: true } }) : null;
       const phone = user?.phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', user.phoneEncrypted) : openContact(this.config.hashSecret, ticket.contactEncrypted)?.phone;
       if (!phone) throw refuse('CUSTOMER_NO_PHONE', HttpStatus.CONFLICT);
       if (ticket.userId) await writeAudit(db, { actorUserId: by.userId, actorRole: by.role, action: 'member.phone_show', entityType: 'user', entityId: ticket.userId });
-      else await this.log(db, by, 'ticket.phone_show', id, { ticket: ticket.number });
+      else await this.log(db, by, 'ticket.phone_show', ticket.id, { ticket: ticket.number });
       return { phone: fullPhone(phone) };
     });
   }
@@ -205,9 +266,10 @@ export class TicketWorkService {
   }
 
   /** Two of the team at the same moment go one after the other. */
-  private async hold(db: Db, id: string) {
+  private async hold(db: Db, asked: string): Promise<Held> {
+    const id = await standsIn(db, asked);
     await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('ticket'), hashtext(${id}))`;
-    const row = await db.ticket.findUnique({ where: { id }, select: { number: true, userId: true, contactEncrypted: true, status: true, category: true, priority: true, assignedTo: true, askedAt: true, answeredAt: true } });
+    const row = await db.ticket.findUnique({ where: { id }, select: HELD });
     if (!row) throw refuse('TICKET_GONE', HttpStatus.NOT_FOUND);
     return row;
   }

@@ -1,5 +1,6 @@
 import type { TicketFileKind } from '@aangan/validation';
 import { decryptText, encryptText } from '../common/crypto.js';
+import type { Db } from '../database/database.service.js';
 import type { FileSize } from '../files/file-links.js';
 
 /** What somebody writes to support stands encrypted: it can hold anything. */
@@ -29,3 +30,6 @@ export const openContact = (secret: string, sealed: string | null): TicketContac
   const text = openTicket(secret, sealed);
   return text === null ? null : (JSON.parse(text) as TicketContact);
 };
+
+/** A duplicate goes on in another ticket: that one, else itself. */
+export const standsIn = async (db: Db, id: string): Promise<string> => (await db.ticket.findUnique({ where: { id }, select: { mergedIntoId: true } }))?.mergedIntoId ?? id;

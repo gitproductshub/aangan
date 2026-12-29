@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { en } from '../../../i18n/en';
-import { push, renderWithPrefs } from '../../../test-utils';
+import { push, renderWithPrefs, replace } from '../../../test-utils';
 import { type Member, MemberProvider } from '../member-context';
 import { AddTicket } from './AddTicket';
 import { TeamTicketPage } from './TeamTicketPage';
@@ -14,9 +14,9 @@ const t = en.tickets;
 const at = '2026-12-29T06:00:00.000Z';
 const staff: Member = { id: 's1', fullName: 'Meena Joshi', email: 'm@example.com', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: ['tickets.work'] };
 const kiran = { id: 'm1', name: 'Kiran Joshi', role: 'VENDOR', city: 'Junagadh' } as const;
-const head = { id: 't1', number: 1001, category: 'LISTING', priority: 'URGENT', status: 'NEW', source: 'APP', member: kiran, contact: null, at, askedAt: at, dueAt: '2026-01-01T06:00:00.000Z' } as const;
+const head = { id: 't1', number: 1001, category: 'LISTING', priority: 'URGENT', status: 'NEW', source: 'APP', member: kiran, contact: null, at, askedAt: at, dueAt: '2026-01-01T06:00:00.000Z', sentTo: null } as const;
 const word = { id: 'w1', mine: false, internal: false, by: null, words: 'The photos do not come up', event: null, detail: null, files: [], at };
-const full: TeamTicket = { ...head, assigned: null, phone: '+91 98••••3210', email: 'k•••@example.com', gone: false, screen: '/app/shop', listing: null, errorCode: 'ab12', device: 'Chrome, phone', appVersion: 'abc', stars: null, closesAt: null, others: 2, list: [word], lead: false };
+const full: TeamTicket = { ...head, assigned: null, phone: '+91 98••••3210', email: 'k•••@example.com', gone: false, screen: '/app/shop', listing: null, errorCode: 'ab12', device: 'Chrome, phone', appVersion: 'abc', stars: null, closesAt: null, others: 2, otherList: [{ id: 't2', number: 1002, category: 'LOGIN', status: 'OPEN', at }, { id: 't0', number: 990, category: 'DEMO', status: 'CLOSED', at }], list: [word], lead: false };
 let ticket: TeamTicket;
 let sent: { path: string; body: unknown }[];
 let asked: string[];
@@ -41,13 +41,14 @@ describe('the inbox of support (Phase 9.3)', () => {
       const path = String(url).replace('/api/v1', '');
       if (init?.method === 'POST') sent.push({ path, body: init.body ? JSON.parse(String(init.body)) : undefined });
       else asked.push(path);
-      const answer = path === '/tickets/numbers' ? { free: 3, mine: 1, all: 4, urgent: 1, late: 1, seesAll: false }
+      const answer = path === '/tickets/numbers' ? { free: 3, mine: 1, all: 4, sent: 1, urgent: 1, late: 1, seesAll: false }
         : path.startsWith('/tickets?') ? { items: [{ ...head, words: 'The photos do not come up', assigned: null }], total: 1 }
         : path === '/tickets/replies' ? [{ id: 'r1', category: null, name: { en: 'We look', hi: 'देखते हैं', gu: 'જોઈએ' }, words: { en: 'We look into it.', hi: 'हम देख रहे हैं।', gu: 'અમે જોઈએ છીએ.' } }]
         : path === '/tickets/people' ? [{ id: 's1', name: 'Meena Joshi', role: 'support', waiting: 1 }, { id: 's2', name: 'Ravi Vyas', role: null, waiting: 0 }]
         : path.startsWith('/tickets/person') ? { member: path.includes('9876543210') ? kiran : null }
         : path.endsWith('/number') ? { phone: '+91 98765 43210' }
         : path.endsWith('/answer') || path.endsWith('/note') ? { messageId: 'x' }
+        : path.endsWith('/merge') ? { id: 't2' }
         : path === '/tickets' ? { id: 't9', number: 1009 }
         : path.startsWith('/tickets/') ? ticket : {};
       return new Response(JSON.stringify(answer));
@@ -77,6 +78,67 @@ describe('the inbox of support (Phase 9.3)', () => {
   it('"Ticket" of the Plus opens the list with its card', async () => {
     await show(<TicketsScreen add />);
     expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it('search looks in every ticket, by its number too; a tab ends it', async () => {
+    await show(<TicketsScreen />);
+    const box = screen.getByRole('searchbox');
+    fireEvent.change(box, { target: { value: '1001' } });
+    await waitFor(() => expect(asked.at(-1)).toContain('/tickets?view=ANY&q=1001&limit=20'));
+    expect(button('To take3').getAttribute('aria-pressed')).toBe('false');
+    await tap('Mine1');
+    expect(asked.at(-1)).toContain('/tickets?view=MINE&limit=20');
+    expect(screen.getByRole<HTMLInputElement>('searchbox').value).toBe('');
+    // What is sent on: for a Team Lead and Super Admin.
+    expect(screen.queryByRole('button', { name: /^Sent on/ })).toBeNull();
+    await tap('To take3');
+  });
+
+  it('his other tickets open from here; one of them goes on instead of this one', async () => {
+    await show(<TeamTicketPage id="t1" />);
+    expect(screen.getByRole('link', { name: 'View: Ticket 990' }).getAttribute('href')).toBe('/app/tickets/t0');
+    await tap(t.merge);
+    // Only an open one is offered; the only one is chosen already.
+    expect(screen.getAllByRole('radio')).toHaveLength(1);
+    expect(screen.getByRole('radio').getAttribute('aria-checked')).toBe('true');
+    fireEvent.change(screen.getByLabelText(t.mergeOther), { target: { value: 'x1001' } });
+    expect(button(t.mergeGo).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('radio'));
+    await tap(t.mergeGo);
+    expect(sent).toEqual([{ path: '/tickets/t1/merge', body: { number: 1002 } }]);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app/tickets/t2'));
+  });
+
+  it('sent on with a word why; looked at and back; for the developer without anything about the person', async () => {
+    await show(<TeamTicketPage id="t1" />);
+    await tap(t.sendOn);
+    await tap(t.sentTo.DEVELOPER);
+    const card = within(screen.getByRole('dialog'));
+    fireEvent.change(card.getByRole('textbox'), { target: { value: 'The upload stops at 60%' } });
+    ticket = { ...full, sentTo: 'DEVELOPER', assigned: { id: 's1', name: 'Meena Joshi' }, list: [word, { ...word, id: 'w2', by: 'Meena Joshi', internal: true, event: 'SENT_ON', detail: 'DEVELOPER', words: 'The upload stops at 60%' }] };
+    fireEvent.click(card.getByRole('button', { name: t.sendOn }));
+    await waitFor(() => expect(sent).toEqual([{ path: '/tickets/t1/send-on', body: { to: 'DEVELOPER', words: 'The upload stops at 60%' } }]));
+    await waitFor(() => expect(screen.getByText('Sent on to: Developer')).toBeTruthy());
+    const copy = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: copy }, configurable: true });
+    await tap(t.copyFor);
+    const text = String(copy.mock.calls[0]?.[0]);
+    expect(text).toContain('Error number: ab12');
+    expect(text).toContain('The upload stops at 60%');
+    expect(text).not.toMatch(/Kiran|98|example|photos do not/);
+    await tap(t.lookedAt);
+    fireEvent.change(within(screen.getByRole('dialog')).getByRole('textbox'), { target: { value: 'Put right' } });
+    await tap(t.back);
+    expect(sent.at(-1)).toEqual({ path: '/tickets/t1/send-on', body: { to: null, words: 'Put right' } });
+  });
+
+  it('a closed ticket: only "Open again"', async () => {
+    ticket = { ...full, status: 'CLOSED', dueAt: null };
+    await show(<TeamTicketPage id="t1" />);
+    expect(screen.queryByRole('button', { name: t.merge })).toBeNull();
+    expect(screen.queryByLabelText(t.status)).toBeNull();
+    await tap(t.openAgain);
+    expect(sent).toEqual([{ path: '/tickets/t1/change', body: { status: 'OPEN' } }]);
   });
 
   it('the number is short until it is asked for; then Call and WhatsApp', async () => {

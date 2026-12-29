@@ -2,9 +2,11 @@
 
 import { TICKET_CATEGORIES, TICKET_PRIORITIES } from '@aangan/validation';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Badge } from '../../../components/Chip';
 import { EmptyState } from '../../../components/EmptyState';
+import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { SelectBox } from '../../../components/SelectBox';
@@ -12,6 +14,7 @@ import { SkeletonList } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
+import { dateText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
 import { CityCell } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
@@ -27,7 +30,8 @@ import support from '../_support/Support.module.css';
 import { TICKET_TONE } from '../_support/support-types';
 import { TicketTalk } from '../_support/TicketTalk';
 import { AnswerBox } from './AnswerBox';
-import { eventText, isLate, nameOf, type TeamTicket, ticketError, type TicketPerson, whenOf } from './ticket-types';
+import { LookedAt, Merge, SendOn } from './TicketSteps';
+import { eventText, forDeveloper, isLate, nameOf, type TeamTicket, ticketError, type TicketPerson, whenOf } from './ticket-types';
 import styles from './Tickets.module.css';
 
 const PART = `${property.card} ${property.part}`;
@@ -67,6 +71,7 @@ export function TeamTicketPage({ id }: { id: string }) {
       </section>
       <Standing ticket={ticket} onDone={load} />
       <Person ticket={ticket} />
+      <Others ticket={ticket} />
       <SentAlong ticket={ticket} />
     </div>
   );
@@ -80,7 +85,11 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
   const toast = useToast();
   const [people, setPeople] = useState<TicketPerson[]>([]);
   const [busy, setBusy] = useState(false);
-  const { id, assigned, lead, category, priority, status } = ticket;
+  const [step, setStep] = useState<'send' | 'back' | 'merge' | null>(null);
+  const router = useRouter();
+  const { id, assigned, lead, category, priority, status, sentTo } = ticket;
+  const closed = status === 'CLOSED';
+  const running = !closed && status !== 'SOLVED';
   useEffect(() => {
     if (lead) void api<TicketPerson[]>('/tickets/people').then((res) => res.ok && setPeople(res.data));
   }, [lead, assigned?.id]);
@@ -94,6 +103,14 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
   const give = (to: string | null) => {
     const name = people.find((p) => p.id === to)?.name;
     return send('assign', { to }, to === null ? t.gaveBack : to === me.id ? t.took : { name: name ?? '', text: t.gave });
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(forDeveloper(ticket));
+      toast(t.copied);
+    } catch {
+      toast(t.copyFailed);
+    }
   };
   const choice = (label: string, value: string, text: string, options: { value: string; label: string }[], onChange: (value: string) => void) => (
     <div className={styles.choice}>
@@ -120,8 +137,14 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
         ) : null}
         {ticket.closesAt ? <Fact label={t.closes}>{whenOf(ticket.closesAt)}</Fact> : null}
         {ticket.stars ? <Fact label={t.stars}>{`${ticket.stars} / 5`}</Fact> : null}
-        {lead ? null : <Fact label={t.has}>{assigned?.name ?? t.nobody}</Fact>}
+        {lead && !closed ? null : <Fact label={t.has}>{assigned?.name ?? t.nobody}</Fact>}
+        {sentTo ? (
+          <Fact label={t.withThem}>
+            <Badge tone="warn">{t.sentTo[sentTo]}</Badge>
+          </Fact>
+        ) : null}
       </dl>
+      {closed ? null : (
       <div className={styles.choices}>
         {lead
           ? choice(t.has, assigned?.id ?? '', assigned?.name ?? t.nobody, [{ value: '', label: t.nobody }, ...(assigned && !people.some((p) => p.id === assigned.id) ? [{ value: assigned.id, label: assigned.name }] : []), ...people.map((p) => ({ value: p.id, label: `${p.name}, ${roleOf(p)} (${p.waiting})` }))], (to) => void give(to || null))
@@ -130,7 +153,12 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
         {choice(t.kind, category, s.kinds[category], TICKET_CATEGORIES.map((c) => ({ value: c, label: s.kinds[c] })), (next) => void send('change', { category: next }, t.saved))}
         {choice(t.priority, priority, t.priorities[priority], TICKET_PRIORITIES.map((p) => ({ value: p, label: t.priorities[p] })), (next) => void send('change', { priority: next }, t.saved))}
       </div>
-      {assigned?.id === me.id ? (
+      )}
+      {closed ? (
+        <button type="button" className={`${property.act} ${property.first}`} disabled={busy} onClick={() => void send('change', { status: 'OPEN' }, t.opened)}>
+          {t.openAgain}
+        </button>
+      ) : assigned?.id === me.id ? (
         lead ? null : (
           <button type="button" className={property.act} disabled={busy} onClick={() => void give(null)}>
             {t.giveBack}
@@ -141,6 +169,30 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
           {t.take}
         </button>
       ) : null}
+      {closed ? null : (
+        <div className={property.acts}>
+          {running && sentTo ? (
+            <button type="button" className={property.act} disabled={busy} onClick={() => setStep('back')}>
+              {t.lookedAt}
+            </button>
+          ) : running ? (
+            <button type="button" className={property.act} disabled={busy} onClick={() => setStep('send')}>
+              {t.sendOn}
+            </button>
+          ) : null}
+          <button type="button" className={property.act} disabled={busy} onClick={() => setStep('merge')}>
+            {t.merge}
+          </button>
+          {sentTo === 'DEVELOPER' ? (
+            <button type="button" className={property.act} onClick={() => void copy()}>
+              {t.copyFor}
+            </button>
+          ) : null}
+        </div>
+      )}
+      {step === 'send' ? <SendOn id={id} onClose={() => setStep(null)} onDone={onDone} /> : null}
+      {step === 'back' ? <LookedAt id={id} onClose={() => setStep(null)} onDone={onDone} /> : null}
+      {step === 'merge' ? <Merge ticket={ticket} onClose={() => setStep(null)} onDone={(into) => router.replace(`/app/tickets/${into}`)} /> : null}
     </section>
   );
 }
@@ -187,13 +239,37 @@ function Person({ ticket }: { ticket: TeamTicket }) {
       <dl className={support.facts}>
         {ticket.phone ? null : <Fact label={messages.admin.phone}>{t.noPhone}</Fact>}
         {ticket.email ? <Fact label={messages.admin.email}>{ticket.email}</Fact> : null}
-        {ticket.others ? <Fact label={t.others}>{ticket.others}</Fact> : null}
       </dl>
       {ticket.member && !staff && !ticket.gone ? (
         <Link href={`/app/members/${ticket.member.id}`} className={`${property.act} ${styles.open}`} prefetch={false}>
           {t.member}
         </Link>
       ) : null}
+    </section>
+  );
+}
+
+/** What he asked before (P7 "Purani history"): the newest of his other tickets. */
+function Others({ ticket }: { ticket: TeamTicket }) {
+  const { tickets: t, support: s, admin: a } = useMessages();
+  if (ticket.others === 0) return null;
+  return (
+    <section className={PART} aria-label={t.others}>
+      <h2 className={property.partTitle}>{`${t.others} (${ticket.others})`}</h2>
+      <ul className={styles.others}>
+        {ticket.otherList.map((o) => (
+          <li key={o.id}>
+            <Link href={`/app/tickets/${o.id}`} aria-label={`${a.view}: ${fill(s.number, { n: o.number })}`}>
+              <span>
+                <b>{`${o.number} · ${s.kinds[o.category]}`}</b>
+                <small>{dateText(o.at)}</small>
+              </span>
+              <Badge tone={TICKET_TONE[o.status]}>{t.states[o.status]}</Badge>
+              <Icon path={ICON.chevronRight} size={16} strokeWidth={2.2} />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

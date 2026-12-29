@@ -1302,6 +1302,8 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 3. (9.2) No help video is shown until a real link is put in (page for it: 9.10). Needed from him: short videos of about 30 seconds, when he has them.
 4. (9.3) "One inbox": calls, WhatsApp and emails do not come in by themselves (no company for it, no mailbox is read); staff write them down in a few seconds ("Add ticket"). Advice: keep it so until there are many.
 5. (9.3) The support answer in an email says "Aangan support", never the name of the staff member. Advice: keep it so.
+6. (9.4) "Send on to the developer": the developer has no login in Aangan. The ticket comes to Super Admin with a button "Copy for the developer" (page, phone, version, error number, never the name or number of the member). Advice: keep it so.
+7. (9.4) Staff find a member by the whole phone or whole email, or by a part of the name; a part of a phone or email finds nobody, else a hidden number could be guessed. Advice: keep it so.
 
 ### Part 9, technical (written by the chat that builds it)
 
@@ -1329,6 +1331,11 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.3: Ready replies are rows of a table (12 to start with, 3 languages); the page to change them comes with the help articles (9.10).
 - 9.3: A full number is only in the answer of "Show number"; who asked stands in the change log. That answer is not kept for a repeated request.
 - 9.3: "Add test properties" brings 10 test tickets, one of every state, also late and from somebody without an account.
+- 9.4: A duplicate is not copied: its words stay where they are and are shown in the ticket that goes on (`tickets.merged_into_id`); the old address and the old number open the one that goes on.
+- 9.4: The database lets only two tickets of the same person go together, never apart again, and what stands in a duplicate does not change any more.
+- 9.4: A ticket that is sent on stays with who has it (`escalated_to`); the member is never told. Solved or closed ends it by itself.
+- 9.4: Who gets a ticket gets its duplicates too (trigger), so an agent sees the whole talk.
+- 9.4: Search for staff finds an email only in full: they see it shortened, and a search by its start would let them guess it.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 

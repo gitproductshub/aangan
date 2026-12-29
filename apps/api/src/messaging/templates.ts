@@ -263,10 +263,10 @@ export function teamInviteEmail(to: string, { company, role, url }: TeamInvite):
 }
 
 // Support answered (Common p4, P7; Phase 9.3). The language of a member is not stored: a line in each, his answer once.
-const TICKET_TEXT: Record<Locale, { answer: string; solved: string; again: string; button: string }> = {
-  en: { answer: 'Aangan support answered your ticket {n}.', solved: 'Your ticket {n} is solved.', again: 'Still not right? Open the ticket and write. It opens again.', button: 'Open my ticket' },
-  hi: { answer: 'Aangan सपोर्ट ने आपके टिकट {n} का जवाब दिया है।', solved: 'आपका टिकट {n} हल हो गया है।', again: 'अब भी ठीक नहीं? टिकट खोलकर लिखें। वह फिर खुल जाएगा।', button: 'मेरा टिकट खोलें' },
-  gu: { answer: 'Aangan સપોર્ટે તમારી ટિકિટ {n} નો જવાબ આપ્યો છે.', solved: 'તમારી ટિકિટ {n} ઉકેલાઈ ગઈ છે.', again: 'હજી બરાબર નથી? ટિકિટ ખોલીને લખો. તે ફરી ખૂલશે.', button: 'મારી ટિકિટ ખોલો' },
+const TICKET_TEXT: Record<Locale, { answer: string; solved: string; stars: string; again: string; button: string }> = {
+  en: { answer: 'Aangan support answered your ticket {n}.', solved: 'Your ticket {n} is solved.', stars: 'Did we help you? Open the ticket and give your stars.', again: 'Still not right? Open the ticket and write. It opens again.', button: 'Open my ticket' },
+  hi: { answer: 'Aangan सपोर्ट ने आपके टिकट {n} का जवाब दिया है।', solved: 'आपका टिकट {n} हल हो गया है।', stars: 'क्या मदद मिली? टिकट खोलकर अपने स्टार दें।', again: 'अब भी ठीक नहीं? टिकट खोलकर लिखें। वह फिर खुल जाएगा।', button: 'मेरा टिकट खोलें' },
+  gu: { answer: 'Aangan સપોર્ટે તમારી ટિકિટ {n} નો જવાબ આપ્યો છે.', solved: 'તમારી ટિકિટ {n} ઉકેલાઈ ગઈ છે.', stars: 'શું મદદ મળી? ટિકિટ ખોલીને તમારા સ્ટાર આપો.', again: 'હજી બરાબર નથી? ટિકિટ ખોલીને લખો. તે ફરી ખૂલશે.', button: 'મારી ટિકિટ ખોલો' },
 };
 export interface TicketAnswer {
   number: number;
@@ -277,7 +277,7 @@ export interface TicketAnswer {
   url: string;
 }
 export function ticketAnswerEmail(to: string, { number, words, solved, url }: TicketAnswer): EmailMessage {
-  const lines = (l: Locale) => [...(words ? [TICKET_TEXT[l].answer] : []), ...(solved ? [TICKET_TEXT[l].solved, TICKET_TEXT[l].again] : [])].map((line) => fillIn(line, { n: String(number) }));
+  const lines = (l: Locale) => [...(words ? [TICKET_TEXT[l].answer] : []), ...(solved ? [TICKET_TEXT[l].solved, TICKET_TEXT[l].stars, TICKET_TEXT[l].again] : [])].map((line) => fillIn(line, { n: String(number) }));
   const text = `${words ? `${words}\n\n` : ''}${LOCALE_ORDER.map((l) => lines(l).join('\n')).join('\n\n')}\n\n${TICKET_TEXT.en.button}: ${url}\n`;
   const said = words ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#F8FAFB;font-size:15px;line-height:1.6;white-space:pre-line">${escapeHtml(words)}</p>` : '';
   const blocks = LOCALE_ORDER.map((l) => `<p style="margin:0 0 12px;font-size:14px;line-height:1.6" lang="${l}">${lines(l).map(escapeHtml).join('<br>')}</p>`).join('');

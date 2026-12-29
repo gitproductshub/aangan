@@ -144,6 +144,81 @@
   font-weight: var(--weight-heavy);
 }
 
+/* What he asked before. */
+.others {
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.others li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.others a {
+  min-height: 52px;
+  padding: var(--space-6) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  color: var(--ink);
+}
+.others a > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.others a > span:first-child,
+.pick button > span:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.others b,
+.others small,
+.pick b,
+.pick small {
+  display: block;
+}
+.others b,
+.pick b {
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.others small,
+.pick small {
+  margin-top: 1px;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+
+/* ---------- Which ticket goes on ---------- */
+.mergeSub {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.pick {
+  display: grid;
+  gap: var(--space-8);
+}
+.pick > p {
+  margin: 0;
+}
+.pick button {
+  min-height: 56px;
+  padding: var(--space-8) var(--space-14);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.pick button[aria-checked='true'] {
+  border-color: var(--brand);
+  background: var(--soft);
+}
+
 /* ---------- The answer ---------- */
 .ready {
   display: flex;
@@ -182,20 +257,36 @@
   max-width: none;
 }
 
+/* Filters under the head of the card, on a computer. */
+.under {
+  padding: 0 var(--space-18) var(--space-14);
+}
+.under:empty {
+  display: none;
+}
+
 @media (min-width: 1200px) {
   .select {
     flex: none;
     width: 190px;
   }
+  div > .search.search {
+    width: 220px;
+  }
+}
+@media (min-width: 1280px) {
+  div > .search.search {
+    width: 280px;
+  }
 }
 @media (min-width: 1000px) {
   .one {
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
   }
   .talk {
     grid-column: 1;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 4;
   }
   .standing {
     order: 0;
