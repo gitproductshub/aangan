@@ -369,6 +369,8 @@ export declare const MOST_NEEDS: number;
 export declare function isNeedNote(value: unknown): boolean;
 export type ReportReason = 'SOLD' | 'FAKE' | 'WRONG' | 'OTHER';
 export declare const REPORT_REASONS: readonly ReportReason[];
+export declare const REFUSALS: readonly Readonly<Record<'en' | 'hi' | 'gu', string>>[];
+export declare function refusalIn(text: string, locale: 'en' | 'hi' | 'gu'): string;
 export type RatingPoint = 'QUICK' | 'POLITE' | 'AS_SAID' | 'SLOW' | 'RUDE' | 'NOT_AS_SAID' | ShopRatingPoint;
 export type ShopRatingPoint = 'GOOD_WORK' | 'ON_TIME' | 'FAIR_PRICE' | 'POLITE' | 'BAD_WORK' | 'LATE' | 'PRICE_UP' | 'RUDE';
 export declare const FEWEST_RATINGS: number;

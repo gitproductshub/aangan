@@ -53,6 +53,17 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'listing.reject': 'listings',
   'listing.owner': 'listings',
   'listing.reports_done': 'listings',
+  'listing.correct': 'listings',
+  'listing.photo_add': 'listings',
+  'listing.hide': 'listings',
+  'listing.show': 'listings',
+  'listing.end': 'listings',
+  'listing.help_add': 'listings',
+  'listing.help_send': 'listings',
+  'listing.help_give': 'listings',
+  'listing.help_remove': 'listings',
+  'listing.help_sold': 'listings',
+  'listing.help_renew': 'listings',
   'listing.free_number.change': 'settings',
   'listing.video_minutes.change': 'settings',
   'listing.per_day.change': 'settings',
@@ -163,7 +174,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -277,7 +288,22 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       add('property', null, d.property);
       break;
     case 'listing.reports_done':
+    case 'listing.photo_add':
+    case 'listing.hide':
+    case 'listing.show':
+    case 'listing.end':
+    case 'listing.help_add':
+    case 'listing.help_send':
+    case 'listing.help_give':
+    case 'listing.help_remove':
+    case 'listing.help_sold':
+    case 'listing.help_renew':
       add('property', null, d.property);
+      break;
+    case 'listing.correct':
+      add('property', null, d.property);
+      add('price', d.from, d.to);
+      for (const field of Array.isArray(d.corrected) ? d.corrected : []) if (field !== 'price') add('corrected', null, field);
       break;
     case 'listing.owner':
       add('property', null, d.property);

@@ -370,8 +370,15 @@ model Listing {
   isTest           Boolean   @default(false) @map("is_test")
   /// Its broker keeps it off the website (Phase 5.7): only he sees it, whom he gave it to, and the Broker Network when it stands there.
   offWebsite       Boolean   @default(false) @map("off_website")
-  /// The owner's account is not open: nobody finds it. The database writes it (migration 20261225700000).
+  /// The owner's account is not open, or Aangan hides it: nobody finds it. The database writes it (migration 20270207000000).
   ownerAway        Boolean   @default(false) @map("owner_away")
+  /// Put in by Aangan for its owner (Phase 9.7); his own again as soon as he opens it to change it.
+  byStaff          Boolean   @default(false) @map("by_staff")
+  /// Hidden by Aangan, and why; nobody finds it then (`ownerAway` follows).
+  heldAt           DateTime? @map("held_at") @db.Timestamptz(3)
+  heldReason       String?   @map("held_reason")
+  /// Aangan put something right in it.
+  correctedAt      DateTime? @map("corrected_at") @db.Timestamptz(3)
   /// How often "still available?" was not answered in time; `low`: its owner does that again and again, so it stands lower (V3-7).
   leftTimes        Int       @default(0) @map("left_times") @db.SmallInt
   low              Boolean   @default(false)

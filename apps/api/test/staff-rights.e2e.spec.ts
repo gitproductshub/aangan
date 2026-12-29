@@ -26,6 +26,12 @@ const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
   'members.suspend': ['POST care/members/:id/open-again', 'POST care/members/:id/suspend'],
   'members.view_as': ['POST care/members/:id/look'],
   'members.phone': ['GET admin/phone-changes', 'POST admin/phone-changes/:id/approve', 'POST admin/phone-changes/:id/number', 'POST admin/phone-changes/:id/refuse'],
+  // A list and a page that more than one job needs: any of the four rights opens them.
+  'listings.approve': ['GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'POST admin/listings/:id/approve', 'POST admin/listings/:id/reject', 'POST admin/listings/together'],
+  'listings.edit': ['GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'GET help-listings/:id', 'POST admin/listings/:id/correct', 'POST admin/listings/:id/files', 'POST help-listings', 'POST help-listings/:id/files', 'POST help-listings/:id/files/:file/remove', 'POST help-listings/:id/files/:file/restore', 'POST help-listings/:id/files/order', 'POST help-listings/:id/remove', 'POST help-listings/:id/save', 'POST help-listings/:id/send'],
+  'listings.status': ['GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'POST admin/listings/:id/end', 'POST admin/listings/:id/hide', 'POST admin/listings/:id/renew', 'POST admin/listings/:id/show', 'POST admin/listings/:id/sold', 'POST admin/listings/together/hide'],
+  'listings.check': ['GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'POST admin/listings/:id/reports-done'],
+  'complaints.work': ['POST admin/listings/:id/reports-done'],
   'tickets.work': ['GET tickets', 'GET tickets/:id', 'GET tickets/:id/files/:file/:size', 'GET tickets/numbers', 'GET tickets/people', 'GET tickets/person', 'GET tickets/replies', 'POST tickets', 'POST tickets/:id/answer', 'POST tickets/:id/assign', 'POST tickets/:id/change', 'POST tickets/:id/merge', 'POST tickets/:id/messages/:message/files', 'POST tickets/:id/note', 'POST tickets/:id/number', 'POST tickets/:id/send-on'],
   'verify.rera': ['GET admin/rera', 'POST admin/rera/:id/again', 'POST admin/rera/:id/approve', 'POST admin/rera/:id/refuse', 'POST admin/rera/:id/remove'],
   'verify.vendor': ['GET admin/shops', 'POST admin/shops/:id/again', 'POST admin/shops/:id/approve', 'POST admin/shops/:id/number', 'POST admin/shops/:id/refuse', 'POST admin/shops/:id/remove'],
@@ -33,7 +39,7 @@ const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
 /** Routes that name the role STAFF itself: every staff member, whatever the rights. */
 const EVERY_STAFF = ['GET staff/numbers', 'POST admin/2fa/confirm'];
 /** Tables a right of staff opens in the database, looked at one by one. Never here: the book of a broker, the land bank, money of a project, codes, sessions. */
-const STAFF_TABLES = ['demo_grants', 'listings', 'member_looks', 'member_talks', 'phone_changes', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
+const STAFF_TABLES = ['demo_grants', 'listing_files', 'listing_reports', 'listings', 'member_looks', 'member_talks', 'phone_changes', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
 
 describe('Rights of staff (Phase 9.1, e2e)', () => {
   let app: INestApplication;
@@ -62,7 +68,7 @@ describe('Rights of staff (Phase 9.1, e2e)', () => {
   };
   /** Every route behind the login, with what its guards read. */
   const routes = () => {
-    const all: { route: string; method: string; path: string; roles: string[] | undefined; right: StaffRight | undefined }[] = [];
+    const all: { route: string; method: string; path: string; roles: string[] | undefined; rights: StaffRight[] | undefined }[] = [];
     for (const module of app.get(ModulesContainer).values()) {
       for (const { metatype } of module.controllers.values()) {
         if (!metatype) continue;
@@ -74,7 +80,7 @@ describe('Rights of staff (Phase 9.1, e2e)', () => {
           if (!guards.includes(SessionGuard)) continue;
           const of = <T>(key: string) => (Reflect.getMetadata(key, handler) ?? Reflect.getMetadata(key, metatype)) as T | undefined;
           const path = [Reflect.getMetadata(PATH_METADATA, metatype), Reflect.getMetadata(PATH_METADATA, handler)].filter((x) => x && x !== '/').join('/');
-          all.push({ route: `${RequestMethod[method]} ${path}`, method: RequestMethod[method].toLowerCase(), path, roles: of('aangan:roles'), right: of('aangan:staffRight') });
+          all.push({ route: `${RequestMethod[method]} ${path}`, method: RequestMethod[method].toLowerCase(), path, roles: of('aangan:roles'), rights: of('aangan:staffRight') });
         }
       }
     }
@@ -95,9 +101,9 @@ describe('Rights of staff (Phase 9.1, e2e)', () => {
     await app.close();
   });
 
-  it('only the reviewed routes are open to staff, each with its one right', () => {
+  it('only the reviewed routes are open to staff, each with its right', () => {
     const open: Partial<Record<StaffRight, string[]>> = {};
-    for (const { route, right } of routes()) if (right) (open[right] ??= []).push(route);
+    for (const { route, rights } of routes()) for (const right of rights ?? []) (open[right] ??= []).push(route);
     for (const list of Object.values(open)) list.sort();
     expect(open).toEqual(STAFF_ROUTES);
     expect(routes().filter((r) => r.roles?.includes('STAFF')).map((r) => r.route).sort()).toEqual(EVERY_STAFF);
@@ -116,9 +122,9 @@ describe('Rights of staff (Phase 9.1, e2e)', () => {
     const wrong: string[] = [];
     await Promise.all(
       [...people].map(async ([key, person]) => {
-        for (const { route, method, path, right } of list) {
+        for (const { route, method, path, rights } of list) {
           const res = await (http() as unknown as Record<string, (p: string) => request.Test>)[method]!(`/api/v1/${path.replace(/:\w+/g, randomUUID())}`).set('Cookie', person.cookies[0] ?? '');
-          const may = right !== undefined && (STAFF_ROLE_DEFAULTS[key]?.rights ?? []).includes(right);
+          const may = rights?.some((right) => (STAFF_ROLE_DEFAULTS[key]?.rights ?? []).includes(right));
           if (may ? res.body.code === 'NOT_ALLOWED' || res.status >= 500 : res.status !== 403) wrong.push(`${key} ${route} ${res.status}`);
         }
       }),

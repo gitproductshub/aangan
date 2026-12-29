@@ -1,5 +1,6 @@
 'use client';
 
+import { refusalIn } from '@aangan/validation';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
@@ -14,6 +15,7 @@ import { api } from '../../../lib/api';
 import { dateText, timeText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
 import { endUnfinished } from '../../../lib/unfinished';
+import { useMember } from '../member-context';
 import record from '../_agreement/Agreement.module.css';
 import { feeText, STATE_TONE } from '../_agreement/agreement-types';
 import styles from '../_property/Property.module.css';
@@ -23,6 +25,7 @@ import { Fact } from './InfoCard';
 import { type Decision, DecideDialog, OwnerDialog } from './ListingDialogs';
 import look from './Listings.module.css';
 import { ADMIN_TONE, type AdminListingFull, stateText } from './listing-types';
+import { ListingSteps } from './ListingSteps';
 import { RoleAndCity } from './MemberRows';
 import members from './Members.module.css';
 import { STOP } from './MembersTop';
@@ -31,9 +34,12 @@ import { useRefresh } from './useRefresh';
 
 const SWAP = 'M7 10h14l-4-4M17 14H3l4 4';
 
-/** Super Admin: one property of a member in full, with its owner, and the decision right beside it (P1 Listing). */
+/** One property of a member in full, with its owner, and the decision right beside it (P1 Listing); for staff what their rights allow (P7; Phase 9.7). */
 export function ListingScreen({ id }: { id: string }) {
-  const { messages } = usePreferences();
+  const { messages, locale } = usePreferences();
+  const { role, rights } = useMember();
+  const admin = role === 'SUPER_ADMIN';
+  const decides = admin || rights?.includes('listings.approve') === true;
   const t = messages.listings;
   const router = useRouter();
   const [listing, setListing] = useState<AdminListingFull | null>(null);
@@ -45,7 +51,8 @@ export function ListingScreen({ id }: { id: string }) {
     if (res.ok) setListing(res.data);
   }, [id]);
   useRefresh(load);
-  const test = listing?.test === true;
+  // Test staff see only test members: to them nothing is special about it.
+  const test = admin && listing?.test === true;
   if (failed === 'gone') {
     return (
       <>
@@ -67,13 +74,14 @@ export function ListingScreen({ id }: { id: string }) {
     </>
   );
   const waits = status === 'WAITING';
-  const live = status === 'LIVE' || status === 'HIDDEN' || status === 'EXPIRED';
+  const live = status === 'LIVE' || status === 'HIDDEN' || status === 'EXPIRED' || status === 'HELD';
   const dates: [string, string | null][] = [
     [t.sentOn, listing.sentAt],
     [t.liveSince, live || status === 'SOLD' ? listing.approvedAt : null],
     [t.liveTo, live ? listing.liveUntil : null],
     [t.confirmedOn, live ? listing.confirmedAt : null],
     [listing.purpose === 'RENT' ? t.rentedOn : t.soldOn, listing.soldAt],
+    [messages.listingHelp.rightOn, listing.correctedAt],
   ];
   return (
     <>
@@ -91,6 +99,8 @@ export function ListingScreen({ id }: { id: string }) {
                 {whose}
                 <Badge tone="warn">{messages.switchPanel.tag}</Badge>
               </div>
+            ) : !admin && !rights?.includes('members.view') ? (
+              <div className={look.owner}>{whose}</div>
             ) : (
               <Link href={`/app/members/${owner.id}`} prefetch={false} className={look.owner} aria-label={`${t.openMember}: ${owner.fullName}`}>
                 {whose}
@@ -115,23 +125,25 @@ export function ListingScreen({ id }: { id: string }) {
               )}
             </dl>
             {listing.offWebsite ? <p className={styles.nowText}>{messages.network.onlyNet}</p> : null}
-            {listing.rejectReason ? (
+            {listing.byAangan ? <p className={styles.nowText}>{messages.listingHelp.byUs}</p> : null}
+            {(listing.heldReason ?? listing.rejectReason) ? (
               <p className={styles.why}>
                 <b>{t.reason}</b>
-                {listing.rejectReason}
+                {refusalIn(listing.heldReason ?? listing.rejectReason ?? '', locale)}
               </p>
             ) : null}
             <div className={styles.acts}>
-              {waits ? (
+              {waits && decides ? (
                 <>
                   <Act icon={TICK} text={messages.admin.approve} first onClick={() => setOpen('approve')} />
                   <Act icon={STOP} text={messages.admin.reject} onClick={() => setOpen('reject')} />
                 </>
               ) : null}
-              {live ? <Act icon={STOP} text={t.down} red onClick={() => setOpen('reject')} /> : null}
-              {test ? null : <Act icon={SWAP} text={t.newOwner} onClick={() => setOpen('owner')} />}
+              {live && decides ? <Act icon={STOP} text={t.down} red onClick={() => setOpen('reject')} /> : null}
+              {test || !admin ? null : <Act icon={SWAP} text={t.newOwner} onClick={() => setOpen('owner')} />}
             </div>
           </section>
+            <ListingSteps listing={listing} onDone={() => void load()} />
             {listing.agreements.length > 0 ? (
               <section className={`${styles.card} ${styles.part}`}>
                 <h3 className={styles.partTitle}>{messages.agreement.record.title}</h3>

@@ -4,6 +4,7 @@ import { type FormEvent, type ReactNode, useState } from 'react';
 import { isReason, LIMITS } from '@aangan/validation';
 import { Button } from '../../../components/Button';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { SelectBox } from '../../../components/SelectBox';
 import { TextField } from '../../../components/TextField';
 import { TwoFactorCode } from '../../../components/TwoFactor';
 import { api, type ApiResult } from '../../../lib/api';
@@ -25,6 +26,7 @@ export function ReasonDialog<T>({
   noReason = false,
   askDays = false,
   blocked = false,
+  ready: list = [],
   children,
   send,
   onClose,
@@ -38,6 +40,8 @@ export function ReasonDialog<T>({
   askDays?: boolean;
   /** The choice in `children` is not complete yet. */
   blocked?: boolean;
+  /** Reasons to choose from; the chosen one stands in the field and can be changed. */
+  ready?: readonly string[];
   /** A choice that belongs to this question; the caller keeps its value. */
   children?: ReactNode;
   /** `days`: only with `askDays`; undefined = until Super Admin opens it. */
@@ -106,6 +110,19 @@ export function ReasonDialog<T>({
         <form onSubmit={submit} noValidate className={styles.stack}>
           {children}
           {askDays ? <SuspendDays value={days} onChange={setDays} /> : null}
+          {list.length > 0 ? (
+            <SelectBox
+              className={styles.readyList}
+              label={messages.listingHelp.ready}
+              text={messages.listingHelp.ready}
+              value=""
+              options={[{ value: '', label: messages.listingHelp.ready }, ...list.map((text) => ({ value: text, label: text }))]}
+              onChange={(text) => {
+                if (text) setReason(text);
+                setError(null);
+              }}
+            />
+          ) : null}
           {noReason ? null : (
             <TextField
               label={t.reason}

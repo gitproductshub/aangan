@@ -173,6 +173,7 @@
   border-top: 0;
 }
 .helps button,
+.helps a,
 .helps li > div {
   width: 100%;
   min-height: 56px;
@@ -218,7 +219,8 @@
   background: var(--chip);
   color: var(--muted);
 }
-.helps button:hover b {
+.helps button:hover b,
+.helps a:hover b {
   text-decoration: underline;
 }
 .days > div {

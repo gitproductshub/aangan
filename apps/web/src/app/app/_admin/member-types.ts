@@ -1,3 +1,4 @@
+import { failText } from '../_property/property-errors';
 import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/messages';
 import type { BadgeTone } from '../../../components/Chip';
@@ -208,6 +209,13 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.listings.changed;
     case 'LISTING_GONE':
       return m.listings.gone;
+    case 'LISTING_PLACES_FULL':
+      return m.listingHelp.full;
+    case 'LISTING_DAY_FULL':
+    case 'LISTING_NOT_COMPLETE':
+      return failText(res.error.code, m);
+    case 'ACCOUNT_NOT_ACTIVE':
+      return m.listingHelp.notOpen;
     case 'LISTING_OWNER_WRONG':
       return m.listings.ownerWrong;
     case 'LIST_NAME_USED':

@@ -3,6 +3,7 @@ import { Icon } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { MODE_ICON } from '../_customer/customer-types';
+import type { AccountRole } from '../../../lib/panel-nav';
 import { useMember } from '../member-context';
 import styles from './Property.module.css';
 import { type Entry, nameIn, typeIcon, wordsFor } from './property-types';
@@ -14,22 +15,27 @@ export function TypeCards({
   types,
   value,
   busy = false,
+  role: whose,
   onPick,
 }: {
   purpose: ListingPurpose;
-  onPurpose: (purpose: ListingPurpose) => void;
+  /** Left out: sold or on rent is not asked here. */
+  onPurpose?: (purpose: ListingPurpose) => void;
   types: Entry[] | null;
   value: string | null;
   busy?: boolean;
+  /** Whose property it will be, when somebody else puts it in. */
+  role?: AccountRole;
   onPick: (type: Entry) => void;
 }) {
   const { messages, locale } = usePreferences();
   const t = messages.property;
-  const { role } = useMember();
+  const { role: mine } = useMember();
+  const role = whose ?? mine;
   if (!types) return <SkeletonList rows={3} label={messages.common.loading} />;
   return (
     <div className={styles.fields}>
-      {role === 'DEVELOPER' ? null : (
+      {role === 'DEVELOPER' || !onPurpose ? null : (
         <div role="group" aria-label={t.purposeLabel} className={styles.purposes}>
           {LISTING_PURPOSES.map((p) => (
             <button key={p} type="button" aria-pressed={p === purpose} disabled={busy} className={styles.purpose} onClick={() => p !== purpose && onPurpose(p)}>

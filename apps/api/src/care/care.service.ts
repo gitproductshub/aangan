@@ -97,7 +97,7 @@ const UUID = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i;
 const INDIA_MS = 5.5 * 3_600_000;
 const NAMES = { select: { nameEn: true, nameHi: true, nameGu: true } } as const;
 const LISTING = {
-  id: true, purpose: true, status: true, bhk: true, price: true, areaText: true, liveUntil: true, confirmedAt: true,
+  id: true, purpose: true, status: true, bhk: true, price: true, areaText: true, liveUntil: true, confirmedAt: true, heldAt: true,
   type: NAMES, area: NAMES, city: NAMES,
 } as const satisfies Prisma.ListingSelect;
 type ListingRow = Prisma.ListingGetPayload<{ select: typeof LISTING }>;
@@ -162,7 +162,8 @@ export class CareService {
       const facts = (await this.facts(db, [id])).get(id);
       const badges = await db.$queryRaw<{ kind: string; number: string }[]>`SELECT kind, number FROM app_member_badges(${id}::uuid)`;
       const devices = await db.$queryRaw<{ open: boolean; lastSeenAt: Date }[]>`SELECT open, last_seen_at AS "lastSeenAt" FROM app_member_devices(${id}::uuid)`;
-      const sent: Prisma.ListingWhereInput = { ownerId: id, deletedAt: null, status: { not: 'DRAFT' }, offWebsite: false };
+      // Also what Aangan is putting in for him just now (Phase 9.7).
+      const sent: Prisma.ListingWhereInput = { ownerId: id, deletedAt: null, OR: [{ status: { not: 'DRAFT' } }, { byStaff: true }], offWebsite: false };
       const listings = await db.listing.findMany({ where: sent, orderBy: { id: 'desc' }, take: NEWEST, select: LISTING });
       const asked = await db.$queryRaw<{ id: string; listingId: string | null; name: string | null; status: string; at: Date; total: number }[]>`
         SELECT id::text, listing_id::text AS "listingId", name, status, created_at AS at, total FROM app_member_enquiries(${id}::uuid)`;

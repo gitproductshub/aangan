@@ -24,16 +24,18 @@ export class ListingFilesService {
     private readonly gone: GoneFilesService,
   ) {}
 
-  async add(member: AuthMember, listingId: string, { kind, name }: { kind: FileKind; name?: string }, body: Sent): Promise<ListingFile> {
+  /** `sent`: Aangan adds a photo to one that is not a draft any more (Phase 9.7); `after` runs with it. */
+  async add(member: AuthMember, listingId: string, { kind, name }: { kind: FileKind; name?: string }, body: Sent, sent = false, after?: (db: Db) => Promise<void>): Promise<ListingFile> {
     mayAdd(member);
     this.keeper.fits(kind, body);
-    await this.database.run(actorOf(member), (db) => this.room(db, member, listingId, kind));
+    await this.database.run(actorOf(member), (db) => this.room(db, member, listingId, kind, sent));
     const { id, ...about } = await this.keeper.store(kind, body);
     try {
       return await this.database.run(actorOf(member), async (db) => {
         // Once more: several files come at the same time.
-        const last = await this.room(db, member, listingId, kind);
+        const last = await this.room(db, member, listingId, kind, sent);
         const row = await db.listingFile.create({ data: { id, listingId, ownerId: member.userId, kind, position: last + 1, name: kind === 'PDF' ? name || null : null, ...about } });
+        await after?.(db);
         return listingFile(this.config.hashSecret, row);
       });
     } catch (error) {
@@ -89,15 +91,19 @@ export class ListingFilesService {
   }
 
   /** The member's own draft; held until the end, so two files at once cannot both take the last place. */
-  private async draft(db: Db, member: AuthMember, listingId: string): Promise<void> {
-    const [listing] = await db.$queryRaw<{ status: string }[]>`SELECT status FROM listings WHERE id = ${listingId}::uuid AND owner_id = ${member.userId}::uuid AND deleted_at IS NULL FOR UPDATE`;
-    if (!listing) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
+  private async draft(db: Db, member: AuthMember, listingId: string, sent = false): Promise<void> {
+    const [listing] = await db.$queryRaw<{ status: string; byStaff: boolean }[]>`SELECT status, by_staff AS "byStaff" FROM listings WHERE id = ${listingId}::uuid AND owner_id = ${member.userId}::uuid AND deleted_at IS NULL FOR UPDATE`;
+    if (!listing || (member.helper && !sent && !listing.byStaff)) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
+    if (sent) {
+      if (listing.status === 'DRAFT') throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      return;
+    }
     if (listing.status !== 'DRAFT' || (await ownerReads(db, listingId))) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
   }
 
   /** There is room for one more of this kind; gives the last place taken. */
-  private async room(db: Db, member: AuthMember, listingId: string, kind: FileKind): Promise<number> {
-    await this.draft(db, member, listingId);
+  private async room(db: Db, member: AuthMember, listingId: string, kind: FileKind, sent: boolean): Promise<number> {
+    await this.draft(db, member, listingId, sent);
     const today = await db.listingFile.count({ where: { ownerId: member.userId, createdAt: { gt: new Date(Date.now() - 24 * 60 * 60_000) } } });
     if (today >= MOST_A_DAY) throw refuse('FILES_TOO_MANY', HttpStatus.TOO_MANY_REQUESTS);
     const { _count, _max } = await db.listingFile.aggregate({ where: { ...STILL_THERE, listingId, kind }, _count: true, _max: { position: true } });

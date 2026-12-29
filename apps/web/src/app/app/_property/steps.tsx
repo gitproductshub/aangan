@@ -6,7 +6,6 @@ import {
   floorsFit,
   hasContact,
   LIMITS,
-  type ListingField,
   type ListingFields,
   listingAnswerOk,
   listingAsks,
@@ -48,6 +47,15 @@ export function whatIsLeft(listing: ListingFull, step: ListingStep | undefined, 
   });
   const wrong = asked.find((f) => !listingAnswerOk(f, listing[f])) ?? (asked.includes('floors') && !floorsFit(listing) ? 'floors' : undefined);
   return wrong ? fill(t.notRight, { w: t.fields[wrong] }) : null;
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** What was answered in one part. */
+function partOf(l: ListingFull, step: ListingStep): unknown[] {
+  if (step === 'type') return [l.typeId];
+  if (step === 'media') return l.files.map((f) => f.id);
+  const { need, more } = listingAsks(l, step);
+  return [...need, ...more, ...(step === 'place' ? (['areaText'] as const) : [])].map((field) => l[field] ?? null);
 }
 
 export function PlaceStep({ listing, set }: StepProps) {
@@ -151,12 +159,11 @@ export function DetailsStep(props: StepProps) {
   );
 }
 
-/** Last step: once more everything, each part with "Change"; the description may be left out. */
-export function WordsStep({ listing, set, onGo }: StepProps & { onGo: (step: ListingStep) => void }) {
+/** Every part of a property with what was said in it, and "Change". `was` = as it stood before: a part that is different now says so. */
+export function PartsList({ listing, was, onGo }: { listing: ListingFull; was?: ListingFull; onGo: (step: ListingStep) => void }) {
   const { messages, locale } = usePreferences();
   const t = wordsFor(messages.property, listing);
-  const text = (fields: readonly ListingField[]) => factsOf(listing, fields, t).map((f) => `${f.label}: ${f.value}`);
-  const asked = (step: ListingStep) => text(Object.values(listingAsks(listing, step)).flat());
+  const asked = (step: ListingStep) => factsOf(listing, Object.values(listingAsks(listing, step)).flat(), t).map((f) => `${f.label}: ${f.value}`);
   const lines: Partial<Record<ListingStep, string[]>> = {
     type: [titleOf({ ...listing, bhk: null }, t, locale), t.purposes[listing.purpose]],
     owner: listing.whose ? [t.source[listing.whose][0] ?? '', listing.ownerName ?? '', listing.ownerPhone ?? ''] : [],
@@ -165,44 +172,61 @@ export function WordsStep({ listing, set, onGo }: StepProps & { onGo: (step: Lis
     details: asked('details'),
     media: FILE_KINDS.map((kind) => ({ kind, n: listing.files.filter((f) => f.kind === kind).length })).map(({ kind, n }) => (n > 0 ? fill(t.files.count[kind], { n }) : '')),
   };
+  const changed = (step: ListingStep) => was !== undefined && !same(partOf(listing, step), partOf(was, step));
+  return (
+    <ul className={styles.check}>
+      {listingSteps(listing).map((step) => {
+        if (step === 'words') return null;
+        const wrong = whatIsLeft(listing, step, t);
+        return (
+          <li key={step}>
+            <button type="button" className={styles.checkLine} onClick={() => onGo(step)}>
+              <span>
+                <b>{t.parts[step]}</b>
+                {wrong ? <span className={styles.left}>{wrong}</span> : <span>{(lines[step] ?? []).filter(Boolean).join(' · ') || t.nothingSaid}</span>}
+              </span>
+              <span className={styles.changeWord}>
+                {changed(step) ? messages.listingHelp.changed : messages.customer.change}
+                <Icon path={ICON.chevronRight} size={15} strokeWidth={2.4} />
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Last step: once more everything, each part with "Change"; the description may be left out. */
+export function WordsStep({ listing, set, onGo }: StepProps & { onGo: (step: ListingStep) => void }) {
+  const t = wordsFor(usePreferences().messages.property, listing);
   return (
     <>
       <Ask title={t.check}>
-        <ul className={styles.check}>
-          {listingSteps(listing).map((step) => {
-            if (step === 'words') return null;
-            const wrong = whatIsLeft(listing, step, t);
-            return (
-              <li key={step}>
-                <button type="button" className={styles.checkLine} onClick={() => onGo(step)}>
-                  <span>
-                    <b>{t.parts[step]}</b>
-                    {wrong ? <span className={styles.left}>{wrong}</span> : <span>{(lines[step] ?? []).filter(Boolean).join(' · ') || t.nothingSaid}</span>}
-                  </span>
-                  <span className={styles.changeWord}>
-                    {messages.customer.change}
-                    <Icon path={ICON.chevronRight} size={15} strokeWidth={2.4} />
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <PartsList listing={listing} onGo={onGo} />
       </Ask>
-      <Ask title={t.fields.description}>
-        <div className={styles.bare}>
-          <TextArea
-            label={t.fields.description}
-            placeholder={t.descriptionPh}
-            rows={5}
-            value={listing.description ?? ''}
-            maxLength={LIMITS.description}
-            help={t.descriptionHelp}
-            error={hasContact(listing.description) ? t.noContact : undefined}
-            onChange={(e) => set({ description: e.target.value || null })}
-          />
-        </div>
-      </Ask>
+      <DescriptionCard listing={listing} set={set} />
     </>
+  );
+}
+
+/** The description, in his own words. */
+export function DescriptionCard({ listing, set }: StepProps) {
+  const t = wordsFor(usePreferences().messages.property, listing);
+  return (
+    <Ask title={t.fields.description}>
+      <div className={styles.bare}>
+        <TextArea
+          label={t.fields.description}
+          placeholder={t.descriptionPh}
+          rows={5}
+          value={listing.description ?? ''}
+          maxLength={LIMITS.description}
+          help={t.descriptionHelp}
+          error={hasContact(listing.description) ? t.noContact : undefined}
+          onChange={(e) => set({ description: e.target.value || null })}
+        />
+      </div>
+    </Ask>
   );
 }

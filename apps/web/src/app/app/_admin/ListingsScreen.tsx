@@ -46,7 +46,9 @@ interface View extends ListingsStart {
 /** Coming back from one listing shows the same list (this tab, this login, this address). */
 let kept: { key: string; view: View } | null = null;
 
-const canTick = (l: AdminListingLine) => l.status === 'WAITING';
+const waits = (l: AdminListingLine) => l.status === 'WAITING';
+/** Aangan can hide it: it is up, or would be again after one tap. */
+const isUp = (l: AdminListingLine) => l.status === 'LIVE' || l.status === 'HIDDEN' || l.status === 'EXPIRED';
 
 /** The picture of a listing in a list: its photo, else its kind. */
 const Mark = ({ listing: l, size = 20 }: { listing: AdminListingLine; size?: number }) => (l.cover ? <img src={l.cover} alt="" loading="lazy" className={look.photo} /> : <Icon path={typeIcon(l.typeId, l.form)} size={size} />);
@@ -59,7 +61,11 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
   const { messages, locale } = usePreferences();
   const t = messages.listings;
   const wide = useControlTable();
-  const key = `${useMember().id} ${JSON.stringify(start)}`;
+  const { id: me, role, rights } = useMember();
+  const decides = role === 'SUPER_ADMIN' || rights?.includes('listings.approve') === true;
+  // Super Admin gets it with "Master control" (Part 10).
+  const hides = role === 'STAFF' && rights?.includes('listings.status') === true;
+  const key = `${me} ${JSON.stringify(start)}`;
   const [view, setView] = useState<View>(() => (kept?.key === key ? kept.view : { ...start, text: '', q: '', place: FIRST }));
   useEffect(() => {
     kept = { key, view };
@@ -77,7 +83,10 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
   const list = useList<AdminListingLine>(`/admin/listings${params ? `?${params}` : ''}`, view.place, (place) => setView((v) => ({ ...v, place })));
   const rows = list.items ?? [];
   const [picking, setPicking] = useState(false);
-  const [deciding, setDeciding] = useState<Decision | null>(null);
+  const [deciding, setDeciding] = useState<Decision | 'hide' | null>(null);
+  /** Several at once: those that wait are decided, else those that are up can be hidden. */
+  const together = decides && rows.some(waits) ? 'decide' : hides ? 'hide' : decides ? 'decide' : null;
+  const canTick = (l: AdminListingLine) => (together === 'decide' ? waits(l) : together === 'hide' && isUp(l));
   const tick = useTicked(rows, canTick);
   const selecting = picking && tick.ready.length > 0;
   const stop = () => {
@@ -143,12 +152,20 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
   const decideBar = selecting ? (
     <div className={`${queue.approveBar} ${look.decide}`}>
       <span aria-live="polite">{fill(messages.admin.selected, { n: tick.ticked.length })}</span>
-      <Button size="md" variant="outline" disabled={tick.ticked.length === 0} onClick={() => setDeciding('reject')}>
-        {messages.admin.reject}
-      </Button>
-      <Button size="md" disabled={tick.ticked.length === 0} onClick={() => setDeciding('approve')}>
-        {messages.admin.approve}
-      </Button>
+      {together === 'hide' ? (
+        <Button size="md" variant="outline" disabled={tick.ticked.length === 0} onClick={() => setDeciding('hide')}>
+          {messages.listingHelp.steps.hide[0]}
+        </Button>
+      ) : (
+        <>
+          <Button size="md" variant="outline" disabled={tick.ticked.length === 0} onClick={() => setDeciding('reject')}>
+            {messages.admin.reject}
+          </Button>
+          <Button size="md" disabled={tick.ticked.length === 0} onClick={() => setDeciding('approve')}>
+            {messages.admin.approve}
+          </Button>
+        </>
+      )}
     </div>
   ) : null;
   const dialog = deciding ? (
@@ -216,9 +233,9 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
               label: messages.admin.action,
               width: 130,
               cell: (l) => {
-                const text = canTick(l) ? messages.admin.review : messages.admin.view;
+                const text = waits(l) && decides ? messages.admin.review : messages.admin.view;
                 return (
-                  <Link href={`/app/listings/${l.id}`} prefetch={false} className={`${members.open} ${look.openLink} ${canTick(l) ? members.review : ''}`} aria-label={`${text}: ${nameOf(l, messages, locale)}`}>
+                  <Link href={`/app/listings/${l.id}`} prefetch={false} className={`${members.open} ${look.openLink} ${waits(l) && decides ? members.review : ''}`} aria-label={`${text}: ${nameOf(l, messages, locale)}`}>
                     {text}
                   </Link>
                 );

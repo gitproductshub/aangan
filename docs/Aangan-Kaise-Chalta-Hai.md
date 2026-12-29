@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 9.6 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 9.7 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -65,6 +65,7 @@ Aakhri update: 29/12/2026 (Phase 9.6 tak; Part 1 poora, Super Admin ka shuru ka 
 | Staff: ticket search, purane tickets, duplicate jodna, aage bhejna, dobara kholna | 🔄 Bana, aapka test baaki |
 | Staff: member search, member ki detail, notes, call aur uska nateeja | 🔄 Bana, aapka test baaki |
 | Staff: login me madad, Active karna, free din, suspend, member ki screen dekhna | 🔄 Bana, aapka test baaki |
+| Staff: listing approve / reject, sudhaar, member ke liye daalna, Sold / Rented, renew, hide | 🔄 Bana, aapka test baaki |
 | Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -2096,7 +2097,21 @@ Members > ek member ke page par ab **"Help with the account"** hai. Jis kaam ka 
 
 **Kaise check karein:** Super Admin > Staff > Roles > Support Agent > "Look at a panel as the member" ka tick lagao. Switch panel > Test Support Agent 1 > Members > "Test Vendor 1" > "Give free days" ya "Suspend" aazmao. Phir "See the screen" > kaaran likho > Shop kholo > kuch badalne ki koshish karo: "Only looking. Nothing was changed." aana chahiye.
 
-## 83. Aage kya banega
+## 83. Staff aur members ki property
+
+Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har kaam me **kaaran** likhna padta hai aur change log me rehta hai.
+
+1. **Approve / Reject:** Verification Officer. Ek saath kai bhi: "Select" dabao. Reject me **tayyar kaaran** chuno (photo nahi hai, daam sahi nahi, wagairah). Member us kaaran ko apni bhasha me padhta hai.
+2. **Put it right:** prakaar, jagah, daam aur size, jaankari, photo, vivran. Ek hissa kholo, theek karo, "Done". Jab tak **"Save"** nahi dabaya, kuch nahi badalta. Live property Live hi rehti hai. Member ko likha dikhta hai ki Aangan ne sudhaar kiya.
+3. **Mark as sold / rented**, **Renew** (60 din aur), **End it today:** jaise member khud karta hai.
+4. **Hide:** property website se turant hat jaati hai, "Hidden by Aangan" likha aata hai aur member kaaran padhta hai. **Show again** se wapas aati hai. Ek saath kai property bhi chhupa sakte ho.
+5. **Member ke liye daalna:** Members > member ka page > **"Put in a property"**. Wahi form khulta hai jo member ko milta hai; upar likha rehta hai kiske liye. Property shuru se member ki hai. Customer aur developer ki property staff bhej deta hai, phir jaanch hoti hai. **Broker ki property** use wapas milti hai: kiski hai, yeh sirf broker batata hai.
+6. **Staff ko kabhi nahi dikhta:** property ke kaagaz (PDF), broker ne kiske liye daali, aur jo property broker ne website se bahar rakhi hai.
+7. "Change owner" sirf Super Admin ke paas hai.
+
+**Kaise check karein:** Super Admin > Switch panel > "Add test properties" > Test Verification Officer > Listings: ek approve karo, ek reject karo. Phir Test Support Agent 1 > Listings > koi Live property > "Put it right" > daam badlo > Save. Phir "Hide" aur "Show again". Aakhir me Members > Test Customer 2 > "Put in a property".
+
+## 84. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

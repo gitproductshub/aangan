@@ -23,6 +23,7 @@ export function StepFrame<Step extends string>({
   busy = false,
   onClose,
   state,
+  who,
   children,
   aside,
   left,
@@ -45,6 +46,8 @@ export function StepFrame<Step extends string>({
   onClose: () => void;
   /** "Saved". */
   state?: ReactNode;
+  /** For whom it is, when somebody else writes it. */
+  who?: ReactNode;
   children: ReactNode;
   /** Beside it on a computer. */
   aside: ReactNode;
@@ -101,6 +104,7 @@ export function StepFrame<Step extends string>({
           </span>
         ) : null}
       </div>
+      {who}
     </>
   );
   const why = left ? (

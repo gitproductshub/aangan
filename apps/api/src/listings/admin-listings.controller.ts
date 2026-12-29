@@ -1,10 +1,12 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
-import { ArrayMaxSize, ArrayMinSize, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, ValidateIf } from 'class-validator';
-import { LIMITS, LISTING_PURPOSES, type ListingPurpose } from '@aangan/validation';
+import type { IncomingMessage } from 'node:http';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { ApiConsumes, ApiTags, OmitType } from '@nestjs/swagger';
+import { ArrayMaxSize, ArrayMinSize, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, ValidateIf, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { FILE_RULES, LIMITS, LISTING_PURPOSES, type ListingPurpose } from '@aangan/validation';
 import { ReasonBody } from '../admin/members.controller.js';
 import type { AuthMember } from '../auth/auth.service.js';
-import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { OrStaffWith, Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { type ListPage, QueueQuery } from '../common/list-page.js';
@@ -12,6 +14,9 @@ import { CleanText, IsFreeListings, IsPerDay, IsReason, IsVideoMinutes } from '.
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type AdminListingFull, type AdminListingLine, AdminListingsService, type Decided, type Decision, type ListingNumbers } from './admin-listings.service.js';
 import { FREE_LISTINGS, FreeListingsService } from './free-listings.service.js';
+import { ListingBody } from './listing-body.js';
+import type { ListingFile } from './listing-files.js';
+import { ListingHelpService } from './listing-help.service.js';
 import { LISTING_STATES, type ListingState } from './listing-life.js';
 import { type Daily, PER_DAY, PerDayService } from './per-day.service.js';
 import { VIDEO_MINUTES, VideoMinutesService } from './video-minutes.service.js';
@@ -80,6 +85,28 @@ class TogetherBody {
   @IsReason()
   reason?: string;
 }
+class HideBody extends ReasonBody {
+  @IsUUID(undefined, { each: true })
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  ids!: string[];
+}
+class AnswersBody extends OmitType(ListingBody, ['step', 'purpose', 'whose', 'ownerName', 'ownerPhone']) {}
+class CorrectBody extends ReasonBody {
+  @ValidateNested()
+  @Type(() => AnswersBody)
+  answers!: AnswersBody;
+
+  /** The photos that stay, in their order; left out = nothing about the photos. */
+  @IsOptional()
+  @IsUUID(undefined, { each: true })
+  @ArrayMaxSize(FILE_RULES.PHOTO.most)
+  photos?: string[];
+}
+class PhotoQuery extends ReasonBody {
+  @IsIn(['PHOTO', 'VIDEO'])
+  kind!: 'PHOTO' | 'VIDEO';
+}
 class OwnerBody extends ReasonBody {
   @IsUUID()
   memberId!: string;
@@ -102,7 +129,7 @@ class VideoBody {
   minutes!: number;
 }
 
-/** Super Admin: the approval queue and all properties (P1 Listing), and how many a customer has for free (P5; Phase 3.4). */
+/** Super Admin: the approval queue and all properties (P1 Listing), and how many a customer has for free (P5; Phase 3.4). Staff: each step by its own right (P7; Phase 9.7). */
 @ApiTags('admin')
 @Controller('admin/listings')
 @UseGuards(SessionGuard, RolesGuard)
@@ -110,6 +137,7 @@ class VideoBody {
 export class AdminListingsController {
   constructor(
     private readonly listings: AdminListingsService,
+    private readonly help: ListingHelpService,
     private readonly free: FreeListingsService,
     private readonly video: VideoMinutesService,
     private readonly perDay: PerDayService,
@@ -117,11 +145,13 @@ export class AdminListingsController {
   ) {}
 
   @Get()
+  @OrStaffWith('listings.approve', 'listings.edit', 'listings.status', 'listings.check')
   list(@CurrentMember() admin: AuthMember, @Query() query: AdminListingsQuery): Promise<ListPage<AdminListingLine>> {
     return this.listings.list(admin, query);
   }
 
   @Get('numbers')
+  @OrStaffWith('listings.approve', 'listings.edit', 'listings.status', 'listings.check')
   numbers(@CurrentMember() admin: AuthMember, @Query() { purpose }: PurposeQuery): Promise<ListingNumbers> {
     return this.listings.numbers(admin, purpose);
   }
@@ -154,7 +184,16 @@ export class AdminListingsController {
   }
 
   /** Several at once (P1 "Bulk actions"). */
+  @Post('together/hide')
+  @OrStaffWith('listings.status')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  hideMany(@CurrentMember() admin: AuthMember, @Body() { ids, reason }: HideBody): Promise<Decided> {
+    return this.help.hideMany(admin, [...new Set(ids)], reason);
+  }
+
   @Post('together')
+  @OrStaffWith('listings.approve')
   @Idempotent()
   @HttpCode(HttpStatus.OK)
   together(@CurrentMember() admin: AuthMember, @Body() { ids, action, reason }: TogetherBody): Promise<Decided> {
@@ -162,11 +201,13 @@ export class AdminListingsController {
   }
 
   @Get(':id')
+  @OrStaffWith('listings.approve', 'listings.edit', 'listings.status', 'listings.check')
   one(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<AdminListingFull> {
     return this.listings.one(admin, id);
   }
 
   @Post(':id/approve')
+  @OrStaffWith('listings.approve')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async approve(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
@@ -175,6 +216,7 @@ export class AdminListingsController {
 
   /** Also takes down one that is Live. The owner reads the reason. */
   @Post(':id/reject')
+  @OrStaffWith('listings.approve')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async reject(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: ReasonBody): Promise<void> {
@@ -183,6 +225,7 @@ export class AdminListingsController {
 
   /** Members said that something is wrong with it: looked at, it stays up. */
   @Post(':id/reports-done')
+  @OrStaffWith('listings.check', 'complaints.work')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async reportsDone(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
@@ -194,5 +237,64 @@ export class AdminListingsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async owner(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: OwnerBody): Promise<void> {
     await this.listings.giveTo(admin, id, body.memberId, body.reason);
+  }
+
+  /** Price, area, kind, photos ...: put right, and it stays where it is. */
+  @Post(':id/correct')
+  @OrStaffWith('listings.edit')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async correct(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { answers, photos, reason }: CorrectBody): Promise<void> {
+    await this.help.correct(by, id, answers, photos, reason);
+  }
+
+  /** The request body is the photo or the video itself. */
+  @Post(':id/files')
+  @OrStaffWith('listings.edit')
+  @Idempotent()
+  @ApiConsumes('application/octet-stream')
+  @HttpCode(HttpStatus.OK)
+  addPhoto(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Query() { kind, reason }: PhotoQuery, @Req() req: IncomingMessage): Promise<ListingFile> {
+    return this.help.addPhoto(by, id, kind, req, reason);
+  }
+
+  @Post(':id/sold')
+  @OrStaffWith('listings.status')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async sold(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody): Promise<void> {
+    await this.help.sold(by, id, reason);
+  }
+
+  @Post(':id/renew')
+  @OrStaffWith('listings.status')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async renew(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody): Promise<void> {
+    await this.help.renew(by, id, reason);
+  }
+
+  @Post(':id/end')
+  @OrStaffWith('listings.status')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async end(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody): Promise<void> {
+    await this.help.end(by, id, reason);
+  }
+
+  @Post(':id/hide')
+  @OrStaffWith('listings.status')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async hide(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody): Promise<void> {
+    await this.help.hide(by, id, reason);
+  }
+
+  @Post(':id/show')
+  @OrStaffWith('listings.status')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async show(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody): Promise<void> {
+    await this.help.show(by, id, reason);
   }
 }

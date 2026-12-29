@@ -178,13 +178,15 @@ export class TestPropertiesService {
 }
 
 const ago = (ms: number) => new Date(Date.now() - ms);
-const sentAt = (as: TestProperty['as']) => as === 'DRAFT' ? null : ago(as === 'WAITING' ? 2 * HOUR : as === 'LATE' ? 30 * HOUR : 16 * DAY);
+const sentAt = (as: TestProperty['as']) => as === 'DRAFT' || as === 'BY_AANGAN' ? null : ago(as === 'WAITING' ? 2 * HOUR : as === 'LATE' ? 30 * HOUR : 16 * DAY);
 /** From a draft to where it shall stand, one step after the other: the database notes what was approved (listings_decided). */
 function steps(as: TestProperty['as']): Prisma.ListingUpdateInput[] {
   if (as === 'DRAFT') return [];
+  if (as === 'BY_AANGAN') return [{ byStaff: true }];
   if (as === 'WAITING' || as === 'LATE') return [{ status: 'WAITING' }];
   if (as === 'REJECTED') return [{ status: 'WAITING' }, { status: 'REJECTED', rejectReason: 'Please add photos of the rooms.' }];
   // "Still available?" is asked every 15 days.
   const live = goesLive(ago(as === 'ASK' ? 15 * DAY + HOUR : 2 * DAY));
+  if (as === 'HELD') return [live, { heldAt: ago(HOUR), heldReason: 'Somebody else says that it is his. We are asking.' }];
   return as === 'SOLD' ? [live, { status: 'SOLD', soldAt: ago(DAY) }] : [live];
 }

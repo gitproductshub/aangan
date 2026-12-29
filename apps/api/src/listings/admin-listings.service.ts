@@ -3,6 +3,8 @@ import type { ListingPurpose, ReportReason } from '@aangan/validation';
 import { closeAgreements, closeProjects } from '../agreements/agreement-close.js';
 import type { AgreementKind, AgreementState } from '../agreements/agreement-state.js';
 import { agreementLine, countedTerms, type Terms, VERSIONS } from '../agreements/agreement-view.js';
+import { maskEmail } from '../account/account.service.js';
+import { maskPhone } from '../account/phone-change.service.js';
 import { actorOf, type MemberRole, withTests } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -14,6 +16,7 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { memberSearch } from '../search/member-search.js';
+import { aanganLog, TITLE, titleOf } from './listing-log.js';
 import { goesLive, type ListingState, markLow, perState, stateSql, stateWhere } from './listing-life.js';
 import { ListingFilesService } from './listing-files.service.js';
 import { refuse } from './listing-refusal.js';
@@ -111,19 +114,22 @@ const REPORTED = { status: 'LIVE', reports: { some: OPEN_REPORTS } } as const sa
 /** More than these say nothing new. */
 const MOST_REPORTS = 20;
 /** Nothing of a closed account: its owner is gone. */
-const THERE = { deletedAt: null, owner: { status: { not: 'CLOSED' } } } as const satisfies Prisma.ListingWhereInput;
+export const THERE = { deletedAt: null, owner: { status: { not: 'CLOSED' } } } as const satisfies Prisma.ListingWhereInput;
 const NEWEST = 5;
 const TOP = 5;
 const WEEK_MS = 7 * 24 * 3_600_000;
 
 /** Type, place, words of the description, or its owner (name, email, full phone number). */
-function listingSearch(hashSecret: string, q: string): Prisma.ListingWhereInput {
+function listingSearch(hashSecret: string, q: string, staff = false): Prisma.ListingWhereInput {
   const has = { contains: q, mode: 'insensitive' } as const;
   const entry = { is: { OR: [{ nameEn: has }, { nameHi: { contains: q } }, { nameGu: { contains: q } }] } };
-  return { OR: [{ type: entry }, { area: entry }, { city: entry }, { areaText: has }, { description: has }, { owner: memberSearch(hashSecret, q) }] };
+  return { OR: [{ type: entry }, { area: entry }, { city: entry }, { areaText: has }, { description: has }, { owner: memberSearch(hashSecret, q, staff) }] };
 }
 
-/** Super Admin about the properties of members (P1 Listing: approval queue; Phase 3.4). */
+/** Short for staff: the full address stands on the page of the member, by "Show number" (DECISIONS.md, Part 9 rule 9). */
+const shown = <T extends { email: string }>(by: AuthMember, who: T): T => (by.role === 'STAFF' ? { ...who, email: maskEmail(who.email) } : who);
+
+/** Super Admin about the properties of members (P1 Listing: approval queue; Phase 3.4), and staff by their rights (Phase 9.7). */
 @Injectable()
 export class AdminListingsService {
   constructor(
@@ -145,7 +151,7 @@ export class AdminListingsService {
         status ? stateWhere(status, now) : { status: { not: 'DRAFT' } },
         { purpose, typeId },
         areaId === 'other' ? { areaId: null } : { areaId },
-        q ? listingSearch(this.config.hashSecret, q) : {},
+        q ? listingSearch(this.config.hashSecret, q, admin.role === 'STAFF') : {},
         reported ? REPORTED : {},
         late ? { sentAt: { lte: new Date(now.getTime() - LATE_MS) } } : {},
       ],
@@ -166,7 +172,7 @@ export class AdminListingsService {
       ({ where: from, ...rest }) => db.listing.findMany({ where: { AND: [where, from] }, ...rest, include: { ...LINE, ...OWNER, ...REPORTS } }),
       () => db.listing.count({ where }),
     );
-    return { ...page, items: page.items.map((row) => this.line(row, now)) };
+    return { ...page, items: page.items.map((row) => this.line(admin, row, now)) };
   }
 
   async one(admin: AuthMember, id: string): Promise<AdminListingFull> {
@@ -175,16 +181,19 @@ export class AdminListingsService {
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const { phoneEncrypted, ...owner } = row.owner;
       const reports = await db.listingReport.findMany({ where: { listingId: id, ...OPEN_REPORTS }, orderBy: { id: 'asc' }, take: MOST_REPORTS, select: { id: true, reason: true, note: true, createdAt: true, from: OWNER.owner } });
-      const claims = await db.$queryRaw<{ id: string; broker_name: string; at: Date }[]>`SELECT * FROM claims_of(${id}::uuid) ORDER BY at, id LIMIT ${MOST_REPORTS}`;
-      const agreements = await db.agreement.findMany({ where: { listingId: id }, orderBy: { id: 'desc' }, take: MOST_REPORTS, include: VERSIONS });
+      // Staff: neither which brokers registered a customer nor the agreements (Part 9 rule 8).
+      const staff = admin.role === 'STAFF';
+      const claims = staff ? [] : await db.$queryRaw<{ id: string; broker_name: string; at: Date }[]>`SELECT * FROM claims_of(${id}::uuid) ORDER BY at, id LIMIT ${MOST_REPORTS}`;
+      const agreements = staff ? [] : await db.agreement.findMany({ where: { listingId: id }, orderBy: { id: 'desc' }, take: MOST_REPORTS, include: VERSIONS });
       const now = new Date();
+      const phone = phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', phoneEncrypted) : null;
       const full = listingFull(this.config.hashSecret, row, now);
       return {
         ...full,
         prices: await pricesOf(db, id, full.purpose),
-        owner: { ...owner, role: owner.role as MemberRole, phone: phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', phoneEncrypted) : null },
+        owner: shown(admin, { ...owner, role: owner.role as MemberRole, phone: phone && staff ? maskPhone(phone) : phone }),
         approvedAt: row.approvedAt?.toISOString() ?? null,
-        reports: reports.map((r) => ({ id: r.id, reason: r.reason as ReportReason, note: r.note, at: r.createdAt.toISOString(), by: { ...r.from, role: r.from.role as MemberRole } })),
+        reports: reports.map((r) => ({ id: r.id, reason: r.reason as ReportReason, note: r.note, at: r.createdAt.toISOString(), by: shown(admin, { ...r.from, role: r.from.role as MemberRole }) })),
         agreements: agreements.map((a) => {
           const { number, kind, state, at, validUntil } = agreementLine(a, a.fromId, null, now);
           return { id: a.id, number, kind, state, terms: countedTerms(a), at, validUntil, from: a.fromName, to: a.toName };
@@ -230,7 +239,7 @@ export class AdminListingsService {
         otherTypes: types.other,
         areas: areas.list,
         otherAreas: areas.other,
-        newest: newest.map((row) => this.line(row, now)),
+        newest: newest.map((row) => this.line(admin, row, now)),
       };
     });
   }
@@ -244,8 +253,8 @@ export class AdminListingsService {
         data:
           what === 'approve'
             ? goesLive(now)
-            : { status: 'REJECTED', rejectReason: reason, approvedLook: null, liveUntil: null, confirmedAt: null, negotiating: false },
-        select: { id: true, ownerId: true, bhk: true, areaText: true, type: { select: { nameEn: true } }, area: { select: { nameEn: true } } },
+            : { status: 'REJECTED', rejectReason: reason, approvedLook: null, liveUntil: null, confirmedAt: null, negotiating: false, heldAt: null, heldReason: null },
+        select: { id: true, ownerId: true, ...TITLE },
       });
       if (rows.length > 0) {
         await this.lookedAt(db, rows.map((r) => r.id), what === 'approve' ? 'KEPT' : 'DOWN', now);
@@ -278,10 +287,10 @@ export class AdminListingsService {
   /** Members said that something is wrong with it: looked at, it stays up. */
   async reportsDone(admin: AuthMember, id: string): Promise<void> {
     await this.database.run(withTests(admin), async (db) => {
-      const row = await db.listing.findFirst({ where: { id, ...THERE }, select: { ownerId: true, bhk: true, areaText: true, type: { select: { nameEn: true } }, area: { select: { nameEn: true } } } });
+      const row = await db.listing.findFirst({ where: { id, ...THERE }, select: { id: true, ownerId: true, ...TITLE } });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       if ((await this.lookedAt(db, [id], 'KEPT', new Date())) === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
-      await writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'listing.reports_done', entityType: 'user', entityId: row.ownerId, details: { listingId: id, property: titleOf(row) } });
+      await aanganLog(db, admin, 'listing.reports_done', row.ownerId, row, null);
     });
     this.live.tell(admin.userId, 'approvals');
   }
@@ -295,7 +304,7 @@ export class AdminListingsService {
   async giveTo(admin: AuthMember, id: string, memberId: string, reason: string): Promise<void> {
     await this.twoFactor.requireFresh(admin);
     const { from, others } = await this.database.run(actorOf(admin), async (db) => {
-      const row = await db.listing.findFirst({ where: { id, ...THERE }, select: { ownerId: true, bhk: true, areaText: true, type: { select: { nameEn: true } }, area: { select: { nameEn: true } }, owner: { select: { fullName: true } } } });
+      const row = await db.listing.findFirst({ where: { id, ...THERE }, select: { ownerId: true, ...TITLE, owner: { select: { fullName: true } } } });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const to = await db.user.findFirst({ where: { id: memberId, role: 'CUSTOMER', status: 'ACTIVE' }, select: { fullName: true } });
       if (!to || memberId === row.ownerId) throw refuse('LISTING_OWNER_WRONG', HttpStatus.CONFLICT);
@@ -338,12 +347,7 @@ export class AdminListingsService {
     return gone.length;
   }
 
-  private line(row: Prisma.ListingGetPayload<{ include: typeof LINE & typeof OWNER & typeof REPORTS }>, now: Date): AdminListingLine {
-    return { ...listingLine(this.config.hashSecret, row, now), reports: row._count.reports, owner: { ...row.owner, role: row.owner.role as MemberRole } };
+  private line(by: AuthMember, row: Prisma.ListingGetPayload<{ include: typeof LINE & typeof OWNER & typeof REPORTS }>, now: Date): AdminListingLine {
+    return { ...listingLine(this.config.hashSecret, row, now), reports: row._count.reports, owner: shown(by, { ...row.owner, role: row.owner.role as MemberRole }) };
   }
-}
-
-/** "3 BHK Flat, Zanzarda Road": how the change log names a property. */
-function titleOf(r: { bhk: number | null; areaText: string | null; type: { nameEn: string } | null; area: { nameEn: string } | null }): string {
-  return [[r.bhk ? `${r.bhk} BHK` : '', r.type?.nameEn ?? ''].filter(Boolean).join(' '), r.area?.nameEn ?? r.areaText].filter(Boolean).join(', ');
 }

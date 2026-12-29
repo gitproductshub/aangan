@@ -15,8 +15,8 @@ interface MenuPage {
   word: MenuWord;
   /** Of a builder's company: who beside the owner may open it. */
   team?: 'ALL' | 'MANAGER';
-  /** Of the staff panel (Part 9): the right that opens it. */
-  right?: StaffRight;
+  /** Of the staff panel (Part 9): any of these rights opens it. */
+  rights?: readonly StaffRight[];
 }
 const COIN = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 8h6M9 11h6M13.500 17l-4.500-6h1.500a3 3 0 0 0 0-3';
 const SOFA = 'M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2';
@@ -33,7 +33,9 @@ const COMPANY = page('company', BAG, 'company');
 const REPORTS = page('reports', REPORT, 'reports', 'MANAGER');
 const PLAN = page('plan', BILL, 'plan');
 
-const staff = (href: string, icon: string, word: MenuWord, right: StaffRight): MenuPage => ({ ...page(href, icon, word), right });
+/** The properties of the members: each of these rights has something to do there (Phase 9.7). */
+export const LISTING_RIGHTS: readonly StaffRight[] = ['listings.approve', 'listings.edit', 'listings.status', 'listings.check'];
+const staff = (href: string, icon: string, word: MenuWord, ...rights: StaffRight[]): MenuPage => ({ ...page(href, icon, word), rights });
 
 const MENUS: Record<AccountRole, MenuPage[]> = {
   CUSTOMER: [HOME, page('find', SEARCH, 'find'), page('saved', HEART, 'saved'), page('listings', SECTION_ICON.listings, 'myProperty'), ENQUIRIES, page('requirements', NOTE, 'needs'), AGREEMENTS, page('papers', BILL, 'papers'), page('loan', BANK, 'loan'), page('home-setup', SOFA, 'homeSetup'), SETTINGS],
@@ -43,11 +45,11 @@ const MENUS: Record<AccountRole, MenuPage[]> = {
   VENDOR: [HOME, ENQUIRIES, page('shop', ROLE_ICONS.vendor, 'shop'), page('services', TAG, 'services'), page('old-work', PICTURES, 'oldWork'), page('ratings', STAR, 'ratings'), AGREEMENTS, PLAN, SETTINGS],
   SUPER_ADMIN: [HOME, page('approvals', SECTION_ICON.approvals, 'approvals'), page('members', SECTION_ICON.members, 'members'), page('listings', SECTION_ICON.listings, 'listings'), page('projects', SECTION_ICON.projects, 'projects'), page('tickets', SECTION_ICON.tickets, 'tickets'), AGREEMENTS, page('banner', MEGAPHONE, 'banner'), page('switch-panel', SWAP, 'switchPanel'), SETTINGS],
   // Every staff role sees only the lines of its rights (Phase 9.1).
-  STAFF: [HOME, staff('tickets', SECTION_ICON.tickets, 'tickets', 'tickets.work'), staff('members', SECTION_ICON.members, 'members', 'members.view'), staff('settings/phones', PHONE, 'phones', 'members.phone'), staff('settings/rera', BADGE, 'rera', 'verify.rera'), staff('settings/shops', ROLE_ICONS.vendor, 'shops', 'verify.vendor'), SETTINGS],
+  STAFF: [HOME, staff('tickets', SECTION_ICON.tickets, 'tickets', 'tickets.work'), staff('members', SECTION_ICON.members, 'members', 'members.view'), staff('listings', SECTION_ICON.listings, 'listings', ...LISTING_RIGHTS), staff('settings/phones', PHONE, 'phones', 'members.phone'), staff('settings/rera', BADGE, 'rera', 'verify.rera'), staff('settings/shops', ROLE_ICONS.vendor, 'shops', 'verify.vendor'), SETTINGS],
 };
 
 export function menuOf(member: { role: AccountRole; team?: { role: string }; rights?: string[] }): MenuPage[] {
-  const all = MENUS[member.role].filter(({ right }) => !right || member.rights?.includes(right));
+  const all = MENUS[member.role].filter(({ rights }) => !rights || rights.some((right) => member.rights?.includes(right)));
   const place = member.team?.role;
   return place ? all.filter(({ team }) => team === 'ALL' || (team === 'MANAGER' && place === 'MANAGER')) : all;
 }

@@ -24,7 +24,7 @@ const EMPTY: ListingFull = {
   cityId: null, city: null, areaId: null, areaText: null, area: null, address: null, size: null, unit: 'SQFT', price: null, bhk: null, floor: null, floors: null,
   lift: null, parking: null, maintenance: null, carpet: null, builtUp: null, superBuiltUp: null, facing: null, vastu: null, possession: null, ownership: null, gated: null,
   amenities: [], school: null, hospital: null, description: null, sentAt: null, pin: null, cover: null, files: [], updatedAt: '2026-12-25T00:00:00Z',
-  rejectReason: null, liveUntil: null, confirmedAt: null, negotiating: false, soldAt: null, ask: false, hiddenFrom: null, renew: false,
+  rejectReason: null, heldReason: null, byAangan: false, correctedAt: null, liveUntil: null, confirmedAt: null, negotiating: false, soldAt: null, ask: false, hiddenFrom: null, renew: false,
   deposit: null, tenants: [], furnishing: null, survey: null, water: [], road: null, truck: null, power: null, zone: null,
 };
 let listing: ListingFull;

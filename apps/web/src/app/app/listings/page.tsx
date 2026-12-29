@@ -1,10 +1,11 @@
 import { LISTING_PURPOSES } from '@aangan/validation';
 import { one, type Query } from '../../../lib/query';
+import { LISTING_RIGHTS } from '../../../lib/panel-menu';
 import { AdminOnly } from '../_admin/AdminOnly';
 import { ListingsScreen } from '../_admin/ListingsScreen';
 import { SENT_STATES } from '../_admin/listing-types';
 
-/** A member's own properties; for Super Admin all of them (`?show=WAITING`, `type`, `area`, `purpose`, `late`: lines of the dashboard). */
+/** A member's own properties; for Super Admin, and staff whose rights open it, all of them (`?show=WAITING`, `type`, `area`, `purpose`, `late`: lines of the dashboard). */
 export default async function ListingsPage({ searchParams }: { searchParams: Query }) {
   const query = await searchParams;
   const [show, purpose] = [one(query.show), one(query.purpose)];
@@ -16,7 +17,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Que
     late: one(query.late) === '1',
   };
   return (
-    <AdminOnly section="listings">
+    <AdminOnly section="listings" right={LISTING_RIGHTS}>
       <ListingsScreen key={JSON.stringify(start)} start={start} />
     </AdminOnly>
   );

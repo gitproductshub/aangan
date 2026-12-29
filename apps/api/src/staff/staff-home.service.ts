@@ -10,6 +10,7 @@ export interface StaffNumbers {
   rera?: number;
   shops?: number;
   tickets?: number;
+  listings?: number;
 }
 
 const open = { status: { not: 'CLOSED' as const } };
@@ -18,6 +19,7 @@ const COUNTS: Record<keyof StaffNumbers, { right: StaffRight; count: (db: Db, by
   phones: { right: 'members.phone', count: (db) => db.phoneChange.count({ where: { status: 'WAITING', user: open } }) },
   rera: { right: 'verify.rera', count: (db) => db.reraNumber.count({ where: { kind: 'RERA', status: 'WAITING', user: open } }) },
   shops: { right: 'verify.vendor', count: (db) => db.reraNumber.count({ where: { kind: 'SHOP', status: 'WAITING', user: open } }) },
+  listings: { right: 'listings.approve', count: (db) => db.listing.count({ where: { status: 'WAITING', deletedAt: null, owner: open } }) },
   // What waits for this person: nobody's and his own, where the next word is ours.
   tickets: { right: 'tickets.work', count: (db, by) => db.ticket.count({ where: { status: { in: ['NEW', 'OPEN'] }, OR: [{ assignedTo: null }, { assignedTo: by.userId }] } }) },
 };

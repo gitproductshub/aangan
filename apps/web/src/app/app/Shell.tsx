@@ -154,7 +154,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const supportPage = !supported ? undefined : pathname === '/app/help' ? { title: messages.support.title, sub: messages.support.sub } : pathname === '/app/my-tickets' ? { title: messages.support.mine, sub: messages.support.mineSub } : pathname.startsWith('/app/my-tickets/') ? { title: messages.support.one, sub: messages.support.oneSub } : undefined;
   /** Work of the support team (Part 9): the same page for staff with the right and Super Admin. */
   const teamPage = !staff && !superAdmin ? undefined : pathname === '/app/tickets' ? { title: t.title.tickets, sub: t.sub.tickets } : pathname.startsWith('/app/tickets/') ? { title: messages.tickets.one, sub: messages.tickets.oneSub } : undefined;
-  const ownPage = teamPage ?? supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
+  /** What staff do in a property, or for a member (Phase 9.7). */
+  const h = messages.listingHelp;
+  const helpedPage = !staff ? undefined : /^\/app\/members\/[^/]+\/add$/.test(pathname) ? { title: h.addFor, sub: h.forSub } : !LISTINGS.test(pathname) ? undefined : pathname.endsWith('/edit') ? { title: h.addFor, sub: h.forSub } : pathname.endsWith('/correct') ? { title: h.correct, sub: h.whatSub } : { title: messages.listings.title, sub: messages.listings.sub };
+  const ownPage = helpedPage ?? teamPage ?? supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
   const onNeed = helpPage === 'requirements' && pathname !== '/app/requirements';
@@ -329,7 +332,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   // Icons only (owner, 24/12/2026); the name stays for screen readers.
   /** Staff have the first pages of their own menu in the bar: which ones depends on the rights (Phase 9.1). */
-  const staffTabs = staff ? menu.filter(({ right }) => right).slice(0, def.add.length ? 2 : 3) : null;
+  const staffTabs = staff ? menu.filter(({ rights }) => rights).slice(0, def.add.length ? 2 : 3) : null;
   const staffTab = (page: (typeof menu)[number]) => (
     <Link key={page.href} href={page.href} prefetch={false} className={styles.tab} aria-label={messages.panelMenu[page.word]} aria-current={line === page ? 'page' : undefined}>
       <span className={styles.tabMark}>

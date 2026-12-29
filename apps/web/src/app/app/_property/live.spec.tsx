@@ -38,7 +38,7 @@ describe('a property of the member while it is Live (Phase 3.4)', () => {
     window.matchMedia = vi.fn().mockImplementation(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     listing = { ...base };
     sent = [];
-    const none = Object.fromEntries((['DRAFT', 'WAITING', 'LIVE', 'HIDDEN', 'EXPIRED', 'REJECTED', 'SOLD'] as ListingStatus[]).map((s) => [s, 0])) as MySummary['counts'];
+    const none = Object.fromEntries((['DRAFT', 'WAITING', 'LIVE', 'HIDDEN', 'EXPIRED', 'HELD', 'REJECTED', 'SOLD'] as ListingStatus[]).map((s) => [s, 0])) as MySummary['counts'];
     summary = { counts: { ...none, LIVE: 2, SOLD: 1 }, used: 2, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 };
     mocked.mockImplementation(async (path, init) => {
       if (init?.method === 'POST') {

@@ -71,7 +71,7 @@ export class MyLiveService {
 
   /** Sold, or rented out: gone from every list at once (V3-6). */
   sold(member: AuthMember, id: string): Promise<void> {
-    return this.change(member, id, ['LIVE', 'HIDDEN', 'EXPIRED'], () => ({ status: 'SOLD', soldAt: new Date(), negotiating: false }), (db) => ownerLog(db, member, 'listing.sold', id), { answers: true });
+    return this.change(member, id, ['LIVE', 'HIDDEN', 'EXPIRED', 'HELD'], () => ({ status: 'SOLD', soldAt: new Date(), negotiating: false }), (db) => ownerLog(db, member, 'listing.sold', id), { answers: true });
   }
 
   /** The owner's own price (on rent also the deposit): the only thing of a Live property that changes without a new check. */

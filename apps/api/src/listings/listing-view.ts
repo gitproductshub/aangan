@@ -63,6 +63,11 @@ export interface ListingFull extends ListingLine, ListingFields {
   again: boolean;
   /** Why Aangan refused it. */
   rejectReason: string | null;
+  /** Why Aangan hides it. */
+  heldReason: string | null;
+  /** Aangan put it in for him, or put something right in it: when. */
+  byAangan: boolean;
+  correctedAt: string | null;
   files: ListingFile[];
 }
 
@@ -83,11 +88,11 @@ const number = (value: { toString(): string } | null): number | null => (value =
 export const names = (e: { nameEn: string; nameHi: string | null; nameGu: string | null }): Names => ({ en: e.nameEn, hi: e.nameHi, gu: e.nameGu });
 const formOf = (row: ListingRow): PropertyForm => (row.type?.form ?? 'OTHER') as PropertyForm;
 
-/** All needed answers are there; the names of the columns are the names of the answers. */
-export function isComplete(row: ListingRow): boolean {
-  const answers = { ...(row as unknown as ListingFields), byBroker: !!row.source, whose: (row.source?.whose ?? null) as Whose | null, ownerName: row.source?.nameEncrypted ?? null };
-  return listingMissing({ ...answers, form: formOf(row), purpose: row.purpose as ListingPurpose }).length === 0 && floorsFit(answers);
-}
+const answersOf = (row: ListingRow) => ({ ...(row as unknown as ListingFields), byBroker: !!row.source, whose: (row.source?.whose ?? null) as Whose | null, ownerName: row.source?.nameEncrypted ?? null });
+/** What is needed and not answered yet; the names of the columns are the names of the answers. */
+export const missingOf = (row: ListingRow) => listingMissing({ ...answersOf(row), form: formOf(row), purpose: row.purpose as ListingPurpose });
+/** All needed answers are there. */
+export const isComplete = (row: ListingRow): boolean => missingOf(row).length === 0 && floorsFit(answersOf(row));
 
 function helping({ helper }: ListingRow, now: Date): Helping | null {
   if (!helper) return null;
@@ -139,6 +144,9 @@ export function listingFull(secret: string, row: ListingRow, now: Date): Listing
     step: row.step as ListingStep,
     again: row.status === 'DRAFT' && row.approvedLook !== null,
     rejectReason: row.rejectReason,
+    heldReason: row.heldReason,
+    byAangan: row.byStaff,
+    correctedAt: row.correctedAt?.toISOString() ?? null,
     cityId: row.cityId,
     areaId: row.areaId,
     areaText: row.areaText,
