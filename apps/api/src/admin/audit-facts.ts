@@ -97,6 +97,8 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'member.phone_change': 'members',
   'member.phone_refuse': 'members',
   'member.phone_show': 'members',
+  'member.note': 'members',
+  'member.call': 'members',
   'member.rera_give': 'members',
   'member.rera_refuse': 'members',
   'member.rera_remove': 'members',
@@ -157,7 +159,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -232,6 +234,10 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       add('ticketState', null, d.to);
       add('ticketKind', null, d.category);
       add('ticketPriority', null, d.priority);
+      break;
+    case 'member.call':
+      add('talkKind', null, d.kind);
+      add('talkResult', null, d.result);
       break;
     case 'ticket.merge':
       add('ticket', d.from, d.ticket);

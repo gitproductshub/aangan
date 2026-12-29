@@ -274,6 +274,8 @@ describe('Switch panel (e2e)', () => {
     // One ticket of every state, with stars and with a number of somebody without an account; twice adds nothing twice (Phase 9.3).
     const tickets = (await db.query(`SELECT status, count(*)::int AS n FROM tickets WHERE is_test AND created_at > now() - interval '11 days' AND (contact_encrypted IS NOT NULL OR user_id IN (SELECT id FROM users WHERE full_name LIKE 'Test %')) GROUP BY 1`)).rows as { status: string; n: number }[];
     expect(Object.fromEntries(tickets.map((r) => [r.status, r.n]))).toEqual({ NEW: 5, OPEN: 4, WAITING: 1, SOLVED: 1, CLOSED: 1 });
+    // Phase 9.5: notes and calls about test accounts, one of every result, never twice.
+    expect((await db.query(`SELECT count(*)::int AS n, count(DISTINCT result)::int AS results, bool_and(t.is_test) AS test FROM member_talks t JOIN users u ON u.id = t.user_id WHERE u.full_name LIKE 'Test %' AND t.is_test`)).rows[0]).toEqual({ n: 5, results: 4, test: true });
     // The RERA number of a test company never stands in the list of the real ones (Phase 6.1).
     expect((await db.query(`SELECT 1 FROM rera_numbers r JOIN users u ON u.id = r.user_id WHERE u.is_test AND r.status = 'VERIFIED'`)).rowCount).toBeGreaterThan(0);
     const decided = (await get('admin/rera?view=decided&limit=100', own()).expect(200)).body.items as { fullName: string }[];

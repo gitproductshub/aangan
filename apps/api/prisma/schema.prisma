@@ -171,6 +171,8 @@ model User {
   tickets         Ticket[]              @relation("TicketsOf")
   ticketsGiven    Ticket[]              @relation("TicketsGiven")
   ticketWords     TicketMessage[]       @relation("TicketWords")
+  talks           MemberTalk[]          @relation("TalksAbout")
+  talksWritten    MemberTalk[]          @relation("TalksBy")
 
   @@index([role, status])
   @@index([role, id])
@@ -2256,4 +2258,28 @@ model ReadyReply {
 
   @@index([category, position])
   @@map("ready_replies")
+}
+
+/// What support wrote about a member (P7 "Member"; Phase 9.5): a note, or a call / WhatsApp with its result. Only the team reads it; written once, never changed.
+model MemberTalk {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  byId           String?   @map("by_id") @db.Uuid
+  /// NOTE, CALL, WHATSAPP.
+  kind           String
+  /// Of a call or WhatsApp: TALKED, LATER, INTERESTED, NO.
+  result         String?
+  wordsEncrypted String?   @map("words_encrypted")
+  /// To call again on this day.
+  againOn        DateTime? @map("again_on") @db.Date
+  isTest         Boolean   @default(false) @map("is_test")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User  @relation("TalksAbout", fields: [userId], references: [id], onDelete: Cascade)
+  by   User? @relation("TalksBy", fields: [byId], references: [id], onDelete: SetNull)
+
+  @@index([userId, id])
+  @@index([byId, id])
+  @@index([againOn])
+  @@map("member_talks")
 }

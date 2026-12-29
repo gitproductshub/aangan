@@ -17,11 +17,10 @@ import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
 import { CityCell } from '../_admin/ControlTable';
-import control from '../_admin/ControlTable.module.css';
 import { staffRoleName } from '../_admin/audit-text';
 import { Fact } from '../_admin/InfoCard';
 import { useRefresh } from '../_admin/useRefresh';
-import { PhoneLinks } from '../_enquiry/ContactLinks';
+import { NumberBox } from '../_care/NumberBox';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import find from '../_find/Find.module.css';
 import { useMember } from '../member-context';
@@ -200,17 +199,9 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
 /** Who he is. His number opens on a tap, and that is written down. */
 function Person({ ticket }: { ticket: TeamTicket }) {
   const messages = useMessages();
-  const { tickets: t, staffPanel } = messages;
-  const toast = useToast();
-  const staff = useMember().role === 'STAFF';
-  const [got, setGot] = useState<string | null>(null);
+  const { tickets: t } = messages;
+  const { role, rights } = useMember();
   const name = nameOf(messages, ticket);
-  const phone = staff ? got : ticket.phone;
-  const show = async () => {
-    const res = await api<{ phone: string }>(`/tickets/${ticket.id}/number`, { method: 'POST' });
-    if (res.ok) setGot(res.data.phone);
-    else toast(ticketError(t, res.error.code));
-  };
   return (
     <section className={PART} aria-label={name}>
       <div className={enquiry.person}>
@@ -225,22 +216,12 @@ function Person({ ticket }: { ticket: TeamTicket }) {
           </div>
         </div>
       </div>
-      {phone ? (
-        <PhoneLinks phone={phone.replace(/ /g, '')} words={fill(t.hello, { name, n: ticket.number })} />
-      ) : ticket.phone ? (
-        <div className={styles.hidden}>
-          <b>{ticket.phone}</b>
-          <button type="button" className={control.showNumber} onClick={() => void show()}>
-            {staffPanel.showNumber}
-          </button>
-          <p>{staffPanel.showNote}</p>
-        </div>
-      ) : null}
+      <NumberBox path={`/tickets/${ticket.id}/number`} phone={ticket.phone} words={fill(t.hello, { name, n: ticket.number })} />
       <dl className={support.facts}>
         {ticket.phone ? null : <Fact label={messages.admin.phone}>{t.noPhone}</Fact>}
         {ticket.email ? <Fact label={messages.admin.email}>{ticket.email}</Fact> : null}
       </dl>
-      {ticket.member && !staff && !ticket.gone ? (
+      {ticket.member && !ticket.gone && (role === 'SUPER_ADMIN' || rights?.includes('members.view')) ? (
         <Link href={`/app/members/${ticket.member.id}`} className={`${property.act} ${styles.open}`} prefetch={false}>
           {t.member}
         </Link>

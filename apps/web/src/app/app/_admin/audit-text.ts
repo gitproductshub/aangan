@@ -33,6 +33,10 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
       return (m.support.kinds as Record<string, string>)[value] ?? value;
     case 'ticketPriority':
       return (m.tickets.priorities as Record<string, string>)[value] ?? value;
+    case 'talkKind':
+      return m.care.kinds[value as keyof typeof m.care.kinds] ?? value;
+    case 'talkResult':
+      return m.care.results[value as keyof typeof m.care.results] ?? value;
     case 'ticketSent':
       return value in m.tickets.sentTo ? m.tickets.sentTo[value as keyof typeof m.tickets.sentTo] : value;
     case 'staffRole':

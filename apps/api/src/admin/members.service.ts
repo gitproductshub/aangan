@@ -235,7 +235,7 @@ export function view(row: Row, now: Date): MemberView {
 }
 
 /** State filter in the database, with the same "a passed demo is expired" rule as accountView. */
-function stateWhere(state: StateFilter, now: Date): Prisma.UserWhereInput {
+export function stateWhere(state: StateFilter, now: Date): Prisma.UserWhereInput {
   if (state === 'HELD') return { status: { in: ['SUSPENDED', 'BLOCKED'] } };
   if (state === 'DEMO') return { status: 'DEMO', OR: [{ demoEndsAt: null }, { demoEndsAt: { gt: now } }] };
   if (state === 'DEMO_EXPIRED') return { OR: [{ status: 'DEMO_EXPIRED' }, { status: 'DEMO', demoEndsAt: { lte: now } }] };

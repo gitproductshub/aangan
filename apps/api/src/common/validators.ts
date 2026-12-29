@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, ValidateIf, type ValidationOptions } from 'class-validator';
-import { cleanLines, cleanRera, cleanText, isBackupCode, isCallTime, isCity, isContactName, isContactPhone, isDay, isDemoDays, isDeviceLimit, isDiaryText, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSiteMessage, isTicketText, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
+import { cleanLines, cleanRera, cleanText, isBackupCode, isCallTime, isCity, isContactName, isContactPhone, isDay, isDemoDays, isDeviceLimit, isDiaryText, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSiteMessage, isTalkText, isTicketText, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -117,6 +117,9 @@ export const IsSiteMessage = (options?: ValidationOptions) =>
 
 export const IsTicketText = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isTicketText', validator: { validate: (v) => isTicketText(v), defaultMessage: () => 'text' } }, options);
+
+export const IsTalkText = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isTalkText', validator: { validate: (v) => isTalkText(v), defaultMessage: () => 'text' } }, options);
 
 /** A note on the dashboard: 1 to 200 characters. */
 export const IsNote = (options?: ValidationOptions) =>

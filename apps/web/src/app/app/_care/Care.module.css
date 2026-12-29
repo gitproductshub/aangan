@@ -1,0 +1,161 @@
+/* A member, as support sees him (P7; Phase 9.5). Own design (CLAUDE.md section 23): who he is and what was said lead. Only design tokens. */
+.hidden {
+  margin-top: var(--space-12);
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--chip);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-12);
+}
+.hidden b {
+  font-size: var(--text-16);
+  letter-spacing: 0.02em;
+}
+.hidden p {
+  width: 100%;
+  margin: 0;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+
+/* ---------- The list ---------- */
+.search.search {
+  width: 100%;
+}
+.top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.number {
+  white-space: nowrap;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.select {
+  min-width: 0;
+  justify-content: space-between;
+}
+
+/* ---------- One member ---------- */
+.flag {
+  margin: var(--space-10) 0 0;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-12);
+  background: var(--warnBg);
+  color: var(--warnInk);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.price {
+  display: block;
+}
+.quiet {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ---------- Notes and calls ---------- */
+.two {
+  margin-top: var(--space-12);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.two > button {
+  min-width: 0;
+}
+.talks {
+  margin: var(--space-14) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.talks > li {
+  padding: var(--space-12) 0;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: var(--space-12);
+  border-top: 1px solid var(--lineSoft);
+}
+.mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6) var(--space-10);
+  font-size: var(--text-14);
+}
+.words {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.by {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.again {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+  color: var(--warnInk);
+}
+.older {
+  width: 100%;
+}
+
+/* On a phone the state stands under the name, so that a long name has the whole line. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.head > span:last-child {
+  margin-left: 64px;
+}
+.head > div {
+  flex: 1 1 100%;
+}
+@media (min-width: 600px) {
+  .head {
+    flex-wrap: nowrap;
+  }
+  .head > div {
+    flex: 1;
+  }
+  .head > span:last-child {
+    margin-left: 0;
+  }
+}
+@media (min-width: 1200px) {
+  .search.search {
+    flex: 1;
+    max-width: 520px;
+  }
+  .filters {
+    grid-template-columns: repeat(2, 180px);
+  }
+}

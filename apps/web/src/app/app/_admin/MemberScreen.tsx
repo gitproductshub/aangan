@@ -15,6 +15,7 @@ import { initials } from '../../../lib/panel-nav';
 import settings from '../Settings.module.css';
 import state from '../StateScreen.module.css';
 import { ActionDialog, type MemberAction } from './ActionDialog';
+import { Talks } from '../_care/Talks';
 import { LandsOf } from '../_developer/LandsOf';
 import { useMember } from '../member-context';
 import { ReraNumber } from '../ReraNumber';
@@ -178,6 +179,7 @@ export function MemberScreen({ id }: { id: string }) {
               </ul>
             )}
           </section>
+          <Talks id={member.id} />
         </div>
       </div>
       {action ? (

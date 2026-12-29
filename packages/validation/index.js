@@ -968,3 +968,13 @@ export function pageForSupport(path) {
   const parts = clean.split('/').map((part) => (/\d/.test(part) || part.length > 30 ? '...' : part));
   return (isPrivatePage(clean) ? parts.slice(0, parts[2] === 'projects' ? 5 : 3) : parts).join('/');
 }
+
+/* Support about one member (P7 "Member"; Phase 9.5). */
+/** How a talk with a member went ("Call ka nateeja"). */
+export const TALK_RESULTS = Object.freeze(['TALKED', 'LATER', 'INTERESTED', 'NO']);
+/** "Call again": in so many days. */
+export const AGAIN_DAYS = Object.freeze([1, 3, 7, 30]);
+export function isTalkText(value) {
+  const text = cleanLines(value);
+  return text.length >= 2 && text.length <= LIMITS.diaryText;
+}
