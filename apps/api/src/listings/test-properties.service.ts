@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { Inject, Injectable } from '@nestjs/common';
 import { fillTestAgreements } from '../agreements/test-agreements.js';
@@ -152,11 +153,11 @@ export class TestPropertiesService {
   private async write(ownerId: string, role: 'CUSTOMER' | 'BROKER' | 'DEVELOPER', own: TestProperty[], kept: KeptPhoto[][]): Promise<void> {
     const made = await this.database.run({ kind: 'member', userId: ownerId, role }, async (db) => {
       const ids: string[] = [];
-      for (const [at, { data, area, pin, as, whose }] of own.entries()) {
+      for (const [at, { data, area, pin, as, whose, twin, hints }] of own.entries()) {
         const known = await db.listEntry.findFirst({ where: { kind: 'AREA', parentId: data.cityId, nameEn: { equals: area, mode: 'insensitive' } }, select: { id: true } });
         const address = encryptText(this.config.hashSecret, 'listing-address', `Test house ${at + 1}, ${area}, Junagadh`);
         const { id } = await db.listing.create({ data: { ...data, ownerId, ...(known ? { areaId: known.id } : { areaText: area }), addressEncrypted: address, lat: pin[0], lng: pin[1], sentAt: sentAt(as) }, select: { id: true } });
-        await db.listingFile.createMany({ data: (kept[at] ?? []).map((photo, i) => ({ ...photo, listingId: id, ownerId, kind: 'PHOTO', position: i + 1 })) });
+        await db.listingFile.createMany({ data: (kept[at] ?? []).map((photo, i) => ({ ...photo, listingId: id, ownerId, kind: 'PHOTO', position: i + 1, look: lookOf(`${twin ?? id}/${i}`), hints: hints ?? [], lookedAt: new Date() })) });
         if (whose) await db.listingOwner.create({ data: { listingId: id, brokerId: ownerId, ...(whose === 'MINE' ? { whose } : { whose: 'OWNER', nameEncrypted: this.seal(whose.name), phoneEncrypted: whose.phone && this.seal(whose.phone) }) } });
         ids.push(id);
       }
@@ -177,6 +178,8 @@ export class TestPropertiesService {
   }
 }
 
+/** A fingerprint of its own: the pictures of the test properties repeat. */
+const lookOf = (key: string) => createHash('sha256').update(key).digest().readBigInt64BE();
 const ago = (ms: number) => new Date(Date.now() - ms);
 const sentAt = (as: TestProperty['as']) => as === 'DRAFT' || as === 'BY_AANGAN' ? null : ago(as === 'WAITING' ? 2 * HOUR : as === 'LATE' ? 30 * HOUR : 16 * DAY);
 /** From a draft to where it shall stand, one step after the other: the database notes what was approved (listings_decided). */

@@ -10,6 +10,18 @@ import { OtpError } from './otp.errors.js';
 import { OTP_RULES as R } from './otp.rules.js';
 
 const SYSTEM = { kind: 'system', reason: 'otp' } as const;
+/** Support sees the codes of the last day. */
+const SHOWN_MS = 24 * 60 * 60_000;
+
+export interface CodeStanding {
+  /** The last code; null = none in the last 24 hours. */
+  sentAt: string | null;
+  /** It was typed in. */
+  used: boolean;
+  /** No new one before this: 5 wrong codes, or too many asked for in an hour. */
+  why: 'WRONG' | 'MANY' | null;
+  waitUntil: string | null;
+}
 
 /**
  * Email OTP (V5-20): create, send, check, and hand a one-time proof to the next step.
@@ -22,6 +34,25 @@ export class OtpService {
     private readonly database: DatabaseService,
     private readonly messaging: MessagingService,
   ) {}
+
+  /** For support (Phase 9.8): when the last code went out, whether it was typed in, and until when no new one can. Never the code itself. */
+  async standing(email: string, purpose: OtpPurpose): Promise<CodeStanding> {
+    const target = this.target(email);
+    const now = Date.now();
+    const rows = await this.database.run(SYSTEM, (db) =>
+      db.otpChallenge.findMany({ where: { targetHash: target, purpose, createdAt: { gt: new Date(now - SHOWN_MS) } }, orderBy: { createdAt: 'desc' }, select: { createdAt: true, verifiedAt: true, lockedUntil: true } }),
+    );
+    const lock = rows.map((r) => r.lockedUntil?.getTime() ?? 0).filter((until) => until > now);
+    const unused = rows.filter((r) => r.verifiedAt === null && r.createdAt.getTime() > now - 60 * 60_000);
+    const full = unused.length >= R.perHour.EMAIL ? unused.at(-1)!.createdAt.getTime() + 60 * 60_000 : 0;
+    const [last] = rows;
+    return {
+      sentAt: last?.createdAt.toISOString() ?? null,
+      used: last ? last.verifiedAt !== null : false,
+      why: lock.length > 0 ? 'WRONG' : full ? 'MANY' : null,
+      waitUntil: lock.length > 0 ? new Date(Math.max(...lock)).toISOString() : full ? new Date(full).toISOString() : null,
+    };
+  }
 
   async sendEmail(input: { email: string; purpose: OtpPurpose; locale: Locale }): Promise<{
     resendAfterSeconds: number;

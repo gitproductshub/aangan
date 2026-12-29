@@ -41,6 +41,7 @@ const MINUTE = 60_000;
 export class HoldsService implements OnModuleDestroy {
   private readonly logger = new Logger('Holds');
   private timer: NodeJS.Timeout | undefined;
+  private opening: Promise<void> | undefined;
 
   constructor(
     private readonly database: DatabaseService,
@@ -57,7 +58,13 @@ export class HoldsService implements OnModuleDestroy {
     clearInterval(this.timer);
   }
 
-  async openDue(): Promise<void> {
+  /** Several that ask at the same moment share one look. */
+  openDue(): Promise<void> {
+    this.opening ??= this.open().finally(() => (this.opening = undefined));
+    return this.opening;
+  }
+
+  private async open(): Promise<void> {
     const opened = await this.database.run({ kind: 'system', reason: 'suspension over' }, async (db) => {
       const rows = await openAgain(db, Prisma.sql`status = 'SUSPENDED' AND suspended_until <= now()`);
       if (rows.length > 0) {

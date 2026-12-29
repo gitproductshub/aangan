@@ -44,6 +44,8 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
       return value === 'photos' ? m.property.files.photos : ((m.property.fields as Record<string, string>)[value] ?? value);
     case 'ticketSent':
       return value in m.tickets.sentTo ? m.tickets.sentTo[value as keyof typeof m.tickets.sentTo] : value;
+    case 'paper':
+      return (m.project.papers.names as Record<string, string>)[value] ?? value;
     case 'staffRole':
       return staffRoleName(m, value);
     case 'scope':

@@ -1,5 +1,6 @@
 import { failText } from '../_property/property-errors';
 import { fill } from '../../../i18n/config';
+import { otpErrorText } from '../../../lib/otp-errors';
 import type { Messages } from '../../../i18n/messages';
 import type { BadgeTone } from '../../../components/Chip';
 import type { ApiResult } from '../../../lib/api';
@@ -209,6 +210,19 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.listings.changed;
     case 'LISTING_GONE':
       return m.listings.gone;
+    case 'LISTINGS_NOT_ONE':
+      return m.checks.notOne;
+    case 'LAST_PHOTO':
+      return m.checks.lastPhoto;
+    case 'FEATURED_ASKED':
+      return m.listingHelp.featuredAsked;
+    case 'LOCKER_GONE':
+    case 'FILE_GONE':
+      return m.locker.wrong.GONE;
+    case 'OTP_TOO_SOON':
+    case 'OTP_HOURLY_LIMIT':
+    case 'OTP_LOCKED':
+      return otpErrorText(m.otp, res);
     case 'LISTING_PLACES_FULL':
       return m.listingHelp.full;
     case 'LISTING_DAY_FULL':

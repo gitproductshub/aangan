@@ -20,6 +20,7 @@ import record from '../_agreement/Agreement.module.css';
 import { feeText, STATE_TONE } from '../_agreement/agreement-types';
 import styles from '../_property/Property.module.css';
 import { Act, PropertyView } from '../_property/PropertyView';
+import { LikeCard } from './ChecksScreen';
 import { TICK } from './ControlTable';
 import { Fact } from './InfoCard';
 import { type Decision, DecideDialog, OwnerDialog } from './ListingDialogs';
@@ -90,6 +91,7 @@ export function ListingScreen({ id }: { id: string }) {
         state={<Badge tone={ADMIN_TONE[status]}>{stateText(listing, messages)}</Badge>}
         side={
           <>
+            {!admin && rights?.includes('listings.check') ? <LikeCard id={listing.id} /> : null}
             {listing.reports.length > 0 ? <ReportsCard listing={listing} onDone={load} /> : null}
           <section className={`${styles.card} ${styles.part}`}>
             <h3 className={styles.partTitle}>{t.owner}</h3>

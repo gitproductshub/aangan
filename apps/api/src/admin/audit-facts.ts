@@ -49,11 +49,16 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'locker.open': 'accounts',
   'locker.refused': 'accounts',
   'locker.closed': 'accounts',
+  'locker.look': 'accounts',
   'listing.approve': 'listings',
   'listing.reject': 'listings',
   'listing.owner': 'listings',
   'listing.reports_done': 'listings',
   'listing.correct': 'listings',
+  'listing.not_double': 'listings',
+  'listing.join': 'listings',
+  'listing.photos_fine': 'listings',
+  'listing.photo_remove': 'listings',
   'listing.photo_add': 'listings',
   'listing.hide': 'listings',
   'listing.show': 'listings',
@@ -98,6 +103,7 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'member.logout': 'members',
   'member.google_off': 'members',
   'member.free_days': 'members',
+  'member.code_sent': 'members',
   'member.look': 'members',
   'member.look_end': 'members',
   'member.two_factor_reset': 'members',
@@ -127,6 +133,7 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'ticket.add': 'tickets',
   'ticket.merge': 'tickets',
   'ticket.send_on': 'tickets',
+  'ticket.featured': 'tickets',
   'ticket.phone_show': 'tickets',
   'account.phone_ask': 'accounts',
   'account.phone_ask_back': 'accounts',
@@ -174,7 +181,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -257,6 +264,14 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'ticket.merge':
       add('ticket', d.from, d.ticket);
       break;
+    case 'locker.look':
+      add('project', null, d.project);
+      add('paper', null, d.paper);
+      break;
+    case 'ticket.featured':
+      add('ticket', null, d.ticket);
+      add('property', null, d.property);
+      break;
     case 'ticket.send_on':
       add('ticket', null, d.ticket);
       add('ticketSent', null, d.to);
@@ -289,6 +304,8 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       break;
     case 'listing.reports_done':
     case 'listing.photo_add':
+    case 'listing.photos_fine':
+    case 'listing.photo_remove':
     case 'listing.hide':
     case 'listing.show':
     case 'listing.end':
@@ -304,6 +321,10 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       add('property', null, d.property);
       add('price', d.from, d.to);
       for (const field of Array.isArray(d.corrected) ? d.corrected : []) if (field !== 'price') add('corrected', null, field);
+      break;
+    case 'listing.not_double':
+    case 'listing.join':
+      add('property', d.from ?? d.other, d.property);
       break;
     case 'listing.owner':
       add('property', null, d.property);

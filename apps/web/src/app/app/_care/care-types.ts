@@ -23,6 +23,8 @@ export interface CareHelp {
   suspend: boolean;
   openAgain: Step;
   look: boolean;
+  /** He may log in with a code by email: how his last one stands (never the code itself). */
+  code: { sentAt: string | null; used: boolean; why: 'WRONG' | 'MANY' | null; waitUntil: string | null } | null;
 }
 export interface CareMemberFull extends CareLine {
   help: CareHelp | null;

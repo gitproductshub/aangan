@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 9.7 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 9.8 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -66,6 +66,7 @@ Aakhri update: 29/12/2026 (Phase 9.7 tak; Part 1 poora, Super Admin ka shuru ka 
 | Staff: member search, member ki detail, notes, call aur uska nateeja | 🔄 Bana, aapka test baaki |
 | Staff: login me madad, Active karna, free din, suspend, member ki screen dekhna | 🔄 Bana, aapka test baaki |
 | Staff: listing approve / reject, sudhaar, member ke liye daalna, Sold / Rented, renew, hide | 🔄 Bana, aapka test baaki |
+| Staff: ek jaisi property aur kharab photo ki jaanch, Featured ki request, login code dobara, project ke kaagaz | 🔄 Bana, aapka test baaki |
 | Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -2111,7 +2112,28 @@ Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har 
 
 **Kaise check karein:** Super Admin > Switch panel > "Add test properties" > Test Verification Officer > Listings: ek approve karo, ek reject karo. Phir Test Support Agent 1 > Listings > koi Live property > "Put it right" > daam badlo > Save. Phir "Hide" aur "Show again". Aakhir me Members > Test Customer 2 > "Put in a property".
 
-## 84. Aage kya banega
+## 84. Property ki jaanch, login code aur project ke kaagaz
+
+**1. "Check properties"** (Verification Officer ke menu me; Settings > Staff > role me "Check fake and duplicate listings" tick karke kisi aur ko bhi de sakte ho):
+
+- **Look the same:** computer har nayi property ko khud baaki sab se milata hai. Ek jaisi lage to dono saath-saath dikhti hain, aur upar likha hota hai kyun: **same photo**, **same member**, ya **same place, size and price**. Computer khud kuch nahi hataata, faisla insaan karta hai:
+  - **Not the same:** dono rehti hain, yeh jodi phir nahi aati.
+  - **It is the same > Put together** (dono ek hi member ki ho): jo rahegi use chuno. Doosri ke photo, dil (saved) aur poochhtaachh saath aa jaate hain, phir woh hat jaati hai.
+  - **It is the same > Take one down:** doosri hat jaati hai, uska maalik kaaran padhta hai.
+- **Photos:** bahut andhere, dhundhle ya chhote photo, aur kuch second ke video. **All fine** = rehne do. Photo par tap karo > **Take it out** = woh photo nikal jaata hai (aakhri photo nahi nikalta).
+- Property ke page par bhi likha aata hai **"Looks like another property"** aur "Compare" ka button.
+
+**2. Featured ki request:** member phone par bole ki property upar dikhani hai: property ka page > **"Ask for Featured"**. Super Admin ke paas ticket chala jaata hai. Staff khud Featured nahi kar sakta.
+
+**3. OTP nahi aaya:** Members > member ka page > "Help with the account" me likha hai pichhla code kab gaya aur use hua ya nahi. **"Send the login code again"** se naya code member ke email par jaata hai, uski bhasha me. Staff ko code kabhi nahi dikhta. Email staff nahi badal sakta.
+
+**4. RERA aur dukaan ka badge:** Verification Officer aur Team Lead ke menu me "RERA" aur "Shop badges" (9.1 se).
+
+**5. "Papers of projects":** 7/12, NA order aur TP map. Shuru me kisi staff role ke paas nahi. Aap chaho to Settings > Staff > role > "Open the document locker" tick karo. Har baar kaagaz kholne se pehle kaaran likhna padta hai, aur aapko Activity log me dikhta hai kisne, kab aur kyun dekha. Developer ki zameen aur project ke paise staff ko kabhi nahi dikhte.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Test Verification Officer > "Check properties" (ek minute baad jodiyan aa jaati hain).
+
+## 85. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

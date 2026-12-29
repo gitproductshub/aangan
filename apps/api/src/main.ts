@@ -6,6 +6,7 @@ import { TicketCloserService } from './tickets/ticket-closer.service.js';
 import { HoldsService } from './auth/holds.service.js';
 import { ProviderHealthService } from './health/provider-health.service.js';
 import { GoneFilesService } from './listings/gone-files.service.js';
+import { ListingDoublesService } from './listings/listing-doubles.service.js';
 import { startErrorReporting } from './monitoring/error-reporting.js';
 import { checkStartupOf } from './startup/startup-checks.js';
 
@@ -40,6 +41,7 @@ async function main(): Promise<void> {
   app.get(HoldsService).start();
   app.get(GoneFilesService).start();
   app.get(TicketCloserService).start();
+  app.get(ListingDoublesService).start();
 }
 
 void main();

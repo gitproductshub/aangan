@@ -11,7 +11,7 @@ import { encryptText, keyedHash } from '../src/common/crypto.js';
 import { type DbActor, DatabaseService } from '../src/database/database.service.js';
 import { GoneFilesService } from '../src/listings/gone-files.service.js';
 import { FAKE_STORAGE_KEY, FakeStorage } from './fake-storage.js';
-import { memberWithSessions } from './session-helpers.js';
+import { memberWithSessions, staffWith } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
 type Person = Awaited<ReturnType<typeof memberWithSessions>> & { phone: string };
@@ -100,6 +100,29 @@ describe('Document locker of a project (e2e)', () => {
     await storage.stop();
   });
 
+  describe('Staff with "verify.documents" (Phase 9.8)', () => {
+    it('sees which projects have papers and opens one with a reason: written in the change log and in the list of the developer; without the right nothing', async () => {
+      const [checker, without] = (await Promise.all([staffWith(db, secret, ['verify.documents'], 'Officer Hina', 'ALL'), staffWith(db, secret, ['verify.rera', 'members.view'], 'Agent', 'ALL')])).map((who) => ({ ...who, phone: '' })) as [Person, Person];
+      const shelf = (await get(`admin/papers?limit=100`, checker).expect(200)).body;
+      expect(shelf.items.find((s: { id: string }) => s.id === id)).toMatchObject({ papers: ['LAND712'] });
+      expect((await get(`admin/papers?q=${encodeURIComponent('no such project')}`, checker).expect(200)).body).toMatchObject({ items: [], total: 0 });
+      const one = (await get(`admin/papers/${id}`, checker).expect(200)).body;
+      expect(one.files.map((f: { id: string }) => f.id)).toEqual([file]);
+      const before = (await looksOf()).length;
+      await post(`admin/papers/files/${file}/look`, checker, {}).expect(400);
+      const { url } = (await post(`admin/papers/files/${file}/look`, checker, { reason: 'The number of the survey is not clear' }).expect(200)).body;
+      const opened = await bytes(url, checker);
+      expect([opened.status, opened.body.toString('latin1').includes('%PDF')]).toEqual([200, true]);
+      expect((await looksOf()).length).toBe(before + 1);
+      expect((await get(`developer/projects/${id}/locker/looks`, mine).expect(200)).body.items[0]).toMatchObject({ name: null, paper: 'LAND712' });
+      expect((await db.query(`SELECT actor_role, details FROM audit_logs WHERE entity_id = $1 AND action = 'locker.look'`, [id])).rows).toMatchObject([{ actor_role: 'STAFF', details: { paper: 'LAND712', reason: 'The number of the survey is not clear' } }]);
+      // The link is his alone.
+      expect((await bytes(url, without)).status).toBe(403);
+      for (const path of ['admin/papers', `admin/papers/${id}`]) await get(path, without).expect(403);
+      await post(`admin/papers/files/${file}/look`, without, { reason: 'Only to look at it' }).expect(403);
+    });
+  });
+
   describe('Nobody else sees a paper', () => {
     it('another developer, a builder, a broker, a customer, a vendor, staff with every right and a visitor get no file, no list and no link', async () => {
       const staff = await staffWithAll();
@@ -110,7 +133,8 @@ describe('Document locker of a project (e2e)', () => {
         const no = who === staff ? 403 : 404;
         expect((await get(`locker/files/${file}/link`, who)).status).toBe(no);
         const copied = await bytes(own, who);
-        expect(copied.status).toBe(no);
+        // Staff with the right get only a link of their own, with a reason.
+        expect(copied.status).toBe(404);
         expect(copied.body.toString('latin1')).not.toMatch(PAPER);
         for (const path of ['', '/doors', '/looks']) expect((await get(`developer/projects/${id}/locker${path}`, who)).status, path).toBe(who === other ? 404 : 403);
         for (const path of ['admin/locker', `admin/locker/projects/${id}/files`, `admin/locker/projects/${id}/looks`]) expect((await get(path, who)).status, path).toBe(403);

@@ -208,6 +208,7 @@ describe('Super Admin member tools (e2e)', () => {
       enquiries: 'moved with the properties and to the one who asked (test in enquiries.e2e.spec.ts)',
       helper_links: 'moved, on both sides',
       idempotency_keys: 'expires by itself',
+      listing_doubles: 'who of the team decided about two that look the same',
       listing_files: 'moved with the properties (test in listings.e2e.spec.ts)',
       listing_owners: 'goes along with the property, by the database itself (test in broker-listings.e2e.spec.ts)',
       listing_reports: 'what the closed account reported, kept as it was said',

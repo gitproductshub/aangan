@@ -24,6 +24,12 @@ type ListingErrorCode =
   | 'LISTING_CHANGED'
   /** Super Admin gives it to an account that cannot have one. */
   | 'LISTING_OWNER_WRONG'
+  /** Two that look the same cannot become one: another owner or purpose, or somebody is bound to the one that goes (Phase 9.8). */
+  | 'LISTINGS_NOT_ONE'
+  /** The only photo of a property is not taken out: then the whole property is taken down. */
+  | 'LAST_PHOTO'
+  /** Featured was asked for this property already, and nobody decided yet. */
+  | 'FEATURED_ASKED'
   | 'LIST_ENTRY_GONE'
   /** A plot or farm land is not given on rent. */
   | 'LISTING_NOT_ON_RENT'

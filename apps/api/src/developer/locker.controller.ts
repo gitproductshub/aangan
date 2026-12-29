@@ -1,16 +1,18 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseEnumPipe, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseEnumPipe, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsUUID, Matches } from 'class-validator';
-import { LOCKER_PAPERS, type LockerPaper } from '@aangan/validation';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
+import { LIMITS, LOCKER_PAPERS, type LockerPaper } from '@aangan/validation';
+import { ReasonBody } from '../admin/members.controller.js';
 import type { AuthMember } from '../auth/auth.service.js';
-import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { OrStaffWith, Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
+import { CleanText } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
-import { type AdminDoorLine, DOOR_SHOWS, type DoorLine, type DoorShow, LOCKER_FILE_KINDS, type LockerFileKind, type LockerFileLine, type LockerPageView, LockerService, type LookLine, type MyDoor } from './locker.service.js';
+import { type AdminDoorLine, DOOR_SHOWS, type DoorLine, type DoorShow, LOCKER_FILE_KINDS, type LockerFileKind, type LockerFileLine, type LockerPageView, LockerService, type LookLine, type MyDoor, type Shelf } from './locker.service.js';
 
 class AddQuery {
   @IsIn(LOCKER_PAPERS)
@@ -44,6 +46,14 @@ class QueueQuery extends ListQuery {
   @IsOptional()
   @IsIn(['1'])
   late?: '1';
+}
+class ShelfQuery extends ListQuery {
+  /** Name of the project or the company. */
+  @IsOptional()
+  @CleanText()
+  @IsString()
+  @MaxLength(LIMITS.search)
+  q?: string;
 }
 const DEVELOPER_STEP = { yes: 'AGREED', no: 'REFUSED', close: 'CLOSED' } as const;
 const ADMIN_STEP = { open: 'OPEN', refuse: 'REFUSED', close: 'CLOSED' } as const;
@@ -117,7 +127,7 @@ export class DeveloperLockerFilesController {
   }
 }
 
-/** Whoever wants to see the papers: ask, see where it stands, open. Every member; Super Admin opens a paper here too (staff gets none). */
+/** Whoever wants to see the papers: ask, see where it stands, open. Every member; Super Admin opens a paper here too. Staff only a link that they got with a reason. */
 @ApiTags('locker')
 @Controller('locker')
 @UseGuards(SessionGuard, RolesGuard)
@@ -158,6 +168,7 @@ export class LockerController {
   /** Kept nowhere on the way or in the browser. */
   @Get('open/:id')
   @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'SUPER_ADMIN')
+  @OrStaffWith('verify.documents')
   async open(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Query() { until, sig }: OpenQuery, @Res() res: ServerResponse): Promise<void> {
     const { type, file } = await this.locker.open(member, id, until, sig);
     res.setHeader('Content-Type', type);
@@ -200,5 +211,32 @@ export class AdminLockerController {
   async decide(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Param('step', stepOf(ADMIN_STEP)) step: keyof typeof ADMIN_STEP): Promise<void> {
     if (step === 'open') await this.twoFactor.requireFresh(admin);
     await this.locker.step(admin, id, ADMIN_STEP[step]);
+  }
+}
+
+/** The papers of the projects for staff who check them (P7 "Document locker dekhna, sirf permission ke saath"; Phase 9.8): only to look, each paper with a reason. */
+@ApiTags('support')
+@Controller('admin/papers')
+@UseGuards(SessionGuard, RolesGuard)
+@Roles('SUPER_ADMIN')
+@OrStaffWith('verify.documents')
+export class StaffLockerController {
+  constructor(private readonly locker: LockerService) {}
+
+  @Get()
+  list(@CurrentMember() by: AuthMember, @Query() { q, ...page }: ShelfQuery): Promise<ListPage<Shelf>> {
+    return this.locker.shelves(by, q ?? '', page);
+  }
+
+  @Get(':id')
+  one(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<Shelf & { files: LockerFileLine[] }> {
+    return this.locker.shelf(by, id);
+  }
+
+  /** Not kept for a repeat: the answer is a link that ends after some minutes. */
+  @Post('files/:id/look')
+  @HttpCode(HttpStatus.OK)
+  look(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody): Promise<{ url: string; until: string }> {
+    return this.locker.look(by, id, reason);
   }
 }

@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { AuthMember } from '../auth/auth.service.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
-import { DatabaseService, type Db } from '../database/database.service.js';
+import { DatabaseService, type Db, KEEP_PLAN } from '../database/database.service.js';
 import type { AccountRole, AuditLog, Prisma } from '../generated/prisma/client.js';
 import { auditActions, type AuditFact, auditFacts, type AuditGroup } from './audit-facts.js';
 import { memberSearch } from '../search/member-search.js';
@@ -24,6 +24,8 @@ export interface AuditRow {
   reason: string | null;
   facts: AuditFact[];
 }
+
+type Logged = Pick<AuditLog, 'id' | 'actorUserId' | 'action' | 'entityType' | 'entityId' | 'details' | 'createdAt'>;
 
 /** A search looks at so many people at most (a common first name would match thousands). */
 const PEOPLE = 200;
@@ -56,14 +58,17 @@ export class AuditLogService {
     });
   }
 
-  /** The last changes, for the dashboard. */
+  /** The last changes, for the dashboard. All the names of actions as ONE value: as a list Prisma works through each of them on every request. */
   async latest(db: Db, take: number): Promise<AuditRow[]> {
-    return this.rows(db, await db.auditLog.findMany({ where: { action: { in: auditActions() } }, orderBy: { id: 'desc' }, take }));
+    const rows = await db.$queryRaw<Logged[]>`${KEEP_PLAN}
+      SELECT id::text, actor_user_id::text AS "actorUserId", action, entity_type AS "entityType", entity_id AS "entityId", details, created_at AS "createdAt"
+      FROM audit_logs WHERE action = ANY(${auditActions()}) ORDER BY id DESC LIMIT ${take}`;
+    return this.rows(db, rows);
   }
 
   /** With the people of these rows, asked once. */
-  private async rows(db: Db, items: AuditLog[]): Promise<AuditRow[]> {
-    const onOf = (row: AuditLog) => (row.entityType === 'user' && row.entityId !== row.actorUserId ? row.entityId : null);
+  private async rows(db: Db, items: Logged[]): Promise<AuditRow[]> {
+    const onOf = (row: Logged) => (row.entityType === 'user' && row.entityId !== row.actorUserId ? row.entityId : null);
     const ids = new Set(items.flatMap((row) => [row.actorUserId, onOf(row)]).filter((id) => id !== null));
     const found = await db.user.findMany({ where: { id: { in: [...ids] } }, select: { id: true, fullName: true, role: true } });
     const people = new Map<string | null, AuditPerson>(found.map((p) => [p.id, p]));

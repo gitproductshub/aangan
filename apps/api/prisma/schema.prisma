@@ -172,6 +172,7 @@ model User {
   partnerAsks     PartnerAsk[]
   tickets         Ticket[]              @relation("TicketsOf")
   ticketsGiven    Ticket[]              @relation("TicketsGiven")
+  doublesDecided  ListingDouble[]
   ticketWords     TicketMessage[]       @relation("TicketWords")
   gift            DemoGift?             @relation("GiftTo")
   giftsGiven      DemoGift[]            @relation("GiftBy")
@@ -379,6 +380,10 @@ model Listing {
   heldReason       String?   @map("held_reason")
   /// Aangan put something right in it.
   correctedAt      DateTime? @map("corrected_at") @db.Timestamptz(3)
+  /// Compared with the others (Phase 9.8); empty again when something changes that counts.
+  comparedAt       DateTime? @map("compared_at") @db.Timestamptz(3)
+  /// It was the same property as that one: its photos, hearts and questions went there.
+  joinedIntoId     String?   @map("joined_into_id") @db.Uuid
   /// How often "still available?" was not answered in time; `low`: its owner does that again and again, so it stands lower (V3-7).
   leftTimes        Int       @default(0) @map("left_times") @db.SmallInt
   low              Boolean   @default(false)
@@ -411,7 +416,12 @@ model Listing {
   brokerVisits BrokerVisit[]
   brokerDeals  BrokerDeal[]
   tickets      Ticket[]
+  joinedInto   Listing?         @relation("Joined", fields: [joinedIntoId], references: [id], onDelete: SetNull)
+  joined       Listing[]        @relation("Joined")
+  doubleFirst  ListingDouble[]  @relation("first")
+  doubleSecond ListingDouble[]  @relation("second")
 
+  @@index([joinedIntoId])
   @@index([ownerId, deletedAt, id])
   @@index([status, id])
   @@index([status, liveUntil])
@@ -814,6 +824,13 @@ model ListingFile {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
   /// The file itself is still kept: some minutes longer than the row says, for "Undo" (Phase 3.10).
   inStorage Boolean   @default(true) @map("in_storage")
+  /// The fingerprint of a photo (Phase 9.8, files/photo-look.ts).
+  look      BigInt?
+  /// What the computer found: SMALL, DARK, BLURRY, SHORT (a video).
+  hints     String[]  @default([])
+  lookedAt  DateTime? @map("looked_at") @db.Timestamptz(3)
+  /// Somebody of Aangan looked at it: good as it is.
+  fineAt    DateTime? @map("fine_at") @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
@@ -822,6 +839,33 @@ model ListingFile {
   @@index([listingId, kind, position])
   @@index([ownerId, createdAt])
   @@map("listing_files")
+}
+
+/// Two properties that look like one (P1, P7 "Fake / duplicate"; Phase 9.8). Never one that a broker keeps off the website.
+model ListingDouble {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  /// The older one and the newer one.
+  firstId   String    @map("first_id") @db.Uuid
+  secondId  String    @map("second_id") @db.Uuid
+  /// PHOTO, OWNER, ALIKE.
+  signs     String[]
+  photos    Int       @default(0) @db.SmallInt
+  isTest    Boolean   @default(false) @map("is_test")
+  /// null = nobody looked yet; DIFFERENT, REMOVED, JOINED.
+  outcome   String?
+  decidedAt DateTime? @map("decided_at") @db.Timestamptz(3)
+  decidedBy String?   @map("decided_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  first  Listing @relation("first", fields: [firstId], references: [id], onDelete: Cascade)
+  second Listing @relation("second", fields: [secondId], references: [id], onDelete: Cascade)
+  by     User?   @relation(fields: [decidedBy], references: [id], onDelete: SetNull)
+
+  @@unique([firstId, secondId])
+  @@index([secondId])
+  @@index([outcome, id])
+  @@index([decidedBy])
+  @@map("listing_doubles")
 }
 
 /// A member asks for another phone number; Super Admin or staff with the right decides (owner, 18 Dec 2026; Phase 2.5).

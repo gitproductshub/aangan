@@ -13,7 +13,7 @@ import { FILE_SIZES, type FileSize } from '../files/file-links.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { answerWithFile, TicketFileQuery } from './my-tickets.controller.js';
 import { type ReadyReplyView, SENT_TO, type SentTo, type TeamTicketFull, type TeamTicketLine, TeamTicketsService, TICKET_VIEWS, type TicketNumbers, type TicketPerson, type TicketView } from './team-tickets.service.js';
-import { AFTER, type After, BY_HAND, type HandTicket, type TicketChange, TicketWorkService } from './ticket-work.service.js';
+import { AFTER, type After, BY_HAND, type FeaturedAsk, type HandTicket, type TicketChange, TicketWorkService } from './ticket-work.service.js';
 
 const YES = ['1'] as const;
 class TicketListQuery extends ListQuery {
@@ -85,6 +85,13 @@ class WordsBody {
   @CleanLines()
   @IsTicketText()
   words!: string;
+}
+class FeaturedBody extends WordsBody implements FeaturedAsk {
+  @IsUUID()
+  listingId!: string;
+
+  @IsIn(BY_HAND)
+  source!: FeaturedAsk['source'];
 }
 class AnswerBody extends WordsBody {
   @IsIn(AFTER)
@@ -166,6 +173,12 @@ export class TeamTicketsController {
   @Idempotent()
   add(@CurrentMember() by: AuthMember, @Body() body: HandBody): Promise<{ id: string; number: number }> {
     return this.work.add(by, body);
+  }
+
+  @Post('featured')
+  @Idempotent()
+  featured(@CurrentMember() by: AuthMember, @Body() body: FeaturedBody): Promise<{ id: string; number: number }> {
+    return this.work.featured(by, body);
   }
 
   @Get(':id')

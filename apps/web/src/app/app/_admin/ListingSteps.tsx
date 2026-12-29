@@ -5,12 +5,15 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { OptionGroup } from '../../../components/OptionGroup';
 import { useToast } from '../../../components/Toast';
 import { api } from '../../../lib/api';
+import { STAR } from '../../../lib/page-icons';
 import care from '../_care/Care.module.css';
 import { PEN } from '../_property/DeleteDraft';
 import styles from '../_property/Property.module.css';
 import { REDO } from '../_property/StillThere';
+import support from '../_support/Support.module.css';
 import { useMember } from '../member-context';
 import { TICK } from './ControlTable';
 import { type AdminListingFull, nameOf } from './listing-types';
@@ -20,8 +23,10 @@ import { ReasonDialog } from './ReasonDialog';
 const EYE = 'M10 12a2 2 0 1 0 4 0a2 2 0 0 0-4 0M21 12c-2.400 4-5.400 6-9 6s-6.600-2-9-6c2.400-4 5.400-6 9-6s6.600 2 9 6';
 const EYE_OFF = 'M10.600 10.600a2 2 0 0 0 2.800 2.800M16.700 16.700A9 9 0 0 1 12 18c-3.600 0-6.600-2-9-6a18 18 0 0 1 4.300-4.700M9.900 6.200A9 9 0 0 1 12 6c3.600 0 6.600 2 9 6a16 16 0 0 1-2 2.700M3 3l18 18';
 
-type Step = 'sold' | 'rented' | 'renew' | 'end' | 'hide' | 'show';
-const MARK: Record<Step, string> = { sold: TICK, rented: TICK, renew: REDO, end: CLOCK, hide: EYE_OFF, show: EYE };
+const HOW = ['CALL', 'WHATSAPP', 'EMAIL'] as const;
+
+type Step = 'featured' | 'sold' | 'rented' | 'renew' | 'end' | 'hide' | 'show';
+const MARK: Record<Step, string> = { featured: STAR, sold: TICK, rented: TICK, renew: REDO, end: CLOCK, hide: EYE_OFF, show: EYE };
 
 /** What staff do with the property of a member who called (P7 "Listing"; Phase 9.7): only what their rights and its state allow, each with a reason. */
 export function ListingSteps({ listing, onDone }: { listing: AdminListingFull; onDone: () => void }) {
@@ -30,6 +35,7 @@ export function ListingSteps({ listing, onDone }: { listing: AdminListingFull; o
   const toast = useToast();
   const { role, rights } = useMember();
   const [step, setStep] = useState<Step | null>(null);
+  const [how, setHow] = useState<(typeof HOW)[number]>('CALL');
   const may = (right: StaffRight) => role === 'STAFF' && rights?.includes(right) === true;
   const { status, id } = listing;
   const up = status === 'LIVE' || status === 'HIDDEN';
@@ -39,6 +45,8 @@ export function ListingSteps({ listing, onDone }: { listing: AdminListingFull; o
   const steps: Step[] = [
     ...(may('listings.status') && (up || over || held) ? [listing.purpose === 'RENT' ? ('rented' as const) : ('sold' as const)] : []),
     ...(may('listings.status') && listing.renew ? ['renew' as const] : []),
+    // Support only hands it on; Super Admin decides (Phase 9.8).
+    ...(may('tickets.work') && status === 'LIVE' ? ['featured' as const] : []),
     ...(may('listings.status') && up ? ['end' as const] : []),
     ...(may('listings.status') && (up || over) ? ['hide' as const] : []),
     // Super Admin gets the other steps with "Master control" (Part 10); what staff hid he can show again.
@@ -84,14 +92,21 @@ export function ListingSteps({ listing, onDone }: { listing: AdminListingFull; o
           sub={`${nameOf(listing, messages, locale)}, ${listing.owner.fullName}. ${words[1] ?? ''}`}
           button={words[0] ?? ''}
           danger={step === 'hide'}
-          send={(reason) => api(`/admin/listings/${id}/${step === 'rented' ? 'sold' : step}`, { method: 'POST', body: { reason } })}
+          send={(reason) => step === 'featured' ? api('/tickets/featured', { method: 'POST', body: { listingId: id, source: how, words: reason } }) : api(`/admin/listings/${id}/${step === 'rented' ? 'sold' : step}`, { method: 'POST', body: { reason } })}
           onClose={() => setStep(null)}
           onDone={() => {
             setStep(null);
             toast(words[2] ?? '');
             onDone();
           }}
-        />
+        >
+          {step === 'featured' ? (
+            <div>
+              <p className={support.label}>{messages.tickets.how}</p>
+              <OptionGroup label={messages.tickets.how} options={HOW.map((value) => ({ value, label: messages.tickets.sources[value] }))} value={how} onChange={setHow} />
+            </div>
+          ) : null}
+        </ReasonDialog>
       ) : null}
     </section>
   );

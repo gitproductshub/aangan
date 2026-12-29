@@ -1,4 +1,5 @@
 import type { ListingPurpose } from '@aangan/validation';
+import type { PhotoHint } from '../files/photo-look.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 /** The lists as they come with the first migration (20261224180000, 20261225300000). */
@@ -17,6 +18,10 @@ export interface TestProperty {
   /** DRAFT = something is still missing; ASK = Live, and "still available?" is asked now; HELD = hidden by Aangan, BY_AANGAN = Aangan writes it for him (Phase 9.7). */
   as: 'DRAFT' | 'LIVE' | 'ASK' | 'WAITING' | 'LATE' | 'REJECTED' | 'SOLD' | 'HELD' | 'BY_AANGAN';
   photos: TestPhoto[];
+  /** Two with the same word have the same photos for the check of Aangan (Phase 9.8); without it nobody's are the same, though the pictures repeat. */
+  twin?: string;
+  /** What the check of the photos found. */
+  hints?: PhotoHint[];
   area: string;
   pin: [number, number];
   data: Omit<Prisma.ListingUncheckedCreateInput, 'ownerId' | 'price' | 'purpose' | 'description'> & { purpose: ListingPurpose; price: number; description: string };
@@ -83,4 +88,10 @@ export const TEST_PROPERTIES: TestProperty[] = [
   // What staff do with a property (Phase 9.7).
   { owner: 4, as: 'HELD', photos: ['house', 'living'], area: 'Joshipura', pin: [21.5398, 70.4511], data: { ...home, lift: null, typeId: HOUSE, purpose: 'SELL', size: 1500, price: 5_200_000, bhk: 3, floors: 2, possession: 'READY', facing: 'WEST', description: 'Test property 37. Hidden by Aangan, because somebody else says it is his.' } },
   { owner: 4, as: 'BY_AANGAN', photos: ['living'], area: 'Zanzarda Road', pin: [21.5351, 70.4439], data: { ...home, step: 'price', typeId: FLAT, purpose: 'SELL', price: 3_100_000, bhk: 2, floor: 1, floors: 4, possession: 'READY', description: 'Test property 38. Support writes it for him, the size is missing.' } },
+  // Two of the same member that are one, two of different members with the same photos, and one with poor photos (Phase 9.8).
+  { owner: 2, as: 'LIVE', photos: ['tower', 'living'], area: 'Timbawadi', pin: [21.5071, 70.4412], data: { ...home, typeId: FLAT, purpose: 'SELL', size: 1400, price: 5_600_000, bhk: 3, floor: 3, floors: 6, possession: 'READY', facing: 'EAST', description: 'Test property 39. A flat that its owner put in two times, see number 40.' } },
+  { owner: 2, as: 'WAITING', photos: ['bedroom', 'kitchen'], area: 'Timbawadi', pin: [21.5072, 70.4413], data: { ...home, typeId: FLAT, purpose: 'SELL', size: 1420, price: 5_500_000, bhk: 3, floor: 3, floors: 6, possession: 'READY', facing: 'EAST', description: 'Test property 40. The same flat as number 39, with other photos.' } },
+  { owner: 3, as: 'WAITING', photos: ['shop'], twin: 'shop', area: 'M G Road', pin: [21.5208, 70.4576], data: { ...inCity, typeId: SHOP, purpose: 'SELL', size: 410, unit: 'SQFT', price: 6_400_000, floor: 0, floors: 2, possession: 'READY', description: 'Test property 41. A shop; somebody else uses the same photo, see number 42.' } },
+  { owner: 4, as: 'LIVE', photos: ['shop'], twin: 'shop', area: 'M G Road', pin: [21.5209, 70.4577], data: { ...inCity, typeId: SHOP, purpose: 'SELL', size: 400, unit: 'SQFT', price: 4_900_000, floor: 0, floors: 2, possession: 'READY', description: 'Test property 42. The same photo as number 41, but much cheaper.' } },
+  { owner: 3, as: 'WAITING', photos: ['house', 'bedroom'], hints: ['BLURRY'], area: 'Girnar Road', pin: [21.5259, 70.4809], data: { ...home, lift: null, typeId: HOUSE, purpose: 'SELL', size: 1650, price: 6_900_000, bhk: 3, floors: 2, possession: 'READY', facing: 'SOUTH', description: 'Test property 43. The check of the photos says that they are not sharp.' } },
 ];

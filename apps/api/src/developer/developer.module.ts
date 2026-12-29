@@ -6,7 +6,7 @@ import { DeveloperReportsController } from './developer-reports.controller.js';
 import { DeveloperReportsService } from './developer-reports.service.js';
 import { AdminLandsController, LandsController } from './lands.controller.js';
 import { LandsService } from './lands.service.js';
-import { AdminLockerController, DeveloperLockerController, DeveloperLockerFilesController, LockerController } from './locker.controller.js';
+import { AdminLockerController, DeveloperLockerController, DeveloperLockerFilesController, LockerController, StaffLockerController } from './locker.controller.js';
 import { LockerService } from './locker.service.js';
 import { DeveloperPartnersController, PartnersController } from './partners.controller.js';
 import { PartnersService } from './partners.service.js';
@@ -14,5 +14,5 @@ import { AdminProjectMoneyController, ProjectWorkController } from './project-wo
 import { ProjectWorkService } from './project-work.service.js';
 
 /** The developer's own panel (Part 7). */
-@Module({ imports: [AuthModule, ListingsModule, ProjectsModule], controllers: [LandsController, AdminLandsController, ProjectWorkController, AdminProjectMoneyController, DeveloperLockerController, DeveloperLockerFilesController, LockerController, AdminLockerController, PartnersController, DeveloperPartnersController, DeveloperReportsController], providers: [LandsService, ProjectWorkService, LockerService, PartnersService, DeveloperReportsService] })
+@Module({ imports: [AuthModule, ListingsModule, ProjectsModule], controllers: [LandsController, AdminLandsController, ProjectWorkController, AdminProjectMoneyController, DeveloperLockerController, DeveloperLockerFilesController, LockerController, AdminLockerController, StaffLockerController, PartnersController, DeveloperPartnersController, DeveloperReportsController], providers: [LandsService, ProjectWorkService, LockerService, PartnersService, DeveloperReportsService] })
 export class DeveloperModule {}
