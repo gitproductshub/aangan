@@ -11,7 +11,7 @@ import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanLines, CleanText, IsAanganEmail, IsFullName, IsIndianMobile, IsTicketText, Trim } from '../common/validators.js';
 import { FILE_SIZES, type FileSize } from '../files/file-links.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
-import { sendFile, TicketFileQuery } from './my-tickets.controller.js';
+import { answerWithFile, TicketFileQuery } from './my-tickets.controller.js';
 import { type ReadyReplyView, type TeamTicketFull, type TeamTicketLine, TeamTicketsService, TICKET_VIEWS, type TicketNumbers, type TicketPerson, type TicketView } from './team-tickets.service.js';
 import { AFTER, type After, BY_HAND, type HandTicket, type TicketChange, TicketWorkService } from './ticket-work.service.js';
 
@@ -199,6 +199,6 @@ export class TeamTicketsController {
   @Get(':id/files/:file/:size')
   @SkipThrottle({ account: true })
   async file(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Param('file', ParseUUIDPipe) file: string, @Param('size', new ParseEnumPipe(FILE_SIZES)) size: FileSize, @Res() res: ServerResponse): Promise<void> {
-    sendFile(res, file, await this.tickets.openFile(by, id, file, size));
+    answerWithFile(res, file, await this.tickets.openFile(by, id, file, size));
   }
 }

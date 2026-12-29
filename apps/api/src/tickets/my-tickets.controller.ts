@@ -65,7 +65,7 @@ const header = (req: IncomingMessage, name: string) => {
   return typeof value === 'string' ? value : undefined;
 };
 /** A file of a ticket as an answer: never kept by the browser. */
-export function sendFile(res: ServerResponse, id: string, { type, file }: OpenedFile): void {
+export function answerWithFile(res: ServerResponse, id: string, { type, file }: OpenedFile): void {
   res.setHeader('Content-Type', type);
   res.setHeader('Content-Length', file.length);
   res.setHeader('Cache-Control', 'private, no-store');
@@ -136,6 +136,6 @@ export class MyTicketsController {
   @Get(':id/files/:file/:size')
   @SkipThrottle({ account: true })
   async file(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Param('file', ParseUUIDPipe) file: string, @Param('size', new ParseEnumPipe(FILE_SIZES)) size: FileSize, @Res() res: ServerResponse): Promise<void> {
-    sendFile(res, file, await this.tickets.openFile(member, id, file, size));
+    answerWithFile(res, file, await this.tickets.openFile(member, id, file, size));
   }
 }
