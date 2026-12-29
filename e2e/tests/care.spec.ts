@@ -16,7 +16,7 @@ test('support finds a member by name, shows his number, writes down the call and
   await db.connect();
   await db.query(`UPDATE users SET staff_role_id = (SELECT id FROM staff_roles WHERE key = 'support') WHERE email = $1`, [email]);
   await firstTeamLogin(page, email);
-  await main(page).getByRole('link', { name: /^Members/ }).click();
+  await main(page).getByRole('link', { name: /^Members Search/ }).click();
   await main(page).getByRole('searchbox').fill(name);
   await main(page).getByRole('link', { name: `View: ${name}` }).click();
   const short = `+91 ${phone.slice(0, 2)}••••${phone.slice(6)}`;

@@ -13,5 +13,5 @@ import { TicketNewsService } from './ticket-news.service.js';
 import { TicketWorkService } from './ticket-work.service.js';
 
 /** Support: the tickets of the members and the help page (Common p4; Part 9). */
-@Module({ imports: [AuthModule, ListingsModule, MessagingModule], controllers: [MyTicketsController, TeamTicketsController, HelpArticlesController], providers: [MyTicketsService, TeamTicketsService, TicketWorkService, TicketFilesService, TicketNewsService, TicketCloserService] })
+@Module({ imports: [AuthModule, ListingsModule, MessagingModule], controllers: [MyTicketsController, TeamTicketsController, HelpArticlesController], providers: [MyTicketsService, TeamTicketsService, TicketWorkService, TicketFilesService, TicketNewsService, TicketCloserService], exports: [TeamTicketsService, TicketNewsService] })
 export class TicketsModule {}

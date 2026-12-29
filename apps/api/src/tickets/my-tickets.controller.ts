@@ -2,8 +2,9 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseEnumPipe, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
-import { LIMITS, TICKET_CATEGORIES, TICKET_FILE_KINDS, type TicketCategory, type TicketFileKind } from '@aangan/validation';
+import { Type } from 'class-transformer';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsObject, IsUUID, Matches, Max, MaxLength, Min, ValidateIf, ValidateNested } from 'class-validator';
+import { LIMITS, PERSON_COMPLAINTS, type PersonComplaint, TICKET_CATEGORIES, TICKET_FILE_KINDS, type TicketCategory, type TicketFileKind } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
@@ -12,9 +13,17 @@ import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanLines, IsTicketText } from '../common/validators.js';
 import { FILE_SIZES, type FileSize } from '../files/file-links.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
-import { type MyTicketFull, type MyTicketLine, MyTicketsService, type NewTicket } from './my-tickets.service.js';
+import { type KnownPeople, type MyTicketFull, type MyTicketLine, MyTicketsService, type NewTicket } from './my-tickets.service.js';
 import type { OpenedFile } from './ticket-files.service.js';
 
+class ComplaintBody {
+  @IsIn(PERSON_COMPLAINTS)
+  kind!: PersonComplaint;
+
+  @IsOptional()
+  @IsUUID()
+  aboutId?: string;
+}
 class TicketBody implements NewTicket {
   @IsIn(TICKET_CATEGORIES)
   category!: TicketCategory;
@@ -39,6 +48,13 @@ class TicketBody implements NewTicket {
   @IsOptional()
   @IsBoolean()
   fromError?: boolean;
+
+  /** Always with the kind MEMBER. */
+  @ValidateIf((b: TicketBody) => b.category === 'MEMBER' || b.complaint !== undefined)
+  @IsObject()
+  @ValidateNested()
+  @Type(() => ComplaintBody)
+  complaint?: ComplaintBody;
 }
 class ReplyBody {
   @CleanLines()
@@ -93,6 +109,12 @@ export class MyTicketsController {
   @ForALook()
   async numbers(@CurrentMember() member: AuthMember): Promise<{ unread: number }> {
     return { unread: await this.tickets.unread(member) };
+  }
+
+  /** About whom he can complain. */
+  @Get('people')
+  people(@CurrentMember() member: AuthMember): Promise<KnownPeople> {
+    return this.tickets.people(member);
   }
 
   @Post()

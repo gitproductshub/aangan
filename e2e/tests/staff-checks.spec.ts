@@ -19,6 +19,8 @@ test('staff put two together, take a poor photo out, hand Featured on and send a
   const seller = await seedMember('CUSTOMER', 'ACTIVE', undefined, randomPhone(), { name });
   const sellerId = (await db.query('SELECT id FROM users WHERE email = $1', [seller])).rows[0].id as string;
   const [first, second] = [await seedListing(seller, { status: 'LIVE' }), await seedListing(seller, { status: 'WAITING' })].sort();
+  // A size of its own: the properties of other tests are all alike, and the service that compares works by itself here.
+  await db.query('UPDATE listings SET size = $2 WHERE owner_id = $1', [sellerId, 20_000 + Number(randomPhone().slice(-6))]);
   await db.query('UPDATE listings SET compared_at = now() WHERE owner_id = $1', [sellerId]);
   await db.query(`INSERT INTO listing_doubles (id, first_id, second_id, signs, photos) VALUES (gen_random_uuid(), $1, $2, '{OWNER}', 0) ON CONFLICT DO NOTHING`, [first, second]);
   await firstTeamLogin(page, email);

@@ -65,6 +65,11 @@ export type AuditAction =
   | 'ticket.send_on'
   | 'ticket.featured'
   | 'ticket.phone_show'
+  // Complaints (Phase 9.9): out of a ticket, about whom, on to Super Admin, decided.
+  | 'complaint.add'
+  | 'complaint.about'
+  | 'complaint.send_on'
+  | 'complaint.decide'
   // Member tools (Phase 2.2).
   | 'member.logout'
   // Help of the staff for one member (Phase 9.6).

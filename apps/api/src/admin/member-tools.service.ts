@@ -179,6 +179,9 @@ export class MemberToolsService {
       await db.partnerAsk.updateMany({ where: { fromId: otherId, company: { ownerId: { not: id } }, NOT: again }, data: { fromId: id } });
       // His tickets (Phase 9.2): he still reads the answers.
       await db.ticket.updateMany({ where: { userId: otherId }, data: { userId: id } });
+      // What was said about him before (Phase 9.9); two accounts of one person do not complain about each other.
+      await db.complaint.updateMany({ where: { aboutId: otherId, OR: [{ fromId: null }, { fromId: { not: id } }] }, data: { aboutId: id } });
+      await db.complaint.updateMany({ where: { fromId: otherId, OR: [{ aboutId: null }, { aboutId: { not: id } }] }, data: { fromId: id } });
       await db.session.updateMany({ where: { userId: otherId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'merged' } });
       await writeAudit(db, [
         memberEntry(admin, 'member.merge', id, { reason, closedId: otherId }),

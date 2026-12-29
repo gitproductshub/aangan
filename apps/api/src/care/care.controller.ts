@@ -90,17 +90,20 @@ export class CareController {
 
   /** A POST: looking at the full number is written down. */
   @Post(':id/number')
+  @OrStaffWith('members.view', 'outreach.work')
   @HttpCode(HttpStatus.OK)
   number(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ phone: string | null }> {
     return this.care.phone(by, id);
   }
 
   @Get(':id/talks')
+  @OrStaffWith('members.view', 'outreach.work')
   talks(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Query() query: ListQuery): Promise<ListPage<TalkView>> {
     return this.care.talks(by, id, query);
   }
 
   @Post(':id/talks')
+  @OrStaffWith('members.view', 'outreach.work')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async write(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: TalkBody): Promise<void> {

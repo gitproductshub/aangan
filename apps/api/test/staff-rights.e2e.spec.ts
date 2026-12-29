@@ -32,7 +32,8 @@ const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
   'listings.status': ['GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'POST admin/listings/:id/end', 'POST admin/listings/:id/hide', 'POST admin/listings/:id/renew', 'POST admin/listings/:id/show', 'POST admin/listings/:id/sold', 'POST admin/listings/together/hide'],
   'listings.check': ['GET admin/checks/doubles', 'GET admin/checks/numbers', 'GET admin/checks/photos', 'GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'POST admin/checks/doubles/:id/different', 'POST admin/checks/doubles/:id/join', 'POST admin/checks/doubles/:id/remove', 'POST admin/checks/photos/:id/files/:file/remove', 'POST admin/checks/photos/:id/fine', 'POST admin/listings/:id/reports-done'],
   'verify.documents': ['GET admin/papers', 'GET admin/papers/:id', 'GET locker/open/:id', 'POST admin/papers/files/:id/look'],
-  'complaints.work': ['POST admin/listings/:id/reports-done'],
+  'complaints.work': ['GET complaints', 'GET complaints/:id', 'GET complaints/numbers', 'GET tickets/person', 'POST admin/listings/:id/reports-done', 'POST complaints', 'POST complaints/:id/about', 'POST complaints/:id/decide', 'POST complaints/:id/send-on'],
+  'outreach.work': ['GET care/members/:id/talks', 'GET follow-up', 'GET follow-up/numbers', 'POST care/members/:id/number', 'POST care/members/:id/talks'],
   'tickets.work': ['GET tickets', 'GET tickets/:id', 'GET tickets/:id/files/:file/:size', 'GET tickets/numbers', 'GET tickets/people', 'GET tickets/person', 'GET tickets/replies', 'POST tickets', 'POST tickets/:id/answer', 'POST tickets/:id/assign', 'POST tickets/:id/change', 'POST tickets/:id/merge', 'POST tickets/:id/messages/:message/files', 'POST tickets/:id/note', 'POST tickets/:id/number', 'POST tickets/:id/send-on', 'POST tickets/featured'],
   'verify.rera': ['GET admin/rera', 'POST admin/rera/:id/again', 'POST admin/rera/:id/approve', 'POST admin/rera/:id/refuse', 'POST admin/rera/:id/remove'],
   'verify.vendor': ['GET admin/shops', 'POST admin/shops/:id/again', 'POST admin/shops/:id/approve', 'POST admin/shops/:id/number', 'POST admin/shops/:id/refuse', 'POST admin/shops/:id/remove'],
@@ -40,7 +41,7 @@ const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
 /** Routes that name the role STAFF itself: every staff member, whatever the rights. */
 const EVERY_STAFF = ['GET staff/numbers', 'POST admin/2fa/confirm'];
 /** Tables a right of staff opens in the database, looked at one by one. Never here: the book of a broker, the land bank, money of a project, codes, sessions. */
-const STAFF_TABLES = ['demo_grants', 'listing_doubles', 'listing_files', 'listing_reports', 'listings', 'locker_files', 'member_looks', 'member_talks', 'phone_changes', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
+const STAFF_TABLES = ['complaints', 'demo_grants', 'listing_doubles', 'listing_files', 'listing_reports', 'listings', 'locker_files', 'member_looks', 'member_talks', 'phone_changes', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
 
 describe('Rights of staff (Phase 9.1, e2e)', () => {
   let app: INestApplication;

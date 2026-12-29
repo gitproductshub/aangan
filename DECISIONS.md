@@ -1319,6 +1319,11 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 20. (9.8) Two properties look the same when they have the same photo, or the same member has two of the same kind, or another member has one with the same place, size and price. The computer only shows them, it takes nothing down by itself. Advice: keep it so.
 21. (9.8) What a broker keeps off the website is never compared (it is private). So staff do not hear that a broker has the same property in his private list. Advice: keep it so.
 22. (9.8) "Document locker" is ticked for no staff role at the start. Who has it says why before each paper, and Super Admin reads it in the change log. Advice: give it only to Verification Officer, when you need it.
+23. (9.9) The one a complaint is about is never told who complained, also not in a warning. Who complained reads only that Aangan looked at it and what came out ("put right" / "nothing wrong"), not what happened to the other one. Advice: keep it so.
+24. (9.9) Your approved page Approvals > reported properties ("All fine" / "Take down") stays as it is: it closes the complaint too, but the members who reported get no message from there. From the new page "Complaints" they get one. Advice: let that page tell them too (one line of work, needs your yes because the page is approved).
+25. (9.9) "Review report" (P7): a vendor or broker who thinks his stars are not fair complains; staff see each star with how many stars that member gave before, but not his name (only you see it). Taken out = not counted, not seen. Advice: keep it so.
+26. (9.9) "Members to call": who was called stays off the lists for 7 days, who said "not interested" for good; "Also those called this week" shows all. Advice: keep it so.
+27. (9.9) The words for WhatsApp of that list are fixed in 3 languages for now. Advice: enough; you tell us if a sentence should change.
 
 ### Part 9, technical (written by the chat that builds it)
 
@@ -1374,6 +1379,11 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.8: "Put together" is one function in the database (`app_join_listings`): only two of the same member and purpose, and never when an agreement hangs on the one that goes.
 - 9.8: The state of a login code comes from the kept hashes: when it went out, whether it was used, why no new one can go. The code itself is nowhere to be seen.
 - 9.8: The list of projects with papers is a definer function (`locker_shelves`) that gives name, company, city and state, never land bank or money. The link to a paper is made only after the reason is in the change log.
+- 9.9: One table `complaints` for every kind. "Report this listing" (Phase 3.8) writes into it by a trigger, and what is decided there or on the page Approvals closes both; more reports about one property hang on the first one (`with_id`).
+- 9.9: What staff do about a complaint runs in definer functions (`app_complaint_hide`, `_tell`, `_rating_out`), each only for an open complaint that this staff member may decide; the suspension is the one of Phase 9.6 with its 7 days.
+- 9.9: A member may only complain about somebody he wrote with, called or made an agreement with (`app_known_people`), else he says it in words: so nobody can find out by it who has an account.
+- 9.9: A ticket with an open complaint is not in the inbox and not in its numbers; it comes back when the complaint is decided. By its number it is always found.
+- 9.9: The follow-up lists are one function (`app_follow_up`) that fills itself from the state of the account and the last call; nothing is stored twice.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 

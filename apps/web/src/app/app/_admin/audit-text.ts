@@ -32,6 +32,10 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
       return (m.tickets.states as Record<string, string>)[value] ?? value;
     case 'ticketKind':
       return (m.support.kinds as Record<string, string>)[value] ?? value;
+    case 'complaint':
+      return (m.complaints.kinds as Record<string, string>)[value] ?? value;
+    case 'complaintEnd':
+      return (m.complaints.ends as Record<string, string>)[value] ?? value;
     case 'ticketPriority':
       return (m.tickets.priorities as Record<string, string>)[value] ?? value;
     case 'talkKind':

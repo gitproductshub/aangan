@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { isPrivatePage, LIMITS, pageForSupport, SUPPORT, supportDue, type TicketCategory, type TicketFileKind, type TicketState } from '@aangan/validation';
+import { isPrivatePage, LIMITS, pageForSupport, SUPPORT, supportDue, type PersonComplaint, type TicketCategory, type TicketFileKind, type TicketState } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { deviceKind, deviceLabel } from '../auth/device.js';
@@ -32,6 +32,13 @@ export interface NewTicket {
   appVersion?: string;
   /** From the error screen with one tap. */
   fromError?: boolean;
+  /** Of the kind MEMBER: about whom (somebody he knows, or left out) and what. */
+  complaint?: { kind: PersonComplaint; aboutId?: string };
+}
+/** Whom he can complain about: people of his enquiries; and whether he sees stars of his own. */
+export interface KnownPeople {
+  people: { id: string; name: string; role: string }[];
+  stars: boolean;
 }
 export interface MyTicketLine {
   id: string;
@@ -95,10 +102,28 @@ export class MyTicketsService {
         select: { id: true, number: true },
       });
       const { id: messageId } = await this.say(db, member, row.id, ticket.words);
+      if (ticket.category === 'MEMBER') await this.complain(db, member, row.id, ticket);
       return { ...row, messageId };
     });
     this.news.toTeam(made.id);
     return { ...made, answerBy: dueAt.toISOString() };
+  }
+
+  people(member: AuthMember): Promise<KnownPeople> {
+    return this.database.run(actorOf(member), async (db) => {
+      const people = await db.$queryRaw<KnownPeople['people']>`SELECT id::text, name, role FROM app_known_people()`;
+      const [row] = await db.$queryRaw<{ stars: boolean }[]>`SELECT app_has_stars() AS stars`;
+      return { people, stars: row?.stars ?? false };
+    });
+  }
+
+  /** The same words as a complaint, for who works on those (P7 "Complaint aur report"). He never reads that row: the answer comes in his ticket. */
+  private async complain(db: Db, member: AuthMember, ticketId: string, { complaint, words }: NewTicket): Promise<void> {
+    if (!complaint) throw refuse('COMPLAINT_NOBODY', HttpStatus.BAD_REQUEST);
+    const { people, stars } = { people: await db.$queryRaw<{ id: string }[]>`SELECT id::text FROM app_known_people()`, stars: (await db.$queryRaw<{ stars: boolean }[]>`SELECT app_has_stars() AS stars`)[0]?.stars };
+    if (complaint.kind === 'RATING' ? !stars : complaint.aboutId && !people.some((p) => p.id === complaint.aboutId)) throw refuse('COMPLAINT_NOBODY', HttpStatus.CONFLICT);
+    // No row comes back: he may write one, not read it.
+    await db.complaint.createMany({ data: [{ id: timeId(), kind: complaint.kind, fromId: member.userId, aboutId: complaint.kind === 'RATING' ? null : complaint.aboutId, ticketId, words: sealTicket(this.config.hashSecret, words) }] });
   }
 
   list(member: AuthMember, page: ListQuery): Promise<ListPage<MyTicketLine>> {

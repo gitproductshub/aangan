@@ -28,6 +28,7 @@ import property from '../_property/Property.module.css';
 import support from '../_support/Support.module.css';
 import { TICKET_TONE } from '../_support/support-types';
 import { TicketTalk } from '../_support/TicketTalk';
+import { MakeComplaint } from '../_complaints/ComplaintSteps';
 import { AnswerBox } from './AnswerBox';
 import { LookedAt, Merge, SendOn } from './TicketSteps';
 import { eventText, forDeveloper, isLate, nameOf, type TeamTicket, ticketError, type TicketPerson, whenOf } from './ticket-types';
@@ -84,7 +85,7 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
   const toast = useToast();
   const [people, setPeople] = useState<TicketPerson[]>([]);
   const [busy, setBusy] = useState(false);
-  const [step, setStep] = useState<'send' | 'back' | 'merge' | null>(null);
+  const [step, setStep] = useState<'send' | 'back' | 'merge' | 'complaint' | null>(null);
   const router = useRouter();
   const { id, assigned, lead, category, priority, status, sentTo } = ticket;
   const closed = status === 'CLOSED';
@@ -149,7 +150,7 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
           ? choice(t.has, assigned?.id ?? '', assigned?.name ?? t.nobody, [{ value: '', label: t.nobody }, ...(assigned && !people.some((p) => p.id === assigned.id) ? [{ value: assigned.id, label: assigned.name }] : []), ...people.map((p) => ({ value: p.id, label: `${p.name}, ${roleOf(p)} (${p.waiting})` }))], (to) => void give(to || null))
           : null}
         {choice(t.status, status, t.states[status], states.some((o) => o.value === status) ? states : [{ value: status, label: t.states[status] }, ...states], (next) => void send('change', { status: next }, t.saved))}
-        {choice(t.kind, category, s.kinds[category], TICKET_CATEGORIES.map((c) => ({ value: c, label: s.kinds[c] })), (next) => void send('change', { category: next }, t.saved))}
+        {category === 'WARNING' ? null : choice(t.kind, category, s.kinds[category], TICKET_CATEGORIES.map((c) => ({ value: c, label: s.kinds[c] })), (next) => void send('change', { category: next }, t.saved))}
         {choice(t.priority, priority, t.priorities[priority], TICKET_PRIORITIES.map((p) => ({ value: p, label: t.priorities[p] })), (next) => void send('change', { priority: next }, t.saved))}
       </div>
       )}
@@ -182,6 +183,11 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
           <button type="button" className={property.act} disabled={busy} onClick={() => setStep('merge')}>
             {t.merge}
           </button>
+          {category !== 'WARNING' && (me.role === 'SUPER_ADMIN' || me.rights?.includes('complaints.work')) ? (
+            <button type="button" className={property.act} disabled={busy} onClick={() => setStep('complaint')}>
+              {messages.complaints.make}
+            </button>
+          ) : null}
           {sentTo === 'DEVELOPER' ? (
             <button type="button" className={property.act} onClick={() => void copy()}>
               {t.copyFor}
@@ -191,6 +197,7 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
       )}
       {step === 'send' ? <SendOn id={id} onClose={() => setStep(null)} onDone={onDone} /> : null}
       {step === 'back' ? <LookedAt id={id} onClose={() => setStep(null)} onDone={onDone} /> : null}
+      {step === 'complaint' ? <MakeComplaint ticket={ticket} onClose={() => setStep(null)} /> : null}
       {step === 'merge' ? <Merge ticket={ticket} onClose={() => setStep(null)} onDone={(into) => router.replace(`/app/tickets/${into}`)} /> : null}
     </section>
   );

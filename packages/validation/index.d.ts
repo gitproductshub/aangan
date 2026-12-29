@@ -481,14 +481,22 @@ export interface LandAsk {
 export function partnerAnswerOk(field: keyof InvestAsk | keyof LandAsk, value: unknown): boolean;
 
 export type TicketPriority = 'URGENT' | 'NORMAL';
-export type TicketCategory = 'LOGIN' | 'LISTING' | 'PAYMENT' | 'DEMO' | 'FAKE' | 'OTHER';
+export type TicketCategory = 'LOGIN' | 'LISTING' | 'PAYMENT' | 'DEMO' | 'FAKE' | 'MEMBER' | 'OTHER' | 'WARNING';
+export type PersonComplaint = 'SPAM' | 'BEHAVIOUR' | 'RATING';
+export type ComplaintKind = 'LISTING' | PersonComplaint;
+export type ComplaintEnd = 'WARNED' | 'HIDDEN' | 'SUSPENDED' | 'RATING_OUT' | 'DONE' | 'NOTHING';
+export type FollowList = 'TODAY' | 'ENDING' | 'OVER' | 'WAITING' | 'NEW';
 export type TicketState = 'NEW' | 'OPEN' | 'WAITING' | 'SOLVED' | 'CLOSED';
 export type TicketFileKind = 'PHOTO' | 'PDF';
 export type HelpTopic = 'FIND' | 'SELL' | 'PEOPLE' | 'PROJECT' | 'PRIVATE' | 'SHOP' | 'ACCOUNT' | 'MONEY';
 export declare const SUPPORT: Readonly<{ opens: number; closes: number; days: readonly number[]; answer: Readonly<Record<TicketPriority, number>>; closeDays: number }>;
 export declare const STAFF_DAYS: 7;
 export declare function isStaffDays(value: unknown): value is number;
-export declare const TICKET_CATEGORIES: readonly TicketCategory[];
+export declare const TICKET_CATEGORIES: readonly Exclude<TicketCategory, 'WARNING'>[];
+export declare const PERSON_COMPLAINTS: readonly PersonComplaint[];
+export declare const COMPLAINT_KINDS: readonly ComplaintKind[];
+export declare const COMPLAINT_ENDS: readonly ComplaintEnd[];
+export declare const FOLLOW_LISTS: readonly FollowList[];
 export declare const TICKET_STATES: readonly TicketState[];
 export declare const TICKET_PRIORITIES: readonly TicketPriority[];
 export declare const TICKET_FILE_KINDS: readonly TicketFileKind[];

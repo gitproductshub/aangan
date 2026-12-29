@@ -9,7 +9,7 @@ import type { TicketWord } from '../_support/support-types';
 export type TicketView = 'FREE' | 'MINE' | 'ALL' | 'SENT' | 'DONE';
 export type SentTo = 'ADMIN' | 'DEVELOPER';
 export type After = 'WAITING' | 'OPEN' | 'SOLVED';
-type Source = 'APP' | 'ERROR' | 'WEBSITE' | 'CALL' | 'WHATSAPP' | 'EMAIL';
+type Source = 'APP' | 'ERROR' | 'WEBSITE' | 'CALL' | 'WHATSAPP' | 'EMAIL' | 'AANGAN';
 export interface TicketMember {
   id: string;
   name: string;

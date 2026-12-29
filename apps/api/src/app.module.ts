@@ -16,6 +16,7 @@ import { AgreementsModule } from './agreements/agreements.module.js';
 import { DeveloperModule } from './developer/developer.module.js';
 import { StaffPanelModule } from './staff/staff-panel.module.js';
 import { CareModule } from './care/care.module.js';
+import { ComplaintsModule } from './complaints/complaints.module.js';
 import { TicketsModule } from './tickets/tickets.module.js';
 import { VendorModule } from './vendor/vendor.module.js';
 import { BuilderModule } from './builder/builder.module.js';
@@ -65,6 +66,7 @@ export class AppModule {
         StaffPanelModule,
         CareModule,
         TicketsModule,
+        ComplaintsModule,
         VendorModule,
         ProjectsModule,
         SiteModule,

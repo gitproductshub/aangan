@@ -23,6 +23,7 @@ const ELSEWHERE: Record<string, string> = {
   invest: 'one project',
   partner: 'one company',
   partners: 'Enquiries',
+  'SUPER_ADMIN follow-up': 'the list of support; his own page of it comes with Part 10',
   'CUSTOMER friends': 'Home of a customer (not in the list of the owner)',
   'CUSTOMER plan': 'Home of a customer (not in the list of the owner)',
   'DEVELOPER find': 'Home of a developer (not in the list of the owner)',
@@ -46,7 +47,7 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
     expect(words('BUILDER')).toEqual(['Home', 'Projects', 'Enquiries', 'Visits', 'Brokers', 'Agreements', 'Company', 'Team', 'Reports', 'Plan', 'Settings']);
     expect(words('DEVELOPER')).toEqual(['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings']);
     expect(words('VENDOR')).toEqual(['Home', 'Enquiries', 'Shop', 'Services', 'Old work', 'Ratings', 'Agreements', 'Plan', 'Settings']);
-    expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Projects', 'Tickets', 'Agreements', 'Banner', 'Switch panel', 'Settings']);
+    expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Projects', 'Tickets', 'Complaints', 'Agreements', 'Banner', 'Switch panel', 'Settings']);
   });
 
   it('shows somebody of a builder only what he may open', () => {

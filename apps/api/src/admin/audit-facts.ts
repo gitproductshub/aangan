@@ -135,6 +135,10 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'ticket.send_on': 'tickets',
   'ticket.featured': 'tickets',
   'ticket.phone_show': 'tickets',
+  'complaint.add': 'tickets',
+  'complaint.about': 'tickets',
+  'complaint.send_on': 'tickets',
+  'complaint.decide': 'tickets',
   'account.phone_ask': 'accounts',
   'account.phone_ask_back': 'accounts',
   'account.rera_ask': 'accounts',
@@ -181,7 +185,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -260,6 +264,16 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'member.call':
       add('talkKind', null, d.kind);
       add('talkResult', null, d.result);
+      break;
+    case 'complaint.add':
+    case 'complaint.about':
+    case 'complaint.send_on':
+    case 'complaint.decide':
+      add('complaint', null, d.complaint);
+      add('complaintEnd', null, d.outcome);
+      add('days', null, d.days);
+      add('property', null, d.property);
+      add('ticket', null, d.ticket);
       break;
     case 'ticket.merge':
       add('ticket', d.from, d.ticket);

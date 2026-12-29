@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 9.8 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 9.9 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -67,6 +67,7 @@ Aakhri update: 29/12/2026 (Phase 9.8 tak; Part 1 poora, Super Admin ka shuru ka 
 | Staff: login me madad, Active karna, free din, suspend, member ki screen dekhna | 🔄 Bana, aapka test baaki |
 | Staff: listing approve / reject, sudhaar, member ke liye daalna, Sold / Rented, renew, hide | 🔄 Bana, aapka test baaki |
 | Staff: ek jaisi property aur kharab photo ki jaanch, Featured ki request, login code dobara, project ke kaagaz | 🔄 Bana, aapka test baaki |
+| Staff: Complaints ki queue, Members to call | 🔄 Bana, aapka test baaki |
 | Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -2133,7 +2134,35 @@ Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har 
 
 **Kaise check karein:** Switch panel > "Add test properties" > Test Verification Officer > "Check properties" (ek minute baad jodiyan aa jaati hain).
 
-## 85. Aage kya banega
+## 85. Complaint aur members ko call
+
+**1. Complaints** (Support Agent aur Team Lead ke menu me; aapke menu me bhi):
+
+- **Kahan se aati hai:** property par "Report this listing", ya member ka **"Report a problem" > "A person"** (Too many messages, Behaves badly, My stars are not fair). Staff bhi ek ticket ko **"Make it a complaint"** se yahan la sakta hai.
+- Ek hi property ki kai shikayat ek hi line me aati hain ("3 members"). Jo sabse zyada din se ruki hai woh upar.
+- Complaint kholo: kisne kya kaha, kiske baare me hai, aur uske baare me pehle kitni shikayat aayi.
+- **What to do:**
+  - **Warn:** member ko chetaavni jaati hai (taiyar shabd bhi hain).
+  - **Hide the property at once:** property turant website se hat jaati hai, maalik kaaran padhta hai.
+  - **Suspend the member:** zyada se zyada 7 din. Phir khud khul jaata hai.
+  - **Take these stars out:** galat star ginti se nikal jaate hain.
+  - **Taken care of / Nothing wrong:** band.
+  - **Send on to Super Admin:** bada maamla aapke paas aata hai ("With Super Admin").
+- Har faisle me kaaran likhna padta hai. **Jisne shikayat ki use jawab khud chala jaata hai** (app + email). Saamne wale ko kabhi nahi batate ki kisne shikayat ki.
+
+**2. Members to call** (Support Agent aur Team Lead):
+
+- **Promised:** jinko aaj call karne ka vaada kiya tha.
+- **Free days end:** 3 din me free din khatam.
+- **Free days over:** khatam ho gaye, plan nahi liya.
+- **Waiting:** registration ruka hua hai.
+- **New:** naye builder aur broker; dikhta hai unka profile, pehli property / project aur RERA hua ya nahi.
+- Naam par tap: WhatsApp ke shabd member ki bhasha me, "Show number" (record hota hai), phir **"Add call"**: baat hui / baad me / interested / nahi.
+- Jisko call kiya woh 7 din list me nahi aata. Jisne mana kiya woh phir nahi aata.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Test Support Agent 1 > "Complaints" aur "Members to call".
+
+## 86. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
