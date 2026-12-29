@@ -9,6 +9,8 @@ export interface RequestContext {
   requestId: string;
   userId?: string;
   role?: string;
+  /** Staff look at the screens of a member (Phase 9.6): the database only reads, and shuts what is private. */
+  looking?: true;
 }
 
 const storage = new AsyncLocalStorage<RequestContext>();
@@ -19,11 +21,12 @@ export function currentRequest(): RequestContext | undefined {
 }
 
 /** Called by the session check: from here on, logs and audit rows of this request name the member. */
-export function setRequestMember(userId: string, role: string): void {
+export function setRequestMember(userId: string, role: string, looking = false): void {
   const store = storage.getStore();
   if (store) {
     store.userId = userId;
     store.role = role;
+    if (looking) store.looking = true;
   }
 }
 

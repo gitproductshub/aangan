@@ -4,6 +4,7 @@ import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, IsIn, IsUUID, ValidateBy } from 'class-validator';
 import { isRate, isServiceAbout, isShop, RATE_UNITS, type RateUnit, SHOP_FILE_KINDS, SHOP_FILES, type ShopFileKind } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
@@ -50,6 +51,7 @@ export class ServicesController {
   constructor(private readonly services: ServicesService) {}
 
   @Get()
+  @ForALook()
   list(@CurrentMember() member: AuthMember, @Query() query: ListQuery): Promise<ListPage<ServiceView>> {
     return this.services.list(member, query);
   }
@@ -108,6 +110,7 @@ export class ShopFilesController {
   constructor(private readonly files: ShopFilesService) {}
 
   @Get()
+  @ForALook()
   list(@CurrentMember() member: AuthMember): Promise<{ files: ShopFileView[]; videoMinutes: number }> {
     return this.files.list(member);
   }

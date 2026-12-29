@@ -5,6 +5,7 @@ import { SkipThrottle } from '@nestjs/throttler';
 import { LIMITS } from '@aangan/validation';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { ForALook } from '../auth/look.service.js';
 import { SessionGuard } from '../auth/session.guard.js';
 import { LOCALES, type Locale } from '../common/locale.js';
 import { CleanText } from '../common/validators.js';
@@ -88,6 +89,7 @@ export class MapController {
 
   @Get('look')
   @UseGuards(SessionGuard)
+  @ForALook()
   look(@Query() { provider }: InsteadQuery): Promise<MapLook> {
     return mapAnswer(this.map.look(provider));
   }

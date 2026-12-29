@@ -4,6 +4,7 @@ import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { ValidateBy, ValidateIf } from 'class-validator';
 import { isCompany, isCompanyAbout, isOfficeAddress, isSinceYear } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, Trim } from '../common/validators.js';
@@ -43,6 +44,7 @@ export class CompanyController {
   constructor(private readonly company: CompanyService) {}
 
   @Get()
+  @ForALook()
   read(@CurrentMember() member: AuthMember): Promise<OwnCompany> {
     return this.company.read(member);
   }

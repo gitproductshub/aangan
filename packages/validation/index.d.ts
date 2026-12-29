@@ -484,6 +484,8 @@ export type TicketState = 'NEW' | 'OPEN' | 'WAITING' | 'SOLVED' | 'CLOSED';
 export type TicketFileKind = 'PHOTO' | 'PDF';
 export type HelpTopic = 'FIND' | 'SELL' | 'PEOPLE' | 'PROJECT' | 'PRIVATE' | 'SHOP' | 'ACCOUNT' | 'MONEY';
 export declare const SUPPORT: Readonly<{ opens: number; closes: number; days: readonly number[]; answer: Readonly<Record<TicketPriority, number>>; closeDays: number }>;
+export declare const STAFF_DAYS: 7;
+export declare function isStaffDays(value: unknown): value is number;
 export declare const TICKET_CATEGORIES: readonly TicketCategory[];
 export declare const TICKET_STATES: readonly TicketState[];
 export declare const TICKET_PRIORITIES: readonly TicketPriority[];

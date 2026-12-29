@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { IsBoolean } from 'class-validator';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { ForALook } from '../auth/look.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
@@ -23,22 +24,26 @@ export class PropertiesController {
   constructor(private readonly properties: PropertiesService) {}
 
   @Get()
+  @ForALook()
   find(@CurrentMember() member: AuthMember, @Query() query: FindQuery): Promise<ListPage<FoundLine>> {
     const { filter, page } = readFind(query);
     return this.properties.find(member, filter, page);
   }
 
   @Get('saved')
+  @ForALook()
   saved(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<FoundLine>> {
     return this.properties.own(member, 'saved', page);
   }
 
   @Get('seen')
+  @ForALook()
   seen(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<FoundLine>> {
     return this.properties.own(member, 'seen', page);
   }
 
   @Get(':id')
+  @ForALook()
   one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<OpenPage> {
     return this.properties.one(member, id);
   }

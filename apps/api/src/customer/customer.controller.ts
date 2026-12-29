@@ -4,6 +4,7 @@ import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn } from 'class-va
 import { CUSTOMER_KINDS, CUSTOMER_MODES, type CustomerKind, type CustomerMode } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { ForALook } from '../auth/look.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, IsCity } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
@@ -47,6 +48,7 @@ export class CustomerController {
 
   @Get('start')
   @ApiOkResponse({ type: StartResponse })
+  @ForALook()
   start(@CurrentMember() member: AuthMember): Promise<CustomerStart> {
     return this.customer.start(member);
   }

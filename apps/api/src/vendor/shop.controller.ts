@@ -4,6 +4,7 @@ import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsInt, IsOptional, IsUUID, ValidateBy } from 'class-validator';
 import { areClosedDays, areShopHours, isOfficeAddress, isPin, isShop, MOST_SHOP_AREAS, MOST_SHOP_CATEGORIES, type Pin } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, OrNull } from '../common/validators.js';
@@ -60,6 +61,7 @@ export class ShopController {
   constructor(private readonly shop: ShopService) {}
 
   @Get()
+  @ForALook()
   read(@CurrentMember() member: AuthMember): Promise<OwnShop> {
     return this.shop.read(member);
   }
@@ -89,6 +91,7 @@ export class ShopController {
 
   /** Stars and ready words of his customers, all together (P6). */
   @Get('stars')
+  @ForALook()
   stars(@CurrentMember() member: AuthMember): Promise<ShopStars> {
     return this.shop.stars(member);
   }

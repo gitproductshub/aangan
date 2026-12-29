@@ -22,6 +22,8 @@ export interface Member {
   team?: { role: TeamPlace; company: string | null };
   /** "Switch panel" (Phase 2.9): Super Admin is working as this test account. */
   test?: boolean;
+  /** "View as user" (Phase 9.6): somebody of the staff looks at this member's screens, until then. */
+  look?: { until: string };
 }
 
 /** Sales looks at the projects of the company and changes nothing (the server says the same). */

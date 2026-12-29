@@ -2,6 +2,7 @@ import { Controller, Get, HttpException, HttpStatus, Req, Res, UseGuards } from 
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { AuthMember } from '../auth/auth.service.js';
 import { AuthService } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { CurrentMember, SessionGuard, SessionNoTouch } from '../auth/session.guard.js';
 import { type LiveEvent, LiveEvents } from './live-events.js';
 
@@ -67,9 +68,12 @@ export class LiveController {
   @Get()
   @UseGuards(SessionGuard)
   @SessionNoTouch()
+  @ForALook()
   @ApiOkResponse({ description: 'text/event-stream: "event: ready" first, then "session" / "account"; ": ping" every 25 s' })
   open(@CurrentMember() member: AuthMember, @Req() req: StreamRequest, @Res() res: StreamResponse): void {
-    if (this.live.bus.count(member.userId) >= MAX_LINES_PER_MEMBER) {
+    // Who looks at a member's screens hears only what happens to his own login (Phase 9.6).
+    const userId = member.look?.byId ?? member.userId;
+    if (this.live.bus.count(userId) >= MAX_LINES_PER_MEMBER) {
       throw new HttpException({ code: 'TOO_MANY_LIVE_LINES' }, HttpStatus.TOO_MANY_REQUESTS);
     }
     startStream(res);
@@ -94,7 +98,7 @@ export class LiveController {
         void this.auth.isSessionLive(member.sessionId).then((live) => !live && close(), () => close());
       }
     };
-    const unsubscribe = [this.live.bus.subscribe(member.userId, send)];
+    const unsubscribe = [this.live.bus.subscribe(userId, send)];
     // A test session ("Switch panel") ends with the login of its Super Admin.
     if (member.test) unsubscribe.push(this.live.bus.subscribe(member.test.adminId, (event) => event === 'session' && send(event)));
     const ping = setInterval(() => !closed && res.write(': ping\n\n'), PING_MS);

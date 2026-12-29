@@ -21,6 +21,8 @@ const NOT_IDEMPOTENT: Record<string, string> = {
   'POST admin/phone-changes/:id/number': '"Show number": the answer holds full phone numbers (never stored); a repeat is written down again',
   'POST admin/shops/:id/number': 'the same for a shop',
   'POST care/members/:id/number': 'the same for the page of a member',
+  'POST care/members/:id/look': 'opens a look at his screens: a second one only takes the place of the first',
+  'POST auth/look/end': 'ends the look; twice changes nothing',
   'POST tickets/:id/number': 'the same for the member of a ticket',
   'POST account/logout-all': 'ends every session: a repeat gets 401',
   'POST account/delete': 'closes the account and ends every session: a repeat gets 401',

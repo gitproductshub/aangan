@@ -6,6 +6,7 @@ import { IsOtpCode, IsTwoFactorCode } from '../common/validators.js';
 import { PAGE_SIZES } from '@aangan/validation';
 import { buildCookie, cookieNames } from '../auth/cookies.js';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { CurrentMember, NotForTests, SessionGuard } from '../auth/session.guard.js';
 import { CleanRera, CleanText, IsAanganEmail, IsCity, IsFullName, IsIndianMobile, IsRera, Trim } from '../common/validators.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -301,6 +302,7 @@ export class AccountController {
 
   @Get('consent')
   @ApiOkResponse({ type: ConsentResponse })
+  @ForALook()
   consent(@CurrentMember() member: AuthMember): Promise<ConsentResponse> {
     return this.account.consent(member);
   }

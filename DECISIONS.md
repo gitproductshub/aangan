@@ -1307,6 +1307,10 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 8. (9.5) On the page of a member staff see what he asked about, but not what he asked a broker: that is the private business of the broker. The page says "Questions to a broker stay private". Advice: keep it so.
 9. (9.5) A property that a broker keeps off the website is nowhere for staff, also not as a number. Advice: keep it so.
 10. (9.5) A note or a call that was written down stays for good and nobody changes it, also not who wrote it; the member never sees it. Advice: keep it so.
+11. (9.6) Two-step login of a member is reset only by Super Admin, as before; staff send that ticket on. Advice: keep it so, it is the last lock of an account.
+12. (9.6) A waiting account with a warning (phone or device used before) or one that was refused is opened only by Super Admin. Advice: keep it so.
+13. (9.6) "See the screen" (view as user) is ticked in no staff role at the start: Super Admin ticks it under Staff > Roles for whom he wants. Advice: only the Team Lead.
+14. (9.6) While looking, these stay shut also with the right: enquiries, customers, diary, network, deals, agreements, land, money, papers, team, own account page, and a property that a broker keeps off the website. Advice: keep it so.
 
 ### Part 9, technical (written by the chat that builds it)
 
@@ -1343,6 +1347,11 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.5: What staff may see is decided in the database: a policy only for properties that were sent and are on the website, and small functions that give single facts (badge, number of devices, enquiries without those to brokers). No session, no device name, no enquiry row is open to staff.
 - 9.5: Notes and calls (`member_talks`) have only "read" and "add" in the database, the words are encrypted, the change log says that there was one, never what it says.
 - 9.5: The day to call again is kept already; the list "whom do I call today" comes with the follow-up of 9.9.
+- 9.6: The staff role has no right to change an account in the database. Each step is one function there that checks the right, the test / real wall and the limits (7 days, once, only what staff suspended) itself.
+- 9.6: A look (`member_looks`) is tied to the own login of the staff member and to a second cookie; it is no session of the member, so he is not logged out, no device is added and his "last used" does not change.
+- 9.6: While looking the server answers only the reads that are marked `ForALook` (a reviewed list in `care-help.e2e.spec.ts`), every write is refused, the database transaction is read-only, and a restrictive policy empties every private table. A new private table of a later Part needs that policy too (`app_looking()`).
+- 9.6: Free days that a member got on an account that was put together with another one count for the account that stays.
+- 9.6: Super Admin's own "View as user" is Part 10 (line 16); the same engine carries it.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 

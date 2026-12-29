@@ -85,6 +85,8 @@ model User {
   statusBeforeHold         AccountStatus? @map("status_before_hold")
   /// Suspended for some days (owner, 23 Dec 2026): opens by itself then; null = until Super Admin opens it.
   suspendedUntil           DateTime?      @map("suspended_until") @db.Timestamptz(3)
+  /// The staff suspended it (Phase 9.6), so staff may open it again; false = Super Admin or the system.
+  heldByStaff              Boolean        @default(false) @map("held_by_staff")
   /// Why the demo did not start by itself (V5-21 "shak wala account"), e.g. DEVICE_USED; Super Admin decides.
   reviewFlags              String[]       @default([]) @map("review_flags")
   /// Encrypted authenticator secret (2FA, V5-23).
@@ -171,6 +173,10 @@ model User {
   tickets         Ticket[]              @relation("TicketsOf")
   ticketsGiven    Ticket[]              @relation("TicketsGiven")
   ticketWords     TicketMessage[]       @relation("TicketWords")
+  gift            DemoGift?             @relation("GiftTo")
+  giftsGiven      DemoGift[]            @relation("GiftBy")
+  looksAt         MemberLook[]          @relation("LooksAt")
+  looksBy         MemberLook[]          @relation("LooksBy")
   talks           MemberTalk[]          @relation("TalksAbout")
   talksWritten    MemberTalk[]          @relation("TalksBy")
 
@@ -225,10 +231,11 @@ model Session {
   /// Only a test account's session: the Super Admin login it belongs to and ends with.
   parentSessionId     String?   @map("parent_session_id") @db.Uuid
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  device   Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
-  parent   Session?  @relation("TestSessions", fields: [parentSessionId], references: [id], onDelete: Cascade)
-  children Session[] @relation("TestSessions")
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device   Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  parent   Session?     @relation("TestSessions", fields: [parentSessionId], references: [id], onDelete: Cascade)
+  children Session[]    @relation("TestSessions")
+  looks    MemberLook[]
 
   @@index([parentSessionId])
   @@index([userId, revokedAt])
@@ -2258,6 +2265,41 @@ model ReadyReply {
 
   @@index([category, position])
   @@map("ready_replies")
+}
+
+/// Free days a staff member gave (Phase 9.6): one member, once.
+model DemoGift {
+  userId    String   @id @map("user_id") @db.Uuid
+  byId      String?  @map("by_id") @db.Uuid
+  days      Int      @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User  @relation("GiftTo", fields: [userId], references: [id], onDelete: Cascade)
+  by   User? @relation("GiftBy", fields: [byId], references: [id], onDelete: SetNull)
+
+  @@index([byId])
+  @@map("demo_gifts")
+}
+
+/// "View as user" (Phase 9.6): staff look at a member's screens for at most 15 minutes, tied to their own login.
+model MemberLook {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  sessionId String    @map("session_id") @db.Uuid
+  byId      String    @map("by_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  endsAt    DateTime  @map("ends_at") @db.Timestamptz(3)
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz(3)
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  by      User    @relation("LooksBy", fields: [byId], references: [id], onDelete: Cascade)
+  user    User    @relation("LooksAt", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([userId])
+  @@index([byId])
+  @@map("member_looks")
 }
 
 /// What support wrote about a member (P7 "Member"; Phase 9.5): a note, or a call / WhatsApp with its result. Only the team reads it; written once, never changed.

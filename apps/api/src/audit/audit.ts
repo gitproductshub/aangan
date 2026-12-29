@@ -66,6 +66,11 @@ export type AuditAction =
   | 'ticket.phone_show'
   // Member tools (Phase 2.2).
   | 'member.logout'
+  // Help of the staff for one member (Phase 9.6).
+  | 'member.google_off'
+  | 'member.free_days'
+  | 'member.look'
+  | 'member.look_end'
   | 'member.two_factor_reset'
   | 'member.email_back'
   | 'member.email_free'

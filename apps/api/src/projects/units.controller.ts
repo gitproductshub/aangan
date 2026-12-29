@@ -4,6 +4,7 @@ import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsIn, IsOp
 import { Transform } from 'class-transformer';
 import { cleanText, isPaymentPlan, LIMITS, type PaymentStep, type ProjectKind, UNIT_STATES, unitAnswerOk, type UnitFields, UNITS, type UnitState } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
@@ -79,18 +80,21 @@ export class UnitsController {
 
   @Get('units')
   @Team('MANAGER', 'SALES')
+  @ForALook()
   list(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Query() query: UnitsQuery): Promise<ListPage<UnitLine>> {
     return this.units.list(member, id, query);
   }
 
   @Get('units/counts')
   @Team('MANAGER', 'SALES')
+  @ForALook()
   counts(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<UnitCounts> {
     return this.units.counts(member, id);
   }
 
   /** For the map of the plots. */
   @Get('plots')
+  @ForALook()
   plots(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<UnitLine[]> {
     return this.units.plots(member, id);
   }

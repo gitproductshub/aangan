@@ -3888,6 +3888,69 @@ test('Help: routes 401; on every screen, report with ticket number, my tickets, 
   expect(w.errors).toEqual([]);
 });
 
+// Phase 9.6: what support does for an account, and the screens of a member, only to look.
+test('Help with the account and "See the screen": routes 401; the steps with a reason, the bar on every page, private pages shut; 3 languages, light and dark; no console error', async ({ page, request, baseURL }) => {
+  test.setTimeout(90_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of [...['log-out', 'google-off', 'open', 'free-days', 'suspend', 'open-again', 'look'].map((what) => `care/members/${ID}/${what}`), 'auth/look/end']) expect((await request.post(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const at = new Date().toISOString();
+  const name = 'Rameshchandra Bhagvanjibhai Chudasama';
+  const staff = { id: ID, email: 'meena@example.com', fullName: 'Meena Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: ['members.view'] };
+  const looked = { ...staff, id: ID.replace(/.$/, '1'), email: 'ra•••@example.com', fullName: name, role: 'VENDOR', rights: [], look: { until: new Date(Date.now() + 14.5 * 60_000).toISOString() } };
+  let member: object = staff;
+  await page.route('**/api/v1/auth/session', (r) => r.fulfill({ json: { member } }));
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/staff/numbers', {});
+  await give('/enquiries/numbers', { statusCode: 403, code: 'LOOK_ONLY', refused: true });
+  const help = { logOut: true, google: true, open: 'ADMIN', freeDays: 'YES', suspend: true, openAgain: null, look: true };
+  await give(`/care/members/${ID}`, { id: ID, fullName: name, role: 'VENDOR', status: 'DEMO', rejected: false, city: 'Surendranagar', createdAt: at, demoDaysLeft: 6, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], email: 'ra•••@example.com', phone: '+91 98••••5678', business: null, kinds: [], teamRole: null, rera: null, shopChecked: false, demoTotalDays: 15, demoEndsAt: at, twoFactorOn: false, devicesLoggedIn: 2, lastSeenAt: at, mergedInto: null, listings: { total: 0, items: [] }, enquiries: { total: 0, items: [] }, tickets: null, help });
+  await give(`/care/members/${ID}/talks**`, { items: [], total: 0, nextCursor: null });
+  await page.route(`**/api/v1/care/members/${ID}/free-days`, (r) => r.fulfill({ status: 204 }));
+  await page.route(`**/api/v1/care/members/${ID}/look`, (r) => {
+    member = looked;
+    return r.fulfill({ status: 204 });
+  });
+  await page.route('**/api/v1/auth/look/end', (r) => {
+    member = staff;
+    return r.fulfill({ status: 204 });
+  });
+  const main = page.getByRole('main');
+  const card = page.getByRole('dialog');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    for (const [who, path, text] of [[staff, `/app/members/${ID}`, name], [looked, '/app', name], [looked, '/app/customers', '']] as const) {
+      // Away first: a page that is still open would notice by itself that the look is over and leave.
+      await page.goto('about:blank');
+      member = who;
+      await page.goto(path);
+      if (who === looked) await expect(page.getByRole('region').filter({ hasText: name }).first()).toBeVisible();
+      else await expect(main.getByText(text).filter({ visible: true }).first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${lang} ${path}`).toBeLessThanOrEqual(0);
+    }
+  }
+  await page.goto('about:blank');
+  member = staff;
+  await page.context().clearCookies();
+  await page.goto(`/app/members/${ID}`);
+  await main.getByRole('button', { name: 'Give free days' }).click();
+  await card.getByRole('button', { name: '3', exact: true }).click();
+  await card.getByRole('textbox').fill('Was ill for some days');
+  await card.getByRole('button', { name: 'Give free days' }).click();
+  await expect(page.getByText('Free days given')).toBeVisible();
+  await main.getByRole('button', { name: 'See the screen' }).click();
+  await card.getByRole('textbox').fill('Cannot find his photos');
+  await card.getByRole('button', { name: 'See the screen' }).click();
+  await expect(main.getByRole('list', { name: 'Pages you can open' }).getByRole('link').first()).toBeVisible();
+  await page.goto('/app/enquiries');
+  await expect(main.getByText('This page stays private')).toBeVisible();
+  await page.getByRole('button', { name: 'Stop looking' }).click();
+  await expect(page.getByRole('button', { name: 'Stop looking' })).toHaveCount(0);
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 9.3: the inbox of support.
 test('Support about one member: routes 401; search, one member, "Show number", a call and a note; 3 languages, light and dark; no console error', async ({ page, request, baseURL }) => {
   test.setTimeout(90_000);

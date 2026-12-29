@@ -20,7 +20,7 @@ Aakhri update: 29/12/2026
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
 | 7 | Developer panel | 94% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 8 | Vendor panel | 89% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur Featured: payment ke saath) |
-| 9 | Support / Staff panel | 0% | 🔄 chal raha; 9.1 se 9.5 bane, test baaki; 9.6 se 9.11 ban rahe hain |
+| 9 | Support / Staff panel | 0% | 🔄 chal raha; 9.1 se 9.6 bane, test baaki; 9.7 se 9.11 ban rahe hain |
 | 10 | Super Admin (baaki) + notifications | 0% | ⏳ baaki |
 | 11 | Payment | 0% | ⏳ baaki |
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
@@ -28,7 +28,7 @@ Aakhri update: 29/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 9 Support / Staff panel.** Chal raha hai (aapke 29/12/2026 ke master prompt se): 9.1 se 9.5 bane, test baaki; 9.6 se 9.11 ban rahe hain.
+**Part 9 Support / Staff panel.** Chal raha hai (aapke 29/12/2026 ke master prompt se): 9.1 se 9.6 bane, test baaki; 9.7 se 9.11 ban rahe hain.
 
 **Part 8 Vendor panel poora (8.1 se 8.9):** aapne 29/12/2026 ko test karke OK kiya, 5 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -175,6 +175,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - 🔄 (bana, aapka test baaki, 29/12/2026) Phase 9.3: Staff ka ticket inbox: lena, jawab (ready jawab 3 bhasha me), andar ke notes, status, timer, kisko diya, call / WhatsApp likhna. Test: https://aangans.duckdns.org:8443/app/tickets
 - 🔄 (bana, aapka test baaki, 29/12/2026) Phase 9.4: Tickets me search, purane tickets, "Duplicate" jodna, "Send on" (Super Admin / developer ko), band ticket dobara kholna. Test: https://aangans.duckdns.org:8443/app/tickets
 - 🔄 (bana, aapka test baaki, 29/12/2026) Phase 9.5: Staff ka "Members" page: search, ek member ki poori detail, "Show number", call / WhatsApp aur uska nateeja, notes. Test: https://aangans.duckdns.org:8443/app/members
+- 🔄 (bana, aapka test baaki, 29/12/2026) Phase 9.6: Member ke page par "Help with the account": sab jagah se log out, Google hatana, Active karna, free din, suspend; aur "See the screen" (sirf dekhna, 15 minute). Test: https://aangans.duckdns.org:8443/app/members
 
 ## Aage kya banega
 1. Part 9: Support / Staff panel, 11 phase (jab aap nayi chat me master prompt bhejo): member ki "Problem batao" aur tickets, staff ka inbox, member ki madad, listing ki jaanch, complaint, reports, dashboard
@@ -204,6 +205,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 9.6 Login me madad, Active karna, free din, suspend, member ki screen dekhna (29/12/2026): testing/Testing-Guide-2026-12-29-phase-9.6-login-help-suspend-view.pdf
 - Phase 9.5 Member search, member ki detail, notes, call aur nateeja (29/12/2026): testing/Testing-Guide-2026-12-29-phase-9.5-member-search-detail-call.pdf
 - Phase 9.4 Ticket ki history, search, duplicate, aage bhejna (29/12/2026): testing/Testing-Guide-2026-12-29-phase-9.4-ticket-search-duplicate-aage-bhejna.pdf
 - Phase 9.3 Staff ka ticket inbox (29/12/2026): testing/Testing-Guide-2026-12-29-phase-9.3-staff-ka-ticket-inbox.pdf

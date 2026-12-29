@@ -1,6 +1,7 @@
-import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MESSAGES } from '../../i18n/messages';
+import { setLookingAt } from '../../lib/look';
 import { location, renderWithPrefs, replace } from '../../test-utils';
 import { AppGate } from './AppGate';
 import { PanelHome, PanelSection } from './PanelPages';
@@ -51,6 +52,7 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     location.pathname = '/app';
   });
   afterEach(() => {
+    setLookingAt(null);
     cleanup();
     vi.restoreAllMocks();
   });
@@ -252,6 +254,35 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     expect(await screen.findByText('Secret page')).toBeTruthy();
     expect(screen.queryByText(MESSAGES.en.lockScreen.title)).toBeNull();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('staff look at a member (Phase 9.6): the bar on every page, Home = the pages that open, private pages stay shut, the way back to his page', async () => {
+    const t = MESSAGES.en.look;
+    const until = new Date(Date.now() + 14 * 60_000 + 30_000).toISOString();
+    const urls = serve({ ...base, email: 'r•••@example.com', rights: [], look: { until } } as Member);
+    const page = (
+      <AppGate>
+        <p>Page of the member</p>
+      </AppGate>
+    );
+    const { unmount } = renderWithPrefs(page);
+    const bar = await screen.findByRole('region', { name: 'Only looking: Ramesh Patel' });
+    expect(bar.textContent).toContain('15 min');
+    // Home of a broker has the numbers of his private book: only a list of pages here.
+    expect(screen.queryByText('Page of the member')).toBeNull();
+    const links = within(screen.getByRole('list', { name: t.pages })).getAllByRole('link').map((l) => l.getAttribute('href'));
+    expect(links).toContain('/app/listings');
+    for (const shut of ['/app/customers', '/app/enquiries', '/app/diary', '/app/network', '/app/deals', '/app/agreements', '/app/account', '/app']) expect(links).not.toContain(shut);
+    unmount();
+    location.pathname = '/app/customers';
+    const second = renderWithPrefs(page);
+    expect(await screen.findByText(t.shut[0]!)).toBeTruthy();
+    second.unmount();
+    location.pathname = '/app/listings';
+    renderWithPrefs(page);
+    expect(await screen.findByText('Page of the member')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.stopLong }));
+    await waitFor(() => expect(urls.some((u) => u.endsWith('/auth/look/end'))).toBe(true));
   });
 
   it('Switch panel: the bar with the way back is there for a test account, also on its agreement screen, and for nobody else', async () => {
