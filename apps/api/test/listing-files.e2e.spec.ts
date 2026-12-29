@@ -73,7 +73,7 @@ describe('Files of my property (e2e)', () => {
     expect(await spread(1350, 1110)).toBeGreaterThan(20);
     expect((await sharp((await open(body.small).expect(200)).body).metadata()).width).toBe(480);
 
-    await open(body.url.replace(/sig=(.)/, (_, first) => `sig=${first === '_' ? 'a' : '_'}`)).expect(403);
+    await open(body.url.replace(/sig=(.)/, (_: string, first: string) => `sig=${first === '_' ? 'a' : '_'}`)).expect(403);
     await open(body.url.replace('/big', '/small')).expect(403);
     await open(fileLink(secret, body.id, 'big', Date.now() - 3 * 3_600_000)).expect(403);
     await open(fileLink(secret, randomUUID(), 'big')).expect(404);
