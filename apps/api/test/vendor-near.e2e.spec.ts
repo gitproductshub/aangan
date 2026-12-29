@@ -179,4 +179,33 @@ describe('Services near a property, Home Setup Package (e2e)', () => {
     expect((await send([a.shop, b.shop]).expect(409)).body.code).toBe('ENQUIRY_DAY_FULL');
     await send([a.shop]).expect(200);
   });
+
+  it('free days (V3-11, V5-22; Phase 8.7): shown like every shop and never above one; over = hidden and shut at once, everything kept, back with a plan', async () => {
+    const home = await property();
+    const trial = await shop('Trial Interior', [INTERIOR]);
+    await shop('Paying Interior', [INTERIOR]);
+    const days = (ends: string) => db.query(`UPDATE users SET status = 'DEMO', demo_ends_at = now() + $2::interval WHERE id = $1`, [trial.id, ends]);
+    const places = async () => [(await near(home)).items.map((s) => s.name), (await setup()).steps[0]?.shops.map((s) => s.name) ?? []];
+    const before = await places();
+    expect(before[0]).toHaveLength(2);
+    await days('3 days');
+    // The same place as before: a trial changes nothing, a plan gives no better place yet (Part 11).
+    expect(await places()).toEqual(before);
+    for (const path of ['vendor/shop', 'enquiries?side=in', 'enquiries/numbers']) expect((await get(path, trial)).status, path).toBe(200);
+    const customer = await make('CUSTOMER', 'Kiran');
+    await post('enquiries', customer, { shopId: trial.shop, words: 'Two rooms', captchaToken: 'ok' }).expect((r) => expect(r.status).toBeLessThan(300));
+
+    await days('-1 second');
+    expect(await places()).toEqual([['Paying Interior'], ['Paying Interior']]);
+    expect((await get(`site/vendors/${trial.shop}`)).status).toBe(404);
+    for (const path of ['enquiries?side=in', 'enquiries/numbers']) expect((await get(path, trial)).status, path).toBe(403);
+    for (const path of ['vendor/shop/badge', 'enquiries/auto-reply']) expect((await post(path, trial, { text: 'I call back.' })).status, path).toBe(403);
+    expect((await get('auth/session', trial).expect(200)).body.member).toMatchObject({ status: 'DEMO_EXPIRED' });
+    // His own words are kept and only he reads them.
+    expect((await get('vendor/shop', trial).expect(200)).body).toMatchObject({ name: 'Trial Interior' });
+
+    await db.query(`UPDATE users SET status = 'ACTIVE', demo_ends_at = NULL WHERE id = $1`, [trial.id]);
+    expect(await places()).toEqual(before);
+    expect((await get('enquiries?side=in', trial).expect(200)).body.total).toBe(1);
+  });
 });

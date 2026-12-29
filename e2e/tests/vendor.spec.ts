@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
+import pg from 'pg';
 import { findLast, loginAs, loginAsAdmin, openLine, randomPhone, seedMember } from './panel-helpers';
 
 // Part 8: the panel of a vendor.
@@ -247,4 +248,29 @@ test('the page of a property shows the shops near it; a visitor puts a package t
   await expect(main(page).locator('a[href^="/app/enquiries/"]')).toHaveCount(2);
   await main(page).locator('a[href^="/app/enquiries/"]').first().click();
   await expect(main(page).getByText('New 2 BHK flat, ready in March')).toBeVisible();
+});
+
+// Phase 8.7 (P6 Plan aur billing; V3-11, V5-22)
+test('free days of a vendor: the plan page says what is open; when they are over only the plan screen, and the shop is gone from the website', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
+  const seeded = await seedMember('VENDOR', 'DEMO', 5, randomPhone(), { name: 'Kalaben Rathod' });
+  await loginAs(page, seeded);
+  const shop = (await (await page.request.get('/api/v1/vendor/shop')).json()) as { categories: { id: string; en: string }[] };
+  await page.request.post('/api/v1/vendor/shop', { headers: { 'Idempotency-Key': randomUUID(), origin: baseURL ?? '' }, data: { name: 'Kala Trial', address: null, opensAt: null, closesAt: null, closedDays: [], pin: null, categoryIds: [shop.categories.find((c) => c.en === 'Furniture')?.id], areaIds: [] } });
+  await page.goto('/app');
+  await main(page).getByRole('link', { name: /^Plan and bills/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Plan and bills' })).toBeVisible();
+  await expect(main(page)).toContainText('5 days left');
+  await expect(main(page).getByText('Featured, and higher up near a property: with a plan')).toBeVisible();
+  await expect(main(page).getByText('No bill yet')).toBeVisible();
+  const { publicId } = (await (await page.request.get('/api/v1/vendor/shop')).json()) as { publicId: string };
+  const visitor = await (await browser.newContext({ baseURL })).newPage();
+  expect((await visitor.goto(`/vendors/${publicId}`))?.status()).toBe(200);
+  const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  await db.query(`UPDATE users SET demo_ends_at = now() - interval '1 minute' WHERE id = (SELECT user_id FROM vendor_shops WHERE id = $1)`, [publicId]);
+  await db.end();
+  await page.goto('/app/enquiries');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your demo has ended');
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  expect((await visitor.request.get(`/api/v1/site/vendors/${publicId}`)).status()).toBe(404);
 });
