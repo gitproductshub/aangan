@@ -31,6 +31,7 @@ import { TWO_FACTOR_TICKET_MAX, TWO_FACTOR_TICKET_SECONDS } from './two-factor-t
 import { RegistrationService } from './registration.service.js';
 import { maskEmail } from '../account/account.service.js';
 import { EndsALook, LookService } from './look.service.js';
+import { NoticesService, type RunningNotice } from './notices.service.js';
 import { TestPanelService } from './test-panel.service.js';
 
 /** The Google login helper; null when the env has no Google keys (only possible on a developer machine). */
@@ -213,6 +214,8 @@ class SessionResponse {
   member!: MemberResponse | null;
   /** Super Admin / staff after 30 minutes without use: whose lock screen this is. Then `member` is null. */
   locked?: { fullName: string };
+  /** "Known problem" for this member (Phase 9.10); only when there is one. */
+  notices?: RunningNotice[];
 }
 
 class MemberResponse {
@@ -299,6 +302,7 @@ export class AuthController {
     private readonly sessions: SessionGuard,
     private readonly tests: TestPanelService,
     private readonly looks: LookService,
+    private readonly notices: NoticesService,
     private readonly captcha: CaptchaService,
     @Inject(GOOGLE_OAUTH) private readonly google: GoogleOAuth | null,
   ) {}
@@ -312,7 +316,9 @@ export class AuthController {
   async session(@Req() req: HttpRequest, @Res({ passthrough: true }) res: HttpResponse): Promise<SessionResponse> {
     const look = await this.sessions.resolve(req, res);
     if (look?.locked) return { member: null, locked: { fullName: look.member.fullName } };
-    return { member: look ? toResponse(look.member) : null };
+    if (!look) return { member: null };
+    const notices = await this.notices.of(look.member);
+    return { member: toResponse(look.member), ...(notices.length > 0 && { notices }) };
   }
 
   /** The lock screen of Super Admin / staff: the authenticator code opens it; 5 wrong ones = logged out. Always 204 when open. */

@@ -257,6 +257,10 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.policyEdit.errSame;
     case 'POLICY_FULL':
       return m.policyEdit.errFull;
+    case 'NOTICES_FULL':
+      return m.helpContent.full;
+    case 'NOT_A_TEST':
+      return m.helpContent.notTest;
     case 'TRANSLATE_OFF':
       return m.policyEdit.errOff;
     case 'TRANSLATE_LIMIT':

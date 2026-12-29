@@ -137,6 +137,8 @@ export async function loginAsAdmin(page: Page): Promise<{ email: string; key: st
 
 /** The first login of a Super Admin or staff member: email code, authenticator set up, backup codes. Returns the key. */
 export async function firstTeamLogin(page: Page, email: string): Promise<string> {
+  // Away from the panel first: a page whose login just ended goes to /login by itself, and two at once stop each other.
+  await page.goto('about:blank');
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
   await page.getByRole('button', { name: 'Send OTP' }).click();

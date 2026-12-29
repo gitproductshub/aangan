@@ -23,6 +23,7 @@ const ELSEWHERE: Record<string, string> = {
   invest: 'one project',
   partner: 'one company',
   partners: 'Enquiries',
+  'SUPER_ADMIN reports': 'the reports of support; his own come with Part 10',
   'SUPER_ADMIN follow-up': 'the list of support; his own page of it comes with Part 10',
   'CUSTOMER friends': 'Home of a customer (not in the list of the owner)',
   'CUSTOMER plan': 'Home of a customer (not in the list of the owner)',
@@ -63,7 +64,11 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
     // One of several rights is enough (Phase 9.7).
     for (const right of LISTING_RIGHTS) expect(lines(right)).toEqual(['Home', 'Listings', ...(right === 'listings.check' ? ['Check properties'] : []), 'Settings']);
     expect(lines('verify.documents')).toEqual(['Home', 'Papers of projects', 'Settings']);
-    expect(lines('tickets.work')).toEqual(['Home', 'Tickets', 'Settings']);
+    expect(lines('tickets.work')).toEqual(['Home', 'Tickets', 'Reports', 'Settings']);
+    expect(lines('complaints.work')).toEqual(['Home', 'Complaints', 'Reports', 'Settings']);
+    // Phase 9.10: who writes the help, and who only reads the reports.
+    expect(lines('content.help')).toEqual(['Home', 'Help and notices', 'Settings']);
+    expect(lines('reports.view')).toEqual(['Home', 'Reports', 'Settings']);
     // A right means nothing for another role.
     expect(menuOf({ role: 'CUSTOMER', rights: ['members.phone'] }).some(({ rights }) => rights)).toBe(false);
   });

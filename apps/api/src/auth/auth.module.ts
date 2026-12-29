@@ -15,6 +15,7 @@ import { DeviceLimitService } from './device-limit.service.js';
 import { DemoSettingService } from './demo-setting.service.js';
 import { SuperAdminBootstrap } from './super-admin-bootstrap.js';
 import { LookService } from './look.service.js';
+import { NoticesService } from './notices.service.js';
 import { TestPanelService } from './test-panel.service.js';
 import { TwoFactorService } from './two-factor.service.js';
 import { RegistrationService } from './registration.service.js';
@@ -33,6 +34,7 @@ import { RegistrationService } from './registration.service.js';
     HoldsService,
     TestPanelService,
     LookService,
+    NoticesService,
     SuperAdminBootstrap,
     SessionGuard,
     {

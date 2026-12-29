@@ -264,7 +264,7 @@ describe('What staff do for one member (Phase 9.6, e2e)', () => {
     });
 
     it('the database: while looking nothing can be written, and every private table is empty, also for the system', async () => {
-      const { rows } = await db.query(`SELECT tablename FROM pg_policies WHERE policyname LIKE '%_not_for_a_look' AND permissive = 'RESTRICTIVE'`);
+      const { rows } = await db.query(`SELECT tablename FROM pg_policies WHERE policyname LIKE '%_not_for_a_look' AND permissive = 'RESTRICTIVE' AND cmd IN ('ALL', 'SELECT')`);
       const shut = rows.map((r) => r.tablename as string);
       for (const { tablename } of (await db.query(`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND (tablename LIKE 'broker\\_%' OR tablename LIKE 'locker\\_%' OR tablename LIKE 'agreement%' OR tablename IN ('lands', 'project_money', 'project_leads', 'enquiries')) AND tablename NOT IN ('broker_profiles', 'broker_areas')`)).rows) expect(shut).toContain(tablename);
       const who = await memberWithSessions(db, secret, { role: 'BROKER' });

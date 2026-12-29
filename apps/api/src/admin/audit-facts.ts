@@ -161,6 +161,16 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'list.change': 'settings',
   'list.remove': 'settings',
   'list.back': 'settings',
+  'help.article_add': 'settings',
+  'help.article_change': 'settings',
+  'help.article_hide': 'settings',
+  'help.article_show': 'settings',
+  'help.reply_add': 'settings',
+  'help.reply_change': 'settings',
+  'help.reply_hide': 'settings',
+  'help.reply_show': 'settings',
+  'help.notice_add': 'settings',
+  'help.notice_end': 'settings',
   'banner.add': 'settings',
   'banner.change': 'settings',
   'banner.photo': 'settings',
@@ -185,7 +195,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -293,6 +303,18 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'ticket.assign':
       add('ticket', null, d.ticket);
       add('ticketPerson', null, d.to);
+      break;
+    case 'help.article_add':
+    case 'help.article_change':
+    case 'help.article_hide':
+    case 'help.article_show':
+    case 'help.reply_add':
+    case 'help.reply_change':
+    case 'help.reply_hide':
+    case 'help.reply_show':
+    case 'help.notice_add':
+    case 'help.notice_end':
+      facts.push({ what: 'words', role: null, from: d.from === d.to ? null : text(d.from), to: text(d.to) });
       break;
     case 'banner.add':
     case 'banner.change':

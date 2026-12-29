@@ -1,0 +1,42 @@
+/* "Known problem" on top of a page (Phase 9.10): the orange strip of Home. Only design tokens. */
+.strip {
+  margin-bottom: var(--space-14);
+  display: grid;
+  gap: var(--space-8);
+}
+.line {
+  min-height: 48px;
+  padding: 0 var(--space-4) 0 var(--space-14);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-14);
+  background: var(--warnSoft);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.line > svg {
+  flex-shrink: 0;
+  color: var(--warnInk);
+}
+.line p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-10) 0;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+.line button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

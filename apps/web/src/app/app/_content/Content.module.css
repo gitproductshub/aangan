@@ -1,0 +1,262 @@
+/* "Help and notices" and the reports of support (Phase 9.10). Own design (CLAUDE.md section 23): the white card with tabs, a table on a computer, lines
+   on a phone. Only design tokens. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10);
+}
+.select {
+  max-width: 100%;
+}
+.row {
+  padding: 0 var(--space-20) var(--space-14);
+}
+.label {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.small {
+  margin: 2px 0 0;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.answer {
+  margin: 0;
+  padding: var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  font-size: var(--text-14);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.twoLines {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+}
+.watch {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--primary);
+  font-weight: var(--weight-bold);
+}
+.fill {
+  align-self: flex-start;
+}
+.fill:disabled {
+  opacity: 0.5;
+}
+@media (min-width: 900px) {
+  .actions {
+    align-self: flex-end;
+    width: min(100%, 420px);
+  }
+}
+
+/* ---------- Reports of support ---------- */
+.report {
+  min-width: 0;
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+.period {
+  min-width: 0;
+}
+.numbers {
+  min-width: 0;
+  padding: var(--space-16);
+}
+.numbers h2 {
+  margin: 0 0 var(--space-12);
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+}
+.numbers dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.numbers dl div {
+  min-width: 0;
+  padding: var(--space-12);
+  border-radius: var(--radius-14);
+  background: var(--soft);
+}
+/* An odd one at the end is as wide as the card. */
+.numbers dl div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.numbers dt {
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.numbers dd {
+  margin: 2px 0 0;
+  font-size: var(--text-22);
+  line-height: 1.3;
+  font-weight: var(--weight-heavy);
+}
+.numbers dd small {
+  display: block;
+  font-size: var(--text-12-5);
+  line-height: 1.4;
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+}
+.late {
+  color: var(--warnInk) !important;
+}
+.two {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  align-items: start;
+}
+.head {
+  margin: 0;
+  padding: var(--space-16) var(--space-16) var(--space-4);
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+}
+.title {
+  margin: 0;
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+}
+.most {
+  margin: 0;
+  padding: 0 var(--space-16) var(--space-10);
+  list-style: none;
+}
+.most li {
+  padding: var(--space-10) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4) var(--space-14);
+  font-size: var(--text-14);
+}
+.most li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.most span {
+  overflow-wrap: anywhere;
+}
+.most small {
+  color: var(--muted);
+  font-size: var(--text-12-5);
+  white-space: nowrap;
+}
+.most i {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--soft);
+  display: block;
+  overflow: hidden;
+}
+.most i b {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--brand);
+  display: block;
+}
+.part {
+  margin: var(--space-10) 0 0;
+  padding: 0 var(--space-16);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.quiet {
+  margin: 0;
+  padding: var(--space-4) var(--space-16) var(--space-16);
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.lines {
+  margin: 0;
+  padding: 0 var(--space-16) var(--space-6);
+  list-style: none;
+}
+.lines li {
+  padding: var(--space-12) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-14);
+}
+.lines li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.lines b,
+.lines small {
+  display: block;
+}
+.lines b {
+  font-size: var(--text-15);
+}
+.lines small {
+  margin-top: 2px;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.lines li > span:last-child {
+  text-align: right;
+  flex-shrink: 0;
+}
+.note {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+@media (min-width: 1200px) {
+  .report {
+    gap: var(--space-20);
+  }
+  .numbers {
+    padding: var(--space-20);
+  }
+  .numbers dl {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--space-14);
+  }
+  .numbers dl div:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  .period {
+    justify-self: start;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-14);
+    background: var(--card);
+  }
+  .two {
+    gap: var(--space-20);
+  }
+}
+/* Side by side only where the table has room for its six columns. */
+@media (min-width: 1500px) {
+  .two {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+}

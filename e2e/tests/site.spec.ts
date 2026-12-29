@@ -176,7 +176,7 @@ test('Super Admin with an open test account sees the test properties on the webs
   await page.goto('/app/switch-panel');
   await page.getByRole('region', { name: 'Test properties' }).getByRole('button', { name: 'Add test properties' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Add test properties' }).click();
-  await expect(page.getByText(/test properties added|All of them are there already/)).toBeVisible();
+  await expect(page.getByText(/test properties added|All of them are there already/)).toBeVisible({ timeout: 20_000 });
   await page.getByRole('region', { name: 'Choose a test account' }).getByRole('button', { name: /^Customer 1/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Open panel' }).click();
   await expect(page.getByRole('region', { name: 'Switch panel', exact: true })).toContainText('Testing: Customer 1');

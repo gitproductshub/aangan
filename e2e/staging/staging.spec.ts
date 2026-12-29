@@ -4000,6 +4000,114 @@ test('Complaints and members to call: routes 401; decide, send on, say who, make
   expect(w.errors).toEqual([]);
 });
 
+// Phase 9.10: the questions of the help, ready replies, "known problem", and the reports of support.
+test('Help and notices, reports: routes 401; add, change and hide in 3 languages, tell the members and end it; light and dark; no console error', async ({ page, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['articles', `articles/${ID}`, `articles/${ID}/shown`, 'replies', `replies/${ID}`, `replies/${ID}/shown`, 'notices', `notices/${ID}/end`, 'translate']) expect((await request.post(`${baseURL}/api/v1/help-content/${path}`)).status(), path).toBe(401);
+  for (const path of ['help-content/articles', 'help-content/replies', 'help-content/notices', 'support-reports?days=7']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const at = new Date().toISOString();
+  const name = 'Rameshchandra Bhagvanjibhai Chudasama';
+  const three = (en: string) => ({ en, hi: en, gu: en });
+  const page1 = (...items: object[]) => ({ items, total: items.length });
+  const article = { id: ID, topic: 'ACCOUNT', roles: ['CUSTOMER', 'VENDOR'], question: three('How do I change my phone number?'), answer: three('Open Manage account and press Change number.'), video: 'https://youtu.be/abcdefghijk', shown: true };
+  const reply = { id: ID, category: 'LISTING', name: three('More photos'), words: three('Please add three clear photos and send it again.'), shown: false };
+  const words = three('Payments by UPI are slow today. We are working on it; nothing is lost.');
+  const notice = { id: ID, roles: ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'], words, createdAt: at, endsAt: at, running: true, by: name };
+  const work = { solved: 128, answers: 140, minutes: 1630, late: 3, rated: 12, stars: 4.6, decided: 2 };
+  const problem = (what: string, of: string) => ({ what, name: of, n: 41, before: 30 });
+  const report = (day: string) => ({ all: true, me: { id: ID, name, ...work, open: 9 }, people: [{ id: ID, name, ...work, open: 9 }], problems: [problem('KIND', 'PAYMENT'), problem('PAGE', '/app/agreements/projects'), problem('ERROR', 'LIMIT_PER_DAY_REACHED')], times: [{ day, came: 12, complaints: 1, ...work }] });
+  const member = (more: object, notices?: object[]) => give('/auth/session', { member: { id: ID, email: 'komal@example.com', fullName: 'Komal Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: ['content.help', 'tickets.lead', 'tickets.work'], ...more }, notices });
+  await member({});
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/staff/numbers', { tickets: 1 });
+  await give('/help-content/articles?*', page1(article));
+  await give('/help-content/replies?*', page1(reply));
+  await give('/help-content/notices?*', page1(notice));
+  await give('/support-reports?*', report('2026-12-28'));
+  const sent: Record<string, unknown> = {};
+  const post = (end: string, json?: unknown) =>
+    page.route(`**/api/v1/help-content/${end}`, (r) => {
+      sent[end] = r.request().postDataJSON();
+      return json ? r.fulfill({ json }) : r.fulfill({ status: 204 });
+    });
+  await post('articles', { id: ID });
+  await post(`replies/${ID}/shown`);
+  await post('notices', { id: ID });
+  await post(`notices/${ID}/end`);
+  await post('translate', { hi: ['सवाल यह है', 'जवाब यह है'], gu: ['સવાલ આ છે', 'જવાબ આ છે'] });
+  const main = page.getByRole('main');
+  const card = page.getByRole('dialog');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    for (const [path, seen] of [['/app/settings/help', article.question.en], ['/app/settings/help?show=replies', 'More photos'], ['/app/settings/help?show=notice', words.en], ['/app/reports', name]] as const) {
+      await page.goto(path);
+      await expect(main.getByText(seen).filter({ visible: true }).first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${lang} ${path}`).toBeLessThanOrEqual(0);
+    }
+  }
+  await page.context().clearCookies();
+
+  // A question in English; the other two come by themselves and can be corrected.
+  await page.goto('/app/settings/help');
+  await main.getByRole('button', { name: 'Add question' }).first().click();
+  await card.getByRole('textbox', { name: 'Question (English)' }).fill('This is the question');
+  await card.getByRole('textbox', { name: 'Answer (English)' }).fill('This is the answer');
+  await card.getByRole('button', { name: /^Fill in/ }).click();
+  await expect(card.getByRole('textbox', { name: 'Question (हिंदी)' })).toHaveValue('सवाल यह है');
+  await card.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(card).toHaveCount(0);
+  // A ready reply is shown again.
+  await page.goto('/app/settings/help?show=replies');
+  const open = async (text: string) => (await main.getByRole('table').count()) === 0 && main.getByRole('button', { name: new RegExp(text) }).first().click();
+  await expect(main.getByText('More photos').first()).toBeVisible();
+  await open('More photos');
+  await page.getByRole('button', { name: /^Show again/ }).first().click();
+  await expect(card).toHaveCount(0);
+  await expect.poll(() => sent[`replies/${ID}/shown`]).toEqual({ shown: true });
+  // A known problem: told to vendors for a day, and ended.
+  await page.goto('/app/settings/help?show=notice');
+  await expect(main.getByText(words.en).first()).toBeVisible();
+  await main.getByRole('button', { name: 'New notice' }).first().click();
+  await card.getByRole('button', { name: 'Everybody' }).click();
+  await card.getByRole('button', { name: 'Vendor', exact: true }).click();
+  await card.getByRole('button', { name: '1 day', exact: true }).click();
+  for (const language of ['English', 'हिंदी', 'ગુજરાતી']) {
+    const tab = card.getByRole('button', { name: language, exact: true });
+    if (await tab.isVisible()) await tab.click();
+    await card.getByRole('textbox', { name: `Words (${language})` }).fill('Photos open slowly today.');
+  }
+  await card.getByRole('button', { name: 'Tell the members' }).click();
+  await expect(card).toHaveCount(0);
+  await open('Payments by UPI');
+  await page.getByRole('button', { name: /^End now/ }).first().click();
+  await card.last().getByRole('button', { name: 'End now' }).click();
+  await expect(card).toHaveCount(0);
+  expect(sent).toMatchObject({
+    articles: { topic: 'ACCOUNT', video: null, question: { en: 'This is the question', hi: 'सवाल यह है', gu: 'સવાલ આ છે' }, answer: { gu: 'જવાબ આ છે' } },
+    notices: { roles: ['VENDOR'], hours: 24, words: three('Photos open slowly today.') },
+  });
+  // The report of a longer time.
+  await page.goto('/app/reports');
+  await main.getByRole('button', { name: '90 days' }).click();
+  await expect(main.getByText('Week by week')).toBeVisible();
+
+  // The member: the notice until he closes it; in Help it stays.
+  await member({ email: 'kiran@example.com', fullName: 'Kiran Patel', role: 'CUSTOMER', sessionKind: 'member', rights: undefined }, [{ id: ID, words }]);
+  await give('/enquiries/numbers', {});
+  await give('/my-tickets/numbers', { open: 0, unread: 0 });
+  await give('/help-articles?*', []);
+  await page.goto('/app/settings');
+  await main.getByRole('status').filter({ hasText: words.en }).getByRole('button', { name: 'Close' }).click();
+  await expect(main.getByText(words.en)).toHaveCount(0);
+  await page.goto('/app/help');
+  await expect(main.getByText(words.en)).toBeVisible();
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 9.8: two that look the same, poor photos, the login code once more, the papers of projects.
 test('Checks for staff: routes 401; two put together, a poor photo out, Featured, a login code, a paper with its reason; 3 languages, light and dark; no console error', async ({ page, request, baseURL }) => {
   test.setTimeout(120_000);

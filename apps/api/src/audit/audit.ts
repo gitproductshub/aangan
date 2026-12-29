@@ -115,6 +115,17 @@ export type AuditAction =
   | 'list.change'
   | 'list.remove'
   | 'list.back'
+  // Help and notices, changed by staff (Phase 9.10).
+  | 'help.article_add'
+  | 'help.article_change'
+  | 'help.article_hide'
+  | 'help.article_show'
+  | 'help.reply_add'
+  | 'help.reply_change'
+  | 'help.reply_hide'
+  | 'help.reply_show'
+  | 'help.notice_add'
+  | 'help.notice_end'
   // The ad banner on the public Home (Phase 7.11).
   | 'banner.add'
   | 'banner.change'

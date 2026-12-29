@@ -18,6 +18,7 @@ import { BlockedScreen, ClosedScreen, ConsentScreen, ExpiredScreen, HelpFrame, P
 import styles from './StateScreen.module.css';
 import { asksSupport } from './_support/MembersOnly';
 import { OutOfTeam } from './_builder/OutOfTeam';
+import { NoticeStrip, type RunningNotice } from './_support/NoticeStrip';
 import { TestBar } from './TestBar';
 import { LookBar } from './_care/LookBar';
 import { LookHome, LookShut } from './_care/LookPages';
@@ -29,6 +30,8 @@ interface Session {
   member: Member | null;
   /** Super Admin / staff after 30 minutes without use (Phase 2.9): whose lock screen. */
   locked?: { fullName: string };
+  /** "Known problem" for this member (Phase 9.10). */
+  notices?: RunningNotice[];
 }
 interface Consent {
   /** Whose answer it is: another member can come in the same tab ("Switch panel"). */
@@ -43,10 +46,14 @@ interface Consent {
  * Active / Demo = the panel of the role; Pending = wait screen; Demo ended = plan screen; Suspended / Blocked = block
  * screen. Super Admin / staff after 30 minutes = lock screen, and nothing of the page stays. Not logged in = login screen. The server decides again on every request; this only picks the screen.
  */
+/** A new notice reaches every open screen within so long. */
+const NOTICE_SPREAD_MS = 10_000;
+
 export function AppGate({ children }: { children: ReactNode }) {
   const { messages } = usePreferences();
   const toLogin = useToLogin();
   const [member, setMember] = useState<Member | null>(null);
+  const [notices, setNotices] = useState<RunningNotice[]>([]);
   const [locked, setLocked] = useState<Session['locked']>();
   // The computer slept for longer than the lock takes: nothing is shown until the server has said how it stands.
   const [away, setAway] = useState(false);
@@ -88,6 +95,7 @@ export function AppGate({ children }: { children: ReactNode }) {
           forgetStart();
           setLocked(undefined);
           setMember(who);
+          setNotices(res.ok ? (res.data.notices ?? []) : []);
           if (!who.look) void keptIds(who.id);
           void api<Omit<Consent, 'of'>>('/account/consent').then((c) => {
             if (active && c.ok && typeof c.data.current === 'boolean') setConsent({ ...c.data, of: who.id });
@@ -133,14 +141,22 @@ export function AppGate({ children }: { children: ReactNode }) {
   // "enquiries" (somebody asked, a visit) = the open list refreshes itself.
   useEffect(() => {
     if (!loggedIn) return;
+    let later: number | undefined;
     const close = openLiveLine(
-      (event) => window.dispatchEvent(new Event(event === 'session' || event === 'account' ? 'aangan:profile' : REFRESH_EVENT)),
+      (event) => {
+        // A known problem is told to everybody at once: the open screens ask again one after the other, not all in the same second.
+        if (event === 'notices') {
+          window.clearTimeout(later);
+          later = window.setTimeout(() => window.dispatchEvent(new Event('aangan:profile')), Math.random() * NOTICE_SPREAD_MS);
+        } else window.dispatchEvent(new Event(event === 'session' || event === 'account' ? 'aangan:profile' : REFRESH_EVENT));
+      },
       (working) => {
         live.current = working;
       },
     );
     return () => {
       live.current = false;
+      window.clearTimeout(later);
       close();
     };
   }, [loggedIn]);
@@ -180,7 +196,7 @@ export function AppGate({ children }: { children: ReactNode }) {
         // Another member in the same tab: everything starts anew.
         <Fragment key={member.id}>
           {member.look ? <LookBar name={member.fullName} until={member.look.until} /> : member.test ? <TestBar role={member.role} name={member.fullName} /> : null}
-          <MemberView member={member} consent={consent?.of === member.id ? consent : null} onConsent={() => consent && setConsent({ ...consent, current: true })}>
+          <MemberView member={member} notices={notices} consent={consent?.of === member.id ? consent : null} onConsent={() => consent && setConsent({ ...consent, current: true })}>
             {children}
           </MemberView>
         </Fragment>
@@ -194,7 +210,7 @@ export function AppGate({ children }: { children: ReactNode }) {
 const HELPLESS: Member['status'][] = ['PENDING', 'SUSPENDED', 'BLOCKED', 'DEMO_EXPIRED'];
 
 /** What this member sees: the agreement, the panel, or the screen of the account state. */
-function MemberView({ member, consent, onConsent, children }: { member: Member; consent: Consent | null; onConsent: () => void; children: ReactNode }) {
+function MemberView({ member, notices, consent, onConsent, children }: { member: Member; notices: RunningNotice[]; consent: Consent | null; onConsent: () => void; children: ReactNode }) {
   const path = usePathname();
   if (consent && !consent.current && !['SUSPENDED', 'BLOCKED', 'CLOSED'].includes(member.status)) {
     return <ConsentScreen policyVersion={consent.policyVersion} onDone={onConsent} />;
@@ -223,7 +239,10 @@ function MemberView({ member, consent, onConsent, children }: { member: Member; 
       if (member.team?.role === 'OUT') return <OutOfTeam />;
       return (
         <MemberProvider value={member}>
-          <Shell>{!member.look || mayLook(path) ? children : path === '/app' ? <LookHome /> : <LookShut />}</Shell>
+          <Shell>
+            <NoticeStrip notices={notices} />
+            {!member.look || mayLook(path) ? children : path === '/app' ? <LookHome /> : <LookShut />}
+          </Shell>
         </MemberProvider>
       );
   }
