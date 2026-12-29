@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 69.1% complete** (aapke Vendor panel ke OK ke baad 63.0 se badha)
+**Overall: 69.4% complete** (321 me se 197 kaam aapke OK ke saath poore)
 
-`██████████████░░░░░░` 69.1%
+`██████████████░░░░░░` 69.4%
 
 Aakhri update: 29/12/2026
 
@@ -19,8 +19,8 @@ Aakhri update: 29/12/2026
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
 | 7 | Developer panel | 94% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
-| 8 | Vendor panel | 84% | ✅ 8.1 se 8.8 ho gaya, aapke OK, lock. 8.9 (broker / builder / developer bhi dukaan se poochhein) bana, aapka test baaki; plan kharidna aur Featured payment ke saath |
-| 9 | Support / Staff panel | 0% | ⏳ baaki |
+| 8 | Vendor panel | 89% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur Featured: payment ke saath) |
+| 9 | Support / Staff panel | 0% | ⏳ agla; plan taiyar (11 phase), aapke master prompt se shuru |
 | 10 | Super Admin (baaki) + notifications | 0% | ⏳ baaki |
 | 11 | Payment | 0% | ⏳ baaki |
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
@@ -28,7 +28,9 @@ Aakhri update: 29/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 8 Vendor panel (8.1 se 8.8):** aapne 29/12/2026 ko test karke OK kiya, 5 sawaalon par bhi aapki haan. Ab lock hai. Phase 8.9 (broker, builder aur developer bhi vendor ki dukaan se seedha poochhein) ban gaya aur test server par hai; aapka test baaki. Agla: Part 9 Support / Staff panel, sirf aapki haan ke baad.
+**Agla: Part 9 Support / Staff panel.** Plan taiyar hai: 11 phase, ek ke baad ek, ek hi chat me. Shuru tab hoga jab aap nayi chat me master prompt bhejoge.
+
+**Part 8 Vendor panel poora (8.1 se 8.9):** aapne 29/12/2026 ko test karke OK kiya, 5 sawaalon par bhi aapki haan. Ab lock hai.
 
 **Part 7 Developer panel (7.1 se 7.9):** aapne 27/12/2026 ko test karke OK kiya, 7 sawaalon par bhi aapki haan. Ab lock hai. Phase 7.10 (developer apna project ya jameen broker ko samjhaute se de) aur Phase 7.11 (aapke badlav) bhi aapne 28/12/2026 ko test karke OK kiye. Agla: Part 8 Vendor panel, 8 phase, aapke master prompt se.
 
@@ -167,17 +169,17 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 29/12/2026) Phase 8.6: Har property ke page par "Services near this property" (us ilaake ke interior, electrician, painter, furniture; zameen par architect aur surveyor), roz naye kram me; "Home Setup Package": naye ghar ke chaar kaam ke liye ek jagah dukaan chuno aur sabse ek saath poochho. Test: https://aangans.duckdns.org:8443/home-setup
 - ✅ (aapne OK kiya, 29/12/2026) Phase 8.7: Vendor ka "Plan and bills" page: kitne free din bache, kya khula hai, bill ki jagah. Free din khatam par sirf plan screen, dukaan website se chhup jaati hai, data safe, plan milte hi sab wapas. Test: https://aangans.duckdns.org:8443/app/plan
 - ✅ (aapne OK kiya, 29/12/2026) Phase 8.8: Vendor ka dashboard: nayi poochhtaachh, kaam ki request, is mahine kitne customer, star, kisne aakhir me poochha, 6 mahine ka graph, chalta hua kaam, dukaan ka haal. Poora Part 8 PDF se milaya gaya. Test: https://aangans.duckdns.org:8443/app
-- 🔄 (bana, aapka test baaki, 29/12/2026) Phase 8.9: Broker, builder aur developer bhi vendor ki dukaan se seedha poochhte hain, bilkul customer ki tarah; jin dukaanon se poochha woh unke "Enquiries" me milti hain, aur wahin star. Test: https://aangans.duckdns.org:8443/directory?show=vendors
+- ✅ (aapne OK kiya, 29/12/2026) Phase 8.9: Broker, builder aur developer bhi vendor ki dukaan se seedha poochhte hain, bilkul customer ki tarah; jin dukaanon se poochha woh unke "Enquiries" me milti hain, aur wahin star. Test: https://aangans.duckdns.org:8443/directory?show=vendors
 
 ## Aage kya banega
-1. Phase 8.9 me aapke test ke baad jo badlav aap batao
-2. Part 9: Support / Staff panel (sirf aapki haan ke baad)
+1. Part 9: Support / Staff panel, 11 phase (jab aap nayi chat me master prompt bhejo): member ki "Problem batao" aur tickets, staff ka inbox, member ki madad, listing ki jaanch, complaint, reports, dashboard
+2. Part 10: Super Admin ka baaki hissa aur phone par notification
 3. Part 10 me (aapke kehne par joda): customer review me apne shabd likh sake, jab review jaanchne ka page bane (29/12/2026); translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 5. **Launch par yaad se (aapka faisla, 28/12/2026): API ki list wala page LOCK karna hai** (https://aangans.duckdns.org:8443/api/v1/docs ). Test server par abhi khula hai, launch ke baad kisi ko nahi khulna chahiye. Claude Code khud karega aur kholkar jaanchega
 
 ## Aapko kya karna hai
-**Sabse pehle:** Phase 8.9 ka test (Testing PDF me 5 chhote step). Koi key ya photo nahi chahiye.
+**Sabse pehle:** nayi chat kholo aur Part 9 ka master prompt bhejo. Koi key ya photo nahi chahiye.
 
 **Abhi:** Aangan ab poora aapke Hostinger server par chalta hai (28/12/2026): https://aangans.duckdns.org:8443 . Vercel (sirf Aangan), Render aur Supabase aapne band kar diye (28/12/2026); kuch hafte sab theek chale to Render aur Supabase delete kar sakte ho. Baaki chhote kaam, jab time ho: Google aur Cloudflare me purana Vercel wala pata hatana; DuckDNS ka token badalna (badalne ke turant baad server ke Terminal me `aangan keys`). Friend ke product ko haath nahi lagta. Yeh plan 27/01/2027 tak hai; uske baad aapke apne server par wahi script chalegi, naye khaali database aur roz ke backup ke saath.
 

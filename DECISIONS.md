@@ -1249,6 +1249,55 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
 - The order inside a panel that has not started is not decided yet; the list says so.
 
+## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
+
+He tested 8.9 and said OK on 29/12/2026: the Vendor panel is locked. He asked for a master prompt like that of Part 8: all phases in one chat, the next only when the one before is complete and green.
+Counts from the moment he sends it; before that nothing of Part 9 is built. It starts at once; if his prompt names a time, not before it.
+It covers, in this order: **9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11**. No new "haan" and no new chat between them; then stop: Part 10 waits for his test.
+What each phase holds: "Part 9 ke phase" in PROGRESS.md. When 9.11 is done, or when stopped by rule 5, CLAUDE.md section 19 and section 14 point 5 count again.
+
+Rules 1 to 6, 13 and 14 of "Raat ka kaam: Part 5 Broker panel" (below) count here word for word, with 9.x for 5.x and "Baad me poochna hai (Staff panel)" for the questions; "Live" = the Hostinger server and
+the GitHub check "Website" green (CLAUDE.md section 18), and `tools/main-is-green.sh` green before the next phase starts. Instead of its rules 7 to 12:
+
+7. **Rights first (9.1, V5-24):** a right that is not ticked = the page is not in the menu AND the server refuses it. The rights exist (`STAFF_RIGHTS`, Phase 2.5); 9.1 makes them work, and the scope (own / team / all) with the tickets.
+   Tests first: every staff role x every API. What staff may never do (P7 "Jo Support / Staff nahi kar sakta") stays no right at all, so nobody can tick it: Master Control, branding, roles, plans, prices, refund, payment settings,
+   permanent delete or block, data export, security settings.
+8. **Never for staff, with no right and in no way (server AND database, tests first):** the private data of a broker (diary, private property, his customers), codes, keys, secrets. Also not through "View as user", search, tickets, screenshots of
+   our own pages, counts, errors or logs. The land bank and the money of a project of a developer stay closed too (Part 7, rule 7). The document locker opens only with `verify.documents`, ticked in no role at the start, and each look is recorded.
+   An agreement: only the record, only with a ticket / complaint about it and after a yes of Super Admin for that one.
+9. **What staff see of a member:** phone and email shortened in every list and search. The full number comes only on the page of one member by "Show number" / "Call" / "WhatsApp", and that is written in the change log. Super Admin sees all in full.
+10. **Every action of staff** (approve, change, extend, suspend, hide, look as a member) is in the change log with name, time and reason; an action on a member or listing asks for the reason. Two-step login and the 30 minute lock stay as they are.
+    "View as user" is only for looking: the server refuses every write, a banner is always to be seen, and it ends by itself after 15 minutes.
+11. **No second engine:** approvals, listing edit, reports of a property (3.8), RERA and shop badge, phone change, files, help page, messages of the website, live updates and "To do today" exist and are opened for staff by right.
+    Screens he said OK to stay; a new thing of the PDF ("Madad", "Problem batao") is added to them without moving anything else.
+12. **One hourly reminder** into the same chat (`CRON_TZ=Asia/Kolkata 41 * * * *`): when a limit or an error stopped the work, it goes on from the files; when a run comes while the work is going on, it changes nothing.
+    Delete it when all is done or stopped by rule 5.
+15. **Not now:** no WhatsApp, SMS or call company is connected and no mailbox is read. "One inbox" = "Problem batao", the "Contact us" form of the website (it becomes a ticket and still goes by email), and calls, WhatsApp chats and emails that staff write
+    down by hand. The news to a member comes in the app and by email; on the phone's screen in Part 10. A Featured request is only handed on, nothing is sold (Part 11). The Finance Manager sees only what exists, no made-up payments.
+    No made-up help video: a video shows only when a real link was put in.
+
+Starting values, his with the master prompt (he may change them in it). They stand in ONE place in the code; the page to change them is Part 10 line 21:
+
+| What | Start |
+|---|---|
+| Support hours | Monday to Saturday, 10:00 AM to 7:00 PM; after that "answer tomorrow morning" |
+| Time for the first answer | urgent 2 hours, normal 24 hours, counted in support hours |
+| Free days staff may add | at most 7 days, once per member; more only Super Admin |
+| Suspend by staff | at most 7 days; longer or for good only Super Admin |
+| Verified badge (RERA, shop) | Verification Officer and Team Lead too, not only Super Admin (P7) |
+| Closed by itself | 7 days after "Solved", or 7 days without an answer of the member; he can open it again |
+
+Test accounts: Staff "Ready" in Switch panel with one test person for each role: Support Agent, Team Lead, Verification Officer, Finance Manager, Analyst (a second Support Agent, so that "give it to another" can be tried). A test staff member sees
+ONLY test members, test tickets and test properties, a real one only real ones: row-level security, tests first. The way in goes only through the Super Admin's own two-step login, as for the other roles. "Add test properties" also brings tickets in every
+state, complaints, duplicate properties and members to follow up.
+
+Learned in Part 6 to 8 (technical): start the nightly full run on the branch before the PR is merged; texts used only in panels go into `PANEL_TEXTS` (the pages of the website must stay below 35 KB, 8.9 was just over it);
+a new call on a shared page needs an answer in ALL older staging tests that open that page; try layouts with the longest value; no load test against the test server; near the end compare the whole Part with the PDF once more.
+
+### Baad me poochna hai (Staff panel)
+
+(empty: filled by the chat that builds Part 9)
+
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 
 He tested everything built so far (7.10 and 7.11 included) and said OK on 28/12/2026: locked. He asked for a master prompt like that of the panels before: all phases in one chat, one after the other, the next only
@@ -1279,7 +1328,7 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 **Owner, 29/12/2026: "Part 8 OK, salah manzoor": yes to all 5, as advised, and the Vendor panel (8.1 to 8.8) is locked.** They are decisions now.
 
 - Point 1: stays as built (8.5).
-- Point 2: broker, builder and developer may ask the shop of a vendor directly, the same way as a customer (words, human check, number, Call / WhatsApp). **Phase 8.9: he said "Haan, 8.9 shuru karo"; built 29/12/2026, his test is open.** A review only from who asked the shop stays the rule; nobody asks his own shop.
+- Point 2: broker, builder and developer may ask the shop of a vendor directly, the same way as a customer (words, human check, number, Call / WhatsApp). **Phase 8.9: he said "Haan, 8.9 shuru karo"; built and tested, his OK 29/12/2026: locked.** A review only from who asked the shop stays the rule; nobody asks his own shop.
 - Point 3: own words in a review come in Part 10, together with the page that checks reviews (Part 10 line 3).
 - Point 4: name, address and one phone call are enough for the Verified badge.
 - Point 5: shops in their free days stay in "Services near this property"; Part 11 may put shops with a plan higher.

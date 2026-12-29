@@ -1,6 +1,6 @@
 # PROGRESS
 
-Overall: 69.1% done (29/12/2026)
+Overall: 69.4% done (29/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
@@ -11,8 +11,8 @@ Overall: 69.1% done (29/12/2026)
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
-| 8 | Vendor panel | 6% | 84% | `[########--]` | 8.1 se 8.8 bane, owner OK 29/12/2026. 8.9 (broker, builder, developer bhi dukaan se poochhein) bana, owner ka test baaki. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
-| 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
+| 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
+| 9 | Support / Staff panel | 6% | 0% | `[----------]` | Plan taiyar (9.1 se 9.11); shuru jab owner master prompt bheje |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
@@ -464,7 +464,7 @@ Part 7 ke phase (line number neeche ki list ke; plan 27/12/2026, saare 9 ek saat
 
 ---
 
-## Part 8: Vendor panel - 16 / 19
+## Part 8: Vendor panel - 17 / 19
 Part 8 ke phase (line number neeche ki list ke; plan 28/12/2026, saare 8 ek saath jab owner master prompt bheje; rules: DECISIONS.md "Raat ka kaam: Part 8 Vendor panel"):
 - 8.1 Dukan ka profile: naam, photo, address, samay; category aur kaam ka area; website par dukan ka page aur Directory me Vendors (category + shehar); Switch panel me Vendor "Ready": line 1, 2, 3 (+ Part 4 line 15 ka vendor hissa, line 16)
 - 8.2 Saaman / service ki photo aur rate list; purane kaam ki photo aur video: line 4, 5
@@ -474,7 +474,7 @@ Part 8 ke phase (line number neeche ki list ke; plan 28/12/2026, saare 8 ek saat
 - 8.6 Property ke saath "aapki najdiki service"; Home Setup Package: line 13, 14
 - 8.7 Free din (demo) ke niyam, plan aur bill ka page: line 12, 16 (line 11 ka paid hissa Part 11)
 - 8.8 Dashboard, aakhri jaanch, ek QA list: line 18
-- 8.9 Broker, builder aur developer bhi dukaan se seedha poochh sakein (owner ka haan 29/12/2026): line 19. Bana 29/12/2026, owner ka test baaki.
+- 8.9 Broker, builder aur developer bhi dukaan se seedha poochh sakein (owner ka haan 29/12/2026): line 19. Bana 29/12/2026, owner OK 29/12/2026.
 - Ab nahi: plan kharidna, paid / featured jagah (Part 11), seminar ke event (Part 10), phone par notification (Part 10).
 
 
@@ -496,12 +496,26 @@ Part 8 ke phase (line number neeche ki list ke; plan 28/12/2026, saare 8 ek saat
 - [x] 16. Demo: profile + inquiries poore, featured / najdiki me upar sirf jhalak (V3-11): 8.7 me bana 29/12/2026, owner OK 29/12/2026
 - [x] 17. "Mere samjhaute" (V4-6): 8.5 me bana 29/12/2026, owner OK 29/12/2026
 - [x] 18. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026): 8.8 me bana 29/12/2026, owner OK 29/12/2026
-- [ ] 19. Broker, builder aur developer bhi vendor ki dukaan se seedha poochh sakein, jaise customer (owner ka haan 29/12/2026, PDF ke baad joda): 8.9 me bana 29/12/2026, owner ka test baaki
+- [x] 19. Broker, builder aur developer bhi vendor ki dukaan se seedha poochh sakein, jaise customer (owner ka haan 29/12/2026, PDF ke baad joda): 8.9 me bana 29/12/2026, owner OK 29/12/2026
 
 ---
 
 ## Part 9: Support / Staff panel - 0 / 30
 (Owner 18/12/2026: phone badalne ki request staff bhi approve kar sake; Super Admin jaisa hi niyam, 90 din me ek baar.)
+
+Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saath jab owner master prompt bheje; rules: DECISIONS.md "Raat ka kaam: Part 9 Support / Staff panel"):
+- 9.1 Staff panel ka dhaancha: har role ka apna menu aur sirf uske haq ke page, "nahi kar sakta" list server aur database par lock, har kaam ka record, Switch panel me Staff "Ready" (5 role ke test staff): line 28, 29, 30
+- 9.2 Member ki taraf: har screen par "Madad" (FAQ + video), "Problem batao" + screenshot, error screen se "Support ko bhejo" + ticket number, "Mere tickets", support ka samay, rating: line 1, 2, 3, 4
+- 9.3 Staff ka ticket inbox: category, priority, assign, status, jawab ka timer, ticket me apne aap details, ready replies (3 bhasha), andar ke notes, attachments: line 6, 7, 8, 9
+- 9.4 Ticket history, search, duplicate jodna, dobara kholna; Solved par khabar + "Madad mili?"; Super Admin / developer ko aage bhejna: line 10, 11
+- 9.5 Member search aur member ki detail (zyadatar sirf dekhna), notes, call / WhatsApp aur call ka nateeja: line 12, 13, 17
+- 9.6 Login me madad, Pending ko Active, demo badhana aur suspend (tay had tak), View as user (sirf dekhna): line 14, 15, 16
+- 9.7 Listing: approve / reject (ek saath bhi), member ke kehne par sudhaar, member ke liye daalna, Sold / Rented, renew, hide: line 18, 19, 20
+- 9.8 Fake / duplicate aur photo ki jaanch, Featured ki request aage bhejna, RERA aur dukaan ka badge, document locker (permission ke saath): line 21, 22, 23
+- 9.9 Complaint ki queue (warning, hide, suspend, aage bhejna, jawab); members ko follow-up (outreach): line 24, 25
+- 9.10 Help ke lekh, FAQ aur video list badalna, "known problem" ka notice; reports (mera kaam, top problems, roz / hafte): line 26, 27
+- 9.11 Dashboard ("Aaj kya karna hai", mere tickets, timer, team ka kaam), Super Admin ke dashboard me complaint / ticket ki line, poore Part ki PDF se aakhri jaanch, ek QA list: line 5
+- Ab nahi: support ki settings ka page (Part 10 line 21), phone par notification (Part 10), Featured ka paisa aur bill (Part 11), WhatsApp / SMS ki company (Phase 2), app ke andar chat.
 
 **User side madad (sab panels me)**
 - [ ] 1. Har screen par "Madad": FAQ + 30 sec video (3 bhasha), phir "Problem batao" (Common p4)
