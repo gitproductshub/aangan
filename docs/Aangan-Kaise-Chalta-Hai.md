@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 8.7 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 8.8 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -56,7 +56,7 @@ Aakhri update: 29/12/2026 (Phase 8.7 tak; Part 1 poora, Super Admin ka shuru ka 
 | Developer: project ya jameen broker ko samjhaute se dena, brokers aur commission ka hisaab | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Aapke badlav (7.11): time AM / PM, website par ad banner + Super Admin ka Banner page, poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button aur icon | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Vendor: dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map; customer ke star aur Verified badge; builder / developer ke kaam ki request aur samjhaute; property ke saath najdiki service; Home Setup Package; free din, plan aur bill ka page | 🔄 Bana, aapka test baaki |
+| Vendor: dashboard; dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map; customer ke star aur Verified badge; builder / developer ke kaam ki request aur samjhaute; property ke saath najdiki service; Home Setup Package; free din, plan aur bill ka page | 🔄 Bana, aapka test baaki |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -1968,7 +1968,21 @@ Builder ya developer apne project ka kaam (jaise tiles, wiring, rasoi) vendor ko
 
 **Kaise check karein:** Switch panel > Vendor 4 (free din wala) > "Plan"; phir Vendor 1 (active) me wahi page.
 
-## 75. Aage kya banega
+## 75. Vendor: dashboard (Home)
+
+Dukaan khulte hi (naam aur kaam bharne ke baad) vendor ke **Home** par uska dashboard aata hai. Sab number asli hain.
+
+1. **Upar 4 dabbe:** nayi poochhtaachh (jo abhi nahi dekhi), kaam ki request (jinka jawab dena hai), is mahine kitne customer ne poochha (pichhla mahina saath me), aur star. Dabbe par tap karne se uska page khulta hai.
+2. **Who asked last:** aakhri 5 poochhtaachh, unke shabd aur haal (New, Contacted, Closed).
+3. **Work that runs now:** builder ya developer ka chalta hua kaam. Koi kaam na ho to yeh hissa nahi dikhta.
+4. **Enquiries in 6 months:** har mahine ka column, upar uska number.
+5. **Your shop:** kitni service, kitni photo aur video, Verified badge ka haal. Khaali ho to "Nothing yet" likha hota hai.
+6. Nayi dukaan (abhi bhari nahi) me sirf "Fill in" wala card dikhta hai.
+7. Star 3 customer ke baad hi dikhte hain, isse pehle likha hota hai ki kitne mile.
+
+**Kaise check karein:** Switch panel > Vendor 1 > Home; phir Vendor 4 (khaali dukaan).
+
+## 76. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

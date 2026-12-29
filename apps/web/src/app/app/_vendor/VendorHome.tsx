@@ -15,8 +15,9 @@ import board from '../_board/Board.module.css';
 import home from '../_customer/Customer.module.css';
 import { useEnquiryNumbers } from '../_enquiry/useEnquiryNumbers';
 import type { OwnShop } from './vendor-types';
+import { VendorBoard } from './VendorBoard';
 
-/** Home of a vendor (Part 8): the shop first, until everybody can see it; then every page of the panel. */
+/** Home of a vendor (Part 8): the shop first, until everybody can see it; then the dashboard (Phase 8.8). Below it every page of the panel. */
 export function VendorHome() {
   const { agreement: papers, brokerPlan, enquiry, myRatings, myShop: t, myServices, panel } = useMessages();
   const waiting = useAgreementNumbers();
@@ -36,6 +37,7 @@ export function VendorHome() {
   const title = open ? (shop.name ?? '') : t.homeTitle;
   return (
     <div className={home.page}>
+      {open ? <VendorBoard asked={asked?.in} works={waiting} /> : null}
       <section className={home.card} aria-label={title}>
         <div className={home.hero} style={shop ? undefined : { visibility: 'hidden' }}>
           <div className={home.heroText}>

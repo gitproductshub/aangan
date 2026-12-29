@@ -127,8 +127,12 @@ test('a visitor asks a shop, logs in on the way, writes what he needs and gets t
   await expect(main(customer).locator(`a[href="tel:+91${vendorPhone.slice(-10)}"]`).first()).toBeVisible();
   await expect(main(customer).getByText('Price and payment are only between you and the shop. Aangan is not responsible.')).toBeVisible();
 
-  await page.goto('/app/enquiries');
-  await main(page).getByRole('link', { name: /Kiran Joshi/ }).first().click();
+  // His dashboard (Phase 8.8): who waits, who asked last, this month.
+  await page.goto('/app');
+  await expect(main(page).getByRole('link', { name: /^New enquiries/ })).toContainText('1');
+  await expect(main(page).getByRole('link', { name: /^This month/ })).toContainText('last month 0');
+  await expect(main(page).getByRole('region', { name: 'Your shop' }).getByRole('link', { name: /^Verified badge/ })).toContainText('Not yet');
+  await main(page).getByRole('region', { name: 'Who asked last' }).getByRole('link', { name: /Kiran Joshi/ }).click();
   await expect(main(page).getByText('Paint for two rooms')).toBeVisible();
   await expect(main(page).locator(`a[href="tel:+91${customerPhone.slice(-10)}"]`).first()).toBeVisible();
   await main(page).getByRole('group', { name: 'How far are you?' }).getByRole('button', { name: 'Closed' }).click();

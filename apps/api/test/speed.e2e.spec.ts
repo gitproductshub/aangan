@@ -70,6 +70,12 @@ const BUDGET_MS: Record<string, number> = {
   '/api/v1/site/home-setup': 200,
   '/api/v1/site/projects': 200,
 };
+/** A shop with 300 enquiries (Phase 8.8). */
+const VENDOR_BUDGET_MS: Record<string, number> = {
+  '/api/v1/vendor/dashboard': 250,
+  '/api/v1/vendor/shop': 200,
+  '/api/v1/enquiries?side=in': 200,
+};
 /** A company with a project of 1,000 units (Phase 6.3) and 300 customers (Phase 6.5): `ID` is that project. */
 const BUILDER_BUDGET_MS: Record<string, number> = {
   '/api/v1/builder/projects': 200,
@@ -116,6 +122,7 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
   let adminCookie: string;
   let brokerCookie: string;
   let builderCookie: string;
+  let vendorCookie: string;
   let project: string;
   let agreement: string;
 
@@ -165,6 +172,15 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     const ticks = { terms: 3, money: 2, lang: 'en' };
     agreement = ((await (await send(`builder/projects/${project}/brokers`, { unitIds: null, pick: items[0]?.pick, terms: { feeKind: 'PERCENT', fee: 2, days: 90, exclusive: false, words: null }, ticks })).json()) as { id: string }).id;
     await send(`agreements/${agreement}/accept`, { no: 1, ticks }, brokerCookie);
+    const vendor = await memberWithSessions(admin, config.hashSecret, { role: 'VENDOR' });
+    vendorCookie = vendor.cookies[0] ?? '';
+    await admin.query(`UPDATE users SET city = 'Junagadh' WHERE id = $1`, [vendor.id]);
+    await send('vendor/shop', { name: 'Test Speed Shop', address: null, opensAt: null, closesAt: null, closedDays: [], categoryIds: ['01992000-0000-7000-8000-000000000203'], areaIds: [] }, vendorCookie);
+    await admin.query(
+      `WITH asked AS (INSERT INTO users (id, role, status, full_name, email, email_normalized, updated_at) SELECT gen_random_uuid(), 'CUSTOMER', 'ACTIVE', 'Test Asker', 'asker' || k || '-' || $1::text || '@example.com', 'asker' || k || '-' || $1::text || '@example.com', now() FROM generate_series(1, 300) k RETURNING id)
+       INSERT INTO enquiries (id, shop_id, from_id, to_id, updated_at) SELECT gen_random_uuid(), s.id, a.id, s.user_id, now() FROM asked a, vendor_shops s WHERE s.user_id = $1::uuid`,
+      [vendor.id],
+    );
     // Warm up (first requests open database connections).
     for (const path of Object.keys(BUDGET_MS)) await fetch(`${base}${path}`, { headers: { cookie } });
   });
@@ -173,9 +189,9 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     await app.close();
   });
 
-  for (const [path, budget] of [...Object.entries(BUDGET_MS), ...Object.entries(ADMIN_BUDGET_MS), ...Object.entries(BROKER_BUDGET_MS), ...Object.entries(BUILDER_BUDGET_MS)]) {
+  for (const [path, budget] of [...Object.entries(BUDGET_MS), ...Object.entries(ADMIN_BUDGET_MS), ...Object.entries(BROKER_BUDGET_MS), ...Object.entries(BUILDER_BUDGET_MS), ...Object.entries(VENDOR_BUDGET_MS)]) {
     it(`${path}: p95 under ${budget} ms`, async () => {
-      const measured = await p95(`${base}${path.replace('ID', path in BROKER_BUDGET_MS ? agreement : project)}`, path in BUILDER_BUDGET_MS ? builderCookie : path in ADMIN_BUDGET_MS ? adminCookie : path in BROKER_BUDGET_MS ? brokerCookie : cookie);
+      const measured = await p95(`${base}${path.replace('ID', path in BROKER_BUDGET_MS ? agreement : project)}`, path in VENDOR_BUDGET_MS ? vendorCookie : path in BUILDER_BUDGET_MS ? builderCookie : path in ADMIN_BUDGET_MS ? adminCookie : path in BROKER_BUDGET_MS ? brokerCookie : cookie);
       expect(measured, `${path} p95 ${measured.toFixed(1)} ms (budget ${budget})`).toBeLessThan(budget);
     }, 60_000);
   }

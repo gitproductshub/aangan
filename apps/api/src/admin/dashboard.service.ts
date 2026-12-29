@@ -94,7 +94,8 @@ const between = (column: string, day?: string) => {
 function todoSql(now: Date, day?: string): Prisma.Sql {
   const soon = new Date(now.getTime() + SOON_DAYS * DAY_MS);
   const ending = day ? between('demo_ends_at', day) : Prisma.sql`demo_ends_at <= ${soon}`;
-  return Prisma.sql`(
+  // MATERIALIZED: worked out once. Else the database may do it again for every member (seen with 300 new ones at once).
+  return Prisma.sql`(WITH todo AS MATERIALIZED (
     SELECT 'account' AS kind, 0 AS part, created_at AS at, id, id AS user_id
       FROM users WHERE status = 'PENDING' AND rejected_at IS NULL AND role::text = ANY(${[...MEMBER_ROLES]}) AND ${between('created_at', day)}
     UNION ALL
@@ -115,7 +116,7 @@ function todoSql(now: Date, day?: string): Prisma.Sql {
     UNION ALL
     SELECT 'demo', 1, demo_ends_at, id, id
       FROM users WHERE status = 'DEMO' AND demo_ends_at > ${now} AND ${ending} AND role::text = ANY(${[...DEMO_ROLES]})
-  )`;
+  ) SELECT * FROM todo)`;
 }
 const PERSON = Prisma.sql`u.full_name AS "fullName", u.email, u.role::text AS role, u.city`;
 const perKind = <R extends { kind: TodoKind }, T>(rows: R[], read: (row?: R) => T) => Object.fromEntries(TODO_KINDS.map((k) => [k, read(rows.find((r) => r.kind === k))])) as Record<TodoKind, T>;

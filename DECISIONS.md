@@ -1311,6 +1311,10 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 - 8.6: No price of a package is shown: the PDF names none and Aangan does not sell it.
 - 8.7: The plan page is the one of broker / builder / developer (`BusinessPlan` in `MyPlan.tsx`) with own words (`vendorPlan`). The line about paid places has a lock for everybody until Part 11, also for an active vendor: nothing is promised that is not there.
 - 8.7: Free days over: `OPEN_VENDOR` hides the shop in every list by the clock, no job is needed; `mayAdd` refuses every change and the enquiries. A vendor can still read his own shop data over the API; the panel shows only the plan screen.
+- 8.8: `GET /vendor/dashboard` (`vendor/board.service.ts`), one answer for the whole screen; the same enquiries and agreements services as the pages, so a number is always equal to its page. Nothing about paid places on it (Part 11).
+- 8.8: The query of "To do today" is worked out once (`MATERIALIZED`): with 300 new members at once PostgreSQL did it again for every member (1.4 s, now far below the 200 ms budget). Found by the speed test, which now has 300 customers and enquiries.
+- 8.8: End of Part 8, small load test: on a local production build, not on the test server, because that server also carries the product of his friend with real customers. `tools/load-test.mjs http://localhost:3000 600 15 site` (now also Directory > Vendors and the package): 600 answers, all 200, none blocked, 95% within 0.14 s.
+- 8.8: End of Part 8, compared with the PDF: P6 all lines except "Paid listing aur featured promotion" and buying a plan (Part 11); seminars / events (Part 10); V3-11, V4-2, V4-6, V4-7, V5-21, V5-22 done; nothing outside the PDF was built.
 
 ## Raat ka kaam: Part 7 Developer panel (plan of 27/12/2026, ONLY the chat that gets his master prompt)
 

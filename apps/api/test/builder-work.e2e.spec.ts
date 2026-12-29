@@ -141,7 +141,12 @@ describe('Builder to vendor (e2e)', () => {
   it('after the yes: the page of the project and both numbers, never its units; ended = closed at once, the record stays', async () => {
     const { id } = (await send()).body as { id: string };
     await accept(id, other).expect(404);
+    // Home of the vendor (Phase 8.8): only work that runs, only his own.
+    const works = async (who: Person) => (await get('vendor/dashboard', who).expect(200)).body.works;
+    expect(await works(vendor)).toEqual({ items: [], total: 0 });
     await accept(id).expect(200);
+    expect(await works(vendor)).toMatchObject({ total: 1, items: [{ id, state: 'ACTIVE', other: 'Karigar Developers', property: { project: { name: 'Karigar Heights' } } }] });
+    expect(await works(other)).toEqual({ items: [], total: 0 });
     const open = await one(id, vendor);
     expect(open).toMatchObject({ state: 'ACTIVE', phone: phones.get(builder.id), project: { id: project, name: 'Karigar Heights', address: 'Near the ring road' } });
     expect(JSON.stringify(open)).not.toContain('A-101');
