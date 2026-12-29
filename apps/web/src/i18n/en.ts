@@ -210,6 +210,7 @@ export const en = {
     homeLabel: 'Home',
     /** The names in the side menu, in the owner's words (28/12/2026). */
     menuOf: {
+      homeSetup: 'Home setup',
       ratings: 'Ratings',
       oldWork: 'Old work',
       home: 'Home',
@@ -1578,6 +1579,7 @@ export const en = {
     /** The ad banner on top of Home; the words of the locked design. */
     ad: { label: 'Ad', pick: 'Ad {n}', of: { BUILDER: 'Builder', BROKER: 'Broker', OWNER: 'Owner', AANGAN: 'Aangan' }, go: { project: 'View project', property: 'View property', list: 'See listings', profile: 'View profile', more: 'See more' }, book: 'Book this spot', ownTitle: 'Advertise your property here', ownLine: 'Builders, brokers and owners can book this spot.', ownPlace: 'All Gujarat', ownPrice: 'Paid spot' },
     google: {
+      homeSetup: ['Home Setup Package | Aangan', 'Interior, furniture, electrician and painter for your new home in one place: choose the shops and ask all of them at once.'],
       home: ['Aangan: homes, plots, land and shops to buy or rent', 'Straight from owners and brokers. See photos, price and the area on the map, without a login.'],
       properties: ['Properties to buy or rent | Aangan', 'Search by city, area, pincode, type and budget, in a list or on the map.'],
       explore: ['Explore Aangan', 'Buy, rent, sell or give on rent: everything you can do on Aangan.'],
@@ -1715,6 +1717,8 @@ export const en = {
       title: '{n}, broker in {c}',
     },
     vendors: {
+      near: 'Services near this property',
+      nearAll: 'All vendors in {c}',
       verified: 'Verified',
       verifiedSub: 'Aangan checked the name and address of this shop.',
       said: 'What customers say',
@@ -2270,6 +2274,28 @@ export const en = {
     waHello: 'Hello {n},',
     waVisit: 'Hello {n}, our visit is on {d}: {w}.',
     wrong: { GONE: 'This customer is not there any more.', PROPERTY: 'This property is not open any more.', FAIL: 'It did not work. Try again.' },
+  },
+  /** Home Setup Package (P6; Phase 8.6). */
+  homeSetup: {
+    title: 'Home Setup Package',
+    sub: 'Interior, furniture, electric and paint for your new home',
+    how: 'Choose a shop for each work, or only for some. Then ask all of them at once.',
+    kinds: { INTERIOR: ['Interior', 'Kitchen, wardrobes, design'], FURNITURE: ['Furniture', 'Bed, sofa, table, cupboard'], ELECTRIC: ['Electric', 'Wiring, lights, fans'], PAINT: ['Paint', 'Paint and painter'] },
+    none: 'No shop for this in {c} yet.',
+    nobody: 'No shop in {c} yet',
+    nobodySub: 'Choose another city, or look at all shops.',
+    mine: 'Your package',
+    notYet: 'Not chosen',
+    pickFirst: 'Choose a shop first',
+    ask: 'Ask these {n} shops',
+    askOne: 'Ask this shop',
+    sure: 'Your name and number go to the shops you chose. Then their numbers open for you.',
+    open: 'Show the numbers',
+    opened: 'The numbers are open',
+    done: 'Your shops are asked',
+    doneSub: 'They have your name and number. Call them, or wait for their call.',
+    mineAll: 'All my enquiries',
+    again: 'Choose again',
   },
   enquiry: {
     showAll: 'Show all',

@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { ArrayMaxSize, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, ValidateIf } from 'class-validator';
-import { ENQUIRY_SIDES, ENQUIRY_STATES, type EnquirySide, type EnquiryState, LIMITS, type RatingPoint, ratingPoints } from '@aangan/validation';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, ValidateIf } from 'class-validator';
+import { ENQUIRY_SIDES, ENQUIRY_STATES, type EnquirySide, type EnquiryState, LIMITS, type RatingPoint, ratingPoints, SETUP_KINDS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -34,6 +34,26 @@ class AskBody {
   words?: string;
 
   /** Token from the captcha widget (V5-25: enquiry). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(4096)
+  captchaToken?: string;
+}
+/** The Home Setup Package (P6; Phase 8.6): one shop for each work. */
+class HomeSetupBody {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(SETUP_KINDS.length)
+  @ArrayUnique()
+  @IsUUID(undefined, { each: true })
+  shopIds!: string[];
+
+  @IsOptional()
+  @CleanText()
+  @IsString()
+  @MaxLength(LIMITS.note)
+  words?: string;
+
   @IsOptional()
   @IsString()
   @MaxLength(4096)
@@ -104,6 +124,15 @@ export class EnquiriesController {
     if ((projectId || shopId) && member.role !== 'CUSTOMER') throw new BadRequestException();
     if (shopId) return this.enquiries.askShop(member, shopId, words || null, captchaToken);
     return projectId ? this.enquiries.askProject(member, projectId, captchaToken) : this.enquiries.ask(member, listingId ?? '', captchaToken);
+  }
+
+  /** One enquiry to each of these shops at once; all of them or none. */
+  @Post('home-setup')
+  @Roles('CUSTOMER')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  homeSetup(@CurrentMember() member: AuthMember, @Body() { shopIds, words, captchaToken }: HomeSetupBody): Promise<EnquiryFull[]> {
+    return this.enquiries.askShops(member, shopIds, words || null, captchaToken);
   }
 
   @Get()

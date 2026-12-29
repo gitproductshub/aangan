@@ -101,7 +101,7 @@ export function ContactBox({ about, asked, words: t, start, head, children }: { 
           about={about}
           words={t}
           onClose={() => setAsking(null)}
-          onDone={(done) => {
+          onDone={([done = null]) => {
             setVisiting(asking === 'visit');
             setAsking(null);
             setEnquiry(done);

@@ -165,6 +165,32 @@ export class EnquiriesService {
     return this.one(member, id);
   }
 
+  /**
+   * The Home Setup Package (P6; Phase 8.6): the same words to several shops, one check for all. A shop he asked before keeps its enquiry and is
+   * not counted again. All of them or none: when one closed meanwhile, he chooses again.
+   */
+  async askShops(member: AuthMember, shopIds: string[], words: string | null, token: string | undefined): Promise<EnquiryFull[]> {
+    mayAdd(member);
+    const asked = (db: Db) => db.enquiry.findMany({ where: { fromId: member.userId, shopId: { in: shopIds } }, select: { id: true, shopId: true } });
+    const before = await this.database.run(marketOf(member), asked);
+    if (before.length < shopIds.length) await this.captcha.human(token);
+    const most = await this.perDay.most('enquiries');
+    const { ids, told } = await this.database.run(marketOf(member), async (db) => {
+      await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`enquiries:${member.userId}`}, 0))`;
+      const old = await asked(db);
+      const fresh = shopIds.filter((id) => !old.some((e) => e.shopId === id));
+      if (fresh.length > 0 && (await db.enquiry.count({ where: { fromId: member.userId, createdAt: { gte: today(new Date()) } } })) + fresh.length > most) throw refuse('ENQUIRY_DAY_FULL', HttpStatus.CONFLICT);
+      const made = new Map(old.map((e) => [e.shopId, e.id]));
+      for (const shopId of fresh) made.set(shopId, await this.toBusiness(db, member.userId, { shopId, wordsEncrypted: words && encryptText(this.config.hashSecret, 'enquiry-words', words) }));
+      const told = await db.enquiry.findMany({ where: { fromId: member.userId, shopId: { in: fresh } }, select: { toId: true } });
+      return { ids: shopIds.flatMap((id) => made.get(id) ?? []), told };
+    });
+    for (const { toId } of told) this.live.tell(toId, 'enquiries');
+    const all: EnquiryFull[] = [];
+    for (const id of ids) all.push(await this.one(member, id));
+    return all;
+  }
+
   /** Asked before: the same enquiry opens again, without a check and without counting. Else a person, and within the number of the day. */
   private async askOnce(member: AuthMember, about: Business, token: string | undefined, make: (db: Db) => Promise<string>): Promise<string> {
     mayAdd(member);

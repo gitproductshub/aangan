@@ -20,7 +20,7 @@ import { type SiteBroker, type SiteBrokerPage, SiteBrokersService } from './site
 import { SiteMessagesService } from './site-messages.service.js';
 import { type SiteProject, type SiteProjectLine, SiteProjectsService } from './site-projects.service.js';
 import { type SiteFound, type SiteHome, type SiteMap, type SitePage, type SitePlace, type SiteProperty, SiteService } from './site.service.js';
-import { type SiteVendorPage, type SiteVendors, SiteVendorsService, type VendorFilter } from './site-vendors.service.js';
+import { type HomeSetup, type NearServices, type SiteVendorPage, type SiteVendors, SiteVendorsService, type VendorFilter } from './site-vendors.service.js';
 import { type SiteRequest, SiteWho } from './site-who.js';
 
 /** Always 20 on a page (V5-35), so nobody can ask for more. */
@@ -37,6 +37,11 @@ class SiteVendorsQuery extends SiteListQuery implements VendorFilter {
   @IsUUID()
   category?: string;
 
+  @IsOptional()
+  @IsUUID()
+  city?: string;
+}
+class HomeSetupQuery {
   @IsOptional()
   @IsUUID()
   city?: string;
@@ -173,6 +178,20 @@ export class SiteController {
   @Header('Cache-Control', 'private, no-store')
   async vendor(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteVendorPage> {
     return this.vendors.one(await this.who.of(req, res), id);
+  }
+
+  /** "Aapki najdiki service" on the page of a property (Phase 8.6). */
+  @Get('properties/:id/services')
+  @Header('Cache-Control', 'private, no-store')
+  async services(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<NearServices> {
+    return this.vendors.near(await this.who.of(req, res), id);
+  }
+
+  /** The Home Setup Package (Phase 8.6): the shops to choose from; asking them needs the login (POST enquiries/home-setup). */
+  @Get('home-setup')
+  @Header('Cache-Control', 'private, no-store')
+  async homeSetup(@Query() { city }: HomeSetupQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<HomeSetup> {
+    return this.vendors.setup(await this.who.of(req, res), city);
   }
 
   /** Township and plotting: the projects of developers (Phase 7.4). */

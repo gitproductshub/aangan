@@ -63,7 +63,7 @@ async function logOut2(page: import('@playwright/test').Page) {
 test('Every role gets its own menu', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'menus are the same on the phone drawer; checked once on desktop');
   const menus: Record<string, string[]> = {
-    CUSTOMER: ['Home', 'Search', 'Saved', 'My property', 'Enquiries', 'What I need', 'Agreements', 'Papers', 'Loan', 'Settings'],
+    CUSTOMER: ['Home', 'Search', 'Saved', 'My property', 'Enquiries', 'What I need', 'Agreements', 'Papers', 'Loan', 'Home setup', 'Settings'],
     DEVELOPER: ['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings'],
     VENDOR: ['Home', 'Enquiries', 'Shop', 'Services', 'Old work', 'Ratings', 'Agreements', 'Settings'],
   };

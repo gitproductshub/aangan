@@ -160,6 +160,8 @@ export interface ListingKind {
 export type Whose = 'OWNER' | 'MINE';
 export declare const WHOSE: readonly Whose[];
 export declare function purposeFits(purpose: ListingPurpose, form: PropertyForm): boolean;
+export type SetupKind = 'INTERIOR' | 'FURNITURE' | 'ELECTRIC' | 'PAINT';
+export declare const SETUP_KINDS: readonly SetupKind[];
 export declare const LAND_FORMS: readonly PropertyForm[];
 /** What this role may buy and sell: a developer only land (Phase 7.8), everybody else each kind. */
 export declare function tradesIn(role: string, purpose: string, form: string | null | undefined): boolean;

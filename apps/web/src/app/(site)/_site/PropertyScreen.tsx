@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import type { MouseEvent } from 'react';
 import { EmptyState } from '../../../components/EmptyState';
@@ -19,6 +20,8 @@ import site from './Site.module.css';
 import type { SiteProperty } from './site-types';
 import { useAnswer } from './useAnswer';
 import { useOwn } from './useOwn';
+
+const NearServices = dynamic(() => import('../../../components/vendor/NearServices').then((m) => m.NearServices), { ssr: false });
 
 /** To the results as they were left, when they are the page before; else to the first page of them. */
 function backToResults(e: MouseEvent): void {
@@ -69,6 +72,7 @@ export function PropertyScreen({ id, initial, loggedIn }: { id: string; initial:
       <div className={styles.under}>
         <PropertyLook
           listing={listing}
+          services={listing.sold ? null : <NearServices listingId={id} shopHref={(shop) => `/vendors/${shop}`} setupHref={(city) => `/home-setup?city=${city}`} />}
           like={listing.like.map((l) => (
             <li key={l.id}>
               <PropertyTile line={l} href={`/property/${l.id}`} />

@@ -40,7 +40,7 @@ function rolesOf(page: string): string[] {
 
 describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
   it('has the pages in the order of the owner', () => {
-    expect(words('CUSTOMER')).toEqual(['Home', 'Search', 'Saved', 'My property', 'Enquiries', 'What I need', 'Agreements', 'Papers', 'Loan', 'Settings']);
+    expect(words('CUSTOMER')).toEqual(['Home', 'Search', 'Saved', 'My property', 'Enquiries', 'What I need', 'Agreements', 'Papers', 'Loan', 'Home setup', 'Settings']);
     expect(words('BROKER')).toEqual(['Home', 'Customers', 'Listings', 'Enquiries', 'Deals', 'Diary', 'Friends', 'Agreements', 'Reports', 'Profile', 'Plan', 'Settings']);
     expect(words('BUILDER')).toEqual(['Home', 'Projects', 'Enquiries', 'Visits', 'Brokers', 'Agreements', 'Company', 'Team', 'Reports', 'Plan', 'Settings']);
     expect(words('DEVELOPER')).toEqual(['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings']);

@@ -367,8 +367,8 @@ Banne ka order, 8 phase: 8.1 dukan ka profile aur website par vendors, 8.2 rate 
 10. Verified badge **Bana, aapka test baaki** (8.4, 29/12/2026)
 11. Paid aur featured listing
 12. Plan aur bill
-13. Property ke saath "aapki najdiki service"
-14. Home Setup Package
+13. Property ke saath "aapki najdiki service" **Bana, aapka test baaki** (8.6, 29/12/2026)
+14. Home Setup Package **Bana, aapka test baaki** (8.6, 29/12/2026)
 15. Builder ki request: haan / na **Bana, aapka test baaki** (8.5, 29/12/2026)
 16. Demo ke niyam
 17. Mere samjhaute **Bana, aapka test baaki** (8.5, 29/12/2026)

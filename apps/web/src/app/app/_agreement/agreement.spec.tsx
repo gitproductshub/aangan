@@ -9,7 +9,7 @@ import { AgreementPage } from './AgreementPage';
 import type { AgreementFull } from './agreement-types';
 import { GivenScreen } from './GivenScreen';
 import { GiveToBroker } from './GiveToBroker';
-import { takeThen } from './then';
+import { rememberPage, takeThen } from './then';
 
 vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
 const mocked = vi.mocked(api);
@@ -184,6 +184,8 @@ describe('agreements (V4, Phase 3.9)', () => {
     expect(takeThen()).toBe('/app/find/01992000-0000-7000-8000-000000000101');
     window.sessionStorage.setItem('aangan:then', '/app/agreements/01992000-0000-7000-8000-000000000101');
     expect(takeThen()).toBe('/app/agreements/01992000-0000-7000-8000-000000000101');
+    rememberPage('/app/home-setup');
+    expect(takeThen()).toBe('/app/home-setup');
     for (const bad of ['//evil.example', '/app/find/../settings', '/app/settings', '/app/add-for/../settings']) {
       window.sessionStorage.setItem('aangan:then', bad);
       expect(takeThen()).toBeNull();

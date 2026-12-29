@@ -61,6 +61,8 @@ interface Look {
   sideFirst?: boolean;
   /** Only for its owner and Super Admin: papers, the full address. */
   children?: ReactNode;
+  /** Shops near it (Phase 8.6), before the similar ones. */
+  services?: ReactNode;
   /** Similar properties, as cards in `<li>`. */
   like?: ReactNode[];
 }
@@ -69,7 +71,7 @@ interface Look {
  * The page of one property (Website-LOCKED.dc.html): the same on the website and in the panel of every role (owner rule 26/12/2026). What a role may do
  * with it comes from outside: `side`, `state` and `children`.
  */
-export function PropertyLook({ listing, panel = false, narrow = false, state, side, sideFirst = false, children, like = [] }: Look) {
+export function PropertyLook({ listing, panel = false, narrow = false, state, side, sideFirst = false, children, services, like = [] }: Look) {
   const { messages, locale } = usePreferences();
   const { site: s, find: f } = messages;
   const t = wordsFor(messages.property, listing);
@@ -174,6 +176,7 @@ export function PropertyLook({ listing, panel = false, narrow = false, state, si
         </div>
         {side ? <aside className={styles.side}>{side}</aside> : null}
       </div>
+      {services}
       {like.length ? (
         <section aria-labelledby="similar">
           <h2 id="similar" className={styles.similar}>

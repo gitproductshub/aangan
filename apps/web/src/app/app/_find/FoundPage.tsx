@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmptyState } from '../../../components/EmptyState';
@@ -16,6 +17,7 @@ import { takeTap, type Tap } from '../_agreement/then';
 import { ContactCard } from '../_enquiry/ContactCard';
 import { OwnerStars } from '../_help/RateCard';
 import { ReportPart } from '../_help/ReportPart';
+import { useMember } from '../member-context';
 import type { OpenPage } from './find-types';
 import styles from './Find.module.css';
 import { FoundCard } from './FoundCard';
@@ -23,10 +25,14 @@ import { SaveButton } from './Heart';
 import { ShareLink } from './ShareLink';
 import { useKeep } from './useKeep';
 
+const NearServices = dynamic(() => import('../../../components/vendor/NearServices').then((m) => m.NearServices), { ssr: false });
+
 /** One property for somebody who looks for one (P5 Kharidna): all about it, save it, about where it is, and others like it. */
 export function FoundPage({ id }: { id: string }) {
   const { messages } = usePreferences();
   const f = messages.find;
+  // Only a customer asks a shop in the panel; every other role looks at it on the website.
+  const customer = useMember().role === 'CUSTOMER';
   const [listing, setListing] = useState<OpenPage | null>(null);
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
   const { keep } = useKeep();
@@ -80,6 +86,7 @@ export function FoundPage({ id }: { id: string }) {
     <PropertyLook
       panel
       listing={listing}
+      services={listing.sold ? null : <NearServices listingId={id} shopHref={(shop) => (customer ? `/app/find/vendors/${shop}` : `/vendors/${shop}`)} setupHref={customer ? (city) => `/app/home-setup?city=${city}` : null} />}
       like={listing.like.map((l) => (
         <FoundCard key={l.id} listing={l} />
       ))}
