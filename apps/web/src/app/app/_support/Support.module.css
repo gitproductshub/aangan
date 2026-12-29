@@ -1,0 +1,374 @@
+/* Help, "Report a problem" and "My tickets" (Common p4; Phase 9.2). Own design (CLAUDE.md section 23). Only design tokens. */
+.page {
+  min-width: 0;
+  max-width: 1280px;
+}
+
+/* ---------- The button on every screen ---------- */
+.help,
+.helpWord {
+  position: relative;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.help {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.helpWord {
+  min-height: 28px;
+  padding: 0 var(--space-12) 0 var(--space-8);
+  gap: var(--space-6);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+}
+/* 44px to tap. */
+.help::after,
+.helpWord::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+.dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--orangeB);
+}
+
+/* ---------- Help ---------- */
+.card {
+  max-width: 640px;
+  outline: none;
+}
+.cardHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--card);
+}
+.inCard {
+  padding: var(--space-14);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.doors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+.door {
+  min-height: 68px;
+  box-sizing: border-box;
+  padding: var(--space-10) var(--space-14);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-18);
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.door:hover {
+  color: var(--ink);
+  background: var(--rowTint);
+}
+.door:first-child {
+  border-color: var(--brand);
+}
+.door > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.doorIcon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: var(--radius-12);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.doorText {
+  flex: 1;
+  min-width: 0;
+}
+.doorText b {
+  display: block;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.doorText span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-13);
+  line-height: 1.35;
+  color: var(--muted);
+}
+.video {
+  min-height: 44px;
+  margin: 0 0 var(--space-8);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  color: var(--primary);
+}
+.now {
+  margin: 0;
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.hint {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.hint + .hint,
+div + .hint {
+  margin-top: 0;
+}
+
+.helpPage {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+
+/* ---------- Report a problem ---------- */
+.label {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.kinds button {
+  min-height: 48px;
+}
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+}
+.small {
+  position: relative;
+  width: 68px;
+  height: 68px;
+}
+.small img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-14);
+  border: 1px solid var(--line);
+  box-sizing: border-box;
+  object-fit: cover;
+}
+.small button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.small button::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+.addPicture {
+  min-height: 48px;
+  padding: 0 var(--space-16);
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-14);
+  background: transparent;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.pictures .small + .addPicture {
+  height: 68px;
+}
+.see {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ---------- One ticket ---------- */
+.one {
+  min-width: 0;
+  max-width: 1160px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.facts {
+  margin: var(--space-6) 0 0;
+}
+.talk {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.mine,
+.theirs {
+  max-width: min(86%, 560px);
+  box-sizing: border-box;
+  padding: var(--space-10) var(--space-14) var(--space-12);
+  border-radius: var(--radius-18);
+}
+.mine {
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+  background: var(--soft);
+}
+.theirs {
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 6px;
+  background: var(--card);
+}
+.by {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-8);
+  font-size: var(--text-12);
+  color: var(--muted);
+}
+.by b {
+  color: var(--ink);
+  font-weight: var(--weight-heavy);
+}
+.happened {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.said {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-15);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.event {
+  align-self: center;
+  padding: 5px var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  color: var(--muted);
+  font-size: var(--text-12-5);
+  font-weight: var(--weight-bold);
+  text-align: center;
+}
+.sentPictures {
+  margin-top: var(--space-10);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.sentPictures button {
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+}
+.sentPictures img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pdf {
+  min-height: 48px;
+  padding: 0 var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.talk + .answer {
+  margin-top: var(--space-16);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--lineSoft);
+}
+
+@media (min-width: 600px) {
+  .kinds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  .helpPage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    max-width: 1160px;
+    align-items: start;
+  }
+  .helpPage > :nth-child(2) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .helpPage > :nth-child(1) {
+    grid-column: 2;
+  }
+  .one {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+}

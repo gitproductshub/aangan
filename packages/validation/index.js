@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80, serviceAbout: 300, rate: 9_999_999 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80, serviceAbout: 300, rate: 9_999_999, ticketWords: 2000, ticketFiles: 3 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -907,3 +907,63 @@ const PARTNER_ANSWERS = {
   unit: (value) => value === null || AREA_UNITS.includes(value),
 };
 export const partnerAnswerOk = (field, value) => PARTNER_ANSWERS[field](value);
+
+/**
+ * Support of Aangan (owner, 28/12/2026): the starting values, all in this one place. Hours are the clock of India, the days Monday (1) to
+ * Saturday (6). `answer`: the first answer within so many support hours. A solved ticket, or one where the member says nothing, closes after `closeDays`.
+ */
+export const SUPPORT = Object.freeze({ opens: 10, closes: 19, days: Object.freeze([1, 2, 3, 4, 5, 6]), answer: Object.freeze({ URGENT: 2, NORMAL: 24 }), closeDays: 7 });
+export const TICKET_CATEGORIES = Object.freeze(['LOGIN', 'LISTING', 'PAYMENT', 'DEMO', 'FAKE', 'OTHER']);
+/** WAITING = for the answer of the member. */
+export const TICKET_STATES = Object.freeze(['NEW', 'OPEN', 'WAITING', 'SOLVED', 'CLOSED']);
+export const TICKET_FILE_KINDS = Object.freeze(['PHOTO', 'PDF']);
+export const HELP_TOPICS = Object.freeze(['FIND', 'SELL', 'PEOPLE', 'PROJECT', 'PRIVATE', 'SHOP', 'ACCOUNT', 'MONEY']);
+
+/** What a member or staff writes in a ticket: 5 to 2,000 characters, more than one line allowed. */
+export function isTicketText(value) {
+  const text = cleanLines(value);
+  return text.length >= 5 && text.length <= LIMITS.ticketWords;
+}
+
+/** India has one clock and no summer time. */
+const INDIA_MS = 5.5 * 3_600_000;
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+/** Midnight in India of the day of this moment. */
+const indiaMidnight = (ms) => Math.floor((ms + INDIA_MS) / DAY_MS) * DAY_MS - INDIA_MS;
+const supportDay = (midnight) => SUPPORT.days.includes(new Date(midnight + INDIA_MS).getUTCDay());
+
+/** Somebody answers now. */
+export function supportOpen(at = new Date()) {
+  const midnight = indiaMidnight(at.getTime());
+  const hour = (at.getTime() - midnight) / HOUR_MS;
+  return supportDay(midnight) && hour >= SUPPORT.opens && hour < SUPPORT.closes;
+}
+
+/** When so many support hours are over: the clock stands still at night and on a day off. */
+export function supportDue(from, hours) {
+  let left = hours * HOUR_MS;
+  for (let midnight = indiaMidnight(from.getTime()); ; midnight += DAY_MS) {
+    if (!supportDay(midnight)) continue;
+    const start = Math.max(from.getTime(), midnight + SUPPORT.opens * HOUR_MS);
+    const room = midnight + SUPPORT.closes * HOUR_MS - start;
+    if (room <= 0) continue;
+    if (left <= room) return new Date(start + left);
+    left -= room;
+  }
+}
+
+/**
+ * Pages of a member that nobody of Aangan ever sees: the diary, the customers and the deals of a broker, the land and the money of a developer, papers under lock.
+ * From there only the name of the page goes to support, and no picture (owner, 28/12/2026).
+ */
+const PRIVATE_PAGES = [/^\/app\/(diary|customers|deals|land|locker|partners|agreements)(\/|$)/, /^\/app\/projects\/[^/]+\/(money|locker)(\/|$)/, /^\/app\/reports(\/|$)/];
+export const isPrivatePage = (path) => PRIVATE_PAGES.some((page) => page.test(path));
+
+/** The page somebody came from, as support reads it: without the number of a thing, without anything behind "?"; of a private page only its name. */
+export function pageForSupport(path) {
+  const clean = String(path ?? '').split(/[?#]/)[0].slice(0, 200);
+  if (!/^\/[A-Za-z0-9/_-]*$/.test(clean)) return null;
+  const parts = clean.split('/').map((part) => (/\d/.test(part) || part.length > 30 ? '...' : part));
+  return (isPrivatePage(clean) ? parts.slice(0, parts[2] === 'projects' ? 5 : 3) : parts).join('/');
+}

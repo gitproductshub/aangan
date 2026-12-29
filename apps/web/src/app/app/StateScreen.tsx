@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Brand } from '../../components/Brand';
 import { Icon } from '../../components/icons';
@@ -11,6 +13,8 @@ import { OneLine } from '../../components/OneLine';
 import { fill } from '../../i18n/config';
 import { api } from '../../lib/api';
 import { dateText } from '../../lib/date';
+import { BackArrow } from './BackArrow';
+import { ASK } from './_support/icon';
 import styles from './StateScreen.module.css';
 import { useLogout } from './useLogout';
 
@@ -61,6 +65,40 @@ export function ContactActions({ label }: { label?: string }) {
   );
 }
 
+/** The way to help and to his tickets, also while the panel is closed for him (Phase 9.2). */
+export function HelpLink() {
+  return (
+    <Link href="/app/help" className={styles.helpLink}>
+      <Icon path={ASK} size={20} strokeWidth={1.9} />
+      {usePreferences().messages.support.report}
+    </Link>
+  );
+}
+
+/** Help and tickets of a member whose panel is closed now: only these two pages, with the arrow back to his screen. */
+export function HelpFrame({ children }: { children: ReactNode }) {
+  const t = usePreferences().messages.support;
+  const path = usePathname();
+  return (
+    <div className={styles.root} data-surface="panel">
+      <header className={styles.header}>
+        <Brand />
+        <div className={styles.headerRight}>
+          <LanguageSwitch />
+          <ThemeToggle />
+        </div>
+      </header>
+      <main className={styles.helpMain}>
+        <div className={styles.helpHead}>
+          <BackArrow />
+          <h1>{path === '/app/help' ? t.title : path === '/app/my-tickets' ? t.mine : t.one}</h1>
+        </div>
+        {children}
+      </main>
+    </div>
+  );
+}
+
 /** Frame of the screens that replace the panel: header with language + theme, one card, Log out. */
 export function StateFrame({ icon, bad = false, title, sub, children }: { icon: string; bad?: boolean; title: string; sub: string; children: ReactNode }) {
   const { messages } = usePreferences();
@@ -98,14 +136,16 @@ export function PendingScreen() {
   return (
     <StateFrame icon={CLOCK} title={t.pendingTitle} sub={t.pendingSub}>
       <ContactActions />
+      <HelpLink />
     </StateFrame>
   );
 }
 
-function LockedFrame({ title, sub }: { title: string; sub: string }) {
+function LockedFrame({ title, sub, help = true }: { title: string; sub: string; help?: boolean }) {
   return (
     <StateFrame icon={LOCK} bad title={title} sub={sub}>
       <ContactActions />
+      {help ? <HelpLink /> : null}
     </StateFrame>
   );
 }
@@ -128,7 +168,7 @@ export function BlockedScreen() {
 
 export function ClosedScreen() {
   const t = usePreferences().messages.panel;
-  return <LockedFrame title={t.closedTitle} sub={t.blockedSub} />;
+  return <LockedFrame title={t.closedTitle} sub={t.blockedSub} help={false} />;
 }
 
 /** Plan screen after the demo (V5-22). Plans + payment come with Payments (Part 11): now "coming soon" + Help / Contact. */
@@ -151,6 +191,7 @@ export function ExpiredScreen() {
       <h2 className={`${styles.title} ${styles.plansSoon}`}>{t.plansSoonTitle}</h2>
       <p className={styles.sub}>{t.plansSoonSub}</p>
       <ContactActions label={t.help} />
+      <HelpLink />
     </StateFrame>
   );
 }

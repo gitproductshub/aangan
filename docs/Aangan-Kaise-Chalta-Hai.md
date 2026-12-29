@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 9.1 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 9.2 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -60,6 +60,7 @@ Aakhri update: 29/12/2026 (Phase 9.1 tak; Part 1 poora, Super Admin ka shuru ka 
 | Vendor: broker, builder aur developer bhi dukaan se poochhein | ✅ Ban gaya, aapne OK kiya (29/12/2026) |
 | Vendor panel ka baaki hissa | ⏳ plan kharidna aur Featured Part 11 me |
 | Staff: har role ka apna menu aur sirf uske page, number chhupa hua, badge dena | 🔄 Bana, aapka test baaki |
+| Madad: har screen par Help, ticket, My tickets, taare; error screen se ek tap | 🔄 Bana, aapka test baaki |
 | Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -2011,7 +2012,26 @@ Staff me har aadmi ka ek role hota hai (hissa 14). Us role me jo permission tick
 
 **Kaise check karein:** Switch panel > "Staff: Support Agent 1", phir "Staff: Verification Officer", phir "Staff: Analyst": teeno ka menu alag hona chahiye.
 
-## 78. Aage kya banega
+## 78. Madad aur tickets (har member ke liye)
+
+Ab har member ke har screen par "Help" (Madad) hai. Computer par upar, phone par title ke daayein taraf, aur Home par naam wale card me.
+
+1. **Pehle jawab:** Help dabane par ek card khulta hai. Us page se jude sawaal sabse upar aate hain. Jo member likh raha tha woh waisa hi rehta hai, card band karke wahin se aage.
+2. **"Report a problem":** kis baare me hai (login, property, plan, free days, fake property, kuch aur), kya hua, aur chaaho to 3 tak photo. App apne aap bata deta hai: kaunsa page, kaunsa phone, app ka version, aur error ka number. Screenshot apne aap kabhi nahi jaata.
+3. **Ticket number:** bhejte hi number milta hai aur likha aata hai ki jawab kab tak aayega.
+4. **"My tickets":** saare ticket, haal ke saath: Sent, In work, We ask you, Solved, Closed. Naya jawab aane par Help par narangi nishaan. Ticket me baat aage likh sakte hain; Solved hone ke baad likhne par ticket apne aap dobara khul jaata hai.
+5. **Taare:** Solved hone par "Did we help you?" 1 se 5 taare, ek baar.
+6. **Error screen:** kuch toot jaaye to "Send to support" ka ek tap: ticket ban jaata hai aur number dikhta hai. Jo login nahi hai use Contact us ka form milta hai, error number ke saath.
+7. **Support ka samay:** Somvaar se Shanivaar, 10:00 AM se 7:00 PM. Band ho to likha aata hai ki kab khulega. Call aur WhatsApp ke button usi card me.
+8. **Blocked, suspended ya Pending member** bhi support ko likh sakta hai, par aur kuch nahi khulta.
+9. **Private page** (broker ki diary, customers, deals, developer ki jameen, agreement): wahan se sirf page ka naam jaata hai, photo jod hi nahi sakte.
+10. Website ka "Contact us" form bhi ab ticket banta hai, aur email bhi pehle jaisa aata hai.
+
+Abhi tickets ka jawab dene wala staff ka page nahi hai, woh agle phase (9.3) me aata hai.
+
+**Kaise check karein:** Switch panel > koi bhi test member > koi page > Help > "Report a problem" > likho aur bhejo. Phir "My tickets" me ticket dikhna chahiye.
+
+## 79. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

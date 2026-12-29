@@ -177,6 +177,8 @@ export class MemberToolsService {
       const askedToo = await db.partnerAsk.findMany({ where: { fromId: id }, select: { projectId: true, companyId: true } });
       const again = askedToo.map((a) => ({ projectId: a.projectId, companyId: a.companyId }));
       await db.partnerAsk.updateMany({ where: { fromId: otherId, company: { ownerId: { not: id } }, NOT: again }, data: { fromId: id } });
+      // His tickets (Phase 9.2): he still reads the answers.
+      await db.ticket.updateMany({ where: { userId: otherId }, data: { userId: id } });
       await db.session.updateMany({ where: { userId: otherId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'merged' } });
       await writeAudit(db, [
         memberEntry(admin, 'member.merge', id, { reason, closedId: otherId }),

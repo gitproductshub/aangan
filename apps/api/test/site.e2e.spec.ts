@@ -385,7 +385,7 @@ describe('Public website (e2e)', () => {
     spy.mockRestore();
   });
 
-  it('"Contact us": the message reaches Super Admin; captcha, right answers, 3 a day; nothing of it is kept', async () => {
+  it('"Contact us": the message reaches Super Admin; captcha, right answers, 3 a day; it is a ticket, and nothing of it can be read in the database', async () => {
     const phone = `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
     const body = { name: 'Kiran Vyas', phone, text: 'I want to sell my shop.\nPlease call me <b>today</b>.' };
     const send = (more: object = {}) => http().post('/api/v1/site/message').send({ ...body, ...more });
@@ -399,11 +399,14 @@ describe('Public website (e2e)', () => {
     await send().expect(204);
     expect(mail).toHaveBeenCalledWith(expect.stringContaining('@'), { name: 'Kiran Vyas', phone: `+91 ${phone}`, text: body.text });
     expect(JSON.stringify((await db.query('SELECT * FROM site_messages')).rows)).not.toContain(phone);
-    // Not sent = not counted, and it says so.
+    // The email did not go out: the ticket is there all the same (Phase 9.2).
     mail.mockRejectedValue(new Error('down'));
-    expect((await send().expect(503)).body.code).toBe('SERVICE_UNAVAILABLE');
+    await send({ errorCode: 'a1b2c3d4e5' }).expect(204);
     mail.mockResolvedValue();
-    for (let i = 1; i < MESSAGES_PER_PHONE; i++) await send().expect(204);
+    const { rows } = await db.query(`SELECT t.*, m.words_encrypted FROM tickets t JOIN ticket_messages m ON m.ticket_id = t.id WHERE t.source = 'WEBSITE' ORDER BY t.id DESC LIMIT 2`);
+    expect(rows.map((r) => [r.user_id, r.status, r.is_test, r.error_code])).toEqual([[null, 'NEW', false, 'a1b2c3d4e5'], [null, 'NEW', false, null]]);
+    expect(JSON.stringify(rows)).not.toMatch(new RegExp(`${phone}|Vyas|sell my shop`));
+    for (let i = 2; i < MESSAGES_PER_PHONE; i++) await send().expect(204);
     expect((await send().expect(429)).body.code).toBe('MESSAGE_DAY_FULL');
     await db.query('DELETE FROM site_messages');
   });

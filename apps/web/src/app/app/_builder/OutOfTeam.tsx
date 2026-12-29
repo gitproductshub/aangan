@@ -8,7 +8,7 @@ import { useMessages } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { useRefresh } from '../_admin/useRefresh';
-import { ContactActions, LOCK, StateFrame } from '../StateScreen';
+import { ContactActions, HelpLink, LOCK, StateFrame } from '../StateScreen';
 import styles from './Team.module.css';
 import { teamFail } from './team-types';
 
@@ -54,7 +54,10 @@ export function OutOfTeam() {
           ))}
         </ul>
       ) : (
-        <ContactActions />
+        <>
+          <ContactActions />
+          <HelpLink />
+        </>
       )}
       {error ? <OneLine>{error}</OneLine> : null}
     </StateFrame>

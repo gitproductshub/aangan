@@ -4,19 +4,23 @@ import { useEffect } from 'react';
 import { en } from '../i18n/en';
 import { gu } from '../i18n/gu';
 import { hi } from '../i18n/hi';
+import { fill } from '../i18n/config';
 import { reportError, startErrorReporting } from '../lib/error-reporting';
+import { useErrorId, useTellSupport } from '../lib/tell-support';
 
 const TEXTS = { en: en.system, hi: hi.system, gu: gu.system };
 
 /** Last safety net: a crash in the page frame itself. It cannot use the site's styles or language switch, so it reads the saved language. */
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const id = useErrorId(error.digest);
   useEffect(() => {
-    reportError(error, error.digest);
+    reportError(error, id);
     void startErrorReporting();
-  }, [error]);
+  }, [error, id]);
   const saved = typeof document === 'undefined' ? '' : (document.cookie.match(/(?:^|; )aangan_lang=([^;]*)/)?.[1] ?? '');
   const lang = saved === 'hi' || saved === 'gu' ? saved : 'en';
   const t = TEXTS[lang];
+  const { state, tell } = useTellSupport(id, t.errorTitle);
   return (
     <html lang={lang}>
       <body style={{ margin: 0, minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, fontFamily: 'system-ui, sans-serif', background: '#fff', color: '#111a1e' }}>
@@ -30,7 +34,17 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           >
             {t.tryAgain}
           </button>
-          {error.digest ? <p style={{ fontSize: '.75rem' }}>{`${t.errorId}: ${error.digest}`}</p> : null}
+          {typeof state === 'object' ? null : (
+            <button type="button" disabled={state === 'busy'} onClick={() => void tell()} style={{ display: 'block', margin: '10px auto 0', minHeight: 48, padding: '0 20px', border: '1.5px solid #e3eaee', borderRadius: 14, background: '#fff', color: '#111a1e', font: 'inherit', fontWeight: 800 }}>
+              {t.tellSupport}
+            </button>
+          )}
+          {state === 'failed' || typeof state === 'object' ? (
+            <p role="status" style={{ fontSize: '.875rem', fontWeight: 700 }}>
+              {state === 'failed' ? t.tellFail : fill(t.told, { n: state.number })}
+            </p>
+          ) : null}
+          <p style={{ fontSize: '.75rem' }}>{`${t.errorId}: ${id}`}</p>
         </main>
       </body>
     </html>

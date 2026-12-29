@@ -51,6 +51,8 @@ export declare const LIMITS: Readonly<{
   shop: number;
   serviceAbout: number;
   rate: number;
+  ticketWords: number;
+  ticketFiles: number;
   project: number;
   diaryText: number;
 }>;
@@ -475,3 +477,19 @@ export interface LandAsk {
   unit: AreaUnit | null;
 }
 export function partnerAnswerOk(field: keyof InvestAsk | keyof LandAsk, value: unknown): boolean;
+
+export type TicketPriority = 'URGENT' | 'NORMAL';
+export type TicketCategory = 'LOGIN' | 'LISTING' | 'PAYMENT' | 'DEMO' | 'FAKE' | 'OTHER';
+export type TicketState = 'NEW' | 'OPEN' | 'WAITING' | 'SOLVED' | 'CLOSED';
+export type TicketFileKind = 'PHOTO' | 'PDF';
+export type HelpTopic = 'FIND' | 'SELL' | 'PEOPLE' | 'PROJECT' | 'PRIVATE' | 'SHOP' | 'ACCOUNT' | 'MONEY';
+export declare const SUPPORT: Readonly<{ opens: number; closes: number; days: readonly number[]; answer: Readonly<Record<TicketPriority, number>>; closeDays: number }>;
+export declare const TICKET_CATEGORIES: readonly TicketCategory[];
+export declare const TICKET_STATES: readonly TicketState[];
+export declare const TICKET_FILE_KINDS: readonly TicketFileKind[];
+export declare const HELP_TOPICS: readonly HelpTopic[];
+export declare function isTicketText(value: unknown): boolean;
+export declare function supportOpen(at?: Date): boolean;
+export declare function supportDue(from: Date, hours: number): Date;
+export declare function isPrivatePage(path: string): boolean;
+export declare function pageForSupport(path: unknown): string | null;

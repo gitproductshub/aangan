@@ -1,7 +1,7 @@
 import type { ServerResponse } from 'node:http';
 import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiTags, OmitType } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import { PROJECT_TYPES, type ProjectType } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -68,6 +68,11 @@ class MessageBody {
   @IsString()
   @MaxLength(4096)
   captchaToken?: string;
+
+  /** From an error screen: the number that stood there. */
+  @IsOptional()
+  @Matches(/^[A-Za-z0-9_-]{4,40}$/)
+  errorCode?: string;
 }
 
 /** The public website (Part 4). Open to everybody: every answer has its own list of fields, without a word about who the owner is. */
@@ -224,8 +229,8 @@ export class SiteController {
   @Post('message')
   @HttpCode(HttpStatus.NO_CONTENT)
   @RateLimit('otpSend')
-  async message(@Body() { name, phone, text, captchaToken }: MessageBody): Promise<void> {
-    await this.messages.send(name, phone, text, captchaToken);
+  async message(@Body() { name, phone, text, captchaToken, errorCode }: MessageBody): Promise<void> {
+    await this.messages.send(name, phone, text, captchaToken, errorCode);
   }
 }
 

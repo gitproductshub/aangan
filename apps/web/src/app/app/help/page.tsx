@@ -1,10 +1,10 @@
-import { CustomerOnly } from '../_find/CustomerOnly';
-import { HelpScreen } from '../_help/HelpScreen';
+import { HelpPage } from '../_support/HelpPage';
+import { MembersOnly } from '../_support/MembersOnly';
 
-export default function HelpPage() {
+export default function Page() {
   return (
-    <CustomerOnly>
-      <HelpScreen />
-    </CustomerOnly>
+    <MembersOnly>
+      <HelpPage />
+    </MembersOnly>
   );
 }

@@ -22,6 +22,8 @@ import { BackArrow } from './BackArrow';
 import { useBookNumber } from './_customers/useBookNumber';
 import { useLeadNumbers } from './_leads/useLeadNumbers';
 import { useEnquiryNumbers } from './_enquiry/useEnquiryNumbers';
+import { HelpButton } from './_support/HelpButton';
+import { asksSupport } from './_support/MembersOnly';
 import { onlyLooks, useMember } from './member-context';
 import styles from './Shell.module.css';
 import { useLogout } from './useLogout';
@@ -34,7 +36,7 @@ const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0
 const MENU_LINES = 'M4 6h16M4 12h16M4 18h16';
 const PLUS = 'M12 5v14M5 12h14';
 /** Help of a customer (Phase 3.8), and where the things of his Plus are added. */
-const HELP_PAGES = ['requirements', 'loan', 'papers', 'friends', 'help'] as const;
+const HELP_PAGES = ['requirements', 'loan', 'papers', 'friends'] as const;
 /** Agreements (Phase 3.9): of a customer and of a broker. */
 const AGREEMENT_PAGES = ['agreements', 'with-broker', 'add-for', 'given'] as const;
 /** The customers of a builder's company stand in "Enquiries" (Phase 6.5). */
@@ -147,7 +149,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const developerPages: Record<string, { title: string; sub: string }> = { company: messages.myCompany, brokers: messages.sales, 'with-broker': asPage(messages.agreement.pages['with-broker']), reports: messages.brokerReport, plan: { title: messages.brokerPlan.title, sub: t.sub.plan }, listings: onAdd ? { title: trade.sellAdd, sub: messages.property.addSub } : asPage(trade.sell), ...(/^\/app\/find\/(projects|vendors)\//.test(pathname) ? {} : { find: pathname === '/app/find' ? asPage(trade.find) : { title: lands.one, sub: trade.find[1] ?? '' } }), saved: asPage(trade.saved), requirements: pathname === '/app/requirements' ? asPage(trade.needs) : { title: pathname.endsWith('/add') ? messages.help.need.add : messages.help.need.change, sub: trade.needs[0] ?? '' }, agreements: pathname === '/app/agreements' ? asPage(trade.agreements) : { title: messages.agreement.one, sub: messages.agreement.oneSub }, land: landPage, projects: /^\/app\/projects\/[^/]+\/brokers$/.test(pathname) ? asPage(messages.agreement.share.page) : /^\/app\/projects\/[^/]+\/vendors$/.test(pathname) ? asPage(messages.agreement.work.page) : /^\/app\/projects\/[^/]+\/open$/.test(pathname) ? asPage(messages.sales.all.page) : onMoney ? messages.projectMoney : onLocker ? messages.locker : /^\/app\/projects\/[^/]+\/summary$/.test(pathname) ? messages.summary : onUnits ? (pathname.endsWith('/add') ? { title: messages.projects.plots.addPage, sub: messages.projects.plots.addSub } : messages.projects.plots) : onProjectAdd ? { title: messages.projects.add, sub: messages.projects.addSub } : { title: messages.projects.title, sub: messages.projects.developer.sub }, enquiries: { title: pathname === '/app/enquiries' ? t.title.enquiries : messages.enquiry.one, sub: pathname.startsWith('/app/enquiries/land/') ? messages.enquiry.oneSub : pathname === '/app/enquiries' ? trade.askedSub : messages.lead.alone.sub } };
   /** Pages of a vendor (Part 8). */
   const vendorPages: Record<string, { title: string; sub: string }> = { shop: messages.myShop, services: messages.myServices, 'old-work': { title: messages.myServices.work, sub: messages.myServices.workSub }, ratings: messages.myRatings, plan: { title: messages.brokerPlan.title, sub: t.sub.plan } };
-  const ownPage = lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
+  /** Help and tickets (Phase 9.2): the same for every member. */
+  const supported = asksSupport(member.role);
+  const supportPage = !supported ? undefined : pathname === '/app/help' ? { title: messages.support.title, sub: messages.support.sub } : pathname === '/app/my-tickets' ? { title: messages.support.mine, sub: messages.support.mineSub } : pathname.startsWith('/app/my-tickets/') ? { title: messages.support.one, sub: messages.support.oneSub } : undefined;
+  const ownPage = supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
   const onNeed = helpPage === 'requirements' && pathname !== '/app/requirements';
@@ -378,6 +383,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className={styles.hdrRight} ref={profileRef}>
             <LanguageSwitch size={40} />
             <ThemeToggle size={40} />
+            {supported ? <HelpButton className={styles.webOnly} /> : null}
             <IconButton size={40} icon={BELL} label={t.notif} onClick={() => toast(messages.common.comingSoon)} />
             <button type="button" className={styles.profileButton} aria-label={t.profile} aria-haspopup="menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((v) => !v)}>
               <Icon path={PERSON} size={19} />
@@ -424,6 +430,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   <p className={styles.helloSub}>{t.greet[greeting]},</p>
                   <h1 className={styles.helloName}>{member.fullName}</h1>
                   <span className={styles.helloRole}>{roleLabel}</span>
+                  {supported ? <HelpButton word className={styles.helloHelp} /> : null}
                 </div>
               </div>
             ) : (
@@ -433,6 +440,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   <h1 className={styles.mobTitle}>{title}</h1>
                   <p className={styles.mobSub}>{sub}</p>
                 </div>
+                {supported ? <HelpButton className={styles.mobHelp} /> : null}
               </div>
             )}
             {demo ? (
