@@ -15,11 +15,14 @@ import { endUnfinished } from '../../../lib/unfinished';
 import guide from '../_customer/Guide.module.css';
 import { StepBack } from '../_customer/GuideBack';
 import { SendToOwner } from '../_agreement/SendToOwner';
+import { ReasonDialog } from '../_admin/ReasonDialog';
+import { useMember } from '../member-context';
+import { ForWho, useSeesMembers } from './ForWho';
 import { MediaStep } from './MediaStep';
 import { OwnerStep } from './OwnerStep';
 import { failText } from './property-errors';
 import styles from './Property.module.css';
-import { type Entry, isFull, type Sent, wordsFor } from './property-types';
+import { type Entry, type HelpedListing, isFull, type ListingFull, type Sent, wordsFor } from './property-types';
 import { Preview } from './Preview';
 import { LeaveBack } from './StepBack';
 import { DetailsStep, PlaceStep, PriceStep, whatIsLeft, WordsStep } from './steps';
@@ -33,14 +36,21 @@ import { WizardFrame } from './WizardFrame';
 /** The price of a sale is not the rent of a month: it is asked again (the server does the same). */
 const turnTo = (purpose: ListingPurpose) => ({ purpose, price: null, deposit: null });
 
-/** The steps after the first tap (Common p3 "step by step, draft saved by itself"). It opens where the member stopped. */
+/** The steps after the first tap (Common p3 "step by step, draft saved by itself"). It opens where the member stopped. Staff write one for a member with the same steps (Phase 9.7). */
 export function EditProperty({ id }: { id: string }) {
+  const { role } = useMember();
+  return role === 'STAFF' || role === 'SUPER_ADMIN' ? <Steps id={id} base={`/help-listings/${id}`} helps /> : <Steps id={id} base={`/my-listings/${id}`} />;
+}
+
+function Steps({ id, base, helps = false }: { id: string; /** Its address in the API. */ base: string; helps?: boolean }) {
   const messages = useMessages();
   const router = useRouter();
   const toast = useToast();
-  const { listing, failed, load, saved, change, flush, setFiles } = useDraft(id);
-  const { summary } = useMySummary();
-  const files = useFiles(`/my-listings/${id}`, LISTING_FILES, listing?.files ?? [], setFiles, summary?.videoMinutes ?? null);
+  const { listing, failed, load, saved, change, flush, setFiles } = useDraft<ListingFull & Partial<HelpedListing>>(base);
+  const { summary: mine } = useMySummary(!helps);
+  const owner = listing?.owner;
+  const summary = listing?.owner ? { used: listing.used ?? 0, most: listing.most ?? null, videoMinutes: listing.videoMinutes ?? 0 } : mine;
+  const files = useFiles(base, LISTING_FILES, listing?.files ?? [], setFiles, summary?.videoMinutes ?? null);
   const [types, setTypes] = useState<Entry[] | null>(null);
   /** Turned to rent while the kind that is chosen is only sold: nothing is changed until another kind is tapped. */
   const [turned, setTurned] = useState<ListingPurpose | null>(null);
@@ -49,6 +59,9 @@ export function EditProperty({ id }: { id: string }) {
   /** Written for somebody else: he gets it, not Aangan (Phase 3.9). */
   const [giving, setGiving] = useState(false);
   const page = `/app/listings/${id}`;
+  /** After it is thrown away or with its broker: the page of the member, for those who may open it. */
+  const seesMembers = useSeesMembers();
+  const after = owner && seesMembers ? `/app/members/${owner.id}` : '/app/listings';
   // Not there (any more), or already sent: its own page says so.
   const elsewhere = failed === 'gone' ? '/app/listings' : listing && (listing.status !== 'DRAFT' || (listing.helping && listing.helping.state !== 'WRITING')) && !busy ? page : null;
   useEffect(() => {
@@ -89,12 +102,12 @@ export function EditProperty({ id }: { id: string }) {
     if (!ok) return setError(messages.customer.saveFail);
     toast(t.draftKept);
     await endUnfinished();
-    router.push('/app/listings');
+    router.push(helps ? after : '/app/listings');
   };
   const send = async () => {
     setBusy(true);
     setError(null);
-    if (listing.helping) {
+    if (listing.helping || helps) {
       if (await flush()) setGiving(true);
       else setError(messages.customer.saveFail);
       return setBusy(false);
@@ -114,6 +127,7 @@ export function EditProperty({ id }: { id: string }) {
     setBusy(false);
     setError(failText(res?.error.code, messages));
   };
+  const give = owner?.role === 'BROKER';
   const pickType = (type: Entry) => {
     const form = type.form ?? 'OTHER';
     // "3 vigha" of a flat, or 900 sq ft of a farm: said again.
@@ -145,12 +159,13 @@ export function EditProperty({ id }: { id: string }) {
           {saved === 'saved' ? t.saved : saved === 'saving' ? t.saving : t.notSaved}
         </span>
       }
+      who={owner ? <ForWho id={id} name={owner.fullName} onGone={() => void endUnfinished().then(() => router.replace(after))} /> : null}
       aside={<Preview listing={listing} />}
       left={left}
       notes={
         <>
-          {full && step === 'type' ? <PlacesFull most={summary?.most ?? 0} /> : null}
-          {step === 'words' && ready ? <p className={styles.hint}>{listing.helping ? fill(messages.agreement.offer.sub, { n: listing.helping.name }) : listing.again ? t.againHint : t.sendHint}</p> : null}
+          {full && step === 'type' ? <PlacesFull most={summary?.most ?? 0} text={helps ? messages.listingHelp.full : undefined} /> : null}
+          {step === 'words' && ready && !helps ? <p className={styles.hint}>{listing.helping ? fill(messages.agreement.offer.sub, { n: listing.helping.name }) : listing.again ? t.againHint : t.sendHint}</p> : null}
           {files.busy && (busy || step === 'words') ? (
             <p className={styles.hint} role="status">
               {t.files.wait}
@@ -168,7 +183,7 @@ export function EditProperty({ id }: { id: string }) {
           ) : null}
           {step === 'words' ? (
             <Button className={guide.next} disabled={!ready || busy || files.busy} aria-busy={busy} onClick={() => void send()}>
-              {listing.helping ? fill(messages.agreement.draft.send, { n: listing.helping.name }) : t.send}
+              {listing.helping ? fill(messages.agreement.draft.send, { n: listing.helping.name }) : helps ? messages.listingHelp[give ? 'give' : 'send'] : t.send}
             </Button>
           ) : (
             <Button className={guide.next} disabled={!ready || busy} onClick={() => go(steps[at + 1])}>
@@ -179,15 +194,29 @@ export function EditProperty({ id }: { id: string }) {
       }
     >
       {at > 0 ? <StepBack key={step} onBack={() => go(steps[at - 1])} /> : <LeaveBack notSaved={saved === 'failed'} />}
-      {step === 'type' ? <TypeCards purpose={purpose} onPurpose={turn} types={types} value={listing.typeId} onPick={pickType} /> : null}
+      {step === 'type' ? <TypeCards purpose={purpose} onPurpose={turn} types={types} value={listing.typeId} role={owner?.role} onPick={pickType} /> : null}
       {step === 'owner' ? <OwnerStep listing={listing} set={set} /> : null}
       {step === 'place' ? <PlaceStep listing={listing} set={set} /> : null}
       {step === 'price' ? <PriceStep listing={listing} set={set} /> : null}
       {step === 'details' ? <DetailsStep listing={listing} set={set} /> : null}
-      {step === 'media' ? <MediaStep listing={listing} list={listing.files} files={files} minutes={summary?.videoMinutes ?? null} /> : null}
+      {step === 'media' ? <MediaStep listing={listing} list={listing.files} files={files} minutes={summary?.videoMinutes ?? null} papers={!helps} /> : null}
       {/* Seen before the button is tapped: it will stay a draft. */}
-      {step === 'words' && full ? <PlacesFull most={summary?.most ?? 0} /> : null}
+      {step === 'words' && full ? <PlacesFull most={summary?.most ?? 0} text={helps ? messages.listingHelp.full : undefined} /> : null}
       {step === 'words' ? <WordsStep listing={listing} set={set} onGo={go} /> : null}
+      {giving && owner ? (
+        <ReasonDialog<{ status: Sent | 'DRAFT' }>
+          title={messages.listingHelp[give ? 'giveTitle' : 'sendTitle']}
+          sub={messages.listingHelp[give ? 'giveSub' : 'sendSub']}
+          button={messages.listingHelp[give ? 'give' : 'send']}
+          send={(reason) => api(`${base}/send`, { method: 'POST', body: { reason } })}
+          onClose={() => setGiving(false)}
+          onDone={async ({ status }) => {
+            toast(status === 'DRAFT' ? messages.listingHelp.given : status === 'LIVE' ? t.againDone : t.sentToast);
+            await endUnfinished();
+            router.replace(status === 'DRAFT' ? after : page);
+          }}
+        />
+      ) : null}
       {giving && listing.helping ? (
         <SendToOwner
           id={id}

@@ -513,6 +513,19 @@ export function isNeedNote(value) {
 }
 /** Why a property is reported (Common p3; V3-7 "already sold"). OTHER needs words. */
 export const REPORT_REASONS = Object.freeze(['SOLD', 'FAKE', 'WRONG', 'OTHER']);
+/** Why Aangan does not approve a property: the ready list of staff (P7; Phase 9.7). Whoever reads one of these reads it in his own language. */
+export const REFUSALS = Object.freeze(
+  [
+    ['Photos are missing. Please add photos of the property.', 'फ़ोटो नहीं हैं। प्रॉपर्टी के फ़ोटो डालें।', 'ફોટા નથી. પ્રોપર્ટીના ફોટા મૂકો.'],
+    ['The photos are not clear, or not of this property.', 'फ़ोटो साफ़ नहीं हैं, या इस प्रॉपर्टी के नहीं हैं।', 'ફોટા ચોખ્ખા નથી, કે આ પ્રોપર્ટીના નથી.'],
+    ['The price does not look right. Please check it.', 'दाम सही नहीं लगता। कृपया जाँचें।', 'ભાવ બરાબર લાગતો નથી. કૃપા કરી તપાસો.'],
+    ['The area or the address is not right.', 'इलाका या पता सही नहीं है।', 'વિસ્તાર કે સરનામું બરાબર નથી.'],
+    ['A phone number or a name of a company stands in the photos.', 'फ़ोटो में फ़ोन नंबर या किसी कंपनी का नाम लिखा है।', 'ફોટામાં ફોન નંબર કે કંપનીનું નામ લખેલું છે.'],
+    ['This property is on Aangan already.', 'यह प्रॉपर्टी आंगन पर पहले से है।', 'આ પ્રોપર્ટી આંગન પર પહેલેથી છે.'],
+  ].map(([en, hi, gu]) => Object.freeze({ en, hi, gu })),
+);
+/** The words of Aangan to an owner in the language of the one who reads them; what was written by hand stays as it is. */
+export const refusalIn = (text, locale) => REFUSALS.find((r) => Object.values(r).includes(text))?.[locale] ?? text;
 /** The ready words of a rating: other ones for four or five stars than for fewer, and other ones for the shop of a vendor (P6; Phase 8.4). */
 export const ratingPoints = (stars, shop = false) => (shop ? (stars >= 4 ? SHOP_GOOD : SHOP_BAD) : stars >= 4 ? RATED_GOOD : RATED_BAD);
 const RATED_GOOD = Object.freeze(['QUICK', 'POLITE', 'AS_SAID']);

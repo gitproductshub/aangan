@@ -47,6 +47,8 @@ export interface AuthMember {
   test: { adminId: string; adminSessionId: string } | null;
   /** "View as user" (Phase 9.6): somebody of the staff looks at this member's screens. Then `sessionId` is his. */
   look?: { id: string; byId: string; byRole: AccountRole; until: Date };
+  /** Aangan works on something of this member (Phase 9.7): then the database is asked as the one who works, never as the member. */
+  helper?: { by: AuthMember; reason: string | null };
 }
 
 /** What a session cookie stands for: a member, or a Super Admin / staff login that is locked after 30 minutes without use. */

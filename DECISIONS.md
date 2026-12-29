@@ -1311,6 +1311,10 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 12. (9.6) A waiting account with a warning (phone or device used before) or one that was refused is opened only by Super Admin. Advice: keep it so.
 13. (9.6) "See the screen" (view as user) is ticked in no staff role at the start: Super Admin ticks it under Staff > Roles for whom he wants. Advice: only the Team Lead.
 14. (9.6) While looking, these stay shut also with the right: enquiries, customers, diary, network, deals, agreements, land, money, papers, team, own account page, and a property that a broker keeps off the website. Advice: keep it so.
+15. (9.7) What staff put right in a property that is Live is Live at once, without a second check; it is in the change log with the old and the new value, and the member sees "Aangan put it right". Advice: keep it so, else every small correction waits twice.
+16. (9.7) A property that staff put in for a broker goes back to him before it is sent: only he says whose it is (that stays private). For a customer or developer staff send it themselves. Advice: keep it so.
+17. (9.7) "Change owner" of a property stays with Super Admin; staff make the member the owner only by putting the property in for him. Advice: keep it so.
+18. (9.7) "Hide" by Aangan has no end date: it stays hidden until somebody taps "Show again". The member reads the reason and can write to support. Advice: keep it so.
 
 ### Part 9, technical (written by the chat that builds it)
 
@@ -1352,6 +1356,13 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.6: While looking the server answers only the reads that are marked `ForALook` (a reviewed list in `care-help.e2e.spec.ts`), every write is refused, the database transaction is read-only, and a restrictive policy empties every private table. A new private table of a later Part needs that policy too (`app_looking()`).
 - 9.6: Free days that a member got on an account that was put together with another one count for the account that stays.
 - 9.6: Super Admin's own "View as user" is Part 10 (line 16); the same engine carries it.
+- 9.7: Staff work as themselves in the database, never as the member: which columns a staff role may change in a property is checked by a trigger (`listings_staff_guard`), so also a fault in the API cannot change more.
+- 9.7: "Hidden by Aangan" is `held_at` + `held_reason`, no new value of `status`; `owner_away` follows it, the mark every public list, page and enquiry asks for already.
+- 9.7: The approved fingerprint (`listing_look`) counts the papers too, also for staff who cannot see them (security definer). What staff put right while it is Live becomes the approved version.
+- 9.7: A correction is refused only for an answer that is missing NOW and was there before: an old property that lacks a newer question can still be put right.
+- 9.7: The ready reasons are kept as text; the member reads them in his own language (`refusalIn`), what was written by hand stays as it is.
+- 9.7: Learned: never name `listings` (a table with many policies) inside a policy of another table once more. Every copy is planned again for every member, and lists got 1.5 seconds slow in the speed test. One security definer function (`app_staff_sees_listing`) instead.
+- 9.7: Super Admin gets the same steps with "Master control" (Part 10 line 16); until then he has only "Show again" on top of his approved page.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 

@@ -3,6 +3,7 @@ import { type AreaUnit, type FileKind, type ListingField, type ListingFields, ty
 import { fill, type Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 import { numberText, priceText, rupees } from '../../../lib/money';
+import type { AccountRole } from '../../../lib/panel-nav';
 import type { BadgeTone } from '../../../components/Chip';
 
 /** Names of an entry of Super Admin's lists. */
@@ -29,8 +30,8 @@ export interface KeptFile<Kind extends string> {
   seconds: number | null;
 }
 export type ListingFile = KeptFile<FileKind>;
-/** HIDDEN and EXPIRED come from the dates of a Live one (apps/api/src/listings/listing-life.ts). */
-export const LISTING_STATES = ['DRAFT', 'WAITING', 'LIVE', 'HIDDEN', 'EXPIRED', 'REJECTED', 'SOLD'] as const;
+/** HIDDEN and EXPIRED come from the dates of a Live one, HELD = Aangan hid it (apps/api/src/listings/listing-life.ts). */
+export const LISTING_STATES = ['DRAFT', 'WAITING', 'LIVE', 'HIDDEN', 'EXPIRED', 'HELD', 'REJECTED', 'SOLD'] as const;
 export type ListingStatus = (typeof LISTING_STATES)[number];
 /** Answers of GET /my-listings and /my-listings/:id (apps/api/src/listings/listing-view.ts). */
 export interface ListingLine {
@@ -83,7 +84,7 @@ export interface MySummary {
   videoMinutes: number;
 }
 /** Every free place is in use: what is sent now stays a draft. */
-export const isFull = (summary: MySummary | null): summary is MySummary & { most: number } => summary !== null && summary.most !== null && summary.used >= summary.most;
+export const isFull = (summary: Pick<MySummary, 'used' | 'most'> | null): summary is { used: number; most: number } => summary !== null && summary.most !== null && summary.used >= summary.most;
 /** Where a property went after "Send". */
 export type Sent = 'WAITING' | 'LIVE';
 export interface ListingFull extends ListingLine, Omit<ListingFields, 'unit' | 'whose' | 'ownerName'> {
@@ -91,9 +92,21 @@ export interface ListingFull extends ListingLine, Omit<ListingFields, 'unit' | '
   /** Rented out before: with only another rent it goes Live without a new check. */
   again: boolean;
   rejectReason: string | null;
+  /** Why Aangan hid it (HELD). */
+  heldReason: string | null;
+  /** Aangan put it in for him; the day it last put something right. */
+  byAangan: boolean;
+  correctedAt: string | null;
   files: ListingFile[];
   /** The oldest first; empty as long as the price never changed. An answer about somebody else's property (agreement) has none. */
   prices?: PriceStep[];
+}
+/** Answer of GET /help-listings/:id: Aangan writes it for a member (Phase 9.7). */
+export interface HelpedListing extends ListingFull {
+  owner: { id: string; fullName: string; role: AccountRole };
+  used: number;
+  most: number | null;
+  videoMinutes: number;
 }
 /** What everybody who may open a property sees of it. */
 export type Shown = Pick<ListingFull, 'files' | 'typeId' | 'form' | 'cover' | 'type' | 'bhk' | 'area' | 'city' | 'price' | 'size' | 'unit' | 'purpose' | 'deposit' | 'negotiating' | 'description'> & Partial<ListingFields>;
@@ -131,7 +144,7 @@ export function wordsFor(t: Words, { form, purpose }: ListingKind): Words {
 }
 
 export const nameIn = (e: Names, locale: Locale): string => (locale === 'en' ? e.en : (e[locale] ?? e.en));
-export const STATUS_TONE: Record<ListingStatus, BadgeTone> = { DRAFT: 'off', WAITING: 'warn', LIVE: 'ok', HIDDEN: 'warn', EXPIRED: 'off', REJECTED: 'bad', SOLD: 'info' };
+export const STATUS_TONE: Record<ListingStatus, BadgeTone> = { DRAFT: 'off', WAITING: 'warn', LIVE: 'ok', HIDDEN: 'warn', EXPIRED: 'off', HELD: 'bad', REJECTED: 'bad', SOLD: 'info' };
 
 export const FORM_ICON: Record<PropertyForm, string> = {
   FLAT: 'M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16',

@@ -1,4 +1,5 @@
 import type { Messages } from '../../../i18n/messages';
+import { rupees } from '../../../lib/money';
 import type { AuditFact, AuditRow } from './control-types';
 import { days as daysText } from './member-types';
 
@@ -37,6 +38,10 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
       return m.care.kinds[value as keyof typeof m.care.kinds] ?? value;
     case 'talkResult':
       return m.care.results[value as keyof typeof m.care.results] ?? value;
+    case 'price':
+      return rupees(Number(value));
+    case 'corrected':
+      return value === 'photos' ? m.property.files.photos : ((m.property.fields as Record<string, string>)[value] ?? value);
     case 'ticketSent':
       return value in m.tickets.sentTo ? m.tickets.sentTo[value as keyof typeof m.tickets.sentTo] : value;
     case 'staffRole':

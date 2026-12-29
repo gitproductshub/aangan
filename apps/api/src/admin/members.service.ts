@@ -180,9 +180,9 @@ export const ROW = {
 } satisfies Prisma.UserSelect;
 type Row = Prisma.UserGetPayload<{ select: typeof ROW }>;
 
-export const actorOf = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role });
-/** Super Admin with the rows of the test accounts too ("Switch panel"). Only where he asks for one by its id, or for the test ones. */
-export const withTests = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role, tests: true });
+export const actorOf = (m: AuthMember): DbActor => (m.helper ? withTests(m.helper.by) : { kind: 'member', userId: m.userId, role: m.role });
+/** Super Admin with the rows of the test accounts too ("Switch panel"). Only where he asks for one by its id, or for the test ones. Staff never: test staff see the test ones, real staff the real ones. */
+export const withTests = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role, tests: m.role === 'SUPER_ADMIN' });
 type MemberErrorCode =
   | 'MEMBER_NOT_FOUND'
   /** Taking away so many days would end the demo now. */

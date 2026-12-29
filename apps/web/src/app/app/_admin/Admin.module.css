@@ -215,3 +215,8 @@
 .dayThree.dayThree {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+/* Reasons to choose from, over the field (Phase 9.7). */
+.readyList {
+  width: 100%;
+  justify-content: space-between;
+}

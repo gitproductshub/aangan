@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { en } from '../i18n/en';
-import { lineOf, menuOf } from './panel-menu';
+import { LISTING_RIGHTS, lineOf, menuOf } from './panel-menu';
 import type { AccountRole } from './panel-nav';
 
 const app = path.join(import.meta.dirname, '..', 'app', 'app');
@@ -59,9 +59,11 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
     expect(lines()).toEqual(['Home', 'Settings']);
     expect(lines('members.phone', 'verify.rera', 'verify.vendor')).toEqual(['Home', 'Number changes', 'RERA', 'Shop badges', 'Settings']);
     expect(lines('verify.vendor')).toEqual(['Home', 'Shop badges', 'Settings']);
+    // One of several rights is enough (Phase 9.7).
+    for (const right of LISTING_RIGHTS) expect(lines(right)).toEqual(['Home', 'Listings', 'Settings']);
     expect(lines('tickets.work')).toEqual(['Home', 'Tickets', 'Settings']);
     // A right means nothing for another role.
-    expect(menuOf({ role: 'CUSTOMER', rights: ['members.phone'] }).some(({ right }) => right)).toBe(false);
+    expect(menuOf({ role: 'CUSTOMER', rights: ['members.phone'] }).some(({ rights }) => rights)).toBe(false);
   });
 
   it('every page that is built has its line for each role that may open it, or a written reason; every line has its page', () => {

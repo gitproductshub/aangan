@@ -13,7 +13,7 @@ import { ago } from '../../../lib/ago';
 import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
-import { CityCell } from '../_admin/ControlTable';
+import { AddText, CityCell } from '../_admin/ControlTable';
 import { Fact } from '../_admin/InfoCard';
 import { ADMIN_TONE } from '../_admin/listing-types';
 import { flagTexts, stateLabel, STATE_TONE } from '../_admin/member-types';
@@ -22,6 +22,8 @@ import enquiry from '../_enquiry/Enquiry.module.css';
 import { STATE_TONE as ASKED_TONE } from '../_enquiry/enquiry-types';
 import property from '../_property/Property.module.css';
 import { headOf, placeOf, priceOf } from '../_property/property-types';
+import { LISTING_RIGHTS } from '../../../lib/panel-menu';
+import { useMember } from '../member-context';
 import { ReraNumber } from '../ReraNumber';
 import support from '../_support/Support.module.css';
 import { TICKET_TONE } from '../_support/support-types';
@@ -38,6 +40,7 @@ const PART = `${property.card} ${property.part}`;
 export function CareMember({ id }: { id: string }) {
   const { messages, locale } = usePreferences();
   const { care: t, admin: a, support: s } = messages;
+  const { rights } = useMember();
   const [member, setMember] = useState<CareMemberFull | null>(null);
   const [problem, setProblem] = useState<'missing' | 'failed' | null>(null);
   const [called, setCalled] = useState(false);
@@ -52,6 +55,13 @@ export function CareMember({ id }: { id: string }) {
   const m = member;
   const head = (l: Parameters<typeof headOf>[0]) => headOf(l, messages, locale);
 
+  const edits = rights?.includes('listings.edit') === true;
+  const add =
+    edits && ['CUSTOMER', 'BROKER', 'DEVELOPER'].includes(m.role) && ['ACTIVE', 'DEMO'].includes(m.status) ? (
+      <Link href={`/app/members/${id}/add`} prefetch={false} className={property.act}>
+        <AddText text={messages.listingHelp.addFor} />
+      </Link>
+    ) : null;
   return (
     <div className={`${tickets.one} ${styles.cards}`}>
       <div className={`${tickets.talk} ${tickets.form}`}>
@@ -138,7 +148,7 @@ export function CareMember({ id }: { id: string }) {
         </Part>
       ) : null}
 
-      <Part title={t.listings} total={m.listings.total} none={t.listingsNone}>
+      <Part title={t.listings} total={m.listings.total} none={t.listingsNone} foot={add}>
         {m.listings.items.map((l) => {
           const inside = (
             <>
@@ -151,7 +161,15 @@ export function CareMember({ id }: { id: string }) {
           );
           return (
             <li key={l.id}>
-              {l.status === 'LIVE' ? (
+              {l.status === 'DRAFT' ? (
+                // Only what Aangan writes for him comes here; his own drafts nobody sees.
+                edits ? <Link href={`/app/listings/${l.id}/edit`} prefetch={false} aria-label={`${messages.listingHelp.draft}: ${head(l)}`}>{inside}<Icon path={ICON.chevronRight} size={16} strokeWidth={2.2} /></Link> : <div>{inside}</div>
+              ) : LISTING_RIGHTS.some((right) => rights?.includes(right)) ? (
+                <Link href={`/app/listings/${l.id}`} prefetch={false} aria-label={`${a.view}: ${head(l)}`}>
+                  {inside}
+                  <Icon path={ICON.chevronRight} size={16} strokeWidth={2.2} />
+                </Link>
+              ) : l.status === 'LIVE' ? (
                 <a href={`/property/${l.id}`} target="_blank" rel="noopener noreferrer" aria-label={`${a.view}: ${head(l)}`}>
                   {inside}
                   <Icon path={ICON.chevronRight} size={16} strokeWidth={2.2} />
@@ -182,12 +200,13 @@ export function CareMember({ id }: { id: string }) {
 }
 
 /** The newest few of something, and how many there are. */
-function Part({ title, total, none, note, children }: { title: string; total: number; none: string; note?: string; children: ReactNode }) {
+function Part({ title, total, none, note, foot, children }: { title: string; total: number; none: string; note?: string; /** What can be done here. */ foot?: ReactNode; children: ReactNode }) {
   return (
     <section className={PART} aria-label={title}>
       <h2 className={property.partTitle}>{total ? `${title} (${total})` : title}</h2>
       {total ? <ul className={tickets.others}>{children}</ul> : <p className={styles.quiet}>{none}</p>}
       {note ? <p className={styles.quiet}>{note}</p> : null}
+      {foot}
     </section>
   );
 }

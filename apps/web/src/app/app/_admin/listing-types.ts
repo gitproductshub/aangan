@@ -59,9 +59,9 @@ export interface ListingNumbers {
 }
 
 /** What Super Admin sees; a draft is the member's own. */
-export const SENT_STATES = ['WAITING', 'LIVE', 'HIDDEN', 'EXPIRED', 'REJECTED', 'SOLD'] as const satisfies ListingStatus[];
+export const SENT_STATES = ['WAITING', 'LIVE', 'HIDDEN', 'EXPIRED', 'HELD', 'REJECTED', 'SOLD'] as const satisfies ListingStatus[];
 /** Super Admin's own colours: what waits is orange, what hides itself needs nothing from him. */
-export const ADMIN_TONE: Record<ListingStatus, BadgeTone> = { DRAFT: 'off', WAITING: 'warn', LIVE: 'ok', HIDDEN: 'off', EXPIRED: 'off', REJECTED: 'bad', SOLD: 'info' };
+export const ADMIN_TONE: Record<ListingStatus, BadgeTone> = { DRAFT: 'off', WAITING: 'warn', LIVE: 'ok', HIDDEN: 'off', EXPIRED: 'off', HELD: 'bad', REJECTED: 'bad', SOLD: 'info' };
 
 /** "3 BHK Flat", "Shop, 250 sq ft". */
 export const nameOf = (l: ListingLine, m: Messages, locale: Locale): string => [titleOf(l, m.property, locale), l.bhk || !l.size ? '' : sizeText(l.size, l.unit, m.property)].filter(Boolean).join(', ');

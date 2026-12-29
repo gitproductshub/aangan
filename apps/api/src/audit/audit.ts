@@ -155,6 +155,18 @@ export type AuditAction =
   | 'listing.owner'
   // Reported by members, looked at, stays up (Phase 3.8).
   | 'listing.reports_done'
+  // Aangan about a property of a member (Phase 9.7).
+  | 'listing.correct'
+  | 'listing.photo_add'
+  | 'listing.hide'
+  | 'listing.show'
+  | 'listing.end'
+  | 'listing.help_add'
+  | 'listing.help_send'
+  | 'listing.help_give'
+  | 'listing.help_remove'
+  | 'listing.help_sold'
+  | 'listing.help_renew'
   | 'listing.free_number.change'
   | 'listing.video_minutes.change'
   | 'listing.per_day.change'

@@ -960,3 +960,41 @@
     padding: var(--space-22);
   }
 }
+
+.stepHead > .noTop {
+  margin-top: 0;
+}
+/* Aangan writes it for a member (Phase 9.7): whose it will be, over every step. */
+.forWho {
+  margin-top: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+  min-height: 60px;
+  border-radius: var(--radius-14);
+  background: var(--chip);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.forWho:not(:last-child) {
+  margin-bottom: var(--space-16);
+}
+.forWho > svg {
+  flex-shrink: 0;
+}
+.forWho > span {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.forWho b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: var(--text-14);
+  color: var(--ink);
+}
+.forWho .binButton {
+  background: transparent;
+}

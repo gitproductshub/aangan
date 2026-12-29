@@ -7,10 +7,10 @@ import { PanelSection } from '../PanelPages';
 
 /**
  * Super Admin's screen; staff (their Members page comes in Part 9) and others see the normal menu page. `right`: staff whose
- * role has it may open it too; `staff`: they get a page of their own. The API checks again.
+ * role has it (one of them) may open it too; `staff`: they get a page of their own. The API checks again.
  */
-export function AdminOnly({ section, right, staff, children }: { section: string; right?: StaffRight; staff?: ReactNode; children: ReactNode }) {
+export function AdminOnly({ section, right, staff, children }: { section: string; right?: StaffRight | readonly StaffRight[]; staff?: ReactNode; children: ReactNode }) {
   const { role, rights } = useMember();
   if (role === 'SUPER_ADMIN') return children;
-  return right !== undefined && rights?.includes(right) ? (staff ?? children) : <PanelSection section={section} />;
+  return right !== undefined && [right].flat().some((one) => rights?.includes(one)) ? (staff ?? children) : <PanelSection section={section} />;
 }

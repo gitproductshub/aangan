@@ -3888,6 +3888,73 @@ test('Help: routes 401; on every screen, report with ticket number, my tickets, 
   expect(w.errors).toEqual([]);
 });
 
+// Phase 9.7: staff and the properties of members.
+test('Properties of members for staff: routes 401; list, one, put right, hide, one put in for a member; 3 languages, light and dark; no console error', async ({ page, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of [...['correct', 'sold', 'renew', 'end', 'hide', 'show'].map((what) => `admin/listings/${ID}/${what}`), 'admin/listings/together/hide', 'help-listings', ...['save', 'send', 'remove'].map((what) => `help-listings/${ID}/${what}`)]) expect((await request.post(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['admin/listings', `admin/listings/${ID}`, `help-listings/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const at = new Date().toISOString();
+  const name = 'Rameshchandra Bhagvanjibhai Chudasama';
+  const words = (en: string) => ({ en, hi: en, gu: en });
+  const owner = { id: ID, fullName: name, email: 'ra••••@example.com', role: 'CUSTOMER', city: 'Junagadh', phone: '+91 98••••5678' };
+  const type = { id: ID, ...words('Flat'), form: 'FLAT' };
+  const line = { id: ID, purpose: 'SELL', status: 'LIVE', complete: true, typeId: ID, type: words('Flat'), form: 'FLAT', city: words('Junagadh'), area: words('Zanzarda Road'), bhk: 3, size: 1250, unit: 'SQFT', price: 4_500_000, cover: null, updatedAt: at, sentAt: at, liveUntil: at, confirmedAt: at, negotiating: false, soldAt: null, offWebsite: false, ask: false, hiddenFrom: null, renew: false, helping: null, byBroker: false, whose: null, ownerName: null, reports: 0, owner };
+  const empty = Object.fromEntries(['pin', 'rejectReason', 'heldReason', 'correctedAt', 'areaId', 'pincode', 'address', 'lift', 'parking', 'maintenance', 'carpet', 'builtUp', 'superBuiltUp', 'facing', 'vastu', 'ownership', 'gated', 'school', 'hospital', 'description', 'deposit', 'furnishing', 'survey', 'road', 'truck', 'power', 'zone', 'ownerPhone'].map((field) => [field, null]));
+  const full = { ...line, ...empty, step: 'words', again: false, byAangan: false, cityId: ID, areaText: 'Zanzarda Road', floor: 2, floors: 4, possession: 'READY', amenities: [], tenants: [], water: [], files: [], prices: [], approvedAt: at, reports: [], agreements: [], claims: [], test: false };
+  const draft = { ...full, status: 'DRAFT', byAangan: true, step: 'place', used: 1, most: 3, videoMinutes: 4 };
+  let hidden = false;
+  await give('/auth/session', { member: { id: ID, email: 'meena@example.com', fullName: 'Meena Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: ['members.view', 'listings.approve', 'listings.edit', 'listings.status'] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/staff/numbers', { listings: 2 });
+  await give('/lists/**', [type]);
+  await give('/admin/listings?*', { items: [line], total: 1, nextCursor: null });
+  await give('/admin/listings/numbers', { counts: { DRAFT: 0, WAITING: 0, LIVE: 1, HIDDEN: 0, EXPIRED: 0, HELD: 0, REJECTED: 0, SOLD: 0 }, total: 1, purposes: { SELL: 1, RENT: 0 }, reported: 0, fresh: 1, oldestWaitingAt: null, types: [], otherTypes: 0, areas: [], otherAreas: 0, newest: [] });
+  await page.route(`**/api/v1/admin/listings/${ID}`, (r) => r.fulfill({ json: hidden ? { ...full, status: 'HELD', heldReason: 'Somebody else says it is his' } : full }));
+  await page.route(`**/api/v1/admin/listings/${ID}/hide`, (r) => {
+    hidden = true;
+    return r.fulfill({ status: 204 });
+  });
+  await page.route(`**/api/v1/admin/listings/${ID}/correct`, (r) => r.fulfill({ status: 204 }));
+  await page.route('**/api/v1/help-listings', (r) => r.fulfill({ status: 201, json: { id: ID } }));
+  await give(`/help-listings/${ID}`, draft);
+  await give(`/care/members/${ID}`, { id: ID, fullName: name, role: 'CUSTOMER', status: 'ACTIVE', rejected: false, city: 'Junagadh', createdAt: at, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], email: owner.email, phone: owner.phone, business: null, kinds: [], teamRole: null, rera: null, shopChecked: false, demoTotalDays: null, demoEndsAt: null, twoFactorOn: false, devicesLoggedIn: 1, lastSeenAt: at, mergedInto: null, listings: { total: 0, items: [] }, enquiries: { total: 0, items: [] }, tickets: { total: 0, items: [] } });
+  await give(`/care/members/${ID}/talks**`, { items: [], total: 0, nextCursor: null });
+  const main = page.getByRole('main');
+  const card = page.getByRole('dialog');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    for (const path of ['/app/listings', `/app/listings/${ID}`, `/app/listings/${ID}/correct`, `/app/listings/${ID}/edit`, `/app/members/${ID}/add`]) {
+      await page.goto(path);
+      await expect(main.getByText(name.split(' ')[0] ?? '').filter({ visible: true }).first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${lang} ${path}`).toBeLessThanOrEqual(0);
+    }
+  }
+  await page.context().clearCookies();
+  await page.goto(`/app/listings/${ID}`);
+  await main.getByRole('link', { name: 'Put it right' }).click();
+  await main.getByRole('button', { name: /^Price/ }).click();
+  await main.getByLabel('Your price', { exact: true }).fill('3900000');
+  await main.getByRole('button', { name: 'Done', exact: true }).click();
+  await main.getByRole('button', { name: 'Save', exact: true }).click();
+  await card.getByRole('textbox').fill('He said it on the phone');
+  await card.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/app/listings/${ID}$`));
+  await main.getByRole('button', { name: 'Hide', exact: true }).click();
+  await card.getByRole('textbox').fill('Somebody else says it is his');
+  await card.getByRole('button', { name: 'Hide', exact: true }).click();
+  await expect(main.getByRole('button', { name: 'Show again', exact: true })).toBeVisible();
+  await page.goto(`/app/members/${ID}`);
+  await main.getByRole('link', { name: 'Put in a property' }).click();
+  await main.getByRole('button', { name: 'Flat', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/app/listings/${ID}/edit$`));
+  await expect(main.getByText('Where is it?')).toBeVisible();
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 9.6: what support does for an account, and the screens of a member, only to look.
 test('Help with the account and "See the screen": routes 401; the steps with a reason, the bar on every page, private pages shut; 3 languages, light and dark; no console error', async ({ page, request, baseURL }) => {
   test.setTimeout(90_000);

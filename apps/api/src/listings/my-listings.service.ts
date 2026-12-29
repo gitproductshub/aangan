@@ -8,12 +8,13 @@ import { decryptText, encryptText } from '../common/crypto.js';
 import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { AccountRole, Prisma } from '../generated/prisma/client.js';
 import { FreeListingsService, placeOpen, takePlace } from './free-listings.service.js';
 import { UNDO_MS } from './gone-files.service.js';
 import type { ListingBody } from './listing-body.js';
 import { goesLive, type ListingState, markLow, stateWhere, UNDECIDED } from './listing-life.js';
 import { mayAdd, refuse } from './listing-refusal.js';
+import { aanganLog, TITLE } from './listing-log.js';
 import { LiveEvents } from '../live/live-events.js';
 import { PerDayService, today } from './per-day.service.js';
 import { isComplete, MY_FULL, MY_LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
@@ -63,40 +64,47 @@ export class MyListingsService {
     mayAdd(member);
     return this.database.run(actorOf(member), async (db) => {
       await this.roomForDraft(db, member);
-      const form = fits(member, input.purpose, await this.entry(db, input.typeId, 'PROPERTY'));
+      const form = fits(member.role, input.purpose, await this.entry(db, input.typeId, 'PROPERTY'));
       // The member's own city stands there already, when Aangan works in it.
       const { city } = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { city: true } });
       const own = city ? await db.listEntry.findFirst({ where: { kind: 'CITY', hiddenAt: null, nameEn: { equals: city, mode: 'insensitive' } }, select: { id: true } }) : null;
-      const asked = member.role === 'BROKER' && !forOwner;
-      const made = await db.listing.create({ data: { ownerId: member.userId, ...input, cityId: own?.id ?? null, unit: firstUnit(form), offWebsite, step: asked ? 'owner' : 'place' }, select: { id: true } });
+      const asked = member.role === 'BROKER' && !forOwner && !member.helper;
+      const made = await db.listing.create({ data: { ownerId: member.userId, ...input, cityId: own?.id ?? null, unit: firstUnit(form), offWebsite, byStaff: !!member.helper, step: asked ? 'owner' : 'place' }, select: { id: true } });
       if (asked) await startSource(db, member, made.id);
+      if (member.helper) await ownerLog(db, member, 'listing.help_add', made.id);
       return made;
     });
   }
 
-  async save(member: AuthMember, id: string, { step, pincode, address, survey, pin, whose, ownerName, ownerPhone, ...body }: ListingBody): Promise<void> {
+  async save(member: AuthMember, id: string, { step, whose, ownerName, ownerPhone, ...body }: ListingBody): Promise<void> {
     mayAdd(member);
     await this.database.run(actorOf(member), async (db) => {
       const old = await ownListing(db, member, id);
       if (old.status !== 'DRAFT' || (await ownerReads(db, id))) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
-      // What was hidden by Super Admin meanwhile stays where it already is, but cannot be chosen again.
-      const type = body.typeId && body.typeId !== old.typeId ? await this.entry(db, body.typeId, 'PROPERTY') : old.type;
-      const purpose = body.purpose ?? (old.purpose as ListingPurpose);
-      if (type) fits(member, purpose, type);
-      // The price of a sale is not the rent of a month.
-      const turned = purpose === old.purpose ? {} : { price: body.price ?? null, deposit: body.deposit ?? null };
-      if (body.cityId && body.cityId !== old.cityId) await this.entry(db, body.cityId, 'CITY');
-      const cityId = body.cityId === undefined ? old.cityId : body.cityId;
-      if (body.areaId && body.areaId !== old.areaId) await this.entry(db, body.areaId, 'AREA', cityId);
-      // Another city: the area belonged to the old one.
-      const moved = cityId !== old.cityId && !body.areaId ? { areaId: null } : {};
-      const { count } = await db.listing.updateMany({
-        where: { id, ownerId: member.userId, status: 'DRAFT', deletedAt: null },
-        data: { ...body, ...turned, ...moved, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }), ...(step ? { step } : {}), ...this.sealed(old, address, survey), ...codeOf(old, pincode, address) },
-      });
+      const { data } = await this.answers(db, member.role, old, body);
+      const { count } = await db.listing.updateMany({ where: { id, ownerId: member.userId, status: 'DRAFT', deletedAt: null }, data: { ...data, ...(step ? { step } : {}) } });
       if (count === 0) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
       if (old.source) await saveSource(db, this.config.hashSecret, id, { whose, ownerName, ownerPhone });
     });
+  }
+
+  /** New answers as columns, with the entries of the lists looked up; `form` = the kind of property it is with them. */
+  async answers(db: Db, role: string, old: ListingRow, { pincode, address, survey, pin, ...body }: Omit<ListingBody, 'step' | 'whose' | 'ownerName' | 'ownerPhone'>): Promise<{ data: Prisma.ListingUncheckedUpdateManyInput; form: string | null }> {
+    // What was hidden by Super Admin meanwhile stays where it already is, but cannot be chosen again.
+    const type = body.typeId && body.typeId !== old.typeId ? await this.entry(db, body.typeId, 'PROPERTY') : old.type;
+    const purpose = body.purpose ?? (old.purpose as ListingPurpose);
+    if (type) fits(role, purpose, type);
+    // The price of a sale is not the rent of a month.
+    const turned = purpose === old.purpose ? {} : { price: body.price ?? null, deposit: body.deposit ?? null };
+    if (body.cityId && body.cityId !== old.cityId) await this.entry(db, body.cityId, 'CITY');
+    const cityId = body.cityId === undefined ? old.cityId : body.cityId;
+    if (body.areaId && body.areaId !== old.areaId) await this.entry(db, body.areaId, 'AREA', cityId);
+    // Another city: the area belonged to the old one.
+    const moved = cityId !== old.cityId && !body.areaId ? { areaId: null } : {};
+    return {
+      data: { ...body, ...turned, ...moved, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }), ...this.sealed(old, address, survey), ...codeOf(old, pincode, address) },
+      form: type?.form ?? null,
+    };
   }
 
   /**
@@ -210,7 +218,7 @@ export class MyListingsService {
   private async goUp(db: Db, member: AuthMember, row: ListingRow): Promise<Sent> {
     const now = new Date();
     const where = { id: row.id, ownerId: member.userId, status: 'DRAFT', deletedAt: null };
-    await db.listing.updateMany({ where, data: { ...others({ form: (row.type?.form ?? 'OTHER') as PropertyForm, purpose: row.purpose as ListingPurpose }), ...(row.areaId ? { areaText: null } : {}) } });
+    await db.listing.updateMany({ where, data: { ...notAsked({ form: (row.type?.form ?? 'OTHER') as PropertyForm, purpose: row.purpose as ListingPurpose }), ...(row.areaId ? { areaText: null } : {}) } });
     const [same] = await db.$queryRaw<{ yes: boolean | null }[]>`SELECT l.purpose = 'RENT' AND listing_look(l) = l.approved_look AS yes FROM listings l WHERE l.id = ${row.id}::uuid`;
     const live = same?.yes === true;
     const { count } = await db.listing.updateMany({ where, data: { sentAt: now, ...(live ? goesLive(now) : { status: 'WAITING', approvedLook: null, rejectReason: null }) } });
@@ -247,27 +255,35 @@ function codeOf(old: ListingRow, pincode: string | null | undefined, address: st
   return address === undefined ? {} : { pincode: pincodeIn(address ?? '') || old.pincode || '' };
 }
 
-/** What an owner did, for the change log. */
-export function ownerLog(db: Db, member: AuthMember, action: Extract<AuditAction, `listing.${string}`>, id: string, details?: Prisma.InputJsonObject): Promise<void> {
+/** The same step, done by Aangan for the owner: it stands in "Who changed what". */
+const HELPED: Partial<Record<AuditAction, AuditAction>> = { 'listing.send': 'listing.help_send', 'listing.remove': 'listing.help_remove', 'listing.sold': 'listing.help_sold', 'listing.renew': 'listing.help_renew' };
+
+/** What an owner did, for the change log; or what Aangan did for him, with the reason. */
+export async function ownerLog(db: Db, member: AuthMember, action: Extract<AuditAction, `listing.${string}`>, id: string, details?: Prisma.InputJsonObject): Promise<void> {
+  if (member.helper) {
+    const { by, reason } = member.helper;
+    return aanganLog(db, by, HELPED[action] ?? action, member.userId, { id, ...(await db.listing.findUniqueOrThrow({ where: { id }, select: TITLE })) }, reason);
+  }
   return writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action, entityType: 'listing', entityId: id, ...(details ? { details } : {}) });
 }
 
 /** Only the member's own; anybody else's reads as "not there". */
 export async function ownListing(db: Db, member: AuthMember, id: string): Promise<ListingRow> {
-  const row = await db.listing.findFirst({ where: { id, ownerId: member.userId, deletedAt: null }, include: MY_FULL });
+  // A draft of the member's own is no business of Aangan.
+  const row = await db.listing.findFirst({ where: { id, ownerId: member.userId, deletedAt: null, ...(member.helper ? { OR: [{ byStaff: true }, { status: { not: 'DRAFT' } }] } : {}) }, include: MY_FULL });
   if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
   return row;
 }
 
 /** Answers that were given for another kind of property, or for rent, before it was changed (a plot with 3 BHK): emptied. */
-function others(kind: ListingKind): Prisma.ListingUpdateManyMutationInput {
+export function notAsked(kind: ListingKind): Prisma.ListingUpdateManyMutationInput {
   return Object.fromEntries(listingNotAsked(kind).map((field) => (field === 'survey' ? ['surveyEncrypted', null] : [field, LISTING_LISTS.includes(field) ? [] : null])));
 }
 /** Which questions this type asks; refused when it is not given on rent. */
-function fits(member: AuthMember, purpose: ListingPurpose, type: { form: string | null }): PropertyForm {
+function fits(role: string, purpose: ListingPurpose, type: { form: string | null }): PropertyForm {
   const form = (type.form ?? 'OTHER') as PropertyForm;
   if (!purposeFits(purpose, form)) throw refuse('LISTING_NOT_ON_RENT', HttpStatus.CONFLICT);
   // A developer puts up only land for sale (Phase 7.8); his homes and shops are units of his projects.
-  if (!tradesIn(member.role, purpose, form)) throw new BadRequestException();
+  if (!tradesIn(role as AccountRole, purpose, form)) throw new BadRequestException();
   return form;
 }

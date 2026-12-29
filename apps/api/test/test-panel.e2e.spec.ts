@@ -85,7 +85,9 @@ describe('Switch panel (e2e)', () => {
     expect((await get('account/consent', cookie).expect(200)).body.current).toBe(true);
     expect((await db.query('SELECT count(*)::int AS n FROM consents WHERE user_id = $1', [who.id])).rows[0].n).toBe(2);
     // No admin right while testing.
-    for (const path of ['admin/members?limit=20', 'admin/dashboard', 'admin/audit', 'admin/listings', 'admin/listings/numbers', 'admin/security', 'admin/team', 'admin/test-panel', `admin/members/${admin.id}`]) await get(path, cookie).expect(403);
+    for (const path of ['admin/members?limit=20', 'admin/dashboard', 'admin/audit', 'admin/listings/settings', 'admin/security', 'admin/team', 'admin/test-panel', `admin/members/${admin.id}`]) await get(path, cookie).expect(403);
+    // The first Support Agent may look at properties (Phase 9.7): only those of test members.
+    for (const path of ['admin/listings', 'admin/listings/numbers']) await get(path, cookie).expect(role === 'STAFF' ? 200 : 403);
     await post('admin/test-panel/open', cookie, { id: await testId('STAFF') }).expect(403);
     await post('admin/test-panel/switch', cookie, { on: true }).expect(403);
     await post('admin/test-panel/empty', cookie).expect(403);
@@ -318,7 +320,7 @@ describe('Switch panel (e2e)', () => {
     ]);
     // Their projects, in every state, with floor plans, 3D design and a brochure; only among the test ones (Phase 6.2).
     const projects = (await get('admin/projects?test=1&limit=100', own()).expect(200)).body.items as { id: string; name: string; status: string; complete: boolean; cover: string | null }[];
-    expect(projects.map((p) => p.name).sort()).toEqual(TEST_PROJECTS.filter((p) => p.as !== 'DRAFT').map((p) => p.name).sort());
+    expect(projects.map((p) => p.name).sort()).toEqual(TEST_PROJECTS.filter((p) => !['DRAFT', 'BY_AANGAN'].includes(p.as)).map((p) => p.name).sort());
     expect(new Set(projects.map((p) => p.status))).toEqual(new Set(['WAITING', 'LIVE', 'REJECTED']));
     expect(projects.every((p) => p.complete)).toBe(true);
     expect(projects.filter((p) => p.cover)).toHaveLength(TEST_PROJECTS.filter((p) => p.as !== 'DRAFT' && p.files.PHOTO).length);
@@ -350,11 +352,11 @@ describe('Switch panel (e2e)', () => {
     expect((await db.query(`SELECT count(DISTINCT project_id)::int AS n, count(DISTINCT status)::int AS states, bool_and(is_test) AS test FROM project_units WHERE is_test`)).rows[0]).toEqual({ n: TEST_PROJECTS.filter((p) => p.units).length, states: 3, test: true });
     const { items } = (await get('admin/listings?test=1&limit=100', own()).expect(200)).body as { items: { id: string; status: string; purpose: string; complete: boolean; cover: string | null; owner: { fullName: string } }[] };
     // The one that a broker has not finished yet is only in his own list.
-    expect(items).toHaveLength(TEST_PROPERTIES.filter((p) => p.as !== 'DRAFT').length);
+    expect(items).toHaveLength(TEST_PROPERTIES.filter((p) => !['DRAFT', 'BY_AANGAN'].includes(p.as)).length);
     expect(items.every((l) => l.complete)).toBe(true);
     const count = (status: string) => items.filter((l) => l.status === status).length;
     expect({ LIVE: count('LIVE'), WAITING: count('WAITING'), SOLD: count('SOLD'), REJECTED: count('REJECTED') }).toEqual({ LIVE: 23, WAITING: 4, SOLD: 4, REJECTED: 3 });
-    expect(items.filter((l) => l.cover).length).toBe(31);
+    expect(items.filter((l) => l.cover).length).toBe(32);
     expect((await get('admin/listings/numbers', own()).expect(200)).body.counts).toEqual(before.counts);
 
     // "Test Customer 1" sells and has one free place left; "Test Customer 2" finds them, a real member finds none.

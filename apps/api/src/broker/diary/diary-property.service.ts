@@ -59,7 +59,7 @@ export class DiaryPropertyService {
     mayAdd(member);
     const secret = this.config.hashSecret;
     return this.database.run(actorOf(member), async (db) => {
-      const row = await db.brokerProperty.findFirst({ where: { id, ...own(member.userId) }, include: { type: true, contact: true, listing: { select: { id: true, status: true, liveUntil: true, confirmedAt: true, negotiating: true, deletedAt: true, ownerId: true } }, files: { ...OF_PROPERTY.files, take: DIARY.photos } } });
+      const row = await db.brokerProperty.findFirst({ where: { id, ...own(member.userId) }, include: { type: true, contact: true, listing: { select: { id: true, status: true, liveUntil: true, confirmedAt: true, heldAt: true, negotiating: true, deletedAt: true, ownerId: true } }, files: { ...OF_PROPERTY.files, take: DIARY.photos } } });
       if (!row) throw refuse('DIARY_GONE', HttpStatus.NOT_FOUND);
       const notes = await db.brokerNote.findMany({ where: { ...own(member.userId), propertyId: id }, orderBy: { id: 'desc' }, take: MOST_NOTES, include: OF_NOTE });
       const { address, note } = openDetails(secret, row.detailsEncrypted);

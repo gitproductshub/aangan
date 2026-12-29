@@ -42,12 +42,12 @@ export function helpingText({ name, state }: NonNullable<ListingLine['helping']>
 }
 
 /** Said before anything is filled in: it will stay a draft. */
-export function PlacesFull({ most }: { most: number }) {
+export function PlacesFull({ most, text }: { most: number; /** Said to staff who write it for him. */ text?: string }) {
   const t = usePreferences().messages.property.limit;
   return (
     <p className={styles.full} role="note">
       <Icon path={ALERT} size={18} />
-      {fill(t.start, { n: most })}
+      {text ?? fill(t.start, { n: most })}
     </p>
   );
 }

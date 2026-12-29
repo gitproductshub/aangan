@@ -16,7 +16,7 @@ export function StaffHome() {
   const { panelMenu, staffPanel: t } = useMessages();
   const member = useMember();
   const waiting = useStaffNumbers();
-  const pages = menuOf(member).filter(({ right }) => right);
+  const pages = menuOf(member).filter(({ rights }) => rights);
   const hints: Partial<Record<MenuWord, string>> = t.hints;
   return (
     <div className={home.page}>

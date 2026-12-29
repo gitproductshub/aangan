@@ -1,0 +1,98 @@
+'use client';
+
+import type { StaffRight } from '@aangan/validation';
+import Link from 'next/link';
+import { useState } from 'react';
+import { Icon, ICON } from '../../../components/icons';
+import { usePreferences } from '../../../components/PreferencesProvider';
+import { useToast } from '../../../components/Toast';
+import { api } from '../../../lib/api';
+import care from '../_care/Care.module.css';
+import { PEN } from '../_property/DeleteDraft';
+import styles from '../_property/Property.module.css';
+import { REDO } from '../_property/StillThere';
+import { useMember } from '../member-context';
+import { TICK } from './ControlTable';
+import { type AdminListingFull, nameOf } from './listing-types';
+import { CLOCK } from './MembersTop';
+import { ReasonDialog } from './ReasonDialog';
+
+const EYE = 'M10 12a2 2 0 1 0 4 0a2 2 0 0 0-4 0M21 12c-2.400 4-5.400 6-9 6s-6.600-2-9-6c2.400-4 5.400-6 9-6s6.600 2 9 6';
+const EYE_OFF = 'M10.600 10.600a2 2 0 0 0 2.800 2.800M16.700 16.700A9 9 0 0 1 12 18c-3.600 0-6.600-2-9-6a18 18 0 0 1 4.300-4.700M9.900 6.200A9 9 0 0 1 12 6c3.600 0 6.600 2 9 6a16 16 0 0 1-2 2.700M3 3l18 18';
+
+type Step = 'sold' | 'rented' | 'renew' | 'end' | 'hide' | 'show';
+const MARK: Record<Step, string> = { sold: TICK, rented: TICK, renew: REDO, end: CLOCK, hide: EYE_OFF, show: EYE };
+
+/** What staff do with the property of a member who called (P7 "Listing"; Phase 9.7): only what their rights and its state allow, each with a reason. */
+export function ListingSteps({ listing, onDone }: { listing: AdminListingFull; onDone: () => void }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.listingHelp;
+  const toast = useToast();
+  const { role, rights } = useMember();
+  const [step, setStep] = useState<Step | null>(null);
+  const may = (right: StaffRight) => role === 'STAFF' && rights?.includes(right) === true;
+  const { status, id } = listing;
+  const up = status === 'LIVE' || status === 'HIDDEN';
+  const over = status === 'EXPIRED';
+  const held = status === 'HELD';
+  const correct = may('listings.edit') && (up || over || held || status === 'WAITING');
+  const steps: Step[] = [
+    ...(may('listings.status') && (up || over || held) ? [listing.purpose === 'RENT' ? ('rented' as const) : ('sold' as const)] : []),
+    ...(may('listings.status') && listing.renew ? ['renew' as const] : []),
+    ...(may('listings.status') && up ? ['end' as const] : []),
+    ...(may('listings.status') && (up || over) ? ['hide' as const] : []),
+    // Super Admin gets the other steps with "Master control" (Part 10); what staff hid he can show again.
+    ...(held && (role === 'SUPER_ADMIN' || may('listings.status')) ? ['show' as const] : []),
+  ];
+  if (!correct && steps.length === 0) return null;
+  const line = (icon: string, text: string) => (
+    <>
+      <span className={care.helpMark} aria-hidden="true">
+        <Icon path={icon} size={19} strokeWidth={2} />
+      </span>
+      <span className={care.helpText}>
+        <b>{text}</b>
+      </span>
+      <Icon path={ICON.chevronRight} size={16} strokeWidth={2.2} />
+    </>
+  );
+  const words = step ? t.steps[step] : [];
+  return (
+    <section className={`${styles.card} ${styles.part}`} aria-label={t.what}>
+      <h3 className={styles.partTitle}>{t.what}</h3>
+      <p className={care.quiet}>{t.whatSub}</p>
+      <ul className={care.helps}>
+        {correct ? (
+          <li>
+            <Link href={`/app/listings/${id}/correct`} prefetch={false}>
+              {line(PEN, t.correct)}
+            </Link>
+          </li>
+        ) : null}
+        {steps.map((one) => (
+          <li key={one}>
+            <button type="button" data-danger={one === 'hide' || undefined} onClick={() => setStep(one)}>
+              {line(MARK[one], t.steps[one][0] ?? '')}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {step ? (
+        <ReasonDialog
+          key={step}
+          title={words[0] ?? ''}
+          sub={`${nameOf(listing, messages, locale)}, ${listing.owner.fullName}. ${words[1] ?? ''}`}
+          button={words[0] ?? ''}
+          danger={step === 'hide'}
+          send={(reason) => api(`/admin/listings/${id}/${step === 'rented' ? 'sold' : step}`, { method: 'POST', body: { reason } })}
+          onClose={() => setStep(null)}
+          onDone={() => {
+            setStep(null);
+            toast(words[2] ?? '');
+            onDone();
+          }}
+        />
+      ) : null}
+    </section>
+  );
+}

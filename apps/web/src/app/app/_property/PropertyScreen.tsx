@@ -1,5 +1,6 @@
 'use client';
 
+import { refusalIn } from '@aangan/validation';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -40,13 +41,13 @@ const RUPEE = 'M18 5H7h3a4 4 0 0 1 0 8H7l6 6M7 9h11';
 
 type Asking = 'edit' | 'again' | 'copy' | 'remove' | 'sold' | 'price' | 'owner';
 /** The date that stands in the line under the title of a state. */
-const dateOf = (l: ListingFull): string | null => ({ DRAFT: null, WAITING: l.sentAt, LIVE: l.liveUntil, HIDDEN: null, EXPIRED: l.liveUntil, REJECTED: null, SOLD: l.soldAt })[l.status];
+const dateOf = (l: ListingFull): string | null => ({ DRAFT: null, WAITING: l.sentAt, LIVE: l.liveUntil, HIDDEN: null, EXPIRED: l.liveUntil, HELD: null, REJECTED: null, SOLD: l.soldAt })[l.status];
 /** Buyers see it, or would again after one tap. */
 const UP: ListingStatus[] = ['LIVE', 'HIDDEN'];
 
 /** One property of the member: how it stands, everything about it, and what can be done with it. */
 export function PropertyScreen({ id }: { id: string }) {
-  const { messages } = usePreferences();
+  const { messages, locale } = usePreferences();
   const router = useRouter();
   const toast = useToast();
   const removed = useRemoved();
@@ -134,12 +135,14 @@ export function PropertyScreen({ id }: { id: string }) {
             <section className={`${styles.card} ${styles.part}`}>
               <h3 className={styles.partTitle}>{now.title}</h3>
               {now.sub ? <p className={styles.nowText}>{date ? fill(now.sub, { d: dateText(date) }) : now.sub}</p> : <p className={styles.why}>{t.limit.reason}</p>}
-              {listing.rejectReason ? (
+              {(listing.heldReason ?? listing.rejectReason) ? (
                 <p className={styles.why}>
                   <b>{t.why}</b>
-                  {listing.rejectReason}
+                  {refusalIn(listing.heldReason ?? listing.rejectReason ?? '', locale)}
                 </p>
               ) : null}
+              {listing.byAangan ? <p className={styles.nowText}>{t.byAangan}</p> : null}
+              {listing.correctedAt ? <p className={styles.nowText}>{fill(t.correctedOn, { d: dateText(listing.correctedAt) })}</p> : null}
               {up ? (
                 <div className={styles.dealRow}>
                   <OptionGroup
@@ -168,7 +171,7 @@ export function PropertyScreen({ id }: { id: string }) {
                   </Link>
                 ) : null}
                 {status === 'REJECTED' || status === 'SOLD' ? editButton : null}
-                {up || status === 'EXPIRED' ? <Act icon={TICK} text={t.markSold} first={!listing.ask && !listing.renew} onClick={() => setAsking('sold')} /> : null}
+                {up || status === 'EXPIRED' || status === 'HELD' ? <Act icon={TICK} text={t.markSold} first={!listing.ask && !listing.renew} onClick={() => setAsking('sold')} /> : null}
                 {up ? <Act icon={RUPEE} text={t.newPrice} onClick={() => setAsking('price')} /> : null}
                 {status === 'DRAFT' || status === 'REJECTED' || status === 'SOLD' ? null : editButton}
                 {status === 'DRAFT' || status === 'WAITING' ? null : (

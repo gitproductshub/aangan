@@ -6,6 +6,7 @@ import { type ComponentProps, useEffect } from 'react';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
 import { usePreferences } from '../../components/PreferencesProvider';
+import { LISTING_RIGHTS } from '../../lib/panel-menu';
 import { isSectionOf } from '../../lib/panel-nav';
 import { BrokerHome } from './_agreement/BrokerHome';
 import { Dashboard } from './_admin/Dashboard';
@@ -40,9 +41,11 @@ export function PanelHome() {
   return <StaffHome />;
 }
 
-/** One property: Super Admin decides about it, a member has his own. */
+/** One property: Super Admin and staff decide about it or help with it, a member has his own. */
 export function PropertyPageOf({ id }: { id: string }) {
-  return useMember().role === 'SUPER_ADMIN' ? <ListingScreen id={id} /> : <PropertyScreen id={id} />;
+  const { role, rights } = useMember();
+  if (role === 'STAFF' && !LISTING_RIGHTS.some((right) => rights?.includes(right))) return <PanelSection section="listings" />;
+  return role === 'SUPER_ADMIN' || role === 'STAFF' ? <ListingScreen id={id} /> : <PropertyScreen id={id} />;
 }
 
 /** Projects: a builder's or a developer's own (Phase 6.2, 7.3), and all of them for Super Admin. */

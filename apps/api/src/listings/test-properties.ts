@@ -14,8 +14,8 @@ export interface TestProperty {
   /** Put in by a broker: his own, or of this owner (Phase 5.2). The number is one that nobody can have. */
   whose?: 'MINE' | { name: string; phone: string | null };
   developer?: true;
-  /** DRAFT = something is still missing; ASK = Live, and "still available?" is asked now. */
-  as: 'DRAFT' | 'LIVE' | 'ASK' | 'WAITING' | 'LATE' | 'REJECTED' | 'SOLD';
+  /** DRAFT = something is still missing; ASK = Live, and "still available?" is asked now; HELD = hidden by Aangan, BY_AANGAN = Aangan writes it for him (Phase 9.7). */
+  as: 'DRAFT' | 'LIVE' | 'ASK' | 'WAITING' | 'LATE' | 'REJECTED' | 'SOLD' | 'HELD' | 'BY_AANGAN';
   photos: TestPhoto[];
   area: string;
   pin: [number, number];
@@ -80,4 +80,7 @@ export const TEST_PROPERTIES: TestProperty[] = [
   { owner: 1, developer: true, as: 'DRAFT', photos: [], area: 'Girnar Road', pin: [21.5271, 70.4822], data: { ...inCity, step: 'price', typeId: PLOT, purpose: 'SELL', unit: 'SQYD', price: 6_000_000, description: 'Test property 34. Not finished yet, the size is missing.' } },
   { owner: 2, developer: true, as: 'LIVE', photos: ['plot'], area: 'Joshipura', pin: [21.5411, 70.4522], data: { ...inCity, typeId: PLOT, purpose: 'SELL', size: 2600, unit: 'SQYD', price: 24_000_000, facing: 'WEST', description: 'Test property 35. Open land behind the new road.' } },
   { owner: 2, developer: true, as: 'REJECTED', photos: [], area: 'Timbawadi', pin: [21.5081, 70.4431], data: { ...inCity, typeId: FARM, purpose: 'SELL', size: 9, unit: 'VIGHA', price: 11_000_000, water: ['WELL'], road: false, description: 'Test property 36. Refused by Aangan: photos are missing.' } },
+  // What staff do with a property (Phase 9.7).
+  { owner: 4, as: 'HELD', photos: ['house', 'living'], area: 'Joshipura', pin: [21.5398, 70.4511], data: { ...home, lift: null, typeId: HOUSE, purpose: 'SELL', size: 1500, price: 5_200_000, bhk: 3, floors: 2, possession: 'READY', facing: 'WEST', description: 'Test property 37. Hidden by Aangan, because somebody else says it is his.' } },
+  { owner: 4, as: 'BY_AANGAN', photos: ['living'], area: 'Zanzarda Road', pin: [21.5351, 70.4439], data: { ...home, step: 'price', typeId: FLAT, purpose: 'SELL', price: 3_100_000, bhk: 2, floor: 1, floors: 4, possession: 'READY', description: 'Test property 38. Support writes it for him, the size is missing.' } },
 ];
