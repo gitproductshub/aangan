@@ -10,7 +10,7 @@ export interface NewPicture {
 }
 
 /** The pictures that go with one message: made small on the phone, shown before they are sent, sent after the words. */
-export function usePictures() {
+export function usePictures(/** The inbox of support sends them to '/tickets'. */ to = '/my-tickets') {
   const [pictures, setPictures] = useState<NewPicture[]>([]);
   const made = useRef<string[]>([]);
   useEffect(() => () => made.current.forEach((url) => URL.revokeObjectURL(url)), []);
@@ -34,7 +34,7 @@ export function usePictures() {
     /** true = all of them went out. */
     send: async (ticketId: string, messageId: string): Promise<boolean> => {
       let all = true;
-      for (const { file } of pictures) all = (await upload(`/my-tickets/${ticketId}/messages/${messageId}/files?kind=PHOTO`, file, () => undefined)).ok && all;
+      for (const { file } of pictures) all = (await upload(`${to}/${ticketId}/messages/${messageId}/files?kind=PHOTO`, file, () => undefined)).ok && all;
       return all;
     },
   };

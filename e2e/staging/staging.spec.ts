@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/app/banner', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
+const PAGES = ['/', '/app/banner', '/app/tickets', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -3884,6 +3884,61 @@ test('Help: routes 401; on every screen, report with ticket number, my tickets, 
   await expect(main.getByText('Ticket 1042').filter({ visible: true }).first()).toBeVisible();
   await page.goto(`/app/my-tickets/${ID}`);
   await expect(main.getByRole('button', { name: /star/i })).toHaveCount(5);
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 9.3: the inbox of support.
+test('Tickets of the team: routes 401; the list with filters, one ticket, answer, note, "Show number", written down by hand; 3 languages, light and dark; no console error', async ({ page, request, baseURL }) => {
+  test.setTimeout(90_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['tickets?view=FREE', 'tickets/numbers', 'tickets/people', 'tickets/replies', 'tickets/person?phone=9812345678', `tickets/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['tickets', ...['answer', 'note', 'change', 'assign', 'number'].map((what) => `tickets/${ID}/${what}`)]) expect((await request.post(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const at = new Date().toISOString();
+  const member = { id: ID, name: 'Rameshchandra Bhagvanjibhai Chudasama', role: 'VENDOR', city: 'Surendranagar' };
+  const ticket = { id: ID, number: 1042, category: 'LISTING', priority: 'URGENT', status: 'NEW', source: 'APP', member, contact: null, at, askedAt: at, dueAt: '2026-01-01T06:00:00.000Z' };
+  const word = { id: ID, mine: false, internal: false, by: null, words: 'The photos do not come up', event: null, detail: null, files: [], at };
+  await give('/auth/session', { member: { id: ID, email: 'meena@example.com', fullName: 'Meena Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: ['tickets.work'] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/staff/numbers', { tickets: 3 });
+  await give(`/tickets/${ID}`, { ...ticket, assigned: null, phone: '+91 98••••5678', email: 'ra•••@example.com', gone: false, screen: '/app/services', listing: null, errorCode: null, device: 'Chrome on Android, phone', appVersion: '1a2b3c4', stars: null, closesAt: null, others: 1, lead: false, list: [word, { ...word, id: ID.replace(/0$/, '2'), by: 'Raviraj Vyas', internal: true, words: 'He called twice' }] });
+  await give(`/tickets/${ID}/number`, { phone: '+91 98123 45678' });
+  await give(`/tickets/${ID}/answer`, { messageId: ID });
+  await give('/tickets/numbers', { free: 1, mine: 0, all: 1, urgent: 1, late: 1, seesAll: true });
+  await give('/tickets/replies', [{ id: ID, category: null, name: { en: 'We look into it', hi: 'हम देख रहे हैं', gu: 'અમે જોઈએ છીએ' }, words: { en: 'We look into it.', hi: 'हम देख रहे हैं।', gu: 'અમે જોઈએ છીએ.' } }]);
+  await give('/tickets/person?*', { member });
+  await page.route(/\/api\/v1\/tickets(\?.*)?$/, (r) => r.fulfill({ json: r.request().method() === 'POST' ? { id: ID, number: 1043 } : { items: [{ ...ticket, words: 'The photos of my property do not come up on my phone since yesterday evening', assigned: null }], total: 1, nextCursor: null } }));
+  const main = page.getByRole('main');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    for (const path of ['/app/tickets', `/app/tickets/${ID}`]) {
+      await page.goto(path);
+      await expect(main.getByText('Rameshchandra Bhagvanjibhai Chudasama').filter({ visible: true }).first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${lang} ${path}`).toBeLessThanOrEqual(0);
+    }
+  }
+  await page.context().clearCookies();
+  await page.goto('/app');
+  await main.getByRole('link', { name: /^Tickets/ }).click();
+  await main.getByRole('button', { name: 'Late', exact: true }).click();
+  await main.getByRole('link', { name: /^View: / }).click();
+  await expect(main.getByText('Only the team', { exact: true })).toBeVisible();
+  await main.getByRole('button', { name: 'Show number' }).click();
+  await expect(main.getByText('+91 98123 45678')).toBeVisible();
+  await main.getByLabel('Ready replies').selectOption({ label: 'We look into it' });
+  await main.getByRole('button', { name: 'Send answer' }).click();
+  await expect(page.getByText('Answer sent')).toBeVisible();
+  await page.goto('/app/tickets');
+  await main.getByRole('button', { name: 'Add ticket' }).click();
+  const card = page.getByRole('dialog');
+  await card.getByLabel('Phone of the member').fill('9812345678');
+  await expect(card.getByText('Rameshchandra Bhagvanjibhai Chudasama')).toBeVisible();
+  await card.getByRole('button', { name: 'Property', exact: true }).click();
+  await card.getByLabel('What does the member want?').fill('Cannot change the price');
+  await card.getByRole('button', { name: 'Save ticket' }).click();
+  await expect(page).toHaveURL(new RegExp(`/app/tickets/${ID}$`));
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

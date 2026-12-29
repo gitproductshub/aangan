@@ -2229,3 +2229,22 @@ model HelpArticle {
   @@index([topic, position])
   @@map("help_articles")
 }
+
+/// Answers of support that are written already, in 3 languages (P7; Phase 9.3, changed in 9.10). category empty = for every ticket.
+model ReadyReply {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  category  String?
+  position  Int
+  nameEn    String   @map("name_en")
+  nameHi    String   @map("name_hi")
+  nameGu    String   @map("name_gu")
+  wordsEn   String   @map("words_en")
+  wordsHi   String   @map("words_hi")
+  wordsGu   String   @map("words_gu")
+  shown     Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([category, position])
+  @@map("ready_replies")
+}

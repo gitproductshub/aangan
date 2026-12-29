@@ -152,7 +152,9 @@ export function Shell({ children }: { children: ReactNode }) {
   /** Help and tickets (Phase 9.2): the same for every member. */
   const supported = asksSupport(member.role);
   const supportPage = !supported ? undefined : pathname === '/app/help' ? { title: messages.support.title, sub: messages.support.sub } : pathname === '/app/my-tickets' ? { title: messages.support.mine, sub: messages.support.mineSub } : pathname.startsWith('/app/my-tickets/') ? { title: messages.support.one, sub: messages.support.oneSub } : undefined;
-  const ownPage = supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
+  /** Work of the support team (Part 9): the same page for staff with the right and Super Admin. */
+  const teamPage = !staff && !superAdmin ? undefined : pathname === '/app/tickets' ? { title: t.title.tickets, sub: t.sub.tickets } : pathname.startsWith('/app/tickets/') ? { title: messages.tickets.one, sub: messages.tickets.oneSub } : undefined;
+  const ownPage = teamPage ?? supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
   const onNeed = helpPage === 'requirements' && pathname !== '/app/requirements';
@@ -505,7 +507,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   </>
                 );
                 // The other things that can be added are built in their own phase.
-                const href = builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker || developer || vendor ? ADD_PAGE[id] : undefined;
+                const href = builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker || developer || vendor ? ADD_PAGE[id] : id === 'ticket' ? '/app/tickets?add=1' : undefined;
                 return href ? (
                   <Link key={id} href={href} className={styles.addItem}>
                     {inside}

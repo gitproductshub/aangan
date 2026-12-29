@@ -85,7 +85,7 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     ['BUILDER', 11, ['Home', 'Projects', 'Enquiries']],
     ['DEVELOPER', 12, ['Home', 'Projects', 'Land']],
     ['VENDOR', 9, ['Home', 'Enquiries', 'Shop']],
-    ['SUPER_ADMIN', 9, ['Home', 'Approvals', 'Members']],
+    ['SUPER_ADMIN', 10, ['Home', 'Approvals', 'Members']],
     ['STAFF', 4, ['Home', 'Number changes', 'RERA']],
   ])('%s has its own menu of %i lines, Settings at the end', async (role, many, first) => {
     serve({ ...base, role, ...(role === 'STAFF' && { rights: ['members.phone', 'verify.rera'] }) });

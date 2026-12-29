@@ -20,7 +20,7 @@ import members from './Members.module.css';
 import { dayText } from './member-types';
 import { FIRST, type Place, useList } from './useList';
 
-const GROUPS = ['all', 'members', 'demo', 'settings', 'team', 'accounts'] as const;
+const GROUPS = ['all', 'members', 'demo', 'settings', 'tickets', 'team', 'accounts'] as const;
 type Group = (typeof GROUPS)[number];
 
 /** Super Admin > Settings > "Who changed what" (P1 Security): the days as headings; on a phone a tap shows the details. */

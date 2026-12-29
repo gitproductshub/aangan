@@ -916,6 +916,7 @@ export const SUPPORT = Object.freeze({ opens: 10, closes: 19, days: Object.freez
 export const TICKET_CATEGORIES = Object.freeze(['LOGIN', 'LISTING', 'PAYMENT', 'DEMO', 'FAKE', 'OTHER']);
 /** WAITING = for the answer of the member. */
 export const TICKET_STATES = Object.freeze(['NEW', 'OPEN', 'WAITING', 'SOLVED', 'CLOSED']);
+export const TICKET_PRIORITIES = Object.freeze(['NORMAL', 'URGENT']);
 export const TICKET_FILE_KINDS = Object.freeze(['PHOTO', 'PDF']);
 export const HELP_TOPICS = Object.freeze(['FIND', 'SELL', 'PEOPLE', 'PROJECT', 'PRIVATE', 'SHOP', 'ACCOUNT', 'MONEY']);
 

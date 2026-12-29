@@ -394,12 +394,12 @@ Banne ka order, 11 phase: 9.1 staff ke role aur unke menu, 9.2 member ki "Proble
 ### Staff ka panel
 
 5. Dashboard: "Aaj kya karna hai" (aakhri)
-6. Ek inbox: message, WhatsApp, call, email **Aadha bana** (9.2): baaki staff ka inbox, call aur WhatsApp ka record (9.3)
-7. Ticket ki category, zaroori kitna, kisko diya, status
-8. Ticket me member ki jaankari apne aap **Aadha bana** (9.2): baaki staff ko dikhana (9.3)
-9. Ready jawab 3 bhasha me, andar ke notes
+6. Ek inbox: message, WhatsApp, call, email. **Bana, aapka test baaki** (9.3, 29/12/2026)
+7. Ticket ki category, zaroori kitna, kisko diya, status. **Bana, aapka test baaki** (9.3, 29/12/2026)
+8. Ticket me member ki jaankari apne aap. **Bana, aapka test baaki** (9.3, 29/12/2026)
+9. Ready jawab 3 bhasha me, andar ke notes. **Bana, aapka test baaki** (9.3, 29/12/2026)
 10. Ticket ki history, search, dobara kholna
-11. Solve hone par khabar aur rating; upar bhejna **Aadha bana** (9.2): baaki staff ka jawab aur khabar (9.3, 9.4)
+11. Solve hone par khabar aur rating; upar bhejna **Aadha bana** (9.3): baaki "Solved" ke baad aage bhejna (9.4)
 12. Member search
 13. Member ki details (zyadatar sirf dekhna)
 14. Login me madad

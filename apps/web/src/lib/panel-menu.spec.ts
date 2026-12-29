@@ -46,7 +46,7 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
     expect(words('BUILDER')).toEqual(['Home', 'Projects', 'Enquiries', 'Visits', 'Brokers', 'Agreements', 'Company', 'Team', 'Reports', 'Plan', 'Settings']);
     expect(words('DEVELOPER')).toEqual(['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings']);
     expect(words('VENDOR')).toEqual(['Home', 'Enquiries', 'Shop', 'Services', 'Old work', 'Ratings', 'Agreements', 'Plan', 'Settings']);
-    expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Projects', 'Agreements', 'Banner', 'Switch panel', 'Settings']);
+    expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Projects', 'Tickets', 'Agreements', 'Banner', 'Switch panel', 'Settings']);
   });
 
   it('shows somebody of a builder only what he may open', () => {
@@ -59,6 +59,7 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
     expect(lines()).toEqual(['Home', 'Settings']);
     expect(lines('members.phone', 'verify.rera', 'verify.vendor')).toEqual(['Home', 'Number changes', 'RERA', 'Shop badges', 'Settings']);
     expect(lines('verify.vendor')).toEqual(['Home', 'Shop badges', 'Settings']);
+    expect(lines('tickets.work')).toEqual(['Home', 'Tickets', 'Settings']);
     // A right means nothing for another role.
     expect(menuOf({ role: 'CUSTOMER', rights: ['members.phone'] }).some(({ right }) => right)).toBe(false);
   });

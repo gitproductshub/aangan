@@ -271,6 +271,15 @@ div + .hint {
   border-bottom-left-radius: 6px;
   background: var(--card);
 }
+/* Only the team reads it. */
+.note {
+  border: 1px dashed var(--warnInk);
+  background: var(--warnBg);
+}
+.onlyUs {
+  color: var(--warnInk);
+  font-weight: var(--weight-heavy);
+}
 .by {
   margin: 0;
   display: flex;

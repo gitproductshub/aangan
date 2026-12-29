@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 9.2 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 9.3 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -61,6 +61,7 @@ Aakhri update: 29/12/2026 (Phase 9.2 tak; Part 1 poora, Super Admin ka shuru ka 
 | Vendor panel ka baaki hissa | ⏳ plan kharidna aur Featured Part 11 me |
 | Staff: har role ka apna menu aur sirf uske page, number chhupa hua, badge dena | 🔄 Bana, aapka test baaki |
 | Madad: har screen par Help, ticket, My tickets, taare; error screen se ek tap | 🔄 Bana, aapka test baaki |
+| Staff: ticket inbox, ready jawab, notes, timer, kisko diya, call / WhatsApp likhna | 🔄 Bana, aapka test baaki |
 | Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -2031,7 +2032,24 @@ Abhi tickets ka jawab dene wala staff ka page nahi hai, woh agle phase (9.3) me 
 
 **Kaise check karein:** Switch panel > koi bhi test member > koi page > Help > "Report a problem" > likho aur bhejo. Phir "My tickets" me ticket dikhna chahiye.
 
-## 79. Aage kya banega
+## 79. Staff ka ticket inbox
+
+Member ka har ticket ab yahan aata hai: staff ke menu me "Tickets", aur Super Admin ke menu me bhi.
+
+1. **List:** "To take" (kisi ke paas nahi), "Mine" (mere), "All open" (sirf Team Lead aur Super Admin), "Done". Jo sabse zyada der se ruka hai woh sabse upar. Chhaantna: kis baare me, Urgent, Late.
+2. **Timer:** pehla jawab kab tak dena hai woh har line par likha hai. Urgent 2 ghante, baaki 24 ghante, sirf support ke samay me gina jaata hai. Der ho jaaye to narangi me "Late".
+3. **Ek ticket:** beech me poori baat-cheet, neeche jawab. Side me: haal, kis baare me, kitna zaroori, kiske paas, member kaun hai, aur app ne khud kya bheja (page, phone, version, error number, photo).
+4. **Lena aur dena:** "Take it" dabao to ticket mera. "Give back" se wapas. Team Lead kisi ko bhi de sakta hai, aur use dikhta hai kiske paas kitne hain.
+5. **Jawab:** "Ready replies" me 12 tayyar jawab hain, English, Hindi aur Gujarati me. Chuno, chaaho to badlo, bhejo. Saath me batao aage kya: member ko jawab dena hai, hum kaam kar rahe hain, ya solve ho gaya. Member ko app me aur email par jawab milta hai. Staff ka naam member ko nahi dikhta, sirf "Aangan support".
+6. **Andar ke notes:** "Note for the team" alag rang me hota hai. Member ko kabhi nahi dikhta.
+7. **Number:** staff ko chhota dikhta hai. "Show number" dabane par poora number, Call aur WhatsApp ke button. Kisne dekha, yeh "Who changed what" me likha jaata hai. Super Admin ko hamesha poora dikhta hai.
+8. **"Add ticket":** koi call kare, WhatsApp ya email kare to 10 second me likh lo. Number daalte hi member mil jaata hai; khaata na ho to naam likho.
+9. **Apne aap band:** Solved ke 7 din baad, ya member 7 din jawab na de to. Member ek baat likhe to phir khul jaata hai.
+10. **Kiske paas yeh page hai:** Support Agent (sirf khaali aur apne ticket), Team Lead (saare), Admin role, Super Admin. Verification Officer, Content, Finance aur Analyst ko nahi.
+
+**Kaise check karein:** Super Admin > Switch panel > "Add test properties" (test ticket aa jaate hain) > Test Support Agent 1 > Tickets. Ek ticket lo, ready jawab bhejo, note likho. Phir us member ke test account me "My tickets" dekho: jawab dikhna chahiye, note nahi.
+
+## 80. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

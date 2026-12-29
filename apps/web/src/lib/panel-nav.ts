@@ -45,7 +45,7 @@ export const ADD_ICON: Record<AddItemId, string> = {
 
 interface PanelDef {
   /** Always 4 entries: Home, two role screens, Settings (bottom bar: 2 + Add + 1 + Menu). The menu at the side: panel-menu.ts. */
-  nav: [SectionId, SectionId, SectionId, SectionId];
+  nav: SectionId[];
   add: AddItemId[];
 }
 
@@ -57,7 +57,7 @@ const PANELS: Record<AccountRole, PanelDef> = {
   VENDOR: { nav: ['home', 'services', 'enquiries', 'settings'], add: ['service'] },
   SUPER_ADMIN: { nav: ['home', 'approvals', 'members', 'settings'], add: ['member', 'ticket'] },
   // Which tabs a staff member has comes from his rights (panel-menu.ts).
-  STAFF: { nav: ['home', 'tickets', 'members', 'settings'], add: [] },
+  STAFF: { nav: ['home', 'members', 'settings'], add: [] },
 };
 
 /** Sales of a builder's company (Phase 6.4) sells: no project, no unit is added. */

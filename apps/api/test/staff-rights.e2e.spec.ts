@@ -20,13 +20,14 @@ type Person = Awaited<ReturnType<typeof memberWithSessions>>;
 /** Every route that a right opens for staff, looked at one by one (P7, V5-24; Phase 9.1). A route that is not here opens for no staff member. */
 const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
   'members.phone': ['GET admin/phone-changes', 'POST admin/phone-changes/:id/approve', 'POST admin/phone-changes/:id/number', 'POST admin/phone-changes/:id/refuse'],
+  'tickets.work': ['GET tickets', 'GET tickets/:id', 'GET tickets/:id/files/:file/:size', 'GET tickets/numbers', 'GET tickets/people', 'GET tickets/person', 'GET tickets/replies', 'POST tickets', 'POST tickets/:id/answer', 'POST tickets/:id/assign', 'POST tickets/:id/change', 'POST tickets/:id/messages/:message/files', 'POST tickets/:id/note', 'POST tickets/:id/number'],
   'verify.rera': ['GET admin/rera', 'POST admin/rera/:id/again', 'POST admin/rera/:id/approve', 'POST admin/rera/:id/refuse', 'POST admin/rera/:id/remove'],
   'verify.vendor': ['GET admin/shops', 'POST admin/shops/:id/again', 'POST admin/shops/:id/approve', 'POST admin/shops/:id/number', 'POST admin/shops/:id/refuse', 'POST admin/shops/:id/remove'],
 };
 /** Routes that name the role STAFF itself: every staff member, whatever the rights. */
 const EVERY_STAFF = ['GET staff/numbers', 'POST admin/2fa/confirm'];
 /** Tables a right of staff opens in the database, looked at one by one. Never here: the book of a broker, the land bank, money of a project, codes, sessions. */
-const STAFF_TABLES = ['demo_grants', 'phone_changes', 'rera_numbers', 'users', 'vendor_shops'];
+const STAFF_TABLES = ['demo_grants', 'phone_changes', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
 
 describe('Rights of staff (Phase 9.1, e2e)', () => {
   let app: INestApplication;
@@ -97,7 +98,7 @@ describe('Rights of staff (Phase 9.1, e2e)', () => {
   });
 
   it('only the reviewed tables have a rule for staff in the database', async () => {
-    const { rows } = await db.query(`SELECT DISTINCT tablename AS name FROM pg_policies WHERE qual LIKE '%app_staff_may%' OR with_check LIKE '%app_staff_may%' ORDER BY 1`);
+    const { rows } = await db.query(`SELECT DISTINCT tablename AS name FROM pg_policies WHERE qual ~ 'app_staff_may|app_ticket_scope' OR with_check ~ 'app_staff_may|app_ticket_scope' ORDER BY 1`);
     expect(rows.map((r) => r.name)).toEqual(STAFF_TABLES);
   });
 
