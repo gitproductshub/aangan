@@ -17,11 +17,11 @@ Aakhri update: 29/12/2026. Har phase ke baad yeh list badalti hai.
 | 1. Base: login, registration, settings | 36 | 28 | 8 |
 | 2. Super Admin (shuru ka hissa) | 29 | 24 | 5 |
 | 3. Customer panel | 41 | 36 | 5 |
-| 4. Public website | 24 | 19 | 5 |
+| 4. Public website | 24 | 21 | 3 |
 | 5. Broker panel | 34 | 33 | 1 |
 | 6. Builder panel | 23 | 21 | 2 |
 | 7. Developer panel | 18 | 17 | 1 |
-| 8. Vendor panel | 18 | 0 | 18 |
+| 8. Vendor panel | 19 | 16 | 3 |
 | 9. Support / Staff panel | 30 | 0 | 30 |
 | 10. Super Admin (baaki hissa) + notifications | 36 | 0 | 36 |
 | 11. Payment | 14 | 0 | 14 |
@@ -34,7 +34,7 @@ Aakhri update: 29/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). Phase 7.10 (project ya jameen broker ko) aur 7.11 (aapke badlav) bhi (aapne OK kiya, 28/12/2026). **Agla:** Part 8, Vendor panel.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). Phase 7.10 (project ya jameen broker ko) aur 7.11 (aapke badlav) bhi (aapne OK kiya, 28/12/2026). Vendor panel (8.1 se 8.8) bhi (aapne OK kiya, 29/12/2026). **Agla:** Phase 8.9 (broker, builder, developer bhi dukaan se poochhein), phir Part 9.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -202,7 +202,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 
 ## 4. Public website
 
-**Kul 24 kaam: 19 ban gaye, 5 baaki.** Bache hue apne panel ke saath banenge.
+**Kul 24 kaam: 21 ban gaye, 3 baaki.** Bache hue apne panel ke saath banenge.
 
 1. Home: bade photo wale button. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 2. Home: Aangan kyun, 3 kaaran. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -218,8 +218,8 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 12. Purani chhodi hui listing search me neeche. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 13. Builder ke project ka page. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 14. Land / Township listing. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
-15. Builder, Broker, Vendor ka public profile. **Aadha bana:** Broker ka bana (aapne OK kiya, 26/12/2026); Builder ka bana (aapne OK kiya, 27/12/2026); Vendor ka bana, aapka test baaki (8.1, 29/12/2026)
-16. Vendor ki list: category + shehar. **Bana, aapka test baaki** (8.1, 29/12/2026)
+15. Builder, Broker, Vendor ka public profile. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+16. Vendor ki list: category + shehar. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 17. Event / Expo ki list
 18. "Kaise kaam karta hai" page. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 19. About aur Contact. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -350,29 +350,31 @@ jameen broker ko.
 
 ## 8. Vendor panel
 
-**Kul 18 kaam: 0 ban gaye, 18 baaki**
+**Kul 19 kaam: 16 ban gaye, 3 baaki**
 
 Banne ka order, 8 phase: 8.1 dukan ka profile aur website par vendors, 8.2 rate list aur purana kaam, 8.3 poochhtaachh, Call / WhatsApp aur map,
-8.4 rating aur Verified, 8.5 builder ka kaam aur samjhaute, 8.6 najdiki service aur Home Setup Package, 8.7 free din aur plan, 8.8 dashboard.
+8.4 rating aur Verified, 8.5 builder ka kaam aur samjhaute, 8.6 najdiki service aur Home Setup Package, 8.7 free din aur plan, 8.8 dashboard. Phir 8.9: broker, builder
+aur developer bhi dukaan se poochhein.
 
-1. Categories (architect, interior, electric, painter, furniture...) **Bana, aapka test baaki** (8.1, 29/12/2026)
-2. Dukan ka profile: naam, photo, address, samay **Bana, aapka test baaki** (8.1, 29/12/2026)
-3. Category aur kaam ka area **Bana, aapka test baaki** (8.1, 29/12/2026)
-4. Product / service ki photo aur rate **Bana, aapka test baaki** (8.2, 29/12/2026)
-5. Pehle ke kaam ki photo / video **Bana, aapka test baaki** (8.2, 29/12/2026)
-6. Customer ki inquiry **Bana, aapka test baaki** (8.3, 29/12/2026)
-7. Call aur WhatsApp button **Bana, aapka test baaki** (8.3, 29/12/2026)
-8. Google Maps par jagah **Bana, aapka test baaki** (8.3, 29/12/2026)
-9. Rating aur review **Bana, aapka test baaki** (8.4, 29/12/2026)
-10. Verified badge **Bana, aapka test baaki** (8.4, 29/12/2026)
+1. Categories (architect, interior, electric, painter, furniture...). ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+2. Dukan ka profile: naam, photo, address, samay. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+3. Category aur kaam ka area. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+4. Product / service ki photo aur rate. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+5. Pehle ke kaam ki photo / video. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+6. Customer ki inquiry. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+7. Call aur WhatsApp button. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+8. Google Maps par jagah. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+9. Rating aur review. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+10. Verified badge. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 11. Paid aur featured listing
-12. Plan aur bill **Aadha bana:** page aur free din ke niyam bane, aapka test baaki (8.7, 29/12/2026); plan kharidna Part 11
-13. Property ke saath "aapki najdiki service" **Bana, aapka test baaki** (8.6, 29/12/2026)
-14. Home Setup Package **Bana, aapka test baaki** (8.6, 29/12/2026)
-15. Builder ki request: haan / na **Bana, aapka test baaki** (8.5, 29/12/2026)
-16. Demo ke niyam **Bana, aapka test baaki** (8.7, 29/12/2026)
-17. Mere samjhaute **Bana, aapka test baaki** (8.5, 29/12/2026)
-18. Dashboard (aakhri) **Bana, aapka test baaki** (8.8, 29/12/2026)
+12. Plan aur bill **Aadha bana:** page aur free din ke niyam bane (aapne OK kiya, 29/12/2026); plan kharidna Part 11
+13. Property ke saath "aapki najdiki service". ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+14. Home Setup Package. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+15. Builder ki request: haan / na. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+16. Demo ke niyam. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+17. Mere samjhaute. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+18. Dashboard (aakhri). ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
+19. Broker, builder, developer bhi dukaan se seedha poochh sakein (aapka haan, 29/12/2026): Phase 8.9, agla kaam
 
 ## 9. Support / Staff panel
 
@@ -424,7 +426,7 @@ Baad me, abhi nahi: app ke andar chat.
 
 1. Fake / duplicate listing pakadna
 2. Complaint sambhalna
-3. Galat shabd ki list, review ki jaanch, support tickets
+3. Galat shabd ki list, review ki jaanch (iske saath customer apne shabd bhi likh sakega), support tickets
 4. Featured listing aur ads
 5. Banner aur seminar ke event. **Aadha bana**: banner ka page ban gaya (Phase 7.11, aapne OK kiya, 28/12/2026); event yahin
 6. Event / Expo

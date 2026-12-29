@@ -56,7 +56,8 @@ Aakhri update: 29/12/2026 (Phase 8.8 tak; Part 1 poora, Super Admin ka shuru ka 
 | Developer: project ya jameen broker ko samjhaute se dena, brokers aur commission ka hisaab | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Aapke badlav (7.11): time AM / PM, website par ad banner + Super Admin ka Banner page, poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button aur icon | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Vendor: dashboard; dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map; customer ke star aur Verified badge; builder / developer ke kaam ki request aur samjhaute; property ke saath najdiki service; Home Setup Package; free din, plan aur bill ka page | 🔄 Bana, aapka test baaki |
+| Vendor: dashboard; dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map; customer ke star aur Verified badge; builder / developer ke kaam ki request aur samjhaute; property ke saath najdiki service; Home Setup Package; free din, plan aur bill ka page | ✅ Ban gaya, aapne OK kiya (29/12/2026) |
+| Vendor panel ka baaki hissa | ⏳ broker, builder, developer bhi dukaan se poochhein: Phase 8.9 (agla); plan kharidna aur Featured Part 11 me |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
