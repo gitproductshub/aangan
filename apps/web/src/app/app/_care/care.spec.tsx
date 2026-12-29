@@ -5,8 +5,10 @@ import { renderWithPrefs } from '../../../test-utils';
 import { type Member, MemberProvider } from '../member-context';
 import { CareMember } from './CareMember';
 import { CareScreen } from './CareScreen';
-import type { CareMemberFull, Talk } from './care-types';
+import type { CareHelp, CareMemberFull, Talk } from './care-types';
 
+const { openAnew } = vi.hoisted(() => ({ openAnew: vi.fn() }));
+vi.mock('../TestBar', () => ({ openAnew }));
 // jsdom does not walk back in its history.
 vi.mock('../../../lib/unfinished', async (load) => ({ ...(await load<typeof import('../../../lib/unfinished')>()), endUnfinished: () => Promise.resolve() }));
 const t = en.care;
@@ -15,10 +17,11 @@ const staff: Member = { id: 's1', fullName: 'Meena Joshi', email: 'm@example.com
 const line = { id: 'm1', fullName: 'Kiran Joshi', role: 'VENDOR', status: 'ACTIVE', rejected: false, city: 'Junagadh', createdAt: at, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: true, flags: [], email: 'k•••@example.com', phone: '+91 98••••3210', business: 'Joshi Lights' } as const;
 const place = { en: 'Zanzarda Road', hi: null, gu: null };
 const listing = { id: 'l1', purpose: 'SELL', status: 'LIVE', type: null, bhk: 3, area: place, city: null, price: 4_500_000 } as const;
-const full = { ...line, kinds: [], teamRole: null, rera: null, shopChecked: true, demoTotalDays: null, demoEndsAt: null, twoFactorOn: false, devicesLoggedIn: 2, lastSeenAt: at, mergedInto: null, listings: { total: 7, items: [listing, { ...listing, id: 'l2', status: 'SOLD' }] }, enquiries: { total: 1, items: [{ id: 'e1', listing: null, name: null, status: 'NEW', at }] }, tickets: null } as unknown as CareMemberFull;
+const full = { ...line, kinds: [], teamRole: null, rera: null, shopChecked: true, help: null, demoTotalDays: null, demoEndsAt: null, twoFactorOn: false, devicesLoggedIn: 2, lastSeenAt: at, mergedInto: null, listings: { total: 7, items: [listing, { ...listing, id: 'l2', status: 'SOLD' }] }, enquiries: { total: 1, items: [{ id: 'e1', listing: null, name: null, status: 'NEW', at }] }, tickets: null } as unknown as CareMemberFull;
 let talks: Talk[];
 let sent: { path: string; body: unknown }[];
 let asked: string[];
+let help: CareHelp | null;
 
 const show = async (ui: React.ReactElement, member = staff, wide = true) => {
   window.matchMedia = vi.fn().mockReturnValue({ matches: wide, addEventListener: vi.fn(), removeEventListener: vi.fn() });
@@ -36,12 +39,13 @@ describe('members for support (Phase 9.5)', () => {
     talks = [{ id: 'k1', kind: 'CALL', result: 'LATER', words: null, againOn: '2027-01-04', by: 'Ravi Vyas', at }];
     sent = [];
     asked = [];
+    help = null;
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       const path = String(url).replace('/api/v1', '');
       if (init?.method === 'POST') sent.push({ path, body: init.body ? JSON.parse(String(init.body)) : undefined });
       else asked.push(path);
-      if (init?.method === 'POST' && path.endsWith('/talks')) return new Response(null, { status: 204 });
-      const answer = path.endsWith('/number') ? { phone: '+91 98765 43210' } : path.includes('/talks') ? { items: path.includes('cursor') ? [{ ...talks[0], id: 'k0', kind: 'NOTE', result: null, againOn: null, words: 'Older one' }] : talks, total: talks.length + (talks.length > 1 ? 1 : 0) } : path.startsWith('/care/members?') ? { items: [line], total: 1 } : full;
+      if (init?.method === 'POST' && !path.endsWith('/number')) return new Response(null, { status: 204 });
+      const answer = path.endsWith('/number') ? { phone: '+91 98765 43210' } : path.includes('/talks') ? { items: path.includes('cursor') ? [{ ...talks[0], id: 'k0', kind: 'NOTE', result: null, againOn: null, words: 'Older one' }] : talks, total: talks.length + (talks.length > 1 ? 1 : 0) } : path.startsWith('/care/members?') ? { items: [line], total: 1 } : { ...full, help };
       return new Response(JSON.stringify(answer));
     });
   });
@@ -94,5 +98,34 @@ describe('members for support (Phase 9.5)', () => {
     fireEvent.change(card.getByRole('textbox'), { target: { value: 'Calls back in the evening' } });
     await tap(t.save);
     expect(sent.at(-1)).toEqual({ path: '/care/members/m1/talks', body: { kind: 'NOTE', words: 'Calls back in the evening' } });
+  });
+
+  it('help with the account (Phase 9.6): only the steps that are allowed; a reason always, days where they count; what is not theirs says why', async () => {
+    const h = en.memberHelp;
+    await show(<CareMember id="m1" />);
+    expect(screen.queryByRole('heading', { name: h.title })).toBeNull();
+    cleanup();
+    help = { logOut: true, google: false, open: 'ADMIN', freeDays: 'GIVEN', suspend: true, openAgain: null, look: true };
+    await show(<CareMember id="m1" />);
+    const part = within(screen.getByRole('region', { name: h.title }));
+    expect(part.getAllByRole('button').map((b) => b.textContent)).toEqual([h.look[0], h.logOut[0], h.suspend[0]]);
+    expect(part.getByText(h.openAdmin)).toBeTruthy();
+    expect(part.getByText(h.given)).toBeTruthy();
+    const card = () => within(screen.getByRole('dialog'));
+    const go = (name: string) => card().getByRole<HTMLButtonElement>('button', { name });
+    const why = () => fireEvent.change(card().getByRole('textbox'), { target: { value: 'Asked on the phone' } });
+    await tap(h.suspend[0]!);
+    why();
+    expect(go(h.suspend[0]!).disabled).toBe(true);
+    fireEvent.click(go('7'));
+    fireEvent.click(go(h.suspend[0]!));
+    await act(async () => {});
+    expect(sent.at(-1)).toEqual({ path: '/care/members/m1/suspend', body: { reason: 'Asked on the phone', days: 7 } });
+    await tap(h.look[0]!);
+    why();
+    fireEvent.click(go(h.lookOpen));
+    await act(async () => {});
+    expect(sent.at(-1)).toEqual({ path: '/care/members/m1/look', body: { reason: 'Asked on the phone' } });
+    expect(openAnew).toHaveBeenCalledWith('/app');
   });
 });

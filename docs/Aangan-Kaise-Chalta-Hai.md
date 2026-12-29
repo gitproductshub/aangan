@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 9.5 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 9.6 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -64,6 +64,7 @@ Aakhri update: 29/12/2026 (Phase 9.5 tak; Part 1 poora, Super Admin ka shuru ka 
 | Staff: ticket inbox, ready jawab, notes, timer, kisko diya, call / WhatsApp likhna | 🔄 Bana, aapka test baaki |
 | Staff: ticket search, purane tickets, duplicate jodna, aage bhejna, dobara kholna | 🔄 Bana, aapka test baaki |
 | Staff: member search, member ki detail, notes, call aur uska nateeja | 🔄 Bana, aapka test baaki |
+| Staff: login me madad, Active karna, free din, suspend, member ki screen dekhna | 🔄 Bana, aapka test baaki |
 | Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -2078,7 +2079,24 @@ Support Agent, Team Lead, Verification Officer aur Finance Manager ke menu me ab
 
 **Kaise check karein:** Switch panel > Test Support Agent 1 > Members > "Test Customer 2" likho > kholo > "Show number" > Call > nateeja chuno > Save. Phir Super Admin > Settings > Activity log me "Number shown" dikhna chahiye.
 
-## 82. Aage kya banega
+## 82. Member ke khaate me madad, aur uski screen dekhna
+
+Members > ek member ke page par ab **"Help with the account"** hai. Jis kaam ka haq role me hai wahi button dikhta hai. Har kaam me **kaaran** likhna padta hai aur change log me naam ke saath rehta hai.
+
+1. **Log out everywhere:** member har phone aur computer se bahar. Naya login turant chalta hai.
+2. **Unlink Google:** jab login par "another Google account" aaye. Agla Google login usi email se phir jud jaata hai.
+3. **Make Active:** Pending khaata khul jaata hai; business role ko uske demo ke din milte hain. Jis par warning ho ya jo refuse hua ho, woh sirf Super Admin kholta hai.
+4. **Give free days:** 1 se 7 din, ek member ko **ek hi baar**. Usse zyada sirf Super Admin.
+5. **Suspend:** 1 se 7 din, phir khaata apne aap khulta hai. Hamesha ke liye block sirf Super Admin.
+6. **Open again:** sirf woh khaata jo staff ne suspend kiya ho. Super Admin ka suspend kiya hua staff nahi khol sakta.
+7. **See the screen:** 15 minute tak staff wahi page dekhta hai jo member ko dikhte hain. Upar orange patti rehti hai: kiska khaata hai, kitne minute bache, aur **"Stop looking"**. Kuch bhi dabao, kuch badalta nahi. 15 minute par apne aap band.
+8. **Private page band rehte hain:** enquiry, customers, diary, network, deals, agreement, zameen, paisa, kaagaz, team. Wahan "This page stays private" likha aata hai.
+9. "See the screen" ka haq shuru me **kisi role me nahi** hai. Super Admin > Staff > Roles me jise dena ho uska tick lagayein.
+10. Member ko kuch pata nahi chalta aur woh log out nahi hota.
+
+**Kaise check karein:** Super Admin > Staff > Roles > Support Agent > "Look at a panel as the member" ka tick lagao. Switch panel > Test Support Agent 1 > Members > "Test Vendor 1" > "Give free days" ya "Suspend" aazmao. Phir "See the screen" > kaaran likho > Shop kholo > kuch badalne ki koshish karo: "Only looking. Nothing was changed." aana chahiye.
+
+## 83. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

@@ -5,6 +5,7 @@ import { SkipThrottle } from '@nestjs/throttler';
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 import { LIMITS, TICKET_CATEGORIES, TICKET_FILE_KINDS, type TicketCategory, type TicketFileKind } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
@@ -83,11 +84,13 @@ export class MyTicketsController {
   constructor(private readonly tickets: MyTicketsService) {}
 
   @Get()
+  @ForALook()
   list(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<MyTicketLine>> {
     return this.tickets.list(member, page);
   }
 
   @Get('numbers')
+  @ForALook()
   async numbers(@CurrentMember() member: AuthMember): Promise<{ unread: number }> {
     return { unread: await this.tickets.unread(member) };
   }
@@ -99,6 +102,7 @@ export class MyTicketsController {
   }
 
   @Get(':id')
+  @ForALook()
   one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<MyTicketFull> {
     return this.tickets.one(member, id);
   }

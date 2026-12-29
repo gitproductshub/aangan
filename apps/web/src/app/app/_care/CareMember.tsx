@@ -28,6 +28,7 @@ import { TICKET_TONE } from '../_support/support-types';
 import tickets from '../_tickets/Tickets.module.css';
 import styles from './Care.module.css';
 import type { CareMemberFull } from './care-types';
+import { HelpCard } from './HelpCard';
 import { NumberBox } from './NumberBox';
 import { Talks } from './Talks';
 
@@ -52,7 +53,7 @@ export function CareMember({ id }: { id: string }) {
   const head = (l: Parameters<typeof headOf>[0]) => headOf(l, messages, locale);
 
   return (
-    <div className={tickets.one}>
+    <div className={`${tickets.one} ${styles.cards}`}>
       <div className={`${tickets.talk} ${tickets.form}`}>
         <section className={PART} aria-label={m.fullName}>
           <div className={styles.head}>
@@ -86,6 +87,8 @@ export function CareMember({ id }: { id: string }) {
         </section>
         <Talks id={id} called={called} onCalled={() => setCalled(false)} />
       </div>
+
+      {m.help ? <HelpCard member={m} help={m.help} onDone={() => void load()} /> : null}
 
       <section className={PART} aria-label={a.account}>
         <h2 className={property.partTitle}>{a.account}</h2>

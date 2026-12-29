@@ -13,7 +13,19 @@ interface Part<T> {
   total: number;
   items: T[];
 }
+type Step = 'YES' | 'ADMIN' | null;
+/** What this staff member may do for him now (Phase 9.6). ADMIN = only Super Admin; GIVEN = he got his free days. */
+export interface CareHelp {
+  logOut: boolean;
+  google: boolean;
+  open: Step;
+  freeDays: 'YES' | 'GIVEN' | null;
+  suspend: boolean;
+  openAgain: Step;
+  look: boolean;
+}
 export interface CareMemberFull extends CareLine {
+  help: CareHelp | null;
   kinds: string[];
   teamRole: string | null;
   rera: string | null;

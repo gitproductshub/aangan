@@ -19,6 +19,9 @@ import styles from './StateScreen.module.css';
 import { asksSupport } from './_support/MembersOnly';
 import { OutOfTeam } from './_builder/OutOfTeam';
 import { TestBar } from './TestBar';
+import { LookBar } from './_care/LookBar';
+import { LookHome, LookShut } from './_care/LookPages';
+import { leaveLook, lookingAt, mayLook, setLookingAt } from '../../lib/look';
 import { rememberThen } from './_agreement/then';
 import { useToLogin } from './useToLogin';
 
@@ -74,11 +77,18 @@ export function AppGate({ children }: { children: ReactNode }) {
         const who = res.ok ? res.data.member : null;
         if (who) {
           answered.current = Date.now();
-          notePanelRole(who);
+          // The look is over, or ended in another tab: back to the page of the member, as himself.
+          const looked = lookingAt();
+          if (looked && !who.look) {
+            setLookingAt(null);
+            return leaveLook(looked);
+          }
+          setLookingAt(who.look ? who.id : null);
+          if (!who.look) notePanelRole(who);
           forgetStart();
           setLocked(undefined);
           setMember(who);
-          void keptIds(who.id);
+          if (!who.look) void keptIds(who.id);
           void api<Omit<Consent, 'of'>>('/account/consent').then((c) => {
             if (active && c.ok && typeof c.data.current === 'boolean') setConsent({ ...c.data, of: who.id });
           });
@@ -169,7 +179,7 @@ export function AppGate({ children }: { children: ReactNode }) {
       ) : member ? (
         // Another member in the same tab: everything starts anew.
         <Fragment key={member.id}>
-          {member.test ? <TestBar role={member.role} name={member.fullName} /> : null}
+          {member.look ? <LookBar name={member.fullName} until={member.look.until} /> : member.test ? <TestBar role={member.role} name={member.fullName} /> : null}
           <MemberView member={member} consent={consent?.of === member.id ? consent : null} onConsent={() => consent && setConsent({ ...consent, current: true })}>
             {children}
           </MemberView>
@@ -213,7 +223,7 @@ function MemberView({ member, consent, onConsent, children }: { member: Member; 
       if (member.team?.role === 'OUT') return <OutOfTeam />;
       return (
         <MemberProvider value={member}>
-          <Shell>{children}</Shell>
+          <Shell>{!member.look || mayLook(path) ? children : path === '/app' ? <LookHome /> : <LookShut />}</Shell>
         </MemberProvider>
       );
   }

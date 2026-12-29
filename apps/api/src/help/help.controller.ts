@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength, ValidateBy, ValidateIf } from 'class-validator';
 import { type Furnishing, FURNISHINGS, isNeedNote, LIMITS, LISTING_PURPOSES, type ListingPurpose, type Possession, POSSESSIONS, REPORT_REASONS, type ReportReason, SEARCH_BHK, type Tenant, TENANTS, type Zone, ZONES } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
@@ -102,12 +103,14 @@ export class HelpController {
 
   @Get('requirements')
   @Roles('CUSTOMER', 'DEVELOPER')
+  @ForALook()
   list(@CurrentMember() member: AuthMember, @Query() { closed, ...page }: NeedsQuery): Promise<ListPage<Need>> {
     return this.needs.list(member, closed !== '1', page);
   }
 
   @Get('requirements/:id')
   @Roles('CUSTOMER', 'DEVELOPER')
+  @ForALook()
   one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<Need> {
     return this.needs.one(member, id);
   }

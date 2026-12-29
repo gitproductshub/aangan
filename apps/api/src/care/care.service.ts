@@ -16,6 +16,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { type ListingState, stateOf } from '../listings/listing-life.js';
 import { type Names, names } from '../listings/listing-view.js';
 import { memberSearch } from '../search/member-search.js';
+import { type CareHelp, helpFor } from './help.service.js';
 
 export interface CareLine extends MemberView {
   /** Short for staff. */
@@ -64,6 +65,8 @@ export interface CareMember extends CareLine {
   mergedInto: { id: string; fullName: string } | null;
   listings: { total: number; items: CareListing[] };
   enquiries: { total: number; items: CareEnquiry[] };
+  /** What this staff member may do for him; null = Super Admin, who has his own page. */
+  help: CareHelp | null;
   /** Only those he may see; null = he works on no tickets. */
   tickets: { total: number; items: CareTicket[] } | null;
 }
@@ -153,7 +156,7 @@ export class CareService {
     return this.database.run(actorOf(by), async (db) => {
       const row = await db.user.findFirst({
         where: { id, role: { in: [...MEMBER_ROLES] } },
-        select: { ...ROW, phoneEncrypted: true, twoFactorEnabledAt: true, mergedInto: { select: { id: true, fullName: true } } },
+        select: { ...ROW, phoneEncrypted: true, twoFactorEnabledAt: true, googleSubjectHash: true, heldByStaff: true, mergedInto: { select: { id: true, fullName: true } } },
       });
       if (!row) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       const facts = (await this.facts(db, [id])).get(id);
@@ -171,6 +174,7 @@ export class CareService {
       const seen = devices.map((d) => d.lastSeenAt.getTime());
       return {
         ...this.line(by, row, facts, now),
+        help: await helpFor(db, by, row),
         kinds: facts?.kinds ?? [],
         teamRole: badges.find((b) => b.kind === 'TEAM')?.number ?? null,
         rera: badges.find((b) => b.kind === 'RERA')?.number ?? null,

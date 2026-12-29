@@ -4,6 +4,7 @@ import { IsIn, IsOptional, IsUUID } from 'class-validator';
 import { LIST_KINDS, type ListKind, type PropertyForm } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { DatabaseService } from '../database/database.service.js';
 
@@ -37,6 +38,7 @@ export class FormListsController {
   /** `of`: the city, for its areas. */
   @Get(':kind')
   @ApiOkResponse({ type: [FormEntry] })
+  @ForALook()
   async entries(@CurrentMember() member: AuthMember, @Param() { kind }: WhichList, @Query() { of }: OfCity): Promise<FormEntry[]> {
     const where = { kind, hiddenAt: null, parentId: kind === 'AREA' ? (of ?? null) : null };
     const rows = await this.database.run(actorOf(member), (db) => db.listEntry.findMany({ where, orderBy: { id: 'asc' }, take: MOST, select: { id: true, nameEn: true, nameHi: true, nameGu: true, form: true } }));

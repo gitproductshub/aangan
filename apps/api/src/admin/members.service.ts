@@ -139,6 +139,8 @@ const HISTORY_ACTIONS: AuditAction[] = [
   'member.hold_over',
   'security.account_locked',
   'member.logout',
+  'member.google_off',
+  'member.free_days',
   'member.two_factor_reset',
   'member.email_back',
   'member.email_free',

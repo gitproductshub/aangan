@@ -4,6 +4,7 @@ import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayUnique, IsArray, IsUUID, ValidateBy, ValidateIf } from 'class-validator';
 import { isExperience, isOffice, isOfficeAddress, MOST_BROKER_AREAS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText } from '../common/validators.js';
@@ -39,6 +40,7 @@ export class BrokerProfileController {
   constructor(private readonly profile: BrokerProfileService) {}
 
   @Get()
+  @ForALook()
   read(@CurrentMember() member: AuthMember): Promise<OwnBrokerProfile> {
     return this.profile.read(member);
   }

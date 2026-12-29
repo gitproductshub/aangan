@@ -913,6 +913,9 @@ export const partnerAnswerOk = (field, value) => PARTNER_ANSWERS[field](value);
  * Saturday (6). `answer`: the first answer within so many support hours. A solved ticket, or one where the member says nothing, closes after `closeDays`.
  */
 export const SUPPORT = Object.freeze({ opens: 10, closes: 19, days: Object.freeze([1, 2, 3, 4, 5, 6]), answer: Object.freeze({ URGENT: 2, NORMAL: 24 }), closeDays: 7 });
+/** What staff may give or do to a member at most: free days (once), and days on hold (owner, 28/12/2026). */
+export const STAFF_DAYS = 7;
+export const isStaffDays = (value) => Number.isInteger(value) && value >= 1 && value <= STAFF_DAYS;
 export const TICKET_CATEGORIES = Object.freeze(['LOGIN', 'LISTING', 'PAYMENT', 'DEMO', 'FAKE', 'OTHER']);
 /** WAITING = for the answer of the member. */
 export const TICKET_STATES = Object.freeze(['NEW', 'OPEN', 'WAITING', 'SOLVED', 'CLOSED']);

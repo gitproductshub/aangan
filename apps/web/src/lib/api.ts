@@ -14,9 +14,15 @@ export function isRefusal(data: unknown): data is { refused: true; statusCode: n
   return typeof data === 'object' && data !== null && (data as { refused?: unknown }).refused === true;
 }
 
-/** The login is another one now: locked after 30 minutes, or the test session is over. AppGate asks who it is. */
-const LOGIN_CHANGED = new Set(['LOCKED', 'TEST_OVER']);
-function refused<T>(status: number, error: { code?: string }): ApiResult<T> {
+/** The login is another one now: locked after 30 minutes, or the test session or the look is over. AppGate asks who it is. */
+const LOGIN_CHANGED = new Set(['LOCKED', 'TEST_OVER', 'LOOK_OVER']);
+/** Staff look at the screens of a member and tapped something that changes: nothing was done (Phase 9.6). */
+export const LOOK_ONLY_EVENT = 'aangan:look-only';
+function refused<T>(status: number, error: { code?: string }, change = false): ApiResult<T> {
+  if (error.code === 'LOOK_ONLY') {
+    if (change) window.dispatchEvent(new Event(LOOK_ONLY_EVENT));
+    return { ok: false, status, error };
+  }
   noteError(status, error);
   if (error.code && LOGIN_CHANGED.has(error.code)) window.dispatchEvent(new Event('aangan:profile'));
   return { ok: false, status, error };
@@ -64,7 +70,7 @@ export async function api<T>(path: string, init: { method?: 'GET' | 'POST'; body
     }
   }
   const data: unknown = await res.json().catch(() => ({}));
-  if (res.ok && isRefusal(data)) return refused(data.statusCode, data);
+  if (res.ok && isRefusal(data)) return refused(data.statusCode, data, method !== 'GET');
   if (res.ok) return { ok: true, data: data as T };
-  return refused(res.status, (data ?? {}) as { code?: string });
+  return refused(res.status, (data ?? {}) as { code?: string }, method !== 'GET');
 }

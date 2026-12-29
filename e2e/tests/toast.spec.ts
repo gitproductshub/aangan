@@ -39,7 +39,7 @@ const all = (m: Texts): string[] => {
     ...[p, { ...p, ...p.rent }, { ...p, ...p.farm }].flatMap((t) => [ t.renew.done, t.soldDone, t.copied, t.priceDone, t.againDone, t.sentToast, t.draftKept, t.removed]),
     ...[p.ask.thanks, p.draftsFull, p.placesFull, p.dayFull, p.changedMeanwhile, p.notComplete, p.notOnRent, p.entryGone, ...Object.values(p.files.wrong)],
     ...[m.support.someFailed, m.support.replySent, m.support.rated, ...Object.values(m.support.wrong)],
-    ...[m.care.saved],
+    ...[m.care.saved, m.look.nothing, m.look.over, ...Object.values(m.memberHelp.done).map((text) => `Rameshbhai: ${text}`)],
     ...[m.tickets.made, m.tickets.someFailed, m.tickets.sent, m.tickets.kept, m.tickets.saved, m.tickets.took, m.tickets.gaveBack, m.tickets.opened, m.tickets.sentOn, m.tickets.backDone, m.tickets.copied, m.tickets.copyFailed, m.tickets.merged, `Rameshbhai: ${m.tickets.gave}`, ...Object.values(m.tickets.wrong)],
     ...[m.myShop.badge.sent, m.myShop.badge.backDone],
     ...[m.rera.sent, m.rera.removed, m.rera.againDone, m.phones.approved, m.phones.refused, m.team.added],

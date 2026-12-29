@@ -4,6 +4,7 @@ import { IsIn } from 'class-validator';
 import type { HelpTopic } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { DatabaseService } from '../database/database.service.js';
@@ -33,6 +34,7 @@ export class HelpArticlesController {
   constructor(private readonly database: DatabaseService) {}
 
   @Get()
+  @ForALook()
   async list(@CurrentMember() member: AuthMember, @Query() { lang }: LanguageQuery): Promise<HelpArticleLine[]> {
     const [question, answer] = WORDS[lang];
     const rows = await this.database.run(actorOf(member), (db) => db.helpArticle.findMany({ where: { shown: true, roles: { has: member.role } }, orderBy: [{ topic: 'asc' }, { position: 'asc' }, { id: 'asc' }] }));

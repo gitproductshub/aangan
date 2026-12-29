@@ -4,6 +4,7 @@ import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, IsIn, IsOptional, IsString, IsUUID, MaxLength, ValidateBy, ValidateIf, type ValidationArguments } from 'class-validator';
 import { type Amenity, LIMITS, type Pin, PROJECT_FILE_KINDS, PROJECT_STEPS, PROJECT_TYPES, projectAnswerOk, type ProjectField, type ProjectFileKind, type ProjectKind, type ProjectStage, type ProjectStep, type ProjectType } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
@@ -116,18 +117,21 @@ export class MyProjectsController {
 
   @Get()
   @Team('MANAGER', 'SALES')
+  @ForALook()
   list(@CurrentMember() member: AuthMember, @Query() query: MyProjectsQuery): Promise<ListPage<ProjectLine>> {
     return this.projects.list(member, query);
   }
 
   @Get('summary')
   @Team('MANAGER', 'SALES')
+  @ForALook()
   summary(@CurrentMember() member: AuthMember): Promise<MyProjects> {
     return this.projects.summary(member);
   }
 
   @Get(':id')
   @Team('MANAGER', 'SALES')
+  @ForALook()
   one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<ProjectFull> {
     return this.projects.one(member, id);
   }

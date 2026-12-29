@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { currentRequest } from '../common/request-context.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { type AccountRole, PrismaClient, type Prisma } from '../generated/prisma/client.js';
 import { buildPoolConfig } from './pool-config.js';
@@ -52,6 +53,8 @@ export class DatabaseService implements OnModuleDestroy {
     const tests = actor.kind === 'member' && actor.tests ? 'on' : '';
     const market = actor.kind === 'member' && actor.market ? 'on' : '';
     const visitor = actor.kind === 'visitor' ? 'on' : '';
+    // "View as user" (Phase 9.6): whatever the request asks, nothing is written and the private tables stay shut.
+    const looking = currentRequest()?.looking;
     return this.client.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT set_config('role', 'aangan_app', true),
         set_config('app.user_id', ${userId}, true),
@@ -60,6 +63,7 @@ export class DatabaseService implements OnModuleDestroy {
         set_config('app.tests', ${tests}, true),
         set_config('app.market', ${market}, true),
         set_config('app.visitor', ${visitor}, true)`;
+      if (looking) await tx.$executeRaw`SELECT set_config('app.looking', 'on', true), set_config('transaction_read_only', 'on', true)`;
       return work(tx);
     }, { maxWait: FREE_LINE_WAIT_MS });
   }

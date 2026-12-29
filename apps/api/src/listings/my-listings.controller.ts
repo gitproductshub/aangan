@@ -4,6 +4,7 @@ import { IsBoolean, IsIn, IsOptional, IsUUID, ValidateIf } from 'class-validator
 import { LISTING_PURPOSES, type ListingPurpose } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { ForALook } from '../auth/look.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { IsRupees } from '../common/validators.js';
@@ -53,17 +54,20 @@ export class MyListingsController {
   ) {}
 
   @Get()
+  @ForALook()
   list(@CurrentMember() member: AuthMember, @Query() query: MyListingsQuery): Promise<ListPage<ListingLine>> {
     return this.listings.list(member, query);
   }
 
   /** The tabs, the free places, and what waits for an answer. */
   @Get('summary')
+  @ForALook()
   summary(@CurrentMember() member: AuthMember): Promise<MySummary> {
     return this.live.summary(member);
   }
 
   @Get(':id')
+  @ForALook()
   one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<ListingFull> {
     return this.listings.one(member, id);
   }

@@ -1,0 +1,24 @@
+/* Looking at the screens of a member (Phase 9.6): the bar on top of every page. Only design tokens; the bar itself is the one of "Switch panel". */
+.who {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.left {
+  flex-shrink: 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+.long {
+  display: none;
+}
+@media (min-width: 600px) {
+  .long {
+    display: inline;
+  }
+  .short {
+    display: none;
+  }
+}

@@ -29,6 +29,8 @@ import {
 } from './registration-ticket.js';
 import { TWO_FACTOR_TICKET_MAX, TWO_FACTOR_TICKET_SECONDS } from './two-factor-ticket.js';
 import { RegistrationService } from './registration.service.js';
+import { maskEmail } from '../account/account.service.js';
+import { EndsALook, LookService } from './look.service.js';
 import { TestPanelService } from './test-panel.service.js';
 
 /** The Google login helper; null when the env has no Google keys (only possible on a developer machine). */
@@ -231,6 +233,8 @@ class MemberResponse {
   rights!: string[];
   /** Only with "Switch panel": Super Admin is working as this test account. */
   test?: true;
+  /** Staff look at this member's screens (Phase 9.6), until then. */
+  look?: { until: string };
   /** Only right after this login set two-step login up: the 10 backup codes, shown once. */
   backupCodes?: string[];
 }
@@ -268,7 +272,7 @@ function toResponse(member: AuthMember): MemberResponse {
     id: member.userId,
     fullName: member.fullName,
     // A test account has none.
-    email: member.test ? '' : member.email,
+    email: member.test ? '' : member.look ? maskEmail(member.email) : member.email,
     role: member.role,
     status: member.status,
     sessionKind: member.sessionKind,
@@ -278,6 +282,7 @@ function toResponse(member: AuthMember): MemberResponse {
     rights: member.rights,
     ...(member.team ? { team: member.team } : {}),
     ...(member.test ? { test: true as const } : {}),
+    ...(member.look ? { look: { until: member.look.until.toISOString() } } : {}),
   };
 }
 
@@ -293,6 +298,7 @@ export class AuthController {
     private readonly loginMethod: LoginMethodService,
     private readonly sessions: SessionGuard,
     private readonly tests: TestPanelService,
+    private readonly looks: LookService,
     private readonly captcha: CaptchaService,
     @Inject(GOOGLE_OAUTH) private readonly google: GoogleOAuth | null,
   ) {}
@@ -327,6 +333,16 @@ export class AuthController {
   async testEnd(@CurrentMember() member: AuthMember, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
     await this.tests.end(member);
     res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).test, '', 0));
+  }
+
+  /** "Stop looking" (Phase 9.6), or its 15 minutes are over: he is himself again. */
+  @Post('look/end')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(SessionGuard)
+  @EndsALook()
+  async lookEnd(@CurrentMember() member: AuthMember, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
+    await this.looks.end(member);
+    res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).look, '', 0));
   }
 
   /** Which login ways the login screen shows (Super Admin "Login method", V5-27). Public. */
@@ -583,9 +599,16 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(SessionGuard)
   @AllowLocked()
+  @EndsALook()
   async logout(@CurrentMember() member: AuthMember, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
-    await this.auth.logout(member);
     const names = cookieNames(this.config);
+    // "Log out" on the screens he looks at: only the looking ends, not his own login.
+    if (member.look) {
+      await this.looks.end(member);
+      res.append('Set-Cookie', buildCookie(this.config, names.look, '', 0));
+      return;
+    }
+    await this.auth.logout(member);
     for (const name of [names.session, names.test]) res.append('Set-Cookie', buildCookie(this.config, name, '', 0));
   }
 

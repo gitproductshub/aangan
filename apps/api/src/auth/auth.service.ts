@@ -45,6 +45,8 @@ export interface AuthMember {
   team: TeamPlace | null;
   /** "Switch panel": this is a test account, and the Super Admin login it hangs on. Null = a real member. */
   test: { adminId: string; adminSessionId: string } | null;
+  /** "View as user" (Phase 9.6): somebody of the staff looks at this member's screens. Then `sessionId` is his. */
+  look?: { id: string; byId: string; byRole: AccountRole; until: Date };
 }
 
 /** What a session cookie stands for: a member, or a Super Admin / staff login that is locked after 30 minutes without use. */

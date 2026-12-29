@@ -13,6 +13,9 @@ export type AuthErrorCode =
   | 'TEST_ACCOUNT'
   /** "Switch panel" is switched off. */
   | 'TEST_OFF'
+  /** "View as user" (Phase 9.6): only looking, or this one is private; and the 15 minutes are over. */
+  | 'LOOK_ONLY'
+  | 'LOOK_OVER'
   /** Logged in, but this role may not use the route (roles.guard.ts). */
   | 'NOT_ALLOWED'
   | 'ACCOUNT_NOT_FOUND'

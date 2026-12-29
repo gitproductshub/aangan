@@ -16,6 +16,8 @@ export interface CookieNames {
   twoFactor: string;
   /** "Switch panel" (Phase 2.9): the test account a Super Admin is working as; worth nothing without his own session cookie. */
   test: string;
+  /** "View as user" (Phase 9.6): the member a staff member looks at; worth nothing without his own session cookie. */
+  look: string;
 }
 
 export function cookieNames(config: AppConfig): CookieNames {
@@ -27,6 +29,7 @@ export function cookieNames(config: AppConfig): CookieNames {
     registration: `${prefix}aangan_reg`,
     twoFactor: `${prefix}aangan_2fa`,
     test: `${prefix}aangan_test`,
+    look: `${prefix}aangan_look`,
   };
 }
 

@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, ValidateIf, type ValidationOptions } from 'class-validator';
-import { cleanLines, cleanRera, cleanText, isBackupCode, isCallTime, isCity, isContactName, isContactPhone, isDay, isDemoDays, isDeviceLimit, isDiaryText, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSiteMessage, isTalkText, isTicketText, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
+import { cleanLines, cleanRera, cleanText, isBackupCode, isCallTime, isCity, isContactName, isContactPhone, isDay, isDemoDays, isDeviceLimit, isDiaryText, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSiteMessage, isTalkText, isTicketText, isStaffDays, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -45,6 +45,10 @@ export const IsReason = (options?: ValidationOptions) =>
 /** Suspended for 1 to 365 whole days. */
 export const IsSuspendDays = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isSuspendDays', validator: { validate: (v) => isSuspendDays(v), defaultMessage: () => 'days' } }, options);
+
+/** 1 to 7 days: what staff may give or hold (Phase 9.6). */
+export const IsStaffDays = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isStaffDays', validator: { validate: (v) => isStaffDays(v), defaultMessage: () => 'days' } }, options);
 
 /** 1 to 365 whole days of demo (or of an invite). */
 export const IsDemoDays = (options?: ValidationOptions) =>
