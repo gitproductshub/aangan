@@ -3353,6 +3353,13 @@ export const en = {
     fewSub: 'Stars show from {m} customers on, for you and for everybody. So nobody can tell who gave them.',
     seen: 'Everybody sees this on your shop.',
   },
+  vendorPlan: {
+    after: 'After that you choose a plan. Your data stays; your shop is hidden until then.',
+    activeSub: 'Everything of the vendor panel is open for you.',
+    opens: ['Page of your shop, photo, hours, areas', 'Services, photos and rates', 'Old work: photos and video', 'Enquiries, Call and WhatsApp', 'Stars and the Verified badge', 'Work requests of builders and developers', 'Your shop near a property and in the Home Setup Package'],
+    glimpse: 'Featured, and higher up near a property: with a plan',
+    full: 'Featured, and higher up near a property: comes later',
+  },
   myShop: {
     badge: {
       title: 'Verified badge',

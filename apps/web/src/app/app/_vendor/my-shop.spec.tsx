@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
 import { renderWithPrefs } from '../../../test-utils';
+import { MyPlan } from '../_help/MyPlan';
+import { MemberProvider } from '../member-context';
 import { MyShop } from './MyShop';
 import { Ratings } from './Ratings';
 import { VendorHome } from './VendorHome';
@@ -104,9 +106,23 @@ describe('My shop of a vendor (P6; Phase 8.1)', () => {
     expect(screen.getByText('Good work').textContent).toBe('Good work3');
   });
 
+  it('Plan and bills (P6 "Plan aur billing", V3-11; Phase 8.7): the free days, his own tools open, Featured only named; nothing to buy', async () => {
+    const member = { fullName: 'Kala', role: 'VENDOR', status: 'DEMO', demo: { daysLeft: 3, totalDays: 7 }, rowsPerPage: 20 };
+    await show(<MemberProvider value={member as never}><MyPlan /></MemberProvider>);
+    expect(screen.getByText('3 days left', { exact: false })).toBeTruthy();
+    expect(screen.getByText(/your shop is hidden until then/)).toBeTruthy();
+    expect(screen.getByText('Enquiries, Call and WhatsApp')).toBeTruthy();
+    expect(screen.getByText('Featured, and higher up near a property: with a plan').hasAttribute('data-part')).toBe(true);
+    expect(screen.getByText('No bill yet')).toBeTruthy();
+    cleanup();
+    await show(<MemberProvider value={{ ...member, status: 'ACTIVE', demo: null } as never}><MyPlan /></MemberProvider>);
+    // Paid places are not there before the payments (Part 11), also for a paying shop.
+    expect(screen.getByText('Featured, and higher up near a property: comes later').hasAttribute('data-part')).toBe(true);
+  });
+
   it('Home: first the shop, then what everybody sees', async () => {
     await show(<VendorHome />);
-    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/app/shop', '/app/enquiries', '/app/shop', '/app/services', '/app/old-work', '/app/ratings', '/app/agreements']);
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/app/shop', '/app/enquiries', '/app/shop', '/app/services', '/app/old-work', '/app/ratings', '/app/agreements', '/app/plan']);
     expect(screen.getByRole('link', { name: /2$/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /^Enquiries.*3$/ })).toBeTruthy();
     cleanup();

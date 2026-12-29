@@ -1309,6 +1309,8 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 - 8.6: Kinds: buildings = interior, electric, painter, paint, furniture; plot / land = architect, surveyor; farm also farming supplies. Fixed ids of the first list (migration `lists`); a kind that Super Admin hid is left out.
 - 8.6: The Home Setup Package has no table of its own: what is chosen stays in the tab (`setup-picks.ts`), asking makes one normal enquiry per shop (`POST enquiries/home-setup`), all or none, each counted in the daily limit; one asked before is not made again.
 - 8.6: No price of a package is shown: the PDF names none and Aangan does not sell it.
+- 8.7: The plan page is the one of broker / builder / developer (`BusinessPlan` in `MyPlan.tsx`) with own words (`vendorPlan`). The line about paid places has a lock for everybody until Part 11, also for an active vendor: nothing is promised that is not there.
+- 8.7: Free days over: `OPEN_VENDOR` hides the shop in every list by the clock, no job is needed; `mayAdd` refuses every change and the enquiries. A vendor can still read his own shop data over the API; the panel shows only the plan screen.
 
 ## Raat ka kaam: Part 7 Developer panel (plan of 27/12/2026, ONLY the chat that gets his master prompt)
 

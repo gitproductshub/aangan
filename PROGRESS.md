@@ -11,7 +11,7 @@ Overall: 63.0% done (29/12/2026)
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
-| 8 | Vendor panel | 6% | 0% | `[----------]` | 8.1, 8.2, 8.3, 8.4, 8.5 aur 8.6 bana, owner ka test baaki (29/12/2026) |
+| 8 | Vendor panel | 6% | 0% | `[----------]` | 8.1 se 8.7 bana, owner ka test baaki (29/12/2026) |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
@@ -488,11 +488,11 @@ Part 8 ke phase (line number neeche ki list ke; plan 28/12/2026, saare 8 ek saat
 - [ ] 9. Rating aur review (P6): 8.4 me bana 29/12/2026, owner ka test baaki
 - [ ] 10. Verified badge (admin manjoor) (P6): 8.4 me bana 29/12/2026, owner ka test baaki
 - [ ] 11. Paid listing aur featured promotion (P6)
-- [ ] 12. Plan aur billing (P6)
+- [ ] 12. Plan aur billing (P6): 8.7 me bana 29/12/2026 (page, free din, bill ki jagah), owner ka test baaki; plan kharidna Part 11
 - [ ] 13. Property dekhte waqt "aapki najdiki service" (P6 Jodne ke feature): 8.6 me bana 29/12/2026, owner ka test baaki
 - [ ] 14. "Home Setup Package" (interior + furniture + electric + paint) (P6 Jodne ke feature): 8.6 me bana 29/12/2026, owner ka test baaki
 - [ ] 15. Builder ki request (samjhauta) accept / reject (V4-2): 8.5 me bana 29/12/2026, owner ka test baaki
-- [ ] 16. Demo: profile + inquiries poore, featured / najdiki me upar sirf jhalak (V3-11)
+- [ ] 16. Demo: profile + inquiries poore, featured / najdiki me upar sirf jhalak (V3-11): 8.7 me bana 29/12/2026, owner ka test baaki
 - [ ] 17. "Mere samjhaute" (V4-6): 8.5 me bana 29/12/2026, owner ka test baaki
 - [ ] 18. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026)
 

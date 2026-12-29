@@ -3634,6 +3634,10 @@ test('Stars and badge of a vendor: routes 401; the shop, his Ratings, My shop, t
     await page.goto('/app/ratings');
     await expect(main.getByText('4.6')).toBeVisible();
     await shot('ratings');
+    // Phase 8.7: plan and bills of a vendor.
+    await page.goto('/app/plan');
+    await expect(main.locator('li[data-part]')).toBeVisible();
+    await shot('plan');
     await page.goto('/app/shop');
     await expect(main.locator('button[data-main]')).toBeVisible();
     await shot('badge');
