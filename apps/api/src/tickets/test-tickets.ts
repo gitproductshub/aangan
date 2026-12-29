@@ -27,6 +27,8 @@ interface TestTicket {
   /** The first answer is due so many hours from now (below 0 = late). */
   due?: number;
   stars?: number;
+  /** Somebody else has to look at it. */
+  sentTo?: 'ADMIN' | 'DEVELOPER';
   screen?: string;
   errorCode?: string;
   said: Said[];
@@ -39,6 +41,9 @@ const TICKETS: TestTicket[] = [
   { from: null, source: 'WEBSITE', category: 'OTHER', status: 'NEW', ago: 8, due: 12, said: [{ by: 'MEMBER', words: 'I want to sell my farm land near Junagadh. How do I put it on Aangan?' }] },
   { from: 'Test Customer 3', source: 'APP', category: 'LOGIN', status: 'OPEN', with: 'Test Support Agent 1', ago: 26, screen: '/app/account', said: [{ by: 'MEMBER', words: 'I have a new phone. The code does not come to my email.' }, { by: 'Test Support Agent 1', words: 'Please look in the spam folder of your email too. We check it from our side.' }, { by: 'Test Support Agent 1', words: 'Email works, the code went out twice today. Ask for the second address.', internal: true }] },
   { from: 'Test Builder 1', source: 'APP', category: 'LISTING', status: 'WAITING', with: 'Test Support Agent 1', ago: 50, screen: '/app/projects', said: [{ by: 'MEMBER', words: 'The map of my project shows the wrong place.' }, { by: 'Test Support Agent 1', words: 'Please send us the link of the right place from the map of your phone.' }] },
+  // The same person twice, to try "Duplicate"; and one that Super Admin has to look at (Phase 9.4).
+  { from: 'Test Customer 2', source: 'APP', category: 'OTHER', status: 'NEW', ago: 1, due: 21, screen: '/app/listings', said: [{ by: 'MEMBER', words: 'I wrote before: the photos still do not come up.' }] },
+  { from: 'Test Customer 3', source: 'APP', category: 'PAYMENT', status: 'OPEN', with: 'Test Support Agent 1', ago: 9, sentTo: 'ADMIN', screen: '/app/plan', said: [{ by: 'MEMBER', words: 'I paid for the wrong plan. Can I get my money back?' }, { by: 'Test Support Agent 1', words: 'Thank you for telling us. We ask and write to you here.' }, { by: 'Test Support Agent 1', event: 'SENT_ON', detail: 'ADMIN', words: 'He asks for his money. Only you decide that.', internal: true }] },
   { from: 'Test Developer 1', source: 'WHATSAPP', category: 'DEMO', status: 'OPEN', with: 'Test Support Agent 2', ago: 6, due: 15, said: [{ by: 'Test Support Agent 2', event: 'BY_WHATSAPP', words: 'Wants to know what happens to his plots after the demo ends.' }] },
   { from: 'Test Broker 2', source: 'APP', category: 'FAKE', priority: 'URGENT', status: 'OPEN', with: 'Test Team Lead', ago: 20, screen: '/app/find', said: [{ by: 'MEMBER', words: 'Somebody put my property with other photos and a lower price.' }, { by: 'Test Team Lead', event: 'GIVEN', detail: 'Test Team Lead', internal: true }, { by: 'Test Team Lead', words: 'Thank you for telling us. We look at both and write to you today.' }] },
   { from: 'Test Customer 4', source: 'CALL', category: 'LISTING', status: 'SOLVED', with: 'Test Support Agent 1', ago: 48, stars: 5, said: [{ by: 'Test Support Agent 1', event: 'BY_CALL', words: 'Did not find where to change the price. Told him on the phone.' }, { by: 'Test Support Agent 1', event: 'SOLVED' }, { by: 'MEMBER', event: 'RATED', detail: '5' }] },
@@ -75,6 +80,8 @@ export async function fillTestTickets(database: DatabaseService, secret: string,
           answeredAt: answered ? at(1) : null,
           waitsSince: over || t.status === 'WAITING' ? at(t.said.length) : null,
           closedAt: t.status === 'CLOSED' ? new Date(at(0).getTime() + 8 * 24 * HOUR) : null,
+          escalatedTo: t.sentTo,
+          escalatedAt: t.sentTo ? at(t.said.length) : null,
           stars: t.stars,
           starsAt: t.stars ? at(t.said.length) : null,
           unread: answered && !over,

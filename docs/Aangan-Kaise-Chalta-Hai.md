@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 9.3 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 9.4 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -62,6 +62,7 @@ Aakhri update: 29/12/2026 (Phase 9.3 tak; Part 1 poora, Super Admin ka shuru ka 
 | Staff: har role ka apna menu aur sirf uske page, number chhupa hua, badge dena | 🔄 Bana, aapka test baaki |
 | Madad: har screen par Help, ticket, My tickets, taare; error screen se ek tap | 🔄 Bana, aapka test baaki |
 | Staff: ticket inbox, ready jawab, notes, timer, kisko diya, call / WhatsApp likhna | 🔄 Bana, aapka test baaki |
+| Staff: ticket search, purane tickets, duplicate jodna, aage bhejna, dobara kholna | 🔄 Bana, aapka test baaki |
 | Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -2028,8 +2029,6 @@ Ab har member ke har screen par "Help" (Madad) hai. Computer par upar, phone par
 9. **Private page** (broker ki diary, customers, deals, developer ki jameen, agreement): wahan se sirf page ka naam jaata hai, photo jod hi nahi sakte.
 10. Website ka "Contact us" form bhi ab ticket banta hai, aur email bhi pehle jaisa aata hai.
 
-Abhi tickets ka jawab dene wala staff ka page nahi hai, woh agle phase (9.3) me aata hai.
-
 **Kaise check karein:** Switch panel > koi bhi test member > koi page > Help > "Report a problem" > likho aur bhejo. Phir "My tickets" me ticket dikhna chahiye.
 
 ## 79. Staff ka ticket inbox
@@ -2049,7 +2048,22 @@ Member ka har ticket ab yahan aata hai: staff ke menu me "Tickets", aur Super Ad
 
 **Kaise check karein:** Super Admin > Switch panel > "Add test properties" (test ticket aa jaate hain) > Test Support Agent 1 > Tickets. Ek ticket lo, ready jawab bhejo, note likho. Phir us member ke test account me "My tickets" dekho: jawab dikhna chahiye, note nahi.
 
-## 80. Aage kya banega
+## 80. Tickets: search, duplicate, aage bhejna
+
+Inbox ke upar ab search hai, aur ek ticket ke page par kuch naye button.
+
+1. **Search:** ticket number, naam ka tukda, poora phone ya poora email. Khule aur band, saare tickets me dhoondhta hai. Staff ko sirf wahi milte hain jo woh dekh sakta hai.
+2. **Purane tickets:** ek ticket ke page par "Other tickets": us member ne pehle kya poocha tha, haal ke saath. Tap se khulta hai.
+3. **"Duplicate":** member ne ek hi baat do baar likhi ho to dono ko jod do. Chuno kaunsa ticket chalega; doosre ki saari baatein aur photo usme aa jaati hain. Member ko ek hi ticket dikhta hai, purana number bhi wahin khulta hai. Do alag logon ke ticket kabhi nahi judte.
+4. **"Send on":** jab staff khud faisla na kar sake: Super Admin ko, ya developer ke liye, ek line ke saath ki kya chahiye. Ticket usi staff ke paas rehta hai. Member ko nahi bataya jaata.
+5. **"Sent on" list:** Super Admin aur Team Lead ko alag tab me dikhta hai. Dekh kar "Looked at" dabao, likho kya mila, aur ticket wapas.
+6. **"Copy for the developer":** page, phone, version aur error number ek tap me copy. Member ka naam ya number usme nahi hota.
+7. **"Open again":** band ticket ko staff bhi khol sakta hai. Member to ek baat likh kar khol hi sakta hai.
+8. **Solved ka email:** ab usme "Did we help you?" bhi likha hai, taaki member taare de.
+
+**Kaise check karein:** Switch panel > Test Support Agent 1 > Tickets > upar number ya naam likho. Ek ticket kholo > "Send on" > Super Admin > likho > bhejo. Phir Test Team Lead > Tickets > "Sent on" me woh dikhna chahiye > "Looked at".
+
+## 81. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

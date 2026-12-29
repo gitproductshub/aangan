@@ -31,7 +31,7 @@ const SHORT: Record<Locale, string> = { en: 'EN', hi: 'हिं', gu: 'ગુ' 
 /** What the team writes: an answer to the member, with ready replies in his language, or a note that only the team reads (P7). */
 export function AnswerBox({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promise<void> }) {
   const { messages, locale } = usePreferences();
-  const { tickets: t, support: s } = messages;
+  const t = messages.tickets;
   const toast = useToast();
   /** Without an account, or after it closed, nothing reaches him. */
   const reaches = ticket.member !== null && !ticket.gone && ticket.status !== 'CLOSED';
@@ -109,7 +109,7 @@ export function AnswerBox({ ticket, onDone }: { ticket: TeamTicket; onDone: () =
       <Button fullWidth disabled={!isTicketText(words) || busy} aria-busy={busy} onClick={() => void send()}>
         {answers ? t.send : t.keep}
       </Button>
-      {reaches ? null : <p className={support.hint}>{ticket.gone ? t.closedAccount : ticket.member ? s.replyAgain : t.noAccountSub}</p>}
+      {reaches ? null : <p className={support.hint}>{ticket.gone ? t.closedAccount : ticket.member ? t.closedHint : t.noAccountSub}</p>}
     </div>
   );
 }

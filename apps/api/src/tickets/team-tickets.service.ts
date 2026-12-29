@@ -13,22 +13,30 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import type { FileSize } from '../files/file-links.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { refuse } from '../listings/listing-refusal.js';
+import { memberSearch } from '../search/member-search.js';
 import type { TicketWord } from './my-tickets.service.js';
 import { type OpenedFile, TicketFilesService } from './ticket-files.service.js';
-import { openContact, openTicket, ticketFile } from './ticket-shapes.js';
+import { openContact, openTicket, standsIn, ticketFile } from './ticket-shapes.js';
 
-/** FREE = nobody has it yet, MINE, ALL = every open one, DONE = solved and closed. */
-export const TICKET_VIEWS = ['FREE', 'MINE', 'ALL', 'DONE'] as const;
+/** FREE = nobody has it yet, MINE, ALL = every open one, SENT = sent on to Super Admin or the developer, DONE = solved and closed; ANY = each one, for the search. */
+export const TICKET_VIEWS = ['FREE', 'MINE', 'ALL', 'SENT', 'DONE', 'ANY'] as const;
 export type TicketView = (typeof TICKET_VIEWS)[number];
 const RUNNING: TicketState[] = ['NEW', 'OPEN', 'WAITING'];
 const DAY_MS = 86_400_000;
 const PREVIEW = 160;
+/** Other tickets of the same member, on the page of one. */
+const OTHERS = 10;
+/** Whom a ticket is sent on to (P7). The developer has no login: Super Admin passes it on. */
+export const SENT_TO = ['ADMIN', 'DEVELOPER'] as const;
+export type SentTo = (typeof SENT_TO)[number];
 
 export interface TicketFilter {
   view: TicketView;
   category?: TicketCategory;
   urgent?: boolean;
   late?: boolean;
+  /** The number of a ticket, or name, full phone or email of the member. */
+  q?: string;
 }
 interface TicketMember {
   id: string;
@@ -52,6 +60,15 @@ interface TicketBase {
   askedAt: string;
   /** The first answer by then; null = answered. */
   dueAt: string | null;
+  /** Somebody else has to look at it. */
+  sentTo: SentTo | null;
+}
+interface OtherTicket {
+  id: string;
+  number: number;
+  category: TicketCategory;
+  status: TicketState;
+  at: string;
 }
 export interface TeamTicketLine extends TicketBase {
   words: string;
@@ -80,8 +97,9 @@ export interface TeamTicketFull extends TicketBase {
   stars: number | null;
   /** Waits for him or is solved: closes by itself then. */
   closesAt: string | null;
-  /** So many other tickets of the same member. */
+  /** So many other tickets of the same person (that he may see); the newest of them. */
   others: number;
+  otherList: OtherTicket[];
   list: TeamTicketWord[];
   /** He may give it to anybody of the team. */
   lead: boolean;
@@ -90,6 +108,7 @@ export interface TicketNumbers {
   free: number;
   mine: number;
   all: number;
+  sent: number;
   urgent: number;
   late: number;
   /** He sees also the tickets of the others. */
@@ -124,7 +143,11 @@ export class TeamTicketsService {
   list(by: AuthMember, filter: TicketFilter, page: ListQuery): Promise<ListPage<TeamTicketLine>> {
     const now = new Date();
     const where: Prisma.TicketWhereInput = {
-      status: { in: filter.view === 'DONE' ? ['SOLVED', 'CLOSED'] : RUNNING },
+      // A duplicate goes on in the other one.
+      mergedIntoId: null,
+      ...(filter.view !== 'ANY' && { status: { in: filter.view === 'DONE' ? ['SOLVED', 'CLOSED'] : RUNNING } }),
+      ...(filter.view === 'SENT' && { escalatedTo: { not: null } }),
+      ...(filter.q && this.search(filter.q, by.role === 'STAFF')),
       ...(filter.view === 'FREE' && { assignedTo: null }),
       ...(filter.view === 'MINE' && { assignedTo: by.userId }),
       ...(filter.category && { category: filter.category }),
@@ -136,7 +159,7 @@ export class TeamTicketsService {
         by.role,
         page,
         // Who waits longest stands on top; of the finished ones the newest.
-        filter.view === 'DONE' ? 'desc' : 'asc',
+        filter.view === 'DONE' || filter.view === 'ANY' ? 'desc' : 'asc',
         ({ where: from, ...rest }) => db.ticket.findMany({ where: { AND: [where, from] }, ...rest, include: { user: WHO, messages: { where: { internal: false, wordsEncrypted: { not: null } }, orderBy: { id: 'desc' }, take: 1, select: { wordsEncrypted: true } } } }),
         () => db.ticket.count({ where }),
       );
@@ -151,6 +174,7 @@ export class TeamTicketsService {
         SELECT count(*) FILTER (WHERE assigned_to IS NULL)::int AS free,
           count(*) FILTER (WHERE assigned_to = ${by.userId}::uuid)::int AS mine,
           count(*)::int AS "all",
+          count(escalated_to)::int AS sent,
           count(*) FILTER (WHERE priority = 'URGENT')::int AS urgent,
           count(*) FILTER (WHERE answered_at IS NULL AND due_at < now())::int AS late,
           (${by.role} = 'SUPER_ADMIN' OR COALESCE(app_ticket_scope(), '') = 'ALL') AS "seesAll"
@@ -159,15 +183,20 @@ export class TeamTicketsService {
     });
   }
 
-  async one(by: AuthMember, id: string): Promise<TeamTicketFull> {
+  async one(by: AuthMember, asked: string): Promise<TeamTicketFull> {
     const full = await this.database.run(actorOf(by), async (db) => {
+      const id = await standsIn(db, asked);
       const row = await db.ticket.findUnique({
         where: { id },
-        include: { user: { select: { ...WHO.select, email: true, status: true, phoneEncrypted: true } }, messages: { orderBy: { id: 'asc' }, include: { files: { orderBy: { id: 'asc' } } } } },
+        include: { user: { select: { ...WHO.select, email: true, status: true, phoneEncrypted: true } } },
       });
       if (!row) throw refuse('TICKET_GONE', HttpStatus.NOT_FOUND);
-      const names = await teamNames(db, [row.assignedTo, ...row.messages.filter((m) => m.side === 'STAFF').map((m) => m.fromId)]);
-      const others = row.userId ? await db.ticket.count({ where: { userId: row.userId, id: { not: id } } }) : 0;
+      // With what was said in its duplicates, each at its time.
+      const messages = await db.ticketMessage.findMany({ where: { ticket: { OR: [{ id }, { mergedIntoId: id }] } }, orderBy: { id: 'asc' }, include: { files: { orderBy: { id: 'asc' } } } });
+      const names = await teamNames(db, [row.assignedTo, ...messages.filter((m) => m.side === 'STAFF').map((m) => m.fromId)]);
+      const same: Prisma.TicketWhereInput = { userId: row.userId, id: { not: id }, mergedIntoId: null };
+      const others = row.userId ? await db.ticket.count({ where: same }) : 0;
+      const otherList = others ? await db.ticket.findMany({ where: same, orderBy: { id: 'desc' }, take: OTHERS, select: { id: true, number: true, category: true, status: true, createdAt: true } }) : [];
       const contact = openContact(this.config.hashSecret, row.contactEncrypted);
       const phone = row.user?.phoneEncrypted ? decryptText(this.config.hashSecret, 'phone', row.user.phoneEncrypted) : (contact?.phone ?? null);
       const email = row.user?.email ?? contact?.email ?? null;
@@ -185,7 +214,8 @@ export class TeamTicketsService {
         stars: row.stars,
         closesAt: row.waitsSince && (row.status === 'WAITING' || row.status === 'SOLVED') ? new Date(row.waitsSince.getTime() + SUPPORT.closeDays * DAY_MS).toISOString() : null,
         others,
-        list: row.messages.map((m) => ({
+        otherList: otherList.map((o) => ({ id: o.id, number: o.number, category: o.category as TicketCategory, status: o.status as TicketState, at: o.createdAt.toISOString() })),
+        list: messages.map((m) => ({
           id: m.id,
           mine: m.fromId === by.userId,
           internal: m.internal,
@@ -193,7 +223,7 @@ export class TeamTicketsService {
           words: this.open(m.wordsEncrypted),
           event: m.event,
           detail: m.detail,
-          files: m.files.map((f) => ticketFile(`tickets/${id}`, f)),
+          files: m.files.map((f) => ticketFile(`tickets/${m.ticketId}`, f)),
           at: m.createdAt.toISOString(),
         })),
         lead: by.role === 'SUPER_ADMIN' || by.rights.includes('tickets.lead'),
@@ -239,6 +269,12 @@ export class TeamTicketsService {
     return this.files.open(row, size);
   }
 
+  private search(q: string, staff: boolean): Prisma.TicketWhereInput {
+    const number = /^#?\s*(\d{1,9})$/.exec(q)?.[1];
+    if (number) return { OR: [{ number: Number(number) }, { duplicates: { some: { number: Number(number) } } }] };
+    return { user: { is: memberSearch(this.config.hashSecret, q, staff) } };
+  }
+
   private open(sealed: string | null): string | null {
     return openTicket(this.config.hashSecret, sealed);
   }
@@ -260,6 +296,7 @@ export class TeamTicketsService {
       at: t.createdAt.toISOString(),
       askedAt: t.askedAt.toISOString(),
       dueAt: t.answeredAt ? null : t.dueAt.toISOString(),
+      sentTo: t.escalatedTo as SentTo | null,
     };
   }
 }

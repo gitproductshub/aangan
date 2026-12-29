@@ -78,7 +78,26 @@ test('a ticket from the member to the team and back: taken, note, ready reply, s
   await expect(staff).toHaveURL(/\/app\/tickets\/[0-9a-f-]{36}$/);
   await page.goto(`/app/my-tickets/${staff.url().split('/').pop()}`);
   await expect(main(page).getByText('You called us')).toBeVisible();
+  // Phase 9.4: the first one is the same problem again: both go on as one ticket, and Super Admin has to look at it.
+  await main(staff).getByRole('button', { name: 'Duplicate' }).click();
+  await staff.getByRole('radio').first().click();
+  await staff.getByRole('button', { name: 'Put together' }).click();
+  await expect(staff).toHaveURL(new RegExp(`/app/tickets/${id}$`));
+  await expect(talk.getByText('Asked how to pay')).toBeVisible();
+  await talk.getByRole('button', { name: 'Send on', exact: true }).click();
+  await staff.getByRole('dialog').getByLabel('What do you need?').fill('Only you decide about money');
+  await staff.getByRole('dialog').getByRole('button', { name: 'Send on', exact: true }).click();
+  await expect(talk.getByText('Sent on to: Super Admin')).toBeVisible();
+  await expect(talk.getByText('Only you decide about money')).toBeVisible();
+  await staff.goto('/app/tickets');
+  await main(staff).getByRole('searchbox').fill(phone);
+  await expect(main(staff).getByRole('link', { name: 'View: Kiran Vyas' })).toHaveCount(1);
   await staff.context().close();
+  await page.goto('/app/my-tickets');
+  expect(await page.evaluate(async () => ((await (await fetch('/api/v1/my-tickets?limit=20')).json()) as { total: number }).total)).toBe(1);
+  await page.goto(`/app/my-tickets/${id}`);
+  await expect(main(page).getByText('Asked how to pay')).toBeVisible();
+  await expect(main(page).getByText('Only you decide about money')).toHaveCount(0);
 });
 
 test('staff without the right have no tickets: not in the menu, not by the address', async ({ page }) => {

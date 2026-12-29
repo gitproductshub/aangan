@@ -14,7 +14,7 @@ import { refuse } from '../listings/listing-refusal.js';
 import { today } from '../listings/per-day.service.js';
 import { type OpenedFile, TicketFilesService } from './ticket-files.service.js';
 import { TicketNewsService } from './ticket-news.service.js';
-import { openTicket, sealTicket, ticketFile, type TicketFileLine } from './ticket-shapes.js';
+import { openTicket, sealTicket, standsIn, ticketFile, type TicketFileLine } from './ticket-shapes.js';
 
 /** What one member may send in a day (V5-24): enough for a bad day, too little to fill the inbox. */
 const MOST_A_DAY = { tickets: 10, replies: 40, files: 20 };
@@ -102,7 +102,8 @@ export class MyTicketsService {
   }
 
   list(member: AuthMember, page: ListQuery): Promise<ListPage<MyTicketLine>> {
-    const where = { userId: member.userId };
+    // A duplicate goes on in the other one.
+    const where = { userId: member.userId, mergedIntoId: null };
     return this.database.run(actorOf(member), async (db) => {
       const found = await readListPage(
         member.role,
@@ -123,19 +124,21 @@ export class MyTicketsService {
     return this.database.run(actorOf(member), (db) => db.ticket.count({ where: { userId: member.userId, unread: true } }));
   }
 
-  one(member: AuthMember, id: string): Promise<MyTicketFull> {
+  one(member: AuthMember, asked: string): Promise<MyTicketFull> {
     return this.database.run(actorOf(member), async (db) => {
-      const row = await db.ticket.findFirst({ where: { id, userId: member.userId }, include: { messages: { where: { internal: false }, orderBy: { id: 'asc' }, include: { files: { orderBy: { id: 'asc' } } } } } });
+      const id = await standsIn(db, asked);
+      const row = await db.ticket.findFirst({ where: { id, userId: member.userId } });
       if (!row) throw refuse('TICKET_GONE', HttpStatus.NOT_FOUND);
+      const messages = await db.ticketMessage.findMany({ where: { internal: false, ticket: { userId: member.userId, OR: [{ id }, { mergedIntoId: id }] } }, orderBy: { id: 'asc' }, include: { files: { orderBy: { id: 'asc' } } } });
       return {
         ...this.head(row),
-        list: row.messages.map((m) => ({
+        list: messages.map((m) => ({
           id: m.id,
           mine: m.side === 'MEMBER',
           words: openTicket(this.config.hashSecret, m.wordsEncrypted),
           event: m.event,
           detail: m.detail,
-          files: m.files.map((f) => ticketFile(`my-tickets/${id}`, f)),
+          files: m.files.map((f) => ticketFile(`my-tickets/${m.ticketId}`, f)),
           at: m.createdAt.toISOString(),
         })),
         pictures: !isPrivatePage(row.screen ?? ''),
@@ -149,10 +152,10 @@ export class MyTicketsService {
   }
 
   /** Writing to a solved or closed ticket opens it again (owner, 28/12/2026), and the clock for the answer starts anew. */
-  async reply(member: AuthMember, id: string, words: string): Promise<{ messageId: string }> {
+  async reply(member: AuthMember, asked: string, words: string): Promise<{ messageId: string }> {
     const now = new Date();
     const said = await this.database.run(actorOf(member), async (db) => {
-      const { status } = await this.own(db, member, id);
+      const { id, status } = await this.own(db, member, asked);
       if ((await db.ticketMessage.count({ where: { fromId: member.userId, side: 'MEMBER', createdAt: { gte: today(now) } } })) >= MOST_A_DAY.replies) throw refuse('TICKET_DAY_FULL', HttpStatus.TOO_MANY_REQUESTS);
       const over = status === 'SOLVED' || status === 'CLOSED';
       await db.ticket.update({
@@ -161,16 +164,17 @@ export class MyTicketsService {
       });
       // Its place is before the words, also within the same millisecond.
       if (over) await db.ticketMessage.create({ data: { id: timeId(now.getTime() - 1), ticketId: id, fromId: member.userId, side: 'MEMBER', event: 'REOPENED' } });
-      return { messageId: (await this.say(db, member, id, words)).id };
+      return { id, messageId: (await this.say(db, member, id, words)).id };
     });
-    this.news.toTeam(id);
-    return said;
+    this.news.toTeam(said.id);
+    return { messageId: said.messageId };
   }
 
   /** "Did this help?": once, when it is solved. */
-  rate(member: AuthMember, id: string, stars: number, words: string | undefined): Promise<void> {
+  rate(member: AuthMember, asked: string, stars: number, words: string | undefined): Promise<void> {
     return this.database.run(actorOf(member), async (db) => {
-      const row = await this.own(db, member, id);
+      const row = await this.own(db, member, asked);
+      const { id } = row;
       if (row.stars !== null || (row.status !== 'SOLVED' && row.status !== 'CLOSED')) throw refuse('TICKET_CHANGED', HttpStatus.CONFLICT);
       await db.ticket.update({ where: { id }, data: { stars, starsAt: new Date(), unread: false } });
       await db.ticketMessage.create({ data: { ticketId: id, fromId: member.userId, side: 'MEMBER', event: 'RATED', detail: String(stars), wordsEncrypted: words ? sealTicket(this.config.hashSecret, words) : null } });
@@ -220,9 +224,9 @@ export class MyTicketsService {
     return db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('tickets'), hashtext(${member.userId}))`;
   }
 
-  private async own(db: Db, member: AuthMember, id: string) {
+  private async own(db: Db, member: AuthMember, asked: string) {
     await this.hold(db, member);
-    const row = await db.ticket.findFirst({ where: { id, userId: member.userId }, select: { status: true, stars: true, screen: true } });
+    const row = await db.ticket.findFirst({ where: { id: await standsIn(db, asked), userId: member.userId }, select: { id: true, status: true, stars: true, screen: true } });
     if (!row) throw refuse('TICKET_GONE', HttpStatus.NOT_FOUND);
     return row;
   }

@@ -2153,15 +2153,24 @@ model Ticket {
   unread           Boolean   @default(false)
   stars            Int?
   starsAt          DateTime? @map("stars_at") @db.Timestamptz(3)
+  /// A duplicate: it goes on in that one (Phase 9.4).
+  mergedIntoId     String?   @map("merged_into_id") @db.Uuid
+  /// ADMIN or DEVELOPER: somebody else has to look at it; the ticket stays where it is.
+  escalatedTo      String?   @map("escalated_to")
+  escalatedAt      DateTime? @map("escalated_at") @db.Timestamptz(3)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user     User?           @relation("TicketsOf", fields: [userId], references: [id], onDelete: Cascade)
-  assigned User?           @relation("TicketsGiven", fields: [assignedTo], references: [id], onDelete: SetNull)
-  listing  Listing?        @relation(fields: [listingId], references: [id], onDelete: SetNull)
-  messages TicketMessage[]
-  files    TicketFile[]
+  user       User?           @relation("TicketsOf", fields: [userId], references: [id], onDelete: Cascade)
+  assigned   User?           @relation("TicketsGiven", fields: [assignedTo], references: [id], onDelete: SetNull)
+  listing    Listing?        @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  messages   TicketMessage[]
+  files      TicketFile[]
+  mergedInto Ticket?         @relation("Duplicates", fields: [mergedIntoId], references: [id], onDelete: Cascade)
+  duplicates Ticket[]        @relation("Duplicates")
 
+  @@index([mergedIntoId])
+  @@index([escalatedTo, id])
   @@index([userId, id])
   @@index([status, id])
   @@index([assignedTo, status, id])

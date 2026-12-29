@@ -108,6 +108,8 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'ticket.change': 'tickets',
   'ticket.assign': 'tickets',
   'ticket.add': 'tickets',
+  'ticket.merge': 'tickets',
+  'ticket.send_on': 'tickets',
   'ticket.phone_show': 'tickets',
   'account.phone_ask': 'accounts',
   'account.phone_ask_back': 'accounts',
@@ -155,7 +157,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -230,6 +232,13 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       add('ticketState', null, d.to);
       add('ticketKind', null, d.category);
       add('ticketPriority', null, d.priority);
+      break;
+    case 'ticket.merge':
+      add('ticket', d.from, d.ticket);
+      break;
+    case 'ticket.send_on':
+      add('ticket', null, d.ticket);
+      add('ticketSent', null, d.to);
       break;
     case 'ticket.assign':
       add('ticket', null, d.ticket);

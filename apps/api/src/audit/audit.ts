@@ -61,6 +61,8 @@ export type AuditAction =
   | 'ticket.change'
   | 'ticket.assign'
   | 'ticket.add'
+  | 'ticket.merge'
+  | 'ticket.send_on'
   | 'ticket.phone_show'
   // Member tools (Phase 2.2).
   | 'member.logout'
