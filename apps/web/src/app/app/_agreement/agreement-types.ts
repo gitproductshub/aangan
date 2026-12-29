@@ -82,6 +82,8 @@ export interface AgreementFull extends AgreementRecord {
   project: LookedProject | null;
   /** His own project. */
   projectId: string | null;
+  /** The page of the vendor he gave work to, if there is one (Phase 8.5). */
+  shop: { id: string; name: string } | null;
 }
 /** Answer of GET /agreements/properties: what owners and other brokers gave this broker. */
 export interface LentLine {

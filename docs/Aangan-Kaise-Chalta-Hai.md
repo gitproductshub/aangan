@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 8.4 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 8.5 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -56,7 +56,7 @@ Aakhri update: 29/12/2026 (Phase 8.4 tak; Part 1 poora, Super Admin ka shuru ka 
 | Developer: project ya jameen broker ko samjhaute se dena, brokers aur commission ka hisaab | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Aapke badlav (7.11): time AM / PM, website par ad banner + Super Admin ka Banner page, poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button aur icon | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Vendor: dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map; customer ke star aur Verified badge | 🔄 Bana, aapka test baaki |
+| Vendor: dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map; customer ke star aur Verified badge; builder / developer ke kaam ki request aur samjhaute | 🔄 Bana, aapka test baaki |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -1916,7 +1916,25 @@ Do cheezein dukaan par bharosa badhati hain: customer ke star, aur Aangan ka "Ve
 
 **Kaise check karein:** Switch panel > "Add test properties". Vendor 1 ko badge aur star mil chuke hain, Vendor 2 ka badge jaanch me hai, Vendor 3 ko mana hua hai, Vendor 4 khaali hai.
 
-## 72. Aage kya banega
+## 72. Vendor: builder aur developer ke kaam
+
+Builder ya developer apne project ka kaam (jaise tiles, wiring, rasoi) vendor ko Aangan par deta hai. Pehle dono haan karte hain, tab numbers khulte hain.
+
+1. Builder / developer apne Live project ke page par "Give work to a vendor" dabata hai.
+2. Us shehar ke vendor dikhte hain, har baar naye kram me. Upar se kaam chun sakte hain (jaise "Interior designer") ya dukaan / vendor ka naam likh sakte hain. Har line me dukaan ka naam, kaam, star aur "Verified" dikhta hai; "See the shop" se poora page khulta hai.
+3. "Choose" ke baad kaam likhna hota hai, daam aur kitne din. Phir "Send agreement".
+4. Vendor ko yeh "My agreements" > "For you" me milta hai. Woh "Accept", "Say no" ya "Ask for a change" (doosra daam) kar sakta hai.
+5. Haan ke baad vendor ko project ka poora pata, page aur phone number dikhta hai. Units, plot ki list aur customer kabhi nahi dikhte.
+
+**Mere samjhaute** me chaar hisse hain: "For you" (aapke jawab ka intezaar), "Sent" (bheje hue), "Active" (chaalu), "Old" (purane). Koi samjhauta delete nahi hota.
+
+**Developer ke liye naya:** upar ka sab ab developer bhi kar sakta hai. Aur apne project ke page par "Offer to all brokers" se project sab brokers ke liye ek saath khol sakta hai: commission ek baar likho, har broker "I am interested" dabata hai, aap har ek ko alag se haan karte ho. Free trial me yeh band hai.
+
+**Niyam:** paisa seedha dono ke beech hai, Aangan zimmedar nahi; dono ko yeh line tick karni hoti hai. Jawab ka samay nikal jaaye to request khud band ho jaati hai.
+
+**Kaise check karein:** Switch panel > "Add test properties", phir Vendor 1 ka "My agreements" aur Developer 1 ka project "Test Kesar Plots".
+
+## 73. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

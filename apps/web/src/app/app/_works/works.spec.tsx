@@ -20,7 +20,7 @@ const terms = { feeKind: 'AMOUNT', fee: 450_000, days: 90, exclusive: false, wor
 const asked: AgreementFull = {
   id: 'w1', number: 'AG-00041', kind: 'WORK', state: 'PENDING', mine: false, turn: 'ME', offered: false, other: 'Shanti Developers', me: 'Kala Interiors', terms, at: iso(-1), answerBy: iso(6), validUntil: null,
   property: { purpose: 'SELL', form: null, type: null, ...place, bhk: null, size: null, unit: null, price: null, cover: null, project: { name: 'Shanti Heights', kinds: ['FLAT'], units: null } },
-  no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: iso(-1), terms }], acts: [{ what: 'SENT', no: 1, mine: false, at: iso(-1), note: null, termsAt: iso(-1), moneyAt: iso(-1) }], acceptedAt: null, endedAt: null, line: { en: 'Aangan only keeps the record.', hi: '', gu: '' }, phone: null, open: null, lent: null, listingId: null, customer: null, project: null, projectId: null,
+  no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: iso(-1), terms }], acts: [{ what: 'SENT', no: 1, mine: false, at: iso(-1), note: null, termsAt: iso(-1), moneyAt: iso(-1) }], acceptedAt: null, endedAt: null, line: { en: 'Aangan only keeps the record.', hi: '', gu: '' }, phone: null, open: null, lent: null, listingId: null, customer: null, project: null, projectId: null, shop: null,
 };
 let answers: Record<string, unknown>;
 let sent: { path: string; body: Record<string, unknown> }[];
@@ -40,7 +40,7 @@ const tap = async (el: HTMLElement) => {
 const text = () => document.body.textContent ?? '';
 
 beforeEach(() => {
-  answers = { '/agreements/w1': asked, '/agreements/line': asked.line, '/agreements/numbers': { waiting: 2 }, '/builder/projects/p1': { ...looked, status: 'LIVE' }, '/builder/projects/p1/vendors/choose': { items: [{ pick: 'k1', name: 'Kala Interiors', city: 'Junagadh', since: iso(-90), asked: false }, { pick: 'k2', name: 'Vijli Electric', city: 'Junagadh', since: iso(-9), asked: true }], more: false, seed: 5 } };
+  answers = { '/agreements/w1': asked, '/agreements/line': asked.line, '/agreements/numbers': { waiting: 2 }, '/builder/projects/p1': { ...looked, status: 'LIVE' }, '/builder/projects/p1/vendors/choose': { items: [{ pick: 'k1', name: 'Kala Interiors', city: 'Junagadh', since: iso(-90), asked: false, shop: null }, { pick: 'k2', name: 'Vijli Electric', city: 'Junagadh', since: iso(-9), asked: true, shop: null }], categories: [{ id: 'c1', ...names('Interior') }, { id: 'c2', ...names('Electric') }], more: false, seed: 5 } };
   sent = [];
   refuse = null;
   mocked.mockImplementation(async (path, init) => {
@@ -58,7 +58,7 @@ describe('the work on a project to a vendor (V4-2, P6; Phase 6.8)', () => {
   it('first a vendor, then the work and its price; both are needed', async () => {
     await show(<GiveWork id="p1" />);
     expect(text()).toContain('Shanti Heights');
-    expect(screen.getByLabelText('Search a vendor by name')).toBeTruthy();
+    expect(screen.getByLabelText('Search a shop or vendor by name')).toBeTruthy();
     expect(button(/Vijli Electric/).disabled).toBe(true);
     await tap(button('Choose: Kala Interiors'));
     expect(text()).toContain('Missing: the work and its price');
@@ -79,6 +79,28 @@ describe('the work on a project to a vendor (V4-2, P6; Phase 6.8)', () => {
     await tap(button('Send agreement'));
     expect(sent.at(-1)).toMatchObject({ path: '/builder/projects/p1/vendors', body: { pick: 'k1', terms } });
     expect(replace).toHaveBeenCalledWith('/app/agreements/w9');
+  });
+
+  it('a vendor with a shop (Phase 8.5): its name, its work, stars and badge, the way to its page; one kind of work alone', async () => {
+    const shop = { id: 's1', name: 'Rangoli Interiors', photo: null, categories: [names('Interior'), names('Furniture')], verified: true, rating: { stars: 4.5, n: 12 } };
+    answers['/builder/projects/p1/vendors/choose'] = { items: [{ pick: 'k3', name: 'Kalaben Solanki', city: 'Junagadh', since: iso(-90), asked: false, shop }], categories: [{ id: 'c1', ...names('Interior') }, { id: 'c2', ...names('Electric') }], more: false, seed: 5 };
+    await show(<GiveWork id="p1" />, 'DEVELOPER');
+    for (const words of ['Rangoli Interiors', 'Kalaben Solanki  ·  Junagadh', 'Interior  ·  Furniture', '4.5']) expect(text()).toContain(words);
+    expect(screen.getByRole('link', { name: 'See the shop: Rangoli Interiors' }).getAttribute('href')).toBe('/vendors/s1');
+    answers['/builder/projects/p1/vendors/choose'] = { items: [], categories: [{ id: 'c1', ...names('Interior') }, { id: 'c2', ...names('Electric') }], more: false, seed: 5 };
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'c2' } });
+    await wait();
+    expect(mocked.mock.calls.some(([path]) => path.includes('category=c2'))).toBe(true);
+    expect(text()).toContain('No vendor for this work here');
+    answers['/builder/projects/p1/vendors/choose'] = { items: [{ pick: 'k3', name: 'Kalaben Solanki', city: 'Junagadh', since: iso(-90), asked: false, shop }], categories: [], more: false, seed: 5 };
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '' } });
+    await wait();
+    await tap(button('Choose: Rangoli Interiors'));
+    expect(text()).toContain('Kalaben Solanki');
+    cleanup();
+    answers['/agreements/w1'] = { ...asked, mine: true, turn: 'OTHER', shop: { id: 's1', name: shop.name } };
+    await show(<AgreementPage id="w1" />, 'DEVELOPER');
+    expect(screen.getByRole('link', { name: 'See the shop' }).getAttribute('href')).toBe('/vendors/s1');
   });
 
   it('a project that is not up goes back to its own page', async () => {

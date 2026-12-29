@@ -19,7 +19,7 @@ Aakhri update: 29/12/2026
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
 | 7 | Developer panel | 94% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
-| 8 | Vendor panel | 0% | 🔄 8.1, 8.2, 8.3 aur 8.4 bana, aapka test baaki |
+| 8 | Vendor panel | 0% | 🔄 8.1, 8.2, 8.3, 8.4 aur 8.5 bana, aapka test baaki |
 | 9 | Support / Staff panel | 0% | ⏳ baaki |
 | 10 | Super Admin (baaki) + notifications | 0% | ⏳ baaki |
 | 11 | Payment | 0% | ⏳ baaki |
@@ -28,7 +28,7 @@ Aakhri update: 29/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 8 Vendor panel chal raha hai:** 8.1, 8.2, 8.3 aur 8.4 bana aur test server par hai. Aapka test baaki hai, isliye % abhi nahi badha. Agla: 8.5 (builder / developer ke kaam ki request, Mere samjhaute).
+**Part 8 Vendor panel chal raha hai:** 8.1, 8.2, 8.3, 8.4 aur 8.5 bana aur test server par hai. Aapka test baaki hai, isliye % abhi nahi badha. Agla: 8.6 (property ke saath najdiki service, Home Setup Package).
 
 **Part 7 Developer panel (7.1 se 7.9):** aapne 27/12/2026 ko test karke OK kiya, 7 sawaalon par bhi aapki haan. Ab lock hai. Phase 7.10 (developer apna project ya jameen broker ko samjhaute se de) aur Phase 7.11 (aapke badlav) bhi aapne 28/12/2026 ko test karke OK kiye. Agla: Part 8 Vendor panel, 8 phase, aapke master prompt se.
 
@@ -163,6 +163,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - 🔄 (bana, aapka test baaki, 29/12/2026) Phase 8.2: Vendor apne saaman aur kaam ki list banata hai (photo, rate, kis cheez ka rate), aur purane kaam ki photo aur video daalta hai; dono dukaan ke page par sabko dikhte hain. Test: https://aangans.duckdns.org:8443/directory?show=vendors
 - 🔄 (bana, aapka test baaki, 29/12/2026) Phase 8.3: Customer dukaan ke page se poochhta hai (likh kar, Call ya WhatsApp); vendor ko uska naam, number aur kaam "Enquiries" me milta hai; dukaan map par dikhti hai aur Google Maps me khulti hai. Test: https://aangans.duckdns.org:8443/directory?show=vendors
 - 🔄 (bana, aapka test baaki, 29/12/2026) Phase 8.4: Customer dukaan ko star aur ready shabd deta hai (sirf wahi jisne poochha ho); 3 customer ke baad sabko dikhte hain; vendor ka "Ratings" page; "Verified" badge vendor maangta hai aur sirf Super Admin deta hai. Test: https://aangans.duckdns.org:8443/directory?show=vendors
+- 🔄 (bana, aapka test baaki, 29/12/2026) Phase 8.5: Developer bhi ab builder ki tarah vendor ko project ka kaam de sakta hai aur apna project sab brokers ke liye ek saath khol sakta hai; vendor chunte waqt uski dukaan dikhti hai (naam, kaam, star, Verified, page) aur kaam ke hisaab se chun sakte hain. Test: https://aangans.duckdns.org:8443/app/agreements
 
 ## Aage kya banega
 1. Part 8: Vendor panel, 8 phase (8.1 se 8.8), aapke master prompt se
@@ -190,6 +191,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 8.5 Kaam ki request, Mere samjhaute, developer bhi (29/12/2026): testing/Testing-Guide-2026-12-29-phase-8.5-kaam-ki-request.pdf
 - Phase 8.4 Rating, review, Verified badge (29/12/2026): testing/Testing-Guide-2026-12-29-phase-8.4-rating-verified-badge.pdf
 - Phase 8.3 Customer ki poochhtaachh, Call / WhatsApp, map (29/12/2026): testing/Testing-Guide-2026-12-29-phase-8.3-poochhtaachh-call-map.pdf
 - Phase 8.2 Service, rate aur purana kaam (29/12/2026): testing/Testing-Guide-2026-12-29-phase-8.2-service-rate-purana-kaam.pdf

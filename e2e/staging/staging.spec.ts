@@ -2276,7 +2276,7 @@ test('Developer dashboard: routes 401; Home, reports and plan in 3 languages, Li
     await expect(main.getByText('Girnar Greens Township and Villas')).toBeVisible();
     await shot('developer-report');
     await page.goto('/app/plan');
-    await expect(main.locator('li')).toHaveCount(8);
+    await expect(main.locator('li')).toHaveCount(9);
     await shot('developer-plan');
   }
   expect(w.api).toEqual([]);
@@ -2602,7 +2602,7 @@ test('Work on a project: routes 401; the vendors, the work and its price, what t
   const line = { en: 'Aangan only keeps the record of this agreement. Aangan is not responsible for any payment, loss or dispute.', hi: 'आंगन सिर्फ इस समझौते का रिकॉर्ड रखता है।', gu: 'આંગન ફક્ત આ કરારનો રેકોર્ડ રાખે છે.' };
   const act = (what: string, mine: boolean) => ({ what, no: 1, mine, at: longAgo, note: null, termsAt: longAgo, moneyAt: longAgo });
   const property = { purpose: 'SELL', form: null, type: null, ...place, bhk: null, size: null, unit: null, price: null, cover: null, project: { name: project.name, kinds: ['FLAT'], units: null } };
-  const asked = { id: ID, number: 'AG-00041', kind: 'WORK', state: 'PENDING', mine: false, turn: 'ME', other: 'Girnar Developers and Infrastructure Private Limited', me: 'Kala Interiors', property, terms, at: longAgo, answerBy: soon, validUntil: null, no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: longAgo, terms }], acts: [act('SENT', false)], acceptedAt: null, endedAt: null, line, phone: null, open: null, lent: null, listingId: null, customer: null, project: null, projectId: null, offered: false };
+  const asked = { id: ID, number: 'AG-00041', kind: 'WORK', state: 'PENDING', mine: false, turn: 'ME', other: 'Girnar Developers and Infrastructure Private Limited', me: 'Kala Interiors', property, terms, at: longAgo, answerBy: soon, validUntil: null, no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: longAgo, terms }], acts: [act('SENT', false)], acceptedAt: null, endedAt: null, line, phone: null, open: null, lent: null, listingId: null, customer: null, project: null, projectId: null, offered: false, shop: null };
   const active = { ...asked, state: 'ACTIVE', turn: null, answerBy: null, validUntil: soon, agreedNo: 1, acts: [act('SENT', false), act('ACCEPTED', true)], phone: '+919800000000', project: { ...project, address: 'Near the ring road circle', about: 'Two towers.', amenities: ['GYM'], files: [], units: { total: 0, free: 0, from: null, types: [] }, plots: [], progress: null, plan: [] } };
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
@@ -2612,7 +2612,7 @@ test('Work on a project: routes 401; the vendors, the work and its price, what t
   await give(`/builder/projects/${ID}`, { ...project, address: 'Near the ring road circle', about: null, amenities: [], files: [], status: 'LIVE', complete: true, sentAt: longAgo, approvedAt: longAgo, updatedAt: longAgo, cityId: ID, areaId: null, areaText: null, step: 'check', rejectReason: null, units: { total: 0, free: 0, from: null, types: [] }, plots: [], progress: null, plan: [] });
   await give(`/builder/projects/${ID}/brokers`, { items: [], offer: null });
   await give(`/builder/projects/${ID}/vendors`, { items: [{ id: ID, name: 'Kala Interiors', state: 'ACTIVE', until: soon, asks: false }] });
-  await give(`/builder/projects/${ID}/vendors/choose?*`, { items: ['Kala Interiors and Modular Kitchens', 'Vijli Electric'].map((name, i) => ({ pick: `p${i}`, name, city: 'Junagadh', since: longAgo, asked: i === 1 })), more: false, seed: 3 });
+  await give(`/builder/projects/${ID}/vendors/choose?*`, { items: ['Kala Interiors and Modular Kitchens', 'Vijli Electric'].map((name, i) => ({ pick: `p${i}`, name: i === 0 ? 'Kalaben Rameshchandra Solanki' : name, city: 'Junagadh', since: longAgo, asked: i === 1, shop: i === 0 ? { id: ID, name, photo: null, categories: [NAMED('Interior designer', 'इंटीरियर डिज़ाइनर', 'ઇન્ટિરિયર ડિઝાઇનર'), NAMED('Furniture', 'फ़र्नीचर', 'ફર્નિચર')], verified: true, rating: { stars: 4.5, n: 12 } } : null })), categories: [{ id: ID, ...NAMED('Interior designer', 'इंटीरियर डिज़ाइनर', 'ઇન્ટિરિયર ડિઝાઇનર') }], more: false, seed: 3 });
   const main = page.getByRole('main');
   const shot = async (name: string) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), name).toBe(true);
@@ -2642,6 +2642,18 @@ test('Work on a project: routes 401; the vendors, the work and its price, what t
     await page.reload();
     await expect(main.getByText('Near the ring road circle')).toBeVisible();
     await shot(`work-active-${lang}-${theme}`);
+    // The same doors for a developer, with the shop of the vendor (Phase 8.5).
+    await as('DEVELOPER');
+    await give(`/agreements/${ID}`, { ...active, mine: true, me: asked.other, other: 'Kalaben Rameshchandra Solanki', shop: { id: ID, name: 'Kala Interiors and Modular Kitchens' }, project: null, projectId: ID });
+    await page.goto(`/app/agreements/${ID}`);
+    await expect(main.locator(`a[href="/vendors/${ID}"]`)).toBeVisible();
+    await shot(`work-given-${lang}-${theme}`);
+    await page.goto(`/app/projects/${ID}/vendors`);
+    await expect(main.locator(`a[href="/vendors/${ID}"]`)).toBeVisible();
+    await page.goto(`/app/projects/${ID}`);
+    await expect(main.locator(`a[href="/app/projects/${ID}/open"]`)).toBeVisible();
+    await expect(main.locator(`a[href="/app/projects/${ID}/vendors"]`).first()).toBeVisible();
+    await shot(`work-developer-${lang}-${theme}`);
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

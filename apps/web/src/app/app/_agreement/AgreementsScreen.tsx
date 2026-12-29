@@ -74,7 +74,7 @@ export function AgreementsScreen({ start }: { start: AgreementTab | null }) {
         ),
       },
       { label: t.with, width: 200, cell: (a) => a.other },
-      { label: role === 'VENDOR' ? t.work.fee : role === 'BUILDER' ? t.work.list.fee : role === 'DEVELOPER' ? messages.sales.amount : t.fee, width: 170, cell: terms },
+      { label: role === 'VENDOR' ? t.work.fee : role === 'BUILDER' || role === 'DEVELOPER' ? t.work.list.fee : t.fee, width: 170, cell: terms },
       { label: messages.admin.status, width: 140, cell: state },
       { label: t.until, width: 220, cell: (a) => dateLine(a, t) },
       {

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsObject, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
+import { IsInt, IsObject, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 import { LIMITS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
@@ -20,6 +20,11 @@ class VendorsQuery {
   @MinLength(2)
   @MaxLength(LIMITS.search)
   q?: string;
+
+  /** One of Super Admin's kinds of work. */
+  @IsOptional()
+  @IsUUID()
+  category?: string;
 
   @IsOptional()
   @Type(() => Number)
@@ -46,11 +51,11 @@ class WorkBody extends TicksOnly {
   terms!: TermsBody;
 }
 
-/** The work on a builder's project to a vendor (V4-2, P6; Phase 6.8). No @Team: only the owner of the company signs for it. */
+/** The work on a project to a vendor, of a builder (V4-2, P6; Phase 6.8) or a developer (Phase 8.5). No @Team: only the owner of the company signs for it. */
 @ApiTags('agreements')
 @Controller('builder/projects/:id/vendors')
 @UseGuards(SessionGuard, RolesGuard)
-@Roles('BUILDER')
+@Roles('BUILDER', 'DEVELOPER')
 export class ProjectWorksController {
   constructor(private readonly works: ProjectWorksService) {}
 

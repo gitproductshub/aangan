@@ -12,10 +12,11 @@ import type { TestPerson } from './test-agreements.js';
 
 const DAY = 24 * 3_600_000;
 const ago = (days: number) => new Date(Date.now() - days * DAY);
-/** Two projects for all brokers (Phase 6.7): of one a broker waits for the builder's yes, the other brokers can try both. */
+/** Projects for all brokers (Phase 6.7, of a developer 8.5): of each one broker waits for the yes, the other brokers can try all. */
 const OFFERS: { project: string; from: string; terms: Omit<Terms, 'exclusive'>; asked: string }[] = [
   { project: 'Test Shanti Villas', from: 'Test Builder 1', terms: { feeKind: 'PERCENT', fee: 2, days: 90, words: 'Please bring the customer to our office first.' }, asked: 'Test Broker 1' },
   { project: 'Test Girnar Square', from: 'Test Builder 2', terms: { feeKind: 'AMOUNT', fee: 40_000, days: 180, words: null }, asked: 'Test Broker 3' },
+  { project: 'Test Girnar Meadows', from: 'Test Developer 2', terms: { feeKind: 'PERCENT', fee: 1.5, days: 180, words: 'We show the site every Sunday.' }, asked: 'Test Broker 1' },
 ];
 /**
  * Whom "Test Broker 1" brought to a project that he sells whole. To the builder's: one only registered, one who comes to see it, one who bought two flats (one commission

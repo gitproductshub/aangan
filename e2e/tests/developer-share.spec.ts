@@ -54,10 +54,10 @@ test('a developer gives some plots and his land to a broker; the broker says yes
   const name = `Taker ${tail}`;
   await loginAs(broker, await seedMember('BROKER', 'ACTIVE', undefined, randomPhone(), { name }));
 
-  // Two plots of the project; nothing "for all brokers" and no work for vendors here.
+  // Two plots of the project. "For all brokers" and work for a vendor stand there too (Phase 8.5, test below).
   await page.goto(`/app/projects/${id}`);
   await expect(main(page).getByRole('link', { name: 'Give to a broker' })).toBeVisible();
-  await expect(main(page).getByText(/all brokers|vendor/i)).toHaveCount(0);
+  await expect(main(page).getByRole('link', { name: 'Give work to a vendor' })).toBeVisible();
   await main(page).getByRole('link', { name: 'Give to a broker' }).click();
   await main(page).getByRole('radio', { name: /Some plots/ }).click();
   for (const plot of ['A-1', 'A-2']) await main(page).getByRole('button', { name: plot, exact: true }).click();
@@ -87,4 +87,76 @@ test('a developer gives some plots and his land to a broker; the broker says yes
   await page.waitForURL('**/app/brokers');
   await expect(main(page).getByText(name).first()).toBeVisible();
   await broker.context().close();
+});
+
+// Phase 8.5: his project for all brokers at once, and the work on it to a vendor who is found by his shop.
+test('a developer offers a project to all brokers and gives work to a shop; both say yes', { tag: '@pr' }, async ({ page, browser }) => {
+  test.setTimeout(150_000);
+  page.setDefaultTimeout(12_000);
+  const tail = randomPhone().slice(-6);
+  const post = async (who: Page, path: string, data: object) => {
+    const res = await who.request.post(`/api/v1/${path}`, { data, headers: { 'Idempotency-Key': randomUUID() } });
+    expect(res.ok(), `${path} ${await res.text()}`).toBe(true);
+    return res.text().then((text) => (text ? JSON.parse(text) : null));
+  };
+  await loginAs(page, await seedMember('DEVELOPER', 'ACTIVE', undefined, randomPhone(), { name: 'Jayesh Vora' }));
+  const [company, name] = [`Sorath Land ${tail}`, `Sorath Plots ${tail}`];
+  await post(page, 'builder/company', { name: company, since: 1998, about: null, address: null });
+  const { id } = await post(page, 'builder/projects', { name, type: 'PLOTTING', kinds: ['PLOT'], stage: 'READY', readyBy: null });
+  await post(page, `builder/projects/${id}/save`, { areaText: 'Khamdhrol Road', address: 'Beside the water tank', step: 'check' });
+  await post(page, `builder/projects/${id}/units`, { names: ['A-1', 'A-2'], kind: 'PLOT', bhk: null, area: 1800, price: 1600000 });
+  await post(page, `builder/projects/${id}/send`, {});
+  const admin = await another(browser, page);
+  await loginAsAdmin(admin);
+  await post(admin, `admin/projects/${id}/approve`, {});
+  await admin.context().close();
+
+  await page.goto(`/app/projects/${id}`);
+  await main(page).getByRole('link', { name: 'Offer to all brokers' }).click();
+  await page.waitForURL(`**/app/projects/${id}/open`);
+  await main(page).getByRole('radio', { name: /Whole project/ }).click();
+  await main(page).getByRole('button', { name: 'Set the terms' }).click();
+  await main(page).getByRole('button', { name: '2%', exact: true }).click();
+  await main(page).getByRole('button', { name: 'See it once more' }).click();
+  await tickBoth(page);
+  await page.getByRole('dialog').getByRole('button', { name: 'Offer to all brokers', exact: true }).click();
+  await page.waitForURL(`**/app/projects/${id}`);
+  await expect(main(page).getByText(/In the Broker Network since/)).toBeVisible();
+
+  const broker = await another(browser, page);
+  await loginAs(broker, await seedMember('BROKER', 'ACTIVE', undefined, randomPhone(), { name: `Taker ${tail}` }));
+  await broker.goto(`/app/network/projects/${id}`);
+  await expect(main(broker).getByText(`Developer: ${company}`)).toBeVisible();
+  await main(broker).getByRole('button', { name: 'I am interested' }).click();
+  await tickBoth(broker);
+  await broker.getByRole('dialog').getByRole('button', { name: 'Yes, I am interested', exact: true }).click();
+  await broker.waitForURL('**/app/agreements/*');
+  await accept(page, broker.url());
+  await expect(main(page).getByRole('heading', { name: 'The agreement is active' })).toBeVisible();
+  await broker.context().close();
+
+  // A shop of the kind of work he needs.
+  const vendor = await another(browser, page);
+  await loginAs(vendor, await seedMember('VENDOR', 'ACTIVE', undefined, randomPhone(), { name: `Kalaben ${tail}` }));
+  const shop = `Rangoli ${tail}`;
+  await post(vendor, 'vendor/shop', { name: shop, address: 'Zanzarda Road', opensAt: null, closesAt: null, closedDays: [], categoryIds: ['01992000-0000-7000-8000-000000000203'], areaIds: [] });
+  await page.goto(`/app/projects/${id}`);
+  await main(page).getByRole('link', { name: 'Give work to a vendor' }).click();
+  await page.waitForURL(`**/app/projects/${id}/vendors`);
+  await main(page).getByRole('combobox').selectOption('01992000-0000-7000-8000-000000000203');
+  await main(page).getByLabel('Search a shop or vendor by name').fill(shop);
+  await expect(main(page).getByRole('link', { name: `See the shop: ${shop}` })).toBeVisible();
+  await main(page).getByRole('button', { name: `Choose: ${shop}` }).click();
+  await main(page).getByLabel('The work').fill('The entrance gate, wood and iron.');
+  await main(page).getByLabel('Amount in rupees').fill('180000');
+  await main(page).getByRole('button', { name: 'See it once more' }).click();
+  await tickBoth(page);
+  await page.getByRole('button', { name: 'Send agreement' }).click();
+  await page.waitForURL('**/app/agreements/*');
+  await expect(main(page).getByRole('link', { name: 'See the shop' })).toBeVisible();
+  await vendor.goto(page.url());
+  await expect(main(vendor).getByRole('heading', { name: `${company} asks you for this work` })).toBeVisible();
+  await accept(vendor, page.url());
+  await expect(main(vendor).getByText('Beside the water tank')).toBeVisible();
+  await vendor.context().close();
 });

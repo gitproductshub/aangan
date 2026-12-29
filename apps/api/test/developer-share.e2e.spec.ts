@@ -29,6 +29,7 @@ describe('Developer to broker (e2e)', () => {
   let plots: Record<string, string>;
   let land: string;
   const phones = new Map<string, string>();
+  const made: Person[] = [];
   const city = randomUUID();
   const cityName = `Vistar ${city.slice(0, 6)}`;
 
@@ -38,6 +39,7 @@ describe('Developer to broker (e2e)', () => {
     const who = await memberWithSessions(db, secret, { role, name, status });
     const phone = `97${String(randomInt(100_000_000)).padStart(8, '0')}`;
     phones.set(who.id, phone);
+    made.push(who);
     await db.query('UPDATE users SET city = $2, phone_encrypted = $3, phone_hash = $4, demo_ends_at = $5 WHERE id = $1', [who.id, cityName, encryptText(secret, 'phone', phone), keyedHash(secret, 'phone', `${phone}${who.id}`), status === 'DEMO' ? new Date(Date.now() + 5 * DAY) : null]);
     return who;
   };
@@ -85,10 +87,10 @@ describe('Developer to broker (e2e)', () => {
     await db.query(`INSERT INTO list_entries (id, kind, name_en, updated_at) VALUES ($1, 'CITY', $2, now())`, [city, cityName]);
   });
   beforeEach(async () => {
-    await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE role IN ('BROKER', 'DEVELOPER') AND city = $1`, [cityName]);
+    await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE role IN ('BROKER', 'DEVELOPER', 'VENDOR') AND city = $1`, [cityName]);
     [mine, taker, third] = [await make('Jayesh Vora', 'DEVELOPER'), await make('Projecta Homes'), await make('Kesar Realty')];
-    const made = await put(mine, 'Sorath Township', 'Kesar Plots', ['01', '02', '03', '04']);
-    [project, plots, land] = [made.id, made.ids, await sell(mine)];
+    const scheme = await put(mine, 'Sorath Township', 'Kesar Plots', ['01', '02', '03', '04']);
+    [project, plots, land] = [scheme.id, scheme.ids, await sell(mine)];
   });
   afterAll(async () => {
     vi.restoreAllMocks();
@@ -161,7 +163,7 @@ describe('Developer to broker (e2e)', () => {
     expect((await get('builder/deals?state=paid', mine).expect(200)).body.items).toMatchObject([{ broker: 'Projecta Homes', project: { id: project } }]);
   });
 
-  it('nobody else’s: another developer, his land, his project; and what stays a builder’s', async () => {
+  it('nobody else’s: another developer, his land, his project', async () => {
     const other = await make('Rival', 'DEVELOPER');
     const { id } = (await give('Projecta Homes')).body;
     for (const path of [`agreements/${id}`, `builder/projects/${project}/brokers`, `builder/projects/${project}/to-share`, `brokers?projectId=${project}`, `brokers?listingId=${land}`]) await get(path, other).expect(404);
@@ -169,12 +171,51 @@ describe('Developer to broker (e2e)', () => {
     const chosen = await pick('Projecta Homes');
     await post(`builder/projects/${project}/brokers`, other, { unitIds: null, pick: chosen, terms: TERMS, ticks: TICKS }).expect(404);
     await post('agreements', other, { listingId: land, pick: chosen, terms: TERMS, ticks: TICKS }).expect(404);
-    // "For all brokers" and work for a vendor.
-    await post(`builder/projects/${project}/open`, mine, { unitIds: null, terms: TERMS, ticks: TICKS }).expect(403);
-    await post(`builder/projects/${project}/open/out`, mine).expect(403);
+    // "For all brokers" and work for a vendor (Phase 8.5): the service and the database say no.
+    await post(`builder/projects/${project}/open`, other, { unitIds: null, terms: TERMS, ticks: TICKS }).expect(404);
+    await post(`builder/projects/${project}/open/out`, other).expect(404);
+    for (const path of ['vendors', 'vendors/choose']) await get(`builder/projects/${project}/${path}`, other).expect(404);
     const { id: vendor } = await make('Rang Interior', 'VENDOR');
-    const row = { projectId: project, fromId: mine.id, answerBy: new Date(Date.now() + DAY) };
-    await expect(app.get(DatabaseService).run(as(mine), (tx) => tx.agreement.create({ data: { ...row, kind: 'WORK', toId: vendor, turnId: vendor } }))).rejects.toThrow(/no agreement between these two/);
+    const row = { projectId: project, fromId: other.id, answerBy: new Date(Date.now() + DAY) };
+    await expect(app.get(DatabaseService).run(as(other), (tx) => tx.agreement.create({ data: { ...row, kind: 'WORK', toId: vendor, turnId: vendor } }))).rejects.toThrow(/no agreement between these two/);
+  });
+
+  it('his project for all brokers at once (Phase 8.5): fixed terms, he says yes to each one; in a demo never', async () => {
+    const open = (body: object = {}) => post(`builder/projects/${project}/open`, mine, { unitIds: [plots['01'], plots['02']], terms: { ...TERMS, exclusive: false }, ticks: TICKS, ...body });
+    const { id: offerId } = (await open().expect(201)).body;
+    await open().expect(409);
+    const line = (await get('network/projects', taker).expect(200)).body.items.find((n: { id: string }) => n.id === offerId);
+    expect(line).toMatchObject({ from: 'Sorath Township', units: 2, project: { id: project, type: 'PLOTTING', from: 1_600_000 } });
+    expect((await get(`network/projects/${project}`, taker).expect(200)).body.page.type).toBe('PLOTTING');
+    const { id } = (await post(`network/projects/${project}/interested`, taker, { offerId, ticks: TICKS }).expect(201)).body;
+    expect((await get('agreements/numbers', mine).expect(200)).body).toEqual({ waiting: 1 });
+    expect(await one(id, mine)).toMatchObject({ kind: 'PROJECT', offered: true, turn: 'ME', phone: null });
+    await accept(id, taker).expect(409);
+    await accept(id, mine).expect(200);
+    expect(await one(id, taker)).toMatchObject({ state: 'ACTIVE', phone: phones.get(mine.id), property: { project: { developer: true, units: expect.arrayContaining(['01', '02']) } } });
+    await post(`builder/projects/${project}/open/out`, mine).expect(204);
+    expect((await get('network/projects', third).expect(200)).body.items.some((n: { id: string }) => n.id === offerId)).toBe(false);
+    expect((await one(id, taker)).state).toBe('ACTIVE');
+    await db.query(`UPDATE users SET status = 'DEMO', demo_ends_at = $2 WHERE id = $1`, [mine.id, new Date(Date.now() + 5 * DAY)]);
+    expect((await open().expect(403)).body.code).toBe('NETWORK_DEMO');
+  });
+
+  it('the work on it to a vendor (Phase 8.5): the vendor says yes; the page of the project then, never its plots', async () => {
+    await make('Rang Interior', 'VENDOR');
+    const terms = { feeKind: 'AMOUNT', fee: 180_000, days: 60, exclusive: false, words: 'The entrance gate, wood and iron.' };
+    const { items } = (await get(`builder/projects/${project}/vendors/choose?q=rang%20int`, mine).expect(200)).body;
+    const [vendor] = items as { pick: string; name: string }[];
+    const { id } = (await post(`builder/projects/${project}/vendors`, mine, { pick: vendor!.pick, terms, ticks: TICKS }).expect(201)).body;
+    const { rows } = await db.query<{ to_id: string }>('SELECT to_id FROM agreements WHERE id = $1', [id]);
+    const who = made.find((p) => p.id === rows[0]!.to_id)!;
+    const asked = await one(id, who);
+    expect(asked).toMatchObject({ kind: 'WORK', other: 'Sorath Township', phone: null, project: null, terms, property: { project: { name: 'Kesar Plots', developer: true } } });
+    expect(JSON.stringify(asked)).not.toMatch(/After the crossing/);
+    await accept(id, who).expect(200);
+    const open = await one(id, who);
+    expect(open).toMatchObject({ state: 'ACTIVE', phone: phones.get(mine.id), project: { address: 'After the crossing' } });
+    await get(`agreements/${id}/units`, who).expect(403);
+    expect((await get(`builder/projects/${project}/vendors`, mine).expect(200)).body.items).toMatchObject([{ id, name: 'Rang Interior', state: 'ACTIVE' }]);
   });
 
   it('in his demo: a few names, and two brokers at the most, project and land together', async () => {

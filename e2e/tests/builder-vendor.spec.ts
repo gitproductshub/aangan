@@ -41,7 +41,7 @@ test('work on a project to a vendor: words and price first, the page of the proj
   expect(link).toContain(`/projects/${id}`);
   await main(page).getByRole('link', { name: 'Give work to a vendor' }).click();
   await page.waitForURL(`**/app/projects/${id}/vendors`);
-  await main(page).getByLabel('Search a vendor by name').fill(`Kalaben ${tail}`);
+  await main(page).getByLabel('Search a shop or vendor by name').fill(`Kalaben ${tail}`);
   await main(page).getByRole('button', { name: `Choose: Kalaben ${tail}` }).click();
   await main(page).getByLabel('The work').fill('Kitchen and wardrobes for 12 flats.');
   await expect(main(page).getByRole('button', { name: 'See it once more' })).toBeDisabled();

@@ -65,12 +65,10 @@ function BusinessPlan() {
                 {name}
               </li>
             ))}
-            {role === 'DEVELOPER' ? null : (
-              <li data-part={trial ? '' : undefined}>
-                <Icon path={trial ? LOCK : TICK} size={18} strokeWidth={trial ? 2 : 2.6} />
-                {trial ? t.glimpse : t.full}
-              </li>
-            )}
+            <li data-part={trial ? '' : undefined}>
+              <Icon path={trial ? LOCK : TICK} size={18} strokeWidth={trial ? 2 : 2.6} />
+              {trial ? t.glimpse : t.full}
+            </li>
           </ul>
         </section>
       </div>

@@ -199,9 +199,18 @@ export function AgreementPage({ id }: { id: string }) {
             <div>
               <p className={enquiry.role}>{work ? (a.mine ? t.work.vendor : companyWord(a, t)) : project ? (a.mine ? t.broker : companyWord(a, t)) : both ? t.broker : broker ? (a.mine ? t.broker : t.owner) : a.mine ? t.owner : t.helper}</p>
               <h3 className={enquiry.name}>{a.other}</h3>
+              {a.shop ? <p className={enquiry.role}>{a.shop.name}</p> : null}
               <p className={enquiry.role}>{fill(t.sentOn, { d: dateText(a.at) })}</p>
             </div>
           </div>
+          {a.shop ? (
+            <div className={property.acts}>
+              <Link href={`/vendors/${a.shop.id}`} className={property.act} prefetch={false}>
+                {t.work.pick.seeShop}
+                <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
+              </Link>
+            </div>
+          ) : null}
           {a.phone ? <PhoneLinks phone={a.phone} words={fill(t.toBroker, { n: a.number, w: what })} /> : null}
         </section>
         {/* The work comes before the long list of units. */}
