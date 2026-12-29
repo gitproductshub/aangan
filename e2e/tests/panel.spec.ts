@@ -65,7 +65,7 @@ test('Every role gets its own menu', async ({ page }, info) => {
   const menus: Record<string, string[]> = {
     CUSTOMER: ['Home', 'Search', 'Saved', 'My property', 'Enquiries', 'What I need', 'Agreements', 'Papers', 'Loan', 'Settings'],
     DEVELOPER: ['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings'],
-    VENDOR: ['Home', 'Enquiries', 'Shop', 'Services', 'Old work', 'Agreements', 'Settings'],
+    VENDOR: ['Home', 'Enquiries', 'Shop', 'Services', 'Old work', 'Ratings', 'Agreements', 'Settings'],
   };
   for (const [role, labels] of Object.entries(menus)) {
     await loginAs(page, await seedMember(role, 'ACTIVE'));
@@ -88,8 +88,10 @@ test('Hindi: panel texts and the language button', async ({ page }, info) => {
 // Owner, 24/12/2026: on his phone the bottom bar stood in the middle of a page with little on it.
 test('phone: the bottom bar stays at the end of the screen, Light and Dark, also when the page is longer than its content', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone only');
-  // A role whose Home still has little on it.
+  // A page with little on it: a vendor nobody gave stars yet.
   await loginAs(page, await seedMember('VENDOR', 'ACTIVE'));
+  await page.goto('/app/ratings');
+  await expect(page.getByText('No stars yet')).toBeVisible();
   const bar = page.getByRole('navigation', { name: 'Bottom menu' });
   const gap = async () => {
     const box = await bar.boundingBox();

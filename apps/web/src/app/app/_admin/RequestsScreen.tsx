@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Badge, type BadgeTone } from '../../../components/Chip';
@@ -20,7 +21,9 @@ import { RoleAndCity } from './MemberRows';
 import { STATE_TONE, whenText } from './member-types';
 import { LateChip } from './ListTools';
 import members from './Members.module.css';
+import records from './Records.module.css';
 import { ARROW as ARROW_RIGHT, CLOCK } from './MembersTop';
+import { nameIn } from '../_property/property-types';
 import { ReraNumber } from '../ReraNumber';
 import { ReasonDialog } from './ReasonDialog';
 import { FIRST, type Place, useList } from './useList';
@@ -42,6 +45,8 @@ interface Kind<T> {
   strict?: boolean;
   outcome: (row: T) => State | null;
   approveSub: (row: T) => string;
+  /** The requests of the test accounts are a list of their own, behind a button. */
+  tests?: boolean;
   /** What can still be done with a decided request. */
   later?: (row: T) => 'remove' | 'again' | null;
   /** The columns on a computer, made of the parts both kinds share. */
@@ -78,14 +83,16 @@ function RequestsScreen<T extends MemberRequest>({ kind, open, late }: { kind: K
   const [shown, setShown] = useState<T | null>(null);
   const wide = useControlTable();
   const [lateOnly, setLateOnly] = useState(late);
+  const [test, setTest] = useState(false);
   const onlyLate = lateOnly && !wide && view === 'waiting';
   useOpenItem<T>(open ? `/admin/${kind.path}?only=${encodeURIComponent(open)}` : null, setShown);
-  const list = useList<T>(`/admin/${kind.path}?view=${view}${onlyLate ? '&late=1' : ''}`, place, setPlace);
+  const list = useList<T>(`/admin/${kind.path}?view=${view}${onlyLate ? '&late=1' : ''}${test ? '&test=1' : ''}`, place, setPlace);
+  const r = 'remove' in t ? t : messages.rera;
   const words: Record<Ask, { button: string; title: string; sub: (row: T) => string; done: string }> = {
     approve: { button: c.approve, title: t.approveTitle, sub: kind.approveSub, done: c.approved },
     refuse: { button: c.refuse, title: t.refuseTitle, sub: () => c.refuseSub, done: c.refused },
-    remove: { button: messages.rera.remove, title: messages.rera.removeTitle, sub: () => messages.rera.removeSub, done: messages.rera.removed },
-    again: { button: messages.rera.again, title: messages.rera.againTitle, sub: () => messages.rera.againSub, done: messages.rera.againDone },
+    remove: { button: r.remove, title: r.removeTitle, sub: () => r.removeSub, done: r.removed },
+    again: { button: r.again, title: r.againTitle, sub: () => r.againSub, done: r.againDone },
   };
   const tabs = (
     <ControlTabs
@@ -101,6 +108,19 @@ function RequestsScreen<T extends MemberRequest>({ kind, open, late }: { kind: K
       ]}
     />
   );
+  const tests = kind.tests ? (
+    <button
+      type="button"
+      className={records.tests}
+      aria-pressed={test}
+      onClick={() => {
+        setTest(!test);
+        setPlace(FIRST);
+      }}
+    >
+      {messages.locker.admin.tests}
+    </button>
+  ) : null;
   const dialog = asking ? (
     <ReasonDialog
       title={fill(words[asking.what].title, { name: asking.row.fullName })}
@@ -162,7 +182,7 @@ function RequestsScreen<T extends MemberRequest>({ kind, open, late }: { kind: K
     const decided = view === 'decided';
     return (
       <div className={`${members.page} ${control.page}`}>
-        <ControlCard head={tabs}>
+        <ControlCard head={tabs} right={tests}>
           <ControlTable
             list={list}
             empty={{ icon: decided ? CLOCK : TICK, good: !decided, title: decided ? c.noneDecided : c.none, sub: t.noneSub }}
@@ -241,6 +261,7 @@ function RequestsScreen<T extends MemberRequest>({ kind, open, late }: { kind: K
   return (
     <div className={lines.page}>
       {tabs}
+      {tests}
       {onlyLate ? (
         <LateChip
           onClear={() => {
@@ -335,6 +356,54 @@ export function ReraScreen(start: Start) {
           )),
           part.asked(116),
           ...part.decided(208),
+          part.status(120),
+        ],
+        later: (r) => (r.outcome === 'VERIFIED' ? 'remove' : r.canGiveAgain ? 'again' : null),
+      }}
+    />
+  );
+}
+
+/** Shops of vendors that ask for the "Verified" badge (P6; Phase 8.4): Super Admin calls or goes there, then the badge. */
+export function ShopBadgesScreen(start: Start) {
+  const { messages, locale } = usePreferences();
+  const { rera, shopBadge } = messages;
+  const t = { ...rera, ...shopBadge, outcome: { ...rera.outcome, REPLACED: shopBadge.replaced } };
+  const does = (r: ReraRow) => r.shop?.categories.map((c) => nameIn(c, locale)).join(', ') ?? '';
+  const see = (r: ReraRow) =>
+    r.shop ? (
+      <Link href={`/vendors/${r.shop.id}`} prefetch={false} className={control.link}>
+        {t.see}
+      </Link>
+    ) : null;
+  return (
+    <RequestsScreen<ReraRow>
+      {...start}
+      kind={{
+        path: 'shops',
+        t,
+        tests: true,
+        numbers: (r) => [
+          [t.shop, r.number],
+          [t.does, does(r) || '—'],
+          [t.phone, r.shop?.phone ?? '—'],
+          ['', see(r)],
+        ],
+        short: (r) => <span className={lines.number}>{r.number}</span>,
+        outcome: (r) => (r.outcome ? { tone: RERA_TONE[r.outcome], text: t.outcome[r.outcome] } : null),
+        approveSub: () => t.approveSub,
+        columns: (part) => [
+          part.member(190, true),
+          part.number(t.shop, 300, (r) => (
+            <>
+              <b className={control.rera}>{r.number}</b>
+              <p className={control.small}>{does(r)}</p>
+              {see(r)}
+            </>
+          )),
+          { label: t.phone, width: 140, cell: (r) => <span className={control.date}>{r.shop?.phone ?? '—'}</span> },
+          part.asked(116),
+          ...part.decided(180),
           part.status(120),
         ],
         later: (r) => (r.outcome === 'VERIFIED' ? 'remove' : r.canGiveAgain ? 'again' : null),

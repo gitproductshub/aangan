@@ -1,6 +1,7 @@
 import type { Readable } from 'node:stream';
 import type { Pin } from '@aangan/validation';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { type ReraState, ReraService, shopIdentity } from '../account/rera.service.js';
 import { actorOf } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -12,6 +13,7 @@ import { FileKeeper } from '../listings/file-keeper.service.js';
 import { GoneFilesService } from '../listings/gone-files.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { type Names, names } from '../listings/listing-view.js';
+import { type ShopStars, shopStars } from './shop-stars.js';
 
 export interface ShopInput {
   name: string;
@@ -40,6 +42,8 @@ export interface OwnShop extends Omit<ShopInput, 'name' | 'pin'>, ShopPictures {
   /** What Super Admin's list has, and the areas of his city. */
   categories: Choice[];
   areas: Choice[];
+  /** "Verified" (P6; Phase 8.4). */
+  badge: ReraState;
 }
 
 const NAME = { id: true, nameEn: true, nameHi: true, nameGu: true } as const;
@@ -54,6 +58,7 @@ export class ShopService {
     private readonly database: DatabaseService,
     private readonly keeper: FileKeeper,
     private readonly gone: GoneFilesService,
+    private readonly badges: ReraService,
   ) {}
 
   read(member: AuthMember): Promise<OwnShop> {
@@ -75,6 +80,7 @@ export class ShopService {
         areaIds: (own?.areas ?? []).map((a) => a.areaId).filter((id) => areas.some((a) => a.id === id)),
         categories: categories.map((e) => ({ id: e.id, ...names(e) })),
         areas: areas.map((e) => ({ id: e.id, ...names(e) })),
+        badge: await this.badges.state(db, member.userId, 'SHOP'),
       };
     });
   }
@@ -93,6 +99,24 @@ export class ShopService {
       await db.vendorArea.createMany({ data: areaIds.map((areaId) => ({ shopId, areaId })), skipDuplicates: true });
       await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: 'vendor.shop', entityType: 'user', entityId: member.userId });
     });
+  }
+
+  /** "Verified": Super Admin looks at the shop, its name and its address. Only a shop that everybody sees and that says where it is. */
+  async askBadge(member: AuthMember): Promise<void> {
+    mayAdd(member);
+    const { publicId, name, address } = await this.read(member);
+    const identity = shopIdentity({ name, address });
+    if (!publicId || !identity) throw refuse('SHOP_NOT_READY', HttpStatus.CONFLICT);
+    await this.badges.ask(member, identity, 'SHOP');
+  }
+
+  takeBadgeBack(member: AuthMember): Promise<void> {
+    return this.badges.takeBack(member, 'SHOP');
+  }
+
+  /** What customers say of him: the same numbers as everybody sees. */
+  stars(member: AuthMember): Promise<ShopStars> {
+    return this.database.run({ kind: 'system', reason: 'stars of the own shop, only all together' }, (db) => shopStars(db, member.userId));
   }
 
   /** The request body is the picture itself; the one before goes from the storage. */

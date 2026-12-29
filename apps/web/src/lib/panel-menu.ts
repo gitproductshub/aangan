@@ -1,5 +1,5 @@
 import type { Messages } from '../i18n/en';
-import { BAG, BANK, BILL, DIARY, FACE, FEE, HEART, LAND, MEGAPHONE, NOTE, PAPER, PICTURES, REPORT, SEARCH, TAG, TALK } from './page-icons';
+import { BAG, BANK, BILL, DIARY, FACE, FEE, HEART, LAND, MEGAPHONE, NOTE, PAPER, PICTURES, REPORT, SEARCH, STAR, TAG, TALK } from './page-icons';
 import { ROLE_ICONS } from './role-icons';
 import { ADD_ICON, type AccountRole, panelOf, SECTION_ICON, sectionPath } from './panel-nav';
 
@@ -34,7 +34,7 @@ const MENUS: Partial<Record<AccountRole, MenuPage[]>> = {
   BROKER: [HOME, page('customers', SECTION_ICON.customers, 'customers'), page('listings', SECTION_ICON.listings, 'listings'), page('enquiries', TALK, 'enquiries'), page('deals', ADD_ICON.deal, 'deals'), page('diary', DIARY, 'diary'), page('friends', ADD_ICON.customer, 'friends'), AGREEMENTS, REPORTS, page('profile', FACE, 'profile'), PLAN, SETTINGS],
   BUILDER: [HOME, PROJECTS, ENQUIRIES, page('visits', ADD_ICON.visit, 'visits', 'ALL'), BROKERS, AGREEMENTS, COMPANY, page('team', ADD_ICON.member, 'team', 'MANAGER'), REPORTS, PLAN, SETTINGS],
   DEVELOPER: [HOME, PROJECTS, page('land', LAND, 'land'), page('listings', SECTION_ICON.home, 'forSale'), ENQUIRIES, page('enquiries?of=investors', COIN, 'investors'), BROKERS, AGREEMENTS, COMPANY, REPORTS, PLAN, SETTINGS],
-  VENDOR: [HOME, ENQUIRIES, page('shop', ROLE_ICONS.vendor, 'shop'), page('services', TAG, 'services'), page('old-work', PICTURES, 'oldWork'), AGREEMENTS, SETTINGS],
+  VENDOR: [HOME, ENQUIRIES, page('shop', ROLE_ICONS.vendor, 'shop'), page('services', TAG, 'services'), page('old-work', PICTURES, 'oldWork'), page('ratings', STAR, 'ratings'), AGREEMENTS, SETTINGS],
   SUPER_ADMIN: [HOME, page('approvals', SECTION_ICON.approvals, 'approvals'), page('members', SECTION_ICON.members, 'members'), page('listings', SECTION_ICON.listings, 'listings'), page('projects', SECTION_ICON.projects, 'projects'), AGREEMENTS, page('banner', MEGAPHONE, 'banner'), page('switch-panel', SWAP, 'switchPanel'), SETTINGS],
 };
 

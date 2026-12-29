@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/app/banner', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/directory?show=vendors', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
+const PAGES = ['/', '/app/banner', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/directory?show=vendors', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -40,7 +40,8 @@ const BROKER_BOARD = {
   stats: { enquiries: [3, 1], visits: [2, 2], listings: [4, 5], deals: [8, 2] }, fees: { total: 440_500, came: 235_000 }, recent: [], top: null,
 };
 
-const NO_SHOP = { publicId: null, name: null, city: 'Junagadh', address: null, opensAt: null, closesAt: null, closedDays: [], photo: null, picture: null, categoryIds: [], areaIds: [], categories: [], areas: [] };
+const NO_STARS = { n: 0, stars: null, spread: [], points: [] };
+const NO_SHOP = { publicId: null, name: null, city: 'Junagadh', address: null, opensAt: null, closesAt: null, closedDays: [], photo: null, picture: null, categoryIds: [], areaIds: [], categories: [], areas: [], badge: { verified: null, waiting: null, refused: null } };
 
 // Menu and Home show how many enquiries (Phase 3.7) and agreements (3.9) wait: the made-up members of these tests have none, and no broker.
 test.beforeEach(async ({ page }) => {
@@ -58,6 +59,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/vendor/shop', (r) => r.fulfill({ json: NO_SHOP }));
   await page.route('**/api/v1/vendor/services?*', (r) => r.fulfill({ json: { items: [], total: 0 } }));
   await page.route('**/api/v1/vendor/work', (r) => r.fulfill({ json: { files: [], videoMinutes: 4 } }));
+  await page.route('**/api/v1/vendor/shop/stars', (r) => r.fulfill({ json: NO_STARS }));
   // The dashboard of a broker (Phase 5.9).
   await page.route('**/api/v1/broker/dashboard?*', (r) => r.fulfill({ json: BROKER_BOARD }));
 });
@@ -617,6 +619,7 @@ test('Aangan control: tables with the right columns on a computer; lines and the
   await give('/admin/demo/members?*', list({ ...who, status: 'DEMO', createdAt: at, demoDaysLeft: 365, suspendedUntil: null, emailVerified: true, phoneVerified: true, flags: [], rejected: false, email: 'rameshchandra.bhagvanjibhai@constructioncompany.example.com', demoEndsAt: at, ownDays: true }));
   await give('/admin/phone-changes?*', list({ ...who, oldPhone: '+91 98123 45678', newPhone: '+91 98123 45679', askedAt: at, otherAccount: true, approved: null, decidedAt: null, decidedBy: null, reason: null }));
   await give('/admin/rera?*', list({ ...who, number: 'PR/GJ/JUNAGADH/JUNAGADH/Others/RAA00001', askedAt: at, otherAccount: true, outcome: null, decidedAt: null, decidedBy: null, reason: null }));
+  await give('/admin/shops?*', list({ ...who, role: 'VENDOR', number: 'Shree Kala Interiors, Furniture and Modular Kitchens, 204, Second floor, Station Road Shopping Centre', askedAt: at, otherAccount: true, outcome: null, decidedAt: null, decidedBy: null, reason: null, canGiveAgain: false, shop: { id, phone: '+919800000000', categories: [{ en: 'Interior designer', hi: 'इंटीरियर डिज़ाइनर', gu: 'ઇન્ટીરિયર ડિઝાઇનર' }] } }));
   await give('/admin/lists?*', list({ id, kind: 'PROPERTY', en: 'Bungalow', hi: 'बंगला', gu: 'બંગલો', shown: false, areas: 0 }));
   await give('/admin/staff-roles', [{ id, key: 'support', name: 'Support Agent', scope: 'OWN', rights: ['members.phone'], people: 1, standard: { scope: 'OWN', rights: ['members.phone'] } }]);
   const person = { id, fullName: who.fullName, email: 'rameshchandra.chudasama@construction.example.com', open: true, twoFactorOn: false, lastSeenAt: null, createdAt: at, me: false, roleId: id };
@@ -626,12 +629,13 @@ test('Aangan control: tables with the right columns on a computer; lines and the
     ['demo', ['Member', 'Role', 'City', 'Status', 'Demo ends', 'Action']],
     ['phones', ['Member', 'Role', 'City', 'Now and new number', 'Asked', 'Status', 'Action']],
     ['rera', ['Member', 'City', 'RERA number', 'Asked', 'Status', 'Action']],
+    ['shops', ['Member', 'Shop', 'Phone', 'Asked', 'Status', 'Action']],
     ['lists', ['Property type', 'Hindi', 'Gujarati', 'Action']],
     ['staff', ['Person', 'Role', 'Last used', 'Since', 'Status', 'Action']],
     ['team', ['Person', 'Last used', 'Since', 'Status', 'Action']],
   ];
   // Phone: the buttons in the card, with X.
-  const PARTS: Record<string, number> = { demo: 2, phones: 3, rera: 3, lists: 3, staff: 2, team: 2 };
+  const PARTS: Record<string, number> = { demo: 2, phones: 3, rera: 3, shops: 3, lists: 3, staff: 2, team: 2 };
   const wide = info.project.name === 'desktop';
   for (const width of wide ? [1280, 1200] : [360]) {
     await page.setViewportSize({ width, height: 800 });
@@ -813,7 +817,7 @@ const DASHBOARD = {
   cities: [{ city: 'Junagadh', members: 90 }, { city: 'Rajkot', members: 38 }],
   otherCities: 0,
   joined: Array.from({ length: 30 }, (_, i) => ({ day: new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10), members: (i * 7) % 5 })),
-  todo: { counts: { account: 6, listing: 2, rera: 3, locker: 1, phone: 2, project: 0, demo: 0 }, late: { account: 4, listing: 0, rera: 1, locker: 0, phone: 0, project: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, locker: longAgo, phone: longAgo, project: null, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
+  todo: { counts: { account: 6, listing: 2, rera: 3, shop: 0, locker: 1, phone: 2, project: 0, demo: 0 }, late: { account: 4, listing: 0, rera: 1, shop: 0, locker: 0, phone: 0, project: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, locker: longAgo, phone: longAgo, project: null, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
   newest: [{ id: ID, ...PERSON, status: 'PENDING', createdAt: longAgo, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], rejected: false, demoDays: 7 }],
   changes: [{ id: ID, action: 'member.approve', at: longAgo, by: { id: ID, fullName: 'Ramesh Patel', role: 'SUPER_ADMIN' }, on: { id: ID, fullName: PERSON.fullName, role: 'DEVELOPER' }, details: [] }],
 };
@@ -1610,7 +1614,7 @@ test('Dashboard: my notes, a day of the calendar, From - To in 3 languages, Ligh
   await give('/admin/notes', NOTES);
   await give('/admin/listings/numbers*', NUMBERS);
   await give('/admin/notes/*/done', {});
-  await give('/admin/todo/day?*', { ...DASHBOARD.todo, counts: { account: 1, listing: 0, rera: 0, locker: 0, phone: 0, demo: 0 }, first: DASHBOARD.todo.first.slice(0, 1) });
+  await give('/admin/todo/day?*', { ...DASHBOARD.todo, counts: { account: 1, listing: 0, rera: 0, shop: 0, locker: 0, phone: 0, demo: 0 }, first: DASHBOARD.todo.first.slice(0, 1) });
   await give('/admin/dashboard/joined?*', { by: 'month', days: ['2026-10-01', '2026-11-01', '2026-12-01'].map((day, i) => ({ day, members: 20 + i })) });
   // Notes, the day and From - To: the three buttons that open a small card, in this order.
   const opens = page.locator('main button[aria-expanded]');
@@ -1795,7 +1799,7 @@ test('Shop of a vendor: routes 401; Directory > Vendors with kind of work and ci
   expect((await request.get(`${baseURL}/api/v1/vendor/shop`)).status()).toBe(401);
   for (const path of ['vendor/shop', 'vendor/shop/photo', 'vendor/shop/photo/remove']) expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   const list = (await (await request.get(`${baseURL}/api/v1/site/vendors`)).json()) as { items: Record<string, unknown>[]; categories: { id: string; en: string }[] };
-  for (const one of list.items) expect(Object.keys(one).sort()).toEqual(['areas', 'categories', 'city', 'id', 'name', 'photo']);
+  for (const one of list.items) expect(Object.keys(one).sort()).toEqual(['areas', 'categories', 'city', 'id', 'name', 'photo', 'rating', 'verified']);
   expect(list.categories.length).toBeGreaterThan(0);
   expect((await request.get(`${baseURL}/api/v1/site/vendors/${ID}`)).status()).toBe(404);
   await page.goto('/directory');
@@ -3540,7 +3544,7 @@ test('Enquiries of a vendor: routes 401; the shop for a customer, the question, 
   await give('/customer/start', CUSTOMER);
   await drawMap(page);
   const categories = [NAMED('Interior designer', 'इंटीरियर डिज़ाइनर', 'ઇન્ટીરિયર ડિઝાઇનર'), NAMED('Furniture', 'फर्नीचर', 'ફર્નિચર')];
-  const shop = { id: ID, name: 'Shree Kala Interiors and Modular Kitchens', city: 'Junagadh', photo: null, picture: null, categories, areas: [], address: '12, Station Road', opensAt: 570, closesAt: 1290, closedDays: [0], pin: { lat: 21.52, lng: 70.46 }, services: [], files: [] };
+  const shop = { id: ID, name: 'Shree Kala Interiors and Modular Kitchens', city: 'Junagadh', photo: null, picture: null, categories, areas: [], address: '12, Station Road', opensAt: 570, closesAt: 1290, closedDays: [0], pin: { lat: 21.52, lng: 70.46 }, services: [], files: [], verified: false, rating: null, reviews: NO_STARS };
   await give(`/site/vendors/${ID}`, shop);
   await give(`/enquiries/of-shop/${ID}`, { id: null });
   const words = 'Kitchen and two wardrobes for a new 3 BHK flat near the bus stand. What would it cost, and when can you come to see it?';
@@ -3573,6 +3577,52 @@ test('Enquiries of a vendor: routes 401; the shop for a customer, the question, 
     await expect(main.getByText(words)).toBeVisible();
     await expect(main.locator('a[href^="https://wa.me/919800000000"]')).toBeVisible();
     await shot('vendor-enquiry');
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 8.4: stars of a shop and its "Verified" badge; looked at with a made-up vendor, customer and Super Admin.
+test('Stars and badge of a vendor: routes 401; the shop, his Ratings, My shop, the stars of a customer and Shops to check in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['vendor/shop/stars', 'admin/shops']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['vendor/shop/badge', 'vendor/shop/badge/take-back', `admin/shops/${ID}/approve`, `admin/shops/${ID}/refuse`, `admin/shops/${ID}/remove`, `admin/shops/${ID}/again`]) expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (role: string) => give('/auth/session', { member: { id: ID, email: 'kala@example.com', fullName: 'Kalaben Rathod', role, status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/customer/start', CUSTOMER);
+  const reviews = { n: 1284, stars: 4.6, spread: [21, 34, 60, 301, 868], points: [['GOOD_WORK', 902], ['ON_TIME', 640], ['FAIR_PRICE', 512], ['POLITE', 498], ['LATE', 31], ['PRICE_UP', 12]].map(([point, n]) => ({ point, n })) };
+  await give('/vendor/shop/stars', reviews);
+  const categories = [NAMED('Interior designer', 'इंटीरियर डिज़ाइनर', 'ઇન્ટીરિયર ડિઝાઇનર'), NAMED('Furniture', 'फर्नीचर', 'ફર્નિચર')];
+  const name = 'Shree Kala Interiors and Modular Kitchens';
+  const shop = { id: ID, name, city: 'Junagadh', photo: null, picture: null, categories, areas: [], address: '12, Station Road', opensAt: 570, closesAt: 1290, closedDays: [0], pin: null, services: [], files: [], verified: true, rating: { stars: 4.6, n: 1284 }, reviews };
+  await give(`/site/vendors/${ID}`, shop);
+  await give(`/enquiries/of-shop/${ID}`, { id: ID });
+  await give(`/enquiries/${ID}`, { id: ID, side: 'out', at: longAgo, name, property: null, project: null, contact: null, toShop: true, shop, words: null, visit: null, status: null, fresh: false, broker: false, phone: '+919800000000', note: null, autoReply: null, rating: { stars: 5, points: ['GOOD_WORK'] } });
+  await give('/vendor/shop', { ...NO_SHOP, publicId: ID, name, address: '12, Station Road', badge: { verified: null, waiting: null, refused: { number: name, reason: 'Nobody was there at this address. Please write it exactly.' } } });
+  const main = page.getByRole('main');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    const shot = async (what: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), what).toBe(true);
+      await page.screenshot({ path: info.outputPath(`${what}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    };
+    await as('CUSTOMER');
+    await page.goto(`/app/find/vendors/${ID}`);
+    await expect(main.locator('article').getByText('Verified', { exact: true })).toBeVisible();
+    await expect(main.getByText('902')).toBeVisible();
+    await shot('shop-stars');
+    await page.goto(`/app/enquiries/${ID}`);
+    await expect(main.locator('button[aria-pressed="true"]').first()).toBeVisible();
+    await shot('rate-shop');
+    await as('VENDOR');
+    await page.goto('/app/ratings');
+    await expect(main.getByText('4.6')).toBeVisible();
+    await shot('ratings');
+    await page.goto('/app/shop');
+    await expect(main.locator('button[data-main]')).toBeVisible();
+    await shot('badge');
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

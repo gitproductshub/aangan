@@ -78,7 +78,7 @@ export class PostgresSearch extends SearchService {
   /** Name, email's start, full phone number, or part of a RERA number. */
   private members(q: string): Prisma.UserWhereInput {
     const rera = cleanRera(q);
-    const byRera = rera.length >= CODE_LETTERS && /\d/.test(rera) ? [{ reraNumbers: { some: { number: { contains: rera }, status: { in: ['WAITING', 'VERIFIED'] } } } }] : [];
+    const byRera = rera.length >= CODE_LETTERS && /\d/.test(rera) ? [{ reraNumbers: { some: { kind: 'RERA', number: { contains: rera }, status: { in: ['WAITING', 'VERIFIED'] } } } }] : [];
     return { role: { in: [...MEMBER_ROLES] }, OR: [memberSearch(this.config.hashSecret, q), ...byRera] };
   }
 

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
-import { loginAs, randomPhone, seedMember } from './panel-helpers';
+import { findLast, loginAs, loginAsAdmin, openLine, randomPhone, seedMember } from './panel-helpers';
 
 // Part 8: the panel of a vendor.
 const main = (page: Page) => page.getByRole('main');
@@ -137,4 +137,62 @@ test('a visitor asks a shop, logs in on the way, writes what he needs and gets t
   await customer.goto('/app/enquiries?side=out');
   await expect(main(customer).getByRole('link', { name: new RegExp(name) }).first()).toBeVisible();
   await customer.context().close();
+});
+
+// Phase 8.4 (P6 "Rating and review", "Verified badge")
+test('a customer gives stars to a shop; the vendor asks for the badge, Super Admin gives it, everybody sees both', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
+  const ask = async (who: Page, path: string, data: object) => {
+    const res = await who.request.post(`/api/v1/${path}`, { data, headers: { 'Idempotency-Key': randomUUID() } });
+    expect(res.ok(), `${path} ${await res.text()}`).toBe(true);
+    return res;
+  };
+  const vendor = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  const [tail, person] = [randomPhone().slice(-6), `Kalaben ${randomPhone().slice(-6)}`];
+  await loginAs(vendor, await seedMember('VENDOR', 'ACTIVE', undefined, randomPhone(), { name: person }));
+  const own = async () => (await (await vendor.request.get('/api/v1/vendor/shop')).json()) as { publicId: string; categories: { id: string }[] };
+  await ask(vendor, 'vendor/shop', { name: `Kala Homes ${tail}`, address: '12, Station Road', opensAt: null, closesAt: null, closedDays: [], categoryIds: [(await own()).categories[0]?.id], areaIds: [] });
+  const { publicId } = await own();
+
+  // Three customers asked and say how it was; the third one here with his own taps.
+  let customer = page;
+  for (const [i, stars] of [5, 4, 5].entries()) {
+    customer = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+    await loginAs(customer, await seedMember('CUSTOMER', 'ACTIVE', undefined, randomPhone(), { name: `Kiran ${i}` }));
+    const { id } = (await (await ask(customer, 'enquiries', { shopId: publicId, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX' })).json()) as { id: string };
+    if (i < 2) {
+      await ask(customer, `enquiries/${id}/rating`, { stars, points: ['GOOD_WORK'] });
+      await customer.context().close();
+    } else await customer.goto(`/app/enquiries/${id}`);
+  }
+  const rate = main(customer).getByRole('group', { name: 'How was the shop?' });
+  await rate.getByRole('button', { name: '5 of 5 stars' }).click();
+  await main(customer).getByRole('button', { name: 'On time' }).click();
+  await main(customer).getByRole('button', { name: 'Save stars' }).click();
+  await expect(customer.getByText('Thank you for your stars')).toBeVisible();
+  await customer.context().close();
+
+  await vendor.goto('/app/ratings');
+  await expect(main(vendor).getByRole('img', { name: '4.7 of 5 stars' })).toBeVisible();
+  await vendor.goto('/app/shop');
+  await main(vendor).getByRole('button', { name: 'Ask for the badge' }).click();
+  await expect(main(vendor).getByText('Being checked')).toBeVisible();
+
+  await loginAsAdmin(page);
+  await page.goto('/app/settings');
+  await page.getByRole('link', { name: /^Shops to check/ }).click();
+  const line = await findLast(page, person);
+  await expect(line.getByText(`Kala Homes ${tail}, 12, Station Road`)).toBeVisible();
+  await (await openLine(page, line)).getByRole('button', { name: /^Approve/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
+  await expect(line).toBeHidden();
+  await expect(main(vendor).getByText('Verified', { exact: true })).toBeVisible();
+
+  const visitor = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+  await visitor.goto(`/vendors/${publicId}`);
+  await expect(visitor.getByRole('article').getByText('Verified', { exact: true })).toBeVisible();
+  const said = visitor.getByRole('region', { name: 'What customers say' });
+  await expect(said.getByRole('img', { name: '4.7 of 5 stars' })).toBeVisible();
+  await expect(said.getByText('Good work')).toBeVisible();
+  expect(await visitor.content()).not.toContain('Kiran');
+  for (const one of [visitor, vendor]) await one.context().close();
 });

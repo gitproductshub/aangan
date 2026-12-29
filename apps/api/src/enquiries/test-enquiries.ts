@@ -13,13 +13,13 @@ const ASKED = [
   { from: 'Test Customer 2', to: 'Test Developer 1', property: 29, as: 'NEW' },
   { from: 'Test Developer 1', to: 'Test Customer 4', property: 6, as: 'NEW' },
 ] as const;
-/** What customers asked the test shops (Phase 8.3): each state, with words and without. The shop in the demo has none: so one sees it empty. */
+/** What customers asked the test shops (Phase 8.3): each state, with words and without; some gave stars, the first shop has enough of them to show (Phase 8.4). The shop in the demo has none: so one sees it empty. */
 const ASKED_SHOP = [
-  { from: 'Test Customer 4', to: 'Test Vendor 1', as: 'CLOSED', words: 'Wardrobe for one bedroom, with a mirror.', note: 'Work done, all paid.' },
-  { from: 'Test Customer 3', to: 'Test Vendor 1', as: 'CONTACTED', words: 'I have a new 3 BHK flat. Kitchen and two wardrobes. What would it cost?', note: 'Goes to see the flat on Sunday.' },
-  { from: 'Test Customer 2', to: 'Test Vendor 1', as: 'NEW', words: 'Modular kitchen for a flat near the bus stand, about 90 sq ft. Can you come this week?' },
+  { from: 'Test Customer 4', to: 'Test Vendor 1', as: 'CLOSED', words: 'Wardrobe for one bedroom, with a mirror.', note: 'Work done, all paid.', stars: 5, points: ['GOOD_WORK', 'ON_TIME'] },
+  { from: 'Test Customer 3', to: 'Test Vendor 1', as: 'CONTACTED', words: 'I have a new 3 BHK flat. Kitchen and two wardrobes. What would it cost?', note: 'Goes to see the flat on Sunday.', stars: 4, points: ['POLITE', 'FAIR_PRICE'] },
+  { from: 'Test Customer 2', to: 'Test Vendor 1', as: 'NEW', words: 'Modular kitchen for a flat near the bus stand, about 90 sq ft. Can you come this week?', stars: 5, points: ['POLITE', 'GOOD_WORK'] },
   { from: 'Test Customer 2', to: 'Test Vendor 2', as: 'NEW', words: null },
-  { from: 'Test Customer 4', to: 'Test Vendor 2', as: 'CONTACTED', words: 'Two fans and one light do not work.' },
+  { from: 'Test Customer 4', to: 'Test Vendor 2', as: 'CONTACTED', words: 'Two fans and one light do not work.', stars: 2, points: ['LATE'] },
   { from: 'Test Customer 3', to: 'Test Vendor 3', as: 'NEW', words: 'Solar panels for the roof of my house, 3 kW.' },
 ] as const;
 
@@ -48,6 +48,9 @@ export async function fillTestEnquiries(database: DatabaseService, secret: strin
     const id = await database.run(as(who.id, from), async (db) => {
       if ((await db.enquiry.count({ where: { fromId: who.id, shopId: shop.id } })) > 0) return null;
       return (await db.enquiry.create({ data: { shopId: shop.id, fromId: who.id, toId: owner.id, wordsEncrypted: words && encryptText(secret, 'enquiry-words', words) }, select: { id: true } })).id;
+    });
+    if ('stars' in more) await database.run(as(who.id, from), async (db) => {
+      if ((await db.rating.count({ where: { fromId: who.id, toId: owner.id } })) === 0) await db.rating.create({ data: { fromId: who.id, toId: owner.id, stars: more.stars, points: [...more.points] } });
     });
     const noteEncrypted = 'note' in more ? encryptText(secret, 'enquiry-note', more.note) : null;
     if (id && state !== 'NEW') await database.run(as(owner.id, to), (db) => db.enquiry.update({ where: { id }, data: { status: state, openedAt: new Date(), noteEncrypted } }));

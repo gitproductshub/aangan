@@ -99,10 +99,15 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'member.rera_give': 'members',
   'member.rera_refuse': 'members',
   'member.rera_remove': 'members',
+  'member.shop_give': 'members',
+  'member.shop_refuse': 'members',
+  'member.shop_remove': 'members',
   'account.phone_ask': 'accounts',
   'account.phone_ask_back': 'accounts',
   'account.rera_ask': 'accounts',
   'account.rera_ask_back': 'accounts',
+  'account.shop_ask': 'accounts',
+  'account.shop_ask_back': 'accounts',
   'demo.apply_all': 'demo',
   'demo.invite_new': 'demo',
   'demo.invite_end': 'demo',
@@ -143,7 +148,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -202,6 +207,12 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'member.rera_refuse':
     case 'member.rera_remove':
       add('rera', null, d.to);
+      break;
+    case 'account.shop_ask':
+    case 'member.shop_give':
+    case 'member.shop_refuse':
+    case 'member.shop_remove':
+      add('shop', null, d.to);
       break;
     case 'banner.add':
     case 'banner.change':

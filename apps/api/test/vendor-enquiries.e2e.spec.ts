@@ -130,7 +130,7 @@ describe('Enquiries of a vendor (e2e)', () => {
     await post('enquiries', customer, { shopId: shop, words: 'x'.repeat(1001) }).expect(400);
   });
 
-  it('the vendor keeps a state and a note of his own; no visit and no stars here', async () => {
+  it('the vendor keeps a state and a note of his own; no visit here', async () => {
     const { id } = await ask();
     await post(`enquiries/${id}/opened`, vendor).expect(204);
     await post(`enquiries/${id}/status`, vendor, { status: 'CONTACTED' }).expect(204);
@@ -141,7 +141,6 @@ describe('Enquiries of a vendor (e2e)', () => {
     expect((await list(vendor, 'side=in&status=CLOSED')).total).toBe(0);
     const at = new Date(Math.ceil(Date.now() / 86_400_000 + 1) * 86_400_000 + 5.5 * 3_600_000).toISOString();
     for (const who of [vendor, customer]) await post(`enquiries/${id}/visit`, who, { at }).expect(404);
-    await post(`enquiries/${id}/rating`, customer, { stars: 5, points: [] }).expect(404);
     await post('enquiries/auto-reply', vendor, { text: 'I call back in the evening.' }).expect(204);
     expect((await get(`enquiries/${id}`, customer)).body.autoReply).toBe('I call back in the evening.');
   });

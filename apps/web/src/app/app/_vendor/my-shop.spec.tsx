@@ -3,13 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
 import { renderWithPrefs } from '../../../test-utils';
 import { MyShop } from './MyShop';
+import { Ratings } from './Ratings';
 import { VendorHome } from './VendorHome';
 import type { OwnShop } from './vendor-types';
 
 vi.mock('../../../lib/api', () => ({ api: vi.fn() }));
 const mocked = vi.mocked(api);
 const many = (what: string, n: number) => Array.from({ length: n }, (_, i) => ({ id: `${what}${i}`, en: `${what} ${i}`, hi: null, gu: null }));
-const empty: OwnShop = { publicId: null, name: null, city: 'Junagadh', address: null, opensAt: null, closesAt: null, closedDays: [], pin: null, photo: null, picture: null, categoryIds: [], areaIds: [], categories: many('Work', 13), areas: many('Area', 3) };
+const empty: OwnShop = { publicId: null, name: null, city: 'Junagadh', address: null, opensAt: null, closesAt: null, closedDays: [], pin: null, photo: null, picture: null, categoryIds: [], areaIds: [], categories: many('Work', 13), areas: many('Area', 3), badge: { verified: null, waiting: null, refused: null } };
 let answer: OwnShop;
 let sent: unknown[];
 const show = async (ui = <MyShop />) => {
@@ -56,9 +57,56 @@ describe('My shop of a vendor (P6; Phase 8.1)', () => {
     expect(save().disabled).toBe(true);
   });
 
+  it('Verified (P6; Phase 8.4): asked only for what is saved; another address takes it away', async () => {
+    const is = `Kala Interiors, 12, Station Road`;
+    await show();
+    expect(screen.getByText('First write the name and address and save the shop.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Ask for the badge' })).toBeNull();
+    cleanup();
+    answer = { ...empty, publicId: 's1', name: 'Kala Interiors', address: '12, Station Road', categoryIds: ['Work0'] };
+    await show();
+    set('Address of the shop', '14, Station Road');
+    expect(screen.queryByRole('button', { name: 'Ask for the badge' })).toBeNull();
+    set('Address of the shop', '12, Station Road');
+    answer = { ...answer, badge: { verified: null, waiting: is, refused: null } };
+    tap('Ask for the badge');
+    await act(async () => {});
+    expect(mocked.mock.calls.some(([path]) => path === '/vendor/shop/badge')).toBe(true);
+    expect(screen.getByText('Being checked')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Take back' })).toBeTruthy();
+    cleanup();
+    answer = { ...answer, badge: { verified: is, waiting: null, refused: null } };
+    await show();
+    expect(screen.getByText('Verified')).toBeTruthy();
+    expect(screen.queryByText(/the badge goes/)).toBeNull();
+    set('Name of your shop', 'Kala Kitchens');
+    expect(screen.getByText('With another name or address the badge goes. Then ask for it again.')).toBeTruthy();
+    cleanup();
+    answer = { ...answer, badge: { verified: null, waiting: null, refused: { number: is, reason: 'Nobody there' } } };
+    await show();
+    expect(screen.getByText('Not given: Nobody there')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ask for the badge' })).toBeTruthy();
+  });
+
+  it('Ratings (P6; Phase 8.4): none, too few to show, and the stars with their words', async () => {
+    const stars = async (reviews: object) => {
+      cleanup();
+      mocked.mockImplementation(async (path) => ({ ok: true, data: path === '/vendor/shop/stars' ? reviews : answer }) as never);
+      await show(<Ratings />);
+    };
+    await stars({ n: 0, stars: null, spread: [], points: [] });
+    expect(screen.getByRole('link', { name: 'See enquiries' }).getAttribute('href')).toBe('/app/enquiries');
+    await stars({ n: 2, stars: null, spread: [], points: [] });
+    expect(screen.getByText('2 of 3 customers')).toBeTruthy();
+    await stars({ n: 4, stars: 4, spread: [0, 1, 0, 1, 2], points: [{ point: 'GOOD_WORK', n: 3 }, { point: 'LATE', n: 1 }] });
+    expect(screen.getByRole('img', { name: '4 of 5 stars' })).toBeTruthy();
+    expect(screen.getByLabelText('5 stars: 2')).toBeTruthy();
+    expect(screen.getByText('Good work').textContent).toBe('Good work3');
+  });
+
   it('Home: first the shop, then what everybody sees', async () => {
     await show(<VendorHome />);
-    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/app/shop', '/app/enquiries', '/app/shop', '/app/services', '/app/old-work', '/app/agreements']);
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/app/shop', '/app/enquiries', '/app/shop', '/app/services', '/app/old-work', '/app/ratings', '/app/agreements']);
     expect(screen.getByRole('link', { name: /2$/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /^Enquiries.*3$/ })).toBeTruthy();
     cleanup();

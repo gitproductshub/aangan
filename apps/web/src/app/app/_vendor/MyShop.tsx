@@ -2,7 +2,7 @@
 
 import { areShopHours, cleanText, isOfficeAddress, isShop, LIMITS, MOST_SHOP_AREAS, MOST_SHOP_CATEGORIES, SHOP_HOUR_STEP } from '@aangan/validation';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { BrokerFace } from '../../../components/broker/BrokerFace';
 import { Button } from '../../../components/Button';
 import { Chip } from '../../../components/Chip';
@@ -18,6 +18,7 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { minuteText, weekdayText } from '../../../lib/date';
 import { useUnfinished } from '../../../lib/unfinished';
+import { useRefresh } from '../_admin/useRefresh';
 import look from '../_broker/MyProfile.module.css';
 import { Ask } from '../_property/Ask';
 import { OnePicture } from '../_property/OnePicture';
@@ -25,6 +26,7 @@ import { PinBox } from '../_property/PinBox';
 import property from '../_property/Property.module.css';
 import { nameIn } from '../_property/property-types';
 import styles from './MyShop.module.css';
+import { BadgeBox } from './BadgeBox';
 import type { Choice, OwnShop } from './vendor-types';
 
 type Answers = Pick<OwnShop, 'opensAt' | 'closesAt' | 'closedDays' | 'pin' | 'categoryIds' | 'areaIds'> & { name: string; address: string };
@@ -52,8 +54,11 @@ export function MyShop() {
     setShop(res.data);
     if (!keep) setAnswers(answersOf(res.data));
   }, []);
-  useEffect(() => void load(), [load]);
   const changed = shop !== null && answers !== null && plain(answers) !== plain(answersOf(shop));
+  // The badge was given or refused meanwhile: it shows at once, and nothing typed is lost.
+  const typed = useRef(false);
+  typed.current = changed;
+  useRefresh(useCallback(() => load(typed.current), [load]));
   useUnfinished(changed, 'page', { hold: saving });
 
   if (!shop || !answers) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={5} label={messages.common.loading} />;
@@ -66,6 +71,7 @@ export function MyShop() {
   };
   const flip = <T,>(list: T[], one: T) => (list.includes(one) ? list.filter((x) => x !== one) : [...list, one]);
   const missing = [!nameOk && t.name, !categoryIds.length && t.categoriesShort, !hoursOk && t.hours, !addressOk && t.address].filter(Boolean).join(', ');
+  const losesBadge = !!(shop.badge.verified ?? shop.badge.waiting) && (cleanText(name) !== shop.name || cleanText(address) !== shop.address);
   const chosen = shop.categories.filter((c) => categoryIds.includes(c.id));
   const save = async () => {
     setSaving(true);
@@ -114,6 +120,7 @@ export function MyShop() {
         ) : (
           <p className={look.shut}>{t.shut}</p>
         )}
+        <BadgeBox shop={shop} unsaved={changed} onChanged={() => load(true)} />
       </section>
 
       <form
@@ -168,6 +175,8 @@ export function MyShop() {
             <OneLine className={property.leftLine} role="status">
               {fill(t.missing, { x: missing })}
             </OneLine>
+          ) : losesBadge ? (
+            <p className={property.hint}>{t.badge.goes}</p>
           ) : (
             <p className={property.hint}>{t.note}</p>
           )}

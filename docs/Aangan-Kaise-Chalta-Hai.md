@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 8.3 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 8.4 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -56,7 +56,7 @@ Aakhri update: 29/12/2026 (Phase 8.3 tak; Part 1 poora, Super Admin ka shuru ka 
 | Developer: project ya jameen broker ko samjhaute se dena, brokers aur commission ka hisaab | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Aapke badlav (7.11): time AM / PM, website par ad banner + Super Admin ka Banner page, poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button aur icon | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
-| Vendor: dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map | 🔄 Bana, aapka test baaki |
+| Vendor: dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map; customer ke star aur Verified badge | 🔄 Bana, aapka test baaki |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -1892,7 +1892,31 @@ Customer website par dukaan dekhta hai aur wahin se poochhta hai. Vendor ko sab 
 
 **Kaise check karein:** Switch panel > "Add test properties" > Customer 1 > website > Directory > Vendors > "Test Interior Studio" > "Call". Phir Vendor 1 > "Enquiries".
 
-## 71. Aage kya banega
+## 71. Vendor: star, review aur Verified badge
+
+Do cheezein dukaan par bharosa badhati hain: customer ke star, aur Aangan ka "Verified" nishaan.
+
+**Star**
+
+1. Jis customer ne dukaan se Aangan par poochha, usi ko apni poochhtaachh ke page par "How was the shop?" dikhta hai.
+2. Woh 1 se 5 star deta hai aur ready shabd chunta hai, jaise "Good work", "On time", "Fair price", "Polite" (kam star par: "Came late", "Price changed later" ...). Phir "Save stars". Baad me badal bhi sakta hai.
+3. Dukaan ke page par "What customers say" me sabka milakar hisaab dikhta hai: average, har star ki ginti aur shabd. Naam kabhi nahi dikhta.
+4. Vendor ko wahi hisaab "Ratings" page par milta hai (side menu ya Home).
+
+**Niyam:** ek customer ek dukaan ko ek hi baar star deta hai. Khud ko koi star nahi de sakta. 3 customer se pehle star kisi ko nahi dikhte, vendor ko bhi nahi, taaki pata na chale kisne diye. Koi star nahi hai to saaf likha hota hai "No stars yet".
+
+**Verified badge**
+
+1. Vendor "My shop" me naam aur pata save karke "Ask for the badge" dabata hai. Phir "Being checked" dikhta hai; "Take back" se wapas le sakta hai.
+2. Super Admin ko Home par "To do" me aur Settings > "Shops to check" me dikhta hai: dukaan, pata, kaam, phone aur "See the shop".
+3. Super Admin phone karke ya jaakar dekhta hai, phir "Approve" (authenticator code) ya "Refuse" (kaaran vendor padhta hai). Baad me "Take badge away" aur "Give again" bhi ho sakta hai. Sab "Who changed what" me likha jaata hai.
+4. Badge milte hi dukaan ke page aur Directory me "Verified" dikhta hai.
+
+**Niyam:** vendor dukaan ka naam ya pata badle to badge hat jaata hai aur dobara maangna padta hai. Wahi dukaan do account me ho to laal line dikhti hai aur doosre ko badge nahi milta.
+
+**Kaise check karein:** Switch panel > "Add test properties". Vendor 1 ko badge aur star mil chuke hain, Vendor 2 ka badge jaanch me hai, Vendor 3 ko mana hua hai, Vendor 4 khaali hai.
+
+## 72. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

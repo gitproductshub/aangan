@@ -11,7 +11,7 @@ import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { ReasonBody } from './members.controller.js';
 
-class ReraQuery extends QueueQuery {
+export class ReraQuery extends QueueQuery {
   /** The open ones (default) or the decided ones. */
   @IsOptional()
   @IsIn(RERA_VIEWS)
@@ -22,7 +22,7 @@ class ReraQuery extends QueueQuery {
   @IsUUID()
   only?: string;
 }
-class ReraRowResponse implements ReraRow {
+export class ReraRowResponse implements ReraRow {
   id!: string;
   fullName!: string;
   role!: AccountRole;
@@ -36,8 +36,9 @@ class ReraRowResponse implements ReraRow {
   decidedBy!: string | null;
   reason!: string | null;
   canGiveAgain!: boolean;
+  shop!: ReraRow['shop'];
 }
-class ReraPageResponse implements ListPage<ReraRow> {
+export class ReraPageResponse implements ListPage<ReraRow> {
   items!: ReraRowResponse[];
   nextCursor!: string | null;
   total!: number;

@@ -365,8 +365,10 @@ export declare const MOST_NEEDS: number;
 export declare function isNeedNote(value: unknown): boolean;
 export type ReportReason = 'SOLD' | 'FAKE' | 'WRONG' | 'OTHER';
 export declare const REPORT_REASONS: readonly ReportReason[];
-export type RatingPoint = 'QUICK' | 'POLITE' | 'AS_SAID' | 'SLOW' | 'RUDE' | 'NOT_AS_SAID';
-export declare function ratingPoints(stars: number): readonly RatingPoint[];
+export type RatingPoint = 'QUICK' | 'POLITE' | 'AS_SAID' | 'SLOW' | 'RUDE' | 'NOT_AS_SAID' | ShopRatingPoint;
+export type ShopRatingPoint = 'GOOD_WORK' | 'ON_TIME' | 'FAIR_PRICE' | 'POLITE' | 'BAD_WORK' | 'LATE' | 'PRICE_UP' | 'RUDE';
+export declare const FEWEST_RATINGS: number;
+export declare function ratingPoints(stars: number, shop?: boolean): readonly RatingPoint[];
 
 /** The units of a project (Phase 6.3). */
 export declare const TEAM_ROLES: readonly ['MANAGER', 'SALES'];

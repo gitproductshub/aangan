@@ -1,0 +1,29 @@
+.marks {
+  margin-top: var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6) var(--space-10);
+  font-size: var(--text-13);
+}
+.verified {
+  padding: 3px var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--okBg);
+  color: var(--good);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-12);
+  font-weight: var(--weight-heavy);
+}
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--chipInk);
+}
+.stars svg {
+  fill: currentColor;
+  color: var(--orangeB);
+}

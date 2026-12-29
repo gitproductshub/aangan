@@ -86,6 +86,8 @@ type ListingErrorCode =
   | 'VENDOR_GONE'
   /** The shop of a vendor is not on the website now (Phase 8.1). */
   | 'SHOP_GONE'
+  /** "Verified" is asked before everybody sees the shop, or without its address (Phase 8.4). */
+  | 'SHOP_NOT_READY'
   /** Not in the rate list of this vendor (any more); no room for more (Phase 8.2). */
   | 'SERVICE_GONE'
   | 'SERVICES_FULL'

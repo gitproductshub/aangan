@@ -27,7 +27,7 @@ const LOG = '/app/settings/activity';
 /** The small round mark on the initials: what kind of change it was. */
 function markOf(action: string): { icon: string; tone: string | undefined } {
   if (/reject|refuse|remove|suspend|block|locked|delete|close|merge|demo_end|invite_end/.test(action)) return { icon: STOP, tone: styles.markBad };
-  if (/rera/.test(action)) return { icon: SHIELD, tone: styles.markOk };
+  if (/rera|shop_/.test(action)) return { icon: SHIELD, tone: styles.markOk };
   if (/phone/.test(action)) return { icon: PHONE, tone: styles.markInfo };
   if (/demo/.test(action)) return { icon: HOURGLASS, tone: styles.markInfo };
   if (/approve|activate|restore|open|hold_over|back|free/.test(action)) return { icon: TICK, tone: styles.markOk };

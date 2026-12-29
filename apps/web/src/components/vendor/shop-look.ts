@@ -1,4 +1,4 @@
-import type { RateUnit } from '@aangan/validation';
+import type { RateUnit, ShopRatingPoint } from '@aangan/validation';
 import type { KeptFile, Names } from '../../app/app/_property/property-types';
 import { fill } from '../../i18n/config';
 import type { Messages } from '../../i18n/en';
@@ -13,6 +13,10 @@ export interface ShopCard {
   categories: Names[];
   /** Empty = the whole city. */
   areas: Names[];
+  /** Aangan checked its name and address (Phase 8.4). */
+  verified: boolean;
+  /** From three ratings on. */
+  rating: { stars: number; n: number } | null;
 }
 /** Minutes after midnight, both or none; the days it is closed, 0 = Sunday. */
 export interface ShopHours {
@@ -21,6 +25,13 @@ export interface ShopHours {
   closedDays: number[];
 }
 /** One thing a shop sells or does (apps/api/src/vendor/shop-work.ts). */
+/** Stars and ready words of its customers, only all together (apps/api/src/vendor/shop-stars.ts). */
+export interface ShopStars {
+  n: number;
+  stars: number | null;
+  spread: number[];
+  points: { point: ShopRatingPoint; n: number }[];
+}
 export interface ShopService {
   id: string;
   name: string;

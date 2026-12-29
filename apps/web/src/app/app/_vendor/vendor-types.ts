@@ -1,5 +1,6 @@
 import type { Pin } from '@aangan/validation';
 import type { ShopHours } from '../../../components/vendor/shop-look';
+import type { Rera } from '../ReraRow';
 import type { Names } from '../_property/property-types';
 
 export type Choice = Names & { id: string };
@@ -16,4 +17,6 @@ export interface OwnShop extends ShopHours {
   areaIds: string[];
   categories: Choice[];
   areas: Choice[];
+  /** "Verified" (P6; Phase 8.4): `verified` and `waiting` are the name and address that were checked or are being checked. */
+  badge: Rera;
 }

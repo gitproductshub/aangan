@@ -79,6 +79,12 @@ export type AuditAction =
   | 'member.rera_give'
   | 'member.rera_refuse'
   | 'member.rera_remove'
+  // The same badge for the shop of a vendor (P6, Phase 8.4).
+  | 'account.shop_ask'
+  | 'account.shop_ask_back'
+  | 'member.shop_give'
+  | 'member.shop_refuse'
+  | 'member.shop_remove'
   // Lists of Super Admin (P1 Master data, Phase 2.6).
   | 'list.add'
   | 'list.change'

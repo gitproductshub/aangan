@@ -291,14 +291,14 @@ export class EnquiriesService {
     );
   }
 
-  /** Stars for the owner, by somebody who asked him (Common p3; Phase 3.8). Said again = the new one counts. */
+  /** Stars for the owner, or for the shop of a vendor (P6; Phase 8.4), by somebody who asked him (Common p3; Phase 3.8). Said again = the new one counts. */
   async rate(member: AuthMember, id: string, stars: number, points: RatingPoint[]): Promise<void> {
     mayAdd(member);
-    const said = { stars, points: ratingPoints(stars).filter((p) => points.includes(p)) };
     await this.database.run(marketOf(member), async (db) => {
       // A company is not rated: whoever of its team answered would get the stars of its owner.
-      const row = await db.enquiry.findFirst({ where: { id, fromId: member.userId, projectId: null, shopId: null }, select: { toId: true } });
+      const row = await db.enquiry.findFirst({ where: { id, fromId: member.userId, projectId: null }, select: { toId: true, shopId: true } });
       if (!row) throw refuse('ENQUIRY_GONE', HttpStatus.NOT_FOUND);
+      const said = { stars, points: ratingPoints(stars, row.shopId !== null).filter((p) => points.includes(p)) };
       const people = { fromId: member.userId, toId: row.toId };
       await db.rating.upsert({ where: { fromId_toId: people }, create: { ...people, ...said }, update: said });
     });

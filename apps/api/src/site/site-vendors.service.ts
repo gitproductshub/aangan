@@ -10,6 +10,7 @@ import { refuse } from '../listings/listing-refusal.js';
 import { type Names, names } from '../listings/listing-view.js';
 import { PUBLIC_SHOP, type ShopCard, shopCards } from '../vendor/shop-cards.js';
 import { kinds, pinOf } from '../vendor/shop.service.js';
+import { type ShopStars, shopStars } from '../vendor/shop-stars.js';
 import { type ServiceView, type ShopFileView, shopWork } from '../vendor/shop-work.js';
 import { dailyPage } from './daily-list.js';
 
@@ -30,6 +31,8 @@ export interface SiteVendorPage extends ShopCard {
   /** What it offers with its rates, and photos and videos of old work (Phase 8.2). */
   services: ServiceView[];
   files: ShopFileView[];
+  /** What customers say (Phase 8.4). */
+  reviews: ShopStars;
 }
 export interface VendorFilter {
   category?: string;
@@ -58,11 +61,11 @@ export class SiteVendorsService {
 
   one(who: DbActor, id: string): Promise<SiteVendorPage> {
     return this.database.run(SYSTEM, async (db) => {
-      const [row] = await db.$queryRaw<{ address: string | null; photo_id: string | null; opens_at: number | null; closes_at: number | null; closed_days: number[]; lat: unknown; lng: unknown }[]>`
-        SELECT s.address, s.photo_id, s.opens_at, s.closes_at, s.closed_days, s.lat, s.lng ${open(who)} AND s.id = ${id}::uuid`;
+      const [row] = await db.$queryRaw<{ user_id: string; address: string | null; photo_id: string | null; opens_at: number | null; closes_at: number | null; closed_days: number[]; lat: unknown; lng: unknown }[]>`
+        SELECT s.user_id, s.address, s.photo_id, s.opens_at, s.closes_at, s.closed_days, s.lat, s.lng ${open(who)} AND s.id = ${id}::uuid`;
       const [card] = row ? await shopCards(db, this.config.hashSecret, [id]) : [];
       if (!row || !card) throw refuse('SHOP_GONE', HttpStatus.NOT_FOUND);
-      return { ...card, address: row.address, opensAt: row.opens_at, closesAt: row.closes_at, closedDays: row.closed_days, pin: pinOf(row), picture: row.photo_id && fileLink(this.config.hashSecret, row.photo_id, 'big'), ...(await shopWork(db, this.config.hashSecret, id)) };
+      return { ...card, address: row.address, opensAt: row.opens_at, closesAt: row.closes_at, closedDays: row.closed_days, pin: pinOf(row), picture: row.photo_id && fileLink(this.config.hashSecret, row.photo_id, 'big'), ...(await shopWork(db, this.config.hashSecret, id)), reviews: await shopStars(db, row.user_id) };
     });
   }
 }

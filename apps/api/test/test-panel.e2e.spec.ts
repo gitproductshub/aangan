@@ -280,6 +280,10 @@ describe('Switch panel (e2e)', () => {
     // Two developers have one as well, the third one is empty (Phase 7.1).
     const developers = (await db.query(`SELECT u.full_name, c.name, (SELECT status FROM rera_numbers r WHERE r.user_id = u.id) AS rera FROM users u LEFT JOIN companies c ON c.owner_id = u.id WHERE u.is_test AND u.role = 'DEVELOPER' ORDER BY 1`)).rows;
     expect(developers).toEqual([{ full_name: 'Test Developer 1', name: 'Test Sorath Township', rera: 'VERIFIED' }, { full_name: 'Test Developer 2', name: 'Test Vadal Land Developers', rera: null }, { full_name: 'Test Developer 3', name: null, rera: null }]);
+    // The shops: one with the badge and enough stars to show, one that waits for it in a list of its own, one refused (Phase 8.4).
+    const shops = (await db.query(`SELECT u.full_name, (SELECT status FROM rera_numbers r WHERE r.user_id = u.id) AS badge, (SELECT count(*)::int FROM ratings r WHERE r.to_id = u.id) AS stars FROM users u WHERE u.is_test AND u.role = 'VENDOR' ORDER BY 1`)).rows;
+    expect(shops).toEqual([{ full_name: 'Test Vendor 1', badge: 'VERIFIED', stars: 3 }, { full_name: 'Test Vendor 2', badge: 'WAITING', stars: expect.any(Number) }, { full_name: 'Test Vendor 3', badge: 'REFUSED', stars: expect.any(Number) }, { full_name: 'Test Vendor 4', badge: null, stars: 0 }]);
+    for (const [query, n] of [['test=1', 1], ['limit=100', 0]] as const) expect((await get(`admin/shops?${query}`, own()).expect(200)).body.items.filter((r: { fullName: string }) => r.fullName.startsWith('Test Vendor'))).toHaveLength(n);
     // The land bank: four lands with papers in every state, one of the second developer, twice adds nothing twice; the third one starts empty (Phase 7.2).
     const lands = (await db.query(`SELECT u.full_name, count(l.id)::int AS n, bool_and(l.is_test) AS test FROM users u JOIN companies c ON c.owner_id = u.id JOIN lands l ON l.company_id = c.id WHERE u.is_test GROUP BY 1 ORDER BY 1`)).rows;
     expect(lands).toEqual([{ full_name: 'Test Developer 1', n: 4, test: true }, { full_name: 'Test Developer 2', n: 1, test: true }]);

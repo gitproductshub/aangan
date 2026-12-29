@@ -1,4 +1,5 @@
 import type { ListKind, StaffRight, StaffScope } from '@aangan/validation';
+import type { Names } from '../_property/property-types';
 import type { AccountRole, AccountStatus } from '../../../lib/panel-nav';
 import type { MemberRole } from './member-types';
 
@@ -17,7 +18,7 @@ export interface AuditPerson {
   fullName: string;
   role: AccountRole;
 }
-type FactKind = 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner';
+type FactKind = 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner';
 export interface AuditFact {
   what: FactKind;
   role: string | null;
@@ -81,6 +82,8 @@ export interface ReraRow extends MemberRequest {
   number: string;
   outcome: 'VERIFIED' | 'REFUSED' | 'REPLACED' | 'REMOVED' | null;
   canGiveAgain: boolean;
+  /** Of a shop (Phase 8.4): its page, the number to call, what it does. */
+  shop: { id: string; phone: string | null; categories: Names[] } | null;
 }
 export interface ListEntry {
   id: string;

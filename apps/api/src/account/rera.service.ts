@@ -1,19 +1,28 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { RERA_ROLES } from '@aangan/validation';
+import { actorOf, withTests } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import { accountView } from '../auth/account-state.js';
 import { AuthError } from '../auth/auth.errors.js';
 import type { AuthMember } from '../auth/auth.service.js';
+import { decryptText } from '../common/crypto.js';
 import { lateWhere, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
+import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
+import { type Names, names } from '../listings/listing-view.js';
 import { LiveEvents } from '../live/live-events.js';
 import { deciderActor, tellDeciders } from './deciders.js';
 
+/** Whose number it is: RERA of a builder / developer, or the shop of a vendor, checked by its name and address (P6 "Verified badge"; Phase 8.4). */
+export type BadgeKind = 'RERA' | 'SHOP';
+const BADGE = {
+  RERA: { roles: RERA_ROLES as readonly AccountRole[], right: 'verify.rera', audit: 'rera' },
+  SHOP: { roles: ['VENDOR'] as readonly AccountRole[], right: 'verify.vendor', audit: 'shop' },
+} as const;
 const MAY_ASK: AccountStatus[] = ['ACTIVE', 'DEMO', 'DEMO_EXPIRED'];
-const RIGHT = 'verify.rera';
 
-/** What a builder / developer sees in Manage account. */
+/** What a builder / developer sees in Manage account, a vendor in "My shop". */
 export interface ReraState {
   /** The number with the badge. */
   verified: string | null;
@@ -40,22 +49,26 @@ export interface ReraRow {
   reason: string | null;
   /** The badge was taken away and the member sent nothing since: it can be given back without asking the member. */
   canGiveAgain: boolean;
+  /** A shop to look at (Phase 8.4): its page, the number to call, what it does. */
+  shop: { id: string; phone: string | null; categories: Names[] } | null;
 }
 
 /**
  * RERA badge (P1 Members, P2 / P3 Company; Phase 2.6): the member writes the number, Super Admin or staff with the right
  * "verify.rera" checks it and gives the badge. One RERA number = one demo (V5-21): used again, the account gets a red mark.
+ * The badge of a shop goes the same way; only Super Admin gives it, which the database checks too.
  */
 @Injectable()
 export class ReraService {
   constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly live: LiveEvents,
   ) {}
 
-  async state(db: Db, userId: string): Promise<ReraState> {
+  async state(db: Db, userId: string, kind: BadgeKind = 'RERA'): Promise<ReraState> {
     const rows = await db.reraNumber.findMany({
-      where: { userId, status: { in: ['WAITING', 'VERIFIED', 'REFUSED', 'REMOVED'] } },
+      where: { userId, kind, status: { in: ['WAITING', 'VERIFIED', 'REFUSED', 'REMOVED'] } },
       orderBy: { id: 'desc' },
       take: 20,
       select: { number: true, status: true, reason: true },
@@ -69,35 +82,37 @@ export class ReraService {
   }
 
   /** Never says whether another account has the number; the person who decides sees it. */
-  async ask(member: AuthMember, number: string): Promise<void> {
-    if (!MAY_ASK.includes(member.status) || !(RERA_ROLES as readonly AccountRole[]).includes(member.role)) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
+  async ask(member: AuthMember, number: string, kind: BadgeKind = 'RERA'): Promise<void> {
+    if (!MAY_ASK.includes(member.status) || !BADGE[kind].roles.includes(member.role)) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
     await this.database.run(this.self(member), async (db) => {
       await lock(db, `rera-ask:${member.userId}`);
-      const now = await this.state(db, member.userId);
+      const now = await this.state(db, member.userId, kind);
       if (now.waiting) throw new AuthError('RERA_WAITING', HttpStatus.CONFLICT);
       if (now.verified === number) throw new AuthError('RERA_SAME', HttpStatus.CONFLICT);
-      await db.reraNumber.create({ data: { userId: member.userId, number } });
-      await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: 'account.rera_ask', entityType: 'user', entityId: member.userId, details: { to: number } });
+      await db.reraNumber.create({ data: { userId: member.userId, kind, number } });
+      await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: `account.${BADGE[kind].audit}_ask`, entityType: 'user', entityId: member.userId, details: { to: number } });
     });
-    await this.markSecondDemo(member.userId, number);
-    await tellDeciders(this.database, this.live, RIGHT);
+    if (kind === 'RERA') await this.markSecondDemo(member.userId, number);
+    await tellDeciders(this.database, this.live, BADGE[kind].right);
   }
 
-  async takeBack(member: AuthMember): Promise<void> {
+  async takeBack(member: AuthMember, kind: BadgeKind = 'RERA'): Promise<void> {
     await this.database.run(this.self(member), async (db) => {
-      const taken = await db.reraNumber.updateMany({ where: { userId: member.userId, status: 'WAITING' }, data: { status: 'CANCELLED', decidedAt: new Date() } });
+      const taken = await db.reraNumber.updateMany({ where: { userId: member.userId, kind, status: 'WAITING' }, data: { status: 'CANCELLED', decidedAt: new Date() } });
       if (taken.count === 0) throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
-      await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: 'account.rera_ask_back', entityType: 'user', entityId: member.userId });
+      await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: `account.${BADGE[kind].audit}_ask_back`, entityType: 'user', entityId: member.userId });
     });
-    await tellDeciders(this.database, this.live, RIGHT);
+    await tellDeciders(this.database, this.live, BADGE[kind].right);
   }
 
   /** Waiting: the longest waiting first. Decided: the newest first. */
-  async list(by: AuthMember, input: ListQuery & { view?: ReraView; only?: string; late?: '1' }): Promise<ListPage<ReraRow>> {
+  async list(by: AuthMember, input: ListQuery & { view?: ReraView; only?: string; late?: '1'; test?: boolean }, kind: BadgeKind = 'RERA'): Promise<ListPage<ReraRow>> {
     const waiting = input.view !== 'decided';
-    const where = waiting ? { ...(input.only ? { id: input.only } : {}), ...lateWhere(input.late), status: 'WAITING', user: { status: { not: 'CLOSED' as const } } } : { status: { in: ['VERIFIED', 'REFUSED', 'REPLACED', 'REMOVED'] } };
+    // The shops of the test accounts are a list of their own, never between the real ones.
+    const user = input.test ? { isTest: true } : {};
+    const where = waiting ? { kind, ...(input.only ? { id: input.only } : {}), ...lateWhere(input.late), status: 'WAITING', user: { ...user, status: { not: 'CLOSED' as const } } } : { kind, user, status: { in: ['VERIFIED', 'REFUSED', 'REPLACED', 'REMOVED'] } };
     const now = new Date();
-    return this.database.run(deciderActor(by, RIGHT), async (db) => {
+    return this.database.run(kind === 'SHOP' && !input.test && !input.only ? actorOf(by) : this.decider(by, kind), async (db) => {
       const page = await readListPage(
         by.role,
         input,
@@ -106,16 +121,16 @@ export class ReraService {
           db.reraNumber.findMany({
             where: { AND: [where, from] },
             ...rest,
-            include: { user: { select: { fullName: true, role: true, status: true, city: true, demoEndsAt: true, demoStartedAt: true, createdAt: true } } },
+            include: { user: { select: { fullName: true, role: true, status: true, city: true, demoEndsAt: true, demoStartedAt: true, createdAt: true, phoneEncrypted: true, vendorShop: { select: { id: true, name: true, address: true, categories: { orderBy: { categoryId: 'asc' }, select: { category: { select: { nameEn: true, nameHi: true, nameGu: true } } } } } } } } },
           }),
         () => db.reraNumber.count({ where }),
       );
       const others = await db.reraNumber.findMany({
-        where: { number: { in: page.items.map((r) => r.number) }, status: { in: ['WAITING', 'VERIFIED'] }, user: { status: { not: 'CLOSED' } } },
+        where: { kind, number: { in: page.items.map((r) => r.number), mode: 'insensitive' }, status: { in: ['WAITING', 'VERIFIED'] }, user: { status: { not: 'CLOSED' } } },
         select: { number: true, userId: true },
       });
       const removed = page.items.filter((r) => r.status === 'REMOVED').map((r) => r.userId);
-      const newest = waiting ? [] : await db.reraNumber.findMany({ where: { userId: { in: removed }, status: { not: 'CANCELLED' } }, orderBy: [{ userId: 'asc' }, { id: 'desc' }], distinct: ['userId'], select: { id: true } });
+      const newest = waiting ? [] : await db.reraNumber.findMany({ where: { kind, userId: { in: removed }, status: { not: 'CANCELLED' } }, orderBy: [{ userId: 'asc' }, { id: 'desc' }], distinct: ['userId'], select: { id: true } });
       const deciders = await db.user.findMany({ where: { id: { in: page.items.flatMap((r) => r.decidedBy ?? []) } }, select: { id: true, fullName: true } });
       return {
         ...page,
@@ -127,61 +142,68 @@ export class ReraService {
           city: r.user.city,
           number: r.number,
           askedAt: r.createdAt.toISOString(),
-          otherAccount: others.some((o) => o.number === r.number && o.userId !== r.userId),
+          otherAccount: others.some((o) => same(o.number, r.number) && o.userId !== r.userId),
           outcome: waiting ? null : (r.status as ReraRow['outcome']),
           decidedAt: r.decidedAt?.toISOString() ?? null,
           decidedBy: deciders.find((u) => u.id === r.decidedBy)?.fullName ?? null,
           reason: r.reason,
-          canGiveAgain: r.status === 'REMOVED' && r.user.status !== 'CLOSED' && newest.some((n) => n.id === r.id),
+          canGiveAgain: r.status === 'REMOVED' && r.user.status !== 'CLOSED' && newest.some((n) => n.id === r.id) && (kind === 'RERA' || r.number === shopIdentity(r.user.vendorShop)),
+          shop: r.user.vendorShop && {
+            id: r.user.vendorShop.id,
+            phone: r.user.phoneEncrypted && decryptText(this.config.hashSecret, 'phone', r.user.phoneEncrypted),
+            categories: r.user.vendorShop.categories.map((c) => names(c.category)),
+          },
         })),
       };
     });
   }
 
   /** The badge. A number carries one badge only; the member's older number is replaced. */
-  async approve(by: AuthMember, id: string): Promise<void> {
-    const userId = await this.database.run(deciderActor(by, RIGHT), async (db) => {
-      const row = await db.reraNumber.findUnique({ where: { id } });
+  async approve(by: AuthMember, id: string, kind: BadgeKind = 'RERA'): Promise<void> {
+    const userId = await this.database.run(this.decider(by, kind), async (db) => {
+      const row = await db.reraNumber.findUnique({ where: { id, kind } });
       if (!row) throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
       await this.oneBadge(db, row);
       const now = new Date();
-      await db.reraNumber.updateMany({ where: { userId: row.userId, status: 'VERIFIED' }, data: { status: 'REPLACED' } });
+      await db.reraNumber.updateMany({ where: { userId: row.userId, kind, status: 'VERIFIED' }, data: { status: 'REPLACED' } });
       const done = await db.reraNumber.updateMany({ where: { id, status: 'WAITING', user: { status: { not: 'CLOSED' } } }, data: { status: 'VERIFIED', decidedBy: by.userId, decidedAt: now } });
       if (done.count === 0) throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
-      await writeAudit(db, { actorUserId: by.userId, actorRole: by.role, action: 'member.rera_give', entityType: 'user', entityId: row.userId, details: { to: row.number } });
+      await writeAudit(db, { actorUserId: by.userId, actorRole: by.role, action: `member.${BADGE[kind].audit}_give`, entityType: 'user', entityId: row.userId, details: { to: row.number } });
       return row.userId;
     });
-    await this.decided(userId);
+    await this.decided(userId, kind);
   }
 
   /** A badge that was taken away comes back (owner, 24/12/2026): a new line, so the old one with its reason stays as it was. */
-  async giveAgain(by: AuthMember, id: string): Promise<void> {
-    const userId = await this.database.run(deciderActor(by, RIGHT), async (db) => {
-      const row = await db.reraNumber.findUnique({ where: { id }, include: { user: { select: { status: true } } } });
-      if (row?.status !== 'REMOVED' || row.user.status === 'CLOSED') throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
+  async giveAgain(by: AuthMember, id: string, kind: BadgeKind = 'RERA'): Promise<void> {
+    const userId = await this.database.run(this.decider(by, kind), async (db) => {
+      const row = await db.reraNumber.findUnique({ where: { id, kind }, include: { user: { select: { status: true, vendorShop: { select: { name: true, address: true } } } } } });
+      // A shop that has another name or address by now is asked and checked again.
+      const now = row?.user.vendorShop;
+      if (row?.status !== 'REMOVED' || row.user.status === 'CLOSED' || (kind === 'SHOP' && row.number !== shopIdentity(now))) throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
       await lock(db, `rera-ask:${row.userId}`);
-      const newest = await db.reraNumber.findFirst({ where: { userId: row.userId, status: { not: 'CANCELLED' } }, orderBy: { id: 'desc' }, select: { id: true } });
+      const newest = await db.reraNumber.findFirst({ where: { userId: row.userId, kind, status: { not: 'CANCELLED' } }, orderBy: { id: 'desc' }, select: { id: true } });
       if (newest?.id !== id) throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
       await this.oneBadge(db, row);
-      await db.reraNumber.create({ data: { userId: row.userId, number: row.number, status: 'VERIFIED', createdAt: row.createdAt, decidedBy: by.userId, decidedAt: new Date() } });
-      await writeAudit(db, { actorUserId: by.userId, actorRole: by.role, action: 'member.rera_give', entityType: 'user', entityId: row.userId, details: { to: row.number } });
+      await db.reraNumber.create({ data: { userId: row.userId, kind, number: row.number, status: 'VERIFIED', createdAt: row.createdAt, decidedBy: by.userId, decidedAt: new Date() } });
+      await writeAudit(db, { actorUserId: by.userId, actorRole: by.role, action: `member.${BADGE[kind].audit}_give`, entityType: 'user', entityId: row.userId, details: { to: row.number } });
       return row.userId;
     });
-    await this.decided(userId);
+    await this.decided(userId, kind);
   }
 
   /** A number carries one badge only: refused while another open account has it. */
-  private async oneBadge(db: Db, row: { userId: string; number: string }): Promise<void> {
-    await lock(db, `rera:${row.number}`);
-    const taken = await db.reraNumber.count({ where: { number: row.number, status: 'VERIFIED', userId: { not: row.userId }, user: { status: { not: 'CLOSED' } } } });
+  private async oneBadge(db: Db, row: { userId: string; kind: string; number: string }): Promise<void> {
+    await lock(db, `rera:${row.number.toLowerCase()}`);
+    const taken = await db.reraNumber.count({ where: { kind: row.kind, number: { in: [row.number], mode: 'insensitive' }, status: 'VERIFIED', userId: { not: row.userId }, user: { status: { not: 'CLOSED' } } } });
     if (taken > 0) throw new AuthError('RERA_TAKEN', HttpStatus.CONFLICT);
   }
 
   /** Not right: a waiting number gets no badge, or a badge is taken away. The member reads the reason. */
-  async refuse(by: AuthMember, id: string, reason: string, from: 'WAITING' | 'VERIFIED'): Promise<void> {
-    const userId = await this.database.run(deciderActor(by, RIGHT), async (db) => {
+  async refuse(by: AuthMember, id: string, reason: string, from: 'WAITING' | 'VERIFIED', kind: BadgeKind = 'RERA'): Promise<void> {
+    const userId = await this.database.run(this.decider(by, kind), async (db) => {
       const done = await db.reraNumber.updateMany({
-        where: { id, status: from },
+        where: { id, kind, status: from },
         data: { status: from === 'WAITING' ? 'REFUSED' : 'REMOVED', reason, decidedBy: by.userId, decidedAt: new Date() },
       });
       if (done.count === 0) throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
@@ -189,20 +211,20 @@ export class ReraService {
       await writeAudit(db, {
         actorUserId: by.userId,
         actorRole: by.role,
-        action: from === 'WAITING' ? 'member.rera_refuse' : 'member.rera_remove',
+        action: `member.${BADGE[kind].audit}_${from === 'WAITING' ? 'refuse' : 'remove'}`,
         entityType: 'user',
         entityId: row.userId,
         details: { to: row.number, reason },
       });
       return row.userId;
     });
-    await this.decided(userId);
+    await this.decided(userId, kind);
   }
 
   /** V5-21: the number was on another account that had a demo, and this one has or had a demo too: red mark, Super Admin decides. */
   private async markSecondDemo(userId: string, number: string): Promise<void> {
     await this.database.run({ kind: 'system', reason: 'one RERA number, one demo' }, async (db) => {
-      const others = await db.reraNumber.findMany({ where: { number, userId: { not: userId } }, distinct: ['userId'], select: { userId: true } });
+      const others = await db.reraNumber.findMany({ where: { kind: 'RERA', number, userId: { not: userId } }, distinct: ['userId'], select: { userId: true } });
       if (others.length === 0) return;
       const had = await db.demoGrant.findMany({ where: { userId: { in: [userId, ...others.map((o) => o.userId)] } }, distinct: ['userId'], select: { userId: true } });
       if (!had.some((g) => g.userId === userId) || had.length < 2) return;
@@ -210,14 +232,21 @@ export class ReraService {
     });
   }
 
-  private async decided(userId: string): Promise<void> {
-    this.live.tell(userId, 'account');
-    await tellDeciders(this.database, this.live, RIGHT);
+  private async decided(userId: string, kind: BadgeKind): Promise<void> {
+    // A RERA badge belongs to the account, that of a shop to what everybody sees of it: "My shop" reads again.
+    this.live.tell(userId, kind === 'SHOP' ? 'listings' : 'account');
+    await tellDeciders(this.database, this.live, BADGE[kind].right);
   }
+
+  /** Shops: only Super Admin (the way of staff comes with their panel, Part 9), who tries it with the test vendors too. */
+  private readonly decider = (by: AuthMember, kind: BadgeKind): DbActor => (kind === 'SHOP' ? withTests(by) : deciderActor(by, BADGE[kind].right));
 
   private readonly self = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role });
 }
 
+/** What is checked of a shop: its name and address together. null = something of it is missing. */
+export const shopIdentity = (shop: { name: string | null; address: string | null } | null | undefined): string | null => (shop?.name && shop.address ? `${shop.name}, ${shop.address}` : null);
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 async function lock(db: Db, key: string): Promise<void> {
   await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
 }
