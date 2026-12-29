@@ -96,7 +96,13 @@ test('@pr the bar is gone while the keyboard is open and back when it closes, in
   test.skip(!phoneSize(page), 'a phone has the bar');
   const high = page.viewportSize()!;
   // What Android does: the page gets lower while somebody types.
-  const keyboard = (open: boolean) => page.setViewportSize({ width: high.width, height: open ? high.height - 300 : high.height });
+  const keyboard = async (open: boolean) => {
+    const height = open ? high.height - 300 : high.height;
+    await page.setViewportSize({ width: high.width, height });
+    // The page has seen it before the next step: on a slow computer two of them fell into one picture.
+    await page.waitForFunction((h) => window.innerHeight === h, height);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  };
   await loginAs(page, await seedMember('CUSTOMER', 'ACTIVE'));
   await expectHome(page);
   await page.goto('/app/find');

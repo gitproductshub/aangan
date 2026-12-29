@@ -198,6 +198,7 @@ describe('Super Admin member tools (e2e)', () => {
       broker_visits: 'go along with the customers, by the database itself',
       companies: 'moved when the account that stays has none, else its projects and team go over (tests in builder-company and builder-team.e2e.spec.ts)',
       company_members: 'somebody of a team is never merged while he is in it',
+      complaints: 'moved, on both sides (test in complaints.e2e.spec.ts)',
       consents: 'what that account agreed to, append-only',
       customer_claim_tries: 'only the count of one day',
       customer_claims: 'moved by the database itself (test in broker-needs.e2e.spec.ts)',

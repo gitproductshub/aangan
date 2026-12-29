@@ -929,7 +929,15 @@ export const SUPPORT = Object.freeze({ opens: 10, closes: 19, days: Object.freez
 /** What staff may give or do to a member at most: free days (once), and days on hold (owner, 28/12/2026). */
 export const STAFF_DAYS = 7;
 export const isStaffDays = (value) => Number.isInteger(value) && value >= 1 && value <= STAFF_DAYS;
-export const TICKET_CATEGORIES = Object.freeze(['LOGIN', 'LISTING', 'PAYMENT', 'DEMO', 'FAKE', 'OTHER']);
+/** MEMBER = about a person: it is a complaint too. A warning of Aangan has a kind of its own (WARNING), nobody chooses it. */
+export const TICKET_CATEGORIES = Object.freeze(['LOGIN', 'LISTING', 'PAYMENT', 'DEMO', 'FAKE', 'MEMBER', 'OTHER']);
+/** What a member complains about: spam, bad behaviour, or stars of himself that are not fair (P7 "Complaint aur report"; Phase 9.9). LISTING: a property. */
+export const PERSON_COMPLAINTS = Object.freeze(['SPAM', 'BEHAVIOUR', 'RATING']);
+export const COMPLAINT_KINDS = Object.freeze(['LISTING', ...PERSON_COMPLAINTS]);
+/** What Aangan does about one. DONE = taken care of in another way. */
+export const COMPLAINT_ENDS = Object.freeze(['WARNED', 'HIDDEN', 'SUSPENDED', 'RATING_OUT', 'DONE', 'NOTHING']);
+/** Whom support calls (P7 "Follow-up list"): a day that was promised, free days that end or are over, an account that waits, a new builder or broker. */
+export const FOLLOW_LISTS = Object.freeze(['TODAY', 'ENDING', 'OVER', 'WAITING', 'NEW']);
 /** WAITING = for the answer of the member. */
 export const TICKET_STATES = Object.freeze(['NEW', 'OPEN', 'WAITING', 'SOLVED', 'CLOSED']);
 export const TICKET_PRIORITIES = Object.freeze(['NORMAL', 'URGENT']);

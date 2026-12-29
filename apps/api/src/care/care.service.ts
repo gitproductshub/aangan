@@ -273,13 +273,13 @@ export class CareService {
     return { OR: [person, { id: { in: owners.map((o) => o.id) } }] };
   }
 
-  private async facts(db: Db, ids: string[]): Promise<Map<string, Facts>> {
+  async facts(db: Db, ids: string[]): Promise<Map<string, Facts>> {
     if (ids.length === 0) return new Map();
     const rows = await db.$queryRaw<Facts[]>`SELECT id::text, business, kinds FROM app_member_facts(${ids}::uuid[])`;
     return new Map(rows.map((r) => [r.id, r]));
   }
 
-  private line(by: AuthMember, row: Prisma.UserGetPayload<{ select: typeof ROW }> & { phoneEncrypted: string | null }, facts: Facts | undefined, now: Date): CareLine {
+  line(by: AuthMember, row: Prisma.UserGetPayload<{ select: typeof ROW }> & { phoneEncrypted: string | null }, facts: Facts | undefined, now: Date): CareLine {
     const phone = row.phoneEncrypted && decryptText(this.config.hashSecret, 'phone', row.phoneEncrypted);
     const staff = by.role === 'STAFF';
     return { ...view(row, now), email: staff ? maskEmail(row.email) : row.email, phone: phone ? (staff ? maskPhone(phone) : fullPhone(phone)) : null, business: facts?.business ?? null };

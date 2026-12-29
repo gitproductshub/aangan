@@ -21,7 +21,7 @@ class TicketListQuery extends ListQuery {
   view!: TicketView;
 
   @IsOptional()
-  @IsIn(TICKET_CATEGORIES)
+  @IsIn([...TICKET_CATEGORIES, 'WARNING'])
   category?: TicketCategory;
 
   @IsOptional()
@@ -164,7 +164,9 @@ export class TeamTicketsController {
     return this.tickets.replies(by);
   }
 
+  /** Also who takes complaints says whom one is about. */
   @Get('person')
+  @OrStaffWith('tickets.work', 'complaints.work')
   async person(@CurrentMember() by: AuthMember, @Query() of: PersonQuery) {
     return { member: await this.tickets.person(by, of) };
   }

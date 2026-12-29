@@ -85,6 +85,9 @@ describe('Two that look the same, poor photos, Featured, codes and the locker fo
     db = new pg.Client({ connectionString: process.env.DATABASE_URL });
     await db.connect();
     await db.query(`INSERT INTO list_entries (id, kind, name_en, updated_at) VALUES ($1, 'CITY', $2, now())`, [CITY, `Check ${CITY.slice(0, 6)}`]);
+    // What other tests left in this database had its turn: on a slow computer that alone took longer than one test may.
+    await db.query('UPDATE listing_files SET looked_at = now() WHERE looked_at IS NULL');
+    await db.query('UPDATE listings SET compared_at = now() WHERE compared_at IS NULL');
     admin = await memberWithSessions(db, secret, { role: 'SUPER_ADMIN' });
     checker = await staff('listings.check');
   });

@@ -173,6 +173,9 @@ model User {
   tickets         Ticket[]              @relation("TicketsOf")
   ticketsGiven    Ticket[]              @relation("TicketsGiven")
   doublesDecided  ListingDouble[]
+  complained      Complaint[]           @relation("ComplaintFrom")
+  complaints      Complaint[]           @relation("ComplaintAbout")
+  complaintsDone  Complaint[]           @relation("ComplaintDone")
   ticketWords     TicketMessage[]       @relation("TicketWords")
   gift            DemoGift?             @relation("GiftTo")
   giftsGiven      DemoGift[]            @relation("GiftBy")
@@ -400,6 +403,7 @@ model Listing {
   enquiries    Enquiry[]
   seen         SeenListing[]
   reports      ListingReport[]
+  complaints   Complaint[]
   agreements   Agreement[]
   prices       ListingPrice[]
   /// Somebody writes this draft for its owner (Phase 3.9).
@@ -557,22 +561,74 @@ model ListingReport {
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
   from    User    @relation(fields: [fromId], references: [id], onDelete: Cascade)
 
+  complaint Complaint?
+
   @@unique([listingId, fromId])
   @@index([fromId, createdAt])
   @@map("listing_reports")
 }
 
+/// One complaint (P7 "Complaint aur report"; Phase 9.9): about a property (every ListingReport comes in by itself), or about a member. Who complained and who it is
+/// about never read each other's name here. What was decided stays as it is (migration 20270209000000).
+model Complaint {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  /// LISTING, SPAM, BEHAVIOUR, RATING (stars that are not fair).
+  kind        String
+  /// Of a property: SOLD, FAKE, WRONG, OTHER.
+  reason      String?
+  fromId      String?   @map("from_id") @db.Uuid
+  aboutId     String?   @map("about_id") @db.Uuid
+  listingId   String?   @map("listing_id") @db.Uuid
+  reportId    String?   @unique @map("report_id") @db.Uuid
+  ticketId    String?   @map("ticket_id") @db.Uuid
+  /// Decided together with that one: the same property.
+  withId      String?   @map("with_id") @db.Uuid
+  /// What he said, encrypted; of a report it stands there.
+  words       String?
+  /// Sent on to Super Admin, with an (encrypted) word why.
+  sentOnAt    DateTime? @map("sent_on_at") @db.Timestamptz(3)
+  sentOnWords String?   @map("sent_on_words")
+  /// WARNED, HIDDEN, SUSPENDED, RATING_OUT, DONE, NOTHING; DOWN, KEPT on the page of the property.
+  outcome     String?
+  days        Int?      @db.SmallInt
+  doneWords   String?   @map("done_words")
+  doneBy      String?   @map("done_by") @db.Uuid
+  doneAt      DateTime? @map("done_at") @db.Timestamptz(3)
+  isTest      Boolean   @default(false) @map("is_test")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  from    User?          @relation("ComplaintFrom", fields: [fromId], references: [id], onDelete: SetNull)
+  about   User?          @relation("ComplaintAbout", fields: [aboutId], references: [id], onDelete: SetNull)
+  decider User?          @relation("ComplaintDone", fields: [doneBy], references: [id], onDelete: SetNull)
+  listing Listing?       @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  report  ListingReport? @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  ticket  Ticket?        @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  with    Complaint?     @relation("Together", fields: [withId], references: [id], onDelete: SetNull)
+  others  Complaint[]    @relation("Together")
+
+  @@index([doneAt, id])
+  @@index([fromId])
+  @@index([aboutId])
+  @@index([listingId])
+  @@index([ticketId])
+  @@index([withId])
+  @@index([doneBy])
+  @@map("complaints")
+}
+
 /// Stars for the person who put a property up, from somebody who asked him (Common p3 "Rating"; Phase 3.8).
 model Rating {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  fromId    String   @map("from_id") @db.Uuid
-  toId      String   @map("to_id") @db.Uuid
-  stars     Int      @db.SmallInt
+  id         String    @id @default(uuid(7)) @db.Uuid
+  fromId     String    @map("from_id") @db.Uuid
+  toId       String    @map("to_id") @db.Uuid
+  stars      Int       @db.SmallInt
   /// Ready words (RATING_POINTS); no free text.
-  points    String[] @default([])
-  isTest    Boolean  @default(false) @map("is_test")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  points     String[]  @default([])
+  isTest     Boolean   @default(false) @map("is_test")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// Found unfair by Aangan (Phase 9.9): not counted any more.
+  takenOutAt DateTime? @map("taken_out_at") @db.Timestamptz(3)
 
   from User @relation("rated", fields: [fromId], references: [id], onDelete: Cascade)
   to   User @relation("ratedBy", fields: [toId], references: [id], onDelete: Cascade)
@@ -2226,6 +2282,7 @@ model Ticket {
   listing    Listing?        @relation(fields: [listingId], references: [id], onDelete: SetNull)
   messages   TicketMessage[]
   files      TicketFile[]
+  complaints Complaint[]
   mergedInto Ticket?         @relation("Duplicates", fields: [mergedIntoId], references: [id], onDelete: Cascade)
   duplicates Ticket[]        @relation("Duplicates")
 

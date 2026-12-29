@@ -128,6 +128,8 @@ export interface ReadyReplyView {
   words: Record<'en' | 'hi' | 'gu', string>;
 }
 
+/** Tickets of the inbox: not those that wait in the queue of the complaints. */
+export const NO_COMPLAINT = { complaints: { none: { doneAt: null } } } satisfies Prisma.TicketWhereInput;
 const WHO = { select: { id: true, fullName: true, role: true, city: true } } as const;
 type Head = Prisma.TicketGetPayload<{ include: { user: typeof WHO } }>;
 
@@ -145,6 +147,8 @@ export class TeamTicketsService {
     const where: Prisma.TicketWhereInput = {
       // A duplicate goes on in the other one.
       mergedIntoId: null,
+      // A complaint that is not decided waits in the queue of the complaints (Phase 9.9).
+      ...(filter.view !== 'ANY' && NO_COMPLAINT),
       ...(filter.view !== 'ANY' && { status: { in: filter.view === 'DONE' ? ['SOLVED', 'CLOSED'] : RUNNING } }),
       ...(filter.view === 'SENT' && { escalatedTo: { not: null } }),
       ...(filter.q && this.search(filter.q, by.role === 'STAFF')),
@@ -178,7 +182,7 @@ export class TeamTicketsService {
           count(*) FILTER (WHERE priority = 'URGENT')::int AS urgent,
           count(*) FILTER (WHERE answered_at IS NULL AND due_at < now())::int AS late,
           (${by.role} = 'SUPER_ADMIN' OR COALESCE(app_ticket_scope(), '') = 'ALL') AS "seesAll"
-        FROM tickets WHERE status IN ('NEW', 'OPEN', 'WAITING')`;
+        FROM tickets t WHERE status IN ('NEW', 'OPEN', 'WAITING') AND NOT EXISTS (SELECT 1 FROM complaints c WHERE c.ticket_id = t.id AND c.done_at IS NULL)`;
       return row!;
     });
   }

@@ -61,7 +61,7 @@ const PUBLIC: Record<string, string> = {
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];
 
 // What somebody of Sales may ask for (P2 Team): each one looked at; what it gives is only of the own company, and only what is theirs.
-const SUPPORT = ['GET help-articles', 'GET my-tickets', 'GET my-tickets/:id', 'GET my-tickets/:id/files/:file/:size', 'GET my-tickets/numbers', 'POST my-tickets', 'POST my-tickets/:id/messages/:message/files', 'POST my-tickets/:id/rate', 'POST my-tickets/:id/reply', 'POST my-tickets/:id/seen'];
+const SUPPORT = ['GET help-articles', 'GET my-tickets', 'GET my-tickets/:id', 'GET my-tickets/:id/files/:file/:size', 'GET my-tickets/numbers', 'GET my-tickets/people', 'POST my-tickets', 'POST my-tickets/:id/messages/:message/files', 'POST my-tickets/:id/rate', 'POST my-tickets/:id/reply', 'POST my-tickets/:id/seen'];
 const SALES = [
   'GET builder/dashboard',
   ...['GET builder/leads', 'GET builder/leads/:id', 'GET builder/leads/numbers'],

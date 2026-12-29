@@ -11,7 +11,7 @@ import { LiveEvents } from '../live/live-events.js';
 const MOST_A_DAY = 10;
 const SYSTEM = { kind: 'system', reason: 'who hears of a report' } as const;
 
-/** "Something is wrong with this property" (Common p3 "Fake listing report", V3-7; Phase 3.8): it goes to Super Admin, never to the owner. */
+/** "Something is wrong with this property" (Common p3 "Fake listing report", V3-7; Phase 3.8): it goes into the queue of the complaints and to Super Admin, never to the owner. */
 @Injectable()
 export class ReportsService {
   constructor(
@@ -32,7 +32,11 @@ export class ReportsService {
       if ((await db.listingReport.count({ where: { ...mine, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('REPORT_DAY_FULL', HttpStatus.CONFLICT);
       await db.listingReport.create({ data: { listingId, ...mine, reason, note } });
     });
-    const admins = await this.database.run(SYSTEM, (db) => db.user.findMany({ where: { role: 'SUPER_ADMIN', status: 'ACTIVE' }, select: { id: true } }));
+    // Super Admin, and who works on complaints (Phase 9.9); test and real apart.
+    const admins = await this.database.run(SYSTEM, async (db) => {
+      const { isTest } = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { isTest: true } });
+      return db.user.findMany({ where: { status: 'ACTIVE', isTest, OR: [{ role: 'SUPER_ADMIN' }, { role: 'STAFF', staffRole: { rights: { has: 'complaints.work' } } }] }, select: { id: true } });
+    });
     for (const admin of admins) this.live.tell(admin.id, 'approvals');
   }
 }

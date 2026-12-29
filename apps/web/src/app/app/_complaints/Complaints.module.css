@@ -1,0 +1,111 @@
+/* One complaint (P7; Phase 9.9). Own design (CLAUDE.md section 23): the words lead, what to do stands beside them. Only design tokens. */
+.one {
+  min-width: 0;
+  max-width: 1160px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+.side {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.said,
+.stars {
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.said > li + li {
+  margin-top: var(--space-16);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--lineSoft);
+}
+.said > li > b {
+  display: block;
+  margin-top: var(--space-10);
+  font-size: var(--text-13);
+}
+.said > li > p {
+  margin: var(--space-10) 0 var(--space-6);
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--chip);
+  font-size: var(--text-15);
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.said small,
+.stars small {
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.tile {
+  margin-top: var(--space-12);
+}
+.tile + div {
+  margin-top: var(--space-14);
+}
+.stars > li {
+  padding: var(--space-12) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  border-top: 1px solid var(--lineSoft);
+}
+.stars > li > div {
+  min-width: 0;
+}
+.stars > li > button {
+  flex: 0 0 auto;
+  width: auto;
+}
+.stars p {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-14);
+}
+.star {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.star > svg {
+  color: var(--primary);
+}
+.star[data-low] > svg {
+  color: var(--warnInk);
+}
+.star > span {
+  color: var(--muted);
+  font-size: var(--text-13);
+}
+.why {
+  margin: var(--space-10) 0 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1200px) {
+  .one {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+}
+/* On a phone one after the other: what was said, about whom, what to do, what was before. */
+@media (max-width: 1199px) {
+  .side {
+    display: contents;
+  }
+  .todo {
+    order: 1;
+  }
+  .before {
+    order: 2;
+  }
+}

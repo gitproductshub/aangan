@@ -29,6 +29,7 @@ import { LiveEvents } from '../live/live-events.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 import { FileKeeper, type KeptPhoto } from './file-keeper.service.js';
 import { goesLive } from './listing-life.js';
+import { fillTestComplaints } from '../complaints/test-complaints.js';
 import { fillTestTalks } from '../care/test-talks.js';
 import { fillTestTickets } from '../tickets/test-tickets.js';
 import { fillTestShops } from '../vendor/test-shops.js';
@@ -78,6 +79,7 @@ export class TestPropertiesService {
     await fillTestSales(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestTickets(this.database, this.config.hashSecret, await this.tests.accounts());
     await fillTestTalks(this.database, this.config.hashSecret, await this.tests.accounts());
+    await fillTestComplaints(this.database, this.config.hashSecret, await this.tests.accounts());
     return missing.length + projects;
   }
 

@@ -3510,7 +3510,7 @@ test('Banner, side menu, small arrow, 12-hour time: routes 401; the ad on top of
   await page.goto('/app/banner');
   expect(await page.getByRole('button', { name: 'Go back', exact: true }).first().evaluate((b) => [b.getBoundingClientRect().width, b.getBoundingClientRect().height])).toEqual([36, 36]);
   if (isPhone(page)) await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveText([/^Home/, /^Approvals/, /^Members/, /^Listings/, /^Projects/, /^Tickets/, /^Agreements/, /^Banner/, /^Switch panel/, /^Settings/]);
+  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveText([/^Home/, /^Approvals/, /^Members/, /^Listings/, /^Projects/, /^Tickets/, /^Complaints/, /^Agreements/, /^Banner/, /^Switch panel/, /^Settings/]);
   await page.screenshot({ path: info.outputPath(`menu-${info.project.name}.png`) });
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
@@ -3884,6 +3884,118 @@ test('Help: routes 401; on every screen, report with ticket number, my tickets, 
   await expect(main.getByText('Ticket 1042').filter({ visible: true }).first()).toBeVisible();
   await page.goto(`/app/my-tickets/${ID}`);
   await expect(main.getByRole('button', { name: /star/i })).toHaveCount(5);
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 9.9: a complaint and what is done, a ticket that becomes one, whom to call, and "A person" in "Report a problem".
+test('Complaints and members to call: routes 401; decide, send on, say who, make one, call; 3 languages, light and dark; no console error', async ({ page, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['complaints', ...['about', 'send-on', 'decide'].map((what) => `complaints/${ID}/${what}`)]) expect((await request.post(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['complaints', 'complaints/numbers', `complaints/${ID}`, 'follow-up', 'follow-up/numbers', 'my-tickets/people']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const at = new Date().toISOString();
+  const other = ID.replace(/.$/, '2');
+  const ended = ID.replace(/.$/, '3');
+  const name = 'Rameshchandra Bhagvanjibhai Chudasama';
+  const about = { id: ID, name, role: 'BROKER', city: 'Junagadh' };
+  const from = { id: other, name: 'Kiran Patel', role: 'CUSTOMER', city: null };
+  const said = 'He writes to me ten times a day, also at night.';
+  const line = { id: ID, kind: 'SPAM', reason: null, from, count: 2, about, listing: null, words: said, sentOn: false, outcome: null, at, doneAt: null };
+  const star = { id: ID, stars: 1, points: ['LATE'], at, since: at, given: 3, low: 1, name: null, out: false };
+  const full = { ...line, said: [{ id: ID, from, reason: null, words: said, at }], ticket: { id: ID, number: 1001 }, sentOnWords: null, before: [{ id: ended, kind: 'SPAM', outcome: 'WARNED', at }], beforeCount: 1, beforeBad: 1, ratings: [star], ends: ['WARNED', 'SUSPENDED', 'DONE', 'NOTHING'], days: null, doneBy: null, doneWords: null };
+  const page1 = (...items: object[]) => ({ items, total: items.length });
+  const person = { id: ID, fullName: name, email: 'ra••••@example.com', role: 'BROKER', status: 'DEMO', rejected: false, city: 'Junagadh', createdAt: at, demoDaysLeft: 2, suspendedUntil: null, emailVerified: true, phoneVerified: true, flags: [], phone: '+91 98••••5678', business: 'Chudasama Bhagvanjibhai and Sons Real Estate', demoEndsAt: at, last: { kind: 'CALL', result: 'LATER', at, againOn: at }, steps: { profile: true, first: false, rera: false } };
+  const member = (more: object) => give('/auth/session', { member: { id: ID, email: 'meena@example.com', fullName: 'Meena Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: ['complaints.work', 'outreach.work', 'members.view', 'members.suspend'], ...more } });
+  await member({});
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/staff/numbers', { complaints: 2, followUp: 1 });
+  await give('/complaints/numbers', { open: 2, sent: 0 });
+  await give('/complaints?*', page1(line, { ...line, id: other, kind: 'BEHAVIOUR', about: null, count: 1 }));
+  await give(`/complaints/${ID}`, full);
+  await give(`/complaints/${other}`, { ...full, id: other, kind: 'BEHAVIOUR', about: null, before: [], ratings: [] });
+  await give(`/complaints/${ended}`, { ...full, id: ended, outcome: 'SUSPENDED', days: 3, doneAt: at, doneBy: 'Meena Joshi', doneWords: 'He wrote to four customers every day.' });
+  await give('/follow-up/numbers', { TODAY: 1, ENDING: 1, OVER: 0, WAITING: 0, NEW: 1 });
+  await give('/follow-up?*', page1(person));
+  await give('/tickets/person?*', { member: about });
+  const sent: Record<string, unknown> = {};
+  const post = (end: string, json?: unknown) =>
+    page.route(`**/api/v1${end}`, (r) => {
+      if (r.request().method() !== 'POST') return r.fallback();
+      sent[end] = [...((sent[end] as unknown[] | undefined) ?? []), r.request().postDataJSON()];
+      return json ? r.fulfill({ json }) : r.fulfill({ status: 204 });
+    });
+  await post(`/complaints/${ID}/decide`);
+  await post(`/complaints/${ID}/send-on`);
+  await post(`/complaints/${other}/about`);
+  await post(`/care/members/${ID}/number`, { phone: '+919876543210' });
+  await post(`/care/members/${ID}/talks`);
+  const main = page.getByRole('main');
+  const card = page.getByRole('dialog');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    for (const path of ['/app/complaints', `/app/complaints/${ID}`, `/app/complaints/${ended}`, '/app/follow-up']) {
+      await page.goto(path);
+      await expect(main.getByText(/Rameshchandra/).filter({ visible: true }).first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${lang} ${path}`).toBeLessThanOrEqual(0);
+    }
+  }
+  await page.context().clearCookies();
+  const why = 'He said it on the phone';
+  const decide = async (row: RegExp, fill: () => Promise<unknown>, button: string) => {
+    await main.getByRole('button', { name: row }).first().click();
+    await fill();
+    await card.getByRole('textbox', { name: 'Reason' }).fill(why);
+    await card.getByRole('button', { name: button, exact: true }).last().click();
+    await expect(card).toHaveCount(0);
+  };
+  const warning = 'Please write only when somebody asked you.';
+  await page.goto(`/app/complaints/${ID}`);
+  await decide(/^Warn/, () => card.getByRole('textbox', { name: 'What the member reads' }).fill(warning), 'Warn');
+  await decide(/^Suspend/, () => card.getByRole('button', { name: '3', exact: true }).click(), 'Suspend');
+  await decide(/^Take out/, () => card.getByRole('textbox', { name: /A word to/ }).fill('Thank you for telling us.'), 'Take out');
+  await main.getByRole('button', { name: /^Send on/ }).click();
+  await card.getByRole('textbox').fill(why);
+  await card.getByRole('button', { name: 'Send on', exact: true }).click();
+  await expect(card).toHaveCount(0);
+  await page.goto(`/app/complaints/${other}`);
+  await main.getByRole('button', { name: 'Say who it is' }).click();
+  await card.getByRole('textbox').fill('9876543210');
+  await card.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(card).toHaveCount(0);
+  await page.goto('/app/follow-up');
+  await page.getByRole('button', { name: new RegExp(name) }).first().click();
+  await card.getByRole('button', { name: 'Show number' }).click();
+  await expect(card.getByText('+91 98765 43210')).toBeVisible();
+  await card.getByRole('button', { name: 'Add call' }).click();
+  await card.getByRole('button', { name: 'We talked' }).click();
+  await card.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(card).toHaveCount(0);
+  expect(sent).toMatchObject({
+    [`/complaints/${ID}/decide`]: [{ outcome: 'WARNED', reason: why, warning }, { outcome: 'SUSPENDED', reason: why, days: 3 }, { outcome: 'RATING_OUT', reason: why, ratingId: ID, answer: 'Thank you for telling us.' }],
+    [`/complaints/${ID}/send-on`]: [{ words: why }],
+    [`/complaints/${other}/about`]: [{ phone: '9876543210' }],
+    [`/care/members/${ID}/talks`]: [{ result: 'TALKED' }],
+  });
+
+  // The member: "Report a problem", a person he knows.
+  await member({ email: 'kiran@example.com', fullName: 'Kiran Patel', role: 'CUSTOMER', sessionKind: 'member', rights: undefined });
+  await give('/my-tickets/people', { people: [about], stars: false });
+  await give('/help-articles?*', []);
+  await give('/enquiries/numbers', {});
+  await give('/my-tickets/numbers', { open: 0, unread: 0 });
+  await post('/my-tickets', { id: ID, number: 1002, messageId: ID, answerBy: at });
+  await page.goto('/app/help');
+  await main.getByRole('button', { name: 'Report a problem' }).click();
+  await card.getByRole('button', { name: 'A person' }).click();
+  await card.getByRole('button', { name: 'Too many messages' }).click();
+  await card.getByRole('combobox', { name: 'Who is it?' }).selectOption(ID);
+  await card.getByRole('textbox').fill(said);
+  await card.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(card.getByRole('link', { name: 'See my ticket' })).toBeVisible();
+  expect(sent['/my-tickets']).toMatchObject([{ category: 'MEMBER', words: said, complaint: { kind: 'SPAM', aboutId: ID } }]);
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

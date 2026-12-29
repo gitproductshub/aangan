@@ -281,7 +281,10 @@ test('the page of a property shows the shops near it; a visitor puts a package t
   await expect(main(page).getByRole('heading', { name: 'Your shops are asked' })).toBeVisible();
   await expect(main(page).locator('a[href^="tel:+91"]').first()).toBeVisible();
   await main(page).getByRole('link', { name: 'All my enquiries' }).click();
-  await expect(main(page).locator('a[href^="/app/enquiries/"]')).toHaveCount(2);
+  // On a computer a line has two links: the name and the arrow.
+  await expect(page).toHaveURL(/\/app\/enquiries/);
+  const asked = async () => new Set(await main(page).locator('a[href^="/app/enquiries/"]').evaluateAll((all) => all.map((a) => a.getAttribute('href')))).size;
+  await expect.poll(asked).toBe(2);
   await main(page).locator('a[href^="/app/enquiries/"]').first().click();
   await expect(main(page).getByText('New 2 BHK flat, ready in March')).toBeVisible();
 });

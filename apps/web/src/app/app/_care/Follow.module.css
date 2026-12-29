@@ -1,0 +1,59 @@
+/* Whom to call (P7; Phase 9.9). Own design (CLAUDE.md section 23): why he stands here and one button to call. Only design tokens. */
+.reason {
+  margin: 3px 0 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+  color: var(--warnInk);
+}
+.why {
+  display: grid;
+  gap: var(--space-6);
+}
+.steps {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-10);
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.steps > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.steps > li[data-done] {
+  color: var(--okInk);
+  font-weight: var(--weight-bold);
+}
+.call {
+  min-height: 40px;
+  padding: 0 var(--space-14);
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-12);
+  background: var(--card);
+  color: var(--primary);
+  font: inherit;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.call:hover {
+  background: var(--soft);
+}
+.words {
+  margin-top: var(--space-12);
+}
+.words > blockquote {
+  margin: var(--space-10) 0 0;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--chip);
+  font-size: var(--text-14);
+  line-height: 1.5;
+}

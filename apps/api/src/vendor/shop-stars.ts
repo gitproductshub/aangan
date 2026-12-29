@@ -17,7 +17,7 @@ const KNOWN: readonly string[] = [...ratingPoints(5, true), ...ratingPoints(1, t
 /** The average of these shops, from three ratings on. For the lists: one question, however many shops. The caller reads as the system. */
 export async function starsOf(db: Db, ids: string[]): Promise<{ id: string; stars: number; n: number }[]> {
   const rows = await db.$queryRaw<{ id: string; stars: unknown; n: bigint }[]>`
-    SELECT s.id, round(avg(r.stars), 1) AS stars, count(*) AS n FROM vendor_shops s JOIN ratings r ON r.to_id = s.user_id AND r.is_test = s.is_test
+    SELECT s.id, round(avg(r.stars), 1) AS stars, count(*) AS n FROM vendor_shops s JOIN ratings r ON r.to_id = s.user_id AND r.is_test = s.is_test AND r.taken_out_at IS NULL
       WHERE s.id = ANY(${ids}::uuid[]) GROUP BY s.id HAVING count(*) >= ${FEWEST_RATINGS}`;
   return rows.map((r) => ({ id: r.id, stars: Number(r.stars), n: Number(r.n) }));
 }
@@ -25,7 +25,7 @@ export async function starsOf(db: Db, ids: string[]): Promise<{ id: string; star
 export async function shopStars(db: Db, userId: string): Promise<ShopStars> {
   const rows = await db.$queryRaw<{ stars: number; n: bigint; points: string[] | null }[]>`
     SELECT r.stars, count(DISTINCT r.id) AS n, array_agg(p.point) FILTER (WHERE p.point IS NOT NULL) AS points
-      FROM ratings r JOIN vendor_shops s ON s.user_id = r.to_id AND s.is_test = r.is_test LEFT JOIN LATERAL unnest(r.points) AS p(point) ON true
+      FROM ratings r JOIN vendor_shops s ON s.user_id = r.to_id AND s.is_test = r.is_test AND r.taken_out_at IS NULL LEFT JOIN LATERAL unnest(r.points) AS p(point) ON true
       WHERE r.to_id = ${userId}::uuid GROUP BY r.stars`;
   const spread = [1, 2, 3, 4, 5].map((k) => Number(rows.find((r) => r.stars === k)?.n ?? 0));
   const n = spread.reduce((all, x) => all + x, 0);
