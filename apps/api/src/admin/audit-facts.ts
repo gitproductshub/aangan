@@ -2,7 +2,7 @@ import type { AuditAction } from '../audit/audit.js';
 import { MEMBER_ROLES } from './members.service.js';
 
 /** The groups of the "Who changed what" page. */
-export const AUDIT_GROUPS = ['members', 'listings', 'demo', 'settings', 'team', 'accounts'] as const;
+export const AUDIT_GROUPS = ['members', 'listings', 'demo', 'settings', 'team', 'accounts', 'tickets'] as const;
 export type AuditGroup = (typeof AUDIT_GROUPS)[number];
 
 /**
@@ -103,6 +103,12 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'member.shop_give': 'members',
   'member.shop_refuse': 'members',
   'member.shop_remove': 'members',
+  'ticket.answer': 'tickets',
+  'ticket.note': 'tickets',
+  'ticket.change': 'tickets',
+  'ticket.assign': 'tickets',
+  'ticket.add': 'tickets',
+  'ticket.phone_show': 'tickets',
   'account.phone_ask': 'accounts',
   'account.phone_ask_back': 'accounts',
   'account.rera_ask': 'accounts',
@@ -149,7 +155,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner';
+  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -214,6 +220,20 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'member.shop_refuse':
     case 'member.shop_remove':
       add('shop', null, d.to);
+      break;
+    case 'ticket.answer':
+    case 'ticket.note':
+    case 'ticket.change':
+    case 'ticket.add':
+    case 'ticket.phone_show':
+      add('ticket', null, d.ticket);
+      add('ticketState', null, d.to);
+      add('ticketKind', null, d.category);
+      add('ticketPriority', null, d.priority);
+      break;
+    case 'ticket.assign':
+      add('ticket', null, d.ticket);
+      add('ticketPerson', null, d.to);
       break;
     case 'banner.add':
     case 'banner.change':

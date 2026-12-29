@@ -18,3 +18,14 @@ export const ticketFile = (base: string, { id, kind }: { id: string; kind: strin
   const url = (size: FileSize) => `/api/v1/${base}/files/${id}/${size}`;
   return kind === 'PHOTO' ? { id, kind, url: url('big'), small: url('small') } : { id, kind: 'PDF', url: url('file'), small: null };
 };
+
+/** Somebody who has no account: from the website, or written down by hand after a call. */
+export interface TicketContact {
+  name: string;
+  phone?: string;
+  email?: string;
+}
+export const openContact = (secret: string, sealed: string | null): TicketContact | null => {
+  const text = openTicket(secret, sealed);
+  return text === null ? null : (JSON.parse(text) as TicketContact);
+};

@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { createApp } from './bootstrap.js';
 import { type AppConfig, loadConfig } from './config.js';
+import { TicketCloserService } from './tickets/ticket-closer.service.js';
 import { HoldsService } from './auth/holds.service.js';
 import { ProviderHealthService } from './health/provider-health.service.js';
 import { GoneFilesService } from './listings/gone-files.service.js';
@@ -38,6 +39,7 @@ async function main(): Promise<void> {
   app.get(ProviderHealthService).start();
   app.get(HoldsService).start();
   app.get(GoneFilesService).start();
+  app.get(TicketCloserService).start();
 }
 
 void main();

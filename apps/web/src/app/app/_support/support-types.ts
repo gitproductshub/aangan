@@ -31,6 +31,9 @@ export interface TicketPicture {
 export interface TicketWord {
   id: string;
   mine: boolean;
+  /** Only the team reads it, and who of the team wrote it: only in the inbox of support. */
+  internal?: boolean;
+  by?: string | null;
   words: string | null;
   event: string | null;
   detail: string | null;
@@ -44,6 +47,8 @@ export interface Ticket extends Omit<TicketLine, 'words' | 'lastAt'> {
 }
 type Words = Messages['support'];
 
+/** What happened in his ticket. */
+export const eventOf = (t: Words, { event, detail }: TicketWord): string => fill((t.events as Record<string, string>)[event ?? ''] ?? '', { s: detail ?? '' });
 export const TICKET_TONE: Record<TicketState, BadgeTone> = { NEW: 'info', OPEN: 'info', WAITING: 'warn', SOLVED: 'ok', CLOSED: 'off' };
 export const ticketWrong = (t: Words, code: string | undefined): string => (code && code !== 'FAIL' && code in t.wrong ? t.wrong[code as keyof Words['wrong']] : t.wrong.FAIL);
 /** "Support is open now, till 7:00 PM", or when it opens. */

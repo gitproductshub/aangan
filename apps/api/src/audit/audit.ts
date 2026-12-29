@@ -55,6 +55,13 @@ export type AuditAction =
   | 'member.restore'
   /** The days of a suspension are over: opened by the server itself. */
   | 'member.hold_over'
+  // Tickets of support (Phase 9.3): what the team did with one.
+  | 'ticket.answer'
+  | 'ticket.note'
+  | 'ticket.change'
+  | 'ticket.assign'
+  | 'ticket.add'
+  | 'ticket.phone_show'
   // Member tools (Phase 2.2).
   | 'member.logout'
   | 'member.two_factor_reset'

@@ -9,14 +9,17 @@ export interface StaffNumbers {
   phones?: number;
   rera?: number;
   shops?: number;
+  tickets?: number;
 }
 
 const open = { status: { not: 'CLOSED' as const } };
 /** Each number with the right that opens it; the database counts only what this person may see. */
-const COUNTS: Record<keyof StaffNumbers, { right: StaffRight; count: (db: Db) => Promise<number> }> = {
+const COUNTS: Record<keyof StaffNumbers, { right: StaffRight; count: (db: Db, by: AuthMember) => Promise<number> }> = {
   phones: { right: 'members.phone', count: (db) => db.phoneChange.count({ where: { status: 'WAITING', user: open } }) },
   rera: { right: 'verify.rera', count: (db) => db.reraNumber.count({ where: { kind: 'RERA', status: 'WAITING', user: open } }) },
   shops: { right: 'verify.vendor', count: (db) => db.reraNumber.count({ where: { kind: 'SHOP', status: 'WAITING', user: open } }) },
+  // What waits for this person: nobody's and his own, where the next word is ours.
+  tickets: { right: 'tickets.work', count: (db, by) => db.ticket.count({ where: { status: { in: ['NEW', 'OPEN'] }, OR: [{ assignedTo: null }, { assignedTo: by.userId }] } }) },
 };
 
 /** Home of the staff panel (Part 9). */
@@ -27,7 +30,7 @@ export class StaffHomeService {
   numbers(by: AuthMember): Promise<StaffNumbers> {
     return this.database.run(actorOf(by), async (db) => {
       const numbers: StaffNumbers = {};
-      for (const key of Object.keys(COUNTS) as (keyof StaffNumbers)[]) if (by.rights.includes(COUNTS[key].right)) numbers[key] = await COUNTS[key].count(db);
+      for (const key of Object.keys(COUNTS) as (keyof StaffNumbers)[]) if (by.rights.includes(COUNTS[key].right)) numbers[key] = await COUNTS[key].count(db, by);
       return numbers;
     });
   }

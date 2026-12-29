@@ -187,8 +187,8 @@ describe('Support of a member: "Problem batao" and "Mere tickets" (Phase 9.2, e2
     await expect(database.run(as(who), (d) => d.ticketMessage.create({ data: { ticketId: id, fromId: who.id, side: 'STAFF', wordsEncrypted: 'x' } }))).rejects.toThrow();
     await expect(database.run(as(who), (d) => d.ticketMessage.create({ data: { ticketId: id, fromId: who.id, side: 'MEMBER', event: 'SOLVED' } }))).rejects.toThrow();
     await expect(database.run(as(who), (d) => d.ticketMessage.updateMany({ where: { ticketId: id }, data: { wordsEncrypted: 'x' } }))).rejects.toThrow();
-    // Staff: only from Phase 9.3 on, by right.
-    expect(await database.run(as(staff, 'STAFF'), (d) => d.ticket.count({ where: { id } }))).toBe(0);
+    // Staff: only by right (ticket-inbox.e2e.spec.ts has the rest).
+    expect(await database.run(as(await staffWith(db, secret, ['members.view']), 'STAFF'), (d) => d.ticket.count({ where: { id } }))).toBe(0);
     const tester = (await db.query(`SELECT id FROM users WHERE is_test AND role = 'BROKER' ORDER BY id LIMIT 1`)).rows[0].id as string;
     const mine = await database.run(as({ id: tester }), (d) => d.ticket.create({ data: { userId: tester, category: 'OTHER', dueAt: new Date() } }));
     expect(mine.isTest).toBe(true);

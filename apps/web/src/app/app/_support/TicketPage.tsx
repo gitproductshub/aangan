@@ -27,7 +27,7 @@ import help from '../_help/Help.module.css';
 import property from '../_property/Property.module.css';
 import { PictureRow } from './PictureRow';
 import styles from './Support.module.css';
-import { type Ticket, TICKET_TONE, ticketWrong } from './support-types';
+import { eventOf, type Ticket, TICKET_TONE, ticketWrong } from './support-types';
 import { TicketTalk } from './TicketTalk';
 import { usePictures } from './usePictures';
 
@@ -67,7 +67,7 @@ export function TicketPage({ id }: { id: string }) {
   return (
     <div className={styles.one}>
       <section className={`${property.card} ${property.part}`} aria-label={fill(t.number, { n: ticket.number })}>
-        <TicketTalk list={ticket.list} them={t.team} />
+        <TicketTalk list={ticket.list} name={(m) => (m.mine ? t.you : t.team)} happened={(m) => eventOf(t, m)} />
         <Answer key={ticket.list.length} ticket={ticket} over={over} onDone={load} />
       </section>
       <div className={enquiry.column}>

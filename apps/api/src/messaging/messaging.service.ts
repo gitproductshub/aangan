@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Locale } from '../common/locale.js';
 import { DatabaseService } from '../database/database.service.js';
 import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
-import { emailChangedEmail, newDeviceEmail, siteMessageEmail, type OtpEmailKind, otpEmail, type SiteMessage, teamInviteEmail, type TeamInvite } from './templates.js';
+import { emailChangedEmail, newDeviceEmail, siteMessageEmail, type OtpEmailKind, otpEmail, type SiteMessage, teamInviteEmail, type TeamInvite, ticketAnswerEmail, type TicketAnswer } from './templates.js';
 import {
   EMAIL_ADAPTERS,
   EMAIL_PROVIDERS,
@@ -95,6 +95,14 @@ export class MessagingService {
     const adapter = this.email.find((a) => a.id === id);
     if (!adapter) throw new ChannelNotConnectedError('EMAIL');
     await adapter.send(teamInviteEmail(to, invite));
+  }
+
+  /** The answer of support to a ticket (Phase 9.3). */
+  async sendTicketAnswer(to: string, answer: TicketAnswer): Promise<void> {
+    const id = await this.emailProvider();
+    const adapter = this.email.find((a) => a.id === id);
+    if (!adapter) throw new ChannelNotConnectedError('EMAIL');
+    await adapter.send(ticketAnswerEmail(to, answer));
   }
 
   /** Every configured email adapter, for the startup key check. */

@@ -65,7 +65,7 @@ const header = (req: IncomingMessage, name: string) => {
   return typeof value === 'string' ? value : undefined;
 };
 /** A file of a ticket as an answer: never kept by the browser. */
-function sendFile(res: ServerResponse, id: string, { type, file }: OpenedFile): void {
+export function sendFile(res: ServerResponse, id: string, { type, file }: OpenedFile): void {
   res.setHeader('Content-Type', type);
   res.setHeader('Content-Length', file.length);
   res.setHeader('Cache-Control', 'private, no-store');

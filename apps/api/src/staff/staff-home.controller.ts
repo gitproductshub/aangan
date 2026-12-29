@@ -9,6 +9,7 @@ class StaffNumbersResponse implements StaffNumbers {
   phones?: number;
   rera?: number;
   shops?: number;
+  tickets?: number;
 }
 
 /** Every staff member, whatever the rights: the answer holds only what they open. */

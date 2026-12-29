@@ -486,6 +486,7 @@ export type HelpTopic = 'FIND' | 'SELL' | 'PEOPLE' | 'PROJECT' | 'PRIVATE' | 'SH
 export declare const SUPPORT: Readonly<{ opens: number; closes: number; days: readonly number[]; answer: Readonly<Record<TicketPriority, number>>; closeDays: number }>;
 export declare const TICKET_CATEGORIES: readonly TicketCategory[];
 export declare const TICKET_STATES: readonly TicketState[];
+export declare const TICKET_PRIORITIES: readonly TicketPriority[];
 export declare const TICKET_FILE_KINDS: readonly TicketFileKind[];
 export declare const HELP_TOPICS: readonly HelpTopic[];
 export declare function isTicketText(value: unknown): boolean;

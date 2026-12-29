@@ -27,6 +27,12 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
       return value === 'APPROVAL' ? m.demo.startApp : m.demo.startReg;
     case 'mapProvider':
       return (m.maps.names as Record<string, string>)[value] ?? value;
+    case 'ticketState':
+      return (m.tickets.states as Record<string, string>)[value] ?? value;
+    case 'ticketKind':
+      return (m.support.kinds as Record<string, string>)[value] ?? value;
+    case 'ticketPriority':
+      return (m.tickets.priorities as Record<string, string>)[value] ?? value;
     case 'staffRole':
       return staffRoleName(m, value);
     case 'scope':

@@ -1,0 +1,203 @@
+/* The inbox of support (P7; Phase 9.3). Own design (CLAUDE.md section 23): what waits and till when leads. Only design tokens. */
+.page {
+  min-width: 0;
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+
+/* ---------- The list ---------- */
+.filters {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.filters > :last-child {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+.select {
+  min-width: 0;
+  flex: 1;
+  justify-content: space-between;
+}
+.tools {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+/* Long words never push the table wider: they end with dots. */
+.says {
+  width: 0;
+  min-width: 100%;
+}
+.says b,
+.says span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.says b {
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.says span {
+  margin-top: 2px;
+  color: var(--muted);
+}
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.late {
+  color: var(--warnInk);
+  font-weight: var(--weight-heavy);
+}
+.nobody {
+  color: var(--muted);
+}
+.third {
+  margin: 3px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+
+/* ---------- One ticket ---------- */
+.one {
+  min-width: 0;
+  max-width: 1160px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+/* On a phone how it stands comes before the talk. */
+.standing {
+  order: -1;
+}
+.choices {
+  margin-top: var(--space-12);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+.choice {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: var(--space-10);
+  font-size: var(--text-14);
+  padding-left: 2px;
+  color: var(--muted);
+}
+.value {
+  min-width: 0;
+  justify-content: space-between;
+}
+.standing > button {
+  width: 100%;
+  margin-top: var(--space-14);
+}
+.who {
+  margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-10);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.hidden {
+  margin-top: var(--space-12);
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--chip);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-12);
+}
+.hidden b {
+  font-size: var(--text-16);
+  letter-spacing: 0.02em;
+}
+.hidden p {
+  width: 100%;
+  margin: 0;
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.open {
+  margin-top: var(--space-12);
+}
+.openLink {
+  color: var(--primary);
+  font-weight: var(--weight-heavy);
+}
+
+/* ---------- The answer ---------- */
+.ready {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.ready > :last-child {
+  flex-shrink: 0;
+}
+/* Only the team reads it: the colour of a note, here and in the talk. */
+.noteBox textarea {
+  background: var(--warnBg);
+}
+
+/* ---------- Written down by hand ---------- */
+.form {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.hide {
+  display: none;
+}
+.found {
+  padding: var(--space-10) var(--space-12);
+  border-radius: var(--radius-14);
+  background: var(--okBg);
+}
+.found > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.found p {
+  max-width: none;
+}
+
+@media (min-width: 1200px) {
+  .select {
+    flex: none;
+    width: 190px;
+  }
+}
+@media (min-width: 1000px) {
+  .one {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  .talk {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+  .standing {
+    order: 0;
+  }
+}

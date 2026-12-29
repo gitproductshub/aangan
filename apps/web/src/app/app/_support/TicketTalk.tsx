@@ -12,26 +12,26 @@ import type { TicketPicture, TicketWord } from './support-types';
 
 const photosOf = (m: TicketWord) => m.files.filter((f) => f.kind === 'PHOTO');
 
-/** What was said, the oldest first: his own words at the right, the other side at the left, and in the middle what happened. */
-export function TicketTalk({ list, them }: { list: TicketWord[]; /** Who writes from the other side. */ them: string }) {
-  const t = useMessages().support;
+/** What was said, the oldest first: his own words at the right, the other side at the left, and in the middle what happened. A note only the team reads looks different. */
+export function TicketTalk({ list, name, happened }: { list: TicketWord[]; /** Who wrote it. */ name: (m: TicketWord) => string; happened: (m: TicketWord) => string }) {
+  const { support: t, tickets } = useMessages();
   const [open, setOpen] = useState<{ photos: TicketPicture[]; at: number } | null>(null);
-  const events: Record<string, string> = t.events;
   return (
     <>
       <ol className={styles.talk}>
         {list.map((m) =>
           m.event && !m.words ? (
             <li key={m.id} className={styles.event}>
-              {`${fill(events[m.event] ?? '', { s: m.detail ?? '' })}  ·  ${dateText(m.at)}`}
+              {`${happened(m)}  ·  ${dateText(m.at)}`}
             </li>
           ) : (
-            <li key={m.id} className={m.mine ? styles.mine : styles.theirs}>
+            <li key={m.id} className={`${m.mine ? styles.mine : styles.theirs} ${m.internal ? styles.note : ''}`}>
               <p className={styles.by}>
-                <b>{m.mine ? t.you : them}</b>
+                <b>{name(m)}</b>
+                {m.internal ? <span className={styles.onlyUs}>{tickets.team}</span> : null}
                 {`${dateText(m.at)}, ${timeText(m.at)}`}
               </p>
-              {m.event ? <p className={styles.happened}>{fill(events[m.event] ?? '', { s: m.detail ?? '' })}</p> : null}
+              {m.event ? <p className={styles.happened}>{happened(m)}</p> : null}
               <p className={styles.said}>{m.words}</p>
               {m.files.length ? (
                 <div className={styles.sentPictures}>

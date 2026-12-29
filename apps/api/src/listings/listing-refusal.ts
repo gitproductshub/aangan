@@ -2,6 +2,10 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import type { AuthMember } from '../auth/auth.service.js';
 
 type ListingErrorCode =
+  /** Tickets (Phase 9.3): somebody else has it; written down by hand without a number, an email or a name. */
+  | 'TICKET_TAKEN'
+  | 'TICKET_NO_ACCOUNT'
+  | 'TICKET_PERSON_WRONG'
   /** The ads on the public Home (Phase 7.11): all places taken, on without a photo, the list is another one by now. */
   | 'BANNERS_FULL'
   | 'BANNER_NO_PHOTO'

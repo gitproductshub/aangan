@@ -13,6 +13,7 @@ import type { Sent } from '../listings/file-keeper.service.js';
 import { refuse } from '../listings/listing-refusal.js';
 import { today } from '../listings/per-day.service.js';
 import { type OpenedFile, TicketFilesService } from './ticket-files.service.js';
+import { TicketNewsService } from './ticket-news.service.js';
 import { openTicket, sealTicket, ticketFile, type TicketFileLine } from './ticket-shapes.js';
 
 /** What one member may send in a day (V5-24): enough for a bad day, too little to fill the inbox. */
@@ -45,7 +46,7 @@ export interface MyTicketLine {
   /** The last thing that was said. */
   lastAt: string;
 }
-interface TicketWord {
+export interface TicketWord {
   id: string;
   /** false = Aangan. */
   mine: boolean;
@@ -70,6 +71,7 @@ export class MyTicketsService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly files: TicketFilesService,
+    private readonly news: TicketNewsService,
   ) {}
 
   async add(member: AuthMember, ticket: NewTicket, agent: { userAgent?: string; mobile?: string }): Promise<{ id: string; number: number; messageId: string; answerBy: string }> {
@@ -95,6 +97,7 @@ export class MyTicketsService {
       const { id: messageId } = await this.say(db, member, row.id, ticket.words);
       return { ...row, messageId };
     });
+    this.news.toTeam(made.id);
     return { ...made, answerBy: dueAt.toISOString() };
   }
 
@@ -146,9 +149,9 @@ export class MyTicketsService {
   }
 
   /** Writing to a solved or closed ticket opens it again (owner, 28/12/2026), and the clock for the answer starts anew. */
-  reply(member: AuthMember, id: string, words: string): Promise<{ messageId: string }> {
+  async reply(member: AuthMember, id: string, words: string): Promise<{ messageId: string }> {
     const now = new Date();
-    return this.database.run(actorOf(member), async (db) => {
+    const said = await this.database.run(actorOf(member), async (db) => {
       const { status } = await this.own(db, member, id);
       if ((await db.ticketMessage.count({ where: { fromId: member.userId, side: 'MEMBER', createdAt: { gte: today(now) } } })) >= MOST_A_DAY.replies) throw refuse('TICKET_DAY_FULL', HttpStatus.TOO_MANY_REQUESTS);
       const over = status === 'SOLVED' || status === 'CLOSED';
@@ -160,6 +163,8 @@ export class MyTicketsService {
       if (over) await db.ticketMessage.create({ data: { id: timeId(now.getTime() - 1), ticketId: id, fromId: member.userId, side: 'MEMBER', event: 'REOPENED' } });
       return { messageId: (await this.say(db, member, id, words)).id };
     });
+    this.news.toTeam(id);
+    return said;
   }
 
   /** "Did this help?": once, when it is solved. */
