@@ -1296,7 +1296,10 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 
 ### Baad me poochna hai (Staff panel)
 
-(empty: filled by the chat that builds Part 9)
+1. (9.2) "24 hours, counted in support hours" is built word for word: support is open 9 hours a day, so a normal ticket has its first answer after a bit more than two and a half working days at the latest (an urgent one after 2 support hours).
+   Advice: make it "by the same time on the next working day" (= 9 support hours). It is one number in the code (`SUPPORT.answer.NORMAL`).
+2. (9.2) Whether a ticket is urgent is decided by the staff, not by the member (else everybody ticks "urgent"). Advice: keep it so.
+3. (9.2) No help video is shown until a real link is put in (page for it: 9.10). Needed from him: short videos of about 30 seconds, when he has them.
 
 ### Part 9, technical (written by the chat that builds it)
 
@@ -1307,6 +1310,15 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.1: A test staff member confirms his work with the authenticator of the Super Admin who opened the panel: the way in stays his own two-step login.
 - 9.1: Verification Officer and Team Lead got `verify.rera` and `verify.vendor` in the standard rights; a role he changed himself keeps his ticks (the migration only adds the two to Team Lead).
 - 9.1: Home of staff is a list of the pages of the role with what waits; the real dashboard is 9.11 (owner rule 22/12/2026).
+- 9.2: Tickets are their own tables (`tickets`, `ticket_messages`, `ticket_files`); the words are encrypted like enquiries; a member sees only his own (row-level security), never the notes of the team, never the name of the staff member ("Aangan support").
+- 9.2: Help opens as a card over the page, so nothing that is being written gets lost. It is not in the side menu (the button is on every screen) and nothing on an approved screen was moved: computer = header, phone = end of the title row, Home on a phone = beside the role in the greeting card.
+- 9.2: The app never takes a screenshot by itself. From a page with private data (diary, customers, deals, land, locker, partners, agreements, reports, money of a project) only the NAME of the page goes along and no picture can be added there.
+- 9.2: An answer of the server that failed (500) has an error number; the next report within 15 minutes carries it by itself. A crash of a page has a number too, also without the server.
+- 9.2: The form "Contact us" of the website becomes a ticket as well, and still goes by email.
+- 9.2: The limits per day (10 tickets, 40 answers, 20 pictures) are for each member, not for each connection.
+- 9.2: Two accounts of one person merged: the tickets go along to the account that stays.
+- 9.2: Support hours, times and limits stand in ONE place (`SUPPORT` in packages/validation); the page to change them is Part 10 line 21.
+- 9.2: The list "To do" of Super Admin asked the database the same expensive question twice; now once (its speed check was just over the limit after 9.1).
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 

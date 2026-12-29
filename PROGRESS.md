@@ -12,7 +12,7 @@ Overall: 69.4% done (29/12/2026)
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
-| 9 | Support / Staff panel | 6% | 0% | `[----------]` | 9.1 bana, test baaki; 9.2 se 9.11 ban rahe hain |
+| 9 | Support / Staff panel | 6% | 0% | `[----------]` | 9.1 aur 9.2 bane, test baaki; 9.3 se 9.11 ban rahe hain |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
@@ -505,7 +505,7 @@ Part 8 ke phase (line number neeche ki list ke; plan 28/12/2026, saare 8 ek saat
 
 Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saath jab owner master prompt bheje; rules: DECISIONS.md "Raat ka kaam: Part 9 Support / Staff panel"):
 - 9.1 Staff panel ka dhaancha: har role ka apna menu aur sirf uske haq ke page, "nahi kar sakta" list server aur database par lock, har kaam ka record, Switch panel me Staff "Ready" (5 role ke test staff): line 28, 29, 30. **Bana 29/12/2026, owner ka test baaki.**
-- 9.2 Member ki taraf: har screen par "Madad" (FAQ + video), "Problem batao" + screenshot, error screen se "Support ko bhejo" + ticket number, "Mere tickets", support ka samay, rating: line 1, 2, 3, 4
+- 9.2 Member ki taraf: har screen par "Madad" (FAQ + video), "Problem batao" + screenshot, error screen se "Support ko bhejo" + ticket number, "Mere tickets", support ka samay, rating: line 1, 2, 3, 4. **Bana 29/12/2026, owner ka test baaki.**
 - 9.3 Staff ka ticket inbox: category, priority, assign, status, jawab ka timer, ticket me apne aap details, ready replies (3 bhasha), andar ke notes, attachments: line 6, 7, 8, 9
 - 9.4 Ticket history, search, duplicate jodna, dobara kholna; Solved par khabar + "Madad mili?"; Super Admin / developer ko aage bhejna: line 10, 11
 - 9.5 Member search aur member ki detail (zyadatar sirf dekhna), notes, call / WhatsApp aur call ka nateeja: line 12, 13, 17
@@ -518,19 +518,19 @@ Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saa
 - Ab nahi: support ki settings ka page (Part 10 line 21), phone par notification (Part 10), Featured ka paisa aur bill (Part 11), WhatsApp / SMS ki company (Phase 2), app ke andar chat.
 
 **User side madad (sab panels me)**
-- [ ] 1. Har screen par "Madad": FAQ + 30 sec video (3 bhasha), phir "Problem batao" (Common p4)
-- [ ] 2. "Problem batao": likho + screenshot; app apne aap screen, error code, phone details bheje (Common p4)
-- [ ] 3. Error screen se ek tap "Support ko bhejo" + ticket number (Common p4)
-- [ ] 4. Mere tickets: status + jawab; Seedha WhatsApp / Call (support samay, samay ke baad "kal subah"); rating (Common p4)
+- [ ] 1. Har screen par "Madad": FAQ + 30 sec video (3 bhasha), phir "Problem batao" (Common p4): 9.2 me bana 29/12/2026, owner ka test baaki
+- [ ] 2. "Problem batao": likho + screenshot; app apne aap screen, error code, phone details bheje (Common p4): 9.2 me bana 29/12/2026, owner ka test baaki
+- [ ] 3. Error screen se ek tap "Support ko bhejo" + ticket number (Common p4): 9.2 me bana 29/12/2026, owner ka test baaki
+- [ ] 4. Mere tickets: status + jawab; Seedha WhatsApp / Call (support samay, samay ke baad "kal subah"); rating (Common p4): 9.2 me bana 29/12/2026, owner ka test baaki
 
 **Staff panel**
 - [ ] 5. Dashboard: "Aaj kya karna hai", mere tickets, SLA timer, team workload (Team Lead) (P7 Dashboard) (is Part ka aakhri phase, owner rule 22/12/2026)
-- [ ] 6. Ek inbox: Problem batao, WhatsApp, call record, email (P7 Tickets)
+- [ ] 6. Ek inbox: Problem batao, WhatsApp, call record, email (P7 Tickets): adha bana (9.2, 29/12/2026); baaki: staff ka inbox, call aur WhatsApp ka record (9.3)
 - [ ] 7. Categories, priority, assign, status New / Open / Waiting / Solved / Closed (P7 Tickets)
-- [ ] 8. Ticket me apne aap details (user, panel, screen, browser, app version, error, screenshot) (P7 Tickets)
+- [ ] 8. Ticket me apne aap details (user, panel, screen, browser, app version, error, screenshot) (P7 Tickets): adha bana (9.2, 29/12/2026); baaki: staff ko dikhana (9.3)
 - [ ] 9. Ready replies (3 bhasha), internal notes, attachments (P7 Tickets)
 - [ ] 10. History, search, duplicate merge, dobara kholna (P7 Tickets)
-- [ ] 11. Solve par notification + "Madad mili?" rating; escalate to Super Admin / developer (P7 Tickets)
+- [ ] 11. Solve par notification + "Madad mili?" rating; escalate to Super Admin / developer (P7 Tickets): adha bana (9.2, 29/12/2026); baaki: staff ka jawab aur khabar (9.3, 9.4)
 - [ ] 12. Member search: naam, phone, email, listing, ticket number (P7 Member)
 - [ ] 13. Member detail (zyadatar sirf dekhna): profile, plan/demo, listing, inquiries, tickets (P7 Member)
 - [ ] 14. Login madad: session reset, force logout, Google link dikkat (P7 Member)
