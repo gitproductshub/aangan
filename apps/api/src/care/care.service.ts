@@ -15,6 +15,7 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { type ListingState, stateOf } from '../listings/listing-life.js';
 import { type Names, names } from '../listings/listing-view.js';
+import { OtpService } from '../otp/otp.service.js';
 import { memberSearch } from '../search/member-search.js';
 import { type CareHelp, helpFor } from './help.service.js';
 
@@ -128,6 +129,7 @@ export class CareService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly holds: HoldsService,
+    private readonly otp: OtpService,
   ) {}
 
   async list(by: AuthMember, input: ListQuery & { role?: MemberRole; status?: StateFilter; q?: string }): Promise<ListPage<CareLine>> {
@@ -153,7 +155,7 @@ export class CareService {
   async one(by: AuthMember, id: string): Promise<CareMember> {
     await this.holds.openDue();
     const now = new Date();
-    return this.database.run(actorOf(by), async (db) => {
+    const { mail, help, ...page } = await this.database.run(actorOf(by), async (db) => {
       const row = await db.user.findFirst({
         where: { id, role: { in: [...MEMBER_ROLES] } },
         select: { ...ROW, phoneEncrypted: true, twoFactorEnabledAt: true, googleSubjectHash: true, heldByStaff: true, mergedInto: { select: { id: true, fullName: true } } },
@@ -175,6 +177,7 @@ export class CareService {
       const seen = devices.map((d) => d.lastSeenAt.getTime());
       return {
         ...this.line(by, row, facts, now),
+        mail: row.email,
         help: await helpFor(db, by, row),
         kinds: facts?.kinds ?? [],
         teamRole: badges.find((b) => b.kind === 'TEAM')?.number ?? null,
@@ -199,6 +202,8 @@ export class CareService {
           : null,
       };
     });
+    // Asked by itself: the codes are kept where only the login of the server gets to.
+    return { ...page, help: help && { ...help, code: help.code && (await this.otp.standing(mail, 'LOGIN')) } };
   }
 
   /** "Show number": in full, and written down (rule 9 of Part 9). */

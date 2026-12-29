@@ -124,12 +124,16 @@ describe('Staff roles and phone number changes (e2e)', () => {
     await post('admin/staff', { fullName: 'Meena Joshi', email, roleId: await roleId('support') }).expect(204);
     expect((await post('admin/staff', { fullName: 'Meena Joshi', email, roleId: await roleId('support') }).expect(409)).body.code).toBe('TEAM_EMAIL_USED');
     const { id } = (await db.query('SELECT id FROM users WHERE email = $1', [email])).rows[0];
-    const row = async () => (await get('admin/staff?end=1&limit=100').expect(200)).body.items.find((p: { id: string }) => p.id === id);
+    // Other tests leave more than one page of staff in the same database: page by page until he is found.
+    const row = async (cursor = ''): Promise<{ roleId: string; open: boolean } | undefined> => {
+      const { items, nextCursor } = (await get(`admin/staff?limit=100${cursor && `&cursor=${cursor}`}`).expect(200)).body;
+      return items.find((p: { id: string }) => p.id === id) ?? (nextCursor ? row(nextCursor) : undefined);
+    };
     expect(await row()).toMatchObject({ fullName: 'Meena Joshi', email, open: true, twoFactorOn: false, roleId: await roleId('support') });
     expect(JSON.stringify((await get('admin/team?limit=100').expect(200)).body)).not.toContain(id);
     await post(`admin/staff/${id}/role`, { roleId: await roleId('finance') }).expect(204);
     await post(`admin/staff/${id}/role`, { roleId: await roleId('finance') }).expect(409);
-    expect((await row()).roleId).toBe(await roleId('finance'));
+    expect((await row())?.roleId).toBe(await roleId('finance'));
     expect((await get('admin/audit?group=team').expect(200)).body.items[0]).toMatchObject({ action: 'team.staff_role', on: { id }, facts: [{ what: 'staffRole', from: 'support', to: 'finance' }] });
     // Nothing to reset yet; then a login with an authenticator that is gone.
     await post(`admin/staff/${id}/two-factor-reset`, { reason: 'Lost phone' }).expect(409);
@@ -143,7 +147,7 @@ describe('Staff roles and phone number changes (e2e)', () => {
     await post(`admin/staff/${second.id}/two-factor-reset`, { reason: 'Try it' }).expect(409);
     await post(`admin/staff/${second.id}/role`, { roleId: await roleId('finance') }).expect(409);
     await post(`admin/team/${id}/close`, { reason: 'Left Aangan' }).expect(204);
-    expect((await row()).open).toBe(false);
+    expect((await row())?.open).toBe(false);
     await post(`admin/team/${id}/open`, { reason: 'Came back' }).expect(204);
   });
 

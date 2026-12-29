@@ -10,6 +10,8 @@ class StaffNumbersResponse implements StaffNumbers {
   rera?: number;
   shops?: number;
   tickets?: number;
+  listings?: number;
+  checks?: number;
 }
 
 /** Every staff member, whatever the rights: the answer holds only what they open. */

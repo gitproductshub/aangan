@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { currentRequest } from '../common/request-context.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
-import { type AccountRole, PrismaClient, type Prisma } from '../generated/prisma/client.js';
+import { type AccountRole, Prisma, PrismaClient } from '../generated/prisma/client.js';
 import { buildPoolConfig } from './pool-config.js';
 
 export type Db = Prisma.TransactionClient;
@@ -16,6 +17,13 @@ export type DbActor =
   | { kind: 'visitor' }
   /** Trusted server flows before a member is known (login lookup, background jobs). Give a reason. */
   | { kind: 'system'; reason: string };
+
+/**
+ * First word of a big question that is asked again and again with the same words (a dashboard): every connection keeps its plan. With row-level security
+ * planning such a question takes longer than answering it. PgBouncer (Part 12) needs `max_prepared_statements` for it.
+ */
+export const KEEP_PLAN = Prisma.raw('/* keep plan */');
+const planName = ({ sql }: { sql: string }) => (sql.trimStart().startsWith(KEEP_PLAN.sql) ? `keep_${createHash('sha256').update(sql).digest('hex').slice(0, 24)}` : '');
 
 const PING_WAIT_MS = 5000;
 /** How long a request waits for a free connection when many come at once. Prisma's own 2 seconds made errors out of a short queue (load test, 26/12/2026). */
@@ -42,6 +50,7 @@ export class DatabaseService implements OnModuleDestroy {
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
     const adapter = new PrismaPg(
       buildPoolConfig(config.database.url, config.database.ssl, config.database.poolMax),
+      { statementNameGenerator: planName },
     );
     this.client = new PrismaClient({ adapter });
   }

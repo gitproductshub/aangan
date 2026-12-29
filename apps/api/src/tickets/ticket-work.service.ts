@@ -10,6 +10,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { Sent } from '../listings/file-keeper.service.js';
+import { TITLE, titleOf } from '../listings/listing-log.js';
 import { refuse } from '../listings/listing-refusal.js';
 import { type SentTo, TeamTicketsService } from './team-tickets.service.js';
 import { TicketFilesService } from './ticket-files.service.js';
@@ -32,6 +33,11 @@ export interface HandTicket {
   /** Of somebody without an account. */
   name?: string;
   solved?: boolean;
+}
+export interface FeaturedAsk {
+  listingId: string;
+  source: (typeof BY_HAND)[number];
+  words: string;
 }
 export interface TicketChange {
   category?: TicketCategory;
@@ -223,6 +229,28 @@ export class TicketWorkService {
       return { ...row, userId: member?.id ?? null };
     });
     if (made.userId) this.news.toMember(made.userId);
+    return { id: made.id, number: made.number };
+  }
+
+  /** A member wants his property to be shown as Featured: support only hands it on, Super Admin decides (P7 "Listing"; Phase 9.8). */
+  async featured(by: AuthMember, { listingId, source, words }: FeaturedAsk): Promise<{ id: string; number: number }> {
+    const now = new Date();
+    const made = await this.database.run(actorOf(by), async (db) => {
+      await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('featured'), hashtext(${listingId}))`;
+      const listing = await db.listing.findFirst({ where: { id: listingId, status: 'LIVE', deletedAt: null, owner: { status: { not: 'CLOSED' } } }, select: { id: true, ownerId: true, ...TITLE } });
+      if (!listing) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      if ((await db.ticket.count({ where: { listingId, escalatedTo: 'ADMIN', status: { notIn: ['SOLVED', 'CLOSED'] }, messages: { some: { event: 'FEATURED' } } } })) > 0) throw refuse('FEATURED_ASKED', HttpStatus.CONFLICT);
+      const row = await db.ticket.create({
+        data: { userId: listing.ownerId, listingId, source, category: 'PAYMENT', status: 'OPEN', assignedTo: by.userId, dueAt: supportDue(now, SUPPORT.answer.NORMAL), answeredAt: now, escalatedTo: 'ADMIN', escalatedAt: now, unread: true },
+        select: { id: true, number: true },
+      });
+      await this.say(db, by, row.id, { event: `BY_${source}`, wordsEncrypted: sealTicket(this.config.hashSecret, words) }, now);
+      await this.say(db, by, row.id, { event: 'FEATURED', detail: titleOf(listing), internal: true }, new Date(now.getTime() + 1));
+      await this.log(db, by, 'ticket.featured', row.id, { ticket: row.number, property: titleOf(listing) });
+      return { ...row, userId: listing.ownerId };
+    });
+    this.news.toMember(made.userId);
+    this.news.toLeads(made.id);
     return { id: made.id, number: made.number };
   }
 

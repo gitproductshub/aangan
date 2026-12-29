@@ -409,9 +409,9 @@ Banne ka order, 11 phase: 9.1 staff ke role aur unke menu, 9.2 member ki "Proble
 18. Listing Approve / Reject. **Bana, aapka test baaki** (9.7, 29/12/2026)
 19. Member ke kehne par listing sudhaarna. **Bana, aapka test baaki** (9.7, 29/12/2026)
 20. Sold, renew, hide. **Bana, aapka test baaki** (9.7, 29/12/2026)
-21. Fake / duplicate listing ki jaanch
-22. Featured ki request aage bhejna
-23. RERA, vendor badge aur document ki jaanch
+21. Fake / duplicate listing ki jaanch. **Bana, aapka test baaki** (9.8, 29/12/2026)
+22. Featured ki request aage bhejna. **Bana, aapka test baaki** (9.8, 29/12/2026)
+23. RERA, vendor badge aur document ki jaanch. **Bana, aapka test baaki** (9.8, 29/12/2026)
 24. Complaint sambhalna
 25. Members ko follow-up
 26. Help ke lekh aur video badalna

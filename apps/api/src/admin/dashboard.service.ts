@@ -5,7 +5,7 @@ import { HoldsService } from '../auth/holds.service.js';
 import { PAGE_SIZE } from '@aangan/validation';
 import { LATE_MS, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { indiaDay } from '../common/india-day.js';
-import { DatabaseService, type Db } from '../database/database.service.js';
+import { DatabaseService, type Db, KEEP_PLAN } from '../database/database.service.js';
 import { type AccountStatus, Prisma } from '../generated/prisma/client.js';
 import { AuditLogService, type AuditRow } from './audit-log.service.js';
 import { SOON_DAYS } from './demo.service.js';
@@ -78,7 +78,8 @@ interface TodoSql extends Omit<TodoRow, 'at'> {
   at: Date;
 }
 
-/** The date in India, "2026-12-24". */
+const PERSON = Prisma.sql`u.full_name AS "fullName", u.email, u.role::text AS role, u.city`;
+const PERSON_OF = Prisma.sql`w."fullName", w.email, w.role, w.city`;
 /** One day in India: from its midnight to the next. */
 const dayStart = (day: string) => new Date(`${day}T00:00:00+05:30`);
 const between = (column: string, day?: string) => {
@@ -96,30 +97,32 @@ function todoSql(now: Date, day?: string): Prisma.Sql {
   const soon = new Date(now.getTime() + SOON_DAYS * DAY_MS);
   const ending = day ? between('demo_ends_at', day) : Prisma.sql`demo_ends_at <= ${soon}`;
   // MATERIALIZED: worked out once. Else the database may do it again for every member (seen with 300 new ones at once).
-  return Prisma.sql`(WITH todo AS MATERIALIZED (
+  // The members are joined once, after that: a join in every part made planning alone twice as slow as reading (29/12/2026).
+  return Prisma.sql`(WITH waiting AS MATERIALIZED (
     SELECT 'account' AS kind, 0 AS part, created_at AS at, id, id AS user_id
       FROM users WHERE status = 'PENDING' AND rejected_at IS NULL AND role::text = ANY(${[...MEMBER_ROLES]}) AND ${between('created_at', day)}
     UNION ALL
     SELECT 'listing', 0, l.sent_at, l.id, l.owner_id
-      FROM listings l JOIN users u ON u.id = l.owner_id AND u.status <> 'CLOSED' WHERE l.status = 'WAITING' AND l.deleted_at IS NULL AND ${between('l.sent_at', day)}
+      FROM listings l WHERE l.status = 'WAITING' AND l.deleted_at IS NULL AND ${between('l.sent_at', day)}
     UNION ALL
     SELECT 'project', 0, p.sent_at, p.id, c.owner_id
-      FROM projects p JOIN companies c ON c.id = p.company_id JOIN users u ON u.id = c.owner_id AND u.status <> 'CLOSED' WHERE p.status = 'WAITING' AND p.deleted_at IS NULL AND ${between('p.sent_at', day)}
+      FROM projects p JOIN companies c ON c.id = p.company_id WHERE p.status = 'WAITING' AND p.deleted_at IS NULL AND ${between('p.sent_at', day)}
     UNION ALL
     SELECT CASE r.kind WHEN 'SHOP' THEN 'shop' ELSE 'rera' END, 0, r.created_at, r.id, r.user_id
-      FROM rera_numbers r JOIN users u ON u.id = r.user_id AND u.status <> 'CLOSED' WHERE r.status = 'WAITING' AND ${between('r.created_at', day)}
+      FROM rera_numbers r WHERE r.status = 'WAITING' AND ${between('r.created_at', day)}
     UNION ALL
     SELECT 'locker', 0, d.agreed_at, d.id, d.user_id
-      FROM locker_doors d JOIN users u ON u.id = d.user_id AND u.status <> 'CLOSED' WHERE d.state = 'AGREED' AND ${between('d.agreed_at', day)}
+      FROM locker_doors d WHERE d.state = 'AGREED' AND ${between('d.agreed_at', day)}
     UNION ALL
     SELECT 'phone', 0, p.created_at, p.id, p.user_id
-      FROM phone_changes p JOIN users u ON u.id = p.user_id AND u.status <> 'CLOSED' WHERE p.status = 'WAITING' AND ${between('p.created_at', day)}
+      FROM phone_changes p WHERE p.status = 'WAITING' AND ${between('p.created_at', day)}
     UNION ALL
     SELECT 'demo', 1, demo_ends_at, id, id
       FROM users WHERE status = 'DEMO' AND demo_ends_at > ${now} AND ${ending} AND role::text = ANY(${[...DEMO_ROLES]})
+  ), todo AS MATERIALIZED (
+    SELECT t.*, ${PERSON} FROM waiting t JOIN users u ON u.id = t.user_id AND u.status <> 'CLOSED'
   ) SELECT * FROM todo)`;
 }
-const PERSON = Prisma.sql`u.full_name AS "fullName", u.email, u.role::text AS role, u.city`;
 const perKind = <R extends { kind: TodoKind }, T>(rows: R[], read: (row?: R) => T) => Object.fromEntries(TODO_KINDS.map((k) => [k, read(rows.find((r) => r.kind === k))])) as Record<TodoKind, T>;
 const countsOf = (rows: { kind: TodoKind; n: Count }[]) => perKind(rows, (r) => Number(r?.n ?? 0));
 const todoRow = (r: TodoSql): TodoRow => ({
@@ -169,8 +172,8 @@ export class DashboardService {
     const kind = input.kind ? Prisma.sql`t.kind = ${input.kind}` : Prisma.sql`true`;
     return this.database.run(actorOf(admin), async (db) => {
       const read = (from: Prisma.Sql, way: Prisma.Sql, take: number, skip: number) => db.$queryRaw<(TodoSql & { n: Count })[]>`
-        SELECT w.id, w.kind, w.at, w.user_id AS "memberId", w.n, ${PERSON}
-        FROM (SELECT t.*, count(*) OVER () AS n FROM ${all} t WHERE ${kind}) w JOIN users u ON u.id = w.user_id
+        SELECT w.id, w.kind, w.at, w.user_id AS "memberId", w.n, ${PERSON_OF}
+        FROM (SELECT t.*, count(*) OVER () AS n FROM ${all} t WHERE ${kind}) w
         WHERE ${from}
         ORDER BY w.part ${way}, w.at ${way}, w.id ${way}
         LIMIT ${take} OFFSET ${skip}`;
@@ -231,7 +234,7 @@ export class DashboardService {
   /** One reading of the members: every number card, the roles and the demo tab. The same rules as Members and Demo. */
   private async numbers(db: Db, now: Date) {
     const soon = new Date(now.getTime() + SOON_DAYS * DAY_MS);
-    const groups = await db.$queryRaw<{ role: MemberRole; status: AccountStatus; n: Count; fresh: Count; over: Count; ending: Count }[]>`
+    const groups = await db.$queryRaw<{ role: MemberRole; status: AccountStatus; n: Count; fresh: Count; over: Count; ending: Count }[]>`${KEEP_PLAN}
       SELECT role::text AS role, status::text AS status, count(*) AS n,
         count(*) FILTER (WHERE created_at >= ${weekStart(now)}) AS fresh,
         count(*) FILTER (WHERE demo_ends_at <= ${now}) AS over,
@@ -251,7 +254,7 @@ export class DashboardService {
 
   /** A city is typed by the member: "junagadh" and "Junagadh" are one city, written the way most people write it. */
   private async cities(db: Db, total: number): Promise<Pick<Dashboard, 'cities' | 'otherCities'>> {
-    const rows = await db.$queryRaw<{ city: string; members: Count }[]>`
+    const rows = await db.$queryRaw<{ city: string; members: Count }[]>`${KEEP_PLAN}
       SELECT mode() WITHIN GROUP (ORDER BY city) AS city, count(*) AS members
       FROM users WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND city IS NOT NULL
       GROUP BY lower(city) ORDER BY 2 DESC, 1 LIMIT ${CITIES}`;
@@ -260,7 +263,7 @@ export class DashboardService {
   }
 
   private async joined(db: Db, from: string, to: string, by: JoinedView['by'] = 'day'): Promise<Dashboard['joined']> {
-    const rows = await db.$queryRaw<{ day: string; members: Count }[]>`
+    const rows = await db.$queryRaw<{ day: string; members: Count }[]>`${KEEP_PLAN}
       WITH days AS (SELECT generate_series(date_trunc(${by}, ${from}::date::timestamp), ${to}::date::timestamp, ('1 ' || ${by})::interval)::date AS day),
       new AS (
         SELECT date_trunc(${by}, created_at AT TIME ZONE ${ZONE})::date AS day, count(*) AS n FROM users
@@ -271,13 +274,13 @@ export class DashboardService {
   }
 
   private async todoFirst(db: Db, now: Date, day?: string): Promise<TodoSummary> {
-    const rows = await db.$queryRaw<(TodoSql & { n: Count; late: Count })[]>`
-      SELECT w.id, w.kind, w.at, w.user_id AS "memberId", w.n, w.late, ${PERSON}
+    const rows = await db.$queryRaw<(TodoSql & { n: Count; late: Count })[]>`${KEEP_PLAN}
+      SELECT w.id, w.kind, w.at, w.user_id AS "memberId", w.n, w.late, ${PERSON_OF}
       FROM (
         SELECT t.*, count(*) OVER (PARTITION BY kind) AS n,
           count(*) FILTER (WHERE part = 0 AND at <= ${new Date(now.getTime() - LATE_MS)}) OVER (PARTITION BY kind) AS late,
           row_number() OVER (PARTITION BY kind ORDER BY at, id) AS line FROM ${todoSql(now, day)} t
-      ) w JOIN users u ON u.id = w.user_id
+      ) w
       WHERE w.line <= ${FIRST_LINES} ORDER BY w.part, w.at, w.id`;
     return {
       counts: countsOf(rows),

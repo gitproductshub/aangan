@@ -51,7 +51,7 @@ const waits = (l: AdminListingLine) => l.status === 'WAITING';
 const isUp = (l: AdminListingLine) => l.status === 'LIVE' || l.status === 'HIDDEN' || l.status === 'EXPIRED';
 
 /** The picture of a listing in a list: its photo, else its kind. */
-const Mark = ({ listing: l, size = 20 }: { listing: AdminListingLine; size?: number }) => (l.cover ? <img src={l.cover} alt="" loading="lazy" className={look.photo} /> : <Icon path={typeIcon(l.typeId, l.form)} size={size} />);
+export const Mark = ({ listing: l, size = 20 }: { listing: AdminListingLine; size?: number }) => (l.cover ? <img src={l.cover} alt="" loading="lazy" className={look.photo} /> : <Icon path={typeIcon(l.typeId, l.form)} size={size} />);
 
 /**
  * Super Admin > Listings (P1 Listing; Phase 3.4): the approval queue and every property of the members. A computer has a

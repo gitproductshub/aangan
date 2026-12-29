@@ -60,7 +60,8 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
     expect(lines('members.phone', 'verify.rera', 'verify.vendor')).toEqual(['Home', 'Number changes', 'RERA', 'Shop badges', 'Settings']);
     expect(lines('verify.vendor')).toEqual(['Home', 'Shop badges', 'Settings']);
     // One of several rights is enough (Phase 9.7).
-    for (const right of LISTING_RIGHTS) expect(lines(right)).toEqual(['Home', 'Listings', 'Settings']);
+    for (const right of LISTING_RIGHTS) expect(lines(right)).toEqual(['Home', 'Listings', ...(right === 'listings.check' ? ['Check properties'] : []), 'Settings']);
+    expect(lines('verify.documents')).toEqual(['Home', 'Papers of projects', 'Settings']);
     expect(lines('tickets.work')).toEqual(['Home', 'Tickets', 'Settings']);
     // A right means nothing for another role.
     expect(menuOf({ role: 'CUSTOMER', rights: ['members.phone'] }).some(({ rights }) => rights)).toBe(false);

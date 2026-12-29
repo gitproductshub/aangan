@@ -9,6 +9,7 @@ import { buildCookie, cookieNames } from '../auth/cookies.js';
 import { LOOK_MINUTES, LookService } from '../auth/look.service.js';
 import { OrStaffWith, Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
+import { type Locale, LOCALES } from '../common/locale.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanLines, CleanText, IsStaffDays, IsTalkText } from '../common/validators.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -19,6 +20,11 @@ import { HelpService } from './help.service.js';
 class DaysBody extends ReasonBody {
   @IsStaffDays()
   days!: number;
+}
+class CodeBody extends ReasonBody {
+  /** The language of the email. */
+  @IsIn(LOCALES)
+  locale!: Locale;
 }
 interface HttpResponse {
   append(name: string, value: string): void;
@@ -117,6 +123,15 @@ export class CareController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async googleOff(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody): Promise<void> {
     await this.help.googleOff(by, id, reason);
+  }
+
+  /** The login code once more. */
+  @Post(':id/code')
+  @OrStaffWith('members.login')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async code(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { locale, reason }: CodeBody): Promise<void> {
+    await this.help.sendCode(by, id, locale, reason);
   }
 
   /** Pending to Active. */

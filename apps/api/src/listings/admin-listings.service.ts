@@ -175,6 +175,13 @@ export class AdminListingsService {
     return { ...page, items: page.items.map((row) => this.line(admin, row, now)) };
   }
 
+  /** Those with these ids that he may see, as lines of a list. */
+  async lines(db: Db, admin: AuthMember, ids: string[]): Promise<Map<string, AdminListingLine>> {
+    const rows = ids.length > 0 ? await db.listing.findMany({ where: { id: { in: ids }, ...THERE }, include: { ...LINE, ...OWNER, ...REPORTS } }) : [];
+    const now = new Date();
+    return new Map(rows.map((row) => [row.id, this.line(admin, row, now)]));
+  }
+
   async one(admin: AuthMember, id: string): Promise<AdminListingFull> {
     return this.database.run(withTests(admin), async (db) => {
       const row = await db.listing.findFirst({ where: { id, ...THERE }, include: { ...FULL, owner: { select: { ...OWNER.owner.select, phoneEncrypted: true } } } });

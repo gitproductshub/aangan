@@ -79,8 +79,8 @@ describe('What staff do for one member (Phase 9.6, e2e)', () => {
     const who = await memberWithSessions(db, secret, { role: 'VENDOR', sessions: 2 });
     await db.query('UPDATE users SET google_subject_hash = $2 WHERE id = $1', [who.id, `g-${who.id}`]);
     const [agent, viewer] = [await staff('members.login'), await staff()];
-    expect(await help(who.id, agent)).toEqual({ logOut: true, google: true, open: null, freeDays: null, suspend: false, openAgain: null, look: false });
-    expect(await help(who.id, viewer)).toEqual({ logOut: false, google: false, open: null, freeDays: null, suspend: false, openAgain: null, look: false });
+    expect(await help(who.id, agent)).toEqual({ logOut: true, google: true, open: null, freeDays: null, suspend: false, openAgain: null, look: false, code: { sentAt: null, used: false, why: null, waitUntil: null } });
+    expect(await help(who.id, viewer)).toEqual({ logOut: false, google: false, open: null, freeDays: null, suspend: false, openAgain: null, look: false, code: null });
     for (const path of ['log-out', 'google-off']) await post(`care/members/${who.id}/${path}`, viewer).expect(403);
     await post(`care/members/${who.id}/log-out`, agent, {}).expect(400);
     await get('my-tickets', who.cookies[0]!).expect(200);

@@ -105,7 +105,7 @@ describe('members for support (Phase 9.5)', () => {
     await show(<CareMember id="m1" />);
     expect(screen.queryByRole('heading', { name: h.title })).toBeNull();
     cleanup();
-    help = { logOut: true, google: false, open: 'ADMIN', freeDays: 'GIVEN', suspend: true, openAgain: null, look: true };
+    help = { logOut: true, google: false, open: 'ADMIN', freeDays: 'GIVEN', suspend: true, openAgain: null, look: true, code: null };
     await show(<CareMember id="m1" />);
     const part = within(screen.getByRole('region', { name: h.title }));
     expect(part.getAllByRole('button').map((b) => b.textContent)).toEqual([h.look[0], h.logOut[0], h.suspend[0]]);

@@ -194,3 +194,15 @@
     align-items: start;
   }
 }
+/* One paper with its files in the card of staff (Phase 9.8). */
+.shelf {
+  margin-top: var(--space-14);
+}
+.shelf > h3 {
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.shelf > .files {
+  margin-top: var(--space-6);
+}

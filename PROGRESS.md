@@ -12,7 +12,7 @@ Overall: 69.4% done (29/12/2026)
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
-| 9 | Support / Staff panel | 6% | 0% | `[----------]` | 9.1 se 9.7 bane, test baaki; 9.8 se 9.11 ban rahe hain |
+| 9 | Support / Staff panel | 6% | 0% | `[----------]` | 9.1 se 9.8 bane, test baaki; 9.9 se 9.11 ban rahe hain |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
@@ -511,7 +511,7 @@ Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saa
 - 9.5 Member search aur member ki detail (zyadatar sirf dekhna), notes, call / WhatsApp aur call ka nateeja: line 12, 13, 17. **Bana 29/12/2026, owner ka test baaki.**
 - 9.6 Login me madad, Pending ko Active, demo badhana aur suspend (tay had tak), View as user (sirf dekhna): line 14, 15, 16. **Bana 29/12/2026, owner ka test baaki.**
 - 9.7 Listing: approve / reject (ek saath bhi), member ke kehne par sudhaar, member ke liye daalna, Sold / Rented, renew, hide: line 18, 19, 20. **Bana 29/12/2026, owner ka test baaki.**
-- 9.8 Fake / duplicate aur photo ki jaanch, Featured ki request aage bhejna, RERA aur dukaan ka badge, document locker (permission ke saath): line 21, 22, 23
+- 9.8 Fake / duplicate aur photo ki jaanch, Featured ki request aage bhejna, RERA aur dukaan ka badge, document locker (permission ke saath): line 21, 22, 23. **Bana 29/12/2026, owner ka test baaki.**
 - 9.9 Complaint ki queue (warning, hide, suspend, aage bhejna, jawab); members ko follow-up (outreach): line 24, 25
 - 9.10 Help ke lekh, FAQ aur video list badalna, "known problem" ka notice; reports (mera kaam, top problems, roz / hafte): line 26, 27
 - 9.11 Dashboard ("Aaj kya karna hai", mere tickets, timer, team ka kaam), Super Admin ke dashboard me complaint / ticket ki line, poore Part ki PDF se aakhri jaanch, ek QA list: line 5
@@ -540,9 +540,9 @@ Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saa
 - [ ] 18. Listing approval queue + reject kaaran list; bulk approve / hide (P7 Listing): 9.7 me bana 29/12/2026, owner ka test baaki
 - [ ] 19. Member ke kehne par listing sudhaar (audit log); member ke liye listing daalna + owner banana (P7 Listing, V4-2): 9.7 me bana 29/12/2026, owner ka test baaki
 - [ ] 20. Sold / Rented mark, renew / expire, hide / unhide; complaint par turant hide (P7 Listing): 9.7 me bana 29/12/2026, owner ka test baaki
-- [ ] 21. Fake / duplicate jaanch + merge; photo / video quality check (P7 Listing)
-- [ ] 22. Featured request Finance / Super Admin tak (P7 Listing)
-- [ ] 23. Verification: email / phone status, OTP dobara bhejna; RERA aur vendor badge; document locker (permission ke saath) (P7 Verification)
+- [ ] 21. Fake / duplicate jaanch + merge; photo / video quality check (P7 Listing): 9.8 me bana 29/12/2026, owner ka test baaki
+- [ ] 22. Featured request Finance / Super Admin tak (P7 Listing): 9.8 me bana 29/12/2026, owner ka test baaki
+- [ ] 23. Verification: email / phone status, OTP dobara bhejna; RERA aur vendor badge; document locker (permission ke saath) (P7 Verification): 9.8 me bana 29/12/2026, owner ka test baaki
 - [ ] 24. Complaint queue: warning, hide, temp suspend, escalate; record + complaint karne wale ko jawab (P7 Complaint)
 - [ ] 25. Outreach: follow-up list, ready templates (3 bhasha), call result, onboarding madad (P7 Outreach)
 - [ ] 26. Help content: FAQ / articles / video list edit; known problem notice (P7 Help)
@@ -557,7 +557,7 @@ Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saa
 ## Part 10: Super Admin (rest) + notifications - 0 / 36
 
 **Listing, complaint, content**
-- [ ] 1. Fake / duplicate listing pehchaan (phone + photo se) (P1 Listing)
+- [ ] 1. Fake / duplicate listing pehchaan (phone + photo se) (P1 Listing) (the engine is there since 9.8: `admin/checks`, page `/app/listings/check`; Super Admin only needs his line in the menu and on the dashboard)
 - [ ] 2. Complaint aur report management (P1 Listing)
 - [ ] 3. Spam / banned words list, reviews moderation, support tickets inbox (P1 Listing); iske saath customer review me apne shabd bhi likh sake (owner ka haan 29/12/2026)
 - [ ] 4. Featured / premium listing aur advertisement management (P1 Plan)

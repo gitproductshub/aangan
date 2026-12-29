@@ -1315,6 +1315,10 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 16. (9.7) A property that staff put in for a broker goes back to him before it is sent: only he says whose it is (that stays private). For a customer or developer staff send it themselves. Advice: keep it so.
 17. (9.7) "Change owner" of a property stays with Super Admin; staff make the member the owner only by putting the property in for him. Advice: keep it so.
 18. (9.7) "Hide" by Aangan has no end date: it stays hidden until somebody taps "Show again". The member reads the reason and can write to support. Advice: keep it so.
+19. (9.8) "Email sahi karna" (P7 "Verification"): staff see how the last login code stands and send a new one, but they do NOT change the email of a member. Who changes the email has the account. The member changes it himself in "Manage account"; who cannot get in any more goes to Super Admin with a ticket. Advice: keep it so.
+20. (9.8) Two properties look the same when they have the same photo, or the same member has two of the same kind, or another member has one with the same place, size and price. The computer only shows them, it takes nothing down by itself. Advice: keep it so.
+21. (9.8) What a broker keeps off the website is never compared (it is private). So staff do not hear that a broker has the same property in his private list. Advice: keep it so.
+22. (9.8) "Document locker" is ticked for no staff role at the start. Who has it says why before each paper, and Super Admin reads it in the change log. Advice: give it only to Verification Officer, when you need it.
 
 ### Part 9, technical (written by the chat that builds it)
 
@@ -1362,7 +1366,14 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.7: A correction is refused only for an answer that is missing NOW and was there before: an old property that lacks a newer question can still be put right.
 - 9.7: The ready reasons are kept as text; the member reads them in his own language (`refusalIn`), what was written by hand stays as it is.
 - 9.7: Learned: never name `listings` (a table with many policies) inside a policy of another table once more. Every copy is planned again for every member, and lists got 1.5 seconds slow in the speed test. One security definer function (`app_staff_sees_listing`) instead.
+- 9.8: The speed test of the Super Admin dashboard was red on main after 9.7 (260 to 287 ms, limit 250). The limit stays. Why: the rules for staff ask "which rights?" in every question, also for others, and planning the big "To do" question took longer than answering it. Now `app_staff_may` / `app_is_test` keep their plan (plpgsql, no staff = answered at once), big dashboard questions keep theirs per connection (`KEEP_PLAN`; PgBouncer in Part 12 needs `max_prepared_statements`), and the members are joined once. About a quarter faster.
+- 9.8: Learned: before a phase is sent, run ALL API tests one after the other in ONE database (as GitHub does), not only split over four: a test may not count on being alone (work lists of 40 at a time, a list of more than one page).
 - 9.7: Super Admin gets the same steps with "Master control" (Part 10 line 16); until then he has only "Show again" on top of his approved page.
+- 9.8: A photo is compared by a fingerprint of 64 bits of its small picture (difference hash, `files/photo-look.ts`); two are the same when at most a few bits differ. The hints (dark, blurred, small) come from the same small picture. No outside service.
+- 9.8: The comparison runs in the server every minute (`ListingDoublesService`), 40 at a time, and only writes pairs down (`listing_doubles`). A pair that was decided never comes back; a new photo or a changed fact makes the property new for the comparison (trigger).
+- 9.8: "Put together" is one function in the database (`app_join_listings`): only two of the same member and purpose, and never when an agreement hangs on the one that goes.
+- 9.8: The state of a login code comes from the kept hashes: when it went out, whether it was used, why no new one can go. The code itself is nowhere to be seen.
+- 9.8: The list of projects with papers is a definer function (`locker_shelves`) that gives name, company, city and state, never land bank or money. The link to a paper is made only after the reason is in the change log.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 

@@ -141,6 +141,7 @@ const HISTORY_ACTIONS: AuditAction[] = [
   'member.logout',
   'member.google_off',
   'member.free_days',
+  'member.code_sent',
   'member.two_factor_reset',
   'member.email_back',
   'member.email_free',

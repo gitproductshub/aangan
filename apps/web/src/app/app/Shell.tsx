@@ -156,7 +156,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const teamPage = !staff && !superAdmin ? undefined : pathname === '/app/tickets' ? { title: t.title.tickets, sub: t.sub.tickets } : pathname.startsWith('/app/tickets/') ? { title: messages.tickets.one, sub: messages.tickets.oneSub } : undefined;
   /** What staff do in a property, or for a member (Phase 9.7). */
   const h = messages.listingHelp;
-  const helpedPage = !staff ? undefined : /^\/app\/members\/[^/]+\/add$/.test(pathname) ? { title: h.addFor, sub: h.forSub } : !LISTINGS.test(pathname) ? undefined : pathname.endsWith('/edit') ? { title: h.addFor, sub: h.forSub } : pathname.endsWith('/correct') ? { title: h.correct, sub: h.whatSub } : { title: messages.listings.title, sub: messages.listings.sub };
+  const helpedPage = pathname === '/app/listings/check' && (staff || superAdmin) ? messages.checks : !staff ? undefined : pathname === '/app/locker' ? messages.paperRoom : /^\/app\/members\/[^/]+\/add$/.test(pathname) ? { title: h.addFor, sub: h.forSub } : !LISTINGS.test(pathname) ? undefined : pathname.endsWith('/edit') ? { title: h.addFor, sub: h.forSub } : pathname.endsWith('/correct') ? { title: h.correct, sub: h.whatSub } : { title: messages.listings.title, sub: messages.listings.sub };
   const ownPage = helpedPage ?? teamPage ?? supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);

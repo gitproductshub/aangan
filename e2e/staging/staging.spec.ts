@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/app/banner', '/app/tickets', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/members/00000000-0000-7000-8000-000000000001', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
+const PAGES = ['/', '/app/listings/check', '/app/banner', '/app/tickets', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/members/00000000-0000-7000-8000-000000000001', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -3884,6 +3884,100 @@ test('Help: routes 401; on every screen, report with ticket number, my tickets, 
   await expect(main.getByText('Ticket 1042').filter({ visible: true }).first()).toBeVisible();
   await page.goto(`/app/my-tickets/${ID}`);
   await expect(main.getByRole('button', { name: /star/i })).toHaveCount(5);
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 9.8: two that look the same, poor photos, the login code once more, the papers of projects.
+test('Checks for staff: routes 401; two put together, a poor photo out, Featured, a login code, a paper with its reason; 3 languages, light and dark; no console error', async ({ page, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of [`admin/checks/doubles/${ID}/different`, `admin/checks/doubles/${ID}/remove`, `admin/checks/doubles/${ID}/join`, `admin/checks/photos/${ID}/fine`, `admin/checks/photos/${ID}/files/${ID}/remove`, 'tickets/featured', `care/members/${ID}/code`, `admin/papers/files/${ID}/look`]) expect((await request.post(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['admin/checks/numbers', 'admin/checks/doubles', 'admin/checks/photos', 'admin/papers', `admin/papers/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const at = new Date().toISOString();
+  const other = ID.replace(/.$/, '2');
+  const name = 'Rameshchandra Bhagvanjibhai Chudasama';
+  const words = (en: string) => ({ en, hi: en, gu: en });
+  const owner = { id: ID, fullName: name, email: 'ra••••@example.com', role: 'CUSTOMER', city: 'Junagadh', phone: '+91 98••••5678' };
+  const line = { id: ID, purpose: 'RENT', status: 'LIVE', complete: true, typeId: ID, type: words('Flat'), form: 'FLAT', city: words('Junagadh'), area: words('Zanzarda Road'), bhk: 3, size: 1250, unit: 'SQFT', price: 12_000, cover: null, updatedAt: at, sentAt: at, liveUntil: at, confirmedAt: at, negotiating: false, soldAt: null, offWebsite: false, ask: false, hiddenFrom: null, renew: false, helping: null, byBroker: false, whose: null, ownerName: null, reports: 0, owner };
+  const empty = Object.fromEntries(['pin', 'rejectReason', 'heldReason', 'correctedAt', 'areaId', 'pincode', 'address', 'lift', 'parking', 'maintenance', 'carpet', 'builtUp', 'superBuiltUp', 'facing', 'vastu', 'ownership', 'gated', 'school', 'hospital', 'description', 'deposit', 'furnishing', 'survey', 'road', 'truck', 'power', 'zone', 'ownerPhone'].map((field) => [field, null]));
+  const full = { ...line, ...empty, step: 'words', again: false, byAangan: false, cityId: ID, areaText: 'Zanzarda Road', floor: 2, floors: 4, possession: 'READY', amenities: [], tenants: [], water: [], files: [], prices: [], approvedAt: at, reports: [], agreements: [], claims: [], test: false };
+  const picture = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  const poor = { id: ID, kind: 'PHOTO', url: picture, small: picture, name: null, bytes: 1, width: 800, height: 600, seconds: null, hints: ['BLURRY', 'SMALL'] };
+  const pair = { id: ID, at, signs: ['PHOTO', 'OWNER'], photos: 2, join: true, pair: [line, { ...line, id: other, status: 'WAITING' }] };
+  const paper = { id: ID, name: 'Shree Swaminarayan Residency and Commercial Complex Phase Two', company: 'Chudasama Bhagvanjibhai and Sons Infrastructure Private Limited', city: 'Junagadh', status: 'LIVE', papers: ['LAND712', 'NA', 'TP'] };
+  const page1 = (...items: object[]) => ({ items, total: items.length });
+  await give('/auth/session', { member: { id: ID, email: 'meena@example.com', fullName: 'Meena Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: ['members.view', 'members.login', 'listings.check', 'tickets.work', 'verify.documents'] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/staff/numbers', { checks: 2 });
+  await give('/admin/checks/numbers', { doubles: 1, photos: 1 });
+  await give('/admin/checks/doubles?*', page1(pair));
+  await give('/admin/checks/photos?*', page1({ id: ID, listing: line, files: [poor] }));
+  await give('/admin/papers?*', page1(paper));
+  await give(`/admin/papers/${ID}`, { ...paper, files: [{ id: ID, paper: 'NA', kind: 'PHOTO', bytes: 220_000, at }] });
+  await give(`/admin/listings/${ID}`, full);
+  await give(`/care/members/${ID}`, { id: ID, fullName: name, role: 'CUSTOMER', status: 'ACTIVE', rejected: false, city: 'Junagadh', createdAt: at, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], email: owner.email, phone: owner.phone, business: null, kinds: [], teamRole: null, rera: null, shopChecked: false, demoTotalDays: null, demoEndsAt: null, twoFactorOn: false, devicesLoggedIn: 1, lastSeenAt: at, mergedInto: null, help: { logOut: false, google: false, open: null, freeDays: null, suspend: false, openAgain: null, look: false, code: { sentAt: at, used: false, why: null, waitUntil: null } }, listings: { total: 0, items: [] }, enquiries: { total: 0, items: [] }, tickets: { total: 0, items: [] } });
+  await give(`/care/members/${ID}/talks**`, { items: [], total: 0, nextCursor: null });
+  const sent: Record<string, unknown> = {};
+  const post = (end: string, json?: unknown) =>
+    page.route(`**/api/v1${end}`, (r) => {
+      sent[end] = r.request().postDataJSON();
+      return json ? r.fulfill({ json }) : r.fulfill({ status: 204 });
+    });
+  await post(`/admin/checks/doubles/${ID}/join`, { photos: 2 });
+  await post(`/admin/checks/photos/${ID}/files/${ID}/remove`);
+  await post('/tickets/featured', { id: ID, number: 1001 });
+  await post(`/care/members/${ID}/code`);
+  await post(`/admin/papers/files/${ID}/look`, { url: picture, until: at });
+  const main = page.getByRole('main');
+  const card = page.getByRole('dialog');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    for (const path of ['/app/listings/check', '/app/listings/check?show=photos', `/app/listings/${ID}`, `/app/members/${ID}`, '/app/locker']) {
+      await page.goto(path);
+      await expect(main.getByText(/Rameshchandra|Swaminarayan/).filter({ visible: true }).first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${lang} ${path}`).toBeLessThanOrEqual(0);
+    }
+  }
+  await page.context().clearCookies();
+  const why = async (button: string) => {
+    await card.getByRole('textbox').fill('He said it on the phone');
+    await card.getByRole('button', { name: button, exact: true }).last().click();
+  };
+  await page.goto('/app/listings/check');
+  await main.getByRole('button', { name: 'It is the same' }).click();
+  await card.getByRole('radio').first().click();
+  await why('Put together');
+  await expect(card).toHaveCount(0);
+  await main.getByRole('button', { name: 'Photos (1)' }).click();
+  await main.getByRole('button', { name: /Not clear, Too small/ }).click();
+  await card.getByRole('button', { name: 'Take it out' }).click();
+  await why('Take it out');
+  await expect(card).toHaveCount(0);
+  await page.goto(`/app/listings/${ID}`);
+  await expect(main.getByRole('link', { name: 'Compare' })).toHaveAttribute('href', `/app/listings/check?of=${ID}`);
+  await main.getByRole('button', { name: 'Ask for Featured' }).click();
+  await why('Ask for Featured');
+  await expect(card).toHaveCount(0);
+  await page.goto(`/app/members/${ID}`);
+  await main.getByRole('button', { name: /Send the login code again/ }).click();
+  await why('Send code');
+  await expect(card).toHaveCount(0);
+  await page.goto('/app/locker');
+  await main.getByRole('button', { name: /^View/ }).click();
+  await card.getByRole('button', { name: /NA order/ }).click();
+  await why('See the paper');
+  await expect(card.getByRole('img')).toBeVisible();
+  const reason = 'He said it on the phone';
+  expect(sent).toEqual({
+    [`/admin/checks/doubles/${ID}/join`]: { listingId: ID, reason },
+    [`/admin/checks/photos/${ID}/files/${ID}/remove`]: { reason },
+    '/tickets/featured': { listingId: ID, source: 'CALL', words: reason },
+    [`/care/members/${ID}/code`]: { reason, locale: 'en' },
+    [`/admin/papers/files/${ID}/look`]: { reason },
+  });
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

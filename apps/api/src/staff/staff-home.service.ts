@@ -3,6 +3,7 @@ import type { StaffRight } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
+import { OPEN_PAIR, POOR } from '../listings/listing-checks.service.js';
 
 /** How many wait behind each page of the staff panel. Not there = the right for it is missing. */
 export interface StaffNumbers {
@@ -11,6 +12,8 @@ export interface StaffNumbers {
   shops?: number;
   tickets?: number;
   listings?: number;
+  /** Pairs that look the same, and properties with poor photos. */
+  checks?: number;
 }
 
 const open = { status: { not: 'CLOSED' as const } };
@@ -20,6 +23,7 @@ const COUNTS: Record<keyof StaffNumbers, { right: StaffRight; count: (db: Db, by
   rera: { right: 'verify.rera', count: (db) => db.reraNumber.count({ where: { kind: 'RERA', status: 'WAITING', user: open } }) },
   shops: { right: 'verify.vendor', count: (db) => db.reraNumber.count({ where: { kind: 'SHOP', status: 'WAITING', user: open } }) },
   listings: { right: 'listings.approve', count: (db) => db.listing.count({ where: { status: 'WAITING', deletedAt: null, owner: open } }) },
+  checks: { right: 'listings.check', count: async (db) => (await db.listingDouble.count({ where: OPEN_PAIR })) + (await db.listing.count({ where: POOR })) },
   // What waits for this person: nobody's and his own, where the next word is ours.
   tickets: { right: 'tickets.work', count: (db, by) => db.ticket.count({ where: { status: { in: ['NEW', 'OPEN'] }, OR: [{ assignedTo: null }, { assignedTo: by.userId }] } }) },
 };

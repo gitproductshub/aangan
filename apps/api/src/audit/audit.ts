@@ -63,12 +63,14 @@ export type AuditAction =
   | 'ticket.add'
   | 'ticket.merge'
   | 'ticket.send_on'
+  | 'ticket.featured'
   | 'ticket.phone_show'
   // Member tools (Phase 2.2).
   | 'member.logout'
   // Help of the staff for one member (Phase 9.6).
   | 'member.google_off'
   | 'member.free_days'
+  | 'member.code_sent'
   | 'member.look'
   | 'member.look_end'
   | 'member.two_factor_reset'
@@ -150,6 +152,8 @@ export type AuditAction =
   | 'locker.open'
   | 'locker.refused'
   | 'locker.closed'
+  /** Staff opened a paper of a project (Phase 9.8). */
+  | 'locker.look'
   | 'listing.approve'
   | 'listing.reject'
   | 'listing.owner'
@@ -167,6 +171,11 @@ export type AuditAction =
   | 'listing.help_remove'
   | 'listing.help_sold'
   | 'listing.help_renew'
+  // Two that look like one, and photos that are not good enough (Phase 9.8).
+  | 'listing.not_double'
+  | 'listing.join'
+  | 'listing.photos_fine'
+  | 'listing.photo_remove'
   | 'listing.free_number.change'
   | 'listing.video_minutes.change'
   | 'listing.per_day.change'

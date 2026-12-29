@@ -13,7 +13,7 @@ import { diaryKey, type FileSize } from '../files/file-links.js';
 import { pdfIsSafe } from '../files/pdf.js';
 import { readyPhoto } from '../files/photo.js';
 import { actorOf, type MemberRole, withTests } from '../admin/members.service.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import { Prisma } from '../generated/prisma/client.js';
 import { whole } from '../listings/file-keeper.service.js';
 import { GoneFilesService, undoSince } from '../listings/gone-files.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
@@ -71,6 +71,15 @@ export interface AdminDoorLine extends DoorLine {
   project: { id: string; name: string | null };
   company: string | null;
   agreedAt: string | null;
+}
+/** A project that has papers, for staff. */
+export interface Shelf {
+  id: string;
+  name: string | null;
+  company: string | null;
+  city: string | null;
+  status: string;
+  papers: LockerPaper[];
 }
 export interface DoorFilter {
   show?: DoorShow;
@@ -254,11 +263,54 @@ export class LockerService {
     await this.tell(id, member.userId);
   }
 
+  // ---------- Staff with "verify.documents" (Phase 9.8): only to look ----------
+
+  /** The projects that have papers. */
+  async shelves(by: AuthMember, q: string, page: ListQuery): Promise<ListPage<Shelf>> {
+    return this.database.run(actorOf(by), async (db) => {
+      const found = await readListPage(
+        by.role,
+        page,
+        'desc',
+        ({ where, take, skip, orderBy }) => {
+          const past = where.id && 'lt' in where.id ? Prisma.sql`WHERE s.id < ${where.id.lt}::uuid` : where.id && 'gt' in where.id ? Prisma.sql`WHERE s.id > ${where.id.gt}::uuid` : Prisma.empty;
+          return db.$queryRaw<Omit<Shelf, 'papers'>[]>`SELECT s.* FROM locker_shelves(${q}) s ${past} ORDER BY s.id ${orderBy.id === 'asc' ? Prisma.sql`ASC` : Prisma.sql`DESC`} LIMIT ${take} OFFSET ${skip ?? 0}`;
+        },
+        async () => Number((await db.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n FROM locker_shelves(${q})`)[0]?.n ?? 0),
+      );
+      const papers = await lockerPapers(db, found.items.map((s) => s.id));
+      return { ...found, items: found.items.map((s) => ({ ...s, papers: papers.get(s.id) ?? [] })) };
+    });
+  }
+
+  shelf(by: AuthMember, projectId: string): Promise<Shelf & { files: LockerFileLine[] }> {
+    return this.database.run(sees(by), async (db) => {
+      const [row] = await db.$queryRaw<Omit<Shelf, 'papers'>[]>`SELECT s.* FROM locker_shelves('') s WHERE s.id = ${projectId}::uuid`;
+      if (!row) throw refuse('LOCKER_GONE', HttpStatus.NOT_FOUND);
+      const files = await this.papers(db, projectId);
+      return { ...row, papers: LOCKER_PAPERS.filter((p) => files.some((f) => f.paper === p)), files };
+    });
+  }
+
+  /** One paper, with the reason in the change log before there is a link at all. */
+  async look(by: AuthMember, id: string, reason: string): Promise<{ url: string; until: string }> {
+    const { projectId, paper } = await this.seen(by, id);
+    await this.database.run(sees(by), async (db) => {
+      const [row] = await db.$queryRaw<{ name: string | null }[]>`SELECT s.name FROM locker_shelves('') s WHERE s.id = ${projectId}::uuid`;
+      await writeAudit(db, { actorUserId: by.userId, actorRole: by.role, action: 'locker.look', entityType: 'project', entityId: projectId, details: { project: row?.name ?? null, paper, reason } });
+    });
+    return this.linkFor(by, id);
+  }
+
   // ---------- Look ----------
 
   /** A link to one file: for this login only, and only for some minutes. Whoever gets it copied sees nothing. */
   async link(member: AuthMember, id: string): Promise<{ url: string; until: string }> {
     await this.seen(member, id);
+    return this.linkFor(member, id);
+  }
+
+  private linkFor(member: AuthMember, id: string): { url: string; until: string } {
     const until = Math.floor(Date.now() / 1000) + LOCKER.minutes * 60;
     return { url: `/api/v1/locker/open/${id}?until=${until}&sig=${this.sign(member, id, until)}`, until: new Date(until * 1000).toISOString() };
   }
@@ -287,7 +339,7 @@ export class LockerService {
 
   /** The file for whoever may see it right now; for everybody else it is not there. */
   private async seen(member: AuthMember, id: string): Promise<{ kind: LockerFileKind; projectId: string; paper: LockerPaper; doorId: string | null; own: boolean }> {
-    const admin = member.role === 'SUPER_ADMIN';
+    const admin = member.role === 'SUPER_ADMIN' || (member.role === 'STAFF' && member.rights.includes('verify.documents'));
     if (!admin) mayAdd(member);
     return this.database.run(sees(member), async (db) => {
       const row = await db.lockerFile.findFirst({ where: { id, deletedAt: null } });

@@ -20,7 +20,7 @@ type Person = Awaited<ReturnType<typeof memberWithSessions>>;
 /** Every route that a right opens for staff, looked at one by one (P7, V5-24; Phase 9.1). A route that is not here opens for no staff member. */
 const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
   'members.view': ['GET care/members', 'GET care/members/:id', 'GET care/members/:id/talks', 'POST care/members/:id/number', 'POST care/members/:id/talks'],
-  'members.login': ['POST care/members/:id/google-off', 'POST care/members/:id/log-out'],
+  'members.login': ['POST care/members/:id/code', 'POST care/members/:id/google-off', 'POST care/members/:id/log-out'],
   'members.activate': ['POST care/members/:id/open'],
   'members.demo': ['POST care/members/:id/free-days'],
   'members.suspend': ['POST care/members/:id/open-again', 'POST care/members/:id/suspend'],
@@ -30,16 +30,17 @@ const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
   'listings.approve': ['GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'POST admin/listings/:id/approve', 'POST admin/listings/:id/reject', 'POST admin/listings/together'],
   'listings.edit': ['GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'GET help-listings/:id', 'POST admin/listings/:id/correct', 'POST admin/listings/:id/files', 'POST help-listings', 'POST help-listings/:id/files', 'POST help-listings/:id/files/:file/remove', 'POST help-listings/:id/files/:file/restore', 'POST help-listings/:id/files/order', 'POST help-listings/:id/remove', 'POST help-listings/:id/save', 'POST help-listings/:id/send'],
   'listings.status': ['GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'POST admin/listings/:id/end', 'POST admin/listings/:id/hide', 'POST admin/listings/:id/renew', 'POST admin/listings/:id/show', 'POST admin/listings/:id/sold', 'POST admin/listings/together/hide'],
-  'listings.check': ['GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'POST admin/listings/:id/reports-done'],
+  'listings.check': ['GET admin/checks/doubles', 'GET admin/checks/numbers', 'GET admin/checks/photos', 'GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'POST admin/checks/doubles/:id/different', 'POST admin/checks/doubles/:id/join', 'POST admin/checks/doubles/:id/remove', 'POST admin/checks/photos/:id/files/:file/remove', 'POST admin/checks/photos/:id/fine', 'POST admin/listings/:id/reports-done'],
+  'verify.documents': ['GET admin/papers', 'GET admin/papers/:id', 'GET locker/open/:id', 'POST admin/papers/files/:id/look'],
   'complaints.work': ['POST admin/listings/:id/reports-done'],
-  'tickets.work': ['GET tickets', 'GET tickets/:id', 'GET tickets/:id/files/:file/:size', 'GET tickets/numbers', 'GET tickets/people', 'GET tickets/person', 'GET tickets/replies', 'POST tickets', 'POST tickets/:id/answer', 'POST tickets/:id/assign', 'POST tickets/:id/change', 'POST tickets/:id/merge', 'POST tickets/:id/messages/:message/files', 'POST tickets/:id/note', 'POST tickets/:id/number', 'POST tickets/:id/send-on'],
+  'tickets.work': ['GET tickets', 'GET tickets/:id', 'GET tickets/:id/files/:file/:size', 'GET tickets/numbers', 'GET tickets/people', 'GET tickets/person', 'GET tickets/replies', 'POST tickets', 'POST tickets/:id/answer', 'POST tickets/:id/assign', 'POST tickets/:id/change', 'POST tickets/:id/merge', 'POST tickets/:id/messages/:message/files', 'POST tickets/:id/note', 'POST tickets/:id/number', 'POST tickets/:id/send-on', 'POST tickets/featured'],
   'verify.rera': ['GET admin/rera', 'POST admin/rera/:id/again', 'POST admin/rera/:id/approve', 'POST admin/rera/:id/refuse', 'POST admin/rera/:id/remove'],
   'verify.vendor': ['GET admin/shops', 'POST admin/shops/:id/again', 'POST admin/shops/:id/approve', 'POST admin/shops/:id/number', 'POST admin/shops/:id/refuse', 'POST admin/shops/:id/remove'],
 };
 /** Routes that name the role STAFF itself: every staff member, whatever the rights. */
 const EVERY_STAFF = ['GET staff/numbers', 'POST admin/2fa/confirm'];
 /** Tables a right of staff opens in the database, looked at one by one. Never here: the book of a broker, the land bank, money of a project, codes, sessions. */
-const STAFF_TABLES = ['demo_grants', 'listing_files', 'listing_reports', 'listings', 'member_looks', 'member_talks', 'phone_changes', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
+const STAFF_TABLES = ['demo_grants', 'listing_doubles', 'listing_files', 'listing_reports', 'listings', 'locker_files', 'member_looks', 'member_talks', 'phone_changes', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
 
 describe('Rights of staff (Phase 9.1, e2e)', () => {
   let app: INestApplication;

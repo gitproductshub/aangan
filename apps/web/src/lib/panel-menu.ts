@@ -21,6 +21,8 @@ interface MenuPage {
 const COIN = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 8h6M9 11h6M13.500 17l-4.500-6h1.500a3 3 0 0 0 0-3';
 const SOFA = 'M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2';
 const SWAP = 'M4 8h13M14 5l3 3l-3 3M20 16H7M10 13l-3 3l3 3';
+/** Two that lie on each other. */
+const CHECK = 'M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2M4 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM7 14l2 2l4-4';
 const page = (href: string, icon: string, word: MenuWord, team?: MenuPage['team']): MenuPage => ({ href: `/app/${href}`, icon, word, ...(team && { team }) });
 
 const HOME: MenuPage = { href: '/app', icon: SECTION_ICON.home, word: 'home', team: 'ALL' };
@@ -45,7 +47,7 @@ const MENUS: Record<AccountRole, MenuPage[]> = {
   VENDOR: [HOME, ENQUIRIES, page('shop', ROLE_ICONS.vendor, 'shop'), page('services', TAG, 'services'), page('old-work', PICTURES, 'oldWork'), page('ratings', STAR, 'ratings'), AGREEMENTS, PLAN, SETTINGS],
   SUPER_ADMIN: [HOME, page('approvals', SECTION_ICON.approvals, 'approvals'), page('members', SECTION_ICON.members, 'members'), page('listings', SECTION_ICON.listings, 'listings'), page('projects', SECTION_ICON.projects, 'projects'), page('tickets', SECTION_ICON.tickets, 'tickets'), AGREEMENTS, page('banner', MEGAPHONE, 'banner'), page('switch-panel', SWAP, 'switchPanel'), SETTINGS],
   // Every staff role sees only the lines of its rights (Phase 9.1).
-  STAFF: [HOME, staff('tickets', SECTION_ICON.tickets, 'tickets', 'tickets.work'), staff('members', SECTION_ICON.members, 'members', 'members.view'), staff('listings', SECTION_ICON.listings, 'listings', ...LISTING_RIGHTS), staff('settings/phones', PHONE, 'phones', 'members.phone'), staff('settings/rera', BADGE, 'rera', 'verify.rera'), staff('settings/shops', ROLE_ICONS.vendor, 'shops', 'verify.vendor'), SETTINGS],
+  STAFF: [HOME, staff('tickets', SECTION_ICON.tickets, 'tickets', 'tickets.work'), staff('members', SECTION_ICON.members, 'members', 'members.view'), staff('listings', SECTION_ICON.listings, 'listings', ...LISTING_RIGHTS), staff('listings/check', CHECK, 'checks', 'listings.check'), staff('settings/phones', PHONE, 'phones', 'members.phone'), staff('settings/rera', BADGE, 'rera', 'verify.rera'), staff('settings/shops', ROLE_ICONS.vendor, 'shops', 'verify.vendor'), staff('locker', PAPER, 'projectPapers', 'verify.documents'), SETTINGS],
 };
 
 export function menuOf(member: { role: AccountRole; team?: { role: string }; rights?: string[] }): MenuPage[] {
