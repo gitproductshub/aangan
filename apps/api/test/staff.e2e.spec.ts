@@ -68,11 +68,15 @@ describe('Staff roles and phone number changes (e2e)', () => {
     expect(named.find((r) => r.key === 'analyst')?.rights).toEqual(['reports.view']);
   });
 
-  it('"Reset to default" (owner, 24/12/2026): each role of the PDF knows how it came, exactly as the migration made it; an own role has none', async () => {
+  it('"Reset to default" (owner, 24/12/2026): each role of the PDF knows how it came, exactly as the migrations made it; an own role has none', async () => {
     const sql = readFileSync(new URL('../prisma/migrations/20261224150000_staff_roles_phone_change/migration.sql', import.meta.url), 'utf8');
     const made = [...sql.matchAll(/\('[0-9a-f-]{36}', '(\w+)', '[^']+', '(\w+)', ARRAY\[([^\]]*)\]\)/g)].map(([, key, scope, rights]) => [key, { scope, rights: (rights ?? '').split(',').map((r) => r.replaceAll("'", '')) }]);
     expect(made).toHaveLength(7);
-    expect(Object.fromEntries(made)).toEqual(STAFF_ROLE_DEFAULTS);
+    // The Team Lead got the two badges with the staff panel (owner, 29/12/2026; migration 20270201000000).
+    const came = Object.fromEntries(made) as typeof STAFF_ROLE_DEFAULTS;
+    came.lead?.rights.push('verify.rera', 'verify.vendor');
+    expect(came).toEqual(STAFF_ROLE_DEFAULTS);
+    expect((await db.query(`SELECT rights FROM staff_roles WHERE key = 'lead'`)).rows[0].rights).toEqual(came.lead?.rights);
     type Role = { id: string; key: string | null; scope: string; rights: string[]; standard: { scope: string; rights: string[] } | null };
     const roles = async () => (await get('admin/staff-roles').expect(200)).body as Role[];
     for (const r of await roles()) expect(r.standard).toEqual(r.key ? STAFF_ROLE_DEFAULTS[r.key] : null);

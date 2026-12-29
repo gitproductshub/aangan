@@ -96,6 +96,7 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'member.activate': 'demo',
   'member.phone_change': 'members',
   'member.phone_refuse': 'members',
+  'member.phone_show': 'members',
   'member.rera_give': 'members',
   'member.rera_refuse': 'members',
   'member.rera_remove': 'members',

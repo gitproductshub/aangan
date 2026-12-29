@@ -173,15 +173,15 @@ describe('Rating and badge of a vendor (e2e)', () => {
     expect(both.map((r) => r.status).sort()).toEqual([204, 409]);
   });
 
-  it('only Super Admin gives it: not staff, not the vendor in the database, and never for a shop that says something else', async () => {
+  it('only Super Admin and staff with the right give it: not other staff, not the vendor in the database, and never for a shop that says something else', async () => {
     await post('vendor/shop/badge', vendor).expect(204);
     const { id, number } = await row();
     const officer = await memberWithSessions(db, secret, { role: 'STAFF' });
-    await db.query(`UPDATE users SET staff_role_id = (SELECT id FROM staff_roles WHERE key = 'verification') WHERE id = $1`, [officer.id]);
+    await db.query(`UPDATE users SET staff_role_id = (SELECT id FROM staff_roles WHERE key = 'support') WHERE id = $1`, [officer.id]);
     await get('admin/shops', officer).expect(403);
     await get('admin/shops', vendor).expect(403);
     const database = app.get(DatabaseService);
-    await expect(database.run(as(vendor, 'VENDOR'), (d) => d.reraNumber.update({ where: { id }, data: { status: 'VERIFIED' } }))).rejects.toThrow('only Super Admin gives this badge');
+    await expect(database.run(as(vendor, 'VENDOR'), (d) => d.reraNumber.update({ where: { id }, data: { status: 'VERIFIED' } }))).rejects.toThrow('only Super Admin or staff with the right gives this badge');
     await expect(database.run(as(vendor, 'VENDOR'), (d) => d.reraNumber.update({ where: { id }, data: { number: 'Another shop' } }))).rejects.toThrow('what was asked stays');
     await expect(database.run({ kind: 'system', reason: 'test' }, (d) => d.reraNumber.create({ data: { userId: vendor.id, kind: 'SHOP', number: `${number} 2`, status: 'VERIFIED' } }))).rejects.toThrow('not the shop as it is now');
   });

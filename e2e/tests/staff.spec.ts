@@ -52,6 +52,8 @@ test('@pr staff: own role, new person, their login opens only phone number chang
   await staff.getByRole('checkbox', { name: 'I agree to the Terms & Conditions' }).click();
   await staff.getByRole('checkbox', { name: 'I agree to the Privacy Policy' }).click();
   await staff.getByRole('button', { name: 'Continue' }).click();
+  // Home and the menu have the one page of the role (Phase 9.1).
+  await expect(staff.getByRole('main').getByRole('link', { name: /^Number changes/ })).toBeVisible();
   await staff.goto('/app/settings');
   await expect(staff.getByRole('link', { name: 'Security' })).toHaveCount(0);
   await staff.getByRole('link', { name: /Phone number changes/ }).click();
@@ -61,8 +63,12 @@ test('@pr staff: own role, new person, their login opens only phone number chang
     if (!(await card.isVisible())) await last.click({ timeout: 1_000 });
     await expect(card).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 10_000 });
-  await expect(card.getByText(`+91 ${next.slice(0, 5)} ${next.slice(5)}`)).toBeVisible();
-  await (await openLine(staff, card)).getByRole('button', { name: /^Approve/ }).click();
+  // Staff see the numbers short; the full ones come by "Show number" (owner, 29/12/2026).
+  await expect(card.getByText(`+91 ${next.slice(0, 2)}••••${next.slice(6)}`)).toBeVisible();
+  const open = await openLine(staff, card);
+  await open.getByRole('button', { name: /^Show number/ }).click();
+  await expect(open.getByText(`+91 ${next.slice(0, 5)} ${next.slice(5)}`)).toBeVisible();
+  await open.getByRole('button', { name: /^Approve/ }).click();
   await staff.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
   await expect(card).toBeHidden();
   await staff.getByRole('button', { name: 'Decided' }).click();

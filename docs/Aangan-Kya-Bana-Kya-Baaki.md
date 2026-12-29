@@ -416,9 +416,9 @@ Banne ka order, 11 phase: 9.1 staff ke role aur unke menu, 9.2 member ki "Proble
 25. Members ko follow-up
 26. Help ke lekh aur video badalna
 27. Reports
-28. Staff ke alag role ke menu
-29. Staff kya nahi kar sakta: Broker ka private data kabhi nahi
-30. Staff ke har kaam ka record
+28. Staff ke alag role ke menu. **Bana, aapka test baaki** (9.1, 29/12/2026)
+29. Staff kya nahi kar sakta: Broker ka private data kabhi nahi. **Bana, aapka test baaki** (9.1, 29/12/2026)
+30. Staff ke har kaam ka record **Aadha bana** (9.1): baaki har agle phase ke kaam bhi isi record me
 
 Baad me, abhi nahi: app ke andar chat.
 

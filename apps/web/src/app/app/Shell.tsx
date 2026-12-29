@@ -106,6 +106,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const onBanner = pathname === '/app/banner';
   const customer = member.role === 'CUSTOMER';
   const superAdmin = member.role === 'SUPER_ADMIN';
+  const staff = member.role === 'STAFF';
   const onListings = superAdmin && LISTINGS.test(pathname);
   const onProjects = superAdmin && /^\/app\/projects(\/|$)/.test(pathname);
   const onFind = /^\/app\/find(\/|$)/.test(pathname);
@@ -172,7 +173,7 @@ export function Shell({ children }: { children: ReactNode }) {
             : undefined;
   /** So many things wait on this page: a small number at its icon in the bar. */
   const waiting = (id: SectionId) => (id === 'enquiries' && leads ? leads.waiting + Object.values(leads.others ?? {}).reduce((a, b) => a + b, 0) : id === 'enquiries' && numbers ? (numbers.in ?? 0) + (numbers.out ?? 0) : id === 'customers' ? today + (numbers?.in ?? 0) : 0);
-  const soft = SOFT_PAGES.includes(pathname) || builder || developer || (vendor && (pathname === '/app' || pathname.startsWith('/app/enquiries'))) || ownPage !== undefined || agreementPage !== undefined || (broker && (onFind || pathname === '/app' || pathname.startsWith('/app/customers') || pathname.startsWith('/app/enquiries') || pathname.startsWith('/app/listings'))) || (superAdmin && (pathname === '/app' || onListings || onProjects || onRecords || onBanner)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || onPlan || helpPage !== undefined || pathname.startsWith('/app/listings')));
+  const soft = SOFT_PAGES.includes(pathname) || builder || developer || (vendor && (pathname === '/app' || pathname.startsWith('/app/enquiries'))) || ownPage !== undefined || agreementPage !== undefined || (broker && (onFind || pathname === '/app' || pathname.startsWith('/app/customers') || pathname.startsWith('/app/enquiries') || pathname.startsWith('/app/listings'))) || (staff && pathname === '/app') || (superAdmin && (pathname === '/app' || onListings || onProjects || onRecords || onBanner)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || onPlan || helpPage !== undefined || pathname.startsWith('/app/listings')));
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
   const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, shops: messages.shopBadge, lists: messages.lists, locker: messages.locker.admin, listings: { title: messages.listings.title, sub: messages.listings.limitTitle }, map: { title: messages.maps.title, sub: messages.maps.which } };
@@ -280,7 +281,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className={styles.menuIcon}>
             <Icon path={page.icon} size={19} strokeWidth={1.9} />
           </span>
-          <span className={styles.menuLabel}>{t.menuOf[page.word]}</span>
+          <span className={styles.menuLabel}>{messages.panelMenu[page.word]}</span>
           {inMenu(page.word) > 0 ? <span className={styles.menuCount}>{inMenu(page.word)}</span> : null}
           <Icon path={ICON.chevronRight} size={16} className={styles.chev} />
         </Link>
@@ -320,6 +321,15 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 
   // Icons only (owner, 24/12/2026); the name stays for screen readers.
+  /** Staff have the first pages of their own menu in the bar: which ones depends on the rights (Phase 9.1). */
+  const staffTabs = staff ? menu.filter(({ right }) => right).slice(0, def.add.length ? 2 : 3) : null;
+  const staffTab = (page: (typeof menu)[number]) => (
+    <Link key={page.href} href={page.href} prefetch={false} className={styles.tab} aria-label={messages.panelMenu[page.word]} aria-current={line === page ? 'page' : undefined}>
+      <span className={styles.tabMark}>
+        <Icon path={page.icon} size={24} strokeWidth={1.9} />
+      </span>
+    </Link>
+  );
   const bottomTab = (id: SectionId) => (
     <Link key={id} href={sectionPath(id)} className={styles.tab} aria-label={waiting(id) > 0 ? `${label(id)} (${waiting(id)})` : label(id)} aria-current={current === id && !offMenu ? 'page' : undefined}>
       <span className={styles.tabMark}>
@@ -441,13 +451,16 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className={`${styles.bottomRoom} ${styles.mobOnly}`} style={{ height: barHeight }} aria-hidden="true" />
         <div ref={barRef} className={styles.bottom}>
           <nav className={`${styles.bnav} ${styles.bottomNav}`} aria-label={t.bottomMenu}>
-            {def.nav.slice(0, 2).map(bottomTab)}
-            <button type="button" className={styles.tab} aria-label={t.addNew} onClick={() => setAddOpen(true)}>
-              <span className={styles.diamond}>
-                <Icon path={PLUS} size={24} />
-              </span>
-            </button>
-            {def.nav.slice(2, 3).map(bottomTab)}
+            {def.nav.slice(0, staffTabs ? 1 : 2).map(bottomTab)}
+            {staffTabs?.slice(0, 1).map(staffTab)}
+            {def.add.length ? (
+              <button type="button" className={styles.tab} aria-label={t.addNew} onClick={() => setAddOpen(true)}>
+                <span className={styles.diamond}>
+                  <Icon path={PLUS} size={24} />
+                </span>
+              </button>
+            ) : null}
+            {staffTabs ? staffTabs.slice(1).map(staffTab) : def.nav.slice(2, 3).map(bottomTab)}
             <button type="button" className={styles.tab} aria-label={t.menu} onClick={() => setDrawerOpen(true)}>
               <span className={styles.tabMark}>
                 <Icon path={MENU_LINES} size={24} strokeWidth={1.9} />

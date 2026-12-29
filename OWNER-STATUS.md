@@ -20,7 +20,7 @@ Aakhri update: 29/12/2026
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
 | 7 | Developer panel | 94% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 8 | Vendor panel | 89% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur Featured: payment ke saath) |
-| 9 | Support / Staff panel | 0% | ⏳ agla; plan taiyar (11 phase), aapke master prompt se shuru |
+| 9 | Support / Staff panel | 0% | 🔄 chal raha; 9.1 bana, test baaki; 9.2 se 9.11 ban rahe hain |
 | 10 | Super Admin (baaki) + notifications | 0% | ⏳ baaki |
 | 11 | Payment | 0% | ⏳ baaki |
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
@@ -28,7 +28,7 @@ Aakhri update: 29/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Agla: Part 9 Support / Staff panel.** Plan taiyar hai: 11 phase, ek ke baad ek, ek hi chat me. Shuru tab hoga jab aap nayi chat me master prompt bhejoge.
+**Part 9 Support / Staff panel.** Chal raha hai (aapke 29/12/2026 ke master prompt se): 9.1 bana, test baaki; 9.2 se 9.11 ban rahe hain.
 
 **Part 8 Vendor panel poora (8.1 se 8.9):** aapne 29/12/2026 ko test karke OK kiya, 5 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -170,6 +170,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 29/12/2026) Phase 8.7: Vendor ka "Plan and bills" page: kitne free din bache, kya khula hai, bill ki jagah. Free din khatam par sirf plan screen, dukaan website se chhup jaati hai, data safe, plan milte hi sab wapas. Test: https://aangans.duckdns.org:8443/app/plan
 - ✅ (aapne OK kiya, 29/12/2026) Phase 8.8: Vendor ka dashboard: nayi poochhtaachh, kaam ki request, is mahine kitne customer, star, kisne aakhir me poochha, 6 mahine ka graph, chalta hua kaam, dukaan ka haal. Poora Part 8 PDF se milaya gaya. Test: https://aangans.duckdns.org:8443/app
 - ✅ (aapne OK kiya, 29/12/2026) Phase 8.9: Broker, builder aur developer bhi vendor ki dukaan se seedha poochhte hain, bilkul customer ki tarah; jin dukaanon se poochha woh unke "Enquiries" me milti hain, aur wahin star. Test: https://aangans.duckdns.org:8443/directory?show=vendors
+- 🔄 (bana, aapka test baaki, 29/12/2026) Phase 9.1: Staff panel ka dhaancha: har staff role ka apna menu aur sirf uske haq ke page; RERA aur dukaan ka badge Verification Officer aur Team Lead bhi de sakte hain; member ka number staff ko chhota dikhta hai. Switch panel me 6 test staff. Test: https://aangans.duckdns.org:8443/app/switch-panel
 
 ## Aage kya banega
 1. Part 9: Support / Staff panel, 11 phase (jab aap nayi chat me master prompt bhejo): member ki "Problem batao" aur tickets, staff ka inbox, member ki madad, listing ki jaanch, complaint, reports, dashboard
@@ -179,7 +180,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 5. **Launch par yaad se (aapka faisla, 28/12/2026): API ki list wala page LOCK karna hai** (https://aangans.duckdns.org:8443/api/v1/docs ). Test server par abhi khula hai, launch ke baad kisi ko nahi khulna chahiye. Claude Code khud karega aur kholkar jaanchega
 
 ## Aapko kya karna hai
-**Sabse pehle:** nayi chat kholo aur Part 9 ka master prompt bhejo. Koi key ya photo nahi chahiye.
+**Sabse pehle:** kuch nahi. Part 9 ban raha hai; poora hone par ek message aayega, tab test karna.
 
 **Abhi:** Aangan ab poora aapke Hostinger server par chalta hai (28/12/2026): https://aangans.duckdns.org:8443 . Vercel (sirf Aangan), Render aur Supabase aapne band kar diye (28/12/2026); kuch hafte sab theek chale to Render aur Supabase delete kar sakte ho. Baaki chhote kaam, jab time ho: Google aur Cloudflare me purana Vercel wala pata hatana; DuckDNS ka token badalna (badalne ke turant baad server ke Terminal me `aangan keys`). Friend ke product ko haath nahi lagta. Yeh plan 27/01/2027 tak hai; uske baad aapke apne server par wahi script chalegi, naye khaali database aur roz ke backup ke saath.
 
@@ -199,6 +200,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 9.1 Staff panel ka dhaancha (29/12/2026): testing/Testing-Guide-2026-12-29-phase-9.1-staff-panel-dhaancha.pdf
 - Phase 8.9 Broker, builder, developer bhi dukaan se poochhein (29/12/2026): testing/Testing-Guide-2026-12-29-phase-8.9-dukaan-se-poochho.pdf
 - Phase 8.8 Vendor dashboard aur poore Part 8 ki QA list (29/12/2026): testing/Testing-Guide-2026-12-29-phase-8.8-vendor-poora-QA.pdf
 - Phase 8.7 Free din ke niyam, plan aur bill ka page (29/12/2026): testing/Testing-Guide-2026-12-29-phase-8.7-plan-bill.pdf

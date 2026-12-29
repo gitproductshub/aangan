@@ -1271,7 +1271,7 @@ the GitHub check "Website" green (CLAUDE.md section 18), and `tools/main-is-gree
 11. **No second engine:** approvals, listing edit, reports of a property (3.8), RERA and shop badge, phone change, files, help page, messages of the website, live updates and "To do today" exist and are opened for staff by right.
     Screens he said OK to stay; a new thing of the PDF ("Madad", "Problem batao") is added to them without moving anything else.
 12. **One hourly reminder** into the same chat (`CRON_TZ=Asia/Kolkata 41 * * * *`): when a limit or an error stopped the work, it goes on from the files; when a run comes while the work is going on, it changes nothing.
-    Delete it when all is done or stopped by rule 5.
+    Delete it when all is done or stopped by rule 5. (Its id: `trig_01QMkVgqiwxidW6hrz3XSbot`, made 29/12/2026.)
 15. **Not now:** no WhatsApp, SMS or call company is connected and no mailbox is read. "One inbox" = "Problem batao", the "Contact us" form of the website (it becomes a ticket and still goes by email), and calls, WhatsApp chats and emails that staff write
     down by hand. The news to a member comes in the app and by email; on the phone's screen in Part 10. A Featured request is only handed on, nothing is sold (Part 11). The Finance Manager sees only what exists, no made-up payments.
     No made-up help video: a video shows only when a real link was put in.
@@ -1297,6 +1297,16 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 ### Baad me poochna hai (Staff panel)
 
 (empty: filled by the chat that builds Part 9)
+
+### Part 9, technical (written by the chat that builds it)
+
+- 9.1: Staff work in the database under their own rights (`app_staff_may`), no longer as "the system": a right that is taken away closes the data at once, also when a page of ours had a mistake. Which columns staff may change in a table is fixed by triggers (`staff_columns`, `users_staff_guard`).
+- 9.1: The test `staff-rights.e2e.spec.ts` walks over EVERY route of the API with every staff role: a new route is open for staff only when it is written in the reviewed list there, with its right. The same for tables. A new right that opens a "never" of P7 fails there.
+- 9.1: Test staff see only test members, real staff only real ones: the wall `*_test_apart` counts for staff in both directions.
+- 9.1: "Show number" is a call that writes in the change log and gives the number only in its answer, so it is never in a list, not even hidden.
+- 9.1: A test staff member confirms his work with the authenticator of the Super Admin who opened the panel: the way in stays his own two-step login.
+- 9.1: Verification Officer and Team Lead got `verify.rera` and `verify.vendor` in the standard rights; a role he changed himself keeps his ticks (the migration only adds the two to Team Lead).
+- 9.1: Home of staff is a list of the pages of the role with what waits; the real dashboard is 9.11 (owner rule 22/12/2026).
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 

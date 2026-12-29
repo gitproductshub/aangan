@@ -3,7 +3,7 @@ import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional } from 'class-validator';
 import { type ReraRow, ReraService } from '../account/rera.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
-import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { OrStaffWith, Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import type { ListPage } from '../common/list-page.js';
@@ -18,11 +18,16 @@ class ShopsQuery extends ReraQuery {
   test?: '1';
 }
 
-/** Shops of vendors that ask for the "Verified" badge (P6; Phase 8.4): the same steps as for a RERA number, but only Super Admin. */
+class ShopPhoneResponse {
+  phone!: string;
+}
+
+/** Shops of vendors that ask for the "Verified" badge (P6; Phase 8.4): the same steps as for a RERA number; Super Admin, or staff with the right (Phase 9.1). */
 @ApiTags('admin')
 @Controller('admin/shops')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('SUPER_ADMIN')
+@OrStaffWith('verify.vendor')
 export class ShopsController {
   constructor(
     private readonly badges: ReraService,
@@ -33,6 +38,14 @@ export class ShopsController {
   @ApiOkResponse({ type: ReraPageResponse })
   list(@CurrentMember() by: AuthMember, @Query() { test, ...query }: ShopsQuery): Promise<ListPage<ReraRow>> {
     return this.badges.list(by, { ...query, test: test === '1' }, 'SHOP');
+  }
+
+  /** The full number for staff, who see it short; written down. */
+  @Post(':id/number')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: ShopPhoneResponse })
+  phone(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<ShopPhoneResponse> {
+    return this.badges.shopPhone(by, id);
   }
 
   @Post(':id/approve')

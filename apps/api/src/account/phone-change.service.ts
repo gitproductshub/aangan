@@ -1,5 +1,6 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { PHONE_CHANGE_DAYS } from '@aangan/validation';
+import { actorOf } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import { accountView } from '../auth/account-state.js';
 import { AuthError } from '../auth/auth.errors.js';
@@ -7,10 +8,10 @@ import type { AuthMember } from '../auth/auth.service.js';
 import { decryptText, encryptText, keyedHash } from '../common/crypto.js';
 import { lateWhere, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
-import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
+import { DatabaseService, type Db } from '../database/database.service.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
-import { deciderActor, tellDeciders } from './deciders.js';
+import { teamNames, tellDeciders } from './deciders.js';
 
 const DAY_MS = 24 * 60 * 60_000;
 /** Members who work with Aangan now: waiting, suspended, blocked and closed accounts cannot ask. */
@@ -35,7 +36,7 @@ export interface PhoneChangeRow {
   role: AccountRole;
   status: AccountStatus;
   city: string | null;
-  /** Always in full for Super Admin (owner rule 24/12/2026); for staff only while it waits (the number has to be called). */
+  /** Always in full for Super Admin (owner rule 24/12/2026); short for staff, who ask for it with "Show number" (owner, 29/12/2026). */
   oldPhone: string;
   newPhone: string;
   askedAt: string;
@@ -48,11 +49,17 @@ export interface PhoneChangeRow {
   reason: string | null;
 }
 
+/** "Show number" of a waiting change. */
+export interface PhoneNumbers {
+  oldPhone: string;
+  newPhone: string;
+}
+
 export function maskPhone(phone: string): string {
   const digits = phone.replace(/^\+91/, '');
   return digits.length === 10 ? `+91 ${digits.slice(0, 2)}••••${digits.slice(6)}` : '+91 ••••';
 }
-const fullPhone = (phone: string) => phone.replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2');
+export const fullPhone = (phone: string) => phone.replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2');
 
 /**
  * Another phone number for an account (owner, 18 Dec 2026; Phase 2.5): the member asks, Super Admin or staff with the right
@@ -82,7 +89,7 @@ export class PhoneChangeService {
     if (!MAY_ASK.includes(member.status)) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
     const full = `+91${phone}`;
     const newPhoneHash = this.hash(full);
-    await this.database.run(this.self(member), async (db) => {
+    await this.database.run(actorOf(member), async (db) => {
       await lock(db, `phone-ask:${member.userId}`);
       const user = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { phoneHash: true, phoneEncrypted: true } });
       if (!user.phoneEncrypted) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
@@ -98,7 +105,7 @@ export class PhoneChangeService {
   }
 
   async takeBack(member: AuthMember): Promise<void> {
-    await this.database.run(this.self(member), async (db) => {
+    await this.database.run(actorOf(member), async (db) => {
       const taken = await db.phoneChange.updateMany({ where: { userId: member.userId, status: 'WAITING' }, data: { status: 'CANCELLED', decidedAt: new Date() } });
       if (taken.count === 0) throw new AuthError('PHONE_CHANGE_GONE', HttpStatus.CONFLICT);
       await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: 'account.phone_ask_back', entityType: 'user', entityId: member.userId });
@@ -111,7 +118,7 @@ export class PhoneChangeService {
     const waiting = input.view !== 'decided';
     const where = waiting ? { ...(input.only ? { id: input.only } : {}), ...lateWhere(input.late), status: 'WAITING', user: { status: { not: 'CLOSED' as const } } } : { status: { in: ['APPROVED', 'REFUSED'] } };
     const now = new Date();
-    return this.database.run(deciderActor(by, RIGHT), async (db) => {
+    return this.database.run(actorOf(by), async (db) => {
       const page = await readListPage(
         by.role,
         input,
@@ -125,8 +132,8 @@ export class PhoneChangeService {
         () => db.phoneChange.count({ where }),
       );
       const taken = waiting ? await db.user.findMany({ where: { phoneHash: { in: page.items.map((r) => r.newPhoneHash) } }, select: { phoneHash: true } }) : [];
-      const deciders = await db.user.findMany({ where: { id: { in: page.items.flatMap((r) => r.decidedBy ?? []) } }, select: { id: true, fullName: true } });
-      const show = waiting || by.role === 'SUPER_ADMIN' ? fullPhone : maskPhone;
+      const deciders = await teamNames(db, page.items.map((r) => r.decidedBy));
+      const show = by.role === 'SUPER_ADMIN' ? fullPhone : maskPhone;
       return {
         ...page,
         items: page.items.map((r) => ({
@@ -141,15 +148,25 @@ export class PhoneChangeService {
           otherAccount: taken.some((u) => u.phoneHash === r.newPhoneHash),
           approved: waiting ? null : r.status === 'APPROVED',
           decidedAt: r.decidedAt?.toISOString() ?? null,
-          decidedBy: deciders.find((u) => u.id === r.decidedBy)?.fullName ?? null,
+          decidedBy: deciders.get(r.decidedBy) ?? null,
           reason: r.reason,
         })),
       };
     });
   }
 
+  /** "Show number": both numbers in full, to call them; who asked is written down. */
+  numbers(by: AuthMember, id: string): Promise<PhoneNumbers> {
+    return this.database.run(actorOf(by), async (db) => {
+      const change = await db.phoneChange.findUnique({ where: { id } });
+      if (!change) throw new AuthError('PHONE_CHANGE_GONE', HttpStatus.CONFLICT);
+      await writeAudit(db, { actorUserId: by.userId, actorRole: by.role, action: 'member.phone_show', entityType: 'user', entityId: change.userId });
+      return { oldPhone: fullPhone(this.open(change.oldPhoneEncrypted)), newPhone: fullPhone(this.open(change.newPhoneEncrypted)) };
+    });
+  }
+
   async approve(by: AuthMember, id: string): Promise<void> {
-    const userId = await this.database.run(deciderActor(by, RIGHT), async (db) => {
+    const userId = await this.database.run(actorOf(by), async (db) => {
       const change = await db.phoneChange.findUnique({ where: { id } });
       if (!change) throw new AuthError('PHONE_CHANGE_GONE', HttpStatus.CONFLICT);
       // The same lock as registration, so nobody takes the number in this very moment.
@@ -173,7 +190,7 @@ export class PhoneChangeService {
   }
 
   async refuse(by: AuthMember, id: string, reason: string): Promise<void> {
-    const userId = await this.database.run(deciderActor(by, RIGHT), async (db) => {
+    const userId = await this.database.run(actorOf(by), async (db) => {
       const done = await db.phoneChange.updateMany({ where: { id, status: 'WAITING' }, data: { status: 'REFUSED', reason, decidedBy: by.userId, decidedAt: new Date() } });
       if (done.count === 0) throw new AuthError('PHONE_CHANGE_GONE', HttpStatus.CONFLICT);
       const change = await db.phoneChange.findUniqueOrThrow({ where: { id }, select: { userId: true } });
@@ -194,7 +211,6 @@ export class PhoneChangeService {
     return next && next > new Date() ? next : null;
   }
 
-  private readonly self = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role });
   private readonly hash = (phone: string) => keyedHash(this.config.hashSecret, 'phone', phone);
   private readonly open = (sealed: string) => decryptText(this.config.hashSecret, 'phone', sealed) ?? '';
 }

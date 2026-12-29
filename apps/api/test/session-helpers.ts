@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import type { StaffRight } from '@aangan/validation';
 import type pg from 'pg';
 import { newTotpSecret, totpCode, totpStep } from '../src/auth/totp.js';
 import { encryptText, keyedHash } from '../src/common/crypto.js';
@@ -57,4 +58,13 @@ export async function putAuthenticator(admin: pg.Client, hashSecret: string, use
     last = Math.max(now - 1, last + 1);
     return totpCode(secret, last);
   };
+}
+
+/** Somebody of the team with exactly these rights (a staff role of its own). */
+export async function staffWith(admin: pg.Client, hashSecret: string, rights: StaffRight[], name = 'Meena Staff', scope = 'ALL') {
+  const person = await memberWithSessions(admin, hashSecret, { role: 'STAFF', name });
+  const role = randomUUID();
+  await admin.query('INSERT INTO staff_roles (id, name, rights, scope, updated_at) VALUES ($1, $2, $3, $4, now())', [role, `Role ${role}`, rights, scope]);
+  await admin.query('UPDATE users SET staff_role_id = $2 WHERE id = $1', [person.id, role]);
+  return person;
 }

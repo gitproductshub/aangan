@@ -16,7 +16,7 @@ import { type AccountRole, SECTION_ICON } from '../../../lib/panel-nav';
 import { ROLE_ICONS } from '../../../lib/role-icons';
 import { endUnfinished } from '../../../lib/unfinished';
 import settings from '../Settings.module.css';
-import { openAnew, testName } from '../TestBar';
+import { openAnew, testName, testStaff } from '../TestBar';
 import { Nothing } from './ControlTable';
 import type { AdminListingLine } from './listing-types';
 import { ListingLines } from './ListingsScreen';
@@ -36,7 +36,7 @@ const PANEL_CARDS: Record<TestRole, { icon: string; ready: boolean }> = {
   BUILDER: { icon: ROLE_ICONS.builder, ready: true },
   DEVELOPER: { icon: ROLE_ICONS.developer, ready: true },
   VENDOR: { icon: ROLE_ICONS.vendor, ready: true },
-  STAFF: { icon: SECTION_ICON.tickets, ready: false },
+  STAFF: { icon: SECTION_ICON.tickets, ready: true },
 };
 interface Account {
   id: string;
@@ -82,7 +82,7 @@ export function SwitchPanelScreen() {
   const change = (value: boolean) => api('/admin/test-panel/switch', { method: 'POST', body: { on: value } });
   const nameOf = ({ role, name }: Account) => testName(messages, role, name);
   /** What this one is good for: "Buys: searches and asks". */
-  const hintOf = (a: Account) => (a.role !== 'STAFF' ? t.hints[a.role][accounts.filter((x) => x.role === a.role).indexOf(a)] : undefined);
+  const hintOf = (a: Account) => (a.role === 'STAFF' ? t.hints.STAFF[testStaff(a.name).id ?? 'support'] : t.hints[a.role][accounts.filter((x) => x.role === a.role).indexOf(a)]);
 
   return (
     <>

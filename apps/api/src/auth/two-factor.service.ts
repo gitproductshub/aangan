@@ -39,6 +39,15 @@ export interface NewSecret {
   qrSvg: string;
 }
 
+interface CodeOwner {
+  userId: string;
+  role: AccountRole;
+  sessionId: string;
+  test?: { adminId: string; adminSessionId: string } | null;
+}
+/** A test account ("Switch panel") has no authenticator: what needs a fresh code asks for that of the Super Admin behind it. */
+const codeOwner = (m: CodeOwner): CodeOwner => (m.test ? { userId: m.test.adminId, role: 'SUPER_ADMIN', sessionId: m.test.adminSessionId } : m);
+
 /**
  * Authenticator codes (2FA, V4-10, V5-23). Super Admin and staff always; members when their role's switch is on, or
  * when they turned it on themselves in Settings. The secret is stored encrypted (V5-24); a code works only once;
@@ -164,9 +173,10 @@ export class TwoFactorService {
    * Big changes (P1 Master Control, V5-24 "bade kaam se pehle dobara 2FA"): this login must have passed an authenticator
    * check in the last 5 minutes, else TWO_FACTOR_REQUIRED and the screen asks for a code (confirmAgain).
    */
-  async requireFresh(member: { userId: string; role: AccountRole; sessionId: string }): Promise<Date> {
-    const session = await this.database.run({ kind: 'member', userId: member.userId, role: member.role }, (db) =>
-      db.session.findUnique({ where: { id: member.sessionId }, select: { twoFactorVerifiedAt: true } }),
+  async requireFresh(member: CodeOwner): Promise<Date> {
+    const who = codeOwner(member);
+    const session = await this.database.run({ kind: 'member', userId: who.userId, role: who.role }, (db) =>
+      db.session.findUnique({ where: { id: who.sessionId }, select: { twoFactorVerifiedAt: true } }),
     );
     const at = session?.twoFactorVerifiedAt;
     if (!at || Date.now() - at.getTime() > TWO_FACTOR_FRESH_MS) throw new AuthError('TWO_FACTOR_REQUIRED', HttpStatus.FORBIDDEN);
@@ -174,10 +184,11 @@ export class TwoFactorService {
   }
 
   /** The code typed again inside the panel: this login counts as freshly checked for 5 minutes. */
-  async confirmAgain(member: { userId: string; role: AccountRole; sessionId: string }, code: string): Promise<void> {
-    await this.check(member.userId, code);
-    await this.database.run({ kind: 'member', userId: member.userId, role: member.role }, (db) =>
-      db.session.update({ where: { id: member.sessionId }, data: { twoFactorVerifiedAt: new Date() } }),
+  async confirmAgain(member: CodeOwner, code: string): Promise<void> {
+    const who = codeOwner(member);
+    await this.check(who.userId, code);
+    await this.database.run({ kind: 'member', userId: who.userId, role: who.role }, (db) =>
+      db.session.update({ where: { id: who.sessionId }, data: { twoFactorVerifiedAt: new Date() } }),
     );
   }
 

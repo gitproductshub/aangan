@@ -12,7 +12,8 @@ import { DatabaseService, type Db, type DbActor } from '../database/database.ser
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { type Names, names } from '../listings/listing-view.js';
 import { LiveEvents } from '../live/live-events.js';
-import { deciderActor, tellDeciders } from './deciders.js';
+import { teamNames, tellDeciders } from './deciders.js';
+import { fullPhone, maskPhone } from './phone-change.service.js';
 
 /** Whose number it is: RERA of a builder / developer, or the shop of a vendor, checked by its name and address (P6 "Verified badge"; Phase 8.4). */
 export type BadgeKind = 'RERA' | 'SHOP';
@@ -56,7 +57,7 @@ export interface ReraRow {
 /**
  * RERA badge (P1 Members, P2 / P3 Company; Phase 2.6): the member writes the number, Super Admin or staff with the right
  * "verify.rera" checks it and gives the badge. One RERA number = one demo (V5-21): used again, the account gets a red mark.
- * The badge of a shop goes the same way; only Super Admin gives it, which the database checks too.
+ * The badge of a shop goes the same way, with the right "verify.vendor" (Phase 9.1); the database checks both too.
  */
 @Injectable()
 export class ReraService {
@@ -84,7 +85,7 @@ export class ReraService {
   /** Never says whether another account has the number; the person who decides sees it. */
   async ask(member: AuthMember, number: string, kind: BadgeKind = 'RERA'): Promise<void> {
     if (!MAY_ASK.includes(member.status) || !BADGE[kind].roles.includes(member.role)) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
-    await this.database.run(this.self(member), async (db) => {
+    await this.database.run(actorOf(member), async (db) => {
       await lock(db, `rera-ask:${member.userId}`);
       const now = await this.state(db, member.userId, kind);
       if (now.waiting) throw new AuthError('RERA_WAITING', HttpStatus.CONFLICT);
@@ -97,7 +98,7 @@ export class ReraService {
   }
 
   async takeBack(member: AuthMember, kind: BadgeKind = 'RERA'): Promise<void> {
-    await this.database.run(this.self(member), async (db) => {
+    await this.database.run(actorOf(member), async (db) => {
       const taken = await db.reraNumber.updateMany({ where: { userId: member.userId, kind, status: 'WAITING' }, data: { status: 'CANCELLED', decidedAt: new Date() } });
       if (taken.count === 0) throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
       await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: `account.${BADGE[kind].audit}_ask_back`, entityType: 'user', entityId: member.userId });
@@ -112,7 +113,7 @@ export class ReraService {
     const user = input.test ? { isTest: true } : {};
     const where = waiting ? { kind, ...(input.only ? { id: input.only } : {}), ...lateWhere(input.late), status: 'WAITING', user: { ...user, status: { not: 'CLOSED' as const } } } : { kind, user, status: { in: ['VERIFIED', 'REFUSED', 'REPLACED', 'REMOVED'] } };
     const now = new Date();
-    return this.database.run(kind === 'SHOP' && !input.test && !input.only ? actorOf(by) : this.decider(by, kind), async (db) => {
+    return this.database.run(input.test || input.only ? this.decider(by, kind) : actorOf(by), async (db) => {
       const page = await readListPage(
         by.role,
         input,
@@ -131,7 +132,8 @@ export class ReraService {
       });
       const removed = page.items.filter((r) => r.status === 'REMOVED').map((r) => r.userId);
       const newest = waiting ? [] : await db.reraNumber.findMany({ where: { kind, userId: { in: removed }, status: { not: 'CANCELLED' } }, orderBy: [{ userId: 'asc' }, { id: 'desc' }], distinct: ['userId'], select: { id: true } });
-      const deciders = await db.user.findMany({ where: { id: { in: page.items.flatMap((r) => r.decidedBy ?? []) } }, select: { id: true, fullName: true } });
+      const deciders = await teamNames(db, page.items.map((r) => r.decidedBy));
+      const show = by.role === 'SUPER_ADMIN' ? (phone: string | null) => phone : (phone: string | null) => phone && maskPhone(phone);
       return {
         ...page,
         items: page.items.map((r) => ({
@@ -145,16 +147,27 @@ export class ReraService {
           otherAccount: others.some((o) => same(o.number, r.number) && o.userId !== r.userId),
           outcome: waiting ? null : (r.status as ReraRow['outcome']),
           decidedAt: r.decidedAt?.toISOString() ?? null,
-          decidedBy: deciders.find((u) => u.id === r.decidedBy)?.fullName ?? null,
+          decidedBy: deciders.get(r.decidedBy) ?? null,
           reason: r.reason,
           canGiveAgain: r.status === 'REMOVED' && r.user.status !== 'CLOSED' && newest.some((n) => n.id === r.id) && (kind === 'RERA' || r.number === shopIdentity(r.user.vendorShop)),
           shop: r.user.vendorShop && {
             id: r.user.vendorShop.id,
-            phone: r.user.phoneEncrypted && decryptText(this.config.hashSecret, 'phone', r.user.phoneEncrypted),
+            phone: show(this.phoneOf(r.user)),
             categories: r.user.vendorShop.categories.map((c) => names(c.category)),
           },
         })),
       };
+    });
+  }
+
+  /** "Show number" of a shop, to call it; who asked is written down. */
+  shopPhone(by: AuthMember, id: string): Promise<{ phone: string }> {
+    return this.database.run(this.decider(by, 'SHOP'), async (db) => {
+      const row = await db.reraNumber.findUnique({ where: { id, kind: 'SHOP' }, select: { userId: true, user: { select: { phoneEncrypted: true } } } });
+      const phone = row && this.phoneOf(row.user);
+      if (!row || !phone) throw new AuthError('RERA_GONE', HttpStatus.CONFLICT);
+      await writeAudit(db, { actorUserId: by.userId, actorRole: by.role, action: 'member.phone_show', entityType: 'user', entityId: row.userId });
+      return { phone: fullPhone(phone) };
     });
   }
 
@@ -238,10 +251,10 @@ export class ReraService {
     await tellDeciders(this.database, this.live, BADGE[kind].right);
   }
 
-  /** Shops: only Super Admin (the way of staff comes with their panel, Part 9), who tries it with the test vendors too. */
-  private readonly decider = (by: AuthMember, kind: BadgeKind): DbActor => (kind === 'SHOP' ? withTests(by) : deciderActor(by, BADGE[kind].right));
+  private readonly phoneOf = (user: { phoneEncrypted: string | null }) => user.phoneEncrypted && decryptText(this.config.hashSecret, 'phone', user.phoneEncrypted);
 
-  private readonly self = (m: AuthMember): DbActor => ({ kind: 'member', userId: m.userId, role: m.role });
+  /** Super Admin tries the badge of a shop with the test vendors too. */
+  private readonly decider = (by: AuthMember, kind: BadgeKind): DbActor => (kind === 'SHOP' && by.role === 'SUPER_ADMIN' ? withTests(by) : actorOf(by));
 }
 
 /** What is checked of a shop: its name and address together. null = something of it is missing. */

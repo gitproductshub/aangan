@@ -71,7 +71,7 @@ describe('Switch panel (e2e)', () => {
     const { rows } = await db.query('SELECT role, email, status, phone_hash, google_subject_hash FROM users WHERE is_test ORDER BY id');
     expect([...new Set(rows.map((r) => r.role))]).toEqual([...TEST_ROLES]);
     const { accounts } = (await get('admin/test-panel', own()).expect(200)).body;
-    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Broker 4', 'Test Builder 1', 'Test Builder 1 Manager', 'Test Builder 1 Sales 1', 'Test Builder 1 Sales 2', 'Test Builder 2', 'Test Builder 3', 'Test Developer 1', 'Test Developer 2', 'Test Developer 3', 'Test Vendor 1', 'Test Vendor 2', 'Test Vendor 3', 'Test Vendor 4', 'Test Staff']);
+    expect(accounts.map((a: { name: string }) => a.name)).toEqual(['Test Customer 1', 'Test Customer 2', 'Test Customer 3', 'Test Customer 4', 'Test Broker 1', 'Test Broker 2', 'Test Broker 3', 'Test Broker 4', 'Test Builder 1', 'Test Builder 1 Manager', 'Test Builder 1 Sales 1', 'Test Builder 1 Sales 2', 'Test Builder 2', 'Test Builder 3', 'Test Developer 1', 'Test Developer 2', 'Test Developer 3', 'Test Vendor 1', 'Test Vendor 2', 'Test Vendor 3', 'Test Vendor 4', 'Test Analyst', 'Test Finance Manager', 'Test Support Agent 1', 'Test Support Agent 2', 'Test Team Lead', 'Test Verification Officer']);
     expect(Object.keys(accounts[0]).sort()).toEqual(['id', 'name', 'role']);
     // One of each kind of business is in a demo that does not end: what a demo sees (Phase 5.7, 6.1).
     for (const r of rows) expect(r).toMatchObject({ status: ['broker4@test.aangan.invalid', 'builder3@test.aangan.invalid', 'developer3@test.aangan.invalid', 'vendor4@test.aangan.invalid'].includes(r.email) ? 'DEMO' : 'ACTIVE', phone_hash: null, google_subject_hash: null, email: expect.stringMatching(/@test\.aangan\.invalid$/) });
@@ -80,7 +80,7 @@ describe('Switch panel (e2e)', () => {
   it.each([...TEST_ROLES])('%s: that role, its rights only, and back again', async (role) => {
     const cookie = await open(role);
     const who = await me(cookie);
-    expect(who).toMatchObject({ id: await testId(role), role, status: 'ACTIVE', test: true, email: '', rights: [] });
+    expect(who).toMatchObject({ id: await testId(role), role, status: 'ACTIVE', test: true, email: '', rights: role === 'STAFF' ? expect.arrayContaining(['tickets.work']) : [] });
     // As after a registration: agreed once, by the first opening.
     expect((await get('account/consent', cookie).expect(200)).body.current).toBe(true);
     expect((await db.query('SELECT count(*)::int AS n FROM consents WHERE user_id = $1', [who.id])).rows[0].n).toBe(2);
@@ -90,7 +90,8 @@ describe('Switch panel (e2e)', () => {
     await post('admin/test-panel/switch', cookie, { on: true }).expect(403);
     await post('admin/test-panel/empty', cookie).expect(403);
     await post('admin/test-panel/fill', cookie).expect(403);
-    await post('admin/2fa/confirm', cookie, { code: '123456' }).expect(403);
+    // Staff decide with the authenticator of the Super Admin behind them (staff-rights.e2e.spec.ts); a member has nothing to confirm.
+    await post('admin/2fa/confirm', cookie, { code: '123456' }).expect(role === 'STAFF' ? 400 : 403);
     const res = await post('auth/test/end', cookie).expect(204);
     expect(String(res.headers['set-cookie'])).toContain('aangan_test=;');
     expect(await me(own())).toEqual(expect.not.objectContaining({ test: true }));

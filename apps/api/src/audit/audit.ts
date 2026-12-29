@@ -73,6 +73,8 @@ export type AuditAction =
   | 'account.phone_ask_back'
   | 'member.phone_change'
   | 'member.phone_refuse'
+  // Staff looked at the full number of a member (owner, 29/12/2026; Phase 9.1).
+  | 'member.phone_show'
   // RERA badge (P1 Members, Phase 2.6).
   | 'account.rera_ask'
   | 'account.rera_ask_back'

@@ -4,7 +4,7 @@ import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsOptional, IsS
 import { CUSTOMER_KINDS, type CustomerKind, LIMITS, PAGE_SIZES } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
-import { CurrentMember, NotForTests, SessionGuard } from '../auth/session.guard.js';
+import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { ListQuery } from '../common/list-page.js';
 import { CleanText, IsCity, IsOtpCode, IsReason, IsSuspendDays } from '../common/validators.js';
@@ -273,9 +273,8 @@ export class MembersController {
     await this.members.restore(admin, id, body.reason);
   }
 
-  /** The authenticator code again, before a big change: valid 5 minutes for this login only. */
+  /** The authenticator code again, before a big change: valid 5 minutes for this login only. As test staff it is the Super Admin's own code. */
   @Post('2fa/confirm')
-  @NotForTests()
   @Roles('SUPER_ADMIN', 'STAFF')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)

@@ -9,7 +9,7 @@ const accounts = [
   { id: 'c1', role: 'CUSTOMER', name: 'Test Customer 1' },
   { id: 'c2', role: 'CUSTOMER', name: 'Test Customer 2' },
   { id: 'b1', role: 'BROKER', name: 'Test Broker 1' },
-  { id: 's1', role: 'STAFF', name: 'Test Staff' },
+  { id: 's1', role: 'STAFF', name: 'Test Support Agent 2' },
 ];
 let on = true;
 let sent: { path: string; body: unknown }[];
@@ -49,9 +49,11 @@ describe('Switch panel (Phase 2.9)', () => {
     vi.restoreAllMocks();
   });
 
-  it('every test account with what it is good for; what is not built yet says so; opening asks first, then for the authenticator code', async () => {
+  it('every test account with what it is good for; opening asks first, then for the authenticator code', async () => {
     await show();
-    expect(screen.getAllByText('Coming soon')).toHaveLength(1);
+    // Every panel is built (Phase 9.1).
+    expect(screen.queryByText('Coming soon')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Staff: Support Agent 2/ }).textContent).toContain('Tickets, members and login help');
     expect(screen.getByRole('button', { name: /^Customer 2/ }).textContent).toContain('Buys: searches and asks');
     expect(screen.getByText('No test property')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Empty' })).toBeNull();
