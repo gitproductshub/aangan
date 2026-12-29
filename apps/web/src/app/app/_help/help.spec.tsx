@@ -133,6 +133,15 @@ describe('report, stars, friends, plan, papers (Phase 3.8)', () => {
     expect(sent).toEqual([{ path: '/enquiries/e1/rating', body: { stars: 2, points: ['SLOW'] } }]);
   });
 
+  it('stars for the shop of a vendor have their own words (P6; Phase 8.4)', async () => {
+    await show(<RateCard enquiryId="e1" shop rating={{ stars: 5, points: ['GOOD_WORK'] }} onChanged={async () => {}} />);
+    expect(screen.getByText('How was the shop?')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'All was as described' })).toBeNull();
+    await tap('On time');
+    await tap('Save stars');
+    expect(sent).toEqual([{ path: '/enquiries/e1/rating', body: { stars: 5, points: ['GOOD_WORK', 'ON_TIME'] } }]);
+  });
+
   it('friends: the own link and the points; the plan says what is used', async () => {
     await show(<FriendsScreen />);
     expect(screen.getByText(`${window.location.origin}/register?ref=ABCDEFGHJK`)).toBeTruthy();

@@ -154,6 +154,9 @@ const HISTORY_ACTIONS: AuditAction[] = [
   'member.rera_give',
   'member.rera_refuse',
   'member.rera_remove',
+  'member.shop_give',
+  'member.shop_refuse',
+  'member.shop_remove',
 ];
 
 export const ROW = {
@@ -379,7 +382,7 @@ export class MembersService {
         take: HISTORY,
         select: { action: true, createdAt: true, details: true },
       });
-      const rera = await db.reraNumber.findMany({ where: { userId: id, status: { in: ['VERIFIED', 'WAITING'] } }, select: { number: true, status: true } });
+      const rera = await db.reraNumber.findMany({ where: { userId: id, kind: 'RERA', status: { in: ['VERIFIED', 'WAITING'] } }, select: { number: true, status: true } });
       const place = await db.companyMember.findFirst({ where: { userId: id, leftAt: null }, select: { role: true, company: { select: { name: true, ownerId: true } } } });
       const oldEmails = await oldEmailsOf(db, this.config.hashSecret, id);
       const state = accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt, now);

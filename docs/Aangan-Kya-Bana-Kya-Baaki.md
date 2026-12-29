@@ -363,8 +363,8 @@ Banne ka order, 8 phase: 8.1 dukan ka profile aur website par vendors, 8.2 rate 
 6. Customer ki inquiry **Bana, aapka test baaki** (8.3, 29/12/2026)
 7. Call aur WhatsApp button **Bana, aapka test baaki** (8.3, 29/12/2026)
 8. Google Maps par jagah **Bana, aapka test baaki** (8.3, 29/12/2026)
-9. Rating aur review
-10. Verified badge
+9. Rating aur review **Bana, aapka test baaki** (8.4, 29/12/2026)
+10. Verified badge **Bana, aapka test baaki** (8.4, 29/12/2026)
 11. Paid aur featured listing
 12. Plan aur bill
 13. Property ke saath "aapki najdiki service"

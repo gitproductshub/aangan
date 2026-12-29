@@ -118,7 +118,7 @@ export function EnquiryPage({ id }: { id: string }) {
         ) : (
           <p className={`${property.card} ${property.part} ${styles.quiet}`}>{t.noProperty}</p>
         )}
-        {mine ? <HowFar path={`/enquiries/${id}`} example={t.notePh} status={enquiry.status} note={enquiry.note} onChanged={load} /> : toShop || enquiry.name === null || enquiry.contact !== null ? null : <RateCard enquiryId={id} rating={enquiry.rating} onChanged={load} />}
+        {mine ? <HowFar path={`/enquiries/${id}`} example={t.notePh} status={enquiry.status} note={enquiry.note} onChanged={load} /> : enquiry.name === null || enquiry.contact !== null ? null : <RateCard enquiryId={id} shop={toShop} rating={enquiry.rating} onChanged={load} />}
         <p className={styles.quiet}>{toShop && mine ? t.ofShop.outsideIn : t.outside}</p>
       </div>
     </div>

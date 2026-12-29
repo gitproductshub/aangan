@@ -38,6 +38,7 @@ const all = (m: Texts): string[] => {
     ...[m.help.report.sent, m.help.need.openDone, m.help.need.closedDone, m.help.need.saved, m.help.friends.copied, m.help.rate.saved, ...Object.values(m.help.wrong)],
     ...[p, { ...p, ...p.rent }, { ...p, ...p.farm }].flatMap((t) => [ t.renew.done, t.soldDone, t.copied, t.priceDone, t.againDone, t.sentToast, t.draftKept, t.removed]),
     ...[p.ask.thanks, p.draftsFull, p.placesFull, p.dayFull, p.changedMeanwhile, p.notComplete, p.notOnRent, p.entryGone, ...Object.values(p.files.wrong)],
+    ...[m.myShop.badge.sent, m.myShop.badge.backDone],
     ...[m.rera.sent, m.rera.removed, m.rera.againDone, m.phones.approved, m.phones.refused, m.team.added],
     ...[m.demo.applied, m.demo.changed, m.demo.copied, m.demo.copyFail],
     ...[m.policyEdit.savedOnly, m.policyEdit.saved, m.policyEdit.removed, m.policyEdit.discarded, m.policyEdit.published, m.policyEdit.translated],

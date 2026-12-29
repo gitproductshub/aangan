@@ -1,0 +1,107 @@
+/* Stars of a shop (Phase 8.4). Own design (CLAUDE.md section 23): the number leads, the bars beside it, the words below. Only design tokens. */
+.few {
+  margin: var(--space-10) 0 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.box {
+  margin-top: var(--space-14);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-14) var(--space-18);
+}
+.all {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.all b {
+  font-size: var(--text-38);
+  line-height: 1;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -1px;
+  color: var(--ink);
+}
+.row {
+  display: flex;
+  gap: 2px;
+}
+.on {
+  fill: currentColor;
+  color: var(--orangeB);
+}
+.off {
+  color: var(--line);
+}
+.bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-6);
+}
+.bars li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.bars span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.bars span:last-child {
+  justify-content: flex-end;
+  color: var(--muted);
+}
+.bars li > i {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+  overflow: hidden;
+}
+.bars i i {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--orangeB);
+}
+.words {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.words li {
+  padding: var(--space-6) var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  color: var(--chipInk);
+  display: flex;
+  gap: var(--space-6);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.words b {
+  color: var(--primary);
+}
+@media (min-width: 900px) {
+  .box {
+    grid-template-columns: auto minmax(0, 420px) minmax(0, 1fr);
+    gap: var(--space-24) var(--space-36);
+  }
+  .words {
+    grid-column: auto;
+  }
+}

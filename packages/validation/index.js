@@ -511,10 +511,14 @@ export function isNeedNote(value) {
 }
 /** Why a property is reported (Common p3; V3-7 "already sold"). OTHER needs words. */
 export const REPORT_REASONS = Object.freeze(['SOLD', 'FAKE', 'WRONG', 'OTHER']);
-/** The ready words of a rating: other ones for four or five stars than for fewer. */
-export const ratingPoints = (stars) => (stars >= 4 ? RATED_GOOD : RATED_BAD);
+/** The ready words of a rating: other ones for four or five stars than for fewer, and other ones for the shop of a vendor (P6; Phase 8.4). */
+export const ratingPoints = (stars, shop = false) => (shop ? (stars >= 4 ? SHOP_GOOD : SHOP_BAD) : stars >= 4 ? RATED_GOOD : RATED_BAD);
 const RATED_GOOD = Object.freeze(['QUICK', 'POLITE', 'AS_SAID']);
 const RATED_BAD = Object.freeze(['SLOW', 'RUDE', 'NOT_AS_SAID']);
+const SHOP_GOOD = Object.freeze(['GOOD_WORK', 'ON_TIME', 'FAIR_PRICE', 'POLITE']);
+const SHOP_BAD = Object.freeze(['BAD_WORK', 'LATE', 'PRICE_UP', 'RUDE']);
+/** Stars are shown from so many ratings on, so nobody can be guessed. */
+export const FEWEST_RATINGS = 3;
 
 /** What everybody sees of a broker (P4 Profile; Phase 5.1): the name of his office, where it is, and for how many years he does this work. */
 export function isOffice(value) {

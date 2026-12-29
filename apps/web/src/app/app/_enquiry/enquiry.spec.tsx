@@ -24,7 +24,7 @@ let lines: EnquiryFull[];
 let asked: string[];
 let sent: { path: string; body: unknown }[];
 let refuse: string | null;
-const shop = { id: 's1', name: 'Soni Interiors', city: 'Junagadh', photo: null, picture: null, categories: [{ en: 'Interior', hi: null, gu: null }], areas: [], address: null, opensAt: null, closesAt: null, closedDays: [], pin: null, services: [], files: [] };
+const shop = { id: 's1', name: 'Soni Interiors', city: 'Junagadh', photo: null, picture: null, categories: [{ en: 'Interior', hi: null, gu: null }], areas: [], address: null, opensAt: null, closesAt: null, closedDays: [], pin: null, services: [], files: [], verified: false, rating: null, reviews: { n: 0, stars: null, spread: [], points: [] } };
 const toShop: EnquiryFull = { ...base, property: null, toShop: true, shop, words: 'Kitchen, 90 sq ft', name: 'Soni Interiors' };
 let n = 0;
 const show = async (ui: React.ReactElement, role: Member['role'] = 'CUSTOMER') => {

@@ -1278,6 +1278,8 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 
 1. Question 8 of the Developer panel (work for a vendor, and "all brokers at once", for a developer too): his master prompt has the line "haan" for it, as advised. If he took that line out: do not build it, ask again.
 2. (8.3) Abhi sirf customer hi vendor se poochh sakta hai. Kya broker, builder aur developer bhi dukaan se seedha poochh sakein? Salah: haan, unhe bhi painter ya interior wale ki zaroorat padti hai (builder project ka kaam alag se de sakta hai).
+3. (8.4) Review me customer abhi star aur ready shabd (jaise "Good work", "On time") deta hai, apne shabd nahi likh sakta. Kya khud likhne ka box chahiye? Salah: haan, par Part 10 ke saath, jab review jaanchne (moderation) ka page banega; tab tak koi galat baat website par nahi ja sakti.
+4. (8.4) Verified badge ke liye dukaan me kya dekhna zaroori hai? Abhi: naam, pata aur phone ka ek call. Salah: itna kaafi hai; chaho to baad me GST ya dukaan licence ki photo bhi maang sakte hain.
 
 ### Part 8, technical (decided by Claude Code)
 
@@ -1294,7 +1296,12 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 - 8.3: One enquiry per customer and shop. The words of the customer are sealed like a phone number and can never be changed; only that customer, that vendor and Super Admin can open them (row-level security and the service, both tested).
 - 8.3: The place of a shop is public, because a shop wants to be found; that of a property stays hidden as before.
 - 8.3: The page of a shop is one component for the website and the panel (`components/vendor/ShopLook.tsx`), the map one component for projects and shops (`PlaceMap`).
-- 8.3: Stars for a vendor come in 8.4; until then the enquiry of a shop shows none.
+- 8.4: Stars use the table of Phase 3.8 (`ratings`): one per customer and vendor, only after an enquiry between the two, test and real apart; all decided by the database. A shop has its own ready words (`ratingPoints(stars, true)`).
+- 8.4: Average, bars and words of a shop are sent only from 3 ratings on (`FEWEST_RATINGS`), also to the vendor himself: with one or two he would know who it was. The lists ask for the stars of all shops with one question.
+- 8.4: The badge goes the way of the RERA badge (`rera_numbers.kind` = RERA / SHOP, `ReraService`) instead of a second engine. What is checked is "name, address" as it stood then; the database refuses the badge from anybody but Super Admin and takes it away when name or address change.
+- 8.4: One shop, one badge: the same name and address in another account is marked for Super Admin and gets no second badge (V5-21, business identity).
+- 8.4: Only Super Admin, not staff: P7 gives "Vendor ka verified badge" to staff, that comes with their panel (Part 9).
+- 8.4: Shops of test accounts wait in a list of their own (button "Test accounts"), so the number at Settings and on Home counts only real ones.
 
 ## Raat ka kaam: Part 7 Developer panel (plan of 27/12/2026, ONLY the chat that gets his master prompt)
 

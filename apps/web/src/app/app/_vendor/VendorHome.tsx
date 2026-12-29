@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Icon, ICON } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
 import { api } from '../../../lib/api';
-import { PAPER, PICTURES, TAG } from '../../../lib/page-icons';
+import { PAPER, PICTURES, STAR, TAG } from '../../../lib/page-icons';
 import { SECTION_ICON } from '../../../lib/panel-nav';
 import { ROLE_ICONS } from '../../../lib/role-icons';
 import control from '../_admin/ControlTable.module.css';
@@ -18,7 +18,7 @@ import type { OwnShop } from './vendor-types';
 
 /** Home of a vendor (Part 8): the shop first, until everybody can see it; then every page of the panel. */
 export function VendorHome() {
-  const { agreement: papers, enquiry, myShop: t, myServices, panel } = useMessages();
+  const { agreement: papers, enquiry, myRatings, myShop: t, myServices, panel } = useMessages();
   const waiting = useAgreementNumbers();
   const asked = useEnquiryNumbers(true);
   const [shop, setShop] = useState<OwnShop | null>(null);
@@ -28,6 +28,7 @@ export function VendorHome() {
     ['/app/shop', ROLE_ICONS.vendor, t.title, t.homeHint, 0],
     ['/app/services', TAG, myServices.title, myServices.homeHint, 0],
     ['/app/old-work', PICTURES, myServices.work, myServices.workSub, 0],
+    ['/app/ratings', STAR, myRatings.title, myRatings.homeHint, 0],
     ['/app/agreements', PAPER, papers.pages.agreements[0] ?? '', papers.work.list.VENDOR, waiting],
   ] as const;
   const open = shop?.publicId;

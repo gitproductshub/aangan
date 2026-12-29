@@ -809,6 +809,8 @@ model ListingFile {
 model ReraNumber {
   id        String    @id @default(uuid(7)) @db.Uuid
   userId    String    @map("user_id") @db.Uuid
+  /// RERA, or SHOP: the badge of a vendor's shop, whose `number` is its name and address as they were checked (Phase 8.4).
+  kind      String    @default("RERA")
   number    String
   /// WAITING, VERIFIED (the badge), REFUSED, CANCELLED (by the member), REPLACED, REMOVED.
   status    String    @default("WAITING")
@@ -821,6 +823,7 @@ model ReraNumber {
 
   @@index([userId, id])
   @@index([status, id])
+  @@index([kind, status, id])
   @@index([number])
   @@map("rera_numbers")
 }

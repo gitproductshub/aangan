@@ -1,18 +1,7 @@
-import { expect, type Page, test } from '@playwright/test';
-import { lineOf, openLine, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
+import { expect, test } from '@playwright/test';
+import { findLast, lineOf, openLine, loginAs, loginAsAdmin, randomPhone, seedMember } from './panel-helpers';
 
 const letters = () => randomPhone().replace(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? 'a');
-
-/** The newest entry is on the last page. */
-async function findLast(page: Page, text: string) {
-  const row = lineOf(page, text);
-  const last = page.getByRole('navigation').getByRole('button', { name: /^Page \d+$/ }).last();
-  await expect(async () => {
-    if (!(await row.isVisible())) await last.click({ timeout: 1_000 });
-    await expect(row).toBeVisible({ timeout: 1_500 });
-  }).toPass({ timeout: 10_000 });
-  return row;
-}
 
 // Phase 2.6: Super Admin's lists (P1 Master data) and the RERA badge (P1 Members).
 test('@pr categories and cities: a new city with an area, taken out and brought back; the start list is there', async ({ page }) => {

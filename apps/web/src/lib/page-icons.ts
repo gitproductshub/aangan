@@ -17,3 +17,5 @@ export const LAND = 'M3 7l6-3l6 3l6-3v13l-6 3l-6-3l-6 3zM9 4v13M15 7v13';
 export const PICTURES = 'M15 8h.01M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 16l4.5-4.5a2 2 0 0 1 2.8 0L16 16M14 14l1.2-1.2a2 2 0 0 1 2.8 0L20 15';
 /** A price tag: "Services and rates" of a vendor (the gear is Settings in the same menu). */
 export const TAG = 'M7.500 7.500m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0M3 6v5.172a2 2 0 0 0 .586 1.414l7.710 7.710a2.410 2.410 0 0 0 3.408 0l5.592-5.592a2.410 2.410 0 0 0 0-3.408l-7.710-7.710a2 2 0 0 0-1.414-.586H6a3 3 0 0 0-3 3z';
+/** Stars somebody gives or got. */
+export const STAR = 'M12 17.75l-6.17 3.25l1.18-6.88l-5-4.87l6.9-1L12 2l3.09 6.25l6.9 1l-5 4.87l1.18 6.88z';

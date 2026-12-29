@@ -13,6 +13,8 @@ import { BrokerFace } from '../broker/BrokerFace';
 import { Icon } from '../icons';
 import { usePreferences } from '../PreferencesProvider';
 import { PlaceMap } from '../property/PlaceMap';
+import { ShopMarks } from './ShopMarks';
+import { ShopReviews } from './ShopReviews';
 import { openNow, rateText, type ShopFile, type ShopHours, type ShopService, WEEK } from './shop-look';
 
 /**
@@ -31,6 +33,7 @@ export function ShopLook({ shop, panel = false, side }: { shop: SiteVendorPage; 
             <BrokerFace name={shop.name} photo={shop.picture} className={broker.face} />
             <div>
               <Name id="shop">{shop.name}</Name>
+              <ShopMarks verified={shop.verified} rating={shop.rating} />
               {shop.city ? (
                 <p>
                   <Icon path={SITE_ICON.pin} size={16} />
@@ -64,6 +67,11 @@ export function ShopLook({ shop, panel = false, side }: { shop: SiteVendorPage; 
         <Services services={shop.services} />
       </div>
       <OldWork files={shop.files} />
+      <section className={`${broker.card} ${styles.work}`} aria-labelledby="said">
+        <h2 id="said">{t.said}</h2>
+        <ShopReviews reviews={shop.reviews} />
+        <p className={styles.about}>{t.saidSub}</p>
+      </section>
       {shop.pin ? (
         <section className={`${broker.card} ${styles.work}`} aria-labelledby="place">
           <h2 id="place">{t.map}</h2>

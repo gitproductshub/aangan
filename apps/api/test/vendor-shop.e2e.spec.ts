@@ -14,7 +14,7 @@ import { testConfig } from './test-config.js';
 
 type Person = Awaited<ReturnType<typeof memberWithSessions>>;
 /** All that somebody without a login gets of a shop. A new field is added here on purpose, or this file fails. */
-const CARD = ['areas', 'categories', 'city', 'id', 'name', 'photo'];
+const CARD = ['areas', 'categories', 'city', 'id', 'name', 'photo', 'rating', 'verified'];
 
 // The shop of a vendor (P6 Business profile, category and service area) and Directory > Vendors with category and city (Web Profiles); Phase 8.1.
 describe('Shop of a vendor (e2e)', () => {
@@ -93,7 +93,7 @@ describe('Shop of a vendor (e2e)', () => {
     expect(Object.keys(line).sort()).toEqual(CARD);
     expect(line).toMatchObject({ name: 'Soni Paints', city: cityName, categories: [{ en: 'Zz paint', hi: null, gu: null }], areas: [{ en: 'Zanzarda Road', hi: null, gu: null }] });
     const page = (await get(`site/vendors/${own.publicId}`).expect(200)).body;
-    expect(Object.keys(page).sort()).toEqual([...CARD, 'address', 'closedDays', 'closesAt', 'files', 'opensAt', 'picture', 'pin', 'services'].sort());
+    expect(Object.keys(page).sort()).toEqual([...CARD, 'address', 'closedDays', 'closesAt', 'files', 'opensAt', 'picture', 'pin', 'reviews', 'services'].sort());
     expect(page).toMatchObject({ address: FULL.address, opensAt: 570, closesAt: 1200, closedDays: [0] });
     for (const text of [JSON.stringify(line), JSON.stringify(page)]) for (const no of [phone, vendor.id, 'Kiran', 'example.com', '@']) expect(text).not.toContain(no);
     // Changed, never a second one; no areas = the whole city, no hours = nothing about them.

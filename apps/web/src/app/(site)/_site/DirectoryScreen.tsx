@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { PAGE_SIZE } from '@aangan/validation';
 import { BrokerFace } from '../../../components/broker/BrokerFace';
 import { yearsText } from '../../../components/broker/broker-text';
@@ -11,6 +12,7 @@ import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SelectBox } from '../../../components/SelectBox';
 import { SkeletonList } from '../../../components/Skeleton';
+import { ShopMarks } from '../../../components/vendor/ShopMarks';
 import { fill } from '../../../i18n/config';
 import { nameIn } from '../../app/_property/property-types';
 import { Pager } from './Pager';
@@ -85,13 +87,15 @@ function Vendors({ at, filter, initial }: { at: SitePage; filter: VendorFilter; 
   const t = messages.site.vendors;
   const chosen = !!(filter.kind || filter.city);
   const words = chosen ? { view: t.view, none: t.noneFound, noneSub: t.noneFoundSub, all: t.showAll } : t;
-  return <People tab="vendors" at={at} filter={filter} initial={initial} words={words} line={(s) => ({ photo: s.photo, sub: s.categories.map((c) => nameIn(c, locale)), end: s.city ?? '' })} />;
+  return <People tab="vendors" at={at} filter={filter} initial={initial} words={words} line={(s) => ({ photo: s.photo, sub: s.categories.map((c) => nameIn(c, locale)), end: s.city ?? '', marks: <ShopMarks verified={s.verified} rating={s.rating} /> })} />;
 }
 
 interface Line {
   photo: string | null;
   sub: (string | null)[];
   end: string;
+  /** "Verified" and stars of a shop (Phase 8.4). */
+  marks?: ReactNode;
 }
 /** The cards of one tab, 20 at a time. */
 function People<T extends { id: string; name: string }>({ tab, at, filter, initial, words, line }: { tab: DirectoryTab; at: SitePage; filter?: VendorFilter; initial: { items: T[]; total: number } | null; words: { view: string; none: string; noneSub: string; all?: string }; line: (of: T) => Line }) {
@@ -113,7 +117,7 @@ function People<T extends { id: string; name: string }>({ tab, at, filter, initi
     <>
       <ul className={styles.people}>
         {data.items.map((one) => {
-          const { photo, sub, end } = line(one);
+          const { photo, sub, end, marks } = line(one);
           return (
             <li key={one.id}>
               <div className={styles.personTop}>
@@ -121,6 +125,7 @@ function People<T extends { id: string; name: string }>({ tab, at, filter, initi
                 <div>
                   <h2>{one.name}</h2>
                   <p>{sub.filter(Boolean).join(' · ')}</p>
+                  {marks}
                 </div>
               </div>
               <hr />

@@ -11,7 +11,7 @@ import { SOON_DAYS } from './demo.service.js';
 import { actorOf, DAY_MS, MEMBER_ROLES, type MemberListView, type MemberRole, ROW, view, weekStart } from './members.service.js';
 
 /** What can wait for Super Admin now. A later Part adds its own kind here (see DECISIONS.md). */
-export const TODO_KINDS = ['account', 'listing', 'project', 'rera', 'locker', 'phone', 'demo'] as const;
+export const TODO_KINDS = ['account', 'listing', 'project', 'rera', 'shop', 'locker', 'phone', 'demo'] as const;
 export type TodoKind = (typeof TODO_KINDS)[number];
 
 /** One line of "To do today". */
@@ -88,7 +88,7 @@ const between = (column: string, day?: string) => {
 
 /**
  * Everything that waits, as one list: first what waits for an answer (the longest waiting on top), then the demos that end in
- * the next 3 days (the first to end on top). The same rules as Approvals, RERA numbers, Phone number changes and Demo.
+ * the next 3 days (the first to end on top). The same rules as Approvals, RERA numbers, Shops to check, Phone number changes and Demo.
  * With a `day` (calendar, Phase 2.8): what came in on that day and still waits, and the demos that end on that day.
  */
 function todoSql(now: Date, day?: string): Prisma.Sql {
@@ -104,7 +104,7 @@ function todoSql(now: Date, day?: string): Prisma.Sql {
     SELECT 'project', 0, p.sent_at, p.id, c.owner_id
       FROM projects p JOIN companies c ON c.id = p.company_id JOIN users u ON u.id = c.owner_id AND u.status <> 'CLOSED' WHERE p.status = 'WAITING' AND p.deleted_at IS NULL AND ${between('p.sent_at', day)}
     UNION ALL
-    SELECT 'rera', 0, r.created_at, r.id, r.user_id
+    SELECT CASE r.kind WHEN 'SHOP' THEN 'shop' ELSE 'rera' END, 0, r.created_at, r.id, r.user_id
       FROM rera_numbers r JOIN users u ON u.id = r.user_id AND u.status <> 'CLOSED' WHERE r.status = 'WAITING' AND ${between('r.created_at', day)}
     UNION ALL
     SELECT 'locker', 0, d.agreed_at, d.id, d.user_id

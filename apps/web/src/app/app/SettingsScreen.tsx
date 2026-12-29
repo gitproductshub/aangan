@@ -58,6 +58,7 @@ export function SettingsScreen() {
   const mayRera = isAdmin || (rights?.includes("verify.rera") ?? false);
   const phones = useWaiting(mayPhones, "phone-changes");
   const rera = useWaiting(mayRera, "rera");
+  const shops = useWaiting(isAdmin, "shops");
   const requests = [
     ...(mayPhones ? [["/app/settings/phones", withCount(messages.control.phones, phones)] as const] : []),
     ...(mayRera ? [["/app/settings/rera", withCount(messages.control.rera, rera)] as const] : []),
@@ -67,6 +68,7 @@ export function SettingsScreen() {
     ? ([
         ["/app/settings/demo", messages.control.demo],
         ...requests,
+        ["/app/settings/shops", withCount(messages.control.shops, shops)],
         ["/app/settings/locker", messages.control.locker],
         ["/app/settings/lists", messages.control.lists],
         ["/app/settings/listings", messages.control.listings],

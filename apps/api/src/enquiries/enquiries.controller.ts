@@ -81,7 +81,7 @@ class RateBody {
   @Max(5)
   stars!: number;
 
-  @IsIn([...ratingPoints(5), ...ratingPoints(1)], { each: true })
+  @IsIn([true, false].flatMap((shop) => [...ratingPoints(5, shop), ...ratingPoints(1, shop)]), { each: true })
   @ArrayMaxSize(3)
   points!: RatingPoint[];
 }
@@ -185,7 +185,7 @@ export class EnquiriesController {
     await this.enquiries.answer(member, id, new Date(at), yes);
   }
 
-  /** Only the one who asked (Common p3 "Rating"). */
+  /** Only the one who asked (Common p3 "Rating", P6 "Rating and review"). */
   @Post(':id/rating')
   @Roles('CUSTOMER', 'DEVELOPER')
   @Idempotent()

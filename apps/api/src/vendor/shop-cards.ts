@@ -2,6 +2,7 @@ import { isIn } from '../broker/broker-cards.js';
 import type { Db } from '../database/database.service.js';
 import { fileLink } from '../files/file-links.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { starsOf } from './shop-stars.js';
 import { type Names, names } from '../listings/listing-view.js';
 
 /**
@@ -17,6 +18,10 @@ export interface ShopCard {
   categories: Names[];
   /** Empty = the whole city. */
   areas: Names[];
+  /** Looked at by Aangan (P6 "Verified badge"; Phase 8.4). */
+  verified: boolean;
+  /** From three ratings on (P6 "Rating"). */
+  rating: { stars: number; n: number } | null;
 }
 
 /** `vendor_shops s`: it said enough about itself to be shown to everybody. A category that Super Admin hid does not count. */
@@ -33,17 +38,19 @@ export async function shopCards(db: Db, secret: string, ids: string[]): Promise<
       id: true,
       name: true,
       photoId: true,
-      user: { select: { city: true } },
+      user: { select: { city: true, reraNumbers: { where: { kind: 'SHOP', status: 'VERIFIED' }, take: 1, select: { id: true } } } },
       categories: { where: { category: { hiddenAt: null } }, orderBy: { categoryId: 'asc' }, select: { category: { select: NAMES } } },
       areas: { where: { area: { hiddenAt: null } }, orderBy: { areaId: 'asc' }, select: { area: { select: { ...NAMES, parent: { select: NAMES } } } } },
     },
   });
+  const stars = await starsOf(db, ids);
   return ids.flatMap((id) => {
     const row = rows.find((r) => r.id === id);
     if (!row?.name) return [];
-    const { city } = row.user;
+    const { city, reraNumbers } = row.user;
+    const own = stars.find((s) => s.id === id);
     // He moved to another city: the areas of the old one say nothing any more.
     const areas = row.areas.filter(({ area }) => area.parent && isIn(city, names(area.parent)));
-    return [{ id, name: row.name, city, photo: row.photoId && fileLink(secret, row.photoId, 'small'), categories: row.categories.map((c) => names(c.category)), areas: areas.map((a) => names(a.area)) }];
+    return [{ id, name: row.name, city, photo: row.photoId && fileLink(secret, row.photoId, 'small'), categories: row.categories.map((c) => names(c.category)), areas: areas.map((a) => names(a.area)), verified: reraNumbers.length > 0, rating: own ? { stars: own.stars, n: own.n } : null }];
   });
 }
