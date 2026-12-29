@@ -37,6 +37,7 @@ function serve(member: Member | null, contact: Contact = { phone: '+919876543210
     if (String(url).endsWith('/broker/customers/day')) return new Response(JSON.stringify({ calls: [], callsTotal: 0, notes: [], visits: [] }));
     if (String(url).includes('/broker/dashboard')) return new Response(null, { status: 500 });
     if (String(url).endsWith('/customer/home')) return new Response(null, { status: 500 });
+    if (String(url).endsWith('/admin/notes')) return new Response('[]');
     if (String(url).endsWith('/customer/start')) return new Response(JSON.stringify({ guide: false, kinds: ['BUYER'], mode: 'BUY', city: 'Junagadh', phoneMasked: null }));
     return new Response(null, { status: 204 });
   });

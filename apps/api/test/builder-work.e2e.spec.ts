@@ -113,7 +113,7 @@ describe('Builder to vendor (e2e)', () => {
     expect(page.categories.length).toBeGreaterThan(5);
     expect((await vendors(`?category=${ELECTRIC}`)).items.map((v) => v.name)).toEqual(['Vijli Electric']);
     expect((await vendors(`?category=${INTERIOR}`)).items).toEqual([]);
-    expect((await vendors(`?q=${name.slice(0, 12).toLowerCase().replace(' ', '%20')}`)).items.map((v) => v.name)).toContain('Vijli Electric');
+    expect((await vendors(`?q=${encodeURIComponent(name.slice(0, 12).toLowerCase())}`)).items.map((v) => v.name)).toContain('Vijli Electric');
     await get(`builder/projects/${project}/vendors/choose?category=x`, builder).expect(400);
     const { id } = (await send('Vijli Electric')).body as { id: string };
     expect((await one(id, builder)).shop).toEqual({ id: shown!.id, name });
