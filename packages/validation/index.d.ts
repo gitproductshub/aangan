@@ -518,6 +518,8 @@ export type ReportDays = (typeof REPORT_DAYS)[number];
 export declare function isTicketText(value: unknown): boolean;
 export declare function supportOpen(at?: Date): boolean;
 export declare function supportDue(from: Date, hours: number): Date;
+/** Milliseconds of support time between two moments: nights and days off do not count. */
+export declare function supportTime(from: Date, to: Date): number;
 export declare function isPrivatePage(path: string): boolean;
 export declare function pageForSupport(path: unknown): string | null;
 

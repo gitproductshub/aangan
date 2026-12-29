@@ -52,7 +52,7 @@ export interface SupportReportData {
 type Words = Messages['supportReport'];
 
 /** "35 min", "2 h 10 min", "1 day 3 h". */
-function spanText(t: Words, minutes: number | null): string {
+export function spanText(t: Words, minutes: number | null): string {
   if (minutes === null) return '–';
   const [days, hours, rest] = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60), minutes % 60];
   const parts = days > 0 ? [fill(t.d, { n: days }), hours && fill(t.h, { n: hours })] : hours > 0 ? [fill(t.h, { n: hours }), rest && fill(t.min, { n: rest })] : [fill(t.min, { n: rest })];

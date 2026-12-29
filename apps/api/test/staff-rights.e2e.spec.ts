@@ -37,14 +37,14 @@ const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
   'reports.view': ['GET support-reports'],
   'tickets.lead': ['GET support-reports'],
   'outreach.work': ['GET care/members/:id/talks', 'GET follow-up', 'GET follow-up/numbers', 'POST care/members/:id/number', 'POST care/members/:id/talks'],
-  'tickets.work': ['GET support-reports', 'GET tickets', 'GET tickets/:id', 'GET tickets/:id/files/:file/:size', 'GET tickets/numbers', 'GET tickets/people', 'GET tickets/person', 'GET tickets/replies', 'POST tickets', 'POST tickets/:id/answer', 'POST tickets/:id/assign', 'POST tickets/:id/change', 'POST tickets/:id/merge', 'POST tickets/:id/messages/:message/files', 'POST tickets/:id/note', 'POST tickets/:id/number', 'POST tickets/:id/send-on', 'POST tickets/featured'],
+  'tickets.work': ['GET support-reports', 'GET tickets', 'GET tickets/:id', 'GET tickets/:id/files/:file/:size', 'GET tickets/numbers', 'GET tickets/people', 'GET tickets/person', 'GET tickets/replies', 'POST tickets', 'POST tickets/:id/agreements', 'POST tickets/:id/agreements/:ask/open', 'POST tickets/:id/answer', 'POST tickets/:id/assign', 'POST tickets/:id/change', 'POST tickets/:id/merge', 'POST tickets/:id/messages/:message/files', 'POST tickets/:id/note', 'POST tickets/:id/number', 'POST tickets/:id/send-on', 'POST tickets/featured'],
   'verify.rera': ['GET admin/rera', 'POST admin/rera/:id/again', 'POST admin/rera/:id/approve', 'POST admin/rera/:id/refuse', 'POST admin/rera/:id/remove'],
   'verify.vendor': ['GET admin/shops', 'POST admin/shops/:id/again', 'POST admin/shops/:id/approve', 'POST admin/shops/:id/number', 'POST admin/shops/:id/refuse', 'POST admin/shops/:id/remove'],
 };
 /** Routes that name the role STAFF itself: every staff member, whatever the rights. */
-const EVERY_STAFF = ['GET staff/numbers', 'POST admin/2fa/confirm'];
+const EVERY_STAFF = ['GET staff/today', 'POST admin/2fa/confirm'];
 /** Tables a right of staff opens in the database, looked at one by one. Never here: the book of a broker, the land bank, money of a project, codes, sessions. */
-const STAFF_TABLES = ['complaints', 'demo_grants', 'help_articles', 'listing_doubles', 'listing_files', 'listing_reports', 'listings', 'locker_files', 'member_looks', 'member_talks', 'phone_changes', 'problem_notices', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
+const STAFF_TABLES = ['agreement_asks', 'complaints', 'demo_grants', 'help_articles', 'listing_doubles', 'listing_files', 'listing_reports', 'listings', 'locker_files', 'member_looks', 'member_talks', 'phone_changes', 'problem_notices', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
 
 describe('Rights of staff (Phase 9.1, e2e)', () => {
   let app: INestApplication;
@@ -184,10 +184,10 @@ describe('Rights of staff (Phase 9.1, e2e)', () => {
   });
 
   it('Home: counts only what the rights open', async () => {
-    const both = (await get('staff/numbers', await staff(['members.phone', 'verify.vendor'])).expect(200)).body;
-    expect(Object.keys(both).sort()).toEqual(['phones', 'shops']);
-    expect((await get('staff/numbers', await staff([])).expect(200)).body).toEqual({});
-    await get('staff/numbers', admin).expect(403);
+    const { todo } = (await get('staff/today', await staff(['members.phone', 'verify.vendor'])).expect(200)).body;
+    expect(todo.map((w: { kind: string }) => w.kind).sort()).toEqual(['phone', 'shop']);
+    expect((await get('staff/today', await staff([])).expect(200)).body).toEqual({ todo: null, mine: null, team: null });
+    await get('staff/today', admin).expect(403);
   });
 
   it('the badge of a shop: Verification Officer and Team Lead give it too, with the reason and the log; the right for RERA is not enough', async () => {

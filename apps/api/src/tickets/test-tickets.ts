@@ -1,5 +1,6 @@
 import type { TicketCategory, TicketPriority, TicketState } from '@aangan/validation';
 import type { TestPerson } from '../agreements/test-agreements.js';
+import { numberText } from '../agreements/agreement-view.js';
 import { timeId } from '../common/crypto.js';
 import type { DatabaseService } from '../database/database.service.js';
 import { sealTicket } from './ticket-shapes.js';
@@ -31,6 +32,8 @@ interface TestTicket {
   sentTo?: 'ADMIN' | 'DEVELOPER';
   screen?: string;
   errorCode?: string;
+  /** Staff ask to read his newest agreement (V4-6; Phase 9.11): `detail` of the word gets its number. */
+  agreement?: true;
   said: Said[];
 }
 /** One ticket of every state, with answers, notes of the team and stars (P7; Phase 9.3). */
@@ -48,6 +51,7 @@ const TICKETS: TestTicket[] = [
   { from: 'Test Broker 2', source: 'APP', category: 'FAKE', priority: 'URGENT', status: 'OPEN', with: 'Test Team Lead', ago: 20, screen: '/app/find', said: [{ by: 'MEMBER', words: 'Somebody put my property with other photos and a lower price.' }, { by: 'Test Team Lead', event: 'GIVEN', detail: 'Test Team Lead', internal: true }, { by: 'Test Team Lead', words: 'Thank you for telling us. We look at both and write to you today.' }] },
   { from: 'Test Customer 4', source: 'CALL', category: 'LISTING', status: 'SOLVED', with: 'Test Support Agent 1', ago: 48, stars: 5, said: [{ by: 'Test Support Agent 1', event: 'BY_CALL', words: 'Did not find where to change the price. Told him on the phone.' }, { by: 'Test Support Agent 1', event: 'SOLVED' }, { by: 'MEMBER', event: 'RATED', detail: '5' }] },
   { from: 'Test Vendor 2', source: 'APP', category: 'LOGIN', status: 'CLOSED', with: 'Test Support Agent 2', ago: 240, stars: 3, screen: '/app/account', said: [{ by: 'MEMBER', words: 'Two-step login asks for a code that I do not have.' }, { by: 'Test Support Agent 2', words: 'Use one of your backup codes, then set the authenticator again on your new phone.' }, { by: 'Test Support Agent 2', event: 'SOLVED' }, { by: 'MEMBER', event: 'RATED', detail: '3' }] },
+  { from: 'Test Broker 1', source: 'CALL', category: 'OTHER', status: 'OPEN', with: 'Test Support Agent 1', ago: 4, sentTo: 'ADMIN', agreement: true, said: [{ by: 'Test Support Agent 1', event: 'BY_CALL', words: 'Says the other side does not keep to the agreement about the commission.' }, { by: 'Test Support Agent 1', event: 'AGREEMENT_ASKED', words: 'I have to read what both agreed to.', internal: true }] },
 ];
 const CONTACT = { name: 'Test Visitor', phone: '+911000000099', email: 'visitor@test.aangan.invalid' };
 
@@ -59,6 +63,8 @@ export async function fillTestTickets(database: DatabaseService, secret: string,
       const userId = idOf(t.from);
       if (t.from && !userId) continue;
       if ((await db.ticket.count({ where: { isTest: true, userId, source: t.source, category: t.category } })) > 0) continue;
+      const paper = t.agreement && userId ? await db.agreement.findFirst({ where: { isTest: true, OR: [{ fromId: userId }, { toId: userId }] }, orderBy: { number: 'desc' }, select: { id: true, number: true } }) : null;
+      if (t.agreement && !paper) continue;
       const at = (step: number) => new Date(Date.now() - t.ago * HOUR + (step * HOUR) / 2);
       const answered = t.due === undefined;
       const over = t.status === 'SOLVED' || t.status === 'CLOSED';
@@ -89,9 +95,10 @@ export async function fillTestTickets(database: DatabaseService, secret: string,
         },
         select: { id: true },
       });
+      if (paper) await db.agreementAsk.create({ data: { ticketId: id, agreementId: paper.id, number: paper.number, askedBy: idOf(t.with ?? null), askedAt: at(1) } });
       for (const [i, s] of t.said.entries()) {
         const member = s.by === 'MEMBER';
-        await db.ticketMessage.create({ data: { id: timeId(at(i).getTime()), ticketId: id, fromId: member ? userId : idOf(s.by), side: member ? 'MEMBER' : 'STAFF', internal: s.internal ?? false, event: s.event, detail: s.detail, wordsEncrypted: s.words ? sealTicket(secret, s.words) : null, createdAt: at(i) } });
+        await db.ticketMessage.create({ data: { id: timeId(at(i).getTime()), ticketId: id, fromId: member ? userId : idOf(s.by), side: member ? 'MEMBER' : 'STAFF', internal: s.internal ?? false, event: s.event, detail: s.event === 'AGREEMENT_ASKED' && paper ? numberText(paper.number) : s.detail, wordsEncrypted: s.words ? sealTicket(secret, s.words) : null, createdAt: at(i) } });
       }
     }
   });

@@ -48,7 +48,8 @@ const NO_SHOP = { publicId: null, name: null, city: 'Junagadh', address: null, o
 // Menu and Home show how many enquiries (Phase 3.7) and agreements (3.9) wait: the made-up members of these tests have none, and no broker.
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/enquiries/numbers', (r) => r.fulfill({ json: { in: 0, out: 0 } }));
-  await page.route('**/api/v1/staff/numbers', (r) => r.fulfill({ json: {} }));
+  // Home of staff (Phase 9.11): only its pages.
+  await page.route('**/api/v1/staff/today', (r) => r.fulfill({ json: { todo: null, mine: null, team: null } }));
   // Help on every screen of a member (Phase 9.2): no new answer.
   await page.route('**/api/v1/my-tickets/numbers', (r) => r.fulfill({ json: { unread: 0 } }));
   await page.route('**/api/v1/help-articles?*', (r) => r.fulfill({ json: ['FIND', 'PROPERTY', 'MONEY'].map((topic, i) => ({ id: `00000000-0000-4000-8000-00000000000${i}`, topic, question: 'How do I ask about a property?', answer: 'Open it and tap "Ask".', video: null })) }));
@@ -3808,7 +3809,6 @@ test('Vendor dashboard: route 401; Home of a new shop and of a busy one in 3 lan
 // Phase 9.1: the staff panel: each role its own menu, only the pages of its rights; numbers short until "Show number".
 test('Staff panel: routes 401; every role its own menu and Home; a page without the right stays closed; "Show number"; no console error', async ({ page, request, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
-  expect((await request.get(`${baseURL}/api/v1/staff/numbers`)).status()).toBe(401);
   for (const path of [`admin/phone-changes/${ID}/number`, `admin/shops/${ID}/number`]) expect((await request.post(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   const at = new Date().toISOString();
@@ -3816,7 +3816,6 @@ test('Staff panel: routes 401; every role its own menu and Home; a page without 
   const login = (rights: string[]) => give('/auth/session', { member: { id: ID, email: 'meena@example.com', fullName: 'Meena Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
-  await give('/staff/numbers', { phones: 12, rera: 0, shops: 1 });
   await give('/admin/phone-changes?*', { items: [{ ...row, oldPhone: '+91 98••••5678', newPhone: '+91 91••••4321' }], total: 1, nextCursor: null });
   await give('/admin/phone-changes/*/number', { oldPhone: '+91 98123 45678', newPhone: '+91 91234 54321' });
   await give('/admin/shops?*', { items: [{ ...row, number: 'Shree Kala Interiors, 204, Station Road', canGiveAgain: false, shop: { id: ID, phone: '+91 98••••5678', categories: [{ en: 'Interior designer', hi: 'इंटीरियर डिज़ाइनर', gu: 'ઇન્ટીરિયર ડિઝાઇનર' }] } }], total: 1, nextCursor: null });
@@ -3911,7 +3910,6 @@ test('Complaints and members to call: routes 401; decide, send on, say who, make
   await member({});
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
-  await give('/staff/numbers', { complaints: 2, followUp: 1 });
   await give('/complaints/numbers', { open: 2, sent: 0 });
   await give('/complaints?*', page1(line, { ...line, id: other, kind: 'BEHAVIOUR', about: null, count: 1 }));
   await give(`/complaints/${ID}`, full);
@@ -4000,6 +3998,81 @@ test('Complaints and members to call: routes 401; decide, send on, say who, make
   expect(w.errors).toEqual([]);
 });
 
+// Phase 9.11: Home of staff: what waits, his tickets with the timer, the work of the team; the two new kinds on Super Admin's list.
+test('Staff Home: routes 401; to do today, my tickets with timer, work of the team; the lines open their pages; an agreement in a dispute; tickets and complaints in the list of Super Admin; no console error', async ({ page, request, baseURL }) => {
+  test.setTimeout(90_000);
+  const w = watch(page, baseURL ?? '');
+  expect((await request.get(`${baseURL}/api/v1/staff/today`)).status()).toBe(401);
+  for (const end of ['', `/${ID}/answer`, `/${ID}/open`]) expect((await request.post(`${baseURL}/api/v1/tickets/${ID}/agreements${end}`)).status(), end).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+  const name = 'Rameshchandra Bhagvanjibhai Chudasama';
+  const login = (role: string, rights?: string[]) => give('/auth/session', { member: { id: ID, email: 'komal@example.com', fullName: 'Komal Joshi', role, status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights } });
+  const kind = (k: string, n: number, late = 0) => ({ kind: k, n, late, oldest: k === 'check' ? null : ago(50) });
+  const line = { id: ID, number: 1042, status: 'NEW', category: 'LISTING', priority: 'URGENT', source: 'APP', words: 'The photos do not come up', member: { id: ID, name, role: 'VENDOR', city: 'Surendranagar' }, contact: null, assigned: { id: ID, name: 'Komal Joshi' }, askedAt: ago(50), dueAt: ago(30), late: true };
+  const person = (n: number, open: number) => ({ id: ID.replace(/.$/, String(n)), name, role: 'support', open, late: 2, solved: 4 });
+  await login('STAFF', ['tickets.work', 'tickets.lead', 'complaints.work', 'verify.rera', 'verify.vendor', 'listings.approve', 'listings.check', 'members.phone', 'outreach.work', 'members.view']);
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/staff/today', {
+    todo: [kind('complaint', 7, 3), kind('ticket', 14, 2), kind('listing', 9), kind('rera', 3), kind('shop', 128, 128), kind('phone', 1), kind('call', 4), kind('check', 12), kind('demo', 5)],
+    mine: { n: 23, first: [line, { ...line, id: ID.replace(/.$/, '2'), dueAt: ago(-30), late: false }, { ...line, id: ID.replace(/.$/, '3'), dueAt: null, late: false, status: 'WAITING', member: null, contact: 'Bhavna' }] },
+    team: { free: 14, people: [person(1, 22), person(2, 9), person(3, 0)] },
+  });
+  await give('/tickets/numbers', { free: 14, mine: 23, all: 40, sent: 1, urgent: 1, late: 1, seesAll: true });
+  await page.route(/\/api\/v1\/tickets\?.*$/, (r) => r.fulfill({ json: { items: [], total: 0, nextCursor: null } }));
+  const main = page.getByRole('main');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    await page.goto('/app');
+    await expect(main.getByText(name).filter({ visible: true }).first()).toBeVisible();
+    await expect(main.locator('a[href="/app/tickets?show=FREE"]')).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), lang).toBeLessThanOrEqual(0);
+  }
+  await page.context().clearCookies();
+  await page.goto('/app');
+  await main.getByRole('link', { name: /^New tickets/ }).click();
+  await expect(main.getByRole('button', { name: /^To take/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/app');
+  await main.getByRole('link', { name: 'My tickets: All 23' }).click();
+  await expect(main.getByRole('button', { name: /^Mine/ })).toHaveAttribute('aria-pressed', 'true');
+  // An agreement in a dispute (V4-6): Super Admin said yes, staff read it, without what is private.
+  const paper = { id: ID, number: 'AG-00012', kind: 'BROKER_BROKER', offered: false, state: 'ACTIVE', mine: true, turn: null, other: name, property: null, terms: null, at: ago(90), answerBy: null, validUntil: ago(-900), no: 1, agreedNo: 1, versions: [{ no: 1, mine: true, at: ago(90), terms: { feeKind: 'PERCENT', fee: 50, days: 90, exclusive: false, words: 'I come along to every visit.' } }], acts: [{ what: 'SENT', no: 1, mine: true, at: ago(90), note: null, termsAt: ago(90), moneyAt: ago(90) }], me: 'Komal Joshi', acceptedAt: ago(80), endedAt: null, line: { en: 'Aangan only keeps the record.', hi: 'आंगन सिर्फ़ रिकॉर्ड रखता है।', gu: 'આંગણ ફક્ત રેકોર્ડ રાખે છે.' }, from: { name, role: 'BROKER', city: 'Junagadh' }, to: { name, role: 'BROKER', city: 'Surendranagar' } };
+  await give(`/tickets/${ID}`, { ...line, status: 'OPEN', agreements: [{ id: ID, number: 'AG-00012', allowed: true, agreementId: null }], phone: null, email: null, gone: false, screen: null, listing: null, errorCode: null, device: null, appVersion: null, stars: null, closesAt: null, sentTo: null, at: ago(50), others: 0, otherList: [], list: [], lead: false });
+  await give('/tickets/replies', []);
+  await give(`/tickets/${ID}/agreements/${ID}/open`, paper);
+  await page.goto(`/app/tickets/${ID}`);
+  await expect(main.getByRole('button', { name: 'Read an agreement' })).toBeVisible();
+  await main.getByRole('link', { name: 'Read the agreement' }).click();
+  await expect(main.getByText('What it is about stays private.')).toBeVisible();
+  await expect(main.getByText('I come along to every visit.')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  // Super Admin: what the team sent on.
+  await login('SUPER_ADMIN');
+  const row = { memberId: ID, fullName: name, email: 'ramesh@example.com', role: 'VENDOR', city: 'Junagadh', at: ago(30) };
+  const counts = { account: 0, listing: 0, project: 0, ticket: 1, complaint: 1, rera: 0, shop: 0, locker: 0, phone: 0, demo: 0 };
+  await give('/admin/todo/counts', counts);
+  await give('/admin/todo?*', { items: [{ ...row, id: ID, kind: 'ticket', memberId: null, email: null, role: null, city: null, fullName: '' }, { ...row, id: ID.replace(/.$/, '2'), kind: 'complaint' }], total: 2, nextCursor: null });
+  await page.goto('/app/todo');
+  await expect(main.locator(`a[href="/app/tickets/${ID}"]`).first()).toBeVisible();
+  await expect(main.locator('a[href^="/app/complaints/"]').first()).toBeVisible();
+  // Those of the test accounts, by themselves.
+  await give('/tickets/numbers?test=1', { free: 4, mine: 0, all: 9, sent: 2, urgent: 1, late: 1, seesAll: true });
+  await give('/complaints/numbers*', { open: 3, sent: 1 });
+  await page.route(/\/api\/v1\/complaints\?.*$/, (r) => r.fulfill({ json: { items: [], total: 0, nextCursor: null } }));
+  for (const list of ['tickets', 'complaints']) {
+    await page.goto(`/app/${list}`);
+    const asked = page.waitForRequest((r) => new RegExp(`/api/v1/${list}\\?.*test=1`).test(r.url()));
+    await main.getByRole('button', { name: 'Test accounts' }).click();
+    await asked;
+    await expect(main.getByRole('button', { name: 'Test accounts' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), list).toBeLessThanOrEqual(0);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 9.10: the questions of the help, ready replies, "known problem", and the reports of support.
 test('Help and notices, reports: routes 401; add, change and hide in 3 languages, tell the members and end it; light and dark; no console error', async ({ page, request, baseURL }) => {
   test.setTimeout(120_000);
@@ -4022,7 +4095,6 @@ test('Help and notices, reports: routes 401; add, change and hide in 3 languages
   await member({});
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
-  await give('/staff/numbers', { tickets: 1 });
   await give('/help-content/articles?*', page1(article));
   await give('/help-content/replies?*', page1(reply));
   await give('/help-content/notices?*', page1(notice));
@@ -4131,7 +4203,6 @@ test('Checks for staff: routes 401; two put together, a poor photo out, Featured
   await give('/auth/session', { member: { id: ID, email: 'meena@example.com', fullName: 'Meena Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: ['members.view', 'members.login', 'listings.check', 'tickets.work', 'verify.documents'] } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
-  await give('/staff/numbers', { checks: 2 });
   await give('/admin/checks/numbers', { doubles: 1, photos: 1 });
   await give('/admin/checks/doubles?*', page1(pair));
   await give('/admin/checks/photos?*', page1({ id: ID, listing: line, files: [poor] }));
@@ -4222,7 +4293,6 @@ test('Properties of members for staff: routes 401; list, one, put right, hide, o
   await give('/auth/session', { member: { id: ID, email: 'meena@example.com', fullName: 'Meena Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: ['members.view', 'listings.approve', 'listings.edit', 'listings.status'] } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
-  await give('/staff/numbers', { listings: 2 });
   await give('/lists/**', [type]);
   await give('/admin/listings?*', { items: [line], total: 1, nextCursor: null });
   await give('/admin/listings/numbers', { counts: { DRAFT: 0, WAITING: 0, LIVE: 1, HIDDEN: 0, EXPIRED: 0, HELD: 0, REJECTED: 0, SOLD: 0 }, total: 1, purposes: { SELL: 1, RENT: 0 }, reported: 0, fresh: 1, oldestWaitingAt: null, types: [], otherTypes: 0, areas: [], otherAreas: 0, newest: [] });
@@ -4283,7 +4353,6 @@ test('Help with the account and "See the screen": routes 401; the steps with a r
   await page.route('**/api/v1/auth/session', (r) => r.fulfill({ json: { member } }));
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
-  await give('/staff/numbers', {});
   await give('/enquiries/numbers', { statusCode: 403, code: 'LOOK_ONLY', refused: true });
   const help = { logOut: true, google: true, open: 'ADMIN', freeDays: 'YES', suspend: true, openAgain: null, look: true };
   await give(`/care/members/${ID}`, { id: ID, fullName: name, role: 'VENDOR', status: 'DEMO', rejected: false, city: 'Surendranagar', createdAt: at, demoDaysLeft: 6, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], email: 'ra•••@example.com', phone: '+91 98••••5678', business: null, kinds: [], teamRole: null, rera: null, shopChecked: false, demoTotalDays: 15, demoEndsAt: at, twoFactorOn: false, devicesLoggedIn: 2, lastSeenAt: at, mergedInto: null, listings: { total: 0, items: [] }, enquiries: { total: 0, items: [] }, tickets: null, help });
@@ -4347,7 +4416,6 @@ test('Support about one member: routes 401; search, one member, "Show number", a
   await give('/auth/session', { member: { id: ID, email: 'meena@example.com', fullName: 'Meena Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: ['members.view', 'tickets.work'] } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
-  await give('/staff/numbers', { tickets: 3 });
   await give('/care/members?*', { items: [line], total: 1, nextCursor: null });
   await give(`/care/members/${ID}`, { ...line, kinds: [], teamRole: null, rera: null, shopChecked: true, demoTotalDays: 15, demoEndsAt: at, twoFactorOn: false, devicesLoggedIn: 2, lastSeenAt: at, mergedInto: null, listings: { total: 1, items: [listing] }, enquiries: { total: 1, items: [{ id: ID, listing, name: null, status: 'NEW', at }] }, tickets: { total: 1, items: [{ id: ID, number: 1042, category: 'LISTING', status: 'NEW', at }] } });
   await give(`/care/members/${ID}/number`, { phone: '+91 98123 45678' });
@@ -4394,8 +4462,7 @@ test('Tickets of the team: routes 401; the list with filters, one ticket, answer
   await give('/auth/session', { member: { id: ID, email: 'meena@example.com', fullName: 'Meena Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: ['tickets.work'] } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
-  await give('/staff/numbers', { tickets: 3 });
-  await give(`/tickets/${ID}`, { ...ticket, assigned: null, phone: '+91 98••••5678', email: 'ra•••@example.com', gone: false, screen: '/app/services', listing: null, errorCode: null, device: 'Chrome on Android, phone', appVersion: '1a2b3c4', stars: null, closesAt: null, others: 1, otherList: [{ id: ID.replace(/0$/, '7'), number: 1007, category: 'LOGIN', status: 'OPEN', at }], lead: false, list: [word, { ...word, id: ID.replace(/0$/, '2'), by: 'Raviraj Vyas', internal: true, words: 'He called twice' }] });
+  await give(`/tickets/${ID}`, { ...ticket, agreements: [], assigned: null, phone: '+91 98••••5678', email: 'ra•••@example.com', gone: false, screen: '/app/services', listing: null, errorCode: null, device: 'Chrome on Android, phone', appVersion: '1a2b3c4', stars: null, closesAt: null, others: 1, otherList: [{ id: ID.replace(/0$/, '7'), number: 1007, category: 'LOGIN', status: 'OPEN', at }], lead: false, list: [word, { ...word, id: ID.replace(/0$/, '2'), by: 'Raviraj Vyas', internal: true, words: 'He called twice' }] });
   await give(`/tickets/${ID}/number`, { phone: '+91 98123 45678' });
   await give(`/tickets/${ID}/answer`, { messageId: ID });
   await give('/tickets/numbers', { free: 1, mine: 0, all: 1, sent: 1, urgent: 1, late: 1, seesAll: true });

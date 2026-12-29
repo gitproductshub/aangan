@@ -176,6 +176,7 @@ model User {
   complained      Complaint[]           @relation("ComplaintFrom")
   complaints      Complaint[]           @relation("ComplaintAbout")
   complaintsDone  Complaint[]           @relation("ComplaintDone")
+  agreementAsks   AgreementAsk[]
   ticketWords     TicketMessage[]       @relation("TicketWords")
   gift            DemoGift?             @relation("GiftTo")
   giftsGiven      DemoGift[]            @relation("GiftBy")
@@ -569,6 +570,27 @@ model ListingReport {
   @@map("listing_reports")
 }
 
+/// Staff ask in a ticket to read one agreement of its member; Super Admin says yes or no (V4-6; Phase 9.11).
+model AgreementAsk {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  ticketId    String    @map("ticket_id") @db.Uuid
+  agreementId String    @map("agreement_id") @db.Uuid
+  number      Int
+  askedBy     String?   @map("asked_by") @db.Uuid
+  askedAt     DateTime  @default(now()) @map("asked_at") @db.Timestamptz(3)
+  allowed     Boolean?
+  decidedAt   DateTime? @map("decided_at") @db.Timestamptz(3)
+
+  ticket    Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  agreement Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  asker     User?     @relation(fields: [askedBy], references: [id], onDelete: SetNull)
+
+  @@index([ticketId])
+  @@index([agreementId])
+  @@index([askedBy])
+  @@map("agreement_asks")
+}
+
 /// One complaint (P7 "Complaint aur report"; Phase 9.9): about a property (every ListingReport comes in by itself), or about a member. Who complained and who it is
 /// about never read each other's name here. What was decided stays as it is (migration 20270209000000).
 model Complaint {
@@ -702,6 +724,7 @@ model Agreement {
   versions      AgreementVersion[]
   events        AgreementEvent[]
   helper        HelperLink[]
+  asks          AgreementAsk[]
   need          CustomerNeed?
   units         AgreementUnit[]
 
@@ -2284,6 +2307,7 @@ model Ticket {
   listing    Listing?        @relation(fields: [listingId], references: [id], onDelete: SetNull)
   messages   TicketMessage[]
   files      TicketFile[]
+  agreements AgreementAsk[]
   complaints Complaint[]
   mergedInto Ticket?         @relation("Duplicates", fields: [mergedIntoId], references: [id], onDelete: Cascade)
   duplicates Ticket[]        @relation("Duplicates")

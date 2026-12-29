@@ -18,6 +18,17 @@ class ComplaintsQuery extends ListQuery {
   @IsOptional()
   @IsIn(COMPLAINT_KINDS)
   kind?: ComplaintKind;
+
+  /** Super Admin: those of the test accounts instead of the real ones. */
+  @IsOptional()
+  @IsIn(['1'])
+  test?: '1';
+}
+class ComplaintNumbersQuery {
+  /** Super Admin: those of the test accounts instead of the real ones. */
+  @IsOptional()
+  @IsIn(['1'])
+  test?: '1';
 }
 class WhomBody {
   /** The 10 digits, or the whole email. */
@@ -75,13 +86,13 @@ export class ComplaintsController {
   constructor(private readonly complaints: ComplaintsService) {}
 
   @Get()
-  list(@CurrentMember() by: AuthMember, @Query() { view, kind, ...page }: ComplaintsQuery): Promise<ListPage<ComplaintLine>> {
-    return this.complaints.list(by, view, kind, page);
+  list(@CurrentMember() by: AuthMember, @Query() { view, kind, test, ...page }: ComplaintsQuery): Promise<ListPage<ComplaintLine>> {
+    return this.complaints.list(by, view, kind, test === '1', page);
   }
 
   @Get('numbers')
-  numbers(@CurrentMember() by: AuthMember): Promise<{ open: number; sent: number }> {
-    return this.complaints.numbers(by);
+  numbers(@CurrentMember() by: AuthMember, @Query() { test }: ComplaintNumbersQuery): Promise<{ open: number; sent: number }> {
+    return this.complaints.numbers(by, test === '1');
   }
 
   /** Out of a ticket. */

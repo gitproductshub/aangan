@@ -1,0 +1,216 @@
+/* Home of staff (P7 "Dashboard"; Phase 9.11). Own design (CLAUDE.md section 23) from the approved cards of the Super Admin dashboard. Phone first;
+   from 1200px what waits and his own tickets stand side by side. Only design tokens. */
+.board {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+.rows,
+.team {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rows li + li,
+.team li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.row,
+.team li {
+  min-height: 66px;
+  box-sizing: border-box;
+  padding: var(--space-10) 0;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+  color: var(--ink);
+}
+.face {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.who {
+  min-width: 0;
+}
+.who b,
+.who small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.who b {
+  font-size: var(--text-15);
+  line-height: 1.35;
+  font-weight: var(--weight-bold);
+}
+.who small {
+  font-size: var(--text-13);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.who em,
+.load em {
+  font-style: normal;
+  font-weight: var(--weight-bold);
+}
+.who em {
+  margin-left: var(--space-8);
+  color: var(--bad);
+}
+.row:hover .who b {
+  color: var(--primary);
+}
+/* The timer: how much of the promised time is gone. */
+.timer {
+  grid-column: 2;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 5px var(--space-10);
+  font-size: var(--text-13);
+  line-height: 1.4;
+}
+.timer b {
+  font-weight: var(--weight-heavy);
+  white-space: nowrap;
+}
+.timer small {
+  font-size: var(--text-12-5);
+  color: var(--muted);
+  text-align: right;
+}
+.timer > i {
+  grid-column: 1 / -1;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+.timer > i > i {
+  height: 100%;
+  border-radius: 3px;
+  background: currentColor;
+  display: block;
+}
+.good {
+  color: var(--good);
+}
+.soon {
+  color: var(--warnInk);
+}
+.over {
+  color: var(--bad);
+}
+.turn {
+  color: var(--primary);
+}
+.quiet {
+  color: var(--muted);
+}
+.note {
+  margin: var(--space-10) 0 0;
+  padding: var(--space-10) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  font-size: var(--text-13);
+  line-height: 1.45;
+}
+
+/* ---------- Work of the team ---------- */
+.free {
+  margin-bottom: var(--space-6);
+  padding: var(--space-10) var(--space-10) var(--space-10) var(--space-14);
+  border-radius: var(--radius-16);
+  background: var(--warnBg);
+  color: var(--warnInk);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  font-size: var(--text-14);
+  line-height: 1.35;
+  font-weight: var(--weight-bold);
+}
+.free b {
+  font-size: var(--text-17);
+}
+.free a {
+  flex-shrink: 0;
+}
+.load {
+  grid-column: 2;
+  min-width: 0;
+}
+.load > i {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--soft);
+  display: block;
+  overflow: hidden;
+}
+.load > i > i {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--brand);
+  display: block;
+}
+.load > span {
+  margin-top: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-12);
+  font-size: var(--text-13);
+  line-height: 1.45;
+}
+.load em {
+  color: var(--warnInk);
+}
+.load small {
+  margin-left: auto;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+@media (min-width: 1200px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-18);
+  }
+  /* What stands alone in its row is as wide as the page. */
+  .board > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .kind {
+    border-radius: var(--radius-14);
+  }
+  .kind:hover span {
+    color: var(--primary);
+  }
+  .board > :last-child:nth-child(odd) .team li {
+    grid-template-columns: 42px minmax(0, 260px) minmax(0, 1fr);
+  }
+  .board > :last-child:nth-child(odd) .load {
+    grid-column: 3;
+  }
+}
+/* The timer beside the name only where the whole name has room. */
+@media (min-width: 1500px) {
+  .row {
+    grid-template-columns: 42px minmax(0, 1fr) 250px;
+  }
+  .timer {
+    grid-column: 3;
+  }
+}

@@ -22,3 +22,9 @@ export const STAR = 'M12 17.75l-6.17 3.25l1.18-6.88l-5-4.87l6.9-1L12 2l3.09 6.25
 export const PHONE = 'M5 4h4l2 5l-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2';
 /** A tick on a seal: "Verified". */
 export const BADGE = 'M9 12l2 2l4-4M12 3l2.300 2.100l3.100-.300l.900 3l2.700 1.600L19.800 12l1.200 2.900l-2.700 1.300l-.900 3l-3.100-.300L12 21l-2.300-2.100l-3.100.300l-.900-3L3 14.900L4.200 12L3 9.400l2.700-1.600l.900-3l3.100.300z';
+/** Two that lie on each other. */
+export const CHECK = 'M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2M4 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM7 14l2 2l4-4';
+/** A complaint. */
+export const FLAG = 'M5 21V4M5 4.500c4-2.500 8 2.500 14 0v9c-6 2.500-10-2.500-14 0';
+/** A phone that rings. */
+export const CALLS = 'M5 4h4l2 5l-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2M15 7a2 2 0 0 1 2 2M15 3a6 6 0 0 1 6 6';

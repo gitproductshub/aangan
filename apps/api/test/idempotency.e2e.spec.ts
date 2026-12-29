@@ -24,6 +24,7 @@ const NOT_IDEMPOTENT: Record<string, string> = {
   'POST care/members/:id/look': 'opens a look at his screens: a second one only takes the place of the first',
   'POST admin/papers/files/:id/look': 'the answer is a link that ends after minutes; each look is written down',
   'POST auth/look/end': 'ends the look; twice changes nothing',
+  'POST tickets/:id/agreements/:ask/open': 'reads an agreement in a dispute, each look is written down',
   'POST tickets/:id/number': 'the same for the member of a ticket',
   'POST account/logout-all': 'ends every session: a repeat gets 401',
   'POST account/delete': 'closes the account and ends every session: a repeat gets 401',

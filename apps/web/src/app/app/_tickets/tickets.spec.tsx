@@ -16,7 +16,7 @@ const staff: Member = { id: 's1', fullName: 'Meena Joshi', email: 'm@example.com
 const kiran = { id: 'm1', name: 'Kiran Joshi', role: 'VENDOR', city: 'Junagadh' } as const;
 const head = { id: 't1', number: 1001, category: 'LISTING', priority: 'URGENT', status: 'NEW', source: 'APP', member: kiran, contact: null, at, askedAt: at, dueAt: '2026-01-01T06:00:00.000Z', sentTo: null } as const;
 const word = { id: 'w1', mine: false, internal: false, by: null, words: 'The photos do not come up', event: null, detail: null, files: [], at };
-const full: TeamTicket = { ...head, assigned: null, phone: '+91 98••••3210', email: 'k•••@example.com', gone: false, screen: '/app/shop', listing: null, errorCode: 'ab12', device: 'Chrome, phone', appVersion: 'abc', stars: null, closesAt: null, others: 2, otherList: [{ id: 't2', number: 1002, category: 'LOGIN', status: 'OPEN', at }, { id: 't0', number: 990, category: 'DEMO', status: 'CLOSED', at }], list: [word], lead: false };
+const full: TeamTicket = { ...head, assigned: null, phone: '+91 98••••3210', email: 'k•••@example.com', gone: false, screen: '/app/shop', listing: null, errorCode: 'ab12', device: 'Chrome, phone', appVersion: 'abc', stars: null, closesAt: null, agreements: [], test: false, others: 2, otherList: [{ id: 't2', number: 1002, category: 'LOGIN', status: 'OPEN', at }, { id: 't0', number: 990, category: 'DEMO', status: 'CLOSED', at }], list: [word], lead: false };
 let ticket: TeamTicket;
 let sent: { path: string; body: unknown }[];
 let asked: string[];

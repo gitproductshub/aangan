@@ -5,6 +5,7 @@
 .tests {
   position: relative;
   align-self: flex-start;
+  justify-self: start;
   min-height: 36px;
   padding: 0 var(--space-14);
   border: 1px solid var(--line);

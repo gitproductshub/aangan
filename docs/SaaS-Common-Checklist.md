@@ -1,6 +1,6 @@
 # SaaS Common Checklist (for any new product)
 
-Version 1, 19/12/2026 (last change 28/12/2026). Learned while building Aangan. Kept up to date: every time a new common rule is added in
+Version 1, 19/12/2026 (last change 29/12/2026). Learned while building Aangan. Kept up to date: every time a new common rule is added in
 Aangan, it is added here too (CLAUDE.md section 22).
 
 ## Owner ke liye (kaise use karein)
@@ -294,6 +294,7 @@ Aangan, it is added here too (CLAUDE.md section 22).
 - [ ] After every deploy: a browser test on the staging link (phone + desktop): every flow of the phase, all API calls
   right, no console error from our own code.
 - [ ] Layout tests use the longest value a field can have (a time like "23/12/2026, 10:48 PM"), never "now": else a table that is too wide shows only at some hours of the day.
+- [ ] A test never counts on what other tests left in the shared database: it looks only at its own rows, also when a list is longer than one page.
 - [ ] Flaky test: 1 automatic retry, then quarantine with a dated note; never quarantine a test that fails because the
   product is broken.
 
@@ -303,6 +304,7 @@ Aangan, it is added here too (CLAUDE.md section 22).
   every job has a 15-minute timeout; docs-only changes skip tests.
 - [ ] Security scans in parallel: secret scanning (gitleaks), Semgrep, CodeQL, dependency audit; Dependabot weekly in
   one grouped PR, LTS versions only.
+- [ ] A search pattern (regular expression) that reads text of a user has a limit for every repeated part (`{1,64}`, not `+`), so that a long line of one sign cannot slow the server down.
 - [ ] One work branch at a time; merge to main only through a pull request when EVERY check is green (use a script
   that waits for all checks, three green polls in a row); delete the branch after the merge. Branch protection on.
 - [ ] After every merge look at main too (checks on main, the deploy, the last nightly test), with a script. Red = find

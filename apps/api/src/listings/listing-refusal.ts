@@ -40,6 +40,8 @@ type ListingErrorCode =
   | 'LAST_PHOTO'
   /** Featured was asked for this property already, and nobody decided yet. */
   | 'FEATURED_ASKED'
+  | 'AGREEMENT_NOT_HIS'
+  | 'AGREEMENT_OPEN'
   | 'LIST_ENTRY_GONE'
   /** A plot or farm land is not given on rent. */
   | 'LISTING_NOT_ON_RENT'

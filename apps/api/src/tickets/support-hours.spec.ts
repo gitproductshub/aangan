@@ -1,4 +1,4 @@
-import { isPrivatePage, isTicketText, pageForSupport, supportDue, supportOpen } from '@aangan/validation';
+import { isPrivatePage, isTicketText, pageForSupport, supportDue, supportOpen, supportTime } from '@aangan/validation';
 import { describe, expect, it } from 'vitest';
 
 /** The clock of India as a moment. 28/12/2026 is a Monday. */
@@ -24,6 +24,15 @@ describe('Support hours: Monday to Saturday, 10:00 AM to 7:00 PM (owner, 28/12/2
     // 24 support hours = two full days of 9 hours and 6 more.
     expect(due('2026-12-28', '10:00', 24)).toBe(at('2026-12-30', '16:00').getTime());
     expect(due('2026-12-28', '10:00', 9)).toBe(at('2026-12-28', '19:00').getTime());
+  });
+
+  it('the time that is left until then: the other way round', () => {
+    const left = (a: [string, string], b: [string, string]) => supportTime(at(...a), at(...b)) / 3_600_000;
+    expect(left(['2026-12-28', '18:00'], ['2026-12-29', '11:00'])).toBe(2);
+    expect(left(['2026-12-28', '10:00'], ['2026-12-30', '16:00'])).toBe(24);
+    expect(left(['2027-01-02', '18:00'], ['2027-01-04', '11:00'])).toBe(2);
+    expect(left(['2027-01-02', '20:00'], ['2027-01-04', '09:00'])).toBe(0);
+    expect(left(['2026-12-29', '11:00'], ['2026-12-28', '11:00'])).toBe(0);
   });
 });
 

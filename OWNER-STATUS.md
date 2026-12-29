@@ -20,7 +20,7 @@ Aakhri update: 29/12/2026
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
 | 7 | Developer panel | 94% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 8 | Vendor panel | 89% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur Featured: payment ke saath) |
-| 9 | Support / Staff panel | 0% | 🔄 chal raha; 9.1 se 9.10 bane, test baaki; 9.11 ban raha hai |
+| 9 | Support / Staff panel | 0% | 🔄 chal raha; 9.1 se 9.11 sab bana, aapka test baaki |
 | 10 | Super Admin (baaki) + notifications | 0% | ⏳ baaki |
 | 11 | Payment | 0% | ⏳ baaki |
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
@@ -28,7 +28,7 @@ Aakhri update: 29/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 9 Support / Staff panel.** Chal raha hai (aapke 29/12/2026 ke master prompt se): 9.1 se 9.10 bane, test baaki; 9.11 ban raha hai.
+**Part 9 Support / Staff panel** (aapke 29/12/2026 ke master prompt se): 9.1 se 9.11 sab bana. Ab aapka test baaki hai.
 
 **Part 8 Vendor panel poora (8.1 se 8.9):** aapne 29/12/2026 ko test karke OK kiya, 5 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -180,16 +180,17 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - 🔄 (bana, aapka test baaki, 29/12/2026) Phase 9.8: Staff ki "Check properties" (ek jaisi property, kharab photo), Featured ki request, login code dobara bhejna, aur "Papers of projects". Test: https://aangans.duckdns.org:8443/app/listings/check
 - 🔄 (bana, aapka test baaki, 29/12/2026) Phase 9.9: Staff ki "Complaints" (chetaavni, chhupana, rokna, aage bhejna, jawab) aur "Members to call" (kisko aaj call karna hai). Test: https://aangans.duckdns.org:8443/app/complaints
 - 🔄 (bana, aapka test baaki, 29/12/2026) Phase 9.10: Staff "Help and notices" (madad ke sawaal, ready jawab, "aaj dikkat hai" ka notice) aur "Reports" (kitne ticket, jawab ka samay, stars). Test: https://aangans.duckdns.org:8443/app/settings/help
+- 🔄 (bana, aapka test baaki, 29/12/2026) Phase 9.11: Staff ka Home: aaj kya karna hai, mere tickets aur unka samay, team ka kaam. Super Admin ke "To do today" me ticket aur complaint. Jhagde me samjhauta ka record aapki haan ke baad. Test: https://aangans.duckdns.org:8443/app
 
 ## Aage kya banega
-1. Part 9: Support / Staff panel, 11 phase (jab aap nayi chat me master prompt bhejo): member ki "Problem batao" aur tickets, staff ka inbox, member ki madad, listing ki jaanch, complaint, reports, dashboard
+1. Part 9 ka aapka test (QA list neeche "Testing PDF" me sabse upar)
 2. Part 10: Super Admin ka baaki hissa aur phone par notification
 3. Part 10 me (aapke kehne par joda): customer review me apne shabd likh sake, jab review jaanchne ka page bane (29/12/2026); translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 5. **Launch par yaad se (aapka faisla, 28/12/2026): API ki list wala page LOCK karna hai** (https://aangans.duckdns.org:8443/api/v1/docs ). Test server par abhi khula hai, launch ke baad kisi ko nahi khulna chahiye. Claude Code khud karega aur kholkar jaanchega
 
 ## Aapko kya karna hai
-**Sabse pehle:** kuch nahi. Part 9 ban raha hai; poora hone par ek message aayega, tab test karna.
+**Sabse pehle:** Part 9 (Support / Staff panel) test karo: testing/Testing-Guide-2026-12-29-part-9-poora-QA.pdf . Phir 35 chhote sawaal salah ke saath (DECISIONS.md, "Baad me poochna hai (Staff panel)"): salah theek lage to bas "haan" likho.
 
 **Abhi:** Aangan ab poora aapke Hostinger server par chalta hai (28/12/2026): https://aangans.duckdns.org:8443 . Vercel (sirf Aangan), Render aur Supabase aapne band kar diye (28/12/2026); kuch hafte sab theek chale to Render aur Supabase delete kar sakte ho. Baaki chhote kaam, jab time ho: Google aur Cloudflare me purana Vercel wala pata hatana; DuckDNS ka token badalna (badalne ke turant baad server ke Terminal me `aangan keys`). Friend ke product ko haath nahi lagta. Yeh plan 27/01/2027 tak hai; uske baad aapke apne server par wahi script chalegi, naye khaali database aur roz ke backup ke saath.
 
@@ -209,6 +210,8 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- **Part 9 poora, QA list (9.1 se 9.11)** (29/12/2026): testing/Testing-Guide-2026-12-29-part-9-poora-QA.pdf
+- Phase 9.11 Dashboard, samjhauta ka record dispute me, poore Part ki PDF se jaanch (29/12/2026): testing/Testing-Guide-2026-12-29-phase-9.11-dashboard-aur-jaanch.pdf
 - Phase 9.10 Help ke lekh aur video, known problem ka notice, reports (29/12/2026): testing/Testing-Guide-2026-12-29-phase-9.10-help-notices-reports.pdf
 - Phase 9.9 Complaint ki queue, members ko follow-up (29/12/2026): testing/Testing-Guide-2026-12-29-phase-9.9-complaints-follow-up.pdf
 - Phase 9.8 Fake / duplicate aur photo ki jaanch, Featured ki request, RERA aur dukaan ka badge, document locker (29/12/2026): testing/Testing-Guide-2026-12-29-phase-9.8-staff-checks.pdf

@@ -44,6 +44,8 @@ export interface ComplaintLine {
   doneAt: string | null;
 }
 export interface ComplaintFull extends ComplaintLine {
+  /** Super Admin looks at one of a test account: that has no page of a member. */
+  test: boolean;
   /** Everybody who said it. */
   said: { id: string; from: Person | null; reason: ReportReason | null; words: string | null; at: string }[];
   /** The ticket it came with, when he may open it. */
@@ -75,7 +77,7 @@ export interface Decision {
 }
 
 /** The queue: the first one about each property stands for all of them. */
-export const OPEN_COMPLAINT = { doneAt: null, sentOnAt: null, OR: [{ withId: null }, { with: { doneAt: { not: null } } }] } satisfies Prisma.ComplaintWhereInput;
+const OPEN_COMPLAINT = { doneAt: null, sentOnAt: null, OR: [{ withId: null }, { with: { doneAt: { not: null } } }] } satisfies Prisma.ComplaintWhereInput;
 const VIEW: Record<ComplaintView, Prisma.ComplaintWhereInput> = {
   OPEN: OPEN_COMPLAINT,
   SENT: { ...OPEN_COMPLAINT, sentOnAt: { not: null } },
@@ -110,13 +112,15 @@ export class ComplaintsService {
     private readonly tickets: TeamTicketsService,
   ) {}
 
-  numbers(by: AuthMember): Promise<{ open: number; sent: number }> {
-    return this.database.run(actorOf(by), async (db) => ({ open: await db.complaint.count({ where: VIEW.OPEN }), sent: await db.complaint.count({ where: VIEW.SENT }) }));
+  /** `test`: those of the test accounts, for Super Admin. */
+  numbers(by: AuthMember, test: boolean): Promise<{ open: number; sent: number }> {
+    const only = test && { isTest: true };
+    return this.database.run(test ? withTests(by) : actorOf(by), async (db) => ({ open: await db.complaint.count({ where: { ...VIEW.OPEN, ...only } }), sent: await db.complaint.count({ where: { ...VIEW.SENT, ...only } }) }));
   }
 
-  list(by: AuthMember, view: ComplaintView, kind: ComplaintKind | undefined, page: ListQuery): Promise<ListPage<ComplaintLine>> {
-    const where: Prisma.ComplaintWhereInput = { AND: [VIEW[view], kind ? { kind } : {}] };
-    return this.database.run(actorOf(by), async (db) => {
+  list(by: AuthMember, view: ComplaintView, kind: ComplaintKind | undefined, test: boolean, page: ListQuery): Promise<ListPage<ComplaintLine>> {
+    const where: Prisma.ComplaintWhereInput = { AND: [VIEW[view], kind ? { kind } : {}, test ? { isTest: true } : {}] };
+    return this.database.run(test ? withTests(by) : actorOf(by), async (db) => {
       const found = await readListPage(
         by.role,
         page,
@@ -145,6 +149,7 @@ export class ComplaintsService {
       return {
         ...this.line(row, lines),
         words: this.words(row),
+        test: row.isTest && by.role === 'SUPER_ADMIN',
         count: said.length,
         said: said.map((s) => ({ id: s.id, from: person(s.from), reason: s.reason as ReportReason | null, words: this.words(s), at: s.createdAt.toISOString() })),
         ticket,
@@ -164,7 +169,7 @@ export class ComplaintsService {
   /** What was told on the phone, or in a ticket about something else, becomes a complaint. */
   async add(by: AuthMember, ticketId: string, kind: ComplaintKind, whom: { phone?: string; email?: string }): Promise<{ id: string }> {
     const id = timeId();
-    await this.database.run(actorOf(by), async (db) => {
+    await this.database.run(withTests(by), async (db) => {
       await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('ticket'), hashtext(${ticketId}))`;
       const ticket = await db.ticket.findFirst({
         where: { id: ticketId, mergedIntoId: null },

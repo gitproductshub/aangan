@@ -183,6 +183,7 @@ describe('Super Admin member tools (e2e)', () => {
     const stays = {
       account_requests: 'requests of the closed account, kept as proof',
       admin_notes: 'own notes of a Super Admin; Super Admin is never merged',
+      agreement_asks: 'who of the team asked to read one, and who said yes; the ticket moves',
       agreement_events: 'who did what stays as it was; the agreement itself moves',
       agreement_versions: 'who wrote which version stays as it was; the agreement itself moves',
       agreements: 'moved with the names that stand on them (test in agreements.e2e.spec.ts)',

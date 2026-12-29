@@ -134,6 +134,10 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'ticket.merge': 'tickets',
   'ticket.send_on': 'tickets',
   'ticket.featured': 'tickets',
+  'ticket.agreement_ask': 'tickets',
+  'ticket.agreement_yes': 'tickets',
+  'ticket.agreement_no': 'tickets',
+  'ticket.agreement_look': 'tickets',
   'ticket.phone_show': 'tickets',
   'complaint.add': 'tickets',
   'complaint.about': 'tickets',
@@ -195,7 +199,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words';
+  what: 'state' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -295,6 +299,13 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'ticket.featured':
       add('ticket', null, d.ticket);
       add('property', null, d.property);
+      break;
+    case 'ticket.agreement_ask':
+    case 'ticket.agreement_yes':
+    case 'ticket.agreement_no':
+    case 'ticket.agreement_look':
+      add('ticket', null, d.ticket);
+      add('agreement', null, d.agreement);
       break;
     case 'ticket.send_on':
       add('ticket', null, d.ticket);

@@ -12,7 +12,7 @@ Overall: 69.4% done (29/12/2026)
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
-| 9 | Support / Staff panel | 6% | 0% | `[----------]` | 9.1 se 9.10 bane, test baaki; 9.11 ban raha hai |
+| 9 | Support / Staff panel | 6% | 0% | `[----------]` | 9.1 se 9.11 sab bana, aapka test baaki |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
@@ -514,7 +514,7 @@ Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saa
 - 9.8 Fake / duplicate aur photo ki jaanch, Featured ki request aage bhejna, RERA aur dukaan ka badge, document locker (permission ke saath): line 21, 22, 23. **Bana 29/12/2026, owner ka test baaki.**
 - 9.9 Complaint ki queue (warning, hide, suspend, aage bhejna, jawab); members ko follow-up (outreach): line 24, 25. **Bana 29/12/2026, owner ka test baaki.**
 - 9.10 Help ke lekh, FAQ aur video list badalna, "known problem" ka notice; reports (mera kaam, top problems, roz / hafte): line 26, 27. **Bana 29/12/2026, owner ka test baaki.**
-- 9.11 Dashboard ("Aaj kya karna hai", mere tickets, timer, team ka kaam), Super Admin ke dashboard me complaint / ticket ki line, poore Part ki PDF se aakhri jaanch, ek QA list: line 5
+- 9.11 Dashboard ("Aaj kya karna hai", mere tickets, timer, team ka kaam), Super Admin ke dashboard me complaint / ticket ki line, poore Part ki PDF se aakhri jaanch, ek QA list: line 5. **Bana 29/12/2026, owner ka test baaki.**
 - Ab nahi: support ki settings ka page (Part 10 line 21), phone par notification (Part 10), Featured ka paisa aur bill (Part 11), WhatsApp / SMS ki company (Phase 2), app ke andar chat.
 
 **User side madad (sab panels me)**
@@ -524,7 +524,7 @@ Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saa
 - [ ] 4. Mere tickets: status + jawab; Seedha WhatsApp / Call (support samay, samay ke baad "kal subah"); rating (Common p4): 9.2 me bana 29/12/2026, owner ka test baaki
 
 **Staff panel**
-- [ ] 5. Dashboard: "Aaj kya karna hai", mere tickets, SLA timer, team workload (Team Lead) (P7 Dashboard) (is Part ka aakhri phase, owner rule 22/12/2026)
+- [ ] 5. Dashboard: "Aaj kya karna hai", mere tickets, SLA timer, team workload (Team Lead) (P7 Dashboard) (is Part ka aakhri phase, owner rule 22/12/2026): 9.11 me bana 29/12/2026, owner ka test baaki
 - [ ] 6. Ek inbox: Problem batao, WhatsApp, call record, email (P7 Tickets): 9.3 me bana 29/12/2026, owner ka test baaki
 - [ ] 7. Categories, priority, assign, status New / Open / Waiting / Solved / Closed (P7 Tickets): 9.3 me bana 29/12/2026, owner ka test baaki
 - [ ] 8. Ticket me apne aap details (user, panel, screen, browser, app version, error, screenshot) (P7 Tickets): 9.3 me bana 29/12/2026, owner ka test baaki
@@ -548,7 +548,7 @@ Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saa
 - [ ] 26. Help content: FAQ / articles / video list edit; known problem notice (P7 Help): 9.10 me bana 29/12/2026, owner ka test baaki
 - [ ] 27. Reports: mera kaam, top problems, daily / weekly (P7 Quality): 9.10 me bana 29/12/2026, owner ka test baaki
 - [ ] 28. Staff roles menu: Support Agent, Team Lead, Verification Officer, Finance Manager, Analyst (P7 Staff roles): 9.1 me bana 29/12/2026, owner ka test baaki
-- [ ] 29. Staff "nahi kar sakta" list server par lock; Broker private data kabhi nahi; samjhauta record sirf dispute me permission se (P7, V3-10, V4-6): 9.1 me bana 29/12/2026, owner ka test baaki
+- [ ] 29. Staff "nahi kar sakta" list server par lock; Broker private data kabhi nahi; samjhauta record sirf dispute me permission se (P7, V3-10, V4-6): 9.1 me bana, samjhauta ka record 9.11 me, 29/12/2026, owner ka test baaki
 - [ ] 30. Staff ka har kaam audit log; 2FA; admin 30 min khaali to logout (P7, V5-24): adha bana (9.1, 29/12/2026); baaki: har agle phase ke kaam bhi isi record me
 - (Baad ke phase me, abhi nahi: in-app chat (Common p4))
 

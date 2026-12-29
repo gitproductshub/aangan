@@ -30,6 +30,7 @@ import { TICKET_TONE } from '../_support/support-types';
 import { TicketTalk } from '../_support/TicketTalk';
 import { MakeComplaint } from '../_complaints/ComplaintSteps';
 import { AnswerBox } from './AnswerBox';
+import { AskAgreement, TicketAgreements } from './TicketAgreements';
 import { LookedAt, Merge, SendOn } from './TicketSteps';
 import { eventText, forDeveloper, isLate, nameOf, type TeamTicket, ticketError, type TicketPerson, whenOf } from './ticket-types';
 import styles from './Tickets.module.css';
@@ -70,6 +71,7 @@ export function TeamTicketPage({ id }: { id: string }) {
         <AnswerBox ticket={ticket} onDone={load} />
       </section>
       <Standing ticket={ticket} onDone={load} />
+      <TicketAgreements ticket={ticket} onDone={load} />
       <Person ticket={ticket} />
       <Others ticket={ticket} />
       <SentAlong ticket={ticket} />
@@ -85,9 +87,11 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
   const toast = useToast();
   const [people, setPeople] = useState<TicketPerson[]>([]);
   const [busy, setBusy] = useState(false);
-  const [step, setStep] = useState<'send' | 'back' | 'merge' | 'complaint' | null>(null);
+  const [step, setStep] = useState<'send' | 'back' | 'merge' | 'complaint' | 'agreement' | null>(null);
   const router = useRouter();
-  const { id, assigned, lead, category, priority, status, sentTo } = ticket;
+  // One of a test account stays with the test staff.
+  const lead = ticket.lead && !ticket.test;
+  const { id, assigned, category, priority, status, sentTo } = ticket;
   const closed = status === 'CLOSED';
   const running = !closed && status !== 'SOLVED';
   useEffect(() => {
@@ -125,6 +129,7 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
       <div className={support.head}>
         <h2 className={property.partTitle}>{fill(s.number, { n: ticket.number })}</h2>
         <div className={styles.marks}>
+          {ticket.test ? <Badge tone="warn">{messages.switchPanel.tag}</Badge> : null}
           {priority === 'URGENT' ? <Badge tone="bad">{t.priorities.URGENT}</Badge> : null}
           <Badge tone={TICKET_TONE[status]}>{t.states[status]}</Badge>
         </div>
@@ -164,7 +169,7 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
             {t.giveBack}
           </button>
         )
-      ) : assigned === null || lead ? (
+      ) : (assigned === null || lead) && !ticket.test ? (
         <button type="button" className={`${property.act} ${property.first}`} disabled={busy} onClick={() => void give(me.id)}>
           {t.take}
         </button>
@@ -188,6 +193,11 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
               {messages.complaints.make}
             </button>
           ) : null}
+          {me.role === 'STAFF' && running && !sentTo && ticket.member && !ticket.gone ? (
+            <button type="button" className={property.act} disabled={busy} onClick={() => setStep('agreement')}>
+              {messages.ticketAgreement.ask}
+            </button>
+          ) : null}
           {sentTo === 'DEVELOPER' ? (
             <button type="button" className={property.act} onClick={() => void copy()}>
               {t.copyFor}
@@ -198,6 +208,7 @@ function Standing({ ticket, onDone }: { ticket: TeamTicket; onDone: () => Promis
       {step === 'send' ? <SendOn id={id} onClose={() => setStep(null)} onDone={onDone} /> : null}
       {step === 'back' ? <LookedAt id={id} onClose={() => setStep(null)} onDone={onDone} /> : null}
       {step === 'complaint' ? <MakeComplaint ticket={ticket} onClose={() => setStep(null)} /> : null}
+      {step === 'agreement' ? <AskAgreement id={id} onClose={() => setStep(null)} onDone={onDone} /> : null}
       {step === 'merge' ? <Merge ticket={ticket} onClose={() => setStep(null)} onDone={(into) => router.replace(`/app/tickets/${into}`)} /> : null}
     </section>
   );
@@ -228,7 +239,7 @@ function Person({ ticket }: { ticket: TeamTicket }) {
         {ticket.phone ? null : <Fact label={messages.admin.phone}>{t.noPhone}</Fact>}
         {ticket.email ? <Fact label={messages.admin.email}>{ticket.email}</Fact> : null}
       </dl>
-      {ticket.member && !ticket.gone && (role === 'SUPER_ADMIN' || rights?.includes('members.view')) ? (
+      {ticket.member && !ticket.gone && !ticket.test && (role === 'SUPER_ADMIN' || rights?.includes('members.view')) ? (
         <Link href={`/app/members/${ticket.member.id}`} className={`${property.act} ${styles.open}`} prefetch={false}>
           {t.member}
         </Link>
