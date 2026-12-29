@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 9.9 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 9.10 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -68,6 +68,7 @@ Aakhri update: 29/12/2026 (Phase 9.9 tak; Part 1 poora, Super Admin ka shuru ka 
 | Staff: listing approve / reject, sudhaar, member ke liye daalna, Sold / Rented, renew, hide | 🔄 Bana, aapka test baaki |
 | Staff: ek jaisi property aur kharab photo ki jaanch, Featured ki request, login code dobara, project ke kaagaz | 🔄 Bana, aapka test baaki |
 | Staff: Complaints ki queue, Members to call | 🔄 Bana, aapka test baaki |
+| Staff: Help and notices, Reports | 🔄 Bana, aapka test baaki |
 | Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -2162,7 +2163,27 @@ Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har 
 
 **Kaise check karein:** Switch panel > "Add test properties" > Test Support Agent 1 > "Complaints" aur "Members to call".
 
-## 86. Aage kya banega
+## 86. Help ke lekh, notice aur reports
+
+**1. Help and notices** (Content / Marketing Manager ke menu me):
+
+- **Questions:** Help page ke saare sawaal-jawab. **"Add question"** se naya, **"Change"** se badlo, **"Hide"** se chhupao (delete kuch nahi hota). Har sawaal ka vishay aur kis role ko dikhe, chuno.
+- Teeno bhasha likhni hoti hain. English likho, phir **"Fill in Hindi and Gujarati from English"** dabao; padh kar sudhaar lo.
+- **Video:** sirf YouTube ka link. "Only with a video" se saare video ek saath.
+- **Ready replies:** ticket me kaam aane wale taiyar jawab, vishay ke hisaab se.
+- **Known problem:** jaise "Aaj payment dheema hai". Kisko dikhe aur kitni der (2 ghante se 7 din) chuno, **"Tell the members"**. Member ke har page par upar narangi patti aati hai. Woh X se band kar sakta hai; Help page par tab tak rehti hai jab tak notice chalu hai.
+- Theek ho gaya to **"End now"**: patti sab jagah se khud hat jaati hai. Ek samay me 3 se zyada notice nahi.
+
+**2. Reports** (Support Agent, Team Lead, Analyst):
+
+- Upar 7 / 30 / 90 din chuno.
+- **My work:** mere khule ticket, kitne solve, pehle jawab ka average samay, kitne der se, stars, kitni complaint par faisla.
+- Team Lead aur Analyst ko **poori team** bhi: kisne kitna kiya, **sabse zyada kya poocha gaya** (vishay, page, error; pehle se zyada ya kam), aur din ya hafte ke hisaab se.
+- Member ka naam ya ticket ki baat report me kabhi nahi aati.
+
+**Kaise check karein:** Switch panel > Test Content Writer > "Help and notices". Phir Test Team Lead > "Reports".
+
+## 87. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

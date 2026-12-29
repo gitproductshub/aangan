@@ -183,6 +183,7 @@ model User {
   looksBy         MemberLook[]          @relation("LooksBy")
   talks           MemberTalk[]          @relation("TalksAbout")
   talksWritten    MemberTalk[]          @relation("TalksBy")
+  problemNotices  ProblemNotice[]
 
   @@index([role, status])
   @@index([role, id])
@@ -613,6 +614,7 @@ model Complaint {
   @@index([ticketId])
   @@index([withId])
   @@index([doneBy])
+  @@index([doneAt])
   @@map("complaints")
 }
 
@@ -2292,6 +2294,9 @@ model Ticket {
   @@index([status, id])
   @@index([assignedTo, status, id])
   @@index([listingId])
+  @@index([createdAt])
+  @@index([answeredAt])
+  @@index([starsAt])
   @@map("tickets")
 }
 
@@ -2348,6 +2353,7 @@ model HelpArticle {
   answerHi   String   @map("answer_hi")
   answerGu   String   @map("answer_gu")
   videoUrl   String?  @map("video_url")
+  isTest     Boolean  @default(false) @map("is_test")
   shown      Boolean  @default(true)
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -2368,11 +2374,31 @@ model ReadyReply {
   wordsHi   String   @map("words_hi")
   wordsGu   String   @map("words_gu")
   shown     Boolean  @default(true)
+  isTest    Boolean  @default(false) @map("is_test")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([category, position])
   @@map("ready_replies")
+}
+
+/// "Known problem" (P7; Phase 9.10): a line on top of every page of these roles, until its time is over or somebody ends it.
+model ProblemNotice {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  isTest    Boolean  @default(false) @map("is_test")
+  roles     String[]
+  wordsEn   String   @map("words_en")
+  wordsHi   String   @map("words_hi")
+  wordsGu   String   @map("words_gu")
+  endsAt    DateTime @map("ends_at") @db.Timestamptz(3)
+  createdBy String?  @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  by User? @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([endsAt])
+  @@index([createdBy])
+  @@map("problem_notices")
 }
 
 /// Free days a staff member gave (Phase 9.6): one member, once.

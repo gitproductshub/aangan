@@ -13,8 +13,8 @@ import styles from './TestBar.module.css';
 
 /** Which staff role a test person of the team has, by the name the migration gave. */
 export function testStaff(name: string): { id?: keyof Messages['switchPanel']['hints']['STAFF']; nth?: string } {
-  const [, word = '', nth] = /^Test (Support Agent|Team Lead|Verification Officer|Finance Manager|Analyst)(?: (\d+))?$/.exec(name) ?? [];
-  const id = ({ 'Support Agent': 'support', 'Team Lead': 'lead', 'Verification Officer': 'verification', 'Finance Manager': 'finance', Analyst: 'analyst' } as const)[word as 'Analyst'];
+  const [, word = '', nth] = /^Test (Support Agent|Team Lead|Verification Officer|Finance Manager|Analyst|Content Writer)(?: (\d+))?$/.exec(name) ?? [];
+  const id = ({ 'Support Agent': 'support', 'Team Lead': 'lead', 'Verification Officer': 'verification', 'Finance Manager': 'finance', Analyst: 'analyst', 'Content Writer': 'content' } as const)[word as 'Analyst'];
   return { ...(id && { id }), ...(nth && { nth }) };
 }
 

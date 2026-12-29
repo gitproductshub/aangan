@@ -40,7 +40,7 @@ test('Super Admin: from Manage account to the customer panel as a test account, 
 test('Switch panel: the other panels open too; off = closed, and back to default; logging out while testing ends everything', async ({ page }) => {
   await loginAsAdmin(page);
   await page.goto('/app/switch-panel');
-  for (const [role, seen] of [['Broker 1', 'My top listing'], ['Builder 1', 'My company'], ['Builder 1: Manager', 'Team'], ['Builder 1: Sales 1', 'My projects'], ['Developer 1', 'My company'], ['Vendor 1', 'My shop'], ['Vendor 4', 'Your shop on Aangan'], ['Staff: Support Agent 1', 'Number changes'], ['Staff: Verification Officer', 'Shop badges'], ['Staff: Analyst', 'No work here yet']] as const) {
+  for (const [role, seen] of [['Broker 1', 'My top listing'], ['Builder 1', 'My company'], ['Builder 1: Manager', 'Team'], ['Builder 1: Sales 1', 'My projects'], ['Developer 1', 'My company'], ['Vendor 1', 'My shop'], ['Vendor 4', 'Your shop on Aangan'], ['Staff: Support Agent 1', 'Number changes'], ['Staff: Verification Officer', 'Shop badges'], ['Staff: Analyst', 'Reports'], ['Staff: Content / Marketing Manager', 'Help and notices']] as const) {
     await open(page, role);
     await expect(page.getByRole('main').getByText(seen).first()).toBeVisible();
     await page.getByRole('button', { name: 'Back to Super Admin' }).click();
@@ -58,7 +58,7 @@ test('"Add test properties": there at once, a second test customer finds them, a
   const props = page.getByRole('region', { name: 'Test properties' });
   await props.getByRole('button', { name: 'Add test properties' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Add test properties' }).click();
-  await expect(page.getByText(/test properties added|All of them are there already/)).toBeVisible();
+  await expect(page.getByText(/test properties added|All of them are there already/)).toBeVisible({ timeout: 20_000 });
   await expect(props.getByRole('listitem').filter({ hasText: 'Test Customer 4' }).first()).toBeVisible();
   await open(page, 'Customer 2');
   await page.goto('/app/find?for=SELL&q=Khamdhrol');

@@ -53,6 +53,12 @@ export declare const LIMITS: Readonly<{
   rate: number;
   ticketWords: number;
   ticketFiles: number;
+  helpQuestion: number;
+  helpAnswer: number;
+  replyName: number;
+  noticeWords: number;
+  helpVideo: number;
+  notices: number;
   project: number;
   diaryText: number;
 }>;
@@ -501,6 +507,14 @@ export declare const TICKET_STATES: readonly TicketState[];
 export declare const TICKET_PRIORITIES: readonly TicketPriority[];
 export declare const TICKET_FILE_KINDS: readonly TicketFileKind[];
 export declare const HELP_TOPICS: readonly HelpTopic[];
+/** One text of the help, a ready reply or a notice, in one language. */
+export function isHelpText(value: unknown, most: number): boolean;
+/** Only a real address of YouTube. */
+export function isHelpVideo(value: unknown): boolean;
+export const NOTICE_HOURS: readonly [2, 6, 24, 72, 168];
+export type NoticeHours = (typeof NOTICE_HOURS)[number];
+export const REPORT_DAYS: readonly [7, 30, 90];
+export type ReportDays = (typeof REPORT_DAYS)[number];
 export declare function isTicketText(value: unknown): boolean;
 export declare function supportOpen(at?: Date): boolean;
 export declare function supportDue(from: Date, hours: number): Date;

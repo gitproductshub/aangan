@@ -1,5 +1,6 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
 import type { AuthMember } from '../auth/auth.service.js';
+import type { TranslationProblem } from '../translation/translation.types.js';
 
 type ListingErrorCode =
   /** Tickets (Phase 9.3): somebody else has it; written down by hand without a number, an email or a name. */
@@ -12,6 +13,10 @@ type ListingErrorCode =
   | 'COMPLAINT_CHANGED'
   | 'COMPLAINT_THERE'
   | 'COMPLAINT_NOBODY'
+  /** Help and notices (Phase 9.10): so many run already; a real one, and he is a test account; the translator says no. */
+  | 'NOTICES_FULL'
+  | 'NOT_A_TEST'
+  | TranslationProblem
   /** The ads on the public Home (Phase 7.11): all places taken, on without a photo, the list is another one by now. */
   | 'BANNERS_FULL'
   | 'BANNER_NO_PHOTO'

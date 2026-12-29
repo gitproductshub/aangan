@@ -1324,6 +1324,11 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 25. (9.9) "Review report" (P7): a vendor or broker who thinks his stars are not fair complains; staff see each star with how many stars that member gave before, but not his name (only you see it). Taken out = not counted, not seen. Advice: keep it so.
 26. (9.9) "Members to call": who was called stays off the lists for 7 days, who said "not interested" for good; "Also those called this week" shows all. Advice: keep it so.
 27. (9.9) The words for WhatsApp of that list are fixed in 3 languages for now. Advice: enough; you tell us if a sentence should change.
+28. (9.10) Who writes the help (Content / Marketing Manager) publishes it at once; nobody else has to say yes. Every change is in the change log with the old and the new words of the question. Advice: keep it so; the right "Help" is given only to people you trust.
+29. (9.10) A "known problem" runs 2 hours to 7 days and at most 3 at the same time; its words cannot be changed afterwards (end it, write a new one). Advice: keep it so, so nobody reads two versions.
+30. (9.10) The report of the team shows the names of the staff to the Team Lead, the Analyst and you; a Support Agent sees only his own numbers. Advice: keep it so.
+31. (9.10) The time to the first answer in the report is the real time, nights and Sundays included; "late" counts only support hours, like the promise. Advice: keep it so.
+32. (9.10) Needed from you when you have them: short videos (YouTube link). Until then "Only with a video" is empty; no made-up video was put in.
 
 ### Part 9, technical (written by the chat that builds it)
 
@@ -1384,6 +1389,11 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.9: A member may only complain about somebody he wrote with, called or made an agreement with (`app_known_people`), else he says it in words: so nobody can find out by it who has an account.
 - 9.9: A ticket with an open complaint is not in the inbox and not in its numbers; it comes back when the complaint is decided. By its number it is always found.
 - 9.9: The follow-up lists are one function (`app_follow_up`) that fills itself from the state of the account and the last call; nothing is stored twice.
+- 9.10: Help articles and ready replies are the tables of Phase 9.2 / 9.3; staff with `content.help` may now write them (row-level security). Nothing is ever deleted, only hidden. What a test person writes is marked as a test and stays among tests.
+- 9.10: `problem_notices`: the words never change, it only ends earlier (trigger). The member gets the running ones with `GET /auth/session`, so no page asks one more question; a live event `notices` tells every open screen, which asks again after a random moment within 10 seconds.
+- 9.10: The reports are definer functions that give only numbers and names of staff, never a member or a word of a ticket; without the right for the team a person gets only his own line.
+- 9.10: Super Admin may open both pages too (`/app/settings/help`, `/app/reports`), without a line in his menu: his own pages for this come with Part 10 (lines 2 and 21).
+- 9.10: "Add test properties" now takes about 4 seconds (25 kinds of test data one after the other, each in its own short transaction); its tests wait up to 20 seconds.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 

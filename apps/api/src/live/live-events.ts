@@ -5,19 +5,20 @@ import { Global, Injectable, Logger, Module } from '@nestjs/common';
  * something changed. The event carries no data, only what to ask again: "session" = check the login (logout, logout
  * everywhere, device lock, account lock / close); "account" = account details changed; "approvals" = the approval queue
  * changed (only Super Admin screens); "listings" = Super Admin decided about a property of the member; "projects" = the same of a project; "enquiries" = somebody asked,
- * or something about a visit changed; "agreements" = something waits for an answer, or an agreement changed; "tickets" = support answered, or a ticket came or changed. The screen then asks the
+ * or something about a visit changed; "agreements" = something waits for an answer, or an agreement changed; "tickets" = support answered, or a ticket came or changed; "notices" = a known problem was told or is over (to everybody). The screen then asks the
  * normal API, which checks everything again (no data travels over the live line).
  * Each Part adds its own event names here (badge, leads, listing status, agreement status, ...).
  */
-export type LiveEvent = 'session' | 'account' | 'approvals' | 'listings' | 'projects' | 'enquiries' | 'agreements' | 'tickets';
+export type LiveEvent = 'session' | 'account' | 'approvals' | 'listings' | 'projects' | 'enquiries' | 'agreements' | 'tickets' | 'notices';
 type LiveListener = (event: LiveEvent) => void;
 
 /**
  * Carries events between API copies. One copy now (Render / one Hostinger server): in memory. Several copies later
- * (SCALE-PLAN 5 lakh): a Redis pub/sub bus with the same two functions; nothing else changes.
+ * (SCALE-PLAN 5 lakh): a Redis pub/sub bus with the same functions; nothing else changes.
  */
 interface LiveBus {
   publish(userId: string, event: LiveEvent): void;
+  publishAll(event: LiveEvent): void;
   subscribe(userId: string, listener: LiveListener): () => void;
 }
 
@@ -26,6 +27,10 @@ class MemoryLiveBus implements LiveBus {
 
   publish(userId: string, event: LiveEvent): void {
     for (const listener of this.listeners.get(userId) ?? []) listener(event);
+  }
+
+  publishAll(event: LiveEvent): void {
+    for (const userId of [...this.listeners.keys()]) this.publish(userId, event);
   }
 
   subscribe(userId: string, listener: LiveListener): () => void {
@@ -51,8 +56,17 @@ export class LiveEvents {
 
   /** Call AFTER the change is saved (outside the transaction), so the screen that asks again sees it. */
   tell(userId: string, event: LiveEvent): void {
+    this.send(() => this.bus.publish(userId, event), event);
+  }
+
+  /** To every open screen. The screens ask again at different moments, not all at once. */
+  tellAll(event: LiveEvent): void {
+    this.send(() => this.bus.publishAll(event), event);
+  }
+
+  private send(work: () => void, event: LiveEvent): void {
     try {
-      this.bus.publish(userId, event);
+      work();
     } catch {
       // A broken screen connection never breaks the change itself; the 30 s / focus check still finds it.
       this.logger.warn(`live event ${event} could not be delivered`);

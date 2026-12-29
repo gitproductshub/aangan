@@ -39,6 +39,7 @@ export function InfoCard({
   who,
   alerts = [],
   facts,
+  text,
   buttons = [],
   children,
   onClose,
@@ -50,6 +51,8 @@ export function InfoCard({
   who?: { role: AccountRole; city: string | null };
   alerts?: string[];
   facts: ReactNode;
+  /** Longer words between the facts and the buttons. */
+  text?: ReactNode;
   /** One = as wide as the card, two = side by side. */
   buttons?: ReactNode[];
   children?: ReactNode;
@@ -108,6 +111,7 @@ export function InfoCard({
           </p>
         ))}
         <dl className={styles.facts}>{facts}</dl>
+        {text}
         {buttons.length > 1 ? <div className={styles.pair}>{buttons}</div> : buttons}
         {children}
       </section>

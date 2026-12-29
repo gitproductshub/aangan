@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80, serviceAbout: 300, rate: 9_999_999, ticketWords: 2000, ticketFiles: 3 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80, serviceAbout: 300, rate: 9_999_999, ticketWords: 2000, ticketFiles: 3, helpQuestion: 120, helpAnswer: 1500, replyName: 40, noticeWords: 160, helpVideo: 200, notices: 3 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -943,6 +943,21 @@ export const TICKET_STATES = Object.freeze(['NEW', 'OPEN', 'WAITING', 'SOLVED', 
 export const TICKET_PRIORITIES = Object.freeze(['NORMAL', 'URGENT']);
 export const TICKET_FILE_KINDS = Object.freeze(['PHOTO', 'PDF']);
 export const HELP_TOPICS = Object.freeze(['FIND', 'SELL', 'PEOPLE', 'PROJECT', 'PRIVATE', 'SHOP', 'ACCOUNT', 'MONEY']);
+
+/** One text of the help, a ready reply or a notice, in one language: 3 characters to so many, more than one line allowed. */
+export function isHelpText(value, most) {
+  if (typeof value !== 'string') return false;
+  const text = cleanLines(value);
+  return text.length >= 3 && text.length <= most;
+}
+/** A help video: only a real address of YouTube, so nobody puts another website into the help. */
+export function isHelpVideo(value) {
+  return typeof value === 'string' && value.length <= LIMITS.helpVideo && /^https:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)[\w-]{6,20}(?:[?&][\w=&-]*)?$/.test(value);
+}
+/** "Known problem" (P7; Phase 9.10): so many hours it stands there, if nobody ends it before. */
+export const NOTICE_HOURS = Object.freeze([2, 6, 24, 72, 168]);
+/** Reports of support (P7 "Quality aur reports"; Phase 9.10). */
+export const REPORT_DAYS = Object.freeze([7, 30, 90]);
 
 /** What a member or staff writes in a ticket: 5 to 2,000 characters, more than one line allowed. */
 export function isTicketText(value) {

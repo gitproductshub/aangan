@@ -220,6 +220,7 @@ describe('Super Admin member tools (e2e)', () => {
       network_offers: 'go along with the property, by the database itself (test in broker-network.e2e.spec.ts)',
       partner_asks: 'moved, on both sides (test in developer-partners.e2e.spec.ts)',
       phone_changes: 'asked by the closed account; an open one cannot be approved any more',
+      problem_notices: 'who of the team said it; staff are never merged',
       project_claims: 'moved by the database itself (test in builder-network.e2e.spec.ts)',
       project_deals: 'moved by the database itself (test in builder-network.e2e.spec.ts)',
       project_leads: 'go along with the project, by the database itself (test in builder-leads.e2e.spec.ts)',

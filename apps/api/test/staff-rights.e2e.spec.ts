@@ -32,16 +32,19 @@ const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
   'listings.status': ['GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'POST admin/listings/:id/end', 'POST admin/listings/:id/hide', 'POST admin/listings/:id/renew', 'POST admin/listings/:id/show', 'POST admin/listings/:id/sold', 'POST admin/listings/together/hide'],
   'listings.check': ['GET admin/checks/doubles', 'GET admin/checks/numbers', 'GET admin/checks/photos', 'GET admin/listings', 'GET admin/listings/:id', 'GET admin/listings/numbers', 'POST admin/checks/doubles/:id/different', 'POST admin/checks/doubles/:id/join', 'POST admin/checks/doubles/:id/remove', 'POST admin/checks/photos/:id/files/:file/remove', 'POST admin/checks/photos/:id/fine', 'POST admin/listings/:id/reports-done'],
   'verify.documents': ['GET admin/papers', 'GET admin/papers/:id', 'GET locker/open/:id', 'POST admin/papers/files/:id/look'],
-  'complaints.work': ['GET complaints', 'GET complaints/:id', 'GET complaints/numbers', 'GET tickets/person', 'POST admin/listings/:id/reports-done', 'POST complaints', 'POST complaints/:id/about', 'POST complaints/:id/decide', 'POST complaints/:id/send-on'],
+  'complaints.work': ['GET complaints', 'GET complaints/:id', 'GET complaints/numbers', 'GET support-reports', 'GET tickets/person', 'POST admin/listings/:id/reports-done', 'POST complaints', 'POST complaints/:id/about', 'POST complaints/:id/decide', 'POST complaints/:id/send-on'],
+  'content.help': ['GET help-content/articles', 'GET help-content/notices', 'GET help-content/replies', 'POST help-content/articles', 'POST help-content/articles/:id', 'POST help-content/articles/:id/shown', 'POST help-content/notices', 'POST help-content/notices/:id/end', 'POST help-content/replies', 'POST help-content/replies/:id', 'POST help-content/replies/:id/shown', 'POST help-content/translate'],
+  'reports.view': ['GET support-reports'],
+  'tickets.lead': ['GET support-reports'],
   'outreach.work': ['GET care/members/:id/talks', 'GET follow-up', 'GET follow-up/numbers', 'POST care/members/:id/number', 'POST care/members/:id/talks'],
-  'tickets.work': ['GET tickets', 'GET tickets/:id', 'GET tickets/:id/files/:file/:size', 'GET tickets/numbers', 'GET tickets/people', 'GET tickets/person', 'GET tickets/replies', 'POST tickets', 'POST tickets/:id/answer', 'POST tickets/:id/assign', 'POST tickets/:id/change', 'POST tickets/:id/merge', 'POST tickets/:id/messages/:message/files', 'POST tickets/:id/note', 'POST tickets/:id/number', 'POST tickets/:id/send-on', 'POST tickets/featured'],
+  'tickets.work': ['GET support-reports', 'GET tickets', 'GET tickets/:id', 'GET tickets/:id/files/:file/:size', 'GET tickets/numbers', 'GET tickets/people', 'GET tickets/person', 'GET tickets/replies', 'POST tickets', 'POST tickets/:id/answer', 'POST tickets/:id/assign', 'POST tickets/:id/change', 'POST tickets/:id/merge', 'POST tickets/:id/messages/:message/files', 'POST tickets/:id/note', 'POST tickets/:id/number', 'POST tickets/:id/send-on', 'POST tickets/featured'],
   'verify.rera': ['GET admin/rera', 'POST admin/rera/:id/again', 'POST admin/rera/:id/approve', 'POST admin/rera/:id/refuse', 'POST admin/rera/:id/remove'],
   'verify.vendor': ['GET admin/shops', 'POST admin/shops/:id/again', 'POST admin/shops/:id/approve', 'POST admin/shops/:id/number', 'POST admin/shops/:id/refuse', 'POST admin/shops/:id/remove'],
 };
 /** Routes that name the role STAFF itself: every staff member, whatever the rights. */
 const EVERY_STAFF = ['GET staff/numbers', 'POST admin/2fa/confirm'];
 /** Tables a right of staff opens in the database, looked at one by one. Never here: the book of a broker, the land bank, money of a project, codes, sessions. */
-const STAFF_TABLES = ['complaints', 'demo_grants', 'listing_doubles', 'listing_files', 'listing_reports', 'listings', 'locker_files', 'member_looks', 'member_talks', 'phone_changes', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
+const STAFF_TABLES = ['complaints', 'demo_grants', 'help_articles', 'listing_doubles', 'listing_files', 'listing_reports', 'listings', 'locker_files', 'member_looks', 'member_talks', 'phone_changes', 'problem_notices', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
 
 describe('Rights of staff (Phase 9.1, e2e)', () => {
   let app: INestApplication;
@@ -218,7 +221,7 @@ describe('Rights of staff (Phase 9.1, e2e)', () => {
 
     it('each has the rights of its role, and sees only test members; real staff never see a test member', async () => {
       const { rows } = await db.query(`SELECT u.id, u.full_name, r.key FROM users u JOIN staff_roles r ON r.id = u.staff_role_id WHERE u.is_test AND u.role = 'STAFF' ORDER BY u.id`);
-      expect(rows.map((r) => [r.full_name, r.key])).toEqual([['Test Support Agent 1', 'support'], ['Test Support Agent 2', 'support'], ['Test Team Lead', 'lead'], ['Test Verification Officer', 'verification'], ['Test Finance Manager', 'finance'], ['Test Analyst', 'analyst']]);
+      expect(rows.map((r) => [r.full_name, r.key])).toEqual([['Test Support Agent 1', 'support'], ['Test Support Agent 2', 'support'], ['Test Team Lead', 'lead'], ['Test Verification Officer', 'verification'], ['Test Finance Manager', 'finance'], ['Test Analyst', 'analyst'], ['Test Content Writer', 'content']]);
       for (const { id, key } of rows) {
         const cookie = await open(id);
         const rights = (await db.query('SELECT rights FROM staff_roles WHERE key = $1', [key])).rows[0].rights;

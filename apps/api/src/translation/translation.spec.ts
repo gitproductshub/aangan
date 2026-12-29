@@ -25,6 +25,13 @@ describe('translation of the Terms / Privacy (owner, 23 Dec 2026)', () => {
     expect(toText('<scr<b>ipt>ab</scr<b>ipt> <b', 'hi')).not.toContain('<');
   });
 
+  it('a very long line of "+" costs no time', () => {
+    const signs = '+'.repeat(100_000);
+    const start = performance.now();
+    expect(toHtml(signs)).toBe(signs);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it('newest Flash model first; the key goes in a header, never in the address; long texts in several requests, order kept', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       if (String(url).includes('pageSize')) return models('gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.10-flash-image', 'gemini-3.8-flash', 'gemini-3.8-pro', 'text-embedding-004');
