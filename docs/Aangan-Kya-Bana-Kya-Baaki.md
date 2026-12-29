@@ -21,7 +21,7 @@ Aakhri update: 29/12/2026. Har phase ke baad yeh list badalti hai.
 | 5. Broker panel | 34 | 33 | 1 |
 | 6. Builder panel | 23 | 21 | 2 |
 | 7. Developer panel | 18 | 17 | 1 |
-| 8. Vendor panel | 19 | 16 | 3 |
+| 8. Vendor panel | 19 | 17 | 2 |
 | 9. Support / Staff panel | 30 | 0 | 30 |
 | 10. Super Admin (baaki hissa) + notifications | 36 | 0 | 36 |
 | 11. Payment | 14 | 0 | 14 |
@@ -34,7 +34,7 @@ Aakhri update: 29/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). Phase 7.10 (project ya jameen broker ko) aur 7.11 (aapke badlav) bhi (aapne OK kiya, 28/12/2026). Vendor panel (8.1 se 8.8) bhi (aapne OK kiya, 29/12/2026). Phase 8.9 (broker, builder, developer bhi dukaan se poochhein) bana, aapka test baaki. **Agla:** Part 9, Support / Staff panel.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). Phase 7.10 (project ya jameen broker ko) aur 7.11 (aapke badlav) bhi (aapne OK kiya, 28/12/2026). Vendor panel (8.1 se 8.9) bhi (aapne OK kiya, 29/12/2026). **Agla:** Part 9, Support / Staff panel, 11 phase me.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -350,7 +350,7 @@ jameen broker ko.
 
 ## 8. Vendor panel
 
-**Kul 19 kaam: 16 ban gaye, 3 baaki**
+**Kul 19 kaam: 17 ban gaye, 2 baaki**
 
 Banne ka order, 8 phase: 8.1 dukan ka profile aur website par vendors, 8.2 rate list aur purana kaam, 8.3 poochhtaachh, Call / WhatsApp aur map,
 8.4 rating aur Verified, 8.5 builder ka kaam aur samjhaute, 8.6 najdiki service aur Home Setup Package, 8.7 free din aur plan, 8.8 dashboard. Phir 8.9: broker, builder
@@ -374,11 +374,15 @@ aur developer bhi dukaan se poochhein.
 16. Demo ke niyam. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 17. Mere samjhaute. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 18. Dashboard (aakhri). ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
-19. Broker, builder, developer bhi dukaan se seedha poochh sakein. **Bana, aapka test baaki** (8.9, 29/12/2026)
+19. Broker, builder, developer bhi dukaan se seedha poochh sakein. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 
 ## 9. Support / Staff panel
 
 **Kul 30 kaam: 0 ban gaye, 30 baaki**
+
+Banne ka order, 11 phase: 9.1 staff ke role aur unke menu, 9.2 member ki "Problem batao" aur tickets, 9.3 staff ka inbox, 9.4 ticket ki history aur rating,
+9.5 member search aur detail, 9.6 login me madad, demo aur suspend, 9.7 listing approve aur sudhaar, 9.8 fake ki jaanch aur badge, 9.9 complaint aur follow-up,
+9.10 help ke lekh aur reports, 9.11 dashboard.
 
 ### Member ke liye madad (har panel me)
 
