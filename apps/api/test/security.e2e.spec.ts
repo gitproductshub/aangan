@@ -50,6 +50,8 @@ const PUBLIC: Record<string, string> = {
   'GET site/projects/:id/photo': 'its first photo for link previews, only of an open project of a real company',
   'GET site/vendors': 'Directory > Vendors: what a vendor wrote for everybody, own list of fields, never number, email or account id (vendor-shop.e2e.spec.ts); 20 on a page',
   'GET site/vendors/:id': 'public page of one shop: as site/vendors',
+  'GET site/properties/:id/services': '"Services near this property": at most 6 shops of its city, the same fields as site/vendors (vendor-near.e2e.spec.ts)',
+  'GET site/home-setup': 'Home Setup Package: shops of one city for four kinds of work, the same fields as site/vendors, at most 20 each (vendor-near.e2e.spec.ts)',
   'GET site/brokers/:id': 'public page of one broker: as site/brokers',
   'POST site/message': '"Contact us" of the website; captcha, 3 a day from one number, 50 a day in all',
   'GET files/:id/:size': 'one photo / video / PDF: needs the signed link, which the API gives only to who may see it; 1-2 hours',

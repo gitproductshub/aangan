@@ -1,0 +1,112 @@
+/* After "Ask these shops" of the Home Setup Package (Phase 8.6): one card for each shop, two beside each other on a computer. Only design tokens. */
+.page {
+  min-width: 0;
+  max-width: 1280px;
+  display: grid;
+  gap: var(--space-14);
+}
+.top {
+  padding: var(--space-16);
+  border-radius: var(--radius-20);
+  background: var(--okSoft);
+  border: 1px solid var(--okBg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+}
+.mark {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--okBg);
+  color: var(--good);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.top h2 {
+  margin: 0;
+  font-size: var(--text-20);
+  font-weight: var(--weight-heavy);
+}
+.top p {
+  margin: 2px 0 0;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--chipInk);
+}
+.shops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.shops > li {
+  min-width: 0;
+  padding: var(--space-16);
+  border-radius: var(--radius-20);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.shop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--ink);
+}
+.shop > span:last-child {
+  min-width: 0;
+}
+.shop b,
+.shop span > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shop b {
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.shop span > span {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.note {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+}
+.next > * {
+  min-height: var(--h-50);
+  box-sizing: border-box;
+  padding: 0 var(--space-20);
+  flex: 1 1 200px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+  cursor: pointer;
+}
+@media (min-width: 900px) {
+  .shops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .next > * {
+    flex: 0 0 auto;
+  }
+}

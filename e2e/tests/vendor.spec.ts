@@ -196,3 +196,55 @@ test('a customer gives stars to a shop; the vendor asks for the badge, Super Adm
   expect(await visitor.content()).not.toContain('Kiran');
   for (const one of [visitor, vendor]) await one.context().close();
 });
+
+// Phase 8.6 (P6 "aapki najdiki service", "Home Setup Package"; V4-7)
+test('the page of a property shows the shops near it; a visitor puts a package together, logs in and asks all shops at once', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
+  const tail = randomPhone().slice(-6);
+  const headers = () => ({ 'Idempotency-Key': randomUUID() });
+  const vendors: { name: string; phone: string }[] = [];
+  for (const [work, name] of [['Interior designer', `Asha Interiors ${tail}`], ['Electric shop', `Vijli House ${tail}`]] as const) {
+    const vendor = await (await browser.newContext({ baseURL })).newPage();
+    const phone = randomPhone();
+    await loginAs(vendor, await seedMember('VENDOR', 'ACTIVE', undefined, phone, { name: 'Kalaben Rathod' }));
+    const { categories } = (await (await vendor.request.get('/api/v1/vendor/shop')).json()) as { categories: { id: string; en: string }[] };
+    const categoryId = categories.find((c) => c.en === work)?.id;
+    expect(categoryId, work).toBeTruthy();
+    expect((await vendor.request.post('/api/v1/vendor/shop', { data: { name, address: null, opensAt: null, closesAt: null, closedDays: [], categoryIds: [categoryId], areaIds: [] }, headers: headers() })).ok()).toBe(true);
+    vendors.push({ name, phone });
+    await vendor.context().close();
+  }
+
+  // From the page of a property, when one is open here (other tests make them).
+  const { items } = (await (await page.request.get('/api/v1/site/properties?purpose=SELL')).json()) as { items: { id: string; form: string | null; city: { en: string } | null }[] };
+  const home = items.find((l) => l.city?.en === 'Junagadh' && l.form !== 'LAND' && l.form !== 'FARM' && l.form !== 'ESTATE');
+  if (home) {
+    await page.goto(`/property/${home.id}`);
+    const near = page.getByRole('region', { name: 'Services near this property' });
+    await expect(near.getByRole('listitem').first()).toBeVisible();
+    await near.getByRole('link', { name: /Home Setup Package/ }).click();
+  } else await page.goto('/home-setup');
+  await expect(page.getByRole('heading', { level: 1, name: 'Home Setup Package' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Choose a shop first' })).toBeDisabled();
+  for (const [work, { name }] of [['Interior', vendors[0]], ['Electric', vendors[1]]] as [string, { name: string }][]) {
+    const step = page.getByRole('region', { name: work, exact: true });
+    const all = step.getByRole('button', { name: /^Show all/ });
+    if (await all.count()) await all.click();
+    const mine = step.getByRole('button', { name: new RegExp(name) });
+    // At most 20 of one kind, in turn: with very many shops of other tests it can be left out today.
+    await (await mine.count() ? mine : step.getByRole('button').first()).click();
+  }
+  await page.getByRole('link', { name: 'Ask these 2 shops' }).click();
+  await expect(page).toHaveURL(/login/);
+  await loginAs(page, await seedMember('CUSTOMER', 'ACTIVE', undefined, randomPhone(), { name: 'Kiran Joshi' }));
+  await page.waitForURL('**/app/home-setup');
+  const ask = page.getByRole('dialog', { name: 'Home Setup Package' });
+  await ask.getByLabel('What do you need?').fill('New 2 BHK flat, ready in March');
+  await expect(ask.getByRole('button', { name: 'Show the numbers' })).toBeEnabled({ timeout: 20_000 });
+  await ask.getByRole('button', { name: 'Show the numbers' }).click();
+  await expect(main(page).getByRole('heading', { name: 'Your shops are asked' })).toBeVisible();
+  await expect(main(page).locator('a[href^="tel:+91"]').first()).toBeVisible();
+  await main(page).getByRole('link', { name: 'All my enquiries' }).click();
+  await expect(main(page).locator('a[href^="/app/enquiries/"]')).toHaveCount(2);
+  await main(page).locator('a[href^="/app/enquiries/"]').first().click();
+  await expect(main(page).getByText('New 2 BHK flat, ready in March')).toBeVisible();
+});

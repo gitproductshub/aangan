@@ -1,0 +1,272 @@
+/* "Home Setup Package" (Phase 8.6), designed here (CLAUDE.md section 23): four works as cards and beside them what he chose; on a phone one after the other. Only design tokens. */
+.page {
+  --line: var(--wline);
+  min-width: 0;
+  max-width: 1280px;
+}
+.top {
+  margin-bottom: var(--space-14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10) var(--space-16);
+}
+.top p {
+  margin: 0;
+  flex: 1 1 240px;
+  font-size: var(--text-15);
+  line-height: 1.5;
+  color: var(--chipInk);
+}
+.split,
+.steps {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+.step,
+.mine {
+  min-width: 0;
+  border-radius: var(--radius-20);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.step {
+  overflow: hidden;
+}
+.step header {
+  padding: var(--space-14) var(--space-16);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  border-bottom: 1px solid var(--lineSoft);
+}
+.mark {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.step :is(h2, h3),
+.mine :is(h2, h3) {
+  margin: 0;
+  font-size: var(--text-17);
+  line-height: 1.3;
+  font-weight: var(--weight-heavy);
+}
+.step header p {
+  margin: 2px 0 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.none {
+  margin: 0;
+  padding: var(--space-16);
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.shops,
+.mine ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shops li {
+  display: flex;
+  align-items: center;
+}
+.shops li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.shops li[data-on] {
+  background: var(--pickTint);
+}
+.shops button {
+  min-width: 0;
+  min-height: 72px;
+  padding: var(--space-10) 0 var(--space-10) var(--space-16);
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  text-align: left;
+  cursor: pointer;
+}
+.dot {
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--tickLine);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+[data-on] > button > .dot {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+.face {
+  width: 44px;
+  height: 44px;
+}
+.text {
+  min-width: 0;
+  flex: 1;
+}
+.text > b,
+.text > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text > b {
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.text > span {
+  margin-top: 1px;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.shops a {
+  width: 34px;
+  height: 34px;
+  margin: 0 var(--space-12) 0 var(--space-10);
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shops a::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.more {
+  width: 100%;
+  min-height: var(--h-44);
+  border: 0;
+  border-top: 1px solid var(--lineSoft);
+  background: transparent;
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  cursor: pointer;
+}
+.mine {
+  padding: var(--space-18) var(--space-16);
+}
+.mine ul {
+  margin: var(--space-10) 0 var(--space-14);
+}
+.mine li {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  font-size: var(--text-14);
+  color: var(--muted);
+}
+.mine li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.mine li svg {
+  flex-shrink: 0;
+}
+.mine li > b {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-medium);
+}
+.mine li > span {
+  flex-shrink: 0;
+}
+.mine li[data-on] {
+  color: var(--ink);
+}
+.mine li[data-on] svg {
+  color: var(--good);
+}
+.mine li[data-on] > b {
+  font-weight: var(--weight-heavy);
+}
+.mine > p {
+  margin: var(--space-12) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.go,
+.goAll {
+  width: 100%;
+  min-height: var(--h-50);
+  box-sizing: border-box;
+  padding: 0 var(--space-18);
+  border: 0;
+  border-radius: var(--radius-14);
+  background: var(--brand);
+  color: var(--onBrand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+  cursor: pointer;
+}
+.goAll {
+  width: auto;
+}
+.go:disabled {
+  background: var(--chip);
+  color: var(--muted);
+  cursor: default;
+}
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--space-20);
+  }
+  .mine {
+    position: sticky;
+    top: var(--space-20);
+  }
+  .shops button:hover {
+    background: var(--rowTint);
+  }
+  .shops li[data-on] button:hover {
+    background: transparent;
+  }
+}
+@media (min-width: 1180px) {
+  .page:not([data-panel]) .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Beside the menu of a panel there is less room: a long name of a shop first. */
+@media (min-width: 1440px) {
+  .page[data-panel] .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

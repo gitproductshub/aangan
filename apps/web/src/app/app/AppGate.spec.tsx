@@ -81,7 +81,7 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
   });
 
   it.each([
-    ['CUSTOMER', 10, ['Home', 'Search', 'Saved']],
+    ['CUSTOMER', 11, ['Home', 'Search', 'Saved']],
     ['BUILDER', 11, ['Home', 'Projects', 'Enquiries']],
     ['DEVELOPER', 12, ['Home', 'Projects', 'Land']],
     ['VENDOR', 8, ['Home', 'Enquiries', 'Shop']],

@@ -313,6 +313,8 @@ export const LISTING_PURPOSES = Object.freeze(['SELL', 'RENT']);
 const RENT_FORMS = Object.freeze(['FLAT', 'HOME', 'SHOP', 'FACTORY', 'ESTATE', 'OTHER']);
 export const purposeFits = (purpose, form) => purpose !== 'RENT' || RENT_FORMS.includes(form);
 /** A developer buys and sells land (P3; Phase 7.8): plots, farm land, industrial land, never a home or a shop. */
+/** "Home Setup Package" for a new home (P6; Phase 8.6): interior + furniture + electric + paint in one place. */
+export const SETUP_KINDS = Object.freeze(['INTERIOR', 'FURNITURE', 'ELECTRIC', 'PAINT']);
 export const LAND_FORMS = Object.freeze(['LAND', 'FARM', 'ESTATE']);
 export const tradesIn = (role, purpose, form) => role !== 'DEVELOPER' || (purpose === 'SELL' && LAND_FORMS.includes(form));
 export const AREA_UNITS = Object.freeze(['SQFT', 'SQYD', 'SQM', 'VIGHA', 'GUNTHA', 'ACRE']);

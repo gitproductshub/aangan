@@ -33,7 +33,7 @@ const all = (m: Texts): string[] => {
     ...[...Object.values(m.network.done), m.network.diary.made],
     ...[m.claims.done, m.claims.same],
     ...[m.sales.marked, m.sales.customers.given, m.sales.find.sent],
-    ...[m.enquiry.opened, m.enquiry.replySaved, m.enquiry.noteSaved, m.enquiry.visit.agreed, m.enquiry.visit.offDone, m.enquiry.visit.sent, ...Object.values(m.enquiry.wrong)],
+    ...[m.homeSetup.opened, m.enquiry.opened, m.enquiry.replySaved, m.enquiry.noteSaved, m.enquiry.visit.agreed, m.enquiry.visit.offDone, m.enquiry.visit.sent, ...Object.values(m.enquiry.wrong)],
     ...[...Object.values(m.agreement.done), m.agreement.help.copied, m.agreement.b2b.marks.done, m.brokerProfile.idCopied, m.agreement.help.stopped, ...Object.values(m.agreement.wrong)],
     ...[m.help.report.sent, m.help.need.openDone, m.help.need.closedDone, m.help.need.saved, m.help.friends.copied, m.help.rate.saved, ...Object.values(m.help.wrong)],
     ...[p, { ...p, ...p.rent }, { ...p, ...p.farm }].flatMap((t) => [ t.renew.done, t.soldDone, t.copied, t.priceDone, t.againDone, t.sentToast, t.draftKept, t.removed]),

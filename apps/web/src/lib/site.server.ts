@@ -3,6 +3,7 @@ import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 import { MESSAGES, type Messages } from '../i18n/messages';
 import { getPreferences } from './preferences.server';
+import type { HomeSetupData } from '../components/vendor/setup-picks';
 import type { Contact, SiteBrokerPage, SiteBrokers, SiteBuilderPage, SiteBuilders, SiteFound, SiteHome, SiteProject, SiteProperty, SiteTowns, SiteVendorPage, SiteVendors } from '../app/(site)/_site/site-types';
 
 /** The page never waits longer for the API; the browser asks again then. */
@@ -49,6 +50,8 @@ export const readPeople = (path: string) => ask<SiteBrokers | SiteBuilders | Sit
 export const readBroker = cache(async (id: string) => load<SiteBrokerPage>(`/site/brokers/${encodeURIComponent(id)}`, await asVisitor()));
 export const readBuilder = cache(async (id: string) => load<SiteBuilderPage>(`/site/builders/${encodeURIComponent(id)}`, await asVisitor()));
 export const readVendor = cache(async (id: string) => load<SiteVendorPage>(`/site/vendors/${encodeURIComponent(id)}`, await asVisitor()));
+/** The Home Setup Package (Phase 8.6). */
+export const readSetup = (city?: string) => ask<HomeSetupData>(`/site/home-setup${city ? `?city=${city}` : ''}`);
 /** Township and plotting: the projects of developers (Phase 7.4). */
 export const readTowns = (path: string) => ask<SiteTowns>(path);
 export const readProject = cache(async (id: string) => load<SiteProject>(`/site/projects/${encodeURIComponent(id)}`, await asVisitor()));

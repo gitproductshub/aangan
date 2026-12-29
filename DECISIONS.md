@@ -1280,6 +1280,7 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 2. (8.3) Abhi sirf customer hi vendor se poochh sakta hai. Kya broker, builder aur developer bhi dukaan se seedha poochh sakein? Salah: haan, unhe bhi painter ya interior wale ki zaroorat padti hai (builder project ka kaam alag se de sakta hai).
 3. (8.4) Review me customer abhi star aur ready shabd (jaise "Good work", "On time") deta hai, apne shabd nahi likh sakta. Kya khud likhne ka box chahiye? Salah: haan, par Part 10 ke saath, jab review jaanchne (moderation) ka page banega; tab tak koi galat baat website par nahi ja sakti.
 4. (8.4) Verified badge ke liye dukaan me kya dekhna zaroori hai? Abhi: naam, pata aur phone ka ek call. Salah: itna kaafi hai; chaho to baad me GST ya dukaan licence ki photo bhi maang sakte hain.
+5. (8.6) "Najdiki service" me abhi free din (demo) wali dukaan bhi sabki tarah baari-baari se dikhti hai. Kya sirf plan lene wali dukaan dikhe? Salah: abhi sab dikhein, taaki dukaanein judein; Part 11 me plan wali dukaan upar aa sakti hai.
 
 ### Part 8, technical (decided by Claude Code)
 
@@ -1304,6 +1305,10 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 - 8.4: Shops of test accounts wait in a list of their own (button "Test accounts"), so the number at Settings and on Home counts only real ones.
 - 8.5: A developer uses the same routes, terms and rules as a builder; the database rule `agreements_guard` now allows PROJECT and WORK from BUILDER or DEVELOPER (migration `20270127000000_developer_vendor`). In a demo "all brokers" stays closed for him too (V3-11).
 - 8.5: Of a vendor the list shows only what everybody can read on the website (`PUBLIC_SHOP`), never his number or address; a vendor without a page stands there with name and city as before.
+- 8.6: Near a property: the server reads its city, area and kind and looks for shops with `inTurn` (rank inside each kind by `md5(shop, day, property)`), so every kind has its turn first and no shop is always on top. A shop that chose no area of that city works in all of it. A sold property shows nothing.
+- 8.6: Kinds: buildings = interior, electric, painter, paint, furniture; plot / land = architect, surveyor; farm also farming supplies. Fixed ids of the first list (migration `lists`); a kind that Super Admin hid is left out.
+- 8.6: The Home Setup Package has no table of its own: what is chosen stays in the tab (`setup-picks.ts`), asking makes one normal enquiry per shop (`POST enquiries/home-setup`), all or none, each counted in the daily limit; one asked before is not made again.
+- 8.6: No price of a package is shown: the PDF names none and Aangan does not sell it.
 
 ## Raat ka kaam: Part 7 Developer panel (plan of 27/12/2026, ONLY the chat that gets his master prompt)
 

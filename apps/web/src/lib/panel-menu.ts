@@ -16,6 +16,7 @@ interface MenuPage {
   team?: 'ALL' | 'MANAGER';
 }
 const COIN = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 8h6M9 11h6M13.500 17l-4.500-6h1.500a3 3 0 0 0 0-3';
+const SOFA = 'M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2';
 const SWAP = 'M4 8h13M14 5l3 3l-3 3M20 16H7M10 13l-3 3l3 3';
 const page = (href: string, icon: string, word: MenuWord, team?: MenuPage['team']): MenuPage => ({ href: `/app/${href}`, icon, word, ...(team && { team }) });
 
@@ -30,7 +31,7 @@ const REPORTS = page('reports', REPORT, 'reports', 'MANAGER');
 const PLAN = page('plan', BILL, 'plan');
 
 const MENUS: Partial<Record<AccountRole, MenuPage[]>> = {
-  CUSTOMER: [HOME, page('find', SEARCH, 'find'), page('saved', HEART, 'saved'), page('listings', SECTION_ICON.listings, 'myProperty'), ENQUIRIES, page('requirements', NOTE, 'needs'), AGREEMENTS, page('papers', BILL, 'papers'), page('loan', BANK, 'loan'), SETTINGS],
+  CUSTOMER: [HOME, page('find', SEARCH, 'find'), page('saved', HEART, 'saved'), page('listings', SECTION_ICON.listings, 'myProperty'), ENQUIRIES, page('requirements', NOTE, 'needs'), AGREEMENTS, page('papers', BILL, 'papers'), page('loan', BANK, 'loan'), page('home-setup', SOFA, 'homeSetup'), SETTINGS],
   BROKER: [HOME, page('customers', SECTION_ICON.customers, 'customers'), page('listings', SECTION_ICON.listings, 'listings'), page('enquiries', TALK, 'enquiries'), page('deals', ADD_ICON.deal, 'deals'), page('diary', DIARY, 'diary'), page('friends', ADD_ICON.customer, 'friends'), AGREEMENTS, REPORTS, page('profile', FACE, 'profile'), PLAN, SETTINGS],
   BUILDER: [HOME, PROJECTS, ENQUIRIES, page('visits', ADD_ICON.visit, 'visits', 'ALL'), BROKERS, AGREEMENTS, COMPANY, page('team', ADD_ICON.member, 'team', 'MANAGER'), REPORTS, PLAN, SETTINGS],
   DEVELOPER: [HOME, PROJECTS, page('land', LAND, 'land'), page('listings', SECTION_ICON.home, 'forSale'), ENQUIRIES, page('enquiries?of=investors', COIN, 'investors'), BROKERS, AGREEMENTS, COMPANY, REPORTS, PLAN, SETTINGS],

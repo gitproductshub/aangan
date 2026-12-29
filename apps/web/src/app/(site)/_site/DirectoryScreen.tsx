@@ -7,7 +7,7 @@ import { PAGE_SIZE } from '@aangan/validation';
 import { BrokerFace } from '../../../components/broker/BrokerFace';
 import { yearsText } from '../../../components/broker/broker-text';
 import { EmptyState } from '../../../components/EmptyState';
-import { Icon } from '../../../components/icons';
+import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SelectBox } from '../../../components/SelectBox';
@@ -23,9 +23,11 @@ import type { SiteBrokers, SiteBuilders, SitePlace, SiteVendors } from './site-t
 import { useAnswer } from './useAnswer';
 import { usePlaces } from './usePlaces';
 
+const HOME = 'M4 11l8-7l8 7v9H4zM9.500 20v-6h5v6';
+
 /** Directory (Website-LOCKED.dc.html): builders (Phase 6.1), brokers (Phase 5.1) and vendors with kind of work and city (Phase 8.1). */
 export function DirectoryScreen({ tab, at, filter, initial }: { tab: DirectoryTab; at: SitePage; filter: VendorFilter; initial: SiteBrokers | SiteBuilders | SiteVendors | null }) {
-  const { site: t } = usePreferences().messages;
+  const { site: t, homeSetup } = usePreferences().messages;
   const router = useRouter();
   return (
     <div className={`${styles.wrap} ${styles.page}`}>
@@ -49,7 +51,21 @@ export function DirectoryScreen({ tab, at, filter, initial }: { tab: DirectoryTa
           </div>
         </div>
       </section>
-      {tab === 'vendors' ? <VendorFilters filter={filter} kinds={(initial as SiteVendors | null)?.categories} /> : null}
+      {tab === 'vendors' ? (
+        <>
+          <Link href={filter.city ? `/home-setup?city=${filter.city}` : '/home-setup'} prefetch={false} className={styles.dirSetup}>
+            <span className={styles.dirMark}>
+              <Icon path={HOME} size={24} strokeWidth={1.8} />
+            </span>
+            <span>
+              <b>{homeSetup.title}</b>
+              <span>{homeSetup.sub}</span>
+            </span>
+            <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
+          </Link>
+          <VendorFilters filter={filter} kinds={(initial as SiteVendors | null)?.categories} />
+        </>
+      ) : null}
       <div className={styles.dirList}>{tab === 'brokers' ? <Brokers at={at} initial={initial as SiteBrokers | null} /> : tab === 'builders' ? <Builders at={at} initial={initial as SiteBuilders | null} /> : <Vendors at={at} filter={filter} initial={initial as SiteVendors | null} />}</div>
     </div>
   );

@@ -387,6 +387,37 @@
 .dirTabs .segment {
   max-width: none;
 }
+.dirAlone {
+  margin-bottom: var(--space-16);
+}
+/* Home Setup Package on the tab of the vendors (Phase 8.6) */
+.dirSetup {
+  margin-top: var(--space-14);
+  padding: var(--space-12) var(--space-16) var(--space-12) var(--space-12);
+  border-radius: var(--radius-20);
+  background: linear-gradient(120deg, var(--faceA), var(--faceB));
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.dirSetup > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.dirSetup b,
+.dirSetup b + span {
+  display: block;
+}
+.dirSetup b {
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.dirSetup b + span {
+  font-size: var(--text-13);
+  line-height: 1.4;
+  color: var(--faceInk);
+}
 .dirFilters {
   margin-top: var(--space-14);
   display: grid;
