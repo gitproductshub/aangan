@@ -2297,6 +2297,8 @@ export const en = {
     mineAll: 'All my enquiries',
     again: 'Choose again',
   },
+  /** The shops a broker or a builder asked (Phase 8.9). */
+  askedShops: { title: 'Shops you asked', sub: 'Their numbers and your stars', does: 'What it does', noneSub: 'Open a shop in the directory and tap Call or WhatsApp.', find: 'See the shops' },
   enquiry: {
     showAll: 'Show all',
     one: 'Enquiry',

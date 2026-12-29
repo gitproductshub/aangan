@@ -90,6 +90,7 @@ td .marks {
   justify-content: center;
 }
 .safe p {
+  flex: 1;
   margin: 0;
   min-width: 0;
   font-size: var(--text-13);

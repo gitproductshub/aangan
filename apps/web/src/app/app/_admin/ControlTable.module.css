@@ -36,6 +36,11 @@
 .head + .nothing {
   border-top: 1px solid var(--line);
 }
+/* No head: the names of the columns keep the round corners of the card. */
+.card > .table:first-child {
+  overflow: hidden;
+  border-radius: var(--radius-18) var(--radius-18) 0 0;
+}
 .title {
   margin: 0;
   font-size: var(--text-16);

@@ -83,7 +83,7 @@ export function EnquiryPage({ id }: { id: string }) {
           </div>
           <ContactLinks enquiry={enquiry} onUse={contacted} />
           <AutoReply enquiry={enquiry} />
-          {broker && enquiry.name ? <KeepCustomer enquiryId={id} /> : null}
+          {broker && mine && enquiry.name ? <KeepCustomer enquiryId={id} /> : null}
         </section>
         {toShop ? null : <VisitCard enquiry={enquiry} open={stillUp(enquiry)} words={t.visit} onChanged={load} />}
       </div>

@@ -24,6 +24,7 @@ let lines: EnquiryFull[];
 let asked: string[];
 let sent: { path: string; body: unknown }[];
 let refuse: string | null;
+let shops: number;
 const shop = { id: 's1', name: 'Soni Interiors', city: 'Junagadh', photo: null, picture: null, categories: [{ en: 'Interior', hi: null, gu: null }], areas: [], address: null, opensAt: null, closesAt: null, closedDays: [], pin: null, services: [], files: [], verified: false, rating: null, reviews: { n: 0, stars: null, spread: [], points: [] } };
 const toShop: EnquiryFull = { ...base, property: null, toShop: true, shop, words: 'Kitchen, 90 sq ft', name: 'Soni Interiors' };
 let n = 0;
@@ -43,6 +44,7 @@ beforeEach(() => {
   asked = [];
   sent = [];
   refuse = null;
+  shops = 0;
   mocked.mockImplementation(async (path, init) => {
     if (init?.method === 'POST') {
       sent.push({ path, body: init.body });
@@ -50,7 +52,7 @@ beforeEach(() => {
       return { ok: true, data: (path === '/enquiries' ? one : undefined) as never };
     }
     asked.push(path);
-    const data = path === '/enquiries/numbers' ? { in: 2, out: 0 } : path === '/enquiries/auto-reply' ? { text: null } : path.startsWith('/site/vendors/') ? shop : path.startsWith('/enquiries/of-shop/') ? { id: null } : path.startsWith('/enquiries?') ? { items: lines, total: lines.length } : one;
+    const data = path === '/enquiries/numbers' ? { in: 2, out: 0, shops } : path === '/enquiries/auto-reply' ? { text: null } : path.startsWith('/site/vendors/') ? shop : path.startsWith('/enquiries/of-shop/') ? { id: null } : path.startsWith('/enquiries?') ? { items: lines, total: lines.length } : one;
     return { ok: true, data: data as never };
   });
 });
@@ -232,5 +234,45 @@ describe('the shop of a vendor (P6, V4-7; Phase 8.3)', () => {
     expect(screen.getByRole('heading', { name: 'You wrote' })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Soni Interiors, Junagadh/ }).getAttribute('href')).toBe('/app/find/vendors/s1');
     expect(screen.queryByText('How far are you?')).toBeNull();
+  });
+});
+
+describe('a broker or a builder asks a shop (Phase 8.9)', () => {
+  it('asks like a customer, and the way to the shops stands on his enquiries only once he asked one', async () => {
+    one = toShop;
+    await show(<FoundShop id="s1" />, 'BUILDER');
+    await tap('Call');
+    await tap('I am human');
+    await tap('Show the number');
+    expect(sent).toEqual([{ path: '/enquiries', body: { shopId: 's1', captchaToken: 'tok' } }]);
+    cleanup();
+    lines = [];
+    await show(<EnquiriesScreen property={null} />, 'BROKER');
+    expect(screen.queryByRole('link', { name: /Shops you asked/ })).toBeNull();
+    cleanup();
+    shops = 2;
+    await show(<EnquiriesScreen property={null} />, 'BROKER');
+    expect(screen.getByRole('link', { name: /Shops you asked \(2\)/ }).getAttribute('href')).toBe('/app/enquiries/asked');
+  });
+
+  it('the shops he asked: only that side, without tabs; empty = the way to the directory', async () => {
+    lines = [toShop];
+    await show(<EnquiriesScreen property={null} only="out" />, 'BUILDER');
+    expect(asked).toContain('/enquiries?side=out&limit=20');
+    expect(screen.queryByText('For my property')).toBeNull();
+    expect(screen.getByRole('link', { name: /Soni Interiors/ }).getAttribute('href')).toBe('/app/enquiries/asked/e1');
+    cleanup();
+    lines = [];
+    await show(<EnquiriesScreen property={null} only="out" />, 'BROKER');
+    expect(screen.getByRole('link', { name: 'See the shops' }).getAttribute('href')).toBe('/directory?show=vendors');
+  });
+
+  it('one of them: his words, the shop and the stars; it is no customer to keep in his diary', async () => {
+    one = toShop;
+    await show(<EnquiryPage id="e1" />, 'BROKER');
+    expect(screen.getByText('Kitchen, 90 sq ft')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'How was the shop?' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Keep|customers/ })).toBeNull();
+    expect(screen.queryByLabelText('My note')).toBeNull();
   });
 });

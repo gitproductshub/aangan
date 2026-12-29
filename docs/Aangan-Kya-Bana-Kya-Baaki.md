@@ -34,7 +34,7 @@ Aakhri update: 29/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). Phase 7.10 (project ya jameen broker ko) aur 7.11 (aapke badlav) bhi (aapne OK kiya, 28/12/2026). Vendor panel (8.1 se 8.8) bhi (aapne OK kiya, 29/12/2026). **Agla:** Phase 8.9 (broker, builder, developer bhi dukaan se poochhein), phir Part 9.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). Phase 7.10 (project ya jameen broker ko) aur 7.11 (aapke badlav) bhi (aapne OK kiya, 28/12/2026). Vendor panel (8.1 se 8.8) bhi (aapne OK kiya, 29/12/2026). Phase 8.9 (broker, builder, developer bhi dukaan se poochhein) bana, aapka test baaki. **Agla:** Part 9, Support / Staff panel.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -374,7 +374,7 @@ aur developer bhi dukaan se poochhein.
 16. Demo ke niyam. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 17. Mere samjhaute. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 18. Dashboard (aakhri). ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
-19. Broker, builder, developer bhi dukaan se seedha poochh sakein (aapka haan, 29/12/2026): Phase 8.9, agla kaam
+19. Broker, builder, developer bhi dukaan se seedha poochh sakein. **Bana, aapka test baaki** (8.9, 29/12/2026)
 
 ## 9. Support / Staff panel
 

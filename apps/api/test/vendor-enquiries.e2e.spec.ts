@@ -118,8 +118,44 @@ describe('Enquiries of a vendor (e2e)', () => {
     expect(made.toId).toBe(vendor.id);
   });
 
-  it('only a customer asks, only a shop that everybody sees, never a test account and a real one', async () => {
-    for (const role of ['BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR']) expect((await post('enquiries', await make(role, role), { shopId: shop })).status, role).toBeGreaterThanOrEqual(400);
+  // Phase 8.9: they need a painter or an interior too.
+  it.each(['BROKER', 'BUILDER', 'DEVELOPER'])('a %s asks the same way, has it among what he asked, and gives stars', async (role) => {
+    const who = await make(role, 'Bhavesh Mehta');
+    expect((await get(`enquiries/of-shop/${shop}`, who).expect(200)).body).toEqual({ id: null });
+    expect((await get('enquiries/numbers', who).expect(200)).body).toMatchObject({ in: 0, out: 0, shops: 0 });
+    const made = await ask(who);
+    expect(made).toMatchObject({ side: 'out', name: 'Soni Interiors', phone: (vendor as Person & { phone: string }).phone, toShop: true, words: NEED });
+    expect((await ask(who, 'Again')).id).toBe(made.id);
+    expect((await get(`enquiries/of-shop/${shop}`, who).expect(200)).body).toEqual({ id: made.id });
+    expect((await get('enquiries/numbers', who).expect(200)).body).toMatchObject({ in: 0, out: 0, shops: 1 });
+    expect((await list(who, 'side=out')).items.map((e) => e.id)).toEqual([made.id]);
+    expect((await list(who, 'side=in')).total).toBe(0);
+    expect((await get(`enquiries/${made.id}`, vendor).expect(200)).body).toMatchObject({ side: 'in', name: 'Bhavesh Mehta', phone: who.phone, words: NEED });
+    await post(`enquiries/${made.id}/rating`, who, { stars: 5, points: ['GOOD_WORK'] }).expect(204);
+    expect((await get(`enquiries/${made.id}`, who).expect(200)).body.rating).toEqual({ stars: 5, points: ['GOOD_WORK'] });
+    // Another one of the same role gets nothing of it, and gives no stars without having asked.
+    const other = await make(role, 'Somebody');
+    await get(`enquiries/${made.id}`, other).expect(404);
+    await post(`enquiries/${made.id}/rating`, other, { stars: 1, points: [] }).expect(404);
+    expect((await list(other, 'side=out')).total).toBe(0);
+    // Only the shop: a project and the Home Setup Package stay with the customer.
+    expect((await post('enquiries', who, { projectId: randomUUID() })).status).toBe(403);
+    await post('enquiries/home-setup', who, { shopIds: [shop] }).expect(403);
+  });
+
+  it('a broker and a builder ask no owner here; the team of a builder asks nobody', async () => {
+    for (const role of ['BROKER', 'BUILDER']) expect((await post('enquiries', await make(role, role), { listingId: randomUUID() })).status, role).toBe(403);
+    const [builder, sales] = [await make('BUILDER', 'Boss'), await make('BUILDER', 'Sales')];
+    await db.query(`INSERT INTO companies (id, owner_id, name, since_year, updated_at) VALUES ($1, $2, 'Boss Homes', 2010, now())`, [randomUUID(), builder.id]);
+    await db.query(`INSERT INTO company_members (id, company_id, user_id, role, name, email_encrypted, email_hash, joined_at, updated_at) SELECT $1, id, $2, 'SALES', 'Sales', 'x', $3, now(), now() FROM companies WHERE owner_id = $4`, [randomUUID(), sales.id, randomUUID(), builder.id]);
+    await post('enquiries', sales, { shopId: shop }).expect(403);
+    await get(`enquiries/of-shop/${shop}`, sales).expect(403);
+  });
+
+  it('a vendor asks no shop, only a shop that everybody sees, never a test account and a real one', async () => {
+    for (const who of [vendor, await make('VENDOR', 'Other')]) await post('enquiries', who, { shopId: shop }).expect(403);
+    // His own shop: not in the database either.
+    await expect(app.get(DatabaseService).run(as(vendor, 'VENDOR'), (x) => x.enquiry.create({ data: { shopId: shop, fromId: vendor.id, toId: customer.id } }))).rejects.toThrow();
     expect((await post('enquiries', customer, { shopId: randomUUID() }).expect(404)).body.code).toBe('LISTING_GONE');
     await db.query(`UPDATE users SET status = 'DEMO_EXPIRED' WHERE id = $1`, [vendor.id]);
     expect((await post('enquiries', customer, { shopId: shop }).expect(404)).body.code).toBe('LISTING_GONE');

@@ -2294,6 +2294,7 @@ export const hi: Messages = {
     mineAll: 'मेरी सभी पूछताछ',
     again: 'फिर से चुनें',
   },
+  askedShops: { title: 'जिन दुकानों से पूछा', sub: 'उनके नंबर, और आपके सितारे', does: 'क्या काम', noneSub: 'डायरेक्टरी में दुकान खोलें और कॉल या WhatsApp दबाएँ।', find: 'दुकानें देखें' },
   enquiry: {
     showAll: 'सब दिखाएँ',
     one: 'पूछताछ',

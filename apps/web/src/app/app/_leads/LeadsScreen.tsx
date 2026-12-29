@@ -17,7 +17,9 @@ import { MemberSearch } from '../_admin/ListTools';
 import members from '../_admin/Members.module.css';
 import { FIRST, type Place, useList } from '../_admin/useList';
 import customers from '../_customers/Customers.module.css';
+import { AskedShops } from '../_enquiry/AskedShops';
 import { isAhead, visitText } from '../_enquiry/enquiry-types';
+import { useEnquiryNumbers } from '../_enquiry/useEnquiryNumbers';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import find from '../_find/Find.module.css';
 import { onlyLooks, useMember } from '../member-context';
@@ -56,6 +58,8 @@ export function LeadsScreen({ forVisit = false, free = false }: { /** "Site visi
   const change = (next: Partial<View>) => setView((v) => ({ ...v, place: FIRST, ...next }));
   const { show, project, to, q } = view;
   const numbers = useLeadNumbers(true);
+  /** Of the company only the owner asks a shop. */
+  const shops = <AskedShops numbers={useEnquiryNumbers(member.role === 'BUILDER' && !member.team && !forVisit)} />;
   const people = usePeople(!sales);
   const projects = useProjectNames();
   const asked = new URLSearchParams({ ...(show && (show === 'FREE' ? { free: '1' } : { status: show })), ...(project && { projectId: project }), ...(to && show !== 'FREE' && { to }), ...(q && { q }) });
@@ -143,6 +147,7 @@ export function LeadsScreen({ forVisit = false, free = false }: { /** "Site visi
     return (
       <div className={customers.page}>
         {hint}
+        {shops}
         <ControlCard
           head={tabs}
           right={
@@ -161,6 +166,7 @@ export function LeadsScreen({ forVisit = false, free = false }: { /** "Site visi
   return (
     <div className={customers.page}>
       {hint}
+      {shops}
       {tabs}
       {none ? null : search}
       {none ? null : selects}

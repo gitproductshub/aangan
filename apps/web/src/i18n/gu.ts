@@ -2294,6 +2294,7 @@ export const gu: Messages = {
     mineAll: 'મારી બધી પૂછપરછ',
     again: 'ફરી પસંદ કરો',
   },
+  askedShops: { title: 'જે દુકાનોને પૂછ્યું', sub: 'તેમના નંબર, અને તમારા સ્ટાર', does: 'શું કામ', noneSub: 'ડિરેક્ટરીમાં દુકાન ખોલો અને કૉલ કે WhatsApp દબાવો.', find: 'દુકાનો જુઓ' },
   enquiry: {
     showAll: 'બધું બતાવો',
     one: 'પૂછપરછ',

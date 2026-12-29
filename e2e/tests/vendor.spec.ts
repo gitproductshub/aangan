@@ -144,6 +144,38 @@ test('a visitor asks a shop, logs in on the way, writes what he needs and gets t
   await customer.context().close();
 });
 
+// Phase 8.9: they need a painter or an interior too.
+test('a broker, a builder and a developer ask a shop themselves; the vendor has all three, each finds his shop again and gives stars', async ({ page, browser, baseURL }) => {
+  const [vendorPhone, tail] = [randomPhone(), randomPhone().slice(-6)];
+  await loginAs(page, await seedMember('VENDOR', 'ACTIVE', undefined, vendorPhone, { name: 'Kalaben Rathod' }));
+  const own = async () => (await (await page.request.get('/api/v1/vendor/shop')).json()) as { publicId: string; categories: { id: string }[] };
+  const name = `Kala Lights ${tail}`;
+  expect((await page.request.post('/api/v1/vendor/shop', { data: { name, address: null, opensAt: null, closesAt: null, closedDays: [], categoryIds: [(await own()).categories[0]?.id], areaIds: [] }, headers: { 'Idempotency-Key': randomUUID() } })).ok()).toBe(true);
+  const { publicId } = await own();
+  for (const role of ['BROKER', 'BUILDER', 'DEVELOPER'] as const) {
+    const who = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage();
+    await loginAs(who, await seedMember(role, 'ACTIVE', undefined, randomPhone(), { name: `Asks ${role} ${tail}` }));
+    await who.goto(`/vendors/${publicId}`);
+    await who.getByRole('region', { name: 'Contact the shop' }).getByRole('link', { name: 'Call' }).click();
+    await who.waitForURL(`**/app/find/vendors/${publicId}`);
+    const ask = who.getByRole('dialog');
+    await ask.getByLabel('What do you need?').fill(`Lights for my ${role} office`);
+    await expect(ask.getByRole('button', { name: 'Show the number' })).toBeEnabled({ timeout: 20_000 });
+    await ask.getByRole('button', { name: 'Show the number' }).click();
+    await expect(main(who).locator(`a[href="tel:+91${vendorPhone.slice(-10)}"]`).first()).toBeVisible();
+    await who.goto(role === 'DEVELOPER' ? '/app/enquiries?of=asked' : '/app/enquiries');
+    if (role !== 'DEVELOPER') await main(who).getByRole('link', { name: /^Shops you asked \(1\)/ }).click();
+    await main(who).getByRole('link', { name }).first().click();
+    await expect(main(who).getByText(`Lights for my ${role} office`)).toBeVisible();
+    await main(who).getByRole('group', { name: 'How was the shop?' }).getByRole('button', { name: '5 of 5 stars' }).click();
+    await main(who).getByRole('button', { name: 'Save stars' }).click();
+    await expect(who.getByText('Thank you for your stars')).toBeVisible();
+    await who.context().close();
+  }
+  await page.goto('/app/enquiries');
+  for (const role of ['BROKER', 'BUILDER', 'DEVELOPER']) await expect(main(page).getByText(`Asks ${role} ${tail}`).first()).toBeVisible();
+});
+
 // Phase 8.4 (P6 "Rating and review", "Verified badge")
 test('a customer gives stars to a shop; the vendor asks for the badge, Super Admin gives it, everybody sees both', { tag: '@pr' }, async ({ page, browser, baseURL }) => {
   const ask = async (who: Page, path: string, data: object) => {

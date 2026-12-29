@@ -86,7 +86,7 @@ export function FoundPage({ id }: { id: string }) {
     <PropertyLook
       panel
       listing={listing}
-      services={listing.sold ? null : <NearServices listingId={id} shopHref={(shop) => (customer ? `/app/find/vendors/${shop}` : `/vendors/${shop}`)} setupHref={customer ? (city) => `/app/home-setup?city=${city}` : null} />}
+      services={listing.sold ? null : <NearServices listingId={id} shopHref={(shop) => `/app/find/vendors/${shop}`} setupHref={customer ? (city) => `/app/home-setup?city=${city}` : null} />}
       like={listing.like.map((l) => (
         <FoundCard key={l.id} listing={l} />
       ))}
