@@ -807,8 +807,8 @@ test('Categories and cities, RERA numbers: routes 401, the screens open; no cons
 // Phase 2.7 (search only): closed without a login; Home > box > results with answers given here.
 // Phase 2.7: Super Admin's dashboard. The numbers are made up here (a robot cannot log in on staging); the page is the Live one.
 const ID = '00000000-0000-4000-8000-000000000000';
-/** A button of the page itself that opens a card, not "Help" beside the title (Phase 9.2). */
-const OPENS = 'button[aria-haspopup="dialog"]:not([class*="help"])';
+/** A button of the page itself that opens a card, not "Help" beside the title (Phase 9.2); the "?" of a step (`helpButton`) is one of the page. */
+const OPENS = 'button[aria-haspopup="dialog"]:is(:not([class*="help"]), [class*="helpButton"])';
 /** Home of a builder's company: two projects, six months, one new customer. */
 const BUILDER_BOARD = {
   customers: { waiting: 3, notGiven: 1 }, visitsToday: 2, units: { free: 24, booked: 6, sold: 30 }, liveProjects: 2,
