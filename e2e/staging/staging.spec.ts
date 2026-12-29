@@ -48,6 +48,7 @@ const NO_SHOP = { publicId: null, name: null, city: 'Junagadh', address: null, o
 // Menu and Home show how many enquiries (Phase 3.7) and agreements (3.9) wait: the made-up members of these tests have none, and no broker.
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/enquiries/numbers', (r) => r.fulfill({ json: { in: 0, out: 0 } }));
+  await page.route('**/api/v1/staff/numbers', (r) => r.fulfill({ json: {} }));
   await page.route('**/api/v1/agreements/numbers', (r) => r.fulfill({ json: { waiting: 0 } }));
   await page.route('**/api/v1/my-listings/*/broker', (r) => r.fulfill({ json: { agreement: null } }));
   // The numbers of a customer's Home (Phase 3.10).
@@ -3795,6 +3796,48 @@ test('Vendor dashboard: route 401; Home of a new shop and of a busy one in 3 lan
     await expect(main.locator('a[href^="/app/agreements/"]')).toHaveCount(3);
     await shot('vendor-busy');
   }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 9.1: the staff panel: each role its own menu, only the pages of its rights; numbers short until "Show number".
+test('Staff panel: routes 401; every role its own menu and Home; a page without the right stays closed; "Show number"; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  expect((await request.get(`${baseURL}/api/v1/staff/numbers`)).status()).toBe(401);
+  for (const path of [`admin/phone-changes/${ID}/number`, `admin/shops/${ID}/number`]) expect((await request.post(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const at = new Date().toISOString();
+  const row = { id: ID, fullName: 'Rameshchandra Bhagvanjibhai Chudasama', role: 'VENDOR', status: 'ACTIVE', city: 'Surendranagar', askedAt: at, otherAccount: false, approved: null, outcome: null, decidedAt: null, decidedBy: null, reason: null };
+  const login = (rights: string[]) => give('/auth/session', { member: { id: ID, email: 'meena@example.com', fullName: 'Meena Joshi', role: 'STAFF', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/staff/numbers', { phones: 12, rera: 0, shops: 1 });
+  await give('/admin/phone-changes?*', { items: [{ ...row, oldPhone: '+91 98••••5678', newPhone: '+91 91••••4321' }], total: 1, nextCursor: null });
+  await give('/admin/phone-changes/*/number', { oldPhone: '+91 98123 45678', newPhone: '+91 91234 54321' });
+  await give('/admin/shops?*', { items: [{ ...row, number: 'Shree Kala Interiors, 204, Station Road', canGiveAgain: false, shop: { id: ID, phone: '+91 98••••5678', categories: [{ en: 'Interior designer', hi: 'इंटीरियर डिज़ाइनर', gu: 'ઇન્ટીરિયર ડિઝાઇનર' }] } }], total: 1, nextCursor: null });
+  const main = page.getByRole('main');
+  await login([]);
+  await page.goto('/app');
+  await expect(main.getByText('No work here yet')).toBeVisible();
+  await page.goto('/app/settings/phones');
+  await expect(main.getByText('Kiran', { exact: false })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/app$/);
+  await login(['members.phone', 'verify.rera', 'verify.vendor']);
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    await page.goto('/app');
+    await expect(main.locator('a[href^="/app/settings/"]')).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), lang).toBeLessThanOrEqual(0);
+  }
+  await page.context().clearCookies();
+  await page.goto('/app');
+  await main.getByRole('link', { name: /^Number changes/ }).click();
+  if (isPhone(page)) await page.getByRole('button', { name: /^View: / }).click();
+  await page.getByRole('button', { name: /^Show number/ }).click();
+  await expect(page.getByText('+91 91234 54321').filter({ visible: true }).first()).toBeVisible();
+  await page.goto('/app/settings/shops');
+  await expect(main.getByText('Shree Kala', { exact: false }).first()).toBeVisible();
+  if (info.project.name !== 'desktop') await expect(page.getByRole('navigation', { name: 'Bottom menu' }).getByRole('link')).toHaveCount(4);
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });

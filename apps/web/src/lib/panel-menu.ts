@@ -1,19 +1,22 @@
+import type { StaffRight } from '@aangan/validation';
 import type { Messages } from '../i18n/en';
-import { BAG, BANK, BILL, DIARY, FACE, FEE, HEART, LAND, MEGAPHONE, NOTE, PAPER, PICTURES, REPORT, SEARCH, STAR, TAG, TALK } from './page-icons';
+import { BADGE, BAG, BANK, BILL, DIARY, FACE, FEE, HEART, LAND, MEGAPHONE, NOTE, PAPER, PHONE, PICTURES, REPORT, SEARCH, STAR, TAG, TALK } from './page-icons';
 import { ROLE_ICONS } from './role-icons';
-import { ADD_ICON, type AccountRole, panelOf, SECTION_ICON, sectionPath } from './panel-nav';
+import { ADD_ICON, type AccountRole, SECTION_ICON } from './panel-nav';
 
 /**
  * The menu at the side of a computer and the one that opens on a phone: every page of the role that is built, in the owner's order (28/12/2026).
  * A page of a later Part gets its line here; without one `panel-menu.spec.ts` fails.
  */
-export type MenuWord = keyof Messages['panel']['menuOf'];
+export type MenuWord = keyof Messages['panelMenu'];
 interface MenuPage {
   href: string;
   icon: string;
   word: MenuWord;
   /** Of a builder's company: who beside the owner may open it. */
   team?: 'ALL' | 'MANAGER';
+  /** Of the staff panel (Part 9): the right that opens it. */
+  right?: StaffRight;
 }
 const COIN = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 8h6M9 11h6M13.500 17l-4.500-6h1.500a3 3 0 0 0 0-3';
 const SOFA = 'M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2';
@@ -30,18 +33,21 @@ const COMPANY = page('company', BAG, 'company');
 const REPORTS = page('reports', REPORT, 'reports', 'MANAGER');
 const PLAN = page('plan', BILL, 'plan');
 
-const MENUS: Partial<Record<AccountRole, MenuPage[]>> = {
+const staff = (href: string, icon: string, word: MenuWord, right: StaffRight): MenuPage => ({ ...page(href, icon, word), right });
+
+const MENUS: Record<AccountRole, MenuPage[]> = {
   CUSTOMER: [HOME, page('find', SEARCH, 'find'), page('saved', HEART, 'saved'), page('listings', SECTION_ICON.listings, 'myProperty'), ENQUIRIES, page('requirements', NOTE, 'needs'), AGREEMENTS, page('papers', BILL, 'papers'), page('loan', BANK, 'loan'), page('home-setup', SOFA, 'homeSetup'), SETTINGS],
   BROKER: [HOME, page('customers', SECTION_ICON.customers, 'customers'), page('listings', SECTION_ICON.listings, 'listings'), page('enquiries', TALK, 'enquiries'), page('deals', ADD_ICON.deal, 'deals'), page('diary', DIARY, 'diary'), page('friends', ADD_ICON.customer, 'friends'), AGREEMENTS, REPORTS, page('profile', FACE, 'profile'), PLAN, SETTINGS],
   BUILDER: [HOME, PROJECTS, ENQUIRIES, page('visits', ADD_ICON.visit, 'visits', 'ALL'), BROKERS, AGREEMENTS, COMPANY, page('team', ADD_ICON.member, 'team', 'MANAGER'), REPORTS, PLAN, SETTINGS],
   DEVELOPER: [HOME, PROJECTS, page('land', LAND, 'land'), page('listings', SECTION_ICON.home, 'forSale'), ENQUIRIES, page('enquiries?of=investors', COIN, 'investors'), BROKERS, AGREEMENTS, COMPANY, REPORTS, PLAN, SETTINGS],
   VENDOR: [HOME, ENQUIRIES, page('shop', ROLE_ICONS.vendor, 'shop'), page('services', TAG, 'services'), page('old-work', PICTURES, 'oldWork'), page('ratings', STAR, 'ratings'), AGREEMENTS, PLAN, SETTINGS],
   SUPER_ADMIN: [HOME, page('approvals', SECTION_ICON.approvals, 'approvals'), page('members', SECTION_ICON.members, 'members'), page('listings', SECTION_ICON.listings, 'listings'), page('projects', SECTION_ICON.projects, 'projects'), AGREEMENTS, page('banner', MEGAPHONE, 'banner'), page('switch-panel', SWAP, 'switchPanel'), SETTINGS],
+  // Every staff role sees only the lines of its rights (Phase 9.1).
+  STAFF: [HOME, staff('settings/phones', PHONE, 'phones', 'members.phone'), staff('settings/rera', BADGE, 'rera', 'verify.rera'), staff('settings/shops', ROLE_ICONS.vendor, 'shops', 'verify.vendor'), SETTINGS],
 };
 
-export function menuOf(member: { role: AccountRole; team?: { role: string } }): MenuPage[] {
-  // Staff: their panel comes in Part 9.
-  const all: MenuPage[] = MENUS[member.role] ?? panelOf(member).nav.map((id) => ({ href: sectionPath(id), icon: SECTION_ICON[id], word: id as MenuWord }));
+export function menuOf(member: { role: AccountRole; team?: { role: string }; rights?: string[] }): MenuPage[] {
+  const all = MENUS[member.role].filter(({ right }) => !right || member.rights?.includes(right));
   const place = member.team?.role;
   return place ? all.filter(({ team }) => team === 'ALL' || (team === 'MANAGER' && place === 'MANAGER')) : all;
 }

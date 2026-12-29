@@ -11,8 +11,18 @@ import { endUnfinished } from '../../lib/unfinished';
 import type { AccountRole } from '../../lib/panel-nav';
 import styles from './TestBar.module.css';
 
+/** Which staff role a test person of the team has, by the name the migration gave. */
+export function testStaff(name: string): { id?: keyof Messages['switchPanel']['hints']['STAFF']; nth?: string } {
+  const [, word = '', nth] = /^Test (Support Agent|Team Lead|Verification Officer|Finance Manager|Analyst)(?: (\d+))?$/.exec(name) ?? [];
+  const id = ({ 'Support Agent': 'support', 'Team Lead': 'lead', 'Verification Officer': 'verification', 'Finance Manager': 'finance', Analyst: 'analyst' } as const)[word as 'Analyst'];
+  return { ...(id && { id }), ...(nth && { nth }) };
+}
+
 /** "Test Customer 2" as "Customer 2", in the language of the screen. */
 export function testName(messages: Messages, role: AccountRole, name: string): string {
+  // Of the team each has a staff role: "Test Support Agent 2" as "Staff: Support Agent 2".
+  const { id, nth: at } = testStaff(name);
+  if (role === 'STAFF' && id) return `${messages.panel.role.STAFF}: ${[messages.staff.names[id], at].filter(Boolean).join(' ')}`;
   // Somebody of the team of a builder's company: "Test Builder 1 Sales 2".
   const [, n, team, nth] = /(?: (\d+))?(?: (Manager|Sales)(?: (\d+))?)?$/.exec(name) ?? [];
   const words = team ? messages.invite.teamRoles[team === 'Manager' ? 'MANAGER' : 'SALES'] : null;

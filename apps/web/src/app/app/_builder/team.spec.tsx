@@ -85,6 +85,6 @@ describe('The team of a company (Phase 6.4)', () => {
   });
 
   it('test accounts say who they are', () => {
-    expect(['Test Builder 1', 'Test Builder 1 Manager', 'Test Builder 1 Sales 2', 'Test Staff'].map((n, i) => testName(en, i === 3 ? 'STAFF' : 'BUILDER', n))).toEqual(['Builder 1', 'Builder 1: Manager', 'Builder 1: Sales 2', 'Staff']);
+    expect(['Test Builder 1', 'Test Builder 1 Manager', 'Test Builder 1 Sales 2', 'Test Team Lead'].map((n, i) => testName(en, i === 3 ? 'STAFF' : 'BUILDER', n))).toEqual(['Builder 1', 'Builder 1: Manager', 'Builder 1: Sales 2', 'Staff: Team Lead']);
   });
 });

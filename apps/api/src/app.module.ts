@@ -14,6 +14,7 @@ import { CustomerModule } from './customer/customer.module.js';
 import { EnquiriesModule } from './enquiries/enquiries.module.js';
 import { AgreementsModule } from './agreements/agreements.module.js';
 import { DeveloperModule } from './developer/developer.module.js';
+import { StaffPanelModule } from './staff/staff-panel.module.js';
 import { VendorModule } from './vendor/vendor.module.js';
 import { BuilderModule } from './builder/builder.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
@@ -59,6 +60,7 @@ export class AppModule {
         BrokerModule,
         BuilderModule,
         DeveloperModule,
+        StaffPanelModule,
         VendorModule,
         ProjectsModule,
         SiteModule,

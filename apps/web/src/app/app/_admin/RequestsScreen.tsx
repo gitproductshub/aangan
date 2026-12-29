@@ -24,6 +24,7 @@ import members from './Members.module.css';
 import records from './Records.module.css';
 import { ARROW as ARROW_RIGHT, CLOCK } from './MembersTop';
 import { nameIn } from '../_property/property-types';
+import { useMember } from '../member-context';
 import { ReraNumber } from '../ReraNumber';
 import { ReasonDialog } from './ReasonDialog';
 import { FIRST, type Place, useList } from './useList';
@@ -45,6 +46,8 @@ interface Kind<T> {
   strict?: boolean;
   outcome: (row: T) => State | null;
   approveSub: (row: T) => string;
+  /** Staff see a phone number short: `POST /admin/<path>/<id>/number` gives it in full, and is written down (Phase 9.1). */
+  full?: (row: T, got: PhoneNumbers) => T;
   /** The requests of the test accounts are a list of their own, behind a button. */
   tests?: boolean;
   /** What can still be done with a decided request. */
@@ -52,12 +55,20 @@ interface Kind<T> {
   /** The columns on a computer, made of the parts both kinds share. */
   columns: (part: Parts<T>) => Column<T>[];
 }
+/** What "Show number" gives: of a phone change both, of a shop its one. */
+interface PhoneNumbers {
+  oldPhone?: string;
+  newPhone?: string;
+  phone?: string;
+}
 interface Parts<T> {
   /** `sub`: the role stands under the name. */
   member: (width?: number, sub?: boolean) => Column<T>;
   role: (width: number) => Column<T>;
   city: (width: number) => Column<T>;
   number: (label: string, width: number, text: (row: T) => ReactNode) => Column<T>;
+  /** A phone number, for staff short with "Show number" under it. */
+  phone: (label: string, width: number, text: (row: T) => ReactNode) => Column<T>;
   asked: (width: number) => Column<T>;
   decided: (width: number) => Column<T>[];
   status: (width: number) => Column<T>;
@@ -86,6 +97,22 @@ function RequestsScreen<T extends MemberRequest>({ kind, open, late }: { kind: K
   const [test, setTest] = useState(false);
   const onlyLate = lateOnly && !wide && view === 'waiting';
   useOpenItem<T>(open ? `/admin/${kind.path}?only=${encodeURIComponent(open)}` : null, setShown);
+  const { role } = useMember();
+  /** The numbers staff asked for, only as long as this page is open. */
+  const [got, setGot] = useState<Record<string, PhoneNumbers>>({});
+  const { full } = kind;
+  const seen = (r: T): T => (full && got[r.id] ? full(r, got[r.id]!) : r);
+  const show = (r: T) =>
+    full && role === 'STAFF' && !got[r.id] ? (
+      <button
+        type="button"
+        className={control.showNumber}
+        aria-label={`${messages.staffPanel.showNumber}: ${r.fullName}`}
+        onClick={() => void api<PhoneNumbers>(`/admin/${kind.path}/${r.id}/number`, { method: 'POST' }).then((res) => (res.ok ? setGot((old) => ({ ...old, [r.id]: res.data })) : void list.load()))}
+      >
+        {messages.staffPanel.showNumber}
+      </button>
+    ) : null;
   const list = useList<T>(`/admin/${kind.path}?view=${view}${onlyLate ? '&late=1' : ''}${test ? '&test=1' : ''}`, place, setPlace);
   const r = 'remove' in t ? t : messages.rera;
   const words: Record<Ask, { button: string; title: string; sub: (row: T) => string; done: string }> = {
@@ -108,7 +135,7 @@ function RequestsScreen<T extends MemberRequest>({ kind, open, late }: { kind: K
       ]}
     />
   );
-  const tests = kind.tests ? (
+  const tests = kind.tests && role === 'SUPER_ADMIN' ? (
     <button
       type="button"
       className={records.tests}
@@ -158,11 +185,12 @@ function RequestsScreen<T extends MemberRequest>({ kind, open, late }: { kind: K
       alerts={shown.otherAccount ? [t.errTaken] : []}
       facts={
         <>
-          {kind.numbers(shown).map(([label, value]) => (
+          {kind.numbers(seen(shown)).map(([label, value]) => (
             <Fact key={label} label={label}>
               {value}
             </Fact>
           ))}
+          {show(shown) ? <Fact label="">{show(shown)}</Fact> : null}
           <Fact label={messages.tables.asked}>{whenText(a, shown.askedAt)}</Fact>
           {shown.decidedAt ? (
             <>
@@ -201,6 +229,17 @@ function RequestsScreen<T extends MemberRequest>({ kind, open, late }: { kind: K
                   <>
                     {text(r)}
                     {r.otherAccount ? <p className={control.taken}>{t.errTaken}</p> : null}
+                  </>
+                ),
+              }),
+              phone: (label, width, text) => ({
+                label,
+                width,
+                cell: (r) => (
+                  <>
+                    {text(seen(r))}
+                    {show(r)}
+                    {r.otherAccount && kind.strict ? <p className={control.taken}>{t.errTaken}</p> : null}
                   </>
                 ),
               }),
@@ -307,6 +346,7 @@ export function PhoneChangesScreen(start: Start) {
         path: 'phone-changes',
         t,
         strict: true,
+        full: (r, got) => ({ ...r, ...got }),
         numbers: (r) => [
           [t.now, r.oldPhone],
           [t.next, r.newPhone],
@@ -318,7 +358,7 @@ export function PhoneChangesScreen(start: Start) {
           part.member(),
           part.role(112),
           part.city(136),
-          part.number(c.numbers, 264, oldAndNew),
+          part.phone(c.numbers, 264, oldAndNew),
           part.asked(128),
           ...part.decided(144),
           part.status(124),
@@ -383,6 +423,7 @@ export function ShopBadgesScreen(start: Start) {
         path: 'shops',
         t,
         tests: true,
+        full: (r, { phone }) => (r.shop && phone ? { ...r, shop: { ...r.shop, phone } } : r),
         numbers: (r) => [
           [t.shop, r.number],
           [t.does, does(r) || '—'],
@@ -401,7 +442,7 @@ export function ShopBadgesScreen(start: Start) {
               {see(r)}
             </>
           )),
-          { label: t.phone, width: 140, cell: (r) => <span className={control.date}>{r.shop?.phone ?? '—'}</span> },
+          part.phone(t.phone, 140, (r) => <span className={control.date}>{r.shop?.phone ?? '—'}</span>),
           part.asked(116),
           ...part.decided(180),
           part.status(120),

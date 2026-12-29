@@ -6,7 +6,7 @@ import { lineOf, menuOf } from './panel-menu';
 import type { AccountRole } from './panel-nav';
 
 const app = path.join(import.meta.dirname, '..', 'app', 'app');
-const words = (role: AccountRole, team?: string) => menuOf({ role, ...(team && { team: { role: team } }) }).map(({ word }) => en.panel.menuOf[word]);
+const words = (role: AccountRole, team?: string) => menuOf({ role, ...(team && { team: { role: team } }) }).map(({ word }) => en.panelMenu[word]);
 /** Built pages without a line in the menu, each looked at: from where somebody comes there. */
 const ELSEWHERE: Record<string, string> = {
   account: 'the menu under his picture (Manage account)',
@@ -51,6 +51,15 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
   it('shows somebody of a builder only what he may open', () => {
     expect(words('BUILDER', 'MANAGER')).toEqual(['Home', 'Projects', 'Enquiries', 'Visits', 'Team', 'Reports', 'Settings']);
     expect(words('BUILDER', 'SALES')).toEqual(['Home', 'Projects', 'Enquiries', 'Visits', 'Settings']);
+  });
+
+  it('staff have only the lines their rights open (Phase 9.1)', () => {
+    const lines = (...rights: string[]) => menuOf({ role: 'STAFF', rights }).map(({ word }) => en.panelMenu[word]);
+    expect(lines()).toEqual(['Home', 'Settings']);
+    expect(lines('members.phone', 'verify.rera', 'verify.vendor')).toEqual(['Home', 'Number changes', 'RERA', 'Shop badges', 'Settings']);
+    expect(lines('verify.vendor')).toEqual(['Home', 'Shop badges', 'Settings']);
+    // A right means nothing for another role.
+    expect(menuOf({ role: 'CUSTOMER', rights: ['members.phone'] }).some(({ right }) => right)).toBe(false);
   });
 
   it('every page that is built has its line for each role that may open it, or a written reason; every line has its page', () => {

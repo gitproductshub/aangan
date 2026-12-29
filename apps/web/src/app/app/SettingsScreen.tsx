@@ -56,19 +56,20 @@ export function SettingsScreen() {
   const { logout, leaving } = useLogout();
   const mayPhones = isAdmin || (rights?.includes("members.phone") ?? false);
   const mayRera = isAdmin || (rights?.includes("verify.rera") ?? false);
+  const mayShops = isAdmin || (rights?.includes("verify.vendor") ?? false);
   const phones = useWaiting(mayPhones, "phone-changes");
   const rera = useWaiting(mayRera, "rera");
-  const shops = useWaiting(isAdmin, "shops");
+  const shops = useWaiting(mayShops, "shops");
   const requests = [
     ...(mayPhones ? [["/app/settings/phones", withCount(messages.control.phones, phones)] as const] : []),
     ...(mayRera ? [["/app/settings/rera", withCount(messages.control.rera, rera)] as const] : []),
+    ...(mayShops ? [["/app/settings/shops", withCount(messages.control.shops, shops)] as const] : []),
   ];
   // Staff see only what their staff role opens.
   const control = isAdmin
     ? ([
         ["/app/settings/demo", messages.control.demo],
         ...requests,
-        ["/app/settings/shops", withCount(messages.control.shops, shops)],
         ["/app/settings/locker", messages.control.locker],
         ["/app/settings/lists", messages.control.lists],
         ["/app/settings/listings", messages.control.listings],

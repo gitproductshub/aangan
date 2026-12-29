@@ -6,7 +6,7 @@ import { ShopBadgesScreen } from '../../_admin/RequestsScreen';
 export default async function ShopsPage({ searchParams }: { searchParams: Query }) {
   const query = await searchParams;
   return (
-    <AdminOnly section="shops">
+    <AdminOnly section="shops" right="verify.vendor">
       <ShopBadgesScreen open={one(query.open)} late={one(query.late) === '1'} />
     </AdminOnly>
   );
