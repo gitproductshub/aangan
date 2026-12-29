@@ -319,7 +319,6 @@ describe('Complaints and members to call (Phase 9.9, e2e)', () => {
     expect(await has('TODAY', waiting)).toBe(false);
     const { body: numbers } = await get('follow-up/numbers', agent).expect(200);
     expect(Object.keys(numbers)).toEqual(['TODAY', 'ENDING', 'OVER', 'WAITING', 'NEW']);
-    expect((await get('staff/numbers', agent).expect(200)).body).toEqual({ followUp: numbers.TODAY + numbers.ENDING });
     const none = await staffWith(db, secret, ['members.view', 'complaints.work', 'tickets.work'], 'Agent None', 'ALL');
     await get('follow-up?list=NEW', none).expect(403);
     expect(await run(as(none, 'STAFF'), (d) => d.$queryRaw`SELECT * FROM app_follow_up('NEW', true)`)).toEqual([]);

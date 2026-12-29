@@ -2,17 +2,18 @@ import type { AuditRow } from './control-types';
 import type { MemberListRow, MemberRole } from './member-types';
 
 /** Answers of apps/api/src/admin/dashboard.controller.ts. */
-export const TODO_KINDS = ['account', 'listing', 'project', 'rera', 'shop', 'locker', 'phone', 'demo'] as const;
+export const TODO_KINDS = ['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'locker', 'phone', 'demo'] as const;
 export type TodoKind = (typeof TODO_KINDS)[number];
 export type TodoCounts = Record<TodoKind, number>;
 
 export interface TodoRow {
   id: string;
   kind: TodoKind;
-  memberId: string;
+  /** Null and '': a ticket of somebody without an account who gave no name. */
+  memberId: string | null;
   fullName: string;
-  email: string;
-  role: MemberRole;
+  email: string | null;
+  role: MemberRole | null;
   city: string | null;
   /** Waiting since; for a demo: when it ends. */
   at: string;
@@ -42,11 +43,11 @@ export interface DashboardData {
 }
 
 /** The page where this kind of work is done, and the same page with one item open. */
-const PAGE: Record<TodoKind, string> = { account: '/app/approvals', listing: '/app/listings?show=WAITING', project: '/app/projects?show=WAITING', rera: '/app/settings/rera', shop: '/app/settings/shops', locker: '/app/settings/locker', phone: '/app/settings/phones', demo: '/app/settings/demo?show=ending' };
+const PAGE: Record<TodoKind, string> = { account: '/app/approvals', listing: '/app/listings?show=WAITING', project: '/app/projects?show=WAITING', ticket: '/app/todo?kind=ticket', complaint: '/app/todo?kind=complaint', rera: '/app/settings/rera', shop: '/app/settings/shops', locker: '/app/settings/locker', phone: '/app/settings/phones', demo: '/app/settings/demo?show=ending' };
 const plus = (path: string, query: string) => `${path}${path.includes('?') ? '&' : '?'}${query}`;
 /** With a `day` the pages of the work cannot help (they show all): the to-do list of that day. */
 export const todoPage = (kind: TodoKind | null, late = false, day: string | null = null) => (day ? `/app/todo?day=${day}${kind ? `&kind=${kind}` : ''}` : kind ? late ? plus(PAGE[kind], 'late=1') : PAGE[kind] : '/app/todo');
-export const todoItem = (row: TodoRow) => row.kind === 'listing' || row.kind === 'project' ? `/app/${row.kind}s/${row.id}` : plus(PAGE[row.kind], `open=${row.id}`);
+export const todoItem = (row: TodoRow) => ['listing', 'project', 'ticket', 'complaint'].includes(row.kind) ? `/app/${row.kind}s/${row.id}` : plus(PAGE[row.kind], `open=${row.id}`);
 export const todoTotal = (counts: TodoCounts) => TODO_KINDS.reduce((n, k) => n + counts[k], 0);
 /** Waits a day or longer: orange. */
 export const isLate = (row: TodoRow) => row.kind !== 'demo' && Date.now() - new Date(row.at).getTime() >= 86_400_000;

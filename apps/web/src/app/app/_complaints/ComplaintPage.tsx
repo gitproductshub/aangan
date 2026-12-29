@@ -160,7 +160,7 @@ function About({ one, onDone }: { one: ComplaintFull; onDone: () => Promise<void
           )}
         </>
       ) : null}
-      {about && (admin || rights.includes('members.view')) ? (
+      {about && !one.test && (admin || rights.includes('members.view')) ? (
         <Link href={`/app/members/${about.id}`} className={`${property.act} ${tickets.open}`} prefetch={false}>
           {messages.tickets.member}
         </Link>

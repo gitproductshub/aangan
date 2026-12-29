@@ -52,8 +52,8 @@ test('@pr staff: own role, new person, their login opens only phone number chang
   await staff.getByRole('checkbox', { name: 'I agree to the Terms & Conditions' }).click();
   await staff.getByRole('checkbox', { name: 'I agree to the Privacy Policy' }).click();
   await staff.getByRole('button', { name: 'Continue' }).click();
-  // Home and the menu have the one page of the role (Phase 9.1).
-  await expect(staff.getByRole('main').getByRole('link', { name: /^Number changes/ })).toBeVisible();
+  // Home shows what waits on the one page of the role (Phases 9.1, 9.11).
+  await expect(staff.getByRole('main').getByRole('link', { name: /^Phone changes/ })).toBeVisible();
   await staff.goto('/app/settings');
   await expect(staff.getByRole('link', { name: 'Security' })).toHaveCount(0);
   await staff.getByRole('link', { name: /Phone number changes/ }).click();

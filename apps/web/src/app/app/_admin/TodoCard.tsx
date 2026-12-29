@@ -10,7 +10,7 @@ import { daysUntil, isLate, TODO_KINDS, type TodoKind, todoPage, type TodoSummar
 import { TICK } from './ControlTable';
 import { waitedText } from './member-types';
 import styles from './TodoCard.module.css';
-import { WORK_ICON } from './TodoList';
+import { todoName, WORK_ICON } from './TodoList';
 
 /** What stands small under the kind: one item = who and when; more = how many are late and the longest waiting. */
 function Under({ kind, n, todo }: { kind: TodoKind; n: number; todo: TodoSummary }) {
@@ -24,7 +24,7 @@ function Under({ kind, n, todo }: { kind: TodoKind; n: number; todo: TodoSummary
   if (n === 1) {
     return (
       <>
-        <span className={styles.who}>{oldest.fullName},</span>
+        <span className={styles.who}>{todoName(messages, oldest)},</span>
         <span className={styles.when}>
           {' '}
           {isLate(oldest) ? <b>{time}</b> : time}

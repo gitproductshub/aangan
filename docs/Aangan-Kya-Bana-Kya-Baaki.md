@@ -393,7 +393,7 @@ Banne ka order, 11 phase: 9.1 staff ke role aur unke menu, 9.2 member ki "Proble
 
 ### Staff ka panel
 
-5. Dashboard: "Aaj kya karna hai" (aakhri)
+5. Dashboard: "Aaj kya karna hai" (aakhri). **Bana, aapka test baaki** (9.11, 29/12/2026)
 6. Ek inbox: message, WhatsApp, call, email. **Bana, aapka test baaki** (9.3, 29/12/2026)
 7. Ticket ki category, zaroori kitna, kisko diya, status. **Bana, aapka test baaki** (9.3, 29/12/2026)
 8. Ticket me member ki jaankari apne aap. **Bana, aapka test baaki** (9.3, 29/12/2026)

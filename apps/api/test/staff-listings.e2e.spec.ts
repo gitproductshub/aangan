@@ -93,8 +93,7 @@ describe('Staff and the properties of members (P7 Listing; Phase 9.7, e2e)', () 
     const search = async (q: string) => (await get(`admin/listings?limit=100&q=${encodeURIComponent(q)}`, officer).expect(200)).body.items.some((l: { id: string }) => l.id === id);
     const email = (await db.query('SELECT email FROM users WHERE id = $1', [seller.id])).rows[0].email as string;
     expect([await search(email), await search(email.slice(0, 6))]).toEqual([true, false]);
-    // The number on Home, and the numbers of the tabs.
-    expect((await get('staff/numbers', officer).expect(200)).body.listings).toBeGreaterThan(0);
+    // The numbers of the tabs.
     expect((await get('admin/listings/numbers', officer).expect(200)).body.counts.WAITING).toBeGreaterThan(0);
     // Not theirs: the settings and another owner.
     await get('admin/listings/settings', officer).expect(403);

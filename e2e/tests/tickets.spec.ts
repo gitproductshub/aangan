@@ -32,7 +32,7 @@ test('a ticket from the member to the team and back: taken, note, ready reply, s
 
   const staff = await (await browser.newContext({ viewport: page.viewportSize() })).newPage();
   await firstTeamLogin(staff, await seedStaff('support', 'Meena Joshi'));
-  await main(staff).getByRole('link', { name: /^Tickets/ }).click();
+  await main(staff).getByRole('link', { name: /^New tickets/ }).click();
   await expect(main(staff).getByRole('button', { name: /^To take/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(main(staff).getByRole('link', { name: 'View: Kiran Vyas' }).or(main(staff).getByRole('link', { name: /^View: / }).first()).first()).toBeVisible();
   await staff.goto(`/app/tickets/${id}`);
@@ -102,8 +102,8 @@ test('a ticket from the member to the team and back: taken, note, ready reply, s
 
 test('staff without the right have no tickets: not in the menu, not by the address', async ({ page }) => {
   await firstTeamLogin(page, await seedStaff('verification', 'Ravi Vyas'));
-  await expect(main(page).getByRole('link', { name: /^Shop badges/ })).toBeVisible();
-  await expect(main(page).getByRole('link', { name: /^Tickets/ })).toHaveCount(0);
+  await expect(main(page).getByText('Your pages')).toBeVisible();
+  await expect(main(page).getByRole('link', { name: /tickets/i })).toHaveCount(0);
   await page.goto('/app/tickets');
   await expect(page).toHaveURL(/\/app$/);
 });

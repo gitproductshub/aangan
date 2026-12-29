@@ -64,6 +64,10 @@ export interface TeamTicket extends TicketHead {
   others: number;
   otherList: OtherTicket[];
   list: TeamWord[];
+  /** What staff asked to read (V4-6); `agreementId` only for Super Admin. */
+  agreements: { id: string; number: string; allowed: boolean | null; agreementId: string | null }[];
+  /** Super Admin looks at one of a test account. */
+  test: boolean;
   lead: boolean;
 }
 export interface TicketNumbers {

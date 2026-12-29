@@ -22,13 +22,13 @@ import styles from './Tickets.module.css';
 
 const TO: SentTo[] = ['ADMIN', 'DEVELOPER'];
 
-interface Step {
+export interface Step {
   id: string;
   onClose: () => void;
   onDone: () => Promise<void>;
 }
 /** One step with a ticket: sent, the card closes, the page is fresh, one short message. */
-function useStep(done: string, onClose: () => void) {
+export function useStep(done: string, onClose: () => void) {
   const { tickets: t } = useMessages();
   const toast = useToast();
   const [busy, setBusy] = useState(false);

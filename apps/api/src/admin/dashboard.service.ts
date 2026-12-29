@@ -1,18 +1,20 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DEMO_ROLES } from '../auth/demo-setting.service.js';
 import { HoldsService } from '../auth/holds.service.js';
-import { PAGE_SIZE } from '@aangan/validation';
+import { PAGE_SIZE, type StaffRight } from '@aangan/validation';
 import { LATE_MS, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { indiaDay } from '../common/india-day.js';
+import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, KEEP_PLAN } from '../database/database.service.js';
 import { type AccountStatus, Prisma } from '../generated/prisma/client.js';
+import { openContact } from '../tickets/ticket-shapes.js';
 import { AuditLogService, type AuditRow } from './audit-log.service.js';
 import { SOON_DAYS } from './demo.service.js';
 import { actorOf, DAY_MS, MEMBER_ROLES, type MemberListView, type MemberRole, ROW, view, weekStart } from './members.service.js';
 
 /** What can wait for Super Admin now. A later Part adds its own kind here (see DECISIONS.md). */
-export const TODO_KINDS = ['account', 'listing', 'project', 'rera', 'shop', 'locker', 'phone', 'demo'] as const;
+export const TODO_KINDS = ['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'locker', 'phone', 'demo'] as const;
 export type TodoKind = (typeof TODO_KINDS)[number];
 
 /** One line of "To do today". */
@@ -20,10 +22,11 @@ export interface TodoRow {
   /** The item: the account, the property, the RERA number or the phone change. */
   id: string;
   kind: TodoKind;
-  memberId: string;
+  /** Null and '': a ticket of somebody without an account who gave no name. */
+  memberId: string | null;
   fullName: string;
-  email: string;
-  role: MemberRole;
+  email: string | null;
+  role: MemberRole | null;
   city: string | null;
   /** Waiting since; for a demo: when it ends. */
   at: string;
@@ -74,8 +77,9 @@ const MAX_DAYS = 92;
 const ZONE = 'Asia/Kolkata';
 
 type Count = bigint;
-interface TodoSql extends Omit<TodoRow, 'at'> {
+interface TodoSql extends Omit<TodoRow, 'at' | 'fullName'> {
   at: Date;
+  fullName: string | null;
 }
 
 const PERSON = Prisma.sql`u.full_name AS "fullName", u.email, u.role::text AS role, u.city`;
@@ -88,9 +92,13 @@ const between = (column: string, day?: string) => {
   return Prisma.sql`${Prisma.raw(column)} >= ${from} AND ${Prisma.raw(column)} < ${new Date(from.getTime() + DAY_MS)}`;
 };
 
+/** No active staff member has this right: then the work of the team waits for Super Admin. */
+const nobodyFor = (right: StaffRight) => Prisma.sql`NOT EXISTS (SELECT 1 FROM users s JOIN staff_roles sr ON sr.id = s.staff_role_id WHERE s.role = 'STAFF' AND s.status = 'ACTIVE' AND NOT s.is_test AND ${right} = ANY (sr.rights))`;
+
 /**
  * Everything that waits, as one list: first what waits for an answer (the longest waiting on top), then the demos that end in
  * the next 3 days (the first to end on top). The same rules as Approvals, RERA numbers, Shops to check, Phone number changes and Demo.
+ * Tickets and complaints (Phase 9.11): what the team sent on to him, the tickets he has himself, those nobody took in time; without staff all of them.
  * With a `day` (calendar, Phase 2.8): what came in on that day and still waits, and the demos that end on that day.
  */
 function todoSql(now: Date, day?: string): Prisma.Sql {
@@ -108,6 +116,15 @@ function todoSql(now: Date, day?: string): Prisma.Sql {
     SELECT 'project', 0, p.sent_at, p.id, c.owner_id
       FROM projects p JOIN companies c ON c.id = p.company_id WHERE p.status = 'WAITING' AND p.deleted_at IS NULL AND ${between('p.sent_at', day)}
     UNION ALL
+    SELECT 'ticket', 0, t.asked_at, t.id, t.user_id
+      FROM tickets t WHERE t.merged_into_id IS NULL AND (t.status IN ('NEW', 'OPEN') OR (t.status = 'WAITING' AND t.escalated_to IS NOT NULL)) AND ${between('t.asked_at', day)}
+        AND (t.escalated_to IS NOT NULL OR t.assigned_to = app_user_id() OR (t.assigned_to IS NULL AND ((t.answered_at IS NULL AND t.due_at < ${now}) OR ${nobodyFor('tickets.work')})))
+        AND NOT EXISTS (SELECT 1 FROM complaints c WHERE c.ticket_id = t.id AND c.done_at IS NULL)
+    UNION ALL
+    SELECT 'complaint', 0, c.created_at, c.id, COALESCE(c.about_id, c.from_id)
+      FROM complaints c WHERE c.done_at IS NULL AND ${between('c.created_at', day)} AND (c.sent_on_at IS NOT NULL OR ${nobodyFor('complaints.work')})
+        AND (c.with_id IS NULL OR EXISTS (SELECT 1 FROM complaints w WHERE w.id = c.with_id AND w.done_at IS NOT NULL))
+    UNION ALL
     SELECT CASE r.kind WHEN 'SHOP' THEN 'shop' ELSE 'rera' END, 0, r.created_at, r.id, r.user_id
       FROM rera_numbers r WHERE r.status = 'WAITING' AND ${between('r.created_at', day)}
     UNION ALL
@@ -120,7 +137,7 @@ function todoSql(now: Date, day?: string): Prisma.Sql {
     SELECT 'demo', 1, demo_ends_at, id, id
       FROM users WHERE status = 'DEMO' AND demo_ends_at > ${now} AND ${ending} AND role::text = ANY(${[...DEMO_ROLES]})
   ), todo AS MATERIALIZED (
-    SELECT t.*, ${PERSON} FROM waiting t JOIN users u ON u.id = t.user_id AND u.status <> 'CLOSED'
+    SELECT t.*, ${PERSON} FROM waiting t LEFT JOIN users u ON u.id = t.user_id WHERE u.status <> 'CLOSED' OR t.kind IN ('ticket', 'complaint')
   ) SELECT * FROM todo)`;
 }
 const perKind = <R extends { kind: TodoKind }, T>(rows: R[], read: (row?: R) => T) => Object.fromEntries(TODO_KINDS.map((k) => [k, read(rows.find((r) => r.kind === k))])) as Record<TodoKind, T>;
@@ -129,7 +146,7 @@ const todoRow = (r: TodoSql): TodoRow => ({
   id: r.id,
   kind: r.kind,
   memberId: r.memberId,
-  fullName: r.fullName,
+  fullName: r.fullName ?? '',
   email: r.email,
   role: r.role,
   city: r.city,
@@ -140,6 +157,7 @@ const todoRow = (r: TodoSql): TodoRow => ({
 @Injectable()
 export class DashboardService {
   constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly holds: HoldsService,
     private readonly audit: AuditLogService,
@@ -197,7 +215,7 @@ export class DashboardService {
           return Number(row?.n ?? 0);
         },
       );
-      return { ...page, items: page.items.map(todoRow) };
+      return { ...page, items: await this.named(db, page.items.map(todoRow)) };
     });
   }
 
@@ -227,6 +245,8 @@ export class DashboardService {
       SELECT CASE WHEN status = 'DEMO' THEN 1 ELSE 0 END, CASE WHEN status = 'DEMO' THEN demo_ends_at ELSE created_at END, id FROM users WHERE id = ${id}::uuid
       UNION ALL SELECT 0, coalesce(sent_at, updated_at), id FROM listings WHERE id = ${id}::uuid
       UNION ALL SELECT 0, coalesce(sent_at, updated_at), id FROM projects WHERE id = ${id}::uuid
+      UNION ALL SELECT 0, asked_at, id FROM tickets WHERE id = ${id}::uuid
+      UNION ALL SELECT 0, created_at, id FROM complaints WHERE id = ${id}::uuid
       UNION ALL SELECT 0, created_at, id FROM rera_numbers WHERE id = ${id}::uuid
       UNION ALL SELECT 0, created_at, id FROM phone_changes WHERE id = ${id}::uuid`;
   }
@@ -273,6 +293,15 @@ export class DashboardService {
     return rows.map((r) => ({ day: r.day, members: Number(r.members) }));
   }
 
+  /** Somebody without an account: the name he gave stands sealed in his ticket. */
+  private async named(db: Db, rows: TodoRow[]): Promise<TodoRow[]> {
+    const without = rows.filter((r) => r.kind === 'ticket' && !r.memberId).map((r) => r.id);
+    if (without.length === 0) return rows;
+    const found = await db.ticket.findMany({ where: { id: { in: without } }, select: { id: true, contactEncrypted: true } });
+    const names = new Map(found.map((t) => [t.id, openContact(this.config.hashSecret, t.contactEncrypted)?.name ?? '']));
+    return rows.map((r) => (names.has(r.id) ? { ...r, fullName: names.get(r.id) ?? '' } : r));
+  }
+
   private async todoFirst(db: Db, now: Date, day?: string): Promise<TodoSummary> {
     const rows = await db.$queryRaw<(TodoSql & { n: Count; late: Count })[]>`${KEEP_PLAN}
       SELECT w.id, w.kind, w.at, w.user_id AS "memberId", w.n, w.late, ${PERSON_OF}
@@ -287,7 +316,7 @@ export class DashboardService {
       late: perKind(rows, (r) => Number(r?.late ?? 0)),
       // The first line of a kind is its oldest.
       oldest: perKind(rows, (r) => r?.at.toISOString() ?? null),
-      first: rows.map(todoRow),
+      first: await this.named(db, rows.map(todoRow)),
     };
   }
 }

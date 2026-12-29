@@ -1329,6 +1329,9 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 30. (9.10) The report of the team shows the names of the staff to the Team Lead, the Analyst and you; a Support Agent sees only his own numbers. Advice: keep it so.
 31. (9.10) The time to the first answer in the report is the real time, nights and Sundays included; "late" counts only support hours, like the promise. Advice: keep it so.
 32. (9.10) Needed from you when you have them: short videos (YouTube link). Until then "Only with a video" is empty; no made-up video was put in.
+33. (9.11) On your own "To do today" stand only the tickets that need you: sent on to you, the ones you have yourself, and those nobody took before their promised time; complaints only when they were sent on to you. As long as no staff member has the right, all of them stand there. Advice: keep it so, else the work of the team fills your list.
+34. (9.11) An agreement in a dispute (V4-6): staff ask in the ticket, you say yes or no for this one, and staff read it only until that ticket is closed. No phone, email or address stands in it, and a property that a broker keeps off the website stays hidden there too. Advice: keep it so.
+35. (9.11) "Work of the team" shows the Team Lead how many open tickets each one has, how many are late and how many were solved today. A Support Agent does not see it. Advice: keep it so.
 
 ### Part 9, technical (written by the chat that builds it)
 
@@ -1394,6 +1397,11 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.10: The reports are definer functions that give only numbers and names of staff, never a member or a word of a ticket; without the right for the team a person gets only his own line.
 - 9.10: Super Admin may open both pages too (`/app/settings/help`, `/app/reports`), without a line in his menu: his own pages for this come with Part 10 (lines 2 and 21).
 - 9.10: "Add test properties" now takes about 4 seconds (25 kinds of test data one after the other, each in its own short transaction); its tests wait up to 20 seconds.
+- 9.10: CodeQL found an email pattern in `translation/markup.ts` that got slow with a very long line of "+"; the part before the @ now ends at 64 signs. The text comes only from Super Admin and staff.
+- 9.11: `GET staff/today` answers everything on Home in one question, only for the rights of the person; `GET staff/numbers` (9.1) is gone with it.
+- 9.11: `agreement_asks` + the definer function `app_agreement_for_staff`: the tables of the agreements stay shut for staff; the function gives the record only after the yes, only while the ticket is not closed, only to who has the ticket. `property` is empty for a NEED, for a property off the website and for a project that is not Live. Each look is in the change log. Found missing in the last comparison with the PDF (line 29 was only half built until now).
+- 9.11: Super Admin and test accounts: `tickets` and `complaints` take `test=1` like the other lists. He can answer what test staff sent on; a ticket of a test account never becomes his (the database refuses it).
+- 9.11: Tests that were red on slow computers of GitHub and why: a test that compared every property other tests had left (now those are marked as done before it starts), two resizes in one picture (the test waits for each), a link name that fitted two pages.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2715,7 +2723,7 @@ work. A new card is one more row; nothing else has to move.
 |---|---|---|
 | Listings: "To do today" kind (new listing), BUILT 25/12/2026 | 3 | computer: one more tab "Listings", work icon = house, button "Review" (photo 1); phone: one more line "New listings" |
 | Listings card, BUILT 25/12/2026, Reported in 3.8, without Buy | 3 (rest with 4 and 5) | photo 1 / 5: between the 3 middle cards and "Newest members"; tabs All / Sell / Rent / Buy; 4 coloured boxes Live (green), Waiting for approval (orange), Expired (grey), Reported (red); By type (bars), Top areas (numbered lines + "Other areas"), Newest listings (picture square, price, state). Phone: 2 x 2 boxes, then tabs Newest / By type / Top areas |
-| Complaints and tickets: "To do today" kinds | 9 / 10 | one more tab each, same line |
+| Complaints and tickets: "To do today" kinds, BUILT 29/12/2026 (9.11) | 9 / 10 | one more tab each, same line |
 | Leads | 10 | a card like "New members": number, 7 / 30 days, line |
 | Income, plans, payments | 10 / 11 | a number card in the first row (then 2 rows of 4 on a computer) + a line chart card; "Payment received?" as a to-do kind |
 | Banners, events | 10 | a small list card like "Who changed what" |

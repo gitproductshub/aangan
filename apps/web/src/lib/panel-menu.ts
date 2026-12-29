@@ -1,6 +1,6 @@
 import type { StaffRight } from '@aangan/validation';
 import type { Messages } from '../i18n/en';
-import { BADGE, BAG, BANK, BILL, DIARY, FACE, FEE, HEART, LAND, MEGAPHONE, NOTE, PAPER, PHONE, PICTURES, REPORT, SEARCH, STAR, TAG, TALK } from './page-icons';
+import { BADGE, BAG, BANK, BILL, CALLS, CHECK, DIARY, FACE, FEE, FLAG, HEART, LAND, MEGAPHONE, NOTE, PAPER, PHONE, PICTURES, REPORT, SEARCH, STAR, TAG, TALK } from './page-icons';
 import { ROLE_ICONS } from './role-icons';
 import { ADD_ICON, type AccountRole, SECTION_ICON } from './panel-nav';
 
@@ -21,12 +21,7 @@ interface MenuPage {
 const COIN = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 8h6M9 11h6M13.500 17l-4.500-6h1.500a3 3 0 0 0 0-3';
 const SOFA = 'M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2';
 const SWAP = 'M4 8h13M14 5l3 3l-3 3M20 16H7M10 13l-3 3l3 3';
-/** Two that lie on each other. */
-const CHECK = 'M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2M4 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM7 14l2 2l4-4';
-const FLAG = 'M5 21V4M5 4.500c4-2.500 8 2.500 14 0v9c-6 2.500-10-2.500-14 0';
 const QUESTION = 'M9.200 9a3 3 0 1 1 4.300 3c-1 .600-1.500 1-1.500 2M12 17v.010M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0';
-/** A phone that rings. */
-const CALLS = 'M5 4h4l2 5l-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2M15 7a2 2 0 0 1 2 2M15 3a6 6 0 0 1 6 6';
 const page = (href: string, icon: string, word: MenuWord, team?: MenuPage['team']): MenuPage => ({ href: `/app/${href}`, icon, word, ...(team && { team }) });
 
 const HOME: MenuPage = { href: '/app', icon: SECTION_ICON.home, word: 'home', team: 'ALL' };

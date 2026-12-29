@@ -38,11 +38,11 @@ interface FollowLine extends CareLine {
 const STEPS = ['profile', 'first', 'rera'] as const;
 
 /** Whom to call today (P7 "Member se baat"; Phase 9.9): five lists that fill themselves. A tap opens the number, the words for WhatsApp and then how it went. */
-export function FollowScreen() {
+export function FollowScreen({ start = 'TODAY' }: { start?: FollowList }) {
   const { messages } = usePreferences();
   const { followUp: t, admin: a, care } = messages;
   const wide = useControlTable();
-  const [list, setList] = useState<FollowList>('TODAY');
+  const [list, setList] = useState<FollowList>(start);
   const [everybody, setEverybody] = useState(false);
   const [place, setPlace] = useState<Place>(FIRST);
   const [numbers, setNumbers] = useState<Record<FollowList, number> | null>(null);

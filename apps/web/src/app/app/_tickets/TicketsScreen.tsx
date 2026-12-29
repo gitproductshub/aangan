@@ -16,6 +16,7 @@ import { AddButton, type Column, ControlCard, ControlTable, NameCell, useControl
 import { MemberSearch, SearchHelp } from '../_admin/ListTools';
 import { RoleAndCity } from '../_admin/MemberRows';
 import members from '../_admin/Members.module.css';
+import records from '../_admin/Records.module.css';
 import { FIRST, type Place, useList } from '../_admin/useList';
 import { useRefresh } from '../_admin/useRefresh';
 import enquiry from '../_enquiry/Enquiry.module.css';
@@ -33,32 +34,35 @@ interface View {
   category: string;
   urgent: boolean;
   late: boolean;
+  /** Super Admin: those of the test accounts instead of the real ones. */
+  test: boolean;
   place: Place;
 }
-const START: View = { view: 'FREE', text: '', q: '', category: '', urgent: false, late: false, place: FIRST };
+const START: View = { view: 'FREE', text: '', q: '', category: '', urgent: false, late: false, test: false, place: FIRST };
 /** Coming back from one ticket shows the same list (this tab of the browser, this login). */
 let kept: { id: string; view: View } | null = null;
 
 /** The inbox of support (P7; Phase 9.3): what nobody has yet, his own, for a lead all of them, and what is done. Who waits longest stands on top. */
-export function TicketsScreen({ add: addNow = false }: { /** "Ticket" of the Plus: its card is open. */ add?: boolean }) {
+export function TicketsScreen({ add: addNow = false, show }: { /** "Ticket" of the Plus: its card is open. */ add?: boolean; /** The tab a card on Home asks for. */ show?: TicketView }) {
   const { messages } = usePreferences();
   const { tickets: t, support: s, admin: a } = messages;
   const member = useMember();
   const wide = useControlTable();
-  const [view, setView] = useState<View>(() => (kept?.id === member.id ? kept.view : { ...START, view: member.role === 'SUPER_ADMIN' ? 'ALL' : 'FREE' }));
+  const [view, setView] = useState<View>(() => (show ? { ...START, view: show } : kept?.id === member.id ? kept.view : { ...START, view: member.role === 'SUPER_ADMIN' ? 'ALL' : 'FREE' }));
   const [adding, setAdding] = useState(addNow);
   const [numbers, setNumbers] = useState<TicketNumbers | null>(null);
   useEffect(() => {
     kept = { id: member.id, view };
   }, [member.id, view]);
+  const { test } = view;
   const load = useCallback(async () => {
-    const res = await api<TicketNumbers>('/tickets/numbers');
+    const res = await api<TicketNumbers>(`/tickets/numbers${test ? '?test=1' : ''}`);
     if (res.ok) setNumbers(res.data);
-  }, []);
+  }, [test]);
   useRefresh(load);
   const change = (next: Partial<View>) => setView((v) => ({ ...v, place: FIRST, ...next }));
   const { category, urgent, late, q } = view;
-  const asked = new URLSearchParams({ view: q ? 'ANY' : view.view, ...(q && { q }), ...(category && { category }), ...(urgent && { urgent: '1' }), ...(late && { late: '1' }) });
+  const asked = new URLSearchParams({ view: q ? 'ANY' : view.view, ...(q && { q }), ...(category && { category }), ...(urgent && { urgent: '1' }), ...(late && { late: '1' }), ...(test && { test: '1' }) });
   const list = useList<TeamLine>(`/tickets?${asked}`, view.place, (place) => setView((v) => ({ ...v, place })));
 
   const tab = (value: TicketView, n: number | undefined) => (
@@ -77,6 +81,11 @@ export function TicketsScreen({ add: addNow = false }: { /** "Ticket" of the Plu
       {tab('DONE', undefined)}
     </div>
   );
+  const tests = member.role === 'SUPER_ADMIN' ? (
+    <button type="button" className={records.tests} aria-pressed={test} onClick={() => change({ test: !test })}>
+      {messages.records.tests}
+    </button>
+  ) : null;
   const kinds = [{ value: '', label: t.allKinds }, ...TICKET_CATEGORIES.map((c) => ({ value: c, label: s.kinds[c] }))];
   const filters = (
     <div className={styles.filters}>
@@ -147,7 +156,10 @@ export function TicketsScreen({ add: addNow = false }: { /** "Ticket" of the Plu
       <div className={styles.page}>
         <ControlCard head={tabs} right={<div className={styles.tools}>{search}{add}</div>}>
           <div className={styles.under}>
-            {filters}
+            <div className={styles.tools}>
+              {filters}
+              {tests}
+            </div>
             <SearchHelp text={view.text} paper />
           </div>
           <ControlTable list={list} columns={columns} empty={empty} />
@@ -162,6 +174,7 @@ export function TicketsScreen({ add: addNow = false }: { /** "Ticket" of the Plu
       <SearchHelp text={view.text} paper />
       {tabs}
       {filters}
+      {tests}
       <ControlLines
         list={list}
         add={add}

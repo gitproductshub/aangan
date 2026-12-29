@@ -64,6 +64,11 @@ export type AuditAction =
   | 'ticket.merge'
   | 'ticket.send_on'
   | 'ticket.featured'
+  // The record of an agreement in a dispute (Phase 9.11).
+  | 'ticket.agreement_ask'
+  | 'ticket.agreement_yes'
+  | 'ticket.agreement_no'
+  | 'ticket.agreement_look'
   | 'ticket.phone_show'
   // Complaints (Phase 9.9): out of a ticket, about whom, on to Super Admin, decided.
   | 'complaint.add'

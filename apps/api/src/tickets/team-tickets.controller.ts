@@ -32,12 +32,23 @@ class TicketListQuery extends ListQuery {
   @IsIn(YES)
   late?: '1';
 
+  /** Super Admin: those of the test accounts instead of the real ones. */
+  @IsOptional()
+  @IsIn(YES)
+  test?: '1';
+
   /** The number of a ticket; or name, full 10-digit phone or email of the member. */
   @IsOptional()
   @CleanText()
   @IsString()
   @MaxLength(LIMITS.search)
   q?: string;
+}
+class TestQuery {
+  /** Super Admin: those of the test accounts instead of the real ones. */
+  @IsOptional()
+  @IsIn(YES)
+  test?: '1';
 }
 class PersonQuery {
   @ValidateIf((q: PersonQuery) => q.email === undefined)
@@ -145,13 +156,13 @@ export class TeamTicketsController {
   ) {}
 
   @Get()
-  list(@CurrentMember() by: AuthMember, @Query() { view, category, urgent, late, q, ...page }: TicketListQuery): Promise<ListPage<TeamTicketLine>> {
-    return this.tickets.list(by, { view, category, urgent: urgent === '1', late: late === '1', q }, page);
+  list(@CurrentMember() by: AuthMember, @Query() { view, category, urgent, late, q, test, ...page }: TicketListQuery): Promise<ListPage<TeamTicketLine>> {
+    return this.tickets.list(by, { view, category, urgent: urgent === '1', late: late === '1', q, test: test === '1' }, page);
   }
 
   @Get('numbers')
-  numbers(@CurrentMember() by: AuthMember): Promise<TicketNumbers> {
-    return this.tickets.numbers(by);
+  numbers(@CurrentMember() by: AuthMember, @Query() { test }: TestQuery): Promise<TicketNumbers> {
+    return this.tickets.numbers(by, test === '1');
   }
 
   @Get('people')

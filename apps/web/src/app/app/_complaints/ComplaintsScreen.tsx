@@ -16,6 +16,7 @@ import { ControlLines } from '../_admin/ControlLines';
 import lines from '../_admin/ControlLines.module.css';
 import { type Column, ControlCard, ControlTable, NameCell, TICK, useControlTable } from '../_admin/ControlTable';
 import members from '../_admin/Members.module.css';
+import records from '../_admin/Records.module.css';
 import { FIRST, type Place, useList } from '../_admin/useList';
 import { useRefresh } from '../_admin/useRefresh';
 import enquiry from '../_enquiry/Enquiry.module.css';
@@ -27,6 +28,8 @@ const VIEWS: ComplaintView[] = ['OPEN', 'SENT', 'DONE'];
 interface View {
   view: ComplaintView;
   kind: string;
+  /** Super Admin: those of the test accounts instead of the real ones. */
+  test: boolean;
   place: Place;
 }
 /** Coming back from one complaint shows the same list (this tab of the browser, this login). */
@@ -38,18 +41,19 @@ export function ComplaintsScreen() {
   const { complaints: t, admin: a } = messages;
   const me = useMember();
   const wide = useControlTable();
-  const [view, setView] = useState<View>(() => (kept?.id === me.id ? kept.view : { view: 'OPEN', kind: '', place: FIRST }));
+  const [view, setView] = useState<View>(() => (kept?.id === me.id ? kept.view : { view: 'OPEN', kind: '', test: false, place: FIRST }));
   const [numbers, setNumbers] = useState<{ open: number; sent: number } | null>(null);
   useEffect(() => {
     kept = { id: me.id, view };
   }, [me.id, view]);
+  const { test } = view;
   const load = useCallback(async () => {
-    const res = await api<{ open: number; sent: number }>('/complaints/numbers');
+    const res = await api<{ open: number; sent: number }>(`/complaints/numbers${test ? '?test=1' : ''}`);
     if (res.ok) setNumbers(res.data);
-  }, []);
+  }, [test]);
   useRefresh(load);
   const change = (next: Partial<View>) => setView((v) => ({ ...v, place: FIRST, ...next }));
-  const list = useList<ComplaintLine>(`/complaints?${new URLSearchParams({ view: view.view, ...(view.kind && { kind: view.kind }) })}`, view.place, (place) => setView((v) => ({ ...v, place })));
+  const list = useList<ComplaintLine>(`/complaints?${new URLSearchParams({ view: view.view, ...(view.kind && { kind: view.kind }), ...(test && { test: '1' }) })}`, view.place, (place) => setView((v) => ({ ...v, place })));
 
   const count: Partial<Record<ComplaintView, number>> = { OPEN: numbers?.open, SENT: numbers?.sent };
   const tabs = (
@@ -62,6 +66,11 @@ export function ComplaintsScreen() {
       ))}
     </div>
   );
+  const tests = me.role === 'SUPER_ADMIN' ? (
+    <button type="button" className={records.tests} aria-pressed={test} onClick={() => change({ test: !test })}>
+      {messages.records.tests}
+    </button>
+  ) : null;
   const kinds = [{ value: '', label: t.allKinds }, ...COMPLAINT_KINDS.map((k) => ({ value: k as string, label: t.kinds[k] }))];
   const filter = <SelectBox className={wide ? undefined : tickets.select} label={t.what} text={kinds.find((k) => k.value === view.kind)?.label ?? t.allKinds} value={view.kind} options={kinds} onChange={(kind) => change({ kind })} />;
   const none = t.none[view.view];
@@ -107,7 +116,7 @@ export function ComplaintsScreen() {
     ];
     return (
       <div className={tickets.page}>
-        <ControlCard head={tabs} right={filter}>
+        <ControlCard head={tabs} right={<div className={tickets.tools}>{tests}{filter}</div>}>
           <ControlTable list={list} columns={columns} empty={empty} />
         </ControlCard>
       </div>
@@ -117,6 +126,7 @@ export function ComplaintsScreen() {
     <div className={tickets.page}>
       {tabs}
       <div className={tickets.filters}>{filter}</div>
+      {tests}
       <ControlLines
         list={list}
         line={(c) => ({

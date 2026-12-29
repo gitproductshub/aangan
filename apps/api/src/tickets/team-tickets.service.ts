@@ -3,7 +3,8 @@ import { SUPPORT, type TicketCategory, type TicketPriority, type TicketState } f
 import { maskEmail } from '../account/account.service.js';
 import { teamNames } from '../account/deciders.js';
 import { fullPhone, maskPhone } from '../account/phone-change.service.js';
-import { actorOf, MEMBER_ROLES, type MemberRole } from '../admin/members.service.js';
+import { actorOf, MEMBER_ROLES, type MemberRole, withTests } from '../admin/members.service.js';
+import { numberText } from '../agreements/agreement-view.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { decryptText, keyedHash } from '../common/crypto.js';
 import { normalizeEmail } from '../common/email.js';
@@ -37,6 +38,8 @@ export interface TicketFilter {
   late?: boolean;
   /** The number of a ticket, or name, full phone or email of the member. */
   q?: string;
+  /** Those of the test accounts, for Super Admin. */
+  test: boolean;
 }
 interface TicketMember {
   id: string;
@@ -101,7 +104,11 @@ export interface TeamTicketFull extends TicketBase {
   others: number;
   otherList: OtherTicket[];
   list: TeamTicketWord[];
+  /** Agreements that staff asked to read in this ticket (V4-6); `agreementId` only for Super Admin, whose page of it that is. */
+  agreements: { id: string; number: string; allowed: boolean | null; agreementId: string | null }[];
   /** He may give it to anybody of the team. */
+  /** Super Admin looks at one of a test account. */
+  test: boolean;
   lead: boolean;
 }
 export interface TicketNumbers {
@@ -129,8 +136,10 @@ export interface ReadyReplyView {
 }
 
 /** Tickets of the inbox: not those that wait in the queue of the complaints. */
-export const NO_COMPLAINT = { complaints: { none: { doneAt: null } } } satisfies Prisma.TicketWhereInput;
+const NO_COMPLAINT = { complaints: { none: { doneAt: null } } } satisfies Prisma.TicketWhereInput;
 const WHO = { select: { id: true, fullName: true, role: true, city: true } } as const;
+/** One line: with the last words that were said. */
+const LINE = { user: WHO, messages: { where: { internal: false, wordsEncrypted: { not: null } }, orderBy: { id: 'desc' }, take: 1, select: { wordsEncrypted: true } } } satisfies Prisma.TicketInclude;
 type Head = Prisma.TicketGetPayload<{ include: { user: typeof WHO } }>;
 
 /** The inbox of support (P7 "Support tickets"; Phase 9.3): reading. What somebody may see is decided by the database: his own and the free ones, or all. */
@@ -147,6 +156,7 @@ export class TeamTicketsService {
     const where: Prisma.TicketWhereInput = {
       // A duplicate goes on in the other one.
       mergedIntoId: null,
+      ...(filter.test && { isTest: true }),
       // A complaint that is not decided waits in the queue of the complaints (Phase 9.9).
       ...(filter.view !== 'ANY' && NO_COMPLAINT),
       ...(filter.view !== 'ANY' && { status: { in: filter.view === 'DONE' ? ['SOLVED', 'CLOSED'] : RUNNING } }),
@@ -158,22 +168,36 @@ export class TeamTicketsService {
       ...(filter.urgent && { priority: 'URGENT' }),
       ...(filter.late && { answeredAt: null, dueAt: { lt: now } }),
     };
-    return this.database.run(actorOf(by), async (db) => {
+    return this.database.run(filter.test ? withTests(by) : actorOf(by), async (db) => {
       const found = await readListPage(
         by.role,
         page,
         // Who waits longest stands on top; of the finished ones the newest.
         filter.view === 'DONE' || filter.view === 'ANY' ? 'desc' : 'asc',
-        ({ where: from, ...rest }) => db.ticket.findMany({ where: { AND: [where, from] }, ...rest, include: { user: WHO, messages: { where: { internal: false, wordsEncrypted: { not: null } }, orderBy: { id: 'desc' }, take: 1, select: { wordsEncrypted: true } } } }),
+        ({ where: from, ...rest }) => db.ticket.findMany({ where: { AND: [where, from] }, ...rest, include: LINE }),
         () => db.ticket.count({ where }),
       );
-      const names = await teamNames(db, found.items.map((t) => t.assignedTo));
-      return { ...found, items: found.items.map((t) => ({ ...this.head(t), words: (this.open(t.messages[0]?.wordsEncrypted ?? null) ?? '').slice(0, PREVIEW), assigned: names.get(t.assignedTo) ?? null })) };
+      return { ...found, items: await this.lines(db, found.items) };
     });
   }
 
-  numbers(by: AuthMember): Promise<TicketNumbers> {
-    return this.database.run(actorOf(by), async (db) => {
+  /** His own for Home (Phase 9.11): who waits for the first answer on top, the shortest time first; then who wrote again; then what waits for the member. */
+  async mineFirst(db: Db, by: AuthMember, take: number): Promise<{ n: number; first: TeamTicketLine[] }> {
+    const where: Prisma.TicketWhereInput = { ...NO_COMPLAINT, mergedIntoId: null, assignedTo: by.userId, status: { in: RUNNING } };
+    const read = (more: Prisma.TicketWhereInput, orderBy: Prisma.TicketOrderByWithRelationInput[], some: number) => db.ticket.findMany({ where: { AND: [where, more] }, orderBy, take: some, include: LINE });
+    const first = await read({ answeredAt: null }, [{ dueAt: 'asc' }, { id: 'asc' }], take);
+    // "OPEN" stands before "WAITING".
+    const rest = first.length < take ? await read({ answeredAt: { not: null } }, [{ status: 'asc' }, { askedAt: 'asc' }, { id: 'asc' }], take - first.length) : [];
+    return { n: await db.ticket.count({ where }), first: await this.lines(db, [...first, ...rest]) };
+  }
+
+  private async lines(db: Db, rows: Prisma.TicketGetPayload<{ include: typeof LINE }>[]): Promise<TeamTicketLine[]> {
+    const names = await teamNames(db, rows.map((t) => t.assignedTo));
+    return rows.map((t) => ({ ...this.head(t), words: (this.open(t.messages[0]?.wordsEncrypted ?? null) ?? '').slice(0, PREVIEW), assigned: names.get(t.assignedTo) ?? null }));
+  }
+
+  numbers(by: AuthMember, test: boolean): Promise<TicketNumbers> {
+    return this.database.run(test ? withTests(by) : actorOf(by), async (db) => {
       const [row] = await db.$queryRaw<TicketNumbers[]>`
         SELECT count(*) FILTER (WHERE assigned_to IS NULL)::int AS free,
           count(*) FILTER (WHERE assigned_to = ${by.userId}::uuid)::int AS mine,
@@ -182,13 +206,13 @@ export class TeamTicketsService {
           count(*) FILTER (WHERE priority = 'URGENT')::int AS urgent,
           count(*) FILTER (WHERE answered_at IS NULL AND due_at < now())::int AS late,
           (${by.role} = 'SUPER_ADMIN' OR COALESCE(app_ticket_scope(), '') = 'ALL') AS "seesAll"
-        FROM tickets t WHERE status IN ('NEW', 'OPEN', 'WAITING') AND NOT EXISTS (SELECT 1 FROM complaints c WHERE c.ticket_id = t.id AND c.done_at IS NULL)`;
+        FROM tickets t WHERE status IN ('NEW', 'OPEN', 'WAITING') AND (is_test OR NOT ${test}) AND NOT EXISTS (SELECT 1 FROM complaints c WHERE c.ticket_id = t.id AND c.done_at IS NULL)`;
       return row!;
     });
   }
 
   async one(by: AuthMember, asked: string): Promise<TeamTicketFull> {
-    const full = await this.database.run(actorOf(by), async (db) => {
+    const full = await this.database.run(withTests(by), async (db) => {
       const id = await standsIn(db, asked);
       const row = await db.ticket.findUnique({
         where: { id },
@@ -197,6 +221,7 @@ export class TeamTicketsService {
       if (!row) throw refuse('TICKET_GONE', HttpStatus.NOT_FOUND);
       // With what was said in its duplicates, each at its time.
       const messages = await db.ticketMessage.findMany({ where: { ticket: { OR: [{ id }, { mergedIntoId: id }] } }, orderBy: { id: 'asc' }, include: { files: { orderBy: { id: 'asc' } } } });
+      const asks = await db.agreementAsk.findMany({ where: { ticket: { OR: [{ id }, { mergedIntoId: id }] } }, orderBy: { id: 'asc' } });
       const names = await teamNames(db, [row.assignedTo, ...messages.filter((m) => m.side === 'STAFF').map((m) => m.fromId)]);
       const same: Prisma.TicketWhereInput = { userId: row.userId, id: { not: id }, mergedIntoId: null };
       const others = row.userId ? await db.ticket.count({ where: same }) : 0;
@@ -230,6 +255,9 @@ export class TeamTicketsService {
           files: m.files.map((f) => ticketFile(`tickets/${m.ticketId}`, f)),
           at: m.createdAt.toISOString(),
         })),
+        agreements: asks.map((a) => ({ id: a.id, number: numberText(a.number), allowed: a.allowed, agreementId: staff ? null : a.agreementId })),
+        // Super Admin with one of a test account: it stays with the test staff.
+        test: row.isTest && !staff,
         lead: by.role === 'SUPER_ADMIN' || by.rights.includes('tickets.lead'),
         listingId: row.listingId,
       };
@@ -268,7 +296,7 @@ export class TeamTicketsService {
   }
 
   async openFile(by: AuthMember, id: string, fileId: string, size: FileSize): Promise<OpenedFile> {
-    const row = await this.database.run(actorOf(by), (db) => db.ticketFile.findFirst({ where: { id: fileId, ticketId: id }, select: { id: true, kind: true } }));
+    const row = await this.database.run(withTests(by), (db) => db.ticketFile.findFirst({ where: { id: fileId, ticketId: id }, select: { id: true, kind: true } }));
     if (!row) throw refuse('FILE_GONE', HttpStatus.NOT_FOUND);
     return this.files.open(row, size);
   }

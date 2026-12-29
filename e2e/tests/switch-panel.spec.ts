@@ -40,7 +40,7 @@ test('Super Admin: from Manage account to the customer panel as a test account, 
 test('Switch panel: the other panels open too; off = closed, and back to default; logging out while testing ends everything', async ({ page }) => {
   await loginAsAdmin(page);
   await page.goto('/app/switch-panel');
-  for (const [role, seen] of [['Broker 1', 'My top listing'], ['Builder 1', 'My company'], ['Builder 1: Manager', 'Team'], ['Builder 1: Sales 1', 'My projects'], ['Developer 1', 'My company'], ['Vendor 1', 'My shop'], ['Vendor 4', 'Your shop on Aangan'], ['Staff: Support Agent 1', 'Number changes'], ['Staff: Verification Officer', 'Shop badges'], ['Staff: Analyst', 'Reports'], ['Staff: Content / Marketing Manager', 'Help and notices']] as const) {
+  for (const [role, seen] of [['Broker 1', 'My top listing'], ['Builder 1', 'My company'], ['Builder 1: Manager', 'Team'], ['Builder 1: Sales 1', 'My projects'], ['Developer 1', 'My company'], ['Vendor 1', 'My shop'], ['Vendor 4', 'Your shop on Aangan'], ['Staff: Support Agent 1', 'My tickets'], ['Staff: Verification Officer', 'Your pages'], ['Staff: Analyst', '30 days'], ['Staff: Content / Marketing Manager', 'Help and notices']] as const) {
     await open(page, role);
     await expect(page.getByRole('main').getByText(seen).first()).toBeVisible();
     await page.getByRole('button', { name: 'Back to Super Admin' }).click();

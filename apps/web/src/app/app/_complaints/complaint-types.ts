@@ -43,6 +43,8 @@ export interface ComplaintRating {
   out: boolean;
 }
 export interface ComplaintFull extends ComplaintLine {
+  /** Super Admin looks at one of a test account: that has no page of a member. */
+  test: boolean;
   said: { id: string; from: ComplaintPerson | null; reason: ReportReason | null; words: string | null; at: string }[];
   ticket: { id: string; number: number } | null;
   sentOnWords: string | null;

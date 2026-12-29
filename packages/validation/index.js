@@ -993,6 +993,16 @@ export function supportDue(from, hours) {
   }
 }
 
+/** Milliseconds of support time between two moments: nights and days off do not count. */
+export function supportTime(from, to) {
+  let sum = 0;
+  for (let midnight = indiaMidnight(from.getTime()); midnight < to.getTime(); midnight += DAY_MS) {
+    if (!supportDay(midnight)) continue;
+    sum += Math.max(0, Math.min(to.getTime(), midnight + SUPPORT.closes * HOUR_MS) - Math.max(from.getTime(), midnight + SUPPORT.opens * HOUR_MS));
+  }
+  return sum;
+}
+
 /**
  * Pages of a member that nobody of Aangan ever sees: the diary, the customers and the deals of a broker, the land and the money of a developer, papers under lock.
  * From there only the name of the page goes to support, and no picture (owner, 28/12/2026).

@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 9.10 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 9.11 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -69,6 +69,7 @@ Aakhri update: 29/12/2026 (Phase 9.10 tak; Part 1 poora, Super Admin ka shuru ka
 | Staff: ek jaisi property aur kharab photo ki jaanch, Featured ki request, login code dobara, project ke kaagaz | 🔄 Bana, aapka test baaki |
 | Staff: Complaints ki queue, Members to call | 🔄 Bana, aapka test baaki |
 | Staff: Help and notices, Reports | 🔄 Bana, aapka test baaki |
+| Staff: Home (To do today, My tickets, Work of the team) | 🔄 Bana, aapka test baaki |
 | Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -2183,7 +2184,28 @@ Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har 
 
 **Kaise check karein:** Switch panel > Test Content Writer > "Help and notices". Phir Test Team Lead > "Reports".
 
-## 87. Aage kya banega
+## 87. Staff ka Home, aur jhagde me samjhauta
+
+**1. Staff ka Home:**
+
+- **To do today:** har tarah ka kaam ek line me (naye ticket, complaint, property, RERA, dukaan, number badalna, call, free din khatam). Sirf wahi jo us role ka haq hai. Jo sabse der se ruka hai woh sabse upar; "late" narangi me. Line par tap karo, wahi page khulta hai.
+- **My tickets:** mere khule ticket aur jawab dene me kitna samay bacha hai ("3 h left") ya kitni der ho gayi.
+- **Work of the team** (sirf Team Lead): kiske paas kitne ticket, kitne late, aaj kitne solve hue, aur kitne ticket abhi kisi ke paas nahi.
+
+**2. Super Admin ka "To do today":** do nayi line, **Tickets** aur **Complaints**. Sirf woh jo aap tak bheje gaye, jo aapke paas hain, ya jinhe samay par kisi ne nahi liya. Jab tak aapka koi staff nahi hai, saare dikhte hain.
+
+**3. Jhagde me samjhauta (agreement) ka record:**
+
+- Staff ko samjhauta kabhi seedha nahi dikhta. Ticket me **"Read an agreement"** se number aur kaaran likh kar aapse poochhna padta hai.
+- Aapke paas ticket aata hai: **"See the agreement"**, phir **"Allow"** ya **"Do not allow"**. Haan sirf usi ek samjhaute ke liye.
+- Haan ke baad staff sirf padh sakta hai: kisne kya sharte maani, kab. Phone, email, pata kabhi nahi. Broker ki private property wahan bhi chhupi rehti hai.
+- Ticket band hote hi record bhi band. Har baar dekhna "Who changed what" me likha jaata hai.
+
+**4. Super Admin > Tickets aur Complaints:** upar **"Test accounts"** button, jisse test staff ke bheje hue ticket dekh sako.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Test Team Lead > Home. Phir Super Admin > Tickets > "Test accounts" > "Sent on" > Test Broker 1 ka ticket > "Allow".
+
+## 88. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

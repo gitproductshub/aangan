@@ -119,6 +119,7 @@ describe('Super Admin dashboard (e2e)', () => {
     expect(lines[at(items.rera)]).toMatchObject({ kind: 'rera', memberId: people.rera.id, fullName: 'Somnath Builders', role: 'BUILDER', city, email: expect.stringMatching(/@/) });
   });
 
+  // Tickets and complaints: test/staff-today.e2e.spec.ts.
   it('the counts are those of the pages where the work is done, and one kind alone', async () => {
     const pages = { account: 'approvals', listing: 'listings?status=WAITING', project: 'projects?status=WAITING', rera: 'rera', shop: 'shops', locker: 'locker', phone: 'phone-changes', demo: 'demo/members?list=ending' };
     for (const [kind, page] of Object.entries(pages)) {
@@ -128,7 +129,7 @@ describe('Super Admin dashboard (e2e)', () => {
       expect(Math.abs(total - lines.length), kind).toBeLessThan(20);
     }
     const { todo } = (await get('dashboard').expect(200)).body;
-    expect(Object.keys((await get('todo/counts').expect(200)).body)).toEqual(Object.keys(pages));
+    expect(Object.keys((await get('todo/counts').expect(200)).body)).toEqual(['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'locker', 'phone', 'demo']);
     for (const kind of Object.keys(pages)) {
       const first = todo.first.filter((l: Line) => l.kind === kind);
       expect(first).toHaveLength(Math.min(6, todo.counts[kind]));

@@ -275,7 +275,7 @@ describe('Switch panel (e2e)', () => {
     expect((await post('admin/test-panel/fill', own()).expect(200)).body).toEqual({ properties: 0 });
     // One ticket of every state, with stars and with a number of somebody without an account; twice adds nothing twice (Phase 9.3).
     const tickets = (await db.query(`SELECT status, count(*)::int AS n FROM tickets WHERE is_test AND created_at > now() - interval '11 days' AND (contact_encrypted IS NOT NULL OR user_id IN (SELECT id FROM users WHERE full_name LIKE 'Test %')) GROUP BY 1`)).rows as { status: string; n: number }[];
-    expect(Object.fromEntries(tickets.map((r) => [r.status, r.n]))).toEqual({ NEW: 9, OPEN: 4, WAITING: 1, SOLVED: 2, CLOSED: 1 });
+    expect(Object.fromEntries(tickets.map((r) => [r.status, r.n]))).toEqual({ NEW: 9, OPEN: 5, WAITING: 1, SOLVED: 2, CLOSED: 1 });
     // Complaints of every kind (Phase 9.9): two about one property, one with Super Admin, one decided; and whom to call.
     const said = (await db.query('SELECT kind, count(*)::int AS n, count(with_id)::int AS same, count(sent_on_at)::int AS sent, count(done_at)::int AS done FROM complaints WHERE is_test GROUP BY kind ORDER BY kind')).rows;
     expect(said).toEqual([{ kind: 'BEHAVIOUR', n: 2, same: 0, sent: 1, done: 0 }, { kind: 'LISTING', n: 3, same: 1, sent: 0, done: 0 }, { kind: 'RATING', n: 1, same: 0, sent: 0, done: 0 }, { kind: 'SPAM', n: 2, same: 0, sent: 0, done: 1 }]);
