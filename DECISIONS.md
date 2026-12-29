@@ -1327,6 +1327,7 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 - 8.9: Of a builder's company only the owner asks a shop, as with agreements (`RolesGuard`: a route opens for the team only when it says so). A vendor asks no other shop: the owner named broker, builder and developer.
 - 8.9: About a project still only a customer asks, the Home Setup Package stays with the customer.
 - 8.9: Broker and builder have no "I asked" side in "Enquiries", so the shops stand on a page of their own (`/app/enquiries/asked`), reached by one line that is there only once a shop was asked: their approved screens stay as they were until then.
+- 8.9: The speed check stopped the first try: the list of properties became 35 KB, the limit is below 35. The limit stays; the new texts and those of `claims` are now loaded only in the panels (`PANEL_TEXTS`).
 
 ## Raat ka kaam: Part 7 Developer panel (plan of 27/12/2026, ONLY the chat that gets his master prompt)
 

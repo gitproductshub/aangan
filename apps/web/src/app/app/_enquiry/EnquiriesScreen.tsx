@@ -120,7 +120,7 @@ export function EnquiriesScreen({ property, asked: startOut = false, only }: { p
   );
   const empty =
     shops
-      ? { icon: TALK, title: t.noOut, sub: t.ofShop.noAskedSub, action: go(directoryPath('vendors'), t.ofShop.find) }
+      ? { icon: TALK, title: t.noOut, sub: messages.askedShops.noneSub, action: go(directoryPath('vendors'), messages.askedShops.find) }
       : side === 'out'
       ? { icon: TALK, title: t.noOut, sub: t.noOutSub, action: go('/app/find', only ? (messages.developerHome.find[0] ?? '') : messages.find.title) }
       : narrowed
@@ -168,7 +168,7 @@ export function EnquiriesScreen({ property, asked: startOut = false, only }: { p
           </Link>
         ),
       },
-      { label: vendor ? t.ofShop.wants : side === 'in' ? t.property : shops ? t.ofShop.does : t.owner, width: vendor ? 460 : side === 'in' ? 300 : 200, cell: vendor ? (e) => <span className={styles.wants}>{second(e)}</span> : second },
+      { label: vendor ? t.ofShop.wants : side === 'in' ? t.property : shops ? messages.askedShops.does : t.owner, width: vendor ? 460 : side === 'in' ? 300 : 200, cell: vendor ? (e) => <span className={styles.wants}>{second(e)}</span> : second },
       ...(shops ? [{ label: t.ofShop.wrote, width: 380, cell: (e: EnquiryLine) => (e.words ? <span className={styles.wants}>{e.words}</span> : '—') }] : []),
       ...(vendor || shops ? [] : [{ label: t.visitWord, width: 160, cell: (e: EnquiryLine) => (isAhead(e.visit) ? visitText(e.visit.at) : '—') }]),
       ...(shops ? [] : [{ label: messages.admin.status, width: 130, cell: (e: EnquiryLine) => state(e) ?? '—' }]),

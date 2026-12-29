@@ -10,7 +10,7 @@ import type { EnquiryNumbers } from './useEnquiryNumbers';
 
 /** The way of a broker or a builder to the shops he asked (Phase 8.9); only once he asked one. */
 export function AskedShops({ numbers }: { numbers: EnquiryNumbers | null }) {
-  const t = usePreferences().messages.enquiry.ofShop;
+  const t = usePreferences().messages.askedShops;
   if (!numbers?.shops) return null;
   return (
     <Link href="/app/enquiries/asked" className={land.safe}>
@@ -18,8 +18,8 @@ export function AskedShops({ numbers }: { numbers: EnquiryNumbers | null }) {
         <Icon path={ROLE_ICONS.vendor} size={20} strokeWidth={1.9} />
       </span>
       <p>
-        <b>{`${t.asked} (${numbers.shops})`}</b>
-        {t.askedSub}
+        <b>{`${t.title} (${numbers.shops})`}</b>
+        {t.sub}
       </p>
       <Icon path={ICON.chevronRight} size={18} className={styles.go} />
     </Link>
