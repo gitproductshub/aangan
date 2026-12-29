@@ -3226,7 +3226,9 @@ export const en = {
   developerPlan: {
     after: 'After that you choose a plan. Your data stays; your projects are hidden until then.',
     activeSub: 'Everything of the developer panel is open for you.',
-    opens: ['Company page and RERA badge', 'Land bank', 'Projects, master plan, plot map', 'Work and money of a project', 'Papers in the locker', 'Buyers, investors, land owners', 'Land for sale and land you look for', 'Agreements with brokers'],
+    opens: ['Company page and RERA badge', 'Land bank', 'Projects, master plan, plot map', 'Work and money of a project', 'Papers in the locker', 'Buyers, investors, land owners', 'Land for sale and land you look for', 'Agreements with brokers and vendors'],
+    glimpse: 'Brokers: only a glimpse, share with 1 or 2',
+    full: 'Your project for all brokers',
   },
   myCompany: {
     title: 'My company',
@@ -3608,11 +3610,11 @@ export const en = {
     /** What a broker finds there. */
     find: {
       none: 'No project for all brokers yet',
-      noneSub: 'When a builder offers a project to all brokers, you find it here.',
+      noneSub: 'When a builder or developer offers a project to all brokers, you find it here.',
       how: '{n} says yes to each broker. Brochure, all units and the number open then.',
       count: 'projects for all brokers',
-      sub: 'Here are a few of them. With a plan you see the builder and your commission, and you can sell the units.',
-      sent: 'Sent to the builder',
+      sub: 'Here are a few of them. With a plan you see whose they are and your commission, and you can sell the units.',
+      sent: 'Sent to the company',
       sold: 'No unit is free now',
     },
   },
@@ -3887,9 +3889,12 @@ export const en = {
         brokers: 'Choose a vendor',
         chosen: 'Your vendor',
         other: 'Change',
-        search: 'Search a vendor by name',
+        search: 'Search a shop or vendor by name',
         noBroker: 'No vendor found',
         noBrokerSub: 'No vendor of this city is on Aangan yet. Search one by name.',
+        noneOfKind: 'No vendor for this work here',
+        noneOfKindSub: 'Choose another kind of work, or search by name.',
+        seeShop: 'See the shop',
       },
       vendorsSub: 'Vendors of the city of this project, in a new order every time. Nothing is shared before the vendor says yes.',
       hidden: 'Until the yes the vendor sees only the name, photo and place of the project, the work and the price. Never your units and customers.',
@@ -3909,7 +3914,7 @@ export const en = {
         wordsHelp: 'What, how much, with or without material. No phone number or link: they open after the yes.',
       },
       /** Under "My agreements": of a vendor, of a builder; and the column of a builder's list. */
-      list: { VENDOR: 'With builders, on their projects', BUILDER: 'With brokers and vendors', fee: 'Commission or price' },
+      list: { VENDOR: 'With builders and developers', BUILDER: 'With brokers and vendors', fee: 'Commission or price' },
     },
     need: {
       page: 'Send to a broker',

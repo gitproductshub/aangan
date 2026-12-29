@@ -24,7 +24,7 @@ import property from '../_property/Property.module.css';
 import sale from '../_sales/Sales.module.css';
 import type { NetworkProjectPage } from '../_sales/sales-types';
 
-/** One project that a builder offers to every broker (V4-2; Phase 6.7): what everybody may see, the terms that are fixed, and one button. The builder says yes after it. */
+/** One project that a builder (V4-2; Phase 6.7) or a developer (Phase 8.5) offers to every broker: what everybody may see, the terms that are fixed, and one button. The company says yes after it. */
 export function NetworkProjectOne({ id }: { id: string }) {
   const { messages } = usePreferences();
   const { network: t, agreement: words, sales } = messages;
@@ -66,7 +66,7 @@ export function NetworkProjectOne({ id }: { id: string }) {
             <div>
               <h2 className={enquiry.name}>{n.page.name}</h2>
               <p className={enquiry.role}>
-                {words.share.builder}: {n.from}
+                {n.page.type ? words.share.developer : words.share.builder}: {n.from}
               </p>
             </div>
           </div>
@@ -76,7 +76,7 @@ export function NetworkProjectOne({ id }: { id: string }) {
             <h3 className={property.partTitle}>{t.terms}</h3>
             {n.agreement ? <Badge tone={n.agreement.active ? 'ok' : 'warn'}>{n.agreement.active ? t.has : t.asked}</Badge> : null}
           </div>
-          <p className={property.nowText}>{n.units === null ? words.share.whole : unitCount(n.units, words)}</p>
+          <p className={property.nowText}>{n.units === null ? words.share.whole : unitCount(n.units, words, n.page.kinds)}</p>
           <TermList terms={n.terms} kind="PROJECT" />
           {n.agreement ? null : <p className={property.nowText}>{none ? sales.find.sold : fill(sales.find.how, { n: n.from })}</p>}
           <div className={property.acts}>

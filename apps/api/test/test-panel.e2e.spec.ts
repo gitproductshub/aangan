@@ -402,14 +402,14 @@ describe('Switch panel (e2e)', () => {
     // Broker to broker in every state (Phase 5.6 to 5.8): four to answer, one of them with new terms and one about a customer; three given to him, one by an owner.
     const papers = async (tab: string) => (await get(`agreements?tab=${tab}`, dalal).expect(200)).body.items as { id: string; state: string }[];
     expect((await papers('waiting')).map((a) => a.state)).toEqual(['PENDING', 'PENDING', 'PENDING', 'PENDING', 'PENDING', 'COUNTER']);
-    expect((await papers('sent')).map((a) => a.state)).toEqual(['PENDING', 'PENDING', 'PENDING']);
+    expect((await papers('sent')).map((a) => a.state)).toEqual(['PENDING', 'PENDING', 'PENDING', 'PENDING']);
     expect(await papers('active')).toHaveLength(8);
     expect((await papers('old')).map((a) => a.state)).toEqual(['ENDED', 'ENDED', 'EXPIRED', 'REJECTED', 'ENDED']);
     // Of a test builder (Phase 6.6) and a test developer (Phase 7.10): a whole project of each that he sells.
     const projectsLent = (await get('agreements/projects', dalal).expect(200)).body.items as { id: string; project: { name: string } }[];
     expect(projectsLent.map((p) => p.project.name).sort()).toEqual(['Test Gir Greens Township', 'Test Shanti Heights']);
     // For all brokers (Phase 6.7): he asked for one, the other one its builder gave him to answer (the other two brokers have one to try each); and whom he brought to the one he sells, with two commissions.
-    expect((await get('network/projects', dalal).expect(200)).body.items.map((p: { project: { name: string }; agreement: { active: boolean } | null }) => [p.project.name, p.agreement?.active ?? null])).toEqual([['Test Girnar Square', false], ['Test Shanti Villas', false]]);
+    expect((await get('network/projects', dalal).expect(200)).body.items.map((p: { project: { name: string }; agreement: { active: boolean } | null }) => [p.project.name, p.agreement?.active ?? null])).toEqual([['Test Girnar Meadows', false], ['Test Girnar Square', false], ['Test Shanti Villas', false]]);
     const sells = projectsLent.find((p) => p.project.name === 'Test Shanti Heights')?.id;
     expect((await get(`agreements/${sells}/customers`, dalal).expect(200)).body.items).toMatchObject([
       { customer: { name: 'Test Buyer One' }, now: { status: 'CONTACTED', units: [{ status: 'SOLD' }, { status: 'SOLD' }] } },

@@ -58,16 +58,14 @@ export class ProjectSharesController {
     return this.shares.send(member, id, body);
   }
 
-  /** For every broker, on terms that stay (V4-2; Phase 6.7): only of a builder. */
+  /** For every broker, on terms that stay (V4-2; Phase 6.7, of a developer 8.5). */
   @Post('open')
-  @Roles('BUILDER')
   @Idempotent()
   open(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: OpenBody): Promise<{ id: string }> {
     return this.offers.open(member, id, body);
   }
 
   @Post('open/out')
-  @Roles('BUILDER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async close(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {

@@ -10,14 +10,17 @@ import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { today } from '../listings/per-day.service.js';
 import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
+import { type Names, names } from '../listings/listing-view.js';
 import { projectLine } from '../projects/project-view.js';
+import { PUBLIC_SHOP, type ShopCard, shopCards } from '../vendor/shop-cards.js';
+import { kinds } from '../vendor/shop.service.js';
 import { settleAgreements } from './agreement-close.js';
 import type { Terms } from './agreement-view.js';
 import { fits, makeAgreement, MOST_A_DAY, openOnes, projectIsUp, type Ticks, type WithBroker } from './agreements.service.js';
 import { MOST_PAGES } from './brokers.service.js';
 import { ownProject, projectGlimpse } from './project-shares.service.js';
 
-/** A vendor before anything is agreed: only name and city, never a number, an email or an id of ours. What he does and his shop come with his own panel (Part 8). */
+/** A vendor before anything is agreed: name, city and what everybody sees of his shop (Phase 8.5); never a number, an email or an id of his account. */
 interface VendorLine {
   /** Stands for this vendor in "send"; another one every time, and only we can read it. */
   pick: string;
@@ -26,9 +29,13 @@ interface VendorLine {
   since: string;
   /** He has work of this project already, or was asked. */
   asked: boolean;
+  /** null = he did not fill in his page yet. */
+  shop: Pick<ShopCard, 'id' | 'name' | 'photo' | 'categories' | 'verified' | 'rating'> | null;
 }
 export interface VendorPage {
   items: VendorLine[];
+  /** What he can choose from above the list: Super Admin's kinds of work. */
+  categories: (Names & { id: string })[];
   more: boolean;
   /** The order of this opening, as with the brokers (V4-8). */
   seed: number;
@@ -40,7 +47,9 @@ const OPEN = ['PENDING', 'COUNTER', 'ACTIVE'];
 const SYSTEM = { kind: 'system', reason: 'which vendors a builder can choose' } as const;
 const PURPOSE = 'vendor-pick';
 
-/** "Builder apne project ke liye vendor chun sake" (P6) and "Builder → Vendor, project ka kaam" (V4-2; Phase 6.8): the same agreement as everything else. Only the owner of the company signs. */
+const shortShop = (s: ShopCard | undefined): VendorLine['shop'] => (s ? { id: s.id, name: s.name, photo: s.photo, categories: s.categories, verified: s.verified, rating: s.rating } : null);
+
+/** "Builder apne project ke liye vendor chun sake" (P6) and "Builder → Vendor, project ka kaam" (V4-2; Phase 6.8): the same agreement as everything else; for a developer too (Phase 8.5). Only the owner of the company signs. */
 @Injectable()
 export class ProjectWorksService {
   constructor(
@@ -59,22 +68,27 @@ export class ProjectWorksService {
     });
   }
 
-  /** Those of the city of the project, in another order at every opening; by name also of another city. */
-  async vendors(member: AuthMember, projectId: string, { q, page = 0, seed = randomInt(1_000_000) }: { q?: string; page?: number; seed?: number }): Promise<VendorPage> {
+  /** Those of the city of the project, in another order at every opening; by name (his own or of the shop) also of another city. */
+  async vendors(member: AuthMember, projectId: string, { q, category, page = 0, seed = randomInt(1_000_000) }: { q?: string; category?: string; page?: number; seed?: number }): Promise<VendorPage> {
     mayAdd(member);
     const row = await this.database.run(marketOf(member), (db) => ownProject(db, projectId));
     const cities = [row.city?.nameEn, row.city?.nameHi, row.city?.nameGu].flatMap((n) => (n ? [n.trim().toLowerCase()] : []));
-    const which = q ? Prisma.sql`u.full_name ILIKE ${`%${q.replace(/[\\%_]/g, '\\$&')}%`}` : Prisma.sql`lower(trim(u.city)) = ANY (${cities}::text[])`;
-    const found = await this.database.run(
-      SYSTEM,
-      (db) => db.$queryRaw<{ id: string; name: string; city: string | null; since: Date; asked: boolean }[]>`
+    const like = q && `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+    const which = like ? Prisma.sql`(u.full_name ILIKE ${like} OR (s.name ILIKE ${like} AND ${PUBLIC_SHOP}))` : Prisma.sql`lower(trim(u.city)) = ANY (${cities}::text[])`;
+    const does = category ? Prisma.sql`AND ${PUBLIC_SHOP} AND EXISTS (SELECT 1 FROM vendor_categories c WHERE c.shop_id = s.id AND c.category_id = ${category}::uuid)` : Prisma.empty;
+    const { found, shops, categories } = await this.database.run(SYSTEM, async (db) => {
+      const found = await db.$queryRaw<{ id: string; name: string; city: string | null; since: Date; asked: boolean; shop: string | null }[]>`
         SELECT u.id, u.full_name AS name, u.city, u.created_at AS since, EXISTS (SELECT 1 FROM agreements a WHERE a.project_id = ${projectId}::uuid AND a.to_id = u.id AND a.kind = 'WORK'
-          AND ((a.status IN ('PENDING', 'COUNTER') AND a.answer_by > now()) OR (a.status = 'ACTIVE' AND a.valid_until > now()))) AS asked
-        FROM users u WHERE ${OPEN_VENDOR} AND u.is_test = ${member.test !== null} AND ${which}
-        ORDER BY md5(u.id::text || ${String(seed)}::text) LIMIT ${PAGE + 1} OFFSET ${q ? 0 : page * PAGE}`,
-    );
+          AND ((a.status IN ('PENDING', 'COUNTER') AND a.answer_by > now()) OR (a.status = 'ACTIVE' AND a.valid_until > now()))) AS asked,
+          CASE WHEN ${PUBLIC_SHOP} THEN s.id END AS shop
+        FROM users u LEFT JOIN vendor_shops s ON s.user_id = u.id WHERE ${OPEN_VENDOR} AND u.is_test = ${member.test !== null} AND ${which} ${does}
+        ORDER BY md5(u.id::text || ${String(seed)}::text) LIMIT ${PAGE + 1} OFFSET ${q ? 0 : page * PAGE}`;
+      const shown = found.slice(0, PAGE).flatMap((v) => v.shop ?? []);
+      return { found, shops: await shopCards(db, this.config.hashSecret, shown), categories: (await kinds(db)).map((e) => ({ id: e.id, ...names(e) })) };
+    });
     return {
-      items: found.slice(0, PAGE).map(({ id, since, ...v }) => ({ pick: encryptText(this.config.hashSecret, PURPOSE, id), ...v, since: since.toISOString() })),
+      items: found.slice(0, PAGE).map(({ id, since, shop, ...v }) => ({ pick: encryptText(this.config.hashSecret, PURPOSE, id), ...v, since: since.toISOString(), shop: shortShop(shops.find((s) => s.id === shop)) })),
+      categories,
       more: found.length > PAGE && !q && page + 1 < MOST_PAGES,
       seed,
     };

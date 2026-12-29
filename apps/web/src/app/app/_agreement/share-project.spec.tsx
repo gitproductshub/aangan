@@ -21,7 +21,7 @@ const terms = { feeKind: 'PERCENT', fee: 2, days: 90, exclusive: false, words: n
 const asked: AgreementFull = {
   id: 'a1', number: 'AG-00031', kind: 'PROJECT', state: 'PENDING', mine: false, turn: 'ME', offered: false, other: 'Shanti Developers', me: 'Bharat Properties', terms, at: iso(-1), answerBy: iso(6), validUntil: null,
   property: { purpose: 'SELL', form: null, type: null, ...place, bhk: null, size: null, unit: null, price: 3_900_000, cover: null, project: { name: 'Shanti Heights', kinds: ['FLAT'], units: ['A-102', 'S-01'] } },
-  no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: iso(-1), terms }], acts: [{ what: 'SENT', no: 1, mine: false, at: iso(-1), note: null, termsAt: iso(-1), moneyAt: iso(-1) }], acceptedAt: null, endedAt: null, line: { en: 'Aangan only keeps the record.', hi: '', gu: '' }, phone: null, open: null, lent: null, listingId: null, customer: null, project: null, projectId: null,
+  no: 1, agreedNo: null, versions: [{ no: 1, mine: false, at: iso(-1), terms }], acts: [{ what: 'SENT', no: 1, mine: false, at: iso(-1), note: null, termsAt: iso(-1), moneyAt: iso(-1) }], acceptedAt: null, endedAt: null, line: { en: 'Aangan only keeps the record.', hi: '', gu: '' }, phone: null, open: null, lent: null, listingId: null, customer: null, project: null, projectId: null, shop: null,
 };
 const page = (items: unknown[]) => ({ items, total: items.length, page: 1, limit: 20, before: null, after: null });
 let answers: Record<string, unknown>;
@@ -141,7 +141,7 @@ describe('a project of a builder to a broker (P2, V4-2; Phase 6.6)', () => {
     expect(screen.getByRole('link', { name: 'Open the project' }).getAttribute('href')).toBe('/app/projects/p1');
   });
 
-  it('of a developer (Phase 7.10): some plots, in his words; not "for all brokers"; the broker reads who gives it', async () => {
+  it('of a developer (Phase 7.10): some plots, in his words; also "for all brokers" (Phase 8.5); the broker reads who gives it', async () => {
     const plotting = { ...project, name: 'Kesar Plots', kinds: ['PLOT' as const] };
     answers['/builder/projects/p1/to-share'] = { project: plotting, units: ['01', '02'].map((name, i) => ({ id: `u${i}`, name, kind: 'PLOT', bhk: null, price: 1_600_000 })) };
     answers['/brokers'] = { ...(answers['/brokers'] as object), total: 9 };
@@ -156,7 +156,7 @@ describe('a project of a builder to a broker (P2, V4-2; Phase 6.6)', () => {
     answers['/builder/projects/p1/brokers'] = { items: [], offer: null };
     await show(<ProjectBrokers id="p1" live />, 'DEVELOPER');
     expect(screen.getByRole('link', { name: 'Give to a broker' }).getAttribute('href')).toBe('/app/projects/p1/brokers');
-    expect(text()).not.toContain('all brokers');
+    expect(screen.getByRole('link', { name: 'Offer to all brokers' }).getAttribute('href')).toBe('/app/projects/p1/open');
     cleanup();
     answers['/agreements/a1/customers'] = page([]);
     answers['/agreements/a1/deals'] = page([{ id: 'd1', unit: '02', price: 1_600_000, feeKind: 'PERCENT', fee: 2, amount: 32_000, soldAt: iso(-1), undoneAt: null, paidAt: null, gotAt: null }]);

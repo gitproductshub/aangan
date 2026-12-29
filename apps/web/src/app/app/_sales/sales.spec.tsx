@@ -112,6 +112,15 @@ describe('a project for all brokers (V4-2; Phase 6.7)', () => {
     expect(text()).not.toContain('Shanti Developers');
   });
 
+  it('of a developer (Phase 8.5): he is called so, and plots are plots', async () => {
+    const plotting = { ...project, type: 'PLOTTING' as const, kinds: ['PLOT' as const] };
+    answers['/network/projects/p1'] = { ...offered, units: 3, page: { ...plotting, about: null, address: null, amenities: [], files: [], units: { free: 4, total: 6, types: [] }, plots: [], progress: null, plan: [] } };
+    await show(<NetworkProjectOne id="p1" />, { role: 'BROKER' });
+    expect(text()).toContain('Developer: Shanti Developers');
+    expect(text()).toContain('3 plots');
+    expect(text()).not.toMatch(/builder/i);
+  });
+
   it('interested: the fixed terms once more, both boxes; changed meanwhile says so', async () => {
     answers['/network/projects/p1'] = { ...offered, page: { ...project, about: null, address: null, amenities: [], files: [], units: { free: 4, total: 6, types: [] }, plots: [], progress: null, plan: [] } };
     answers['/agreements/line'] = { en: 'Aangan only keeps the record.', hi: '', gu: '' };

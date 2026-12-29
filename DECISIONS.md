@@ -1302,6 +1302,8 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 - 8.4: One shop, one badge: the same name and address in another account is marked for Super Admin and gets no second badge (V5-21, business identity).
 - 8.4: Only Super Admin, not staff: P7 gives "Vendor ka verified badge" to staff, that comes with their panel (Part 9).
 - 8.4: Shops of test accounts wait in a list of their own (button "Test accounts"), so the number at Settings and on Home counts only real ones.
+- 8.5: A developer uses the same routes, terms and rules as a builder; the database rule `agreements_guard` now allows PROJECT and WORK from BUILDER or DEVELOPER (migration `20270127000000_developer_vendor`). In a demo "all brokers" stays closed for him too (V3-11).
+- 8.5: Of a vendor the list shows only what everybody can read on the website (`PUBLIC_SHOP`), never his number or address; a vendor without a page stands there with name and city as before.
 
 ## Raat ka kaam: Part 7 Developer panel (plan of 27/12/2026, ONLY the chat that gets his master prompt)
 

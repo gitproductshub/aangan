@@ -26,6 +26,7 @@ import { settleAgreements } from './agreement-close.js';
 import { type AgreementKind, agreementState, type AgreementTab, answerUntil, LENDS, running, tabWhere, turnOf, validUntil, BROKERS, SHARES } from './agreement-state.js';
 import { type AgreementFull, type AgreementLine, agreementLine, agreementRecord, type AgreementRow, countedTerms, type Glimpse, glimpse, numberText, RECORD, type Terms, VERSIONS } from './agreement-view.js';
 import { BrokersService, demoAllows } from './brokers.service.js';
+import { publicShop } from '../vendor/shop-cards.js';
 import { placesLeft } from './network-view.js';
 
 /** The two boxes: how many seconds ago each was ticked, and in which language Aangan's line stood there. */
@@ -134,6 +135,7 @@ export class AgreementsService {
         project: !record.mine && (record.kind === 'PROJECT' || record.kind === 'WORK') && record.state === 'ACTIVE' ? await this.lentProject(db, row) : null,
         listingId: own?.id ?? null,
         projectId: record.mine && row.projectId && (await db.project.count({ where: { id: row.projectId, deletedAt: null } })) > 0 ? row.projectId : null,
+        shop: record.mine && row.kind === 'WORK' ? await this.database.run({ kind: 'system', reason: 'the page of a shop' }, (all) => publicShop(all, row.toId)) : null,
         customer: need && { id: need.customer.id, name: openWords(this.config.hashSecret, need.customer.nameEncrypted) ?? '' },
       };
     });

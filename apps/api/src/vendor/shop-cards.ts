@@ -1,4 +1,4 @@
-import { isIn } from '../broker/broker-cards.js';
+import { isIn, OPEN_VENDOR } from '../broker/broker-cards.js';
 import type { Db } from '../database/database.service.js';
 import { fileLink } from '../files/file-links.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -53,4 +53,10 @@ export async function shopCards(db: Db, secret: string, ids: string[]): Promise<
     const areas = row.areas.filter(({ area }) => area.parent && isIn(city, names(area.parent)));
     return [{ id, name: row.name, city, photo: row.photoId && fileLink(secret, row.photoId, 'small'), categories: row.categories.map((c) => names(c.category)), areas: areas.map((a) => names(a.area)), verified: reraNumbers.length > 0, rating: own ? { stars: own.stars, n: own.n } : null }];
   });
+}
+
+/** The page of this vendor that everybody can open now; null = there is none. The caller reads as the system. */
+export async function publicShop(db: Db, userId: string): Promise<{ id: string; name: string } | null> {
+  const [shop] = await db.$queryRaw<{ id: string; name: string }[]>`SELECT s.id, s.name FROM vendor_shops s JOIN users u ON u.id = s.user_id WHERE s.user_id = ${userId}::uuid AND ${PUBLIC_SHOP} AND ${OPEN_VENDOR}`;
+  return shop ?? null;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { isAgreementWords, type ListingPurpose } from '@aangan/validation';
@@ -11,9 +12,12 @@ import { LoadFailed } from '../../../components/LoadFailed';
 import { OneLine } from '../../../components/OneLine';
 import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { SelectBox } from '../../../components/SelectBox';
 import { SkeletonList } from '../../../components/Skeleton';
 import { TextField } from '../../../components/TextField';
 import { useToast } from '../../../components/Toast';
+import type { ShopCard } from '../../../components/vendor/shop-look';
+import { ShopMarks } from '../../../components/vendor/ShopMarks';
 import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 import { api, type ApiResult } from '../../../lib/api';
@@ -32,7 +36,7 @@ import { type Draft, firstTerms, TermsForm, termsFrom } from './TermsForm';
 
 /** "482 913": read aloud on the phone. */
 export const idText = (code: number): string => String(code).replace(/^(\d{3})/, '$1 ');
-/** Answer of GET /brokers (apps/api/src/agreements/brokers.service.ts); of a vendor only name, city and since when (project-works.service.ts). */
+/** Answer of GET /brokers (apps/api/src/agreements/brokers.service.ts); of a vendor name, city, since when, and what everybody sees of his shop (project-works.service.ts). */
 interface Broker extends Partial<Omit<BrokerCard, 'name' | 'city'>>, Pick<BrokerCard, 'name' | 'city'> {
   pick: string;
   verified?: boolean;
@@ -40,6 +44,7 @@ interface Broker extends Partial<Omit<BrokerCard, 'name' | 'city'>>, Pick<Broker
   /** Only a broker is told these two: the ID of the other one, and that it stands with him already. */
   code?: number | null;
   asked?: boolean;
+  shop?: Pick<ShopCard, 'id' | 'name' | 'photo' | 'categories' | 'verified' | 'rating'> | null;
 }
 interface BrokerPage {
   items: Broker[];
@@ -47,6 +52,8 @@ interface BrokerPage {
   /** The area of the property, when it is one of the list. */
   area?: Names | null;
   seed: number;
+  /** Kinds of work of a vendor, to choose from above the list. */
+  categories?: (Names & { id: string })[];
   /** Of a builder or a developer in his demo: so many there are; he is told only a few names (V3-11). */
   total?: number;
 }
@@ -72,6 +79,8 @@ export function ToBroker({ kind, purpose, price, which, quiet, list, send }: { k
   }
   const value = draft ?? firstTerms(kind, purpose, price);
   const terms = termsFrom(value, kind, purpose);
+  /** What he is called here: a vendor by his shop. */
+  const called = broker.shop?.name ?? broker.name;
   const go = async (ticks: Ticks): Promise<string | null> => {
     if (!terms) return 'FAIL';
     const res = await send({ pick: broker.pick, terms, ticks });
@@ -85,10 +94,11 @@ export function ToBroker({ kind, purpose, price, which, quiet, list, send }: { k
     <div className={styles.form}>
       <div className={styles.first}>
         <section className={`${property.card} ${styles.brokerRow}`} aria-label={pick.chosen}>
-          <BrokerFace name={broker.name} photo={broker.photo ?? null} />
+          <BrokerFace name={called} photo={broker.shop?.photo ?? broker.photo ?? null} />
           <div>
             <span className={styles.small}>{pick.chosen}</span>
-            <b>{broker.name}</b>
+            <b>{called}</b>
+            {broker.shop ? <span className={styles.small}>{broker.name}</span> : null}
           </div>
           <button type="button" className={styles.choose} onClick={() => setBroker(null)}>
             {pick.other}
@@ -110,7 +120,7 @@ export function ToBroker({ kind, purpose, price, which, quiet, list, send }: { k
           </Button>
         </section>
       </div>
-      {sure && terms ? <SureCard title={t.sure.send} sub={broker.name} terms={terms} kind={kind} boxes={[t.sure.read, t.sure.money]} button={t.sure.go} send={go} onClose={() => setSure(false)} /> : null}
+      {sure && terms ? <SureCard title={t.sure.send} sub={called} terms={terms} kind={kind} boxes={[t.sure.read, t.sure.money]} button={t.sure.go} send={go} onClose={() => setSure(false)} /> : null}
     </div>
   );
 }
@@ -118,11 +128,12 @@ export function ToBroker({ kind, purpose, price, which, quiet, list, send }: { k
 /** Ten brokers of the city in another order every time, then "Show more"; or any broker by name. */
 function Brokers({ list, which, sub, words: t, onPick }: { list: string; which: ReactNode; sub: string; words: Messages['agreement']['pick']; onPick: (broker: Broker) => void }) {
   const { messages, locale } = usePreferences();
-  const { b2b, share } = messages.agreement;
+  const { b2b, share, work } = messages.agreement;
   const { role } = useMember();
   const broker = role === 'BROKER';
   const [near, setNear] = useState(false);
   const [text, setText] = useState('');
+  const [kind, setKind] = useState('');
   const [shown, setShown] = useState<(BrokerPage & { page: number }) | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -133,19 +144,21 @@ function Brokers({ list, which, sub, words: t, onPick }: { list: string; which: 
     async (next: { page: number; seed: number; before: Broker[] } | null) => {
       const mine = ++latest.current;
       setBusy(true);
-      const res = await api<BrokerPage>(`${list}${new URLSearchParams({ ...(asked ? { q: asked } : near && { area: '1' }), ...(next && { page: String(next.page), seed: String(next.seed) }) })}`);
+      const res = await api<BrokerPage>(`${list}${new URLSearchParams({ ...(asked ? { q: asked } : near && { area: '1' }), ...(kind && { category: kind }), ...(next && { page: String(next.page), seed: String(next.seed) }) })}`);
       // A slower, older answer (typed on meanwhile) never replaces a newer one.
       if (mine !== latest.current) return;
       setBusy(false);
       setFailed(!res.ok);
       if (res.ok) setShown({ ...res.data, page: next?.page ?? 0, items: [...(next?.before ?? []), ...res.data.items] });
     },
-    [list, asked, near],
+    [list, asked, near, kind],
   );
   useEffect(() => {
     const timer = window.setTimeout(() => void load(null), asked ? 300 : 0);
     return () => window.clearTimeout(timer);
   }, [load, asked]);
+  const vendors = messages.site.vendors;
+  const kinds = shown?.categories && [{ value: '', label: vendors.allKinds }, ...shown.categories.map((c) => ({ value: c.id, label: nameIn(c, locale) }))];
   return (
     <>
       <div className={styles.first}>
@@ -173,6 +186,7 @@ function Brokers({ list, which, sub, words: t, onPick }: { list: string; which: 
                 {near && !asked ? <p className={styles.small}>{fill(t.onlySub, { a: nameIn(shown.area, locale) })}</p> : null}
               </div>
             ) : null}
+            {kinds ? <SelectBox label={vendors.kind} value={kind} text={kinds.find((k) => k.value === kind)?.label ?? vendors.allKinds} options={kinds} onChange={setKind} className={styles.kind} /> : null}
             <TextField label={broker ? b2b.search : t.search} type="search" value={text} maxLength={60} autoComplete="off" onChange={(e) => setText(e.target.value)} />
           </div>
           ) : (
@@ -188,20 +202,30 @@ function Brokers({ list, which, sub, words: t, onPick }: { list: string; which: 
             <SkeletonList rows={4} label={messages.common.loading} />
           )
         ) : shown.items.length === 0 ? (
-          <Nothing icon={PAPER} title={near && !asked ? t.noneHere : t.noBroker} sub={asked ? undefined : near ? t.noneHereSub : broker ? undefined : t.noBrokerSub} />
+          <Nothing icon={PAPER} title={kind ? work.pick.noneOfKind : near && !asked ? t.noneHere : t.noBroker} sub={kind ? work.pick.noneOfKindSub : asked ? undefined : near ? t.noneHereSub : broker ? undefined : t.noBrokerSub} />
         ) : (
           <ul className={styles.list} aria-busy={busy}>
             {shown.items.map((b) => (
               <li key={b.pick} className={styles.brokerRow}>
-                <BrokerFace name={b.name} photo={b.photo ?? null} />
+                <BrokerFace name={b.shop?.name ?? b.name} photo={b.shop?.photo ?? b.photo ?? null} />
                 <div>
-                  <b>{b.name}</b>
-                  <span className={styles.small}>{[b.office, b.city].filter(Boolean).join('  ·  ')}</span>
-                  <span className={styles.small}>{brokerFacts({ years: b.years ?? null, sold: b.sold ?? 0 }, messages.site.brokers) || fill(t.since, { d: dateText(b.since) })}</span>
+                  <b>{b.shop?.name ?? b.name}</b>
+                  <span className={styles.small}>{[b.shop ? b.name : b.office, b.city].filter(Boolean).join('  ·  ')}</span>
+                  {b.shop ? (
+                    <>
+                      <span className={styles.small}>{b.shop.categories.map((c) => nameIn(c, locale)).join('  ·  ')}</span>
+                      <ShopMarks verified={b.shop.verified} rating={b.shop.rating} />
+                      <Link href={`/vendors/${b.shop.id}`} className={styles.seeShop} prefetch={false} aria-label={`${work.pick.seeShop}: ${b.shop.name}`}>
+                        {work.pick.seeShop}
+                      </Link>
+                    </>
+                  ) : (
+                    <span className={styles.small}>{brokerFacts({ years: b.years ?? null, sold: b.sold ?? 0 }, messages.site.brokers) || fill(t.since, { d: dateText(b.since) })}</span>
+                  )}
                   {b.code ? <span className={styles.small}>{fill(b2b.id, { n: idText(b.code) })}</span> : null}
                   {b.verified ? <Badge tone="verified">{t.checked}</Badge> : null}
                 </div>
-                <button type="button" className={styles.choose} aria-label={`${b.asked ? b2b.asked : t.choose}: ${b.name}`} disabled={b.asked} onClick={() => onPick(b)}>
+                <button type="button" className={styles.choose} aria-label={`${b.asked ? b2b.asked : t.choose}: ${b.shop?.name ?? b.name}`} disabled={b.asked} onClick={() => onPick(b)}>
                   {b.asked ? b2b.asked : t.choose}
                 </button>
               </li>

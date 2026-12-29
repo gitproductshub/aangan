@@ -12,6 +12,8 @@ import { testConfig } from './test-config.js';
 
 type Person = Awaited<ReturnType<typeof memberWithSessions>>;
 const DAY = 24 * 3_600_000;
+// Two of the kinds of work that every database has.
+const [INTERIOR, ELECTRIC] = ['01992000-0000-7000-8000-000000000203', '01992000-0000-7000-8000-000000000206'];
 const TICKS = { terms: 5, money: 3, lang: 'en' };
 const TERMS = { feeKind: 'AMOUNT', fee: 450_000, days: 90, exclusive: false, words: 'Kitchen and wardrobes in the sample flat.' };
 
@@ -52,7 +54,7 @@ describe('Builder to vendor (e2e)', () => {
     await db.query(`INSERT INTO project_units (id, project_id, kind, name, bhk, area, price, updated_at) VALUES ($1, $2, 'FLAT', 'A-101', 2, 950, 4000000, now())`, [randomUUID(), id]);
     return id;
   };
-  const vendors = async (q = '', who = builder, of = project) => (await get(`builder/projects/${of}/vendors/choose${q}`, who).expect(200)).body as { items: { name: string; pick: string; asked: boolean }[]; more: boolean; seed: number };
+  const vendors = async (q = '', who = builder, of = project) => (await get(`builder/projects/${of}/vendors/choose${q}`, who).expect(200)).body as { items: { name: string; pick: string; asked: boolean; shop: { id: string } | null }[]; categories: { id: string }[]; more: boolean; seed: number };
   const pick = async (name: string) => (await vendors()).items.find((v) => v.name === name)?.pick ?? '';
   const send = async (to = 'Kalakar Interiors', body: object = {}) => post(`builder/projects/${project}/vendors`, builder, { pick: await pick(to), terms: TERMS, ticks: TICKS, ...body });
   const one = async (id: string, who: Person) => (await get(`agreements/${id}`, who).expect(200)).body;
@@ -83,13 +85,14 @@ describe('Builder to vendor (e2e)', () => {
     await app.close();
   });
 
-  it('the list to choose from: vendors of the city by name and city only, others by name; closed ones never', async () => {
+  it('the list to choose from: vendors of the city, others by name; closed ones never; nothing private', async () => {
     await make('Door Vendor', 'VENDOR', 'ACTIVE', `${cityName} door`);
     await make('Band Vendor', 'VENDOR', 'BLOCKED');
     await make('Kalakar Broker', 'BROKER');
     const page = await vendors();
     expect(page.items.map((v) => v.name).sort()).toEqual(['Kalakar Interiors', 'Vijli Electric']);
-    expect(Object.keys(page.items[0]!).sort()).toEqual(['asked', 'city', 'name', 'pick', 'since']);
+    expect(Object.keys(page.items[0]!).sort()).toEqual(['asked', 'city', 'name', 'pick', 'shop', 'since']);
+    expect(page.items.map((v) => v.shop)).toEqual([null, null]);
     const text = JSON.stringify(page);
     for (const who of [vendor, other]) for (const hidden of [who.id, phones.get(who.id)!]) expect(text).not.toContain(hidden);
     expect((await vendors('?q=door%20ven')).items.map((v) => v.name)).toContain('Door Vendor');
@@ -97,6 +100,26 @@ describe('Builder to vendor (e2e)', () => {
     await get(`builder/projects/${project}/vendors/choose?q=a`, builder).expect(400);
     expect((await send()).status).toBe(201);
     expect((await vendors()).items.find((v) => v.name === 'Kalakar Interiors')?.asked).toBe(true);
+  });
+
+  it('his shop stands there as everybody sees it (Phase 8.5): found by its name and by the kind of work; its page on the agreement too', async () => {
+    const name = `Rangoli ${randomUUID().slice(0, 6)}`;
+    await post('vendor/shop', other, { name, address: 'Station Road', categoryIds: [ELECTRIC], areaIds: [], opensAt: null, closesAt: null, closedDays: [] }).expect(204);
+    const page = await vendors();
+    const shown = page.items.find((v) => v.name === 'Vijli Electric')?.shop;
+    expect(shown).toMatchObject({ name, photo: null, categories: [{ en: expect.any(String) }], verified: false, rating: null });
+    expect(Object.keys(shown!).sort()).toEqual(['categories', 'id', 'name', 'photo', 'rating', 'verified']);
+    expect(JSON.stringify(page.items)).not.toMatch(/Station Road/);
+    expect(page.categories.length).toBeGreaterThan(5);
+    expect((await vendors(`?category=${ELECTRIC}`)).items.map((v) => v.name)).toEqual(['Vijli Electric']);
+    expect((await vendors(`?category=${INTERIOR}`)).items).toEqual([]);
+    expect((await vendors(`?q=${encodeURIComponent(name.slice(0, 12).toLowerCase())}`)).items.map((v) => v.name)).toContain('Vijli Electric');
+    await get(`builder/projects/${project}/vendors/choose?category=x`, builder).expect(400);
+    const { id } = (await send('Vijli Electric')).body as { id: string };
+    expect((await one(id, builder)).shop).toEqual({ id: shown!.id, name });
+    expect((await one(id, other)).shop).toBeNull();
+    // Without a page there is nothing to open.
+    expect((await one((await send()).body.id, builder)).shop).toBeNull();
   });
 
   it('before the yes the vendor reads the work, the price and which project, and nothing else', async () => {

@@ -90,6 +90,8 @@ export interface AgreementFull extends AgreementRecord {
   /** The member's own property, or his own project. */
   listingId: string | null;
   projectId: string | null;
+  /** Of WORK, for the company: the page of the vendor's shop, as everybody sees it (Phase 8.5). */
+  shop: { id: string; name: string } | null;
   /** Of NEED, only for the broker who sent it: the customer in his book. The other one never hears who it is. */
   customer: { id: string; name: string } | null;
 }

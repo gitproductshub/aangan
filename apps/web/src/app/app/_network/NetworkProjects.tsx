@@ -22,7 +22,7 @@ import type { NetworkProject, ProjectsGlimpse } from '../_sales/sales-types';
 import styles from './Network.module.css';
 import { LOCK } from './network-types';
 
-/** Projects that builders offer to every broker (V4-2; Phase 6.7), as the cards that everybody sees; whose it is and the commission under each. */
+/** Projects that builders (V4-2; Phase 6.7) and developers (Phase 8.5) offer to every broker, as the cards that everybody sees; whose it is and the commission under each. */
 export function NetworkProjects({ demo, place, onPlace }: { demo: boolean; place: Place; onPlace: (place: Place) => void }) {
   return demo ? <Glimpse /> : <All place={place} onPlace={onPlace} />;
 }
@@ -50,7 +50,7 @@ function All({ place, onPlace }: { place: Place; onPlace: (place: Place) => void
             <ProjectTile line={n.project} href={n.agreement ? `/app/agreements/${n.agreement.id}` : `/app/network/projects/${n.project.id}`} state={n.agreement ? <Badge tone={n.agreement.active ? 'ok' : 'warn'}>{n.agreement.active ? network.has : network.asked}</Badge> : undefined} />
             <p className={agreement.under}>
               <b>{n.from}</b>
-              <span>{[feeText(n.terms, 'PROJECT', words), n.units === null ? words.share.whole : unitCount(n.units, words)].join('  ·  ')}</span>
+              <span>{[feeText(n.terms, 'PROJECT', words), n.units === null ? words.share.whole : unitCount(n.units, words, n.project.kinds)].join('  ·  ')}</span>
             </p>
           </li>
         ))}

@@ -369,9 +369,9 @@ Banne ka order, 8 phase: 8.1 dukan ka profile aur website par vendors, 8.2 rate 
 12. Plan aur bill
 13. Property ke saath "aapki najdiki service"
 14. Home Setup Package
-15. Builder ki request: haan / na
+15. Builder ki request: haan / na **Bana, aapka test baaki** (8.5, 29/12/2026)
 16. Demo ke niyam
-17. Mere samjhaute
+17. Mere samjhaute **Bana, aapka test baaki** (8.5, 29/12/2026)
 18. Dashboard (aakhri)
 
 ## 9. Support / Staff panel
