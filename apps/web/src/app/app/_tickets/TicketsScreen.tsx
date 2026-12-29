@@ -36,13 +36,13 @@ const START: View = { view: 'FREE', category: '', urgent: false, late: false, pl
 let kept: { id: string; view: View } | null = null;
 
 /** The inbox of support (P7; Phase 9.3): what nobody has yet, his own, for a lead all of them, and what is done. Who waits longest stands on top. */
-export function TicketsScreen() {
+export function TicketsScreen({ add: addNow = false }: { /** "Ticket" of the Plus: its card is open. */ add?: boolean }) {
   const { messages } = usePreferences();
   const { tickets: t, support: s, admin: a } = messages;
   const member = useMember();
   const wide = useControlTable();
   const [view, setView] = useState<View>(() => (kept?.id === member.id ? kept.view : { ...START, view: member.role === 'SUPER_ADMIN' ? 'ALL' : 'FREE' }));
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(addNow);
   const [numbers, setNumbers] = useState<TicketNumbers | null>(null);
   useEffect(() => {
     kept = { id: member.id, view };

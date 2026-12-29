@@ -45,7 +45,7 @@ export const ADD_ICON: Record<AddItemId, string> = {
 
 interface PanelDef {
   /** Always 4 entries: Home, two role screens, Settings (bottom bar: 2 + Add + 1 + Menu). The menu at the side: panel-menu.ts. */
-  nav: [SectionId, SectionId, SectionId, SectionId];
+  nav: SectionId[];
   add: AddItemId[];
 }
 

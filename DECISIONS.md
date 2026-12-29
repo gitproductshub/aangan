@@ -1300,6 +1300,8 @@ a new call on a shared page needs an answer in ALL older staging tests that open
    Advice: make it "by the same time on the next working day" (= 9 support hours). It is one number in the code (`SUPPORT.answer.NORMAL`).
 2. (9.2) Whether a ticket is urgent is decided by the staff, not by the member (else everybody ticks "urgent"). Advice: keep it so.
 3. (9.2) No help video is shown until a real link is put in (page for it: 9.10). Needed from him: short videos of about 30 seconds, when he has them.
+4. (9.3) "One inbox": calls, WhatsApp and emails do not come in by themselves (no company for it, no mailbox is read); staff write them down in a few seconds ("Add ticket"). Advice: keep it so until there are many.
+5. (9.3) The support answer in an email says "Aangan support", never the name of the staff member. Advice: keep it so.
 
 ### Part 9, technical (written by the chat that builds it)
 
@@ -1319,6 +1321,14 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.2: Two accounts of one person merged: the tickets go along to the account that stays.
 - 9.2: Support hours, times and limits stand in ONE place (`SUPPORT` in packages/validation); the page to change them is Part 10 line 21.
 - 9.2: The list "To do" of Super Admin asked the database the same expensive question twice; now once (its speed check was just over the limit after 9.1).
+- 9.3: Who sees which ticket is decided by the database (row-level security, `app_ticket_scope()`): scope "Own" = the free ones and his own, "All" = every one; without the right none. Test staff see only test tickets.
+- 9.3: What staff may change on a ticket stands in the database guard: about, how urgent, status, who has it, times. Never whose ticket it is, its number or what was said; nothing said can be edited or deleted.
+- 9.3: Whoever answers a free ticket has it from then on. Only a lead (right "Give out tickets") or Super Admin gives it to somebody else; everybody may take a free one and give his own back.
+- 9.3: First answer: the clock counts only support hours. A call that was written down counts as answered, a WhatsApp message or email not yet.
+- 9.3: A ticket waiting for the member or solved closes by itself 7 days later (looked at every 10 minutes); one word of the member opens it again.
+- 9.3: Ready replies are rows of a table (12 to start with, 3 languages); the page to change them comes with the help articles (9.10).
+- 9.3: A full number is only in the answer of "Show number"; who asked stands in the change log. That answer is not kept for a repeated request.
+- 9.3: "Add test properties" brings 10 test tickets, one of every state, also late and from somebody without an account.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 

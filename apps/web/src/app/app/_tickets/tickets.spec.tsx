@@ -74,6 +74,11 @@ describe('the inbox of support (Phase 9.3)', () => {
     await tap('To take3');
   });
 
+  it('"Ticket" of the Plus opens the list with its card', async () => {
+    await show(<TicketsScreen add />);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
   it('the number is short until it is asked for; then Call and WhatsApp', async () => {
     await show(<TeamTicketPage id="t1" />);
     expect(document.body.textContent).not.toContain('98765');

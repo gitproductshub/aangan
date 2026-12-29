@@ -507,7 +507,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   </>
                 );
                 // The other things that can be added are built in their own phase.
-                const href = builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker || developer || vendor ? ADD_PAGE[id] : undefined;
+                const href = builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker || developer || vendor ? ADD_PAGE[id] : id === 'ticket' ? '/app/tickets?add=1' : undefined;
                 return href ? (
                   <Link key={id} href={href} className={styles.addItem}>
                     {inside}
