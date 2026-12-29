@@ -12,7 +12,7 @@ Overall: 69.4% done (29/12/2026)
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
-| 9 | Support / Staff panel | 6% | 0% | `[----------]` | Plan taiyar (9.1 se 9.11); shuru jab owner master prompt bheje |
+| 9 | Support / Staff panel | 6% | 0% | `[----------]` | 9.1 bana, test baaki; 9.2 se 9.11 ban rahe hain |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
@@ -504,7 +504,7 @@ Part 8 ke phase (line number neeche ki list ke; plan 28/12/2026, saare 8 ek saat
 (Owner 18/12/2026: phone badalne ki request staff bhi approve kar sake; Super Admin jaisa hi niyam, 90 din me ek baar.)
 
 Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saath jab owner master prompt bheje; rules: DECISIONS.md "Raat ka kaam: Part 9 Support / Staff panel"):
-- 9.1 Staff panel ka dhaancha: har role ka apna menu aur sirf uske haq ke page, "nahi kar sakta" list server aur database par lock, har kaam ka record, Switch panel me Staff "Ready" (5 role ke test staff): line 28, 29, 30
+- 9.1 Staff panel ka dhaancha: har role ka apna menu aur sirf uske haq ke page, "nahi kar sakta" list server aur database par lock, har kaam ka record, Switch panel me Staff "Ready" (5 role ke test staff): line 28, 29, 30. **Bana 29/12/2026, owner ka test baaki.**
 - 9.2 Member ki taraf: har screen par "Madad" (FAQ + video), "Problem batao" + screenshot, error screen se "Support ko bhejo" + ticket number, "Mere tickets", support ka samay, rating: line 1, 2, 3, 4
 - 9.3 Staff ka ticket inbox: category, priority, assign, status, jawab ka timer, ticket me apne aap details, ready replies (3 bhasha), andar ke notes, attachments: line 6, 7, 8, 9
 - 9.4 Ticket history, search, duplicate jodna, dobara kholna; Solved par khabar + "Madad mili?"; Super Admin / developer ko aage bhejna: line 10, 11
@@ -547,9 +547,9 @@ Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saa
 - [ ] 25. Outreach: follow-up list, ready templates (3 bhasha), call result, onboarding madad (P7 Outreach)
 - [ ] 26. Help content: FAQ / articles / video list edit; known problem notice (P7 Help)
 - [ ] 27. Reports: mera kaam, top problems, daily / weekly (P7 Quality)
-- [ ] 28. Staff roles menu: Support Agent, Team Lead, Verification Officer, Finance Manager, Analyst (P7 Staff roles)
-- [ ] 29. Staff "nahi kar sakta" list server par lock; Broker private data kabhi nahi; samjhauta record sirf dispute me permission se (P7, V3-10, V4-6)
-- [ ] 30. Staff ka har kaam audit log; 2FA; admin 30 min khaali to logout (P7, V5-24)
+- [ ] 28. Staff roles menu: Support Agent, Team Lead, Verification Officer, Finance Manager, Analyst (P7 Staff roles): 9.1 me bana 29/12/2026, owner ka test baaki
+- [ ] 29. Staff "nahi kar sakta" list server par lock; Broker private data kabhi nahi; samjhauta record sirf dispute me permission se (P7, V3-10, V4-6): 9.1 me bana 29/12/2026, owner ka test baaki
+- [ ] 30. Staff ka har kaam audit log; 2FA; admin 30 min khaali to logout (P7, V5-24): adha bana (9.1, 29/12/2026); baaki: har agle phase ke kaam bhi isi record me
 - (Baad ke phase me, abhi nahi: in-app chat (Common p4))
 
 ---

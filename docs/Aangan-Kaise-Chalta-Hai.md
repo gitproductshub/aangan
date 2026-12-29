@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 8.9 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 9.1 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -59,7 +59,8 @@ Aakhri update: 29/12/2026 (Phase 8.9 tak; Part 1 poora, Super Admin ka shuru ka 
 | Vendor: dashboard; dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map; customer ke star aur Verified badge; builder / developer ke kaam ki request aur samjhaute; property ke saath najdiki service; Home Setup Package; free din, plan aur bill ka page | ✅ Ban gaya, aapne OK kiya (29/12/2026) |
 | Vendor: broker, builder aur developer bhi dukaan se poochhein | ✅ Ban gaya, aapne OK kiya (29/12/2026) |
 | Vendor panel ka baaki hissa | ⏳ plan kharidna aur Featured Part 11 me |
-| Support / Staff panel | ⏳ Baaki (Part 9) |
+| Staff: har role ka apna menu aur sirf uske page, number chhupa hua, badge dena | 🔄 Bana, aapka test baaki |
+| Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
 | Launch (apna server, backup, domain) | ⏳ Baaki (Part 12) |
@@ -574,8 +575,7 @@ jaankari aur button hain (jaise "Change", "Approve", "Edit"). X se card band. Co
   Manager, Analyst. Role kholo to har permission ke saamne tick hai. "New role" se apna role bhi bana sakte ho.
 - "Whose work can they see": apna kaam, company (poori team ka), ya sab.
 - 7 pehle se bane role me "Reset to default" bhi hai: tick waise hi wapas jaise role bana tha. Aapke khud banaye role me yeh button nahi hota.
-- Abhi sirf "Approve phone number changes" wali permission kaam karti hai. Baaki permission save rehti hain aur staff panel ke saath
-  (Part 9) chalu hongi.
+- Jo permission tick hai wahi page staff ke menu me aata hai (hissa 77). Jo page abhi bana nahi, uski permission save rehti hai aur page banne par chalu hoti hai.
 - Staff kabhi nahi kar sakta, chahe koi bhi role ho: broker ka private data dekhna, Master Control, role / plan / daam badalna, refund,
   data delete ya export, suraksha badalna, member ko hamesha ke liye block karna.
 
@@ -584,8 +584,8 @@ jaankari aur button hain (jaise "Change", "Approve", "Edit"). X se card band. Co
 - Request yahan "Waiting" me aati hai; Settings ki line me ginti dikhti hai. Pehle naye number par call karke pakka karo, phir "Approve".
   "Refuse" me kaaran likho; member use padhta hai.
 - Naya number kisi doosre account ka ho to chetavni dikhti hai (phone par narangi, computer par laal) aur Approve band rehta hai. Member ko yeh nahi bataya jaata.
-- Aapko (Super Admin) purana aur naya number hamesha poora dikhta hai, "Waiting" aur "Decided" dono me. Staff ko "Decided" me number
-  beech se chhupa hua dikhta hai.
+- Aapko (Super Admin) purana aur naya number hamesha poora dikhta hai, "Waiting" aur "Decided" dono me. Staff ko number beech se
+  chhupa hua dikhta hai; poora number "Show number" dabane par, aur woh likha jaata hai.
 - 90 din me ek hi baar badal sakta hai. Purana number "use ho chuka" rehta hai: us se doosra free demo nahi milta.
 
 **Kaise check karein:**
@@ -899,7 +899,7 @@ Number badalna: Settings > Aangan control > Listings (1 se 50), "Reset to defaul
 2. Test khata chuno:
    - Customer 1: bechta hai (2 property pehle se). Customer 2: khareedta hai. Customer 3: khaali, naye member jaisa. Customer 4: baaki saari test property iske naam.
    - Broker 1 aur Broker 2: profile bhari hui; samjhauta aur poochhtaachh ke liye. Broker 3: khaali profile, naye broker jaisa.
-   - Builder 1, 2, 3: Builder panel, jitna bana hai (hissa 47 se aage). Developer 1, 2, 3: Developer panel, jitna bana hai. Vendor 1, 2, 3, 4: Vendor panel, jitna bana hai (hissa 68 se aage). Staff: khulta hai, panel "Coming soon".
+   - Builder 1, 2, 3: Builder panel, jitna bana hai (hissa 47 se aage). Developer 1, 2, 3: Developer panel, jitna bana hai. Vendor 1, 2, 3, 4: Vendor panel, jitna bana hai (hissa 68 se aage). Staff: har role ka ek test aadmi (Support Agent 1 aur 2, Team Lead, Verification Officer, Finance Manager, Analyst), hissa 77 se aage.
 3. Authenticator code daalo (abhi abhi daala ho to nahi poochhta). Us role ka panel khul jaata hai, sach me kaam karta hai.
 4. Sabse upar narangi patti hai: "Testing: Customer 1" aur "Back to Super Admin". Usse aap apne panel me wapas aate ho.
 
@@ -1998,7 +1998,20 @@ Painter, interior ya light wala sirf customer ko nahi chahiye. Ab broker, builde
 
 **Kaise check karein:** Switch panel > "Add test properties" > Broker 1 > "Enquiries" > "Shops you asked". Phir Builder 1, Developer 1 ("Asked by me") aur Vendor 1 > "Enquiries".
 
-## 77. Aage kya banega
+## 77. Staff panel: har role ka apna menu
+
+Staff me har aadmi ka ek role hota hai (hissa 14). Us role me jo permission tick hai, sirf wahi page use dikhte hain.
+
+1. **Menu aur Home:** har staff ko apne menu me, phone ki neeche wali patti me aur Home par sirf apne kaam ke page dikhte hain. Kisi page par kaam ruka ho to narangi ginti dikhti hai.
+2. **Permission nahi to page nahi:** menu me nahi dikhta, aur address likh kar kholne par bhi nahi khulta. Server aur database dono mana karte hain. Aap permission hatao to page usi waqt band.
+3. **Badge:** RERA aur dukaan ka Verified badge ab Verification Officer aur Team Lead bhi de sakte hain (aur aap to hamesha).
+4. **Member ka number:** staff ko beech se chhupa dikhta hai. "Show number" dabane par poora dikhta hai, aur "Who changed what" me likha jaata hai ki kisne kiska number dekha. Aapko (Super Admin) hamesha poora dikhta hai.
+5. **Staff kabhi nahi kar sakta,** chahe koi bhi role ho: broker ka private data, developer ki jameen aur paise ka hisaab, Master Control, role, plan, daam, refund, payment ki setting, hamesha ke liye delete ya block, data export, suraksha ki setting. Iske liye koi permission hai hi nahi, to galti se bhi nahi khul sakta.
+6. Jis role me abhi koi page nahi (jaise Analyst), uske Home par "No work here yet" likha aata hai.
+
+**Kaise check karein:** Switch panel > "Staff: Support Agent 1", phir "Staff: Verification Officer", phir "Staff: Analyst": teeno ka menu alag hona chahiye.
+
+## 78. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
