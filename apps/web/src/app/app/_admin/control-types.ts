@@ -18,7 +18,7 @@ export interface AuditPerson {
   fullName: string;
   role: AccountRole;
 }
-type FactKind = 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent';
+type FactKind = 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult';
 export interface AuditFact {
   what: FactKind;
   role: string | null;

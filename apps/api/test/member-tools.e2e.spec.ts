@@ -212,6 +212,7 @@ describe('Super Admin member tools (e2e)', () => {
       listing_reports: 'what the closed account reported, kept as it was said',
       listings: 'moved to the account that stays (test in listings.e2e.spec.ts)',
       locker_doors: 'Aangan verified the person of that account: the account that stays asks again (Phase 7.6)',
+      member_talks: 'what the team wrote stays with the closed account; its page leads to the one that stays',
       network_offers: 'go along with the property, by the database itself (test in broker-network.e2e.spec.ts)',
       partner_asks: 'moved, on both sides (test in developer-partners.e2e.spec.ts)',
       phone_changes: 'asked by the closed account; an open one cannot be approved any more',

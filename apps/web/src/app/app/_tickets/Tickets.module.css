@@ -115,27 +115,6 @@
   font-size: var(--text-13);
   color: var(--muted);
 }
-.hidden {
-  margin-top: var(--space-12);
-  padding: var(--space-12) var(--space-14);
-  border-radius: var(--radius-14);
-  background: var(--chip);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6) var(--space-12);
-}
-.hidden b {
-  font-size: var(--text-16);
-  letter-spacing: 0.02em;
-}
-.hidden p {
-  width: 100%;
-  margin: 0;
-  font-size: var(--text-12-5);
-  color: var(--muted);
-}
 .open {
   margin-top: var(--space-12);
 }
@@ -153,7 +132,8 @@
 .others li + li {
   border-top: 1px solid var(--lineSoft);
 }
-.others a {
+.others a,
+.others li > div {
   min-height: 52px;
   padding: var(--space-6) 0;
   display: flex;
@@ -166,6 +146,7 @@
   color: var(--primary);
 }
 .others a > span:first-child,
+.others li > div > span:first-child,
 .pick button > span:first-child {
   min-width: 0;
   flex: 1;

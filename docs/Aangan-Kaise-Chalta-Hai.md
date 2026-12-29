@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 9.4 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 9.5 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -63,6 +63,7 @@ Aakhri update: 29/12/2026 (Phase 9.4 tak; Part 1 poora, Super Admin ka shuru ka 
 | Madad: har screen par Help, ticket, My tickets, taare; error screen se ek tap | 🔄 Bana, aapka test baaki |
 | Staff: ticket inbox, ready jawab, notes, timer, kisko diya, call / WhatsApp likhna | 🔄 Bana, aapka test baaki |
 | Staff: ticket search, purane tickets, duplicate jodna, aage bhejna, dobara kholna | 🔄 Bana, aapka test baaki |
+| Staff: member search, member ki detail, notes, call aur uska nateeja | 🔄 Bana, aapka test baaki |
 | Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -2063,7 +2064,21 @@ Inbox ke upar ab search hai, aur ek ticket ke page par kuch naye button.
 
 **Kaise check karein:** Switch panel > Test Support Agent 1 > Tickets > upar number ya naam likho. Ek ticket kholo > "Send on" > Super Admin > likho > bhejo. Phir Test Team Lead > Tickets > "Sent on" me woh dikhna chahiye > "Looked at".
 
-## 81. Aage kya banega
+## 81. Members: search, detail, notes, call ka nateeja
+
+Support Agent, Team Lead, Verification Officer aur Finance Manager ke menu me ab **Members** hai.
+
+1. **Search:** naam, office ya dukaan ka naam, poora phone, poora email, ticket number ya property ka link. Role aur status se list chhoti hoti hai.
+2. **Number chhota dikhta hai** (98 ke baad bindu). Poora number sirf member ke page par **"Show number"** dabane se, aur woh change log me likha jaata hai. Super Admin ko sab poora dikhta hai.
+3. **Ek member ka page:** haal, demo ke din, badge, kitne device par login, kab aaya tha, uske ticket, uski property, kis baare me poocha. Zyada tar sirf padhne ke liye.
+4. **Broker ka private data kahin nahi:** na diary, na customers, na woh property jo website par nahi hai, na yeh ki kisne us broker se kya poocha.
+5. **Call aur WhatsApp:** number khulne ke baad do button. Dabate hi **"Add call"** ka card khulta hai: kaise baat ki, nateeja (baat hui / baad me / interested / nahi), phir kab call karna hai, kya baat hui.
+6. **"Add note":** member ke baare me baat jo team ko pata honi chahiye, jaise "5 baje ke baad call karo".
+7. Note aur call **hamesha rehte hain**, koi badal nahi sakta, aur member ko kabhi nahi dikhte. Super Admin ke member page par bhi sabse neeche yahi card hai.
+
+**Kaise check karein:** Switch panel > Test Support Agent 1 > Members > "Test Customer 2" likho > kholo > "Show number" > Call > nateeja chuno > Save. Phir Super Admin > Settings > Activity log me "Number shown" dikhna chahiye.
+
+## 82. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

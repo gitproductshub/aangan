@@ -494,3 +494,9 @@ export declare function supportOpen(at?: Date): boolean;
 export declare function supportDue(from: Date, hours: number): Date;
 export declare function isPrivatePage(path: string): boolean;
 export declare function pageForSupport(path: unknown): string | null;
+
+/** Support about one member (Phase 9.5). */
+export type TalkResult = 'TALKED' | 'LATER' | 'INTERESTED' | 'NO';
+export declare const TALK_RESULTS: readonly TalkResult[];
+export declare const AGAIN_DAYS: readonly number[];
+export declare function isTalkText(value: unknown): boolean;

@@ -400,12 +400,12 @@ Banne ka order, 11 phase: 9.1 staff ke role aur unke menu, 9.2 member ki "Proble
 9. Ready jawab 3 bhasha me, andar ke notes. **Bana, aapka test baaki** (9.3, 29/12/2026)
 10. Ticket ki history, search, dobara kholna. **Bana, aapka test baaki** (9.4, 29/12/2026)
 11. Solve hone par khabar aur rating; upar bhejna. **Bana, aapka test baaki** (9.4, 29/12/2026)
-12. Member search
-13. Member ki details (zyadatar sirf dekhna)
+12. Member search. **Bana, aapka test baaki** (9.5, 29/12/2026)
+13. Member ki details (zyadatar sirf dekhna). **Bana, aapka test baaki** (9.5, 29/12/2026)
 14. Login me madad
 15. Pending ko chalu, demo badhana, suspend
 16. Member ki screen dekhna (sirf dekhna)
-17. Member ke notes aur call ka nateeja
+17. Member ke notes aur call ka nateeja. **Bana, aapka test baaki** (9.5, 29/12/2026)
 18. Listing Approve / Reject
 19. Member ke kehne par listing sudhaarna
 20. Sold, renew, hide

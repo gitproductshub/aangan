@@ -1304,6 +1304,9 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 5. (9.3) The support answer in an email says "Aangan support", never the name of the staff member. Advice: keep it so.
 6. (9.4) "Send on to the developer": the developer has no login in Aangan. The ticket comes to Super Admin with a button "Copy for the developer" (page, phone, version, error number, never the name or number of the member). Advice: keep it so.
 7. (9.4) Staff find a member by the whole phone or whole email, or by a part of the name; a part of a phone or email finds nobody, else a hidden number could be guessed. Advice: keep it so.
+8. (9.5) On the page of a member staff see what he asked about, but not what he asked a broker: that is the private business of the broker. The page says "Questions to a broker stay private". Advice: keep it so.
+9. (9.5) A property that a broker keeps off the website is nowhere for staff, also not as a number. Advice: keep it so.
+10. (9.5) A note or a call that was written down stays for good and nobody changes it, also not who wrote it; the member never sees it. Advice: keep it so.
 
 ### Part 9, technical (written by the chat that builds it)
 
@@ -1336,6 +1339,10 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.4: A ticket that is sent on stays with who has it (`escalated_to`); the member is never told. Solved or closed ends it by itself.
 - 9.4: Who gets a ticket gets its duplicates too (trigger), so an agent sees the whole talk.
 - 9.4: Search for staff finds an email only in full: they see it shortened, and a search by its start would let them guess it.
+- 9.5: Own routes (`care/members`) and own screens: the pages and answers of Super Admin stay as they are, with everything in full.
+- 9.5: What staff may see is decided in the database: a policy only for properties that were sent and are on the website, and small functions that give single facts (badge, number of devices, enquiries without those to brokers). No session, no device name, no enquiry row is open to staff.
+- 9.5: Notes and calls (`member_talks`) have only "read" and "add" in the database, the words are encrypted, the change log says that there was one, never what it says.
+- 9.5: The day to call again is kept already; the list "whom do I call today" comes with the follow-up of 9.9.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 

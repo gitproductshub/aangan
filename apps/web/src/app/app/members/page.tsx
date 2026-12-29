@@ -3,6 +3,7 @@ import { one, oneOf, type Query } from '../../../lib/query';
 import { AdminOnly } from '../_admin/AdminOnly';
 import { MEMBER_ROLES, STATE_FILTERS } from '../_admin/member-types';
 import { MembersScreen } from '../_admin/MembersScreen';
+import { CareScreen } from '../_care/CareScreen';
 
 /** `?status=` / `?role=` / `?city=` / `?all=1`: a card or a line of the dashboard. */
 export default async function MembersPage({ searchParams }: { searchParams: Query }) {
@@ -12,7 +13,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Quer
   const filters = Object.values(view).map((v) => v ?? '');
   const from = one(query.all) || filters.some(Boolean) ? `/${filters.join('/')}` : '';
   return (
-    <AdminOnly section="members">
+    <AdminOnly section="members" right="members.view" staff={<CareScreen />}>
       <MembersScreen key={from} start={{ from, view }} />
     </AdminOnly>
   );
