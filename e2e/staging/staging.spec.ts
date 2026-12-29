@@ -40,6 +40,8 @@ const BROKER_BOARD = {
   stats: { enquiries: [3, 1], visits: [2, 2], listings: [4, 5], deals: [8, 2] }, fees: { total: 440_500, came: 235_000 }, recent: [], top: null,
 };
 
+const LAST_MONTHS = ['2026-07-01', '2026-08-01', '2026-09-01', '2026-10-01', '2026-11-01', '2026-12-01'];
+const VENDOR_BOARD = { months: LAST_MONTHS.map((month) => ({ month, n: 0 })), latest: [], works: { items: [], total: 0 }, stars: { n: 0, stars: null }, shop: { services: 0, photos: 0, videos: 0, badge: { verified: null, waiting: null, refused: null } } };
 const NO_STARS = { n: 0, stars: null, spread: [], points: [] };
 const NO_SHOP = { publicId: null, name: null, city: 'Junagadh', address: null, opensAt: null, closesAt: null, closedDays: [], photo: null, picture: null, categoryIds: [], areaIds: [], categories: [], areas: [], badge: { verified: null, waiting: null, refused: null } };
 
@@ -60,6 +62,8 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/vendor/services?*', (r) => r.fulfill({ json: { items: [], total: 0 } }));
   await page.route('**/api/v1/vendor/work', (r) => r.fulfill({ json: { files: [], videoMinutes: 4 } }));
   await page.route('**/api/v1/vendor/shop/stars', (r) => r.fulfill({ json: NO_STARS }));
+  // The dashboard of a vendor (Phase 8.8): a new shop.
+  await page.route('**/api/v1/vendor/dashboard', (r) => r.fulfill({ json: VENDOR_BOARD }));
   // Shops near a property (Phase 8.6): none.
   await page.route('**/api/v1/site/properties/*/services', (r) => r.fulfill({ json: { city: null, items: [], setup: false } }));
   // The dashboard of a broker (Phase 5.9).
@@ -3694,6 +3698,49 @@ test('Services near a property, Home Setup Package: open routes; the page of a p
     await steps.nth(0).click();
     await steps.nth(3).click();
     await expect(main.locator('button[aria-haspopup="dialog"]')).toBeDisabled();
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 8.8: the dashboard of a vendor, a new shop and one with the longest values.
+test('Vendor dashboard: route 401; Home of a new shop and of a busy one in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  expect((await request.get(`${baseURL}/api/v1/vendor/dashboard`)).status()).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/auth/session', { member: { id: ID, email: 'kala@example.com', fullName: 'Kalaben Rathod', role: 'VENDOR', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20 } });
+  const name = 'Shree Kala Interiors, Furniture and Modular Kitchens';
+  await give('/vendor/shop', { ...NO_SHOP, publicId: ID, name });
+  const words = 'Modular kitchen for a flat near the bus stand, about 10 by 12 feet, and two wardrobes with a loft';
+  const asked = (n: number, status: string, fresh: boolean) => ({ id: ID.replace(/0$/, String(n)), side: 'in', at: longAgo, name: n === 2 ? null : 'Kiranbhai Jayantilal Vaghela', property: null, project: null, contact: null, toShop: true, shop: null, words: n === 1 ? null : words, visit: null, status, fresh, broker: false });
+  const work = (n: number) => ({ id: ID.replace(/0$/, String(n)), number: `AG-${n}`, kind: 'WORK', offered: false, state: 'ACTIVE', mine: false, turn: null, other: 'Shanti Developers and Land Owners Private Limited', property: { purpose: 'SELL', type: null, bhk: null, city: null, area: null, areaText: 'Zanzarda Road', price: null, project: { name: 'Shanti Heights Phase 2, Towers A to F', kinds: ['FLAT'], units: null }, cover: null }, terms: null, at: longAgo, answerBy: null, validUntil: '2027-03-25T10:00:00Z' });
+  const busy = {
+    months: LAST_MONTHS.map((month, i) => ({ month, n: [0, 12, 148, 96, 1204, 987][i] })),
+    latest: [asked(0, 'NEW', true), asked(1, 'CONTACTED', false), asked(2, 'CLOSED', false), asked(3, 'NEW', false), asked(4, 'NEW', false)],
+    works: { items: [1, 2, 3].map(work), total: 14 }, stars: { n: 1284, stars: 4.6 },
+    shop: { services: 100, photos: 60, videos: 12, badge: { verified: null, waiting: name, refused: null } },
+  };
+  const main = page.getByRole('main');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    const shot = async (what: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), what).toBe(true);
+      await page.screenshot({ path: info.outputPath(`${what}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    };
+    await give('/vendor/dashboard', VENDOR_BOARD);
+    await give('/enquiries/numbers', { in: 0, out: 0 });
+    await page.goto('/app');
+    await expect(main.locator('a[href="/app/ratings"]').first()).toBeVisible();
+    await expect(main.locator('a[href^="/app/enquiries/"]')).toHaveCount(0);
+    await shot('vendor-new');
+    await give('/vendor/dashboard', busy);
+    await give('/enquiries/numbers', { in: 1204, out: 0 });
+    await page.goto('/app');
+    await expect(main.locator('a[href^="/app/enquiries/"]')).toHaveCount(5);
+    await expect(main.locator('a[href^="/app/agreements/"]')).toHaveCount(3);
+    await shot('vendor-busy');
   }
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

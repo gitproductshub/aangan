@@ -6,7 +6,7 @@
 const base = process.argv[2] ?? 'https://aangans.duckdns.org:8443';
 const total = Number(process.argv[3] ?? 2000);
 const concurrency = Number(process.argv[4] ?? 50);
-const SITE = ['/', '/properties?for=SELL', '/about', '/api/v1/site/home', '/api/v1/site/properties?purpose=SELL&sort=CHEAP', '/api/v1/site/properties?purpose=RENT', '/api/v1/site/map?purpose=SELL', '/api/v1/site/places'];
+const SITE = ['/', '/properties?for=SELL', '/about', '/api/v1/site/home', '/api/v1/site/properties?purpose=SELL&sort=CHEAP', '/api/v1/site/properties?purpose=RENT', '/api/v1/site/map?purpose=SELL', '/api/v1/site/places', '/directory?show=vendors', '/api/v1/site/home-setup'];
 const mix = process.argv[5] === 'site' ? SITE.map((path) => ({ method: 'GET', path })) : [
   ...Array(7).fill({ method: 'GET', path: '/api/v1/captcha/config' }),
   ...Array(2).fill({ method: 'GET', path: '/api/v1/auth/login-options' }),

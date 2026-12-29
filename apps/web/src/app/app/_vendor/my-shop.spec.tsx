@@ -6,6 +6,7 @@ import { MyPlan } from '../_help/MyPlan';
 import { MemberProvider } from '../member-context';
 import { MyShop } from './MyShop';
 import { Ratings } from './Ratings';
+import type { VendorBoardData } from './VendorBoard';
 import { VendorHome } from './VendorHome';
 import type { OwnShop } from './vendor-types';
 
@@ -15,8 +16,10 @@ const many = (what: string, n: number) => Array.from({ length: n }, (_, i) => ({
 const empty: OwnShop = { publicId: null, name: null, city: 'Junagadh', address: null, opensAt: null, closesAt: null, closedDays: [], pin: null, photo: null, picture: null, categoryIds: [], areaIds: [], categories: many('Work', 13), areas: many('Area', 3), badge: { verified: null, waiting: null, refused: null } };
 let answer: OwnShop;
 let sent: unknown[];
+const quiet: VendorBoardData = { months: [7, 8, 9, 10, 11, 12].map((m) => ({ month: `2026-${String(m).padStart(2, '0')}-01`, n: 0 })), latest: [], works: { items: [], total: 0 }, stars: { n: 0, stars: null }, shop: { services: 0, photos: 0, videos: 0, badge: empty.badge } };
+let home: VendorBoardData;
 const show = async (ui = <MyShop />) => {
-  renderWithPrefs(ui, { locale: 'en' });
+  renderWithPrefs(<MemberProvider value={{ id: 'v1', fullName: 'Kala', role: 'VENDOR', status: 'ACTIVE', demo: null, rowsPerPage: 20 } as never}>{ui}</MemberProvider>, { locale: 'en' });
   await act(async () => {});
 };
 const set = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -28,7 +31,7 @@ beforeEach(() => {
   sent = [];
   mocked.mockImplementation(async (path, init) => {
     if (init?.method === 'POST') sent.push(init.body);
-    return { ok: true, data: init?.method === 'POST' ? undefined : path === '/agreements/numbers' ? { waiting: 2 } : path === '/enquiries/numbers' ? { in: 3, out: 0 } : answer } as never;
+    return { ok: true, data: init?.method === 'POST' ? undefined : path === '/agreements/numbers' ? { waiting: 2 } : path === '/enquiries/numbers' ? { in: 3, out: 0 } : path === '/vendor/dashboard' ? home : answer } as never;
   });
 });
 afterEach(cleanup);
@@ -127,7 +130,44 @@ describe('My shop of a vendor (P6; Phase 8.1)', () => {
     expect(screen.getByRole('link', { name: /^Enquiries.*3$/ })).toBeTruthy();
     cleanup();
     answer = { ...empty, publicId: 's1', name: 'Kala Interiors' };
+    home = { ...quiet };
     await show(<VendorHome />);
     expect(screen.getByRole('link', { name: 'See my shop' }).getAttribute('href')).toBe('/vendors/s1');
+  });
+
+  it('Home, dashboard (Phase 8.8): who waits, the months, the work that runs, how the shop stands; empty cards say what to do', async () => {
+    answer = { ...empty, publicId: 's1', name: 'Kala Interiors' };
+    const stat = (name: RegExp) => screen.getByRole('link', { name }).textContent;
+    home = quiet;
+    await show(<VendorHome />);
+    expect(stat(/^New enquiries/)).toBe('New enquiries3call them today');
+    expect(stat(/^Work requests/)).toBe('Work requests2please answer');
+    expect(stat(/^Stars/)).toContain('none yet');
+    expect(screen.getByText('A customer who asks your shop stands here.')).toBeTruthy();
+    expect(screen.getByText('Nobody asked yet')).toBeTruthy();
+    expect(screen.queryByText('Work that runs now')).toBeNull();
+    expect(screen.getAllByText('Nothing yet')).toHaveLength(2);
+    expect(screen.getByText('Not yet')).toBeTruthy();
+    cleanup();
+    const asked = { id: 'e1', side: 'in', at: '2026-12-28T10:00:00Z', name: 'Kiran Joshi', property: null, project: null, toShop: true, shop: null, words: 'Two rooms', visit: null, status: 'NEW', fresh: true, broker: false } as const;
+    home = {
+      months: quiet.months.map((m, i) => ({ ...m, n: i })),
+      latest: [asked, { ...asked, id: 'e2', name: null, words: null, status: 'CONTACTED', fresh: false }],
+      works: { items: [{ id: 'a1', number: 'AG-1', kind: 'WORK', offered: false, state: 'ACTIVE', mine: false, turn: null, other: 'Shanti Developers', property: { purpose: 'SELL', type: null, bhk: null, city: null, area: null, areaText: 'Zanzarda Road', price: null, project: { name: 'Shanti Heights', kinds: ['FLAT'], units: null }, cover: null } as never, terms: null, at: '2026-12-20T10:00:00Z', answerBy: null, validUntil: '2027-03-25T10:00:00Z' }], total: 4 },
+      stars: { n: 2, stars: null },
+      shop: { services: 1, photos: 6, videos: 2, badge: { ...empty.badge, waiting: 'Kala Interiors' } },
+    };
+    await show(<VendorHome />);
+    expect(stat(/^This month/)).toBe('This month5last month 4');
+    expect(stat(/^Stars/)).toContain('2 of 3 customers');
+    expect(screen.getByText('customers asked').textContent).toBeTruthy();
+    expect(screen.getByRole('listitem', { name: '12/2026: 5' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Kiran Joshi/ }).getAttribute('href')).toBe('/app/enquiries/e1');
+    expect(screen.getByText('Wants to talk to you')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'All (4)' }).getAttribute('href')).toBe('/app/agreements?tab=active');
+    expect(screen.getByRole('link', { name: /Shanti Developers/ }).textContent).toContain('Shanti Heights');
+    expect(screen.getByText('6 photos · 2 videos')).toBeTruthy();
+    expect(screen.getByText('1 entry')).toBeTruthy();
+    expect(screen.getByText('Being checked')).toBeTruthy();
   });
 });

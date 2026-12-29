@@ -1,0 +1,67 @@
+/* Dashboard of a vendor (Phase 8.8). Own design (CLAUDE.md section 23): who waits, who asked last, the months as columns, how the shop stands.
+   Only design tokens. */
+.months {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--space-6);
+  list-style: none;
+}
+.months li {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-6);
+  text-align: center;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.months .room {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+.months .room b {
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  color: var(--ink);
+}
+.months .room i {
+  max-width: 34px;
+}
+.lines {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lines li + li {
+  border-top: 1px solid var(--lineSoft);
+}
+.lines a {
+  min-height: 52px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  font-size: var(--text-14);
+}
+.lines a > svg:first-child {
+  color: var(--primary);
+}
+.lines a > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+.lines a:hover > span:nth-child(2) {
+  color: var(--primary);
+}
+.lines b {
+  text-align: right;
+  font-weight: var(--weight-bold);
+}
+.lines svg {
+  flex-shrink: 0;
+}
