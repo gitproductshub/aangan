@@ -20,9 +20,11 @@ import land from '../_developer/Land.module.css';
 import { RUPEE } from '../_developer/money-types';
 import { LOCK } from '../_diary/DiaryFrame';
 import find from '../_find/Find.module.css';
+import { directoryPath } from '../../(site)/_site/site-links';
 import { nameIn } from '../_property/property-types';
 import { useMember } from '../member-context';
 import { AskedPicture } from './AskedPicture';
+import { AskedShops } from './AskedShops';
 import { askedText, type EnquiryLine, isAhead, STATE_TONE, VISIT_TONE, visitText, wordsOf } from './enquiry-types';
 import styles from './Enquiry.module.css';
 import { ReplyCard } from './ReplyCard';
@@ -39,14 +41,16 @@ interface View {
 let kept: { key: string; view: View } | null = null;
 
 /** "Poochhtaachh" (P5 Bechna, Kiraye pe dena): who asked about my property, and what I asked about myself. A vendor has who asked his shop, and what they need (P6; Phase 8.3). */
-export function EnquiriesScreen({ property, asked: startOut = false, only }: { property: string | null; /** Opened for what the member asked himself. */ asked?: boolean; /** Of a developer (Phase 7.8): only this side, his own page has the tabs. */ only?: EnquirySide }) {
+export function EnquiriesScreen({ property, asked: startOut = false, only }: { property: string | null; /** Opened for what the member asked himself. */ asked?: boolean; /** Only this side: of a developer, whose own page has the tabs (Phase 7.8); of a broker and a builder the shops they asked (Phase 8.9). */ only?: EnquirySide }) {
   const { messages, locale } = usePreferences();
   const wide = useControlTable();
   const { id, role } = useMember();
   const vendor = role === 'VENDOR';
-  const t = wordsOf(messages, vendor ? 'shop' : 'owner');
+  /** They ask nobody but shops. */
+  const shops = only === 'out' && role !== 'DEVELOPER';
+  const t = wordsOf(messages, vendor || shops ? 'shop' : 'owner');
   const key = [id, property, only].join(' ');
-  const one = (e: EnquiryLine) => `/app/enquiries/${only ? 'land/' : ''}${e.id}`;
+  const one = (e: EnquiryLine) => `/app/enquiries/${shops ? 'asked/' : only ? 'land/' : ''}${e.id}`;
   const [view, setView] = useState<View>(() => (kept?.key === key && !startOut ? kept.view : { side: only ?? (startOut ? 'out' : 'in'), status: null, property, place: FIRST }));
   useEffect(() => {
     kept = { key, view };
@@ -115,7 +119,9 @@ export function EnquiriesScreen({ property, asked: startOut = false, only }: { p
     </button>
   );
   const empty =
-    side === 'out'
+    shops
+      ? { icon: TALK, title: t.noOut, sub: t.ofShop.noAskedSub, action: go(directoryPath('vendors'), t.ofShop.find) }
+      : side === 'out'
       ? { icon: TALK, title: t.noOut, sub: t.noOutSub, action: go('/app/find', only ? (messages.developerHome.find[0] ?? '') : messages.find.title) }
       : narrowed
         ? { icon: TALK, title: t.noInState, sub: t.noInStateSub, action: all }
@@ -145,8 +151,9 @@ export function EnquiriesScreen({ property, asked: startOut = false, only }: { p
   ) : null;
   const reply = (
     <>
-      {only === 'in' ? null : papers}
-      {only === 'in' ? null : partners}
+      {role === 'BROKER' && !only ? <AskedShops numbers={numbers} /> : null}
+      {shops || only === 'in' ? null : papers}
+      {shops || only === 'in' ? null : partners}
       {side === 'in' ? <ReplyCard /> : null}
     </>
   );
@@ -154,16 +161,17 @@ export function EnquiriesScreen({ property, asked: startOut = false, only }: { p
   if (wide) {
     const columns: Column<EnquiryLine>[] = [
       {
-        label: side === 'in' ? t.person : t.property,
+        label: side === 'in' ? t.person : shops ? t.owner : t.property,
         cell: (e) => (
           <Link href={one(e)} className={styles.cellLink}>
             <NameCell square={side === 'out'} mark={mark(e)} name={lead(e)} />
           </Link>
         ),
       },
-      { label: vendor ? t.ofShop.wants : side === 'in' ? t.property : t.owner, width: vendor ? 460 : side === 'in' ? 300 : 200, cell: vendor ? (e) => <span className={styles.wants}>{second(e)}</span> : second },
-      ...(vendor ? [] : [{ label: t.visitWord, width: 160, cell: (e: EnquiryLine) => (isAhead(e.visit) ? visitText(e.visit.at) : '—') }]),
-      { label: messages.admin.status, width: 130, cell: (e) => state(e) ?? '—' },
+      { label: vendor ? t.ofShop.wants : side === 'in' ? t.property : shops ? t.ofShop.does : t.owner, width: vendor ? 460 : side === 'in' ? 300 : 200, cell: vendor ? (e) => <span className={styles.wants}>{second(e)}</span> : second },
+      ...(shops ? [{ label: t.ofShop.wrote, width: 380, cell: (e: EnquiryLine) => (e.words ? <span className={styles.wants}>{e.words}</span> : '—') }] : []),
+      ...(vendor || shops ? [] : [{ label: t.visitWord, width: 160, cell: (e: EnquiryLine) => (isAhead(e.visit) ? visitText(e.visit.at) : '—') }]),
+      ...(shops ? [] : [{ label: messages.admin.status, width: 130, cell: (e: EnquiryLine) => state(e) ?? '—' }]),
       { label: t.since, width: 110, cell: (e) => dateText(e.at) },
       {
         label: messages.admin.view,

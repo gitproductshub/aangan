@@ -152,7 +152,7 @@ export class EnquiriesService {
     return this.one(member, id);
   }
 
-  /** The same for the shop of a vendor (P6 "Customer inquiry"; Phase 8.3), with what the customer needs in his own words. */
+  /** The same for the shop of a vendor (P6 "Customer inquiry"; Phase 8.3), with what he needs in his own words; also a broker, builder or developer (Phase 8.9). */
   async askShop(member: AuthMember, shopId: string, words: string | null, token: string | undefined): Promise<EnquiryFull> {
     const wordsEncrypted = words && encryptText(this.config.hashSecret, 'enquiry-words', words);
     let toId: string | null = null;
@@ -232,10 +232,10 @@ export class EnquiriesService {
     });
   }
 
-  /** `papers`: so often he asked to see the papers of a project (Phase 7.6). */
-  async numbers(member: AuthMember): Promise<EnquiryNumbers & { papers: number; partners: number }> {
+  /** `papers`: so often he asked to see the papers of a project (Phase 7.6); `shops`: so many shops he asked (Phase 8.9). */
+  async numbers(member: AuthMember): Promise<EnquiryNumbers & { papers: number; partners: number; shops: number }> {
     mayAdd(member);
-    return this.database.run(marketOf(member), async (db) => ({ ...(await waitingOf(db, member)), papers: await db.lockerDoor.count({ where: { userId: member.userId } }), partners: await db.partnerAsk.count({ where: { fromId: member.userId } }) }));
+    return this.database.run(marketOf(member), async (db) => ({ ...(await waitingOf(db, member)), papers: await db.lockerDoor.count({ where: { userId: member.userId } }), partners: await db.partnerAsk.count({ where: { fromId: member.userId } }), shops: await db.enquiry.count({ where: { fromId: member.userId, shopId: { not: null } } }) }));
   }
 
   /** Visits that are agreed, from this moment on; for the day of a broker (Phase 5.3). */

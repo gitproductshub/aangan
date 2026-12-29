@@ -11,7 +11,7 @@ Overall: 69.1% done (29/12/2026)
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
-| 8 | Vendor panel | 6% | 84% | `[########--]` | 8.1 se 8.8 bane, owner OK 29/12/2026. Baaki 3 lines: 8.9 (broker, builder, developer bhi dukaan se poochhein, agla kaam), plan kharidna aur Featured (Part 11) |
+| 8 | Vendor panel | 6% | 84% | `[########--]` | 8.1 se 8.8 bane, owner OK 29/12/2026. 8.9 (broker, builder, developer bhi dukaan se poochhein) bana, owner ka test baaki. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
 | 9 | Support / Staff panel | 6% | 0% | `[----------]` | |
 | 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
@@ -474,7 +474,7 @@ Part 8 ke phase (line number neeche ki list ke; plan 28/12/2026, saare 8 ek saat
 - 8.6 Property ke saath "aapki najdiki service"; Home Setup Package: line 13, 14
 - 8.7 Free din (demo) ke niyam, plan aur bill ka page: line 12, 16 (line 11 ka paid hissa Part 11)
 - 8.8 Dashboard, aakhri jaanch, ek QA list: line 18
-- 8.9 Broker, builder aur developer bhi dukaan se seedha poochh sakein (owner ka haan 29/12/2026): line 19. Agla kaam, Part 9 se pehle; uske "haan" par.
+- 8.9 Broker, builder aur developer bhi dukaan se seedha poochh sakein (owner ka haan 29/12/2026): line 19. Bana 29/12/2026, owner ka test baaki.
 - Ab nahi: plan kharidna, paid / featured jagah (Part 11), seminar ke event (Part 10), phone par notification (Part 10).
 
 
@@ -496,7 +496,7 @@ Part 8 ke phase (line number neeche ki list ke; plan 28/12/2026, saare 8 ek saat
 - [x] 16. Demo: profile + inquiries poore, featured / najdiki me upar sirf jhalak (V3-11): 8.7 me bana 29/12/2026, owner OK 29/12/2026
 - [x] 17. "Mere samjhaute" (V4-6): 8.5 me bana 29/12/2026, owner OK 29/12/2026
 - [x] 18. Dashboard (is Part ka aakhri phase): locked design jaisa, sirf asli data, bane hue feature ke card (owner rule 22/12/2026): 8.8 me bana 29/12/2026, owner OK 29/12/2026
-- [ ] 19. Broker, builder aur developer bhi vendor ki dukaan se seedha poochh sakein, jaise customer (owner ka haan 29/12/2026, PDF ke baad joda): Phase 8.9, agla kaam
+- [ ] 19. Broker, builder aur developer bhi vendor ki dukaan se seedha poochh sakein, jaise customer (owner ka haan 29/12/2026, PDF ke baad joda): 8.9 me bana 29/12/2026, owner ka test baaki
 
 ---
 

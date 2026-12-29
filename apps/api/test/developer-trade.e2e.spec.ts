@@ -133,7 +133,7 @@ describe('A developer buys and sells land (e2e)', () => {
       return made;
     };
     const [first, second, foreign] = [await project(mine), await project(mine), await project(other)];
-    await post('enquiries', mine, { projectId: foreign }).expect(400);
+    await post('enquiries', mine, { projectId: foreign }).expect(403);
     const { id } = (await post('enquiries', buyer, { projectId: first }).expect(200)).body;
     expect((await get('enquiries?side=in', mine).expect(200)).body.items).toEqual([]);
     await get(`enquiries/${id}`, mine).expect(404);

@@ -17,7 +17,7 @@ import { ContactBox } from '../_enquiry/ContactCard';
 import { wordsOf } from '../_enquiry/enquiry-types';
 import styles from './Find.module.css';
 
-/** The shop of a vendor for a customer (Phase 8.3): the same page as on the website; here the enquiry, and then its number. */
+/** The shop of a vendor for a customer (Phase 8.3), a broker, a builder and a developer (Phase 8.9): the same page as on the website; here the enquiry, and then its number. */
 export function FoundShop({ id }: { id: string }) {
   const { messages } = usePreferences();
   const t = messages.site.vendors;

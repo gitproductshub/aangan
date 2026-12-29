@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 8.8 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 29/12/2026 (Phase 8.9 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -57,7 +57,8 @@ Aakhri update: 29/12/2026 (Phase 8.8 tak; Part 1 poora, Super Admin ka shuru ka 
 | Aapke badlav (7.11): time AM / PM, website par ad banner + Super Admin ka Banner page, poora side menu, keyboard ke waqt neeche ki patti gayab, chhota back button aur icon | ✅ Ban gaya, aapne OK kiya (28/12/2026) |
 | Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
 | Vendor: dashboard; dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map; customer ke star aur Verified badge; builder / developer ke kaam ki request aur samjhaute; property ke saath najdiki service; Home Setup Package; free din, plan aur bill ka page | ✅ Ban gaya, aapne OK kiya (29/12/2026) |
-| Vendor panel ka baaki hissa | ⏳ broker, builder, developer bhi dukaan se poochhein: Phase 8.9 (agla); plan kharidna aur Featured Part 11 me |
+| Vendor: broker, builder aur developer bhi dukaan se poochhein | 🔄 Bana, aapka test baaki |
+| Vendor panel ka baaki hissa | ⏳ plan kharidna aur Featured Part 11 me |
 | Support / Staff panel | ⏳ Baaki (Part 9) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
@@ -1983,7 +1984,21 @@ Dukaan khulte hi (naam aur kaam bharne ke baad) vendor ke **Home** par uska dash
 
 **Kaise check karein:** Switch panel > Vendor 1 > Home; phir Vendor 4 (khaali dukaan).
 
-## 76. Aage kya banega
+## 76. Broker, builder aur developer bhi dukaan se poochhein
+
+Painter, interior ya light wala sirf customer ko nahi chahiye. Ab broker, builder aur developer bhi dukaan se seedha poochh sakte hain, bilkul customer ki tarah.
+
+1. Website > **Directory** > "Vendors" > dukaan kholo > **"Call"**, **"WhatsApp"** ya **"Send enquiry"**. Login na ho to pehle login.
+2. "What do you need?" me kaam likho (khaali bhi chhod sakte ho), robot ki jaanch, phir **"Show the number"**. Dukaan ka number khulta hai aur khula rehta hai; dukaan ko aapka naam, number aur aapke shabd milte hain.
+3. **Jin dukaanon se poochha, woh kahan milengi:** Broker aur Builder ke "Enquiries" me upar ek line aati hai: **"Shops you asked"** (pehli baar poochhne ke baad). Developer ke "Enquiries" me **"Asked by me"**.
+4. Us poochhtaachh ko kholo to number, aapke shabd, dukaan ka page aur **"How was the shop?"** (star) milta hai.
+5. Vendor ko yeh "Enquiries" me baaki customer ke saath hi milti hai.
+
+**Niyam:** ek dukaan se ek hi poochhtaachh; roz ki limit wahi jo customer ki. Star sirf wahi de sakta hai jisne us dukaan se poochha ho. Builder ki company me sirf malik poochh sakta hai, team nahi. Vendor kisi dukaan se nahi poochh sakta, apni se bhi nahi. Ek ki poochhtaachh doosre ko kabhi nahi dikhti.
+
+**Kaise check karein:** Switch panel > "Add test properties" > Broker 1 > "Enquiries" > "Shops you asked". Phir Builder 1, Developer 1 ("Asked by me") aur Vendor 1 > "Enquiries".
+
+## 77. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

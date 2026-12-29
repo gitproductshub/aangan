@@ -283,6 +283,8 @@
   border-radius: 0;
 }
 .fill svg {
+  width: 20px;
+  height: 20px;
   margin: auto;
 }
 .shot > * {
