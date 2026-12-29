@@ -1402,6 +1402,7 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.11: `agreement_asks` + the definer function `app_agreement_for_staff`: the tables of the agreements stay shut for staff; the function gives the record only after the yes, only while the ticket is not closed, only to who has the ticket. `property` is empty for a NEED, for a property off the website and for a project that is not Live. Each look is in the change log. Found missing in the last comparison with the PDF (line 29 was only half built until now).
 - 9.11: Super Admin and test accounts: `tickets` and `complaints` take `test=1` like the other lists. He can answer what test staff sent on; a ticket of a test account never becomes his (the database refuses it).
 - 9.11: Tests that were red on slow computers of GitHub and why: a test that compared every property other tests had left (now those are marked as done before it starts), two resizes in one picture (the test waits for each), a link name that fitted two pages.
+- 9.11: The website check was red once after the merge (71879e1): the sample data of the dashboard test had no numbers for the new kinds "ticket" and "complaint". The website itself was right. The local run had shown it, but only as one more in a long list of known local reds (no captcha key there): from now on the whole list of reds is compared with the one of the phase before, by name.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 
