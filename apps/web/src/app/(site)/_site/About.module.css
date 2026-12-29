@@ -331,3 +331,8 @@
     display: none;
   }
 }
+.crash {
+  margin: 0;
+  font-size: var(--text-13);
+  color: var(--muted);
+}

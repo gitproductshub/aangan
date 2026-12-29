@@ -1,4 +1,5 @@
 import { personActive } from './activity';
+import { noteError } from './last-error';
 
 // The website talks only to its own address: /api/v1/* is forwarded to the API (one origin, first-party cookies).
 export type ApiResult<T> =
@@ -6,7 +7,7 @@ export type ApiResult<T> =
   | { ok: false; status: number; error: { code?: string; retryAfterSeconds?: number; attemptsLeft?: number } };
 
 /** A change of the member's own (or of Super Admin): these take the key, so they may be sent once more. */
-const TWICE = /^\/(account|admin|customer|my-listings)(\/|$)/;
+const TWICE = /^\/(account|admin|customer|my-listings|my-tickets)(\/|$)/;
 export const SOFT = { 'X-Aangan-Answer': 'soft' };
 
 export function isRefusal(data: unknown): data is { refused: true; statusCode: number; code?: string } {
@@ -16,6 +17,7 @@ export function isRefusal(data: unknown): data is { refused: true; statusCode: n
 /** The login is another one now: locked after 30 minutes, or the test session is over. AppGate asks who it is. */
 const LOGIN_CHANGED = new Set(['LOCKED', 'TEST_OVER']);
 function refused<T>(status: number, error: { code?: string }): ApiResult<T> {
+  noteError(status, error);
   if (error.code && LOGIN_CHANGED.has(error.code)) window.dispatchEvent(new Event('aangan:profile'));
   return { ok: false, status, error };
 }

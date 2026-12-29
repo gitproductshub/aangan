@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePreferences } from '../../components/PreferencesProvider';
 import { SkeletonList } from '../../components/Skeleton';
@@ -13,8 +14,9 @@ import { BackGuard } from './BackGuard';
 import { LockScreen } from './LockScreen';
 import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
-import { BlockedScreen, ClosedScreen, ConsentScreen, ExpiredScreen, PendingScreen, SuspendedScreen } from './StateScreen';
+import { BlockedScreen, ClosedScreen, ConsentScreen, ExpiredScreen, HelpFrame, PendingScreen, SuspendedScreen } from './StateScreen';
 import styles from './StateScreen.module.css';
+import { asksSupport } from './_support/MembersOnly';
 import { OutOfTeam } from './_builder/OutOfTeam';
 import { TestBar } from './TestBar';
 import { rememberThen } from './_agreement/then';
@@ -179,11 +181,22 @@ export function AppGate({ children }: { children: ReactNode }) {
   );
 }
 
+const HELPLESS: Member['status'][] = ['PENDING', 'SUSPENDED', 'BLOCKED', 'DEMO_EXPIRED'];
+
 /** What this member sees: the agreement, the panel, or the screen of the account state. */
 function MemberView({ member, consent, onConsent, children }: { member: Member; consent: Consent | null; onConsent: () => void; children: ReactNode }) {
+  const path = usePathname();
   if (consent && !consent.current && !['SUSPENDED', 'BLOCKED', 'CLOSED'].includes(member.status)) {
     return <ConsentScreen policyVersion={consent.policyVersion} onDone={onConsent} />;
   }
+
+  // Whose panel is closed now still writes to support and reads its answers (Common p4; Phase 9.2).
+  if (asksSupport(member.role) && (HELPLESS.includes(member.status) || member.team?.role === 'OUT') && /^\/app\/(help|my-tickets)(\/|$)/.test(path))
+    return (
+      <MemberProvider value={member}>
+        <HelpFrame>{children}</HelpFrame>
+      </MemberProvider>
+    );
 
   switch (member.status) {
     case 'PENDING':

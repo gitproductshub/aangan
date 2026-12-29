@@ -414,6 +414,18 @@
 .mobHead > div {
   min-width: 0;
 }
+/* Help of a member (Phase 9.2): at the end of the title, beside the role in the greeting card, and in the header of a computer. */
+.mobHelp {
+  margin-left: auto;
+}
+.helloHelp {
+  display: inline-flex;
+  margin: var(--space-8) 0 0 var(--space-8);
+  vertical-align: top;
+}
+.webOnly.webOnly {
+  display: none;
+}
 /* 36px to see, 44px to tap (owner rule 28/12/2026). */
 .goBack.goBack {
   position: relative;
@@ -700,6 +712,9 @@
     display: flex;
   }
   .hdrLeft {
+    display: flex;
+  }
+  .webOnly.webOnly {
     display: flex;
   }
   .hdrBrand,

@@ -168,6 +168,9 @@ model User {
   leadsAdded      ProjectLead[]         @relation("leadAddedBy")
   lockerDoors     LockerDoor[]
   partnerAsks     PartnerAsk[]
+  tickets         Ticket[]              @relation("TicketsOf")
+  ticketsGiven    Ticket[]              @relation("TicketsGiven")
+  ticketWords     TicketMessage[]       @relation("TicketWords")
 
   @@index([role, status])
   @@index([role, id])
@@ -391,6 +394,7 @@ model Listing {
   area         ListEntry?       @relation("area", fields: [areaId], references: [id], onDelete: Restrict)
   brokerVisits BrokerVisit[]
   brokerDeals  BrokerDeal[]
+  tickets      Ticket[]
 
   @@index([ownerId, deletedAt, id])
   @@index([status, id])
@@ -2114,4 +2118,114 @@ model PartnerAsk {
   @@index([fromId, id])
   @@index([projectId])
   @@map("partner_asks")
+}
+
+/// One problem of one member (Common p4 "Problem batao", P7 "Support tickets"; Phase 9.2). Without an account: `contactEncrypted`.
+model Ticket {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  number           Int       @unique @default(dbgenerated("nextval('ticket_numbers'::regclass)"))
+  userId           String?   @map("user_id") @db.Uuid
+  contactEncrypted String?   @map("contact_encrypted")
+  isTest           Boolean   @default(false) @map("is_test")
+  /// APP, ERROR, WEBSITE, CALL, WHATSAPP, EMAIL.
+  source           String    @default("APP")
+  /// LOGIN, LISTING, PAYMENT, DEMO, FAKE, OTHER.
+  category         String
+  priority         String    @default("NORMAL")
+  /// NEW, OPEN, WAITING (for the member), SOLVED, CLOSED.
+  status           String    @default("NEW")
+  /// The page he came from, without what belongs to somebody.
+  screen           String?
+  listingId        String?   @map("listing_id") @db.Uuid
+  errorCode        String?   @map("error_code")
+  device           String?
+  appVersion       String?   @map("app_version")
+  assignedTo       String?   @map("assigned_to") @db.Uuid
+  /// The first answer by then, counted in support hours.
+  dueAt            DateTime  @map("due_at") @db.Timestamptz(3)
+  answeredAt       DateTime? @map("answered_at") @db.Timestamptz(3)
+  /// The last word of the member.
+  askedAt          DateTime  @default(now()) @map("asked_at") @db.Timestamptz(3)
+  /// WAITING or SOLVED since then: closes by itself.
+  waitsSince       DateTime? @map("waits_since") @db.Timestamptz(3)
+  closedAt         DateTime? @map("closed_at") @db.Timestamptz(3)
+  /// An answer he has not seen yet.
+  unread           Boolean   @default(false)
+  stars            Int?
+  starsAt          DateTime? @map("stars_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User?           @relation("TicketsOf", fields: [userId], references: [id], onDelete: Cascade)
+  assigned User?           @relation("TicketsGiven", fields: [assignedTo], references: [id], onDelete: SetNull)
+  listing  Listing?        @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  messages TicketMessage[]
+  files    TicketFile[]
+
+  @@index([userId, id])
+  @@index([status, id])
+  @@index([assignedTo, status, id])
+  @@index([listingId])
+  @@map("tickets")
+}
+
+/// What was said and what happened; never changed (Phase 9.2).
+model TicketMessage {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  ticketId       String   @map("ticket_id") @db.Uuid
+  fromId         String?  @map("from_id") @db.Uuid
+  /// MEMBER, STAFF, SYSTEM.
+  side           String
+  /// Only for the people of Aangan.
+  internal       Boolean  @default(false)
+  wordsEncrypted String?  @map("words_encrypted")
+  event          String?
+  detail         String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  from   User?        @relation("TicketWords", fields: [fromId], references: [id], onDelete: SetNull)
+  files  TicketFile[]
+
+  @@index([ticketId, id])
+  @@map("ticket_messages")
+}
+
+/// Screenshots and papers of a ticket, encrypted in the storage (Phase 9.2).
+model TicketFile {
+  id        String   @id @db.Uuid
+  ticketId  String   @map("ticket_id") @db.Uuid
+  messageId String   @map("message_id") @db.Uuid
+  /// PHOTO, PDF.
+  kind      String
+  bytes     Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket  Ticket        @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  message TicketMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+  @@index([messageId])
+  @@map("ticket_files")
+}
+
+/// Questions and answers of the help page in 3 languages (Common p4; Phase 9.2, changed in 9.10).
+model HelpArticle {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  topic      String
+  roles      String[]
+  position   Int
+  questionEn String   @map("question_en")
+  questionHi String   @map("question_hi")
+  questionGu String   @map("question_gu")
+  answerEn   String   @map("answer_en")
+  answerHi   String   @map("answer_hi")
+  answerGu   String   @map("answer_gu")
+  videoUrl   String?  @map("video_url")
+  shown      Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([topic, position])
+  @@map("help_articles")
 }

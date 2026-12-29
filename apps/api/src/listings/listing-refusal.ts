@@ -127,6 +127,12 @@ type ListingErrorCode =
   | 'TEAM_SOON'
   /** Joined, taken out or taken back meanwhile. */
   | 'TEAM_CHANGED'
+  /** Support (Phase 9.2): no such ticket of this member; so many today; it cannot be done now. */
+  | 'TICKET_GONE'
+  | 'TICKET_DAY_FULL'
+  | 'TICKET_CHANGED'
+  /** It came from a page nobody of Aangan sees: words only. */
+  | 'TICKET_NO_PICTURE'
   | 'ACCOUNT_NOT_ACTIVE'
   /** The storage does not work now. */
   | 'FILES_OFF'
