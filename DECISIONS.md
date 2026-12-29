@@ -1276,6 +1276,14 @@ Learned in Part 6 and 7 (technical): the lists at the end of "Raat ka kaam: Part
 
 ### Baad me poochna hai (Vendor panel)
 
+**Owner, 29/12/2026: "Part 8 OK, salah manzoor": yes to all 5, as advised, and the Vendor panel (8.1 to 8.8) is locked.** They are decisions now.
+
+- Point 1: stays as built (8.5).
+- Point 2: broker, builder and developer may ask the shop of a vendor directly, the same way as a customer (words, human check, number, Call / WhatsApp). **Phase 8.9, before Part 9, on his "haan" to the job.** Not built yet. Open when it is built: a review only from who asked the shop stays the rule; nobody asks his own shop.
+- Point 3: own words in a review come in Part 10, together with the page that checks reviews (Part 10 line 3).
+- Point 4: name, address and one phone call are enough for the Verified badge.
+- Point 5: shops in their free days stay in "Services near this property"; Part 11 may put shops with a plan higher.
+
 1. Question 8 of the Developer panel (work for a vendor, and "all brokers at once", for a developer too): his master prompt has the line "haan" for it, as advised. If he took that line out: do not build it, ask again.
 2. (8.3) Abhi sirf customer hi vendor se poochh sakta hai. Kya broker, builder aur developer bhi dukaan se seedha poochh sakein? Salah: haan, unhe bhi painter ya interior wale ki zaroorat padti hai (builder project ka kaam alag se de sakta hai).
 3. (8.4) Review me customer abhi star aur ready shabd (jaise "Good work", "On time") deta hai, apne shabd nahi likh sakta. Kya khud likhne ka box chahiye? Salah: haan, par Part 10 ke saath, jab review jaanchne (moderation) ka page banega; tab tak koi galat baat website par nahi ja sakti.
