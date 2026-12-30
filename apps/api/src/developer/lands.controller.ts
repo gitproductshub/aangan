@@ -5,6 +5,7 @@ import { type AreaUnit, cleanRera, cleanText, LAND_PAPERS, landAnswerOk, type La
 import { Transform } from 'class-transformer';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanLines, CleanText } from '../common/validators.js';
@@ -68,6 +69,7 @@ const landOf = ({ name, place, address, surveys, size, unit, pin, note, papers }
 /** The land bank of a developer (P3 Company; Phase 7.2). Every route works only on the land of who is logged in; no log line shows a word of it. */
 @ApiTags('developer')
 @Controller('developer/lands')
+@Feature('land')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('DEVELOPER')
 export class LandsController {

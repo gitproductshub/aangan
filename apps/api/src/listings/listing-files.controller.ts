@@ -5,6 +5,7 @@ import { ArrayMaxSize, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'cla
 import { FILE_KINDS, FILE_RULES, type FileKind, LIMITS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
@@ -31,6 +32,7 @@ class OrderBody {
 /** Photos, video and PDFs of a member's own property (Phase 3.3). */
 @ApiTags('my-listings')
 @Controller('my-listings/:id/files')
+@Feature('listings')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER', 'BROKER', 'DEVELOPER')
 export class ListingFilesController {

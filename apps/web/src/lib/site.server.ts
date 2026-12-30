@@ -1,8 +1,10 @@
+import type { SiteFeatureKey } from '@aangan/validation';
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { MESSAGES, type Messages } from '../i18n/messages';
+import type { OffList } from './features';
 import { getPreferences } from './preferences.server';
 import type { HomeSetupData } from '../components/vendor/setup-picks';
 import type { Contact, SiteBrokerPage, SiteBrokers, SiteBuilderPage, SiteBuilders, SiteFound, SiteHome, SiteProject, SiteProperty, SiteTowns, SiteVendorPage, SiteVendors } from '../app/(site)/_site/site-types';
@@ -65,6 +67,18 @@ export const readProject = cache(async (id: string) => load<SiteProject>(`/site/
 export async function readContact(): Promise<Contact | null> {
   const contact = await load<Contact>('/support/contact', { next: { revalidate: 300 } } as RequestInit);
   return contact === 'gone' ? null : contact;
+}
+
+/** The pages Super Admin switched off (Phase 10.5); asked for every page, so a switch counts at once. The API down = nothing is off. */
+export const readOff = cache(async (): Promise<OffList> => {
+  const off = await load<OffList>('/site/off', await asVisitor());
+  return off && off !== 'gone' ? off : {};
+});
+/** Before anything of such a page: hidden = not found; true = "Coming soon" stands there. */
+export async function isClosed(page: SiteFeatureKey): Promise<boolean> {
+  const look = (await readOff())[page];
+  if (look === 'HIDDEN') notFound();
+  return look !== undefined;
 }
 
 interface OpenPage {

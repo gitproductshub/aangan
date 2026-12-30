@@ -24,21 +24,21 @@ interface Account extends Dates {
  * The state of an account and its place in a team. A team works as long as its owner's account does: his demo is their demo, and when it is
  * over, or he is suspended, nobody of the team gets anything. The database asks the same again (app_company_id()).
  */
-export async function accountOf(db: Db, user: Account): Promise<AccountView & { team: TeamPlace | null }> {
+export async function accountOf(db: Db, user: Account): Promise<AccountView & { team: TeamPlace | null; companyOwnerId?: string }> {
   const own = accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt);
   if (user.role !== 'BUILDER') return { ...own, team: null };
   const place = await db.companyMember.findFirst({
     where: { userId: user.id },
     // The open one first.
     orderBy: [{ leftAt: { sort: 'desc', nulls: 'first' } }],
-    select: { role: true, leftAt: true, company: { select: { name: true, owner: { select: { status: true, demoEndsAt: true, demoStartedAt: true, createdAt: true } } } } },
+    select: { role: true, leftAt: true, company: { select: { name: true, owner: { select: { id: true, status: true, demoEndsAt: true, demoStartedAt: true, createdAt: true } } } } },
   });
   if (!place) return { ...own, team: null };
   const { owner, name } = place.company;
   const boss = accountView(owner.status, owner.demoEndsAt, owner.demoStartedAt ?? owner.createdAt);
   const role = TEAM_ROLES.find((r) => r === place.role);
   if (place.leftAt || !role || own.status !== 'ACTIVE' || (boss.status !== 'ACTIVE' && boss.status !== 'DEMO')) return { ...own, team: { role: 'OUT', company: null } };
-  return { ...boss, team: { role, company: name } };
+  return { ...boss, team: { role, company: name }, companyOwnerId: owner.id };
 }
 
 export const teamEmailHash = (secret: string, emailNormalized: string) => keyedHash(secret, 'team-email', emailNormalized);

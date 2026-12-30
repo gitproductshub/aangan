@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { IsBoolean } from 'class-validator';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { ForALook } from '../auth/look.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
@@ -19,6 +20,7 @@ class SaveBody {
 /** The open properties of everybody (P5 Kharidna, Rent; Phase 3.6: customers; Phase 7.8: a developer, only land). */
 @ApiTags('properties')
 @Controller('properties')
+@Feature('find')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER', 'DEVELOPER')
 export class PropertiesController {

@@ -1,6 +1,8 @@
 import { type CanActivate, type ExecutionContext, HttpStatus, Injectable, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { StaffRight, TeamRole } from '@aangan/validation';
+import { FEATURE, type FeatureMark } from '../features/feature.decorator.js';
+import { FeaturesService } from '../features/features.service.js';
 import type { AccountRole } from '../generated/prisma/client.js';
 import { AuthError } from './auth.errors.js';
 import type { AuthMember } from './auth.service.js';
@@ -23,7 +25,10 @@ export const Team = (...roles: (TeamRole | 'OUT')[]) => SetMetadata(TEAM, roles)
  */
 @Injectable()
 export class RolesGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector) {}
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly features: FeaturesService,
+  ) {}
 
   canActivate(context: ExecutionContext): boolean {
     const roles = this.reflector.getAllAndOverride<AccountRole[] | undefined>(ROLES, [context.getHandler(), context.getClass()]);
@@ -35,6 +40,9 @@ export class RolesGuard implements CanActivate {
     const team = this.reflector.getAllAndOverride<(TeamRole | 'OUT')[] | undefined>(TEAM, [context.getHandler(), context.getClass()]);
     const outside = member?.team && !team?.includes(member.team.role);
     if (!member || closed || !allowed || outside) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
+    // Master Control (Phase 10.5): switched off means off on the server. Super Admin and staff are on no switch.
+    const mark = this.reflector.getAllAndOverride<FeatureMark | undefined>(FEATURE, [context.getHandler(), context.getClass()]);
+    if (member.role !== 'SUPER_ADMIN' && member.role !== 'STAFF' && mark !== 'ALWAYS' && this.features.isOff(mark, member)) throw new AuthError('FEATURE_OFF', HttpStatus.FORBIDDEN);
     return true;
   }
 }

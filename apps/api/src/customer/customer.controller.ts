@@ -4,6 +4,7 @@ import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn } from 'class-va
 import { CUSTOMER_KINDS, CUSTOMER_MODES, type CustomerKind, type CustomerMode } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { PanelPart } from '../features/feature.decorator.js';
 import { ForALook } from '../auth/look.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, IsCity } from '../common/validators.js';
@@ -38,6 +39,7 @@ class StartResponse implements CustomerStart {
 /** The customer's own panel (P5; Phase 3.1). Every route works only on the logged-in customer. */
 @ApiTags('customer')
 @Controller('customer')
+@PanelPart()
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER')
 export class CustomerController {

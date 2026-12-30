@@ -6,6 +6,7 @@ import { isExperience, isOffice, isOfficeAddress, MOST_BROKER_AREAS } from '@aan
 import type { AuthMember } from '../auth/auth.service.js';
 import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
@@ -34,6 +35,7 @@ class ProfileBody implements BrokerProfileInput {
 /** What everybody sees of a broker, changed by himself (P4 Profile; Phase 5.1). Every route works only on the logged-in broker. */
 @ApiTags('broker')
 @Controller('broker/profile')
+@Feature('profile')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BROKER')
 export class BrokerProfileController {

@@ -4,6 +4,7 @@ import { IsBoolean, IsIn, IsOptional, IsUUID, ValidateIf } from 'class-validator
 import { LISTING_PURPOSES, type ListingPurpose } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { ForALook } from '../auth/look.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
@@ -45,6 +46,7 @@ class DealBody {
 /** A member's own properties (customers, Phase 3.2; brokers, Phase 5.2; developers, only land, Phase 7.8; the other roles in their own Parts). Every route works only on the member's own. */
 @ApiTags('my-listings')
 @Controller('my-listings')
+@Feature('listings')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER', 'BROKER', 'DEVELOPER')
 export class MyListingsController {

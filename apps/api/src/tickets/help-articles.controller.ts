@@ -6,6 +6,7 @@ import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
+import { AlwaysOn } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { DatabaseService } from '../database/database.service.js';
 
@@ -27,6 +28,7 @@ const WORDS = { en: ['questionEn', 'answerEn'], hi: ['questionHi', 'answerHi'], 
 /** The questions with answers of the help page, for the role that is logged in, in his language (Common p3 and p4; Phase 9.2). */
 @ApiTags('support')
 @Controller('help-articles')
+@AlwaysOn()
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR')
 @Team('MANAGER', 'SALES', 'OUT')

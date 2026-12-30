@@ -60,7 +60,7 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
     case 'rightOff':
       return (m.staff.rights as Record<string, string>)[value] ?? value;
     default:
-      return value;
+      return fact.what.startsWith('feature_') ? (value === 'ON' ? m.switches.on : ((m.switches.looks as Record<string, string>)[value] ?? value)) : value;
   }
 }
 
@@ -68,7 +68,7 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
 function factText(m: Messages, fact: AuditFact, locale: string): string {
   const role = fact.role ? (m.panel.role as Record<string, string>)[fact.role] : undefined;
   const values = [fact.from, fact.to].filter((v) => v !== null).map((v) => valueText(m, fact, v, locale));
-  const name = fact.what.startsWith('limit_') ? (m.watch.names as Record<string, string>)[fact.what.slice(6)] : m.activity.fact[fact.what as keyof typeof m.activity.fact];
+  const name = fact.what.startsWith('feature_') ? (m.switches.names as Record<string, string>)[fact.what.slice(8)] : fact.what.startsWith('limit_') ? (m.watch.names as Record<string, string>)[fact.what.slice(6)] : m.activity.fact[fact.what as keyof typeof m.activity.fact];
   return `${[role, name].filter(Boolean).join(' · ')}: ${values.join(' → ')}`;
 }
 

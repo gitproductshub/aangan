@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type ClaimAnswer, type ClaimLine, ClaimsService, type CustomerClaimLine } from './claims.service.js';
@@ -19,6 +20,7 @@ class ClaimBody extends ClaimsQuery {
 /** Who registered a customer first for a property (V3-9; Phase 5.8). Only for the brokers who sell it. */
 @ApiTags('broker')
 @Controller('broker/claims')
+@Feature('customers')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BROKER')
 export class ClaimsController {

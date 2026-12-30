@@ -4,6 +4,7 @@ import { IsIn, IsOptional, IsString, IsUUID, MaxLength, ValidateBy, ValidateIf }
 import { DEAL_FEE_KINDS, DEAL_KINDS, DEAL_STAGES, type DealFeeKind, type DealKind, type DealStage, isDealFee, isPaidDay, LIMITS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, IsFullName, IsNote, IsRupees, OrNull } from '../common/validators.js';
@@ -98,6 +99,7 @@ class PaymentBody {
 /** Deals and commission of a broker (P4, V4-7; Phase 5.4): his own record; no money goes through Aangan. */
 @ApiTags('broker')
 @Controller('broker/deals')
+@Feature('deals')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BROKER')
 export class DealsController {

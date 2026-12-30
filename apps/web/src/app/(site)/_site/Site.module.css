@@ -143,7 +143,9 @@
 }
 .bottomNav {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* As many equal parts as there are links: one that is switched off (Phase 10.5) leaves no gap. */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   padding: var(--space-8) var(--space-2) var(--space-16);
   background: var(--card);
   border-top: 1px solid var(--line);

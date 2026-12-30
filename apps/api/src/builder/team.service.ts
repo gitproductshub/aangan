@@ -8,13 +8,13 @@ import { newInviteCode } from '../auth/demo-invite.js';
 import { websiteOrigin } from '../auth/lock-link.js';
 import { decryptText, encryptText } from '../common/crypto.js';
 import { cleanEmail, isDisposableEmail, normalizeEmail } from '../common/email.js';
-import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
+import { emptyPage, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
 import { MessagingService } from '../messaging/messaging.service.js';
-import { type InCompany, projectCompany } from '../projects/project-company.js';
+import { companyOf, type InCompany, projectCompany } from '../projects/project-company.js';
 
 /** IN = works with us; INVITED = the email is out; LATE = its link does not work any more. */
 type TeamState = 'IN' | 'INVITED' | 'LATE';
@@ -62,6 +62,8 @@ export class TeamService {
 
   list(member: AuthMember, query: ListQuery): Promise<ListPage<TeamLine>> {
     return this.database.run(actorOf(member), async (db) => {
+      // A builder who has not begun yet: an empty list, not an error.
+      if (!(await companyOf(db))) return emptyPage<TeamLine>();
       const own = await projectCompany(db);
       const where = { companyId: own.id, leftAt: null };
       const page = await readListPage(

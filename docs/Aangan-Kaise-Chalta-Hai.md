@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.4 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.5 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -77,6 +77,7 @@ Aakhri update: 30/12/2026 (Phase 10.4 tak; Part 1 poora, Super Admin ka shuru ka
 | Saari khabrein har role ki, aur Super Admin se har khabar ka on / off | 🟡 Ban gaya, aapka test baaki |
 | Login aur OTP ki settings: tareeka, email, Remember me, captcha, translation | 🟡 Ban gaya, aapka test baaki |
 | Nigrani: alert, seemayein, band kiye connection, istemaal | 🟡 Ban gaya, aapka test baaki |
+| Suvidhayein aur panel ON / OFF | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2287,7 +2288,27 @@ Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har 
 
 **Kaise check karein:** Limits > Searches > 700 > kaaran > Save > code. Line par 700 dikhe. Reset to default se wapas 600. "Who changed what" me dono dikhen.
 
-## 92. Aage kya banega
+## 92. Suvidhayein aur panel ON / OFF (Super Admin)
+
+**Kahan:** Super Admin > Settings > **Features on and off** (Aangan control me). Upar chuno: Website, All panels, Customer, Broker, Builder, Developer, Vendor. Neeche us panel ki har suvidha aur woh abhi kaisi hai.
+
+1. **Change** dabao (phone par line). Pehle **kiske liye:** us panel ke sabhi, sirf free demo wale, sirf active, ya ek member (naam se dhoondho).
+2. **Kaisa rahe:** *On* = hamesha jaisa. *Coming soon* = menu me rahega, page par "Jald aa raha hai". *Locked* = menu me taale ke saath, page kehta hai ki plan chahiye. *Hidden* = menu aur har page se gayab. *Like the others* = alag setting hatao.
+3. **Kaaran + authenticator code**, phir turant lagu, khuli screen par bhi.
+
+**Sabse nazdeek wali setting chalti hai:** ek member > demo / active > role > sabhi. Jaise: Diary sab broker ke liye band, par ek broker ke liye On.
+
+**The whole panel:** poora panel band; us role ke logon ko ek saaf page dikhta hai, madad aur ticket khule rehte hain. Unka data kahin nahi jaata.
+
+**Website:** Map, Directory, Projects, Home setup. Coming soon = page par yahi likha; Hidden = link hat jaate hain aur page nahi milta.
+
+**Kya kabhi band nahi hota:** aapka login, aapka panel, staff ka panel (staff ka kaam unke haq se chalta hai), aur member ka Home, Settings, Help, Agreements, Plan.
+
+**Reset to default:** neeche ek button, sab kuch sabke liye phir On.
+
+**Kaise check karein:** Broker > Diary > Change > Coming soon > kaaran > Save. "Switch panel" se broker test account kholo: menu me Diary ke aage "Soon", page par "Coming soon". Phir wapas "Like the others".
+
+## 93. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

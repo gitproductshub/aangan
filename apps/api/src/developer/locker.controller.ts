@@ -7,6 +7,7 @@ import { LIMITS, LOCKER_PAPERS, type LockerPaper } from '@aangan/validation';
 import { ReasonBody } from '../admin/members.controller.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { OrStaffWith, Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
@@ -62,6 +63,7 @@ const stepOf = <T extends Record<string, string>>(steps: T) => new ParseEnumPipe
 /** The papers of a project (P3 Document locker; Phase 7.6), and who may see them: only his own projects. */
 @ApiTags('developer')
 @Controller('developer/projects/:id/locker')
+@Feature('locker')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('DEVELOPER')
 export class DeveloperLockerController {
@@ -94,6 +96,7 @@ export class DeveloperLockerController {
 
 @ApiTags('developer')
 @Controller('developer/locker')
+@Feature('locker')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('DEVELOPER')
 export class DeveloperLockerFilesController {
@@ -130,6 +133,7 @@ export class DeveloperLockerFilesController {
 /** Whoever wants to see the papers: ask, see where it stands, open. Every member; Super Admin opens a paper here too. Staff only a link that they got with a reason. */
 @ApiTags('locker')
 @Controller('locker')
+@Feature('locker')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR')
 export class LockerController {

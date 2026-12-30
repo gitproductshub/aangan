@@ -534,3 +534,17 @@ export declare const NEWS_CHOICES: readonly ['LISTING', 'ENQUIRY', 'REMINDER', '
 export type NewsChoice = (typeof NEWS_CHOICES)[number];
 export type NewsGroup = (typeof NEWS_ALWAYS)[number] | NewsChoice;
 export declare function newsGroupsFor(role: string): NewsGroup[];
+
+/** Master Control (Phase 10.5). */
+export type FeatureRole = 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR';
+export type FeatureKey = 'panel' | 'vendors' | 'brokers' | 'money' | 'locker' | 'projects' | 'find' | 'listings' | 'enquiries' | 'customers' | 'deals' | 'diary' | 'network' | 'requirements' | 'homeSetup' | 'loan' | 'papers' | 'friends' | 'team' | 'land' | 'services' | 'oldWork' | 'ratings' | 'profile' | 'reports';
+export type SiteFeatureKey = 'siteMap' | 'siteDirectory' | 'siteProjects' | 'siteHomeSetup';
+export type FeatureLook = 'HIDDEN' | 'SOON' | 'LOCK';
+export type FeaturePlan = 'DEMO' | 'ACTIVE';
+export declare const FEATURES: Readonly<Record<FeatureKey, { roles: readonly FeatureRole[]; pages: readonly string[] }>>;
+export declare const SITE_FEATURES: Readonly<Record<SiteFeatureKey, { pages: readonly string[] }>>;
+export declare const FEATURE_LOOKS: readonly FeatureLook[];
+export declare const FEATURE_PLANS: readonly FeaturePlan[];
+export declare function isFeature(key: string): key is FeatureKey | SiteFeatureKey;
+export declare function featureOfPage(path: string): FeatureKey | null;
+export declare function featureOfPage(path: string, all: typeof SITE_FEATURES): SiteFeatureKey | null;

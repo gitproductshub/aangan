@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext } from 'react';
+import { lookOfPage, type OffList } from '../../lib/features';
 import type { AccountRole, AccountStatus } from '../../lib/panel-nav';
 
 type TeamPlace = 'MANAGER' | 'SALES' | 'OUT';
@@ -22,6 +23,8 @@ export interface Member {
   team?: { role: TeamPlace; company: string | null };
   /** "Switch panel" (Phase 2.9): Super Admin is working as this test account. */
   test?: boolean;
+  /** What Super Admin switched off for him and on the website (Phase 10.5), and what stands there instead. */
+  off?: OffList;
   /** "View as user" (Phase 9.6): somebody of the staff looks at this member's screens, until then. */
   look?: { until: string };
 }
@@ -38,3 +41,6 @@ export function useMember(): Member {
   if (!member) throw new Error('useMember outside the panel');
   return member;
 }
+
+/** This page is switched off for him (Phase 10.5): what comes from it is not asked for and not waited for. */
+export const usePageOff = (page: string): boolean => lookOfPage(useMember().off, page) !== null;

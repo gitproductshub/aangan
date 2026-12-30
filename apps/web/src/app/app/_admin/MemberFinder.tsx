@@ -11,7 +11,7 @@ import { MemberSearch, SearchHelp } from './ListTools';
 import { type MemberListRow, type MemberRole, type StateFilter, stateLabel, STATE_TONE } from './member-types';
 
 /** Find one member by name, email or full phone number, and tap on the right one. */
-export function MemberFinder({ title, sub, role, status, not, onPick, onClose }: { title: string; sub: string; role: MemberRole; status?: StateFilter; not: string; onPick: (member: MemberListRow) => void; onClose: () => void }) {
+export function MemberFinder({ title, sub, role, status, not, onPick, onClose }: { title: string; sub: string; role?: MemberRole; status?: StateFilter; not: string; onPick: (member: MemberListRow) => void; onClose: () => void }) {
   const { messages, locale } = usePreferences();
   const t = messages.admin;
   const [text, setText] = useState('');
@@ -22,7 +22,7 @@ export function MemberFinder({ title, sub, role, status, not, onPick, onClose }:
   useEffect(() => {
     if (!q) return;
     let active = true;
-    void api<{ items: MemberListRow[] }>(`/admin/members?${new URLSearchParams({ role, ...(status ? { status } : {}), q, limit: '10' })}`).then((res) => {
+    void api<{ items: MemberListRow[] }>(`/admin/members?${new URLSearchParams({ ...(role ? { role } : {}), ...(status ? { status } : {}), q, limit: '10' })}`).then((res) => {
       if (!active) return;
       setFailed(!res.ok);
       if (res.ok) setFound({ q, items: res.data.items.filter((m) => m.id !== not && m.status !== 'CLOSED') });

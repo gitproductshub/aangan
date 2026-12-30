@@ -5,6 +5,7 @@ import { IsBoolean, IsIn, IsObject, IsOptional, IsString, IsUUID, MaxLength, Val
 import { LIMITS, LISTING_PURPOSES, type ListingPurpose, NETWORK_ACCESS, type NetworkAccess } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText } from '../common/validators.js';
@@ -55,6 +56,7 @@ class InterestedBody extends TicksOnly {
 /** The Broker Network (P4 Network, V3-9; Phase 5.7): only for brokers, and never on the website. */
 @ApiTags('network')
 @Controller()
+@Feature('network')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BROKER')
 export class NetworkController {
@@ -137,6 +139,7 @@ export class NetworkController {
   }
 
   @Post('my-listings/:id/website')
+  @Feature('listings')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async website(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { on }: OnBody): Promise<void> {

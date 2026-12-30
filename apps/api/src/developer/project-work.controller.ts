@@ -4,6 +4,7 @@ import { IsIn, IsOptional, ValidateBy, ValidateIf } from 'class-validator';
 import { isMoneyAmount, isPercent, isProjectWorks, MONEY_WAYS, moneyAnswerOk, type MoneyFields, type MoneyFor, type MoneyWay, type ProjectWorks } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText } from '../common/validators.js';
@@ -52,12 +53,14 @@ class MoneyQuery extends ListQuery {
 /** How far a project of a developer is, and its money (P3 Project; Phase 7.5). Every route works only on his own projects; no log line shows an amount. */
 @ApiTags('developer')
 @Controller('developer/projects/:id')
+@Feature('money')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('DEVELOPER')
 export class ProjectWorkController {
   constructor(private readonly work: ProjectWorkService) {}
 
   @Post('progress')
+  @Feature('projects')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async progress(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { percent, works }: ProgressBody): Promise<void> {

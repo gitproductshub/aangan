@@ -4,8 +4,9 @@ import { brokerFacts } from '../../../../components/broker/broker-text';
 import { fill } from '../../../../i18n/config';
 import { MESSAGES } from '../../../../i18n/messages';
 import { getPreferences } from '../../../../lib/preferences.server';
-import { loggedIn, readBroker, siteOrigin } from '../../../../lib/site.server';
+import { isClosed, loggedIn, readBroker, siteOrigin } from '../../../../lib/site.server';
 import { BrokerScreen } from '../../_site/BrokerScreen';
+import { SiteClosed } from '../../_site/SiteClosed';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** The public page of one broker (P4 Profile, V3-6; Phase 5.1). */
 export default async function BrokerPage({ params }: Props) {
+  if (await isClosed('siteDirectory')) return <SiteClosed />;
   const { id } = await params;
   const [broker, known] = [await readBroker(id), await loggedIn()];
   if (broker === 'gone') notFound();

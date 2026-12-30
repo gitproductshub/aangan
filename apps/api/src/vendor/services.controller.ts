@@ -6,6 +6,7 @@ import { isRate, isServiceAbout, isShop, RATE_UNITS, type RateUnit, SHOP_FILE_KI
 import type { AuthMember } from '../auth/auth.service.js';
 import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, OrNull } from '../common/validators.js';
@@ -45,6 +46,7 @@ class OrderBody {
 /** What the logged-in vendor offers, with photo and rate (P6; Phase 8.2). */
 @ApiTags('vendor')
 @Controller('vendor/services')
+@Feature('services')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('VENDOR')
 export class ServicesController {
@@ -104,6 +106,7 @@ export class ServicesController {
 /** Photos and videos of the old work of the logged-in vendor (P6 Portfolio; Phase 8.2). */
 @ApiTags('vendor')
 @Controller('vendor/work')
+@Feature('oldWork')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('VENDOR')
 export class ShopFilesController {

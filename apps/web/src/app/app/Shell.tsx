@@ -12,6 +12,7 @@ import { ThemeToggle } from '../../components/ThemeToggle';
 import { useToast } from '../../components/Toast';
 import { fill } from '../../i18n/config';
 import { useKeyboard } from '../../lib/keyboard';
+import { hiddenLinks, lookOfPage } from '../../lib/features';
 import { lineOf, menuOf, type MenuWord } from '../../lib/panel-menu';
 import { ADD_ICON, type AddItemId, initials, panelOf, SECTION_ICON, sectionPath, type SectionId } from '../../lib/panel-nav';
 import { useBackCloses } from '../../lib/unfinished';
@@ -26,6 +27,7 @@ import { NewsStrip } from './_news/NewsStrip';
 import { useNews } from './_news/useNews';
 import { HelpButton } from './_support/HelpButton';
 import { asksSupport } from './_support/MembersOnly';
+import { OffPill } from './FeatureOff';
 import { onlyLooks, useMember } from './member-context';
 import styles from './Shell.module.css';
 import { useLogout } from './useLogout';
@@ -189,7 +191,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const soft = SOFT_PAGES.includes(pathname) || builder || developer || (vendor && (pathname === '/app' || pathname.startsWith('/app/enquiries'))) || ownPage !== undefined || agreementPage !== undefined || (broker && (onFind || pathname === '/app' || pathname.startsWith('/app/customers') || pathname.startsWith('/app/enquiries') || pathname.startsWith('/app/listings'))) || (staff && pathname === '/app') || (superAdmin && (pathname === '/app' || onListings || onProjects || onRecords || onBanner)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || onPlan || helpPage !== undefined || pathname.startsWith('/app/listings')));
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
-  const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, shops: messages.shopBadge, help: messages.helpContent, lists: messages.lists, locker: messages.locker.admin, listings: { title: messages.listings.title, sub: messages.listings.limitTitle }, map: { title: messages.maps.title, sub: messages.maps.which }, news: messages.newsSwitch, login: messages.loginSet, watch: messages.watch };
+  const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, shops: messages.shopBadge, help: messages.helpContent, lists: messages.lists, locker: messages.locker.admin, listings: { title: messages.listings.title, sub: messages.listings.limitTitle }, map: { title: messages.maps.title, sub: messages.maps.which }, news: messages.newsSwitch, login: messages.loginSet, watch: messages.watch, features: messages.switches };
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
   const title = bookPage ?? (ownPage ? ownPage.title : onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onBanner ? messages.banners.title : onRecords ? (pathname === '/app/agreements' ? messages.records.title : messages.agreement.one) : onListings ? messages.listings.title : onProjects ? (onMoney ? messages.projectMoney.title : onLocker ? messages.locker.title : messages.projects.admin.title) : onFind ? (pathname === '/app/find' ? messages.find.title : pathname.startsWith('/app/find/projects/') ? messages.lead.project : pathname.startsWith('/app/find/vendors/') ? messages.enquiry.ofShop.owner : messages.find.one) : onSaved ? messages.find.savedTitle : oneAgreement ? messages.agreement.one : pageWords ? pageWords[0] : onAsked ? t.title.enquiries : onEnquiry ? messages.enquiry.one : onNeed ? (pathname.endsWith('/add') ? messages.help.need.add : messages.help.need.change) : helpPage ? messages.help.pages[helpPage][0] : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current]);
   const sub = bookPage ? (pathname.endsWith('/send') ? messages.agreement.b2b.page[1] : messages.book.onlyYou) : ownPage ? ownPage.sub : onPlan ? (customer ? messages.help.plan[1] : t.sub.plan) : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onBanner ? messages.banners.sub : onRecords ? (pathname === '/app/agreements' ? messages.records.sub : messages.records.oneSub) : onListings ? messages.listings.sub : onProjects ? (onMoney ? messages.projectMoney.ofMember : onLocker ? messages.locker.sub : messages.projects.admin.sub) : onFind ? (pathname.startsWith('/app/find/vendors/') ? messages.enquiry.ofShop.pageSub : messages.find.sub) : onSaved ? messages.find.savedSub : oneAgreement ? messages.agreement.oneSub : pageWords ? pageWords[1] : onAsked ? t.sub.enquiries : onEnquiry ? messages.enquiry.oneSub : helpPage ? messages.help.pages[helpPage][1] : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
@@ -286,6 +288,11 @@ export function Shell({ children }: { children: ReactNode }) {
   /** So many wait behind this line; a broker's own enquiries have their line now, the bar has them at his customers. */
   const inMenu = (word: MenuWord) => (word === 'customers' ? today : word === 'enquiries' ? (broker ? (numbers?.in ?? 0) : waiting('enquiries')) : word === 'investors' ? (leads?.others?.INVEST ?? 0) : 0);
   const menu = menuOf(member);
+  const addPage = (id: AddItemId) => (builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker || developer || vendor ? ADD_PAGE[id] : id === 'ticket' ? '/app/tickets?add=1' : undefined);
+  // What is switched off and hidden (Phase 10.5) is not in the bar and not behind its Plus; a lock or "Coming soon" stands on the page itself.
+  const nav = def.nav.filter((id) => lookOfPage(member.off, sectionPath(id)) !== 'HIDDEN');
+  const adds = def.add.filter((id) => lookOfPage(member.off, addPage(id) ?? '') !== 'HIDDEN');
+  const hidden = hiddenLinks(member.off);
   const line = lineOf(menu, pathname, useSearchParams().get('of'));
   const menuLinks = (
     <nav className={styles.menu} aria-label={t.sideMenu}>
@@ -295,7 +302,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Icon path={page.icon} size={19} strokeWidth={1.9} />
           </span>
           <span className={styles.menuLabel}>{messages.panelMenu[page.word]}</span>
-          {inMenu(page.word) > 0 ? <span className={styles.menuCount}>{inMenu(page.word)}</span> : null}
+          {lookOfPage(member.off, page.href) ? <OffPill look={lookOfPage(member.off, page.href)!} /> : inMenu(page.word) > 0 ? <span className={styles.menuCount}>{inMenu(page.word)}</span> : null}
           <Icon path={ICON.chevronRight} size={16} className={styles.chev} />
         </Link>
       ))}
@@ -354,6 +361,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className={styles.root} data-surface="panel">
+      {hidden ? <style>{hidden}</style> : null}
       <aside className={styles.side}>
         <div className={styles.sideBrand}>
           <Logo />
@@ -470,16 +478,16 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className={`${styles.bottomRoom} ${styles.mobOnly}`} style={{ height: barHeight }} aria-hidden="true" />
         <div ref={barRef} className={styles.bottom}>
           <nav className={`${styles.bnav} ${styles.bottomNav}`} aria-label={t.bottomMenu}>
-            {def.nav.slice(0, staffTabs ? 1 : 2).map(bottomTab)}
+            {nav.slice(0, staffTabs ? 1 : 2).map(bottomTab)}
             {staffTabs?.slice(0, 1).map(staffTab)}
-            {def.add.length ? (
+            {adds.length ? (
               <button type="button" className={styles.tab} aria-label={t.addNew} onClick={() => setAddOpen(true)}>
                 <span className={styles.diamond}>
                   <Icon path={PLUS} size={24} />
                 </span>
               </button>
             ) : null}
-            {staffTabs ? staffTabs.slice(1).map(staffTab) : def.nav.slice(2, 3).map(bottomTab)}
+            {staffTabs ? staffTabs.slice(1).map(staffTab) : nav.slice(2, 3).map(bottomTab)}
             <button type="button" className={styles.tab} aria-label={t.menu} onClick={() => setDrawerOpen(true)}>
               <span className={styles.tabMark}>
                 <Icon path={MENU_LINES} size={24} strokeWidth={1.9} />
@@ -504,7 +512,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </button>
             </div>
             <div className={styles.addGrid}>
-              {def.add.map((id) => {
+              {adds.map((id) => {
                 const [name, hint] = developer && id === 'listing' ? messages.developerHome.sell : t.items[id];
                 const inside = (
                   <>
@@ -516,7 +524,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   </>
                 );
                 // The other things that can be added are built in their own phase.
-                const href = builder ? (BUILDER_ADD[id] ?? ADD_PAGE[id]) : customer || broker || developer || vendor ? ADD_PAGE[id] : id === 'ticket' ? '/app/tickets?add=1' : undefined;
+                const href = addPage(id);
                 return href ? (
                   <Link key={id} href={href} className={styles.addItem}>
                     {inside}

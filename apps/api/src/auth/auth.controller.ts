@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Logger, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiExcludeEndpoint, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Equals, IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
-import { REGISTER_ROLES, type RegisterRole } from '@aangan/validation';
+import { type FeatureKey, type FeatureLook, REGISTER_ROLES, type RegisterRole, type SiteFeatureKey } from '@aangan/validation';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import { CaptchaUnavailableError } from '../captcha/captcha.types.js';
 import { LOCALES, type Locale } from '../common/locale.js';
@@ -18,6 +18,7 @@ import type { InviteOffer } from './demo-invite.js';
 import type { DemoRole } from './demo-setting.service.js';
 import { deviceKind, deviceLabel } from './device.js';
 import { AllowLocked, CurrentMember, SessionGuard } from './session.guard.js';
+import { FeaturesService } from '../features/features.service.js';
 import { AuthError } from './auth.errors.js';
 import { GOOGLE_FLOW_SECONDS, GoogleLoginError, GoogleOAuth } from './google-oauth.js';
 import {
@@ -217,6 +218,7 @@ class SessionResponse {
   /** "Known problem" for this member (Phase 9.10); only when there is one. */
   notices?: RunningNotice[];
 }
+type OffList = Partial<Record<FeatureKey | SiteFeatureKey, FeatureLook>>;
 
 class MemberResponse {
   id!: string;
@@ -236,6 +238,8 @@ class MemberResponse {
   rights!: string[];
   /** Only with "Switch panel": Super Admin is working as this test account. */
   test?: true;
+  /** What Super Admin switched off for this member (Phase 10.5), also on the website, and what stands there instead; only when there is something. */
+  off?: OffList;
   /** Staff look at this member's screens (Phase 9.6), until then. */
   look?: { until: string };
   /** Only right after this login set two-step login up: the 10 backup codes, shown once. */
@@ -304,6 +308,7 @@ export class AuthController {
     private readonly looks: LookService,
     private readonly notices: NoticesService,
     private readonly captcha: CaptchaService,
+    private readonly features: FeaturesService,
     @Inject(GOOGLE_OAUTH) private readonly google: GoogleOAuth | null,
   ) {}
 
@@ -318,7 +323,8 @@ export class AuthController {
     if (look?.locked) return { member: null, locked: { fullName: look.member.fullName } };
     if (!look) return { member: null };
     const notices = await this.notices.of(look.member);
-    return { member: toResponse(look.member), ...(notices.length > 0 && { notices }) };
+    const off = { ...this.features.offFor(look.member), ...this.features.siteOff() };
+    return { member: { ...toResponse(look.member), ...(Object.keys(off).length > 0 && { off }) }, ...(notices.length > 0 && { notices }) };
   }
 
   /** The lock screen of Super Admin / staff: the authenticator code opens it; 5 wrong ones = logged out. Always 204 when open. */

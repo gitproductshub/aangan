@@ -1036,3 +1036,57 @@ export const NEWS_CHOICES = Object.freeze(['LISTING', 'ENQUIRY', 'REMINDER', 'SU
 const TEAM_OF_AANGAN = ['SUPER_ADMIN', 'STAFF'];
 /** The groups this role hears of, in the order of the screen. */
 export const newsGroupsFor = (role) => (TEAM_OF_AANGAN.includes(role) ? ['ACCOUNT', 'WORK'] : [...NEWS_ALWAYS, 'ENQUIRY', 'LISTING', 'REMINDER', 'SUPPORT']);
+
+/* Master Control (P1; Phase 10.5): what Super Admin can switch off. A new page or route of a panel gets its feature here; the tests ask for it. */
+const FIVE = Object.freeze(['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR']);
+/** Key -> the panels that have it, and its pages ("*" = one part of an address; the pages below a page belong to it too). The first feature that fits a page has it. */
+export const FEATURES = Object.freeze({
+  /** The whole panel: only help, tickets and "Log out" stay. */
+  panel: { roles: FIVE, pages: [] },
+  vendors: { roles: ['BUILDER', 'DEVELOPER'], pages: ['/app/projects/*/vendors'] },
+  brokers: { roles: ['BUILDER', 'DEVELOPER'], pages: ['/app/brokers', '/app/projects/*/brokers', '/app/projects/*/open'] },
+  money: { roles: ['DEVELOPER'], pages: ['/app/projects/*/money'] },
+  locker: { roles: FIVE, pages: ['/app/projects/*/locker', '/app/locker'] },
+  projects: { roles: ['BUILDER', 'DEVELOPER'], pages: ['/app/projects'] },
+  find: { roles: ['CUSTOMER', 'DEVELOPER'], pages: ['/app/find', '/app/saved'] },
+  listings: { roles: ['CUSTOMER', 'BROKER', 'DEVELOPER'], pages: ['/app/listings'] },
+  enquiries: { roles: FIVE, pages: ['/app/enquiries', '/app/visits', '/app/invest', '/app/partner', '/app/partners'] },
+  customers: { roles: ['BROKER'], pages: ['/app/customers'] },
+  deals: { roles: ['BROKER'], pages: ['/app/deals'] },
+  diary: { roles: ['BROKER'], pages: ['/app/diary'] },
+  network: { roles: ['BROKER'], pages: ['/app/network'] },
+  requirements: { roles: ['CUSTOMER', 'DEVELOPER'], pages: ['/app/requirements'] },
+  homeSetup: { roles: ['CUSTOMER'], pages: ['/app/home-setup'] },
+  loan: { roles: ['CUSTOMER'], pages: ['/app/loan'] },
+  papers: { roles: ['CUSTOMER'], pages: ['/app/papers'] },
+  friends: { roles: ['CUSTOMER', 'BROKER'], pages: ['/app/friends'] },
+  team: { roles: ['BUILDER'], pages: ['/app/team'] },
+  land: { roles: ['DEVELOPER'], pages: ['/app/land'] },
+  services: { roles: ['VENDOR'], pages: ['/app/services'] },
+  oldWork: { roles: ['VENDOR'], pages: ['/app/old-work'] },
+  ratings: { roles: ['VENDOR'], pages: ['/app/ratings'] },
+  profile: { roles: ['BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'], pages: ['/app/profile', '/app/company', '/app/shop'] },
+  reports: { roles: ['BROKER', 'BUILDER', 'DEVELOPER'], pages: ['/app/reports'] },
+});
+/** Pages of the public website, the same for everybody. */
+export const SITE_FEATURES = Object.freeze({
+  siteMap: { pages: ['/explore'] },
+  siteDirectory: { pages: ['/directory', '/brokers', '/builders', '/vendors'] },
+  siteProjects: { pages: ['/projects'] },
+  siteHomeSetup: { pages: ['/home-setup'] },
+});
+/** What a member sees instead: nothing at all, "Coming soon", or a lock with "Upgrade". */
+export const FEATURE_LOOKS = Object.freeze(['HIDDEN', 'SOON', 'LOCK']);
+/** Until the plans come (Part 11) a member is on his free demo or active. */
+export const FEATURE_PLANS = Object.freeze(['DEMO', 'ACTIVE']);
+export const isFeature = (key) => Object.hasOwn(FEATURES, key) || Object.hasOwn(SITE_FEATURES, key);
+
+const onPage = (page, path) => {
+  const parts = path.split('/');
+  return page.split('/').every((part, i) => part === '*' ? parts[i] !== undefined && parts[i] !== '' : part === parts[i]);
+};
+/** Which feature a page belongs to; null = it is always open (Home, settings, help, notifications ...). */
+export function featureOfPage(path, all = FEATURES) {
+  const clean = String(path).split(/[?#]/)[0];
+  return Object.keys(all).find((key) => all[key].pages.some((page) => onPage(page, clean))) ?? null;
+}

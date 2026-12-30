@@ -1273,6 +1273,8 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 4. (10.3) **Spare companies ki key:** Google reCAPTCHA aur Microsoft translation ki key abhi nahi hai, isliye woh band dikhte hain. Salah: abhi zaroorat nahi; Cloudflare aur Gemini theek chal rahe hain. Google reCAPTCHA ki key launch se pehle (Part 12) bana lenge, taaki museebat me ek tap se badal sako.
 5. (10.4) **Alert kab aaye:** 15 minute me ek jagah se 50 login koshish, ya ek member ek ghante me 50 MB (photo chhodkar) khole. Salah: isi se shuru karo; zyada khabar aaye to Limits me number badha dena.
 6. (10.4) **Connection band karna:** ek connection kai logon ka ho sakta hai (Jio / Airtel). Salah: pehle sirf 1 din ke liye band karo; button par bhi 1 din hi pehle se chuna hai.
+7. (10.5) **Plan ke hisaab se ON / OFF:** abhi "plan" ka matlab free demo ya active hai, asli plan Part 11 me aayenge. Salah: aise hi; Part 11 me har plan yahan apne aap jud jaayega.
+8. (10.5) **Customer ko taala:** customer kabhi paisa nahi deta, isliye customer panel me "Locked" nahi diya, sirf Coming soon aur Hidden. Salah: aise hi rehne do.
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2784,6 +2786,15 @@ Technical choices:
 - A block counts for the connection as the provider gives it (IPv4 address; IPv6 the /64 of one home). The login routes stay open (10 a minute) and a logged-in Super Admin always gets through: rule 9, he can never lock himself out.
 - Alerts are joined for 6 hours per kind and connection / member / service, sent at once as `WORK.ALERT` (cannot be read on the locked phone: only "Something unusual"), and kept 90 days; use is counted per day, member and route (never an ID or a search word), kept 30 days.
 - "Data" = lists, details and papers a member opened, photos not counted: photos are what a page is made of.
+
+### Phase 10.5 Suvidhayein aur panel ON / OFF: technical choices (30/12/2026)
+
+- One list in `packages/validation` (`FEATURES`, `SITE_FEATURES`) says which pages belong to a feature; every route of a member's controller carries `@Feature(key)`, `@PanelPart()` or `@AlwaysOn()`, and a test fails for one that has no mark. The guard refuses it with `FEATURE_OFF`; the screen only shows what the server says (`off` in the session).
+- "Plan" is demo or active until Part 11 has real plans. The staff panel has no switch: their rights do that job. Agreement types ON / OFF come with the agreement settings in 10.8.
+- A visitor is refused the data of a switched-off website page. Somebody who is logged in still gets it, because his panel reads the same data (Search, Saved, Enquiries).
+- Rules are never deleted, only ended (`feature_rules.ended_at`): history and going back in 10.6 use them. A trigger refuses a rule for Super Admin or staff.
+- The page asks the server for every website page which ones are off, so a switch counts at once; when the API does not answer, nothing is off.
+- The team of a builder follows the rules of the owner of the company.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

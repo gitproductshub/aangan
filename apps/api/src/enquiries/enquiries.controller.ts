@@ -5,6 +5,7 @@ import { ENQUIRY_SIDES, ENQUIRY_STATES, type EnquirySide, type EnquiryState, LIM
 import { AuthError } from '../auth/auth.errors.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, IsVisitTime } from '../common/validators.js';
@@ -115,6 +116,7 @@ const BOTH_SIDES: AccountRole[] = [...SHOP_ASKERS, 'VENDOR'];
 /** Enquiries of both sides: customers, and a broker about the properties that owners gave him (Phase 3.9), a developer about land (Phase 7.8), a vendor from who asked his shop (Phase 8.3); a builder only what he asked such a shop himself (Phase 8.9). */
 @ApiTags('enquiries')
 @Controller('enquiries')
+@Feature('enquiries')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER', 'BROKER', 'DEVELOPER', 'VENDOR')
 export class EnquiriesController {
@@ -135,6 +137,7 @@ export class EnquiriesController {
 
   /** One enquiry to each of these shops at once; all of them or none. */
   @Post('home-setup')
+  @Feature('homeSetup')
   @Roles('CUSTOMER')
   @Idempotent()
   @HttpCode(HttpStatus.OK)

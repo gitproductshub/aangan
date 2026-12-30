@@ -55,8 +55,8 @@ export function ResetToDefault<T>({ lines, sub, reason = false, send, onDone }: 
           }}
         >
           <dl className={styles.lines}>
-            {lines.map((l) => (
-              <div key={l.label} className={styles.line}>
+            {lines.map((l, i) => (
+              <div key={`${l.label} ${i}`} className={styles.line}>
                 <dt>{l.label}</dt>
                 <dd>
                   <span className={styles.now}>{l.now}</span>

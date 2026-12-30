@@ -46,6 +46,9 @@ export interface ListPage<T> {
   total: number;
 }
 
+/** A list of something that is not there yet (the team of a company without a name). */
+export const emptyPage = <T>(): ListPage<T> => ({ items: [], nextCursor: null, total: 0 });
+
 /** Work that waits a day or longer is late (Super Admin > Home > "To do today"). */
 export const LATE_MS = 24 * 3_600_000;
 /** The queues of Super Admin: `late` = only what waits a day or longer. */

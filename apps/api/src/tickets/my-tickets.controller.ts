@@ -8,6 +8,7 @@ import { LIMITS, PERSON_COMPLAINTS, type PersonComplaint, TICKET_CATEGORIES, TIC
 import type { AuthMember } from '../auth/auth.service.js';
 import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
+import { AlwaysOn } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanLines, IsTicketText } from '../common/validators.js';
@@ -93,6 +94,7 @@ export function answerWithFile(res: ServerResponse, id: string, { type, file }: 
 /** Support for every member, also while the account waits, is on hold or its demo is over: just then he needs it (Common p4; Phase 9.2). */
 @ApiTags('support')
 @Controller('my-tickets')
+@AlwaysOn()
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR')
 @Team('MANAGER', 'SALES', 'OUT')

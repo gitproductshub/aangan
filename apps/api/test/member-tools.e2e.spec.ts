@@ -211,6 +211,7 @@ describe('Super Admin member tools (e2e)', () => {
       demo_gifts: 'free days of the staff, once; also counted for the account that stays (app_help_free_days)',
       devices: 'logins of the closed account (ended)',
       enquiries: 'moved with the properties and to the one who asked (test in enquiries.e2e.spec.ts)',
+      feature_rules: 'what was switched on or off for that one account stays with it; the change log has it too',
       helper_links: 'moved, on both sides',
       idempotency_keys: 'expires by itself',
       listing_doubles: 'who of the team decided about two that look the same',
