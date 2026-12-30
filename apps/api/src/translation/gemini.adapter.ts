@@ -1,6 +1,7 @@
 import type { KeyCheck } from '../common/key-check.js';
 import { isBusyStatus } from '../common/retry.js';
 import type { TranslationConfig } from '../config.js';
+import { inParts } from './parts.js';
 import type { TargetLanguage, TranslationAdapter } from './translation.types.js';
 
 const LANGUAGE: Record<TargetLanguage, string> = { hi: 'Hindi (Devanagari script)', gu: 'Gujarati (Gujarati script)' };
@@ -35,7 +36,7 @@ class GeminiError extends Error {
  * take the newest Flash models, and go to the next one when one does not answer.
  */
 export class GeminiAdapter implements TranslationAdapter {
-  readonly id = 'gemini';
+  readonly id = 'gemini' as const;
   private list: { models: string[]; at: number } | null = null;
 
   constructor(private readonly config: TranslationConfig) {}
@@ -43,7 +44,7 @@ export class GeminiAdapter implements TranslationAdapter {
   async translate(html: string[], target: TargetLanguage): Promise<string[]> {
     const deadline = AbortSignal.timeout(TOTAL_MS);
     const models = await this.models();
-    const parts = await Promise.all(inParts(html).map((part) => this.anyModel(models, part, target, deadline)));
+    const parts = await Promise.all(inParts(html, MAX_PIECES, MAX_LETTERS).map((part) => this.anyModel(models, part, target, deadline)));
     return parts.flat();
   }
 
@@ -115,22 +116,6 @@ export class GeminiAdapter implements TranslationAdapter {
     if (!res.ok) throw new GeminiError(res.status, await reasonOf(res));
     return res.json();
   }
-}
-
-function inParts(html: string[]): string[][] {
-  const parts: string[][] = [];
-  let letters = 0;
-  for (const piece of html) {
-    const last = parts.at(-1);
-    if (last && last.length < MAX_PIECES && letters + piece.length <= MAX_LETTERS) {
-      last.push(piece);
-      letters += piece.length;
-    } else {
-      parts.push([piece]);
-      letters = piece.length;
-    }
-  }
-  return parts;
 }
 
 async function reasonOf(res: Response): Promise<string> {

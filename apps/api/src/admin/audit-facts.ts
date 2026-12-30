@@ -158,6 +158,7 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'security.captcha_provider.change': 'settings',
   'login.email_provider.change': 'settings',
   'map.provider.change': 'settings',
+  'translation.provider.change': 'settings',
   'login.method.change': 'settings',
   'security.login_session.change': 'settings',
   'security.two_factor_roles.change': 'settings',
@@ -248,6 +249,7 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       break;
     case 'security.captcha_provider.change':
     case 'login.email_provider.change':
+    case 'translation.provider.change':
     case 'login.method.change':
       add('provider', d.from, d.to);
       break;

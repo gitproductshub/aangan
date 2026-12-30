@@ -1,9 +1,11 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
+import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
 import { toHtml, toText } from './markup.js';
-import { type TargetLanguage, type TranslationAdapter, TranslationError } from './translation.types.js';
+import { type TargetLanguage, TRANSLATION_PROVIDERS, type TranslationAdapter, TranslationError, type TranslationProviderId } from './translation.types.js';
 
-export const TRANSLATION_ADAPTER = Symbol('TRANSLATION_ADAPTER');
+export const TRANSLATION_ADAPTERS = Symbol('TRANSLATION_ADAPTERS');
+export const DEFAULT_TRANSLATION: TranslationProviderId = 'gemini';
 
 /** Our own limit per month: far more than the texts need, and a brake if a key ever gets a bill behind it (section 14). */
 export const FREE_LETTERS = 450_000;
@@ -20,14 +22,42 @@ const notTranslated = (english: string, text: string, target: TargetLanguage) =>
 export class TranslationService {
   private readonly logger = new Logger('Translation');
 
+  private readonly setting: ProviderSetting<TranslationProviderId>;
+
   constructor(
-    @Inject(TRANSLATION_ADAPTER) readonly adapter: TranslationAdapter | null,
+    @Inject(TRANSLATION_ADAPTERS) private readonly adapters: TranslationAdapter[],
     private readonly database: DatabaseService,
-  ) {}
+  ) {
+    this.setting = new ProviderSetting(database, 'translation.provider', TRANSLATION_PROVIDERS, { action: 'translation.provider.change', keysMissing: 'COMPANY_NO_KEY' });
+  }
+
+  /** The companies Super Admin can pick now: "off" always, the others only with their keys (owner yes, 23/12/2026). */
+  available(): TranslationProviderId[] {
+    return TRANSLATION_PROVIDERS.filter((p) => p === 'off' || this.adapter(p));
+  }
+
+  /** What is in force: his choice while its key is there, else nothing is translated. */
+  async provider(): Promise<TranslationProviderId> {
+    const chosen = (await this.setting.read()) ?? DEFAULT_TRANSLATION;
+    return this.available().includes(chosen) ? chosen : 'off';
+  }
+
+  adapter(id: string): TranslationAdapter | undefined {
+    return this.adapters.find((a) => a.id === id);
+  }
+
+  /** The company that translates now, for the hourly check. */
+  async active(): Promise<TranslationAdapter | undefined> {
+    return this.adapter(await this.provider());
+  }
+
+  async changeProvider(by: SuperAdminChange, next: TranslationProviderId): Promise<void> {
+    await this.setting.change(by, next, this.available(), await this.provider());
+  }
 
   /** Every text in every target language, in the same order. Throws TranslationError. */
   async fromEnglish(texts: string[], targets: readonly TargetLanguage[]): Promise<Record<TargetLanguage, string[]>> {
-    const adapter = this.adapter;
+    const adapter = await this.active();
     if (!adapter) throw new TranslationError('TRANSLATE_OFF');
     const html = texts.map(toHtml);
     if (!(await this.reserve(html.join('').length * targets.length))) {

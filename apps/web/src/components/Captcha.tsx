@@ -62,8 +62,10 @@ function loadScript(src: string): Promise<void> {
  * the check is solved the box is drawn again in the new look (nothing is lost). Once solved, the box and its token are
  * kept (Cloudflare: a token stays valid for 5 minutes, used once), so the member never ticks twice; the box takes the
  * new look at its next fresh check (after the token is used or expires).
+ *
+ * `using`: Super Admin tries a provider before he chooses it (Phase 10.3); without it the one in force. Read when drawing.
  */
-export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | null) => void; resetKey?: number }) {
+export function Captcha({ onToken, resetKey = 0, using }: { onToken: (token: string | null) => void; resetKey?: number; using?: { provider: Provider; siteKey: string | null } }) {
   const { locale, shownTheme, messages } = usePreferences();
   const outer = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -93,6 +95,7 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
   // Look of the next box drawn; read when drawing, so a language / theme switch alone never throws away a solved check.
   const look = useRef({ locale, shownTheme });
   look.current = { locale, shownTheme };
+  const trial = useRef(using);
   const solved = useRef(false);
   // When the token was given: a token is good for 5 minutes. Timers sleep in a background tab, so the age is checked
   // again when the person comes back (owner, 17 Dec: the buttons must not stay on with a dead token).
@@ -139,7 +142,7 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string | n
     setState('loading');
 
     (async () => {
-      const config = await api<{ provider: Provider; siteKey: string | null }>('/captcha/config');
+      const config = trial.current ? { ok: true as const, data: trial.current } : await api<{ provider: Provider; siteKey: string | null }>('/captcha/config');
       if (cancelled) return;
       if (!config.ok) return setState('error');
       const { provider, siteKey } = config.data;

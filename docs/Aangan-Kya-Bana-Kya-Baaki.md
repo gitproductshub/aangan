@@ -463,11 +463,11 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 
 ### Login ki settings
 
-26. Phone OTP ON / OFF
-27. Captcha ki company chunna. **Aadha bana:** andar ka kaam ho gaya, screen baaki
-28. Email ki company chunna. **Aadha bana:** andar ka kaam ho gaya, screen baaki
-29. Remember me ke din badalna. **Aadha bana:** andar ka kaam ho gaya, screen baaki
-30. Translation ki company chunna
+26. Phone OTP ON / OFF. **Aadha bana:** switch bana, par band hai jab tak SMS ki company na jude (10.3)
+27. Captcha ki company chunna. **Bana, aapka test baaki** (10.3)
+28. Email ki company chunna. **Bana, aapka test baaki** (10.3)
+29. Remember me ke din badalna. **Bana, aapka test baaki** (10.3)
+30. Translation ki company chunna. **Bana, aapka test baaki** (10.3)
 
 ### Notifications
 

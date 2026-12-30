@@ -70,6 +70,8 @@ export interface AppConfig {
    * come by themselves. null = no key yet: the English is saved, publishing a changed text waits.
    */
   translation: TranslationConfig | null;
+  /** Microsoft Translator, the second company (Phase 10.3): AZURE_TRANSLATE_KEY + AZURE_TRANSLATE_REGION. null = not set. */
+  azureTranslate: AzureTranslateConfig | null;
   /**
    * Photos, videos and PDFs (Phase 3.3): any storage that speaks S3 (now: the files box on our server). null = no or half keys: the server
    * runs, only files cannot be added; /health/ready says it (owner, 25 Dec 2026: this must never stop a deploy).
@@ -108,6 +110,10 @@ export interface StorageConfig {
   bucket: string;
 }
 
+export interface AzureTranslateConfig extends TranslationConfig {
+  /** The region of the key, like "centralindia". */
+  region: string;
+}
 export interface TranslationConfig {
   apiKey: string;
   /** Google's address; a local test stand-in may replace it only in development (tests). */
@@ -268,6 +274,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     superAdminEmail: loadSuperAdminEmail(env),
     sentryDsn: loadSentryDsn(env),
     translation: loadTranslation(env, environment),
+    azureTranslate: loadAzureTranslate(env, environment),
     storage: loadStorage(env, environment),
     maps: loadMaps(env, environment),
   };
@@ -278,6 +285,12 @@ function loadTranslation(env: NodeJS.ProcessEnv, environment: AppEnvironment): T
   const apiKey = env.GEMINI_API_KEY?.trim();
   if (!apiKey) return null;
   return { apiKey, url: (environment === 'development' && env.GEMINI_API_URL) || GEMINI_URL };
+}
+
+function loadAzureTranslate(env: NodeJS.ProcessEnv, environment: AppEnvironment): AzureTranslateConfig | null {
+  const [apiKey, region] = ['AZURE_TRANSLATE_KEY', 'AZURE_TRANSLATE_REGION'].map((n) => env[n]?.trim());
+  if (!apiKey || !region) return null;
+  return { apiKey, region, url: (environment === 'development' && env.AZURE_TRANSLATE_URL) || 'https://api.cognitive.microsofttranslator.com' };
 }
 
 /** OLA_MAPS_API_KEY; GOOGLE_MAPS_BROWSER_KEY + GOOGLE_MAPS_SERVER_KEY. All optional (owner, 25/12/2026: a missing key never stops a deploy). */

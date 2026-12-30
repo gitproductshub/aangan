@@ -75,7 +75,7 @@ export class ProviderHealthService implements OnModuleDestroy {
       this.checkCaptcha(),
       this.checkEmail(),
       this.google ? toState(this.google.checkKeys()) : Promise.resolve<ProviderState>('off'),
-      this.translation.adapter ? toState(this.translation.adapter.checkKeys()) : Promise.resolve<ProviderState>('off'),
+      this.checkTranslation(),
       this.storage ? toState(this.storage.checkKeys()) : Promise.resolve<ProviderState>('off'),
       this.checkMap(),
     ]);
@@ -91,6 +91,11 @@ export class ProviderHealthService implements OnModuleDestroy {
     if (id === 'off') return 'off';
     const adapter = this.captcha.configuredAdapters().find((a) => a.id === id);
     return adapter ? toState(adapter.checkKeys()) : 'fail';
+  }
+
+  private async checkTranslation(): Promise<ProviderState> {
+    const adapter = await this.translation.active().catch(() => null);
+    return adapter ? toState(adapter.checkKeys()) : 'off';
   }
 
   private async checkMap(): Promise<ProviderState> {

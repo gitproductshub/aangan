@@ -218,6 +218,17 @@ export function emailChangedEmail(to: string, newEmailMasked: string, lockUrl: s
   return { to, subject: CHANGED_TEXT.en.subject, text, html: frame('en', color, CHANGED_TEXT.en.subject, blocks) };
 }
 
+/** The test email of "Login and OTP": Super Admin sees that this company brings our emails. */
+export function testEmail(to: string): EmailMessage {
+  const words: Record<Locale, string> = {
+    en: 'This is a test email from Aangan. This email service works.',
+    hi: 'यह Aangan का टेस्ट ईमेल है। यह ईमेल सेवा काम कर रही है।',
+    gu: 'આ Aangan નો ટેસ્ટ ઇમેઇલ છે. આ ઇમેઇલ સેવા કામ કરે છે.',
+  };
+  const inner = LOCALE_ORDER.map((l) => `<p style="margin:0 0 10px;font-size:15px;line-height:1.6" lang="${l}">${words[l]}</p>`).join('');
+  return { to, subject: 'Aangan test email', text: `${LOCALE_ORDER.map((l) => words[l]).join('\n')}\n`, html: frame('en', KIND_COLOR.SITE, 'Test email', inner) };
+}
+
 export interface SiteMessage {
   name: string;
   /** With +91. */

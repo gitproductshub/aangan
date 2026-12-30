@@ -37,6 +37,7 @@ describe('loadConfig', () => {
       superAdminEmail: null,
       sentryDsn: null,
       translation: null,
+      azureTranslate: null,
       storage: null,
       maps: { ola: null, google: null, free: { tilesUrl: 'https://tile.openstreetmap.org', searchUrl: 'https://nominatim.openstreetmap.org', clientName: 'property-website-map/1.0' } },
     });

@@ -21,7 +21,7 @@ const service = (captcha: 'turnstile' | 'off', captchaKey: KeyCheck, emailKey: K
       emailAdapters: () => (emailKey ? [{ id: 'brevo', checkKeys: async () => emailKey }] : []),
     } as unknown as MessagingService,
     googleKey ? ({ checkKeys: async () => googleKey } as unknown as GoogleOAuth) : null,
-    { adapter: translationKey && { checkKeys: async () => translationKey } } as unknown as TranslationService,
+    { active: async () => translationKey && { checkKeys: async () => translationKey } } as unknown as TranslationService,
     storageKey && ({ checkKeys: async () => storageKey } as unknown as FileStorage),
     { toCheck: async () => mapKey && { checkKeys: async () => mapKey } } as unknown as MapService,
   );
