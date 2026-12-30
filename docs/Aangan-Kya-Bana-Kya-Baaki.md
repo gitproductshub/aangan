@@ -451,7 +451,7 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 14. Tay samay par badlav, aur purani setting wapas
 15. Emergency: app thodi der band, naye signup band
 16. Member ki screen dekhna; delete hua 30 din me wapas laana
-17. Super Admin khud naya member jode. **Banane se pehle poora tareeka aapko samjhaunga**
+17. Super Admin khud naya member jode. Tareeke par aapki haan (30/12/2026)
 18. Khatarnak kaam par wajah aur 2FA
 19. Broker ka private data dekhne ka switch (shuru se OFF)
 20. Samjhaute ka record aur settings. **Aadha bana:** record page ban gaya (aapne OK kiya, 25/12/2026); settings baaki
