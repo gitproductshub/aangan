@@ -1,19 +1,19 @@
 # PROGRESS
 
-Overall: 69.4% done (30/12/2026)
+Overall: 75.9% done (30/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
-| 2 | Super Admin (basic) | 8% | 83% | `[########--]` | 2.1 se 2.8 poore, owner OK 25/12/2026. 2.9 (lock screen, Switch panel) bana, owner OK 25/12/2026. Baaki lines lead, complaint, staff panel aur payment ke saath |
+| 2 | Super Admin (basic) | 8% | 90% | `[#########-]` | 2.1 se 2.9 poore, owner OK 25/12/2026; ticket / complaint aur role ki permission Part 9 ke saath, owner OK 30/12/2026. Baaki 3 lines: lead / income (10, 11), demo ka "limited access" (sawaal), paid ki ginti (11) |
 | 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured broker / points ka inaam (Part 11) |
 | 4 | Public Website | 12% | 88% | `[#########-]` | 4.1 se 4.7 bane, owner OK 26/12/2026; project ka page (6.3) aur township / plotting ki list (7.4) owner OK 27/12/2026; vendor ka page aur list (8.1) owner OK 29/12/2026. Baaki 3 lines apne panel ke saath: banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
-| 9 | Support / Staff panel | 6% | 0% | `[----------]` | 9.1 se 9.11 sab bana, aapka test baaki |
-| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | |
+| 9 | Support / Staff panel | 6% | 100% | `[##########]` | 9.1 se 9.11 sab bane, owner OK 30/12/2026 |
+| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | Plan taiyar (10.1 se 10.14); shuru owner ki haan ke baad |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
 
@@ -177,11 +177,11 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 
 ---
 
-## Part 2: Super Admin (basic) - 24 / 29
+## Part 2: Super Admin (basic) - 26 / 29
 (Owner 19/12/2026: reserved purana email free karne ka button bhi yahan, line 23. Owner 18/12/2026: member ke phone badalne ki request ki approval screen yahan: 90 din me ek baar, purana number demo ke liye "use ho chuka", record + paid ka nishaan. PDF me nahi tha, owner ne jodha.)
 
 - [ ] 1. Analytics dashboard: total user, listing, lead, income (P1 Dashboard) (2.7: member wala hissa bana 24/12/2026, owner OK 24/12/2026; listing Part 3, lead / income Part 10) (Phase 3.4: Listings card 3.4 me bana, owner OK 25/12/2026)
-- [ ] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard) (2.7: naye account, RERA, phone badalna, demo khatam: bana 24/12/2026, owner OK 24/12/2026; listing Part 3, complaint Part 9 / 10) (Phase 3.4: nayi listing 3.4 me bani, owner OK 25/12/2026)
+- [x] 2. "Aaj kya karna hai" card: approve wali listing, complaint, demo khatam hone wale (P1 Dashboard) (2.7: naye account, RERA, phone badalna, demo khatam: bana 24/12/2026, owner OK 24/12/2026; listing Part 3, complaint Part 9 / 10) (Phase 3.4: nayi listing 3.4 me bani, owner OK 25/12/2026) (9.11: ticket aur complaint, owner OK 30/12/2026)
 - [x] 3. Global search: naam, phone, listing, kuch bhi (P1 Dashboard) (2.7: bana, owner OK 24/12/2026; listing us din judegi jab listing banegi, Part 3) (Phase 3.4: listing 3.4 me bani, owner OK 25/12/2026)
 - [x] 4. Sab members ki list (role-wise, Customer ke andar Buyer/Seller/Rent/Farmer/Industry) (P1 Members) (2.1: list + role filter bana, 22/12/2026 se V5-33 wala design, owner OK 23/12/2026; Customer ke prakaar 3.1 me bane, owner OK 25/12/2026)
 - [x] 5. Member verification status: Email OTP (abhi); Phone OTP (future, Master Control se ON) (P1 Members) (2.1: bana, owner OK 23/12/2026)
@@ -199,7 +199,7 @@ Security (V5-24) har part me lagegi; jo cheez sirf server / launch par hoti hai 
 - [x] 17. Listing approval queue (manjoor / namanjoor); naye member ki listing approval ke baad live (P1 Listing) (3.4: bana, owner OK 25/12/2026)
 - [x] 18. Master data: category, shehar, vistar, vendor category add / hataana bina code badle (Junagadh pehla shehar) (P1 Master data, V3-1) (2.6: bana, owner OK 24/12/2026; form aur search in list ko Part 3 se lenge)
 - [x] 19. Staff roles (Admin/Manager, Verification Officer, Support Agent, Content/Marketing, Finance, Analyst) + staff users ki list aur management (P1 RBAC) (2.5: bana, owner OK 24/12/2026; saath me phone badalne ki approval)
-- [ ] 20. Naye role khud banana, har role ko permission, data scope apna / company / sab (P1 RBAC) (2.5: bana, owner OK 24/12/2026; scope aur baaki permission ka asar staff panel ke saath, Part 9)
+- [x] 20. Naye role khud banana, har role ko permission, data scope apna / company / sab (P1 RBAC) (2.5: bana, owner OK 24/12/2026; scope aur baaki permission ka asar staff panel me bana, owner OK 30/12/2026)
 - [x] 21. Security settings: 2FA role-wise ON/OFF switch, role-wise device limit (V5-23) (2.4: bana, owner OK 24/12/2026)
 - [x] 22. Activity / Audit log page: kisne kya badla (P1 Security, V5-24) (2.4: bana, owner OK 24/12/2026; saath me doosra Super Admin jodna)
 - [x] 23. Reserved purana email free karna (members screen): sirf Super Admin, wajah + 2FA + change log; free hone ke baad bhi doosra free demo nahi (owner rule 19/12/2026; reserve karna 19/12/2026 bana; free + wapas dena 2.2 me bana 23/12/2026, owner OK 23/12/2026)
@@ -500,61 +500,78 @@ Part 8 ke phase (line number neeche ki list ke; plan 28/12/2026, saare 8 ek saat
 
 ---
 
-## Part 9: Support / Staff panel - 0 / 30
+## Part 9: Support / Staff panel - 30 / 30
 (Owner 18/12/2026: phone badalne ki request staff bhi approve kar sake; Super Admin jaisa hi niyam, 90 din me ek baar.)
 
 Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saath jab owner master prompt bheje; rules: DECISIONS.md "Raat ka kaam: Part 9 Support / Staff panel"):
-- 9.1 Staff panel ka dhaancha: har role ka apna menu aur sirf uske haq ke page, "nahi kar sakta" list server aur database par lock, har kaam ka record, Switch panel me Staff "Ready" (5 role ke test staff): line 28, 29, 30. **Bana 29/12/2026, owner ka test baaki.**
-- 9.2 Member ki taraf: har screen par "Madad" (FAQ + video), "Problem batao" + screenshot, error screen se "Support ko bhejo" + ticket number, "Mere tickets", support ka samay, rating: line 1, 2, 3, 4. **Bana 29/12/2026, owner ka test baaki.**
-- 9.3 Staff ka ticket inbox: category, priority, assign, status, jawab ka timer, ticket me apne aap details, ready replies (3 bhasha), andar ke notes, attachments: line 6, 7, 8, 9. **Bana 29/12/2026, owner ka test baaki.**
-- 9.4 Ticket history, search, duplicate jodna, dobara kholna; Solved par khabar + "Madad mili?"; Super Admin / developer ko aage bhejna: line 10, 11. **Bana 29/12/2026, owner ka test baaki.**
-- 9.5 Member search aur member ki detail (zyadatar sirf dekhna), notes, call / WhatsApp aur call ka nateeja: line 12, 13, 17. **Bana 29/12/2026, owner ka test baaki.**
-- 9.6 Login me madad, Pending ko Active, demo badhana aur suspend (tay had tak), View as user (sirf dekhna): line 14, 15, 16. **Bana 29/12/2026, owner ka test baaki.**
-- 9.7 Listing: approve / reject (ek saath bhi), member ke kehne par sudhaar, member ke liye daalna, Sold / Rented, renew, hide: line 18, 19, 20. **Bana 29/12/2026, owner ka test baaki.**
-- 9.8 Fake / duplicate aur photo ki jaanch, Featured ki request aage bhejna, RERA aur dukaan ka badge, document locker (permission ke saath): line 21, 22, 23. **Bana 29/12/2026, owner ka test baaki.**
-- 9.9 Complaint ki queue (warning, hide, suspend, aage bhejna, jawab); members ko follow-up (outreach): line 24, 25. **Bana 29/12/2026, owner ka test baaki.**
-- 9.10 Help ke lekh, FAQ aur video list badalna, "known problem" ka notice; reports (mera kaam, top problems, roz / hafte): line 26, 27. **Bana 29/12/2026, owner ka test baaki.**
-- 9.11 Dashboard ("Aaj kya karna hai", mere tickets, timer, team ka kaam), Super Admin ke dashboard me complaint / ticket ki line, poore Part ki PDF se aakhri jaanch, ek QA list: line 5. **Bana 29/12/2026, owner ka test baaki.**
+- 9.1 Staff panel ka dhaancha: har role ka apna menu aur sirf uske haq ke page, "nahi kar sakta" list server aur database par lock, har kaam ka record, Switch panel me Staff "Ready" (5 role ke test staff): line 28, 29, 30. **Bana 29/12/2026, owner OK 30/12/2026.**
+- 9.2 Member ki taraf: har screen par "Madad" (FAQ + video), "Problem batao" + screenshot, error screen se "Support ko bhejo" + ticket number, "Mere tickets", support ka samay, rating: line 1, 2, 3, 4. **Bana 29/12/2026, owner OK 30/12/2026.**
+- 9.3 Staff ka ticket inbox: category, priority, assign, status, jawab ka timer, ticket me apne aap details, ready replies (3 bhasha), andar ke notes, attachments: line 6, 7, 8, 9. **Bana 29/12/2026, owner OK 30/12/2026.**
+- 9.4 Ticket history, search, duplicate jodna, dobara kholna; Solved par khabar + "Madad mili?"; Super Admin / developer ko aage bhejna: line 10, 11. **Bana 29/12/2026, owner OK 30/12/2026.**
+- 9.5 Member search aur member ki detail (zyadatar sirf dekhna), notes, call / WhatsApp aur call ka nateeja: line 12, 13, 17. **Bana 29/12/2026, owner OK 30/12/2026.**
+- 9.6 Login me madad, Pending ko Active, demo badhana aur suspend (tay had tak), View as user (sirf dekhna): line 14, 15, 16. **Bana 29/12/2026, owner OK 30/12/2026.**
+- 9.7 Listing: approve / reject (ek saath bhi), member ke kehne par sudhaar, member ke liye daalna, Sold / Rented, renew, hide: line 18, 19, 20. **Bana 29/12/2026, owner OK 30/12/2026.**
+- 9.8 Fake / duplicate aur photo ki jaanch, Featured ki request aage bhejna, RERA aur dukaan ka badge, document locker (permission ke saath): line 21, 22, 23. **Bana 29/12/2026, owner OK 30/12/2026.**
+- 9.9 Complaint ki queue (warning, hide, suspend, aage bhejna, jawab); members ko follow-up (outreach): line 24, 25. **Bana 29/12/2026, owner OK 30/12/2026.**
+- 9.10 Help ke lekh, FAQ aur video list badalna, "known problem" ka notice; reports (mera kaam, top problems, roz / hafte): line 26, 27. **Bana 29/12/2026, owner OK 30/12/2026.**
+- 9.11 Dashboard ("Aaj kya karna hai", mere tickets, timer, team ka kaam), Super Admin ke dashboard me complaint / ticket ki line, poore Part ki PDF se aakhri jaanch, ek QA list: line 5. **Bana 29/12/2026, owner OK 30/12/2026.**
 - Ab nahi: support ki settings ka page (Part 10 line 21), phone par notification (Part 10), Featured ka paisa aur bill (Part 11), WhatsApp / SMS ki company (Phase 2), app ke andar chat.
 
 **User side madad (sab panels me)**
-- [ ] 1. Har screen par "Madad": FAQ + 30 sec video (3 bhasha), phir "Problem batao" (Common p4): 9.2 me bana 29/12/2026, owner ka test baaki
-- [ ] 2. "Problem batao": likho + screenshot; app apne aap screen, error code, phone details bheje (Common p4): 9.2 me bana 29/12/2026, owner ka test baaki
-- [ ] 3. Error screen se ek tap "Support ko bhejo" + ticket number (Common p4): 9.2 me bana 29/12/2026, owner ka test baaki
-- [ ] 4. Mere tickets: status + jawab; Seedha WhatsApp / Call (support samay, samay ke baad "kal subah"); rating (Common p4): 9.2 me bana 29/12/2026, owner ka test baaki
+- [x] 1. Har screen par "Madad": FAQ + 30 sec video (3 bhasha), phir "Problem batao" (Common p4): 9.2 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 2. "Problem batao": likho + screenshot; app apne aap screen, error code, phone details bheje (Common p4): 9.2 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 3. Error screen se ek tap "Support ko bhejo" + ticket number (Common p4): 9.2 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 4. Mere tickets: status + jawab; Seedha WhatsApp / Call (support samay, samay ke baad "kal subah"); rating (Common p4): 9.2 me bana 29/12/2026, owner OK 30/12/2026
 
 **Staff panel**
-- [ ] 5. Dashboard: "Aaj kya karna hai", mere tickets, SLA timer, team workload (Team Lead) (P7 Dashboard) (is Part ka aakhri phase, owner rule 22/12/2026): 9.11 me bana 29/12/2026, owner ka test baaki
-- [ ] 6. Ek inbox: Problem batao, WhatsApp, call record, email (P7 Tickets): 9.3 me bana 29/12/2026, owner ka test baaki
-- [ ] 7. Categories, priority, assign, status New / Open / Waiting / Solved / Closed (P7 Tickets): 9.3 me bana 29/12/2026, owner ka test baaki
-- [ ] 8. Ticket me apne aap details (user, panel, screen, browser, app version, error, screenshot) (P7 Tickets): 9.3 me bana 29/12/2026, owner ka test baaki
-- [ ] 9. Ready replies (3 bhasha), internal notes, attachments (P7 Tickets): 9.3 me bana 29/12/2026, owner ka test baaki
-- [ ] 10. History, search, duplicate merge, dobara kholna (P7 Tickets): 9.4 me bana 29/12/2026, owner ka test baaki
-- [ ] 11. Solve par notification + "Madad mili?" rating; escalate to Super Admin / developer (P7 Tickets): 9.4 me bana 29/12/2026, owner ka test baaki
-- [ ] 12. Member search: naam, phone, email, listing, ticket number (P7 Member): 9.5 me bana 29/12/2026, owner ka test baaki
-- [ ] 13. Member detail (zyadatar sirf dekhna): profile, plan/demo, listing, inquiries, tickets (P7 Member): 9.5 me bana 29/12/2026, owner ka test baaki
-- [ ] 14. Login madad: session reset, force logout, Google link dikkat (P7 Member): 9.6 me bana 29/12/2026, owner ka test baaki
-- [ ] 15. Pending ko Active; demo badhana (tay limit tak); temporary suspend (P7 Member): 9.6 me bana 29/12/2026, owner ka test baaki
-- [ ] 16. View as user (sirf dekhna, audit log, permission) (P7 Member): 9.6 me bana 29/12/2026, owner ka test baaki
-- [ ] 17. Member notes; call / WhatsApp + call ka result (P7 Member): 9.5 me bana 29/12/2026, owner ka test baaki
-- [ ] 18. Listing approval queue + reject kaaran list; bulk approve / hide (P7 Listing): 9.7 me bana 29/12/2026, owner ka test baaki
-- [ ] 19. Member ke kehne par listing sudhaar (audit log); member ke liye listing daalna + owner banana (P7 Listing, V4-2): 9.7 me bana 29/12/2026, owner ka test baaki
-- [ ] 20. Sold / Rented mark, renew / expire, hide / unhide; complaint par turant hide (P7 Listing): 9.7 me bana 29/12/2026, owner ka test baaki
-- [ ] 21. Fake / duplicate jaanch + merge; photo / video quality check (P7 Listing): 9.8 me bana 29/12/2026, owner ka test baaki
-- [ ] 22. Featured request Finance / Super Admin tak (P7 Listing): 9.8 me bana 29/12/2026, owner ka test baaki
-- [ ] 23. Verification: email / phone status, OTP dobara bhejna; RERA aur vendor badge; document locker (permission ke saath) (P7 Verification): 9.8 me bana 29/12/2026, owner ka test baaki
-- [ ] 24. Complaint queue: warning, hide, temp suspend, escalate; record + complaint karne wale ko jawab (P7 Complaint): 9.9 me bana 29/12/2026, owner ka test baaki
-- [ ] 25. Outreach: follow-up list, ready templates (3 bhasha), call result, onboarding madad (P7 Outreach): 9.9 me bana 29/12/2026, owner ka test baaki
-- [ ] 26. Help content: FAQ / articles / video list edit; known problem notice (P7 Help): 9.10 me bana 29/12/2026, owner ka test baaki
-- [ ] 27. Reports: mera kaam, top problems, daily / weekly (P7 Quality): 9.10 me bana 29/12/2026, owner ka test baaki
-- [ ] 28. Staff roles menu: Support Agent, Team Lead, Verification Officer, Finance Manager, Analyst (P7 Staff roles): 9.1 me bana 29/12/2026, owner ka test baaki
-- [ ] 29. Staff "nahi kar sakta" list server par lock; Broker private data kabhi nahi; samjhauta record sirf dispute me permission se (P7, V3-10, V4-6): 9.1 me bana, samjhauta ka record 9.11 me, 29/12/2026, owner ka test baaki
-- [ ] 30. Staff ka har kaam audit log; 2FA; admin 30 min khaali to logout (P7, V5-24): adha bana (9.1, 29/12/2026); baaki: har agle phase ke kaam bhi isi record me
+- [x] 5. Dashboard: "Aaj kya karna hai", mere tickets, SLA timer, team workload (Team Lead) (P7 Dashboard) (is Part ka aakhri phase, owner rule 22/12/2026): 9.11 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 6. Ek inbox: Problem batao, WhatsApp, call record, email (P7 Tickets): 9.3 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 7. Categories, priority, assign, status New / Open / Waiting / Solved / Closed (P7 Tickets): 9.3 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 8. Ticket me apne aap details (user, panel, screen, browser, app version, error, screenshot) (P7 Tickets): 9.3 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 9. Ready replies (3 bhasha), internal notes, attachments (P7 Tickets): 9.3 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 10. History, search, duplicate merge, dobara kholna (P7 Tickets): 9.4 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 11. Solve par notification + "Madad mili?" rating; escalate to Super Admin / developer (P7 Tickets): 9.4 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 12. Member search: naam, phone, email, listing, ticket number (P7 Member): 9.5 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 13. Member detail (zyadatar sirf dekhna): profile, plan/demo, listing, inquiries, tickets (P7 Member): 9.5 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 14. Login madad: session reset, force logout, Google link dikkat (P7 Member): 9.6 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 15. Pending ko Active; demo badhana (tay limit tak); temporary suspend (P7 Member): 9.6 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 16. View as user (sirf dekhna, audit log, permission) (P7 Member): 9.6 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 17. Member notes; call / WhatsApp + call ka result (P7 Member): 9.5 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 18. Listing approval queue + reject kaaran list; bulk approve / hide (P7 Listing): 9.7 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 19. Member ke kehne par listing sudhaar (audit log); member ke liye listing daalna + owner banana (P7 Listing, V4-2): 9.7 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 20. Sold / Rented mark, renew / expire, hide / unhide; complaint par turant hide (P7 Listing): 9.7 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 21. Fake / duplicate jaanch + merge; photo / video quality check (P7 Listing): 9.8 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 22. Featured request Finance / Super Admin tak (P7 Listing): 9.8 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 23. Verification: email / phone status, OTP dobara bhejna; RERA aur vendor badge; document locker (permission ke saath) (P7 Verification): 9.8 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 24. Complaint queue: warning, hide, temp suspend, escalate; record + complaint karne wale ko jawab (P7 Complaint): 9.9 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 25. Outreach: follow-up list, ready templates (3 bhasha), call result, onboarding madad (P7 Outreach): 9.9 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 26. Help content: FAQ / articles / video list edit; known problem notice (P7 Help): 9.10 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 27. Reports: mera kaam, top problems, daily / weekly (P7 Quality): 9.10 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 28. Staff roles menu: Support Agent, Team Lead, Verification Officer, Finance Manager, Analyst (P7 Staff roles): 9.1 me bana 29/12/2026, owner OK 30/12/2026
+- [x] 29. Staff "nahi kar sakta" list server par lock; Broker private data kabhi nahi; samjhauta record sirf dispute me permission se (P7, V3-10, V4-6): 9.1 me bana, samjhauta ka record 9.11 me, 29/12/2026, owner OK 30/12/2026
+- [x] 30. Staff ka har kaam audit log; 2FA; admin 30 min khaali to logout (P7, V5-24): 9.1 se 9.11 ke har kaam isi record me, 29/12/2026, owner OK 30/12/2026
 - (Baad ke phase me, abhi nahi: in-app chat (Common p4))
 
 ---
 
 ## Part 10: Super Admin (rest) + notifications - 0 / 36
+
+Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek phase poora aur har jagah hara, tabhi agla; shuru sirf owner ki haan ke baad; rules: DECISIONS.md "Part 10 Super Admin (rest): plan and rules"):
+- 10.1 Phone par notification: app band ho tab bhi, member ki bhasha me, tap par sahi page; Notification Center aur "kaunsi khabar chahiye": line 26, 28
+- 10.2 Saari khabrein jodna, har role ki apni (listing, 15 din check, lead, yaad, samjhauta, demo 2 din + 1 din, ticket, complaint, naya member); har type ON / OFF: line 27, 29
+- 10.3 Login ki settings: Phone OTP, captcha, email aur translation ki company, Remember me ke din: line 25, 25a, 25b, 25c, 25d
+- 10.4 Nigrani: shak wali baat par turant alert, limit ki settings, blocked IP, API kitni chali: line 22, 23, 30
+- 10.5 Master Control 1: koi bhi feature ya poora panel ON / OFF; sab / role / plan / ek member; chhupa, "Jald aa raha" ya lock: line 12, 13
+- 10.6 Master Control 2: tay samay par, history aur wapas, settings ki file, emergency switch, khatarnak kaam par kaaran + 2FA: line 14, 15, 17
+- 10.7 Member par poora control: uski nazar se dekhna, member / listing badalna, delete ki request, 30 din me wapas laana; naya member khud jodna (16a sirf owner ki haan ke baad): line 16, 16a, 24
+- 10.8 Broker ka private data dekhne ka switch (shuru se OFF); samjhaute ki settings: line 18, 19
+- 10.9 Aangan ki apni property: Saved, website / network / ek broker, wapas: line 20
+- 10.10 Fake / duplicate aur complaint ka baaki hissa, galat shabd ki list, review ki jaanch + customer ke apne shabd, support ki settings: line 1, 2, 3, 21
+- 10.11 Website ka content, app ke shabd 3 bhasha me, notification / email / WhatsApp ke message: line 7, 8, 9
+- 10.12 Branding: naam, tagline, logo, icon, rang, footer, contact, SEO; pehle dekho, publish, wapas: line 11
+- 10.13 Event / expo / seminar (website par list bhi, Part 4 line 17), Featured aur ads ka page: line 4, 5, 6
+- 10.14 Excel / PDF me nikaalna, dashboard ke baaki card, poore Part ki PDF se aakhri jaanch, ek QA list: line 10, 34
+- Ab nahi: Featured / banner / event ka paisa, plan, income ke card (Part 11); SMS / WhatsApp ki company (Phase 2).
 
 **Listing, complaint, content**
 - [ ] 1. Fake / duplicate listing pehchaan (phone + photo se) (P1 Listing) (the engine is there since 9.8: `admin/checks`, page `/app/listings/check`; Super Admin only needs his line in the menu and on the dashboard)

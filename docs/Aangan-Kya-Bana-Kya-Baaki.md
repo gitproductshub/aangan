@@ -15,14 +15,14 @@ Aakhri update: 30/12/2026. Har phase ke baad yeh list badalti hai.
 | Panel / hissa | Kul kaam | Ban gaye | Baaki |
 |---|---|---|---|
 | 1. Base: login, registration, settings | 36 | 28 | 8 |
-| 2. Super Admin (shuru ka hissa) | 29 | 24 | 5 |
+| 2. Super Admin (shuru ka hissa) | 29 | 26 | 3 |
 | 3. Customer panel | 41 | 36 | 5 |
 | 4. Public website | 24 | 21 | 3 |
 | 5. Broker panel | 34 | 33 | 1 |
 | 6. Builder panel | 23 | 21 | 2 |
 | 7. Developer panel | 18 | 17 | 1 |
 | 8. Vendor panel | 19 | 17 | 2 |
-| 9. Support / Staff panel | 30 | 0 | 30 |
+| 9. Support / Staff panel | 30 | 30 | 0 |
 | 10. Super Admin (baaki hissa) + notifications | 36 | 0 | 36 |
 | 11. Payment | 14 | 0 | 14 |
 | 12. Launch ki taiyari | 17 | 0 | 17 |
@@ -34,7 +34,7 @@ Aakhri update: 30/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). Phase 7.10 (project ya jameen broker ko) aur 7.11 (aapke badlav) bhi (aapne OK kiya, 28/12/2026). Vendor panel (8.1 se 8.9) bhi (aapne OK kiya, 29/12/2026). **Agla:** Part 9, Support / Staff panel, 11 phase me.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). Phase 7.10 (project ya jameen broker ko) aur 7.11 (aapke badlav) bhi (aapne OK kiya, 28/12/2026). Vendor panel (8.1 se 8.9) bhi (aapne OK kiya, 29/12/2026). Support / Staff panel (9.1 se 9.11) bhi (aapne OK kiya, 30/12/2026). **Agla:** Part 10, Super Admin ka baaki hissa aur notification, 14 phase me.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -90,9 +90,9 @@ Aakhri update: 30/12/2026. Har phase ke baad yeh list badalti hai.
 
 ## 2. Super Admin (shuru ka hissa)
 
-**Kul 29 kaam: 24 ban gaye, 5 baaki**
+**Kul 29 kaam: 26 ban gaye, 3 baaki**
 
-### Ban gaya (24)
+### Ban gaya (26)
 
 1. Member ka email verify hai ya nahi, yeh dikhna
 2. Member ko Suspend / Block / Open again
@@ -118,20 +118,20 @@ Aakhri update: 30/12/2026. Har phase ke baad yeh list badalti hai.
 22. Members ki list, role aur Customer ke prakaar (Buyer, Seller, Rent, Farmer, Industry) ke saath
 23. 30 minute baad logout ki jagah lock screen, sirf authenticator code se khule
 24. "Switch panel": ek login se har role ka panel test karna, test khate aur test property ke saath
+25. "Aaj kya karna hai" card: naye account, listing, RERA, phone badalna, demo, ticket, complaint
+26. Naya role khud banana aur uski permission, asar staff panel me
 
-### Baaki, isi order me (5)
+### Baaki, isi order me (3)
 
 ### Phase 2.7: Dashboard (is hisse ka aakhri)
 
 1. Dashboard. **Aadha bana (aapne OK kiya):** members, demo, shehar, naye members, kisne kya badla. My notes, calendar, From - To, listing ka card;
    lead aur income Super Admin ke baaki hisse me
-2. "Aaj kya karna hai" card. **Aadha bana (aapne OK kiya):** naye account, RERA, phone badalna, 3 din me khatam hone wale demo. Nayi listing bhi; complaint uske banne par
 
 ### Bane hue, bas ek tukda baaki
 
-3. Demo kab shuru ho, kitna access mile, khatam par kya ho. **Aadha bana:** kab shuru aur khatam par kya, yeh bana; kam access wala hissa aapse sawaal
-4. Demo Manager: kiska chalu, kiska khatam hone wala, kitne paid bane. **Aadha bana:** paid ki ginti payment ke saath
-5. Naya role khud banana aur uski permission. **Aadha bana:** role aur permission bane; baaki permission ka asar staff panel ke saath
+2. Demo kab shuru ho, kitna access mile, khatam par kya ho. **Aadha bana:** kab shuru aur khatam par kya, yeh bana; kam access wala hissa aapse sawaal
+3. Demo Manager: kiska chalu, kiska khatam hone wala, kitne paid bane. **Aadha bana:** paid ki ginti payment ke saath
 
 Super Admin ka baaki bada hissa aage **number 10** par hai.
 
@@ -378,7 +378,7 @@ aur developer bhi dukaan se poochhein.
 
 ## 9. Support / Staff panel
 
-**Kul 30 kaam: 0 ban gaye, 30 baaki**
+**Kul 30 kaam: 30 ban gaye, 0 baaki**
 
 Banne ka order, 11 phase: 9.1 staff ke role aur unke menu, 9.2 member ki "Problem batao" aur tickets, 9.3 staff ka inbox, 9.4 ticket ki history aur rating,
 9.5 member search aur detail, 9.6 login me madad, demo aur suspend, 9.7 listing approve aur sudhaar, 9.8 fake ki jaanch aur badge, 9.9 complaint aur follow-up,
@@ -386,45 +386,49 @@ Banne ka order, 11 phase: 9.1 staff ke role aur unke menu, 9.2 member ki "Proble
 
 ### Member ke liye madad (har panel me)
 
-1. Har screen par "Madad": sawaal-jawab aur chhota video. **Bana, aapka test baaki** (9.2, 29/12/2026)
-2. "Problem batao": likho aur screenshot bhejo. **Bana, aapka test baaki** (9.2, 29/12/2026)
-3. Error screen se ek tap me Support ko. **Bana, aapka test baaki** (9.2, 29/12/2026)
-4. Mere tickets, WhatsApp / Call, rating. **Bana, aapka test baaki** (9.2, 29/12/2026)
+1. Har screen par "Madad": sawaal-jawab aur chhota video. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+2. "Problem batao": likho aur screenshot bhejo. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+3. Error screen se ek tap me Support ko. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+4. Mere tickets, WhatsApp / Call, rating. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
 
 ### Staff ka panel
 
-5. Dashboard: "Aaj kya karna hai" (aakhri). **Bana, aapka test baaki** (9.11, 29/12/2026)
-6. Ek inbox: message, WhatsApp, call, email. **Bana, aapka test baaki** (9.3, 29/12/2026)
-7. Ticket ki category, zaroori kitna, kisko diya, status. **Bana, aapka test baaki** (9.3, 29/12/2026)
-8. Ticket me member ki jaankari apne aap. **Bana, aapka test baaki** (9.3, 29/12/2026)
-9. Ready jawab 3 bhasha me, andar ke notes. **Bana, aapka test baaki** (9.3, 29/12/2026)
-10. Ticket ki history, search, dobara kholna. **Bana, aapka test baaki** (9.4, 29/12/2026)
-11. Solve hone par khabar aur rating; upar bhejna. **Bana, aapka test baaki** (9.4, 29/12/2026)
-12. Member search. **Bana, aapka test baaki** (9.5, 29/12/2026)
-13. Member ki details (zyadatar sirf dekhna). **Bana, aapka test baaki** (9.5, 29/12/2026)
-14. Login me madad. **Bana, aapka test baaki** (9.6, 29/12/2026)
-15. Pending ko chalu, demo badhana, suspend. **Bana, aapka test baaki** (9.6, 29/12/2026)
-16. Member ki screen dekhna (sirf dekhna). **Bana, aapka test baaki** (9.6, 29/12/2026)
-17. Member ke notes aur call ka nateeja. **Bana, aapka test baaki** (9.5, 29/12/2026)
-18. Listing Approve / Reject. **Bana, aapka test baaki** (9.7, 29/12/2026)
-19. Member ke kehne par listing sudhaarna. **Bana, aapka test baaki** (9.7, 29/12/2026)
-20. Sold, renew, hide. **Bana, aapka test baaki** (9.7, 29/12/2026)
-21. Fake / duplicate listing ki jaanch. **Bana, aapka test baaki** (9.8, 29/12/2026)
-22. Featured ki request aage bhejna. **Bana, aapka test baaki** (9.8, 29/12/2026)
-23. RERA, vendor badge aur document ki jaanch. **Bana, aapka test baaki** (9.8, 29/12/2026)
-24. Complaint sambhalna. **Bana, aapka test baaki** (9.9, 29/12/2026)
-25. Members ko follow-up. **Bana, aapka test baaki** (9.9, 29/12/2026)
-26. Help ke lekh aur video badalna. **Bana, aapka test baaki** (9.10, 29/12/2026)
-27. Reports. **Bana, aapka test baaki** (9.10, 29/12/2026)
-28. Staff ke alag role ke menu. **Bana, aapka test baaki** (9.1, 29/12/2026)
-29. Staff kya nahi kar sakta: Broker ka private data kabhi nahi. **Bana, aapka test baaki** (9.1, 29/12/2026)
-30. Staff ke har kaam ka record **Aadha bana** (9.1): baaki har agle phase ke kaam bhi isi record me
+5. Dashboard: "Aaj kya karna hai" (aakhri). ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+6. Ek inbox: message, WhatsApp, call, email. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+7. Ticket ki category, zaroori kitna, kisko diya, status. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+8. Ticket me member ki jaankari apne aap. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+9. Ready jawab 3 bhasha me, andar ke notes. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+10. Ticket ki history, search, dobara kholna. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+11. Solve hone par khabar aur rating; upar bhejna. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+12. Member search. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+13. Member ki details (zyadatar sirf dekhna). ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+14. Login me madad. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+15. Pending ko chalu, demo badhana, suspend. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+16. Member ki screen dekhna (sirf dekhna). ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+17. Member ke notes aur call ka nateeja. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+18. Listing Approve / Reject. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+19. Member ke kehne par listing sudhaarna. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+20. Sold, renew, hide. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+21. Fake / duplicate listing ki jaanch. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+22. Featured ki request aage bhejna. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+23. RERA, vendor badge aur document ki jaanch. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+24. Complaint sambhalna. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+25. Members ko follow-up. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+26. Help ke lekh aur video badalna. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+27. Reports. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+28. Staff ke alag role ke menu. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+29. Staff kya nahi kar sakta: Broker ka private data kabhi nahi. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
+30. Staff ke har kaam ka record. ✅ **Ban gaya** (aapne OK kiya, 30/12/2026)
 
 Baad me, abhi nahi: app ke andar chat.
 
 ## 10. Super Admin (baaki hissa) + notifications
 
 **Kul 36 kaam: 0 ban gaye, 36 baaki**
+
+Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna, 10.3 login ki settings, 10.4 nigrani aur alert, 10.5 feature ON / OFF,
+10.6 tay samay, purani setting wapas aur emergency, 10.7 member par poora control, 10.8 broker data ka switch aur samjhaute ki settings, 10.9 Aangan ki apni property,
+10.10 review ki jaanch, galat shabd, support ki settings, 10.11 website aur app ke shabd, 10.12 naam, logo, rang, 10.13 events, Featured aur ads, 10.14 Excel / PDF aur dashboard.
 
 ### Listing, complaint, website
 

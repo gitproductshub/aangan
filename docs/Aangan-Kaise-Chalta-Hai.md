@@ -59,18 +59,17 @@ Aakhri update: 30/12/2026 (Phase 9.11 tak; Part 1 poora, Super Admin ka shuru ka
 | Vendor: dashboard; dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map; customer ke star aur Verified badge; builder / developer ke kaam ki request aur samjhaute; property ke saath najdiki service; Home Setup Package; free din, plan aur bill ka page | ✅ Ban gaya, aapne OK kiya (29/12/2026) |
 | Vendor: broker, builder aur developer bhi dukaan se poochhein | ✅ Ban gaya, aapne OK kiya (29/12/2026) |
 | Vendor panel ka baaki hissa | ⏳ plan kharidna aur Featured Part 11 me |
-| Staff: har role ka apna menu aur sirf uske page, number chhupa hua, badge dena | 🔄 Bana, aapka test baaki |
-| Madad: har screen par Help, ticket, My tickets, taare; error screen se ek tap | 🔄 Bana, aapka test baaki |
-| Staff: ticket inbox, ready jawab, notes, timer, kisko diya, call / WhatsApp likhna | 🔄 Bana, aapka test baaki |
-| Staff: ticket search, purane tickets, duplicate jodna, aage bhejna, dobara kholna | 🔄 Bana, aapka test baaki |
-| Staff: member search, member ki detail, notes, call aur uska nateeja | 🔄 Bana, aapka test baaki |
-| Staff: login me madad, Active karna, free din, suspend, member ki screen dekhna | 🔄 Bana, aapka test baaki |
-| Staff: listing approve / reject, sudhaar, member ke liye daalna, Sold / Rented, renew, hide | 🔄 Bana, aapka test baaki |
-| Staff: ek jaisi property aur kharab photo ki jaanch, Featured ki request, login code dobara, project ke kaagaz | 🔄 Bana, aapka test baaki |
-| Staff: Complaints ki queue, Members to call | 🔄 Bana, aapka test baaki |
-| Staff: Help and notices, Reports | 🔄 Bana, aapka test baaki |
-| Staff: Home (To do today, My tickets, Work of the team) | 🔄 Bana, aapka test baaki |
-| Support / Staff panel ka baaki hissa | ⏳ Ban raha hai (Part 9) |
+| Staff: har role ka apna menu aur sirf uske page, number chhupa hua, badge dena | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
+| Madad: har screen par Help, ticket, My tickets, taare; error screen se ek tap | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
+| Staff: ticket inbox, ready jawab, notes, timer, kisko diya, call / WhatsApp likhna | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
+| Staff: ticket search, purane tickets, duplicate jodna, aage bhejna, dobara kholna | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
+| Staff: member search, member ki detail, notes, call aur uska nateeja | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
+| Staff: login me madad, Active karna, free din, suspend, member ki screen dekhna | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
+| Staff: listing approve / reject, sudhaar, member ke liye daalna, Sold / Rented, renew, hide | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
+| Staff: ek jaisi property aur kharab photo ki jaanch, Featured ki request, login code dobara, project ke kaagaz | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
+| Staff: Complaints ki queue, Members to call | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
+| Staff: Help and notices, Reports | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
+| Staff: Home (To do today, My tickets, Work of the team) | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
 | Launch (apna server, backup, domain) | ⏳ Baaki (Part 12) |

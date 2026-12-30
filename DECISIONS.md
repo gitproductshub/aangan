@@ -1249,6 +1249,22 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
 - The order inside a panel that has not started is not decided yet; the list says so.
 
+## Part 10 Super Admin (rest): plan and rules (30/12/2026; nothing is built before his "haan")
+
+He asked for the plan and said again: one phase starts, everything is green everywhere, only then the next. 14 phases, 10.1 to 10.14: "Part 10 ke phase" in PROGRESS.md.
+Rules 1 to 6, 13 and 14 of "Raat ka kaam: Part 5 Broker panel" count here word for word, with 10.x for 5.x and "Baad me poochna hai (Super Admin, baaki hissa)" for the questions; "Live" = the Hostinger
+server and the GitHub check "Website" green, and `tools/main-is-green.sh` green before the next phase starts. One hourly reminder into the chat that builds it, deleted at the end. In place of its rules 7 to 12:
+
+7. **Order:** notifications first (10.1, 10.2), because every later phase has something to tell; dashboard and the final check against the PDF last (10.14, owner rule 22/12/2026).
+8. **Notifications (V4-11):** real Web Push, sent from the background queue. No name, phone or private word on a locked phone: the message says what happened, the rest is in the app. Nobody gets news of something he may not open.
+   News of the account and of agreements cannot be switched off by a member. Keys only in the settings of the server.
+9. **Every switch of Master Control** counts on the server, not only on the screen (tests first), needs a reason + authenticator code, stands in the change log, can go back, and has "Reset to default". Super Admin can never lock himself out: his login and
+   Master Control are on no switch. Rights and row-level security stay as they are; a switch only takes away, it never opens data.
+10. **"Broker Private Data" (V3-10):** OFF from the start; chosen brokers, reason + authenticator code each time, each look in the audit log. Staff never. Tests first, in the server and the database.
+11. **Delete and restore:** 30 days, only Super Admin; after the final delete the rules of 19/12/2026 stay (never a second free demo by itself).
+12. **Not now:** money for Featured, banner and events, plans and income cards (Part 11); an SMS / WhatsApp company (Phase 2): only the switch and the texts, never a dead button.
+15. **Line 16a (Super Admin adds a member himself) is built only if he said yes to the flow** ("Super Admin adds a member himself"); without an answer it is left out and asked at the end.
+
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
 He tested 8.9 and said OK on 29/12/2026: the Vendor panel is locked. He asked for a master prompt like that of Part 8: all phases in one chat, the next only when the one before is complete and green.
@@ -1298,7 +1314,7 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 
 **Owner, 30/12/2026: "Ha" to "Kya in 35 sawaalon par meri salah rakhein?": yes to all 35, as advised.** They are decisions now. Most say "keep it so"; three changed something, built the same day:
 question 1 (an ordinary ticket: answer by the same time on the next working day; tickets that came before keep their time), question 13 (the Team Lead has "See the screen" from the start), question 24 (Approvals > reported
-properties: "All fine", "Take down" and "Approve" tell who reported it, in the app and by email). Question 22: the document locker stays with no role until he ticks it for the Verification Officer. His test of Part 9 is a step of its own and is still open.
+properties: "All fine", "Take down" and "Approve" tell who reported it, in the app and by email). Question 22: the document locker stays with no role until he ticks it for the Verification Officer. **He tested Part 9 and said OK on 30/12/2026 ("Ok hai meri taraf all done"): the Support / Staff panel (9.1 to 9.11) is locked.**
 
 1. (9.2) "24 hours, counted in support hours" is built word for word: support is open 9 hours a day, so a normal ticket has its first answer after a bit more than two and a half working days at the latest (an urgent one after 2 support hours).
    Advice: make it "by the same time on the next working day" (= 9 support hours). It is one number in the code (`SUPPORT.answer.NORMAL`).
