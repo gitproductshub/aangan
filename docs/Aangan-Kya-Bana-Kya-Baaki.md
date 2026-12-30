@@ -1,6 +1,6 @@
 # Aangan: kya ban gaya, kya baaki hai
 
-Aakhri update: 29/12/2026. Har phase ke baad yeh list badalti hai.
+Aakhri update: 30/12/2026. Har phase ke baad yeh list badalti hai.
 
 ## Yeh list kaise padhein
 

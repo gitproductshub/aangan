@@ -923,9 +923,9 @@ export const partnerAnswerOk = (field, value) => PARTNER_ANSWERS[field](value);
 
 /**
  * Support of Aangan (owner, 28/12/2026): the starting values, all in this one place. Hours are the clock of India, the days Monday (1) to
- * Saturday (6). `answer`: the first answer within so many support hours. A solved ticket, or one where the member says nothing, closes after `closeDays`.
+ * Saturday (6). `answer`: the first answer within so many support hours; 9 = one support day, so "by the same time on the next working day" (owner, 30/12/2026). A solved ticket, or one where the member says nothing, closes after `closeDays`.
  */
-export const SUPPORT = Object.freeze({ opens: 10, closes: 19, days: Object.freeze([1, 2, 3, 4, 5, 6]), answer: Object.freeze({ URGENT: 2, NORMAL: 24 }), closeDays: 7 });
+export const SUPPORT = Object.freeze({ opens: 10, closes: 19, days: Object.freeze([1, 2, 3, 4, 5, 6]), answer: Object.freeze({ URGENT: 2, NORMAL: 9 }), closeDays: 7 });
 /** What staff may give or do to a member at most: free days (once), and days on hold (owner, 28/12/2026). */
 export const STAFF_DAYS = 7;
 export const isStaffDays = (value) => Number.isInteger(value) && value >= 1 && value <= STAFF_DAYS;

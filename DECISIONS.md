@@ -1281,7 +1281,7 @@ Starting values, his with the master prompt (he may change them in it). They sta
 | What | Start |
 |---|---|
 | Support hours | Monday to Saturday, 10:00 AM to 7:00 PM; after that "answer tomorrow morning" |
-| Time for the first answer | urgent 2 hours, normal 24 hours, counted in support hours |
+| Time for the first answer | urgent 2 hours, normal by the same time on the next working day (= 9 support hours; his yes of 30/12/2026, before: 24 support hours) |
 | Free days staff may add | at most 7 days, once per member; more only Super Admin |
 | Suspend by staff | at most 7 days; longer or for good only Super Admin |
 | Verified badge (RERA, shop) | Verification Officer and Team Lead too, not only Super Admin (P7) |
@@ -1295,6 +1295,10 @@ Learned in Part 6 to 8 (technical): start the nightly full run on the branch bef
 a new call on a shared page needs an answer in ALL older staging tests that open that page; try layouts with the longest value; no load test against the test server; near the end compare the whole Part with the PDF once more.
 
 ### Baad me poochna hai (Staff panel)
+
+**Owner, 30/12/2026: "Ha" to "Kya in 35 sawaalon par meri salah rakhein?": yes to all 35, as advised.** They are decisions now. Most say "keep it so"; three changed something, built the same day:
+question 1 (an ordinary ticket: answer by the same time on the next working day; tickets that came before keep their time), question 13 (the Team Lead has "See the screen" from the start), question 24 (Approvals > reported
+properties: "All fine", "Take down" and "Approve" tell who reported it, in the app and by email). Question 22: the document locker stays with no role until he ticks it for the Verification Officer. His test of Part 9 is a step of its own and is still open.
 
 1. (9.2) "24 hours, counted in support hours" is built word for word: support is open 9 hours a day, so a normal ticket has its first answer after a bit more than two and a half working days at the latest (an urgent one after 2 support hours).
    Advice: make it "by the same time on the next working day" (= 9 support hours). It is one number in the code (`SUPPORT.answer.NORMAL`).
@@ -1403,6 +1407,8 @@ a new call on a shared page needs an answer in ALL older staging tests that open
 - 9.11: Super Admin and test accounts: `tickets` and `complaints` take `test=1` like the other lists. He can answer what test staff sent on; a ticket of a test account never becomes his (the database refuses it).
 - 9.11: Tests that were red on slow computers of GitHub and why: a test that compared every property other tests had left (now those are marked as done before it starts), two resizes in one picture (the test waits for each), a link name that fitted two pages.
 - 9.11: The website check was red once after the merge (71879e1): the sample data of the dashboard test had no numbers for the new kinds "ticket" and "complaint". The website itself was right. The local run had shown it, but only as one more in a long list of known local reds (no captcha key there): from now on the whole list of reds is compared with the one of the phase before, by name.
+- 30/12/2026: Both ways to decide about a report (page of the property, page "Complaints") take the same lock first, so in the same moment one of them decides and the member gets one answer. The words come from the same function of the database (`app_complaint_tell`), which now also lets staff with "Approve" or "Check" answer the reports of a property, nothing else. `TicketNewsModule` stands alone, because properties and tickets both need it.
+- 30/12/2026: Super Admin answering for a test account no longer gets that test ticket as his own (test and real never meet).
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 

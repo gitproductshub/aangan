@@ -4,7 +4,7 @@
 
 `██████████████░░░░░░` 69.4%
 
-Aakhri update: 29/12/2026
+Aakhri update: 30/12/2026
 
 **Har panel me kya ban gaya, kya baaki: [Aangan-Kya-Bana-Kya-Baaki.pdf](docs/Aangan-Kya-Bana-Kya-Baaki.pdf)**
 
@@ -28,7 +28,7 @@ Aakhri update: 29/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 9 Support / Staff panel** (aapke 29/12/2026 ke master prompt se): 9.1 se 9.11 sab bana. Ab aapka test baaki hai.
+**Part 9 Support / Staff panel** (aapke 29/12/2026 ke master prompt se): 9.1 se 9.11 sab bana, 35 sawaalon par aapki haan (30/12/2026). Ab aapka test baaki hai.
 
 **Part 8 Vendor panel poora (8.1 se 8.9):** aapne 29/12/2026 ko test karke OK kiya, 5 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -190,7 +190,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 5. **Launch par yaad se (aapka faisla, 28/12/2026): API ki list wala page LOCK karna hai** (https://aangans.duckdns.org:8443/api/v1/docs ). Test server par abhi khula hai, launch ke baad kisi ko nahi khulna chahiye. Claude Code khud karega aur kholkar jaanchega
 
 ## Aapko kya karna hai
-**Sabse pehle:** Part 9 (Support / Staff panel) test karo: testing/Testing-Guide-2026-12-29-part-9-poora-QA.pdf . Phir 35 chhote sawaal salah ke saath (DECISIONS.md, "Baad me poochna hai (Staff panel)"): salah theek lage to bas "haan" likho.
+**Sabse pehle:** Part 9 (Support / Staff panel) test karo: testing/Testing-Guide-2026-12-29-part-9-poora-QA.pdf . 35 sawaalon par aapki haan mil gayi (30/12/2026), salah ke hisaab se 3 chhote badlav bhi ho gaye.
 
 **Abhi:** Aangan ab poora aapke Hostinger server par chalta hai (28/12/2026): https://aangans.duckdns.org:8443 . Vercel (sirf Aangan), Render aur Supabase aapne band kar diye (28/12/2026); kuch hafte sab theek chale to Render aur Supabase delete kar sakte ho. Baaki chhote kaam, jab time ho: Google aur Cloudflare me purana Vercel wala pata hatana; DuckDNS ka token badalna (badalne ke turant baad server ke Terminal me `aangan keys`). Friend ke product ko haath nahi lagta. Yeh plan 27/01/2027 tak hai; uske baad aapke apne server par wahi script chalegi, naye khaali database aur roz ke backup ke saath.
 

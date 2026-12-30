@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 29/12/2026 (Phase 9.11 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 9.11 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -2043,7 +2043,7 @@ Ab har member ke har screen par "Help" (Madad) hai. Computer par upar, phone par
 Member ka har ticket ab yahan aata hai: staff ke menu me "Tickets", aur Super Admin ke menu me bhi.
 
 1. **List:** "To take" (kisi ke paas nahi), "Mine" (mere), "All open" (sirf Team Lead aur Super Admin), "Done". Jo sabse zyada der se ruka hai woh sabse upar. Chhaantna: kis baare me, Urgent, Late.
-2. **Timer:** pehla jawab kab tak dena hai woh har line par likha hai. Urgent 2 ghante, baaki 24 ghante, sirf support ke samay me gina jaata hai. Der ho jaaye to narangi me "Late".
+2. **Timer:** pehla jawab kab tak dena hai woh har line par likha hai. Urgent 2 ghante me (support ke samay me gina jaata hai), baaki **agle kaam ke din, usi samay tak**. Jaise Somvaar 3:00 PM ka ticket: Mangalvaar 3:00 PM tak. Shanivaar ka: Somvaar tak. Der ho jaaye to narangi me "Late".
 3. **Ek ticket:** beech me poori baat-cheet, neeche jawab. Side me: haal, kis baare me, kitna zaroori, kiske paas, member kaun hai, aur app ne khud kya bheja (page, phone, version, error number, photo).
 4. **Lena aur dena:** "Take it" dabao to ticket mera. "Give back" se wapas. Team Lead kisi ko bhi de sakta hai, aur use dikhta hai kiske paas kitne hain.
 5. **Jawab:** "Ready replies" me 12 tayyar jawab hain, English, Hindi aur Gujarati me. Chuno, chaaho to badlo, bhejo. Saath me batao aage kya: member ko jawab dena hai, hum kaam kar rahe hain, ya solve ho gaya. Member ko app me aur email par jawab milta hai. Staff ka naam member ko nahi dikhta, sirf "Aangan support".
@@ -2096,10 +2096,10 @@ Members > ek member ke page par ab **"Help with the account"** hai. Jis kaam ka 
 6. **Open again:** sirf woh khaata jo staff ne suspend kiya ho. Super Admin ka suspend kiya hua staff nahi khol sakta.
 7. **See the screen:** 15 minute tak staff wahi page dekhta hai jo member ko dikhte hain. Upar orange patti rehti hai: kiska khaata hai, kitne minute bache, aur **"Stop looking"**. Kuch bhi dabao, kuch badalta nahi. 15 minute par apne aap band.
 8. **Private page band rehte hain:** enquiry, customers, diary, network, deals, agreement, zameen, paisa, kaagaz, team. Wahan "This page stays private" likha aata hai.
-9. "See the screen" ka haq shuru me **kisi role me nahi** hai. Super Admin > Staff > Roles me jise dena ho uska tick lagayein.
+9. "See the screen" ka haq shuru se sirf **Team Lead** ke paas hai. Kisi aur ko dena ho to Super Admin > Settings > Staff > Roles me tick lagayein.
 10. Member ko kuch pata nahi chalta aur woh log out nahi hota.
 
-**Kaise check karein:** Super Admin > Staff > Roles > Support Agent > "Look at a panel as the member" ka tick lagao. Switch panel > Test Support Agent 1 > Members > "Test Vendor 1" > "Give free days" ya "Suspend" aazmao. Phir "See the screen" > kaaran likho > Shop kholo > kuch badalne ki koshish karo: "Only looking. Nothing was changed." aana chahiye.
+**Kaise check karein:** Switch panel > Test Team Lead > Members > "Test Vendor 1" > "Give free days" ya "Suspend" aazmao. Phir "See the screen" > kaaran likho > Shop kholo > kuch badalne ki koshish karo: "Only looking. Nothing was changed." aana chahiye.
 
 ## 83. Staff aur members ki property
 
@@ -2150,7 +2150,7 @@ Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har 
   - **Take these stars out:** galat star ginti se nikal jaate hain.
   - **Taken care of / Nothing wrong:** band.
   - **Send on to Super Admin:** bada maamla aapke paas aata hai ("With Super Admin").
-- Har faisle me kaaran likhna padta hai. **Jisne shikayat ki use jawab khud chala jaata hai** (app + email). Saamne wale ko kabhi nahi batate ki kisne shikayat ki.
+- Har faisle me kaaran likhna padta hai. **Jisne shikayat ki use jawab khud chala jaata hai** (app + email). Property ke page se "All fine", "Take down" ya "Approve" karne par bhi. Saamne wale ko kabhi nahi batate ki kisne shikayat ki.
 
 **2. Members to call** (Support Agent aur Team Lead):
 

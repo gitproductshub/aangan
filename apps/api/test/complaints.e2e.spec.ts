@@ -148,6 +148,50 @@ describe('Complaints and members to call (Phase 9.9, e2e)', () => {
     expect((await mine(a))[0].done_at).not.toBeNull();
   });
 
+  it('"All fine", "Take down" and "Approve" on the page of the property tell who reported it (owner, 30/12/2026)', async () => {
+    const admin = await memberWithSessions(db, secret, { role: 'SUPER_ADMIN' });
+    const officer = await staffWith(db, secret, ['listings.approve', 'listings.check'], 'Officer Asha', 'ALL');
+    const go = async (by: Person, path: string, body: object, event: string, status = 'LIVE') => {
+      const [owner, a, b] = [await member('CUSTOMER'), await member('CUSTOMER'), await member('CUSTOMER')];
+      const id = await put(owner.id);
+      for (const who of [a, b]) await report(who, id).expect(204);
+      if (status !== 'LIVE') await db.query('UPDATE listings SET status = $2 WHERE id = $1', [id, status]);
+      await post(`admin/listings/${id}/${path}`, by, body).expect(204);
+      for (const who of [a, b]) {
+        expect(await talk(who)).toMatchObject([{ event, detail: expect.stringContaining('Zanzarda Road'), status: 'SOLVED', unread: true, source: 'AANGAN' }]);
+        expect((await mine(who))[0]).toMatchObject({ outcome: event === 'REPORT_DOWN' ? 'DOWN' : 'KEPT', done_by: by.id });
+      }
+      // The owner hears nothing about it, and nobody is told twice.
+      expect(await talk(owner)).toEqual([]);
+      if (path === 'reports-done') await post(`admin/listings/${id}/${path}`, by, body).expect(409);
+      expect(await talk(a)).toHaveLength(1);
+      return a;
+    };
+    for (const by of [admin, officer]) {
+      await go(by, 'reports-done', {}, 'REPORT_NONE');
+      await go(by, 'reject', { reason: WHY }, 'REPORT_DOWN');
+      await go(by, 'approve', {}, 'REPORT_NONE', 'WAITING');
+    }
+    // Without a right to the complaints or tickets the ticket belongs to nobody; Super Admin has his own.
+    const has = async (who: Person) => (await db.query('SELECT assigned_to FROM tickets WHERE user_id = $1', [who.id])).rows[0].assigned_to;
+    expect(await has(await go(officer, 'reports-done', {}, 'REPORT_NONE'))).toBeNull();
+    expect(await has(await go(admin, 'reports-done', {}, 'REPORT_NONE'))).toBe(admin.id);
+    // Both pages in the same moment: one of them decides, and there is one answer.
+    const [owner, a] = [await member('CUSTOMER'), await member('CUSTOMER')];
+    const id = await put(owner.id);
+    await report(a, id).expect(204);
+    const agent = await staff();
+    const [c] = await mine(a);
+    const both = await Promise.all([post(`admin/listings/${id}/reports-done`, admin), post(`complaints/${c.id}/decide`, agent, { outcome: 'NOTHING', reason: WHY })]);
+    expect(both.map((r) => r.status).sort()).toEqual([204, 409]);
+    expect(await talk(a)).toHaveLength(1);
+    // A complaint about a person is not theirs, also not through the database.
+    await know(a, owner);
+    await complain(a, 'SPAM', owner.id).expect(201);
+    const spam = (await mine(a))[1];
+    expect(await run(as(officer, 'STAFF'), (d) => d.$queryRaw`SELECT * FROM app_complaint_tell(${spam.id}::uuid, false, ${randomUUID()}::uuid, ${randomUUID()}::uuid, 'COMPLAINT_NONE', NULL, NULL)`)).toEqual([]);
+  });
+
   it('a warning goes to the other one, without a word about who complained; before stands what was said earlier', async () => {
     const [who, other] = [await member('CUSTOMER'), await member('BROKER')];
     await know(who, other);

@@ -9,13 +9,14 @@ import { actorOf, type MemberRole, withTests } from '../admin/members.service.js
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
-import { decryptText } from '../common/crypto.js';
+import { decryptText, timeId } from '../common/crypto.js';
 import { LATE_MS, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { memberSearch } from '../search/member-search.js';
+import { TicketNewsService } from '../tickets/ticket-news.service.js';
 import { aanganLog, TITLE, titleOf } from './listing-log.js';
 import { goesLive, type ListingState, markLow, perState, stateSql, stateWhere } from './listing-life.js';
 import { ListingFilesService } from './listing-files.service.js';
@@ -105,6 +106,11 @@ export interface Decided {
   skipped: number;
 }
 export type Decision = 'approve' | 'reject';
+/** Who reported a property and has an answer now. */
+interface Told {
+  userId: string;
+  ticket: { id: string; number: number };
+}
 
 const OWNER = { owner: { select: { id: true, fullName: true, email: true, role: true, city: true } } } as const satisfies Prisma.ListingInclude;
 const OPEN_REPORTS = { outcome: null } as const satisfies Prisma.ListingReportWhereInput;
@@ -138,6 +144,7 @@ export class AdminListingsService {
     private readonly twoFactor: TwoFactorService,
     private readonly live: LiveEvents,
     private readonly files: ListingFilesService,
+    private readonly news: TicketNewsService,
   ) {}
 
   /** The waiting ones: the first one first. All others: the newest first. */
@@ -254,7 +261,9 @@ export class AdminListingsService {
   /** Approve = Live for 60 days from now. Reject (also one that is Live already) = back to the owner with the reason. */
   async decide(admin: AuthMember, ids: string[], what: Decision, reason: string | null): Promise<Decided> {
     const now = new Date();
-    const changed = await this.database.run(withTests(admin), async (db) => {
+    const { changed, told } = await this.database.run(withTests(admin), async (db) => {
+      await this.oneByOne(db, ids);
+      const told: Told[] = [];
       const rows = await db.listing.updateManyAndReturn({
         where: { id: { in: ids }, ...THERE, status: { in: what === 'approve' ? ['WAITING'] : ['WAITING', 'LIVE'] } },
         data:
@@ -264,7 +273,7 @@ export class AdminListingsService {
         select: { id: true, ownerId: true, ...TITLE },
       });
       if (rows.length > 0) {
-        await this.lookedAt(db, rows.map((r) => r.id), what === 'approve' ? 'KEPT' : 'DOWN', now);
+        told.push(...(await this.lookedAt(db, rows, what === 'approve' ? 'KEPT' : 'DOWN', now)).told);
         if (what === 'approve') await markLow(db, [...new Set(rows.map((r) => r.ownerId))], now);
         await writeAudit(
           db,
@@ -279,8 +288,9 @@ export class AdminListingsService {
           })),
         );
       }
-      return rows;
+      return { changed: rows, told };
     });
+    this.answer(told);
     for (const owner of new Set(changed.map((r) => r.ownerId))) this.live.tell(owner, 'listings');
     if (changed.length > 0) this.live.tell(admin.userId, 'approvals');
     return { done: changed.length, skipped: ids.length - changed.length };
@@ -293,18 +303,45 @@ export class AdminListingsService {
 
   /** Members said that something is wrong with it: looked at, it stays up. */
   async reportsDone(admin: AuthMember, id: string): Promise<void> {
-    await this.database.run(withTests(admin), async (db) => {
+    const told = await this.database.run(withTests(admin), async (db) => {
+      await this.oneByOne(db, [id]);
       const row = await db.listing.findFirst({ where: { id, ...THERE }, select: { id: true, ownerId: true, ...TITLE } });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
-      if ((await this.lookedAt(db, [id], 'KEPT', new Date())) === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      const looked = await this.lookedAt(db, [row], 'KEPT', new Date());
+      if (looked.count === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       await aanganLog(db, admin, 'listing.reports_done', row.ownerId, row, null);
+      return looked.told;
     });
+    this.answer(told);
     this.live.tell(admin.userId, 'approvals');
   }
 
-  /** The open reports of these properties are answered: taken down, or it stays. */
-  private async lookedAt(db: Db, ids: string[], outcome: 'DOWN' | 'KEPT', now: Date): Promise<number> {
-    return (await db.listingReport.updateMany({ where: { listingId: { in: ids }, ...OPEN_REPORTS }, data: { outcome, doneAt: now } })).count;
+  /** The page "Complaints" decides about the same reports: the two go one after the other, so nobody is told twice. */
+  private async oneByOne(db: Db, ids: string[]): Promise<void> {
+    await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('complaint'), hashtext(r.id::text)) FROM (SELECT id FROM listing_reports WHERE listing_id = ANY (${ids}::uuid[]) AND outcome IS NULL ORDER BY id) r`;
+  }
+
+  /** The open reports of these properties are answered (taken down, or it stays), and who reported hears it (owner, 30/12/2026). A complaint has the id of its report. */
+  private async lookedAt(db: Db, rows: ({ id: string } & Parameters<typeof titleOf>[0])[], outcome: 'DOWN' | 'KEPT', now: Date): Promise<{ count: number; told: Told[] }> {
+    const reports = await db.listingReport.findMany({ where: { listingId: { in: rows.map((r) => r.id) }, ...OPEN_REPORTS }, orderBy: { id: 'asc' }, select: { id: true, listingId: true } });
+    const told: Told[] = [];
+    for (const { id, listingId } of reports) {
+      const row = rows.find((r) => r.id === listingId);
+      const [got] = await db.$queryRaw<{ ticket: string; number: number; member: string }[]>`SELECT ticket::text, number, member::text
+        FROM app_complaint_tell(${id}::uuid, false, ${timeId()}::uuid, ${timeId()}::uuid, ${outcome === 'DOWN' ? 'REPORT_DOWN' : 'REPORT_NONE'}, ${row ? titleOf(row) : null}, NULL)`;
+      if (got) told.push({ userId: got.member, ticket: { id: got.ticket, number: got.number } });
+    }
+    if (reports.length === 0) return { count: 0, told };
+    const { count } = await db.listingReport.updateMany({ where: { id: { in: reports.map((r) => r.id) }, ...OPEN_REPORTS }, data: { outcome, doneAt: now } });
+    return { count, told };
+  }
+
+  /** In the app at once, and by email, like an answer from the page "Complaints". */
+  private answer(told: Told[]): void {
+    for (const { userId, ticket } of told) {
+      this.news.toMember(userId);
+      void this.news.mail(userId, ticket, null, true);
+    }
   }
 
   /** "Listing ka owner badalna" (P1 Members): with its files, to another open customer account. */
