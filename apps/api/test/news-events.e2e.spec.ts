@@ -53,7 +53,8 @@ describe('News of every role (e2e)', () => {
     await db.query('UPDATE users SET staff_role_id = $2 WHERE id = $1', [who.id, role]);
     return who;
   };
-  const news = async (who: Person) => (await db.query('SELECT kind, link, number FROM news WHERE user_id = $1 ORDER BY id', [who.id])).rows as { kind: string; link: string; number: number | null }[];
+  /** In the order they were written: an id is only as exact as a millisecond. */
+  const news = async (who: Person) => (await db.query('SELECT kind, link, number FROM news WHERE user_id = $1 ORDER BY xmin::text::bigint, ctid', [who.id])).rows as { kind: string; link: string; number: number | null }[];
   const kinds = async (who: Person) => (await news(who)).map((n) => n.kind);
   const listing = (owner: Person, more: Row = {}) =>
     put('listings', { owner_id: owner.id, purpose: 'SELL', status: 'LIVE', type_id: FLAT, city_id: city, area_text: 'Zanzarda Road', size: 1000, unit: 'SQFT', price: 4_500_000, bhk: 3, sent_at: new Date(), approved_at: inHours(-48), live_until: inHours(50 * 24), confirmed_at: new Date(), updated_at: new Date(), ...more });
@@ -387,7 +388,7 @@ describe('News of every role (e2e)', () => {
         await put('broker_visits', { broker_id: broker.id, customer_id: customer, place_encrypted: 'x', at: inHours(1.5) });
         await clock();
         await clock();
-        expect(await news(broker)).toEqual([{ kind: 'REMINDER.CALL', link: '/app/customers?due=1', number: null }, { kind: 'REMINDER.NOTE', link: '/app/diary', number: null }, { kind: 'REMINDER.VISIT', link: `/app/customers/${customer}`, number: null }]);
+        expect((await news(broker)).sort((a, b) => (a.kind < b.kind ? -1 : 1))).toEqual([{ kind: 'REMINDER.CALL', link: '/app/customers?due=1', number: null }, { kind: 'REMINDER.NOTE', link: '/app/diary', number: null }, { kind: 'REMINDER.VISIT', link: `/app/customers/${customer}`, number: null }]);
         const [kiran, raju] = [await staff(['outreach.work']), await staff(['outreach.work'])];
         const talk = (by: Person, on: string | null) => put('member_talks', { user_id: broker.id, by_id: by.id, kind: 'CALL', result: 'LATER', again_on: on });
         const today = new Date(Date.now() + 5.5 * HOUR).toISOString().slice(0, 10);
